@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsOwnPart } from "@zoonk/db";
+import { tables, type TeamsOwnPart } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -21,8 +21,8 @@ const REMEMBERED_DAYS = 45;
 
 export async function readTimeZone(db: OwnDb): Promise<string> {
   const [person, company] = await Promise.all([
-    db.teamsPerson.findFirst(),
-    db.teamsCompany.findFirst(),
+    db.query.teamsPeople.findFirst(),
+    db.query.teamsCompanies.findFirst(),
   ]);
 
   return person?.timeZone ?? company?.timeZone ?? "UTC";
@@ -32,8 +32,8 @@ export async function readReturns(
   db: OwnDb,
   { now, timeZone }: { now: Date; timeZone: string },
 ): Promise<ReturnType<typeof findMissed>> {
-  const answers = await db.teamsOwnAnswer.findMany({
-    orderBy: [{ createdAt: "asc" }],
+  const answers = await db.query.teamsOwnAnswers.findMany({
+    orderBy: { createdAt: "asc" },
     where: { createdAt: { gte: new Date(now.getTime() - REMEMBERED_DAYS * MS_PER_DAY) } },
   });
 
@@ -72,7 +72,7 @@ export const seeReturns = defineOwnRead({
   run: async ({ actor, db, now }) => {
     const { due } = await readReturns(db, { now, timeZone: await readTimeZone(db) });
 
-    const parts = await db.teamsOwnPart.findMany({
+    const parts = await db.query.teamsOwnParts.findMany({
       where: { id: { in: due.map(({ partId }) => partId) } },
     });
 
@@ -116,7 +116,7 @@ export const answerReturn = defineOwnChange({
     const { part } = held;
 
     const { keep, outcome } = await answerScreen({
-      answers: await db.teamsOwnAnswer.findMany({ where: { id: attemptId, partId } }),
+      answers: await db.query.teamsOwnAnswers.findMany({ where: { id: attemptId, partId } }),
       isDone: false,
       receivedAt,
       screen,
@@ -126,8 +126,9 @@ export const answerReturn = defineOwnChange({
     });
 
     if (keep) {
-      await db.teamsOwnAnswer.createMany({
-        data: [
+      await db
+        .insert(tables.teamsOwnAnswers)
+        .values([
           {
             ...toSavedAnswer(keep),
             createdAt: receivedAt,
@@ -137,9 +138,8 @@ export const answerReturn = defineOwnChange({
             stepId,
             try: part.tries + 1,
           },
-        ],
-        skipDuplicates: true,
-      });
+        ])
+        .onConflictDoNothing();
     }
 
     return { outcome };

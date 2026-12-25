@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { io } from "next/cache";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { readCovers } from "../../learner/facts/plus";
@@ -33,7 +33,7 @@ type Account = Pick<EntitlementViewer, "organizationId" | "userId">;
  * person has Plus for one goal and not for another.
  */
 export async function forSubject(
-  db: TransactionClient,
+  database: TransactionClient,
   viewer: EntitlementViewer,
   subject?: Subject,
 ): Promise<EntitlementViewer> {
@@ -43,13 +43,13 @@ export async function forSubject(
     return viewer;
   }
 
-  const cover = await pickCover(db, { covers, subject, userId });
+  const cover = await pickCover(database, { covers, subject, userId });
   return { ...viewer, payerId: cover?.organizationId, tier: cover ? "plus" : "free" };
 }
 
 /** Their own Plus comes first, so a company never pays for somebody who already does. */
 function toAccountViewer(
-  db: TransactionClient,
+  database: TransactionClient,
   {
     account,
     covers,
@@ -58,22 +58,26 @@ function toAccountViewer(
   }: { account: Account; covers: readonly Cover[]; hasOwnPlus: boolean; subject?: Subject },
 ): Promise<EntitlementViewer> {
   const viewer = { ...account, isGuest: false, tier: hasOwnPlus ? "plus" : "free" } as const;
-  return forSubject(db, !hasOwnPlus && covers.length > 0 ? { ...viewer, covers } : viewer, subject);
+  return forSubject(
+    database,
+    !hasOwnPlus && covers.length > 0 ? { ...viewer, covers } : viewer,
+    subject,
+  );
 }
 
 async function findAccountViewer(
-  db: TransactionClient,
+  database: TransactionClient,
   { account, subject }: { account: Account; subject?: ClaimSubject },
 ): Promise<EntitlementViewer> {
   const now = new Date();
   const { userId } = account;
 
   const [own, covers] = await Promise.all([
-    findActiveSubscriptionForUser({ client: db, now, userId }),
-    findCovers(db, { now, userId }),
+    findActiveSubscriptionForUser({ client: database, now, userId }),
+    findCovers(database, { now, userId }),
   ]);
 
-  return toAccountViewer(db, { account, covers, hasOwnPlus: own !== null, subject });
+  return toAccountViewer(database, { account, covers, hasOwnPlus: own !== null, subject });
 }
 
 /** Uses a fresh subscription check; callers cannot select the viewer. */
@@ -96,7 +100,7 @@ export async function getEntitlementViewer(
   }
 
   await io();
-  return findAccountViewer(prisma, { account, subject });
+  return findAccountViewer(db, { account, subject });
 }
 
 /** Internal fresh check for a learner ID from a session or the learner's own write. */
@@ -105,8 +109,12 @@ export async function getEntitlementViewerFor(
   tx?: TransactionClient,
   subject?: ClaimSubject,
 ): Promise<EntitlementViewer | null> {
-  const db = tx ?? prisma;
-  const user = await db.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } });
+  const database = tx ?? db;
+
+  const user = await database.query.users.findFirst({
+    columns: { isAnonymous: true },
+    where: { id: userId },
+  });
 
   if (!user) {
     return null;
@@ -114,7 +122,7 @@ export async function getEntitlementViewerFor(
 
   return user.isAnonymous
     ? { isGuest: true, tier: "guest", userId }
-    : findAccountViewer(db, { account: { userId }, subject });
+    : findAccountViewer(database, { account: { userId }, subject });
 }
 
 /**
@@ -142,7 +150,7 @@ export async function readEntitlementViewer(goalId?: string): Promise<Entitlemen
     organizationId ? readSponsor({ organizationId, userId }) : null,
   ]);
 
-  const viewer = await toAccountViewer(prisma, {
+  const viewer = await toAccountViewer(db, {
     account,
     covers,
     hasOwnPlus: subscription !== null,

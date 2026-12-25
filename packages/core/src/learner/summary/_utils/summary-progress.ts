@@ -91,9 +91,7 @@ export function getNextChangeAt({
     sessionExpiresAt,
     ...deadlineMidnights,
     ...getSubscriptionChanges(subscription),
-  ]
-    .filter((date): date is Date => date !== null)
-    .map((date) => date.getTime());
+  ].map((date) => date.getTime());
 
   return Math.min(...[...times, ...companyReturns].filter((time) => time > now.getTime()));
 }

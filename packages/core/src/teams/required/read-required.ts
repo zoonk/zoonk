@@ -110,14 +110,14 @@ export const readRequired = defineTeamsRead({
   run: async ({ actor, db, now }, { trainingId }) => {
     const [company, training, ours] = await Promise.all([
       readPlacedCompany(db),
-      db.teamsTraining.findFirst({
-        include: {
-          assignments: { select: { everyMonths: true }, where: { stoppedAt: null } },
-          editions: { select: { id: true } },
-          points: { select: { key: true }, where: { state: "open" } },
+      db.query.teamsTrainings.findFirst({
+        with: {
+          assignments: { columns: { everyMonths: true }, where: { stoppedAt: { isNull: true } } },
+          editions: { columns: { id: true } },
+          points: { columns: { key: true }, where: { state: "open" } },
           policy: true,
         },
-        where: { id: trainingId, state: { not: "retired" } },
+        where: { id: trainingId, state: { ne: "retired" } },
       }),
       findOurTrainings(),
     ]);

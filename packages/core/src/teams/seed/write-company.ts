@@ -1,5 +1,13 @@
 import "server-only";
-import { type TeamsAssignment, type TeamsCompany, type TeamsPerson, prisma } from "@zoonk/db";
+import {
+  db,
+  eq,
+  foundRow,
+  tables,
+  type TeamsAssignment,
+  type TeamsCompany,
+  type TeamsPerson,
+} from "@zoonk/db";
 import {
   type SeedTeamsCourse,
   type SeededTeamsCourse,
@@ -59,7 +67,7 @@ export class CompanyWriter {
     this.#plan = { country, pays };
     this.#timeZone = timeZone;
     this.organizationId = organizationId;
-    this.db = systemDb(prisma, organizationId);
+    this.db = systemDb(db, organizationId);
     this.#now = now;
   }
 
@@ -82,9 +90,10 @@ export class CompanyWriter {
   }
 
   async addPeople(people: readonly SeededPerson[], groupNames: readonly string[]): Promise<void> {
-    const groups = await this.db.teamsGroup.createManyAndReturn({
-      data: groupNames.map((name) => ({ name })),
-    });
+    const groups = await this.db
+      .insert(tables.teamsGroups)
+      .values(groupNames.map((name) => ({ name })))
+      .returning();
 
     await people.reduce<Promise<void>>(async (earlier, seeded) => {
       await earlier;
@@ -98,7 +107,7 @@ export class CompanyWriter {
   ): Promise<void> {
     const groupId = group && groupIds.get(group);
 
-    const user = await prisma.user.upsert({
+    const user = await db.user.upsert({
       create: { email, emailVerified: true, name, username: email.split("@")[0] },
       update: {},
       where: { email },
@@ -106,26 +115,29 @@ export class CompanyWriter {
 
     const joined = this.day(firstDay);
 
-    const person = await this.db.teamsPerson.create({
-      data: {
-        ...attrs,
-        approvedAt: this.at(Math.max(firstDay, 0)),
-        email,
-        firstDay: joined,
-        name,
-        userId: user.id,
-      },
-    });
+    const person = foundRow(
+      await this.db
+        .insert(tables.teamsPeople)
+        .values({
+          ...attrs,
+          approvedAt: this.at(Math.max(firstDay, 0)),
+          email,
+          firstDay: joined,
+          name,
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     this.#people.set(name, person);
 
     if (groupId) {
-      await this.db.teamsGroupPerson.create({
-        data: { groupId, joinedOn: joined, leads, personId: person.id },
-      });
+      await this.db
+        .insert(tables.teamsGroupPeople)
+        .values({ groupId, joinedOn: joined, leads, personId: person.id });
     }
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       openStay(tx, {
         now: this.at(Math.max(firstDay, 0)),
         organizationId: this.organizationId,
@@ -141,50 +153,50 @@ export class CompanyWriter {
       ...training
     }: { isDraft?: boolean; isOpen?: boolean; keeper: string; mark?: number; situationId?: string },
   ): Promise<SeededTeamsCourse & { mark?: number; trainingId: string }> {
-    const written = await writeSeedTeamsCourse(prisma, {
-      course,
-      organizationId: this.organizationId,
-    });
+    const written = await writeSeedTeamsCourse(db, { course, organizationId: this.organizationId });
 
     const { keeper, ...attrs } = training;
     const test = training.mark === undefined ? undefined : written.lessons.at(-1);
 
     if (test) {
-      await prisma.lesson.update({
-        data: {
+      await db
+        .update(tables.lessons)
+        .set({
           identityKey: getCourseTestKey({
             id: written.courseId,
             organizationId: this.organizationId,
           }),
-        },
-        where: { id: test.id },
-      });
+        })
+        .where(eq(tables.lessons.id, test.id));
 
-      await prisma.step.updateMany({
-        data: { createdAt: new Date() },
-        where: { lessonId: test.id },
-      });
+      await db
+        .update(tables.steps)
+        .set({ createdAt: new Date() })
+        .where(eq(tables.steps.lessonId, test.id));
     }
 
-    const { id: trainingId } = await this.db.teamsTraining.create({
-      data: {
-        ...attrs,
-        askKeeperOn: isDraft ? null : this.day(-120),
-        keeperId: this.person(keeper).id,
-        state: isDraft ? "draft" : "ready",
-        title: written.title,
-      },
-    });
+    const { id: trainingId } = foundRow(
+      await this.db
+        .insert(tables.teamsTrainings)
+        .values({
+          ...attrs,
+          askKeeperOn: isDraft ? null : this.day(-120),
+          keeperId: this.person(keeper).id,
+          state: isDraft ? "draft" : "ready",
+          title: written.title,
+        })
+        .returning(),
+    );
 
-    await this.db.teamsEdition.create({
-      data: {
+    await this.db
+      .insert(tables.teamsEditions)
+      .values({
         courseId: written.courseId,
         language: written.language,
         readLessonIds: isDraft ? [] : written.lessons.map(({ id }) => id),
         readyAt: isDraft ? null : this.at(100),
         trainingId,
-      },
-    });
+      });
 
     return { ...written, mark: training.mark, trainingId };
   }
@@ -204,28 +216,33 @@ export class CompanyWriter {
       group?: string;
       to?: string;
     }): Promise<string> {
-    const assignment = await this.db.teamsAssignment.create({
-      data: {
-        ...attrs,
-        createdAt: this.at(ago),
-        dueOn: due === undefined ? null : this.day(due),
-        forEveryone: !group && !to,
-        givenById: this.person(by).id,
-      },
-    });
+    const assignment = foundRow(
+      await this.db
+        .insert(tables.teamsAssignments)
+        .values({
+          ...attrs,
+          createdAt: this.at(ago),
+          dueOn: due === undefined ? null : this.day(due),
+          forEveryone: !group && !to,
+          givenById: this.person(by).id,
+        })
+        .returning(),
+    );
 
-    const [team] = group ? await this.db.teamsGroup.findMany({ where: { name: group } }) : [];
+    const [team] = group
+      ? await this.db.query.teamsGroups.findMany({ where: { name: group } })
+      : [];
     const target = team ? { groupId: team.id } : to && { personId: this.person(to).id };
 
     if (target) {
-      await this.db.teamsAssignmentTarget.create({
-        data: { assignmentId: assignment.id, ...target },
-      });
+      await this.db
+        .insert(tables.teamsAssignmentTargets)
+        .values({ assignmentId: assignment.id, ...target });
     }
 
     const personIds = await findReachedPeople(this.db, assignment.id);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       giveMissing(tx, { now: this.at(ago), organizationId: this.organizationId, personIds }),
     );
 
@@ -247,7 +264,7 @@ export class CompanyWriter {
     title: string;
     to: { ago: DaysAgo; name: string };
   }): Promise<void> {
-    const team = await this.db.teamsGroup.findFirstOrThrow({ where: { name: group } });
+    const team = foundRow(await this.db.query.teamsGroups.findFirst({ where: { name: group } }));
     const path = await savePath(this.db, { things, title });
 
     const giving = {
@@ -268,7 +285,7 @@ export class CompanyWriter {
 
     await saveRows(this.db, { path, rows });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       giveMissing(tx, {
         now: this.at(to.ago),
         organizationId: this.organizationId,
@@ -288,17 +305,21 @@ export class CompanyWriter {
     facts: WorkFacts;
     words: string;
   }): Promise<void> {
-    const work = await this.db.teamsWork.findFirstOrThrow({
-      where: { assignment: { words }, doneOn: null, personId: this.person(by).id },
-    });
+    const work = foundRow(
+      await this.db.query.teamsWorks.findFirst({
+        where: { assignment: { words }, doneOn: { isNull: true }, personId: this.person(by).id },
+      }),
+    );
 
     await this.#finish({ facts, now: this.at(ago), workId: work.id });
   }
 
   async #findWork(name: string, assignmentId: string): Promise<string> {
-    const work = await this.db.teamsWork.findFirstOrThrow({
-      where: { assignmentId, doneOn: null, personId: this.person(name).id },
-    });
+    const work = foundRow(
+      await this.db.query.teamsWorks.findFirst({
+        where: { assignmentId, doneOn: { isNull: true }, personId: this.person(name).id },
+      }),
+    );
 
     return work.id;
   }
@@ -322,7 +343,7 @@ export class CompanyWriter {
     const { userId } = this.person(name);
     const now = this.at(ago);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       startWork(tx, {
         language: course.language,
         now,
@@ -336,31 +357,35 @@ export class CompanyWriter {
       course.lessons.map(({ id }) => this.#keepLesson({ id, language: course.language })),
     );
 
-    await this.db.teamsOwnPart.createMany({
-      data: course.lessons.map(({ id: lessonId, minutes }, position) => ({
-        doneAt: position < lessons ? now : null,
-        isCheck: course.mark !== undefined && position === course.lessons.length - 1,
-        language: course.language,
-        lastSeenAt: position <= lessons ? now : null,
-        lessonId,
-        lessonVersion: 1,
-        position,
-        seconds: position < lessons ? minutes * 60 : 0,
-        textHash: position < lessons ? textHashes[position] : null,
-        trainingId: course.trainingId,
-        userId: userId ?? "",
-        workId,
-      })),
-    });
+    await this.db
+      .insert(tables.teamsOwnParts)
+      .values(
+        course.lessons.map(({ id: lessonId, minutes }, position) => ({
+          doneAt: position < lessons ? now : null,
+          isCheck: course.mark !== undefined && position === course.lessons.length - 1,
+          language: course.language,
+          lastSeenAt: position <= lessons ? now : null,
+          lessonId,
+          lessonVersion: 1,
+          position,
+          seconds: position < lessons ? minutes * 60 : 0,
+          textHash: position < lessons ? textHashes[position] : null,
+          trainingId: course.trainingId,
+          userId: userId ?? "",
+          workId,
+        })),
+      );
 
     await this.#finish({ facts, now, workId });
   }
 
   async #keepLesson({ id, language }: { id: string; language: string }): Promise<string> {
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { steps: { orderBy: { position: "asc" }, where: { retiredAt: null } } },
-      where: { id },
-    });
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        with: { steps: { orderBy: { position: "asc" }, where: { retiredAt: { isNull: true } } } },
+        where: { id },
+      }),
+    );
 
     return keepText(this.db, {
       kind: "lesson",
@@ -382,7 +407,7 @@ export class CompanyWriter {
     const workId = await this.#findWork(by, assignmentId);
     const { organizationId } = this;
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       startWork(tx, {
         language: null,
         now: this.at(ago),
@@ -406,7 +431,7 @@ export class CompanyWriter {
   async bringUpToDate(): Promise<void> {
     const personIds = [...this.#people.values()].map(({ id }) => id);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       giveMissing(tx, { now: this.#now, organizationId: this.organizationId, personIds }),
     );
   }
@@ -430,7 +455,7 @@ export class CompanyWriter {
   }
 
   async #finish(finish: { facts?: WorkFacts; now: Date; workId: string }): Promise<void> {
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       finishWork(tx, { ...finish, organizationId: this.organizationId }),
     );
   }
@@ -442,13 +467,13 @@ export async function writeCompany(
 ): Promise<CompanyWriter | null> {
   const slug = `teams-seed-${company.address}`;
 
-  if (await prisma.organization.findUnique({ where: { slug } })) {
+  if (await db.query.organizations.findFirst({ where: { slug } })) {
     return null;
   }
 
-  const { id: organizationId } = await prisma.organization.create({
-    data: { kind: "teams", name, slug },
-  });
+  const { id: organizationId } = foundRow(
+    await db.insert(tables.organizations).values({ kind: "teams", name, slug }).returning(),
+  );
 
   const writer = new CompanyWriter({
     country: company.country,
@@ -460,16 +485,16 @@ export async function writeCompany(
 
   await writer.db.teamsCompany.create({ data: company });
 
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
       periodStart: writer.day(Math.max(...people.map(({ firstDay }) => firstDay))),
       plan: "teams",
       provider: pays === "card" ? "stripe" : "zoonk",
       referenceId: organizationId,
       status: "active",
-    },
-  });
+    });
 
   await writer.addPeople(people, groups);
 

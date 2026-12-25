@@ -1,5 +1,5 @@
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -43,7 +43,7 @@ async function repairAll(apply: boolean) {
 }
 
 async function savedGraph(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   return parsePlanGraph(plan.graph);
 }
 
@@ -71,31 +71,34 @@ async function stretchedPlan() {
 
   const runId = crypto.randomUUID();
 
-  const kept = await prisma.languageSkillGraph.create({
-    data: {
-      generatedAt: new Date(),
-      graph: library.graph,
-      model: "test",
-      promptKey: crypto.randomUUID(),
-      promptVersion: "test",
-      runId,
-    },
-  });
+  const kept = foundRow(
+    await db
+      .insert(tables.languageSkillGraphs)
+      .values({
+        generatedAt: new Date(),
+        graph: library.graph,
+        model: "test",
+        promptKey: crypto.randomUUID(),
+        promptVersion: "test",
+        runId,
+      })
+      .returning(),
+  );
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const saved = await savedGraph(plan.id);
 
-  await prisma.plan.update({
-    data: {
+  await db
+    .update(tables.plans)
+    .set({
       graph: {
         ...saved,
         skills: saved.skills.map((skill, index) => ({ ...skill, lessons: [646, 779][index] })),
       },
       runId,
-    },
-    where: { id: plan.id },
-  });
+    })
+    .where(eq(tables.plans.id, plan.id));
 
   await refreshGoalPath({ goalId: goal.id });
 
@@ -103,7 +106,7 @@ async function stretchedPlan() {
 }
 
 async function plannedLessons(planId: string) {
-  const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId } });
+  const items = await db.query.planItems.findMany({ where: { kind: "lesson", planId } });
   return items.reduce((sum, item) => sum + (item.lessons ?? 1), 0);
 }
 
@@ -151,12 +154,12 @@ describe(repairLanguagePlanSizes, () => {
 
     const saved = await savedGraph(plan.id);
 
-    await prisma.plan.update({
-      data: {
+    await db
+      .update(tables.plans)
+      .set({
         graph: { ...saved, skills: saved.skills.map((skill) => ({ ...skill, lessons: 10 })) },
-      },
-      where: { id: plan.id },
-    });
+      })
+      .where(eq(tables.plans.id, plan.id));
 
     await expect(plannedLessons(plan.id)).resolves.toBe(14);
 
@@ -172,10 +175,10 @@ describe(repairLanguagePlanSizes, () => {
   it("sizes a plan whose skill graph another goal's run replaced from the graph staff name", async () => {
     const { graphId, plan } = await stretchedPlan();
 
-    await prisma.languageSkillGraph.update({
-      data: { runId: crypto.randomUUID() },
-      where: { id: graphId },
-    });
+    await db
+      .update(tables.languageSkillGraphs)
+      .set({ runId: crypto.randomUUID() })
+      .where(eq(tables.languageSkillGraphs.id, graphId));
 
     await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
 
@@ -183,16 +186,19 @@ describe(repairLanguagePlanSizes, () => {
 
     expect(preview.unverified).toContain(plan.id);
 
-    const unrelated = await prisma.languageSkillGraph.create({
-      data: {
-        generatedAt: new Date(),
-        graph: { skills: [] },
-        model: "test",
-        promptKey: crypto.randomUUID(),
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      },
-    });
+    const unrelated = foundRow(
+      await db
+        .insert(tables.languageSkillGraphs)
+        .values({
+          generatedAt: new Date(),
+          graph: { skills: [] },
+          model: "test",
+          promptKey: crypto.randomUUID(),
+          promptVersion: "test",
+          runId: crypto.randomUUID(),
+        })
+        .returning(),
+    );
 
     const mismatched = await repairLanguagePlanSizes({
       apply: true,

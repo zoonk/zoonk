@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { addMonths } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -50,19 +51,19 @@ export const approveTraining = defineTeamsChange({
       return refuse(problem);
     }
 
-    await db.teamsEdition.updateMany({
-      data: { readyAt: edition.readyAt ?? now },
-      where: { id: edition.id },
-    });
+    await db
+      .update(tables.teamsEditions)
+      .set({ readyAt: edition.readyAt ?? now })
+      .where(eq(tables.teamsEditions.id, edition.id));
 
-    await db.teamsTraining.updateMany({
-      data: {
+    await db
+      .update(tables.teamsTrainings)
+      .set({
         askKeeperOn: askKeeperOn ?? getKeeperDay(now),
         keeperId: keeperId ?? actor.personId,
         state: "ready",
-      },
-      where: { id: trainingId },
-    });
+      })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     return {
       aboutId: trainingId,
@@ -119,10 +120,10 @@ export const markLessonRead = defineTeamsChange({
     const { course, edition } = place;
     const read = new Set([...edition.readLessonIds, lessonId]);
 
-    await db.teamsEdition.updateMany({
-      data: { readLessonIds: [...read] },
-      where: { id: edition.id },
-    });
+    await db
+      .update(tables.teamsEditions)
+      .set({ readLessonIds: [...read] })
+      .where(eq(tables.teamsEditions.id, edition.id));
 
     const unread = course?.lessons.filter(({ id }) => !read.has(id)).length ?? 0;
 
@@ -154,7 +155,10 @@ export const changeTraining = defineTeamsChange({
       return notThere();
     }
 
-    await db.teamsTraining.updateMany({ data: change, where: { id: trainingId } });
+    await db
+      .update(tables.teamsTrainings)
+      .set(change)
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     return {
       aboutId: trainingId,

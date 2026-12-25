@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -18,10 +19,8 @@ export const listGroups = defineTeamsRead({
   ),
   reach: "people",
   run: async ({ db }) => {
-    const groups = await db.teamsGroup.findMany({
-      include: {
-        people: { include: { person: { select: { id: true, leftOn: true, name: true } } } },
-      },
+    const groups = await db.query.teamsGroups.findMany({
+      with: { people: { with: { person: { columns: { id: true, leftOn: true, name: true } } } } },
     });
 
     return groups.toSorted(byName).map(({ id, name, people }) => {
@@ -48,10 +47,11 @@ export const makeGroup = defineTeamsChange({
   output: groupSchema,
   reach: "company",
   run: async ({ db }, { name }) => {
-    const [made] = await db.teamsGroup.createManyAndReturn({
-      data: [{ name }],
-      skipDuplicates: true,
-    });
+    const [made] = await db
+      .insert(tables.teamsGroups)
+      .values([{ name }])
+      .onConflictDoNothing()
+      .returning();
 
     if (!made) {
       return refuse("nameTaken");
@@ -70,8 +70,8 @@ export const renameGroup = defineTeamsChange({
   reach: "company",
   run: async ({ db }, { groupId, name }) => {
     const [group, taken] = await Promise.all([
-      db.teamsGroup.findFirst({ where: { id: groupId } }),
-      db.teamsGroup.findFirst({ where: { id: { not: groupId }, name } }),
+      db.query.teamsGroups.findFirst({ where: { id: groupId } }),
+      db.query.teamsGroups.findFirst({ where: { id: { ne: groupId }, name } }),
     ]);
 
     if (!group) {
@@ -82,7 +82,7 @@ export const renameGroup = defineTeamsChange({
       return refuse("nameTaken");
     }
 
-    await db.teamsGroup.updateMany({ data: { name }, where: { id: groupId } });
+    await db.update(tables.teamsGroups).set({ name }).where(eq(tables.teamsGroups.id, groupId));
 
     return {
       aboutId: groupId,

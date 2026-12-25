@@ -1,7 +1,7 @@
 import { waitForSleep } from "@workflow/vitest";
 import { speechModels } from "@zoonk/ai/tasks/audio/speech-models";
 import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare-listening-part";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
   listeningContent,
@@ -75,9 +75,9 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
 
     await expect(failed.returnValue).resolves.toStrictEqual({ status: "prepared", voiced: 0 });
 
-    await expect(prisma.itemSet.findUniqueOrThrow({ where: { id: setId } })).resolves.toMatchObject(
-      { mediaAssetId: null },
-    );
+    await expect(
+      db.query.itemSets.findFirst({ where: { id: setId } }).then(foundRow),
+    ).resolves.toMatchObject({ mediaAssetId: null });
 
     const calls = vi.mocked(generateSpeech).mock.calls.map(([input]) => input);
 
@@ -115,7 +115,9 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
     );
 
     await expect(
-      prisma.itemSet.findUniqueOrThrow({ include: { mediaAsset: true }, where: { id: setId } }),
+      db.query.itemSets
+        .findFirst({ where: { id: setId }, with: { mediaAsset: true } })
+        .then(foundRow),
     ).resolves.toMatchObject({ mediaAsset: { durationMs: 2200, mimeType: "audio/mpeg" } });
   });
 
@@ -149,7 +151,9 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
 
     expect(generateSpeech).toHaveBeenCalledTimes(content.script.turns.length);
 
-    const sets = await prisma.itemSet.findMany({ where: { id: { in: [one.setId, two.setId] } } });
+    const sets = await db.query.itemSets.findMany({
+      where: { id: { in: [one.setId, two.setId] } },
+    });
 
     expect(sets.map(({ mediaAssetId }) => mediaAssetId)).toStrictEqual([
       expect.any(String),

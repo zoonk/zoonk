@@ -62,7 +62,7 @@ jobs:
           # The 549 packages this needs download faster than the full store's cache restores.
           cache: false
           install: false
-      - name: Install the deploy scripts and Prisma
+      - name: Install the deploy scripts and database tools
         run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db
       - name: Require successful CI for the commit
         run: pnpm deploy:require-ci

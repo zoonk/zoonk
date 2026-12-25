@@ -8,7 +8,7 @@ import { writeAcademyLessons } from "@zoonk/ai/tasks/brands/write-academy-lesson
 import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
 import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
 import { type CurriculumScope, getScopeModel } from "../../library/curriculum/curriculum-scope";
 import {
@@ -38,10 +38,14 @@ async function listCultureLessons({ asked }: { asked: Asked }) {
   const culture = await readAnswerCourse({ id: organizationId, kind: "culture", language });
 
   return culture?.status === "completed"
-    ? prisma.chapterLesson.findMany({
+    ? db.query.chapterLessons.findMany({
+        columns: { lessonId: true },
         orderBy: { position: "asc" },
-        select: { lesson: { select: { title: true } }, lessonId: true },
-        where: { chapter: { homeCourse: { archivedAt: null } }, chapterId: culture.chapterId },
+        where: {
+          chapter: { homeCourse: { archivedAt: { isNull: true } } },
+          chapterId: culture.chapterId,
+        },
+        with: { lesson: { columns: { title: true } } },
       })
     : [];
 }
@@ -89,14 +93,13 @@ async function loadAnswerPrompt({
   const reading = asked.teamId ? await findAnsweringCompany(courseId) : null;
 
   const [organization, customersKnow, products] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: { name: true },
-      where: { id: asked.organizationId },
-    }),
+    db.query.organizations
+      .findFirst({ columns: { name: true }, where: { id: asked.organizationId } })
+      .then(foundRow),
     loadCustomersKnow(productIds),
-    prisma.product.findMany({
-      select: { id: true, name: true },
-      where: { archivedAt: null, id: { in: productIds } },
+    db.query.products.findMany({
+      columns: { id: true, name: true },
+      where: { archivedAt: { isNull: true }, id: { in: [...productIds] } },
     }),
   ]);
 
@@ -208,9 +211,9 @@ async function writeFor({
   }
 
   if (target.kind === "academy") {
-    const { line, plan } = await prisma.academyCourse.findUniqueOrThrow({
-      where: { courseId: target.id },
-    });
+    const { line, plan } = foundRow(
+      await db.query.academyCourses.findFirst({ where: { courseId: target.id } }),
+    );
 
     const written = await writeAcademyLessons({
       ...options,

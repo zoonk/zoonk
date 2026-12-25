@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -15,8 +16,9 @@ const THE_DAY_AFTER = new Date("2026-06-13T12:00:00Z");
 function giveCertificate(world: TeamsWorld, title: string, attrs: { keepUntil?: Date } = {}) {
   const { db, people, refunds } = world;
 
-  return db.teamsProof.create({
-    data: {
+  return db
+    .insert(tables.teamsProofs)
+    .values({
       ...attrs,
       code: crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase(),
       doneOn: new Date("2026-05-20"),
@@ -25,8 +27,9 @@ function giveCertificate(world: TeamsWorld, title: string, attrs: { keepUntil?: 
       source: "here",
       title,
       trainingId: refunds.trainingId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 describe("somebody who leaves", () => {

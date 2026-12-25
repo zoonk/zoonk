@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../auth/subscription";
 import { type ClaimSubject } from "../entitlements/_utils/find-sponsor";
 import { findCovers } from "../teams/cover/find-covers";
@@ -16,20 +16,20 @@ type Asked = { now: Date; subject?: ClaimSubject; userId: string };
  * each time, so it ends the moment they leave. `userId` comes from a session or from a row's owner.
  */
 export async function findPlus({
-  db = prisma,
+  db: database = db,
   now,
   subject,
   userId,
 }: Asked & { db?: TransactionClient }): Promise<Plus | null> {
   const [own, covers] = await Promise.all([
-    findActiveSubscriptionForUser({ client: db, now, userId }),
-    findCovers(db, { now, userId }),
+    findActiveSubscriptionForUser({ client: database, now, userId }),
+    findCovers(database, { now, userId }),
   ]);
 
   if (own) {
     return { kind: "own" };
   }
 
-  const cover = await pickCover(db, { covers, subject, userId });
+  const cover = await pickCover(database, { covers, subject, userId });
   return cover && { kind: "company", organizationId: cover.organizationId };
 }

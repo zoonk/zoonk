@@ -49,8 +49,8 @@ export async function readOften(
     return everyMonths ?? null;
   }
 
-  const training = await db.teamsTraining.findFirst({
-    select: { cardId: true },
+  const training = await db.query.teamsTrainings.findFirst({
+    columns: { cardId: true },
     where: { id: what.trainingId },
   });
 

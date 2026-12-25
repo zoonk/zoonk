@@ -1,4 +1,4 @@
-import { type Goal, type User, prisma } from "@zoonk/db";
+import { db, eq, foundRow, type Goal, tables, type User } from "@zoonk/db";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,7 +38,7 @@ type Asked = Learner & { goal: Goal };
 /** Every place that opens or locks something by Plus, for a goal of any kind. */
 const PLACES: Record<string, (asked: Asked) => Promise<boolean>> = {
   "a call about to connect": async ({ goal, user }) => {
-    const viewer = await prisma.$transaction((transaction) =>
+    const viewer = await db.transaction((transaction) =>
       refreshLiveCallViewer({
         isGuest: false,
         subject: { goalId: goal.id },
@@ -60,11 +60,13 @@ const PLACES: Record<string, (asked: Asked) => Promise<boolean>> = {
   "the plan written ahead": async ({ goal, user }) =>
     (await getLearnerTier({ goalId: goal.id, userId: user.id })) === "plus",
   "the summary the apps read": async ({ goal, user }) => {
-    await prisma.userLearningProfile.upsert({
-      create: { activeGoalId: goal.id, userId: user.id },
-      update: { activeGoalId: goal.id },
-      where: { userId: user.id },
-    });
+    await db
+      .insert(tables.userLearningProfiles)
+      .values({ activeGoalId: goal.id, userId: user.id })
+      .onConflictDoUpdate({
+        set: { activeGoalId: goal.id },
+        target: tables.userLearningProfiles.userId,
+      });
 
     const summary = await getLearnerSummary();
     return summary?.tier === "plus";
@@ -111,10 +113,10 @@ const LANGUAGE_PLACES: Record<string, (learner: Learner) => Promise<boolean>> = 
   "a long call": async ({ spanish, user }) => {
     const call = await anotherLiveConversation({ minutes: 10, userId: user.id });
 
-    await prisma.languageConversation.update({
-      data: { goalId: spanish.id, targetLanguage: "es" },
-      where: { id: call.id },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ goalId: spanish.id, targetLanguage: "es" })
+      .where(eq(tables.languageConversations.id, call.id));
 
     const result = await getLanguageConversation(call.id);
     return result.status === "ready" && !result.conversation.locked;
@@ -127,16 +129,18 @@ async function makeLearner(): Promise<Learner> {
   const { goal: exam, user } = await scheduledMockSetup();
   const spanish = await goalFixture({ kind: "language", targetLanguage: "es", userId: user.id });
   await planFixture({ goalId: spanish.id });
-  await prisma.subscription.deleteMany({ where: { referenceId: user.id } });
+  await db.delete(tables.subscriptions).where(eq(tables.subscriptions.referenceId, user.id));
 
   mockAccountSession({ user });
   return { exam, spanish, user };
 }
 
 function subscribe(userId: string) {
-  return prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-  });
+  return db
+    .insert(tables.subscriptions)
+    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
+    .returning()
+    .then(foundRow);
 }
 
 async function readPlaces(learner: Learner) {
@@ -189,9 +193,9 @@ async function earnTwo({ user }: Learner) {
 }
 
 async function listShown({ user }: Learner) {
-  const rows = await prisma.certificate.findMany({
+  const rows = await db.query.certificates.findMany({
     orderBy: { title: "asc" },
-    where: { issuedAt: { not: null }, userId: user.id },
+    where: { issuedAt: { isNotNull: true }, userId: user.id },
   });
 
   return rows.map(({ title }) => title);
@@ -245,22 +249,22 @@ describe("who has Plus, in every place that asks", () => {
     const learner = await makeLearner();
     const { subscription } = await coveredLearner({ user: learner.user });
 
-    await prisma.subscription.update({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: new Date(), status: "canceled" })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await expect(readPlaces(learner)).resolves.toStrictEqual(everywhere(() => false));
   });
 
   it("not whoever left a minute ago", async () => {
     const learner = await makeLearner();
-    const { db, organizationId, personId } = await coveredLearner({ user: learner.user });
+    const { db: client, organizationId, personId } = await coveredLearner({ user: learner.user });
     await coveredLearner({ ownCourses: "nobody", user: learner.user });
 
-    await addOwner({ db });
+    await addOwner({ db: client });
 
-    await prisma.$transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
+    await db.transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
 
     await expect(readPlaces(learner)).resolves.toStrictEqual(everywhere(() => false));
   });
@@ -284,12 +288,16 @@ describe("who has Plus, in every place that asks", () => {
       coveredLearner({ user: covered.user }),
       coveredLearner({ language: "es", ownCourses: "nobody", user: spanish.user }),
       coveredLearner({ user: own.user }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: own.user.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: own.user.id, status: "active" })
+        .returning()
+        .then(foundRow),
     ]);
 
-    const { name } = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } });
+    const { name } = foundRow(
+      await db.query.organizations.findFirst({ where: { id: organizationId } }),
+    );
 
     mockAccountSession({ user: covered.user });
 
@@ -331,7 +339,7 @@ describe("who has Plus, in every place that asks", () => {
 
     await Promise.all([earnTwo(anything), earnTwo(spanish)]);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       issueCertificates(tx, { now: new Date(), userId: anything.user.id }),
     );
 
@@ -340,10 +348,10 @@ describe("who has Plus, in every place that asks", () => {
     await expect(listShown(anything)).resolves.toStrictEqual(["Excel", "Spanish"]);
     await expect(listShown(spanish)).resolves.toStrictEqual(["Spanish"]);
 
-    await prisma.subscription.update({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { id: company.subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: new Date(), status: "canceled" })
+      .where(eq(tables.subscriptions.id, company.subscription.id));
 
     await issueCoveredCertificates(anything.user.id);
 

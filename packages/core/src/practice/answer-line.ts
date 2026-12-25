@@ -1,8 +1,9 @@
-import "server-only";
 import {
   cleanPracticeLine,
   streamPracticeLine,
 } from "@zoonk/ai/tasks/practice/write-practice-line";
+import "server-only";
+import { eq, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -39,12 +40,12 @@ const claimPracticeAnswer = defineOwnChange({
       return refuse(COMING);
     }
 
-    await db.practiceRun.updateMany({
-      data: {
+    await db
+      .update(tables.practiceRuns)
+      .set({
         result: runResultSchema.parse({ ...result, answering: { at: claimedAt, requestId } }),
-      },
-      where: { id: runId },
-    });
+      })
+      .where(eq(tables.practiceRuns.id, runId));
 
     return { claimedAt, words: null };
   },
@@ -59,10 +60,10 @@ const releasePracticeAnswer = defineOwnChange({
 
     // An old claim that somebody else took since is theirs.
     if (result.answering?.at === claimedAt) {
-      await db.practiceRun.updateMany({
-        data: { result: runResultSchema.parse({ ...result, answering: null }) },
-        where: { id: runId },
-      });
+      await db
+        .update(tables.practiceRuns)
+        .set({ result: runResultSchema.parse({ ...result, answering: null }) })
+        .where(eq(tables.practiceRuns.id, runId));
     }
 
     return { runId };
@@ -83,9 +84,9 @@ const savePracticeAnswer = defineOwnChange({
       return { words: answered?.words ?? "" };
     }
 
-    await db.practiceLine.create({
-      data: { mood: run.mood, position: line.position + 1, runId, side: "other", words },
-    });
+    await db
+      .insert(tables.practiceLines)
+      .values({ mood: run.mood, position: line.position + 1, runId, side: "other", words });
 
     return { words };
   },

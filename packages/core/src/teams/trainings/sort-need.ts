@@ -1,6 +1,6 @@
 import "server-only";
 import { type SortedNeed, sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
@@ -32,7 +32,7 @@ export type Sorted = {
 };
 
 async function listLaws(organizationId: string) {
-  const company = await readPlacedCompany(systemDb(prisma, organizationId));
+  const company = await readPlacedCompany(systemDb(db, organizationId));
   const [main = DEFAULT_LOCALE] = company.languages;
   const language = isValidLocale(main) ? main : DEFAULT_LOCALE;
   const written = await findOurTrainings();
@@ -50,8 +50,8 @@ async function listLaws(organizationId: string) {
 
 /** Taken before the work, one press at a time, so many sent at once can't all be the last. */
 function claimSentence({ userId }: TeamsActor): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`;
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`);
     return countOnceToday(tx, { key: `teams-sentences:${userId}`, limit: SENTENCES_A_DAY });
   });
 }
@@ -67,7 +67,7 @@ export async function sortNeed({
   company: string;
   input: z.input<typeof inputSchema>;
 }): Promise<TeamsAnswer<Sorted>> {
-  const organizationId = await findCompanyId(prisma, company);
+  const organizationId = await findCompanyId(db, company);
 
   if (!organizationId) {
     return NOT_FOUND;

@@ -34,7 +34,7 @@ export function canUndoChange({
   );
 }
 
-export const changeGoalSelect = { kind: true, targetLanguage: true } as const;
+export const changeGoalSelect = { columns: { kind: true, targetLanguage: true } } as const;
 
 export function toPlanChangeView({
   change,

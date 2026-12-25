@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { readToday } from "./_utils/read-today";
 import { endStays } from "./stays";
@@ -15,13 +15,13 @@ export async function endLastDays({
   now: Date;
   organizationId: string;
 }): Promise<void> {
-  const db = systemDb(prisma, organizationId);
-  const { today } = await readToday(db, now);
+  const client = systemDb(db, organizationId);
+  const { today } = await readToday(client, now);
 
-  const leaving = await db.teamsPerson.findMany({
+  const leaving = await client.query.teamsPeople.findMany({
+    columns: { id: true, leavesOn: true, role: true },
     orderBy: { id: "asc" },
-    select: { id: true, leavesOn: true, role: true },
-    where: { leavesOn: { lt: today }, leftOn: null },
+    where: { leavesOn: { lt: today }, leftOn: { isNull: true } },
   });
 
   const together = Map.groupBy(leaving, ({ id, leavesOn, role }) =>
@@ -31,7 +31,7 @@ export async function endLastDays({
   await [...together.values()].reduce<Promise<void>>(async (earlier, people) => {
     await earlier;
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       endStays(tx, {
         now,
         organizationId,

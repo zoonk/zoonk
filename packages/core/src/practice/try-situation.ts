@@ -26,7 +26,9 @@ const openTry = defineOwnChange({
   run: async ({ actor, db, now, tx }, { channel, isHard, language, page, situationId }) => {
     const countTries = async () => {
       const [own, unspoken] = await Promise.all([
-        db.practiceRun.findMany({ where: { copiedFromId: null, situationId: null } }),
+        db.query.practiceRuns.findMany({
+          where: { copiedFromId: { isNull: true }, situationId: { isNull: true } },
+        }),
         findUnspoken({ db, tx }, { situationId: null }),
       ]);
 

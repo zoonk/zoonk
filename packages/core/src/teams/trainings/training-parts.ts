@@ -1,4 +1,4 @@
-import { type GenerationStatus, type TransactionClient, prisma } from "@zoonk/db";
+import { db, type GenerationStatus, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
@@ -86,7 +86,7 @@ type OfEdition = { courseId: string; organizationId: string; readLessonIds: stri
  * language that's still on its way says so in its own row.
  */
 export async function readTest(
-  db: TransactionClient,
+  client: TransactionClient,
   {
     brief,
     editions: [first, ...others],
@@ -101,7 +101,7 @@ export async function readTest(
 ) {
   const [test, ...translated] = await Promise.all(
     [first, ...others].map(({ courseId, organizationId }) =>
-      findCourseTest(db, { courseId, organizationId }),
+      findCourseTest(client, { courseId, organizationId }),
     ),
   );
 
@@ -115,9 +115,9 @@ export async function readTest(
   const { asOf } = brief;
 
   const [states, changedAt, saidAt] = await Promise.all([
-    getLessonGenerationStates(missing ? [missing.id] : [], db),
-    readChangedAt(db, { asOf, lessonIds }),
-    readAsOf(db, { asOf, lessonIds: [id] }),
+    getLessonGenerationStates(missing ? [missing.id] : [], client),
+    readChangedAt(client, { asOf, lessonIds }),
+    readAsOf(client, { asOf, lessonIds: [id] }),
   ]);
 
   const askedAt = saidAt.get(id);
@@ -155,7 +155,7 @@ export async function readPolicy({
   }
 
   const document = policyDocumentId
-    ? await readPolicyDocument(prisma, { documentId: policyDocumentId, organizationId })
+    ? await readPolicyDocument(db, { documentId: policyDocumentId, organizationId })
     : null;
 
   return {

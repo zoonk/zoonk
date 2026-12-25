@@ -20,11 +20,14 @@ export async function findNamed(
   db: PeopleDb,
   { groupIds, personIds }: { groupIds: readonly string[]; personIds: readonly string[] },
 ): Promise<Named[]> {
-  const select = { id: true, name: true };
+  const select = { columns: { id: true, name: true } } as const;
 
   const [groups, people] = await Promise.all([
-    db.teamsGroup.findMany({ select, where: { id: { in: [...groupIds] } } }),
-    db.teamsPerson.findMany({ select, where: { id: { in: [...personIds] }, leftOn: null } }),
+    db.query.teamsGroups.findMany({ ...select, where: { id: { in: [...groupIds] } } }),
+    db.query.teamsPeople.findMany({
+      ...select,
+      where: { id: { in: [...personIds] }, leftOn: { isNull: true } },
+    }),
   ]);
 
   return [...groups.toSorted(byName), ...people.toSorted(byName)];
@@ -51,13 +54,13 @@ export async function readTheirs(
   { actor, db }: { actor: TeamsActor; db: PeopleDb },
   workId: string,
 ) {
-  const work = await db.teamsWork.findFirst({
-    include: {
-      assignment: { select: { forEveryone: true, pathId: true, words: true } },
-      situation: { select: { title: true } },
-      training: { select: { title: true } },
+  const work = await db.query.teamsWorks.findFirst({
+    with: {
+      assignment: { columns: { forEveryone: true, pathId: true, words: true } },
+      situation: { columns: { title: true } },
+      training: { columns: { title: true } },
     },
-    where: { doneOn: null, id: workId },
+    where: { doneOn: { isNull: true }, id: workId },
   });
 
   if (!work) {
@@ -78,11 +81,11 @@ export async function readGiving(
   assignmentId: string,
 ) {
   const [assignment, targets, allTargets] = await Promise.all([
-    db.teamsAssignment.findFirst({
-      include: { situation: { select: { title: true } }, training: { select: { title: true } } },
+    db.query.teamsAssignments.findFirst({
+      with: { situation: { columns: { title: true } }, training: { columns: { title: true } } },
       where: { id: assignmentId },
     }),
-    db.teamsAssignmentTarget.findMany({ where: { assignmentId } }),
+    db.query.teamsAssignmentTargets.findMany({ where: { assignmentId } }),
     countTargets(tx, { assignmentId, organizationId: actor.organizationId }),
   ]);
 

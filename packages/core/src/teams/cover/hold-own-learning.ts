@@ -39,10 +39,10 @@ async function findMonthEnd(
   tx: TransactionClient,
   { now, organizationId }: Pick<OwnLearning, "now" | "organizationId">,
 ): Promise<Date | null> {
-  const period = await tx.brandPeriod.findFirst({
+  const period = await tx.query.brandPeriods.findFirst({
+    columns: { endsAt: true },
     orderBy: { startsAt: "desc" },
-    select: { endsAt: true },
-    where: { closedAt: null, endsAt: { gt: now }, organizationId },
+    where: { closedAt: { isNull: true }, endsAt: { gt: now }, organizationId },
   });
 
   return period?.endsAt ?? null;

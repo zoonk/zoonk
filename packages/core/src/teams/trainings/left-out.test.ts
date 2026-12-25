@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { askAboutCourse } from "@zoonk/ai/tasks/teams/ask-about-course";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { readDocumentPoints } from "@zoonk/ai/tasks/teams/read-document-points";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -92,7 +92,7 @@ async function addDocument(
     visibility: "private",
   });
 
-  const document = await prisma.brandDocument.create({
+  const document = await db.brandDocument.create({
     data: {
       audience: "team",
       organizationId,
@@ -123,15 +123,18 @@ async function ask(
 
 async function writeLessons(world: TeamsWorld, courseId: string) {
   const { organizationId } = world;
-  const chapter = await prisma.chapter.findFirstOrThrow({ where: { homeCourseId: courseId } });
+  const chapter = foundRow(
+    await db.query.chapters.findFirst({ where: { homeCourseId: courseId } }),
+  );
   const taught = RULES.filter((rule) => !REMOVED.includes(rule));
 
   const lessons = await Promise.all(
     [taught.slice(0, 9), taught.slice(9)].map(async (rules, position) => {
       const id = randomUUID();
 
-      await prisma.lesson.create({
-        data: {
+      await db
+        .insert(tables.lessons)
+        .values({
           contentStatus: "completed",
           description: "Wait the right days.",
           estimatedMinutes: 4,
@@ -148,12 +151,11 @@ async function writeLessons(world: TeamsWorld, courseId: string) {
           slug: `part-${position}`,
           title: `Part ${position + 1}`,
           visibility: "private",
-        },
-      });
+        });
 
-      await prisma.chapterLesson.create({
-        data: { chapterId: chapter.id, lessonId: id, position },
-      });
+      await db
+        .insert(tables.chapterLessons)
+        .values({ chapterId: chapter.id, lessonId: id, position });
 
       await libraryStepFixture({
         content: { text: rules.join(" "), title: "Wait" },
@@ -165,7 +167,10 @@ async function writeLessons(world: TeamsWorld, courseId: string) {
     }),
   );
 
-  await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id: courseId } });
+  await db
+    .update(tables.courses)
+    .set({ outlineStatus: "completed" })
+    .where(eq(tables.courses.id, courseId));
   return lessons;
 }
 
@@ -250,7 +255,7 @@ describe("what a course leaves out of its documents", () => {
       status: "refused",
     });
 
-    const giving = () => findGivingProblem(prisma, { organizationId, trainingId });
+    const giving = () => findGivingProblem(db, { organizationId, trainingId });
 
     await expect(giving()).resolves.toBe("notReady");
 
@@ -337,10 +342,12 @@ describe("what a course leaves out of its documents", () => {
     // Its first draft failed, so no lesson says it yet.
     await place();
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { homeChapter: { include: { homeCourse: true } } },
-      where: { id: lessonIds[1] },
-    });
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        with: { homeChapter: { with: { homeCourse: true } } },
+        where: { id: lessonIds[1] },
+      }),
+    );
 
     await expect(readTeamLessonBrief(lesson)).resolves.toContain(open?.words);
   });
@@ -375,7 +382,10 @@ describe("what a course leaves out of its documents", () => {
     };
 
     // As a lesson is left when its draft wasn't good enough to keep.
-    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lessonIds[1] } });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, lessonIds[1]));
 
     await expect(readWriting()).resolves.toStrictEqual(["written", "failed"]);
 
@@ -411,9 +421,10 @@ describe("what a course leaves out of its documents", () => {
     const press = async () => {
       await ask(world, checkCourse, { trainingId });
 
-      return prisma.followUp.count({
-        where: { key: { startsWith: "checkCourse" }, userId: world.people.writer.userId },
-      });
+      return db.$count(
+        tables.followUps,
+        matching.followUps({ key: { like: "checkCourse%" }, userId: world.people.writer.userId }),
+      );
     };
 
     // On a page left open since before somebody looked.
@@ -433,10 +444,10 @@ describe("what a course leaves out of its documents", () => {
     const page = "No model can read this page. ".repeat(20);
 
     const readWithNoModel = async (extractedText: string) => {
-      await prisma.source.updateMany({
-        data: { extractedText },
-        where: { organizationId, title: "Refund policy.pdf" },
-      });
+      await db
+        .update(tables.sources)
+        .set({ extractedText })
+        .where(matching.sources({ organizationId, title: "Refund policy.pdf" }));
 
       const { batches, ...listed } = await listPointBatches(course);
       const unread = batches.flat().filter(({ sourceId }) => sourceId !== null);
@@ -463,10 +474,10 @@ describe("what a course leaves out of its documents", () => {
     await expect(readWithNoModel(`${page}It says one more thing.`)).resolves.toBe(1);
     await expect(listOpen(world, trainingId)).resolves.toHaveLength(4);
 
-    await prisma.subscription.updateMany({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { referenceId: organizationId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: new Date(), status: "canceled" })
+      .where(eq(tables.subscriptions.referenceId, organizationId));
 
     // With nobody to pay for it, it waits for somebody's press.
     await expect(openChangedCourses(changed)).resolves.toStrictEqual([]);
@@ -479,7 +490,7 @@ describe("what a course leaves out of its documents", () => {
     const { documentIds } = await readTrainingBrief(world, trainingId);
 
     const open = (by: string) =>
-      prisma.$transaction((tx) => openWork(tx, { by, courseId, organizationId }));
+      db.transaction((tx) => openWork(tx, { by, courseId, organizationId }));
 
     const look = (by: string) => takeLook({ ...course, by });
 
@@ -540,9 +551,13 @@ describe("what a course leaves out of its documents", () => {
 
     await expect(loadLessonLawsInput(lessonId)).resolves.toBeNull();
 
-    await prisma.chapterSource.deleteMany({
-      where: { chapter: { homeCourse: { organizationId: world.organizationId } } },
-    });
+    await db
+      .delete(tables.chapterSources)
+      .where(
+        matching.chapterSources({
+          chapter: { homeCourse: { organizationId: world.organizationId } },
+        }),
+      );
 
     await expect(loadLessonLawsInput(lessonId)).resolves.toMatchObject({
       prompt: { isPrivate: true, lessonTitle: "Part 1" },
@@ -556,10 +571,10 @@ describe("what a course leaves out of its documents", () => {
 
     await ask(world, settlePoints, { as: "leftOut", pointIds: [open?.id], trainingId });
 
-    await prisma.step.updateMany({
-      data: { content: { text: "Ask your lead.", title: "Wait" } },
-      where: { lessonId: first },
-    });
+    await db
+      .update(tables.steps)
+      .set({ content: { text: "Ask your lead.", title: "Wait" } })
+      .where(eq(tables.steps.lessonId, first));
 
     await place();
 
@@ -583,8 +598,8 @@ describe("what a course leaves out of its documents", () => {
 
     await expect(ask(world, addPoints, { pointIds, trainingId })).resolves.toStrictEqual(added);
 
-    const owed = await prisma.followUp.findMany({
-      where: { key: { startsWith: "writeLessons" }, userId: world.people.writer.userId },
+    const owed = await db.query.followUps.findMany({
+      where: { key: { like: "writeLessons%" }, userId: world.people.writer.userId },
     });
 
     expect(owed).toMatchObject([
@@ -620,7 +635,7 @@ describe("what a course leaves out of its documents", () => {
     expect(first).toStrictEqual(second);
 
     await expect(
-      prisma.brandHold.count({ where: { organizationId: world.organizationId } }),
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, world.organizationId)),
     ).resolves.toBe(1);
 
     await expect(

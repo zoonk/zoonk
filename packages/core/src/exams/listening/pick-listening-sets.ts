@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, jsonAt } from "@zoonk/db";
 import { unavailableMockUse } from "../mocks/_utils/mock-item-uses";
 import { type ListeningPart } from "./listening-parts";
 
@@ -20,15 +20,15 @@ export function getPartSetsFilter({
 }) {
   return {
     AND: [
-      { content: { equals: task, path: ["task"] } },
-      { content: { equals: scriptLanguage, path: ["scriptLanguage"] } },
+      { RAW: (row) => jsonAt(row.content, ["task"]).eq(task) },
+      { RAW: (row) => jsonAt(row.content, ["scriptLanguage"]).eq(scriptLanguage) },
     ],
     examBlueprintId,
-    items: { some: { retiredAt: null } },
-    kind: "audio" as const,
+    items: { retiredAt: { isNull: true } },
+    kind: "audio",
     language,
     mockOnly,
-  };
+  } satisfies Filter<"itemSets">;
 }
 
 export type ListeningPartPick = {
@@ -76,7 +76,7 @@ function getLastMockUse(set: StoredSet): number | undefined {
 
 /** Internal: the caller must derive `userId` from the authenticated session. */
 export async function pickListeningSets({
-  client = prisma,
+  client = db,
   mockOnly = false,
   now,
   exclude = [],
@@ -102,23 +102,9 @@ export async function pickListeningSets({
 
   const candidates = await Promise.all(
     parts.map((part) =>
-      client.itemSet.findMany({
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: {
-          id: true,
-          items: {
-            select: {
-              attempts: {
-                orderBy: { answeredAt: "desc" },
-                select: { answeredAt: true },
-                take: 1,
-                where: { userId },
-              },
-              mockUses: { select: { spentAt: true }, where: { userId } },
-            },
-          },
-          mediaAssetId: true,
-        },
+      client.query.itemSets.findMany({
+        columns: { id: true, mediaAssetId: true },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: {
           ...getPartSetsFilter({
             examBlueprintId,
@@ -128,19 +114,32 @@ export async function pickListeningSets({
             task: part.task,
           }),
           ...(blocked && {
-            items: {
-              none: {
+            NOT: {
+              items: {
                 OR: [
-                  { mockUses: { some: blocked } },
-                  ...(reuse ? [] : [{ attempts: { some: { userId } } }]),
+                  { mockUses: blocked },
+                  ...(reuse ? [] : [{ attempts: { userId } }]),
                   { id: { in: [...exclude] } },
                   { mockOnly: false },
-                  { retiredAt: { not: null } },
+                  { retiredAt: { isNotNull: true } },
                 ],
               },
-              some: { retiredAt: null },
             },
           }),
+        },
+        with: {
+          items: {
+            columns: {},
+            with: {
+              attempts: {
+                columns: { answeredAt: true },
+                limit: 1,
+                orderBy: { answeredAt: "desc" },
+                where: { userId },
+              },
+              mockUses: { columns: { spentAt: true }, where: { userId } },
+            },
+          },
         },
       }),
     ),

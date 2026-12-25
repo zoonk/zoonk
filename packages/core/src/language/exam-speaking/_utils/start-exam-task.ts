@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AllowanceLimit } from "../../../entitlements/contract";
 import { areLiveCallsAvailable } from "../../../live-calls/_utils/live-call-providers";
@@ -44,14 +44,14 @@ export async function findWaitingExamTask({
   goal,
   task,
 }: ExamSpeakingSetup & { task: SpeakingTaskFormat }): Promise<{ id: string } | null> {
-  const waiting = await prisma.languageConversation.findMany({
+  const waiting = await db.query.languageConversations.findMany({
+    columns: { id: true, scenario: true },
     orderBy: { createdAt: "asc" },
-    select: { id: true, scenario: true },
     where: {
       goalId: goal.id,
       kind: "examSpeaking",
-      sectionId: null,
-      startedAt: null,
+      sectionId: { isNull: true },
+      startedAt: { isNull: true },
       status: "ready",
       userId: goal.userId,
     },

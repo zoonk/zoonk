@@ -1,9 +1,9 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 
 export async function listAccounts(organizationId: string): Promise<string[]> {
-  const people = await systemDb(prisma, organizationId).teamsPerson.findMany({
+  const people = await systemDb(db, organizationId).teamsPerson.findMany({
     select: { userId: true },
     where: { leftOn: null, stays: { some: { toDay: null } }, userId: { not: null } },
   });

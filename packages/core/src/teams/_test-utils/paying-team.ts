@@ -1,4 +1,4 @@
-import { type BrandPeriod, prisma } from "@zoonk/db";
+import { type BrandPeriod, db, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { MICROS_PER_DOLLAR } from "../../brands/billing/_utils/bill-amounts";
@@ -15,39 +15,44 @@ const DAYS_LEFT = 20;
 export async function setMoney(): Promise<void> {
   setAiPrice();
 
-  await prisma.exchangeRate.createMany({
-    data: [{ currency: "brl", day: new Date("2999-01-01"), rate: REAIS_PER_DOLLAR }],
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.exchangeRates)
+    .values([{ currency: "brl", day: new Date("2999-01-01"), rate: REAIS_PER_DOLLAR }])
+    .onConflictDoNothing();
 }
 
 type Plan = { country?: "BR" | "US"; limit?: number };
 
 export async function startPaying(
-  { db, organizationId }: Pick<Awaited<ReturnType<typeof makeCompany>>, "db" | "organizationId">,
+  {
+    db: client,
+    organizationId,
+  }: Pick<Awaited<ReturnType<typeof makeCompany>>, "db" | "organizationId">,
   { country = "US", limit }: Plan = {},
 ) {
   await setMoney();
   const now = Date.now();
 
-  await db.teamsCompany.updateMany({
-    data: { aiLimitMicros: limit ? BigInt(limit * MICROS_PER_DOLLAR) : null, country },
-    where: {},
-  });
+  await client
+    .update(tables.teamsCompanies)
+    .set({ aiLimitMicros: limit ? BigInt(limit * MICROS_PER_DOLLAR) : null, country });
 
-  const subscription = await prisma.subscription.create({
-    data: {
-      periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
-      periodStart: new Date(now - DAYS_IN * MS_PER_DAY),
-      plan: TEAMS_PLAN.name,
-      provider: "stripe",
-      referenceId: organizationId,
-      status: "active",
-      stripeSubscriptionId: `sub_${organizationId}`,
-    },
-  });
+  const subscription = foundRow(
+    await db
+      .insert(tables.subscriptions)
+      .values({
+        periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
+        periodStart: new Date(now - DAYS_IN * MS_PER_DAY),
+        plan: TEAMS_PLAN.name,
+        provider: "stripe",
+        referenceId: organizationId,
+        status: "active",
+        stripeSubscriptionId: `sub_${organizationId}`,
+      })
+      .returning(),
+  );
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     openPeriod(tx, { now: new Date(now), organizationId, personCents: PERSON_CENTS[country] }),
   );
 
@@ -60,8 +65,7 @@ export async function payingTeam(plan: Plan = {}) {
 }
 
 export function readMonth(organizationId: string): Promise<BrandPeriod> {
-  return prisma.brandPeriod.findFirstOrThrow({
-    orderBy: { startsAt: "desc" },
-    where: { organizationId },
-  });
+  return db.query.brandPeriods
+    .findFirst({ orderBy: { startsAt: "desc" }, where: { organizationId } })
+    .then(foundRow);
 }

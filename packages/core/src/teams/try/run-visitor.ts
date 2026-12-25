@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type z } from "zod";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type OwnCapability } from "../access/define-teams-capability";
@@ -45,7 +45,7 @@ async function run(
     return prepared.status === "invalid"
       ? prepared
       : toOutput(
-          await prepared.run({ actor, db: ownDb(prisma, actor), now: await getRequestInstant() }),
+          await prepared.run({ actor, db: ownDb(db, actor), now: await getRequestInstant() }),
         );
   }
 
@@ -57,7 +57,7 @@ async function run(
 
   const change = await prepared.run();
 
-  return prisma.$transaction(async (tx) =>
+  return db.transaction(async (tx) =>
     toOutput(await change({ actor, db: ownDb(tx, actor), now: new Date(), tx })),
   );
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
@@ -38,10 +38,10 @@ type Room = {
 async function openRound({ db, giverId, personIds, taughtOn, training }: Room): Promise<void> {
   const trainingId = training.id;
 
-  const have = await db.teamsWork.findMany({
-    select: { personId: true },
+  const have = await db.query.teamsWorks.findMany({
+    columns: { personId: true },
     where: {
-      OR: [{ doneOn: null }, { taughtOn }],
+      OR: [{ doneOn: { isNull: true } }, { taughtOn: { eq: taughtOn } }],
       kind: "training",
       personId: { in: [...personIds] },
       trainingId,
@@ -58,29 +58,38 @@ async function openRound({ db, giverId, personIds, taughtOn, training }: Room): 
   const company = await readPlacedCompany(db);
   const card = training.cardId ? findLawCard(training.cardId) : null;
 
-  const assignment = await db.teamsAssignment.create({
-    data: {
-      everyMonths: card && getLawDates(card, toRequirementFacts(company)).everyMonths,
-      givenById: giverId,
-      kind: "training",
-      trainingId,
-      whoeverJoins: false,
-    },
-  });
+  const assignment = foundRow(
+    await db
+      .insert(tables.teamsAssignments)
+      .values({
+        everyMonths: card && getLawDates(card, toRequirementFacts(company)).everyMonths,
+        givenById: giverId,
+        kind: "training",
+        trainingId,
+        whoeverJoins: false,
+      })
+      .returning(),
+  );
 
-  await db.teamsAssignmentTarget.createMany({
-    data: without.map((personId) => ({ assignmentId: assignment.id, personId })),
-  });
+  if (without.length > 0) {
+    await db
+      .insert(tables.teamsAssignmentTargets)
+      .values(without.map((personId) => ({ assignmentId: assignment.id, personId })));
+  }
 
-  await db.teamsWork.createMany({
-    data: without.map((personId) => ({
-      assignmentId: assignment.id,
-      kind: "training" as const,
-      personId,
-      trainingId,
-    })),
-    skipDuplicates: true,
-  });
+  if (without.length > 0) {
+    await db
+      .insert(tables.teamsWorks)
+      .values(
+        without.map((personId) => ({
+          assignmentId: assignment.id,
+          kind: "training",
+          personId,
+          trainingId,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 }
 
 /** One after another: each holds its person, and two rooms recorded at once would wait on each other. */
@@ -131,9 +140,12 @@ export const recordTaught = defineTeamsChange({
 
     const [company, here, training] = await Promise.all([
       readPlacedCompany(db),
-      db.teamsPerson.count({ where: { id: { in: ids }, leftOn: null } }),
-      db.teamsTraining.findFirst({
-        include: { editions: { select: { id: true } } },
+      db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ id: { in: [...ids] }, leftOn: { isNull: true } }),
+      ),
+      db.query.teamsTrainings.findFirst({
+        with: { editions: { columns: { id: true } } },
         where: { id: trainingId, state: "ready" },
       }),
     ]);
@@ -157,10 +169,10 @@ export const recordTaught = defineTeamsChange({
     await lockPeople(tx, { organizationId, personIds: ids });
     await openRound({ db, giverId: actor.personId, personIds: ids, taughtOn, training });
 
-    const works = await db.teamsWork.findMany({
+    const works = await db.query.teamsWorks.findMany({
+      columns: { id: true, personId: true },
       orderBy: { personId: "asc" },
-      select: { id: true, personId: true },
-      where: { doneOn: null, kind: "training", personId: { in: ids }, trainingId },
+      where: { doneOn: { isNull: true }, kind: "training", personId: { in: [...ids] }, trainingId },
     });
 
     const signature = file && { sheet: { at: now.toISOString(), fileUrl: file } };
@@ -202,9 +214,9 @@ export const addSignedSheet = defineTeamsChange({
   run: async ({ actor, db, now, tx }, { sheet, workIds }) => {
     const { organizationId } = actor;
 
-    const works = await db.teamsWork.findMany({
+    const works = await db.query.teamsWorks.findMany({
       orderBy: { personId: "asc" },
-      where: { doneOn: null, id: { in: workIds }, kind: "training" },
+      where: { doneOn: { isNull: true }, id: { in: [...workIds] }, kind: "training" },
     });
 
     const file = toProofFile(organizationId, sheet);

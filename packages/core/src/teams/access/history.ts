@@ -13,7 +13,10 @@ type Entry = {
 };
 
 async function readToolName(tx: TransactionClient, clientId: string): Promise<string | null> {
-  const client = await tx.oauthClient.findUnique({ select: { name: true }, where: { clientId } });
+  const client = await tx.query.oauthClients.findFirst({
+    columns: { name: true },
+    where: { clientId },
+  });
   return client?.name ?? null;
 }
 

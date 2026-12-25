@@ -1,4 +1,4 @@
-import { type TeamsCompany } from "@zoonk/db";
+import { foundRow, type TeamsCompany } from "@zoonk/db";
 import { z } from "zod";
 import { type RequirementFacts } from "../../requirements/applies-to";
 import {
@@ -42,7 +42,10 @@ function toHeadcount({ size, team }: { size: number | null; team: number }): num
 export async function readPlacedCompany(
   db: CountsTeam & { teamsCompany: TeamsReads<"TeamsCompany"> },
 ): Promise<TeamsCompany & WithHeadcount> {
-  const [company, team] = await Promise.all([db.teamsCompany.findFirstOrThrow(), db.countTeam()]);
+  const [company, team] = await Promise.all([
+    db.query.teamsCompanies.findFirst().then(foundRow),
+    db.countTeam(),
+  ]);
   return { ...company, headcount: toHeadcount({ size: company.size, team }), team };
 }
 

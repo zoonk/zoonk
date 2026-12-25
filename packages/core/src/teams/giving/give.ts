@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -30,8 +30,8 @@ export async function readThing(
   if (thing.kind === "training") {
     const { trainingId } = thing;
 
-    const training = await db.teamsTraining.findFirst({
-      include: { editions: { select: { id: true } }, situation: true },
+    const training = await db.query.teamsTrainings.findFirst({
+      with: { editions: { columns: { id: true } }, situation: true },
       where: { id: trainingId },
     });
 
@@ -58,7 +58,7 @@ export async function readThing(
 
   if (thing.kind === "situation") {
     const { situationId } = thing;
-    const situation = await db.teamsSituation.findFirst({ where: { id: situationId } });
+    const situation = await db.query.teamsSituations.findFirst({ where: { id: situationId } });
 
     if (!situation) {
       return notThere();
@@ -129,8 +129,9 @@ export const give = defineTeamsChange({
       readOften(db, { everyMonths: said, what }),
     ]);
 
-    const [made] = await db.teamsAssignment.createManyAndReturn({
-      data: [
+    const [made] = await db
+      .insert(tables.teamsAssignments)
+      .values([
         {
           ...row,
           dueInDays: by?.kind === "daysIn" ? by.days : null,
@@ -143,25 +144,27 @@ export const give = defineTeamsChange({
           showOne,
           whoeverJoins,
         },
-      ],
-      skipDuplicates: true,
-    });
+      ])
+      .onConflictDoNothing()
+      .returning();
 
     const assignment =
-      made ?? (requestId && (await db.teamsAssignment.findFirst({ where: { id: requestId } })));
+      made ??
+      (requestId && (await db.query.teamsAssignments.findFirst({ where: { id: requestId } })));
 
     if (!assignment) {
       return notThere();
     }
 
     if (made && to.kind === "some") {
-      await db.teamsAssignmentTarget.createMany({
-        data: [
-          ...to.groupIds.map((groupId) => ({ assignmentId: assignment.id, groupId })),
-          ...to.personIds.map((id) => ({ assignmentId: assignment.id, personId: id })),
-        ],
-        skipDuplicates: true,
-      });
+      const rows = [
+        ...to.groupIds.map((groupId) => ({ assignmentId: assignment.id, groupId })),
+        ...to.personIds.map((id) => ({ assignmentId: assignment.id, personId: id })),
+      ];
+
+      if (rows.length > 0) {
+        await db.insert(tables.teamsAssignmentTargets).values(rows).onConflictDoNothing();
+      }
     }
 
     const given = await giveOut(tx, { assignmentId: assignment.id, now, organizationId, userId });

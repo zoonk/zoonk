@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { searchByWords } from "@zoonk/utils/word-search";
 import { z } from "zod";
@@ -19,13 +19,13 @@ export const listWhoLeft = defineTeamsRead({
     today: z.date(),
   }),
   reach: "people",
-  run: async ({ actor, db, now }, { search }) => {
+  run: async ({ actor, db: client, now }, { search }) => {
     const [{ kept }, { today }] = await Promise.all([
-      findWhoIsGone(systemDb(prisma, actor.organizationId), now),
-      readToday(db, now),
+      findWhoIsGone(systemDb(db, actor.organizationId), now),
+      readToday(client, now),
     ]);
 
-    const people = await db.teamsPerson.findMany({
+    const people = await client.teamsPerson.findMany({
       orderBy: [{ leftOn: { nulls: "first", sort: "desc" } }, { createdAt: "desc" }, { id: "asc" }],
       select: { approvedAt: true, id: true, leftOn: true, name: true, userId: true },
       where: { id: { in: kept.map(({ id }) => id) } },

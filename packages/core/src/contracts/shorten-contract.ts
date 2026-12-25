@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 
@@ -43,32 +43,46 @@ export async function shortenContract({
   tx: TransactionClient;
   why: string | null;
 }): Promise<boolean> {
-  const contract = await tx.organizationContract.findUniqueOrThrow({
-    select: { id: true, startsOn: true },
-    where: { startsOn: { not: null }, subscriptionId },
-  });
+  const contract = foundRow(
+    await tx.query.organizationContracts.findFirst({
+      columns: { id: true, startsOn: true },
+      where: { startsOn: { isNotNull: true }, subscriptionId },
+    }),
+  );
 
   const startsOn = contract.startsOn ? toIsoDay(contract.startsOn) : lastDay;
   const neverStarts = addIsoDays({ day: startsOn, days: -1 });
   const endsOn = lastDay < neverStarts ? neverStarts : lastDay;
 
-  const { count } = await tx.organizationContract.updateMany({
-    data: { endedAt: new Date(), endedById: staffId, endedWhy: why, endsOn: toDay(endsOn) },
-    where: { endsOn: { gt: toDay(endsOn) }, id: contract.id },
-  });
+  const count =
+    (
+      await tx
+        .update(tables.organizationContracts)
+        .set({ endedAt: new Date(), endedById: staffId, endedWhy: why, endsOn: toDay(endsOn) })
+        .where(matching.organizationContracts({ endsOn: { gt: toDay(endsOn) }, id: contract.id }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return false;
   }
 
-  await tx.subscription.update({
-    data: { canceledAt: new Date(), periodEnd: toMoments({ endsOn, startsOn, timeZone }).endsAt },
-    where: { id: subscriptionId },
-  });
+  foundRow(
+    await tx
+      .update(tables.subscriptions)
+      .set({ canceledAt: new Date(), periodEnd: toMoments({ endsOn, startsOn, timeZone }).endsAt })
+      .where(eq(tables.subscriptions.id, subscriptionId))
+      .returning({ id: tables.subscriptions.id }),
+  );
 
-  await tx.contractPayment.deleteMany({
-    where: { contractId: contract.id, dueOn: { gt: toDay(endsOn) }, paidOn: null },
-  });
+  await tx
+    .delete(tables.contractPayments)
+    .where(
+      matching.contractPayments({
+        contractId: contract.id,
+        dueOn: { gt: toDay(endsOn) },
+        paidOn: { isNull: true },
+      }),
+    );
 
   return true;
 }

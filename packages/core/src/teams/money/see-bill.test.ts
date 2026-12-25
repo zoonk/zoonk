@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type BrandChargeWork, prisma } from "@zoonk/db";
+import { type BrandChargeWork, db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -30,19 +30,23 @@ async function payingWorld() {
 }
 
 async function use(organizationId: string, uses: Partial<Record<BrandChargeWork, bigint>>) {
-  const { id: periodId } = await prisma.brandPeriod.findFirstOrThrow({ where: { organizationId } });
+  const { id: periodId } = foundRow(
+    await db.query.brandPeriods.findFirst({ where: { organizationId } }),
+  );
 
-  await prisma.brandCharge.createMany({
-    data: Object.entries(uses).map(([work, amountMicros]) => ({
-      amountMicros,
-      kind: "ai" as const,
-      occurredAt: new Date(),
-      organizationId,
-      periodId,
-      sourceKey: randomUUID(),
-      work: work as BrandChargeWork,
-    })),
-  });
+  await db
+    .insert(tables.brandCharges)
+    .values(
+      Object.entries(uses).map(([work, amountMicros]) => ({
+        amountMicros,
+        kind: "ai",
+        occurredAt: new Date(),
+        organizationId,
+        periodId,
+        sourceKey: randomUUID(),
+        work,
+      })),
+    );
 }
 
 describe("what a company pays", () => {
@@ -88,12 +92,13 @@ describe("what a company pays", () => {
     const world = await payingWorld();
     await use(world.organizationId, { newLesson: 1_000_000n });
 
-    const period = await prisma.brandPeriod.findFirstOrThrow({
-      where: { organizationId: world.organizationId },
-    });
+    const period = foundRow(
+      await db.query.brandPeriods.findFirst({ where: { organizationId: world.organizationId } }),
+    );
 
-    await prisma.organizationContract.create({
-      data: {
+    await db
+      .insert(tables.organizationContracts)
+      .values({
         aiInside: true,
         aiInsideUpTo: 300n,
         currency: "BRL",
@@ -103,8 +108,7 @@ describe("what a company pays", () => {
         product: "teams",
         state: "agreed",
         subscriptionId: period.subscriptionId,
-      },
-    });
+      });
 
     const seen = await run({ as: "victor", capability: seeBill, world });
     const { month } = seeBill.output.parse(seen.status === "ready" ? seen.data : null);
@@ -120,10 +124,10 @@ describe("what a company pays", () => {
 
     // 50 reais are 10 dollars here, and a chat needs 10 cents.
     const isFullAt = async (settledMicros: bigint) => {
-      await prisma.brandPeriod.updateMany({
-        data: { settledMicros },
-        where: { organizationId: world.organizationId },
-      });
+      await db
+        .update(tables.brandPeriods)
+        .set({ settledMicros })
+        .where(eq(tables.brandPeriods.organizationId, world.organizationId));
 
       const seen = await run({ as: "maya", capability: seeAi, world });
       return seeAi.output.parse(seen.status === "ready" ? seen.data : null).isLimitFull;
@@ -158,32 +162,42 @@ describe("what a company pays", () => {
 describe(finishWaiting, () => {
   it("finishes the work that waited only for a practice nobody can do anymore", async () => {
     const world = await makeTeamsWorld();
-    const { db, organizationId, refunds } = world;
+    const { db: client, organizationId, refunds } = world;
 
-    const situation = await db.teamsSituation.create({
-      data: { channels: ["phone", "chat"], language: "en", page: {}, title: "Diane" },
-    });
+    const situation = foundRow(
+      await client
+        .insert(tables.teamsSituations)
+        .values({ channels: ["phone", "chat"], language: "en", page: {}, title: "Diane" })
+        .returning(),
+    );
 
-    await db.teamsTraining.updateMany({
-      data: { mark: null, policyHash: null, situationId: situation.id },
-      where: { id: refunds.trainingId },
-    });
+    await client
+      .update(tables.teamsTrainings)
+      .set({ mark: null, policyHash: null, situationId: situation.id })
+      .where(eq(tables.teamsTrainings.id, refunds.trainingId));
 
-    await db.teamsEdition.deleteMany({ where: { trainingId: refunds.trainingId } });
+    await client
+      .delete(tables.teamsEditions)
+      .where(eq(tables.teamsEditions.trainingId, refunds.trainingId));
 
     const workId = refunds.workOf("noah");
 
-    await db.teamsWork.updateMany({ data: { taughtOn: new Date() }, where: { id: workId } });
+    await client
+      .update(tables.teamsWorks)
+      .set({ taughtOn: new Date() })
+      .where(eq(tables.teamsWorks.id, workId));
 
     const readDone = async () => {
       await finishWaiting({ organizationId });
-      const works = await db.teamsWork.findMany({ where: { doneOn: { not: null } } });
+      const works = await client.query.teamsWorks.findMany({
+        where: { doneOn: { isNotNull: true } },
+      });
       return works.map(({ id }) => id);
     };
 
     await expect(readDone()).resolves.toStrictEqual([]);
 
-    await db.teamsCompany.updateMany({ data: { callsOn: false, chatsOn: false }, where: {} });
+    await client.update(tables.teamsCompanies).set({ callsOn: false, chatsOn: false });
 
     await expect(readDone()).resolves.toStrictEqual([workId]);
   });

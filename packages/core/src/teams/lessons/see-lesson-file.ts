@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { z } from "zod";
 import { type PrivateFile, readPrivateFile } from "../../files/private-file";
@@ -12,15 +12,17 @@ import { getEdition } from "../trainings/get-edition";
 const MAX_PATH = 400;
 
 async function findLessonIds(pathname: string): Promise<string[]> {
-  const pictures = await prisma.mediaAsset.findMany({
-    select: {
+  const pictures = await db.query.mediaAssets.findMany({
+    columns: {},
+    with: {
       stepOptions: {
-        select: { step: { select: { lessonId: true } } },
+        columns: {},
+        with: { step: { columns: { lessonId: true } } },
         where: { step: { staged: false } },
       },
-      steps: { select: { lessonId: true }, where: { staged: false } },
+      steps: { columns: { lessonId: true }, where: { staged: false } },
     },
-    where: { url: { endsWith: `/${escapeLike(pathname)}` } },
+    where: { url: { like: `%${`/${escapeLike(pathname)}`}` } },
   });
 
   return pictures.flatMap(({ stepOptions, steps }) => [
@@ -31,21 +33,23 @@ async function findLessonIds(pathname: string): Promise<string[]> {
 
 /** As the lesson's own page decides it. A law's course is ours, so the company has no edition of it. */
 async function isInTheirCourse(
-  db: OwnDb,
+  client: OwnDb,
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
 ): Promise<boolean> {
   // Any course that holds the lesson, wherever it was first written.
-  const placed = await prisma.courseChapter.findMany({
-    distinct: ["courseId"],
-    select: { courseId: true },
-    where: { chapter: { lessons: { some: { lessonId: { in: [...lessonIds] } } } } },
-  });
+  const placed = await db
+    .selectDistinct({ courseId: tables.courseChapters.courseId })
+    .from(tables.courseChapters)
+    .where(matching.courseChapters({ chapter: { lessons: { lessonId: { in: [...lessonIds] } } } }));
 
   const [editions, lawTrainings] = await Promise.all([
-    db.teamsEdition.findMany({
-      where: { courseId: { in: placed.map(({ courseId }) => courseId) }, readyAt: { not: null } },
+    client.query.teamsEditions.findMany({
+      where: {
+        courseId: { in: placed.map(({ courseId }) => courseId) },
+        readyAt: { isNotNull: true },
+      },
     }),
-    db.teamsTraining.findMany({ where: { cardId: { not: null } } }),
+    client.query.teamsTrainings.findMany({ where: { cardId: { isNotNull: true } } }),
   ]);
 
   const opened = await Promise.all(
@@ -62,17 +66,19 @@ const seeLessonFile = defineOwnRead({
   input: z.strictObject({ pathname: z.string().min(1).max(MAX_PATH) }),
   name: "seeLessonFile",
   output: z.object({ isTheirs: z.boolean() }),
-  run: async ({ actor: { organizationId }, db }, { pathname }) => {
+  run: async ({ actor: { organizationId }, db: client }, { pathname }) => {
     const lessonIds = await findLessonIds(pathname);
 
     if (lessonIds.length === 0) {
       return { isTheirs: false };
     }
 
-    const part = await db.teamsOwnPart.findFirst({ where: { lessonId: { in: lessonIds } } });
+    const part = await client.query.teamsOwnParts.findFirst({
+      where: { lessonId: { in: [...lessonIds] } },
+    });
 
     return {
-      isTheirs: part !== null || (await isInTheirCourse(db, { lessonIds, organizationId })),
+      isTheirs: part !== null || (await isInTheirCourse(client, { lessonIds, organizationId })),
     };
   },
 });

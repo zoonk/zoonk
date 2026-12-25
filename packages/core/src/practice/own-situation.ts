@@ -1,9 +1,10 @@
-import "server-only";
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import "server-only";
 import {
   type PracticeStop,
   writePracticeSituation,
 } from "@zoonk/ai/tasks/practice/write-practice-situation";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { settleHoldInWrite } from "../brands/billing/holds";
@@ -31,12 +32,12 @@ const claimOwnSituation = defineOwnChange({
   output: z.object({ holdId: z.string().nullable(), language: z.string(), userId: z.string() }),
   run: async ({ actor, db, now, tx }, { runId }) => {
     // Before any practice of theirs is closed, as `openRun` does, or the two would wait for each other.
-    await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${actor.userId}::uuid FOR NO KEY UPDATE`;
+    await tx.execute(sql`SELECT 1 FROM users WHERE id = ${actor.userId}::uuid FOR NO KEY UPDATE`);
 
     const [company, person, taken] = await Promise.all([
-      db.teamsCompany.findFirst(),
-      db.teamsPerson.findFirst(),
-      db.practiceRun.findFirst({ where: { id: runId } }),
+      db.query.teamsCompanies.findFirst(),
+      db.query.teamsPeople.findFirst(),
+      db.query.practiceRuns.findFirst({ where: { id: runId } }),
     ]);
 
     if (taken) {
@@ -46,12 +47,15 @@ const claimOwnSituation = defineOwnChange({
     await closeOpenRuns({ actor, db, now, tx });
 
     // Ended until its page is written, so one that fails is never found open.
-    const run = await db.practiceRun.create({
-      data: { channel: "chat", endedAt: now, ending: "dropped", id: runId, page: {} },
-    });
+    const run = foundRow(
+      await db
+        .insert(tables.practiceRuns)
+        .values({ channel: "chat", endedAt: now, ending: "dropped", id: runId, page: {} })
+        .returning(),
+    );
 
     await payForRun({ actor, db, now, run, tx });
-    const paid = await db.practiceRun.findFirst({ where: { id: runId } });
+    const paid = await db.query.practiceRuns.findFirst({ where: { id: runId } });
 
     return {
       holdId: paid?.holdId ?? null,
@@ -70,8 +74,9 @@ const fillOwnSituation = defineOwnChange({
   name: "fillOwnSituation",
   output: z.object({ runId: uuidSchema() }),
   run: async ({ db, tx }, { language, page, runId }) => {
-    const run = await db.practiceRun.findFirst({ where: { ending: "dropped", id: runId } });
-    const isFilled = (await db.practiceLine.count({ where: { runId } })) > 0;
+    const run = await db.query.practiceRuns.findFirst({ where: { ending: "dropped", id: runId } });
+    const isFilled =
+      (await db.$count(tables.practiceLines, eq(tables.practiceLines.runId, runId))) > 0;
 
     if (!run || isFilled) {
       return notThere();
@@ -91,14 +96,14 @@ const fillOwnSituation = defineOwnChange({
     const { mood } = startMood({ ...scene, isHard: false });
     const filled: RunPage = { isHard: false, language, scene };
 
-    await db.practiceRun.updateMany({
-      data: { endedAt: null, ending: null, mood, page: filled },
-      where: { id: runId },
-    });
+    await db
+      .update(tables.practiceRuns)
+      .set({ endedAt: null, ending: null, mood, page: filled })
+      .where(eq(tables.practiceRuns.id, runId));
 
-    await db.practiceLine.create({
-      data: { mood, position: 0, runId, side: "other", words: scene.opening },
-    });
+    await db
+      .insert(tables.practiceLines)
+      .values({ mood, position: 0, runId, side: "other", words: scene.opening });
 
     return { runId };
   },

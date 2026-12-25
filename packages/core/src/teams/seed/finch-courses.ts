@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { sha256 } from "@zoonk/utils/sha256";
@@ -22,7 +22,7 @@ async function addDocument(
   const text = pages.join(PAGE_BREAK);
   const id = randomUUID();
 
-  const document = await prisma.brandDocument.create({
+  const document = await db.brandDocument.create({
     data: {
       audience: "team",
       id,
@@ -215,11 +215,10 @@ async function askFromTheirAi(finch: CompanyWriter): Promise<void> {
 
   await finch.db.teamsCompany.updateMany({ data: { aiProposes: true }, where: {} });
 
-  await prisma.oauthClient.upsert({
-    create: { ...TOOL, redirectUris: [], scopes: [] },
-    update: {},
-    where: { clientId: TOOL.clientId },
-  });
+  await db
+    .insert(tables.oauthClients)
+    .values({ ...TOOL, redirectUris: [], scopes: [] })
+    .onConflictDoNothing({ target: tables.oauthClients.clientId });
 
   const author: CompanyAuthor = {
     clientId: TOOL.clientId,

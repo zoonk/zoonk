@@ -1,3 +1,4 @@
+import { matching, tables } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -13,8 +14,8 @@ const MOST_PEOPLE = 5000;
 
 function findThing(db: PeopleDb, { id, kind }: { id: string; kind: "situation" | "training" }) {
   return kind === "training"
-    ? db.teamsTraining.findFirst({ where: { id } })
-    : db.teamsSituation.findFirst({ where: { id } });
+    ? db.query.teamsTrainings.findFirst({ where: { id } })
+    : db.query.teamsSituations.findFirst({ where: { id } });
 }
 
 /**
@@ -35,7 +36,10 @@ export const writeToPeople = defineTeamsChange({
     const ids = [...new Set(personIds)];
 
     const [people, thing] = await Promise.all([
-      db.teamsPerson.count({ where: { id: { in: ids }, leftOn: null } }),
+      db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ id: { in: [...ids] }, leftOn: { isNull: true } }),
+      ),
       about && findThing(db, about),
     ]);
 

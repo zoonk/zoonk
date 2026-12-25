@@ -1,5 +1,13 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import {
+  desc,
+  eq,
+  type Filter,
+  foundRow,
+  matching,
+  tables,
+  type TransactionClient,
+} from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -49,7 +57,7 @@ function toCourses(
 }
 
 function idsOf(rows: readonly { id: string }[]) {
-  return { id: { in: rows.map(({ id }) => id) } };
+  return { id: { in: rows.map(({ id }) => id) } } satisfies Filter<"teamsTrainings">;
 }
 
 /** Call it before somebody leaves, and `finish` right after: it says where each thing went. */
@@ -60,30 +68,36 @@ export async function readHeld(
   const db = systemDb(tx, organizationId);
 
   const [person, works, trainings, assignments, notes, buddyOf, led, links] = await Promise.all([
-    db.teamsPerson.findFirst({ select: { leavesOn: true }, where: { id: personId } }),
-    db.teamsWork.findMany({
-      select: { assignmentId: true, dueOn: true, excusedUntil: true, excusedWhy: true },
-      where: { doneOn: null, personId, startedOn: null },
+    db.query.teamsPeople.findFirst({ columns: { leavesOn: true }, where: { id: personId } }),
+    db.query.teamsWorks.findMany({
+      columns: { assignmentId: true, dueOn: true, excusedUntil: true, excusedWhy: true },
+      where: { doneOn: { isNull: true }, personId, startedOn: { isNull: true } },
     }),
-    db.teamsTraining.findMany({
+    db.query.teamsTrainings.findMany({
       where: {
         OR: [{ answererId: personId }, { keeperId: personId }, { otherAnswererId: personId }],
       },
     }),
-    db.teamsAssignment.findMany({ select: { id: true }, where: { checkerId: personId } }),
-    db.teamsNote.findMany({ select: { id: true }, where: { answeredAt: null, toId: personId } }),
-    db.teamsPerson.findMany({
-      select: { buddyUntil: true, id: true },
+    db.query.teamsAssignments.findMany({ columns: { id: true }, where: { checkerId: personId } }),
+    db.query.teamsNotes.findMany({
+      columns: { id: true },
+      where: { answeredAt: { isNull: true }, toId: personId },
+    }),
+    db.query.teamsPeople.findMany({
+      columns: { buddyUntil: true, id: true },
       where: { buddyId: personId },
     }),
-    db.teamsGroupPerson.findMany({
-      include: { group: { include: { people: { where: { leads: true } } } } },
+    db.query.teamsGroupPeople.findMany({
+      with: { group: { with: { people: { where: { leads: true } } } } },
       where: { leads: true, personId },
     }),
-    db.teamsLink.findMany({ select: { id: true }, where: { madeById: personId, stoppedAt: null } }),
+    db.query.teamsLinks.findMany({
+      columns: { id: true },
+      where: { madeById: personId, stoppedAt: { isNull: true } },
+    }),
   ]);
 
-  const gone = await db.teamsHistory.findMany({
+  const gone = await db.query.teamsHistories.findMany({
     where: { createdAt: { gt: new Date(now.getTime() - MS_PER_DAY) }, what: "takeOutPerson" },
   });
 
@@ -101,12 +115,12 @@ export async function readHeld(
   return {
     finish: async () => {
       const [after, checked, told] = await Promise.all([
-        db.teamsTraining.findMany({ where: idsOf(trainings) }),
-        db.teamsAssignment.findMany({
-          select: { checkerId: true, id: true },
+        db.query.teamsTrainings.findMany({ where: idsOf(trainings) }),
+        db.query.teamsAssignments.findMany({
+          columns: { checkerId: true, id: true },
           where: idsOf(assignments),
         }),
-        db.teamsNote.findMany({ select: { id: true, toId: true }, where: idsOf(notes) }),
+        db.query.teamsNotes.findMany({ columns: { id: true, toId: true }, where: idsOf(notes) }),
       ]);
 
       return {
@@ -152,12 +166,12 @@ export async function readTakenOut(
   const db = systemDb(tx, organizationId);
 
   const [company, entry, stay] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } }),
-    db.teamsHistory.findFirst({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    db.query.teamsCompanies.findFirst({ columns: { timeZone: true } }).then(foundRow),
+    db.query.teamsHistories.findFirst({
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { aboutId: personId, what: { in: [...ABOUT_THEIR_PLACE] } },
     }),
-    db.teamsStay.findFirst({ orderBy: { fromDay: "desc" }, where: { personId } }),
+    db.query.teamsStays.findFirst({ orderBy: { fromDay: "desc" }, where: { personId } }),
   ]);
 
   const taken = takenOutSchema.safeParse(entry?.before).data;
@@ -181,7 +195,7 @@ async function giveBackTeams(
   db: SystemDb,
   { held, personId }: { held: Held; personId: string },
 ): Promise<string[]> {
-  const leading = await db.teamsGroupPerson.findMany({
+  const leading = await db.query.teamsGroupPeople.findMany({
     where: { groupId: { in: held.leads.map(({ groupId }) => groupId) }, leads: true },
   });
 
@@ -191,10 +205,11 @@ async function giveBackTeams(
       : [],
   );
 
-  const back = await db.teamsGroupPerson.updateManyAndReturn({
-    data: { leads: true },
-    where: { groupId: { in: same }, personId },
-  });
+  const back = await db
+    .update(tables.teamsGroupPeople)
+    .set({ leads: true })
+    .where(matching.teamsGroupPeople({ groupId: { in: [...same] }, personId }))
+    .returning();
 
   return back.map(({ groupId }) => groupId);
 }
@@ -208,53 +223,62 @@ export async function giveBack(
   const { buddyOf, checks, courses, leavesOn, links, notes, stoppedAt, works } = held;
 
   await Promise.all([
-    db.teamsPerson.updateMany({
-      data: { leavesOn: leavesOn && new Date(leavesOn) },
-      where: { id: personId },
-    }),
+    db
+      .update(tables.teamsPeople)
+      .set({ leavesOn: leavesOn && new Date(leavesOn) })
+      .where(eq(tables.teamsPeople.id, personId)),
     ...works.map(({ assignmentId, dueOn, excusedUntil, excusedWhy }) =>
-      db.teamsWork.updateMany({
-        data: {
+      db
+        .update(tables.teamsWorks)
+        .set({
           dueOn: dueOn && new Date(dueOn),
           excusedUntil: excusedUntil && new Date(excusedUntil),
           excusedWhy,
-        },
-        // Given a new day while they were out, it keeps that one.
-        where: {
-          assignment: { updatedAt: { lte: new Date(stoppedAt) } },
-          assignmentId,
-          doneOn: null,
-          personId,
-          startedOn: null,
-        },
-      }),
+        })
+        .where(
+          matching.teamsWorks({
+            assignment: { updatedAt: { lte: new Date(stoppedAt) } },
+            assignmentId,
+            doneOn: { isNull: true },
+            personId,
+            startedOn: { isNull: true },
+          }),
+        ),
     ),
     ...checks.map(({ id, to }) =>
-      db.teamsAssignment.updateMany({
-        data: { checkerId: personId },
-        where: { checkerId: to, id },
-      }),
+      db
+        .update(tables.teamsAssignments)
+        .set({ checkerId: personId })
+        .where(matching.teamsAssignments({ checkerId: to, id })),
     ),
     ...notes.map(({ id, to }) =>
-      db.teamsNote.updateMany({
-        data: { toId: personId },
-        where: { answeredAt: null, id, toId: to },
-      }),
+      db
+        .update(tables.teamsNotes)
+        .set({ toId: personId })
+        .where(matching.teamsNotes({ answeredAt: { isNull: true }, id, toId: to })),
     ),
     ...buddyOf.map(({ id, until }) =>
-      db.teamsPerson.updateMany({
-        data: { buddyId: personId, buddyUntil: until && new Date(until) },
-        where: { buddyId: null, id, leftOn: null },
-      }),
+      db
+        .update(tables.teamsPeople)
+        .set({ buddyId: personId, buddyUntil: until && new Date(until) })
+        .where(matching.teamsPeople({ buddyId: { isNull: true }, id, leftOn: { isNull: true } })),
     ),
-    db.teamsLink.updateMany({
-      data: { stoppedAt: null },
-      where: { id: { in: links }, stoppedAt: new Date(stoppedAt) },
-    }),
+    db
+      .update(tables.teamsLinks)
+      .set({ stoppedAt: null })
+      .where(
+        matching.teamsLinks({ id: { in: [...links] }, stoppedAt: { eq: new Date(stoppedAt) } }),
+      ),
     // Whoever asked them something was to hear they left, which isn't so anymore.
-    db.teamsMessage.deleteMany({
-      where: { about: { in: notes.map(({ id }) => id) }, kind: "answer", sentAt: null },
-    }),
+    db
+      .delete(tables.teamsMessages)
+      .where(
+        matching.teamsMessages({
+          about: { in: notes.map(({ id }) => id) },
+          kind: "answer",
+          sentAt: { isNull: true },
+        }),
+      ),
   ]);
 
   // One course may be theirs in two ways, so one write at a time.

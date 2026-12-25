@@ -1,5 +1,6 @@
-import "server-only";
 import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
+import "server-only";
+import { eq, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -58,10 +59,10 @@ const claimPracticeReview = defineOwnChange({
       return refuse("busy");
     }
 
-    await db.practiceRun.updateMany({
-      data: { result: runResultSchema.parse({ ...result, reviewClaimedAt: now.getTime() }) },
-      where: { id: runId },
-    });
+    await db
+      .update(tables.practiceRuns)
+      .set({ result: runResultSchema.parse({ ...result, reviewClaimedAt: now.getTime() }) })
+      .where(eq(tables.practiceRuns.id, runId));
 
     const lines = open.lines.filter(({ isDropped }) => !isDropped);
     const positions = lines.map(({ position }) => position);
@@ -106,10 +107,10 @@ const savePracticeReview = defineOwnChange({
       return { review: null };
     }
 
-    await db.practiceRun.updateMany({
-      data: { result: runResultSchema.parse({ ...result, review }) },
-      where: { id: runId },
-    });
+    await db
+      .update(tables.practiceRuns)
+      .set({ result: runResultSchema.parse({ ...result, review }) })
+      .where(eq(tables.practiceRuns.id, runId));
 
     return { review };
   },

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../teams/access/system-db";
@@ -53,11 +53,11 @@ async function writeForGroup({
   now: Date;
   organizationId: string;
 }): Promise<number> {
-  const db = systemDb(prisma, organizationId);
+  const client = systemDb(db, organizationId);
 
-  const members = await db.teamsGroupPerson.findMany({
-    include: { person: { select: { userId: true } } },
-    where: { groupId, person: { leftOn: null } },
+  const members = await client.query.teamsGroupPeople.findMany({
+    with: { person: { columns: { userId: true } } },
+    where: { groupId, person: { leftOn: { isNull: true } } },
   });
 
   const userIds = members.flatMap(({ person }) => person.userId ?? []);
@@ -66,14 +66,13 @@ async function writeForGroup({
     return 0;
   }
 
-  const runs = await db.practiceRun.findMany({
-    include: { lines: { orderBy: { position: "asc" } } },
+  const runs = await client.query.practiceRuns.findMany({
+    with: { lines: { orderBy: { position: "asc" } } },
     where: {
       createdAt: { gte: new Date(now.getTime() - DAYS_READ * MS_PER_DAY) },
-      endedAt: { not: null },
-      // One of somebody's own is theirs alone, so a team never hears of it.
-      situationId: { not: null },
-      userId: { in: userIds },
+      endedAt: { isNotNull: true },
+      situationId: { isNotNull: true },
+      userId: { in: [...userIds] },
     },
   });
 
@@ -89,17 +88,20 @@ async function writeForGroup({
     return 0;
   }
 
-  const { count } = await db.teamsTopics.createMany({
-    data: [
-      {
-        groupId,
-        kind: "hardPractice",
-        topics: hardTopicsSchema.parse(topics),
-        week: toUTCMidnight(now),
-      },
-    ],
-    skipDuplicates: true,
-  });
+  const count =
+    (
+      await client
+        .insert(tables.teamsTopics)
+        .values([
+          {
+            groupId,
+            kind: "hardPractice",
+            topics: hardTopicsSchema.parse(topics),
+            week: toUTCMidnight(now),
+          },
+        ])
+        .onConflictDoNothing()
+    ).rowCount ?? 0;
 
   return count;
 }
@@ -113,7 +115,7 @@ export async function writeTeamTopics({ now }: { now: Date }): Promise<number> {
     return 0;
   }
 
-  const groups = await everyCompanyDb(prisma).teamsGroup.findMany({
+  const groups = await everyCompanyDb(db).teamsGroup.findMany({
     select: { id: true, organizationId: true },
   });
 
@@ -123,7 +125,7 @@ export async function writeTeamTopics({ now }: { now: Date }): Promise<number> {
     Promise.resolve(0),
   );
 
-  await everyCompanyDb(prisma)
+  await everyCompanyDb(db)
     .teamsTopics.findMany({
       select: { id: true, organizationId: true },
       where: { week: { lt: new Date(now.getTime() - DAYS_KEPT * MS_PER_DAY) } },
@@ -131,7 +133,7 @@ export async function writeTeamTopics({ now }: { now: Date }): Promise<number> {
     .then((old) =>
       Promise.all(
         old.map(({ id, organizationId }) =>
-          systemDb(prisma, organizationId).teamsTopics.deleteMany({ where: { id } }),
+          systemDb(db, organizationId).teamsTopics.deleteMany({ where: { id } }),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { copyReady } from "../../practice/situations";
@@ -16,7 +17,7 @@ async function findSituation(db: CompanyDb, practice: z.output<typeof practiceSc
   const situation =
     "readyId" in practice
       ? await copyReady(db, practice.readyId)
-      : await db.teamsSituation.findFirst({ where: { id: practice.situationId } });
+      : await db.query.teamsSituations.findFirst({ where: { id: practice.situationId } });
 
   if (!situation) {
     return notThere();
@@ -44,13 +45,16 @@ export const setOpeningPractice = defineTeamsChange({
 
     const [before, after] = [
       training.situationId
-        ? await db.teamsSituation.findFirst({ where: { id: training.situationId } })
+        ? await db.query.teamsSituations.findFirst({ where: { id: training.situationId } })
         : null,
       practice && (await findSituation(db, practice)),
     ];
 
     const situationId = after?.id ?? null;
-    await db.teamsTraining.updateMany({ data: { situationId }, where: { id: trainingId } });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ situationId })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     if (before && !after) {
       await finishWhoWaited(tx, { organizationId, userId });

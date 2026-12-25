@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
@@ -57,15 +57,15 @@ function letters(index: number): string {
 }
 
 async function givePlan(world: TeamsWorld) {
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       periodStart: new Date("2026-01-01"),
       plan: "teams",
       provider: "zoonk",
       referenceId: world.organizationId,
       status: "active",
-    },
-  });
+    });
 }
 
 async function readAs(world: TeamsWorld, text: string) {
@@ -129,9 +129,9 @@ async function dieMakingTeam(
   const dying = safeAsync(act);
   await waitForBlockedStatement(holder, /teams_groups/u);
 
-  await prisma.$queryRaw`
+  await db.execute(sql`
     SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE ${holder}::int = ANY(pg_blocking_pids(pid))
-  `;
+  `);
 
   const { error } = await dying;
 
@@ -262,20 +262,22 @@ describe("bringing people from a list", () => {
 
   it("gives whoever it moves what their new team has, from the company's own day, and undoing gives back what they had", async () => {
     const world = await makeTeamsWorld();
-    const { address: company, db, lifting, refunds } = world;
+    const { address: company, db: client, lifting, refunds } = world;
     // Whatever the hour, one of these is on another day than UTC.
     const timeZone = new Date().getUTCHours() < 11 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
-    await db.teamsCompany.updateMany({ data: { timeZone }, where: {} });
+    await client.update(tables.teamsCompanies).set({ timeZone });
 
     const readAda = async () => {
-      const ada = await db.teamsPerson.findFirstOrThrow({
-        include: {
-          groups: { include: { group: true } },
-          messages: { where: { kind: "given" } },
-          works: true,
-        },
-        where: { email: "ada@finch.example" },
-      });
+      const ada = foundRow(
+        await client.query.teamsPeople.findFirst({
+          with: {
+            groups: { with: { group: true } },
+            messages: { where: { kind: "given" } },
+            works: true,
+          },
+          where: { email: "ada@finch.example" },
+        }),
+      );
 
       return {
         given: ada.works.map(({ trainingId }) => trainingId),

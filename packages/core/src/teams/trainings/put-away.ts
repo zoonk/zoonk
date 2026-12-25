@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, matching, tables, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { giveOut } from "../giving/give-out";
 
@@ -18,15 +18,16 @@ export async function putAway(
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
 
-  const stopped = await db.teamsAssignment.updateManyAndReturn({
-    data: { stoppedAt: now },
-    where: { stoppedAt: null, trainingId },
-  });
+  const stopped = await db
+    .update(tables.teamsAssignments)
+    .set({ stoppedAt: now })
+    .where(matching.teamsAssignments({ stoppedAt: { isNull: true }, trainingId }))
+    .returning();
 
-  await db.teamsTraining.updateMany({
-    data: { isOpen: false, state: "retired" },
-    where: { id: trainingId },
-  });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ isOpen: false, state: "retired" })
+    .where(eq(tables.teamsTrainings.id, trainingId));
 
   // One after another, since two of them can hold the same people.
   await stopped.reduce<Promise<unknown>>(async (earlier, { id: assignmentId }) => {

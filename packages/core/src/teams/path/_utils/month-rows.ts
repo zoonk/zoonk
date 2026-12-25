@@ -19,7 +19,7 @@ export async function readGivenRows(
     return new Map();
   }
 
-  const paths = await db.teamsPath.findMany({ where: { id: { in: ids } } });
+  const paths = await db.query.teamsPaths.findMany({ where: { id: { in: [...ids] } } });
 
   return new Map(
     paths.flatMap((path) =>

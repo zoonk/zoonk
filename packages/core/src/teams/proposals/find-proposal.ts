@@ -82,9 +82,9 @@ export async function readProposals(
 
   const stored =
     batchIds.length > 0
-      ? await tx.contentFix.findMany({
+      ? await tx.query.contentFixes.findMany({
           orderBy: { id: "asc" },
-          where: { batchId: { in: batchIds }, organizationId },
+          where: { batchId: { in: [...batchIds] }, organizationId },
         })
       : [];
 

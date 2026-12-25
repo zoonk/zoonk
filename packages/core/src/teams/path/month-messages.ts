@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { addDays, daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
@@ -23,48 +23,48 @@ type OneCompany = { now: Date; organizationId: string };
 const AHEAD_DAYS = 10;
 
 export async function prepareFirstDays({ now, organizationId }: OneCompany): Promise<void> {
-  const db = systemDb(prisma, organizationId);
-  const { today } = await readToday(db, now);
+  const client = systemDb(db, organizationId);
+  const { today } = await readToday(client, now);
 
-  const people = await db.teamsPerson.findMany({
+  const people = await client.query.teamsPeople.findMany({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
     where: {
-      approvedAt: { not: null },
+      approvedAt: { isNotNull: true },
       firstDay: { gt: today, lte: addDays(today, AHEAD_DAYS) },
-      leftOn: null,
-      stays: { none: { toDay: null } },
+      leftOn: { isNull: true },
+      NOT: { stays: { toDay: { isNull: true } } },
     },
   });
 
   await chunk(people, GIVE_LOT).reduce<Promise<unknown>>(async (earlier, lot) => {
     await earlier;
 
-    return prisma.$transaction((tx) =>
+    return db.transaction((tx) =>
       giveMissing(tx, { now, organizationId, personIds: lot.map(({ id }) => id) }),
     );
   }, Promise.resolve());
 }
 
 async function findWhoToTell({ now, organizationId }: OneCompany): Promise<string[]> {
-  const db = systemDb(prisma, organizationId);
-  const { today } = await readToday(db, now);
+  const client = systemDb(db, organizationId);
+  const { today } = await readToday(client, now);
 
-  const works = await db.teamsWork.findMany({
-    include: { assignment: { select: { checkerId: true, pathId: true } } },
+  const works = await client.query.teamsWorks.findMany({
+    with: { assignment: { columns: { checkerId: true, pathId: true } } },
     where: {
       OR: [
-        { dueOn: today },
+        { dueOn: { eq: today } },
         { createdAt: { gt: new Date(now.getTime() - MS_PER_DAY) }, dueOn: { gt: today } },
       ],
-      assignment: { pathId: { not: null } },
-      doneOn: null,
+      assignment: { pathId: { isNotNull: true } },
+      doneOn: { isNull: true },
       kind: { in: ["meeting", "task"] },
-      person: { leftOn: null },
+      person: { leftOn: { isNull: true } },
     },
   });
 
-  const places = await findPlaces(db, works);
+  const places = await findPlaces(client, works);
 
   const told = works.flatMap(({ dueOn, id }) => {
     const { given, who } = places.get(id) ?? {};
@@ -76,15 +76,15 @@ async function findWhoToTell({ now, organizationId }: OneCompany): Promise<strin
 }
 
 async function findMeetings({ now, organizationId }: OneCompany) {
-  const db = systemDb(prisma, organizationId);
-  const { today: companyDay } = await readToday(db, now);
+  const client = systemDb(db, organizationId);
+  const { today: companyDay } = await readToday(client, now);
 
-  const people = await db.teamsPerson.findMany({
-    include: { ...CLOCK, buddy: { include: CLOCK } },
+  const people = await client.query.teamsPeople.findMany({
+    with: { ...CLOCK.with, buddy: { ...CLOCK } },
     where: {
-      buddyId: { not: null },
-      leftOn: null,
-      stays: { some: { toDay: null } },
+      buddyId: { isNotNull: true },
+      leftOn: { isNull: true },
+      stays: { toDay: { isNull: true } },
       ...hereOn(companyDay),
     },
   });
@@ -113,10 +113,10 @@ async function findMeetings({ now, organizationId }: OneCompany) {
  */
 export async function oweNewPeopleNotes(company: OneCompany): Promise<void> {
   const { now, organizationId } = company;
-  const { today } = await readToday(systemDb(prisma, organizationId), now);
+  const { today } = await readToday(systemDb(db, organizationId), now);
   const [told, meetings] = await Promise.all([findWhoToTell(company), findMeetings(company)]);
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await Promise.all([
       ...told.map((personId) =>
         oweMessage(tx, { about: toIsoDay(today), kind: "newPeople", notBefore: now, personId }),
@@ -133,19 +133,23 @@ export type NewPeopleFacts = { items: { name: string; title: string }[] };
 export type BuddyFacts = { name: string };
 
 export async function readFirstMonth({
-  db,
+  db: client,
   now,
   person,
 }: MessageGiven<SystemDb>): Promise<FirstMonthFacts | null> {
-  const company = await db.teamsCompany.findFirstOrThrow();
+  const company = foundRow(await client.query.teamsCompanies.findFirst());
   const today = getPersonDay({ company, now, person });
 
   const [month, giving] = await Promise.all([
-    readMonth(db, { personId: person.id, today }),
-    db.teamsAssignment.findFirst({
-      include: { givenBy: { select: { name: true } } },
+    readMonth(client, { personId: person.id, today }),
+    client.query.teamsAssignments.findFirst({
+      with: { givenBy: { columns: { name: true } } },
       orderBy: { createdAt: "desc" },
-      where: { pathId: { not: null }, stoppedAt: null, targets: { some: { personId: person.id } } },
+      where: {
+        pathId: { isNotNull: true },
+        stoppedAt: { isNull: true },
+        targets: { personId: person.id },
+      },
     }),
   ]);
 
@@ -156,13 +160,13 @@ export async function readFirstMonth({
 
 /** Read as it leaves, so what somebody already did isn't in it. */
 export async function readNewPeople({
-  db,
+  db: client,
   now,
   person,
 }: MessageGiven<SystemDb>): Promise<NewPeopleFacts | null> {
-  const company = await db.teamsCompany.findFirstOrThrow();
+  const company = foundRow(await client.query.teamsCompanies.findFirst());
 
-  const rows = await listForNewPeople(db, {
+  const rows = await listForNewPeople(client, {
     personId: person.id,
     runs: person.role === "runs" || person.role === "owns",
     today: getPersonDay({ company, now, person }),
@@ -174,15 +178,15 @@ export async function readNewPeople({
 }
 
 export async function readBuddy({
-  db,
+  db: client,
   message: { about },
   now,
   person,
 }: MessageGiven<SystemDb>): Promise<BuddyFacts | null> {
-  const { today } = await readToday(db, now);
+  const { today } = await readToday(client, now);
 
-  const found = await db.teamsPerson.findFirst({
-    where: { buddyId: person.id, id: about, leftOn: null, ...hereOn(today) },
+  const found = await client.query.teamsPeople.findFirst({
+    where: { buddyId: person.id, id: about, leftOn: { isNull: true }, ...hereOn(today) },
   });
 
   return found && { name: found.name };

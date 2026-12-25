@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as pause } from "node:timers/promises";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
@@ -61,9 +61,9 @@ function say(lessonId: string, text: string) {
 }
 
 async function readScreens(lessonId: string) {
-  const steps = await prisma.step.findMany({
+  const steps = await db.query.steps.findMany({
     orderBy: { version: "asc" },
-    where: { lessonId, retiredAt: null },
+    where: { lessonId, retiredAt: { isNull: true } },
   });
 
   return JSON.stringify(steps.map(({ content }) => content));
@@ -73,7 +73,7 @@ async function readScreens(lessonId: string) {
 async function correct({ organizationId, people }: TeamsWorld, lessonId: string) {
   await pause(CLOCK_TICK);
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     noteCourseChange(tx, {
       byHand: true,
       changes: [],
@@ -113,7 +113,7 @@ async function takenCourse() {
   ]);
 
   const waiting = async () => {
-    const [lesson] = await listWaitingLessons(prisma, { lessonIds: [lessonId], organizationId });
+    const [lesson] = await listWaitingLessons(db, { lessonIds: [lessonId], organizationId });
     return lesson;
   };
 
@@ -121,7 +121,10 @@ async function takenCourse() {
     const lesson = await waiting();
     const id = lesson?.id ?? "";
     await say(id, text);
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id } });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, id));
     await endWork(world.db, { courseId, organizationId, trainingId });
     return id;
   };
@@ -166,21 +169,19 @@ describe("a new version of a course people take", () => {
 
     await ask(world, settlePoints, { as: "taught", pointIds: [pointId], trainingId });
 
-    await expect(findGivingProblem(prisma, { organizationId, trainingId })).resolves.toBe(
-      "openPoints",
-    );
+    await expect(findGivingProblem(db, { organizationId, trainingId })).resolves.toBe("openPoints");
 
     await expect(publish("writer")).resolves.toMatchObject({ reason: "keeperOnly" });
 
     const look = { by: "its look", courseId, organizationId };
-    await prisma.$transaction((tx) => openWork(tx, { ...look, kind: "look" }));
+    await db.transaction((tx) => openWork(tx, { ...look, kind: "look" }));
 
     await expect(publish()).resolves.toMatchObject({ reason: "unchecked" });
 
     await closeWork(look);
 
     await expect(publish()).resolves.toMatchObject({ data: { lessons: 1 } });
-    await expect(findGivingProblem(prisma, { organizationId, trainingId })).resolves.toBeNull();
+    await expect(findGivingProblem(db, { organizationId, trainingId })).resolves.toBeNull();
     await expect(readScreens(lessonId)).resolves.toContain("$500");
     await expect(waiting()).resolves.toBeUndefined();
 
@@ -243,10 +244,10 @@ describe("a new version of a course people take", () => {
 
     await expect(readState()).resolves.toBe("taught");
 
-    await prisma.step.updateMany({
-      data: { content: { text: "Ask your lead.", title: "Say" } },
-      where: { lessonId: waitingId },
-    });
+    await db
+      .update(tables.steps)
+      .set({ content: { text: "Ask your lead.", title: "Say" } })
+      .where(eq(tables.steps.lessonId, waitingId));
 
     await correct(world, waitingId);
 
@@ -271,7 +272,7 @@ describe("a new version of a course people take", () => {
     const { userId } = world.people.victor;
 
     await expect(
-      prisma.followUp.count({ where: { key: { startsWith: "checkCourse" }, userId } }),
+      db.$count(tables.followUps, matching.followUps({ key: { like: "checkCourse%" }, userId })),
     ).resolves.toBe(1);
 
     const { brief } = await world.db.teamsTraining.findFirstOrThrow({ where: { id: trainingId } });
@@ -296,7 +297,7 @@ async function readyCourse({ limit }: { limit?: number } = {}) {
   await startPaying(world, { limit });
   const { draft, organizationId } = world;
   const { courseId, trainingId } = draft;
-  const course = await findTeachableCourse(prisma, { courseId, organizationId });
+  const course = await findTeachableCourse(db, { courseId, organizationId });
 
   await Promise.all([
     ...(course?.lessons.map(({ id }) => say(id, "Above $2,000, a lead agrees.")) ?? []),
@@ -328,7 +329,7 @@ async function addPortuguese({
   const start = async (lessonIds: readonly string[]) => {
     await pause(CLOCK_TICK);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       startLessons(tx, { by: "its run", courseId: requestId, lessonIds, organizationId }),
     );
 
@@ -336,10 +337,10 @@ async function addPortuguese({
       end: async (text = "Acima de $2.000, um líder concorda.") => {
         await Promise.all(lessonIds.map((id) => say(id, text)));
 
-        await prisma.lesson.updateMany({
-          data: { contentStatus: "completed" },
-          where: { id: { in: [...lessonIds] } },
-        });
+        await db
+          .update(tables.lessons)
+          .set({ contentStatus: "completed" })
+          .where(matching.lessons({ id: { in: [...lessonIds] } }));
 
         await closeWork({ by: "its run", courseId: requestId, organizationId });
       },
@@ -347,7 +348,7 @@ async function addPortuguese({
   };
 
   const listLessonIds = async () => {
-    const found = await findTeachableCourse(prisma, { courseId: requestId, organizationId });
+    const found = await findTeachableCourse(db, { courseId: requestId, organizationId });
     return found?.lessons.map(({ id }) => id) ?? [];
   };
 
@@ -356,7 +357,7 @@ async function addPortuguese({
     await writing.end();
   };
 
-  const readGap = () => readLanguageGap(prisma, course);
+  const readGap = () => readLanguageGap(db, course);
 
   const readEdition = () => world.db.teamsEdition.findFirst({ where: { courseId: requestId } });
   return { added, course, listLessonIds, readEdition, readGap, sent, start, writeAll };
@@ -412,7 +413,10 @@ describe("a course in one more language", () => {
     await expect(readEdition()).resolves.toMatchObject({ readyAt: expect.any(Date) });
 
     await expect(
-      prisma.lesson.count({ where: { homeChapter: { homeCourseId: course.courseId } } }),
+      db.$count(
+        tables.lessons,
+        matching.lessons({ homeChapter: { homeCourseId: course.courseId } }),
+      ),
     ).resolves.toBe(2);
   });
 
@@ -591,7 +595,7 @@ describe("a course in one more language", () => {
     await Promise.all(lessonIds.map((id) => correct(world, id)));
 
     await expect(
-      listWaitingLessons(prisma, { lessonIds, organizationId: course.organizationId }),
+      listWaitingLessons(db, { lessonIds, organizationId: course.organizationId }),
     ).resolves.toStrictEqual([]);
   });
 
@@ -621,10 +625,12 @@ describe("a course in one more language", () => {
 
     const [versionId = ""] = await update();
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { homeChapter: { include: { homeCourse: true } } },
-      where: { id: versionId },
-    });
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        with: { homeChapter: { with: { homeCourse: true } } },
+        where: { id: versionId },
+      }),
+    );
 
     await expect(readTeamLessonBrief(lesson)).resolves.toContain(
       "Above $2,000, a lead has to agree.",
@@ -690,18 +696,17 @@ describe("a course in one more language", () => {
     const { lessonIds } = await makeCourse({ organizationId });
     const [another = ""] = lessonIds;
 
-    const { chapterId } = await prisma.courseChapter.findFirstOrThrow({ where: { courseId } });
-    await prisma.chapterLesson.create({ data: { chapterId, lessonId: another, position: 9 } });
+    const { chapterId } = foundRow(
+      await db.query.courseChapters.findFirst({ where: { courseId } }),
+    );
+    await db.insert(tables.chapterLessons).values({ chapterId, lessonId: another, position: 9 });
 
     await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 3 });
 
     await nameLanguage({ ...run, course });
     await nameLanguage({ ...run, course });
 
-    const translated = await findTeachableCourse(prisma, {
-      courseId: course.courseId,
-      organizationId,
-    });
+    const translated = await findTeachableCourse(db, { courseId: course.courseId, organizationId });
 
     expect(translated?.lessons.map(({ isWritten }) => isWritten)).toStrictEqual([
       false,

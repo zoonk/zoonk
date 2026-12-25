@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { tables, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { addDays, addMonths } from "@zoonk/utils/calendar-day";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
 import { pickClause } from "../../../requirements/applies-to";
@@ -46,8 +46,10 @@ export async function addOutsideProofs(
 
   const [company, people, trainings] = await Promise.all([
     readPlacedCompany(db),
-    db.teamsPerson.findMany({ where: { id: { in: proofs.map(({ personId }) => personId) } } }),
-    db.teamsTraining.findMany({
+    db.query.teamsPeople.findMany({
+      where: { id: { in: proofs.map(({ personId }) => personId) } },
+    }),
+    db.query.teamsTrainings.findMany({
       where: { id: { in: proofs.flatMap(({ trainingId }) => trainingId ?? []) } },
     }),
   ]);
@@ -104,7 +106,9 @@ export async function addOutsideProofs(
       : [];
   });
 
-  await db.teamsProof.createMany({ data: rows });
+  if (rows.length > 0) {
+    await db.insert(tables.teamsProofs).values(rows);
+  }
   const personIds = rows.map(({ personId }) => personId);
   await lockPeople(tx, { organizationId, personIds });
 

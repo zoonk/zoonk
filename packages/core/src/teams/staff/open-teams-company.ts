@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
@@ -59,32 +59,47 @@ export async function openTeamsCompany({
 
   const { country, language, name, ownerEmail, ownerName, requestId, timeZone } = data;
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const now = new Date();
     const organizationId = randomUUID();
     const address = await findAddress(tx, { domain: null, name });
 
-    await tx.organization.create({
-      data: { id: organizationId, kind: "teams", name, slug: `teams-${organizationId}` },
-    });
+    await tx
+      .insert(tables.organizations)
+      .values({ id: organizationId, kind: "teams", name, slug: `teams-${organizationId}` });
 
     if (requestId) {
-      const { count } = await tx.organizationContract.updateMany({
-        data: { organizationId },
-        where: { id: requestId, organizationId: null, product: "teams", state: "asked" },
-      });
+      const count =
+        (
+          await tx
+            .update(tables.organizationContracts)
+            .set({ organizationId })
+            .where(
+              matching.organizationContracts({
+                id: requestId,
+                organizationId: { isNull: true },
+                product: "teams",
+                state: "asked",
+              }),
+            )
+        ).rowCount ?? 0;
 
       if (count === 0) {
         throw new Error("The request this company answers was already settled");
       }
     }
 
-    const db = systemDb(tx, organizationId);
-    await db.teamsCompany.create({ data: { address, country, languages: [language], timeZone } });
+    const client = systemDb(tx, organizationId);
+    await client
+      .insert(tables.teamsCompanies)
+      .values({ address, country, languages: [language], timeZone });
 
-    const owner = await db.teamsPerson.create({
-      data: { approvedAt: now, email: ownerEmail, name: ownerName, role: "owns" },
-    });
+    const owner = foundRow(
+      await client
+        .insert(tables.teamsPeople)
+        .values({ approvedAt: now, email: ownerEmail, name: ownerName, role: "owns" })
+        .returning(),
+    );
 
     await openStay(tx, { now, organizationId, personId: owner.id });
 

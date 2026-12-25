@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -88,10 +88,9 @@ async function findPayer(company: string) {
 
   const { organizationId, userId } = authorizePayer.output.parse(answer.data);
 
-  const { email } = await prisma.user.findUniqueOrThrow({
-    select: { email: true },
-    where: { id: userId },
-  });
+  const { email } = foundRow(
+    await db.query.users.findFirst({ columns: { email: true }, where: { id: userId } }),
+  );
 
   return { email, organizationId };
 }

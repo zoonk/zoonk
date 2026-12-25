@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { type Page } from "@playwright/test";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 
@@ -105,13 +106,13 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
   // What the email that leaves carries.
   const token = randomBytes(32).toString("base64url");
 
-  await prisma.teamsPerson.updateMany({
-    data: {
+  await db
+    .update(tables.teamsPeople)
+    .set({
       inviteDigest: createHash("sha256").update(token).digest("hex"),
       inviteEndsAt: new Date("2099-01-01"),
-    },
-    where: { email },
-  });
+    })
+    .where(eq(tables.teamsPeople.email, email));
 
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
   const ivy = await phone.newPage();

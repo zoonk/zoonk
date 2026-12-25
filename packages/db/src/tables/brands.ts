@@ -1,0 +1,1074 @@
+import { sql } from "drizzle-orm";
+import {
+  bigint,
+  boolean,
+  date,
+  foreignKey,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+import { organizations, subscriptions, users } from "./accounts";
+import { appNow, unused } from "./column-types";
+import { courses } from "./courses";
+import {
+  academyCourseKind,
+  brandBillNoticeKind,
+  brandChargeKind,
+  brandChargeWork,
+  brandClaimOutcome,
+  brandClaimProof,
+  brandDocumentAudience,
+  brandDocumentOrigin,
+  brandDocumentProblem,
+  brandDocumentState,
+  brandDocumentTopic,
+  brandOpeningStatus,
+  brandSiteState,
+  generationStatus,
+} from "./enums";
+import { goals } from "./goals";
+import { products } from "./products";
+import { sources } from "./sources";
+
+/**
+ * A company's page before and after someone claims it. A taken-down page keeps its row, so typing
+ * the same address never makes it again.
+ */
+export const brandSites = pgTable(
+  "brand_sites",
+  {
+    /** When its owners were emailed that the first courses are written, before it went live. */
+    academyMailedAt: timestamp("academy_mailed_at", { precision: 3 }),
+    claimProof: brandClaimProof("claim_proof"),
+    claimedAt: timestamp("claimed_at", { precision: 3 }),
+    /** `#rrggbb`. */
+    color: varchar({ length: 7 }),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    firstOpenedAt: timestamp("first_opened_at", { precision: 3 }),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    /** The jobs page as it was last read, so an unchanged one is never read by a model again. */
+    jobsHash: text("jobs_hash"),
+    jobsReadAt: timestamp("jobs_read_at", { precision: 3 }),
+    /** The company's jobs page, which openings are read from. */
+    jobsUrl: text("jobs_url"),
+    /** The first is the main one. */
+    languages: text().array().notNull().default([]),
+    /** The company's own help center and shop its website links to, which its team is offered to add. */
+    linkedSites: text("linked_sites").array().notNull().default([]),
+    /** The whole monthly bill, the subscription included. Null when the company set no limit. */
+    monthlyLimitMicros: bigint("monthly_limit_micros", { mode: "bigint" }),
+    organizationId: uuid("organization_id").notNull(),
+    /** The company pays what people preparing for its openings use. */
+    paysJobPrep: boolean("pays_job_prep").default(false).notNull(),
+    /** Opens an unclaimed page for anyone who holds it. */
+    previewKey: text("preview_key").notNull(),
+    /** When staff made the page ahead of time for a company that hadn't asked for it. */
+    prospectedAt: timestamp("prospected_at", { precision: 3 }),
+    removedAt: timestamp("removed_at", { precision: 3 }),
+    runId: text("run_id"),
+    /** When its owners were reminded, once, that it isn't live yet. */
+    setupRemindedAt: timestamp("setup_reminded_at", { precision: 3 }),
+    siteKind: text("site_kind"),
+    state: brandSiteState().default("reading").notNull(),
+    /** The company lets its team's AI tools read and suggest changes to what only its team sees. */
+    toolsSeeTeam: boolean("tools_see_team").default(false).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_sites_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("brand_sites_organization_id_key").on(t.organizationId),
+    uniqueIndex("brand_sites_preview_key_key").on(t.previewKey),
+  ],
+);
+export type BrandSite = typeof brandSites.$inferSelect;
+
+/**
+ * `productLines` is `[{ productId, line }]`, in the page's order. `example` finishes the box's label,
+ * "I want to", and is empty until the academy is written.
+ */
+export const brandPages = pgTable(
+  "brand_pages",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** Set by the company's own edit, which nothing Zoonk writes later replaces. */
+    editedAt: timestamp("edited_at", { precision: 3 }),
+    example: text().notNull(),
+    generatedAt: timestamp("generated_at", { precision: 3 }),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    language: varchar({ length: 10 }).notNull(),
+    /** Says what the company offers, under its academy's name. Required once released. */
+    line: text(),
+    model: text(),
+    organizationId: uuid("organization_id").notNull(),
+    productLines: jsonb("product_lines").default([]).notNull(),
+    promptVersion: text("prompt_version"),
+    runId: text("run_id"),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+    ...unused({ explorer: jsonb(), question: text() }),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_pages_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("brand_pages_organization_id_language_key").on(t.organizationId, t.language),
+  ],
+);
+export type BrandPage = typeof brandPages.$inferSelect;
+
+/**
+ * Someone proved they run the website of a page that's already someone else's, so staff decide whose
+ * it is.
+ */
+export const brandClaimDisputes = pgTable(
+  "brand_claim_disputes",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    organizationId: uuid("organization_id").notNull(),
+    outcome: brandClaimOutcome(),
+    /** How they proved it, when the dispute was opened. */
+    proof: brandClaimProof().notNull(),
+    settledAt: timestamp("settled_at", { precision: 3 }),
+    settledById: uuid("settled_by_id"),
+    userId: uuid("user_id").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_claim_disputes_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.settledById],
+      foreignColumns: [users.id],
+      name: "brand_claim_disputes_settled_by_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: "brand_claim_disputes_user_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("brand_claim_disputes_open_key")
+      .on(t.organizationId, t.userId)
+      .where(sql`(settled_at IS NULL)`),
+    index("brand_claim_disputes_organization_id_idx").on(t.organizationId),
+    index("brand_claim_disputes_settled_by_id_idx").on(t.settledById),
+    index("brand_claim_disputes_user_id_idx").on(t.userId),
+  ],
+);
+export type BrandClaimDispute = typeof brandClaimDisputes.$inferSelect;
+
+/** Only a verified address is exclusive, so asking for one nobody proved never blocks its owner. */
+export const brandDomains = pgTable(
+  "brand_domains",
+  {
+    /** The value of the TXT record that proves the address is the company's. */
+    challenge: text().notNull(),
+    checkedAt: timestamp("checked_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    failingSince: timestamp("failing_since", { precision: 3 }),
+    /** Lowercase, without a port. */
+    hostname: text().notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    organizationId: uuid("organization_id").notNull(),
+    /** The company proved this exact name. Reserve it through provider setup and detachment. */
+    provedAt: timestamp("proved_at", { precision: 3 }),
+    removeOwedAt: timestamp("remove_owed_at", { precision: 3 }),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+    /** Live now, only while the address routes to this site. */
+    verifiedAt: timestamp("verified_at", { precision: 3 }),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_domains_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("brand_domains_organization_id_key").on(t.organizationId),
+    uniqueIndex("brand_domains_proved_hostname_key")
+      .on(t.hostname)
+      .where(sql`(proved_at IS NOT NULL)`),
+    uniqueIndex("brand_domains_verified_hostname_key")
+      .on(t.hostname)
+      .where(sql`(verified_at IS NOT NULL)`),
+  ],
+);
+export type BrandDomain = typeof brandDomains.$inferSelect;
+
+/**
+ * A name before `.zoonk.app` that a company's page had before the one in `Organization.slug`. It still
+ * opens the page, and no other company can ever have it.
+ */
+export const brandPastAddresses = pgTable(
+  "brand_past_addresses",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    organizationId: uuid("organization_id").notNull(),
+    slug: text().primaryKey(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_past_addresses_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_past_addresses_organization_id_idx").on(t.organizationId),
+  ],
+);
+export type BrandPastAddress = typeof brandPastAddresses.$inferSelect;
+
+/** A guest has one too, with no `consentedAt`, for the goal they're on at that company's site. */
+export const brandPeople = pgTable(
+  "brand_people",
+  {
+    /**
+     * When they accepted that the company sees their name, email and progress. The company sees
+     * nothing that names them before it.
+     */
+    consentedAt: timestamp("consented_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    currentGoalId: uuid("current_goal_id"),
+    /**
+     * When they accepted, while following, that the company sees their name and email, never their
+     * progress. Unfollowing clears it.
+     */
+    followAgreedAt: timestamp("follow_agreed_at", { precision: 3 }),
+    followedAt: timestamp("followed_at", { precision: 3 }),
+    /** When they last opened what's new from the company they follow. */
+    newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
+    organizationId: uuid("organization_id").notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+    userId: uuid("user_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.userId], name: "brand_people_pkey" }),
+    foreignKey({
+      columns: [t.currentGoalId],
+      foreignColumns: [goals.id],
+      name: "brand_people_current_goal_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_people_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: "brand_people_user_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_people_current_goal_id_idx").on(t.currentGoalId),
+    index("brand_people_user_id_idx").on(t.userId),
+  ],
+);
+export type BrandPerson = typeof brandPeople.$inferSelect;
+
+/** A need in general words, never one person's. Its answer is an ordinary course of the company. */
+export const brandProblems = pgTable(
+  "brand_problems",
+  {
+    /** False when none of the company's products solves it; it still counts as asked. */
+    answerable: boolean().notNull(),
+    courseId: uuid("course_id"),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    generatedAt: timestamp("generated_at", { precision: 3 }),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    identityKey: text("identity_key").notNull(),
+    language: varchar({ length: 10 }).notNull(),
+    /**
+     * The problem it's the same as, which it counts under. Its people, tickets and course stay its own,
+     * so emptying this undoes the merge.
+     */
+    mergedIntoId: uuid("merged_into_id"),
+    model: text(),
+    organizationId: uuid("organization_id").notNull(),
+    promptVersion: text("prompt_version"),
+    runId: text("run_id"),
+    summary: text().notNull(),
+    /** Support tickets the company imported about it. */
+    ticketCount: integer("ticket_count").default(0).notNull(),
+    title: text().notNull(),
+    /** How many of those the company typed itself, which a file it sends later never replaces. */
+    typedCount: integer("typed_count").default(0).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+    ...unused({
+      publishedAt: timestamp("published_at", { precision: 3 }),
+      starterPosition: smallint("starter_position"),
+    }),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.courseId],
+      foreignColumns: [courses.id],
+      name: "brand_problems_course_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.mergedIntoId],
+      foreignColumns: [t.id],
+      name: "brand_problems_merged_into_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_problems_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_problems_course_id_idx").on(t.courseId),
+    index("brand_problems_merged_into_id_idx").on(t.mergedIntoId),
+    uniqueIndex("brand_problems_organization_id_language_identity_key_key").on(
+      t.organizationId,
+      t.language,
+      t.identityKey,
+    ),
+  ],
+);
+export type BrandProblem = typeof brandProblems.$inferSelect;
+
+export const brandProblemProducts = pgTable(
+  "brand_problem_products",
+  {
+    /** Why it helps. */
+    line: text().notNull(),
+    /** From 0, the product that helps most first. */
+    position: smallint().notNull(),
+    problemId: uuid("problem_id").notNull(),
+    productId: uuid("product_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.problemId, t.productId], name: "brand_problem_products_pkey" }),
+    foreignKey({
+      columns: [t.problemId],
+      foreignColumns: [brandProblems.id],
+      name: "brand_problem_products_problem_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.productId],
+      foreignColumns: [products.id],
+      name: "brand_problem_products_product_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_problem_products_product_id_idx").on(t.productId),
+  ],
+);
+export type BrandProblemProduct = typeof brandProblemProducts.$inferSelect;
+
+/** A closed opening keeps the plans people started from it. */
+export const brandOpenings = pgTable(
+  "brand_openings",
+  {
+    /**
+     * English. What the posting expects applicants to have already, which the job's lessons start from.
+     * Null when anyone could apply, so those lessons start from zero.
+     */
+    applicantsKnow: text("applicants_know"),
+    applyUrl: text("apply_url").notNull(),
+    /** What the posting asks for, read from the text `sourceHash` names. */
+    asks: jsonb().default([]).notNull(),
+    courseId: uuid("course_id"),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** Set by the company's own edit, which no later read replaces. */
+    editedAt: timestamp("edited_at", { precision: 3 }),
+    generatedAt: timestamp("generated_at", { precision: 3 }),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    model: text(),
+    organizationId: uuid("organization_id").notNull(),
+    place: text(),
+    /**
+     * The posting's address on the company's jobs page. Null for an opening added by hand, which no
+     * check closes.
+     */
+    postingUrl: text("posting_url"),
+    promptVersion: text("prompt_version"),
+    runId: text("run_id"),
+    slug: text().notNull(),
+    sourceHash: text("source_hash"),
+    /** The posting's own text. */
+    sourceId: uuid("source_id"),
+    status: brandOpeningStatus().default("open").notNull(),
+    team: text(),
+    title: text().notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.courseId],
+      foreignColumns: [courses.id],
+      name: "brand_openings_course_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_openings_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.sourceId],
+      foreignColumns: [sources.id],
+      name: "brand_openings_source_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    index("brand_openings_course_id_idx").on(t.courseId),
+    uniqueIndex("brand_openings_organization_id_slug_key").on(t.organizationId, t.slug),
+    index("brand_openings_source_id_idx").on(t.sourceId),
+  ],
+);
+export type BrandOpening = typeof brandOpenings.$inferSelect;
+
+/**
+ * One row of a company's Docs: a file, or an address or folder with many pages. A reading that fails
+ * keeps the pages an earlier one brought.
+ */
+export const brandDocuments = pgTable(
+  "brand_documents",
+  {
+    /** The company took it out: nothing lists it, reads it or writes from it. */
+    archivedAt: timestamp("archived_at", { precision: 3 }),
+    audience: brandDocumentAudience().default("public").notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** What the company can still add to its page from here, as `websiteFindingsSchema` in core. */
+    findings: jsonb(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    /** The website the company's page was made from. It can't be taken out. */
+    isMain: boolean("is_main").default(false).notNull(),
+    /** Null for a file, which only changes when someone sends it again. */
+    nextReadAt: timestamp("next_read_at", { precision: 3 }),
+    organizationId: uuid("organization_id").notNull(),
+    origin: brandDocumentOrigin().notNull(),
+    /** How many pages it has, when that's more than we read. */
+    pagesFound: integer("pages_found"),
+    /**
+     * What the other scanned pages say, so the company can use the file without `unreadPages` and
+     * not pay to have it read again.
+     */
+    pagesRead: jsonb("pages_read"),
+    /** Why the last reading brought nothing. */
+    problem: brandDocumentProblem(),
+    proof: brandClaimProof(),
+    provedAt: timestamp("proved_at", { precision: 3 }),
+    /**
+     * The domain the company proved is its own to connect this address. Null under its page's own
+     * domain, which needs no proof of its own, and for an address it proved nothing about.
+     */
+    provedDomain: text("proved_domain"),
+    readAt: timestamp("read_at", { precision: 3 }),
+    replacementTitle: text("replacement_title"),
+    /**
+     * A newer file sent in the place of this one. It takes `url` and `title` once it's read whole, or
+     * its company uses it without its `unreadPages`.
+     */
+    replacementUrl: text("replacement_url"),
+    runId: text("run_id"),
+    state: brandDocumentState().default("owed").notNull(),
+    title: text().notNull(),
+    topic: brandDocumentTopic().default("product").notNull(),
+    /** The page numbers that `pagesUnread` is about; none when it's the whole file. */
+    unreadPages: integer("unread_pages").array().notNull().default([]),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+    /** Where its pages are read from: an address, or a file's place in our private storage. */
+    url: text(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_documents_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_documents_next_read_at_idx").on(t.nextReadAt),
+    index("brand_documents_organization_id_idx").on(t.organizationId),
+    index("brand_documents_proved_domain_idx").on(t.provedDomain),
+  ],
+);
+export type BrandDocument = typeof brandDocuments.$inferSelect;
+
+export const brandDocumentSources = pgTable(
+  "brand_document_sources",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    documentId: uuid("document_id").notNull(),
+    sourceId: uuid("source_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.documentId, t.sourceId], name: "brand_document_sources_pkey" }),
+    foreignKey({
+      columns: [t.documentId],
+      foreignColumns: [brandDocuments.id],
+      name: "brand_document_sources_document_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.sourceId],
+      foreignColumns: [sources.id],
+      name: "brand_document_sources_source_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_document_sources_source_id_idx").on(t.sourceId),
+  ],
+);
+export type BrandDocumentSource = typeof brandDocumentSources.$inferSelect;
+
+/**
+ * `reservedMicros` holds what admitted work may still cost, and `settledMicros` what finished work
+ * cost. A company with a bill can't be deleted.
+ */
+export const brandPeriods = pgTable(
+  "brand_periods",
+  {
+    /** When its invoice matched it and was sent, or it turned out to owe nothing. */
+    billedAt: timestamp("billed_at", { precision: 3 }),
+    /** When nothing more could be added to it. */
+    closedAt: timestamp("closed_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /**
+     * What it's billed in, and what a dollar was in it the day the month opened, so every page and the invoice
+     * turn AI's dollars into the same number. Null: dollars.
+     */
+    currency: varchar({ length: 3 }),
+    endsAt: timestamp("ends_at", { precision: 3 }).notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    organizationId: uuid("organization_id").notNull(),
+    /**
+     * The price of a person that month, in its currency's cents: copied as it opens from what was agreed at
+     * checkout or in the contract. Null where people aren't what's paid for.
+     */
+    personCents: integer("person_cents"),
+    reservedMicros: bigint("reserved_micros", { mode: "bigint" }).default(0n).notNull(),
+    settledMicros: bigint("settled_micros", { mode: "bigint" }).default(0n).notNull(),
+    startsAt: timestamp("starts_at", { precision: 3 }).notNull(),
+    /** The plan it's a month of. Work a plan admitted is never on another plan's bill. */
+    subscriptionId: uuid("subscription_id").notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+    usdRate: numeric("usd_rate", { precision: 18, scale: 8 }),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_periods_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    foreignKey({
+      columns: [t.subscriptionId],
+      foreignColumns: [subscriptions.id],
+      name: "brand_periods_subscription_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    index("brand_periods_organization_id_starts_at_idx").on(t.organizationId, t.startsAt),
+    uniqueIndex("brand_periods_subscription_id_starts_at_key").on(t.subscriptionId, t.startsAt),
+  ],
+);
+export type BrandPeriod = typeof brandPeriods.$inferSelect;
+
+/** What the owners are told about a bill, once per period. */
+export const brandBillNotices = pgTable(
+  "brand_bill_notices",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    kind: brandBillNoticeKind().notNull(),
+    periodId: uuid("period_id").notNull(),
+    /** Null while the email is owed. */
+    sentAt: timestamp("sent_at", { precision: 3 }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.periodId, t.kind], name: "brand_bill_notices_pkey" }),
+    foreignKey({
+      columns: [t.periodId],
+      foreignColumns: [brandPeriods.id],
+      name: "brand_bill_notices_period_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    index("brand_bill_notices_sent_at_idx").on(t.sentAt),
+  ],
+);
+export type BrandBillNotice = typeof brandBillNotices.$inferSelect;
+
+/**
+ * Admitted work a company pays for, made before the work starts. The person, goal and lesson are
+ * plain ids, so the bill outlives them. Deleting an account clears the person and goal, and the
+ * person inside `workKey`.
+ */
+export const brandHolds = pgTable(
+  "brand_holds",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    goalId: uuid("goal_id"),
+    heldMicros: integer("held_micros").notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    lessonId: uuid("lesson_id"),
+    /** What a law or a date asks for: admitted on a full limit, and billed above it. */
+    mustStart: boolean("must_start").default(false).notNull(),
+    organizationId: uuid("organization_id").notNull(),
+    periodId: uuid("period_id").notNull(),
+    /** When the work ended and gave back what it didn't use. A late call still adds to the bill. */
+    settledAt: timestamp("settled_at", { precision: 3 }),
+    /** What its calls and finish cost so far; null until the first. */
+    settledMicros: integer("settled_micros"),
+    userId: uuid("user_id"),
+    /** Names the piece of work, so a retry finds its hold instead of holding twice. */
+    workKey: text("work_key").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.periodId],
+      foreignColumns: [brandPeriods.id],
+      name: "brand_holds_period_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    index("brand_holds_period_id_settled_at_idx").on(t.periodId, t.settledAt),
+    index("brand_holds_settled_at_created_at_idx").on(t.settledAt, t.createdAt),
+    index("brand_holds_user_id_idx").on(t.userId),
+    uniqueIndex("brand_holds_work_key_key").on(t.workKey),
+  ],
+);
+export type BrandHold = typeof brandHolds.$inferSelect;
+
+/**
+ * One line of a company's bill, never changed once written, so it never says whose work it was.
+ * `sourceKey` is the AI call's run, or the hold of a first finish.
+ */
+export const brandCharges = pgTable(
+  "brand_charges",
+  {
+    /** Of a dollar for AI and lessons, of the month's own currency for `people`. */
+    amountMicros: bigint("amount_micros", { mode: "bigint" }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    kind: brandChargeKind().notNull(),
+    lessonId: uuid("lesson_id"),
+    occurredAt: timestamp("occurred_at", { precision: 3 }).notNull(),
+    organizationId: uuid("organization_id").notNull(),
+    periodId: uuid("period_id").notNull(),
+    sourceKey: text("source_key").notNull(),
+    /** Null for a public page's company, whose bill doesn't say. */
+    work: brandChargeWork(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.periodId],
+      foreignColumns: [brandPeriods.id],
+      name: "brand_charges_period_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    uniqueIndex("brand_charges_organization_id_kind_source_key_key").on(
+      t.organizationId,
+      t.kind,
+      t.sourceKey,
+    ),
+    index("brand_charges_period_id_kind_idx").on(t.periodId, t.kind),
+  ],
+);
+export type BrandCharge = typeof brandCharges.$inferSelect;
+
+/** What guests' AI on one company's site cost Zoonk that day. */
+export const brandGuestSpendDays = pgTable(
+  "brand_guest_spend_days",
+  {
+    day: date({ mode: "date" }).notNull(),
+    organizationId: uuid("organization_id").notNull(),
+    spentMicros: integer("spent_micros").default(0).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.day], name: "brand_guest_spend_days_pkey" }),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_guest_spend_days_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+);
+export type BrandGuestSpendDay = typeof brandGuestSpendDays.$inferSelect;
+
+/** What guests' AI cost Zoonk that day on the pages of every company that doesn't pay, together. */
+export const brandGuestSharedDays = pgTable("brand_guest_shared_days", {
+  day: date({ mode: "date" }).primaryKey(),
+  spentMicros: integer("spent_micros").default(0).notNull(),
+});
+export type BrandGuestSharedDay = typeof brandGuestSharedDays.$inferSelect;
+
+/**
+ * A page that went to someone else. What the last team kept to itself, with their plan and bills,
+ * moved to a company nobody can open, so staff can bring it back for 30 days.
+ */
+export const brandHandovers = pgTable(
+  "brand_handovers",
+  {
+    /** How the last team had proved the page was theirs. */
+    claimProof: brandClaimProof("claim_proof"),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /**
+     * The dispute staff settled with it, a plain id so it can be undone after whoever got the page
+     * deletes their account. Null when the page was free to take, or was given back.
+     */
+    disputeId: uuid("dispute_id"),
+    hiddenId: uuid("hidden_id").notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    organizationId: uuid("organization_id").notNull(),
+    /** When what was left there was deleted. The bills stay. */
+    sweptAt: timestamp("swept_at", { precision: 3 }),
+    undoneAt: timestamp("undone_at", { precision: 3 }),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.hiddenId],
+      foreignColumns: [organizations.id],
+      name: "brand_handovers_hidden_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_handovers_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("brand_handovers_dispute_id_key").on(t.disputeId),
+    uniqueIndex("brand_handovers_hidden_id_key").on(t.hiddenId),
+    index("brand_handovers_organization_id_created_at_idx").on(t.organizationId, t.createdAt),
+    index("brand_handovers_swept_at_created_at_idx").on(t.sweptAt, t.createdAt),
+  ],
+);
+export type BrandHandover = typeof brandHandovers.$inferSelect;
+
+/** Who was on the last team, to put back. */
+export const brandHandoverPeople = pgTable(
+  "brand_handover_people",
+  {
+    handoverId: uuid("handover_id").notNull(),
+    role: text().notNull(),
+    userId: uuid("user_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.handoverId, t.userId], name: "brand_handover_people_pkey" }),
+    foreignKey({
+      columns: [t.handoverId],
+      foreignColumns: [brandHandovers.id],
+      name: "brand_handover_people_handover_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: "brand_handover_people_user_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_handover_people_user_id_idx").on(t.userId),
+  ],
+);
+export type BrandHandoverPerson = typeof brandHandoverPeople.$inferSelect;
+
+/** What someone agreed to with the last team, to bring back with it. The next one asks for itself. */
+export const brandHandoverAgreements = pgTable(
+  "brand_handover_agreements",
+  {
+    consentedAt: timestamp("consented_at", { precision: 3 }),
+    followAgreedAt: timestamp("follow_agreed_at", { precision: 3 }),
+    followedAt: timestamp("followed_at", { precision: 3 }),
+    handoverId: uuid("handover_id").notNull(),
+    newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
+    userId: uuid("user_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.handoverId, t.userId], name: "brand_handover_agreements_pkey" }),
+    foreignKey({
+      columns: [t.handoverId],
+      foreignColumns: [brandHandovers.id],
+      name: "brand_handover_agreements_handover_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: "brand_handover_agreements_user_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_handover_agreements_user_id_idx").on(t.userId),
+  ],
+);
+export type BrandHandoverAgreement = typeof brandHandoverAgreements.$inferSelect;
+
+/** The courses of one kind of customer, in the company's order. */
+export const academyShelves = pgTable(
+  "academy_shelves",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    organizationId: uuid("organization_id").notNull(),
+    position: smallint().notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "academy_shelves_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("academy_shelves_organization_id_position_idx").on(t.organizationId, t.position),
+  ],
+);
+export type AcademyShelf = typeof academyShelves.$inferSelect;
+
+/** Who a shelf is for, in one language. A page with one shelf doesn't show it. */
+export const academyShelfTitles = pgTable(
+  "academy_shelf_titles",
+  {
+    language: varchar({ length: 10 }).notNull(),
+    shelfId: uuid("shelf_id").notNull(),
+    title: text().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.shelfId, t.language], name: "academy_shelf_titles_pkey" }),
+    foreignKey({
+      columns: [t.shelfId],
+      foreignColumns: [academyShelves.id],
+      name: "academy_shelf_titles_shelf_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+);
+export type AcademyShelfTitle = typeof academyShelfTitles.$inferSelect;
+
+/**
+ * A course on a company's page. Its words are in the course's own language; where it stands comes
+ * from `original`, so every language shows one order.
+ */
+export const academyCourses = pgTable(
+  "academy_courses",
+  {
+    /** The customers' question it was written from. Null for one nobody asked. */
+    askedId: uuid("asked_id"),
+    courseId: uuid("course_id").primaryKey(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** Taken off the page by the company, which can put it back. */
+    hiddenAt: timestamp("hidden_at", { precision: 3 }),
+    kind: academyCourseKind(),
+    /** The course's own language. */
+    language: varchar({ length: 10 }).notNull(),
+    /** The first useful thing it teaches, given away on its card. */
+    line: text().notNull(),
+    /** The same course in the page's main language. Null for that one, the only one with a place. */
+    originalId: uuid("original_id"),
+    /** The lessons it promises, as `academyPlanSchema` in core. Starting the course writes these. */
+    plan: jsonb().notNull(),
+    position: smallint(),
+    productId: uuid("product_id"),
+    shelfId: uuid("shelf_id"),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.askedId],
+      foreignColumns: [brandProblems.id],
+      name: "academy_courses_asked_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.courseId],
+      foreignColumns: [courses.id],
+      name: "academy_courses_course_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.originalId],
+      foreignColumns: [t.courseId],
+      name: "academy_courses_original_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.productId],
+      foreignColumns: [products.id],
+      name: "academy_courses_product_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.shelfId],
+      foreignColumns: [academyShelves.id],
+      name: "academy_courses_shelf_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    index("academy_courses_asked_id_idx").on(t.askedId),
+    uniqueIndex("academy_courses_original_id_language_key").on(t.originalId, t.language),
+    index("academy_courses_product_id_idx").on(t.productId),
+    index("academy_courses_shelf_id_position_idx").on(t.shelfId, t.position),
+  ],
+);
+export type AcademyCourse = typeof academyCourses.$inferSelect;
+
+/**
+ * One product's courses are written once in a language, however often the product is taken and
+ * undone. `pending` is work still owed, which the daily sweep starts when nothing else did.
+ */
+export const academyWrites = pgTable(
+  "academy_writes",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    language: varchar({ length: 10 }).notNull(),
+    productId: uuid("product_id").notNull(),
+    runId: text("run_id"),
+    status: generationStatus().default("pending").notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.language], name: "academy_writes_pkey" }),
+    foreignKey({
+      columns: [t.productId],
+      foreignColumns: [products.id],
+      name: "academy_writes_product_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+);
+export type AcademyWrite = typeof academyWrites.$inferSelect;
+
+/** What a dollar was that day, from a central bank's public file. A month copies the newest when it opens. */
+export const exchangeRates = pgTable(
+  "exchange_rates",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    currency: varchar({ length: 3 }).notNull(),
+    day: date({ mode: "date" }).notNull(),
+    /** How much of `currency` one dollar was. */
+    rate: numeric({ precision: 18, scale: 8 }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.currency, t.day], name: "exchange_rates_pkey" })],
+);
+export type ExchangeRate = typeof exchangeRates.$inferSelect;

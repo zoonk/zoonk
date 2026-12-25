@@ -34,7 +34,7 @@ if (given.length === 0 || given.includes("--help")) {
   const checkout = realpathSync(resolve(import.meta.dirname, "../.."));
   const environment = join(checkout, "packages/db/.env");
 
-  // Setup and Prisma read the primary checkout's server from here too; the shell's own value wins.
+  // Setup and migrations read the primary checkout's server from here too; the shell's own value wins.
   if (existsSync(environment)) {
     process.loadEnvFile(environment);
   }

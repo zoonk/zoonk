@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsPerson, type TransactionClient } from "@zoonk/db";
+import { eq, tables, type TeamsPerson, type TransactionClient } from "@zoonk/db";
 import { addDays, daysBetween, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
@@ -50,15 +50,15 @@ export async function comeBack(
   const db = systemDb(tx, organizationId);
 
   const [person, { timeZone, today }] = await Promise.all([
-    db.teamsPerson.findFirst({
-      include: {
-        ...CLOCK,
+    db.query.teamsPeople.findFirst({
+      with: {
+        ...CLOCK.with,
         works: {
-          include: { assignment: { select: { pathId: true } } },
-          where: { doneOn: null, dueOn: { not: null } },
+          with: { assignment: { columns: { pathId: true } } },
+          where: { doneOn: { isNull: true }, dueOn: { isNotNull: true } },
         },
       },
-      where: { id: personId, leftOn: null },
+      where: { id: personId, leftOn: { isNull: true } },
     }),
     readToday(db, now),
   ]);
@@ -76,7 +76,10 @@ export async function comeBack(
       // Each day of a first month is one they work, so it moves by the days of work they missed.
       if (dueOn && isInAMonth({ assignment, round })) {
         const moved = moveByAway(dueOn, { awayFrom, back, days });
-        await db.teamsWork.updateMany({ data: { dueOn: moved }, where: { id } });
+        await db
+          .update(tables.teamsWorks)
+          .set({ dueOn: moved })
+          .where(eq(tables.teamsWorks.id, id));
         return;
       }
 
@@ -84,15 +87,18 @@ export async function comeBack(
       const missed = Math.max(0, daysBetween(latest(awayFrom, givenOn), back));
 
       if (dueOn && dueOn >= awayFrom) {
-        await db.teamsWork.updateMany({ data: { dueOn: addDays(dueOn, missed) }, where: { id } });
+        await db
+          .update(tables.teamsWorks)
+          .set({ dueOn: addDays(dueOn, missed) })
+          .where(eq(tables.teamsWorks.id, id));
       }
     }),
   );
 
-  await db.teamsPerson.updateMany({
-    data: { awayFrom: null, awayUntil: null },
-    where: { id: personId },
-  });
+  await db
+    .update(tables.teamsPeople)
+    .set({ awayFrom: null, awayUntil: null })
+    .where(eq(tables.teamsPeople.id, personId));
 
   await giveMissing(tx, {
     now,

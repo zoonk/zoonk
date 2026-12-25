@@ -1,5 +1,14 @@
 import "server-only";
-import { type Mistake, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type Mistake,
+  type TransactionClient,
+  asc,
+  jsonAt,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
@@ -55,11 +64,11 @@ function getTargets({
     itemIds.length > 0 ? { itemId: { in: unique(itemIds) } } : null,
     stepIds.length > 0 ? { stepId: { in: unique(stepIds) } } : null,
     mistakeIds.length > 0 ? { id: { in: unique(mistakeIds) } } : null,
-    ...unique(replayItemIds).map((id) => ({
-      snapshot: { equals: id, path: ["replay", "item", "id"] },
+    ...unique(replayItemIds).map((id): Filter<"mistakes"> => ({
+      RAW: (row) => jsonAt(row.snapshot, ["replay", "item", "id"]).eq(id),
     })),
-    ...unique(replayStepIds).map((id) => ({
-      snapshot: { equals: id, path: ["replay", "lesson", "step", "id"] },
+    ...unique(replayStepIds).map((id): Filter<"mistakes"> => ({
+      RAW: (row) => jsonAt(row.snapshot, ["replay", "lesson", "step", "id"]).eq(id),
     })),
   ].filter((target) => target !== null);
 }
@@ -77,8 +86,8 @@ export async function loadNotebook({
 
   const entries =
     or.length > 0
-      ? await transaction.mistake.findMany({
-          orderBy: [{ status: "asc" }, { id: "asc" }],
+      ? await transaction.query.mistakes.findMany({
+          orderBy: (row) => [asc(row.status), asc(row.id)],
           where: { AND: [visibleMistakeWhere, { OR: or }], userId },
         })
       : [];
@@ -156,11 +165,21 @@ async function fixEntries(notebook: Notebook, transaction: TransactionClient) {
         return [];
       }
 
-      return transaction.mistake.updateManyAndReturn({
-        data: { fixedAt: first[1], status: "fixed" },
-        select: { cause: true, id: true, skillId: true },
-        where: { id: { in: group.map(([id]) => id) }, status: "open", userId: notebook.userId },
-      });
+      return transaction
+        .update(tables.mistakes)
+        .set({ fixedAt: first[1], status: "fixed" })
+        .where(
+          matching.mistakes({
+            id: { in: group.map(([id]) => id) },
+            status: "open",
+            userId: notebook.userId,
+          }),
+        )
+        .returning({
+          cause: tables.mistakes.cause,
+          id: tables.mistakes.id,
+          skillId: tables.mistakes.skillId,
+        });
     }),
   );
 
@@ -174,7 +193,7 @@ async function saveReused(notebook: Notebook, transaction: TransactionClient) {
   );
 
   if (entries.length > 0) {
-    await transaction.$executeRaw`
+    await transaction.execute(sql`
       UPDATE mistakes AS entry
       SET cause = change.cause,
         fixed_at = change.fixed_at,
@@ -183,15 +202,15 @@ async function saveReused(notebook: Notebook, transaction: TransactionClient) {
         status = change.status,
         updated_at = now()
       FROM unnest(
-        ${entries.map((reused) => reused.id)}::uuid[],
-        ${entries.map((reused) => reused.cause)}::"MistakeCause"[],
-        ${entries.map((reused) => reused.fixedAt?.toISOString() ?? null)}::timestamp[],
-        ${entries.map((reused) => reused.missedAt.toISOString())}::timestamp[],
-        ${entries.map((reused) => JSON.stringify(reused.snapshot))}::jsonb[],
-        ${entries.map((reused) => reused.status)}::"MistakeStatus"[]
+        ${sql.param(entries.map((reused) => reused.id))}::uuid[],
+        ${sql.param(entries.map((reused) => reused.cause))}::"MistakeCause"[],
+        ${sql.param(entries.map((reused) => reused.fixedAt?.toISOString() ?? null))}::timestamp[],
+        ${sql.param(entries.map((reused) => reused.missedAt.toISOString()))}::timestamp[],
+        ${sql.param(entries.map((reused) => JSON.stringify(reused.snapshot)))}::jsonb[],
+        ${sql.param(entries.map((reused) => reused.status))}::"MistakeStatus"[]
       ) AS change(id, cause, fixed_at, missed_at, snapshot, status)
       WHERE entry.id = change.id
-    `;
+    `);
   }
 
   return entries;
@@ -202,26 +221,26 @@ async function insertEntries(entries: readonly Mistake[], transaction: Transacti
     return;
   }
 
-  // One statement with an array per column: Prisma's multi-row insert costs more than the write.
-  await transaction.$executeRaw`
+  // One statement with an array per column: a row of parameters per entry costs more than the write.
+  await transaction.execute(sql`
     INSERT INTO mistakes (id, user_id, skill_id, item_id, step_id, attempt_id, cause, status,
       fixed_at, missed_at, snapshot, created_at, updated_at)
     SELECT * FROM unnest(
-      ${entries.map((entry) => entry.id)}::uuid[],
-      ${entries.map((entry) => entry.userId)}::uuid[],
-      ${entries.map((entry) => entry.skillId)}::uuid[],
-      ${entries.map((entry) => entry.itemId)}::uuid[],
-      ${entries.map((entry) => entry.stepId)}::uuid[],
-      ${entries.map((entry) => entry.attemptId)}::uuid[],
-      ${entries.map((entry) => entry.cause)}::"MistakeCause"[],
-      ${entries.map((entry) => entry.status)}::"MistakeStatus"[],
-      ${entries.map((entry) => entry.fixedAt?.toISOString() ?? null)}::timestamp[],
-      ${entries.map((entry) => entry.missedAt.toISOString())}::timestamp[],
-      ${entries.map((entry) => JSON.stringify(entry.snapshot))}::jsonb[],
-      ${entries.map((entry) => entry.createdAt.toISOString())}::timestamp[],
-      ${entries.map((entry) => entry.updatedAt.toISOString())}::timestamp[]
+      ${sql.param(entries.map((entry) => entry.id))}::uuid[],
+      ${sql.param(entries.map((entry) => entry.userId))}::uuid[],
+      ${sql.param(entries.map((entry) => entry.skillId))}::uuid[],
+      ${sql.param(entries.map((entry) => entry.itemId))}::uuid[],
+      ${sql.param(entries.map((entry) => entry.stepId))}::uuid[],
+      ${sql.param(entries.map((entry) => entry.attemptId))}::uuid[],
+      ${sql.param(entries.map((entry) => entry.cause))}::"MistakeCause"[],
+      ${sql.param(entries.map((entry) => entry.status))}::"MistakeStatus"[],
+      ${sql.param(entries.map((entry) => entry.fixedAt?.toISOString() ?? null))}::timestamp[],
+      ${sql.param(entries.map((entry) => entry.missedAt.toISOString()))}::timestamp[],
+      ${sql.param(entries.map((entry) => JSON.stringify(entry.snapshot)))}::jsonb[],
+      ${sql.param(entries.map((entry) => entry.createdAt.toISOString()))}::timestamp[],
+      ${sql.param(entries.map((entry) => entry.updatedAt.toISOString()))}::timestamp[]
     )
-  `;
+  `);
 }
 
 /**
@@ -239,10 +258,17 @@ export async function writeNotebook(
 
   await Promise.all(
     notebook.missedAgain.map(({ id, missedAt }) =>
-      transaction.mistake.updateMany({
-        data: { missedAt },
-        where: { id, missedAt: { lt: missedAt }, status: "open", userId: notebook.userId },
-      }),
+      transaction
+        .update(tables.mistakes)
+        .set({ missedAt })
+        .where(
+          matching.mistakes({
+            id,
+            missedAt: { lt: missedAt },
+            status: "open",
+            userId: notebook.userId,
+          }),
+        ),
     ),
   );
 

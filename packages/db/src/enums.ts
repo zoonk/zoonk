@@ -1,0 +1,914 @@
+export const GenerationStatus = {
+  pending: "pending",
+  running: "running",
+  completed: "completed",
+  failed: "failed",
+} as const;
+export type GenerationStatus = (typeof GenerationStatus)[keyof typeof GenerationStatus];
+
+export const LessonQuestionContextKind = {
+  lesson: "lesson",
+  step: "step",
+  answer: "answer",
+  chapter: "chapter",
+  plan: "plan",
+  mock: "mock",
+  subject: "subject",
+  item: "item",
+  call: "call",
+} as const;
+export type LessonQuestionContextKind =
+  (typeof LessonQuestionContextKind)[keyof typeof LessonQuestionContextKind];
+
+export const TutorThreadKind = {
+  lesson: "lesson",
+  chapter: "chapter",
+  plan: "plan",
+  mock: "mock",
+  subject: "subject",
+  item: "item",
+  call: "call",
+} as const;
+export type TutorThreadKind = (typeof TutorThreadKind)[keyof typeof TutorThreadKind];
+
+export const LessonQuestionStatus = {
+  pending: "pending",
+  running: "running",
+  completed: "completed",
+  failed: "failed",
+} as const;
+export type LessonQuestionStatus = (typeof LessonQuestionStatus)[keyof typeof LessonQuestionStatus];
+
+export const CourseFormat = {
+  coding: "coding",
+  core: "core",
+  exam: "exam",
+  instrument: "instrument",
+  language: "language",
+  personalized: "personalized",
+  practical: "practical",
+  question: "question",
+} as const;
+export type CourseFormat = (typeof CourseFormat)[keyof typeof CourseFormat];
+
+export const SubscriptionProvider = {
+  stripe: "stripe",
+  google: "google",
+  apple: "apple",
+  zoonk: "zoonk",
+} as const;
+export type SubscriptionProvider = (typeof SubscriptionProvider)[keyof typeof SubscriptionProvider];
+
+export const BrandSiteState = {
+  reading: "reading",
+  /** Its website was read, so we know the company, and nothing is written yet. */
+  found: "found",
+  /** Its academy is written, and only its own team sees it. */
+  draft: "draft",
+  ready: "ready",
+  unreadable: "unreadable",
+  needsProof: "needsProof",
+  refused: "refused",
+} as const;
+export type BrandSiteState = (typeof BrandSiteState)[keyof typeof BrandSiteState];
+
+export const BrandClaimProof = {
+  email: "email",
+  tag: "tag",
+  file: "file",
+  dns: "dns",
+  /** It and the company's own website link to each other, which counts for a help center kept at a host. */
+  link: "link",
+} as const;
+export type BrandClaimProof = (typeof BrandClaimProof)[keyof typeof BrandClaimProof];
+
+export const BrandClaimOutcome = { granted: "granted", kept: "kept" } as const;
+export type BrandClaimOutcome = (typeof BrandClaimOutcome)[keyof typeof BrandClaimOutcome];
+
+export const BrandOpeningStatus = { open: "open", closed: "closed" } as const;
+export type BrandOpeningStatus = (typeof BrandOpeningStatus)[keyof typeof BrandOpeningStatus];
+
+export const BrandDocumentOrigin = { site: "site", upload: "upload", github: "github" } as const;
+export type BrandDocumentOrigin = (typeof BrandDocumentOrigin)[keyof typeof BrandDocumentOrigin];
+
+export const BrandDocumentAudience = { public: "public", team: "team" } as const;
+export type BrandDocumentAudience =
+  (typeof BrandDocumentAudience)[keyof typeof BrandDocumentAudience];
+
+export const BrandDocumentTopic = { product: "product", culture: "culture" } as const;
+export type BrandDocumentTopic = (typeof BrandDocumentTopic)[keyof typeof BrandDocumentTopic];
+
+export const BrandDocumentState = {
+  owed: "owed",
+  reading: "reading",
+  ready: "ready",
+  failed: "failed",
+} as const;
+export type BrandDocumentState = (typeof BrandDocumentState)[keyof typeof BrandDocumentState];
+
+export const BrandDocumentProblem = {
+  blocked: "blocked",
+  notFound: "notFound",
+  empty: "empty",
+  unsupported: "unsupported",
+  tooBig: "tooBig",
+  /** A file with a page that can't be read, so none of it is used. */
+  pagesUnread: "pagesUnread",
+} as const;
+export type BrandDocumentProblem = (typeof BrandDocumentProblem)[keyof typeof BrandDocumentProblem];
+
+export const BrandBillNoticeKind = {
+  limitNear: "limitNear",
+  limitReached: "limitReached",
+  usageJump: "usageJump",
+  paymentFailed: "paymentFailed",
+  /** Of our own ceiling on a company that never paid a bill, not of the limit it set. */
+  ceilingNear: "ceilingNear",
+  ceilingReached: "ceilingReached",
+} as const;
+export type BrandBillNoticeKind = (typeof BrandBillNoticeKind)[keyof typeof BrandBillNoticeKind];
+
+export const BrandChargeKind = {
+  ai: "ai",
+  lesson: "lesson",
+  /** A month's people, by the day. Never inside the limit on AI. */
+  people: "people",
+} as const;
+export type BrandChargeKind = (typeof BrandChargeKind)[keyof typeof BrandChargeKind];
+
+export const AcademyCourseKind = {
+  /** Solves a problem its customers have. */
+  idea: "idea",
+  /** Teaches one product to someone who has it. */
+  howTo: "howTo",
+} as const;
+export type AcademyCourseKind = (typeof AcademyCourseKind)[keyof typeof AcademyCourseKind];
+
+export const CertificateKind = { course: "course", languageLevel: "languageLevel" } as const;
+export type CertificateKind = (typeof CertificateKind)[keyof typeof CertificateKind];
+
+export const CodeRunStop = {
+  done: "done",
+  error: "error",
+  timeout: "timeout",
+  tooMuchOutput: "tooMuchOutput",
+  unavailable: "unavailable",
+} as const;
+export type CodeRunStop = (typeof CodeRunStop)[keyof typeof CodeRunStop];
+
+export const ContentFixStatus = {
+  proposed: "proposed",
+  approved: "approved",
+  applied: "applied",
+  rejected: "rejected",
+  stale: "stale",
+  /** Its proposer took it back before anyone approved it. */
+  withdrawn: "withdrawn",
+} as const;
+export type ContentFixStatus = (typeof ContentFixStatus)[keyof typeof ContentFixStatus];
+
+export const ContentFixUnit = {
+  course: "course",
+  chapter: "chapter",
+  lesson: "lesson",
+  item: "item",
+  levelTest: "levelTest",
+  skill: "skill",
+  source: "source",
+  mediaAsset: "mediaAsset",
+  examBlueprint: "examBlueprint",
+  itemSet: "itemSet",
+  word: "word",
+  sentence: "sentence",
+  examSkillGraph: "examSkillGraph",
+  languageSkillGraph: "languageSkillGraph",
+  product: "product",
+  organization: "organization",
+  mindMap: "mindMap",
+  brandPage: "brandPage",
+  brandDocument: "brandDocument",
+  brandOpening: "brandOpening",
+  brandProblem: "brandProblem",
+} as const;
+export type ContentFixUnit = (typeof ContentFixUnit)[keyof typeof ContentFixUnit];
+
+/**
+ * A private course is built from one learner's own material or for a private subject: `userId` is
+ * its owner, and it is never indexed or reused.
+ */
+export const ContentAudience = { practitioner: "practitioner" } as const;
+export type ContentAudience = (typeof ContentAudience)[keyof typeof ContentAudience];
+
+/**
+ * `handedIn` is a closed paper whose progress hasn't settled yet: its `result` is set once every
+ * answer has a verdict, and `finished` follows when the `settleMock` follow-up has recorded it.
+ */
+export const MockExamStatus = {
+  active: "active",
+  handedIn: "handedIn",
+  finished: "finished",
+} as const;
+export type MockExamStatus = (typeof MockExamStatus)[keyof typeof MockExamStatus];
+
+export const FeedbackContentKind = {
+  course: "course",
+  chapter: "chapter",
+  lesson: "lesson",
+  step: "step",
+  item: "item",
+  mediaAsset: "mediaAsset",
+  answerExplanation: "answerExplanation",
+  lessonQuestion: "lessonQuestion",
+  plan: "plan",
+  planChange: "planChange",
+} as const;
+export type FeedbackContentKind = (typeof FeedbackContentKind)[keyof typeof FeedbackContentKind];
+
+export const FeedbackStatus = { new: "new", read: "read", replied: "replied" } as const;
+export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus];
+
+export const FollowUpKind = {
+  placeExamSkills: "placeExamSkills",
+  refreshPath: "refreshPath",
+  prepareGoal: "prepareGoal",
+  prepareGoalLessons: "prepareGoalLessons",
+  judgeGoalAudience: "judgeGoalAudience",
+  prepareMockSupply: "prepareMockSupply",
+  preparePlacementItems: "preparePlacementItems",
+  prepareLevelTestBank: "prepareLevelTestBank",
+  replenishLevelTestChecks: "replenishLevelTestChecks",
+  rebuildGoalCurriculum: "rebuildGoalCurriculum",
+  writeLesson: "writeLesson",
+  writeSecondTake: "writeSecondTake",
+  classifyMistakeCause: "classifyMistakeCause",
+  findMistakePattern: "findMistakePattern",
+  suggestProfileTools: "suggestProfileTools",
+  drawTutorFigure: "drawTutorFigure",
+  rememberOnboarding: "rememberOnboarding",
+  checkFactSensitivity: "checkFactSensitivity",
+  voiceWord: "voiceWord",
+  checkSpeechClip: "checkSpeechClip",
+  gradeMockEssays: "gradeMockEssays",
+  writeSpeakingPaper: "writeSpeakingPaper",
+  reviewAlphabetLesson: "reviewAlphabetLesson",
+  checkUploadVisibility: "checkUploadVisibility",
+  readUpload: "readUpload",
+  answerResearchUpload: "answerResearchUpload",
+  endWebPlusBesideStore: "endWebPlusBesideStore",
+  askToCancelSecondStorePlus: "askToCancelSecondStorePlus",
+  settleSessionDay: "settleSessionDay",
+  settleTestOutPlans: "settleTestOutPlans",
+  makeChapterMindMap: "makeChapterMindMap",
+  makeMindMap: "makeMindMap",
+  prepareContentFixMedia: "prepareContentFixMedia",
+  voiceContentFix: "voiceContentFix",
+  writeSentenceOrders: "writeSentenceOrders",
+  updateLessonsShowing: "updateLessonsShowing",
+  catchUpMockReplan: "catchUpMockReplan",
+  settleMock: "settleMock",
+  researchGoal: "researchGoal",
+  repairExamGraphPlans: "repairExamGraphPlans",
+  readBrandDocument: "readBrandDocument",
+  writeBrandCourse: "writeBrandCourse",
+  rewriteLessons: "rewriteLessons",
+  readJobsPage: "readJobsPage",
+  writeAcademy: "writeAcademy",
+  /** Any job of a company that trains its people, named in its input. */
+  teams: "teams",
+} as const;
+export type FollowUpKind = (typeof FollowUpKind)[keyof typeof FollowUpKind];
+
+export const GoalKind = {
+  learn: "learn",
+  explain: "explain",
+  language: "language",
+  exam: "exam",
+} as const;
+export type GoalKind = (typeof GoalKind)[keyof typeof GoalKind];
+
+export const GoalStatus = {
+  active: "active",
+  paused: "paused",
+  completed: "completed",
+  archived: "archived",
+} as const;
+export type GoalStatus = (typeof GoalStatus)[keyof typeof GoalStatus];
+
+export const PlanItemKind = {
+  lesson: "lesson",
+  chapter: "chapter",
+  checkpoint: "checkpoint",
+  boss: "boss",
+  practice: "practice",
+} as const;
+export type PlanItemKind = (typeof PlanItemKind)[keyof typeof PlanItemKind];
+
+export const PlanItemStatus = {
+  todo: "todo",
+  done: "done",
+  skipped: "skipped",
+  testedOut: "testedOut",
+} as const;
+export type PlanItemStatus = (typeof PlanItemStatus)[keyof typeof PlanItemStatus];
+
+export const PlanSetupTask = { placement: "placement", notice: "notice" } as const;
+export type PlanSetupTask = (typeof PlanSetupTask)[keyof typeof PlanSetupTask];
+
+/**
+ * A waiting proposal is `replaced` when a newer change changes the same thing, so the learner
+ * never answers two that contradict.
+ */
+export const PlanChangeStatus = {
+  proposed: "proposed",
+  applied: "applied",
+  declined: "declined",
+  undone: "undone",
+  replaced: "replaced",
+} as const;
+export type PlanChangeStatus = (typeof PlanChangeStatus)[keyof typeof PlanChangeStatus];
+
+export const ResearchUploadReason = {
+  noOfficialSource: "noOfficialSource",
+  unverified: "unverified",
+  classMaterial: "classMaterial",
+} as const;
+export type ResearchUploadReason = (typeof ResearchUploadReason)[keyof typeof ResearchUploadReason];
+
+export const GoalAudienceChoice = { general: "general", practitioner: "practitioner" } as const;
+export type GoalAudienceChoice = (typeof GoalAudienceChoice)[keyof typeof GoalAudienceChoice];
+
+export const LanguageSkill = {
+  reading: "reading",
+  listening: "listening",
+  speaking: "speaking",
+  writing: "writing",
+} as const;
+export type LanguageSkill = (typeof LanguageSkill)[keyof typeof LanguageSkill];
+
+export const LanguageConversationKind = {
+  practice: "practice",
+  checkpoint: "checkpoint",
+  speakingMock: "speakingMock",
+  examSpeaking: "examSpeaking",
+} as const;
+export type LanguageConversationKind =
+  (typeof LanguageConversationKind)[keyof typeof LanguageConversationKind];
+
+export const LanguageConversationStatus = { ready: "ready", completed: "completed" } as const;
+export type LanguageConversationStatus =
+  (typeof LanguageConversationStatus)[keyof typeof LanguageConversationStatus];
+
+export const MistakePatternKind = { pattern: "pattern", typos: "typos" } as const;
+export type MistakePatternKind = (typeof MistakePatternKind)[keyof typeof MistakePatternKind];
+
+export const SpokenTakeSurface = { lesson: "lesson", replay: "replay", review: "review" } as const;
+export type SpokenTakeSurface = (typeof SpokenTakeSurface)[keyof typeof SpokenTakeSurface];
+
+/** A staff listener's judgment of a disputed take; the learner's claim is never the label. */
+export const SpokenTakeLabel = {
+  understandable: "understandable",
+  notUnderstandable: "notUnderstandable",
+  /** Noise, another sentence or nobody speaking: nothing to judge. */
+  unusable: "unusable",
+} as const;
+export type SpokenTakeLabel = (typeof SpokenTakeLabel)[keyof typeof SpokenTakeLabel];
+
+export const SayingSource = {
+  onboarding: "onboarding",
+  settings: "settings",
+  buddy: "buddy",
+} as const;
+export type SayingSource = (typeof SayingSource)[keyof typeof SayingSource];
+
+export const MasteryState = {
+  new: "new",
+  learning: "learning",
+  solid: "solid",
+  mastered: "mastered",
+} as const;
+export type MasteryState = (typeof MasteryState)[keyof typeof MasteryState];
+
+export const AttemptEvidence = {
+  independent: "independent",
+  guided: "guided",
+  replay: "replay",
+} as const;
+export type AttemptEvidence = (typeof AttemptEvidence)[keyof typeof AttemptEvidence];
+
+export const MistakeCause = {
+  gap: "gap",
+  misread: "misread",
+  trap: "trap",
+  time: "time",
+  guess: "guess",
+} as const;
+export type MistakeCause = (typeof MistakeCause)[keyof typeof MistakeCause];
+
+export const MistakeStatus = { open: "open", fixed: "fixed" } as const;
+export type MistakeStatus = (typeof MistakeStatus)[keyof typeof MistakeStatus];
+
+export const LessonQualityPhase = {
+  codeCheck: "codeCheck",
+  firstReview: "firstReview",
+  practiceLoss: "practiceLoss",
+} as const;
+export type LessonQualityPhase = (typeof LessonQualityPhase)[keyof typeof LessonQualityPhase];
+
+export const LessonQualityOutcome = { needsFix: "needsFix", passed: "passed" } as const;
+export type LessonQualityOutcome = (typeof LessonQualityOutcome)[keyof typeof LessonQualityOutcome];
+
+/** The server words a tapped suggestion itself, so its words are never a learner's. */
+export const LessonScreenSuggestion = {
+  simpler: "simpler",
+  deeper: "deeper",
+  example: "example",
+} as const;
+export type LessonScreenSuggestion =
+  (typeof LessonScreenSuggestion)[keyof typeof LessonScreenSuggestion];
+
+export const TutorFigureStatus = { drawing: "drawing", ready: "ready", failed: "failed" } as const;
+export type TutorFigureStatus = (typeof TutorFigureStatus)[keyof typeof TutorFigureStatus];
+
+export const TeachingChangeStatus = {
+  proposed: "proposed",
+  applied: "applied",
+  undone: "undone",
+} as const;
+export type TeachingChangeStatus = (typeof TeachingChangeStatus)[keyof typeof TeachingChangeStatus];
+
+export const CourseLevel = {
+  overview: "overview",
+  beginner: "beginner",
+  intermediate: "intermediate",
+  advanced: "advanced",
+} as const;
+export type CourseLevel = (typeof CourseLevel)[keyof typeof CourseLevel];
+
+/**
+ * Private content is built from one learner's own material or for a subject private all the way
+ * through (`classifyGoalScope` in core). A class test or a goal narrowed by follow-up answers is
+ * shared by its general subject. A company's private content is its team's. Private content is never
+ * indexed, listed or reused.
+ */
+export const LibraryVisibility = { public: "public", private: "private" } as const;
+export type LibraryVisibility = (typeof LibraryVisibility)[keyof typeof LibraryVisibility];
+
+/** Mapped to `LibraryStepKind`: a legacy `StepKind` database type held the name. */
+export const StepKind = {
+  hook: "hook",
+  explanation: "explanation",
+  workedExample: "workedExample",
+  check: "check",
+  typedAnswer: "typedAnswer",
+  spokenAnswer: "spokenAnswer",
+  activity: "activity",
+  multipleChoice: "multipleChoice",
+  fillBlank: "fillBlank",
+  matchColumns: "matchColumns",
+  vocabulary: "vocabulary",
+  reading: "reading",
+  reply: "reply",
+  listening: "listening",
+  translation: "translation",
+  alphabet: "alphabet",
+  summary: "summary",
+} as const;
+export type StepKind = (typeof StepKind)[keyof typeof StepKind];
+
+export const MediaKind = { image: "image", audio: "audio" } as const;
+export type MediaKind = (typeof MediaKind)[keyof typeof MediaKind];
+
+export const LiveCallState = {
+  reserved: "reserved",
+  starting: "starting",
+  live: "live",
+  ended: "ended",
+} as const;
+export type LiveCallState = (typeof LiveCallState)[keyof typeof LiveCallState];
+
+export const LiveCallEndReason = {
+  learner: "learner",
+  deadline: "deadline",
+  reconnect: "reconnect",
+  takeover: "takeover",
+  completion: "completion",
+  failed: "failed",
+} as const;
+export type LiveCallEndReason = (typeof LiveCallEndReason)[keyof typeof LiveCallEndReason];
+
+export const MemoryCategory = {
+  goals: "goals",
+  background: "background",
+  routine: "routine",
+  preferences: "preferences",
+  learning: "learning",
+  context: "context",
+} as const;
+export type MemoryCategory = (typeof MemoryCategory)[keyof typeof MemoryCategory];
+
+export const MemoryOrigin = { said: "said", noticed: "noticed" } as const;
+export type MemoryOrigin = (typeof MemoryOrigin)[keyof typeof MemoryOrigin];
+
+export const MemoryFactStatus = {
+  active: "active",
+  superseded: "superseded",
+  deleted: "deleted",
+} as const;
+export type MemoryFactStatus = (typeof MemoryFactStatus)[keyof typeof MemoryFactStatus];
+
+export const MilestoneKind = {
+  badge: "badge",
+  belt: "belt",
+  glasses: "glasses",
+  buddyStage: "buddyStage",
+} as const;
+export type MilestoneKind = (typeof MilestoneKind)[keyof typeof MilestoneKind];
+
+export const LearnerMindMapStatus = {
+  /** The request is being read, matched or admitted. */
+  reading: "reading",
+  /** `mindMapId` names the map; its own status says whether it's drawn. */
+  linked: "linked",
+  /** The request can't become a map (harmful or not a topic). */
+  refused: "refused",
+  /** No allowance was left to draw a new map; `nearMapIds` holds maps close to it. */
+  notDrawn: "notDrawn",
+  failed: "failed",
+} as const;
+export type LearnerMindMapStatus = (typeof LearnerMindMapStatus)[keyof typeof LearnerMindMapStatus];
+
+export const LearnerMindMapOrigin = { made: "made", reused: "reused", saved: "saved" } as const;
+export type LearnerMindMapOrigin = (typeof LearnerMindMapOrigin)[keyof typeof LearnerMindMapOrigin];
+
+/** Where the address was typed or turned on, so staff know which ones an account proves. */
+export const NewsletterSource = {
+  blog: "blog",
+  /** Main's public pages. */
+  site: "site",
+  /** The switch on Reminders, with a signed-in account's address. */
+  app: "app",
+} as const;
+export type NewsletterSource = (typeof NewsletterSource)[keyof typeof NewsletterSource];
+
+export const OnboardingDraftStatus = {
+  understanding: "understanding",
+  understood: "understood",
+  failed: "failed",
+} as const;
+export type OnboardingDraftStatus =
+  (typeof OnboardingDraftStatus)[keyof typeof OnboardingDraftStatus];
+
+/** What the learner chose to do with the material they attached on Start. */
+export const MaterialIntent = { exam: "exam", understand: "understand" } as const;
+export type MaterialIntent = (typeof MaterialIntent)[keyof typeof MaterialIntent];
+
+export const ProfileQuestion = {
+  work: "work",
+  tools: "tools",
+  studies: "studies",
+  watch: "watch",
+  listen: "listen",
+  play: "play",
+  read: "read",
+  activities: "activities",
+  conditions: "conditions",
+  learningSupport: "learningSupport",
+  addressForm: "addressForm",
+} as const;
+export type ProfileQuestion = (typeof ProfileQuestion)[keyof typeof ProfileQuestion];
+
+export const ProfileAnswerOutcome = { answered: "answered", declined: "declined" } as const;
+export type ProfileAnswerOutcome = (typeof ProfileAnswerOutcome)[keyof typeof ProfileAnswerOutcome];
+
+export const AddressForm = {
+  feminine: "feminine",
+  masculine: "masculine",
+  neutral: "neutral",
+} as const;
+export type AddressForm = (typeof AddressForm)[keyof typeof AddressForm];
+
+export const LearnerConditionKind = {
+  adhd: "adhd",
+  autism: "autism",
+  dyslexia: "dyslexia",
+  dyscalculia: "dyscalculia",
+  blindOrLowVision: "blindOrLowVision",
+  colorBlind: "colorBlind",
+  deafOrHardOfHearing: "deafOrHardOfHearing",
+  speech: "speech",
+  motor: "motor",
+  anxiety: "anxiety",
+  other: "other",
+} as const;
+export type LearnerConditionKind = (typeof LearnerConditionKind)[keyof typeof LearnerConditionKind];
+
+export const SavedMindMapKind = { chapter: "chapter", lesson: "lesson" } as const;
+export type SavedMindMapKind = (typeof SavedMindMapKind)[keyof typeof SavedMindMapKind];
+
+export const ItemFormat = {
+  multipleChoice: "multipleChoice",
+  trueFalse: "trueFalse",
+  typed: "typed",
+  spoken: "spoken",
+  essay: "essay",
+  matchPairs: "matchPairs",
+  order: "order",
+  numeric: "numeric",
+} as const;
+export type ItemFormat = (typeof ItemFormat)[keyof typeof ItemFormat];
+
+export const CefrLevel = { A1: "A1", A2: "A2", B1: "B1", B2: "B2", C1: "C1", C2: "C2" } as const;
+export type CefrLevel = (typeof CefrLevel)[keyof typeof CefrLevel];
+
+export const SkillMainMode = {
+  spokenInteraction: "spokenInteraction",
+  listening: "listening",
+  reading: "reading",
+  writing: "writing",
+} as const;
+export type SkillMainMode = (typeof SkillMainMode)[keyof typeof SkillMainMode];
+
+export const ItemSetKind = { text: "text", chart: "chart", case: "case", audio: "audio" } as const;
+export type ItemSetKind = (typeof ItemSetKind)[keyof typeof ItemSetKind];
+
+export const SourceKind = {
+  official: "official",
+  secondary: "secondary",
+  upload: "upload",
+} as const;
+export type SourceKind = (typeof SourceKind)[keyof typeof SourceKind];
+
+export const SourceReadState = { owed: "owed", read: "read", failed: "failed" } as const;
+export type SourceReadState = (typeof SourceReadState)[keyof typeof SourceReadState];
+
+export const SourceLookupKind = { law: "law", guideline: "guideline" } as const;
+export type SourceLookupKind = (typeof SourceLookupKind)[keyof typeof SourceLookupKind];
+
+export const TargetCutoffStatus = { found: "found", unknown: "unknown" } as const;
+export type TargetCutoffStatus = (typeof TargetCutoffStatus)[keyof typeof TargetCutoffStatus];
+
+export const CourseWeightsStatus = { found: "found", unknown: "unknown" } as const;
+export type CourseWeightsStatus = (typeof CourseWeightsStatus)[keyof typeof CourseWeightsStatus];
+
+export const LearnerSourceOrigin = { upload: "upload", research: "research" } as const;
+export type LearnerSourceOrigin = (typeof LearnerSourceOrigin)[keyof typeof LearnerSourceOrigin];
+
+export const ContentReviewStatus = {
+  open: "open",
+  rewritten: "rewritten",
+  dismissed: "dismissed",
+} as const;
+export type ContentReviewStatus = (typeof ContentReviewStatus)[keyof typeof ContentReviewStatus];
+
+export const StaffJobItemStatus = {
+  queued: "queued",
+  running: "running",
+  drafted: "drafted",
+  skipped: "skipped",
+  failed: "failed",
+} as const;
+export type StaffJobItemStatus = (typeof StaffJobItemStatus)[keyof typeof StaffJobItemStatus];
+
+export const LearningEventKind = {
+  lesson: "lesson",
+  review: "review",
+  questions: "questions",
+  mock: "mock",
+  checkpoint: "checkpoint",
+  session: "session",
+  explanation: "explanation",
+  conversation: "conversation",
+} as const;
+export type LearningEventKind = (typeof LearningEventKind)[keyof typeof LearningEventKind];
+
+export const PushPlatform = { ios: "ios", android: "android" } as const;
+export type PushPlatform = (typeof PushPlatform)[keyof typeof PushPlatform];
+
+export const StudyBlockKind = {
+  review: "review",
+  learn: "learn",
+  practice: "practice",
+  produce: "produce",
+  checkpoint: "checkpoint",
+} as const;
+export type StudyBlockKind = (typeof StudyBlockKind)[keyof typeof StudyBlockKind];
+
+export const StudyBlockStatus = {
+  active: "active",
+  completed: "completed",
+  skipped: "skipped",
+} as const;
+export type StudyBlockStatus = (typeof StudyBlockStatus)[keyof typeof StudyBlockStatus];
+
+export const UsageKind = {
+  lessonStart: "lessonStart",
+  explanation: "explanation",
+  goal: "goal",
+  tutorMessage: "tutorMessage",
+  upload: "upload",
+  conversation: "conversation",
+  codeRun: "codeRun",
+  assist: "assist",
+  /** Reading one that exists is free. */
+  mindMap: "mindMap",
+  /** One that exists or is being written is free. */
+  outline: "outline",
+  /** Past the plan's fair use, the mock asks questions the learner answered before instead. */
+  mockQuestions: "mockQuestions",
+} as const;
+export type UsageKind = (typeof UsageKind)[keyof typeof UsageKind];
+
+export const BuddyKind = { zu: "zu", noodle: "noodle", beep: "beep", otto: "otto" } as const;
+export type BuddyKind = (typeof BuddyKind)[keyof typeof BuddyKind];
+
+export const BuddyGlasses = {
+  round: "round",
+  star: "star",
+  aviator: "aviator",
+  catEye: "catEye",
+  retro: "retro",
+  monocle: "monocle",
+  diamond: "diamond",
+  heart: "heart",
+  shutter: "shutter",
+  halfMoon: "halfMoon",
+  goggles: "goggles",
+  hexagon: "hexagon",
+  flipUp: "flipUp",
+} as const;
+export type BuddyGlasses = (typeof BuddyGlasses)[keyof typeof BuddyGlasses];
+
+/** Written like ISO 15924 codes, as `Intl.Locale` names scripts. */
+export const ReadingScript = { Cyrl: "Cyrl", Latn: "Latn" } as const;
+export type ReadingScript = (typeof ReadingScript)[keyof typeof ReadingScript];
+
+/** What AI was for, on the bill of a company that trains its people. */
+export const BrandChargeWork = {
+  newLesson: "newLesson",
+  /** Practice, by phone and by chat. */
+  call: "call",
+  chat: "chat",
+  help: "help",
+} as const;
+export type BrandChargeWork = (typeof BrandChargeWork)[keyof typeof BrandChargeWork];
+
+/** Which product they asked about. One company can have several, each with its own contract. */
+export const ContractProduct = { schools: "schools", teams: "teams", brands: "brands" } as const;
+export type ContractProduct = (typeof ContractProduct)[keyof typeof ContractProduct];
+
+/** Whether it's running, over or still to start is read from its days. */
+export const ContractState = { asked: "asked", agreed: "agreed", declined: "declined" } as const;
+export type ContractState = (typeof ContractState)[keyof typeof ContractState];
+
+export const ContractPriceUnit = {
+  /** One amount for everybody, from the first day to the last. */
+  everyone: "everyone",
+  /** For each person, each month. */
+  personMonth: "personMonth",
+} as const;
+export type ContractPriceUnit = (typeof ContractPriceUnit)[keyof typeof ContractPriceUnit];
+
+export const LiveCallPurpose = {
+  /** A language learner's. */
+  conversation: "conversation",
+  /** A practice at a company that trains its people. `conversationId` is then its run. */
+  practice: "practice",
+} as const;
+export type LiveCallPurpose = (typeof LiveCallPurpose)[keyof typeof LiveCallPurpose];
+
+export const PracticeChannel = {
+  phone: "phone",
+  chat: "chat",
+  /** Two people, two phones. No words are kept. */
+  colleague: "colleague",
+} as const;
+export type PracticeChannel = (typeof PracticeChannel)[keyof typeof PracticeChannel];
+
+export const PracticeEnding = {
+  /** The other person left, because of how it went or because they were done. */
+  theyLeft: "theyLeft",
+  /** The person ended it. */
+  personLeft: "personLeft",
+  /** Somebody said they were in danger, so it stopped and showed where to get help. Nobody is told. */
+  danger: "danger",
+  /** Nobody came back to it. */
+  dropped: "dropped",
+} as const;
+export type PracticeEnding = (typeof PracticeEnding)[keyof typeof PracticeEnding];
+
+export const PracticeSide = { person: "person", other: "other" } as const;
+export type PracticeSide = (typeof PracticeSide)[keyof typeof PracticeSide];
+
+export const TeamsOwnCourses = {
+  everyone: "everyone",
+  someGroups: "someGroups",
+  nobody: "nobody",
+} as const;
+export type TeamsOwnCourses = (typeof TeamsOwnCourses)[keyof typeof TeamsOwnCourses];
+
+/**
+ * Each has what the one before has, except that whoever writes sees nobody's record. Leading a group is a
+ * mark on `TeamsGroupPerson`.
+ */
+export const TeamsRole = {
+  learns: "learns",
+  writes: "writes",
+  runs: "runs",
+  owns: "owns",
+} as const;
+export type TeamsRole = (typeof TeamsRole)[keyof typeof TeamsRole];
+
+export const TeamsLinkKind = {
+  join: "join",
+  /** Shows an inspector the proofs it names, and nothing else. */
+  inspect: "inspect",
+} as const;
+export type TeamsLinkKind = (typeof TeamsLinkKind)[keyof typeof TeamsLinkKind];
+
+export const TeamsImportKind = { people: "people", proofs: "proofs" } as const;
+export type TeamsImportKind = (typeof TeamsImportKind)[keyof typeof TeamsImportKind];
+
+export const TeamsContentState = {
+  draft: "draft",
+  ready: "ready",
+  /** Not given or opened anymore. What people did with it still names it. */
+  retired: "retired",
+} as const;
+export type TeamsContentState = (typeof TeamsContentState)[keyof typeof TeamsContentState];
+
+export const TeamsPointState = {
+  /** Nobody has settled it, so its course can't be approved or given. */
+  open: "open",
+  taught: "taught",
+  practiced: "practiced",
+  /** The company does this one itself, such as its own policy. */
+  companyPart: "companyPart",
+  leftOut: "leftOut",
+} as const;
+export type TeamsPointState = (typeof TeamsPointState)[keyof typeof TeamsPointState];
+
+export const TeamsGivenKind = {
+  training: "training",
+  situation: "situation",
+  /** A language learned on the person's own Zoonk. The company sees who started and nothing after. */
+  language: "language",
+  task: "task",
+  meeting: "meeting",
+  news: "news",
+} as const;
+export type TeamsGivenKind = (typeof TeamsGivenKind)[keyof typeof TeamsGivenKind];
+
+export const TeamsResult = { notYet: "notYet", passed: "passed" } as const;
+export type TeamsResult = (typeof TeamsResult)[keyof typeof TeamsResult];
+
+export const TeamsProofSource = {
+  here: "here",
+  inPerson: "inPerson",
+  elsewhere: "elsewhere",
+  beforeZoonk: "beforeZoonk",
+} as const;
+export type TeamsProofSource = (typeof TeamsProofSource)[keyof typeof TeamsProofSource];
+
+export const TeamsTextKind = {
+  lesson: "lesson",
+  policy: "policy",
+  notice: "notice",
+  card: "card",
+} as const;
+export type TeamsTextKind = (typeof TeamsTextKind)[keyof typeof TeamsTextKind];
+
+export const TeamsNoteKind = {
+  wrong: "wrong",
+  question: "question",
+  feedback: "feedback",
+} as const;
+export type TeamsNoteKind = (typeof TeamsNoteKind)[keyof typeof TeamsNoteKind];
+
+export const TeamsProposalKind = {
+  lessons: "lessons",
+  give: "give",
+  situation: "situation",
+  path: "path",
+  reminder: "reminder",
+} as const;
+export type TeamsProposalKind = (typeof TeamsProposalKind)[keyof typeof TeamsProposalKind];
+
+export const TeamsProposalState = {
+  waiting: "waiting",
+  approved: "approved",
+  applied: "applied",
+  declined: "declined",
+  withdrawn: "withdrawn",
+} as const;
+export type TeamsProposalState = (typeof TeamsProposalState)[keyof typeof TeamsProposalState];
+
+export const TeamsTopicsKind = {
+  hardLessons: "hardLessons",
+  hardPractice: "hardPractice",
+  knows: "knows",
+  helped: "helped",
+} as const;
+export type TeamsTopicsKind = (typeof TeamsTopicsKind)[keyof typeof TeamsTopicsKind];
+
+export const TeamsHistoryBy = { person: "person", tool: "tool", zoonk: "zoonk" } as const;
+export type TeamsHistoryBy = (typeof TeamsHistoryBy)[keyof typeof TeamsHistoryBy];

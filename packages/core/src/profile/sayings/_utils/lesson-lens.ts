@@ -1,11 +1,11 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, desc } from "@zoonk/db";
 import { lessonGoalsFilter } from "../../../library/sources/goal-material";
 import { MAX_SAYINGS } from "../saying-contract";
 
 /** With a company (`organizationId`), only what they said in that goal: the rest was said to Zoonk. */
 export async function readLessonPreferences({
-  client = prisma,
+  client = db,
   goalId,
   organizationId,
   userId,
@@ -15,22 +15,27 @@ export async function readLessonPreferences({
   organizationId?: string | null;
   userId: string;
 }) {
-  const sayings = await client.learnerSaying.findMany({
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-    select: {
+  const scopes: Filter<"learnerSayings">[] = [
+    ...(organizationId ? [] : [{ goalId: { isNull: true } as const }]),
+    ...(goalId ? [{ goalId }] : []),
+  ];
+
+  if (scopes.length === 0) {
+    return [];
+  }
+
+  const sayings = await client.query.learnerSayings.findMany({
+    columns: { text: true },
+    limit: MAX_SAYINGS,
+    orderBy: (row) => [desc(row.updatedAt), desc(row.id)],
+    where: { OR: scopes, removedAt: { isNull: true }, userId },
+    with: {
       teachingChanges: {
-        orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
-        select: { form: true },
-        take: 1,
+        columns: { form: true },
+        limit: 1,
+        orderBy: (row) => [desc(row.decidedAt), desc(row.id)],
         where: { status: "applied", userId },
       },
-      text: true,
-    },
-    take: MAX_SAYINGS,
-    where: {
-      OR: [...(organizationId ? [] : [{ goalId: null }]), ...(goalId ? [{ goalId }] : [])],
-      removedAt: null,
-      userId,
     },
   });
 
@@ -50,10 +55,11 @@ export async function loadLessonLens({
     return [];
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true, organizationId: true },
-    take: 2,
-    where: { ...lessonGoalsFilter(goalsOf), status: { not: "archived" }, userId: ownerId },
+  const goals = await db.query.goals.findMany({
+    columns: { id: true, organizationId: true },
+    limit: 2,
+    orderBy: { id: "asc" },
+    where: { ...lessonGoalsFilter(goalsOf), status: { ne: "archived" }, userId: ownerId },
   });
 
   const [goal] = goals;

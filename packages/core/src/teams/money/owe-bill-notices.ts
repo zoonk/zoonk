@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { oweMessages } from "../messages/owe-message";
 import { listOwnerIds, listRunnerIds } from "./_utils/teams-bill-settings";
 
@@ -8,14 +8,17 @@ import { listOwnerIds, listRunnerIds } from "./_utils/teams-bill-settings";
  * runs it, so they hear about that one too.
  */
 export async function oweTeamsBillNotices(organizationId: string): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const notices = await tx.brandBillNotice.updateManyAndReturn({
-      data: { sentAt: new Date() },
-      where: {
-        period: { closedAt: null, organization: { kind: "teams" }, organizationId },
-        sentAt: null,
-      },
-    });
+  await db.transaction(async (tx) => {
+    const notices = await tx
+      .update(tables.brandBillNotices)
+      .set({ sentAt: new Date() })
+      .where(
+        matching.brandBillNotices({
+          period: { closedAt: { isNull: true }, organization: { kind: "teams" }, organizationId },
+          sentAt: { isNull: true },
+        }),
+      )
+      .returning();
 
     if (notices.length === 0) {
       return;

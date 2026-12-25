@@ -1,6 +1,15 @@
 import "server-only";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { type TeamsEdition, type TeamsPerson, prisma } from "@zoonk/db";
+import {
+  asc,
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+  type TeamsEdition,
+  type TeamsPerson,
+} from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
@@ -35,12 +44,12 @@ export const listTargets = defineTeamsRead({
     ),
   }),
   reach: "people",
-  run: async ({ actor, db }) => {
+  run: async ({ actor, db: client }) => {
     const works = reachedWhere({ kind: "everyone" });
     const mayGiveToAll = holdsNeed(actor, "runs");
 
     const [groups, everyone] = await Promise.all([
-      db.teamsGroup.findMany({
+      client.teamsGroup.findMany({
         include: {
           _count: { select: { people: { where: { person: works } } } },
           people: {
@@ -51,7 +60,7 @@ export const listTargets = defineTeamsRead({
           },
         },
       }),
-      mayGiveToAll ? db.teamsPerson.count({ where: works }) : null,
+      mayGiveToAll ? client.$count(tables.teamsPeople, matching.teamsPeople(works)) : null,
     ]);
 
     return {
@@ -70,37 +79,40 @@ export const listTargets = defineTeamsRead({
 });
 
 async function countHaving(
-  db: PeopleDb,
+  client: PeopleDb,
   { people, what }: { people: readonly Pick<TeamsPerson, "id">[]; what: GivenThing },
 ): Promise<number> {
   if (what.kind !== "training" && what.kind !== "situation") {
     return 0;
   }
 
-  const works = await db.teamsWork.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: {
-      kind: what.kind,
-      ...(what.kind === "training"
-        ? { trainingId: what.trainingId }
-        : { doneOn: null, situationId: what.situationId }),
-    },
-  });
+  const works = await client
+    .selectDistinct({ personId: tables.teamsWorks.personId })
+    .from(tables.teamsWorks)
+    .where(
+      matching.teamsWorks({
+        kind: what.kind,
+        ...(what.kind === "training"
+          ? { trainingId: what.trainingId }
+          : { doneOn: { isNull: true }, situationId: what.situationId }),
+      }),
+    );
 
   const reached = new Set(people.map(({ id }) => id));
   return works.filter(({ personId }) => reached.has(personId)).length;
 }
 
-async function readChannels(db: PeopleDb, what: GivenThing) {
+async function readChannels(client: PeopleDb, what: GivenThing) {
   if (what.kind === "situation") {
-    const situation = await db.teamsSituation.findFirst({ where: { id: what.situationId } });
+    const situation = await client.query.teamsSituations.findFirst({
+      where: { id: what.situationId },
+    });
     return situation?.channels ?? null;
   }
 
   if (what.kind === "training") {
-    const training = await db.teamsTraining.findFirst({
-      include: { situation: { select: { channels: true } } },
+    const training = await client.query.teamsTrainings.findFirst({
+      with: { situation: { columns: { channels: true } } },
       where: { id: what.trainingId },
     });
 
@@ -126,7 +138,7 @@ async function countToWrite(
 
   const course =
     first && holdsNeed({ leads, role }, "writes")
-      ? await findTeachableCourse(prisma, { ...first, organizationId })
+      ? await findTeachableCourse(db, { ...first, organizationId })
       : null;
 
   return course?.isOwn ? course.lessons.length : null;
@@ -145,24 +157,29 @@ export const previewGiving = defineTeamsRead({
     whoHaveIt: z.int(),
   }),
   reach: "people",
-  run: async ({ actor, db, now }, { to, what }) => {
-    await checkTargets({ actor, db }, to);
+  run: async ({ actor, db: client, now }, { to, what }) => {
+    await checkTargets({ actor, db: client }, to);
 
     const [people, company, editions, channels] = await Promise.all([
-      db.teamsPerson.findMany({ select: { id: true, language: true }, where: reachedWhere(to) }),
-      db.teamsCompany.findFirstOrThrow({
-        select: { callsOn: true, chatsOn: true, country: true, currency: true, languages: true },
+      client.query.teamsPeople.findMany({
+        columns: { id: true, language: true },
+        where: reachedWhere(to),
       }),
+      client.query.teamsCompanies
+        .findFirst({
+          columns: { callsOn: true, chatsOn: true, country: true, currency: true, languages: true },
+        })
+        .then(foundRow),
       what.kind === "training"
-        ? db.teamsEdition.findMany({
-            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        ? client.query.teamsEditions.findMany({
+            orderBy: (row) => [asc(row.createdAt), asc(row.id)],
             where: { trainingId: what.trainingId },
           })
         : [],
-      readChannels(db, what),
+      readChannels(client, what),
     ]);
 
-    if (what.kind === "training" && !(await isTheirs(db, what.trainingId))) {
+    if (what.kind === "training" && !(await isTheirs(client, what.trainingId))) {
       return notThere();
     }
 
@@ -173,7 +190,7 @@ export const previewGiving = defineTeamsRead({
       editions.filter(({ readyAt }) => readyAt).map(({ language }) => language),
     );
 
-    const beingWritten = await findLanguagesOnTheirWay(db, {
+    const beingWritten = await findLanguagesOnTheirWay(client, {
       now,
       trainingIds: editions.slice(0, 1).map(({ trainingId }) => trainingId),
     });
@@ -196,7 +213,7 @@ export const previewGiving = defineTeamsRead({
 
     const isByPhone = company.callsOn && channels?.includes("phone") === true;
     const isByChat = company.chatsOn && channels !== null;
-    const having = await countHaving(db, { people, what });
+    const having = await countHaving(client, { people, what });
 
     return {
       currency: company.currency ?? getBillCurrency(company.country),
@@ -212,6 +229,6 @@ export const previewGiving = defineTeamsRead({
   tool: false,
 });
 
-async function isTheirs(db: PeopleDb, trainingId: string): Promise<boolean> {
-  return (await db.teamsTraining.count({ where: { id: trainingId } })) > 0;
+async function isTheirs(client: PeopleDb, trainingId: string): Promise<boolean> {
+  return (await client.$count(tables.teamsTrainings, eq(tables.teamsTrainings.id, trainingId))) > 0;
 }

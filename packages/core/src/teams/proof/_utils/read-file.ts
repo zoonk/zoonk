@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsTraining } from "@zoonk/db";
+import { asc, foundRow, type TeamsTraining } from "@zoonk/db";
 import { type TeamsWhere } from "@zoonk/db/teams-models";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -73,10 +73,10 @@ async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown 
   const { from, to } = shown;
 
   const [company, { name }, trainings] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow(),
+    db.query.teamsCompanies.findFirst().then(foundRow),
     db.organization.read(),
-    db.teamsTraining.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    db.query.teamsTrainings.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: whichTrainings(shown),
     }),
   ]);
@@ -96,8 +96,8 @@ async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown 
     }),
   ]);
 
-  const texts = await db.teamsText.findMany({
-    orderBy: [{ title: "asc" }, { hash: "asc" }],
+  const texts = await db.query.teamsTexts.findMany({
+    orderBy: (row) => [asc(row.title), asc(row.hash)],
     where: {
       hash: { in: [...new Set(proofs.flatMap(({ textHashes }) => textHashes))] },
       kind: { in: ["lesson", "policy"] },
@@ -143,8 +143,8 @@ async function readTicked(
 
 function whichTrainings({ trainingIds }: Shown): TeamsWhere<"TeamsTraining"> {
   return trainingIds.length > 0
-    ? { id: { in: trainingIds } }
-    : { cardId: { not: null }, state: { not: "retired" } };
+    ? { id: { in: [...trainingIds] } }
+    : { cardId: { isNotNull: true }, state: { ne: "retired" } };
 }
 
 export async function readFile(

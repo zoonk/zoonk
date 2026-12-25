@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { type SortedNeed, sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { cookies } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,20 +30,26 @@ const NEW_YORK = { country: "US", region: "NY" };
 const token = new AsyncLocalStorage<string>();
 
 async function makeVisitors(count: number) {
-  const users = await prisma.user.createManyAndReturn({
-    data: Array.from({ length: count }, () => {
-      const id = randomUUID();
-      return { email: `${id}@guest.test`, id, isAnonymous: true, name: "" };
-    }),
-  });
+  const users = await db
+    .insert(tables.users)
+    .values(
+      Array.from({ length: count }, () => {
+        const id = randomUUID();
+        return { email: `${id}@guest.test`, id, isAnonymous: true, name: "" };
+      }),
+    )
+    .returning();
 
-  return prisma.session.createManyAndReturn({
-    data: users.map(({ id: userId }) => ({
-      expiresAt: new Date("2099-01-01"),
-      token: randomUUID(),
-      userId,
-    })),
-  });
+  return db
+    .insert(tables.sessions)
+    .values(
+      users.map(({ id: userId }) => ({
+        expiresAt: new Date("2099-01-01"),
+        token: randomUUID(),
+        userId,
+      })),
+    )
+    .returning();
 }
 
 async function makeVisitor() {
@@ -71,17 +77,21 @@ async function leave(micros: number): Promise<void> {
   const day = toUTCMidnight(new Date());
   const spentMicros = DAY_MICROS - micros;
 
-  await prisma.brandGuestSpendDay.upsert({
-    create: { day, organizationId, spentMicros },
-    update: { spentMicros },
-    where: { organizationDay: { day, organizationId } },
-  });
+  await db
+    .insert(tables.brandGuestSpendDays)
+    .values({ day, organizationId, spentMicros })
+    .onConflictDoUpdate({
+      set: { spentMicros },
+      target: [tables.brandGuestSpendDays.organizationId, tables.brandGuestSpendDays.day],
+    });
 }
 
 async function readSpent(): Promise<number> {
-  const { spentMicros } = await prisma.brandGuestSpendDay.findUniqueOrThrow({
-    where: { organizationDay: { day: toUTCMidnight(new Date()), organizationId: await ours() } },
-  });
+  const { spentMicros } = foundRow(
+    await db.query.brandGuestSpendDays.findFirst({
+      where: { day: { eq: toUTCMidnight(new Date()) }, organizationId: await ours() },
+    }),
+  );
 
   return spentMicros;
 }
@@ -215,9 +225,9 @@ describe("trying it before an account", () => {
       seeTried({ locale: "en", tried: { cardId: "us-harassment-new-york", kind: "law" } }),
     ]);
 
-    const theirs = await prisma.lesson.findFirstOrThrow({
-      where: { organizationId: world.organizationId },
-    });
+    const theirs = foundRow(
+      await db.query.lessons.findFirst({ where: { organizationId: world.organizationId } }),
+    );
 
     const lessons = seen?.kind === "course" ? seen.lessons : [];
 
@@ -229,10 +239,13 @@ describe("trying it before an account", () => {
 
   it("brings the conversation and the chat they had to the company they open, once", async () => {
     const [visitor, world] = await Promise.all([makeVisitor(), makeTeamsWorld()]);
-    const { db, organizationId, people } = world;
+    const { db: client, organizationId, people } = world;
     const { userId } = people.victor;
     const readyId = "hard-feedback";
-    const given = await db.teamsAssignment.count({ where: { kind: "situation" } });
+    const given = await client.$count(
+      tables.teamsAssignments,
+      eq(tables.teamsAssignments.kind, "situation"),
+    );
     const run = await visitor.as(() => startVisitorPractice({ locale: "en", readyId }));
     const visit = { need: "give hard feedback", tried: { kind: "practice" as const, readyId } };
 
@@ -241,8 +254,11 @@ describe("trying it before an account", () => {
 
     const brought = await bring();
     const again = await bring();
-    const moved = await db.practiceRun.findMany({ where: { userId } });
-    const lines = await db.practiceLine.count({ where: { runId: run?.runId } });
+    const moved = await client.query.practiceRuns.findMany({ where: { userId } });
+    const lines = await client.$count(
+      tables.practiceLines,
+      eq(tables.practiceLines.runId, run?.runId),
+    );
 
     const mine = await signedInAs(userId, () =>
       runOwnCapability({ capability: listMyPractices, company: organizationId, sent: {} }),
@@ -254,7 +270,11 @@ describe("trying it before an account", () => {
     expect(lines).toBe(1);
     expect(JSON.stringify(mine)).toContain("Hard feedback to someone you like");
 
-    await expect(db.teamsSituation.count({ where: { isOpen: true, readyId } })).resolves.toBe(0);
-    await expect(db.teamsAssignment.count({ where: { kind: "situation" } })).resolves.toBe(given);
+    await expect(
+      client.$count(tables.teamsSituations, matching.teamsSituations({ isOpen: true, readyId })),
+    ).resolves.toBe(0);
+    await expect(
+      client.$count(tables.teamsAssignments, eq(tables.teamsAssignments.kind, "situation")),
+    ).resolves.toBe(given);
   });
 });

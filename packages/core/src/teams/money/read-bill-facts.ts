@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandBillNoticeKind, prisma } from "@zoonk/db";
+import { type BrandBillNoticeKind, db } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { toCents, toMonthCents } from "../../brands/billing/_utils/bill-amounts";
@@ -35,11 +35,11 @@ export async function readTeamsBillFacts({
   const what = NOTICES.find((notice) => notice === asked);
 
   const [terms, period] = await Promise.all([
-    readBillTerms(prisma, organizationId),
-    prisma.brandPeriod.findFirst({
-      include: { subscription: { select: { status: true } } },
+    readBillTerms(db, organizationId),
+    db.query.brandPeriods.findFirst({
+      with: { subscription: { columns: { status: true } } },
       orderBy: { startsAt: "desc" },
-      where: { closedAt: null, organizationId, startsAt: { lte: now } },
+      where: { closedAt: { isNull: true }, organizationId, startsAt: { lte: now } },
     }),
   ]);
 
@@ -78,7 +78,7 @@ export async function readTeamsCeilingFacts({
   organizationId: string;
   what: string;
 }): Promise<TeamsCeilingFacts | null> {
-  const shown = await readShownCeiling(prisma, { now, organizationId });
+  const shown = await readShownCeiling(db, { now, organizationId });
   const state = shown?.state;
   const isStillSo = what === { near: "ceilingNear", reached: "ceilingReached" }[state ?? "near"];
   return shown && state && isStillSo ? { ...shown, state } : null;

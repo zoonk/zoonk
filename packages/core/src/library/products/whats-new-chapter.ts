@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentAudience, type CourseLevel, prisma } from "@zoonk/db";
+import { type ContentAudience, type CourseLevel, db, foundRow, sameAs, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { type GoalSkillRef } from "../curriculum/curriculum-scope";
@@ -48,9 +48,9 @@ async function findWhatsNewSkills({
     ...new Set(toSkillKeys({ audience, releaseId, whatsNew }).map((skill) => skill.identityKey)),
   ];
 
-  const skills = await prisma.skill.findMany({
-    select: { description: true, id: true, identityKey: true, name: true },
-    where: { audience, identityKey: { in: keys }, language },
+  const skills = await db.query.skills.findMany({
+    columns: { description: true, id: true, identityKey: true, name: true },
+    where: { audience: sameAs(audience), identityKey: { in: [...keys] }, language },
   });
 
   return keys.flatMap((key) => {
@@ -73,40 +73,40 @@ export async function saveWhatsNewSkills({
   releaseId: string;
   whatsNew: WhatsNew;
 }): Promise<GoalSkillRef[]> {
-  const { audience, language } = await prisma.course.findUniqueOrThrow({
-    select: { audience: true, language: true },
-    where: { id: courseId },
-  });
+  const { audience, language } = foundRow(
+    await db.query.courses.findFirst({
+      columns: { audience: true, language: true },
+      where: { id: courseId },
+    }),
+  );
 
-  await prisma.skill.createMany({
-    data: toSkillKeys({ audience, releaseId, whatsNew }).map((skill) => ({
-      ...toProvenanceData(provenance),
-      audience,
-      description: skill.description,
-      identityKey: skill.identityKey,
-      language,
-      level: whatsNew.level,
-      name: skill.name,
-      normalizedName: normalizeString(skill.name),
-    })),
-    skipDuplicates: true,
-  });
+  const rows = toSkillKeys({ audience, releaseId, whatsNew }).map((skill) => ({
+    ...toProvenanceData(provenance),
+    audience,
+    description: skill.description,
+    identityKey: skill.identityKey,
+    language,
+    level: whatsNew.level,
+    name: skill.name,
+    normalizedName: normalizeString(skill.name),
+  }));
+
+  if (rows.length > 0) {
+    await db.insert(tables.skills).values(rows).onConflictDoNothing();
+  }
 
   return findWhatsNewSkills({ audience, language, releaseId, whatsNew });
 }
 
 /** Internal workflow bridge: what the "What's new" chapter's outline needs from its course. */
 export async function loadWhatsNewOutline(courseId: string) {
-  const course = await prisma.course.findUniqueOrThrow({
-    select: {
-      audience: true,
-      country: true,
-      courseChapters: { select: { chapter: { select: { title: true } } } },
-      language: true,
-      title: true,
-    },
-    where: { id: courseId },
-  });
+  const course = foundRow(
+    await db.query.courses.findFirst({
+      columns: { audience: true, country: true, language: true, title: true },
+      where: { id: courseId },
+      with: { courseChapters: { columns: {}, with: { chapter: { columns: { title: true } } } } },
+    }),
+  );
 
   return {
     audience: course.audience,
@@ -128,8 +128,8 @@ export async function findWhatsNewChapter({
   courseId: string;
   releaseId: string;
 }): Promise<boolean> {
-  const course = await prisma.course.findUnique({
-    select: { audience: true },
+  const course = await db.query.courses.findFirst({
+    columns: { audience: true },
     where: { id: courseId },
   });
 
@@ -139,17 +139,17 @@ export async function findWhatsNewChapter({
 
   const { chapter: key } = toWhatsNewKeys({ audience: course.audience, releaseId });
 
-  const chapter = await prisma.chapter.findFirst({
-    select: { id: true },
+  const chapter = await db.query.chapters.findFirst({
+    columns: { id: true },
     where: {
-      courses: { some: { courseId } },
-      goalSkills: { some: { skill: { identityKey: { startsWith: `${key}:` } } } },
+      courses: { courseId },
+      goalSkills: { skill: { identityKey: { like: `${key}:%` } } },
       // A chapter whose lessons failed to save goes through the save again, which claims it anew.
       outlineStatus: "completed",
     },
   });
 
-  return chapter !== null;
+  return chapter !== undefined;
 }
 
 /** Internal workflow bridge: the chapter goes last in its band of the product's main course. */
@@ -171,13 +171,12 @@ export async function saveWhatsNewChapter({
   workflowRunId: string;
 }): Promise<SavedOutlineChapter> {
   const [course, last] = await Promise.all([
-    prisma.course.findUniqueOrThrow({
-      select: { audience: true, language: true },
-      where: { id: courseId },
-    }),
-    prisma.courseChapter.findFirst({
+    db.query.courses
+      .findFirst({ columns: { audience: true, language: true }, where: { id: courseId } })
+      .then(foundRow),
+    db.query.courseChapters.findFirst({
+      columns: { position: true },
       orderBy: { position: "desc" },
-      select: { position: true },
       where: { courseId, level },
     }),
   ]);

@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, foundRow, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
 import { type EntitlementViewer, forSubject } from "../../entitlements/_utils/entitlement-viewer";
@@ -47,9 +47,13 @@ async function requestCall({
   ownerId: string;
   transaction: TransactionClient;
 }): Promise<RequestedCall | null> {
-  const connected = await transaction.liveCallConnection.findMany({
+  const connected = await transaction.query.liveCallConnections.findMany({
     orderBy: { createdAt: "asc" },
-    where: { conversationId: ownerId, providerSessionId: { not: null }, startedAt: { not: null } },
+    where: {
+      conversationId: ownerId,
+      providerSessionId: { isNotNull: true },
+      startedAt: { isNotNull: true },
+    },
   });
 
   const windowEndsAt = connected.reduce<number | null>(
@@ -86,8 +90,8 @@ async function clearOpenConnection({
   transaction: TransactionClient;
   userId: string;
 }): Promise<LiveCallRefusal | null> {
-  const open = await transaction.liveCallConnection.findMany({
-    where: { state: { not: "ended" }, userId },
+  const open = await transaction.query.liveCallConnections.findMany({
+    where: { state: { ne: "ended" }, userId },
   });
 
   const reservations = open.filter((connection) => connection.state === "reserved");
@@ -122,7 +126,7 @@ async function clearOpenConnection({
 }
 
 async function newConnectionId(transaction: TransactionClient): Promise<string> {
-  const [row] = await transaction.$queryRaw<{ id: string }[]>(sql`SELECT uuidv7()::text AS id`);
+  const [row] = (await transaction.execute<{ id: string }>(sql`SELECT uuidv7()::text AS id`)).rows;
 
   if (!row) {
     throw new Error("PostgreSQL returned no id");
@@ -174,9 +178,13 @@ export async function reserveLiveCall({
     return open;
   }
 
-  const today = await transaction.liveCallConnection.count({
-    where: { createdAt: { gte: getUsagePeriodStarts(now).day }, userId: viewer.userId },
-  });
+  const today = await transaction.$count(
+    tables.liveCallConnections,
+    matching.liveCallConnections({
+      createdAt: { gte: getUsagePeriodStarts(now).day },
+      userId: viewer.userId,
+    }),
+  );
 
   if (today >= LIVE_CALL_ATTEMPTS_PER_DAY) {
     return { period: "day", status: "connectionLimitReached" };
@@ -264,22 +272,25 @@ async function holdCallTime({
     return money.refused;
   }
 
-  const connection = await transaction.liveCallConnection.create({
-    data: {
-      continuesCall: reconnect,
-      conversationId: owner.id,
-      costMicros,
-      createdAt: now,
-      deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
-      heldSeconds: seconds,
-      holdId: money.holdId,
-      id,
-      liveModel: provider.model,
-      payerOrganizationId: money.payerId,
-      purpose: toSavedPurpose(owner.purpose),
-      userId: viewer.userId,
-    },
-  });
+  const connection = foundRow(
+    await transaction
+      .insert(tables.liveCallConnections)
+      .values({
+        continuesCall: reconnect,
+        conversationId: owner.id,
+        costMicros,
+        createdAt: now,
+        deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
+        heldSeconds: seconds,
+        holdId: money.holdId,
+        id,
+        liveModel: provider.model,
+        payerOrganizationId: money.payerId,
+        purpose: toSavedPurpose(owner.purpose),
+        userId: viewer.userId,
+      })
+      .returning(),
+  );
 
   return { connection, status: "reserved" };
 }

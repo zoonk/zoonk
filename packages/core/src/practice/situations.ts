@@ -1,6 +1,6 @@
 import { type PracticePage, practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { DbNull } from "@zoonk/db";
+import { DbNull, eq, foundRow, tables } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { sha256 } from "@zoonk/utils/sha256";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -36,8 +36,11 @@ export async function lockSituation(
   db: Pick<SystemDb, "teamsSituation">,
   { id, now }: { id: string; now: Date },
 ): Promise<Situation | null> {
-  await db.teamsSituation.updateMany({ data: { updatedAt: now }, where: { id } });
-  return db.teamsSituation.findFirst({ where: { id } });
+  await db
+    .update(tables.teamsSituations)
+    .set({ updatedAt: now })
+    .where(eq(tables.teamsSituations.id, id));
+  return db.query.teamsSituations.findFirst({ where: { id } }).then((row) => row ?? null);
 }
 
 export function readTest({ page, test, testedHash }: Tested & { page: PracticePage }) {
@@ -58,7 +61,9 @@ function hasPassed({ page, ...tested }: Tested & { page: PracticePage }): boolea
 const costsSchema = z.object({ callsOn: z.boolean(), chatsOn: z.boolean(), currency: z.string() });
 
 async function readCosts(db: CompanyDb): Promise<z.output<typeof costsSchema>> {
-  const { callsOn, chatsOn, country, currency } = await db.teamsCompany.findFirstOrThrow();
+  const { callsOn, chatsOn, country, currency } = foundRow(
+    await db.query.teamsCompanies.findFirst(),
+  );
   return { callsOn, chatsOn, currency: currency ?? getBillCurrency(country) };
 }
 
@@ -76,8 +81,8 @@ export const listSituations = defineTeamsRead({
   run: async ({ db }) => {
     const [costs, situations, { languages }] = await Promise.all([
       readCosts(db),
-      db.teamsSituation.findMany({ orderBy: { createdAt: "desc" } }),
-      db.teamsCompany.findFirstOrThrow({ select: { languages: true } }),
+      db.query.teamsSituations.findMany({ orderBy: { createdAt: "desc" } }),
+      db.query.teamsCompanies.findFirst({ columns: { languages: true } }).then(foundRow),
     ]);
 
     const used = new Set(situations.map(({ readyId }) => readyId));
@@ -101,22 +106,26 @@ export async function copyReady(db: CompanyDb, readyId: string) {
     return null;
   }
 
-  const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
+  const { languages } = foundRow(
+    await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
+  );
   const { language, page } = getReadyPage(ready, languages[0]);
-  const earlier = await db.teamsSituation.findFirst({ where: { readyId } });
+  const earlier = await db.query.teamsSituations.findFirst({ where: { readyId } });
 
   return (
     earlier ??
-    db.teamsSituation.create({
-      data: {
+    db
+      .insert(tables.teamsSituations)
+      .values({
         channels: [...ready.channels],
         language,
         page,
         readyId,
         state: "ready",
         title: page.title,
-      },
-    })
+      })
+      .returning()
+      .then(foundRow)
   );
 }
 
@@ -161,14 +170,16 @@ export const seeSituationPage = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ db, now }, { situationId }) => {
-    const situation = await db.teamsSituation.findFirst({ where: { id: situationId } });
+    const situation = await db.query.teamsSituations.findFirst({ where: { id: situationId } });
 
     if (!situation) {
       return notThere();
     }
 
     const { channels, editedPage, id, isOpen, language, state } = situation;
-    const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
+    const { timeZone } = foundRow(
+      await db.query.teamsCompanies.findFirst({ columns: { timeZone: true } }),
+    );
     const page = readWritten(situation);
 
     return {
@@ -221,10 +232,10 @@ export const saveSituationPage = defineTeamsChange({
       return notThere();
     }
 
-    await db.teamsSituation.updateMany({
-      data: { channels, ...placePage({ page, situation: before }) },
-      where: { id: situationId },
-    });
+    await db
+      .update(tables.teamsSituations)
+      .set({ channels, ...placePage({ page, situation: before }) })
+      .where(eq(tables.teamsSituations.id, situationId));
 
     return {
       aboutId: situationId,
@@ -243,7 +254,7 @@ export const openSituation = defineTeamsChange({
   output: z.object({ isOpen: z.boolean() }),
   reach: "company",
   run: async ({ db }, { isOpen, situationId }) => {
-    const situation = await db.teamsSituation.findFirst({ where: { id: situationId } });
+    const situation = await db.query.teamsSituations.findFirst({ where: { id: situationId } });
 
     if (!situation) {
       return notThere();
@@ -253,7 +264,10 @@ export const openSituation = defineTeamsChange({
       return refuse("notTested");
     }
 
-    await db.teamsSituation.updateMany({ data: { isOpen }, where: { id: situationId } });
+    await db
+      .update(tables.teamsSituations)
+      .set({ isOpen })
+      .where(eq(tables.teamsSituations.id, situationId));
 
     return {
       aboutId: situationId,

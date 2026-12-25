@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type EarlierLesson, openWrittenLesson } from "../../brands/changes/approved-rewrites";
 import { systemDb } from "../access/system-db";
 
@@ -20,10 +20,12 @@ export async function openDraftLesson({
     return null;
   }
 
-  const lesson = await prisma.lesson.findUniqueOrThrow({
-    include: { homeChapter: { select: { homeCourseId: true } } },
-    where: { id: lessonId },
-  });
+  const lesson = foundRow(
+    await db.query.lessons.findFirst({
+      with: { homeChapter: { columns: { homeCourseId: true } } },
+      where: { id: lessonId },
+    }),
+  );
 
   const courseId = lesson.homeChapter?.homeCourseId;
 
@@ -31,15 +33,15 @@ export async function openDraftLesson({
     return earlier;
   }
 
-  const db = systemDb(prisma, lesson.organizationId);
-  const editions = await db.teamsEdition.findMany({ where: { courseId } });
+  const client = systemDb(db, lesson.organizationId);
+  const editions = await client.query.teamsEditions.findMany({ where: { courseId } });
 
   await Promise.all(
     editions.map(({ id, readLessonIds }) =>
-      db.teamsEdition.updateMany({
-        data: { readLessonIds: readLessonIds.filter((read) => read !== lessonId) },
-        where: { id },
-      }),
+      client
+        .update(tables.teamsEditions)
+        .set({ readLessonIds: readLessonIds.filter((read) => read !== lessonId) })
+        .where(eq(tables.teamsEditions.id, id)),
     ),
   );
 

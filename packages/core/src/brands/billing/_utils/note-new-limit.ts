@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { readBillTerms } from "./bill-terms";
 import { noteBill } from "./note-bill";
 import { openPeriod } from "./period";
@@ -15,9 +15,14 @@ export async function noteNewLimit(
     return;
   }
 
-  await tx.brandBillNotice.deleteMany({
-    where: { kind: { in: ["limitNear", "limitReached"] }, periodId: period.id },
-  });
+  await tx
+    .delete(tables.brandBillNotices)
+    .where(
+      matching.brandBillNotices({
+        kind: { in: ["limitNear", "limitReached"] },
+        periodId: period.id,
+      }),
+    );
 
   await noteBill(tx, { period, terms: await readBillTerms(tx, organizationId) });
 }

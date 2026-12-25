@@ -1,10 +1,7 @@
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
-import { prisma } from "@zoonk/db";
-import {
-  SEED_PERSONA_NAMES,
-  type SeedPersonaName,
-} from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { closeDatabase } from "@zoonk/db";
+import { SEED_PERSONA_NAMES, type SeedPersonaName } from "@zoonk/db/seed/learners/seed-personas";
 import { reportFailure } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { SCENARIO_STATES, seedPath as seed, seedPathPersonaCopy } from "../src/seed/seed";
@@ -107,11 +104,11 @@ async function main() {
 // The database pool keeps idle connections open for a while: exit as soon as the seed is written.
 main()
   .then(async () => {
-    await prisma.$disconnect();
+    await closeDatabase();
     process.exit(0);
   })
   .catch(async (error: unknown) => {
     reportFailure("Seed failed", { error });
-    await prisma.$disconnect();
+    await closeDatabase();
     process.exit(1);
   });

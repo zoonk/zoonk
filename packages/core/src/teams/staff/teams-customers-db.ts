@@ -1,13 +1,13 @@
 import "server-only";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { db, sql, type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { everyCompanyDb } from "../access/system-db";
 
 const LEARNED_DAYS = 30;
 
 /** Its settings and how many people, never who. */
-export function readCompanies(db: TransactionClient) {
-  return everyCompanyDb(db).teamsCompany.findMany({
+export function readCompanies(client: TransactionClient) {
+  return everyCompanyDb(client).teamsCompany.findMany({
     select: {
       address: true,
       aiCeilingEndedAt: true,
@@ -34,15 +34,21 @@ export async function countTeams(
   const since = new Date(now.getTime() - LEARNED_DAYS * MS_PER_DAY);
 
   const [people, learned, trainings] = await Promise.all([
-    prisma.$queryRaw<Counted[]>(sql`
+    db
+      .execute<Counted>(sql`
       SELECT organization_id AS "organizationId", count(*)::int AS count
-      FROM teams_stays WHERE to_day IS NULL GROUP BY 1`),
-    prisma.$queryRaw<Counted[]>(sql`
+      FROM teams_stays WHERE to_day IS NULL GROUP BY 1`)
+      .then(({ rows }) => rows),
+    db
+      .execute<Counted>(sql`
       SELECT organization_id AS "organizationId", count(DISTINCT user_id)::int AS count
-      FROM teams_own_parts WHERE last_seen_at >= ${since} GROUP BY 1`),
-    prisma.$queryRaw<Counted[]>(sql`
+      FROM teams_own_parts WHERE last_seen_at >= ${since} GROUP BY 1`)
+      .then(({ rows }) => rows),
+    db
+      .execute<Counted>(sql`
       SELECT organization_id AS "organizationId", count(*)::int AS count
-      FROM teams_trainings GROUP BY 1`),
+      FROM teams_trainings GROUP BY 1`)
+      .then(({ rows }) => rows),
   ]);
 
   const toMap = (rows: Counted[]) => new Map(rows.map((row) => [row.organizationId, row.count]));
@@ -50,7 +56,7 @@ export async function countTeams(
 }
 
 export async function findTeamsSigner(organizationId: string) {
-  const company = await everyCompanyDb(prisma).teamsCompany.findFirst({
+  const company = await everyCompanyDb(db).teamsCompany.findFirst({
     select: { country: true, currency: true, timeZone: true },
     where: { organizationId },
   });

@@ -12,8 +12,8 @@ export const inviteAgain = defineTeamsChange({
   output: z.object({ personId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db, tx }, { personId }) => {
-    const person = await db.teamsPerson.findFirst({
-      where: { approvedAt: { not: null }, id: personId, leftOn: null },
+    const person = await db.query.teamsPeople.findFirst({
+      where: { approvedAt: { isNotNull: true }, id: personId, leftOn: { isNull: true } },
     });
 
     if (!person) {

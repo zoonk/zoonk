@@ -4,6 +4,10 @@ import {
   type BrandChargeWork,
   type BrandHold,
   type TransactionClient,
+  eq,
+  foundRow,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { FINISHED_LESSON_MICROS, toFinishKey, toWorkKey } from "./_utils/bill-amounts";
@@ -18,7 +22,7 @@ async function findChargePeriod(
   tx: TransactionClient,
   { hold, now }: { hold: BrandHold; now: Date },
 ) {
-  const period = await tx.brandPeriod.findUniqueOrThrow({ where: { id: hold.periodId } });
+  const period = foundRow(await tx.query.brandPeriods.findFirst({ where: { id: hold.periodId } }));
   return period.closedAt ? findNextPeriod(tx, { now, period }) : period;
 }
 
@@ -74,15 +78,17 @@ export async function chargeHold(
   tx: TransactionClient,
   { holdId, kind, lessonId, micros, occurredAt, sourceKey }: ChargeInput,
 ): Promise<void> {
-  const { organizationId } = await tx.brandHold.findUniqueOrThrow({
-    select: { organizationId: true },
-    where: { id: holdId },
-  });
+  const { organizationId } = foundRow(
+    await tx.query.brandHolds.findFirst({
+      columns: { organizationId: true },
+      where: { id: holdId },
+    }),
+  );
 
   await lockBill(tx, organizationId);
 
   const now = new Date();
-  const hold = await tx.brandHold.findUniqueOrThrow({ where: { id: holdId } });
+  const hold = foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
   const period = await findChargePeriod(tx, { hold, now });
 
   if (!period) {
@@ -96,21 +102,24 @@ export async function chargeHold(
   const terms = await readBillTerms(tx, organizationId);
   const amountMicros = capToLimit({ micros, settled: period.settledMicros, terms });
 
-  const { count } = await tx.brandCharge.createMany({
-    data: [
-      {
-        amountMicros,
-        kind,
-        lessonId: lessonId ?? hold.lessonId,
-        occurredAt,
-        organizationId,
-        periodId: period.id,
-        sourceKey,
-        work: toWork(terms, hold),
-      },
-    ],
-    skipDuplicates: true,
-  });
+  const count =
+    (
+      await tx
+        .insert(tables.brandCharges)
+        .values([
+          {
+            amountMicros,
+            kind,
+            lessonId: lessonId ?? hold.lessonId,
+            occurredAt,
+            organizationId,
+            periodId: period.id,
+            sourceKey,
+            work: toWork(terms, hold),
+          },
+        ])
+        .onConflictDoNothing()
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return;
@@ -119,24 +128,33 @@ export async function chargeHold(
   const used = hold.settledMicros ?? 0;
   const freed = hold.settledAt ? 0 : Math.min(micros, Math.max(0, hold.heldMicros - used));
 
-  const charged = await tx.brandHold.update({
-    data: { settledMicros: used + micros },
-    where: { id: hold.id },
-  });
+  const charged = foundRow(
+    await tx
+      .update(tables.brandHolds)
+      .set({ settledMicros: used + micros })
+      .where(eq(tables.brandHolds.id, hold.id))
+      .returning(),
+  );
 
-  await tx.brandPeriod.update({
-    data: { reservedMicros: { decrement: freed } },
-    where: { id: hold.periodId },
-  });
+  foundRow(
+    await tx
+      .update(tables.brandPeriods)
+      .set({ reservedMicros: sql`${tables.brandPeriods.reservedMicros} - ${freed}` })
+      .where(eq(tables.brandPeriods.id, hold.periodId))
+      .returning({ id: tables.brandPeriods.id }),
+  );
 
   if (kind === "lesson" || hold.workKey.startsWith(toWorkKey("call", ""))) {
     await endHold(tx, { hold: charged, now });
   }
 
-  const billed = await tx.brandPeriod.update({
-    data: { settledMicros: { increment: amountMicros } },
-    where: { id: period.id },
-  });
+  const billed = foundRow(
+    await tx
+      .update(tables.brandPeriods)
+      .set({ settledMicros: sql`${tables.brandPeriods.settledMicros} + ${amountMicros}` })
+      .where(eq(tables.brandPeriods.id, period.id))
+      .returning(),
+  );
 
   await noteBill(tx, { period: billed, terms });
 }
@@ -164,8 +182,8 @@ export async function settleFinishedLesson(
     userId: string;
   },
 ): Promise<void> {
-  const hold = await tx.brandHold.findUnique({
-    select: { id: true, organizationId: true },
+  const hold = await tx.query.brandHolds.findFirst({
+    columns: { id: true, organizationId: true },
     where: { workKey: toWorkKey("finish", toFinishKey({ lessonId, userId })) },
   });
 

@@ -1,3 +1,4 @@
+import { asc, desc, type Filter } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor } from "../../access/teams-actor";
 import { hardTopicsSchema, helpedTopicsSchema } from "./topics-contract";
@@ -5,7 +6,11 @@ import { hardTopicsSchema, helpedTopicsSchema } from "./topics-contract";
 const MOST_SHOWN = 3;
 
 function whose({ leads, role }: Pick<TeamsActor, "leads" | "role">) {
-  return role === "runs" || role === "owns" ? { groupId: null } : { groupId: { in: [...leads] } };
+  return (
+    role === "runs" || role === "owns"
+      ? { groupId: { isNull: true } }
+      : { groupId: { in: [...leads] } }
+  ) satisfies Filter<"teamsTopics">;
 }
 
 export async function readTopics(
@@ -13,10 +18,12 @@ export async function readTopics(
   { actor, trainingId }: { actor: Pick<TeamsActor, "leads" | "role">; trainingId: string | null },
 ): Promise<{ hard: string[]; helped: "nearly" | "notYet" | "yes" | null }> {
   const latest = (kind: "hardLessons" | "helped") =>
-    db.teamsTopics.findFirst({
-      orderBy: [{ week: "desc" }, { id: "asc" }],
-      where: { ...whose(actor), kind, trainingId },
-    });
+    db.query.teamsTopics
+      .findFirst({
+        orderBy: (row) => [desc(row.week), asc(row.id)],
+        where: { ...whose(actor), kind, trainingId },
+      })
+      .then((row) => row ?? null);
 
   const [hard, helped] = await Promise.all([latest("hardLessons"), latest("helped")]);
 

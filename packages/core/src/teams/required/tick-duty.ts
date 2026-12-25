@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -26,7 +27,7 @@ export const tickDuty = defineTeamsChange({
       return notThere();
     }
 
-    const today = getCompanyDay(await db.teamsCompany.findFirstOrThrow(), now);
+    const today = getCompanyDay(foundRow(await db.query.teamsCompanies.findFirst()), now);
     const { ticks, ...part } = readCompanyPart(training);
     const { [askId]: before, ...others } = ticks;
     const isTicked = before !== undefined && isTickGood(ask, { tick: before, today });
@@ -37,10 +38,10 @@ export const tickDuty = defineTeamsChange({
 
     const tick = { byId: personId, on: toIsoDay(today) };
 
-    await db.teamsTraining.updateMany({
-      data: { companyFacts: { ...part, ticks: isDone ? { ...others, [askId]: tick } : others } },
-      where: { id: trainingId },
-    });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ companyFacts: { ...part, ticks: isDone ? { ...others, [askId]: tick } : others } })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     return {
       aboutId: trainingId,

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, foundRow, sql, tables, type TransactionClient } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { toSlug } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -42,7 +42,7 @@ export type OpenedCompany =
 
 /** One at a time for each account, so two presses can't both find no company yet. */
 async function lockAccount(tx: TransactionClient, userId: string): Promise<void> {
-  await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+  await tx.execute(sql`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR UPDATE`);
 }
 
 function toAddress(name: string): string {
@@ -56,7 +56,7 @@ export async function findAddress(
   tx: TransactionClient,
   { domain, name }: { domain: string | null; name: string },
 ): Promise<string> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(51886, 0)::text`;
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(51886, 0)::text`);
   const base = toAddress(name) || toAddress(domain?.split(".")[0] ?? "") || "company";
 
   const taken = await everyCompanyDb(tx).teamsCompany.findMany({
@@ -87,8 +87,8 @@ async function findJustOpened(
     ({ company }) => Date.now() - company.createdAt.getTime() < SAME_PRESS_MS,
   );
 
-  const same = await tx.organization.findFirst({
-    select: { id: true },
+  const same = await tx.query.organizations.findFirst({
+    columns: { id: true },
     where: { id: { in: recent.map(({ organizationId }) => organizationId) }, name },
   });
 
@@ -99,9 +99,9 @@ async function findPageLogo(
   tx: TransactionClient,
   { pageId, userId }: { pageId: string; userId: string },
 ): Promise<string | null> {
-  const page = await tx.organization.findFirst({
-    select: { logo: true },
-    where: { id: pageId, members: { some: { role: { in: ["owner", "admin"] }, userId } } },
+  const page = await tx.query.organizations.findFirst({
+    columns: { logo: true },
+    where: { id: pageId, members: { role: { in: ["owner", "admin"] }, userId } },
   });
 
   return page?.logo ?? null;
@@ -134,24 +134,29 @@ async function open(
   const address = await findAddress(tx, { domain, name });
   const logo = pageId ? await findPageLogo(tx, { pageId, userId }) : readLogo;
 
-  await tx.organization.create({
-    data: { id: organizationId, kind: "teams", logo, name, slug: `teams-${organizationId}` },
-  });
+  await tx
+    .insert(tables.organizations)
+    .values({ id: organizationId, kind: "teams", logo, name, slug: `teams-${organizationId}` });
 
-  const db = systemDb(tx, organizationId);
+  const client = systemDb(tx, organizationId);
 
-  await db.teamsCompany.create({ data: { ...company, address, emailDomain: account.workDomain } });
+  await client
+    .insert(tables.teamsCompanies)
+    .values({ ...company, address, emailDomain: account.workDomain });
 
-  const owner = await db.teamsPerson.create({
-    data: {
-      approvedAt: now,
-      email: account.workDomain ? account.email : null,
-      language: company.languages[0],
-      name: personName,
-      role: "owns",
-      userId,
-    },
-  });
+  const owner = foundRow(
+    await client
+      .insert(tables.teamsPeople)
+      .values({
+        approvedAt: now,
+        email: account.workDomain ? account.email : null,
+        language: company.languages[0],
+        name: personName,
+        role: "owns",
+        userId,
+      })
+      .returning(),
+  );
 
   await openStay(tx, { now, organizationId, personId: owner.id });
 
@@ -189,7 +194,7 @@ export async function openCompany(sent: NewCompany): Promise<OpenedCompany> {
     ? await findReadLogo({ domain: facts.domain, userId: account.id })
     : null;
 
-  const opened = await prisma.$transaction((tx) => open(tx, { account, facts, readLogo }));
+  const opened = await db.transaction((tx) => open(tx, { account, facts, readLogo }));
   revalidateCacheTags([getUserSessionCacheTag(account.id)]);
   return opened;
 }

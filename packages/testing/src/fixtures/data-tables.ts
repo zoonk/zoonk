@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type DataTable, prisma } from "@zoonk/db";
+import { type DataTable, db, foundRow, tables } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 import { sourceFixture } from "./sources";
 
@@ -21,8 +21,9 @@ export async function dataTableFixture(attrs?: FixtureAttrs<DataTable, "cells" |
         })
       : null;
 
-  return prisma.dataTable.create({
-    data: {
+  return db
+    .insert(tables.dataTables)
+    .values({
       checkedAt: new Date(),
       geography: "Brasil e Grandes Regiões",
       language: "pt",
@@ -39,10 +40,11 @@ export async function dataTableFixture(attrs?: FixtureAttrs<DataTable, "cells" |
       unit: "%",
       url: "https://sidra.ibge.gov.br/tabela/10091",
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export async function lessonDataTableFixture(attrs: { dataTableId: string; lessonId: string }) {
-  return prisma.lessonDataTable.create({ data: attrs });
+  return db.insert(tables.lessonDataTables).values(attrs).returning().then(foundRow);
 }

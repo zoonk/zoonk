@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isCompanyFile } from "../../brands/documents/_utils/company-file";
@@ -19,15 +19,15 @@ export const seeWhoKeeps = defineOwnRead({
   input: z.strictObject({ givenId: uuidSchema() }),
   name: "seeWhoKeeps",
   output: z.object({ keeper: z.string().nullable() }),
-  run: async ({ actor: { organizationId }, db }, { givenId }) => {
-    const given = await findGiven(db, givenId);
+  run: async ({ actor: { organizationId }, db: client }, { givenId }) => {
+    const given = await findGiven(client, givenId);
 
     if (!given) {
       return notThere();
     }
 
     const { keeperId } = given.training;
-    const keeper = await findKeeper(prisma, { keeperId, organizationId });
+    const keeper = await findKeeper(db, { keeperId, organizationId });
     return { keeper: keeper?.name ?? null };
   },
 });
@@ -61,22 +61,28 @@ export const sayItsWrong = defineOwnChange({
     isOurs: z.boolean(),
     to: z.string().nullable(),
   }),
-  run: async ({ actor: { organizationId }, db, tx }, { givenId, noteId, photo, ...said }) => {
+  run: async (
+    { actor: { organizationId }, db: client, tx },
+    { givenId, noteId, photo, ...said },
+  ) => {
     const { lessonId, showsName, stepId, words } = said;
-    const given = await findGiven(db, givenId);
+    const given = await findGiven(client, givenId);
 
     if (!given || (photo && !isCompanyFile({ organizationId, pathname: photo }))) {
       return notThere();
     }
 
     const { id: trainingId, keeperId } = given.training;
-    const editions = await db.teamsEdition.findMany({ where: { trainingId } });
+    const editions = await client.query.teamsEditions.findMany({ where: { trainingId } });
 
     const courses = await Promise.all(
       editions.map((edition) => findTeachableCourse(tx, { ...edition, organizationId })),
     );
 
-    const started = await db.teamsOwnPart.count({ where: { lessonId, trainingId } });
+    const started = await client.$count(
+      tables.teamsOwnParts,
+      matching.teamsOwnParts({ lessonId, trainingId }),
+    );
     const course = courses.find((one) => one?.lessons.some(({ id }) => id === lessonId));
 
     if (!course && started === 0) {
@@ -86,12 +92,13 @@ export const sayItsWrong = defineOwnChange({
     const keeper = await findKeeper(tx, { keeperId, organizationId });
     const answered = { isOurs: course?.isOwn === false, to: keeper?.name ?? null };
 
-    if (await db.teamsNote.findFirst({ where: { id: noteId } })) {
+    if (await client.query.teamsNotes.findFirst({ where: { id: noteId } })) {
       return { ...answered, isNew: false };
     }
 
-    await db.teamsNote.create({
-      data: {
+    await client
+      .insert(tables.teamsNotes)
+      .values({
         id: noteId,
         kind: "wrong",
         lessonId,
@@ -101,8 +108,7 @@ export const sayItsWrong = defineOwnChange({
         toId: keeper?.id ?? null,
         trainingId,
         words,
-      },
-    });
+      });
 
     if (keeper) {
       await oweMessage(tx, { about: noteId, kind: "wrong", personId: keeper.id });

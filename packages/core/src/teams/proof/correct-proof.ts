@@ -1,4 +1,4 @@
-import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { foundRow, matching, tables, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { addMonths, earliest, latest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -74,8 +74,8 @@ async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof:
   const [company, work] = await Promise.all([
     readPlacedCompany(db),
     proof.workId
-      ? db.teamsWork.findFirst({
-          include: { assignment: { select: { everyMonths: true } } },
+      ? db.query.teamsWorks.findFirst({
+          with: { assignment: { columns: { everyMonths: true } } },
           where: { id: proof.workId },
         })
       : null,
@@ -129,9 +129,9 @@ export const correctProof = defineTeamsChange({
     await lockProof(tx, { organizationId, proofId });
 
     const [proof, correction, company] = await Promise.all([
-      db.teamsProof.findFirst({ where: { id: proofId } }),
-      db.teamsProof.findFirst({ select: { id: true }, where: { correctsId: proofId } }),
-      db.teamsCompany.findFirstOrThrow(),
+      db.query.teamsProofs.findFirst({ where: { id: proofId } }),
+      db.query.teamsProofs.findFirst({ columns: { id: true }, where: { correctsId: proofId } }),
+      db.query.teamsCompanies.findFirst().then(foundRow),
     ]);
 
     if (!proof) {
@@ -152,28 +152,31 @@ export const correctProof = defineTeamsChange({
       taughtOn: day.taughtOn,
     };
 
-    const made = await db.teamsProof.create({
-      data: {
-        ...kept,
-        ...said,
-        ...dates,
-        code: createCertificateCode(),
-        correctsId,
-        lawFields: kept.lawFields ?? DbNull,
-        signature: kept.signature ?? DbNull,
-        why,
-      },
-    });
+    const made = foundRow(
+      await db
+        .insert(tables.teamsProofs)
+        .values({
+          ...kept,
+          ...said,
+          ...dates,
+          code: createCertificateCode(),
+          correctsId,
+          lawFields: kept.lawFields ?? null,
+          signature: kept.signature ?? null,
+          why,
+        })
+        .returning(),
+    );
 
     if (day) {
       await lockPeople(tx, { organizationId, personIds: [proof.personId] });
 
       if (proof.workId) {
         // The next round counts from the work's own day, which was told wrong with it.
-        await db.teamsWork.updateMany({
-          data: day,
-          where: { doneOn: { not: null }, id: proof.workId },
-        });
+        await db
+          .update(tables.teamsWorks)
+          .set(day)
+          .where(matching.teamsWorks({ doneOn: { isNotNull: true }, id: proof.workId }));
       }
 
       const personIds = [proof.personId];

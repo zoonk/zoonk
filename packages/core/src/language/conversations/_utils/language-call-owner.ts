@@ -1,5 +1,5 @@
 import "server-only";
-import { type LanguageConversation, type TransactionClient, prisma } from "@zoonk/db";
+import { db, type LanguageConversation, matching, tables, type TransactionClient } from "@zoonk/db";
 import { getStoredScript } from "@zoonk/utils/reading-script";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
@@ -23,7 +23,7 @@ async function startCheckpointBlock(
     return null;
   }
 
-  const block = await prisma.studySessionBlock.findUnique({ where: { id: studyBlockId } });
+  const block = await db.query.studySessionBlocks.findFirst({ where: { id: studyBlockId } });
 
   if (!block) {
     return { status: "notFound" };
@@ -114,22 +114,22 @@ export function getLanguageCallOwner({
 }): LiveCallOwner<StudyBlockRefusal> {
   return {
     id: conversationId,
-    load: async (db) => {
+    load: async (client) => {
       if (!isUuid(conversationId)) {
         return null;
       }
 
-      const row = await db.languageConversation.findFirst({
+      const row = await client.query.languageConversations.findFirst({
         where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
       });
 
       return row && toOwnedCall(row, userId);
     },
     onLive: async ({ liveModel, startedAt, transaction }) => {
-      await transaction.languageConversation.updateMany({
-        data: { liveModel, startedAt },
-        where: { id: conversationId, startedAt: null },
-      });
+      await transaction
+        .update(tables.languageConversations)
+        .set({ liveModel, startedAt })
+        .where(matching.languageConversations({ id: conversationId, startedAt: { isNull: true } }));
     },
     purpose: "language",
   };

@@ -1,15 +1,15 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { readBrief } from "./brief";
 
 type TrainingCourse = { id: string; organizationId: string; title: string };
 
 export async function readTrainingNeed(
-  db: TransactionClient,
+  client: TransactionClient,
   { id, organizationId, title }: TrainingCourse,
 ): Promise<{ summary: string; title: string }> {
-  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
+  const training = await systemDb(client, organizationId).teamsTraining.findFirst({
     where: { editions: { some: { courseId: id } } },
   });
 
@@ -26,7 +26,7 @@ export async function listCourseRules(
   { organizationId }: { organizationId: string },
   courseId: string,
 ): Promise<{ id: string; words: string }[]> {
-  const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
+  const points = await systemDb(db, organizationId).teamsPoint.findMany({
     include: { training: { select: { brief: true } } },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     where: { settledById: null, training: { editions: { some: { courseId } } } },
@@ -46,7 +46,7 @@ export async function listPickedDocuments({
   organizationId: string;
   trainingId: string;
 }): Promise<string[]> {
-  const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
+  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
     where: { id: trainingId },
   });
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { innerOwn } from "../_test-utils/capabilities";
@@ -18,25 +18,28 @@ async function addPicture({
   organizationId: string;
 }) {
   const pathname = `images/${organizationId}/${randomUUID()}.webp`;
-  const step = await prisma.step.findFirstOrThrow({ where: { lessonId } });
+  const step = foundRow(await db.query.steps.findFirst({ where: { lessonId } }));
 
-  const { id: assetId } = await prisma.mediaAsset.create({
-    data: {
-      kind: "image",
-      model: "test",
-      organizationId,
-      promptVersion: "test",
-      reuseKey: randomUUID(),
-      runId: randomUUID(),
-      url: `https://files.private.blob.vercel-storage.com/${pathname}`,
-      visibility: "private",
-    },
-  });
+  const { id: assetId } = foundRow(
+    await db
+      .insert(tables.mediaAssets)
+      .values({
+        kind: "image",
+        model: "test",
+        organizationId,
+        promptVersion: "test",
+        reuseKey: randomUUID(),
+        runId: randomUUID(),
+        url: `https://files.private.blob.vercel-storage.com/${pathname}`,
+        visibility: "private",
+      })
+      .returning(),
+  );
 
-  await prisma.step.update({
-    data: { mediaAssetId: assetId, staged: isStaged },
-    where: { id: step.id },
-  });
+  await db
+    .update(tables.steps)
+    .set({ mediaAssetId: assetId, staged: isStaged })
+    .where(eq(tables.steps.id, step.id));
 
   return pathname;
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { sql, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { EDITIONS_IN_ORDER } from "./in-order";
@@ -11,9 +11,9 @@ type Given = { organizationId: string; trainingId: string };
  * that isn't the company's.
  */
 export async function lockTraining(tx: TransactionClient, { organizationId, trainingId }: Given) {
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT 1 FROM teams_trainings
-    WHERE id = ${trainingId}::uuid AND organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+    WHERE id = ${trainingId}::uuid AND organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`);
 
   return systemDb(tx, organizationId).teamsTraining.findFirst({
     include: { editions: EDITIONS_IN_ORDER },

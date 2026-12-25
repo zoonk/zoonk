@@ -59,9 +59,9 @@ export async function listBillTerms(
   const ids = [...organizationIds];
 
   const [sites, teams] = await Promise.all([
-    db.brandSite.findMany({
-      select: { monthlyLimitMicros: true, organizationId: true },
-      where: { organizationId: { in: ids } },
+    db.query.brandSites.findMany({
+      columns: { monthlyLimitMicros: true, organizationId: true },
+      where: { organizationId: { in: [...ids] } },
     }),
     listTeamsBillSettings(db, ids),
   ]);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { findCompanyId } from "../access/find-company";
@@ -39,7 +39,7 @@ async function moveNow(list: { listId: string; organizationId: string }, lots = 
 
 /** The job is owed already, so a lot that fails here is only left for it. */
 async function startMoving({ company, listId }: { company: string; listId: string }) {
-  const organizationId = await findCompanyId(prisma, company);
+  const organizationId = await findCompanyId(db, company);
 
   const { error } = await safeAsync(async () => {
     if (organizationId) {

@@ -1,5 +1,4 @@
 import { type APIRequestContext, type APIResponse, request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
@@ -157,10 +156,6 @@ test.describe("Learner Progress API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication for every current-user progress resource", async () => {

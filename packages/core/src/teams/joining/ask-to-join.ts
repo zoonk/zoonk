@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { io } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -54,18 +54,28 @@ async function findListed(
   tx: TransactionClient,
   { account, organizationId }: Pick<Asking, "account" | "organizationId">,
 ) {
-  const db = systemDb(tx, organizationId);
+  const client = systemDb(tx, organizationId);
 
-  const mine = await db.teamsPerson.findFirst({ where: { leftOn: null, userId: account.id } });
+  const mine = await client.query.teamsPeople.findFirst({
+    where: { leftOn: { isNull: true }, userId: account.id },
+  });
 
   if (mine || !account.isEmailProven) {
     return mine;
   }
 
-  const [listed] = await db.teamsPerson.updateManyAndReturn({
-    data: { userId: account.id },
-    where: { approvedAt: { not: null }, email: account.email, leftOn: null, userId: null },
-  });
+  const [listed] = await client
+    .update(tables.teamsPeople)
+    .set({ userId: account.id })
+    .where(
+      matching.teamsPeople({
+        approvedAt: { isNotNull: true },
+        email: account.email,
+        leftOn: { isNull: true },
+        userId: { isNull: true },
+      }),
+    )
+    .returning();
 
   return listed ?? null;
 }
@@ -85,7 +95,7 @@ async function join(
 ): Promise<Joined> {
   await lockCompany(tx, organizationId);
 
-  const db = systemDb(tx, organizationId);
+  const client = systemDb(tx, organizationId);
   const listed = await findListed(tx, { account, organizationId });
 
   if (listed) {
@@ -93,7 +103,12 @@ async function join(
     return toJoined(tx, { opened, organizationId });
   }
 
-  const brought = linkId ? await db.teamsPerson.count({ where: { leftOn: null, linkId } }) : 0;
+  const brought = linkId
+    ? await client.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ leftOn: { isNull: true }, linkId }),
+      )
+    : 0;
 
   if (maxPeople !== null && brought >= maxPeople) {
     return { status: "ended" };
@@ -106,19 +121,24 @@ async function join(
   }
 
   // The company never sees the address of an account somebody made themselves.
-  const person = await db.teamsPerson.create({
-    data: { language: locale, linkId, name: given, userId: account.id },
-  });
+  const person = foundRow(
+    await client
+      .insert(tables.teamsPeople)
+      .values({ language: locale, linkId, name: given, userId: account.id })
+      .returning(),
+  );
 
   if (groupId) {
-    const { today } = await readToday(db, now);
-    await db.teamsGroupPerson.create({ data: { groupId, joinedOn: today, personId: person.id } });
+    const { today } = await readToday(client, now);
+    await client
+      .insert(tables.teamsGroupPeople)
+      .values({ groupId, joinedOn: today, personId: person.id });
   }
 
   await oweMessages(tx, {
     about: ASKED_TODAY,
     kind: "asked",
-    personIds: await findWhoAnswers(db, groupId),
+    personIds: await findWhoAnswers(client, groupId),
   });
 
   return { status: "waits" };
@@ -129,7 +149,7 @@ function changed(organizationId: string, account: Account) {
 }
 
 async function findLink(token: string, now: Date) {
-  return everyCompanyDb(prisma).teamsLink.findFirst({
+  return everyCompanyDb(db).teamsLink.findFirst({
     include: { company: { select: { color: true } } },
     where: {
       company: { closedAt: null },
@@ -150,8 +170,8 @@ export async function readJoinLink(
 
   const organization =
     link &&
-    (await prisma.organization.findUnique({
-      select: { logo: true, name: true },
+    (await db.query.organizations.findFirst({
+      columns: { logo: true, name: true },
       where: { id: link.organizationId },
     }));
 
@@ -180,7 +200,7 @@ export async function joinWithLink({
 
   const { groupId, id: linkId, maxPeople, organizationId } = link;
 
-  const joined = await prisma.$transaction((tx) =>
+  const joined = await db.transaction((tx) =>
     join(tx, {
       account,
       groupId,
@@ -241,7 +261,7 @@ export async function joinByDomain({
   const company =
     account.workDomain === null
       ? null
-      : await everyCompanyDb(prisma).teamsCompany.findFirst({
+      : await everyCompanyDb(db).teamsCompany.findFirst({
           where: { address, closedAt: null, emailDomain: account.workDomain },
         });
 
@@ -251,7 +271,7 @@ export async function joinByDomain({
 
   const { organizationId } = company;
 
-  const joined = await prisma.$transaction(async (tx) => {
+  const joined = await db.transaction(async (tx) => {
     const now = new Date();
     const asked = await join(tx, { account, locale, name, now, organizationId });
 

@@ -1,3 +1,4 @@
+import { foundRow } from "@zoonk/db";
 import { z } from "zod";
 import {
   type HistoryFields,
@@ -55,7 +56,7 @@ export const changeCompanySettings = defineTeamsChange({
   reach: "company",
   run: async ({ db }, sent) => {
     const [company, look] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      db.query.teamsCompanies.findFirst().then(foundRow),
       db.organization.read(),
     ]);
 

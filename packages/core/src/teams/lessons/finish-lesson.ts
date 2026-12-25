@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";
@@ -149,16 +149,16 @@ export const finishLesson = defineOwnChange({
         words: toLessonWords(loaded.lesson),
       });
 
-      await db.teamsOwnPart.updateMany({
-        data: {
+      await db
+        .update(tables.teamsOwnParts)
+        .set({
           ...countTime(held.part, { isLeaving: true, now }),
           textHash,
           ...(passed === false
-            ? { place: DbNull, tries: held.part.tries + 1 }
-            : { doneAt: now, place: held.part.place ?? DbNull }),
-        },
-        where: { id: held.part.id },
-      });
+            ? { place: null, tries: held.part.tries + 1 }
+            : { doneAt: now, place: held.part.place ?? null }),
+        })
+        .where(eq(tables.teamsOwnParts.id, held.part.id));
     }
 
     const answer = work

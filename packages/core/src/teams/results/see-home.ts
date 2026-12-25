@@ -1,3 +1,4 @@
+import { asc, desc, matching, tables } from "@zoonk/db";
 import "server-only";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -62,20 +63,15 @@ const decisionSchema = z.discriminatedUnion("kind", [
 export type Decision = z.output<typeof decisionSchema>;
 
 async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
-  const works = await db.teamsWork.findMany({
-    orderBy: [{ dueOn: "asc" }, { training: { title: "asc" } }, { id: "asc" }],
-    select: {
-      doneOn: true,
-      dueOn: true,
-      personId: true,
-      startedOn: true,
-      training: { select: { id: true, title: true } },
-    },
+  const works = await db.query.teamsWorks.findMany({
+    columns: { doneOn: true, dueOn: true, personId: true, startedOn: true },
+    with: { training: { columns: { id: true, title: true } } },
+    orderBy: { dueOn: "asc", training: { title: "asc" }, id: "asc" },
     where: {
-      doneOn: null,
+      doneOn: { isNull: true },
       dueOn: { lt: new Date(today.getTime() + DUE_WITHIN_DAYS * MS_PER_DAY) },
-      person: { leftOn: null, ...hereOn(today) },
-      training: { cardId: { not: null } },
+      person: { leftOn: { isNull: true }, ...hereOn(today) },
+      training: { cardId: { isNotNull: true } },
       ...notExcusedOn(today),
     },
   });
@@ -119,26 +115,26 @@ async function readDecisions(
   today: Date,
 ): Promise<Decision[]> {
   const [waiting, proposals, trainings, notes, due] = await Promise.all([
-    db.teamsPerson.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { name: true },
-      where: { approvedAt: null, leftOn: null },
+    db.query.teamsPeople.findMany({
+      columns: { name: true },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
     }),
     readWaitingProposals(db, { organizationId, take: MOST_PROPOSALS }),
-    db.teamsTraining.findMany({
-      include: { editions: { select: { id: true } }, keeper: { select: { id: true, name: true } } },
-      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+    db.query.teamsTrainings.findMany({
+      with: { editions: { columns: { id: true } }, keeper: { columns: { id: true, name: true } } },
+      orderBy: (row) => [desc(row.updatedAt), asc(row.id)],
       where: { OR: [{ state: "draft" }, { askKeeperOn: { lte: today }, state: "ready" }] },
     }),
-    db.teamsNote.findMany({
+    db.query.teamsNotes.findMany({
       orderBy: { createdAt: "asc" },
-      where: { answeredAt: null, toId: personId },
+      where: { answeredAt: { isNull: true }, toId: personId },
     }),
     readDue(db, today),
   ]);
 
-  const titles = await db.teamsTraining.findMany({
-    select: { id: true, title: true },
+  const titles = await db.query.teamsTrainings.findMany({
+    columns: { id: true, title: true },
     where: { id: { in: notes.flatMap(({ trainingId }) => trainingId ?? []) } },
   });
 
@@ -193,14 +189,18 @@ export const seeHome = defineTeamsRead({
 
     const [decisions, starting, weeks, people, trainings] = await Promise.all([
       readDecisions({ db, organizationId, personId }, today),
-      db.teamsPerson.findMany({
-        orderBy: [{ firstDay: "asc" }, { name: "asc" }],
-        select: { firstDay: true, id: true, name: true },
-        where: { approvedAt: { not: null }, firstDay: { gt: today, lte: until }, leftOn: null },
+      db.query.teamsPeople.findMany({
+        columns: { firstDay: true, id: true, name: true },
+        orderBy: (row) => [asc(row.firstDay), asc(row.name)],
+        where: {
+          approvedAt: { isNotNull: true },
+          firstDay: { gt: today, lte: until },
+          leftOn: { isNull: true },
+        },
       }),
       countLearners(db, { periodDays: DAYS_PER_WEEK, periods: WEEKS, today }),
-      db.teamsStay.count({ where: { toDay: null } }),
-      db.teamsTraining.count(),
+      db.$count(tables.teamsStays, matching.teamsStays({ toDay: { isNull: true } })),
+      db.$count(tables.teamsTrainings),
     ]);
 
     const day = starting[0]?.firstDay ?? null;

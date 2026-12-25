@@ -66,8 +66,8 @@ export async function listUnpaidOpened(
       select: { id: true, organizationId: true, userId: true },
       where: { company: { aiCeilingEndedAt: null }, userId: { in: [...userIds] } },
     }),
-    db.organization.findMany({
-      select: { id: true, metadata: true },
+    db.query.organizations.findMany({
+      columns: { id: true, metadata: true },
       where: { kind: "teams", metadata: { in: [...marks.keys()] } },
     }),
   ]);

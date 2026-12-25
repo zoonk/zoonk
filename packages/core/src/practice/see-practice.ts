@@ -90,9 +90,9 @@ async function readComesBack({
   }
 
   const [runs, timeZone, company] = await Promise.all([
-    db.practiceRun.findMany({ where: { situationId } }),
+    db.query.practiceRuns.findMany({ where: { situationId } }),
     readTimeZone(db),
-    db.teamsCompany.findFirst(),
+    db.query.teamsCompanies.findFirst(),
   ]);
 
   const today = getDateInTimeZone({ date: now, timeZone });
@@ -127,10 +127,13 @@ export const seePractice = defineOwnRead({
     workId: z.string().nullable(),
   }),
   run: async ({ db, now }, { runId }) => {
-    const [open, company] = await Promise.all([readRun(db, runId), db.teamsCompany.findFirst()]);
+    const [open, company] = await Promise.all([
+      readRun(db, runId),
+      db.query.teamsCompanies.findFirst(),
+    ]);
 
     const course = open.run.workId
-      ? await db.teamsWork.findFirst({ where: { id: open.run.workId, kind: "training" } })
+      ? await db.query.teamsWorks.findFirst({ where: { id: open.run.workId, kind: "training" } })
       : null;
 
     const { danger, partner } = open.result;

@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -16,9 +17,9 @@ export const changeBuddy = defineTeamsChange({
   reach: "people",
   run: async ({ db, now }, { buddy, personId }) => {
     const [person, named, { today }] = await Promise.all([
-      db.teamsPerson.findFirst({
-        include: { buddy: { select: { id: true, name: true } } },
-        where: { id: personId, leftOn: null },
+      db.query.teamsPeople.findFirst({
+        with: { buddy: { columns: { id: true, name: true } } },
+        where: { id: personId, leftOn: { isNull: true } },
       }),
       buddy ? db.names.findFirst({ where: { id: buddy.id } }) : null,
       readToday(db, now),
@@ -36,10 +37,10 @@ export const changeBuddy = defineTeamsChange({
       return refuse("dayPassed");
     }
 
-    await db.teamsPerson.updateMany({
-      data: { buddyId: buddy?.id ?? null, buddyUntil: buddy ? new Date(buddy.until) : null },
-      where: { id: personId },
-    });
+    await db
+      .update(tables.teamsPeople)
+      .set({ buddyId: buddy?.id ?? null, buddyUntil: buddy ? new Date(buddy.until) : null })
+      .where(eq(tables.teamsPeople.id, personId));
 
     return {
       aboutId: personId,

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import "server-only";
 import { getLibraryLessonCacheTag, getUserProgressCacheTag } from "../../cache/tags";
@@ -138,15 +138,15 @@ export async function readDeferredPractice(
 ) {
   "use cache: private";
   cacheTag(getUserProgressCacheTag(userId));
-  const goalIds = await findCountedGoals(prisma, { organizationId, userId });
+  const goalIds = await findCountedGoals(db, { organizationId, userId });
 
-  const last = await prisma.learningEvent.findFirst({
+  const last = await db.query.learningEvents.findFirst({
+    columns: { contentIds: true, id: true },
     orderBy: { endedAt: "desc" },
-    select: { contentIds: true, id: true },
     where: {
       ...lessonRunsWhere({ goalIds, lessonId, userId }),
       ...NOT_A_CAPSULE,
-      endedAt: { not: null },
+      endedAt: { isNotNull: true },
     },
   });
 

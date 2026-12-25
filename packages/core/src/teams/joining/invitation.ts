@@ -1,6 +1,6 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
-import { type TeamsPerson, prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables, type TeamsPerson } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { io } from "next/cache";
 import { headers } from "next/headers";
@@ -35,7 +35,7 @@ export type UsedInvitation =
   | { status: "signIn" };
 
 async function findInvited(token: string, now: Date) {
-  return everyCompanyDb(prisma).teamsPerson.findFirst({
+  return everyCompanyDb(db).teamsPerson.findFirst({
     include: {
       company: { select: { address: true, color: true } },
       groups: {
@@ -62,7 +62,7 @@ async function findOwn(token: string): Promise<string | null> {
   const account = await readAccount();
 
   const person = account
-    ? await everyCompanyDb(prisma).teamsPerson.findFirst({
+    ? await everyCompanyDb(db).teamsPerson.findFirst({
         include: { company: { select: { address: true } } },
         where: { inviteDigest: digestToken(token), leftOn: null, userId: account.id },
       })
@@ -72,15 +72,15 @@ async function findOwn(token: string): Promise<string | null> {
 }
 
 async function findWho({ groups, id: personId, organizationId }: Invited) {
-  const db = systemDb(prisma, organizationId);
+  const client = systemDb(db, organizationId);
 
-  const sent = await db.teamsMessage.findFirst({
+  const sent = await client.query.teamsMessages.findFirst({
     orderBy: { createdAt: "desc" },
     where: { kind: "invite", personId },
   });
 
   return {
-    by: await findInviter(db, { about: sent?.about ?? "", invitedId: personId }),
+    by: await findInviter(client, { about: sent?.about ?? "", invitedId: personId }),
     team: groups[0]?.group.name ?? null,
   };
 }
@@ -96,11 +96,10 @@ export async function readInvitation(token: string): Promise<Invitation> {
 
   const [account, waits, { logo, name }] = await Promise.all([
     readAccount(),
-    readWhatWaits(systemDb(prisma, person.organizationId), person),
-    prisma.organization.findUniqueOrThrow({
-      select: { logo: true, name: true },
-      where: { id: person.organizationId },
-    }),
+    readWhatWaits(systemDb(db, person.organizationId), person),
+    db.query.organizations
+      .findFirst({ columns: { logo: true, name: true }, where: { id: person.organizationId } })
+      .then(foundRow),
   ]);
 
   return {
@@ -126,18 +125,20 @@ async function findUserId(person: Pick<TeamsPerson, "email" | "name">): Promise<
 
   const { email, name } = person;
 
-  if (!email || (await prisma.user.count({ where: { email } })) > 0) {
+  if (!email || (await db.$count(tables.users, eq(tables.users.email, email))) > 0) {
     return null;
   }
 
   const sessionId = await signInProvenEmail({ email, headers: await headers() });
 
-  const { userId } = await prisma.session.findUniqueOrThrow({
-    select: { userId: true },
-    where: { id: sessionId },
-  });
+  const { userId } = foundRow(
+    await db.query.sessions.findFirst({ columns: { userId: true }, where: { id: sessionId } }),
+  );
 
-  await prisma.user.updateMany({ data: { name }, where: { id: userId, name: "" } });
+  await db
+    .update(tables.users)
+    .set({ name })
+    .where(matching.users({ id: userId, name: "" }));
   return userId;
 }
 
@@ -160,28 +161,35 @@ export async function acceptInvitation(
 
   const { company, id: personId, organizationId } = invited;
 
-  const used = await prisma.$transaction<UsedInvitation>(async (tx) => {
+  const used = await db.transaction(async (tx) => {
     const now = new Date();
     await lockCompany(tx, organizationId);
 
-    const db = systemDb(tx, organizationId);
-    const mine = await db.teamsPerson.findFirst({ where: { leftOn: null, userId } });
+    const client = systemDb(tx, organizationId);
+    const mine = await client.query.teamsPeople.findFirst({
+      where: { leftOn: { isNull: true }, userId },
+    });
 
     if (mine) {
       return { address: company.address, status: "in" };
     }
 
-    const { count } = await db.teamsPerson.updateMany({
-      data: { inviteUsedAt: now, language: invited.language ?? locale, userId },
-      where: {
-        id: personId,
-        inviteDigest: digestToken(token),
-        inviteEndsAt: { gt: now },
-        inviteUsedAt: null,
-        leftOn: null,
-        userId: null,
-      },
-    });
+    const count =
+      (
+        await client
+          .update(tables.teamsPeople)
+          .set({ inviteUsedAt: now, language: invited.language ?? locale, userId })
+          .where(
+            matching.teamsPeople({
+              id: personId,
+              inviteDigest: digestToken(token),
+              inviteEndsAt: { gt: now },
+              inviteUsedAt: { isNull: true },
+              leftOn: { isNull: true },
+              userId: { isNull: true },
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return { status: "ended" };

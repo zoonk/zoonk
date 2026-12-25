@@ -1,4 +1,4 @@
-import { sql } from "@zoonk/db";
+import { matching, tables } from "@zoonk/db";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { z } from "zod";
 import { collectionHandler } from "./collection-handler";
@@ -12,9 +12,10 @@ const categoriesSchema = z
 
 export const courseCategories = collectionHandler({
   load: async (db, id) => {
-    const row = await db.course.findUnique({
-      select: { categories: { select: { category: true } }, userId: true, visibility: true },
+    const row = await db.query.courses.findFirst({
+      columns: { userId: true, visibility: true },
       where: { id },
+      with: { categories: { columns: { category: true } } },
     });
 
     return (
@@ -33,17 +34,19 @@ export const courseCategories = collectionHandler({
   op: "setCategories",
   rules: `{ setCategories: [category, ...] } files a public course in the catalog under these categories: ${COURSE_CATEGORIES.join(", ")}. A course left with none is filed again by the course details writer.`,
   schema: categoriesSchema,
-  table: sql`courses`,
+  table: "courses",
   write: async (tx, id, after) => {
     const categories = categoriesSchema.parse(after);
 
-    await tx.courseCategory.deleteMany({
-      where: { category: { notIn: categories }, courseId: id },
-    });
+    await tx
+      .delete(tables.courseCategories)
+      .where(matching.courseCategories({ category: { notIn: [...categories] }, courseId: id }));
 
-    await tx.courseCategory.createMany({
-      data: categories.map((category) => ({ category, courseId: id })),
-      skipDuplicates: true,
-    });
+    if (categories.length > 0) {
+      await tx
+        .insert(tables.courseCategories)
+        .values(categories.map((category) => ({ category, courseId: id })))
+        .onConflictDoNothing();
+    }
   },
 });

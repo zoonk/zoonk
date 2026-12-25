@@ -1,7 +1,8 @@
 import { type Page } from "@playwright/test";
+import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { sofaArrivedTorn } from "../../../packages/core/src/practice/ready/sofa-arrived-torn";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 
 test.use({ viewport: { height: 844, width: 390 } });
@@ -19,14 +20,15 @@ test("two colleagues practice on two phones: one shows a code, and the other lan
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
   const { company } = await openShop({ baseURL, lead: context, worker: phone });
 
-  const { organizationId } = await prisma.teamsCompany.findFirstOrThrow({
-    where: { address: company },
-  });
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address: company } }),
+  );
 
   const { title } = sofaArrivedTorn.page;
 
-  await prisma.teamsSituation.create({
-    data: {
+  await db
+    .insert(tables.teamsSituations)
+    .values({
       channels: ["phone", "chat"],
       isOpen: true,
       language: "en",
@@ -34,8 +36,7 @@ test("two colleagues practice on two phones: one shows a code, and the other lan
       page: sofaArrivedTorn.page,
       state: "ready",
       title,
-    },
-  });
+    });
 
   await page.goto(`/c/${company}/practice`);
   await page.getByRole("link", { name: "Practice with a colleague" }).click();

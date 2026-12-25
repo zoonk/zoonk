@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { sql, type TransactionClient } from "@zoonk/db";
 import { MICROS_PER_DOLLAR } from "../../../brands/billing/_utils/bill-amounts";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 import { findOpeners, listUnpaidOpened } from "./opened-by";
@@ -105,9 +105,9 @@ export async function readAiCeilings(
 
   const [countCameIn, months] = await Promise.all([
     readCameIn(db, { sharing, single }),
-    db.brandPeriod.findMany({
+    db.query.brandPeriods.findMany({
+      columns: { organizationId: true, reservedMicros: true, settledMicros: true },
       orderBy: { startsAt: "desc" },
-      select: { organizationId: true, reservedMicros: true, settledMicros: true },
       where: { organizationId: { in: [...single, ...sharing] } },
     }),
   ]);
@@ -139,7 +139,9 @@ const LOCK_NAMESPACE = 51_889;
  * one each hold their own bill, and both could take the last of it.
  */
 export async function lockAiCeiling(tx: TransactionClient, openedById: string): Promise<void> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${openedById}))::text`;
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${openedById}))::text`,
+  );
 }
 
 /** Its first bill was paid, it signed a contract, or our team said so. It never comes back. */

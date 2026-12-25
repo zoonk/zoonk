@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -24,12 +24,12 @@ export const listToKeepRight = defineTeamsRead({
   needs: "works",
   output: z.array(z.object({ id: uuidSchema(), title: z.string() })),
   reach: "company",
-  run: async ({ actor: { personId }, db, now }) => {
-    const { today } = await readToday(db, now);
+  run: async ({ actor: { personId }, db: client, now }) => {
+    const { today } = await readToday(client, now);
 
-    return db.teamsTraining.findMany({
-      orderBy: [{ title: "asc" }, { id: "asc" }],
-      select: { id: true, title: true },
+    return client.query.teamsTrainings.findMany({
+      columns: { id: true, title: true },
+      orderBy: (row) => [asc(row.title), asc(row.id)],
       where: { askKeeperOn: { lte: today }, keeperId: personId, state: "ready" },
     });
   },
@@ -48,13 +48,13 @@ export const seeToKeepRight = defineTeamsRead({
     title: z.string(),
   }),
   reach: "company",
-  run: async ({ actor, db, now }, { trainingId }) => {
+  run: async ({ actor, db: client, now }, { trainingId }) => {
     const { organizationId } = actor;
 
     const [training, edition, { today }] = await Promise.all([
-      db.teamsTraining.findFirst({ where: { id: trainingId } }),
+      client.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
       getEdition({ language: null, organizationId, trainingId }),
-      readToday(db, now),
+      readToday(client, now),
     ]);
 
     if (training?.state !== "ready" || !maySayStillRight(actor, training)) {
@@ -63,7 +63,7 @@ export const seeToKeepRight = defineTeamsRead({
 
     const lessons = edition?.lessons.filter(({ isWritten }) => isWritten) ?? [];
     const canChange = holdsNeed(actor, "writes");
-    const fixer = canChange ? null : await findKeeper(prisma, { keeperId: null, organizationId });
+    const fixer = canChange ? null : await findKeeper(db, { keeperId: null, organizationId });
 
     return {
       canChange,

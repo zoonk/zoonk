@@ -1,4 +1,4 @@
-import { type BrandDocument, prisma } from "@zoonk/db";
+import { asc, type BrandDocument, db, desc, type Filter } from "@zoonk/db";
 import { BrandDocumentProblem } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -24,7 +24,7 @@ const documentSchema = z.object({
 });
 
 /** One it took away stays for the courses written from it. */
-export const KEPT_DOCUMENTS = { archivedAt: null } as const;
+export const KEPT_DOCUMENTS = { archivedAt: { isNull: true } } satisfies Filter<"brandDocuments">;
 
 function isBeingRead(state: BrandDocument["state"]): boolean {
   return state === "owed" || state === "reading";
@@ -45,17 +45,17 @@ export const listDocuments = defineTeamsRead({
   needs: "writes",
   output: z.array(documentSchema),
   reach: "company",
-  run: async ({ actor: { organizationId }, db }) => {
+  run: async ({ actor: { organizationId }, db: client }) => {
     const [rows, trainings] = await Promise.all([
-      prisma.brandDocument.findMany({
-        include: WITH_SIZE,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: MAX_DOCUMENTS,
+      db.query.brandDocuments.findMany({
+        ...WITH_SIZE,
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        limit: MAX_DOCUMENTS,
         where: { ...KEPT_DOCUMENTS, organizationId },
       }),
-      db.teamsTraining.findMany({
-        orderBy: [{ title: "asc" }, { id: "asc" }],
-        where: { state: { not: "retired" } },
+      client.query.teamsTrainings.findMany({
+        orderBy: (row) => [asc(row.title), asc(row.id)],
+        where: { state: { ne: "retired" } },
       }),
     ]);
 
@@ -64,7 +64,7 @@ export const listDocuments = defineTeamsRead({
       documentIds: new Set(readBrief(brief).documentIds),
     }));
 
-    const partly = await findPartlyRead(prisma, {
+    const partly = await findPartlyRead(db, {
       documentIds: rows.map(({ id }) => id),
       organizationId,
     });

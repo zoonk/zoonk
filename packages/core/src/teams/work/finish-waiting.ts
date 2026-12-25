@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { finishWork } from "./finish-work";
 
@@ -16,7 +16,7 @@ export async function finishWaiting({
   after?: string;
   organizationId: string;
 }): Promise<string | null> {
-  const works = await systemDb(prisma, organizationId).teamsWork.findMany({
+  const works = await systemDb(db, organizationId).teamsWork.findMany({
     orderBy: { id: "asc" },
     select: { id: true },
     take: LOT,
@@ -25,7 +25,7 @@ export async function finishWaiting({
 
   await Promise.all(
     works.map(({ id }) =>
-      prisma.$transaction((tx) => finishWork(tx, { now: new Date(), organizationId, workId: id })),
+      db.transaction((tx) => finishWork(tx, { now: new Date(), organizationId, workId: id })),
     ),
   );
 

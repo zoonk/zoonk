@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { findHold } from "../brands/billing/holds";
 import { findOwnHold } from "./_utils/admit-cover";
 
@@ -12,7 +12,7 @@ export async function findMapHold({
   userId?: string;
 }): Promise<string | null> {
   const own = userId
-    ? await findOwnHold(prisma, { kind: "mindMap", targetId: chapterId, userId })
+    ? await findOwnHold(db, { kind: "mindMap", targetId: chapterId, userId })
     : null;
 
   const hold = own ?? (await findHold({ id: chapterId, work: "map" }));

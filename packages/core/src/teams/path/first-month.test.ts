@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -280,7 +280,7 @@ describe("somebody's first month", () => {
 
     const course = await workOf(world, { personId: theo.id, title: "How we answer customers" });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       startWork(tx, {
         language: "en",
         now: new Date(),
@@ -591,9 +591,12 @@ describe("somebody's first month", () => {
 
   it("asks for a law's course again a year later, like any other, and starts no month again", async () => {
     const world = await makeTeamsWorld();
-    const { db, organizationId } = world;
+    const { db: client, organizationId } = world;
     const trainingId = await addCourse(world, "Harassment at work");
-    await db.teamsTraining.updateMany({ data: { cardId: YORK }, where: { id: trainingId } });
+    await client
+      .update(tables.teamsTrainings)
+      .set({ cardId: YORK })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     const pathId = await makeMonth(world, "First month in Support", [
       todo("Get your headset", { day: 1 }),
@@ -617,16 +620,16 @@ describe("somebody's first month", () => {
       status: "refused",
     });
 
-    await db.teamsWork.updateMany({
-      data: { doneOn: new Date("2026-06-04"), startedOn: new Date("2026-06-04") },
-      where: { id: course.id },
-    });
+    await client
+      .update(tables.teamsWorks)
+      .set({ doneOn: new Date("2026-06-04"), startedOn: new Date("2026-06-04") })
+      .where(eq(tables.teamsWorks.id, course.id));
 
     const now = setDay("2027-05-07", DAWN);
     await renew({ now, organizationId, personIds: [theo.id] });
 
-    const again = await db.teamsWork.findMany({
-      where: { doneOn: null, personId: theo.id, trainingId },
+    const again = await client.query.teamsWorks.findMany({
+      where: { doneOn: { isNull: true }, personId: theo.id, trainingId },
     });
 
     expect(again).toMatchObject([{ dueOn: new Date("2027-06-04"), round: 2 }]);
@@ -664,7 +667,7 @@ describe("somebody's first month", () => {
     // Two days before it's due they hear of it, which nothing in a month does.
     await oweReminders({ now: setDay("2027-06-02", DAWN), organizationId });
 
-    const reminder = await db.teamsMessage.findFirst({
+    const reminder = await client.query.teamsMessages.findFirst({
       where: { kind: "dueSoon", personId: theo.id },
     });
 

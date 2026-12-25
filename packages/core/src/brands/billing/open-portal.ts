@@ -1,16 +1,18 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { getPortalConfigurationId } from "./_utils/portal-configuration";
 import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 
 async function findCustomer(organizationId: string): Promise<string | null> {
-  const company = await prisma.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: organizationId },
-  });
+  const company = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { stripeCustomerId: true },
+      where: { id: organizationId },
+    }),
+  );
 
   return company.stripeCustomerId;
 }

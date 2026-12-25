@@ -1,3 +1,4 @@
+import { type Filter, matching, tables } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor, holdsNeed } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
@@ -24,8 +25,11 @@ export async function checkTargets(
   }
 
   const [groups, people] = await Promise.all([
-    db.teamsGroup.count({ where: { id: { in: groupIds } } }),
-    db.teamsPerson.count({ where: { id: { in: personIds }, leftOn: null } }),
+    db.$count(tables.teamsGroups, matching.teamsGroups({ id: { in: [...groupIds] } })),
+    db.$count(
+      tables.teamsPeople,
+      matching.teamsPeople({ id: { in: [...personIds] }, leftOn: { isNull: true } }),
+    ),
   ]);
 
   if (groups !== groupIds.length || people !== personIds.length) {
@@ -35,11 +39,11 @@ export async function checkTargets(
 
 export function reachedWhere(to: GivenTo) {
   return {
-    approvedAt: { not: null },
-    leftOn: null,
-    stays: { some: { toDay: null } },
+    approvedAt: { isNotNull: true },
+    leftOn: { isNull: true },
+    stays: { toDay: { isNull: true } },
     ...(to.kind === "some" && {
-      OR: [{ id: { in: to.personIds } }, { groups: { some: { groupId: { in: to.groupIds } } } }],
+      OR: [{ id: { in: [...to.personIds] } }, { groups: { groupId: { in: [...to.groupIds] } } }],
     }),
-  };
+  } satisfies Filter<"teamsPeople">;
 }

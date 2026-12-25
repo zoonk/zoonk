@@ -1,4 +1,4 @@
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 
 export const USERS_TABLE = "users";
@@ -31,10 +31,6 @@ export type LearnerTable = {
   selfReferences: string[];
 };
 
-export function quoteName(name: string): string {
-  return `"${name.replaceAll('"', '""')}"`;
-}
-
 function isLearning(table: string): boolean {
   return (
     !NOT_LEARNING.has(table) && !NOT_LEARNING_PREFIXES.some((prefix) => table.startsWith(prefix))
@@ -42,7 +38,7 @@ function isLearning(table: string): boolean {
 }
 
 async function readForeignKeys(): Promise<ForeignKey[]> {
-  const keys = await prisma.$queryRaw<(ForeignKey & { columns: number; referenced: string })[]>(sql`
+  const { rows: keys } = await db.execute<ForeignKey & { columns: number; referenced: string }>(sql`
     SELECT
       child.relname AS child,
       parent.relname AS parent,
@@ -73,7 +69,7 @@ async function readForeignKeys(): Promise<ForeignKey[]> {
 }
 
 async function readColumns(): Promise<Map<string, LearnerColumn[]>> {
-  const columns = await prisma.$queryRaw<(LearnerColumn & { table: string })[]>(sql`
+  const { rows: columns } = await db.execute<LearnerColumn & { table: string }>(sql`
     SELECT table_name AS "table", column_name AS name, data_type AS type
     FROM information_schema.columns
     WHERE table_schema = current_schema()
@@ -126,12 +122,11 @@ async function readRows({
   }
 
   const conditions = used.map(
-    (filter, index) => `${quoteName(filter.column)} = ANY($${index + 1}::uuid[])`,
+    ({ column, ids }) => sql`${sql.identifier(column)} = ANY(${sql.param(ids)}::uuid[])`,
   );
 
-  const rows = await prisma.$queryRawUnsafe<{ row: LearnerRow }[]>(
-    `SELECT to_jsonb(learner_row) AS row FROM ${quoteName(table)} learner_row WHERE ${conditions.join(" OR ")}`,
-    ...used.map((filter) => filter.ids),
+  const { rows } = await db.execute<{ row: LearnerRow }>(
+    sql`SELECT to_jsonb(learner_row) AS row FROM ${sql.identifier(table)} learner_row WHERE ${sql.join(conditions, sql` OR `)}`,
   );
 
   return rows.map(({ row }) => row);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { endLiveCall } from "./end-live-call";
@@ -18,7 +18,7 @@ export async function leaveLiveCall({
   ownerId: string;
   userId: string;
 }): Promise<{ status: "ended" | "notFound" }> {
-  const connection = await prisma.liveCallConnection.findFirst({
+  const connection = await db.query.liveCallConnections.findFirst({
     where: { conversationId: ownerId, id: connectionId, userId },
   });
 

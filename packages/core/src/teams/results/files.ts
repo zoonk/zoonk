@@ -22,10 +22,10 @@ function byId<Item extends { id: string }>(items: readonly Item[]): Map<string, 
  */
 async function readNamed(db: PeopleDb) {
   const [people, assignments, situations, trainings] = await Promise.all([
-    db.teamsPerson.findMany({ select: { id: true, name: true, number: true } }),
-    db.teamsAssignment.findMany({ select: { id: true, language: true, words: true } }),
-    db.teamsSituation.findMany({ select: { id: true, title: true } }),
-    db.teamsTraining.findMany({ select: { id: true, title: true } }),
+    db.query.teamsPeople.findMany({ columns: { id: true, name: true, number: true } }),
+    db.query.teamsAssignments.findMany({ columns: { id: true, language: true, words: true } }),
+    db.query.teamsSituations.findMany({ columns: { id: true, title: true } }),
+    db.query.teamsTrainings.findMany({ columns: { id: true, title: true } }),
   ]);
 
   const person = byId(people);
@@ -77,9 +77,9 @@ export const listEverythingGiven = defineTeamsRead({
   reach: "people",
   run: async ({ db }) => {
     const [works, named, groups] = await Promise.all([
-      db.teamsWork.findMany({ where: { person: { leftOn: null } } }),
+      db.query.teamsWorks.findMany({ where: { person: { leftOn: { isNull: true } } } }),
       readNamed(db),
-      db.teamsGroup.findMany({ include: { people: { select: { personId: true } } } }),
+      db.query.teamsGroups.findMany({ with: { people: { columns: { personId: true } } } }),
     ]);
 
     const teamsOf = Map.groupBy(
@@ -128,9 +128,9 @@ export const listPaidMinutes = defineTeamsRead({
     const from = new Date(`${month}-01`);
 
     const [works, named] = await Promise.all([
-      db.teamsWork.findMany({
+      db.query.teamsWorks.findMany({
         where: {
-          dueOn: { not: null },
+          dueOn: { isNotNull: true },
           plannedMinutes: { gt: 0 },
           recordedOn: { gte: from, lt: addMonths(from, 1) },
         },

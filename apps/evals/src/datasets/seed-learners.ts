@@ -1,6 +1,6 @@
 import { type MemoryFactText } from "@zoonk/ai/tasks/memory/memory-facts";
-import { localizeObject, localizeText } from "@zoonk/db/prisma/seed/_utils/localize";
-import { listSeedPersonas } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { localizeObject, localizeText } from "@zoonk/db/seed/_utils/localize";
+import { listSeedPersonas } from "@zoonk/db/seed/learners/seed-personas";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 
 /**

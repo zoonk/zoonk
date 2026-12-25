@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
@@ -57,7 +58,7 @@ export async function openRun({
   toPage: () => Promise<RunPage> | RunPage;
 }): Promise<{ runId: string }> {
   const { db, tx } = given;
-  await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${actor.userId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(sql`SELECT 1 FROM users WHERE id = ${actor.userId}::uuid FOR NO KEY UPDATE`);
   const page = await toPage();
 
   const unspoken = await findUnspoken(
@@ -76,21 +77,24 @@ export async function openRun({
 
   await closeOpenRuns({ ...given, actor });
 
-  const run = await db.practiceRun.create({
-    data: {
-      ...data,
-      copiedFromId: copied?.fromId ?? null,
-      mood,
-      page,
-      ...(copied?.since && { createdAt: copied.since }),
-    },
-  });
+  const run = foundRow(
+    await db
+      .insert(tables.practiceRuns)
+      .values({
+        ...data,
+        copiedFromId: copied?.fromId ?? null,
+        mood,
+        page,
+        ...(copied?.since && { createdAt: copied.since }),
+      })
+      .returning(),
+  );
 
   await payForRun({ ...given, actor, run });
 
   if (copied) {
-    await db.practiceLine.createMany({
-      data: copied.lines.map(({ createdAt, heard, mood: moodAfter, side, words }, position) => ({
+    const rows = copied.lines.map(
+      ({ createdAt, heard, mood: moodAfter, side, words }, position) => ({
         createdAt,
         mood: moodAfter,
         position,
@@ -98,12 +102,16 @@ export async function openRun({
         side,
         words,
         ...(heard && { marks: heard }),
-      })),
-    });
+      }),
+    );
+
+    if (rows.length > 0) {
+      await db.insert(tables.practiceLines).values(rows);
+    }
   } else if (data.channel !== "colleague") {
-    await db.practiceLine.create({
-      data: { mood, position: 0, runId: run.id, side: "other", words: page.scene.opening },
-    });
+    await db
+      .insert(tables.practiceLines)
+      .values({ mood, position: 0, runId: run.id, side: "other", words: page.scene.opening });
   }
 
   return { runId: run.id };
@@ -118,10 +126,10 @@ async function checkIsTheirs({
   situationId: string;
   workId: string;
 }): Promise<void> {
-  const work = await db.teamsWork.findFirst({ where: { id: workId } });
+  const work = await db.query.teamsWorks.findFirst({ where: { id: workId } });
 
   const training = work?.trainingId
-    ? await db.teamsTraining.findFirst({ where: { id: work.trainingId } })
+    ? await db.query.teamsTrainings.findFirst({ where: { id: work.trainingId } })
     : null;
 
   if (work?.situationId !== situationId && training?.situationId !== situationId) {
@@ -140,7 +148,7 @@ export const startPractice = defineOwnChange({
   name: "startPractice",
   output: z.object({ runId: uuidSchema() }),
   run: async ({ actor, db, now, tx }, { channel, isHard, side, situationId, workId }) => {
-    const situation = await db.teamsSituation.findFirst({
+    const situation = await db.query.teamsSituations.findFirst({
       where: { id: situationId, state: "ready" },
     });
 

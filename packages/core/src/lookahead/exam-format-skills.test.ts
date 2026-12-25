@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -67,8 +67,9 @@ describe(pickExamFormatSkills, () => {
     const { blueprint, goal, skills } = await jeeGoal();
 
     await Promise.all([
-      prisma.examBlueprint.update({
-        data: {
+      db
+        .update(tables.examBlueprints)
+        .set({
           structure: {
             formats: [{ ...JEE_FORMATS[2], sections: ["Physics"] }],
             mock: null,
@@ -81,11 +82,11 @@ describe(pickExamFormatSkills, () => {
               weight: null,
             })),
           },
-        },
-        where: { id: blueprint.id },
-      }),
-      prisma.plan.update({
-        data: {
+        })
+        .where(eq(tables.examBlueprints.id, blueprint.id)),
+      db
+        .update(tables.plans)
+        .set({
           graph: {
             skills: skills.map((skill, index) => ({
               area: index < 4 ? "Chemistry" : "Physics",
@@ -96,9 +97,8 @@ describe(pickExamFormatSkills, () => {
               weight: 1,
             })),
           },
-        },
-        where: { goalId: goal.id },
-      }),
+        })
+        .where(eq(tables.plans.goalId, goal.id)),
     ]);
 
     await expect(pickExamFormatSkills({ goalId: goal.id })).resolves.toStrictEqual([]);
@@ -108,8 +108,9 @@ describe(pickExamFormatSkills, () => {
     const { blueprint, goal, skills } = await jeeGoal();
 
     await Promise.all([
-      prisma.examBlueprint.update({
-        data: {
+      db
+        .update(tables.examBlueprints)
+        .set({
           structure: {
             formats: [
               { ...JEE_FORMATS[1], sections: ["Verbal"] },
@@ -125,11 +126,11 @@ describe(pickExamFormatSkills, () => {
               weight: null,
             })),
           },
-        },
-        where: { id: blueprint.id },
-      }),
-      prisma.plan.update({
-        data: {
+        })
+        .where(eq(tables.examBlueprints.id, blueprint.id)),
+      db
+        .update(tables.plans)
+        .set({
           graph: {
             skills: skills
               .slice(0, 4)
@@ -142,9 +143,8 @@ describe(pickExamFormatSkills, () => {
                 weight: 10 - index,
               })),
           },
-        },
-        where: { goalId: goal.id },
-      }),
+        })
+        .where(eq(tables.plans.goalId, goal.id)),
     ]);
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
@@ -161,8 +161,9 @@ describe(pickExamFormatSkills, () => {
     const twoOf = { ...JEE_FORMATS[1], select: 2 };
 
     await Promise.all([
-      prisma.examBlueprint.update({
-        data: {
+      db
+        .update(tables.examBlueprints)
+        .set({
           structure: {
             formats: [
               { ...twoOf, options: 6, sections: ["Verbal"] },
@@ -178,11 +179,11 @@ describe(pickExamFormatSkills, () => {
               weight: null,
             })),
           },
-        },
-        where: { id: blueprint.id },
-      }),
-      prisma.plan.update({
-        data: {
+        })
+        .where(eq(tables.examBlueprints.id, blueprint.id)),
+      db
+        .update(tables.plans)
+        .set({
           graph: {
             skills: skills
               .slice(0, 2)
@@ -195,9 +196,8 @@ describe(pickExamFormatSkills, () => {
                 weight: 1,
               })),
           },
-        },
-        where: { goalId: goal.id },
-      }),
+        })
+        .where(eq(tables.plans.goalId, goal.id)),
     ]);
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
@@ -245,7 +245,10 @@ describe(pickExamFormatSkills, () => {
     const [first, second, third, fourth] = skills;
 
     await Promise.all([
-      prisma.skill.update({ data: { isQuantitative: false }, where: { id: second?.id } }),
+      db
+        .update(tables.skills)
+        .set({ isQuantitative: false })
+        .where(eq(tables.skills.id, foundRow(second).id)),
       itemFixture({ content: MATH_CONTENT, format: "numeric", skillId: first?.id ?? "" }),
       itemFixture({
         content: { ...MATH_CONTENT, entry: INTEGER },

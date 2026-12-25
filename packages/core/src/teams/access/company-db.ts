@@ -1,5 +1,13 @@
 import "server-only";
-import { type Organization, type TeamsNote, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  foundRow,
+  matching,
+  type Organization,
+  tables,
+  type TeamsNote,
+  type TransactionClient,
+} from "@zoonk/db";
 import { TEAMS_COMPANY_MODELS, type TeamsCompanyModel } from "@zoonk/db/teams-models";
 import { type CountsTeam, openTeamCount } from "./count-team";
 import {
@@ -15,7 +23,7 @@ import { type ScalarReads, openScalarReads } from "./scalar-reads";
 
 type Look = Pick<Organization, "logo" | "name">;
 
-const LOOK = { logo: true, name: true } as const;
+const LOOK = { columns: { logo: true, name: true } } as const;
 const NAMES = ["id", "name"] as const;
 
 /** All that anybody at the company may see of a colleague. */
@@ -95,13 +103,19 @@ function openOrganization(
   tx: TransactionClient,
   organizationId: string,
 ): CompanyDb["organization"] {
-  const where = { id: organizationId };
+  const where = { id: organizationId } satisfies Filter<"organizations">;
 
   return {
     change: async ({ logo, name }) => {
-      await tx.organization.update({ data: { logo, name }, where });
+      foundRow(
+        await tx
+          .update(tables.organizations)
+          .set({ logo, name })
+          .where(matching.organizations(where))
+          .returning({ id: tables.organizations.id }),
+      );
     },
-    read: () => tx.organization.findUniqueOrThrow({ select: LOOK, where }),
+    read: () => tx.query.organizations.findFirst({ ...LOOK, where }).then(foundRow),
   };
 }
 
@@ -114,7 +128,7 @@ export type CompanyScope = ReachScope & { organizationId: string };
 export function companyDb(tx: TransactionClient, scope: CompanyScope): PeopleDb {
   const { organizationId } = scope;
 
-  const tables = TEAMS_COMPANY_MODELS.map((model) => {
+  const dataTables = TEAMS_COMPANY_MODELS.map((model) => {
     const cut = cutFor(model, scope);
 
     const table = openTable({
@@ -130,7 +144,7 @@ export function companyDb(tx: TransactionClient, scope: CompanyScope): PeopleDb 
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One table for each model, with what its type names.
   return {
-    ...Object.fromEntries(tables),
+    ...Object.fromEntries(dataTables),
     ...openTeamCount(tx, organizationId),
     names: openScalarReads({
       columns: NAMES,

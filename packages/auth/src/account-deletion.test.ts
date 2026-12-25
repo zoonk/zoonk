@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { del, list } from "@vercel/blob";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
 import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,9 +29,11 @@ vi.mock("./stripe/client", () => ({
 function createTestUser() {
   const id = randomUUID();
 
-  return prisma.user.create({
-    data: { email: `account-deletion-${id}@example.test`, id, name: "Deletion Test User" },
-  });
+  return db
+    .insert(tables.users)
+    .values({ email: `account-deletion-${id}@example.test`, id, name: "Deletion Test User" })
+    .returning()
+    .then(foundRow);
 }
 
 describe(deleteUserDependenciesBeforeAuthDelete, () => {
@@ -44,22 +46,25 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
   it("clears live-call ownership while preserving its cost record", async () => {
     const user = await createTestUser();
 
-    const call = await prisma.liveCallConnection.create({
-      data: {
-        conversationId: randomUUID(),
-        costMicros: 123,
-        deadlineAt: new Date(),
-        heldSeconds: 60,
-        state: "ended",
-        userId: user.id,
-      },
-    });
+    const call = foundRow(
+      await db
+        .insert(tables.liveCallConnections)
+        .values({
+          conversationId: randomUUID(),
+          costMicros: 123,
+          deadlineAt: new Date(),
+          heldSeconds: 60,
+          state: "ended",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     await deleteUserDependenciesBeforeAuthDelete(user);
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
     await expect(
-      prisma.liveCallConnection.findUnique({ where: { id: call.id } }),
+      db.query.liveCallConnections.findFirst({ where: { id: call.id } }),
     ).resolves.toStrictEqual({ ...call, userId: null });
   });
 
@@ -67,27 +72,33 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     const [user, other, company] = await Promise.all([
       createTestUser(),
       createTestUser(),
-      prisma.organization.create({ data: { name: "Harbor", slug: `test-${randomUUID()}` } }),
+      db
+        .insert(tables.organizations)
+        .values({ name: "Harbor", slug: `test-${randomUUID()}` })
+        .returning()
+        .then(foundRow),
     ]);
 
     const now = new Date();
 
-    await prisma.brandPerson.createMany({
-      data: [user, other].map(({ id }) => ({
-        consentedAt: now,
-        followAgreedAt: now,
-        followedAt: now,
-        organizationId: company.id,
-        userId: id,
-      })),
-    });
+    await db
+      .insert(tables.brandPeople)
+      .values(
+        [user, other].map(({ id }) => ({
+          consentedAt: now,
+          followAgreedAt: now,
+          followedAt: now,
+          organizationId: company.id,
+          userId: id,
+        })),
+      );
 
     await deleteUserDependenciesBeforeAuthDelete(user);
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
     await expect(
-      prisma.brandPerson.findMany({
-        select: { userId: true },
+      db.query.brandPeople.findMany({
+        columns: { userId: true },
         where: { organizationId: company.id },
       }),
     ).resolves.toStrictEqual([{ userId: other.id }]);
@@ -96,43 +107,44 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
   it("leaves the learner on the list of the company they work at, with no account behind the name", async () => {
     const [user, other] = await Promise.all([createTestUser(), createTestUser()]);
 
-    const { id: organizationId } = await prisma.organization.create({
-      data: { kind: "teams", name: "Finch Home", slug: `teams-${randomUUID()}` },
-    });
+    const { id: organizationId } = foundRow(
+      await db
+        .insert(tables.organizations)
+        .values({ kind: "teams", name: "Finch Home", slug: `teams-${randomUUID()}` })
+        .returning(),
+    );
 
-    await prisma.teamsCompany.create({
-      data: {
+    await db
+      .insert(tables.teamsCompanies)
+      .values({
         address: randomUUID(),
         country: "US",
         freeCourseById: user.id,
         languages: ["en"],
         organizationId,
         timeZone: "America/New_York",
-      },
-    });
+      });
 
-    await prisma.teamsPerson.createMany({
-      data: [
-        { name: "Nina Park", organizationId, userId: user.id },
-        { name: "Noah Fischer", organizationId, userId: other.id },
-      ],
-    });
+    await db.insert(tables.teamsPeople).values([
+      { name: "Nina Park", organizationId, userId: user.id },
+      { name: "Noah Fischer", organizationId, userId: other.id },
+    ]);
 
-    await prisma.practiceRun.create({
-      data: { channel: "chat", organizationId, page: {}, userId: user.id },
-    });
+    await db
+      .insert(tables.practiceRuns)
+      .values({ channel: "chat", organizationId, page: {}, userId: user.id });
 
     await deleteUserDependenciesBeforeAuthDelete(user);
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
     const [people, company, runs] = await Promise.all([
-      prisma.teamsPerson.findMany({
+      db.query.teamsPeople.findMany({
+        columns: { name: true, userId: true },
         orderBy: { name: "asc" },
-        select: { name: true, userId: true },
         where: { organizationId },
       }),
-      prisma.teamsCompany.findUniqueOrThrow({ where: { organizationId } }),
-      prisma.practiceRun.count({ where: { organizationId } }),
+      db.query.teamsCompanies.findFirst({ where: { organizationId } }).then(foundRow),
+      db.$count(tables.practiceRuns, eq(tables.practiceRuns.organizationId, organizationId)),
     ]);
 
     expect(people).toStrictEqual([
@@ -151,25 +163,31 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
       createTestUser(),
       createTestUser(),
       createTestUser(),
-      prisma.organization.create({ data: { name: "Harbor", slug: `test-${randomUUID()}` } }),
+      db
+        .insert(tables.organizations)
+        .values({ name: "Harbor", slug: `test-${randomUUID()}` })
+        .returning()
+        .then(foundRow),
     ]);
 
-    await prisma.invitation.createMany({
-      data: [user, unproved].map(({ email }) => ({
-        email,
-        expiresAt: new Date(),
-        inviterId: inviter.id,
-        organizationId: company.id,
-        status: "accepted",
-      })),
-    });
+    await db
+      .insert(tables.invitations)
+      .values(
+        [user, unproved].map(({ email }) => ({
+          email,
+          expiresAt: new Date(),
+          inviterId: inviter.id,
+          organizationId: company.id,
+          status: "accepted",
+        })),
+      );
 
     await deleteUserDependenciesBeforeAuthDelete({ ...user, emailVerified: true });
     await deleteUserDependenciesBeforeAuthDelete({ ...unproved, emailVerified: false });
 
     await expect(
-      prisma.invitation.findMany({
-        select: { email: true },
+      db.query.invitations.findMany({
+        columns: { email: true },
         where: { organizationId: company.id },
       }),
     ).resolves.toStrictEqual([{ email: unproved.email }]);
@@ -178,9 +196,12 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
   it("clears the email on feedback the learner sent signed out, and only theirs", async () => {
     const id = randomUUID();
 
-    const user = await prisma.user.create({
-      data: { email: `ana_maria-${id}@example.test`, id, name: "Deletion Test User" },
-    });
+    const user = foundRow(
+      await db
+        .insert(tables.users)
+        .values({ email: `ana_maria-${id}@example.test`, id, name: "Deletion Test User" })
+        .returning(),
+    );
 
     const [theirs, someoneElses] = await Promise.all([
       feedbackFixture({ email: user.email }),
@@ -190,9 +211,9 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     await deleteUserDependenciesBeforeAuthDelete(user);
 
     await expect(
-      prisma.feedback.findMany({
+      db.query.feedback.findMany({
+        columns: { email: true, id: true },
         orderBy: { email: "asc" },
-        select: { email: true, id: true },
         where: { id: { in: [theirs.id, someoneElses.id] } },
       }),
     ).resolves.toStrictEqual([
@@ -204,21 +225,24 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
   it("cancels Stripe billing before removing the local subscription", async () => {
     const user = await createTestUser();
 
-    const subscription = await prisma.subscription.create({
-      data: {
-        id: randomUUID(),
-        plan: "plus",
-        provider: "stripe",
-        referenceId: user.id,
-        status: "active",
-        stripeSubscriptionId: `sub_${randomUUID()}`,
-      },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          id: randomUUID(),
+          plan: "plus",
+          provider: "stripe",
+          referenceId: user.id,
+          status: "active",
+          stripeSubscriptionId: `sub_${randomUUID()}`,
+        })
+        .returning(),
+    );
 
     mocks.cancelStripeSubscription.mockImplementationOnce(async () => {
       await expect(
-        prisma.subscription.findUnique({ where: { id: subscription.id } }),
-      ).resolves.not.toBeNull();
+        db.query.subscriptions.findFirst({ where: { id: subscription.id } }),
+      ).resolves.toBeDefined();
 
       return { id: subscription.stripeSubscriptionId };
     });
@@ -230,8 +254,8 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     );
 
     await expect(
-      prisma.subscription.findUnique({ where: { id: subscription.id } }),
-    ).resolves.toBeNull();
+      db.query.subscriptions.findFirst({ where: { id: subscription.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("cancels only live website subscriptions, even alongside a newer store purchase", async () => {
@@ -239,28 +263,30 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
 
     const [live, ended] = await Promise.all(
       ["active", "canceled"].map((status) =>
-        prisma.subscription.create({
-          data: {
+        db
+          .insert(tables.subscriptions)
+          .values({
             plan: "plus",
             provider: "stripe",
             referenceId: user.id,
             status,
             stripeSubscriptionId: `sub_${randomUUID()}`,
-          },
-        }),
+          })
+          .returning()
+          .then(foundRow),
       ),
     );
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         plan: "plus",
         provider: "apple",
         providerSubscriptionId: randomUUID(),
         referenceId: user.id,
         status: "active",
         userId: user.id,
-      },
-    });
+      });
 
     await captureAccountDeletionCleanup({
       operation: () => deleteUserDependenciesBeforeAuthDelete(user),
@@ -284,27 +310,32 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     ];
 
     await Promise.all([
-      prisma.account.create({
-        data: {
+      db
+        .insert(tables.accounts)
+        .values({
           accountId: `apple-${randomUUID()}`,
           idToken: "stored-id-token",
           providerId: APPLE_PROVIDER_ID,
           refreshToken: "stored-refresh-token",
           userId: user.id,
-        },
-      }),
-      prisma.verification.createMany({
-        data: verificationIdentifiers.map((identifier) => ({
-          expiresAt: new Date(Date.now() + 60_000),
-          identifier,
-          value: "123456",
-        })),
-      }),
+        }),
+      db
+        .insert(tables.verifications)
+        .values(
+          verificationIdentifiers.map((identifier) => ({
+            expiresAt: new Date(Date.now() + 60_000),
+            identifier,
+            value: "123456",
+          })),
+        ),
     ]);
 
     mocks.revokeStoredAppleAuthorization.mockImplementationOnce(async () => {
       await expect(
-        prisma.verification.count({ where: { identifier: { in: verificationIdentifiers } } }),
+        db.$count(
+          tables.verifications,
+          matching.verifications({ identifier: { in: [...verificationIdentifiers] } }),
+        ),
       ).resolves.toBe(3);
 
       return false;
@@ -325,7 +356,10 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     });
 
     await expect(
-      prisma.verification.count({ where: { identifier: { in: verificationIdentifiers } } }),
+      db.$count(
+        tables.verifications,
+        matching.verifications({ identifier: { in: [...verificationIdentifiers] } }),
+      ),
     ).resolves.toBe(0);
   });
 });
@@ -387,8 +421,9 @@ describe("deleting a learner's private files", () => {
     const sharedUrl = `https://blob.test/sources/${user.id}/notice-${randomUUID()}.pdf`;
     const ownUrl = `https://blob.test/sources/${user.id}/notes-${randomUUID()}.pdf`;
 
-    await prisma.source.create({
-      data: {
+    await db
+      .insert(tables.sources)
+      .values({
         blobUrl: sharedUrl,
         contentHash: randomUUID(),
         fetchedAt: new Date(),
@@ -397,8 +432,7 @@ describe("deleting a learner's private files", () => {
         language: "pt",
         title: "Edital",
         visibility: "public",
-      },
-    });
+      });
 
     vi.mocked(list).mockImplementation(async (options) =>
       listed({ urls: options?.prefix === `sources/${user.id}/` ? [sharedUrl, ownUrl] : [] }),
@@ -415,8 +449,9 @@ describe("deleting a learner's private files", () => {
     const movedUrl = `https://blob.test/images/${randomUUID()}/step-${id}.webp`;
     vi.mocked(list).mockResolvedValue(listed({ urls: [] }));
 
-    await prisma.mediaAsset.create({
-      data: {
+    await db
+      .insert(tables.mediaAssets)
+      .values({
         kind: "image",
         model: "test-model",
         ownerId: user.id,
@@ -425,8 +460,7 @@ describe("deleting a learner's private files", () => {
         runId: `test-run-${id}`,
         url: movedUrl,
         visibility: "private",
-      },
-    });
+      });
 
     await deleteUserDependenciesBeforeAuthDelete(user);
 
@@ -439,20 +473,14 @@ describe("deleting a learner's private files", () => {
     const guestFolder = `https://blob.test/images/${randomUUID()}`;
     vi.mocked(list).mockResolvedValue(listed({ urls: [] }));
 
-    await prisma.chapter.create({
-      data: {
+    await db
+      .insert(tables.chapters)
+      .values({
         description: "A chapter of the learner's own course",
+        id,
         identityKey: `private:${user.id}:chapter:${id}`,
         language: "en",
         level: "beginner",
-        mindMap: {
-          create: {
-            imageUrl: `${guestFolder}/map-${id}.webp`,
-            language: "en",
-            status: "completed",
-            thumbnailUrl: `${guestFolder}/map-${id}-small.webp`,
-          },
-        },
         model: "test-model",
         normalizedTitle: "my chapter",
         ownerId: user.id,
@@ -461,8 +489,17 @@ describe("deleting a learner's private files", () => {
         slug: `my-chapter-${id}`,
         title: "My chapter",
         visibility: "private",
-      },
-    });
+      });
+
+    await db
+      .insert(tables.chapterMindMaps)
+      .values({
+        chapterId: id,
+        imageUrl: `${guestFolder}/map-${id}.webp`,
+        language: "en",
+        status: "completed",
+        thumbnailUrl: `${guestFolder}/map-${id}-small.webp`,
+      });
 
     await deleteUserDependenciesBeforeAuthDelete(user);
 
@@ -510,7 +547,9 @@ describe("deleting a learner's private files", () => {
       take(guestId, { saved: false }),
     ];
 
-    await prisma.spokenTake.createMany({ data: takes });
+    if (takes.length > 0) {
+      await db.insert(tables.spokenTakes).values(takes);
+    }
 
     await deleteUserDependenciesBeforeAuthDelete(user);
 
@@ -524,10 +563,13 @@ describe("deleting a learner's private files", () => {
       expect.arrayContaining([takes[1]?.recordingUrl, takes[2]?.recordingPath]),
     );
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
     await expect(
-      prisma.spokenTake.count({ where: { id: { in: takes.map((item) => item.id) } } }),
+      db.$count(
+        tables.spokenTakes,
+        matching.spokenTakes({ id: { in: takes.map((item) => item.id) } }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -538,8 +580,9 @@ describe("deleting a learner's private files", () => {
     const recordingUrl = `https://store.private.blob.vercel-storage.com/${recordingPath}`;
     vi.mocked(list).mockResolvedValue(listed({ urls: [] }));
 
-    await prisma.spokenTake.create({
-      data: {
+    await db
+      .insert(tables.spokenTakes)
+      .values({
         audioSha256: "0".repeat(64),
         context: {},
         disputedAt: new Date(),
@@ -554,18 +597,19 @@ describe("deleting a learner's private files", () => {
         userId: user.id,
         userLanguage: "pt",
         words: [],
-      },
-    });
+      });
 
     // The upload the guest claimed attaches after the folders were emptied, before the takes go.
-    const transaction = prisma.$transaction.bind(prisma);
+    const transaction = db.transaction.bind(db);
 
-    vi.spyOn(prisma, "$transaction").mockImplementationOnce(
-      async (callback: (tx: TransactionClient) => Promise<unknown>, options) => {
-        await prisma.spokenTake.update({ data: { recordingPath, recordingUrl }, where: { id } });
-        return transaction(callback, options);
-      },
-    );
+    vi.spyOn(db, "transaction").mockImplementationOnce(async (callback, options) => {
+      await db
+        .update(tables.spokenTakes)
+        .set({ recordingPath, recordingUrl })
+        .where(eq(tables.spokenTakes.id, id));
+
+      return transaction(callback, options);
+    });
 
     vi.mocked(del).mockRejectedValueOnce(new Error("Blob unavailable"));
 
@@ -578,7 +622,7 @@ describe("deleting a learner's private files", () => {
       [recordingUrl],
     ]);
 
-    await expect(prisma.spokenTake.count({ where: { id } })).resolves.toBe(0);
+    await expect(db.$count(tables.spokenTakes, eq(tables.spokenTakes.id, id))).resolves.toBe(0);
   });
 
   it("account deletion waits when its recording exists but the blob store is unavailable", async () => {
@@ -601,7 +645,7 @@ describe("deleting a learner's private files", () => {
       "The private Blob store isn't configured",
     );
 
-    await expect(prisma.spokenTake.findUnique({ where: { id } })).resolves.toMatchObject({
+    await expect(db.query.spokenTakes.findFirst({ where: { id } })).resolves.toMatchObject({
       recordingPath,
       recordingUrl,
       userId: user.id,

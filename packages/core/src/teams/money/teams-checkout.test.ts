@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
@@ -33,8 +33,8 @@ describe(openTeamsCheckout, () => {
   });
 
   it("charges a company in Brazil in reais, by card, at the price it was shown, once for two tabs", async () => {
-    const { db, organizationId } = await makeCompany();
-    await db.teamsCompany.updateMany({ data: { country: "BR" }, where: {} });
+    const { db: database, organizationId } = await makeCompany();
+    await database.update(tables.teamsCompanies).set({ country: "BR" });
 
     const [first, second] = await Promise.all([ask(organizationId), ask(organizationId)]);
 
@@ -56,8 +56,8 @@ describe(openTeamsCheckout, () => {
     const [mine, forged] = await Promise.all([makeCompany(), makeCompany()]);
 
     const [myAddress, forgedAddress] = await Promise.all(
-      [mine, forged].map(async ({ db }) => {
-        const { address } = await db.teamsCompany.findFirstOrThrow();
+      [mine, forged].map(async ({ db: database }) => {
+        const { address } = foundRow(await database.query.teamsCompanies.findFirst());
         return address;
       }),
     );
@@ -87,16 +87,16 @@ describe(openTeamsCheckout, () => {
 
 describe(oweTeamsBillNotices, () => {
   it("tells the owners alone, once, and says nothing of a card that was paid since", async () => {
-    const { db, organizationId, people } = await makeTeamsWorld({ isPaid: false });
-    const { id } = await startPaying({ db, organizationId });
+    const { db: database, organizationId, people } = await makeTeamsWorld({ isPaid: false });
+    const { id } = await startPaying({ db: database, organizationId });
 
-    const period = await prisma.brandPeriod.findFirstOrThrow({ where: { organizationId } });
-    await prisma.brandBillNotice.create({ data: { kind: "paymentFailed", periodId: period.id } });
+    const period = foundRow(await db.query.brandPeriods.findFirst({ where: { organizationId } }));
+    await db.insert(tables.brandBillNotices).values({ kind: "paymentFailed", periodId: period.id });
 
     await oweTeamsBillNotices(organizationId);
     await oweTeamsBillNotices(organizationId);
 
-    await expect(db.teamsMessage.findMany()).resolves.toMatchObject([
+    await expect(database.query.teamsMessages.findMany()).resolves.toMatchObject([
       { about: "paymentFailed", kind: "bill", personId: people.victor.id },
     ]);
 
@@ -105,7 +105,10 @@ describe(oweTeamsBillNotices, () => {
 
     await expect(read()).resolves.toBeNull();
 
-    await prisma.subscription.update({ data: { status: "past_due" }, where: { id } });
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "past_due" })
+      .where(eq(tables.subscriptions.id, id));
 
     await expect(read()).resolves.toMatchObject({ currency: "usd", what: "paymentFailed" });
   });

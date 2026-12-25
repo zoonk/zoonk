@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { cookies } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
@@ -28,7 +28,7 @@ describe("messages of a company", () => {
 
     await Promise.all(
       [1, 2, 3].map(() =>
-        prisma.$transaction((tx) =>
+        db.transaction((tx) =>
           oweMessages(tx, {
             about,
             kind: "approved",
@@ -61,7 +61,7 @@ describe("messages of a company", () => {
       }),
     ]);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       oweMessages(tx, {
         about: "x",
         kind: "approved",
@@ -109,7 +109,7 @@ describe("messages of a company", () => {
     const world = await makeTeamsWorld();
     const { maya, nina } = world.people;
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       oweMessage(tx, { about: maya.id, kind: "approved", notBefore: WORKING, personId: nina.id }),
     );
 
@@ -138,7 +138,7 @@ describe("messages of a company", () => {
     const world = await makeTeamsWorld();
     const { maya, nina, noah } = world.people;
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       await oweMessage(tx, { about: "x", kind: "approved", notBefore: WORKING, personId: nina.id });
       await oweMessage(tx, { about: "x", kind: "asked", notBefore: WORKING, personId: maya.id });
       await oweMessage(tx, { about: "x", kind: "invite", notBefore: WORKING, personId: noah.id });
@@ -172,7 +172,7 @@ describe("messages of a company", () => {
       where: { id: marcus.id },
     });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       oweMessage(tx, { about: maya.id, kind: "invite", notBefore: WORKING, personId: marcus.id }),
     );
 
@@ -202,7 +202,7 @@ describe("messages of a company", () => {
     const { marcus } = world.people;
     await world.db.teamsPerson.updateMany({ data: { userId: null }, where: { id: marcus.id } });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       oweMessage(tx, { about: "x", kind: "invite", notBefore: WORKING, personId: marcus.id }),
     );
 
@@ -210,11 +210,11 @@ describe("messages of a company", () => {
 
     const taken = await actWhileDeciding({
       act: () => takeMessage({ id: message?.id ?? "", now: WORKING }),
-      decide: ({ db }) =>
-        db.teamsPerson.updateMany({
-          data: { email: "marcus.right@finch.example" },
-          where: { id: marcus.id },
-        }),
+      decide: ({ db: client }) =>
+        client
+          .update(tables.teamsPeople)
+          .set({ email: "marcus.right@finch.example" })
+          .where(eq(tables.teamsPeople.id, marcus.id)),
       organizationId: world.organizationId,
     });
 
@@ -231,7 +231,7 @@ describe("messages of a company", () => {
     const world = await makeTeamsWorld();
     const { maya } = world.people;
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       oweMessage(tx, { about: "join", kind: "asked", notBefore: WORKING, personId: maya.id }),
     );
 
@@ -262,7 +262,7 @@ describe("messages of a company", () => {
         where: { id: nina.id },
       });
 
-      await prisma.$transaction(async (tx) => {
+      await db.transaction(async (tx) => {
         const week = { notBefore: WORKING };
         await oweMessage(tx, { ...week, about: monday, kind: "leadWeek", personId: leo.id });
         await oweMessage(tx, { ...week, about: nina.id, kind: "buddy", personId: marcus.id });
@@ -299,7 +299,7 @@ describe("messages of a company", () => {
     });
 
     const owe = (about: string) =>
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         oweMessages(tx, {
           about,
           kind: "asked",

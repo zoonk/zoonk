@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -12,9 +12,18 @@ async function worldWithPolicy() {
   const world = await makeTeamsWorld();
   const { organizationId } = world;
 
-  const document = await prisma.brandDocument.create({
-    data: { audience: "team", organizationId, origin: "upload", state: "ready", title: "Policy" },
-  });
+  const document = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({
+        audience: "team",
+        organizationId,
+        origin: "upload",
+        state: "ready",
+        title: "Policy",
+      })
+      .returning(),
+  );
 
   const source = await sourceFixture({
     extractedText: ["Money back until day 30.", "", `Big orders.\n${RULE}`].join("\f"),
@@ -24,9 +33,9 @@ async function worldWithPolicy() {
     visibility: "private",
   });
 
-  await prisma.brandDocumentSource.create({
-    data: { documentId: document.id, sourceId: source.id },
-  });
+  await db
+    .insert(tables.brandDocumentSources)
+    .values({ documentId: document.id, sourceId: source.id });
 
   await world.db.teamsPoint.updateMany({
     data: { page: 3, sourceId: source.id },

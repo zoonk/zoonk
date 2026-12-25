@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type TeamsCompany, type User, prisma } from "@zoonk/db";
+import { db, foundRow, tables, type TeamsCompany, type User } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
@@ -23,39 +23,52 @@ export async function coveredLearner({
   user,
 }: Place = {}) {
   const [place, account] = await Promise.all([company ?? payingTeam(), user ?? userFixture()]);
-  const { db, organizationId } = place;
+  const { db: client, organizationId } = place;
   const fromDay = toUTCMidnight(new Date(Date.now() - daysThere * MS_PER_DAY));
 
-  await db.teamsCompany.updateMany({ data: { ownCourses }, where: {} });
+  await client.update(tables.teamsCompanies).set({ ownCourses });
 
-  const person = await db.teamsPerson.create({
-    data: {
-      approvedAt: fromDay,
-      email: `${randomUUID()}@finch.example`,
-      name: account.name,
-      userId: account.id,
-    },
-  });
+  const person = foundRow(
+    await client
+      .insert(tables.teamsPeople)
+      .values({
+        approvedAt: fromDay,
+        email: `${randomUUID()}@finch.example`,
+        name: account.name,
+        userId: account.id,
+      })
+      .returning(),
+  );
 
-  await db.teamsStay.create({ data: { fromDay, personId: person.id } });
+  await client.insert(tables.teamsStays).values({ fromDay, personId: person.id });
 
   if (language) {
-    const assignment = await db.teamsAssignment.create({ data: { kind: "language", language } });
+    const assignment = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ kind: "language", language })
+        .returning(),
+    );
 
-    await db.teamsWork.create({
-      data: { assignmentId: assignment.id, kind: "language", personId: person.id },
-    });
+    await client
+      .insert(tables.teamsWorks)
+      .values({ assignmentId: assignment.id, kind: "language", personId: person.id });
   }
 
   return { ...place, organizationId, personId: person.id, user: account };
 }
 
-export async function addOwner({ db }: Pick<Company, "db">): Promise<void> {
-  const owner = await db.teamsPerson.create({
-    data: { approvedAt: new Date(), name: "Victor Hale", role: "owns" },
-  });
+export async function addOwner({ db: client }: Pick<Company, "db">): Promise<void> {
+  const owner = foundRow(
+    await client
+      .insert(tables.teamsPeople)
+      .values({ approvedAt: new Date(), name: "Victor Hale", role: "owns" })
+      .returning(),
+  );
 
-  await db.teamsStay.create({ data: { fromDay: toUTCMidnight(new Date()), personId: owner.id } });
+  await client
+    .insert(tables.teamsStays)
+    .values({ fromDay: toUTCMidnight(new Date()), personId: owner.id });
 }
 
 export async function ownGoals(userId: string) {
@@ -68,5 +81,5 @@ export async function ownGoals(userId: string) {
 }
 
 export function findOwnHolds(userId: string) {
-  return prisma.brandHold.findMany({ orderBy: { id: "asc" }, where: { userId } });
+  return db.query.brandHolds.findMany({ orderBy: { id: "asc" }, where: { userId } });
 }

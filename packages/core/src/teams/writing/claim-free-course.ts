@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, sql, tables, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 
 type FreeCourse = { organizationId: string; trainingId: string };
@@ -47,13 +47,16 @@ export async function claimFreeCourse(
   }
 
   // One account asking for two companies at once would break the unique key and with it the whole write.
-  await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(sql`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`);
 
   if (await findFreeCourseId(tx, { organizationId, trainingId })) {
     return true;
   }
 
-  const elsewhere = await tx.teamsCompany.count({ where: { freeCourseById: userId } });
+  const elsewhere = await tx.$count(
+    tables.teamsCompanies,
+    eq(tables.teamsCompanies.freeCourseById, userId),
+  );
 
   if (elsewhere > 0) {
     return false;

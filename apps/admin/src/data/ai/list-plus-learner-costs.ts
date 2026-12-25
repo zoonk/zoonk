@@ -1,7 +1,7 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getStripePrices } from "@zoonk/auth/stripe/prices";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";
 import { getAiSpendMonthStart } from "./_utils/ai-spend-since";
@@ -63,7 +63,8 @@ export async function listPlusLearnerCosts(timeZone: string) {
   const since = await getAiSpendMonthStart(timeZone);
 
   const [rows, prices] = await Promise.all([
-    prisma.$queryRaw<PlusLearnerRow[]>`
+    db
+      .execute<PlusLearnerRow>(sql`
       WITH plus AS (
         SELECT DISTINCT ON (reference_id)
           reference_id AS id, billing_interval, provider, status
@@ -79,28 +80,31 @@ export async function listPlusLearnerCosts(timeZone: string) {
       LEFT JOIN ai_calls ON ai_calls.user_id = plus.id AND ai_calls.created_at >= ${since}
       GROUP BY plus.id, plus.billing_interval, plus.provider, plus.status
       ORDER BY SUM(ai_calls.cost_usd) DESC NULLS LAST, plus.id
-    `,
+    `)
+      .then((result) => result.rows),
     loadMonthlyPrices(),
   ]);
 
   const userIds = rows.map((row) => row.id);
 
   const [users, goalCosts] = await Promise.all([
-    prisma.user.findMany({
-      select: { email: true, id: true, name: true },
-      where: { id: { in: userIds } },
+    db.query.users.findMany({
+      columns: { email: true, id: true, name: true },
+      where: { id: { in: [...userIds] } },
     }),
-    prisma.$queryRaw<GoalCostRow[]>`
+    db
+      .execute<GoalCostRow>(sql`
       SELECT user_id, goal_id, SUM(cost_usd) AS cost_usd
       FROM ai_calls
-      WHERE created_at >= ${since} AND goal_id IS NOT NULL AND user_id = ANY(${userIds}::uuid[])
+      WHERE created_at >= ${since} AND goal_id IS NOT NULL AND user_id = ANY(${sql.param(userIds)}::uuid[])
       GROUP BY user_id, goal_id
       ORDER BY SUM(cost_usd) DESC NULLS LAST
-    `,
+    `)
+      .then((result) => result.rows),
   ]);
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true, kind: true, title: true },
+  const goals = await db.query.goals.findMany({
+    columns: { id: true, kind: true, title: true },
     where: { id: { in: goalCosts.map((row) => row.goal_id) } },
   });
 

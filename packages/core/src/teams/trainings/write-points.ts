@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
+import { asc, db, eq, foundRow, tables, type TeamsPoint, type TransactionClient } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -76,7 +76,7 @@ type Written = { isRepeat: boolean; lessons: number };
  * lesson would be paid for twice.
  */
 async function writeWithPoints(
-  { actor, db, now, tx }: Writing,
+  { actor, db: client, now, tx }: Writing,
   { points: asked, trainingId }: { points: readonly TeamsPoint[]; trainingId: string },
 ): Promise<Written> {
   const { organizationId, personId, userId } = actor;
@@ -102,10 +102,10 @@ async function writeWithPoints(
 
         return point
           ? [
-              db.teamsPoint.updateMany({
-                data: { ...toWritten(point, personId), lessonId },
-                where: { id },
-              }),
+              client
+                .update(tables.teamsPoints)
+                .set({ ...toWritten(point, personId), lessonId })
+                .where(eq(tables.teamsPoints.id, id)),
             ]
           : [];
       }),
@@ -137,11 +137,11 @@ export const countLessonsToAdd = defineTeamsRead({
   needs: "writes",
   output: z.object({ lessons: z.int() }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db }, { pointIds, trainingId }) => {
+  run: async ({ actor: { organizationId }, db: client }, { pointIds, trainingId }) => {
     const [points, edition] = await Promise.all([
-      findPoints(db, { pointIds, trainingId }),
-      db.teamsEdition.findFirst({
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      findPoints(client, { pointIds, trainingId }),
+      client.query.teamsEditions.findFirst({
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: { trainingId },
       }),
     ]);
@@ -151,7 +151,7 @@ export const countLessonsToAdd = defineTeamsRead({
     }
 
     const { courseId } = edition;
-    const lessons = await placeInLessons(prisma, { courseId, organizationId, points });
+    const lessons = await placeInLessons(db, { courseId, organizationId, points });
     return { lessons: lessons.length };
   },
   tool: false,
@@ -163,8 +163,8 @@ export const addPoints = defineTeamsChange({
   needs: "writes",
   output: z.object({ lessons: z.int() }),
   reach: "company",
-  run: async ({ actor, db, now, tx }, { pointIds, trainingId }) => {
-    const points = await findPoints(db, { pointIds, trainingId });
+  run: async ({ actor, db: client, now, tx }, { pointIds, trainingId }) => {
+    const points = await findPoints(client, { pointIds, trainingId });
 
     if (
       points.some(
@@ -174,7 +174,7 @@ export const addPoints = defineTeamsChange({
       return notThere();
     }
 
-    const written = await writeWithPoints({ actor, db, now, tx }, { points, trainingId });
+    const written = await writeWithPoints({ actor, db: client, now, tx }, { points, trainingId });
     const { isRepeat, lessons } = written;
 
     return {
@@ -206,7 +206,7 @@ export const changeInWords = defineTeamsChange({
   needs: "writes",
   output: z.object({ lessons: z.int() }),
   reach: "company",
-  run: async ({ actor, db, now, tx }, { lessonId: asked, trainingId, words }) => {
+  run: async ({ actor, db: client, now, tx }, { lessonId: asked, trainingId, words }) => {
     const { organizationId } = actor;
 
     if (!(await lockTraining(tx, { organizationId, trainingId }))) {
@@ -218,10 +218,10 @@ export const changeInWords = defineTeamsChange({
       : null;
 
     // Words the course doesn't say yet are one thing to say, however often they're sent.
-    const said = await db.teamsPoint.findFirst({
+    const said = await client.query.teamsPoints.findFirst({
       where: {
         ...(lessonId && { lessonId }),
-        key: { startsWith: SAID },
+        key: { like: `${SAID}%` },
         state: "open",
         trainingId,
         words,
@@ -230,17 +230,23 @@ export const changeInWords = defineTeamsChange({
 
     const point =
       said ??
-      (await db.teamsPoint.create({
-        data: {
-          key: `${SAID}${randomUUID()}`,
-          lessonId,
-          textHash: sha256(words),
-          trainingId,
-          words,
-        },
-      }));
+      foundRow(
+        await client
+          .insert(tables.teamsPoints)
+          .values({
+            key: `${SAID}${randomUUID()}`,
+            lessonId,
+            textHash: sha256(words),
+            trainingId,
+            words,
+          })
+          .returning(),
+      );
 
-    const written = await writeWithPoints({ actor, db, now, tx }, { points: [point], trainingId });
+    const written = await writeWithPoints(
+      { actor, db: client, now, tx },
+      { points: [point], trainingId },
+    );
     const { isRepeat, lessons } = written;
 
     return { aboutId: trainingId, after: { words }, before: null, isRepeat, output: { lessons } };

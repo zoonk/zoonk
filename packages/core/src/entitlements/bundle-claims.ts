@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { readSponsor } from "../learner/facts/sponsor";
 import { readUsageTotals } from "../learner/facts/usage-totals";
 import { getCompanyCostMicros } from "./_utils/admit-sponsor";
@@ -62,7 +62,7 @@ export async function readUsageLedger({
   subject?: ClaimSubject;
   viewer: EntitlementViewer;
 }): Promise<UsageLedger> {
-  const viewer = await forSubject(prisma, asked, subject);
+  const viewer = await forSubject(db, asked, subject);
 
   const sponsor = viewer.isGuest
     ? null
@@ -70,7 +70,7 @@ export async function readUsageLedger({
 
   const [totals, targets] = await Promise.all([
     readUsageTotals(viewer.userId, sponsor?.organizationId ?? viewer.payerId),
-    findClaimedTargets({ claims, client: prisma, userId: viewer.userId }),
+    findClaimedTargets({ claims, client: db, userId: viewer.userId }),
   ]);
 
   return { ...targets, now, totals, viewer: sponsor ? { ...viewer, tier: "plus" } : viewer };

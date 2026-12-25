@@ -1,3 +1,4 @@
+import { type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
@@ -6,15 +7,19 @@ import { getNoticeVersion } from "./notice-version";
 
 const MAX_LINE = 280;
 
-const HERE = { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } } };
+const HERE = {
+  approvedAt: { isNotNull: true },
+  leftOn: { isNull: true },
+  stays: { toDay: { isNull: true } },
+} satisfies Filter<"teamsPeople">;
 
 function toSend({ personId, version }: { personId: string; version: string }) {
   return {
     ...HERE,
-    OR: [{ noticeHash: null }, { noticeHash: { not: version } }],
-    id: { not: personId },
-    userId: { not: null },
-  };
+    OR: [{ noticeHash: { isNull: true } }, { noticeHash: { ne: version } }],
+    id: { ne: personId },
+    userId: { isNotNull: true },
+  } satisfies Filter<"teamsPeople">;
 }
 
 export const readNotice = defineTeamsRead({
@@ -30,12 +35,12 @@ export const readNotice = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ actor: { personId }, db }) => {
-    const { noticeLine } = await db.teamsCompany.findFirstOrThrow();
+    const { noticeLine } = foundRow(await db.query.teamsCompanies.findFirst());
     const version = getNoticeVersion(noticeLine);
 
     const [people, unread] = await Promise.all([
-      db.teamsPerson.count({ where: { ...HERE, userId: { not: null } } }),
-      db.teamsPerson.count({ where: toSend({ personId, version }) }),
+      db.$count(tables.teamsPeople, matching.teamsPeople({ ...HERE, userId: { isNotNull: true } })),
+      db.$count(tables.teamsPeople, matching.teamsPeople(toSend({ personId, version }))),
     ]);
 
     return { line: noticeLine, people, read: people - unread, unread };
@@ -51,7 +56,7 @@ export const changeNoticeLine = defineTeamsChange({
   output: z.object({ line: z.string().nullable() }),
   reach: "company",
   run: async ({ db }, { line }) => {
-    const { noticeLine } = await db.teamsCompany.findFirstOrThrow();
+    const { noticeLine } = foundRow(await db.query.teamsCompanies.findFirst());
     const saved = line || null;
     await db.teamsCompany.updateMany({ data: { noticeLine: saved }, where: {} });
     return { after: { line: saved }, before: { line: noticeLine }, output: { line: saved } };
@@ -66,11 +71,11 @@ export const sendNotice = defineTeamsChange({
   output: z.object({ people: z.int().nonnegative() }),
   reach: "people",
   run: async ({ actor: { personId }, db, tx }) => {
-    const { noticeLine } = await db.teamsCompany.findFirstOrThrow();
+    const { noticeLine } = foundRow(await db.query.teamsCompanies.findFirst());
     const version = getNoticeVersion(noticeLine);
 
-    const unread = await db.teamsPerson.findMany({
-      select: { id: true },
+    const unread = await db.query.teamsPeople.findMany({
+      columns: { id: true },
       where: toSend({ personId, version }),
     });
 

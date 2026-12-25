@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { type BrandPeriod, prisma } from "@zoonk/db";
+import { type BrandPeriod, count, db, eq, foundRow, sum, tables } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type BillLine, readBillLines } from "./_utils/bill-lines";
 import { closePeriod } from "./_utils/close-period";
@@ -174,12 +174,18 @@ export async function billPeriod({
   /** The renewal's invoice, only while it's still a draft. */
   draft: Stripe.Invoice | null;
 }): Promise<void> {
-  await prisma.$transaction((tx) => closePeriod(tx, period));
-  const lines = await readBillLines(prisma, period);
+  await db.transaction((tx) => closePeriod(tx, period));
+  const lines = await readBillLines(db, period);
 
   if (lines.length > 0) {
     await invoicePeriod({ cardId, customerId, draft, lines, period });
   }
 
-  await prisma.brandPeriod.update({ data: { billedAt: new Date() }, where: { id: period.id } });
+  foundRow(
+    await db
+      .update(tables.brandPeriods)
+      .set({ billedAt: new Date() })
+      .where(eq(tables.brandPeriods.id, period.id))
+      .returning({ id: tables.brandPeriods.id }),
+  );
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -71,18 +71,19 @@ describe("a proof", () => {
     const { proofOf, world } = await makeTrained("carla");
     const { code, id } = await proofOf("carla");
 
-    await prisma.teamsPerson.delete({ where: { id: world.people.carla.id } });
+    await db.delete(tables.teamsPeople).where(eq(tables.teamsPeople.id, world.people.carla.id));
 
     await expect(world.db.teamsProof.count({ where: { id } })).resolves.toBe(1);
     await expect(readCertificate(code)).resolves.toMatchObject({ name: "Carla Mendes" });
   });
 
   it("can’t be changed or deleted before its day, whatever asks the database", async () => {
-    const { db, people } = await makeTeamsWorld();
+    const { db: client, people } = await makeTeamsWorld();
 
     const keep = (keepUntil: Date) =>
-      db.teamsProof.create({
-        data: {
+      client
+        .insert(tables.teamsProofs)
+        .values({
           code: randomUUID(),
           doneOn: new Date("2020-03-20"),
           keepUntil,
@@ -90,20 +91,30 @@ describe("a proof", () => {
           personName: "Carla Mendes",
           source: "inPerson",
           title: "Heights",
-        },
-      });
+        })
+        .returning()
+        .then(foundRow);
 
     const [kept, over] = [
       await keep(new Date(Date.now() + MS_PER_DAY)),
       await keep(new Date("2025-03-20")),
     ];
 
-    const where = { id: kept.id };
+    const where = { id: kept.id } satisfies Filter<"teamsProofs">;
 
     const answers = await Promise.allSettled([
-      prisma.teamsProof.update({ data: { personName: "Somebody else" }, where }),
-      prisma.teamsProof.delete({ where }),
-      prisma.teamsProof.delete({ where: { id: over.id } }),
+      db
+        .update(tables.teamsProofs)
+        .set({ personName: "Somebody else" })
+        .where(matching.teamsProofs(where))
+        .returning()
+        .then(foundRow),
+      db.delete(tables.teamsProofs).where(matching.teamsProofs(where)).returning().then(foundRow),
+      db
+        .delete(tables.teamsProofs)
+        .where(eq(tables.teamsProofs.id, over.id))
+        .returning()
+        .then(foundRow),
     ]);
 
     expect(answers.map(({ status }) => status)).toStrictEqual([
@@ -112,7 +123,7 @@ describe("a proof", () => {
       "fulfilled",
     ]);
 
-    await expect(db.teamsProof.findFirst({ where })).resolves.toMatchObject({
+    await expect(client.query.teamsProofs.findFirst({ where })).resolves.toMatchObject({
       personName: "Carla Mendes",
     });
   });
@@ -211,16 +222,18 @@ describe("a proof", () => {
 
   it("of lessons here and a day in a room is right again when that day was typed wrong", async () => {
     const world = await makeTeamsWorld();
-    const { db, people, refunds } = world;
+    const { db: client, people, refunds } = world;
     const workId = refunds.workOf("nina");
 
-    const [work] = await db.teamsWork.updateManyAndReturn({
-      data: { doneOn: new Date("2026-04-20"), taughtOn: new Date("2026-04-20") },
-      where: { id: workId },
-    });
+    const [work] = await client
+      .update(tables.teamsWorks)
+      .set({ doneOn: new Date("2026-04-20"), taughtOn: new Date("2026-04-20") })
+      .where(eq(tables.teamsWorks.id, workId))
+      .returning();
 
-    await db.teamsOwnPart.create({
-      data: {
+    await client
+      .insert(tables.teamsOwnParts)
+      .values({
         doneAt: new Date("2026-04-12T15:00:00Z"),
         language: "en",
         lessonId: randomUUID(),
@@ -229,23 +242,25 @@ describe("a proof", () => {
         trainingId: refunds.trainingId,
         userId: people.nina.userId,
         workId,
-      },
-    });
+      });
 
-    const { id: proofId } = await db.teamsProof.create({
-      data: {
-        code: "BOTHPARTS000",
-        doneOn: new Date("2026-04-20"),
-        personId: people.nina.id,
-        personName: "Nina Park",
-        source: "here",
-        startedOn: new Date("2026-04-10"),
-        taughtOn: work?.taughtOn,
-        title: "First aid",
-        trainingId: refunds.trainingId,
-        workId,
-      },
-    });
+    const { id: proofId } = foundRow(
+      await client
+        .insert(tables.teamsProofs)
+        .values({
+          code: "BOTHPARTS000",
+          doneOn: new Date("2026-04-20"),
+          personId: people.nina.id,
+          personName: "Nina Park",
+          source: "here",
+          startedOn: new Date("2026-04-10"),
+          taughtOn: work?.taughtOn,
+          title: "First aid",
+          trainingId: refunds.trainingId,
+          workId,
+        })
+        .returning(),
+    );
 
     const correct = (changes: object) =>
       ask(world, { capability: correctProof, sent: { changes, proofId, why: "Typed wrong" } });
@@ -256,10 +271,12 @@ describe("a proof", () => {
     const days = { doneOn: new Date("2026-04-12"), taughtOn: new Date("2026-04-02") };
 
     await expect(
-      db.teamsProof.findFirst({ where: { correctsId: proofId } }),
+      client.query.teamsProofs.findFirst({ where: { correctsId: proofId } }),
     ).resolves.toMatchObject(days);
 
-    await expect(db.teamsWork.findFirst({ where: { id: workId } })).resolves.toMatchObject(days);
+    await expect(
+      client.query.teamsWorks.findFirst({ where: { id: workId } }),
+    ).resolves.toMatchObject(days);
   });
 
   it("opens by its code as people type it, with what its law wants and nothing of how they signed in", async () => {
@@ -395,7 +412,7 @@ describe("an inspector's link", () => {
       vi.useRealTimers();
     }
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       endStay(tx, {
         now: new Date(),
         organizationId: world.organizationId,

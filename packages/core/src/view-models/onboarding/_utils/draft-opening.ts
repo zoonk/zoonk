@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, db, matching, tables } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { getCountryDetails } from "../../../goals/_utils/goal-content-country";
 import { findOpening } from "../../../goals/find-opening";
@@ -54,9 +54,9 @@ async function readInstrumentStart({
 
   const course =
     locale &&
-    (await prisma.course.findUnique({
-      select: { id: true },
-      where: { instrumentLanguage: { instrument, language: locale } },
+    (await db.query.courses.findFirst({
+      columns: { id: true },
+      where: { instrument, language: locale },
     }));
 
   return {
@@ -81,7 +81,7 @@ async function readDraftGuide({
   const [profile, profileState, earlierGoals] = await Promise.all([
     findLearningProfileView({ knownProfile: readLearningProfile(userId), userId }),
     readProfileQuestionState(userId),
-    prisma.goal.count({ where: { kind: { not: "explain" }, userId } }),
+    db.$count(tables.goals, matching.goals({ kind: { ne: "explain" }, userId })),
   ]);
 
   const created = { details, kind: draft.kind, planRevealedAt: null, replacesGoalId: null };

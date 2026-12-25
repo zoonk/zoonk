@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type JsonValue, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type CompanyDb, type PeopleDb } from "./company-db";
 import { type OwnDb } from "./own-db";

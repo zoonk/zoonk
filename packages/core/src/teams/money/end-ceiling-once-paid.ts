@@ -1,6 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { endAiCeiling } from "./_utils/ai-ceiling";
 
@@ -18,8 +18,11 @@ export async function endCeilingOncePaid({
   organizationId: string;
 }): Promise<void> {
   const [{ ceiling }, billed] = await Promise.all([
-    readBillTerms(prisma, organizationId),
-    prisma.brandPeriod.count({ where: { billedAt: { not: null }, organizationId } }),
+    readBillTerms(db, organizationId),
+    db.$count(
+      tables.brandPeriods,
+      matching.brandPeriods({ billedAt: { isNotNull: true }, organizationId }),
+    ),
   ]);
 
   if (!ceiling || billed === 0) {
@@ -31,6 +34,6 @@ export async function endCeilingOncePaid({
     .autoPagingToArray({ limit: INVOICES_READ });
 
   if (invoices.some(({ amount_paid: paid, status }) => status === "paid" && paid > 0)) {
-    await endAiCeiling(prisma, { now: new Date(), organizationId });
+    await endAiCeiling(db, { now: new Date(), organizationId });
   }
 }

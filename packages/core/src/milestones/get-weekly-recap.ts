@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type MasteryState, type Milestone, prisma } from "@zoonk/db";
+import { type Goal, type MasteryState, type Milestone, db } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -89,12 +89,12 @@ async function loadScope({ goal, weekStart }: { goal: Goal; weekStart: Date }) {
 async function loadAnswers({ userId, weekStart }: { userId: string; weekStart: Date }) {
   const weekDates = { gte: weekStart, lt: new Date(weekStart.getTime() + MS_PER_WEEK) };
 
-  const answers = await prisma.attempt.findMany({
-    select: { answeredAt: true, isCorrect: true, localDate: true, skillId: true },
+  const answers = await db.query.attempts.findMany({
+    columns: { answeredAt: true, isCorrect: true, localDate: true, skillId: true },
     where: {
       answeredAt: getLocalDateInstants({ from: weekDates.gte, until: weekDates.lt }),
       localDate: weekDates,
-      skillId: { not: null },
+      skillId: { isNotNull: true },
       userId,
     },
   });
@@ -120,10 +120,10 @@ async function loadTurnaround({
   }
 
   const [skill, memory] = await Promise.all([
-    prisma.skill.findUnique({ select: { name: true }, where: { id: turnaround.skillId } }),
-    prisma.learnerSkill.findUnique({
-      select: { state: true },
-      where: { userSkill: { skillId: turnaround.skillId, userId } },
+    db.query.skills.findFirst({ columns: { name: true }, where: { id: turnaround.skillId } }),
+    db.query.learnerSkills.findFirst({
+      columns: { state: true },
+      where: { skillId: turnaround.skillId, userId },
     }),
   ]);
 
@@ -189,7 +189,7 @@ async function loadNextFocus(goal: Goal | null): Promise<{ title: string } | nul
   const next = items?.find((item) => item.status === "todo" && LEARN_KINDS.has(item.kind));
 
   const lesson = next?.lessonId
-    ? await prisma.lesson.findUnique({ select: { title: true }, where: { id: next.lessonId } })
+    ? await db.query.lessons.findFirst({ columns: { title: true }, where: { id: next.lessonId } })
     : null;
 
   return next ? { title: lesson?.title ?? next.title } : null;
@@ -212,8 +212,8 @@ async function getDefaultWeekStart({
     return currentWeekStart;
   }
 
-  const studiedBefore = await prisma.learningEvent.findFirst({
-    select: { id: true },
+  const studiedBefore = await db.query.learningEvents.findFirst({
+    columns: { id: true },
     where: { ...finishedActivities({ goalId, userId }), localDate: { lt: currentWeekStart } },
   });
 
@@ -267,10 +267,10 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
     await Promise.all([
       loadWeeks({ goalId, today, userId, weekStart }),
       loadTurnaround({ answers, userId, weekStart }),
-      prisma.milestone.findMany({
+      db.query.milestones.findMany({
         orderBy: { earnedAt: "asc" },
         where: {
-          ...(scope && { key: { in: scope.badgeKeys } }),
+          ...(scope && { key: { in: [...scope.badgeKeys] } }),
           earnedAt: { gte: from, lt: to },
           kind: "badge",
           userId,

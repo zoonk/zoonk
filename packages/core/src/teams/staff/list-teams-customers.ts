@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandPeriod, prisma } from "@zoonk/db";
+import { type BrandPeriod, db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
@@ -24,9 +24,9 @@ export type TeamsView = (typeof TEAMS_VIEWS)[number];
 type Company = Awaited<ReturnType<typeof readCompanies>>[number];
 
 function listRunning(now: Date, organizationIds?: string[]): Promise<BrandPeriod[]> {
-  return prisma.brandPeriod.findMany({
+  return db.query.brandPeriods.findMany({
     where: {
-      closedAt: null,
+      closedAt: { isNull: true },
       endsAt: { gt: now },
       organization: { kind: "teams" },
       organizationId: organizationIds && { in: organizationIds },
@@ -49,7 +49,7 @@ async function readCeilings(
   const running = await listRunning(now, ids);
 
   const terms = await listBillTerms(
-    prisma,
+    db,
     running.map(({ organizationId }) => organizationId),
   );
 
@@ -70,7 +70,7 @@ async function withMonths(
     customers.map(({ id }) => id),
   );
 
-  const months = await readTeamMonths(prisma, { now, periods });
+  const months = await readTeamMonths(db, { now, periods });
   const byId = new Map(months.map((month) => [month.id, month]));
 
   const byCompany = new Map(
@@ -91,18 +91,20 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
   await io();
   const now = new Date();
 
-  const companies = await readCompanies(prisma);
+  const companies = await readCompanies(db);
 
   const [organizations, contracts, cards, counts, ceilings] = await Promise.all([
-    prisma.organization.findMany({
-      select: { id: true, logo: true, name: true },
+    db.query.organizations.findMany({
+      columns: { id: true, logo: true, name: true },
       where: { kind: "teams" },
     }),
-    prisma.organizationContract.findMany({
-      include: { payments: { select: { dueOn: true, paidOn: true }, where: { paidOn: null } } },
-      where: { product: "teams", state: { not: "declined" } },
+    db.query.organizationContracts.findMany({
+      with: {
+        payments: { columns: { dueOn: true, paidOn: true }, where: { paidOn: { isNull: true } } },
+      },
+      where: { product: "teams", state: { ne: "declined" } },
     }),
-    prisma.subscription.findMany({
+    db.query.subscriptions.findMany({
       orderBy: { periodStart: "desc" },
       where: { plan: TEAMS_PLAN.name, provider: "stripe" },
     }),

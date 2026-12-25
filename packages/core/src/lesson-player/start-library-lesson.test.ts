@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -56,7 +56,7 @@ function timelineAnswer(moon: number, cleo: number): LessonStepAnswer {
 }
 
 async function opening(goalId: string) {
-  return readGoalOpening(await prisma.goal.findUniqueOrThrow({ where: { id: goalId } }));
+  return readGoalOpening(foundRow(await db.query.goals.findFirst({ where: { id: goalId } })));
 }
 
 describe(startLibraryLesson, () => {
@@ -74,7 +74,7 @@ describe(startLibraryLesson, () => {
     expect(outcome.status).toBe("started");
 
     const runId = outcome.status === "started" ? outcome.run.runId : "";
-    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+    const run = foundRow(await db.query.learningEvents.findFirst({ where: { id: runId } }));
 
     expect(run).toMatchObject({
       contentIds: { lessonId: lesson.id },
@@ -106,7 +106,7 @@ describe(startLibraryLesson, () => {
       });
 
       const id = outcome.status === "started" ? outcome.run.runId : "";
-      return prisma.learningEvent.findUniqueOrThrow({ where: { id } });
+      return db.query.learningEvents.findFirst({ where: { id } }).then(foundRow);
     };
 
     const first = await startFrom(foreign.id);
@@ -121,17 +121,19 @@ describe(startLibraryLesson, () => {
     const { lesson, user } = await setupPlayableLesson();
     const tried = await start(lesson.id);
     const triedId = tried.status === "started" ? tried.run.runId : "";
-    const triedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: triedId } });
+    const triedRun = foundRow(await db.query.learningEvents.findFirst({ where: { id: triedId } }));
 
     const goal = { openingLessonId: lesson.id, planRevealedAt: null, userId: user.id };
     const [first, second] = await Promise.all([goalFixture(goal), goalFixture(goal)]);
 
     const openFor = async (goalId: string) => {
-      await prisma.userLearningProfile.upsert({
-        create: { activeGoalId: goalId, userId: user.id },
-        update: { activeGoalId: goalId },
-        where: { userId: user.id },
-      });
+      await db
+        .insert(tables.userLearningProfiles)
+        .values({ activeGoalId: goalId, userId: user.id })
+        .onConflictDoUpdate({
+          set: { activeGoalId: goalId },
+          target: tables.userLearningProfiles.userId,
+        });
 
       const opened = await start(lesson.id);
       return opened.status === "started" ? opened.run.runId : "";
@@ -148,10 +150,11 @@ describe(startLibraryLesson, () => {
     await expect(opening(first.id)).resolves.toMatchObject({ started: true });
 
     const [run, usage] = await Promise.all([
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: triedId } }),
-      prisma.usageRecord.count({
-        where: { kind: "lessonStart", targetId: lesson.id, userId: user.id },
-      }),
+      db.query.learningEvents.findFirst({ where: { id: triedId } }).then(foundRow),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "lessonStart", targetId: lesson.id, userId: user.id }),
+      ),
     ]);
 
     expect(run).toMatchObject({ goalId: second.id, startedAt: triedRun.startedAt });
@@ -168,10 +171,11 @@ describe(startLibraryLesson, () => {
     expect(new Set(runIds).size).toBe(1);
 
     const [runs, usage] = await Promise.all([
-      prisma.learningEvent.count({ where: { userId: user.id } }),
-      prisma.usageRecord.count({
-        where: { kind: "lessonStart", targetId: lesson.id, userId: user.id },
-      }),
+      db.$count(tables.learningEvents, eq(tables.learningEvents.userId, user.id)),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "lessonStart", targetId: lesson.id, userId: user.id }),
+      ),
     ]);
 
     expect({ runs, usage }).toStrictEqual({ runs: 1, usage: 1 });
@@ -185,8 +189,8 @@ describe(startLibraryLesson, () => {
     await expect(start(lesson.id)).resolves.toMatchObject({ status: "started" });
 
     const [firstPlan, firstUser] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      prisma.user.findUniqueOrThrow({ where: { id: user.id } }),
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+      db.query.users.findFirst({ where: { id: user.id } }).then(foundRow),
     ]);
 
     expect(firstPlan.inputVersion).toBe(1);
@@ -194,13 +198,13 @@ describe(startLibraryLesson, () => {
 
     await expect(start(lesson.id)).resolves.toMatchObject({ status: "started" });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      firstPlan,
-    );
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toStrictEqual(firstPlan);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toStrictEqual(
-      firstUser,
-    );
+    await expect(
+      db.query.users.findFirst({ where: { id: user.id } }).then(foundRow),
+    ).resolves.toStrictEqual(firstUser);
   });
 
   it("resumes the open run with its answers in order, and Hyperdrive as it stood when it started", async () => {
@@ -275,7 +279,9 @@ describe(startLibraryLesson, () => {
       checkLessonStep({ input: { ...input, answer: right }, stepId }),
     ).resolves.toMatchObject(missed);
 
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } });
+    const mistake = foundRow(
+      await db.query.mistakes.findFirst({ where: { stepId, userId: user.id } }),
+    );
 
     const practice = {
       input: {
@@ -570,16 +576,20 @@ describe(startLibraryLesson, () => {
     const first = await start(lesson.id);
     const firstRunId = first.status === "started" ? first.run.runId : "";
 
-    await prisma.learningEvent.update({ data: { endedAt: new Date() }, where: { id: firstRunId } });
+    await db
+      .update(tables.learningEvents)
+      .set({ endedAt: new Date() })
+      .where(eq(tables.learningEvents.id, firstRunId));
 
     const second = await start(lesson.id);
 
     expect(second.status === "started" && second.run.runId).not.toBe(firstRunId);
 
     await expect(
-      prisma.usageRecord.count({
-        where: { kind: "lessonStart", targetId: lesson.id, userId: user.id },
-      }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "lessonStart", targetId: lesson.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -590,7 +600,10 @@ describe(startLibraryLesson, () => {
     const resumed = await start(lesson.id);
     const firstRunId = first.status === "started" ? first.run.runId : "";
 
-    await prisma.learningEvent.update({ data: { endedAt: new Date() }, where: { id: firstRunId } });
+    await db
+      .update(tables.learningEvents)
+      .set({ endedAt: new Date() })
+      .where(eq(tables.learningEvents.id, firstRunId));
 
     const replay = await start(lesson.id);
     const replayResumed = await start(lesson.id);
@@ -623,7 +636,7 @@ describe(startLibraryLesson, () => {
 
     const outcome = await start(lesson.id, session.id);
     const runId = outcome.status === "started" ? outcome.run.runId : "";
-    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+    const run = foundRow(await db.query.learningEvents.findFirst({ where: { id: runId } }));
 
     expect(run.contentIds).toMatchObject({ lessonId: lesson.id, studySessionId: session.id });
 
@@ -652,7 +665,7 @@ describe(startLibraryLesson, () => {
     const runId = outcome.status === "started" ? outcome.run.runId : "";
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow),
     ).resolves.toMatchObject({ goalId: other.id });
   });
 
@@ -690,7 +703,7 @@ describe(startLibraryLesson, () => {
         },
         timing: async () =>
           readBlockPayload(
-            await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+            foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: block.id } })),
           ).timing,
       };
     }
@@ -736,8 +749,11 @@ describe(startLibraryLesson, () => {
     const [timingA, timingB, run, claims] = await Promise.all([
       a.timing(),
       b.timing(),
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
-      prisma.usageRecord.count({ where: { kind: "lessonStart", userId: user.id } }),
+      db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "lessonStart", userId: user.id }),
+      ),
     ]);
 
     expect(timingA).toMatchObject({
@@ -770,7 +786,7 @@ describe(startLibraryLesson, () => {
 
     const blockTiming = async () =>
       readBlockPayload(
-        await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+        foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: block.id } })),
       ).timing;
 
     await start(lesson.id);
@@ -799,7 +815,7 @@ describe(startLibraryLesson, () => {
     expect(moved.run.sessionId).toBeNull();
     await expect(blockTiming()).resolves.toMatchObject({ activeAt: null, elapsedMs: 60_000 });
 
-    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+    const run = foundRow(await db.query.learningEvents.findFirst({ where: { id: runId } }));
 
     expect(run.goalId).toBe(fromSetup.id);
     expect(run.contentIds).not.toHaveProperty("studySessionId");
@@ -818,7 +834,7 @@ describe(startLibraryLesson, () => {
     await expect(blockTiming()).resolves.toMatchObject({ elapsedMs: 120_000 });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow),
     ).resolves.toMatchObject({
       contentIds: { clockBlockId: block.id, studySessionId: session.id },
       goalId: inSession.id,
@@ -868,7 +884,7 @@ describe(startLibraryLesson, () => {
     expect(inB).toMatchObject({ run: { runId, sessionId: null }, status: "started" });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow),
     ).resolves.toMatchObject({ goalId: fromSetup.id });
   });
 
@@ -886,11 +902,14 @@ describe(startLibraryLesson, () => {
     const withoutBlock = await start(lesson.id, otherSession.id);
     const runId = withoutBlock.status === "started" ? withoutBlock.run.runId : "";
 
-    await prisma.learningEvent.update({ data: { endedAt: new Date() }, where: { id: runId } });
+    await db
+      .update(tables.learningEvents)
+      .set({ endedAt: new Date() })
+      .where(eq(tables.learningEvents.id, runId));
 
     const withStrangerSession = await start(lesson.id, strangerSession.id);
 
-    const runs = await prisma.learningEvent.findMany({
+    const runs = await db.query.learningEvents.findMany({
       orderBy: { startedAt: "asc" },
       where: { userId: user.id },
     });
@@ -939,11 +958,13 @@ describe(startLibraryLesson, () => {
       status: "limitReached",
     });
 
-    await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learningEvents, eq(tables.learningEvents.userId, user.id)),
+    ).resolves.toBe(0);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      timezone: "Europe/London",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ timezone: "Europe/London" });
   });
 
   it("plays the guest's own quick explanation without counting it as a lesson", async () => {
@@ -959,7 +980,10 @@ describe(startLibraryLesson, () => {
     await expect(start(lesson.id)).resolves.toMatchObject({ status: "started" });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "lessonStart", targetId: lesson.id } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "lessonStart", targetId: lesson.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -986,9 +1010,9 @@ describe(startLibraryLesson, () => {
     const { lesson, user } = await setupPlayableLesson();
 
     await Promise.all([
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
       usageRecordsFixture({ count: 200, kind: "lessonStart", userId: user.id }),
     ]);
 
@@ -1014,7 +1038,7 @@ describe(startLibraryLesson, () => {
         lessonKind: "library",
         lesson_id: lesson.id,
         run_id: first.status === "started" && first.run.runId,
-        stepCount: await prisma.step.count({ where: { lessonId: lesson.id } }),
+        stepCount: await db.$count(tables.steps, eq(tables.steps.lessonId, lesson.id)),
       },
       shared: expect.objectContaining({ goal_kind: "learn", is_guest: false }),
     });

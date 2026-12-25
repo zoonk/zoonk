@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -93,7 +93,10 @@ export const bringBackPerson = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db, now, tx }, { personId }) => {
     const { organizationId } = actor;
-    const wasOut = await db.teamsPerson.count({ where: { id: personId, leftOn: { not: null } } });
+    const wasOut = await db.$count(
+      tables.teamsPeople,
+      matching.teamsPeople({ id: personId, leftOn: { isNotNull: true } }),
+    );
     // Read before they're in, while the day they left is still there.
     const taken = wasOut ? await readTakenOut(tx, { now, organizationId, personId }) : null;
     const back = await bringBack(tx, { now, organizationId, personId });
@@ -110,12 +113,11 @@ export const bringBackPerson = defineTeamsChange({
       ? await undo(tx, { actor, personId, taken })
       : { leads: [], role: "learns" };
 
-    const lostTeams = await db.teamsGroup.findMany({
-      select: { name: true },
+    const lostTeams = await db.query.teamsGroups.findMany({
+      columns: { name: true },
       where: {
-        id: { in: taken?.held.leads.map(({ groupId }) => groupId) ?? [], notIn: leads },
-        // Somebody else leads it now by choice, which is no loss to put right.
-        ...(taken?.isToday && { people: { none: { leads: true } } }),
+        id: { in: taken?.held.leads.map(({ groupId }) => groupId) ?? [], notIn: [...leads] },
+        ...(taken?.isToday && { NOT: { people: { leads: true } } }),
       },
     });
 

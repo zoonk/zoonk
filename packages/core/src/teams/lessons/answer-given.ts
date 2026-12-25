@@ -1,6 +1,7 @@
-import "server-only";
 import { randomUUID } from "node:crypto";
+import "server-only";
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
+import { matching, tables } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -28,7 +29,9 @@ async function findUnmarked(
   { attemptId, stepId }: Pick<Marking, "attemptId" | "stepId">,
 ) {
   await holdPart(tx, { db, partId });
-  const row = await db.teamsOwnAnswer.findFirst({ where: { id: attemptId, partId, stepId } });
+  const row = await db.query.teamsOwnAnswers.findFirst({
+    where: { id: attemptId, partId, stepId },
+  });
   const saved = row && readSavedAnswer(row);
   return saved?.verdict === "unmarked" && saved.answer ? { answer: saved.answer, saved } : null;
 }
@@ -67,10 +70,10 @@ const startMark = defineOwnChange({
       return refuse(held.status);
     }
 
-    await db.teamsOwnAnswer.updateMany({
-      data: toSavedAnswer({ answer, isAsked: true, score: null, verdict: "unmarked" }),
-      where: { id: attemptId, partId },
-    });
+    await db
+      .update(tables.teamsOwnAnswers)
+      .set(toSavedAnswer({ answer, isAsked: true, score: null, verdict: "unmarked" }))
+      .where(matching.teamsOwnAnswers({ id: attemptId, partId }));
 
     return { asked: { answer, holdId: held.holdId, userId } };
   },
@@ -91,15 +94,17 @@ const saveMark = defineOwnChange({
       return { isKept: false };
     }
 
-    await db.teamsOwnAnswer.updateMany({
-      data: toSavedAnswer({
-        answer: found.answer,
-        isAsked: true,
-        score,
-        verdict: isCorrect ? "right" : "wrong",
-      }),
-      where: { id: attemptId, partId },
-    });
+    await db
+      .update(tables.teamsOwnAnswers)
+      .set(
+        toSavedAnswer({
+          answer: found.answer,
+          isAsked: true,
+          score,
+          verdict: isCorrect ? "right" : "wrong",
+        }),
+      )
+      .where(matching.teamsOwnAnswers({ id: attemptId, partId }));
 
     return { isKept: true };
   },

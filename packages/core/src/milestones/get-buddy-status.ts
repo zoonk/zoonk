@@ -1,4 +1,4 @@
-import { type Goal, type UserProgress, prisma } from "@zoonk/db";
+import { type Goal, type UserProgress, db } from "@zoonk/db";
 import "server-only";
 import {
   type BeltLevelResult,
@@ -73,7 +73,7 @@ async function measureProgress({
 }): Promise<{ brainPower: number; energy: number }> {
   const progress =
     providedProgress === undefined
-      ? await prisma.userProgress.findUnique({ where: { userId } })
+      ? await db.query.userProgress.findFirst({ where: { userId } })
       : await providedProgress;
 
   if (!progress) {
@@ -160,7 +160,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
     getUserProgress(),
     session.site
       ? null
-      : prisma.dailyProgress.findUnique({ where: { userDate: { date: today, userId } } }),
+      : db.query.dailyProgress.findFirst({ where: { date: { eq: today }, userId } }),
     session.site ? NOTHING_COLLECTED : loadCollection({ timeZone, userId, weekStart }),
     loadActiveGoalMissions({ goal, now }),
   ]);

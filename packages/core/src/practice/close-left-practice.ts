@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
@@ -16,7 +16,7 @@ type LeftRun = Pick<TeamsRow<"PracticeRun">, "id" | "organizationId" | "updatedA
 async function closeLeft({ left, now }: { left: LeftRun; now: Date }): Promise<number> {
   const { id, organizationId, updatedAt, userId } = left;
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await shareOwnStay(tx, { organizationId, userId });
     const system = systemDb(tx, organizationId);
 
@@ -33,7 +33,7 @@ async function closeLeft({ left, now }: { left: LeftRun; now: Date }): Promise<n
     const person = await system.teamsPerson.findFirst({ where: { leftOn: null, userId } });
 
     // Somebody who left, or a visitor, has nothing given for it to finish.
-    const db = ownDb(tx, {
+    const client = ownDb(tx, {
       organizationId,
       personId: person?.id ?? userId,
       role: person?.role ?? "learns",
@@ -42,10 +42,10 @@ async function closeLeft({ left, now }: { left: LeftRun; now: Date }): Promise<n
 
     // It ended the day they last said something, not the day this found it.
     await closeRun({
-      db,
+      db: client,
       ending: "dropped",
       now: updatedAt,
-      open: await readRun(db, id),
+      open: await readRun(client, id),
       organizationId,
       tx,
     });
@@ -58,7 +58,7 @@ async function closeLeft({ left, now }: { left: LeftRun; now: Date }): Promise<n
 export async function closeLeftPractice({ now }: { now: Date }): Promise<number> {
   const dayAgo = { lt: new Date(now.getTime() - MS_PER_DAY) };
 
-  const runs = await everyCompanyDb(prisma).practiceRun.findMany({
+  const runs = await everyCompanyDb(db).practiceRun.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { id: true, organizationId: true, updatedAt: true, userId: true },
     take: MOST_A_DAY,

@@ -1,3 +1,4 @@
+import { asc, type Filter, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -23,11 +24,17 @@ export const listWaitingPeople = defineTeamsRead({
   ),
   reach: "people",
   run: async ({ db }) => {
-    const waiting = await db.teamsPerson.findMany({
-      include: { groups: { include: { group: { select: { name: true } } }, take: 1 } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: MOST_AT_ONCE,
-      where: { approvedAt: null, leftOn: null },
+    const waiting = await db.query.teamsPeople.findMany({
+      with: {
+        groups: {
+          with: { group: { columns: { name: true } } },
+          orderBy: (row) => [asc(row.groupId), asc(row.personId)],
+          limit: 1,
+        },
+      },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      limit: MOST_AT_ONCE,
+      where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
     });
 
     return waiting.map(({ createdAt, groups, id, name }) => ({
@@ -48,10 +55,17 @@ export const approvePeople = defineTeamsChange({
   output: z.object({ in: z.int().nonnegative(), needsPlan: z.int().nonnegative() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { personIds }) => {
-    const approved = await db.teamsPerson.updateManyAndReturn({
-      data: { approvedAt: now },
-      where: { approvedAt: null, id: { in: personIds }, leftOn: null },
-    });
+    const approved = await db
+      .update(tables.teamsPeople)
+      .set({ approvedAt: now })
+      .where(
+        matching.teamsPeople({
+          approvedAt: { isNull: true },
+          id: { in: [...personIds] },
+          leftOn: { isNull: true },
+        }),
+      )
+      .returning();
 
     if (approved.length === 0) {
       return refuse("answered");
@@ -90,14 +104,19 @@ export const declinePeople = defineTeamsChange({
   output: z.object({ declined: z.int().nonnegative() }),
   reach: "people",
   run: async ({ db }, { personIds }) => {
-    const where = { approvedAt: null, id: { in: personIds }, leftOn: null };
-    const asked = await db.teamsPerson.findMany({ select: { name: true }, where });
+    const where = {
+      approvedAt: { isNull: true },
+      id: { in: [...personIds] },
+      leftOn: { isNull: true },
+    } satisfies Filter<"teamsPeople">;
+    const asked = await db.query.teamsPeople.findMany({ columns: { name: true }, where });
 
     if (asked.length === 0) {
       return refuse("answered");
     }
 
-    const { count } = await db.teamsPerson.deleteMany({ where });
+    const count =
+      (await db.delete(tables.teamsPeople).where(matching.teamsPeople(where))).rowCount ?? 0;
 
     return {
       after: null,

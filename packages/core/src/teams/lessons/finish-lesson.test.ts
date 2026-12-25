@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
 import { answerScreen } from "../_test-utils/answer-screen";
@@ -118,20 +118,25 @@ describe("the end of a lesson", () => {
     const lessonId = lesson?.id ?? "";
     const long = new Date("2026-01-01");
 
-    await prisma.step.updateMany({ data: { retiredAt: long }, where: { lessonId } });
+    await db
+      .update(tables.steps)
+      .set({ retiredAt: long })
+      .where(eq(tables.steps.lessonId, lessonId));
 
-    await prisma.step.createMany({
-      data: (lesson?.steps ?? []).map(({ content, kind, position }) => ({
-        content: content ?? {},
-        kind,
-        lessonId,
-        model: "test",
-        position,
-        promptVersion: "test",
-        runId: "test",
-        version: 2,
-      })),
-    });
+    await db
+      .insert(tables.steps)
+      .values(
+        (lesson?.steps ?? []).map(({ content, kind, position }) => ({
+          content: content ?? {},
+          kind,
+          lessonId,
+          model: "test",
+          position,
+          promptVersion: "test",
+          runId: "test",
+          version: 2,
+        })),
+      );
 
     await expect(
       playAs(world, "nina", { givenId, lessonId, version: 1 }).move(
@@ -144,7 +149,7 @@ describe("the end of a lesson", () => {
 describe("a course they took alone before somebody gave it", () => {
   it("counts when they say so, and not once a lesson of it changed", async () => {
     const world = await makeTeamsWorld();
-    const { db, people, refunds } = world;
+    const { db: client, people, refunds } = world;
     const [first] = refunds.lessons;
 
     const parts = refunds.lessons.map(({ id }, position) => ({
@@ -158,7 +163,9 @@ describe("a course they took alone before somebody gave it", () => {
       userId: people.nina.userId,
     }));
 
-    await db.teamsOwnPart.createMany({ data: parts });
+    if (parts.length > 0) {
+      await client.insert(tables.teamsOwnParts).values(parts);
+    }
 
     const count = () =>
       world.as("nina", () =>
@@ -170,10 +177,16 @@ describe("a course they took alone before somebody gave it", () => {
       );
 
     const change = (lessonVersion: number) =>
-      db.teamsOwnPart.updateMany({
-        data: { lessonVersion },
-        where: { lessonId: first?.id, trainingId: refunds.trainingId, workId: null },
-      });
+      client
+        .update(tables.teamsOwnParts)
+        .set({ lessonVersion })
+        .where(
+          matching.teamsOwnParts({
+            lessonId: first?.id,
+            trainingId: refunds.trainingId,
+            workId: { isNull: true },
+          }),
+        );
 
     await change(7);
 

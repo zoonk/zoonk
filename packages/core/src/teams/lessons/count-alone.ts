@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsOwnPart } from "@zoonk/db";
+import { matching, tables, type TeamsOwnPart } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -23,8 +23,8 @@ export async function readDoneAlone(
     return null;
   }
 
-  const parts = await db.teamsOwnPart.findMany({
-    where: { trainingId: training.id, workId: null },
+  const parts = await db.query.teamsOwnParts.findMany({
+    where: { trainingId: training.id, workId: { isNull: true } },
   });
 
   const since = new Date(now.getTime() - COUNTS_FOR_DAYS * MS_PER_DAY);
@@ -68,10 +68,12 @@ export const countAlone = defineOwnChange({
       plannedMinutes: countMinutes(opened.lessons),
     });
 
-    await db.teamsOwnPart.updateMany({
-      data: { workId },
-      where: { id: { in: parts.map(({ id }) => id) }, workId: null },
-    });
+    await db
+      .update(tables.teamsOwnParts)
+      .set({ workId })
+      .where(
+        matching.teamsOwnParts({ id: { in: parts.map(({ id }) => id) }, workId: { isNull: true } }),
+      );
 
     const isChecked = parts.some(({ isCheck }) => isCheck);
 

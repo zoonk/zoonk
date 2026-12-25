@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, desc, jsonAt } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toChosenStructure } from "../../exams/choices/exam-choices";
@@ -65,12 +65,14 @@ async function loadWriteActions({
   const { id: goalId, userId } = goal;
 
   const [blocks, limit] = await Promise.all([
-    prisma.studySessionBlock.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { id: true, payload: true },
+    db.query.studySessionBlocks.findMany({
+      columns: { id: true, payload: true },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: {
         ...unfinishedExtraWritingWhere({ goalId, userId }),
-        OR: tasks.map(({ key }) => ({ payload: { equals: key, path: ["writing", "taskKey"] } })),
+        OR: tasks.map(({ key }) => ({
+          RAW: (row) => jsonAt(row.payload, ["writing", "taskKey"]).eq(key),
+        })),
       },
     }),
     getRequestInstant().then((date) =>

@@ -27,7 +27,7 @@ export const askForFix = defineTeamsChange({
     const { organizationId, personId } = actor;
 
     const [training, to] = await Promise.all([
-      db.teamsTraining.findFirst({ where: { id: trainingId } }),
+      db.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
       findKeeper(tx, { keeperId: null, organizationId }),
     ]);
 

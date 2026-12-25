@@ -1,3 +1,4 @@
+import { asc, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -39,12 +40,12 @@ export const listRoles = defineTeamsRead({
         const where = whereRole(role);
 
         const [people, first] = await Promise.all([
-          db.teamsPerson.count({ where }),
+          db.$count(tables.teamsPeople, matching.teamsPeople(where)),
           role === "learns"
             ? []
-            : db.teamsPerson.findMany({
-                orderBy: [{ name: "asc" }, { id: "asc" }],
-                take: MOST_FACES,
+            : db.query.teamsPeople.findMany({
+                orderBy: (row) => [asc(row.name), asc(row.id)],
+                limit: MOST_FACES,
                 where,
               }),
         ]);

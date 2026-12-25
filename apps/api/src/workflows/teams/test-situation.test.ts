@@ -4,7 +4,7 @@ import { playPracticeTrainee } from "@zoonk/ai/tasks/practice/play-practice-trai
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
 import { hashPage } from "@zoonk/core/practice/situations";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sofaArrivedTorn } from "../../../../../packages/core/src/practice/ready/sofa-arrived-torn";
 import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
@@ -45,20 +45,23 @@ function fakeModels({ lazyWins }: { lazyWins: boolean }) {
 const inUse = { ...page, title: "As people have it" };
 
 async function askTest({ isEdit = false }: { isEdit?: boolean } = {}) {
-  const { db, organizationId } = await payingTeam();
+  const { db: client, organizationId } = await payingTeam();
 
-  const situation = await db.teamsSituation.create({
-    data: {
-      channels: ["chat"],
-      isOpen: true,
-      language: "en",
-      page,
-      title: page.title,
-      ...(isEdit && { editedPage: page, page: inUse, state: "ready", title: inUse.title }),
-    },
-  });
+  const situation = foundRow(
+    await client
+      .insert(tables.teamsSituations)
+      .values({
+        channels: ["chat"],
+        isOpen: true,
+        language: "en",
+        page,
+        title: page.title,
+        ...(isEdit && { editedPage: page, page: inUse, state: "ready", title: inUse.title }),
+      })
+      .returning(),
+  );
 
-  const held = await prisma.$transaction((tx) =>
+  const held = await db.transaction((tx) =>
     holdForCompany(tx, { id: randomUUID(), organizationId, what: "chat" }),
   );
 
@@ -75,8 +78,8 @@ async function askTest({ isEdit = false }: { isEdit?: boolean } = {}) {
   });
 
   const [after, hold] = await Promise.all([
-    db.teamsSituation.findFirst({ where: { id: situation.id } }),
-    prisma.brandHold.findUniqueOrThrow({ where: { id: held.holdId } }),
+    client.query.teamsSituations.findFirst({ where: { id: situation.id } }),
+    db.query.brandHolds.findFirst({ where: { id: held.holdId } }).then(foundRow),
   ]);
 
   return { after, hold };

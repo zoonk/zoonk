@@ -1,8 +1,12 @@
+import { asc, type Filter } from "@zoonk/db";
 import "server-only";
 import { type SystemDb } from "../../access/system-db";
 import { byName } from "./by-name";
 
-const STILL_THERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
+const STILL_THERE = {
+  leftOn: { isNull: true },
+  stays: { toDay: { isNull: true } },
+} satisfies Filter<"teamsPeople">;
 
 type Named = { id: string; name: string };
 
@@ -14,8 +18,8 @@ export async function whereTheyMayLead(
   db: SystemDb,
   { personId, runs }: { personId: string; runs: boolean },
 ) {
-  const leads = await db.teamsGroupPerson.findMany({
-    select: { groupId: true, personId: true },
+  const leads = await db.query.teamsGroupPeople.findMany({
+    columns: { groupId: true, personId: true },
     where: { leads: true, person: STILL_THERE },
   });
 
@@ -41,18 +45,18 @@ export async function findLeadsOf(
   const ids = [...new Set(personIds)];
 
   const [leads, members, runners] = await Promise.all([
-    db.teamsGroupPerson.findMany({
-      include: { person: { select: { id: true, name: true } } },
+    db.query.teamsGroupPeople.findMany({
+      with: { person: { columns: { id: true, name: true } } },
       where: {
-        group: { people: { some: { personId: { in: ids } } } },
+        group: { people: { personId: { in: [...ids] } } },
         leads: true,
         person: STILL_THERE,
       },
     }),
-    db.teamsGroupPerson.findMany({ where: { personId: { in: ids } } }),
-    db.teamsPerson.findMany({
-      orderBy: [{ role: "asc" }, { name: "asc" }, { id: "asc" }],
-      select: { id: true, name: true },
+    db.query.teamsGroupPeople.findMany({ where: { personId: { in: [...ids] } } }),
+    db.query.teamsPeople.findMany({
+      columns: { id: true, name: true },
+      orderBy: (row) => [asc(row.role), asc(row.name), asc(row.id)],
       where: { ...STILL_THERE, role: { in: ["runs", "owns"] } },
     }),
   ]);

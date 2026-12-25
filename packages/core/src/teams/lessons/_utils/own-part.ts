@@ -1,5 +1,11 @@
 import "server-only";
-import { type TeamsOwnAnswer, type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
+import {
+  asc,
+  sql,
+  type TeamsOwnAnswer,
+  type TeamsOwnPart,
+  type TransactionClient,
+} from "@zoonk/db";
 import { type LessonPlace, lessonPlaceSchema } from "../../../lesson-player/lesson-place-contract";
 import { type OwnDb } from "../../access/own-db";
 
@@ -16,8 +22,8 @@ export async function holdPart(
   tx: TransactionClient,
   { db, partId }: { db: OwnDb; partId: string },
 ): Promise<HeldPart | null> {
-  await tx.$queryRaw`SELECT 1 FROM teams_own_parts WHERE id = ${partId}::uuid FOR UPDATE`;
-  const part = await db.teamsOwnPart.findFirst({ where: { id: partId } });
+  await tx.execute(sql`SELECT 1 FROM teams_own_parts WHERE id = ${partId}::uuid FOR UPDATE`);
+  const part = await db.query.teamsOwnParts.findFirst({ where: { id: partId } });
   return part && { answers: await readAnswers(db, part), part };
 }
 
@@ -25,8 +31,8 @@ export function readRound(
   db: OwnDb,
   { partId, round }: { partId: string; round: number },
 ): Promise<TeamsOwnAnswer[]> {
-  return db.teamsOwnAnswer.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  return db.query.teamsOwnAnswers.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { isReturn: false, partId, try: round },
   });
 }

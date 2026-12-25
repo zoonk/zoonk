@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 
 export async function sendQuestion(
@@ -11,8 +11,8 @@ export async function sendQuestion(
 ): Promise<{ isNew: boolean; noteId: string; to: string } | null> {
   const db = systemDb(tx, organizationId);
 
-  const to = await db.teamsPerson.findFirst({
-    where: { approvedAt: { not: null }, id: note.toId, leftOn: null },
+  const to = await db.query.teamsPeople.findFirst({
+    where: { approvedAt: { isNotNull: true }, id: note.toId, leftOn: { isNull: true } },
   });
 
   if (!to) {
@@ -20,15 +20,25 @@ export async function sendQuestion(
   }
 
   const { toId, trainingId, words } = note;
-  const same = { answeredAt: null, kind: "question" as const, trainingId, words };
-  const asked = await db.teamsNote.findFirst({ where: { ...same, toId } });
+  const same = {
+    answeredAt: { isNull: true },
+    kind: "question",
+    trainingId,
+    words,
+  } satisfies Filter<"teamsNotes">;
+  const asked = await db.query.teamsNotes.findFirst({ where: { ...same, toId } });
 
   if (asked) {
     return { isNew: false, noteId: asked.id, to: to.name };
   }
 
-  await db.teamsNote.deleteMany({ where: same });
-  const { id } = await db.teamsNote.create({ data: { ...note, kind: "question" } });
+  await db.delete(tables.teamsNotes).where(matching.teamsNotes(same));
+  const { id } = foundRow(
+    await db
+      .insert(tables.teamsNotes)
+      .values({ ...note, kind: "question" })
+      .returning(),
+  );
   return { isNew: true, noteId: id, to: to.name };
 }
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -46,7 +46,7 @@ async function giveForklifts(world: TeamsWorld) {
 
   const personIds = await findReachedPeople(world.db, assignment.id);
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     giveMissing(tx, { now: NOW, organizationId: world.organizationId, personIds }),
   );
 

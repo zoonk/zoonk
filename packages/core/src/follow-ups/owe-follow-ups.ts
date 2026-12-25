@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, sql, tables } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { after } from "next/server";
 import { getTeamsJobKey } from "../teams/jobs";
@@ -109,7 +109,7 @@ function getFollowUpKey(followUp: FollowUp): string {
 }
 
 function askFor({
-  db,
+  db: client,
   followUp,
   requestedAt,
   userId,
@@ -122,11 +122,20 @@ function askFor({
   const { input, kind } = followUp;
   const key = getFollowUpKey(followUp);
 
-  return db.followUp.upsert({
-    create: { input, key, kind, requestedAt, userId },
-    update: { failedAt: null, input, requestedAt, revision: { increment: 1 } },
-    where: { userKindKey: { key, kind, userId } },
-  });
+  return client
+    .insert(tables.followUps)
+    .values({ input, key, kind, requestedAt, userId })
+    .onConflictDoUpdate({
+      set: {
+        failedAt: null,
+        input,
+        requestedAt,
+        revision: sql`${tables.followUps.revision} + ${1}`,
+      },
+      target: [tables.followUps.userId, tables.followUps.kind, tables.followUps.key],
+    })
+    .returning()
+    .then(foundRow);
 }
 
 type FollowUpRequest = {
@@ -142,7 +151,7 @@ type FollowUpRequest = {
  * authorized the write.
  */
 export async function recordFollowUps({
-  db = prisma,
+  db: client = db,
   followUps,
   keepExisting = false,
   userId,
@@ -154,20 +163,26 @@ export async function recordFollowUps({
   const requestedAt = new Date();
 
   if (keepExisting) {
-    await db.followUp.createMany({
-      data: followUps.map((followUp) => ({
-        ...followUp,
-        key: getFollowUpKey(followUp),
-        requestedAt,
-        userId,
-      })),
-      skipDuplicates: true,
-    });
+    if (followUps.length > 0) {
+      await client
+        .insert(tables.followUps)
+        .values(
+          followUps.map((followUp) => ({
+            ...followUp,
+            key: getFollowUpKey(followUp),
+            requestedAt,
+            userId,
+          })),
+        )
+        .onConflictDoNothing();
+    }
 
     return;
   }
 
-  await Promise.all(followUps.map((followUp) => askFor({ db, followUp, requestedAt, userId })));
+  await Promise.all(
+    followUps.map((followUp) => askFor({ db: client, followUp, requestedAt, userId })),
+  );
 }
 
 export type OweFollowUps = (request: FollowUpRequest) => Promise<void>;

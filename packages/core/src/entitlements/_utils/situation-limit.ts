@@ -20,10 +20,10 @@ export async function findSituationLimit({
   const cost = getEstimatedCostMicros({ generated: true, kind: "conversation" });
   const monthly = Math.floor(getCallMonthlyBudgetMicros(tier) / cost);
 
-  const drafts = await transaction.usageRecord.findMany({
+  const drafts = await transaction.query.usageRecords.findMany({
+    columns: { createdAt: true },
+    limit: Math.max(monthly, LIVE_CALL_ATTEMPTS_PER_DAY),
     orderBy: { createdAt: "desc" },
-    select: { createdAt: true },
-    take: Math.max(monthly, LIVE_CALL_ATTEMPTS_PER_DAY),
     where: {
       createdAt: { gt: starts.rolling30Days },
       generated: true,

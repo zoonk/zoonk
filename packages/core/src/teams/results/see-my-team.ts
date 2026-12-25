@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsWork } from "@zoonk/db";
+import { asc, matching, tables, type TeamsWork } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -66,13 +66,16 @@ export const seeMyTeam = defineTeamsRead({
     const since = new Date(now.getTime() - RECENT_DAYS * MS_PER_DAY);
 
     const [people, total, works, topics, shown, { today }] = await Promise.all([
-      db.teamsPerson.findMany({
-        orderBy: [{ name: "asc" }, { id: "asc" }],
-        select: { id: true, name: true },
-        take: MOST_PEOPLE,
-        where: { id: { not: actor.personId }, leftOn: null },
+      db.query.teamsPeople.findMany({
+        columns: { id: true, name: true },
+        orderBy: (row) => [asc(row.name), asc(row.id)],
+        limit: MOST_PEOPLE,
+        where: { id: { ne: actor.personId }, leftOn: { isNull: true } },
       }),
-      db.teamsPerson.count({ where: { id: { not: actor.personId }, leftOn: null } }),
+      db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ id: { ne: actor.personId }, leftOn: { isNull: true } }),
+      ),
       db.teamsWork.findMany({
         include: {
           person: { select: { id: true, name: true } },
@@ -88,10 +91,10 @@ export const seeMyTeam = defineTeamsRead({
         },
       }),
       readTopics(db, { actor, trainingId: null }),
-      db.teamsShownPractice.findMany({
-        include: { person: { select: { id: true, name: true } }, situation: true },
-        orderBy: [{ createdAt: "asc" }],
-        where: { answeredAt: null, until: { gt: now } },
+      db.query.teamsShownPractices.findMany({
+        with: { person: { columns: { id: true, name: true } }, situation: true },
+        orderBy: { createdAt: "asc" },
+        where: { answeredAt: { isNull: true }, until: { gt: now } },
       }),
       readToday(db, now),
     ]);

@@ -1,5 +1,10 @@
 import "server-only";
-import { type BrandBillNoticeKind, type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandBillNoticeKind,
+  type BrandPeriod,
+  type TransactionClient,
+  tables,
+} from "@zoonk/db";
 import { MICROS_PER_DOLLAR } from "./bill-amounts";
 import { type BillTerms } from "./bill-terms";
 import { getCeilingRoom, getLimitInDollars, getLimitRoom } from "./period";
@@ -31,9 +36,9 @@ async function isFarAboveLast(
     return false;
   }
 
-  const last = await tx.brandPeriod.findFirst({
+  const last = await tx.query.brandPeriods.findFirst({
+    columns: { settledMicros: true },
     orderBy: { startsAt: "desc" },
-    select: { settledMicros: true },
     where: { organizationId: period.organizationId, startsAt: { lt: period.startsAt } },
   });
 
@@ -89,9 +94,9 @@ export async function noteBill(tx: TransactionClient, bill: Bill): Promise<void>
   const kinds = await listReached(tx, bill);
 
   if (kinds.length > 0) {
-    await tx.brandBillNotice.createMany({
-      data: kinds.map((kind) => ({ kind, periodId: bill.period.id })),
-      skipDuplicates: true,
-    });
+    await tx
+      .insert(tables.brandBillNotices)
+      .values(kinds.map((kind) => ({ kind, periodId: bill.period.id })))
+      .onConflictDoNothing();
   }
 }

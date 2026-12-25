@@ -7,16 +7,16 @@ export async function findInviter(
   { about, invitedId }: { about: string; invitedId: string },
 ): Promise<string | null> {
   const byHand = isUuid(about)
-    ? await db.teamsPerson.findFirst({ where: { id: about, leftOn: null } })
+    ? await db.query.teamsPeople.findFirst({ where: { id: about, leftOn: { isNull: true } } })
     : null;
 
   if (byHand) {
     return byHand.name;
   }
 
-  const person = await db.teamsPerson.findFirst({
-    orderBy: [{ role: "asc" }, { createdAt: "asc" }],
-    where: { id: { not: invitedId }, leftOn: null, role: { in: ["runs", "owns"] } },
+  const person = await db.query.teamsPeople.findFirst({
+    orderBy: (row) => [asc(row.role), asc(row.createdAt)],
+    where: { id: { ne: invitedId }, leftOn: { isNull: true }, role: { in: ["runs", "owns"] } },
   });
 
   return person?.name ?? null;

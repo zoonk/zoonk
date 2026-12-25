@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -34,17 +34,17 @@ type Listed = ToolCompanies["companies"][number];
 type Asked = { organizationId: string | null; userId: string };
 
 async function listPages({ organizationId, userId }: Asked): Promise<Listed[]> {
-  const members = await prisma.member.findMany({
-    include: { organization: { select: { id: true, name: true, slug: true } } },
+  const members = await db.query.members.findMany({
     orderBy: { organization: { name: "asc" } },
     where: {
       organization: {
-        brandSite: { claimedAt: { not: null }, removedAt: null },
-        slug: { not: AI_ORG_SLUG },
+        brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
+        slug: { ne: AI_ORG_SLUG },
       },
       userId,
       ...(organizationId && { organizationId }),
     },
+    with: { organization: { columns: { id: true, name: true, slug: true } } },
   });
 
   return members.flatMap(({ organization, role }) => {
@@ -79,7 +79,7 @@ export async function listToolCompanies({
   product: CompanyProduct;
 }): Promise<{ status: "unauthorized" } | (ToolCompanies & { status: "ready" })> {
   const tool = await readTool();
-  const user = tool && (await prisma.user.findUnique({ where: { id: tool.userId } }));
+  const user = tool && (await db.query.users.findFirst({ where: { id: tool.userId } }));
 
   if (!tool || !isActive(user)) {
     return { status: "unauthorized" };

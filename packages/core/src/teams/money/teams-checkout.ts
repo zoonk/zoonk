@@ -3,7 +3,7 @@ import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { type Subscription, prisma } from "@zoonk/db";
+import { db, eq, foundRow, type Subscription, tables } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
@@ -29,28 +29,32 @@ const GONE = { problem: "gone", status: "refused" } as const;
 const SUBSCRIBED = { problem: "alreadySubscribed", status: "refused" } as const;
 
 function findCardPlan(organizationId: string): Promise<Subscription | null> {
-  return prisma.subscription.findFirst({
-    orderBy: { id: "desc" },
-    where: {
-      endedAt: null,
-      plan: TEAMS_PLAN.name,
-      provider: "stripe",
-      referenceId: organizationId,
-      status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
-    },
-  });
+  return db.query.subscriptions
+    .findFirst({
+      orderBy: { id: "desc" },
+      where: {
+        endedAt: { isNull: true },
+        plan: TEAMS_PLAN.name,
+        provider: "stripe",
+        referenceId: organizationId,
+        status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /** Under the bill's lock, so two tabs make one customer. */
 async function ensureCustomer({ email, organizationId }: Checkout): Promise<string> {
-  return prisma.$transaction(
+  return db.transaction(
     async (tx) => {
       await lockBill(tx, organizationId);
 
-      const { name, stripeCustomerId } = await tx.organization.findUniqueOrThrow({
-        select: { name: true, stripeCustomerId: true },
-        where: { id: organizationId },
-      });
+      const { name, stripeCustomerId } = foundRow(
+        await tx.query.organizations.findFirst({
+          columns: { name: true, stripeCustomerId: true },
+          where: { id: organizationId },
+        }),
+      );
 
       if (stripeCustomerId) {
         return stripeCustomerId;
@@ -65,20 +69,23 @@ async function ensureCustomer({ email, organizationId }: Checkout): Promise<stri
         { idempotencyKey: `teams-customer-${organizationId}` },
       );
 
-      await tx.organization.update({
-        data: { stripeCustomerId: id },
-        where: { id: organizationId },
-      });
+      foundRow(
+        await tx
+          .update(tables.organizations)
+          .set({ stripeCustomerId: id })
+          .where(eq(tables.organizations.id, organizationId))
+          .returning({ id: tables.organizations.id }),
+      );
 
       return id;
     },
-    { timeout: 30_000 },
+    { timeoutMs: 30_000 },
   );
 }
 
 /** Null for a company that can't start paying now: it closed, or we have no price or no rate for its currency. */
 async function findPayingTerms(organizationId: string) {
-  const [company] = await listTeamsBillSettings(prisma, [organizationId]);
+  const [company] = await listTeamsBillSettings(db, [organizationId]);
 
   if (!company || company.closedAt || readAiPrice() === null) {
     return null;
@@ -90,7 +97,7 @@ async function findPayingTerms(organizationId: string) {
   // A month in another currency can't open without the day's rate.
   const hasRate =
     currency === DEFAULT_CURRENCY ||
-    (await prisma.exchangeRate.count({ where: { currency: asked } })) > 0;
+    (await db.$count(tables.exchangeRates, eq(tables.exchangeRates.currency, asked))) > 0;
 
   return currency && hasRate
     ? { address: company.address, currency, personCents: TEAM_PRICES[currency].person }
@@ -121,7 +128,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
   }
 
   // A contract is a plan too, and our team is who ends one.
-  if (await findLivePlan(prisma, { now: new Date(), organizationId, planName: TEAMS_PLAN.name })) {
+  if (await findLivePlan(db, { now: new Date(), organizationId, planName: TEAMS_PLAN.name })) {
     return SUBSCRIBED;
   }
 
@@ -228,9 +235,9 @@ export async function resumeTeamsPlan(organizationId: string): Promise<BillingPr
 
 export async function openTeamsPortal(organizationId: string): Promise<BillingPressAnswer> {
   const [[company], organization] = await Promise.all([
-    listTeamsBillSettings(prisma, [organizationId]),
-    prisma.organization.findUnique({
-      select: { stripeCustomerId: true },
+    listTeamsBillSettings(db, [organizationId]),
+    db.query.organizations.findFirst({
+      columns: { stripeCustomerId: true },
       where: { id: organizationId },
     }),
   ]);

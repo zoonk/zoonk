@@ -1,5 +1,5 @@
 import { getActiveSubscriptionFilter } from "@zoonk/auth/active-subscription";
-import { DbNull, type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, jsonAt, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -50,17 +50,20 @@ export async function listDueMockGoals() {
   const now = new Date();
 
   const [subscribed, covered] = await Promise.all([
-    prisma.subscription.groupBy({ by: ["referenceId"], where: getActiveSubscriptionFilter(now) }),
-    listCoveredAccounts(prisma, now),
+    db
+      .selectDistinct({ referenceId: tables.subscriptions.referenceId })
+      .from(tables.subscriptions)
+      .where(matching.subscriptions(getActiveSubscriptionFilter(now))),
+    listCoveredAccounts(db, now),
   ]);
 
   const paid = new Set(subscribed.map(({ referenceId }) => referenceId));
 
-  const goals = await prisma.goal.findMany({
-    select: { examBlueprintId: true, id: true, targetLanguage: true, userId: true },
+  const goals = await db.query.goals.findMany({
+    columns: { examBlueprintId: true, id: true, targetLanguage: true, userId: true },
     where: {
       kind: "exam",
-      plan: { isNot: null },
+      plan: true,
       status: "active",
       userId: { in: [...paid, ...covered.keys()] },
     },
@@ -91,23 +94,17 @@ export async function listExamSupplyGoals({
     return [goalId];
   }
 
-  const peers = await prisma.goal.findMany({
-    select: { id: true },
-    where: {
-      examBlueprintId,
-      id: { not: goalId },
-      kind: "exam",
-      plan: { isNot: null },
-      status: "active",
-    },
+  const peers = await db.query.goals.findMany({
+    columns: { id: true },
+    where: { examBlueprintId, id: { ne: goalId }, kind: "exam", plan: true, status: "active" },
   });
 
   return [goalId, ...peers.map((peer) => peer.id)];
 }
 
 export async function checkMockSupply(goalId: string, { priority }: { priority?: string } = {}) {
-  const goal = await prisma.goal.findUnique({
-    select: { requestedMock: true, userId: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { requestedMock: true, userId: true },
     where: { id: goalId },
   });
 
@@ -122,10 +119,17 @@ export async function checkMockSupply(goalId: string, { priority }: { priority?:
 
     if (JSON.stringify(saved.papers) !== JSON.stringify(papers)) {
       await writeLearnerChange({ userId: goal.userId }, (tx) =>
-        tx.goal.updateMany({
-          data: { requestedMock: storedMockRequest({ ...saved, papers }) },
-          where: { id: goalId, requestedMock: { equals: goal.requestedMock ?? DbNull } },
-        }),
+        tx
+          .update(tables.goals)
+          .set({ requestedMock: storedMockRequest({ ...saved, papers }) })
+          .where(
+            matching.goals({
+              id: goalId,
+              ...(goal.requestedMock
+                ? { RAW: (row) => jsonAt(row.requestedMock).eq(goal.requestedMock) }
+                : { requestedMock: { isNull: true } }),
+            }),
+          ),
       );
     }
 
@@ -213,9 +217,9 @@ export async function listMockPrepWrites({
   priority?: string;
   only?: string;
 }): Promise<{ papers: MockQuestionWrites[]; urgentShort: boolean }> {
-  const goal = await prisma.goal.findUnique({
-    include: { plan: { select: { graph: true } } },
+  const goal = await db.query.goals.findFirst({
     where: { id: goalId },
+    with: { plan: { columns: { graph: true } } },
   });
 
   if (
@@ -228,7 +232,7 @@ export async function listMockPrepWrites({
 
   const [setup, reuse] = await Promise.all([
     loadAnytimeMockSetup({ goal, wording: "store" }),
-    canReuseMockItems(prisma, goal.userId),
+    canReuseMockItems(db, goal.userId),
   ]);
 
   const anytime = await planAnytimeSupply({ goal, only, priority, reuse, setup });

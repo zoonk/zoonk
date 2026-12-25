@@ -1,3 +1,4 @@
+import { foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -11,8 +12,8 @@ const MAX_GROUPS = 500;
 
 async function read(db: Pick<CompanyDb, "teamsCompany" | "teamsGroup">) {
   const [{ ownCourses }, groups] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow({ select: { ownCourses: true } }),
-    db.teamsGroup.findMany({ select: { hasOwnCourses: true, id: true, name: true } }),
+    db.query.teamsCompanies.findFirst({ columns: { ownCourses: true } }).then(foundRow),
+    db.query.teamsGroups.findMany({ columns: { hasOwnCourses: true, id: true, name: true } }),
   ]);
 
   return { groups: groups.toSorted(byName), who: ownCourses };
@@ -70,15 +71,15 @@ export const changeWhoLearnsAlone = defineTeamsChange({
         return notThere();
       }
 
-      await db.teamsGroup.updateMany({
-        data: { hasOwnCourses: true },
-        where: { id: { in: [...picked] } },
-      });
+      await db
+        .update(tables.teamsGroups)
+        .set({ hasOwnCourses: true })
+        .where(matching.teamsGroups({ id: { in: [...picked] } }));
 
-      await db.teamsGroup.updateMany({
-        data: { hasOwnCourses: false },
-        where: { id: { notIn: [...picked] } },
-      });
+      await db
+        .update(tables.teamsGroups)
+        .set({ hasOwnCourses: false })
+        .where(matching.teamsGroups({ id: { notIn: [...picked] } }));
     }
 
     await db.teamsCompany.updateMany({ data: { ownCourses: who }, where: {} });

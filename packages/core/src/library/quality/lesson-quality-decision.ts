@@ -1,7 +1,7 @@
 import "server-only";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { type LessonQualityPhase } from "@zoonk/db/enums";
 
 type Problem = { code?: string; problem: string; screen: number | null; source: "code" | "review" };
@@ -25,17 +25,18 @@ export async function recordLessonQualityDecision({
     return;
   }
 
-  const shared = await prisma.lesson.findFirst({
-    select: { id: true },
-    where: { id: lessonId, ownerId: null, visibility: "public" },
+  const shared = await db.query.lessons.findFirst({
+    columns: { id: true },
+    where: { id: lessonId, ownerId: { isNull: true }, visibility: "public" },
   });
 
   if (!shared) {
     return;
   }
 
-  await prisma.lessonQualityDecision.createMany({
-    data: {
+  await db
+    .insert(tables.lessonQualityDecisions)
+    .values({
       blocking,
       lessonId,
       minor,
@@ -43,9 +44,8 @@ export async function recordLessonQualityDecision({
       phase,
       reviewerRunId,
       writerRunId,
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 }
 
 export async function recordDraftChecks({
@@ -144,15 +144,15 @@ export async function recordPracticeLosses({
     return;
   }
 
-  await prisma.lessonQualityDecision.createMany({
-    data: {
+  await db
+    .insert(tables.lessonQualityDecisions)
+    .values({
       blocking: losses,
       lessonId,
       minor: [],
       outcome: "needsFix",
       phase: "practiceLoss",
       writerRunId: runId,
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 }

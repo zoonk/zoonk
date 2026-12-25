@@ -4,7 +4,7 @@ import {
   BRAND_READ_SCOPE,
   type BrandScope,
 } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { type BrandActor, toBrandActor } from "../brands/_utils/brand-actor";
 import { findBrandSubscription } from "../brands/sites/subscription";
 import { type BrandRole } from "../brands/team/roles";
@@ -34,8 +34,8 @@ type Needs = { needsPlan: boolean; proposes: boolean; role: BrandRole };
 type EditorResult = CompanyEditor | CompanyRefusal | { status: "subscriptionNeeded" };
 
 export async function findProduct(organizationId: string): Promise<CompanyProduct> {
-  const organization = await prisma.organization.findUnique({
-    select: { kind: true },
+  const organization = await db.query.organizations.findFirst({
+    columns: { kind: true },
     where: { id: organizationId },
   });
 
@@ -121,8 +121,8 @@ export async function getToolEditor({
 export async function getOwnerEditor(
   organizationId: string,
 ): Promise<CompanyEditor | CompanyRefusal> {
-  const owner = await prisma.member.findFirst({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const owner = await db.query.members.findFirst({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { organizationId, role: "owner" },
   });
 

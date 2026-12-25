@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeAll, describe, expect, it } from "vitest";
 import { innerOwn } from "../_test-utils/capabilities";
@@ -40,7 +40,7 @@ async function answerInWords(world: TeamsWorld) {
 }
 
 const countHolds = ({ organizationId }: TeamsWorld) =>
-  prisma.brandHold.count({ where: { organizationId } });
+  db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId));
 
 describe("an answer only a reader could judge", () => {
   let world: TeamsWorld;

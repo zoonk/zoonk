@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { insertGoalRecords } from "../goals/_utils/create-goal-records";
 import { saveMetadataInTransaction } from "../goals/_utils/goal-metadata";
 import { setActiveGoal } from "../goals/_utils/set-active-goal";
@@ -14,17 +14,19 @@ export async function createSeededOnboardingGoal({
   sourceId: string;
   state: "onboarding-level" | "plan-building";
 }): Promise<string> {
-  const source = await prisma.goal.findUniqueOrThrow({ where: { id: sourceId } });
+  const source = foundRow(await db.query.goals.findFirst({ where: { id: sourceId } }));
   const { language, primaryCourseId, prompt, title, userId } = source;
 
   if (source.kind !== "learn" || !primaryCourseId) {
     throw new Error(`--state ${state} needs a learn persona. Try Pedro, Lucas or Maya.`);
   }
 
-  const course = await prisma.course.findUniqueOrThrow({
-    select: { country: true },
-    where: { id: primaryCourseId },
-  });
+  const course = foundRow(
+    await db.query.courses.findFirst({
+      columns: { country: true },
+      where: { id: primaryCourseId },
+    }),
+  );
 
   const id = crypto.randomUUID();
   const building = state === "plan-building";
@@ -57,7 +59,10 @@ export async function createSeededOnboardingGoal({
     });
 
     if (building) {
-      await tx.goal.update({ data: { generationRunId: personaRunId(id) }, where: { id } });
+      await tx
+        .update(tables.goals)
+        .set({ generationRunId: personaRunId(id) })
+        .where(eq(tables.goals.id, id));
     }
 
     await setActiveGoal(tx, { activeGoalId: id, userId });

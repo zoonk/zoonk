@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -24,11 +24,11 @@ const lessonSchema = z.object({
 });
 
 async function readPractice(
-  db: OwnDb,
+  database: OwnDb,
   { needs, training: { situationId }, work }: Given & { needs: readonly WorkNeed[] },
 ) {
   const situation = situationId
-    ? await db.teamsSituation.findFirst({ where: { id: situationId } })
+    ? await database.query.teamsSituations.findFirst({ where: { id: situationId } })
     : null;
 
   if (!situation) {
@@ -45,7 +45,7 @@ async function readPractice(
       : null;
   }
 
-  const company = await db.teamsCompany.findFirst();
+  const company = await database.query.teamsCompanies.findFirst();
 
   return company?.chatsOn || company?.callsOn
     ? { isDone: false, situationId: id, title, workId: null }
@@ -78,10 +78,10 @@ export const seeCourse = defineOwnRead({
     today: z.date(),
     waitsFor: z.array(z.enum(WORK_NEEDS)),
   }),
-  run: async ({ actor, db, now }, { givenId }) => {
-    const given = await findGiven(db, givenId);
+  run: async ({ actor, db: database, now }, { givenId }) => {
+    const given = await findGiven(database, givenId);
     const { organizationId } = actor;
-    const opened = given && (await openCourse({ client: prisma, db, organizationId }, given));
+    const opened = given && (await openCourse({ client: db, db: database, organizationId }, given));
 
     if (!opened) {
       return notThere();
@@ -90,16 +90,16 @@ export const seeCourse = defineOwnRead({
     const { language, lessons, training, work } = opened;
 
     const assignment = work
-      ? await db.teamsAssignment.findFirst({ where: { id: work.assignmentId } })
+      ? await database.query.teamsAssignments.findFirst({ where: { id: work.assignmentId } })
       : null;
 
     const [names, needs, doneAlone, timeZone] = await Promise.all([
-      db.names.findMany({
+      database.names.findMany({
         where: { id: { in: [assignment?.givenById, training.keeperId].flatMap((id) => id ?? []) } },
       }),
       readNeeds({ now, organizationId, works: work ? [work] : [] }),
-      readDoneAlone(db, { ...opened, now }),
-      readTimeZone(db),
+      readDoneAlone(database, { ...opened, now }),
+      readTimeZone(database),
     ]);
 
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
@@ -123,7 +123,7 @@ export const seeCourse = defineOwnRead({
         minutes,
         title,
       })),
-      practice: await readPractice(db, {
+      practice: await readPractice(database, {
         needs: (work && needs.get(work.id)) ?? [],
         training,
         work,

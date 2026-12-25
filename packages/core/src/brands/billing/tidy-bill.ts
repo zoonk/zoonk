@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readBillTerms } from "./_utils/bill-terms";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
@@ -13,7 +13,7 @@ import { resumeCompanyWork } from "./resume-company-work";
  * once there's room again, a new month's included.
  */
 export async function tidyBill(organizationId: string): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockBill(tx, organizationId);
     const now = new Date();
     const period = await openPeriod(tx, { now, organizationId });

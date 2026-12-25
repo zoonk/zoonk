@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, matching, tables, type TransactionClient } from "@zoonk/db";
 import { type z } from "zod";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -13,14 +13,13 @@ import { type TeamsActor, findTeamsActor } from "./teams-actor";
 import { NOT_FOUND, type Outcome, type TeamsAnswer, toOutcome, typed } from "./teams-answer";
 
 async function findBegunIds(
-  db: TransactionClient,
+  client: TransactionClient,
   { organizationId, userId }: Pick<CompanyCaller, "organizationId" | "userId">,
 ): Promise<string[]> {
-  const parts = await db.teamsOwnPart.findMany({
-    distinct: ["trainingId"],
-    select: { trainingId: true },
-    where: { organizationId, userId, workId: null },
-  });
+  const parts = await client
+    .selectDistinct({ trainingId: tables.teamsOwnParts.trainingId })
+    .from(tables.teamsOwnParts)
+    .where(matching.teamsOwnParts({ organizationId, userId, workId: { isNull: true } }));
 
   return parts.map(({ trainingId }) => trainingId);
 }
@@ -29,7 +28,7 @@ async function findBegunIds(
 async function runWith({
   caller,
   capability,
-  db,
+  db: client,
   now,
   run,
 }: {
@@ -44,7 +43,7 @@ async function runWith({
     tx: TransactionClient;
   }) => Promise<unknown>;
 }): Promise<Outcome> {
-  const actor = await findTeamsActor(db, caller);
+  const actor = await findTeamsActor(client, caller);
 
   if (!actor) {
     return NOT_FOUND;
@@ -54,8 +53,8 @@ async function runWith({
     await followTimeZone(actor);
   }
 
-  const begunIds = await findBegunIds(db, actor);
-  const found = await run({ actor, db: ownDb(db, { ...actor, begunIds }), now, tx: db });
+  const begunIds = await findBegunIds(client, actor);
+  const found = await run({ actor, db: ownDb(client, { ...actor, begunIds }), now, tx: client });
   return { data: capability.output.parse(found), status: "ready" };
 }
 
@@ -67,13 +66,7 @@ async function runRead(
 
   return prepared.status === "invalid"
     ? prepared
-    : runWith({
-        caller,
-        capability,
-        db: prisma,
-        now: await getRequestInstant(),
-        run: prepared.run,
-      });
+    : runWith({ caller, capability, db: db, now: await getRequestInstant(), run: prepared.run });
 }
 
 async function runChange(
@@ -88,7 +81,7 @@ async function runChange(
 
   const run = await prepared.run();
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await shareOwnStay(tx, caller);
     return runWith({ caller, capability, db: tx, now: new Date(), run });
   });
@@ -104,7 +97,7 @@ export async function runOwnCapability({
   company: string;
   sent: unknown;
 }): Promise<Outcome> {
-  const organizationId = await findCompanyId(prisma, company);
+  const organizationId = await findCompanyId(db, company);
 
   if (!organizationId) {
     return NOT_FOUND;

@@ -12,9 +12,9 @@ export async function readShown({
   now,
   person,
 }: MessageGiven<SystemDb>): Promise<ShownFacts | null> {
-  const shown = await db.teamsShownPractice.findFirst({
-    include: { person: { select: { id: true, name: true } } },
-    where: { answeredAt: null, id: about, toId: person.id, until: { gt: now } },
+  const shown = await db.query.teamsShownPractices.findFirst({
+    with: { person: { columns: { id: true, name: true } } },
+    where: { answeredAt: { isNull: true }, id: about, toId: person.id, until: { gt: now } },
   });
 
   return shown && { from: shown.person.name, path: `/practice/to-me/${shown.id}` };
@@ -26,9 +26,9 @@ export async function readShownAnswer({
   now,
   person,
 }: MessageGiven<SystemDb>): Promise<ShownAnswerFacts | null> {
-  const shown = await db.teamsShownPractice.findFirst({
-    include: { to: { select: { name: true } } },
-    where: { answerSeenAt: null, id: about, personId: person.id, until: { gt: now } },
+  const shown = await db.query.teamsShownPractices.findFirst({
+    with: { to: { columns: { name: true } } },
+    where: { answerSeenAt: { isNull: true }, id: about, personId: person.id, until: { gt: now } },
   });
 
   return shown?.answer

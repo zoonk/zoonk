@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -32,8 +33,8 @@ export const takeLibraryCourse = defineTeamsChange({
       return notThere();
     }
 
-    const same = await db.teamsEdition.findFirst({
-      where: { chapterIds: { equals: chapterIds }, courseId, training: { state: "ready" } },
+    const same = await db.query.teamsEditions.findFirst({
+      where: { chapterIds: { eq: chapterIds }, courseId, training: { state: "ready" } },
     });
 
     const lessons = course.lessons.flatMap(({ id, isWritten }) => (isWritten ? [] : [id]));
@@ -65,10 +66,16 @@ export const takeLibraryCourse = defineTeamsChange({
     }
 
     const { editionId, trainingId } = made;
-    await db.teamsTraining.updateMany({ data: { state: "ready" }, where: { id: trainingId } });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     if (lessons.length === 0) {
-      await db.teamsEdition.updateMany({ data: { readyAt: now }, where: { id: editionId } });
+      await db
+        .update(tables.teamsEditions)
+        .set({ readyAt: now })
+        .where(eq(tables.teamsEditions.id, editionId));
     }
 
     const written = await requestWriting(tx, {

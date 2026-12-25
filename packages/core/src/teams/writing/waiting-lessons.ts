@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { CURRENT_STEPS, startLessonVersion } from "../../library/lessons/lesson-versions";
 
@@ -23,8 +23,8 @@ export async function listWaitingLessons(
     lessonIds.map((lessonId) => [toWaitingKey({ lessonId, organizationId }), lessonId]),
   );
 
-  const rows = await db.lesson.findMany({
-    select: { contentStatus: true, id: true, identityKey: true, title: true },
+  const rows = await db.query.lessons.findMany({
+    columns: { contentStatus: true, id: true, identityKey: true, title: true },
     where: { identityKey: { in: [...byKey.keys()] }, organizationId },
   });
 
@@ -51,8 +51,8 @@ export async function openWaitingLessons(
 ): Promise<string[]> {
   await dropWaitingLessons(tx, { lessonIds, organizationId });
 
-  const lessons = await tx.lesson.findMany({
-    include: { skills: true },
+  const lessons = await tx.query.lessons.findMany({
+    with: { skills: true },
     where: { id: { in: [...lessonIds] }, organizationId },
   });
 
@@ -78,12 +78,14 @@ export async function openWaitingLessons(
 
   const byKey = new Map(made.map(({ id, identityKey }) => [identityKey, id]));
 
-  await tx.lessonSkill.createMany({
-    data: lessons.flatMap(({ id, skills }) => {
-      const waitingId = byKey.get(toWaitingKey({ lessonId: id, organizationId }));
-      return waitingId ? skills.map(({ skillId }) => ({ lessonId: waitingId, skillId })) : [];
-    }),
+  const rows = lessons.flatMap(({ id, skills }) => {
+    const waitingId = byKey.get(toWaitingKey({ lessonId: id, organizationId }));
+    return waitingId ? skills.map(({ skillId }) => ({ lessonId: waitingId, skillId })) : [];
   });
+
+  if (rows.length > 0) {
+    await tx.insert(tables.lessonSkills).values(rows);
+  }
 
   return made.map(({ id }) => id);
 }
@@ -92,12 +94,16 @@ export async function dropWaitingLessons(
   tx: TransactionClient,
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
 ): Promise<void> {
-  await tx.lesson.deleteMany({
-    where: {
-      identityKey: { in: lessonIds.map((lessonId) => toWaitingKey({ lessonId, organizationId })) },
-      organizationId,
-    },
-  });
+  await tx
+    .delete(tables.lessons)
+    .where(
+      matching.lessons({
+        identityKey: {
+          in: lessonIds.map((lessonId) => toWaitingKey({ lessonId, organizationId })),
+        },
+        organizationId,
+      }),
+    );
 }
 
 /** As the lesson's next version. Whoever started keeps the one they started with. */
@@ -106,29 +112,40 @@ export async function publishWaitingLesson(
   { id, lessonId }: Pick<WaitingLesson, "id" | "lessonId">,
 ): Promise<void> {
   const version = await startLessonVersion(tx, lessonId);
-  const waiting = await tx.lesson.findUniqueOrThrow({ where: { id } });
+  const waiting = foundRow(await tx.query.lessons.findFirst({ where: { id } }));
 
-  await tx.step.updateMany({
-    data: { lessonId, version },
-    where: { lessonId: id, ...CURRENT_STEPS },
-  });
+  await tx
+    .update(tables.steps)
+    .set({ lessonId, version })
+    .where(matching.steps({ lessonId: id, ...CURRENT_STEPS }));
 
-  await tx.lessonSource.deleteMany({ where: { lessonId } });
-  await tx.lessonSource.updateMany({ data: { lessonId }, where: { lessonId: id } });
+  await tx.delete(tables.lessonSources).where(eq(tables.lessonSources.lessonId, lessonId));
+  await tx
+    .update(tables.lessonSources)
+    .set({ lessonId })
+    .where(eq(tables.lessonSources.lessonId, id));
 
-  await tx.lesson.update({
-    data: {
-      contentStatus: "completed",
-      generatedAt: waiting.generatedAt,
-      model: waiting.model,
-      promptVersion: waiting.promptVersion,
-      runId: waiting.runId,
-      spec: waiting.spec ?? undefined,
-      specStatus: waiting.specStatus,
-      summary: waiting.summary ?? undefined,
-    },
-    where: { id: lessonId },
-  });
+  foundRow(
+    await tx
+      .update(tables.lessons)
+      .set({
+        contentStatus: "completed",
+        generatedAt: waiting.generatedAt,
+        model: waiting.model,
+        promptVersion: waiting.promptVersion,
+        runId: waiting.runId,
+        spec: waiting.spec ?? undefined,
+        specStatus: waiting.specStatus,
+        summary: waiting.summary ?? undefined,
+      })
+      .where(eq(tables.lessons.id, lessonId))
+      .returning({ id: tables.lessons.id }),
+  );
 
-  await tx.lesson.delete({ where: { id } });
+  foundRow(
+    await tx
+      .delete(tables.lessons)
+      .where(eq(tables.lessons.id, id))
+      .returning({ id: tables.lessons.id }),
+  );
 }

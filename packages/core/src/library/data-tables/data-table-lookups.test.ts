@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { dataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { describe, expect, it } from "vitest";
 import { readDataTableLookup, recordDataTableLookup } from "./data-table-lookups";
@@ -36,10 +36,10 @@ describe(readDataTableLookup, () => {
 
     await expect(readDataTableLookup(request)).resolves.toStrictEqual({ fresh: true, table: null });
 
-    await prisma.dataTable.update({
-      data: { checkedAt: new Date("2000-01-01T00:00:00Z") },
-      where: { requestKey: toDataTableKey(request) },
-    });
+    await db
+      .update(tables.dataTables)
+      .set({ checkedAt: new Date("2000-01-01T00:00:00Z") })
+      .where(eq(tables.dataTables.requestKey, toDataTableKey(request)));
 
     await expect(readDataTableLookup(request)).resolves.toStrictEqual({
       fresh: false,

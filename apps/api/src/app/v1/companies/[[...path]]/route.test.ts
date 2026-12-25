@@ -4,7 +4,7 @@ import {
   BRAND_PROPOSE_SCOPE,
   BRAND_READ_SCOPE,
 } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { headers } from "next/headers";
@@ -40,9 +40,9 @@ async function connected() {
   const site = await brandSiteFixture();
   const organizationId = site.organization.id;
 
-  await prisma.subscription.create({
-    data: { plan: "company", referenceId: organizationId, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "company", referenceId: organizationId, status: "active" });
 
   const { accessToken: token } = await connectedToolFixture({ organizationId, user: site.owner });
   return { site, slug: site.organization.slug, token };
@@ -58,32 +58,35 @@ async function openedTeam() {
     slug: `teams-${randomUUID()}`,
   });
 
-  await prisma.teamsCompany.create({
-    data: {
+  await db
+    .insert(tables.teamsCompanies)
+    .values({
       address,
       aiProposes: true,
       country: "US",
       languages: ["en"],
       organizationId,
       timeZone: "UTC",
-    },
-  });
+    });
 
   const day = new Date("2026-01-05");
 
-  const { id: personId } = await prisma.teamsPerson.create({
-    data: {
-      approvedAt: day,
-      email: site.owner.email,
-      id: randomUUID(),
-      name: "Dana",
-      organizationId,
-      role: "owns",
-      userId: site.owner.id,
-    },
-  });
+  const { id: personId } = foundRow(
+    await db
+      .insert(tables.teamsPeople)
+      .values({
+        approvedAt: day,
+        email: site.owner.email,
+        id: randomUUID(),
+        name: "Dana",
+        organizationId,
+        role: "owns",
+        userId: site.owner.id,
+      })
+      .returning(),
+  );
 
-  await prisma.teamsStay.create({ data: { fromDay: day, organizationId, personId } });
+  await db.insert(tables.teamsStays).values({ fromDay: day, organizationId, personId });
 
   const { accessToken: token } = await cliTokenFixture({
     clientId: BRANDS_CLI_CLIENT_ID,

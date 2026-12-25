@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { type PathThing } from "../path/path-contract";
 import { endStay } from "../people/stays";
@@ -91,19 +91,22 @@ export async function seedFinchHome(now: Date): Promise<void> {
     return;
   }
 
-  const { db, organizationId } = finch;
+  const { db: client, organizationId } = finch;
 
-  const sofa = await db.teamsSituation.create({
-    data: {
-      channels: ["phone", "chat"],
-      isOpen: true,
-      language: "en",
-      page: sofaArrivedTorn.page,
-      readyId: sofaArrivedTorn.id,
-      state: "ready",
-      title: sofaArrivedTorn.page.title,
-    },
-  });
+  const sofa = foundRow(
+    await client
+      .insert(tables.teamsSituations)
+      .values({
+        channels: ["phone", "chat"],
+        isOpen: true,
+        language: "en",
+        page: sofaArrivedTorn.page,
+        readyId: sofaArrivedTorn.id,
+        state: "ready",
+        title: sofaArrivedTorn.page.title,
+      })
+      .returning(),
+  );
 
   const answering = await finch.addCourse("answering", { isOpen: true, keeper: "Leo Martins" });
 
@@ -207,10 +210,10 @@ export async function seedFinchHome(now: Date): Promise<void> {
 
   await finch.start({ ago: 19, assignmentId: spanish, by: "Grace Osei" });
 
-  await db.teamsPerson.updateMany({
-    data: { buddyId: finch.person("Nina Park").id, buddyUntil: finch.day(-22) },
-    where: { id: finch.person("Noah Fischer").id },
-  });
+  await client
+    .update(tables.teamsPeople)
+    .set({ buddyId: finch.person("Nina Park").id, buddyUntil: finch.day(-22) })
+    .where(eq(tables.teamsPeople.id, finch.person("Noah Fischer").id));
 
   const leo = finch.person("Leo Martins").id;
   const nina = finch.person("Nina Park").id;
@@ -230,8 +233,9 @@ export async function seedFinchHome(now: Date): Promise<void> {
     await finch.endOfMonth({ ...done, by: "Noah Fischer" });
   }, Promise.resolve());
 
-  await db.teamsNote.create({
-    data: {
+  await client
+    .insert(tables.teamsNotes)
+    .values({
       createdAt: finch.at(2),
       fromId: finch.person("Carla Mendes").id,
       kind: "wrong",
@@ -240,10 +244,9 @@ export async function seedFinchHome(now: Date): Promise<void> {
       toId: finch.person("Elena Petrova").id,
       trainingId: lifting.trainingId,
       words: "We use the cart for anything over 50 pounds, even with two people.",
-    },
-  });
+    });
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     endStay(tx, { now: finch.at(3), organizationId, personId: finch.person("Paula Reyes").id }),
   );
 

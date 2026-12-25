@@ -1,5 +1,5 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { type Item, type TransactionClient } from "@zoonk/db";
+import { type Item, type TransactionClient, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { type FixContext } from "./fix-handler";
@@ -23,7 +23,7 @@ export async function readQuestionAnswers(
   db: TransactionClient,
   itemId: string,
 ): Promise<CompanyAnswers> {
-  const rows = await db.answerExplanation.findMany({
+  const rows = await db.query.answerExplanations.findMany({
     orderBy: { id: "asc" },
     where: { itemId, model: COMPANY_WRITER },
   });
@@ -102,7 +102,7 @@ export async function moveCompanyAnswers(
     to: string;
   },
 ): Promise<void> {
-  const written = await tx.answerExplanation.findMany({
+  const written = await tx.query.answerExplanations.findMany({
     where: { itemId: from.id, model: COMPANY_WRITER },
   });
 
@@ -131,7 +131,7 @@ export async function moveCompanyAnswers(
   const rows = [...kept.map(({ createdAt: _createdAt, id: _id, ...row }) => row), ...added];
 
   const wanted = new Map(rows.map((row) => [toKey(row), row]));
-  const there = await tx.answerExplanation.findMany({ where: { itemId } });
+  const there = await tx.query.answerExplanations.findMany({ where: { itemId } });
 
   const stays = there.filter(
     (row) =>
@@ -142,13 +142,17 @@ export async function moveCompanyAnswers(
     (row) => !stays.includes(row) && (row.model === COMPANY_WRITER || wanted.has(toKey(row))),
   );
 
-  await tx.answerExplanation.deleteMany({ where: { id: { in: goes.map(({ id }) => id) } } });
+  await tx
+    .delete(tables.answerExplanations)
+    .where(matching.answerExplanations({ id: { in: goes.map(({ id }) => id) } }));
 
   for (const row of stays) {
     wanted.delete(toKey(row));
   }
 
-  await tx.answerExplanation.createMany({
-    data: [...wanted.values()].map((row) => ({ ...row, itemId })),
-  });
+  const missing = [...wanted.values()].map((row) => ({ ...row, itemId }));
+
+  if (missing.length > 0) {
+    await tx.insert(tables.answerExplanations).values(missing);
+  }
 }

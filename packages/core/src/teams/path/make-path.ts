@@ -1,5 +1,6 @@
-import "server-only";
 import { randomUUID } from "node:crypto";
+import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -14,15 +15,17 @@ import { READY_PATHS } from "./ready/ready-paths";
 const readyIdSchema = z.enum(READY_PATHS.map(({ id }) => id));
 
 async function readLanguage(db: CompanyDb): Promise<SupportedLocale> {
-  const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
+  const { languages } = foundRow(
+    await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
+  );
   const [main] = languages;
   return main && isValidLocale(main) ? main : "en";
 }
 
 async function findFreeTitle(db: CompanyDb, title: string): Promise<string> {
-  const paths = await db.teamsPath.findMany({
-    select: { title: true },
-    where: { title: { startsWith: title } },
+  const paths = await db.query.teamsPaths.findMany({
+    columns: { title: true },
+    where: { title: { like: `${title}%` } },
   });
 
   const taken = new Set(paths.map((path) => path.title));
@@ -40,10 +43,11 @@ export async function savePath(
 ) {
   const rows = sortRows(things.map((thing) => ({ given: [], id: randomUUID(), thing })));
 
-  const [path] = await db.teamsPath.createManyAndReturn({
-    data: [{ rows, title }],
-    skipDuplicates: true,
-  });
+  const [path] = await db
+    .insert(tables.teamsPaths)
+    .values([{ rows, title }])
+    .onConflictDoNothing()
+    .returning();
 
   return path ?? refuse("nameTaken");
 }
@@ -86,17 +90,19 @@ export const dropPath = defineTeamsChange({
   output: z.object({ pathId: uuidSchema() }),
   reach: "company",
   run: async ({ db }, { pathId }) => {
-    const path = await db.teamsPath.findFirst({ where: { id: pathId } });
+    const path = await db.query.teamsPaths.findFirst({ where: { id: pathId } });
 
     if (!path) {
       return notThere();
     }
 
-    if ((await db.teamsAssignment.count({ where: { pathId } })) > 0) {
+    if (
+      (await db.$count(tables.teamsAssignments, eq(tables.teamsAssignments.pathId, pathId))) > 0
+    ) {
       return refuse("given");
     }
 
-    await db.teamsPath.deleteMany({ where: { id: pathId } });
+    await db.delete(tables.teamsPaths).where(eq(tables.teamsPaths.id, pathId));
 
     return { aboutId: pathId, after: null, before: { title: path.title }, output: { pathId } };
   },

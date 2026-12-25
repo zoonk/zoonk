@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { eq, matching, tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -32,7 +32,7 @@ async function holdOwnCourse(tx: TransactionClient, named: Named) {
 }
 
 async function setMark(db: CompanyDb, { mark, id }: { id: string; mark: number | null }) {
-  await db.teamsTraining.updateMany({ data: { mark }, where: { id } });
+  await db.update(tables.teamsTrainings).set({ mark }).where(eq(tables.teamsTrainings.id, id));
 }
 
 /** One statement after another: an interactive transaction runs one at a time. */
@@ -133,10 +133,10 @@ async function placeTests(
 
   const without = tests.filter(({ test }) => !test).map(({ edition }) => edition.id);
 
-  await db.teamsEdition.updateMany({
-    data: { behindSince: now, readyAt: null },
-    where: { id: { in: without } },
-  });
+  await db
+    .update(tables.teamsEditions)
+    .set({ behindSince: now, readyAt: null })
+    .where(matching.teamsEditions({ id: { in: [...without] } }));
 }
 
 /**

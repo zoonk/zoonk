@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 
@@ -72,7 +72,7 @@ export async function loadOnboardingInput({
   goalId: string;
   userId: string;
 }): Promise<{ input: string; language: string; timeZone: string | null } | null> {
-  const goal = await prisma.goal.findFirst({ where: { id: goalId, userId } });
+  const goal = await db.query.goals.findFirst({ where: { id: goalId, userId } });
 
   if (!goal) {
     return null;

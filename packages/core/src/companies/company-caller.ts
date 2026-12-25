@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { headers } from "next/headers";
 import { readBearerToken } from "../auth/bearer-token";
@@ -71,7 +71,7 @@ export async function getToolCaller(
     return { needs: scope, status: "forbidden" };
   }
 
-  const user = await prisma.user.findUnique({ where: { id: tool.userId } });
+  const user = await db.query.users.findFirst({ where: { id: tool.userId } });
 
   return isActive(user)
     ? { clientId: tool.clientId, organizationId: company, userId: tool.userId }
@@ -89,8 +89,9 @@ async function getPersonCaller(organizationId?: string): Promise<CompanyRefusal 
 
   const session =
     request &&
-    (await prisma.session.findUnique({
-      select: { expiresAt: true, impersonatedBy: true, user: true, userId: true },
+    (await db.query.sessions.findFirst({
+      columns: { expiresAt: true, impersonatedBy: true, userId: true },
+      with: { user: true },
       where: { id: request.sessionId },
     }));
 

@@ -1,3 +1,4 @@
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
 /**
@@ -11,9 +12,9 @@ export async function mergeOnboardingMissions({
   userId,
 }: GuestLinkContext): Promise<void> {
   const [guest, account, studyGoals] = await Promise.all([
-    transaction.onboardingMissions.findUnique({ where: { userId: guestUserId } }),
-    transaction.onboardingMissions.findUnique({ where: { userId } }),
-    transaction.goal.count({ where: { kind: { not: "explain" }, userId } }),
+    transaction.query.onboardingMissions.findFirst({ where: { userId: guestUserId } }),
+    transaction.query.onboardingMissions.findFirst({ where: { userId } }),
+    transaction.$count(tables.goals, matching.goals({ kind: { ne: "explain" }, userId })),
   ]);
 
   if (!guest) {
@@ -21,24 +22,32 @@ export async function mergeOnboardingMissions({
   }
 
   if (account) {
-    await transaction.onboardingMissions.update({
-      data: {
-        done: [...new Set([...account.done, ...guest.done])],
-        skipped: [...new Set([...account.skipped, ...guest.skipped])],
-      },
-      where: { userId },
-    });
+    foundRow(
+      await transaction
+        .update(tables.onboardingMissions)
+        .set({
+          done: [...new Set([...account.done, ...guest.done])],
+          skipped: [...new Set([...account.skipped, ...guest.skipped])],
+        })
+        .where(eq(tables.onboardingMissions.userId, userId))
+        .returning({ userId: tables.onboardingMissions.userId }),
+    );
   } else if (studyGoals === 0) {
-    await transaction.onboardingMissions.create({
-      data: {
+    await transaction
+      .insert(tables.onboardingMissions)
+      .values({
         createdAt: guest.createdAt,
         done: guest.done,
         resolvedAt: guest.resolvedAt,
         skipped: guest.skipped,
         userId,
-      },
-    });
+      });
   }
 
-  await transaction.onboardingMissions.delete({ where: { userId: guestUserId } });
+  foundRow(
+    await transaction
+      .delete(tables.onboardingMissions)
+      .where(eq(tables.onboardingMissions.userId, guestUserId))
+      .returning({ userId: tables.onboardingMissions.userId }),
+  );
 }

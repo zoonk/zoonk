@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { leaveLiveCall } from "../../live-calls/leave-live-call";
 import { getLearnerSession } from "../../users/get-session";
 
@@ -22,8 +22,8 @@ export async function endLanguageConversationConnection({
 
   if (
     session.site &&
-    !(await prisma.languageConversation.findFirst({
-      select: { id: true },
+    !(await db.query.languageConversations.findFirst({
+      columns: { id: true },
       where: {
         goal: { organizationId: session.site.organizationId },
         id: conversationId,

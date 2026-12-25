@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";
@@ -63,7 +63,10 @@ export const openLesson = defineOwnChange({
     }
 
     if (!held.part.doneAt) {
-      await db.teamsOwnPart.updateMany({ data: { lastSeenAt: now }, where: { id: held.part.id } });
+      await db
+        .update(tables.teamsOwnParts)
+        .set({ lastSeenAt: now })
+        .where(eq(tables.teamsOwnParts.id, held.part.id));
     }
 
     await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
@@ -132,29 +135,32 @@ export const answerLesson = defineOwnChange({
       return { outcome };
     }
 
-    const { count } = await db.teamsOwnAnswer.createMany({
-      data: [
-        {
-          ...toSavedAnswer(keep),
-          createdAt: receivedAt,
-          id: attemptId,
-          partId: part.id,
-          stepId,
-          try: round,
-        },
-      ],
-      skipDuplicates: true,
-    });
+    const count =
+      (
+        await db
+          .insert(tables.teamsOwnAnswers)
+          .values([
+            {
+              ...toSavedAnswer(keep),
+              createdAt: receivedAt,
+              id: attemptId,
+              partId: part.id,
+              stepId,
+              try: round,
+            },
+          ])
+          .onConflictDoNothing()
+      ).rowCount ?? 0;
 
     // Another screen, or somebody else, already has that id.
     if (count === 0) {
       return { outcome: { status: "invalid" as const } };
     }
 
-    await db.teamsOwnPart.updateMany({
-      data: { ...countTime(part, { now }), ...leaveExercise(readPlace(part), stepId) },
-      where: { id: part.id },
-    });
+    await db
+      .update(tables.teamsOwnParts)
+      .set({ ...countTime(part, { now }), ...leaveExercise(readPlace(part), stepId) })
+      .where(eq(tables.teamsOwnParts.id, part.id));
 
     return { outcome };
   },
@@ -210,10 +216,10 @@ export const keepPlace = defineOwnChange({
       return { status: "ignored" as const };
     }
 
-    await db.teamsOwnPart.updateMany({
-      data: { ...countTime(part, { now }), place: toJson(next) },
-      where: { id: part.id },
-    });
+    await db
+      .update(tables.teamsOwnParts)
+      .set({ ...countTime(part, { now }), place: toJson(next) })
+      .where(eq(tables.teamsOwnParts.id, part.id));
 
     return { status: "updated" as const };
   },
@@ -236,10 +242,10 @@ export const keepClock = defineOwnChange({
       return { status: "ignored" as const };
     }
 
-    await db.teamsOwnPart.updateMany({
-      data: countTime(held.part, { isLeaving: state === "paused", now }),
-      where: { id: held.part.id },
-    });
+    await db
+      .update(tables.teamsOwnParts)
+      .set(countTime(held.part, { isLeaving: state === "paused", now }))
+      .where(eq(tables.teamsOwnParts.id, held.part.id));
 
     return { status: "updated" as const };
   },

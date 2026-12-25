@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { type Page } from "@playwright/test";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getString } from "@zoonk/utils/json";
 import { passkeyFixture } from "../../../packages/auth/src/passkeys/_test-utils/passkey-authenticator";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 
 const ASK_BY_TOOL = fileURLToPath(new URL("_test-utils/ask-by-tool.mts", import.meta.url));
@@ -27,9 +28,9 @@ async function askToGive({
   trainingId: string;
   userId: string;
 }): Promise<string> {
-  const { id: groupId } = await prisma.teamsGroup.findFirstOrThrow({
-    where: { name: group, organizationId },
-  });
+  const { id: groupId } = foundRow(
+    await db.query.teamsGroups.findFirst({ where: { name: group, organizationId } }),
+  );
 
   const input = {
     give: { to: { groupIds: [groupId], kind: "teams" }, what: { kind: "training", trainingId } },
@@ -95,19 +96,22 @@ test("the link an AI gives opens what it asked for, signed out too, and a passke
   const shop = await openShop({ baseURL, lead: context, worker: phone });
   const { company, group, trainingId } = shop;
 
-  const { organizationId } = await prisma.teamsCompany.findFirstOrThrow({
-    where: { address: company },
-  });
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address: company } }),
+  );
 
-  const lead = await prisma.teamsPerson.findFirstOrThrow({
-    where: { groups: { some: { leads: true } }, organizationId },
-  });
+  const lead = foundRow(
+    await db.query.teamsPeople.findFirst({ where: { groups: { leads: true }, organizationId } }),
+  );
 
   const userId = lead.userId ?? "";
 
   await Promise.all([
-    prisma.teamsCompany.updateMany({ data: { aiProposes: true }, where: { organizationId } }),
-    prisma.teamsPerson.updateMany({ data: { role: "runs" }, where: { id: lead.id } }),
+    db
+      .update(tables.teamsCompanies)
+      .set({ aiProposes: true })
+      .where(eq(tables.teamsCompanies.organizationId, organizationId)),
+    db.update(tables.teamsPeople).set({ role: "runs" }).where(eq(tables.teamsPeople.id, lead.id)),
   ]);
 
   const approveAt = await askToGive({ baseURL, group, organizationId, trainingId, userId });
@@ -131,5 +135,7 @@ test("the link an AI gives opens what it asked for, signed out too, and a passke
   await page.getByRole("button", { name: "Approve" }).click();
   await page.waitForURL(`**/c/${company}/courses`);
 
-  await expect(prisma.teamsWork.count({ where: { organizationId } })).resolves.toBe(2);
+  await expect(
+    db.$count(tables.teamsWorks, eq(tables.teamsWorks.organizationId, organizationId)),
+  ).resolves.toBe(2);
 });

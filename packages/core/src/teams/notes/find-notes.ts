@@ -1,12 +1,19 @@
 import "server-only";
-import { type TeamsNote, type TransactionClient } from "@zoonk/db";
+import {
+  asc,
+  type Filter,
+  matching,
+  tables,
+  type TeamsNote,
+  type TransactionClient,
+} from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { readToday } from "../people/_utils/read-today";
 import { findSharedDay } from "../work/same-without-anyone";
 
-const WRONG = { kind: "wrong" as const };
+const WRONG = { kind: "wrong" } satisfies Filter<"teamsNotes">;
 
 /** A note whose name was left off is nobody's, whoever opens it. */
 export type OpenedNote = Omit<TeamsNote, "fromId"> & { from: string | null; to: string | null };
@@ -63,13 +70,12 @@ export async function findFeedback(
   const { timeZone, today } = await readToday(db, now);
 
   const [works, notes] = await Promise.all([
-    db.teamsWork.findMany({
-      select: { doneOn: true, personId: true },
-      // A day that isn't over could still bring one more, alone.
+    db.query.teamsWorks.findMany({
+      columns: { doneOn: true, personId: true },
       where: { doneOn: { lt: today }, kind: "training", trainingId },
     }),
-    db.teamsNote.findMany({
-      select: { createdAt: true, words: true },
+    db.query.teamsNotes.findMany({
+      columns: { createdAt: true, words: true },
       where: { kind: "feedback", trainingId },
     }),
   ]);
@@ -136,12 +142,15 @@ export async function saveNoteAnswer(
 ): Promise<TeamsNote | null> {
   const db = systemDb(tx, organizationId);
 
-  const { count } = await db.teamsNote.updateMany({
-    data: { answer, answeredAt: now },
-    where: { ...WRONG, answeredAt: null, id: noteId },
-  });
+  const count =
+    (
+      await db
+        .update(tables.teamsNotes)
+        .set({ answer, answeredAt: now })
+        .where(matching.teamsNotes({ ...WRONG, answeredAt: { isNull: true }, id: noteId }))
+    ).rowCount ?? 0;
 
-  return count > 0 ? db.teamsNote.findFirst({ where: { id: noteId } }) : null;
+  return count > 0 ? db.query.teamsNotes.findFirst({ where: { id: noteId } }) : null;
 }
 
 export async function findKeeper(
@@ -149,16 +158,19 @@ export async function findKeeper(
   { keeperId, organizationId }: { keeperId: string | null; organizationId: string },
 ): Promise<{ id: string; name: string } | null> {
   const db = systemDb(tx, organizationId);
-  const working = { approvedAt: { not: null }, leftOn: null };
+  const working = {
+    approvedAt: { isNotNull: true },
+    leftOn: { isNull: true },
+  } satisfies Filter<"teamsPeople">;
 
   const keeper = keeperId
-    ? await db.teamsPerson.findFirst({ where: { ...working, id: keeperId } })
+    ? await db.query.teamsPeople.findFirst({ where: { ...working, id: keeperId } })
     : null;
 
   return (
     keeper ??
-    db.teamsPerson.findFirst({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    db.query.teamsPeople.findFirst({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { ...working, role: "owns" },
     })
   );

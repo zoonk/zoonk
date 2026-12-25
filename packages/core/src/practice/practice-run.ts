@@ -1,5 +1,6 @@
 import { PRACTICE_DANGERS, practiceMarksSchema } from "@zoonk/ai/tasks/practice/practice-marks";
 import { practiceSceneSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { eq, tables } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -75,7 +76,7 @@ function toLine({ marks, ...line }: PracticeLine): RunLine {
 }
 
 export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
-  const run = await db.practiceRun.findFirst({ where: { id: runId } });
+  const run = await db.query.practiceRuns.findFirst({ where: { id: runId } });
 
   const page = runPageSchema.safeParse(run?.page);
 
@@ -83,8 +84,8 @@ export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
     return notThere();
   }
 
-  const lines = await db.practiceLine.findMany({
-    orderBy: [{ position: "asc" }],
+  const lines = await db.query.practiceLines.findMany({
+    orderBy: { position: "asc" },
     where: { runId },
   });
 
@@ -98,10 +99,13 @@ export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
 
 /** Everything that changes a run takes its row first, so two devices are heard one after the other. */
 export async function lockRun(db: OwnDb, runId: string): Promise<OpenRun> {
-  const { count } = await db.practiceRun.updateMany({
-    data: { updatedAt: new Date() },
-    where: { id: runId },
-  });
+  const count =
+    (
+      await db
+        .update(tables.practiceRuns)
+        .set({ updatedAt: new Date() })
+        .where(eq(tables.practiceRuns.id, runId))
+    ).rowCount ?? 0;
 
   return count === 0 ? notThere() : readRun(db, runId);
 }

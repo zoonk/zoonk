@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import {
   type MaterialPage,
   formatMaterialPages,
@@ -96,16 +96,18 @@ export async function loadOpeningMaterial({
   courseId: string;
   openingId: string;
 }) {
-  const opening = await prisma.brandOpening.findUniqueOrThrow({
-    include: { organization: true, source: { select: { extractedText: true } } },
-    where: { id: openingId },
-  });
+  const opening = foundRow(
+    await db.query.brandOpenings.findFirst({
+      where: { id: openingId },
+      with: { organization: true, source: { columns: { extractedText: true } } },
+    }),
+  );
 
   const { organizationId, title } = opening;
 
-  const products = await prisma.product.findMany({
+  const products = await db.query.products.findMany({
     orderBy: { createdAt: "asc" },
-    where: { archivedAt: null, organizationId },
+    where: { archivedAt: { isNull: true }, organizationId },
   });
 
   const posting = (opening.source?.extractedText ?? title).slice(0, MAX_POSTING_CHARACTERS);
@@ -127,13 +129,13 @@ export async function loadOpeningMaterial({
 
 /** What the company a course answers for lets it read; null for any other course. */
 export async function findAnsweringCompany(courseId: string): Promise<CourseReading | null> {
-  const listed = await prisma.academyCourse.findUnique({
-    select: {
-      course: { select: { organizationId: true } },
-      original: { select: { productId: true } },
-      productId: true,
-    },
+  const listed = await db.query.academyCourses.findFirst({
+    columns: { productId: true },
     where: { courseId },
+    with: {
+      course: { columns: { organizationId: true } },
+      original: { columns: { productId: true } },
+    },
   });
 
   // Before the problems it solves, whose products may be others.
@@ -148,12 +150,10 @@ export async function findAnsweringCompany(courseId: string): Promise<CourseRead
     };
   }
 
-  const problem = await prisma.brandProblem.findFirst({
-    select: {
-      organizationId: true,
-      products: { orderBy: { position: "asc" }, select: { productId: true } },
-    },
+  const problem = await db.query.brandProblems.findFirst({
+    columns: { organizationId: true },
     where: { courseId },
+    with: { products: { columns: { productId: true }, orderBy: { position: "asc" } } },
   });
 
   if (problem) {
@@ -165,9 +165,14 @@ export async function findAnsweringCompany(courseId: string): Promise<CourseRead
     };
   }
 
-  const teamCourse = await prisma.course.findFirst({
-    include: { organization: { select: { kind: true } } },
-    where: { id: courseId, organizationId: { not: null }, userId: null, visibility: "private" },
+  const teamCourse = await db.query.courses.findFirst({
+    with: { organization: { columns: { kind: true } } },
+    where: {
+      id: courseId,
+      organizationId: { isNotNull: true },
+      userId: { isNull: true },
+      visibility: "private",
+    },
   });
 
   if (teamCourse?.organizationId) {
@@ -181,15 +186,16 @@ export async function findAnsweringCompany(courseId: string): Promise<CourseRead
   }
 
   // Only a course the company owns, written as one of its own answers, reads its pages.
-  const answer = await prisma.chapter.findFirst({
-    select: { homeCourse: { select: { organizationId: true } }, identityKey: true },
+  const answer = await db.query.chapters.findFirst({
+    columns: { identityKey: true },
     where: {
       OR: COMPANY_ANSWERS.map(({ kind }) => ({
-        identityKey: { startsWith: getAnswerChapterKey({ id: "", kind, language: "" }) },
+        identityKey: { like: `${getAnswerChapterKey({ id: "", kind, language: "" })}%` },
       })),
       homeCourseId: courseId,
-      organizationId: { not: null },
+      organizationId: { isNotNull: true },
     },
+    with: { homeCourse: { columns: { organizationId: true } } },
   });
 
   const written = COMPANY_ANSWERS.find(({ kind }) =>
@@ -206,13 +212,14 @@ export async function findAnsweringCompany(courseId: string): Promise<CourseRead
   }
 
   // A plan that's one person's alone has no problem; its goal still names the company.
-  const goal = await prisma.goal.findFirst({
-    select: { onboardingDraft: { select: { understanding: true } }, organizationId: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { organizationId: true },
     where: {
-      organizationId: { not: null },
+      organizationId: { isNotNull: true },
       primaryCourse: { visibility: "private" },
       primaryCourseId: courseId,
     },
+    with: { onboardingDraft: { columns: { understanding: true } } },
   });
 
   const understood = readBrandUnderstanding(goal?.onboardingDraft?.understanding);

@@ -70,7 +70,7 @@ export function getPracticeCallOwner(runId: string, scope: OwnScope): LiveCallOw
     id: runId,
     load: async (transaction) => {
       const db = ownDb(transaction, scope);
-      const run = await db.practiceRun.findFirst({ where: { channel: "phone", id: runId } });
+      const run = await db.query.practiceRuns.findFirst({ where: { channel: "phone", id: runId } });
       return run && toOwnedCall(await readRun(db, runId), scope);
     },
     onLive: () => Promise.resolve(),

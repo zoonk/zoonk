@@ -24,7 +24,7 @@ function toShowable({ channel, endedAt, ending, id, page, result }: PracticeRun)
 /** A lead who gives it to their whole team has it too, and shows nobody. */
 async function findGivers(db: OwnDb, assignments: readonly { givenById: string | null }[]) {
   const [me, givers] = await Promise.all([
-    db.teamsPerson.findFirst(),
+    db.query.teamsPeople.findFirst(),
     db.colleagues.findMany({
       where: { id: { in: assignments.flatMap(({ givenById }) => givenById ?? []) } },
     }),
@@ -48,12 +48,12 @@ export type AskedToShow = {
 export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
   const since = new Date(now.getTime() - DAYS_ASKED * MS_PER_DAY);
 
-  const works = await db.teamsWork.findMany({
-    orderBy: [{ practicedOn: "asc" }, { id: "asc" }],
+  const works = await db.query.teamsWorks.findMany({
+    orderBy: (row) => [asc(row.practicedOn), asc(row.id)],
     where: { practicedOn: { gte: since } },
   });
 
-  const assignments = await db.teamsAssignment.findMany({
+  const assignments = await db.query.teamsAssignments.findMany({
     where: { id: { in: works.map(({ assignmentId }) => assignmentId) }, showOne: true },
   });
 
@@ -62,15 +62,15 @@ export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
   }
 
   const [shown, names, runs, trainings] = await Promise.all([
-    db.teamsShownPractice.findMany({
+    db.query.teamsShownPractices.findMany({
       where: { assignmentId: { in: assignments.map(({ id }) => id) } },
     }),
     findGivers(db, assignments),
-    db.practiceRun.findMany({
-      orderBy: [{ createdAt: "desc" }],
+    db.query.practiceRuns.findMany({
+      orderBy: { createdAt: "desc" },
       where: { workId: { in: works.map(({ id }) => id) } },
     }),
-    db.teamsTraining.findMany({
+    db.query.teamsTrainings.findMany({
       where: { id: { in: works.flatMap(({ trainingId }) => trainingId ?? []) } },
     }),
   ]);
@@ -78,7 +78,7 @@ export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
   const situationOf = (work: (typeof works)[number]) =>
     work.situationId ?? trainings.find(({ id }) => id === work.trainingId)?.situationId ?? null;
 
-  const situations = await db.teamsSituation.findMany({
+  const situations = await db.query.teamsSituations.findMany({
     where: { id: { in: works.flatMap((work) => situationOf(work) ?? []) } },
   });
 
@@ -106,10 +106,10 @@ export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
 }
 
 export async function readWhoAsked(db: OwnDb, workId: string | null): Promise<string | null> {
-  const work = workId ? await db.teamsWork.findFirst({ where: { id: workId } }) : null;
+  const work = workId ? await db.query.teamsWorks.findFirst({ where: { id: workId } }) : null;
 
   const assignment = work
-    ? await db.teamsAssignment.findFirst({ where: { id: work.assignmentId, showOne: true } })
+    ? await db.query.teamsAssignments.findFirst({ where: { id: work.assignmentId, showOne: true } })
     : null;
 
   const [giver] = assignment ? await findGivers(db, [assignment]) : [];

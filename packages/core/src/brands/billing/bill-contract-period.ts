@@ -1,5 +1,13 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type BrandPeriod,
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+  type TransactionClient,
+} from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { countAiOwed } from "../../companies/money/count-ai-owed";
 import { type BillLine, readBillLines } from "./_utils/bill-lines";
@@ -22,30 +30,36 @@ async function addToPayment(
 ): Promise<void> {
   const lastDay = toUTCMidnight(new Date(period.endsAt.getTime() - MS_PER_DAY));
 
-  const next = await tx.contractPayment.findFirst({
+  const next = await tx.query.contractPayments.findFirst({
     orderBy: { dueOn: "asc" },
-    where: { contractId, dueOn: { gte: lastDay }, paidOn: null },
+    where: { contractId, dueOn: { gte: lastDay }, paidOn: { isNull: true } },
   });
 
   if (next) {
-    await tx.contractPayment.update({
-      data: { amount: (next.amount ?? 0n) + owed },
-      where: { id: next.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.contractPayments)
+        .set({ amount: (next.amount ?? 0n) + owed })
+        .where(eq(tables.contractPayments.id, next.id))
+        .returning({ id: tables.contractPayments.id }),
+    );
   } else if (owed > 0n) {
-    await tx.contractPayment.create({ data: { amount: owed, contractId, dueOn: lastDay } });
+    await tx.insert(tables.contractPayments).values({ amount: owed, contractId, dueOn: lastDay });
   }
 }
 
 /** Closed and added to a payment in one write, so a run that died in the middle adds nothing twice. */
 async function billContractPeriod(period: BrandPeriod): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockBill(tx, period.organizationId);
 
-    const { count } = await tx.brandPeriod.updateMany({
-      data: { billedAt: new Date() },
-      where: { billedAt: null, id: period.id },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.brandPeriods)
+          .set({ billedAt: new Date() })
+          .where(matching.brandPeriods({ billedAt: { isNull: true }, id: period.id }))
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return;
@@ -53,8 +67,8 @@ async function billContractPeriod(period: BrandPeriod): Promise<void> {
 
     await closePeriod(tx, period);
 
-    const contract = await tx.organizationContract.findUnique({
-      select: { aiInside: true, aiInsideUpTo: true, id: true },
+    const contract = await tx.query.organizationContracts.findFirst({
+      columns: { aiInside: true, aiInsideUpTo: true, id: true },
       where: { subscriptionId: period.subscriptionId },
     });
 

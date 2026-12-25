@@ -1,5 +1,13 @@
 import "server-only";
-import { type TeamsCompany, type TeamsWork, type TransactionClient } from "@zoonk/db";
+import {
+  asc,
+  foundRow,
+  matching,
+  tables,
+  type TeamsCompany,
+  type TeamsWork,
+  type TransactionClient,
+} from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -38,18 +46,18 @@ async function listAssignments(
   db: SystemDb,
   { groupIds, personIds, timeZone }: { groupIds: string[]; personIds: string[]; timeZone: string },
 ): Promise<PlannedAssignment[]> {
-  const live = await db.teamsAssignment.findMany({
-    include: { targets: true, training: { select: { state: true } } },
+  const live = await db.query.teamsAssignments.findMany({
+    with: { targets: true, training: { columns: { state: true } } },
     where: {
       OR: [
         { forEveryone: true },
         {
           targets: {
-            some: { OR: [{ groupId: { in: groupIds } }, { personId: { in: personIds } }] },
+            OR: [{ groupId: { in: [...groupIds] } }, { personId: { in: [...personIds] } }],
           },
         },
       ],
-      stoppedAt: null,
+      stoppedAt: { isNull: true },
     },
   });
 
@@ -77,22 +85,22 @@ function listPeople(
   db: SystemDb,
   { isArriving, personIds, today }: { isArriving: boolean; personIds: string[]; today: Date },
 ) {
-  return db.teamsPerson.findMany({
-    include: {
+  return db.query.teamsPeople.findMany({
+    with: {
       groups: {
-        include: { group: { select: { workingHours: true } } },
-        orderBy: [{ joinedOn: "asc" }, { groupId: "asc" }],
+        with: { group: { columns: { workingHours: true } } },
+        orderBy: (row) => [asc(row.joinedOn), asc(row.groupId)],
       },
       stays: { orderBy: { fromDay: "asc" } },
-      works: { include: { assignment: { select: { language: true, pathId: true } } } },
+      works: { with: { assignment: { columns: { language: true, pathId: true } } } },
     },
     where: {
       ...(!isArriving && {
-        OR: [{ firstDay: { gt: today } }, { stays: { some: { toDay: null } } }],
+        OR: [{ firstDay: { gt: today } }, { stays: { toDay: { isNull: true } } }],
       }),
-      approvedAt: { not: null },
-      id: { in: personIds },
-      leftOn: null,
+      approvedAt: { isNotNull: true },
+      id: { in: [...personIds] },
+      leftOn: { isNull: true },
     },
   });
 }
@@ -115,7 +123,10 @@ async function mayGive(
 }
 
 async function moveWork(db: SystemDb, { id, ...data }: MovedWork): Promise<void> {
-  await db.teamsWork.updateMany({ data, where: { doneOn: null, id } });
+  await db
+    .update(tables.teamsWorks)
+    .set(data)
+    .where(matching.teamsWorks({ doneOn: { isNull: true }, id }));
 }
 
 async function planPeople(
@@ -151,12 +162,12 @@ async function planPeople(
     people.flatMap(({ works }) => works.map(({ assignment }) => assignment)),
   );
 
-  const proofs = await db.teamsProof.findMany({
+  const proofs = await db.query.teamsProofs.findMany({
     where: {
-      correctedBy: { none: {} },
+      correctedBy: false,
       personId: { in: people.map(({ id }) => id) },
-      trainingId: { not: null },
-      workId: null,
+      trainingId: { isNotNull: true },
+      workId: { isNull: true },
     },
   });
 
@@ -231,9 +242,11 @@ export async function giveMissing(
 
   const db = systemDb(tx, organizationId);
 
-  const { closedAt, languages, timeZone, workingHours } = await db.teamsCompany.findFirstOrThrow({
-    select: { closedAt: true, languages: true, timeZone: true, workingHours: true },
-  });
+  const { closedAt, languages, timeZone, workingHours } = foundRow(
+    await db.query.teamsCompanies.findFirst({
+      columns: { closedAt: true, languages: true, timeZone: true, workingHours: true },
+    }),
+  );
 
   const { people, plans } = await planPeople(db, {
     now,
@@ -244,9 +257,15 @@ export async function giveMissing(
     workingHours,
   });
 
-  await db.teamsWork.deleteMany({
-    where: { doneOn: null, id: { in: plans.flatMap(({ drop }) => drop) }, startedOn: null },
-  });
+  await db
+    .delete(tables.teamsWorks)
+    .where(
+      matching.teamsWorks({
+        doneOn: { isNull: true },
+        id: { in: plans.flatMap(({ drop }) => drop) },
+        startedOn: { isNull: true },
+      }),
+    );
 
   await Promise.all(plans.flatMap(({ move }) => move.map((work) => moveWork(db, work))));
 
@@ -267,9 +286,11 @@ export async function findWhatWaits(
 ): Promise<Pick<TeamsWork, "dueOn" | "kind" | "situationId" | "trainingId">[]> {
   const db = systemDb(tx, organizationId);
 
-  const { closedAt, timeZone, workingHours } = await db.teamsCompany.findFirstOrThrow({
-    select: { closedAt: true, timeZone: true, workingHours: true },
-  });
+  const { closedAt, timeZone, workingHours } = foundRow(
+    await db.query.teamsCompanies.findFirst({
+      columns: { closedAt: true, timeZone: true, workingHours: true },
+    }),
+  );
 
   if (!(await mayGive(tx, { closedAt, now, organizationId }))) {
     return [];
@@ -292,8 +313,8 @@ export async function findWhatWaits(
 }
 
 export async function findReachedPeople(db: SystemDb, assignmentId: string): Promise<string[]> {
-  const assignment = await db.teamsAssignment.findFirst({
-    include: { targets: true },
+  const assignment = await db.query.teamsAssignments.findFirst({
+    with: { targets: true },
     where: { id: assignmentId },
   });
 
@@ -304,17 +325,17 @@ export async function findReachedPeople(db: SystemDb, assignmentId: string): Pro
   const groupIds = assignment.targets.flatMap(({ groupId }) => groupId ?? []);
   const targets = assignment.targets.flatMap(({ personId }) => personId ?? []);
 
-  const people = await db.teamsPerson.findMany({
+  const people = await db.query.teamsPeople.findMany({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
     where: {
-      leftOn: null,
-      stays: { some: { toDay: null } },
+      leftOn: { isNull: true },
+      stays: { toDay: { isNull: true } },
       ...(!assignment.forEveryone && {
         OR: [
-          { id: { in: targets } },
-          { groups: { some: { groupId: { in: groupIds } } } },
-          { works: { some: { assignmentId, doneOn: null } } },
+          { id: { in: [...targets] } },
+          { groups: { groupId: { in: [...groupIds] } } },
+          { works: { assignmentId, doneOn: { isNull: true } } },
         ],
       }),
     },

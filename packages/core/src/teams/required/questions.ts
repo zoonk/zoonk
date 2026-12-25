@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -31,10 +31,10 @@ export const askAboutTraining = defineOwnChange({
   }),
   name: "askAboutTraining",
   output: z.object({ answerBy: z.iso.date(), id: uuidSchema() }),
-  run: async ({ actor, db, now, tx }, { noteId, showsName, toId, trainingId, words }) => {
+  run: async ({ actor, db: client, now, tx }, { noteId, showsName, toId, trainingId, words }) => {
     const [company, training] = await Promise.all([
-      db.teamsCompany.findFirst(),
-      db.teamsTraining.findFirst({ where: { id: trainingId } }),
+      client.query.teamsCompanies.findFirst(),
+      client.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
     ]);
 
     const isTheirs = training?.answererId === toId || training?.otherAnswererId === toId;
@@ -49,10 +49,13 @@ export const askAboutTraining = defineOwnChange({
 
     const answerBy = addDays(getCompanyDay(company, now), DAYS_TO_ANSWER);
 
-    const { count } = await db.teamsNote.createMany({
-      data: [{ answerBy, id: noteId, kind: "question", showsName, toId, trainingId, words }],
-      skipDuplicates: true,
-    });
+    const count =
+      (
+        await client
+          .insert(tables.teamsNotes)
+          .values([{ answerBy, id: noteId, kind: "question", showsName, toId, trainingId, words }])
+          .onConflictDoNothing()
+      ).rowCount ?? 0;
 
     if (count > 0) {
       await oweMessage(tx, { about: noteId, kind: "question", personId: toId });
@@ -77,7 +80,7 @@ export const seeQuestionsToMe = defineOwnRead({
   name: "seeQuestionsToMe",
   output: z.object({ questions: z.array(questionSchema) }),
   run: async ({ actor }) => {
-    const notes = await systemDb(prisma, actor.organizationId).teamsNote.findMany({
+    const notes = await systemDb(db, actor.organizationId).teamsNote.findMany({
       include: { from: { select: { name: true } }, training: { select: { title: true } } },
       orderBy: [{ answeredAt: { nulls: "first", sort: "desc" } }, { createdAt: "asc" }],
       where: { kind: "question", toId: actor.personId, trainingId: { not: null } },
@@ -101,12 +104,20 @@ export const answerQuestionToMe = defineOwnChange({
   name: "answerQuestionToMe",
   output: z.object({ id: uuidSchema() }),
   run: async ({ actor, now, tx }, { answer, questionId }) => {
-    const db = systemDb(tx, actor.organizationId);
+    const client = systemDb(tx, actor.organizationId);
 
-    const [note] = await db.teamsNote.updateManyAndReturn({
-      data: { answer, answeredAt: now },
-      where: { answeredAt: null, id: questionId, kind: "question", toId: actor.personId },
-    });
+    const [note] = await client
+      .update(tables.teamsNotes)
+      .set({ answer, answeredAt: now })
+      .where(
+        matching.teamsNotes({
+          answeredAt: { isNull: true },
+          id: questionId,
+          kind: "question",
+          toId: actor.personId,
+        }),
+      )
+      .returning();
 
     if (!note) {
       return notThere();

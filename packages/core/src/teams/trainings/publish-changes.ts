@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { eq, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -39,19 +39,25 @@ async function tellWhoTookIt(
 ): Promise<void> {
   const { organizationId, personId, userId } = actor;
 
-  await db.teamsTraining.updateMany({ data: { version }, where: { id: trainingId } });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ version })
+    .where(eq(tables.teamsTrainings.id, trainingId));
 
-  const { id: assignmentId } = await db.teamsAssignment.create({
-    data: {
-      forEveryone: true,
-      givenById: personId,
-      kind: "news",
-      newsVersion: version,
-      trainingId,
-      whoeverJoins: false,
-      words,
-    },
-  });
+  const { id: assignmentId } = foundRow(
+    await db
+      .insert(tables.teamsAssignments)
+      .values({
+        forEveryone: true,
+        givenById: personId,
+        kind: "news",
+        newsVersion: version,
+        trainingId,
+        whoeverJoins: false,
+        words,
+      })
+      .returning(),
+  );
 
   await giveOut(tx, { assignmentId, now, organizationId, userId });
 }
@@ -90,7 +96,9 @@ export const publishCourseChanges = defineTeamsChange({
       return refuse("unchecked");
     }
 
-    if ((await db.teamsPoint.count({ where: { state: "open", trainingId } })) > 0) {
+    if (
+      (await db.$count(tables.teamsPoints, matching.teamsPoints({ state: "open", trainingId }))) > 0
+    ) {
       return refuse("openPoints");
     }
 
@@ -105,14 +113,14 @@ export const publishCourseChanges = defineTeamsChange({
 
     await markBehind(tx, { at: now, lessonIds: published, organizationId, trainingId });
 
-    await db.teamsPoint.deleteMany({
-      where: { lessonId: { in: published }, trainingId, words: "" },
-    });
+    await db
+      .delete(tables.teamsPoints)
+      .where(matching.teamsPoints({ lessonId: { in: [...published] }, trainingId, words: "" }));
 
-    await db.teamsPoint.updateMany({
-      data: { earlierWords: null },
-      where: { lessonId: { in: published }, trainingId },
-    });
+    await db
+      .update(tables.teamsPoints)
+      .set({ earlierWords: null })
+      .where(matching.teamsPoints({ lessonId: { in: [...published] }, trainingId }));
 
     if (news !== null) {
       await tellWhoTookIt(
@@ -143,14 +151,16 @@ export const dropCourseChanges = defineTeamsChange({
     await dropWaitingLessons(tx, { lessonIds, organizationId });
 
     // They were seen to be taught, or taken out, by a version that's gone.
-    await db.teamsPoint.updateMany({
-      data: { settledById: null, state: "open", why: null },
-      where: {
-        OR: [{ settledById: null, state: "taught" }, { words: "" }],
-        lessonId: { in: lessonIds },
-        trainingId,
-      },
-    });
+    await db
+      .update(tables.teamsPoints)
+      .set({ settledById: null, state: "open", why: null })
+      .where(
+        matching.teamsPoints({
+          OR: [{ settledById: { isNull: true }, state: "taught" }, { words: "" }],
+          lessonId: { in: [...lessonIds] },
+          trainingId,
+        }),
+      );
 
     await changeBrief(tx, {
       change: ({ owed }) => ({ owed: { ...owed, check: now.toISOString() } }),

@@ -1,4 +1,4 @@
-import { type TeamsTraining } from "@zoonk/db";
+import { eq, matching, tables, type TeamsTraining } from "@zoonk/db";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -46,7 +46,7 @@ function toNewTraining(
 }
 
 async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void> {
-  const retired = await db.teamsTraining.findMany({
+  const retired = await db.query.teamsTrainings.findMany({
     where: { cardId: { in: cards.map(({ id }) => id) }, state: "retired" },
   });
 
@@ -56,10 +56,10 @@ async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void
 
       return (
         card &&
-        db.teamsTraining.updateMany({
-          data: { state: toState(card, training) },
-          where: { id: training.id },
-        })
+        db
+          .update(tables.teamsTrainings)
+          .set({ state: toState(card, training) })
+          .where(eq(tables.teamsTrainings.id, training.id))
       );
     }),
   );
@@ -102,7 +102,7 @@ export const setUpLaws = defineTeamsChange({
 
     await bringBack(db, known);
 
-    const trainings = await db.teamsTraining.findMany({
+    const trainings = await db.query.teamsTrainings.findMany({
       where: { cardId: { in: known.map(({ id }) => id) } },
     });
 
@@ -127,14 +127,15 @@ async function checkAnswerers(
 ): Promise<void> {
   const chosen = [...new Set(ids.filter((id) => typeof id === "string"))];
 
-  const here = await db.teamsPerson.count({
-    where: {
-      approvedAt: { not: null },
-      id: { in: chosen },
-      leftOn: null,
-      stays: { some: { toDay: null } },
-    },
-  });
+  const here = await db.$count(
+    tables.teamsPeople,
+    matching.teamsPeople({
+      approvedAt: { isNotNull: true },
+      id: { in: [...chosen] },
+      leftOn: { isNull: true },
+      stays: { toDay: { isNull: true } },
+    }),
+  );
 
   if (here < chosen.length) {
     notThere();
@@ -214,15 +215,15 @@ export const saveLawPart = defineTeamsChange({
       return refuse("stillNeeded");
     }
 
-    await db.teamsTraining.updateMany({
-      data: {
+    await db
+      .update(tables.teamsTrainings)
+      .set({
         ...people,
         companyFacts: parsed.data,
         policyHash,
         state: missing.length === 0 ? "ready" : "draft",
-      },
-      where: { id: trainingId },
-    });
+      })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     return {
       aboutId: trainingId,

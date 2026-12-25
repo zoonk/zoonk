@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { TEAMS_COMPANY_MODELS } from "@zoonk/db/teams-models";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -33,7 +33,7 @@ async function liveHerOwnLife(world: TeamsWorld) {
     userId,
   });
 
-  await prisma.learnerCondition.create({ data: { condition: "adhd", userId } });
+  await db.insert(tables.learnerConditions).values({ condition: "adhd", userId });
 }
 
 /**
@@ -61,7 +61,7 @@ async function learnAlone(world: TeamsWorld, nina: Nina): Promise<void> {
 
   const { holdId } = asked;
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     chargeHold(tx, { holdId, kind: "ai", micros: 900, occurredAt: DONE, sourceKey: targetId }),
   );
 
@@ -143,33 +143,36 @@ async function playCourse(world: TeamsWorld, nina: Nina): Promise<void> {
  */
 export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
   const isAwful = nina === "awful";
-  const { db } = world;
+  const { db: client } = world;
   const { userId } = world.people.nina;
 
   await playCourse(world, nina);
   await learnAlone(world, nina);
 
-  const run = await db.practiceRun.create({
-    data: {
-      channel: "chat",
-      endedAt: DONE,
-      ending: isAwful ? "theyLeft" : "personLeft",
-      mood: MOOD[nina],
-      page: { who: "Diane" },
-      userId,
-    },
-  });
+  const run = foundRow(
+    await client
+      .insert(tables.practiceRuns)
+      .values({
+        channel: "chat",
+        endedAt: DONE,
+        ending: isAwful ? "theyLeft" : "personLeft",
+        mood: MOOD[nina],
+        page: { who: "Diane" },
+        userId,
+      })
+      .returning(),
+  );
 
-  await db.practiceLine.create({
-    data: {
+  await client
+    .insert(tables.practiceLines)
+    .values({
       mood: MOOD[nina],
       position: 0,
       runId: run.id,
       side: "person",
       userId,
       words: isAwful ? "Read the policy, lady" : "When do you need it by?",
-    },
-  });
+    });
 
   if (isAwful) {
     await liveHerOwnLife(world);
@@ -197,7 +200,7 @@ export function withoutWhich(world: TeamsWorld, value: unknown): string {
 }
 
 export async function readCompany(world: TeamsWorld): Promise<Record<string, string[]>> {
-  const tables = await Promise.all(
+  const dataTables = await Promise.all(
     TEAMS_COMPANY_MODELS.map(async (model) => {
       const { findMany }: { findMany: () => Promise<object[]> } = world.db[toDelegateName(model)];
       const rows = await findMany();
@@ -205,5 +208,5 @@ export async function readCompany(world: TeamsWorld): Promise<Record<string, str
     }),
   );
 
-  return Object.fromEntries(tables);
+  return Object.fromEntries(dataTables);
 }

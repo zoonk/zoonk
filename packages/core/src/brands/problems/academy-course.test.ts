@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -15,7 +15,7 @@ import {
   mockVisitor,
 } from "./_test-utils/company-requests";
 import { getAnswerRoom } from "./answer-chapter";
-import { claimAnswer, ensureAnswerCourse, planAnswerChapter } from "./answer-course";
+import { ensureAnswerCourse } from "./answer-course";
 import { findAnsweringCompany } from "./company-pages";
 import { findGoalAnswer } from "./find-answer";
 import { saveAcademyLessons } from "./save-academy-lessons";
@@ -23,6 +23,7 @@ import { startAcademyCourse } from "./start-academy-course";
 import { startBrandPlan } from "./start-brand-plan";
 import { startBrandRequest } from "./start-brand-request";
 import { writeAnswer } from "./write-answer";
+import { claimAnswer, planAnswerChapter } from "./write-answer-course";
 
 type Company = Awaited<ReturnType<typeof academyCompany>>;
 
@@ -48,7 +49,7 @@ async function startedGoal(company: Parameters<typeof start>[0]) {
     throw new Error(`The course didn't start: ${result.status}`);
   }
 
-  return prisma.goal.findUniqueOrThrow({ where: { id: result.goal.id } });
+  return db.query.goals.findFirst({ where: { id: result.goal.id } }).then(foundRow);
 }
 
 describe(startAcademyCourse, () => {
@@ -56,7 +57,12 @@ describe(startAcademyCourse, () => {
     const company = await academyCompany();
     const { answer, organizationId, owner } = company;
     const { id } = answer.course;
-    await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id } });
+
+    await db
+      .update(tables.courses)
+      .set({ outlineStatus: "completed" })
+      .where(eq(tables.courses.id, id));
+
     await signInAs(owner);
 
     await publishBrandChanges({
@@ -68,7 +74,7 @@ describe(startAcademyCourse, () => {
     const goal = await startedGoal({ ...company, course: answer.course });
 
     expect(goal.primaryCourseId).toBe(id);
-    await expect(prisma.chapter.count({ where: { homeCourseId: id } })).resolves.toBe(1);
+    await expect(db.$count(tables.chapters, eq(tables.chapters.homeCourseId, id))).resolves.toBe(1);
   });
 
   it("gives two people who start at once one course with one chapter", async () => {
@@ -84,31 +90,46 @@ describe(startAcademyCourse, () => {
 
     await visit(company);
     const other = await startedGoal(company);
-    const chapters = await prisma.chapter.findMany({ where: { homeCourseId: company.course.id } });
+
+    const chapters = await db.query.chapters.findMany({
+      where: { homeCourseId: company.course.id },
+    });
 
     expect(chapters).toHaveLength(1);
     expect(other.primaryCourseId).toBe(company.course.id);
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(1);
   });
 
   it.each([
     [
       "hid",
       ({ course }: Company) =>
-        prisma.academyCourse.update({
-          data: { hiddenAt: new Date() },
-          where: { courseId: course.id },
-        }),
+        db
+          .update(tables.academyCourses)
+          .set({ hiddenAt: new Date() })
+          .where(eq(tables.academyCourses.courseId, course.id))
+          .returning()
+          .then(foundRow),
     ],
     [
       "archived",
       ({ course }: Company) =>
-        prisma.course.update({ data: { archivedAt: new Date() }, where: { id: course.id } }),
+        db
+          .update(tables.courses)
+          .set({ archivedAt: new Date() })
+          .where(eq(tables.courses.id, course.id))
+          .returning()
+          .then(foundRow),
     ],
     [
       "took the product of",
       ({ product }: Company) =>
-        prisma.product.update({ data: { archivedAt: new Date() }, where: { id: product.id } }),
+        db
+          .update(tables.products)
+          .set({ archivedAt: new Date() })
+          .where(eq(tables.products.id, product.id))
+          .returning()
+          .then(foundRow),
     ],
   ])("opens a course the company %s only for whoever has it", async (_, leave) => {
     const company = await academyCompany();
@@ -155,7 +176,7 @@ describe(startAcademyCourse, () => {
     const saving = Promise.withResolvers<null>();
     const locked = Promise.withResolvers<null>();
 
-    const save = prisma.$transaction(async (transaction) => {
+    const save = db.transaction(async (transaction) => {
       await lockCourseHome({ homeId: company.organizationId, transaction });
       locked.resolve(null);
       await saving.promise;
@@ -202,8 +223,8 @@ describe(startAcademyCourse, () => {
 });
 
 function listLessons(chapterId: string) {
-  return prisma.chapterLesson
-    .findMany({ include: { lesson: true }, orderBy: { position: "asc" }, where: { chapterId } })
+  return db.query.chapterLessons
+    .findMany({ orderBy: { position: "asc" }, where: { chapterId }, with: { lesson: true } })
     .then((rows) => rows.map((row) => row.lesson));
 }
 
@@ -237,12 +258,12 @@ describe("the lessons of a course on a company's page", () => {
       target: toTarget(company),
     });
 
-    const chapter = await prisma.chapter.findUniqueOrThrow({ where: { id: first.chapterId } });
+    const chapter = foundRow(await db.query.chapters.findFirst({ where: { id: first.chapterId } }));
 
     expect(getAnswerRoom({ chapter, lessonCount: PROMISED.length })).toBe(0);
 
     await expect(
-      prisma.course.findUnique({ where: { id: company.course.id } }),
+      db.query.courses.findFirst({ where: { id: company.course.id } }),
     ).resolves.toMatchObject({ isPublished: false, outlineStatus: "completed", productId: null });
   });
 
@@ -279,13 +300,14 @@ describe("the lessons of a course on a company's page", () => {
 
     const other = await productFixture({ organizationId });
 
-    await prisma.brandProblem.update({
-      data: {
-        courseId: course.id,
-        products: { create: { line: "Helps.", position: 1, productId: other.id } },
-      },
-      where: { id: problem.id },
-    });
+    await db
+      .update(tables.brandProblems)
+      .set({ courseId: course.id })
+      .where(eq(tables.brandProblems.id, problem.id));
+
+    await db
+      .insert(tables.brandProblemProducts)
+      .values({ line: "Helps.", position: 1, problemId: problem.id, productId: other.id });
 
     await expect(findAnsweringCompany(course.id)).resolves.toMatchObject({
       productIds: [product.id],
@@ -299,7 +321,10 @@ async function solved() {
   const company = await academyCompany();
   const { brandSlug, course, problem } = company;
 
-  await prisma.brandProblem.update({ data: { courseId: course.id }, where: { id: problem.id } });
+  await db
+    .update(tables.brandProblems)
+    .set({ courseId: course.id })
+    .where(eq(tables.brandProblems.id, problem.id));
 
   await visit(company);
 
@@ -340,10 +365,10 @@ describe("a problem that a course on the page solves", () => {
     const { course, organizationId } = await solved();
     const { chapterId } = await answerInSteps({ id: course.id, kind: "academy" });
 
-    await prisma.lesson.updateMany({
-      data: { contentStatus: "completed" },
-      where: { homeChapterId: chapterId },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.homeChapterId, chapterId));
 
     const find = async () => {
       const { lessons } = await searchSite({ language: "en", organizationId, query: "worn chain" });
@@ -352,10 +377,10 @@ describe("a problem that a course on the page solves", () => {
 
     await expect(find()).resolves.toStrictEqual(["Hear a worn chain"]);
 
-    await prisma.academyCourse.update({
-      data: { hiddenAt: new Date() },
-      where: { courseId: course.id },
-    });
+    await db
+      .update(tables.academyCourses)
+      .set({ hiddenAt: new Date() })
+      .where(eq(tables.academyCourses.courseId, course.id));
 
     await expect(find()).resolves.toStrictEqual([]);
   });
@@ -363,33 +388,46 @@ describe("a problem that a course on the page solves", () => {
   it("gets an answer of its own once the company hides the course", async () => {
     const { course, requestId } = await solved();
 
-    await prisma.academyCourse.update({
-      data: { hiddenAt: new Date() },
-      where: { courseId: course.id },
-    });
+    await db
+      .update(tables.academyCourses)
+      .set({ hiddenAt: new Date() })
+      .where(eq(tables.academyCourses.courseId, course.id));
 
     await expect(startBrandPlan({ requestId })).resolves.toMatchObject({ status: "created" });
-    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.goals, eq(tables.goals.primaryCourseId, course.id)),
+    ).resolves.toBe(0);
   });
 
   it("never opens, by the box, a course the company wrote whole and hid", async () => {
     const { course, requestId } = await solved();
     await answerInSteps({ id: course.id, kind: "academy" });
 
-    await prisma.course.update({
-      data: { academyCourse: { update: { hiddenAt: new Date() } }, model: "company" },
-      where: { id: course.id },
-    });
+    await db
+      .update(tables.courses)
+      .set({ model: "company" })
+      .where(eq(tables.courses.id, course.id));
+
+    await db
+      .update(tables.academyCourses)
+      .set({ hiddenAt: new Date() })
+      .where(eq(tables.academyCourses.courseId, course.id));
 
     await startBrandPlan({ requestId });
 
-    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.goals, eq(tables.goals.primaryCourseId, course.id)),
+    ).resolves.toBe(0);
   });
 
   it("starts nothing once the company archives the course", async () => {
     const { course, requestId } = await solved();
 
-    await prisma.course.update({ data: { archivedAt: new Date() }, where: { id: course.id } });
+    await db
+      .update(tables.courses)
+      .set({ archivedAt: new Date() })
+      .where(eq(tables.courses.id, course.id));
 
     await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "nothingToPlan" });
   });

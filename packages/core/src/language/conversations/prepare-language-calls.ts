@@ -1,6 +1,6 @@
 import "server-only";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, matching, tables } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { hasUnitCalls } from "../../checkpoints/_utils/call-access";
@@ -23,10 +23,10 @@ export { writeUnitScenario } from "./_utils/conversation-scenario";
 type LearnerGoal = { goalId: string; userId: string };
 
 async function findNextUnitCall(goal: Goal): Promise<LanguageUnit | null> {
-  const next = await prisma.planItem.findFirst({
+  const next = await db.query.planItems.findFirst({
     orderBy: { position: "asc" },
     where: {
-      chapterId: { not: null },
+      chapterId: { isNotNull: true },
       kind: "checkpoint",
       plan: { goalId: goal.id },
       status: "todo",
@@ -39,7 +39,7 @@ async function findNextUnitCall(goal: Goal): Promise<LanguageUnit | null> {
 }
 
 async function listScenarioWritings({ goalId, userId }: LearnerGoal): Promise<CallWriting[]> {
-  const goal = await prisma.goal.findFirst({ where: { id: goalId, kind: "language", userId } });
+  const goal = await db.query.goals.findFirst({ where: { id: goalId, kind: "language", userId } });
   const targetLanguage = goal?.targetLanguage;
 
   if (!goal || !targetLanguage) {
@@ -120,8 +120,8 @@ export async function findNextCallWriting({
   conversationId: string;
   userId: string;
 }): Promise<CallWriting | null> {
-  const call = await prisma.languageConversation.findFirst({
-    select: { goalId: true, kind: true, scenario: true, sectionId: true, startedAt: true },
+  const call = await db.query.languageConversations.findFirst({
+    columns: { goalId: true, kind: true, scenario: true, sectionId: true, startedAt: true },
     where: { id: conversationId, status: "completed", userId },
   });
 
@@ -145,9 +145,9 @@ export async function writePersonalScenario({
   draftId,
   userId,
 }: Extract<CallWriting, { kind: "personal" }> & { attemptId: string }): Promise<boolean> {
-  const draft = await prisma.learnerCallScenario.findFirst({
-    include: { goal: true },
+  const draft = await db.query.learnerCallScenarios.findFirst({
     where: { goal: { kind: "language", userId }, id: draftId, userId },
+    with: { goal: true },
   });
 
   if (!draft || !draft.goal.targetLanguage || !isCefrLevel(draft.level)) {
@@ -160,12 +160,12 @@ export async function writePersonalScenario({
 
   // The POST paid for the first run, including its step retries. A new run after a failure pays again.
   if (!draft.runId) {
-    const claimed = await prisma.learnerCallScenario.updateMany({
-      data: { runId: attemptId },
-      where: { id: draftId, runId: null, userId },
-    });
+    const claimed = await db
+      .update(tables.learnerCallScenarios)
+      .set({ runId: attemptId })
+      .where(matching.learnerCallScenarios({ id: draftId, runId: { isNull: true }, userId }));
 
-    if (claimed.count === 0) {
+    if ((claimed.rowCount ?? 0) === 0) {
       return false;
     }
   } else if (draft.runId !== attemptId) {
@@ -191,10 +191,10 @@ export async function writePersonalScenario({
     targetRegion: draft.targetRegion,
   });
 
-  await prisma.learnerCallScenario.updateMany({
-    data: { ...toProvenanceData(provenance), content: data },
-    where: { generatedAt: null, id: draftId, userId },
-  });
+  await db
+    .update(tables.learnerCallScenarios)
+    .set({ ...toProvenanceData(provenance), content: data })
+    .where(matching.learnerCallScenarios({ generatedAt: { isNull: true }, id: draftId, userId }));
 
   return true;
 }

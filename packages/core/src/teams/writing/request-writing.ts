@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";
@@ -46,15 +46,16 @@ async function areTheirs(
 ): Promise<boolean> {
   const lessonIds = [...new Set(lessons)];
 
-  const found = await tx.lesson.count({
-    where: {
-      id: { in: lessonIds },
-      ownerId: null,
+  const found = await tx.$count(
+    tables.lessons,
+    matching.lessons({
+      id: { in: [...lessonIds] },
+      ownerId: { isNull: true },
       ...(freeCourseId
         ? { homeChapter: { homeCourseId: freeCourseId }, organizationId: payer.organizationId }
-        : { OR: [{ organizationId: payer.organizationId }, { organizationId: null }] }),
-    },
-  });
+        : { OR: [{ organizationId: payer.organizationId }, { organizationId: { isNull: true } }] }),
+    }),
+  );
 
   return found === lessonIds.length;
 }
@@ -163,18 +164,18 @@ async function isOwnCourse(
   tx: TransactionClient,
   { courseId, isNamed, payer }: { courseId: string; isNamed?: false; payer: WritingPayer },
 ): Promise<boolean> {
-  const count = await tx.course.count({
-    where: {
-      archivedAt: null,
+  const count = await tx.$count(
+    tables.courses,
+    matching.courses({
+      archivedAt: { isNull: true },
       id: courseId,
       organizationId: payer.organizationId,
-      userId: null,
-      // One that has its lessons is never named again.
+      userId: { isNull: true },
       ...(isNamed === false && {
-        OR: [{ outlineStatus: null }, { outlineStatus: { not: "completed" } }],
+        OR: [{ outlineStatus: { isNull: true } }, { outlineStatus: { ne: "completed" } }],
       }),
-    },
-  });
+    }),
+  );
 
   return count > 0;
 }

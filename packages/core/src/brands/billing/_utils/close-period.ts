@@ -1,5 +1,13 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandPeriod,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+  type TransactionClient,
+} from "@zoonk/db";
 import { chargePeople } from "../../../teams/money/_utils/charge-people";
 import { getHeldLeft } from "../holds";
 import { lockBill } from "./lock-bill";
@@ -14,10 +22,13 @@ export async function closePeriod(tx: TransactionClient, period: BrandPeriod): P
   await lockBill(tx, period.organizationId);
   const now = new Date();
 
-  const { count } = await tx.brandPeriod.updateMany({
-    data: { closedAt: now, reservedMicros: 0 },
-    where: { closedAt: null, id: period.id },
-  });
+  const count =
+    (
+      await tx
+        .update(tables.brandPeriods)
+        .set({ closedAt: now, reservedMicros: 0 })
+        .where(matching.brandPeriods({ closedAt: { isNull: true }, id: period.id }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return;
@@ -26,17 +37,21 @@ export async function closePeriod(tx: TransactionClient, period: BrandPeriod): P
   await chargePeople(tx, period);
   const next = await findNextPeriod(tx, { now, period });
 
-  const running = await tx.brandHold.updateManyAndReturn({
-    data: next ? { periodId: next.id } : { settledAt: now },
-    where: { periodId: period.id, settledAt: null },
-  });
+  const running = await tx
+    .update(tables.brandHolds)
+    .set(next ? { periodId: next.id } : { settledAt: now })
+    .where(matching.brandHolds({ periodId: period.id, settledAt: { isNull: true } }))
+    .returning();
 
   if (next) {
-    await tx.brandPeriod.update({
-      data: {
-        reservedMicros: { increment: running.reduce((sum, hold) => sum + getHeldLeft(hold), 0) },
-      },
-      where: { id: next.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.brandPeriods)
+        .set({
+          reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${running.reduce((sum, hold) => sum + getHeldLeft(hold), 0)}`,
+        })
+        .where(eq(tables.brandPeriods.id, next.id))
+        .returning({ id: tables.brandPeriods.id }),
+    );
   }
 }

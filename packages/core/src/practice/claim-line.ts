@@ -1,4 +1,5 @@
 import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { eq, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
@@ -83,7 +84,10 @@ export const claimPracticeLine = defineOwnChange({
         return refuse(COMING);
       }
 
-      await db.practiceLine.updateMany({ data: { createdAt: now }, where: { id: same.id } });
+      await db
+        .update(tables.practiceLines)
+        .set({ createdAt: now })
+        .where(eq(tables.practiceLines.id, same.id));
       return { claimedAt: now, danger: null, needsMarks: true };
     }
 
@@ -108,10 +112,13 @@ export const claimPracticeLine = defineOwnChange({
       return { claimedAt: now, danger, needsMarks: false };
     }
 
-    await db.practiceLine.deleteMany({ where: { id: { in: gone.map(({ id }) => id) } } });
+    await db
+      .delete(tables.practiceLines)
+      .where(matching.practiceLines({ id: { in: gone.map(({ id }) => id) } }));
 
-    await db.practiceLine.create({
-      data: {
+    await db
+      .insert(tables.practiceLines)
+      .values({
         createdAt: now,
         mood: run.mood,
         position: (last?.position ?? -1) + 1,
@@ -119,8 +126,7 @@ export const claimPracticeLine = defineOwnChange({
         runId,
         side: "person",
         words,
-      },
-    });
+      });
 
     return { claimedAt: now, danger: null, needsMarks: true };
   },
@@ -135,10 +141,10 @@ export const releasePracticeLine = defineOwnChange({
     await lockRun(db, runId);
 
     // One that somebody else took over since has another time, and stays theirs.
-    await db.practiceLine.updateMany({
-      data: { createdAt: new Date(claimedAt.getTime() - LOST_MS) },
-      where: { createdAt: claimedAt, requestId, runId },
-    });
+    await db
+      .update(tables.practiceLines)
+      .set({ createdAt: new Date(claimedAt.getTime() - LOST_MS) })
+      .where(matching.practiceLines({ createdAt: { eq: claimedAt }, requestId, runId }));
 
     return { runId };
   },

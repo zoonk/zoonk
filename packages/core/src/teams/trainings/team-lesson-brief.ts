@@ -1,5 +1,5 @@
 import "server-only";
-import { type Lesson, prisma } from "@zoonk/db";
+import { asc, db, type Lesson } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { findLanguagePair } from "../languages/language-pair";
 import { readWaitedLessonId } from "../writing/waiting-lessons";
@@ -22,7 +22,7 @@ function toList(rules: readonly (string | null)[]): string[] {
 }
 
 async function listRules({ id, organizationId }: { id: string; organizationId: string }) {
-  const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
+  const points = await systemDb(db, organizationId).teamsPoint.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     where: { OR: [{ state: { in: ["open", "taught"] } }, { words: "" }], lessonId: id },
   });
@@ -43,12 +43,12 @@ async function readFirstLanguage({
   id: string;
   organizationId: string;
 }): Promise<{ lost: string[]; text: string } | null> {
-  const db = systemDb(prisma, organizationId);
-  const edition = await db.teamsEdition.findFirst({ where: { courseId } });
+  const client = systemDb(db, organizationId);
+  const edition = await client.query.teamsEditions.findFirst({ where: { courseId } });
   const trainingId = edition?.trainingId;
 
   const pair = trainingId
-    ? await findLanguagePair(prisma, { courseId, organizationId, trainingId })
+    ? await findLanguagePair(db, { courseId, organizationId, trainingId })
     : null;
 
   const place = pair?.other.lessons.findIndex((lesson) => lesson.id === id) ?? -1;
@@ -59,9 +59,9 @@ async function readFirstLanguage({
   }
 
   const [[text], lost] = await Promise.all([
-    readLessonTexts(prisma, [twin.id]),
-    db.teamsPoint.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    readLessonTexts(db, [twin.id]),
+    client.query.teamsPoints.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { key: { in: pair.untold[id] ?? [] }, trainingId },
     }),
   ]);

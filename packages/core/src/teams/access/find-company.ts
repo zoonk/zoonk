@@ -3,7 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 
 export async function findCompanyId(
-  db: Pick<TransactionClient, "teamsCompany">,
+  db: TransactionClient,
   company: string,
 ): Promise<string | null> {
   const address = company.toLowerCase();
@@ -12,8 +12,8 @@ export async function findCompanyId(
     return address;
   }
 
-  const found = await db.teamsCompany.findUnique({
-    select: { organizationId: true },
+  const found = await db.query.teamsCompanies.findFirst({
+    columns: { organizationId: true },
     where: { address },
   });
 

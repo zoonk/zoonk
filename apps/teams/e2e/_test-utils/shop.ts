@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { expect } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { courseOf } from "../../../../packages/core/src/teams/_test-utils/course-of";
-import { prisma } from "../../../../packages/db/src/index";
+import { db } from "../../../../packages/db/src/index";
 import { organizationFixture } from "../../../../packages/testing/src/fixtures/orgs";
 import { playableLessonFixture } from "../../../../packages/testing/src/fixtures/playable-lessons";
 import { signInNewPerson } from "../account";
@@ -68,23 +69,29 @@ export async function openShop({
     signInNewPerson({ baseURL, context: worker, name: names.worker }),
   ]);
 
-  await prisma.teamsCompany.create({
-    data: {
+  await db
+    .insert(tables.teamsCompanies)
+    .values({
       address: company,
       country: "US",
       languages: ["en"],
       organizationId,
       region: "NY",
       timeZone: "UTC",
-    },
-  });
+    });
 
   const [team, users, training, lessons] = await Promise.all([
-    prisma.teamsGroup.create({ data: { name: group, organizationId } }),
-    prisma.user.findMany({ where: { email: { in: emails } } }),
-    prisma.teamsTraining.create({
-      data: { organizationId, state: "ready", title: "Safe lifting" },
-    }),
+    db
+      .insert(tables.teamsGroups)
+      .values({ name: group, organizationId })
+      .returning()
+      .then(foundRow),
+    db.query.users.findMany({ where: { email: { in: [...emails] } } }),
+    db
+      .insert(tables.teamsTrainings)
+      .values({ organizationId, state: "ready", title: "Safe lifting" })
+      .returning()
+      .then(foundRow),
     Promise.all([HEAVY, TURNING].map((lesson) => writeLesson(organizationId, lesson))),
     startPaying(company),
   ]);
@@ -94,31 +101,40 @@ export async function openShop({
     { organizationId },
   );
 
-  await prisma.teamsEdition.create({
-    data: { courseId, language: "en", organizationId, readyAt: joined, trainingId: training.id },
-  });
+  await db
+    .insert(tables.teamsEditions)
+    .values({ courseId, language: "en", organizationId, readyAt: joined, trainingId: training.id });
 
   await Promise.all(
     [names.lead, names.worker].map(async (name, index) => {
       const email = emails[index] ?? "";
 
-      const { id: personId } = await prisma.teamsPerson.create({
-        data: {
-          approvedAt: joined,
-          email,
-          firstDay: joined,
-          id: randomUUID(),
-          name,
+      const { id: personId } = foundRow(
+        await db
+          .insert(tables.teamsPeople)
+          .values({
+            approvedAt: joined,
+            email,
+            firstDay: joined,
+            id: randomUUID(),
+            name,
+            organizationId,
+            userId: users.find((user) => user.email === email)?.id,
+          })
+          .returning(),
+      );
+
+      await db.insert(tables.teamsStays).values({ fromDay: joined, organizationId, personId });
+
+      await db
+        .insert(tables.teamsGroupPeople)
+        .values({
+          groupId: team.id,
+          joinedOn: joined,
+          leads: index === 0,
           organizationId,
-          userId: users.find((user) => user.email === email)?.id,
-        },
-      });
-
-      await prisma.teamsStay.create({ data: { fromDay: joined, organizationId, personId } });
-
-      await prisma.teamsGroupPerson.create({
-        data: { groupId: team.id, joinedOn: joined, leads: index === 0, organizationId, personId },
-      });
+          personId,
+        });
     }),
   );
 
@@ -139,10 +155,13 @@ export async function giveCourse(
 }
 
 export async function moveAnswersBack(name: string): Promise<number> {
-  const { count } = await prisma.teamsOwnAnswer.updateMany({
-    data: { createdAt: new Date(Date.now() - 2 * MS_PER_DAY) },
-    where: { user: { name } },
-  });
+  const count =
+    (
+      await db
+        .update(tables.teamsOwnAnswers)
+        .set({ createdAt: new Date(Date.now() - 2 * MS_PER_DAY) })
+        .where(matching.teamsOwnAnswers({ user: { name } }))
+    ).rowCount ?? 0;
 
   return count;
 }

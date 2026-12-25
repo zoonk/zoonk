@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { desc, eq, tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
@@ -38,13 +38,13 @@ async function findInvite(
 ): Promise<Invite | null> {
   const db = systemDb(tx, actor.organizationId);
 
-  const waiting = await db.practiceRun.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  const waiting = await db.query.practiceRuns.findMany({
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: {
       channel: "colleague",
       createdAt: { gt: new Date(now.getTime() - CODE_MS) },
-      endedAt: null,
-      userId: { not: actor.userId },
+      endedAt: { isNull: true },
+      userId: { ne: actor.userId },
     },
   });
 
@@ -52,7 +52,9 @@ async function findInvite(
   const page = runPageSchema.safeParse(run?.page).data;
 
   const by = run
-    ? await db.teamsPerson.findFirst({ where: { leftOn: null, userId: run.userId } })
+    ? await db.query.teamsPeople.findFirst({
+        where: { leftOn: { isNull: true }, userId: run.userId },
+      })
     : null;
 
   return run && page?.side && by
@@ -150,8 +152,8 @@ export const joinColleague = defineOwnChange({
     const { by, page, result, runId: theirs, side, situationId } = invite;
 
     if (result.partner) {
-      const mine = await db.practiceRun.findFirst({
-        where: { endedAt: null, id: result.partner.runId },
+      const mine = await db.query.practiceRuns.findFirst({
+        where: { endedAt: { isNull: true }, id: result.partner.runId },
       });
 
       return mine ? { runId: mine.id } : refuse("taken");
@@ -170,10 +172,10 @@ export const joinColleague = defineOwnChange({
       tx,
     });
 
-    await db.practiceRun.updateMany({
-      data: { result: runResultSchema.parse({ partner: { name: by, runId: theirs } }) },
-      where: { id: runId },
-    });
+    await db
+      .update(tables.practiceRuns)
+      .set({ result: runResultSchema.parse({ partner: { name: by, runId: theirs } }) })
+      .where(eq(tables.practiceRuns.id, runId));
 
     await system.practiceRun.updateMany({
       data: { result: { ...result, partner: { name: actor.name, runId } } },

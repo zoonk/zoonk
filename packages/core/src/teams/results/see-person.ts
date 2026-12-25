@@ -77,9 +77,9 @@ export const seePerson = defineTeamsRead({
   reach: "people",
   run: async ({ db, now }, { personId }) => {
     const [person, works, shown, proofs, { today }] = await Promise.all([
-      db.teamsPerson.findFirst({
-        include: { groups: { include: { group: { select: { id: true, name: true } } } } },
-        where: { id: personId, leftOn: null },
+      db.query.teamsPeople.findFirst({
+        with: { groups: { with: { group: { columns: { id: true, name: true } } } } },
+        where: { id: personId, leftOn: { isNull: true } },
       }),
       db.teamsWork.findMany({
         include: {
@@ -98,14 +98,14 @@ export const seePerson = defineTeamsRead({
         orderBy: [{ doneOn: { nulls: "first", sort: "desc" } }, { dueOn: "asc" }, { id: "asc" }],
         where: { personId },
       }),
-      db.teamsShownPractice.findMany({
-        include: { situation: { select: { title: true } } },
-        orderBy: [{ createdAt: "desc" }],
+      db.query.teamsShownPractices.findMany({
+        with: { situation: { columns: { title: true } } },
+        orderBy: { createdAt: "desc" },
         where: { personId, until: { gt: now } },
       }),
-      db.teamsProof.findMany({
-        orderBy: [{ doneOn: "desc" }],
-        where: { correctedBy: { none: {} }, personId, source: { in: ["elsewhere", "inPerson"] } },
+      db.query.teamsProofs.findMany({
+        orderBy: { doneOn: "desc" },
+        where: { correctedBy: false, personId, source: { in: ["elsewhere", "inPerson"] } },
       }),
       readToday(db, now),
     ]);
@@ -161,7 +161,9 @@ export const openPerson = defineTeamsChange({
   output: z.object({ personId: uuidSchema() }),
   reach: "people",
   run: async ({ db }, { personId }) => {
-    const person = await db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } });
+    const person = await db.query.teamsPeople.findFirst({
+      where: { id: personId, leftOn: { isNull: true } },
+    });
 
     return person
       ? { aboutId: personId, after: null, before: null, output: { personId } }

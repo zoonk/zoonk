@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type StudySessionBlock, type TransactionClient, db, foundRow } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -137,12 +137,11 @@ export async function startWriting({
   const userId = actor.user.id;
 
   const { data: started, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    db.transaction(async (tx) => {
       await markLearnerChanged(tx, { userId });
       await lockUsageForViewer({ transaction: tx, userId });
 
-      const block = await tx.studySessionBlock.findFirst({
-        include: { session: { select: { goalId: true } } },
+      const block = await tx.query.studySessionBlocks.findFirst({
         where: {
           id: blockId,
           kind: "produce",
@@ -151,6 +150,7 @@ export async function startWriting({
             ...(actor.site && { goal: { organizationId: actor.site.organizationId } }),
           },
         },
+        with: { session: { columns: { goalId: true } } },
       });
 
       if (!block || !block.session.goalId) {
@@ -177,10 +177,12 @@ export async function startWriting({
         };
       }
 
-      const storedGoal = await tx.goal.findUniqueOrThrow({
-        include: { examBlueprint: true },
-        where: { id: block.session.goalId },
-      });
+      const storedGoal = foundRow(
+        await tx.query.goals.findFirst({
+          where: { id: block.session.goalId },
+          with: { examBlueprint: true },
+        }),
+      );
 
       const goal = await toLearnerExamGoal(storedGoal, tx);
 

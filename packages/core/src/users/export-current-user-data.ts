@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, foundRow } from "@zoonk/db";
 import { normalizeEmailAddress } from "@zoonk/utils/string";
 import { readLearningProfile } from "../learner/facts/learning-profile";
 import { readRecentCountries } from "../learner/facts/recent-countries";
@@ -8,6 +8,8 @@ import { loadMemoryExport } from "../memory/_utils/memory-export";
 import { findLearningProfileView } from "../profile/_utils/learning-profile-view";
 import { readCompanyCopies } from "../teams/data/copy-for-person";
 import {
+  byAnswer,
+  byCreation,
   loadBuddyExport,
   loadLanguageExport,
   loadStartExport,
@@ -16,33 +18,28 @@ import {
 } from "./_utils/account-export-sections";
 import { getSession } from "./get-session";
 
-const byCreation = [{ createdAt: "asc" as const }, { id: "asc" as const }];
-const byAnswer = [{ answeredAt: "asc" as const }, { id: "asc" as const }];
-
 function loadGoals(userId: string) {
-  return prisma.goal.findMany({
-    include: {
-      plan: {
-        include: { changes: { orderBy: byCreation }, items: { orderBy: { position: "asc" } } },
-      },
-    },
+  return db.query.goals.findMany({
     orderBy: byCreation,
     where: { userId },
+    with: {
+      plan: { with: { changes: { orderBy: byCreation }, items: { orderBy: { position: "asc" } } } },
+    },
   });
 }
 
 /** Brain Power is stored as a big integer, which JSON can't hold; a learner's total fits a number. */
 async function loadProgressTotals(userId: string) {
-  const totals = await prisma.userProgress.findUnique({ where: { userId } });
+  const totals = await db.query.userProgress.findFirst({ where: { userId } });
   return totals ? { ...totals, totalBrainPower: Number(totals.totalBrainPower) } : null;
 }
 
 function loadProgress(userId: string) {
   return Promise.all([
     loadProgressTotals(userId),
-    prisma.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId } }),
-    prisma.learningEvent.findMany({
-      orderBy: [{ startedAt: "asc" }, { id: "asc" }],
+    db.query.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId } }),
+    db.query.learningEvents.findMany({
+      orderBy: (row) => [asc(row.startedAt), asc(row.id)],
       where: { userId },
     }),
   ]);
@@ -50,12 +47,12 @@ function loadProgress(userId: string) {
 
 function loadLearnerModel(userId: string) {
   return Promise.all([
-    prisma.learnerSkill.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.learnerSkills.findMany({ orderBy: byCreation, where: { userId } }),
     // oxlint-disable-next-line zoonk/visible-mistakes -- The export holds everything kept about the learner, a mock's misses included.
-    prisma.mistake.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.mistakePracticeRound.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.milestone.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
-    prisma.certificate.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.mistakes.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.mistakePracticeRounds.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.milestones.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
+    db.query.certificates.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 }
 
@@ -90,17 +87,19 @@ export async function exportCurrentUserData() {
     sayings,
     companies,
   ] = await Promise.all([
-    prisma.user.findUniqueOrThrow({
-      select: {
-        createdAt: true,
-        email: true,
-        emailVerified: true,
-        image: true,
-        name: true,
-        username: true,
-      },
-      where: { id: userId },
-    }),
+    db.query.users
+      .findFirst({
+        columns: {
+          createdAt: true,
+          email: true,
+          emailVerified: true,
+          image: true,
+          name: true,
+          username: true,
+        },
+        where: { id: userId },
+      })
+      .then(foundRow),
     findLearningProfileView({
       knownProfile: readLearningProfile(userId),
       readRecentCountries,
@@ -108,32 +107,36 @@ export async function exportCurrentUserData() {
     }),
     loadGoals(userId),
     loadProgress(userId),
-    prisma.attempt.findMany({ orderBy: byAnswer, where: { userId } }),
+    db.query.attempts.findMany({ orderBy: byAnswer, where: { userId } }),
     loadLearnerModel(userId),
     loadMemoryExport(userId),
-    prisma.feedback.findMany({ omit: { status: true }, orderBy: byCreation, where: { userId } }),
+    db.query.feedback.findMany({
+      columns: { status: false },
+      orderBy: byCreation,
+      where: { userId },
+    }),
     loadBuddyExport(userId),
     loadStudyExport(userId),
     loadLanguageExport(userId),
     loadStartExport(userId),
     loadUsageExport(userId),
-    prisma.profileAnswer.findMany({ orderBy: { question: "asc" }, where: { userId } }),
-    prisma.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
+    db.query.profileAnswers.findMany({ orderBy: { question: "asc" }, where: { userId } }),
+    db.query.learnerConditions.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
     readLearningProfile(userId),
-    prisma.brandPerson.findMany({
-      include: { organization: { select: { name: true, slug: true } } },
+    db.query.brandPeople.findMany({
       orderBy: { createdAt: "asc" },
       where: { userId },
+      with: { organization: { columns: { name: true, slug: true } } },
     }),
-    prisma.learnerSaying.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.learnerSayings.findMany({ orderBy: byCreation, where: { userId } }),
     readCompanyCopies(userId),
   ]);
 
   const { emailVerified, ...accountFields } = account;
 
   // An unverified address may be someone else's, so only the account's own switch shows.
-  const newsletter = await prisma.newsletterSubscriber.findFirst({
-    select: { locale: true, source: true, subscribedAt: true, unsubscribedAt: true },
+  const newsletter = await db.query.newsletterSubscribers.findFirst({
+    columns: { locale: true, source: true, subscribedAt: true, unsubscribedAt: true },
     where: emailVerified ? { email: normalizeEmailAddress(account.email) } : { userId },
   });
 
@@ -155,7 +158,7 @@ export async function exportCurrentUserData() {
     language,
     learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },
     memory,
-    newsletter,
+    newsletter: newsletter ?? null,
     profile,
     profileAnswers: profileAnswers.map(({ question, outcome, version, answeredAt }) => ({
       answeredAt,

@@ -1,5 +1,5 @@
 import "server-only";
-import { type LiveCallConnection } from "@zoonk/db";
+import { type LiveCallConnection, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { type EntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
@@ -77,14 +77,14 @@ async function prepareCreation({
     await lockUsageForViewer({ transaction, userId });
 
     const [connection, call] = await Promise.all([
-      transaction.liveCallConnection.findFirst({
+      transaction.query.liveCallConnections.findFirst({
         where: { conversationId: owner.id, id: connectionId, userId },
       }),
       owner.load(transaction),
     ]);
 
     const reservedHere =
-      connection !== null && providers.includes(getLiveCallProvider(connection.liveModel));
+      connection && providers.includes(getLiveCallProvider(connection.liveModel));
 
     if (!reservedHere || !call) {
       return unchanged({ status: "notFound" as const });
@@ -126,10 +126,13 @@ async function prepareCreation({
 
     const buildBrief = await call.prepareBrief({ now: new Date(), transaction });
 
-    const starting = await transaction.liveCallConnection.update({
-      data: { liveModel: first.model, state: "starting" },
-      where: { id: connection.id },
-    });
+    const starting = foundRow(
+      await transaction
+        .update(tables.liveCallConnections)
+        .set({ liveModel: first.model, state: "starting" })
+        .where(eq(tables.liveCallConnections.id, connection.id))
+        .returning(),
+    );
 
     return {
       chain,
@@ -165,9 +168,9 @@ async function moveStart({
   return writeLearnerChange<boolean>({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
 
-    const connection = await transaction.liveCallConnection.findUniqueOrThrow({
-      where: { id: connectionId },
-    });
+    const connection = foundRow(
+      await transaction.query.liveCallConnections.findFirst({ where: { id: connectionId } }),
+    );
 
     const call = await owner.load(transaction);
 
@@ -179,7 +182,13 @@ async function moveStart({
       return unchanged(false);
     }
 
-    await transaction.liveCallConnection.update({ data, where: { id: connection.id } });
+    foundRow(
+      await transaction
+        .update(tables.liveCallConnections)
+        .set(data)
+        .where(eq(tables.liveCallConnections.id, connection.id))
+        .returning({ id: tables.liveCallConnections.id }),
+    );
 
     if (data.startedAt) {
       await owner.onLive({ liveModel: provider.model, startedAt: data.startedAt, transaction });

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { findTeachableCourse } from "./find-teachable-course";
 import { EDITIONS_IN_ORDER } from "./in-order";
@@ -27,18 +27,18 @@ export async function readTestedLessons({
     return undefined;
   }
 
-  const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
+  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
     include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
     where: { editions: { some: { courseId } } },
   });
 
-  const course = await findTeachableCourse(prisma, {
+  const course = await findTeachableCourse(db, {
     courseId: training?.editions[0]?.courseId ?? courseId,
     organizationId,
   });
 
   const texts = await readLessonTexts(
-    prisma,
+    db,
     course?.lessons.flatMap(({ id, isTest }) => (isTest ? [] : [id])) ?? [],
   );
 

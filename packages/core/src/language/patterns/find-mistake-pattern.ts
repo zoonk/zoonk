@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, jsonAt, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -19,14 +19,14 @@ const RECENT_DAYS = 14;
 type LearnerLanguage = { language: string; organizationId?: string | null; userId: string };
 
 async function newMistakesWhere({
-  db = prisma,
+  db: client = db,
   language,
   organizationId,
   userId,
 }: LearnerLanguage & { db?: TransactionClient }) {
-  const latest = await db.mistakePattern.findFirst({
+  const latest = await client.query.mistakePatterns.findFirst({
+    columns: { createdAt: true },
     orderBy: { createdAt: "desc" },
-    select: { createdAt: true },
     where: { language, userId },
   });
 
@@ -45,9 +45,10 @@ async function newMistakesWhere({
 export async function isPatternCheckDue(
   input: LearnerLanguage & { db: TransactionClient },
 ): Promise<boolean> {
-  const count = await input.db.mistake.count({
-    where: { ...visibleMistakeWhere, ...(await newMistakesWhere(input)) },
-  });
+  const count = await input.db.$count(
+    tables.mistakes,
+    matching.mistakes({ ...visibleMistakeWhere, ...(await newMistakesWhere(input)) }),
+  );
 
   return count >= MISTAKES_PER_CHECK && count % MISTAKES_PER_CHECK === 0;
 }
@@ -56,11 +57,11 @@ async function loadNewMistakes(input: LearnerLanguage) {
   const where = await newMistakesWhere(input);
 
   const [count, mistakes] = await Promise.all([
-    prisma.mistake.count({ where: { ...visibleMistakeWhere, ...where } }),
-    prisma.mistake.findMany({
+    db.$count(tables.mistakes, matching.mistakes({ ...visibleMistakeWhere, ...where })),
+    db.query.mistakes.findMany({
+      columns: { id: true, snapshot: true },
+      limit: MAX_MISTAKES,
       orderBy: { createdAt: "desc" },
-      select: { id: true, snapshot: true },
-      take: MAX_MISTAKES,
       where: { ...visibleMistakeWhere, ...where },
     }),
   ]);
@@ -126,25 +127,25 @@ export async function checkMistakePattern({ language, userId }: LearnerLanguage)
   };
 
   await writeLearnerChange({ userId }, async (tx) => {
-    await tx.mistakePattern.create({ data: pattern });
+    await tx.insert(tables.mistakePatterns).values(pattern);
 
     if (pattern.kind !== "typos") {
-      await tx.attempt.updateMany({
-        data: { cause: "gap" },
-        where: {
-          isCorrect: false,
-          mistakes: {
-            some: {
+      await tx
+        .update(tables.attempts)
+        .set({ cause: "gap" })
+        .where(
+          matching.attempts({
+            isCorrect: false,
+            mistakes: {
               ...visibleMistakeWhere,
-              id: { in: mistakeIds },
-              snapshot: { equals: "typedAnswer", path: ["format"] },
+              RAW: (row) => jsonAt(row.snapshot, ["format"]).eq("typedAnswer"),
+              id: { in: [...mistakeIds] },
               userId,
             },
-          },
-          targetLanguage: language,
-          userId,
-        },
-      });
+            targetLanguage: language,
+            userId,
+          }),
+        );
     }
   });
 

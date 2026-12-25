@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { proposeLessonRewrites } from "../changes/propose-lesson-rewrites";
 import { type ChangedPage, settleChangedPage } from "./changed-pages";
@@ -32,10 +32,12 @@ export async function proposeDocumentRewrites({
   documentId: string;
   pages: readonly CheckedPage[];
 }): Promise<void> {
-  const { audience, organizationId, title } = await prisma.brandDocument.findUniqueOrThrow({
-    select: { audience: true, organizationId: true, title: true },
-    where: { id: documentId },
-  });
+  const { audience, organizationId, title } = foundRow(
+    await db.query.brandDocuments.findFirst({
+      columns: { audience: true, organizationId: true, title: true },
+      where: { id: documentId },
+    }),
+  );
 
   const found = pages.flatMap((page) => page.rewrites);
 

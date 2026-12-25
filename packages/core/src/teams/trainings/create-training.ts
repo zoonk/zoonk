@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { foundRow, tables, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { findTeachableCourse } from "./find-teachable-course";
 
@@ -43,16 +43,21 @@ export async function createTraining(
 
   const db = systemDb(tx, organizationId);
 
-  const training = await db.teamsTraining.create({ data: { cardId, keeperId, title } });
+  const training = foundRow(
+    await db.insert(tables.teamsTrainings).values({ cardId, keeperId, title }).returning(),
+  );
 
-  const edition = await db.teamsEdition.create({
-    data: {
-      chapterIds: [...(course.chapterIds ?? [])],
-      courseId: found.id,
-      language: found.language,
-      trainingId: training.id,
-    },
-  });
+  const edition = foundRow(
+    await db
+      .insert(tables.teamsEditions)
+      .values({
+        chapterIds: [...(course.chapterIds ?? [])],
+        courseId: found.id,
+        language: found.language,
+        trainingId: training.id,
+      })
+      .returning(),
+  );
 
   return { editionId: edition.id, status: "created", trainingId: training.id };
 }
@@ -65,9 +70,9 @@ export async function addEdition(
 
   const [found, training] = [
     await findCourse(tx, { course, organizationId }),
-    await db.teamsTraining.findFirst({
-      select: { id: true },
-      where: { cardId: null, id: trainingId, state: { not: "retired" } },
+    await db.query.teamsTrainings.findFirst({
+      columns: { id: true },
+      where: { cardId: { isNull: true }, id: trainingId, state: { ne: "retired" } },
     }),
   ];
 
@@ -79,17 +84,18 @@ export async function addEdition(
     return { status: "notTeachable" };
   }
 
-  const [edition] = await db.teamsEdition.createManyAndReturn({
-    data: [
+  const [edition] = await db
+    .insert(tables.teamsEditions)
+    .values([
       {
         chapterIds: [...(course.chapterIds ?? [])],
         courseId: found.id,
         language: found.language,
         trainingId,
       },
-    ],
-    skipDuplicates: true,
-  });
+    ])
+    .onConflictDoNothing()
+    .returning();
 
   return edition
     ? { editionId: edition.id, status: "created", trainingId }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { io } from "next/cache";
 import { type EntitlementTier } from "../entitlements/contract";
 import { type Plus, findPlus } from "../plus/find-plus";
@@ -23,7 +23,7 @@ export async function getLearnerTier({
   userId: string;
 }): Promise<EntitlementTier> {
   const [user, plus] = await Promise.all([
-    prisma.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } }),
+    db.query.users.findFirst({ columns: { isAnonymous: true }, where: { id: userId } }),
     readPlus(userId, goalId),
   ]);
 
@@ -41,10 +41,11 @@ export type GoalLearner = { isGuest: boolean; userId: string };
  * owns the goal as that account. Workflow bridge: goalId must be the workflow's authorized goal.
  */
 export async function readGoalLearner(goalId: string): Promise<GoalLearner | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { user: { select: { id: true, isAnonymous: true } } },
+  const goal = await db.query.goals.findFirst({
+    columns: {},
     where: { id: goalId },
+    with: { user: { columns: { id: true, isAnonymous: true } } },
   });
 
-  return goal && { isGuest: goal.user.isAnonymous, userId: goal.user.id };
+  return goal ? { isGuest: goal.user.isAnonymous, userId: goal.user.id } : null;
 }

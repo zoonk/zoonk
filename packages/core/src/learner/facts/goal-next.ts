@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import {
   getAllowanceCacheTag,
@@ -91,7 +91,7 @@ function toAgendaContext(
 ) {
   return {
     ...context,
-    client: prisma,
+    client: db,
     readBlueprint: () => readGoalBlueprint(context.goal),
     readReviewClaims: async () => {
       const skills = toIdKey(getPlanSkillIds(context.facts));

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type PointCourse } from "../trainings/points/read-points";
 import { findLook, openWork } from "./course-work";
 import { type NotHeld, holdCourse } from "./hold-writing";
@@ -13,7 +13,7 @@ export async function holdReading({
 > {
   const { courseId, organizationId } = course;
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     if ((await findLook(tx, { ...course, by: requestId })) === null) {
       return { status: "notOwed" };
     }

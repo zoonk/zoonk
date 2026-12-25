@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import {
   type TeamsChange,
@@ -27,8 +27,11 @@ export const seeChat = defineTeamsRead({
   reach: "people",
   run: async ({ actor, db }) => {
     const [others, groups] = await Promise.all([
-      db.teamsPerson.count({ where: { ...WORKS_THERE, id: { not: actor.personId } } }),
-      db.teamsGroup.count(),
+      db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ ...WORKS_THERE, id: { ne: actor.personId } }),
+      ),
+      db.$count(tables.teamsGroups),
     ]);
 
     return { isOpen: others === 0 && groups < 2 };
@@ -62,7 +65,10 @@ export const sendToChat = defineTeamsChange({
   output: makeJoinLink.output,
   reach: "people",
   run: async ({ actor, db, tx }, { maxPeople, teamName, what }) => {
-    const [first, second] = await db.teamsGroup.findMany({ take: 2 });
+    const [first, second] = await db.query.teamsGroups.findMany({
+      orderBy: { id: "asc" },
+      limit: 2,
+    });
 
     if (second) {
       return refuse("severalTeams");
@@ -71,14 +77,14 @@ export const sendToChat = defineTeamsChange({
     const { id: groupId } = first ?? (await save({ actor, tx }, makeGroup, { name: teamName }));
 
     // Only what's also for whoever joins reaches the people the link brings.
-    const given = await db.teamsAssignment.findFirst({
+    const given = await db.query.teamsAssignments.findFirst({
       where: {
-        OR: [{ forEveryone: true }, { targets: { some: { groupId } } }],
+        OR: [{ forEveryone: true }, { targets: { groupId } }],
         ...(what.kind === "training" && { trainingId: what.trainingId }),
         ...(what.kind === "situation" && { situationId: what.situationId }),
         kind: what.kind,
-        pathId: null,
-        stoppedAt: null,
+        pathId: { isNull: true },
+        stoppedAt: { isNull: true },
         whoeverJoins: true,
       },
     });

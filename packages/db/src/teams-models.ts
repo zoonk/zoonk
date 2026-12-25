@@ -1,5 +1,5 @@
-import { type Prisma } from "./generated/prisma/client";
 import { databaseSchema } from "./schema";
+import { type Prisma } from "./index";
 
 type Models = Prisma.TypeMap["model"];
 

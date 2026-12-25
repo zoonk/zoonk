@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +24,7 @@ async function signInStaff() {
 
 describe("an official page our courses stand on", () => {
   beforeEach(async () => {
-    await prisma.lawText.deleteMany();
+    await db.delete(tables.lawTexts);
   });
 
   it("is read once a week, and waits for staff from the day it says something else", async () => {
@@ -87,11 +87,9 @@ describe("an official page our courses stand on", () => {
       readOn: START,
     });
 
-    await expect(prisma.lawText.findUniqueOrThrow({ where: { url } })).resolves.toMatchObject({
-      changedWords: null,
-      readAt: START,
-      words: law,
-    });
+    await expect(
+      db.query.lawTexts.findFirst({ where: { url } }).then(foundRow),
+    ).resolves.toMatchObject({ changedWords: null, readAt: START, words: law });
 
     await settleLawChange({ hash: null, now: after(22), url });
 

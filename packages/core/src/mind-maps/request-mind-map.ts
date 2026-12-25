@@ -1,5 +1,5 @@
 import "server-only";
-import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
+import { db, foundRow, isUniqueConstraintError } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { sha256 } from "@zoonk/utils/sha256";
 import {
@@ -48,10 +48,9 @@ function hashInput({
 }
 
 async function answerWith(id: string): Promise<SubmitResult> {
-  const row = await prisma.learnerMindMap.findUniqueOrThrow({
-    include: ownMapInclude,
-    where: { id },
-  });
+  const row = foundRow(
+    await db.query.learnerMindMaps.findFirst({ ...ownMapInclude, where: { id } }),
+  );
 
   return { mindMap: await toOwnMindMapView({ row }), status: "ready" };
 }
@@ -64,9 +63,9 @@ async function replaySent({
   sent: SentRequest;
   userId: string;
 }): Promise<SubmitResult | null> {
-  const row = await prisma.learnerMindMap.findUnique({
-    select: { id: true, inputHash: true },
-    where: { userClientKey: { clientKey: sent.clientKey, userId } },
+  const row = await db.query.learnerMindMaps.findFirst({
+    columns: { id: true, inputHash: true },
+    where: { clientKey: sent.clientKey, userId },
   });
 
   if (!row) {
@@ -129,7 +128,7 @@ async function submitOnce({
 
   const { data, error } = await safeAsync(() => startRequest({ sent, viewer }));
 
-  if (error && isPrismaUniqueConstraintError(error)) {
+  if (error && isUniqueConstraintError(error)) {
     return (await replaySent({ sent, userId: viewer.userId })) ?? { status: "conflict" };
   }
 
@@ -214,8 +213,8 @@ export async function retryMindMap({
     return { status: "unauthorized" };
   }
 
-  const row = await prisma.learnerMindMap.findFirst({
-    include: ownMapInclude,
+  const row = await db.query.learnerMindMaps.findFirst({
+    ...ownMapInclude,
     where: { id, userId: viewer.userId },
   });
 

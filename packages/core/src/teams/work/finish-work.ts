@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, foundRow, tables, type TransactionClient } from "@zoonk/db";
 import { earliest } from "@zoonk/utils/calendar-day";
 import { systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
@@ -95,7 +95,7 @@ export async function startWork(
 
   const [work, company] = await Promise.all([
     readFinished(db, workId),
-    db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } }),
+    db.query.teamsCompanies.findFirst({ columns: { timeZone: true } }).then(foundRow),
   ]);
 
   if (!work || work.doneOn) {
@@ -103,15 +103,15 @@ export async function startWork(
   }
 
   if (work.trainingVersion === null) {
-    await db.teamsWork.updateMany({
-      data: {
+    await db
+      .update(tables.teamsWorks)
+      .set({
         language,
         plannedMinutes,
         startedOn: work.startedOn ?? getCompanyDay(company, now),
         trainingVersion: await findVersionToTake(tx, work),
-      },
-      where: { id: workId },
-    });
+      })
+      .where(eq(tables.teamsWorks.id, workId));
   }
 
   return true;
@@ -184,7 +184,9 @@ export async function finishWork(
   const { today, work } = read;
 
   if (work.doneOn) {
-    const proof = await db.teamsProof.findFirst({ where: { correctsId: null, workId } });
+    const proof = await db.query.teamsProofs.findFirst({
+      where: { correctsId: { isNull: true }, workId },
+    });
     return { proofId: proof?.id ?? null, status: "done" };
   }
 
@@ -199,7 +201,7 @@ export async function finishWork(
   }
 
   if (Object.keys(facts).length > 0) {
-    await db.teamsWork.updateMany({ data: saved, where: { id: workId } });
+    await db.update(tables.teamsWorks).set(saved).where(eq(tables.teamsWorks.id, workId));
   }
 
   return { status: "open", waitsFor };

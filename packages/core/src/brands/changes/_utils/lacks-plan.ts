@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type CompanyEditor } from "../../../companies/get-company-editor";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { isAlone } from "../../../teams/is-alone";
@@ -22,7 +22,7 @@ export async function readLacksPlan({
   }
 
   if (product === "teams") {
-    const isFree = await isAlone(prisma, organizationId);
+    const isFree = await isAlone(db, organizationId);
     return () => !isFree;
   }
 

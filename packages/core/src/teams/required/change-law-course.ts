@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { eq, tables, type TransactionClient } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -20,8 +20,8 @@ async function listOurCourses(
   tx: TransactionClient,
   { cardId, languages }: { cardId: string; languages: readonly string[] },
 ): Promise<string[]> {
-  const ours = await tx.organization.findUnique({
-    select: { id: true },
+  const ours = await tx.query.organizations.findFirst({
+    columns: { id: true },
     where: { slug: ZOONK_TEAMS_SLUG },
   });
 
@@ -55,26 +55,28 @@ async function savePoints(
   const { language, lessonIds } = copy;
   const lessons = listLawLessons({ card, language });
 
-  await db.teamsPoint.createMany({
-    data: asks.flatMap(({ by, id, words }) => {
-      const at = card.lessons.findIndex(({ covers }) => covers.includes(id));
-      const lessonId = lessonIds.get(lessons[at]?.identityKey ?? "");
-      const said = readWords(words, language);
+  const rows = asks.flatMap(({ by, id, words }) => {
+    const at = card.lessons.findIndex(({ covers }) => covers.includes(id));
+    const lessonId = lessonIds.get(lessons[at]?.identityKey ?? "");
+    const said = readWords(words, language);
 
-      return by === "lesson" && lessonId
-        ? [
-            {
-              key: toLawPointKey(id),
-              lessonId,
-              state: "taught" as const,
-              textHash: sha256(said),
-              trainingId,
-              words: said,
-            },
-          ]
-        : [];
-    }),
+    return by === "lesson" && lessonId
+      ? [
+          {
+            key: toLawPointKey(id),
+            lessonId,
+            state: "taught" as const,
+            textHash: sha256(said),
+            trainingId,
+            words: said,
+          },
+        ]
+      : [];
   });
+
+  if (rows.length > 0) {
+    await db.insert(tables.teamsPoints).values(rows);
+  }
 }
 
 /**
@@ -122,22 +124,26 @@ export const changeLawCourse = defineTeamsChange({
       return refuse("notWritten");
     }
 
-    await db.teamsEdition.createMany({
-      data: copies.map(({ courseId, language }) => ({
-        courseId,
-        language,
-        readyAt: now,
-        trainingId,
-      })),
-    });
+    if (copies.length > 0) {
+      await db
+        .insert(tables.teamsEditions)
+        .values(
+          copies.map(({ courseId, language }) => ({
+            courseId,
+            language,
+            readyAt: now,
+            trainingId,
+          })),
+        );
+    }
 
     const asks = listAsks(card, facts);
     await savePoints(db, { asks, card, copy: main, trainingId });
 
-    await db.teamsTraining.updateMany({
-      data: { keeperId: training.keeperId ?? personId },
-      where: { id: trainingId },
-    });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ keeperId: training.keeperId ?? personId })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     return {
       aboutId: trainingId,

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { findRequirement } from "../../requirements/requirements";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -18,46 +18,51 @@ const YORK = "us-harassment-new-york";
 const WRITER = { model: "code", promptVersion: "test", runId: "test" };
 
 async function findOurFirstLesson(): Promise<string> {
-  const { id } = await prisma.organization.findUniqueOrThrow({ where: { slug: ZOONK_TEAMS_SLUG } });
+  const { id } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } }),
+  );
 
-  const edition = await systemDb(prisma, id).teamsEdition.findFirstOrThrow({
+  const edition = await systemDb(db, id).teamsEdition.findFirstOrThrow({
     where: { language: "en", training: { cardId: YORK } },
   });
 
-  const lesson = await prisma.lesson.findFirstOrThrow({
-    orderBy: { identityKey: "asc" },
-    where: { homeChapter: { homeCourseId: edition.courseId } },
-  });
+  const lesson = foundRow(
+    await db.query.lessons.findFirst({
+      orderBy: { identityKey: "asc" },
+      where: { homeChapter: { homeCourseId: edition.courseId } },
+    }),
+  );
 
   return lesson.id;
 }
 
 async function writeScreens(lessonId: string) {
-  const picture = await prisma.mediaAsset.create({
-    data: {
-      ...WRITER,
-      kind: "image",
-      reuseKey: randomUUID(),
-      url: `https://files.example/${randomUUID()}.webp`,
-      visibility: "private",
-    },
-  });
+  const picture = foundRow(
+    await db
+      .insert(tables.mediaAssets)
+      .values({
+        ...WRITER,
+        kind: "image",
+        reuseKey: randomUUID(),
+        url: `https://files.example/${randomUUID()}.webp`,
+        visibility: "private",
+      })
+      .returning(),
+  );
 
   const screen = { ...WRITER, contractVersion: 1, kind: "explanation" as const, lessonId };
-  await prisma.step.deleteMany({ where: { lessonId } });
+  await db.delete(tables.steps).where(eq(tables.steps.lessonId, lessonId));
 
-  await prisma.step.createMany({
-    data: [
-      { ...screen, content: { text: "Old" }, position: 0, retiredAt: new Date(), version: 1 },
-      {
-        ...screen,
-        content: { text: "Tell somebody you trust." },
-        mediaAssetId: picture.id,
-        position: 0,
-        version: 2,
-      },
-    ],
-  });
+  await db.insert(tables.steps).values([
+    { ...screen, content: { text: "Old" }, position: 0, retiredAt: new Date(), version: 1 },
+    {
+      ...screen,
+      content: { text: "Tell somebody you trust." },
+      mediaAssetId: picture.id,
+      position: 0,
+      version: 2,
+    },
+  ]);
 
   return picture.id;
 }
@@ -99,7 +104,7 @@ describe("a law’s course a company changes", () => {
     await expect(openEdition(other, otherId)).resolves.toMatchObject({ courseId: ours?.courseId });
 
     const copiedId = theirs?.lessons[0]?.id ?? "";
-    const screens = await prisma.step.findMany({ where: { lessonId: copiedId } });
+    const screens = await db.query.steps.findMany({ where: { lessonId: copiedId } });
 
     expect(screens).toMatchObject([
       { content: { text: "Tell somebody you trust." }, mediaAssetId: pictureId, retiredAt: null },
@@ -120,7 +125,7 @@ describe("a law’s course a company changes", () => {
     );
 
     // Somebody changes that lesson, so what it taught is asked about again.
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       reopenUntaughtPoints(tx, { lessonIds: [copiedId], organizationId: world.organizationId }),
     );
 

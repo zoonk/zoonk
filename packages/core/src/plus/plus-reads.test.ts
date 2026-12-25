@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -16,7 +16,7 @@ describe("what asking for a company costs whoever works at none", () => {
     const { id: userId } = await userFixture();
 
     const { result, statements } = await countDatabaseStatements(() =>
-      findCovers(prisma, { now: new Date(), userId }),
+      findCovers(db, { now: new Date(), userId }),
     );
 
     expect(result).toStrictEqual([]);

@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, prisma } from "@zoonk/db";
+import { db, desc, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -60,12 +60,15 @@ export const sendCertificate = defineOwnChange({
     }
 
     const { organizationId, personId } = actor;
-    const db = systemDb(tx, organizationId);
+    const client = systemDb(tx, organizationId);
 
-    const { company, ...person } = await db.teamsPerson.findFirstOrThrow({
-      select: { company: { select: { timeZone: true } }, timeZone: true },
-      where: { id: personId },
-    });
+    const { company, ...person } = foundRow(
+      await client.query.teamsPeople.findFirst({
+        columns: { timeZone: true },
+        with: { company: { columns: { timeZone: true } } },
+        where: { id: personId },
+      }),
+    );
 
     if (said.doneOn > toIsoDay(getLastDayReached({ company, now, person }))) {
       return refuse("notYet");
@@ -75,29 +78,38 @@ export const sendCertificate = defineOwnChange({
     await lockPeople(tx, { organizationId, personIds: [personId] });
 
     const [inProof, inLine] = await Promise.all([
-      db.teamsProof.count({ where: { fileUrl: file } }),
-      db.teamsImport.count({ where: { kind: "proofs", rows: { equals: file, path: ["file"] } } }),
+      client.$count(tables.teamsProofs, eq(tables.teamsProofs.fileUrl, file)),
+      client.$count(
+        tables.teamsImports,
+        matching.teamsImports({
+          kind: "proofs",
+          RAW: (row) => jsonAt(row.rows, ["file"]).eq(file),
+        }),
+      ),
     ]);
 
     if (inProof + inLine > 0) {
       return refuse("alreadySent");
     }
 
-    const waiting = await db.teamsImport.count({
-      where: {
-        appliedAt: null,
+    const waiting = await client.$count(
+      tables.teamsImports,
+      matching.teamsImports({
+        appliedAt: { isNull: true },
         kind: "proofs",
-        rows: { equals: actor.personId, path: ["personId"] },
-        undoneAt: null,
-      },
-    });
+        undoneAt: { isNull: true },
+        RAW: (row) => jsonAt(row.rows, ["personId"]).eq(actor.personId),
+      }),
+    );
 
     if (waiting >= MOST_WAITING) {
       return refuse("tooMany");
     }
 
     const sent: Sent = { file, kind: "certificate", personId: actor.personId, said };
-    const { id } = await db.teamsImport.create({ data: { kind: "proofs", rows: sent } });
+    const { id } = foundRow(
+      await client.insert(tables.teamsImports).values({ kind: "proofs", rows: sent }).returning(),
+    );
     return { id };
   },
 });
@@ -115,10 +127,10 @@ function isOurs({ source }: { source: string }): boolean {
   return source === "here" || source === "inPerson";
 }
 
-export async function readOwnProofs(db: OwnDb, organizationId: string) {
+export async function readOwnProofs(client: OwnDb, organizationId: string) {
   const [proofs, person] = await Promise.all([
-    db.teamsProof.findMany({ orderBy: [{ doneOn: "desc" }, { id: "desc" }] }),
-    db.teamsPerson.findFirst(),
+    client.query.teamsProofs.findMany({ orderBy: (row) => [desc(row.doneOn), desc(row.id)] }),
+    client.query.teamsPeople.findFirst(),
   ]);
 
   const replaced = new Set(proofs.map(({ correctsId }) => correctsId));
@@ -144,10 +156,10 @@ export const seeMyCertificates = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyCertificates",
   output: z.object({ certificates: z.array(mineSchema) }),
-  run: async ({ actor, db }) => {
+  run: async ({ actor, db: client }) => {
     const [proofs, sent] = await Promise.all([
-      readOwnProofs(db, actor.organizationId),
-      systemDb(prisma, actor.organizationId).teamsImport.findMany({
+      readOwnProofs(client, actor.organizationId),
+      systemDb(db, actor.organizationId).teamsImport.findMany({
         orderBy: { createdAt: "desc" },
         where: {
           appliedAt: null,
@@ -195,10 +207,10 @@ export const listSentCertificates = defineTeamsRead({
     }),
   ),
   reach: "people",
-  run: async ({ db }) => {
-    const imports = await db.teamsImport.findMany({
+  run: async ({ db: client }) => {
+    const imports = await client.query.teamsImports.findMany({
       orderBy: { createdAt: "asc" },
-      where: { appliedAt: null, kind: "proofs", undoneAt: null },
+      where: { appliedAt: { isNull: true }, kind: "proofs", undoneAt: { isNull: true } },
     });
 
     const sent = imports.flatMap(({ id, rows }) => {
@@ -206,9 +218,9 @@ export const listSentCertificates = defineTeamsRead({
       return read.success ? [{ ...read.data, id }] : [];
     });
 
-    const people = await db.teamsPerson.findMany({
-      select: { id: true, name: true },
-      where: { id: { in: sent.map(({ personId }) => personId) }, leftOn: null },
+    const people = await client.query.teamsPeople.findMany({
+      columns: { id: true, name: true },
+      where: { id: { in: sent.map(({ personId }) => personId) }, leftOn: { isNull: true } },
     });
 
     return sent.flatMap(({ id, personId, said }) => {
@@ -230,14 +242,25 @@ export const answerCertificate = defineTeamsChange({
   needs: "runs",
   output: z.object({ added: z.boolean(), unusedFile: z.string().nullable() }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { certificateId, counts }) => {
-    const [claimed] = await db.teamsImport.updateManyAndReturn({
-      data: counts ? { appliedAt: now } : { undoneAt: now },
-      where: { appliedAt: null, id: certificateId, kind: "proofs", undoneAt: null },
-    });
+  run: async ({ actor, db: client, now, tx }, { certificateId, counts }) => {
+    const [claimed] = await client
+      .update(tables.teamsImports)
+      .set(counts ? { appliedAt: now } : { undoneAt: now })
+      .where(
+        matching.teamsImports({
+          appliedAt: { isNull: true },
+          id: certificateId,
+          kind: "proofs",
+          undoneAt: { isNull: true },
+        }),
+      )
+      .returning();
 
     if (!claimed) {
-      const answered = await db.teamsImport.count({ where: { id: certificateId, kind: "proofs" } });
+      const answered = await client.$count(
+        tables.teamsImports,
+        matching.teamsImports({ id: certificateId, kind: "proofs" }),
+      );
       return answered > 0 ? refuse("alreadyAnswered") : notThere();
     }
 
@@ -250,10 +273,10 @@ export const answerCertificate = defineTeamsChange({
     const { file, personId } = read.data;
 
     const [person, training] = await Promise.all([
-      db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } }),
+      client.query.teamsPeople.findFirst({ where: { id: personId, leftOn: { isNull: true } } }),
       counts?.trainingId
-        ? db.teamsTraining.findFirst({
-            where: { id: counts.trainingId, state: { not: "retired" } },
+        ? client.query.teamsTrainings.findFirst({
+            where: { id: counts.trainingId, state: { ne: "retired" } },
           })
         : null,
     ]);
@@ -284,7 +307,10 @@ export const answerCertificate = defineTeamsChange({
         source: "elsewhere",
       });
     } else {
-      await db.teamsImport.updateMany({ data: { rows: DbNull }, where: { id: certificateId } });
+      await client
+        .update(tables.teamsImports)
+        .set({ rows: null })
+        .where(eq(tables.teamsImports.id, certificateId));
     }
 
     return {

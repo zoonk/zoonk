@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { eq, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -20,7 +20,9 @@ const MAX_COURSE_DOCUMENTS = 10;
 const titleSchema = z.string().trim().min(1).max(MAX_TITLE);
 
 async function pickLanguage(db: CompanyDb, language?: string): Promise<string> {
-  const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
+  const { languages } = foundRow(
+    await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
+  );
   return language ?? languages[0] ?? "en";
 }
 
@@ -29,9 +31,14 @@ async function checkDocuments(
   tx: TransactionClient,
   { documentIds, organizationId }: { documentIds: readonly string[]; organizationId: string },
 ): Promise<void> {
-  const found = await tx.brandDocument.count({
-    where: { archivedAt: null, id: { in: [...documentIds] }, organizationId },
-  });
+  const found = await tx.$count(
+    tables.brandDocuments,
+    matching.brandDocuments({
+      archivedAt: { isNull: true },
+      id: { in: [...documentIds] },
+      organizationId,
+    }),
+  );
 
   if (found !== documentIds.length) {
     refuse("documentGone");
@@ -112,7 +119,7 @@ async function findStarted(
   courseId: string,
 ): Promise<Started | null> {
   await lockCourseHome({ homeId: organizationId, transaction: tx });
-  const edition = await db.teamsEdition.findFirst({ where: { courseId } });
+  const edition = await db.query.teamsEditions.findFirst({ where: { courseId } });
   return edition && { courseId, trainingId: edition.trainingId };
 }
 
@@ -183,12 +190,18 @@ export const startBlankCourse = defineTeamsChange({
 
     const { courseId, trainingId } = started;
 
-    await tx.course.update({ data: { outlineStatus: "completed" }, where: { id: courseId } });
+    foundRow(
+      await tx
+        .update(tables.courses)
+        .set({ outlineStatus: "completed" })
+        .where(eq(tables.courses.id, courseId))
+        .returning({ id: tables.courses.id }),
+    );
 
-    await tx.chapter.updateMany({
-      data: { outlineStatus: "completed" },
-      where: { homeCourseId: courseId },
-    });
+    await tx
+      .update(tables.chapters)
+      .set({ outlineStatus: "completed" })
+      .where(eq(tables.chapters.homeCourseId, courseId));
 
     return { aboutId: trainingId, after: { title }, before: null, output: { trainingId } };
   },

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type SortedNeed, sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
@@ -26,13 +26,15 @@ describe(sortNeed, () => {
 
     const world = await makeTeamsWorld();
 
-    await prisma.verification.createMany({
-      data: Array.from({ length: A_DAY - 1 }, () => ({
-        expiresAt: new Date(Date.now() + MS_PER_HOUR),
-        identifier: `teams-sentences:${world.people.maya.userId}`,
-        value: randomUUID(),
-      })),
-    });
+    await db
+      .insert(tables.verifications)
+      .values(
+        Array.from({ length: A_DAY - 1 }, () => ({
+          expiresAt: new Date(Date.now() + MS_PER_HOUR),
+          identifier: `teams-sentences:${world.people.maya.userId}`,
+          value: randomUUID(),
+        })),
+      );
 
     const ask = () =>
       sortNeed({ company: world.address, input: { hasDocuments: true, words: "Pack glass well" } });

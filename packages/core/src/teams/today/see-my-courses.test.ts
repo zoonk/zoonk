@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeAll, describe, expect, it } from "vitest";
 import { runResultSchema } from "../../practice/practice-run";
@@ -15,49 +15,64 @@ const READY = new Date("2026-03-02");
 const YORK = "us-harassment-new-york";
 
 async function openOne(
-  { db, organizationId }: TeamsWorld,
+  { db: client, organizationId }: TeamsWorld,
   { languages, title }: { languages: readonly string[]; title: string },
 ): Promise<string> {
-  const training = await db.teamsTraining.create({ data: { isOpen: true, state: "ready", title } });
+  const training = foundRow(
+    await client
+      .insert(tables.teamsTrainings)
+      .values({ isOpen: true, state: "ready", title })
+      .returning(),
+  );
 
   const written = await Promise.all(
     languages.map(async (language) => ({ language, ...(await writtenCourse(organizationId)) })),
   );
 
-  await db.teamsEdition.createMany({
-    data: written.map(({ courseId, language }) => ({
-      courseId,
-      language,
-      readyAt: READY,
-      trainingId: training.id,
-    })),
-  });
+  if (written.length > 0) {
+    await client
+      .insert(tables.teamsEditions)
+      .values(
+        written.map(({ courseId, language }) => ({
+          courseId,
+          language,
+          readyAt: READY,
+          trainingId: training.id,
+        })),
+      );
+  }
 
   return training.id;
 }
 
-async function giveNina({ db, people }: TeamsWorld, trainingId: string): Promise<void> {
-  const { id: assignmentId } = await db.teamsAssignment.create({
-    data: { givenById: people.maya.id, kind: "training", trainingId },
-  });
+async function giveNina({ db: client, people }: TeamsWorld, trainingId: string): Promise<void> {
+  const { id: assignmentId } = foundRow(
+    await client
+      .insert(tables.teamsAssignments)
+      .values({ givenById: people.maya.id, kind: "training", trainingId })
+      .returning(),
+  );
 
-  await db.teamsWork.create({
-    data: { assignmentId, kind: "training", personId: people.nina.id, trainingId },
-  });
+  await client
+    .insert(tables.teamsWorks)
+    .values({ assignmentId, kind: "training", personId: people.nina.id, trainingId });
 }
 
 type Practiced = { trainingId: string; workId: string };
 
 async function practiceFirst(world: TeamsWorld, trainingId: string): Promise<Practiced> {
-  const { db, people, practice } = world;
+  const { db: client, people, practice } = world;
   const { situationId } = practice;
   const { userId } = people.nina;
 
-  await db.teamsTraining.updateMany({ data: { mark: 80, situationId }, where: { id: trainingId } });
+  await client
+    .update(tables.teamsTrainings)
+    .set({ mark: 80, situationId })
+    .where(eq(tables.teamsTrainings.id, trainingId));
 
-  const work = await db.teamsWork.findFirstOrThrow({
-    where: { personId: people.nina.id, trainingId },
-  });
+  const work = foundRow(
+    await client.query.teamsWorks.findFirst({ where: { personId: people.nina.id, trainingId } }),
+  );
 
   const { lessons } = await get(world, {
     as: "nina",
@@ -65,25 +80,33 @@ async function practiceFirst(world: TeamsWorld, trainingId: string): Promise<Pra
     sent: { givenId: work.id },
   });
 
-  await db.teamsOwnPart.createMany({
-    data: lessons.map(({ id: lessonId, isCheck }, position) => ({
-      isCheck,
-      isOptional: !isCheck,
-      language: "en",
-      lessonId,
-      lessonVersion: 1,
-      position,
-      trainingId,
-      userId,
-      workId: work.id,
-    })),
-  });
+  if (lessons.length > 0) {
+    await client
+      .insert(tables.teamsOwnParts)
+      .values(
+        lessons.map(({ id: lessonId, isCheck }, position) => ({
+          isCheck,
+          isOptional: !isCheck,
+          language: "en",
+          lessonId,
+          lessonVersion: 1,
+          position,
+          trainingId,
+          userId,
+          workId: work.id,
+        })),
+      );
+  }
 
-  await db.teamsWork.updateMany({ data: { practicedOn: READY }, where: { id: work.id } });
+  await client
+    .update(tables.teamsWorks)
+    .set({ practicedOn: READY })
+    .where(eq(tables.teamsWorks.id, work.id));
   const [, missed] = lessons;
 
-  await db.practiceRun.create({
-    data: {
+  await client
+    .insert(tables.practiceRuns)
+    .values({
       channel: "chat",
       endedAt: READY,
       ending: "theyLeft",
@@ -112,14 +135,16 @@ async function practiceFirst(world: TeamsWorld, trainingId: string): Promise<Pra
       situationId,
       userId,
       workId: work.id,
-    },
-  });
+    });
 
   return { trainingId, workId: work.id };
 }
 
-function setKnown({ db }: TeamsWorld, { workId }: Practiced, isOptional: boolean) {
-  return db.teamsOwnPart.updateMany({ data: { isOptional }, where: { isCheck: false, workId } });
+function setKnown({ db: client }: TeamsWorld, { workId }: Practiced, isOptional: boolean) {
+  return client
+    .update(tables.teamsOwnParts)
+    .set({ isOptional })
+    .where(matching.teamsOwnParts({ isCheck: false, workId }));
 }
 
 async function countBoth(world: TeamsWorld): Promise<{ courses: number; today: number }> {
@@ -219,14 +244,17 @@ describe("the courses on somebody's list", () => {
   });
 
   it("calls a course what it's called in the language somebody picked, for them alone", async () => {
-    const { db } = world;
+    const { db: client } = world;
     const trainingId = await openOne(world, { languages: ["en", "es"], title: "Opening the shop" });
 
-    const { courseId } = await db.teamsEdition.findFirstOrThrow({
-      where: { language: "es", trainingId },
-    });
+    const { courseId } = foundRow(
+      await client.query.teamsEditions.findFirst({ where: { language: "es", trainingId } }),
+    );
 
-    await prisma.course.update({ data: { title: "Abrir la tienda" }, where: { id: courseId } });
+    await db
+      .update(tables.courses)
+      .set({ title: "Abrir la tienda" })
+      .where(eq(tables.courses.id, courseId));
     await get(world, { as: "priya", capability: pickLanguage, sent: { language: "es" } });
 
     const titleFor = async (as: "noah" | "priya") => {

@@ -1,11 +1,11 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { hasLivePlan } from "../../../teams/has-live-plan";
 import { isAlone } from "../../../teams/is-alone";
 import { findSubscribedBrands } from "../../sites/subscription";
 
 async function mayTeamRead(organizationId: string): Promise<boolean> {
-  return (await hasLivePlan(organizationId)) || (await isAlone(prisma, organizationId));
+  return (await hasLivePlan(organizationId)) || (await isAlone(db, organizationId));
 }
 
 export async function isReadingCompany(organizationId: string): Promise<boolean> {
@@ -20,8 +20,9 @@ export async function isReadingCompany(organizationId: string): Promise<boolean>
 export async function findReadingCompanies(
   organizationIds: readonly string[],
 ): Promise<Set<string>> {
-  const companies = await prisma.organization.findMany({
-    select: { brandSite: { select: { removedAt: true } }, id: true, kind: true },
+  const companies = await db.query.organizations.findMany({
+    columns: { id: true, kind: true },
+    with: { brandSite: { columns: { removedAt: true } } },
     where: { id: { in: [...organizationIds] } },
   });
 

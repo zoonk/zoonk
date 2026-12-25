@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { sql, type TransactionClient } from "@zoonk/db";
 import { countOnceToday } from "../../brands/_utils/daily-count";
 import { claimCompanyDay } from "../../entitlements/_utils/company-day";
 
@@ -34,7 +34,7 @@ export async function claimVisitorChat(
   { now, organizationId, userId }: { now: Date; organizationId: string; userId: string },
 ): Promise<boolean> {
   // One at a time for each visitor, so two presses can't both be their last.
-  await transaction.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`;
+  await transaction.execute(sql`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`);
 
   return (
     (await countOnceToday(transaction, { key: `teams-visits:${userId}`, limit: MOST_CHATS })) &&

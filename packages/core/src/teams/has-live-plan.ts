@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { findLivePlan } from "../companies/money/find-live-plan";
 import { listTeamsBillSettings } from "./money/_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "./money/_utils/teams-plan";
@@ -11,11 +11,11 @@ import { TEAMS_PLAN } from "./money/_utils/teams-plan";
  */
 export async function hasLivePlan(
   organizationId: string,
-  { db = prisma, now = new Date() }: { db?: TransactionClient; now?: Date } = {},
+  { db: client = db, now = new Date() }: { db?: TransactionClient; now?: Date } = {},
 ): Promise<boolean> {
   const [plan, [company]] = await Promise.all([
-    findLivePlan(db, { now, organizationId, planName: TEAMS_PLAN.name }),
-    listTeamsBillSettings(db, [organizationId]),
+    findLivePlan(client, { now, organizationId, planName: TEAMS_PLAN.name }),
+    listTeamsBillSettings(client, [organizationId]),
   ]);
 
   return plan !== null && company !== undefined && company.closedAt === null;

@@ -22,7 +22,7 @@ export const makeJoinLink = defineTeamsChange({
       return groupId ? notThere() : refuse("teamNeeded");
     }
 
-    const group = groupId ? await db.teamsGroup.findFirst({ where: { id: groupId } }) : null;
+    const group = groupId ? await db.query.teamsGroups.findFirst({ where: { id: groupId } }) : null;
 
     if (groupId && !group) {
       return notThere();

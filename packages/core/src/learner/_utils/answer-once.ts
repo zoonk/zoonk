@@ -1,10 +1,5 @@
 import "server-only";
-import {
-  type Attempt,
-  type TransactionClient,
-  isPrismaUniqueConstraintError,
-  prisma,
-} from "@zoonk/db";
+import { type Attempt, type TransactionClient, db, isUniqueConstraintError } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { sha256 } from "@zoonk/utils/sha256";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
@@ -42,7 +37,9 @@ export function findSavedAttempt({
   attemptId: string;
   userId: string;
 }): Promise<Attempt | null> {
-  return prisma.attempt.findFirst({ where: { id: attemptId, userId } });
+  return db.query.attempts
+    .findFirst({ where: { id: attemptId, userId } })
+    .then((row) => row ?? null);
 }
 
 class AnswerRefusedError extends Error {
@@ -82,7 +79,7 @@ export async function recordAnswerOnce<Refusal extends string>({
   const refused: { refusal: Refusal | null } = { refusal: null };
 
   const { data, error } = await safeAsync(() =>
-    prisma.$transaction(async (transaction) => {
+    db.transaction(async (transaction) => {
       await markLearnerChanged(transaction, { planInputs: true, userId: answer.userId });
       refused.refusal = (await refuse?.(transaction)) ?? null;
 
@@ -102,8 +99,7 @@ export async function recordAnswerOnce<Refusal extends string>({
   }
 
   const saved =
-    answer.attemptId &&
-    (error instanceof AnswerRefusedError || isPrismaUniqueConstraintError(error))
+    answer.attemptId && (error instanceof AnswerRefusedError || isUniqueConstraintError(error))
       ? await findSavedAttempt({ attemptId: answer.attemptId, userId: answer.userId })
       : null;
 

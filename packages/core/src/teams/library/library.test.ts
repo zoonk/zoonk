@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
@@ -19,7 +19,10 @@ async function payingWorld() {
 }
 
 async function named(course: Awaited<ReturnType<typeof makeCourse>>, title: string) {
-  await prisma.chapter.updateMany({ data: { title }, where: { id: { in: course.chapterIds } } });
+  await db
+    .update(tables.chapters)
+    .set({ title })
+    .where(matching.chapters({ id: { in: [...course.chapterIds] } }));
   return course;
 }
 
@@ -123,13 +126,13 @@ describe("zoonk's courses, for a company", () => {
     const next = (id: string) =>
       findKeepGoing(
         {
-          db: ownDb(prisma, {
+          db: ownDb(db, {
             organizationId: world.organizationId,
             personId: nina.id,
             role: "learns",
             userId: nina.userId,
           }),
-          tx: prisma,
+          tx: db,
         },
         { language: "en", now: new Date(), trainingId: id, userId: nina.userId },
       );

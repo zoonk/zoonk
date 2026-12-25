@@ -1,33 +1,35 @@
 import "server-only";
-import { type CourseGetPayload, type TransactionClient } from "@zoonk/db";
+import { type CourseGetPayload, foundRow, tables, type TransactionClient } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 
 const LESSON = {
-  dataTables: { select: { dataTableId: true } },
-  sources: { select: { articles: true, searchTerms: true, sourceId: true } },
-  steps: {
-    include: {
-      optionPictures: { select: { mediaAssetId: true, optionId: true } },
-      sources: { select: { contentHash: true, sourceId: true } },
+  with: {
+    dataTables: { columns: { dataTableId: true } },
+    sources: { columns: { articles: true, searchTerms: true, sourceId: true } },
+    steps: {
+      with: {
+        optionPictures: { columns: { mediaAssetId: true, optionId: true } },
+        sources: { columns: { contentHash: true, sourceId: true } },
+      },
+      orderBy: { position: "asc" },
+      where: CURRENT_STEPS,
     },
-    orderBy: { position: "asc" },
-    where: CURRENT_STEPS,
   },
 } as const;
 
 const COURSE = {
-  courseChapters: {
-    include: {
-      chapter: {
-        include: {
-          lessons: { include: { lesson: { include: LESSON } }, orderBy: { position: "asc" } },
+  with: {
+    courseChapters: {
+      with: {
+        chapter: {
+          with: { lessons: { with: { lesson: { ...LESSON } }, orderBy: { position: "asc" } } },
         },
       },
+      orderBy: { position: "asc" },
     },
-    orderBy: { position: "asc" },
   },
 } as const;
 
@@ -94,12 +96,14 @@ async function copyChapters(
   const copies = pairUp(into, { from, saved });
   const idOf = new Map(copies.map(({ id, row }) => [row.id, id]));
 
-  await tx.courseChapter.createMany({
-    data: courseChapters.flatMap(({ chapter, level, position }) => {
-      const chapterId = idOf.get(chapter.id);
-      return chapterId ? [{ chapterId, courseId, level, position }] : [];
-    }),
+  const rows = courseChapters.flatMap(({ chapter, level, position }) => {
+    const chapterId = idOf.get(chapter.id);
+    return chapterId ? [{ chapterId, courseId, level, position }] : [];
   });
+
+  if (rows.length > 0) {
+    await tx.insert(tables.courseChapters).values(rows);
+  }
 
   return copies;
 }
@@ -137,24 +141,30 @@ async function copyLessons(
   const copies = pairUp(into, { from: placed.map(({ lesson }) => lesson), saved });
   const idOf = new Map(copies.map(({ id, row }) => [row.id, id]));
 
-  await tx.chapterLesson.createMany({
-    data: placed.flatMap(({ chapterId, lesson, position }) => {
-      const lessonId = idOf.get(lesson.id);
-      return lessonId ? [{ chapterId, lessonId, position }] : [];
-    }),
+  const rows = placed.flatMap(({ chapterId, lesson, position }) => {
+    const lessonId = idOf.get(lesson.id);
+    return lessonId ? [{ chapterId, lessonId, position }] : [];
   });
 
-  await tx.lessonSource.createMany({
-    data: copies.flatMap(({ id: lessonId, row }) =>
-      row.sources.map((source) => ({ ...source, lessonId })),
-    ),
-  });
+  if (rows.length > 0) {
+    await tx.insert(tables.chapterLessons).values(rows);
+  }
 
-  await tx.lessonDataTable.createMany({
-    data: copies.flatMap(({ id: lessonId, row }) =>
-      row.dataTables.map((table) => ({ ...table, lessonId })),
-    ),
-  });
+  const rows = copies.flatMap(({ id: lessonId, row }) =>
+    row.sources.map((source) => ({ ...source, lessonId })),
+  );
+
+  if (rows.length > 0) {
+    await tx.insert(tables.lessonSources).values(rows);
+  }
+
+  const rows = copies.flatMap(({ id: lessonId, row }) =>
+    row.dataTables.map((table) => ({ ...table, lessonId })),
+  );
+
+  if (rows.length > 0) {
+    await tx.insert(tables.lessonDataTables).values(rows);
+  }
 
   return copies;
 }
@@ -197,17 +207,21 @@ async function copySteps(
     return stepId ? [{ step, stepId }] : [];
   });
 
-  await tx.stepOptionPicture.createMany({
-    data: copies.flatMap(({ step, stepId }) =>
-      step.optionPictures.map((picture) => ({ ...picture, stepId })),
-    ),
-  });
+  const rows = copies.flatMap(({ step, stepId }) =>
+    step.optionPictures.map((picture) => ({ ...picture, stepId })),
+  );
 
-  await tx.stepSource.createMany({
-    data: copies.flatMap(({ step, stepId }) =>
-      step.sources.map((source) => ({ ...source, stepId })),
-    ),
-  });
+  if (rows.length > 0) {
+    await tx.insert(tables.stepOptionPictures).values(rows);
+  }
+
+  const rows = copies.flatMap(({ step, stepId }) =>
+    step.sources.map((source) => ({ ...source, stepId })),
+  );
+
+  if (rows.length > 0) {
+    await tx.insert(tables.stepSources).values(rows);
+  }
 }
 
 export type CopiedCourse = {
@@ -225,7 +239,7 @@ export async function copyCourse(
   tx: TransactionClient,
   { courseId, organizationId }: { courseId: string; organizationId: string },
 ): Promise<CopiedCourse | null> {
-  const course = await tx.course.findUnique({ include: COURSE, where: { id: courseId } });
+  const course = await tx.query.courses.findFirst({ ...COURSE, where: { id: courseId } });
 
   if (!course || course.archivedAt || !isValidLocale(course.language)) {
     return null;
@@ -236,19 +250,21 @@ export async function copyCourse(
   const { courseChapters, language, title } = course;
   const into = { language, organizationId };
 
-  const { id } = await tx.course.create({
-    data: {
-      ...pickWriter(course),
-      ...into,
-      isPublished: false,
-      normalizedTitle: course.normalizedTitle,
-      outlineStatus: course.outlineStatus,
-      slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
-      title,
-      visibility: "private",
-    },
-    select: { id: true },
-  });
+  const { id } = foundRow(
+    await tx
+      .insert(tables.courses)
+      .values({
+        ...pickWriter(course),
+        ...into,
+        isPublished: false,
+        normalizedTitle: course.normalizedTitle,
+        outlineStatus: course.outlineStatus,
+        slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
+        title,
+        visibility: "private",
+      })
+      .returning({ id: tables.courses.id }),
+  );
 
   const chapters = await copyChapters(tx, { courseChapters, courseId: id, into });
   const lessons = await copyLessons(tx, { chapters, into });

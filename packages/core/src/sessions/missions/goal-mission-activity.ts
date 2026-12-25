@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type Goal, type SQL, type TransactionClient, db, matching, sql, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
@@ -53,10 +53,10 @@ async function loadFinishedBlocks({
   goal: ActivityGoal;
   localDate: Date;
 }): Promise<FinishedBlock[]> {
-  const rows = await client.studySessionBlock.findMany({
-    select: { id: true, kind: true, payload: true },
+  const rows = await client.query.studySessionBlocks.findMany({
+    columns: { id: true, kind: true, payload: true },
     where: {
-      finishedOn: localDate,
+      finishedOn: { eq: localDate },
       session: { goalId: goal.id, userId: goal.userId },
       status: "completed",
     },
@@ -66,7 +66,7 @@ async function loadFinishedBlocks({
 }
 
 export async function loadDayActivity({
-  client = prisma,
+  client = db,
   goal,
   localDate,
   picks,
@@ -93,10 +93,10 @@ export async function loadDayActivity({
         : [],
     () =>
       countsLessons
-        ? client.planItem.findMany({
-            select: { completedAt: true, lessonId: true, status: true },
+        ? client.query.planItems.findMany({
+            columns: { completedAt: true, lessonId: true, status: true },
             where: {
-              OR: [{ completedAt: { gte: from, lt: to } }, { lessonId: { in: lessonIds } }],
+              OR: [{ completedAt: { gte: from, lt: to } }, { lessonId: { in: [...lessonIds] } }],
               kind: { in: [...LEARN_KINDS] },
               plan: { goalId },
             },
@@ -104,9 +104,15 @@ export async function loadDayActivity({
         : [],
     () =>
       kinds.includes("mock")
-        ? client.mockExam.count({
-            where: { finishedAt: { gte: from, lt: to }, goalId, status: HANDED_IN, userId },
-          })
+        ? client.$count(
+            tables.mockExams,
+            matching.mockExams({
+              finishedAt: { gte: from, lt: to },
+              goalId,
+              status: HANDED_IN,
+              userId,
+            }),
+          )
         : 0,
     () =>
       kinds.some((kind) => OUTSIDE_MISSIONS.has(kind))
@@ -207,9 +213,10 @@ async function queryDayProgress(
   { from, goalId, kinds: queried, to, userId }: DayProgressQuery,
 ): Promise<DayProgress | undefined> {
   const kinds = new Set(queried);
-  const counted = (kind: MissionPick["kind"], query: Sql) => (kinds.has(kind) ? query : sql`0`);
+  const counted = (kind: MissionPick["kind"], query: SQL) => (kinds.has(kind) ? query : sql`0`);
 
-  const [row] = await client.$queryRaw<DayProgress[]>`
+  const [row] = (
+    await client.execute<DayProgress>(sql`
     SELECT
       ${counted(
         "pronunciation",
@@ -235,7 +242,8 @@ async function queryDayProgress(
           WHERE user_id = ${userId}::uuid AND goal_id = ${goalId}::uuid
           AND lesson_kind = ${MISTAKE_PRACTICE_EVENT.lessonKind}
           AND ended_at >= ${from} AND ended_at < ${to})`,
-      )}::int AS mistakes`;
+      )}::int AS mistakes`)
+  ).rows;
 
   return row;
 }

@@ -1,6 +1,7 @@
 import { type Page } from "@playwright/test";
+import { db, type Filter, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { HEAVY, TURNING, giveCourse, moveAnswersBack, openShop } from "./_test-utils/shop";
 
 test.use({ viewport: { height: 844, width: 390 } });
@@ -89,8 +90,8 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
   // Their company is in another time zone, and what we write to them arrives by their own clock.
   await expect
     .poll(() =>
-      prisma.teamsPerson.findFirst({
-        select: { timeZone: true },
+      db.query.teamsPeople.findFirst({
+        columns: { timeZone: true },
         where: { company: { address: company }, name: worker },
       }),
     )
@@ -170,12 +171,15 @@ test("a law's course comes back as often as its law asks, also given from the co
   page,
 }) => {
   const shop = await openShop({ baseURL, lead: context, worker: await browser.newContext() });
-  const where = { id: shop.trainingId };
-  await prisma.teamsTraining.update({ data: { cardId: "us-shop-violence-new-york" }, where });
+  const where = { id: shop.trainingId } satisfies Filter<"teamsTrainings">;
+  await db
+    .update(tables.teamsTrainings)
+    .set({ cardId: "us-shop-violence-new-york" })
+    .where(matching.teamsTrainings(where));
 
   await giveCourse(page, shop);
 
   await expect(
-    prisma.teamsAssignment.findMany({ where: { trainingId: shop.trainingId } }),
+    db.query.teamsAssignments.findMany({ where: { trainingId: shop.trainingId } }),
   ).resolves.toMatchObject([{ everyMonths: 12 }]);
 });

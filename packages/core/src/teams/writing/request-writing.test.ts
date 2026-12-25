@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
@@ -14,13 +14,13 @@ import { holdNamedLessons } from "./hold-named-lessons";
 import { findPayer, requestCourseWriting, requestWriting } from "./request-writing";
 
 function listOwed(userId: string) {
-  return prisma.followUp.findMany({ where: { kind: "teams", userId } });
+  return db.query.followUps.findMany({ where: { kind: "teams", userId } });
 }
 
 async function makeTraining(organizationId: string) {
   const course = await makeCourse({ contentStatus: "pending", organizationId });
 
-  const made = await prisma.$transaction((tx) =>
+  const made = await db.transaction((tx) =>
     createTraining(tx, { course: { id: course.courseId }, organizationId, title: "Refunds" }),
   );
 
@@ -38,7 +38,7 @@ function write({
   training: Pick<Training, "courseId" | "trainingId">;
   userId: string;
 }) {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const payer = await findPayer(tx, { organizationId, trainingId });
     return requestCourseWriting(tx, { courseId, payer, userId });
   });
@@ -61,7 +61,7 @@ describe(requestWriting, () => {
     const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
     const { lessonIds, trainingId } = await makeTraining(organizationId);
 
-    const asked = await prisma.$transaction(async (tx) => {
+    const asked = await db.transaction(async (tx) => {
       const payer = await findPayer(tx, { organizationId, trainingId });
       return requestWriting(tx, { lessons: lessonIds, payer, userId: user.id });
     });
@@ -100,7 +100,7 @@ describe(requestWriting, () => {
     await expect(readHolds(organizationId)).resolves.toHaveLength(1);
 
     const { courseId, trainingId } = training;
-    await endWork(systemDb(prisma, organizationId), { courseId, organizationId, trainingId });
+    await endWork(systemDb(db, organizationId), { courseId, organizationId, trainingId });
     await ask(second.id);
 
     await expect(readHolds(organizationId)).resolves.toHaveLength(2);
@@ -114,7 +114,7 @@ describe(requestWriting, () => {
     const ask = async ({ organizationId }: { organizationId: string }) => {
       const payer: WritingPayer = { kind: "company", organizationId };
 
-      return prisma.$transaction((tx) =>
+      return db.transaction((tx) =>
         requestWriting(tx, { lessons: lessonIds, payer, userId: user.id }),
       );
     };
@@ -126,10 +126,10 @@ describe(requestWriting, () => {
     const held = await readHolds(first.organizationId);
     await Promise.all(held.map(({ id }) => settleHold(id)));
 
-    await prisma.lesson.updateMany({
-      data: { contentStatus: "failed" },
-      where: { id: { in: lessonIds } },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "failed" })
+      .where(matching.lessons({ id: { in: [...lessonIds] } }));
 
     await expect(ask(second)).resolves.toMatchObject({ status: "owed" });
     await expect(readHolds(second.organizationId)).resolves.toHaveLength(lessonIds.length);
@@ -141,7 +141,7 @@ describe(requestWriting, () => {
     const { lessonIds } = await makeCourse({ contentStatus: "pending", organizationId });
 
     await expect(
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         requestWriting(tx, {
           lessons: lessonIds,
           payer: { kind: "company", organizationId },
@@ -163,7 +163,7 @@ describe(requestWriting, () => {
     const { lessonIds } = await makeTraining(other.organizationId);
 
     await expect(
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         requestWriting(tx, {
           lessons: lessonIds,
           payer: { kind: "company", organizationId },
@@ -182,7 +182,7 @@ describe(requestWriting, () => {
     const { lessonIds } = await makeTraining(organizationId);
 
     await expect(
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         requestWriting(tx, {
           lessons: lessonIds,
           payer: { kind: "company", organizationId },
@@ -200,7 +200,7 @@ describe(requestWriting, () => {
     const { lessonIds } = await makeCourse({ organizationId });
 
     await expect(
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         requestWriting(tx, {
           lessons: lessonIds,
           payer: { kind: "company", organizationId },
@@ -256,12 +256,12 @@ describe(requestCourseWriting, () => {
     const { trainingId } = free;
     await write({ organizationId, training: free, userId: user.id });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       addEdition(tx, { course: { id: spanish.courseId }, organizationId, trainingId }),
     );
 
     const askLessons = (lessons: string[], payFor: string) =>
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         requestWriting(tx, {
           lessons,
           payer: { kind: "free", organizationId, trainingId: payFor },
@@ -309,10 +309,10 @@ describe(requestCourseWriting, () => {
     const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
     const { courseId, trainingId } = await makeTraining(organizationId);
 
-    await prisma.teamsTraining.updateMany({
-      data: { state: "retired" },
-      where: { id: trainingId },
-    });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ state: "retired" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await expect(
       holdNamedLessons({
@@ -327,7 +327,7 @@ describe(requestCourseWriting, () => {
   });
 
   it("is on the bill of a company with a plan, and leaves its free course alone", async () => {
-    const [{ db, organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
+    const [{ db: client, organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
     await write({ organizationId, training: await makeTraining(organizationId), userId: user.id });
 
     const [hold] = await readHolds(organizationId);
@@ -336,6 +336,8 @@ describe(requestCourseWriting, () => {
       { input: { holdId: hold?.id, payer: { kind: "company", organizationId } } },
     ]);
 
-    await expect(db.teamsCompany.findFirst()).resolves.toMatchObject({ freeCourseById: null });
+    await expect(client.query.teamsCompanies.findFirst()).resolves.toMatchObject({
+      freeCourseById: null,
+    });
   });
 });

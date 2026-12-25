@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
@@ -26,13 +26,13 @@ export const seeLesson = defineOwnRead({
     situationId: uuidSchema().nullable(),
     version: z.int(),
   }),
-  run: async ({ actor, db }, { givenId, lessonId }) => {
+  run: async ({ actor, db: database }, { givenId, lessonId }) => {
     const { organizationId, userId } = actor;
-    const scope = { client: prisma, db, organizationId };
+    const scope = { client: db, db: database, organizationId };
 
     const [opened, company] = await Promise.all([
       openGivenLesson(scope, { givenId, lessonId, version: null }),
-      db.teamsCompany.findFirst(),
+      database.query.teamsCompanies.findFirst(),
     ]);
 
     const version = opened?.lesson.version ?? null;
@@ -60,7 +60,8 @@ export const seeLesson = defineOwnRead({
       }),
       round,
       run:
-        part && (await toOwnRun({ held: { answers: await readAnswers(db, part), part }, loaded })),
+        part &&
+        (await toOwnRun({ held: { answers: await readAnswers(database, part), part }, loaded })),
       situationId: training.situationId,
       version,
     };

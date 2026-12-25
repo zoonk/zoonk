@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
-import { type TeamsProof, prisma } from "@zoonk/db";
+import { db, eq, tables, type TeamsProof } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sheetOf } from "../_test-utils/files-of";
@@ -28,12 +28,18 @@ describe("how long a proof is kept", () => {
   });
 
   const leave = (persona: Persona, day: Date) => {
-    const { db, people } = world;
+    const { db: client, people } = world;
     const { id: personId } = people[persona];
 
     return Promise.all([
-      db.teamsPerson.updateMany({ data: { leftOn: day }, where: { id: personId } }),
-      db.teamsStay.updateMany({ data: { toDay: day }, where: { personId } }),
+      client
+        .update(tables.teamsPeople)
+        .set({ leftOn: day })
+        .where(eq(tables.teamsPeople.id, personId)),
+      client
+        .update(tables.teamsStays)
+        .set({ toDay: day })
+        .where(eq(tables.teamsStays.personId, personId)),
     ]);
   };
 
@@ -90,8 +96,8 @@ describe("how long a proof is kept", () => {
   });
 
   it("lasts while a law may still ask for it, for all the company never said, and goes once it said no", async () => {
-    const { db } = world;
-    const say = (data: object) => db.teamsCompany.updateMany({ data, where: {} });
+    const { db: client } = world;
+    const say = (data: object) => client.update(tables.teamsCompanies).set(data);
     const doneOn = daysAgo(400);
 
     await say({ city: null, region: "IL", work: [] });
@@ -107,28 +113,29 @@ describe("how long a proof is kept", () => {
 
     await say({ city: "Springfield", work: ["healthCare"] });
 
-    await db.teamsPerson.updateMany({
-      data: { place: "Chicago store" },
-      where: { id: world.people.former.id },
-    });
+    await client
+      .update(tables.teamsPeople)
+      .set({ place: "Chicago store" })
+      .where(eq(tables.teamsPeople.id, world.people.former.id));
 
     await expect(readKept()).resolves.toStrictEqual(new Set([chicago, clinic, unknown]));
 
     await say({ work: ["forklifts"] });
-    await db.teamsPerson.updateMany({ data: { place: null }, where: {} });
+    await client.update(tables.teamsPeople).set({ place: null });
 
     await expect(readKept()).resolves.toStrictEqual(new Set([unknown]));
   });
 
   it("waits 30 days from when they were taken out, however long ago their last day is said to be", async () => {
-    const { db, organizationId, people } = world;
+    const { db: client, organizationId, people } = world;
     const { id: personId, userId } = people.nina;
-    const countRuns = () => db.practiceRun.count({ where: { userId } });
+    const countRuns = () =>
+      client.$count(tables.practiceRuns, eq(tables.practiceRuns.userId, userId));
     const proof = await prove("nina");
-    await db.practiceRun.create({ data: { channel: "chat", page: {}, userId } });
+    await client.insert(tables.practiceRuns).values({ channel: "chat", page: {}, userId });
     const before = await countRuns();
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       endStay(tx, { now: NOW, organizationId, personId, saidLate: daysAgo(40) }),
     );
 
@@ -140,12 +147,12 @@ describe("how long a proof is kept", () => {
   });
 
   it("stays with somebody who left and works there again, on the list twice", async () => {
-    const { db, people } = world;
+    const { db: client, people } = world;
     const old = await prove("former");
 
-    await db.teamsPerson.create({
-      data: { approvedAt: NOW, name: "Paula Reyes", userId: people.former.userId },
-    });
+    await client
+      .insert(tables.teamsPeople)
+      .values({ approvedAt: NOW, name: "Paula Reyes", userId: people.former.userId });
 
     await expect(readKept()).resolves.toStrictEqual(new Set([old]));
   });
@@ -163,15 +170,15 @@ describe("how long a proof is kept", () => {
   });
 
   it("takes the photo of a sheet with the last record that stands on it, and what they had signed", async () => {
-    const { db, organizationId, refunds } = world;
+    const { db: client, organizationId, refunds } = world;
     const [shared, alone] = [sheetOf(organizationId), sheetOf(organizationId)];
     const workId = refunds.workOf("nina");
     const over = { keepUntil: YESTERDAY, validUntil: YESTERDAY };
 
-    await db.teamsWork.updateMany({
-      data: { doneOn: NOW, signature: { sheet: { at: NOW.toISOString(), fileUrl: alone } } },
-      where: { id: workId },
-    });
+    await client
+      .update(tables.teamsWorks)
+      .set({ doneOn: NOW, signature: { sheet: { at: NOW.toISOString(), fileUrl: alone } } })
+      .where(eq(tables.teamsWorks.id, workId));
 
     await prove("nina", { ...over, fileUrl: alone, workId });
     await prove("nina", { ...over, fileUrl: shared });
@@ -180,7 +187,7 @@ describe("how long a proof is kept", () => {
 
     expect(vi.mocked(del).mock.calls.map(([files]) => files)).toStrictEqual([[alone]]);
 
-    await expect(prisma.teamsWork.findUnique({ where: { id: workId } })).resolves.toMatchObject({
+    await expect(db.query.teamsWorks.findFirst({ where: { id: workId } })).resolves.toMatchObject({
       doneOn: toUTCMidnight(NOW),
       signature: null,
     });

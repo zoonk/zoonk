@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, matching, tables, type TransactionClient } from "@zoonk/db";
 import { findOwnHold, holdOwnAgain, isPaidStart } from "../../entitlements/_utils/admit-cover";
 import { findLessonSponsor } from "../../entitlements/_utils/find-sponsor";
 import { findPlus } from "../../plus/find-plus";
@@ -30,9 +30,10 @@ async function holdOwnLesson(
 
   const { organizationId } = plus;
 
-  const asked = await tx.usageRecord.count({
-    where: { kind: "lessonStart", targetId: lessonId, userId },
-  });
+  const asked = await tx.$count(
+    tables.usageRecords,
+    matching.usageRecords({ kind: "lessonStart", targetId: lessonId, userId }),
+  );
 
   const started = await isPaidStart(tx, { lessonId, organizationId, userId });
 
@@ -82,8 +83,8 @@ export async function holdLessonWriting({
 
   const now = new Date();
 
-  const user = await prisma.user.findUnique({
-    select: { isAnonymous: true },
+  const user = await db.query.users.findFirst({
+    columns: { isAnonymous: true },
     where: { id: userId },
   });
 
@@ -96,10 +97,10 @@ export async function holdLessonWriting({
     : null;
 
   if (!sponsor) {
-    return prisma.$transaction((tx) => holdOwnLesson(tx, { goalId, lessonId, userId }));
+    return db.transaction((tx) => holdOwnLesson(tx, { goalId, lessonId, userId }));
   }
 
-  const held = await prisma.$transaction((tx) =>
+  const held = await db.transaction((tx) =>
     placeHolds(tx, {
       asks: [{ id: lessonId, micros: LESSON_HOLD_MICROS, work: "lesson" }],
       goalId,

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { OWN_CAPABILITIES, TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
@@ -41,18 +41,21 @@ describe("somebody at two companies", () => {
     await learns.db.teamsSituation.updateMany({ data: { title: MARK }, where: {} });
     await learns.db.teamsNote.updateMany({ data: { words: MARK }, where: {} });
 
-    await prisma.organization.update({
-      data: { name: MARK },
-      where: { id: learns.organizationId },
-    });
+    await db
+      .update(tables.organizations)
+      .set({ name: MARK })
+      .where(eq(tables.organizations.id, learns.organizationId));
 
-    const { db, people } = owns;
-    await db.teamsPerson.updateMany({ data: { userId: null }, where: { id: people.nina.id } });
+    const { db: client, people } = owns;
+    await client
+      .update(tables.teamsPeople)
+      .set({ userId: null })
+      .where(eq(tables.teamsPeople.id, people.nina.id));
 
-    await db.teamsPerson.updateMany({
-      data: { userId: learns.people.nina.userId },
-      where: { id: people.victor.id },
-    });
+    await client
+      .update(tables.teamsPeople)
+      .set({ userId: learns.people.nina.userId })
+      .where(eq(tables.teamsPeople.id, people.victor.id));
   }, 60_000);
 
   beforeEach(() => {

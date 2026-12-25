@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -29,13 +29,13 @@ export const describedThingSchema = z.object({
 const rowSchema = describedThingSchema.extend({ id: uuidSchema() });
 
 async function readGivenTo(
-  db: CompanyDb,
+  client: CompanyDb,
   givings: readonly { giving: Giving }[],
 ): Promise<z.output<typeof givenToSchema>> {
   const live = givings.map(({ giving }) => giving).filter(({ whoeverJoins }) => whoeverJoins);
 
-  const groups = await db.teamsGroup.findMany({
-    select: { id: true, name: true },
+  const groups = await client.query.teamsGroups.findMany({
+    columns: { id: true, name: true },
     where: { id: { in: live.flatMap(({ groupIds }) => groupIds) } },
   });
 
@@ -57,22 +57,22 @@ function idsOf(rows: readonly Pick<SavedRow, "thing">[]) {
 }
 
 export async function describeRows<Row extends Pick<SavedRow, "thing">>(
-  db: CompanyDb,
+  client: CompanyDb,
   rows: readonly Row[],
 ): Promise<(Row & z.output<typeof describedThingSchema>)[]> {
   const ids = idsOf(rows);
 
   const [trainings, situations, people] = await Promise.all([
-    db.teamsTraining.findMany({
+    client.teamsTraining.findMany({
       include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
       where: { id: { in: ids.trainings } },
     }),
-    db.teamsSituation.findMany({ where: { id: { in: ids.situations } } }),
-    db.names.findMany({ where: { id: { in: ids.people } } }),
+    client.query.teamsSituations.findMany({ where: { id: { in: [...ids.situations] } } }),
+    client.names.findMany({ where: { id: { in: ids.people } } }),
   ]);
 
   const sizes = await measureCourses(
-    prisma,
+    db,
     trainings.flatMap(({ editions }) => editions),
   );
 
@@ -107,13 +107,15 @@ export const listPaths = defineTeamsRead({
     z.object({ givenTo: givenToSchema, id: uuidSchema(), rows: z.int(), title: z.string() }),
   ),
   reach: "company",
-  run: async ({ actor: { organizationId }, db }) => {
-    const paths = await db.teamsPath.findMany({ orderBy: [{ title: "asc" }, { id: "asc" }] });
-    const system = systemDb(prisma, organizationId);
+  run: async ({ actor: { organizationId }, db: client }) => {
+    const paths = await client.query.teamsPaths.findMany({
+      orderBy: (row) => [asc(row.title), asc(row.id)],
+    });
+    const system = systemDb(db, organizationId);
 
     return Promise.all(
       paths.map(async (path) => ({
-        givenTo: await readGivenTo(db, await readGivings(system, path)),
+        givenTo: await readGivenTo(client, await readGivings(system, path)),
         id: path.id,
         rows: readRows(path).length,
         title: path.title,
@@ -137,25 +139,25 @@ export const seePath = defineTeamsRead({
     today: z.date(),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, now }, { pathId }) => {
-    const path = await db.teamsPath.findFirst({ where: { id: pathId } });
+  run: async ({ actor: { organizationId }, db: client, now }, { pathId }) => {
+    const path = await client.query.teamsPaths.findFirst({ where: { id: pathId } });
 
     if (!path) {
       return notThere();
     }
 
-    const system = systemDb(prisma, organizationId);
-    const { today } = await readToday(db, now);
+    const system = systemDb(db, organizationId);
+    const { today } = await readToday(client, now);
 
     const [givings, inIt, rows, given] = await Promise.all([
       readGivings(system, path),
       findWhoIsInIt(system, { pathId, today }),
-      describeRows(db, readRows(path)),
-      db.teamsAssignment.count({ where: { pathId } }),
+      describeRows(client, readRows(path)),
+      client.$count(tables.teamsAssignments, eq(tables.teamsAssignments.pathId, pathId)),
     ]);
 
     return {
-      givenTo: await readGivenTo(db, givings),
+      givenTo: await readGivenTo(client, givings),
       id: path.id,
       isGiven: given > 0,
       people: inIt.length,

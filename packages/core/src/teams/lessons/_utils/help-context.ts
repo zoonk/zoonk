@@ -3,7 +3,7 @@ import {
   type LessonCompanyContext,
   type LessonScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { type TransactionClient } from "@zoonk/db";
+import { asc, type TransactionClient } from "@zoonk/db";
 import { getScreenSteps, toStepContext } from "../../../lesson-player/_utils/step-context";
 import { getStepSampleAnswer } from "../../../lesson-player/_utils/step-sample-answer";
 import { toStoredAnswer } from "../../../lesson-player/_utils/stored-answer";
@@ -23,16 +23,16 @@ export async function readCompanyContext(
   { keeperId, trainingId }: { keeperId: string | null; trainingId: string },
 ): Promise<LessonCompanyContext> {
   const [points, keeper] = await Promise.all([
-    db.teamsPoint.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: MOST_RULES,
+    db.query.teamsPoints.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      limit: MOST_RULES,
       where: { trainingId },
     }),
     keeperId ? db.names.findFirst({ where: { id: keeperId } }) : null,
   ]);
 
-  const sources = await tx.source.findMany({
-    select: { id: true, title: true },
+  const sources = await tx.query.sources.findMany({
+    columns: { id: true, title: true },
     where: { id: { in: points.flatMap(({ sourceId }) => sourceId ?? []) } },
   });
 

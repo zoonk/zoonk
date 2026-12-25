@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
@@ -31,26 +31,29 @@ const daysAgo = (days: number) => new Date(Date.now() - days * MS_PER_DAY);
 type Company = Awaited<ReturnType<typeof makeCompany>>;
 
 async function addPerson(
-  { db }: Company,
+  { db: database }: Company,
   { from, to, waits = false }: { from: number; to?: number; waits?: boolean },
 ) {
   const toDay = to === undefined ? null : toUTCMidnight(daysAgo(to));
 
-  const person = await db.teamsPerson.create({
-    data: { approvedAt: new Date(), leftOn: toDay, name: "Ana" },
-  });
+  const person = foundRow(
+    await database
+      .insert(tables.teamsPeople)
+      .values({ approvedAt: new Date(), leftOn: toDay, name: "Ana" })
+      .returning(),
+  );
 
   if (!waits) {
-    await db.teamsStay.create({
-      data: { fromDay: toUTCMidnight(daysAgo(from)), personId: person.id, toDay },
-    });
+    await database
+      .insert(tables.teamsStays)
+      .values({ fromDay: toUTCMidnight(daysAgo(from)), personId: person.id, toDay });
   }
 
   return person;
 }
 
 async function useAi(organizationId: string, micros: number) {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const held = await holdForCompany(tx, { id: randomUUID(), organizationId, what: "chat" });
 
     if (held.status !== "held") {
@@ -69,14 +72,14 @@ async function useAi(organizationId: string, micros: number) {
 
 async function companyByCard() {
   const company = await makeCompany();
-  const { db, organizationId } = company;
+  const { db: database, organizationId } = company;
   const customer = `cus_${organizationId}`;
-  await db.teamsCompany.updateMany({ data: { country: "BR" }, where: {} });
+  await database.update(tables.teamsCompanies).set({ country: "BR" });
 
-  await prisma.organization.update({
-    data: { stripeCustomerId: customer },
-    where: { id: organizationId },
-  });
+  await db
+    .update(tables.organizations)
+    .set({ stripeCustomerId: customer })
+    .where(eq(tables.organizations.id, organizationId));
 
   const { id } = fake.addSubscription({ customer, organizationId, startsAt: daysAgo(29) });
 
@@ -105,34 +108,40 @@ async function companyByContract(terms: {
   unit: "everyone" | "personMonth";
 }) {
   const company = await makeCompany();
-  const { db, organizationId } = company;
-  await db.teamsCompany.updateMany({ data: { country: "BR" }, where: {} });
+  const { db: database, organizationId } = company;
+  await database.update(tables.teamsCompanies).set({ country: "BR" });
 
   // Its first month is over, and its last day too: nothing closes by itself.
-  const plan = await prisma.subscription.create({
-    data: {
-      periodEnd: daysAgo(1),
-      periodStart: daysAgo(40),
-      plan: "teams",
-      provider: "zoonk",
-      referenceId: organizationId,
-      status: "active",
-    },
-  });
+  const plan = foundRow(
+    await db
+      .insert(tables.subscriptions)
+      .values({
+        periodEnd: daysAgo(1),
+        periodStart: daysAgo(40),
+        plan: "teams",
+        provider: "zoonk",
+        referenceId: organizationId,
+        status: "active",
+      })
+      .returning(),
+  );
 
-  const contract = await prisma.organizationContract.create({
-    data: {
-      aiInside: terms.aiInside,
-      aiInsideUpTo: terms.aiInsideUpTo,
-      currency: "BRL",
-      organizationId,
-      price: terms.price,
-      priceUnit: terms.unit,
-      product: "teams",
-      state: "agreed",
-      subscriptionId: plan.id,
-    },
-  });
+  const contract = foundRow(
+    await db
+      .insert(tables.organizationContracts)
+      .values({
+        aiInside: terms.aiInside,
+        aiInsideUpTo: terms.aiInsideUpTo,
+        currency: "BRL",
+        organizationId,
+        price: terms.price,
+        priceUnit: terms.unit,
+        product: "teams",
+        state: "agreed",
+        subscriptionId: plan.id,
+      })
+      .returning(),
+  );
 
   return { company, contractId: contract.id, organizationId, planId: plan.id };
 }
@@ -146,8 +155,9 @@ function openContractMonth({
   personCents: number | null;
   planId: string;
 }) {
-  return prisma.brandPeriod.create({
-    data: {
+  return db
+    .insert(tables.brandPeriods)
+    .values({
       currency: "brl",
       endsAt: daysAgo(10),
       organizationId,
@@ -155,8 +165,9 @@ function openContractMonth({
       startsAt: daysAgo(40),
       subscriptionId: planId,
       usdRate: 5,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 describe("closing a company's month", () => {
@@ -264,15 +275,14 @@ describe("closing a company's month", () => {
     await Promise.all([addPerson(company, { from: 60 }), addPerson(company, { from: 60 })]);
     const month = await openContractMonth({ organizationId, personCents: PRICE, planId });
 
-    await prisma.contractPayment.createMany({
-      data: [
-        { contractId, dueOn: toUTCMidnight(daysAgo(11)) },
-        { contractId, dueOn: toUTCMidnight(daysAgo(-19)) },
-      ],
-    });
+    await db.insert(tables.contractPayments).values([
+      { contractId, dueOn: toUTCMidnight(daysAgo(11)) },
+      { contractId, dueOn: toUTCMidnight(daysAgo(-19)) },
+    ]);
 
-    await prisma.brandCharge.create({
-      data: {
+    await db
+      .insert(tables.brandCharges)
+      .values({
         amountMicros: 1_000_000n,
         kind: "ai",
         occurredAt: daysAgo(20),
@@ -280,14 +290,13 @@ describe("closing a company's month", () => {
         periodId: month.id,
         sourceKey: randomUUID(),
         work: "chat",
-      },
-    });
+      });
 
     await expect(listBilledCompanies()).resolves.toContain(organizationId);
 
     await Promise.all([reconcileCompanyBill(organizationId), reconcileCompanyBill(organizationId)]);
 
-    const payments = await prisma.contractPayment.findMany({
+    const payments = await db.query.contractPayments.findMany({
       orderBy: { dueOn: "asc" },
       where: { contractId },
     });
@@ -312,16 +321,16 @@ describe("closing a company's month", () => {
     await openContractMonth({ organizationId, personCents: PRICE, planId });
 
     // Its last day was the tenth of thirty.
-    await prisma.subscription.update({
-      data: { canceledAt: daysAgo(31), periodEnd: daysAgo(30) },
-      where: { id: planId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ canceledAt: daysAgo(31), periodEnd: daysAgo(30) })
+      .where(eq(tables.subscriptions.id, planId));
 
     await reconcileCompanyBill(organizationId);
 
-    await expect(prisma.contractPayment.findMany({ where: { contractId } })).resolves.toMatchObject(
-      [{ amount: BigInt(Math.round((2 * 10 * PRICE) / MONTH_DAYS)) }],
-    );
+    await expect(
+      db.query.contractPayments.findMany({ where: { contractId } }),
+    ).resolves.toMatchObject([{ amount: BigInt(Math.round((2 * 10 * PRICE) / MONTH_DAYS)) }]);
   });
 
   it("leaves the day a contract starts to the contract, for a company that paid by card", async () => {
@@ -331,26 +340,26 @@ describe("closing a company's month", () => {
     const period = await readMonth(organizationId);
     const switchedAt = new Date();
 
-    await prisma.subscription.updateMany({
-      data: { endedAt: switchedAt },
-      where: { stripeSubscriptionId: subscriptionId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: switchedAt })
+      .where(eq(tables.subscriptions.stripeSubscriptionId, subscriptionId));
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodStart: switchedAt,
         plan: "teams",
         provider: "zoonk",
         referenceId: organizationId,
         status: "active",
-      },
-    });
+      });
 
-    await prisma.$transaction((tx) => closePeriod(tx, period));
+    await db.transaction((tx) => closePeriod(tx, period));
 
-    const { amountMicros } = await prisma.brandCharge.findFirstOrThrow({
-      where: { kind: "people", periodId: period.id },
-    });
+    const { amountMicros } = foundRow(
+      await db.query.brandCharges.findFirst({ where: { kind: "people", periodId: period.id } }),
+    );
 
     // Its month began 29 days ago, and today is the contract's.
     expect(toCents(amountMicros)).toBe(Math.round((2 * 29 * PRICE) / MONTH_DAYS));
@@ -367,12 +376,13 @@ describe("closing a company's month", () => {
     await Promise.all([addPerson(company, { from: 60 }), addPerson(company, { from: 60 })]);
     const month = await openContractMonth({ organizationId, personCents: null, planId });
 
-    await prisma.contractPayment.create({
-      data: { amount: 500_000n, contractId, dueOn: toUTCMidnight(daysAgo(-19)) },
-    });
+    await db
+      .insert(tables.contractPayments)
+      .values({ amount: 500_000n, contractId, dueOn: toUTCMidnight(daysAgo(-19)) });
 
-    await prisma.brandCharge.create({
-      data: {
+    await db
+      .insert(tables.brandCharges)
+      .values({
         amountMicros: 1_000_000n,
         kind: "ai",
         occurredAt: daysAgo(20),
@@ -380,14 +390,13 @@ describe("closing a company's month", () => {
         periodId: month.id,
         sourceKey: randomUUID(),
         work: "chat",
-      },
-    });
+      });
 
     await reconcileCompanyBill(organizationId);
 
-    await expect(prisma.contractPayment.findMany({ where: { contractId } })).resolves.toMatchObject(
-      [{ amount: 500_200n }],
-    );
+    await expect(
+      db.query.contractPayments.findMany({ where: { contractId } }),
+    ).resolves.toMatchObject([{ amount: 500_200n }]);
   });
 
   it.each([
@@ -399,16 +408,16 @@ describe("closing a company's month", () => {
       const { organizationId, subscriptionId } = await companyByCard();
       const cancel = vi.spyOn(fake.client.subscriptions, "cancel");
 
-      await prisma.subscription.create({
-        data: {
+      await db
+        .insert(tables.subscriptions)
+        .values({
           periodEnd: daysAgo(ends),
           periodStart: daysAgo(40),
           plan: "teams",
           provider: "zoonk",
           referenceId: organizationId,
           status: "active",
-        },
-      });
+        });
 
       await sync(subscriptionId);
       await reconcileCompanyBill(organizationId);
@@ -417,7 +426,10 @@ describe("closing a company's month", () => {
       expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
 
       await expect(
-        prisma.subscription.count({ where: { provider: "stripe", referenceId: organizationId } }),
+        db.$count(
+          tables.subscriptions,
+          matching.subscriptions({ provider: "stripe", referenceId: organizationId }),
+        ),
       ).resolves.toBe(0);
     },
   );

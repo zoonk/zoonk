@@ -1,7 +1,8 @@
 import { type BrowserContext, type Page } from "@playwright/test";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { sofaArrivedTorn } from "../../../packages/core/src/practice/ready/sofa-arrived-torn";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 import { type CallPlan, fakeVoice } from "./fake-voice";
 
@@ -30,16 +31,18 @@ async function openCall({
 }): Promise<string> {
   const { company } = await openShop({ baseURL, lead: browserContext, worker });
 
-  const { organizationId, userId } = await prisma.teamsPerson.findFirstOrThrow({
-    where: { company: { address: company }, name: { startsWith: "Lena" } },
-  });
+  const { organizationId, userId } = foundRow(
+    await db.query.teamsPeople.findFirst({
+      where: { company: { address: company }, name: { like: "Lena%" } },
+    }),
+  );
 
   const {
     secrets: [secret],
     ...scene
   } = sofaArrivedTorn.page;
 
-  const run = await prisma.practiceRun.create({
+  const run = await db.practiceRun.create({
     data: {
       channel: "phone",
       lines: {

@@ -1,18 +1,15 @@
 import "server-only";
-import { type BrandDocument, type BrandDocumentInclude, prisma } from "@zoonk/db";
+import { type BrandDocument, type Filter, asc, db, desc, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { brandTeamTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { isHosted, toRegistrableDomain } from "../../library/products/registrable-domain";
 import { sourceStructureSchema } from "../../library/sources/source-contract";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
-import { claimSetupUse, getSourceEditor } from "../_utils/setup";
 import { readFindings } from "../websites/findings";
 import { isOwnWebsite } from "../websites/own-websites";
-import { hasWebsiteSearchLeft } from "../websites/website-searches";
+import { countSources } from "./_utils/count-sources";
 import { getMainLanguage } from "./_utils/main-language";
 import { type DocumentUse, isWebsite, toDocumentUse } from "./contract";
 import { readAgain, skipUnread } from "./register-document";
@@ -46,20 +43,27 @@ type WebsiteSummary = {
   found: number;
 };
 
-const DOCUMENT_INCLUDE = {
-  _count: { select: { sources: true } },
-  organization: { select: { domain: true } },
-  products: {
-    orderBy: { id: "asc" },
-    select: { id: true, name: true, slug: true },
-    where: { archivedAt: null },
+const DOCUMENT_SHAPE = {
+  extras: { pageCount: countSources },
+  with: {
+    organization: { columns: { domain: true } },
+    products: {
+      columns: { id: true, name: true, slug: true },
+      orderBy: { id: "asc" },
+      where: { archivedAt: { isNull: true } },
+    },
+    sources: {
+      columns: {},
+      limit: 1,
+      orderBy: { sourceId: "asc" },
+      with: { source: { columns: { structure: true } } },
+    },
   },
-  sources: { select: { source: { select: { structure: true } } }, take: 1 },
-} as const satisfies BrandDocumentInclude;
+} as const;
 
 type DocumentRow = BrandDocument & {
-  _count: { sources: number };
   organization: { domain: string | null };
+  pageCount: number;
   products: { id: string; name: string; slug: string }[];
   sources: { source: { structure: unknown } }[];
 };
@@ -85,7 +89,7 @@ function toSummary(row: DocumentRow): DocumentSummary {
     domain: row.origin === "upload" || !row.url ? null : toRegistrableDomain(row.url),
     id: row.id,
     origin: row.origin,
-    pages: filePages ?? (row._count.sources || null),
+    pages: filePages ?? (row.pageCount || null),
     pagesFound: row.pagesFound,
     problem: row.state === "failed" ? row.problem : null,
     products: row.products,
@@ -123,18 +127,22 @@ export async function listBrandDocuments({
   }
 
   const page = toListPage(asked);
-  const where = { archivedAt: null, organizationId: reader.organizationId };
+
+  const where = {
+    archivedAt: { isNull: true },
+    organizationId: reader.organizationId,
+  } satisfies Filter<"brandDocuments">;
 
   const [rows, total] = await Promise.all([
-    prisma.brandDocument.findMany({
-      include: DOCUMENT_INCLUDE,
+    db.query.brandDocuments.findMany({
+      ...DOCUMENT_SHAPE,
+      limit: LIST_PAGE_SIZE,
+      offset: getPageOffset(page),
       // Websites come first, as the enum lists them.
-      orderBy: [{ isMain: "desc" }, { origin: "asc" }, { createdAt: "asc" }, { id: "asc" }],
-      skip: getPageOffset(page),
-      take: LIST_PAGE_SIZE,
+      orderBy: (row) => [desc(row.isMain), asc(row.origin), asc(row.createdAt), asc(row.id)],
       where,
     }),
-    prisma.brandDocument.count({ where }),
+    db.$count(tables.brandDocuments, matching.brandDocuments(where)),
   ]);
 
   return {
@@ -183,9 +191,13 @@ export async function getBrandDocument({
   }
 
   const row = isUuid(documentId)
-    ? await prisma.brandDocument.findFirst({
-        include: DOCUMENT_INCLUDE,
-        where: { archivedAt: null, id: documentId, organizationId: reader.organizationId },
+    ? await db.query.brandDocuments.findFirst({
+        ...DOCUMENT_SHAPE,
+        where: {
+          archivedAt: { isNull: true },
+          id: documentId,
+          organizationId: reader.organizationId,
+        },
       })
     : null;
 
@@ -196,30 +208,31 @@ export async function getBrandDocument({
   const findings = readFindings(row.findings);
   const main = findings && (await getMainLanguage(reader.organizationId));
   const page = toListPage(asked);
-  const ofDocument = { brandDocuments: { some: { documentId } } };
+  const ofDocument = { brandDocuments: { documentId } } satisfies Filter<"sources">;
 
   const [rows, total, lessons] = await Promise.all([
-    prisma.source.findMany({
-      orderBy: [{ title: "asc" }, { id: "asc" }],
-      select: { id: true, title: true, url: true },
-      skip: getPageOffset(page),
-      take: LIST_PAGE_SIZE,
+    db.query.sources.findMany({
+      columns: { id: true, title: true, url: true },
+      limit: LIST_PAGE_SIZE,
+      offset: getPageOffset(page),
+      orderBy: (source) => [asc(source.title), asc(source.id)],
       where: ofDocument,
     }),
-    prisma.source.count({ where: ofDocument }),
-    prisma.lesson.count({
-      where: {
+    db.$count(tables.sources, matching.sources(ofDocument)),
+    db.$count(
+      tables.lessons,
+      matching.lessons({
         contentStatus: "completed",
-        homeChapter: { homeCourse: { archivedAt: null } },
+        homeChapter: { homeCourse: { archivedAt: { isNull: true } } },
         organizationId: reader.organizationId,
-        steps: { some: { ...CURRENT_STEPS, sources: { some: { source: ofDocument } } } },
-      },
-    }),
+        steps: { ...CURRENT_STEPS, sources: { source: ofDocument } },
+      }),
+    ),
   ]);
 
   return {
     // Counted with the rows, since more may have been read since the document was.
-    document: toSummary({ ...row, _count: { sources: total } }),
+    document: toSummary({ ...row, pageCount: total }),
     findings: findings && {
       products: findings.products.map(({ key, lines, name }) => ({
         key,
@@ -235,78 +248,4 @@ export async function getBrandDocument({
     status: "ready",
     subscribed: reader.subscribed,
   };
-}
-
-/** Reads an address again now instead of waiting for its week. A file has nothing to read again. */
-export async function readDocumentAgain({
-  documentId,
-  organizationId: asked,
-}: {
-  documentId: string;
-  organizationId?: string;
-}): Promise<
-  BrandRefusal | { status: "limited" } | { status: "subscriptionNeeded" } | { status: "started" }
-> {
-  const actor = await getBrandActor({ organizationId: asked, role: "member" });
-
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
-  const { organizationId, userId } = actor;
-
-  const stored = isUuid(documentId)
-    ? await prisma.brandDocument.findFirst({ where: { id: documentId, organizationId } })
-    : null;
-
-  if (stored && isWebsite(stored) && !(await hasWebsiteSearchLeft(organizationId))) {
-    return { status: "limited" };
-  }
-
-  if (!stored || !isWebsite(stored)) {
-    const editor = await getSourceEditor({ organizationId: asked });
-
-    if (editor.status !== "ready") {
-      return editor;
-    }
-  }
-
-  const isTheirs = isUuid(documentId)
-    ? await prisma.$transaction(async (tx) =>
-        (await claimSetupUse(tx, { limit: "rereadsADay", organizationId }))
-          ? readAgain(tx, { documentId, organizationId, userId })
-          : null,
-      )
-    : false;
-
-  if (isTheirs === null) {
-    return { status: "limited" };
-  }
-
-  revalidateCacheTags([brandTeamTag(organizationId)]);
-  return isTheirs ? { status: "started" } : { status: "notFound" };
-}
-
-/** Uses a file without the pages that couldn't be read, which a person decides knowing which they are. */
-export async function skipUnreadPages({
-  documentId,
-  organizationId: asked,
-}: {
-  documentId: string;
-  organizationId?: string;
-}): Promise<BrandRefusal | { status: "subscriptionNeeded" } | { status: "started" }> {
-  const actor = await getSourceEditor({ organizationId: asked });
-
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
-  const { organizationId, userId } = actor;
-
-  const isStarted =
-    isUuid(documentId) &&
-    (await prisma.$transaction((tx) => skipUnread(tx, { documentId, organizationId, userId })));
-
-  revalidateCacheTags([brandTeamTag(organizationId)]);
-  return { status: isStarted ? "started" : "notFound" };
 }

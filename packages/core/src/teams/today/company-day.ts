@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
@@ -36,7 +36,7 @@ type OneCompany = { now: Date; organizationId: string };
 export async function listCompaniesAtDawn(
   now: Date,
 ): Promise<{ isClosed: boolean; organizationId: string }[]> {
-  const companies = await everyCompanyDb(prisma).teamsCompany.findMany({
+  const companies = await everyCompanyDb(db).teamsCompany.findMany({
     orderBy: { organizationId: "asc" },
     select: { closedAt: true, organizationId: true, timeZone: true },
   });
@@ -52,14 +52,14 @@ export async function listCompaniesAtDawn(
  */
 export async function closeLastDays(company: OneCompany): Promise<void> {
   await endLastDays(company);
-  await prisma.$transaction((tx) => forgetWhoLeft(tx, company));
-  await prisma.$transaction((tx) => forgetProofs(tx, company));
+  await db.transaction((tx) => forgetWhoLeft(tx, company));
+  await db.transaction((tx) => forgetProofs(tx, company));
 }
 
 export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Promise<void> {
-  const { today } = await readToday(systemDb(prisma, organizationId), now);
+  const { today } = await readToday(systemDb(db, organizationId), now);
 
-  const people = await systemDb(prisma, organizationId).teamsPerson.findMany({
+  const people = await systemDb(db, organizationId).teamsPerson.findMany({
     select: { id: true },
     where: { awayUntil: { lte: today }, leftOn: null },
   });
@@ -70,22 +70,25 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
 
     return Promise.all(
       some.map(({ id: personId }) =>
-        prisma.$transaction((tx) => comeBack(tx, { now, organizationId, personId })),
+        db.transaction((tx) => comeBack(tx, { now, organizationId, personId })),
       ),
     );
   }, Promise.resolve());
 }
 
 export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
-  const db = systemDb(prisma, organizationId);
+  const client = systemDb(db, organizationId);
 
   const [again, isLate, people] = await Promise.all([
-    db.teamsAssignment.count({ where: { everyMonths: { not: null }, stoppedAt: null } }),
-    hasLateLanguage(db, now),
-    db.teamsPerson.findMany({
+    client.$count(
+      tables.teamsAssignments,
+      matching.teamsAssignments({ everyMonths: { isNotNull: true }, stoppedAt: { isNull: true } }),
+    ),
+    hasLateLanguage(client, now),
+    client.query.teamsPeople.findMany({
+      columns: { id: true },
       orderBy: { id: "asc" },
-      select: { id: true },
-      where: { leftOn: null, stays: { some: { toDay: null } } },
+      where: { leftOn: { isNull: true }, stays: { toDay: { isNull: true } } },
     }),
   ]);
 
@@ -103,7 +106,7 @@ export async function renew({
   organizationId,
   personIds,
 }: OneCompany & { personIds: string[] }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const works = await giveMissing(tx, { now, organizationId, personIds });
 
     await Promise.all(
@@ -121,17 +124,18 @@ export async function renew({
 
 /** One message for each day somebody has things due, however many. Nothing on the day they were given it. */
 export async function oweReminders({ now, organizationId }: OneCompany): Promise<void> {
-  const db = systemDb(prisma, organizationId);
-  const { timeZone, today } = await readToday(systemDb(prisma, organizationId), now);
+  const client = systemDb(db, organizationId);
+  const { timeZone, today } = await readToday(systemDb(db, organizationId), now);
 
-  const works = await db.teamsWork.findMany({
-    select: { dueOn: true, person: { select: { id: true, timeZone: true } } },
+  const works = await client.query.teamsWorks.findMany({
+    columns: { dueOn: true },
+    with: { person: { columns: { id: true, timeZone: true } } },
     where: {
       AND: [IN_NO_MONTH],
       createdAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
-      doneOn: null,
+      doneOn: { isNull: true },
       dueOn: { gt: today, lte: new Date(today.getTime() + LOOK_AHEAD_DAYS * MS_PER_DAY) },
-      person: { leftOn: null },
+      person: { leftOn: { isNull: true } },
       ...notExcusedOn(today),
     },
   });
@@ -144,7 +148,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
       : [];
   });
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     Promise.all(
       [...Map.groupBy(due, ({ about }) => about)].map(([about, them]) =>
         oweMessages(tx, {
@@ -159,15 +163,15 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
 }
 
 export async function askKeepers({ now, organizationId }: OneCompany): Promise<void> {
-  const db = systemDb(prisma, organizationId);
-  const { today } = await readToday(db, now);
+  const client = systemDb(db, organizationId);
+  const { today } = await readToday(client, now);
 
-  const trainings = await db.teamsTraining.findMany({
-    select: { id: true, keeperId: true },
-    where: { askKeeperOn: today, keeperId: { not: null }, state: "ready" },
+  const trainings = await client.query.teamsTrainings.findMany({
+    columns: { id: true, keeperId: true },
+    where: { askKeeperOn: { eq: today }, keeperId: { isNotNull: true }, state: "ready" },
   });
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     Promise.all(
       trainings.map(({ id: about, keeperId }) =>
         oweMessages(tx, {
@@ -182,7 +186,7 @@ export async function askKeepers({ now, organizationId }: OneCompany): Promise<v
 }
 
 export async function findMonday(company: OneCompany): Promise<Date | null> {
-  const { today } = await readToday(systemDb(prisma, company.organizationId), company.now);
+  const { today } = await readToday(systemDb(db, company.organizationId), company.now);
   return today.getUTCDay() === MONDAY ? today : null;
 }
 
@@ -192,13 +196,13 @@ export async function oweLeadNotes({
   now,
   organizationId,
 }: OneCompany & { monday: Date }): Promise<void> {
-  const leads = await systemDb(prisma, organizationId).teamsGroupPerson.findMany({
+  const leads = await systemDb(db, organizationId).teamsGroupPerson.findMany({
     distinct: ["personId"],
     select: { personId: true },
     where: { leads: true, person: { leftOn: null } },
   });
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     oweMessages(tx, {
       about: toIsoDay(monday),
       kind: "leadWeek",

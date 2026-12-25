@@ -1,36 +1,43 @@
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { getRetentionEnd } from "../../spoken-takes/_utils/kept-recordings";
 
-const byCreation = [{ createdAt: "asc" as const }, { id: "asc" as const }];
+type SortedBy<Column extends string> = Record<Column, Parameters<typeof asc>[0]>;
+
+export const byCreation = (row: SortedBy<"createdAt" | "id">) => [asc(row.createdAt), asc(row.id)];
+export const byAnswer = (row: SortedBy<"answeredAt" | "id">) => [asc(row.answeredAt), asc(row.id)];
 
 /** Model bookkeeping is not part of the learner's personal export. */
-const MODEL_FIELDS = { model: true, promptVersion: true, runId: true } as const;
+const MODEL_FIELDS = { model: false, promptVersion: false, runId: false } as const;
 
 function loadBuddyConversations(userId: string) {
-  return prisma.lessonQuestionThread.findMany({
-    include: {
+  return db.query.lessonQuestionThreads.findMany({
+    orderBy: byCreation,
+    where: { userId },
+    with: {
       questions: {
-        omit: {
+        columns: {
           ...MODEL_FIELDS,
-          finishReason: true,
-          generationRevision: true,
-          provider: true,
-          requestFingerprint: true,
-          requestId: true,
-          requestedModel: true,
+          finishReason: false,
+          generationRevision: false,
+          provider: false,
+          requestFingerprint: false,
+          requestId: false,
+          requestedModel: false,
         },
         orderBy: byCreation,
       },
     },
-    orderBy: byCreation,
-    where: { userId },
   });
 }
 
 export async function loadBuddyExport(userId: string) {
   const [conversations, exampleLines] = await Promise.all([
     loadBuddyConversations(userId),
-    prisma.stepExampleLine.findMany({ omit: MODEL_FIELDS, orderBy: byCreation, where: { userId } }),
+    db.query.stepExampleLines.findMany({
+      columns: MODEL_FIELDS,
+      orderBy: byCreation,
+      where: { userId },
+    }),
   ]);
 
   return { conversations, exampleLines };
@@ -38,17 +45,17 @@ export async function loadBuddyExport(userId: string) {
 
 export async function loadStudyExport(userId: string) {
   const [sessions, mockExams, examResults] = await Promise.all([
-    prisma.studySession.findMany({
-      include: { blocks: { orderBy: { position: "asc" } } },
+    db.query.studySessions.findMany({
       orderBy: byCreation,
       where: { userId },
+      with: { blocks: { orderBy: { position: "asc" } } },
     }),
-    prisma.mockExam.findMany({
-      include: { answers: { orderBy: byCreation } },
+    db.query.mockExams.findMany({
       orderBy: byCreation,
       where: { userId },
+      with: { answers: { orderBy: byCreation } },
     }),
-    prisma.examResult.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.examResults.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 
   return { examResults, mockExams, sessions };
@@ -56,10 +63,10 @@ export async function loadStudyExport(userId: string) {
 
 /** Held takes waiting to count are left out: they're the answers they become. */
 async function loadDisputedTakes(userId: string) {
-  const takes = await prisma.spokenTake.findMany({
-    orderBy: [{ disputedAt: "asc" }, { id: "asc" }],
-    select: { disputedAt: true, language: true, recordingUrl: true, targetText: true },
-    where: { disputedAt: { not: null }, userId },
+  const takes = await db.query.spokenTakes.findMany({
+    columns: { disputedAt: true, language: true, recordingUrl: true, targetText: true },
+    orderBy: (row) => [asc(row.disputedAt), asc(row.id)],
+    where: { disputedAt: { isNotNull: true }, userId },
   });
 
   return takes.flatMap(({ disputedAt, language, recordingUrl, targetText }) =>
@@ -89,26 +96,30 @@ export async function loadLanguageExport(userId: string) {
     disputedTakes,
     readingScripts,
   ] = await Promise.all([
-    prisma.languageSkillLevel.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.learnerWord.findMany({
-      orderBy: [{ learnedAt: "asc" }, { id: "asc" }],
+    db.query.languageSkillLevels.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.learnerWords.findMany({
+      orderBy: (row) => [asc(row.learnedAt), asc(row.id)],
       where: { userId },
     }),
-    prisma.wordMeaningReview.findMany({ orderBy: { lastReviewedAt: "asc" }, where: { userId } }),
-    prisma.pronunciationReview.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.languageConversation.findMany({
-      omit: { ...MODEL_FIELDS, liveModel: true },
+    db.query.wordMeaningReviews.findMany({ orderBy: { lastReviewedAt: "asc" }, where: { userId } }),
+    db.query.pronunciationReviews.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.languageConversations.findMany({
+      columns: { ...MODEL_FIELDS, liveModel: false },
       orderBy: byCreation,
       where: { userId },
     }),
-    prisma.learnerCallScenario.findMany({
-      omit: MODEL_FIELDS,
+    db.query.learnerCallScenarios.findMany({
+      columns: MODEL_FIELDS,
       orderBy: byCreation,
       where: { userId },
     }),
-    prisma.mistakePattern.findMany({ omit: MODEL_FIELDS, orderBy: byCreation, where: { userId } }),
+    db.query.mistakePatterns.findMany({
+      columns: MODEL_FIELDS,
+      orderBy: byCreation,
+      where: { userId },
+    }),
     loadDisputedTakes(userId),
-    prisma.learnerLanguage.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.learnerLanguages.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 
   return {
@@ -127,33 +138,35 @@ export async function loadLanguageExport(userId: string) {
 /** Excludes private source file addresses. */
 export async function loadStartExport(userId: string) {
   const [drafts, sources, goalSources, instrumentWaitlist, missions] = await Promise.all([
-    prisma.onboardingDraft.findMany({
-      omit: { runId: true },
+    db.query.onboardingDrafts.findMany({
+      columns: { runId: false },
       orderBy: byCreation,
       where: { userId },
     }),
-    prisma.learnerSource.findMany({
-      include: {
-        source: { select: { kind: true, mimeType: true, publisher: true, title: true, url: true } },
+    db.query.learnerSources.findMany({
+      orderBy: byCreation,
+      where: { userId },
+      with: {
+        source: {
+          columns: { kind: true, mimeType: true, publisher: true, title: true, url: true },
+        },
       },
-      orderBy: byCreation,
-      where: { userId },
     }),
-    prisma.goalSource.findMany({
-      orderBy: [{ createdAt: "asc" }, { goalId: "asc" }, { sourceId: "asc" }],
+    db.query.goalSources.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.goalId), asc(row.sourceId)],
       where: { goal: { userId } },
     }),
-    prisma.instrumentWaitlistEntry.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.onboardingMissions.findUnique({ where: { userId } }),
+    db.query.instrumentWaitlistEntries.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.onboardingMissions.findFirst({ where: { userId } }),
   ]);
 
-  return { drafts, goalSources, instrumentWaitlist, missions, sources };
+  return { drafts, goalSources, instrumentWaitlist, missions: missions ?? null, sources };
 }
 
 /** Excludes Zoonk's internal costs. */
 export function loadUsageExport(userId: string) {
-  return prisma.usageRecord.findMany({
-    omit: { costMicros: true },
+  return db.query.usageRecords.findMany({
+    columns: { costMicros: false },
     orderBy: byCreation,
     where: { userId },
   });

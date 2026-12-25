@@ -1,6 +1,6 @@
 import "server-only";
 import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -26,7 +26,7 @@ export function getTeamsTag(organizationId: string): string {
 }
 
 export async function tagCompany(company: string): Promise<void> {
-  const organizationId = await findCompanyId(prisma, company);
+  const organizationId = await findCompanyId(db, company);
 
   if (organizationId) {
     cacheTag(getTeamsTag(organizationId));
@@ -34,7 +34,7 @@ export async function tagCompany(company: string): Promise<void> {
 }
 
 export async function refreshCompany(company: string, { status }: Outcome): Promise<void> {
-  const organizationId = status === "ready" ? await findCompanyId(prisma, company) : null;
+  const organizationId = status === "ready" ? await findCompanyId(db, company) : null;
 
   if (organizationId) {
     revalidateCacheTags([getTeamsTag(organizationId)]);
@@ -42,7 +42,7 @@ export async function refreshCompany(company: string, { status }: Outcome): Prom
 }
 
 async function getCaller(capability: TeamsCapability, company: string) {
-  const organizationId = await findCompanyId(prisma, company);
+  const organizationId = await findCompanyId(db, company);
 
   if (!organizationId) {
     return NOT_FOUND;
@@ -57,13 +57,13 @@ type Allowed = { actor: FoundActor; refused: null } | { refused: Outcome };
 async function findAllowed({
   caller,
   capability,
-  db,
+  db: client,
 }: {
   caller: CompanyCaller;
   capability: TeamsCapability;
   db: TransactionClient;
 }): Promise<Allowed> {
-  const actor = await findTeamsActor(db, caller);
+  const actor = await findTeamsActor(client, caller);
 
   if (!actor) {
     return { refused: NOT_FOUND };
@@ -94,7 +94,7 @@ async function runRead({
   capability: TeamsRead;
   sent: unknown;
 }): Promise<Outcome> {
-  const allowed = await findAllowed({ caller, capability, db: prisma });
+  const allowed = await findAllowed({ caller, capability, db: db });
 
   if (allowed.refused) {
     return allowed.refused;
@@ -107,8 +107,8 @@ async function runRead({
   }
 
   const { actor } = allowed;
-  const db = await openDoor(prisma, { actor, reach: capability.reach });
-  const found = await prepared.run({ actor, db, now: await getRequestInstant() });
+  const client = await openDoor(db, { actor, reach: capability.reach });
+  const found = await prepared.run({ actor, db: client, now: await getRequestInstant() });
   return { data: capability.output.parse(found), status: "ready" };
 }
 
@@ -132,8 +132,8 @@ export async function saveTeamsChange(
 
   const { actor } = allowed;
   await followTimeZone(actor);
-  const db = await openDoor(tx, { actor, reach: capability.reach });
-  const changed = await prepared.run({ actor, db, now: new Date(), tx });
+  const client = await openDoor(tx, { actor, reach: capability.reach });
+  const changed = await prepared.run({ actor, db: client, now: new Date(), tx });
   const data = capability.output.parse(changed.output);
 
   if (!changed.isRepeat) {
@@ -154,7 +154,7 @@ function run({
 }): Promise<Outcome> {
   return capability.kind === "read"
     ? runRead({ caller, capability, sent })
-    : prisma.$transaction((tx) => saveTeamsChange(tx, { caller, capability, sent }));
+    : db.transaction((tx) => saveTeamsChange(tx, { caller, capability, sent }));
 }
 
 export async function runTeamsCapability({

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, matching, tables, type TransactionClient } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { type HoldWork, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
@@ -50,14 +50,15 @@ async function hadTheirDay(
     userId: string;
   },
 ): Promise<boolean> {
-  const had = await tx.brandHold.count({
-    where: {
+  const had = await tx.$count(
+    tables.brandHolds,
+    matching.brandHolds({
       createdAt: { gte: getUsagePeriodStarts(now).day },
       organizationId,
       userId,
-      workKey: { startsWith: toWorkKey(WORK[use], toWorkId(use, "")) },
-    },
-  });
+      workKey: { like: `${toWorkKey(WORK[use], toWorkId(use, ""))}%` },
+    }),
+  );
 
   return had >= PERSON_DAY[use] * (mustStart ? DATED_TIMES : 1);
 }
@@ -72,9 +73,9 @@ export type SwitchedUse = "calls" | "chats" | "help";
 export async function isOn(
   organizationId: string,
   what: SwitchedUse,
-  { db = prisma }: { db?: TransactionClient } = {},
+  { db: client = db }: { db?: TransactionClient } = {},
 ): Promise<boolean> {
-  const [company] = await listTeamsBillSettings(db, [organizationId]);
+  const [company] = await listTeamsBillSettings(client, [organizationId]);
   const uses = { calls: "call", chats: "chat", help: "help" } as const;
   return company !== undefined && isUseOn(company, uses[what]);
 }

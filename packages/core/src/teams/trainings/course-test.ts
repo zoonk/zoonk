@@ -1,5 +1,14 @@
 import "server-only";
-import { type TeamsEdition, type TransactionClient } from "@zoonk/db";
+import {
+  asc,
+  desc,
+  eq,
+  foundRow,
+  matching,
+  tables,
+  type TeamsEdition,
+  type TransactionClient,
+} from "@zoonk/db";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { getCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 import { planCourseTest } from "../../library/lessons/course-test/course-test-spec";
@@ -18,12 +27,14 @@ export async function findCourseTest(
   tx: TransactionClient,
   { courseId, organizationId }: OfCourse,
 ): Promise<{ id: string; isPlaced: boolean; isWritten: boolean; title: string } | null> {
-  const test = await tx.lesson.findFirst({
-    select: {
-      chapters: { select: { chapterId: true }, take: 1 },
-      contentStatus: true,
-      id: true,
-      title: true,
+  const test = await tx.query.lessons.findFirst({
+    columns: { contentStatus: true, id: true, title: true },
+    with: {
+      chapters: {
+        columns: { chapterId: true },
+        orderBy: (row) => [asc(row.chapterId), asc(row.lessonId)],
+        limit: 1,
+      },
     },
     where: { identityKey: getCourseTestKey({ id: courseId, organizationId }), organizationId },
   });
@@ -43,10 +54,13 @@ async function renameTest(tx: TransactionClient, { courseId, organizationId }: O
   const earlier = await findCourseTest(tx, { courseId, organizationId });
 
   if (earlier) {
-    await tx.lesson.update({
-      data: { identityKey: getCourseTestKey({ id: earlier.id, organizationId }) },
-      where: { id: earlier.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.lessons)
+        .set({ identityKey: getCourseTestKey({ id: earlier.id, organizationId }) })
+        .where(eq(tables.lessons.id, earlier.id))
+        .returning({ id: tables.lessons.id }),
+    );
   }
 }
 
@@ -57,8 +71,8 @@ async function readTested(
   const lessons = course.lessons.filter(({ isTest }) => !isTest);
 
   const [rows, points] = [
-    await tx.lesson.findMany({
-      include: { skills: { include: { skill: true }, orderBy: { createdAt: "asc" }, take: 1 } },
+    await tx.query.lessons.findMany({
+      with: { skills: { with: { skill: true }, orderBy: { createdAt: "asc" }, limit: 1 } },
       where: { id: { in: lessons.map(({ id }) => id) } },
     }),
     await systemDb(tx, edition.organizationId).teamsPoint.findMany({
@@ -116,32 +130,37 @@ export async function makeCourseTest(
 
   const spec = planCourseTest({ about, lessons: tested.map((one) => one.tested), title });
 
-  const { id } = await tx.lesson.create({
-    data: {
-      ...FROM_LESSONS,
-      canDo: about,
-      description: about,
-      estimatedMinutes: spec.estimatedMinutes,
-      homeChapterId: last.homeChapterId,
-      identityKey: getCourseTestKey({ id: courseId, organizationId }),
-      language: course.language,
-      level: last.level,
-      normalizedTitle: normalizeString(title),
-      organizationId,
-      slug: `${toSlug(title) || "test"}-${crypto.randomUUID()}`,
-      spec,
-      specStatus: "completed",
-      title,
-      visibility: "private",
-    },
-  });
+  const { id } = foundRow(
+    await tx
+      .insert(tables.lessons)
+      .values({
+        ...FROM_LESSONS,
+        canDo: about,
+        description: about,
+        estimatedMinutes: spec.estimatedMinutes,
+        homeChapterId: last.homeChapterId,
+        identityKey: getCourseTestKey({ id: courseId, organizationId }),
+        language: course.language,
+        level: last.level,
+        normalizedTitle: normalizeString(title),
+        organizationId,
+        slug: `${toSlug(title) || "test"}-${crypto.randomUUID()}`,
+        spec,
+        specStatus: "completed",
+        title,
+        visibility: "private",
+      })
+      .returning(),
+  );
 
-  await tx.lessonSkill.createMany({
-    data: [...new Set(tested.flatMap(({ skillId }) => skillId ?? []))].map((skillId) => ({
-      lessonId: id,
-      skillId,
-    })),
-  });
+  const rows = [...new Set(tested.flatMap(({ skillId }) => skillId ?? []))].map((skillId) => ({
+    lessonId: id,
+    skillId,
+  }));
+
+  if (rows.length > 0) {
+    await tx.insert(tables.lessonSkills).values(rows);
+  }
 
   return id;
 }
@@ -153,12 +172,14 @@ async function unplaceCourseTest(
   const course = await findTeachableCourse(tx, { courseId, organizationId });
   const tests = course?.lessons.filter(({ isTest }) => isTest) ?? [];
 
-  await tx.chapterLesson.deleteMany({
-    where: {
-      chapter: { courses: { some: { courseId } } },
-      lessonId: { in: tests.map(({ id }) => id) },
-    },
-  });
+  await tx
+    .delete(tables.chapterLessons)
+    .where(
+      matching.chapterLessons({
+        chapter: { courses: { courseId } },
+        lessonId: { in: tests.map(({ id }) => id) },
+      }),
+    );
 }
 
 export async function placeCourseTest(tx: TransactionClient, of: OfCourse): Promise<void> {
@@ -170,11 +191,13 @@ export async function placeCourseTest(tx: TransactionClient, of: OfCourse): Prom
 
   await unplaceCourseTest(tx, of);
 
-  const chapter = await tx.courseChapter.findFirstOrThrow({
-    include: { chapter: { include: { lessons: { orderBy: { position: "asc" } } } } },
-    orderBy: [{ level: "desc" }, { position: "desc" }],
-    where: { courseId: of.courseId },
-  });
+  const chapter = foundRow(
+    await tx.query.courseChapters.findFirst({
+      with: { chapter: { with: { lessons: { orderBy: { position: "asc" } } } } },
+      orderBy: (row) => [desc(row.level), desc(row.position)],
+      where: { courseId: of.courseId },
+    }),
+  );
 
   await placeChapterLessonsInTransaction(tx, {
     chapterId: chapter.chapterId,

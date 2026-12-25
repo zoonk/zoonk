@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getActiveSubscription } from "../../auth/subscription";
@@ -125,7 +125,7 @@ async function loadSummaryGoals({
   const [companies, nextFacts, courseStarts, scripts, countries] = await Promise.all([
     loadGoalCompanies({ goals, now, userId }),
     loadPlanNextFacts({ userId }),
-    getCourseGoalIds(prisma, { organizationId: null, userId }),
+    getCourseGoalIds(db, { organizationId: null, userId }),
     readReadingScripts(userId),
     loadGoalCountryViews({ goals, profile, readRecentCountries }),
   ]);
@@ -196,8 +196,8 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   );
 
   const [user, now, profile, goals, selection] = await Promise.all([
-    prisma.user.findUnique({
-      select: { analyticsDisabled: true, image: true, name: true, username: true },
+    db.query.users.findFirst({
+      columns: { analyticsDisabled: true, image: true, name: true, username: true },
       where: { id: userId },
     }),
     getRequestInstant(),

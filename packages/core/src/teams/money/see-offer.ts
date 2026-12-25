@@ -1,7 +1,7 @@
 import "server-only";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
@@ -38,12 +38,12 @@ export const seeOffer = defineTeamsRead({
   reach: "company",
   run: async ({ actor: { organizationId, role }, now }) => {
     const [[company], isPaying, plan, people, ownerName, waiting] = await Promise.all([
-      listTeamsBillSettings(prisma, [organizationId]),
+      listTeamsBillSettings(db, [organizationId]),
       hasLivePlan(organizationId, { now }),
-      findLivePlan(prisma, { now, organizationId, planName: TEAMS_PLAN.name }),
-      countPeople(prisma, organizationId),
-      findOwnerName(prisma, organizationId),
-      countWaitingForPlan(prisma, organizationId),
+      findLivePlan(db, { now, organizationId, planName: TEAMS_PLAN.name }),
+      countPeople(db, organizationId),
+      findOwnerName(db, organizationId),
+      countWaitingForPlan(db, organizationId),
     ]);
 
     if (!company) {
@@ -55,9 +55,9 @@ export const seeOffer = defineTeamsRead({
 
     const month =
       plan?.provider === "stripe"
-        ? await prisma.brandPeriod.findFirst({
+        ? await db.query.brandPeriods.findFirst({
+            columns: { personCents: true },
             orderBy: { startsAt: "desc" },
-            select: { personCents: true },
             where: { subscriptionId: plan.id },
           })
         : null;

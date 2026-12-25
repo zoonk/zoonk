@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { answerScreen } from "../_test-utils/answer-screen";
@@ -105,7 +105,8 @@ describe("help in a lesson", () => {
   });
 
   it("sets money aside for every answer, the same question sent twice included", async () => {
-    const count = () => prisma.brandHold.count({ where: { organizationId: world.organizationId } });
+    const count = () =>
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, world.organizationId));
 
     const before = await count();
     await Promise.all([readContext(world), readContext(world)]);
@@ -120,14 +121,15 @@ describe("help in a lesson", () => {
 
     await world.db.teamsCompany.updateMany({ data: { helpOn: false }, where: {} });
 
-    const before = await prisma.brandHold.count({
-      where: { organizationId: world.organizationId },
-    });
+    const before = await db.$count(
+      tables.brandHolds,
+      eq(tables.brandHolds.organizationId, world.organizationId),
+    );
 
     await expect(readContext(world)).resolves.toBe("off");
 
     await expect(
-      prisma.brandHold.count({ where: { organizationId: world.organizationId } }),
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, world.organizationId)),
     ).resolves.toBe(before);
   });
 });

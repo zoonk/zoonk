@@ -10,15 +10,15 @@ export async function readLessonTexts(
   db: TransactionClient,
   lessonIds: readonly string[],
 ): Promise<LessonText[]> {
-  const lessons = await db.lesson.findMany({
-    select: {
-      id: true,
+  const lessons = await db.query.lessons.findMany({
+    columns: { id: true, title: true },
+    with: {
       steps: {
+        columns: { content: true },
+        with: { item: { columns: { content: true } } },
         orderBy: { position: "asc" },
-        select: { content: true, item: { select: { content: true } } },
         where: CURRENT_STEPS,
       },
-      title: true,
     },
     where: { id: { in: [...lessonIds] } },
   });

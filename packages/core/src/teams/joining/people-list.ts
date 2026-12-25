@@ -1,3 +1,4 @@
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -23,7 +24,9 @@ export const startPeopleList = defineTeamsChange({
   reach: "people",
   run: async ({ db }, { fileName, rows }) => {
     const matched = matchColumns(rows);
-    const { country } = await db.teamsCompany.findFirstOrThrow({ select: { country: true } });
+    const { country } = foundRow(
+      await db.query.teamsCompanies.findFirst({ columns: { country: true } }),
+    );
     const listed = matched ? readPeople(matched, { country }) : [];
 
     if (listed.length === 0) {
@@ -42,7 +45,7 @@ export const readPeopleList = defineTeamsRead({
   output: planSchema,
   reach: "people",
   run: async ({ actor, db }, { listId }) => {
-    const list = await db.teamsImport.findFirst({ where: { id: listId, kind: "people" } });
+    const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "people" } });
 
     if (list?.appliedAt) {
       return refuse("alreadyAdded");

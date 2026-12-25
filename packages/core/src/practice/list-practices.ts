@@ -1,5 +1,5 @@
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getProvidersFor } from "../live-calls/_utils/live-call-providers";
@@ -13,15 +13,15 @@ import { runPageSchema, runResultSchema } from "./practice-run";
 
 const personSchema = z.object({ about: z.string(), name: z.string(), relation: z.string() });
 
-export async function readReadySituations(db: OwnDb) {
+export async function readReadySituations(client: OwnDb) {
   const [situations, works] = await Promise.all([
-    db.teamsSituation.findMany({
-      orderBy: [{ title: "asc" }, { id: "asc" }],
+    client.query.teamsSituations.findMany({
+      orderBy: (row) => [asc(row.title), asc(row.id)],
       where: { state: "ready" },
     }),
-    db.teamsWork.findMany({
-      orderBy: [{ dueOn: "asc" }, { id: "asc" }],
-      where: { doneOn: null, kind: "situation", practicedOn: null },
+    client.query.teamsWorks.findMany({
+      orderBy: (row) => [asc(row.dueOn), asc(row.id)],
+      where: { doneOn: { isNull: true }, kind: "situation", practicedOn: { isNull: true } },
     }),
   ]);
 
@@ -55,12 +55,12 @@ export const listMyPractices = defineOwnRead({
     mine: z.array(z.object({ runId: uuidSchema(), title: z.string() })),
     open: z.array(z.object({ id: uuidSchema(), isDone: z.boolean(), title: z.string() })),
   }),
-  run: async ({ db }) => {
+  run: async ({ db: client }) => {
     const [company, ready, runs, unspoken] = await Promise.all([
-      db.teamsCompany.findFirst(),
-      readReadySituations(db),
-      db.practiceRun.findMany({ orderBy: [{ createdAt: "desc" }] }),
-      findUnspoken({ db, tx: prisma }),
+      client.query.teamsCompanies.findFirst(),
+      readReadySituations(client),
+      client.query.practiceRuns.findMany({ orderBy: { createdAt: "desc" } }),
+      findUnspoken({ db: client, tx: db }),
     ]);
 
     const done = new Set(
@@ -69,11 +69,11 @@ export const listMyPractices = defineOwnRead({
         .map(({ situationId }) => situationId),
     );
 
-    const assignments = await db.teamsAssignment.findMany({
+    const assignments = await client.query.teamsAssignments.findMany({
       where: { id: { in: ready.given.map(({ work }) => work.assignmentId) } },
     });
 
-    const names = await db.names.findMany({
+    const names = await client.names.findMany({
       where: { id: { in: assignments.flatMap(({ givenById }) => givenById ?? []) } },
     });
 
@@ -126,12 +126,12 @@ export const seeSituation = defineOwnRead({
     whoAsked: z.string().nullable(),
     withColleague: z.object({ name: z.string(), relation: z.string() }),
   }),
-  run: async ({ db }, { situationId, workId }) => {
+  run: async ({ db: client }, { situationId, workId }) => {
     const [company, situation, timesBefore, whoAsked] = await Promise.all([
-      db.teamsCompany.findFirst(),
-      db.teamsSituation.findFirst({ where: { id: situationId, state: "ready" } }),
-      countTimes({ db, tx: prisma }, { situationId }),
-      readWhoAsked(db, workId),
+      client.query.teamsCompanies.findFirst(),
+      client.query.teamsSituations.findFirst({ where: { id: situationId, state: "ready" } }),
+      countTimes({ db: client, tx: db }, { situationId }),
+      readWhoAsked(client, workId),
     ]);
 
     if (!situation) {

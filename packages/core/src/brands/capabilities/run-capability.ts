@@ -1,5 +1,5 @@
 import "server-only";
-import { getAddressWhere, prisma } from "@zoonk/db";
+import { db, getAddressWhere } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getCompanyPageUrl } from "../../companies/company-page-url";
@@ -30,7 +30,7 @@ async function findCompanyId(company: string): Promise<string> {
     return company;
   }
 
-  const found = await prisma.organization.findFirst({ where: getAddressWhere(slug) });
+  const found = await db.query.organizations.findFirst({ where: getAddressWhere(slug) });
   return found?.id ?? NO_COMPANY;
 }
 

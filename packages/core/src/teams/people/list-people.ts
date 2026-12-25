@@ -1,3 +1,4 @@
+import { asc, type Filter, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
@@ -26,10 +27,10 @@ const OWN_GROUPS = {
 };
 
 function findGroupLeads(db: PeopleDb, groupIds: readonly string[]) {
-  return db.teamsGroupPerson.findMany({
-    include: { person: { select: { id: true, name: true } } },
-    orderBy: [{ joinedOn: "asc" }, { personId: "asc" }],
-    where: { groupId: { in: [...groupIds] }, leads: true, person: { leftOn: null } },
+  return db.query.teamsGroupPeople.findMany({
+    with: { person: { columns: { id: true, name: true } } },
+    orderBy: (row) => [asc(row.joinedOn), asc(row.personId)],
+    where: { groupId: { in: [...groupIds] }, leads: true, person: { leftOn: { isNull: true } } },
   });
 }
 
@@ -52,9 +53,9 @@ export const listPeople = defineTeamsRead({
 
     const where = {
       ...WORKS_THERE,
-      ...(groupId && { groups: { some: { groupId } } }),
+      ...(groupId && { groups: { groupId } }),
       ...(named && { id: { in: named.map(({ id }) => id) } }),
-    };
+    } satisfies Filter<"teamsPeople">;
 
     const [found, total] = await Promise.all([
       db.teamsPerson.findMany({
@@ -64,7 +65,7 @@ export const listPeople = defineTeamsRead({
         where,
         ...(after && { cursor: { id: after }, skip: 1 }),
       }),
-      db.teamsPerson.count({ where }),
+      db.$count(tables.teamsPeople, matching.teamsPeople(where)),
     ]);
 
     const people = found.slice(0, PAGE_SIZE);

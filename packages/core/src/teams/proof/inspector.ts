@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { io } from "next/cache";
 import { z } from "zod";
@@ -24,8 +24,8 @@ export const readInspectorFile = defineTeamsRead({
   needs: "runs",
   output: inspectorFileSchema,
   reach: "people",
-  run: ({ actor, db, now }, { shown }) =>
-    readFile(db, { now, organizationId: actor.organizationId, shown }),
+  run: ({ actor, db: client, now }, { shown }) =>
+    readFile(client, { now, organizationId: actor.organizationId, shown }),
   tool: false,
 });
 
@@ -36,14 +36,17 @@ export const makeInspectorLink = defineTeamsChange({
   needs: "runs",
   output: z.object({ endsAt: z.date(), id: uuidSchema(), path: z.string() }),
   reach: "company",
-  run: async ({ actor, db, now }, { days, shown }) => {
-    const known = await db.teamsTraining.count({ where: { id: { in: shown.trainingIds } } });
+  run: async ({ actor, db: client, now }, { days, shown }) => {
+    const known = await client.$count(
+      tables.teamsTrainings,
+      matching.teamsTrainings({ id: { in: [...shown.trainingIds] } }),
+    );
 
     if (known < new Set(shown.trainingIds).size) {
       return notThere();
     }
 
-    const { endsAt, id, token } = await makeLink(db, {
+    const { endsAt, id, token } = await makeLink(client, {
       days,
       kind: "inspect",
       madeById: actor.personId,
@@ -76,14 +79,14 @@ export const listInspectorLinks = defineTeamsRead({
   needs: "runs",
   output: z.array(linkSchema),
   reach: "people",
-  run: async ({ db, now }) => {
-    const links = await db.teamsLink.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  run: async ({ db: client, now }) => {
+    const links = await client.query.teamsLinks.findMany({
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { kind: "inspect" },
     });
 
-    const opened = await db.teamsHistory.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    const opened = await client.query.teamsHistories.findMany({
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { aboutId: { in: links.map(({ id }) => id) }, what: OPENED },
     });
 
@@ -105,13 +108,13 @@ export const stopInspectorLink = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema() }),
   reach: "company",
-  run: ({ db, now }, { linkId }) => stopLink(db, { kind: "inspect", linkId, now }),
+  run: ({ db: client, now }, { linkId }) => stopLink(client, { kind: "inspect", linkId, now }),
   tool: false,
 });
 
 /** It works until its day, while nobody stopped it and whoever made it still runs the company. */
 async function findOpenLink(token: string, now: Date) {
-  const link = await everyCompanyDb(prisma).teamsLink.findFirst({
+  const link = await everyCompanyDb(db).teamsLink.findFirst({
     include: { madeBy: { select: { id: true, leftOn: true, role: true } } },
     where: { digest: digestToken(token), endsAt: { gt: now }, kind: "inspect", stoppedAt: null },
   });
@@ -127,8 +130,8 @@ export async function readInspectorLink(token: string): Promise<{ company: strin
 
   const company =
     link &&
-    (await prisma.organization.findUnique({
-      select: { name: true },
+    (await db.query.organizations.findFirst({
+      columns: { name: true },
       where: { id: link.organizationId },
     }));
 
@@ -155,7 +158,7 @@ export async function openInspectorLink({
     return null;
   }
 
-  const visit = await systemDb(prisma, link.organizationId).teamsHistory.create({
+  const visit = await systemDb(db, link.organizationId).teamsHistory.create({
     data: { aboutId: link.id, by: "person", personName: visitor.data, what: OPENED },
   });
 
@@ -180,7 +183,7 @@ export async function readInspectorVisit({
 
   const { endsAt, id, makerId, organizationId, shows } = link;
 
-  const visit = await systemDb(prisma, organizationId).teamsHistory.findFirst({
+  const visit = await systemDb(db, organizationId).teamsHistory.findFirst({
     where: { aboutId: id, id: visitId, what: OPENED },
   });
 
@@ -188,8 +191,12 @@ export async function readInspectorVisit({
     return null;
   }
 
-  const db = companyDb(prisma, { organizationId, personId: makerId, reach: { kind: "everyone" } });
+  const client = companyDb(db, { organizationId, personId: makerId, reach: { kind: "everyone" } });
 
-  const file = await readFile(db, { now, organizationId, shown: shownSchema.parse(shows ?? {}) });
+  const file = await readFile(client, {
+    now,
+    organizationId,
+    shown: shownSchema.parse(shows ?? {}),
+  });
   return { ...inspectorFileSchema.parse(file), endsAt };
 }

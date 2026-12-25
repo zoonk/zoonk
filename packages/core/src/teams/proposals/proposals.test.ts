@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { prisma } from "@zoonk/db";
+import { db, eq, type Filter, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import {
   passkeyFixture,
@@ -98,10 +98,10 @@ async function sendLessons(world: TeamsWorld, course: object = toCourse()) {
   }
 
   // A person's own login stands for their tool's here.
-  await prisma.contentFix.updateMany({
-    data: { proposerClientId: "their-ai" },
-    where: { batchId: sent.batchId },
-  });
+  await db
+    .update(tables.contentFixes)
+    .set({ proposerClientId: "their-ai" })
+    .where(eq(tables.contentFixes.batchId, sent.batchId));
 
   return sent;
 }
@@ -180,9 +180,9 @@ async function sign(waiting: Waiting, persona: Persona = "victor") {
     );
 }
 
-function findTraining({ db }: TeamsWorld) {
-  return db.teamsTraining.findFirst({
-    include: { works: true },
+function findTraining({ db: client }: TeamsWorld) {
+  return client.query.teamsTrainings.findFirst({
+    with: { works: true },
     where: { title: "Refund a late order" },
   });
 }
@@ -197,9 +197,11 @@ describe("what a company's AI asks for", () => {
     expect(shown.parts.map(({ title }) => title)).toStrictEqual(LESSONS);
     expect(shown.give?.groups?.map(({ name }) => name)).toStrictEqual(["Support"]);
 
-    await prisma.teamsProposal.deleteMany({
-      where: { id: { not: proposalId }, organizationId: world.organizationId },
-    });
+    await db
+      .delete(tables.teamsProposals)
+      .where(
+        matching.teamsProposals({ id: { ne: proposalId }, organizationId: world.organizationId }),
+      );
 
     const { decisions } = await get(world, { capability: seeHome });
 
@@ -241,8 +243,8 @@ describe("what a company's AI asks for", () => {
     const world = await payingWorld();
     const { batchId } = await sendLessons(world);
     const { organizationId } = world;
-    const waits = { mediaUnconfirmed: true };
-    await prisma.contentFix.updateMany({ data: waits, where: { batchId } });
+    const waits = { mediaUnconfirmed: true } satisfies Filter<"contentFixes">;
+    await db.update(tables.contentFixes).set(waits).where(eq(tables.contentFixes.batchId, batchId));
 
     const make = (persona: Persona) =>
       world.as(persona, () => makeProposedMedia({ batchId, organizationId }));
@@ -250,11 +252,13 @@ describe("what a company's AI asks for", () => {
     await expect(make("nina")).resolves.toMatchObject({ status: "forbidden" });
     await expect(make("writer")).resolves.toStrictEqual({ status: "started" });
 
-    await prisma.contentFix.updateMany({ data: waits, where: { batchId } });
+    await db.update(tables.contentFixes).set(waits).where(eq(tables.contentFixes.batchId, batchId));
     await askFor(world, { batchId, give: toSupport(world, { kind: "newCourse" }) });
 
     await expect(make("writer")).resolves.toStrictEqual({ status: "forbidden" });
-    await expect(prisma.contentFix.count({ where: { batchId, ...waits } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.contentFixes, matching.contentFixes({ batchId, ...waits })),
+    ).resolves.toBe(1);
     await expect(make("victor")).resolves.toStrictEqual({ status: "started" });
   });
 
@@ -288,11 +292,11 @@ describe("what a company's AI asks for", () => {
     await expect(
       actWhileDeciding({
         act: signed,
-        decide: ({ db }) =>
-          db.teamsPerson.updateMany({
-            data: { role: "learns" },
-            where: { id: world.people.victor.id },
-          }),
+        decide: ({ db: client }) =>
+          client
+            .update(tables.teamsPeople)
+            .set({ role: "learns" })
+            .where(eq(tables.teamsPeople.id, world.people.victor.id)),
         organizationId: world.organizationId,
       }),
     ).resolves.toStrictEqual({ status: "changed" });
@@ -307,7 +311,7 @@ describe("what a company's AI asks for", () => {
     await openAll();
     const { reviewed } = await see();
     const { organizationId } = world;
-    const fixes = await prisma.contentFix.findMany({ where: { batchId } });
+    const fixes = await db.query.contentFixes.findMany({ where: { batchId } });
 
     await expect(
       world.as("victor", () =>

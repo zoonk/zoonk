@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -83,12 +83,12 @@ export const seeTraining = defineTeamsRead({
     version: z.int(),
   }),
   reach: "company",
-  run: async ({ actor, db, now }, { trainingId }) => {
+  run: async ({ actor, db: client, now }, { trainingId }) => {
     const { organizationId, seesNames } = actor;
 
     const [company, training, left, points] = await Promise.all([
-      readPlacedCompany(db),
-      db.teamsTraining.findFirst({
+      readPlacedCompany(client),
+      client.teamsTraining.findFirst({
         include: {
           editions: EDITIONS_IN_ORDER,
           keeper: { select: { id: true, name: true } },
@@ -97,8 +97,8 @@ export const seeTraining = defineTeamsRead({
         },
         where: { id: trainingId },
       }),
-      findWhatsLeft(prisma, { organizationId, trainingId }),
-      db.teamsPoint.groupBy({ _count: true, by: ["state"], where: { trainingId } }),
+      findWhatsLeft(db, { organizationId, trainingId }),
+      client.teamsPoint.groupBy({ _count: true, by: ["state"], where: { trainingId } }),
     ]);
 
     if (!training || !left) {
@@ -113,37 +113,32 @@ export const seeTraining = defineTeamsRead({
       [
         Promise.all(
           training.editions.map(async (edition, place) => ({
-            ...(await readEdition(prisma, { ...edition, brief, isMain: place === 0 })),
+            ...(await readEdition(db, { ...edition, brief, isMain: place === 0 })),
             edition,
           })),
         ),
-        prisma.brandDocument.findMany({
-          include: WITH_SIZE,
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-          where: { archivedAt: null, id: { in: documentIds }, organizationId },
+        db.query.brandDocuments.findMany({
+          ...WITH_SIZE,
+          orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+          where: { archivedAt: { isNull: true }, id: { in: [...documentIds] }, organizationId },
         }),
-        prisma.source.findMany({
+        db.query.sources.findMany({
+          columns: { title: true, url: true },
           orderBy: { title: "asc" },
-          select: { title: true, url: true },
           where: {
             lessons: {
-              some: {
-                lesson: {
-                  homeChapter: {
-                    homeCourseId: { in: training.editions.map(({ courseId }) => courseId) },
-                  },
+              lesson: {
+                homeChapter: {
+                  homeCourseId: { in: training.editions.map(({ courseId }) => courseId) },
                 },
               },
             },
           },
         }),
-        readAsked(prisma, {
-          noteIds: questions.flatMap(({ noteId }) => noteId ?? []),
-          organizationId,
-        }),
-        db.teamsPoint.findMany({ where: { key: { in: untoldKeys }, trainingId } }),
-        findFeedback(prisma, { actor, keeperId: training.keeperId, now, trainingId }),
-        readToday(db, now),
+        readAsked(db, { noteIds: questions.flatMap(({ noteId }) => noteId ?? []), organizationId }),
+        client.query.teamsPoints.findMany({ where: { key: { in: [...untoldKeys] }, trainingId } }),
+        findFeedback(db, { actor, keeperId: training.keeperId, now, trainingId }),
+        readToday(client, now),
       ],
     );
 
@@ -151,7 +146,7 @@ export const seeTraining = defineTeamsRead({
 
     const test =
       first && !training.cardId
-        ? await readTest(prisma, {
+        ? await readTest(db, {
             brief,
             editions: [first.edition, ...training.editions.slice(1)],
             lessonIds: first.lessons.map(({ id }) => id),

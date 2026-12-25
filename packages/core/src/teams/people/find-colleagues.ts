@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -13,6 +13,6 @@ export const findColleagues = defineTeamsRead({
   output: z.array(z.object({ id: uuidSchema(), name: z.string() })),
   reach: "company",
   run: ({ actor: { organizationId } }, { search }) =>
-    findPresentNames(prisma, { organizationId, search }),
+    findPresentNames(db, { organizationId, search }),
   tool: false,
 });

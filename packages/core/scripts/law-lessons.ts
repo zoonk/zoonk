@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getDatabaseUrl, isLocalDevelopmentDatabase } from "../../db/src/local-database";
 import { findRequirement } from "../src/requirements/requirements";
@@ -150,5 +150,5 @@ if (error) {
   process.stderr.write(`${error.message}\n`);
 }
 
-await prisma.$disconnect();
+await db.$disconnect();
 process.exitCode = isDone ? 0 : 1;

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type TeamsPerson, prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables, type TeamsPerson } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -59,25 +59,25 @@ export async function makeCompany(attrs: { name?: string } = {}) {
   });
 
   const address = `finch-${randomUUID()}`;
-  const db = systemDb(prisma, organization.id);
+  const client = systemDb(db, organization.id);
 
-  await db.teamsCompany.create({
-    data: {
+  await client
+    .insert(tables.teamsCompanies)
+    .values({
       address,
       country: "US",
       languages: ["en", "es"],
       region: "NY",
       timeZone: "America/New_York",
-    },
-  });
+    });
 
-  return { address, db, organizationId: organization.id };
+  return { address, db: client, organizationId: organization.id };
 }
 
 type SeatedPerson = { id: string; userId: string };
 
 async function seat(
-  db: SystemDb,
+  client: SystemDb,
   {
     groups,
     seat: { group, leads = false, left = false, name, role = "learns", waits = false },
@@ -85,45 +85,50 @@ async function seat(
 ): Promise<SeatedPerson> {
   const user = await userFixture({ name });
 
-  const person = await db.teamsPerson.create({
-    data: {
-      approvedAt: waits ? null : FIRST_DAY,
-      email: `${name.toLowerCase().replaceAll(" ", ".")}@finch.example`,
-      firstDay: FIRST_DAY,
-      leftOn: left ? LAST_DAY : null,
-      name,
-      role,
-      userId: user.id,
-    },
-  });
+  const person = foundRow(
+    await client
+      .insert(tables.teamsPeople)
+      .values({
+        approvedAt: waits ? null : FIRST_DAY,
+        email: `${name.toLowerCase().replaceAll(" ", ".")}@finch.example`,
+        firstDay: FIRST_DAY,
+        leftOn: left ? LAST_DAY : null,
+        name,
+        role,
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   if (!waits) {
-    await db.teamsStay.create({
-      data: { fromDay: FIRST_DAY, personId: person.id, toDay: left ? LAST_DAY : null },
-    });
+    await client
+      .insert(tables.teamsStays)
+      .values({ fromDay: FIRST_DAY, personId: person.id, toDay: left ? LAST_DAY : null });
   }
 
   const groupId = group && groups.get(group);
 
   if (groupId) {
-    await db.teamsGroupPerson.create({
-      data: { groupId, joinedOn: FIRST_DAY, leads, personId: person.id },
-    });
+    await client
+      .insert(tables.teamsGroupPeople)
+      .values({ groupId, joinedOn: FIRST_DAY, leads, personId: person.id });
   }
 
   return { id: person.id, userId: user.id };
 }
 
 function payFor(organizationId: string) {
-  return prisma.subscription.create({
-    data: {
+  return db
+    .insert(tables.subscriptions)
+    .values({
       periodStart: FIRST_DAY,
       plan: "teams",
       provider: "zoonk",
       referenceId: organizationId,
       status: "active",
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export async function makeTeamsWorld({
@@ -131,22 +136,23 @@ export async function makeTeamsWorld({
   isPaid = true,
 }: { hasOwnThings?: boolean; isPaid?: boolean } = {}) {
   const company = await makeCompany();
-  const { db } = company;
+  const { db: client } = company;
 
   if (isPaid) {
     await payFor(company.organizationId);
   }
 
-  const groups = await db.teamsGroup.createManyAndReturn({
-    data: [{ name: "Support" }, { name: "Warehouse" }],
-  });
+  const groups = await client
+    .insert(tables.teamsGroups)
+    .values([{ name: "Support" }, { name: "Warehouse" }])
+    .returning();
 
   const groupIds = new Map(groups.map(({ id, name }) => [name, id]));
 
   const seated = await Promise.all(
     Object.entries(SEATS).map(
       async ([persona, made]) =>
-        [persona, await seat(db, { groups: groupIds, seat: made })] as const,
+        [persona, await seat(client, { groups: groupIds, seat: made })] as const,
     ),
   );
 
@@ -164,32 +170,41 @@ export async function makeTeamsWorld({
     title: string;
     to: readonly Persona[];
   }) => {
-    const training = await db.teamsTraining.create({
-      data: { keeperId: people.writer.id, state: "ready", title },
-    });
+    const training = foundRow(
+      await client
+        .insert(tables.teamsTrainings)
+        .values({ keeperId: people.writer.id, state: "ready", title })
+        .returning(),
+    );
 
-    const assignment = await db.teamsAssignment.create({
-      data: {
-        dueOn: new Date("2026-04-10"),
-        givenById: people.maya.id,
-        kind: "training",
-        trainingId: training.id,
-      },
-    });
+    const assignment = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({
+          dueOn: new Date("2026-04-10"),
+          givenById: people.maya.id,
+          kind: "training",
+          trainingId: training.id,
+        })
+        .returning(),
+    );
 
-    await db.teamsAssignmentTarget.create({
-      data: { assignmentId: assignment.id, groupId: groupId(group) },
-    });
+    await client
+      .insert(tables.teamsAssignmentTargets)
+      .values({ assignmentId: assignment.id, groupId: groupId(group) });
 
-    const works = await db.teamsWork.createManyAndReturn({
-      data: to.map((persona) => ({
-        assignmentId: assignment.id,
-        dueOn: assignment.dueOn,
-        kind: "training" as const,
-        personId: people[persona].id,
-        trainingId: training.id,
-      })),
-    });
+    const works = await client
+      .insert(tables.teamsWorks)
+      .values(
+        to.map((persona) => ({
+          assignmentId: assignment.id,
+          dueOn: assignment.dueOn,
+          kind: "training",
+          personId: people[persona].id,
+          trainingId: training.id,
+        })),
+      )
+      .returning();
 
     return {
       assignmentId: assignment.id,
@@ -207,35 +222,43 @@ export async function makeTeamsWorld({
   const { trainingId } = refunds;
 
   await Promise.all([
-    db.teamsTraining.updateMany({ data: { mark: MARK }, where: { id: trainingId } }),
-    db.teamsEdition.create({ data: { courseId, language: "en", readyAt: FIRST_DAY, trainingId } }),
+    client
+      .update(tables.teamsTrainings)
+      .set({ mark: MARK })
+      .where(eq(tables.teamsTrainings.id, trainingId)),
+    client
+      .insert(tables.teamsEditions)
+      .values({ courseId, language: "en", readyAt: FIRST_DAY, trainingId }),
   ]);
 
   const lifting = await give({ group: "Warehouse", title: "Safe lifting", to: ["carla", "elena"] });
 
   const own = await makeOwnThings({
     courseId,
-    db,
+    db: client,
     isEmpty: !hasOwnThings,
     lessonId: lessons[0]?.id ?? "",
     people,
     personas: SUPPORT,
   });
 
-  const list = await db.teamsImport.create({
-    data: {
-      appliedAt: new Date(),
-      fileName: "people.csv",
-      kind: "people",
-      made: { ...NOTHING_MADE, state: "added" },
-      rows: { add: [], change: [], leave: [] },
-    },
-  });
+  const list = foundRow(
+    await client
+      .insert(tables.teamsImports)
+      .values({
+        appliedAt: new Date(),
+        fileName: "people.csv",
+        kind: "people",
+        made: { ...NOTHING_MADE, state: "added" },
+        rows: { add: [], change: [], leave: [] },
+      })
+      .returning(),
+  );
 
-  const practices = await makePractices({ db, isAsked: hasOwnThings, people });
+  const practices = await makePractices({ db: client, isAsked: hasOwnThings, people });
 
   const required = await addRequired({
-    db,
+    db: client,
     hasPolicy: hasOwnThings,
     organizationId: company.organizationId,
     people,
@@ -243,7 +266,7 @@ export async function makeTeamsWorld({
   });
 
   const draft = await makeDraft(company);
-  const month = await makeFirstMonth({ db, isEmpty: !hasOwnThings, people });
+  const month = await makeFirstMonth({ db: client, isEmpty: !hasOwnThings, people });
 
   return {
     ...company,

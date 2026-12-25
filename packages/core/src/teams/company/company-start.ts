@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { everyCompanyDb } from "../access/system-db";
 import { readAccount } from "../joining/_utils/read-account";
 
@@ -17,14 +17,14 @@ async function findOpened(workDomain: string | null): Promise<CompanyStart["open
     return [];
   }
 
-  const companies = await everyCompanyDb(prisma).teamsCompany.findMany({
+  const companies = await everyCompanyDb(db).teamsCompany.findMany({
     orderBy: { createdAt: "asc" },
     select: { address: true, color: true, organizationId: true },
     where: { closedAt: null, emailDomain: workDomain },
   });
 
-  const organizations = await prisma.organization.findMany({
-    select: { id: true, logo: true, name: true },
+  const organizations = await db.query.organizations.findMany({
+    columns: { id: true, logo: true, name: true },
     where: { id: { in: companies.map(({ organizationId }) => organizationId) } },
   });
 
@@ -46,12 +46,13 @@ export async function getCompanyStart(): Promise<CompanyStart | null> {
 
   const [opened, pages] = await Promise.all([
     findOpened(account.workDomain),
-    prisma.organization.findMany({
+    db.query.organizations.findMany({
+      columns: { id: true, logo: true, name: true },
+      with: { brandSite: { columns: { color: true } } },
       orderBy: { name: "asc" },
-      select: { brandSite: { select: { color: true } }, id: true, logo: true, name: true },
       where: {
-        brandSite: { claimedAt: { not: null }, removedAt: null },
-        members: { some: { role: { in: ["owner", "admin"] }, userId: account.id } },
+        brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
+        members: { role: { in: ["owner", "admin"] }, userId: account.id },
       },
     }),
   ]);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type RefusedUsage } from "../../entitlements/contract";
@@ -51,7 +51,7 @@ async function replayFinishedRoundGrade({
   recordingId: string;
   userId: string;
 }): Promise<AnswerPronunciationReviewResult> {
-  const saved = await prisma.modelGrade.findFirst({ where: { id: recordingId, userId } });
+  const saved = await db.query.modelGrades.findFirst({ where: { id: recordingId, userId } });
   const result = saved?.result;
 
   if (!isJsonObject(result)) {
@@ -67,7 +67,10 @@ async function replayFinishedRoundGrade({
 
   const heard = heardTakeSchema.safeParse(result);
 
-  if (!heard.success || !(await prisma.attempt.findFirst({ where: { id: recordingId, userId } }))) {
+  if (
+    !heard.success ||
+    !(await db.query.attempts.findFirst({ where: { id: recordingId, userId } }))
+  ) {
     return { status: "notFound" };
   }
 
@@ -186,9 +189,9 @@ export async function answerPronunciationReview({
     return { status: "notFound" };
   }
 
-  const review = await prisma.pronunciationReview.findFirst({
-    include: { sentence: true, word: true },
+  const review = await db.query.pronunciationReviews.findFirst({
     where: { id: reviewId, userId },
+    with: { sentence: true, word: true },
   });
 
   const sentence = review?.sentence;
@@ -252,7 +255,7 @@ export async function answerPronunciationReview({
         where: {
           OR: [{ questionId: review.id }, { roundId: fields.roundId }],
           createdAt: { lt: receivedAt },
-          id: { not: recordingId },
+          id: { ne: recordingId },
           surface: "review",
         },
       });

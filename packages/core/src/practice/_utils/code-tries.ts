@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { sql, tables, type TransactionClient } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 
 const MOST_WRONG = 5;
@@ -12,15 +12,15 @@ function toKey(userId: string): string {
 }
 
 function readWrong(tx: TransactionClient, { now, userId }: Tried) {
-  return tx.verification.findMany({
-    select: { value: true },
+  return tx.query.verifications.findMany({
+    columns: { value: true },
     where: { expiresAt: { gt: now }, identifier: toKey(userId) },
   });
 }
 
 /** Each person's tries go one at a time from here to the end of the write, so many at once still count. */
 export async function isPausedFromCodes(tx: TransactionClient, tried: Tried): Promise<boolean> {
-  await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${tried.userId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(sql`SELECT 1 FROM users WHERE id = ${tried.userId}::uuid FOR NO KEY UPDATE`);
   const wrong = await readWrong(tx, tried);
   return wrong.length >= MOST_WRONG;
 }
@@ -31,12 +31,12 @@ export async function countWrongCode(tx: TransactionClient, tried: Tried): Promi
   const wrong = await readWrong(tx, tried);
 
   if (!wrong.some(({ value }) => value === code)) {
-    await tx.verification.create({
-      data: {
+    await tx
+      .insert(tables.verifications)
+      .values({
         expiresAt: new Date(now.getTime() + PAUSE_MS),
         identifier: toKey(userId),
         value: code,
-      },
-    });
+      });
   }
 }

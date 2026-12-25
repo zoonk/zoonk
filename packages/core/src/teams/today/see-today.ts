@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -73,10 +73,10 @@ function toLength(
 }
 
 async function readCourses(
-  db: OwnDb,
+  database: OwnDb,
   { organizationId, given }: { given: readonly Given[]; organizationId: string },
 ): Promise<Map<string, OutlinedCourse>> {
-  const courses = await outlineCourses({ client: prisma, db, organizationId }, given);
+  const courses = await outlineCourses({ client: db, db: database, organizationId }, given);
 
   return new Map(
     courses.flatMap((course) => (course?.work ? [[course.work.id, course] as const] : [])),
@@ -99,19 +99,19 @@ export function byDayThenLength(a: Placed, b: Placed): number {
 }
 
 async function readOpenWork(
-  db: OwnDb,
+  database: OwnDb,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<TodayItem[]> {
-  const works = await db.teamsWork.findMany({ where: { doneOn: null } });
+  const works = await database.query.teamsWorks.findMany({ where: { doneOn: { isNull: true } } });
 
   const idsOf = (key: "situationId" | "trainingId") => works.flatMap((work) => work[key] ?? []);
 
   const [assignments, trainings, situations, needs] = await Promise.all([
-    db.teamsAssignment.findMany({
+    database.query.teamsAssignments.findMany({
       where: { id: { in: works.map(({ assignmentId }) => assignmentId) } },
     }),
-    db.teamsTraining.findMany({ where: { id: { in: idsOf("trainingId") } } }),
-    db.teamsSituation.findMany({ where: { id: { in: idsOf("situationId") } } }),
+    database.query.teamsTrainings.findMany({ where: { id: { in: idsOf("trainingId") } } }),
+    database.query.teamsSituations.findMany({ where: { id: { in: idsOf("situationId") } } }),
     readNeeds({ now, organizationId, works: works.filter(({ kind }) => kind === "training") }),
   ]);
 
@@ -121,7 +121,7 @@ async function readOpenWork(
   });
 
   const [names, courses] = await Promise.all([
-    db.names.findMany({
+    database.names.findMany({
       where: {
         id: {
           in: assignments.flatMap(({ checkerId, givenById }) =>
@@ -130,7 +130,7 @@ async function readOpenWork(
         },
       },
     }),
-    readCourses(db, { given, organizationId }),
+    readCourses(database, { given, organizationId }),
   ]);
 
   const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
@@ -172,13 +172,17 @@ const answerSchema = z.object({
   words: z.string(),
 });
 
-async function readAnswersWaiting(db: OwnDb): Promise<z.output<typeof answerSchema>[]> {
+async function readAnswersWaiting(database: OwnDb): Promise<z.output<typeof answerSchema>[]> {
   const [notes, shown] = await Promise.all([
-    db.teamsNote.findMany({ where: { answerSeenAt: null, answeredAt: { not: null } } }),
-    db.teamsShownPractice.findMany({ where: { answerSeenAt: null, answeredAt: { not: null } } }),
+    database.query.teamsNotes.findMany({
+      where: { answerSeenAt: { isNull: true }, answeredAt: { isNotNull: true } },
+    }),
+    database.query.teamsShownPractices.findMany({
+      where: { answerSeenAt: { isNull: true }, answeredAt: { isNotNull: true } },
+    }),
   ]);
 
-  const names = await db.names.findMany({
+  const names = await database.names.findMany({
     where: { id: { in: [...notes, ...shown].flatMap(({ toId }) => toId ?? []) } },
   });
 
@@ -204,12 +208,12 @@ async function readAnswersWaiting(db: OwnDb): Promise<z.output<typeof answerSche
 
 /** Something they still have open is already on the page, so it doesn't come twice. */
 async function readComingBack(
-  db: OwnDb,
+  database: OwnDb,
   { open, timeZone, today }: { open: readonly TodayItem[]; timeZone: string; today: Date },
 ): Promise<{ situationId: string; title: string }[]> {
   const [company, runs] = await Promise.all([
-    db.teamsCompany.findFirst(),
-    db.practiceRun.findMany({ where: { situationId: { not: null } } }),
+    database.query.teamsCompanies.findFirst(),
+    database.query.practiceRuns.findMany({ where: { situationId: { isNotNull: true } } }),
   ]);
 
   const isOpen = new Set(open.map(({ situationId }) => situationId));
@@ -222,9 +226,9 @@ async function readComingBack(
 
   const ids = back.map(({ situationId }) => situationId).filter((id) => !isOpen.has(id));
 
-  const situations = await db.teamsSituation.findMany({
-    orderBy: [{ title: "asc" }, { id: "asc" }],
-    where: { id: { in: ids }, state: "ready" },
+  const situations = await database.query.teamsSituations.findMany({
+    orderBy: (row) => [asc(row.title), asc(row.id)],
+    where: { id: { in: [...ids] }, state: "ready" },
   });
 
   return situations.map(({ id, title }) => ({ situationId: id, title }));
@@ -254,21 +258,21 @@ export const seeToday = defineOwnRead({
     ),
     today: z.date(),
   }),
-  run: async ({ actor, db, now }) => {
-    const timeZone = await readTimeZone(db);
+  run: async ({ actor, db: database, now }) => {
+    const timeZone = await readTimeZone(database);
     const today = getDateInTimeZone({ date: now, timeZone });
 
     const [answers, asked, everything, returns, person, { month, notListed }] = await Promise.all([
-      readAnswersWaiting(db),
-      readAsked(db, now),
-      readOpenWork(db, { ...actor, now }),
-      readReturns(db, { now, timeZone }),
-      db.teamsPerson.findFirst(),
-      readMyMonthToday(prisma, { ...actor, today }),
+      readAnswersWaiting(database),
+      readAsked(database, now),
+      readOpenWork(database, { ...actor, now }),
+      readReturns(database, { now, timeZone }),
+      database.query.teamsPeople.findFirst(),
+      readMyMonthToday(db, { ...actor, today }),
     ]);
 
     const open = everything.filter(({ id }) => !notListed.has(id));
-    const comingBack = await readComingBack(db, { open: everything, timeZone, today });
+    const comingBack = await readComingBack(database, { open: everything, timeZone, today });
 
     return {
       answers,

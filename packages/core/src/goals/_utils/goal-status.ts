@@ -1,5 +1,5 @@
 import "server-only";
-import { type GoalStatus, type TransactionClient } from "@zoonk/db";
+import { type GoalStatus, type TransactionClient, matching, tables } from "@zoonk/db";
 import { countActiveGoalsLeft, isSponsoredGoal } from "../../entitlements/_utils/active-goals-left";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { type AllowanceLimit } from "../../entitlements/contract";
@@ -56,8 +56,8 @@ export async function moveActiveGoalAway({
     return 0;
   }
 
-  const person = await tx.brandPerson.findFirst({
-    select: { organizationId: true },
+  const person = await tx.query.brandPeople.findFirst({
+    columns: { organizationId: true },
     where: { currentGoalId: goalId, userId },
   });
 
@@ -69,12 +69,12 @@ export async function moveActiveGoalAway({
       return 0;
     }
 
-    const result = await tx.brandPerson.updateMany({
-      data: { currentGoalId },
-      where: { currentGoalId: goalId, organizationId, userId },
-    });
+    const result = await tx
+      .update(tables.brandPeople)
+      .set({ currentGoalId })
+      .where(matching.brandPeople({ currentGoalId: goalId, organizationId, userId }));
 
-    return result.count;
+    return result.rowCount ?? 0;
   }
 
   const activeGoalId = await fallbackGoalId(tx, userId);
@@ -83,12 +83,12 @@ export async function moveActiveGoalAway({
     return 0;
   }
 
-  const moved = await tx.userLearningProfile.updateMany({
-    data: { activeGoalId },
-    where: { activeGoalId: goalId, userId },
-  });
+  const moved = await tx
+    .update(tables.userLearningProfiles)
+    .set({ activeGoalId })
+    .where(matching.userLearningProfiles({ activeGoalId: goalId, userId }));
 
-  return moved.count;
+  return moved.rowCount ?? 0;
 }
 
 export function refuseOverLimit(error: unknown): { limit: AllowanceLimit; status: "limitReached" } {

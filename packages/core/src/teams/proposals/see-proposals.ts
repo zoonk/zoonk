@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, desc, eq, tables, type TransactionClient } from "@zoonk/db";
 import { TeamsProposalState } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -56,16 +56,16 @@ const givingSchema = toSchema.extend({
 });
 
 async function findToolNames(
-  db: TransactionClient,
+  client: TransactionClient,
   clientIds: readonly string[],
 ): Promise<Map<string, string | null>> {
   const asked = [...new Set(clientIds)].filter((id) => id !== DASHBOARD_CLIENT);
 
   const clients =
     asked.length > 0
-      ? await db.oauthClient.findMany({
-          select: { clientId: true, name: true },
-          where: { clientId: { in: asked } },
+      ? await client.query.oauthClients.findMany({
+          columns: { clientId: true, name: true },
+          where: { clientId: { in: [...asked] } },
         })
       : [];
 
@@ -73,30 +73,30 @@ async function findToolNames(
 }
 
 async function readTo(
-  db: CompanyDb,
+  client: CompanyDb,
   { organizationId, to }: { organizationId: string; to: ProposedTo },
 ) {
   const [groups, people] = await Promise.all([
     to.kind === "teams"
-      ? db.teamsGroup.findMany({
-          select: { id: true, name: true },
-          where: { id: { in: to.groupIds } },
+      ? client.query.teamsGroups.findMany({
+          columns: { id: true, name: true },
+          where: { id: { in: [...to.groupIds] } },
         })
       : null,
-    countInTeams(prisma, { groupIds: to.kind === "teams" ? to.groupIds : null, organizationId }),
+    countInTeams(db, { groupIds: to.kind === "teams" ? to.groupIds : null, organizationId }),
   ]);
 
   return { groups: groups?.toSorted(byName) ?? null, people };
 }
 
 async function readTitle(
-  db: CompanyDb,
+  client: CompanyDb,
   { id, kind }: { id: string; kind: "situation" | "training" },
 ): Promise<string | null> {
   const found =
     kind === "training"
-      ? await db.teamsTraining.findFirst({ where: { id } })
-      : await db.teamsSituation.findFirst({ where: { id } });
+      ? await client.query.teamsTrainings.findFirst({ where: { id } })
+      : await client.query.teamsSituations.findFirst({ where: { id } });
 
   return found?.title ?? null;
 }
@@ -124,9 +124,9 @@ export const seeProposal = defineTeamsRead({
     why: z.string().nullable(),
   }),
   reach: "company",
-  run: async ({ actor, db, now }, { proposalId }) => {
+  run: async ({ actor, db: client, now }, { proposalId }) => {
     const { organizationId, userId } = actor;
-    const proposal = await findProposal(prisma, { id: proposalId, organizationId });
+    const proposal = await findProposal(db, { id: proposalId, organizationId });
 
     if (!proposal) {
       return notThere();
@@ -135,8 +135,8 @@ export const seeProposal = defineTeamsRead({
     const { batchId, clientId, openedIds, parts, payload, state, why } = proposal;
     const { give, message, path, reason, situation } = payload;
     const opened = new Set(openedIds);
-    const names = await findToolNames(prisma, [clientId]);
-    const { today } = await readToday(db, now);
+    const names = await findToolNames(db, [clientId]);
+    const { today } = await readToday(client, now);
 
     const readGiven = async () => {
       if (!give || give.what.kind === "newCourse") {
@@ -146,11 +146,11 @@ export const seeProposal = defineTeamsRead({
       const { what } = give;
 
       if (what.kind === "training") {
-        return readTitle(db, { id: what.trainingId, kind: "training" });
+        return readTitle(client, { id: what.trainingId, kind: "training" });
       }
 
       if (what.kind === "situation") {
-        return readTitle(db, { id: what.situationId, kind: "situation" });
+        return readTitle(client, { id: what.situationId, kind: "situation" });
       }
 
       return what.kind === "language" ? what.language : what.words;
@@ -159,23 +159,23 @@ export const seeProposal = defineTeamsRead({
     return {
       batchId,
       give: give && {
-        ...(await readTo(db, { organizationId, to: give.to })),
+        ...(await readTo(client, { organizationId, to: give.to })),
         by: give.by,
-        everyMonths: await readOften(db, give),
+        everyMonths: await readOften(client, give),
         thing: await readGiven(),
         whoeverJoins: give.whoeverJoins,
       },
       id: proposal.id,
       isYours: proposal.askedById === userId,
       message: message && {
-        ...(await readTo(db, { organizationId, to: message.to })),
-        thing: await readTitle(db, message.about),
+        ...(await readTo(client, { organizationId, to: message.to })),
+        thing: await readTitle(client, message.about),
         words: message.words,
       },
       newCourse: give?.what.kind === "newCourse",
       parts: parts.map((part) => ({ ...part, isOpened: opened.has(part.id) })),
       path: path && {
-        rows: await describeRows(db, sortRows(path.things.map((thing) => ({ thing })))),
+        rows: await describeRows(client, sortRows(path.things.map((thing) => ({ thing })))),
         title: path.title,
       },
       problem: findProposalProblem(proposal),
@@ -191,9 +191,9 @@ export const seeProposal = defineTeamsRead({
   tool: false,
 });
 
-async function toListed(db: TransactionClient, proposals: readonly Proposal[]) {
+async function toListed(client: TransactionClient, proposals: readonly Proposal[]) {
   const names = await findToolNames(
-    db,
+    client,
     proposals.map(({ clientId }) => clientId),
   );
 
@@ -219,16 +219,16 @@ async function toListed(db: TransactionClient, proposals: readonly Proposal[]) {
 }
 
 export async function readWaitingProposals(
-  db: CompanyDb,
+  client: CompanyDb,
   { organizationId, take }: { organizationId: string; take: number },
 ) {
-  const rows = await db.teamsProposal.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take,
+  const rows = await client.query.teamsProposals.findMany({
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+    limit: take,
     where: { state: "waiting" },
   });
 
-  return toListed(prisma, await readProposals(prisma, { organizationId, rows }));
+  return toListed(db, await readProposals(db, { organizationId, rows }));
 }
 
 export const listProposals = defineTeamsRead({
@@ -245,14 +245,14 @@ export const listProposals = defineTeamsRead({
     }),
   ),
   reach: "company",
-  run: async ({ actor: { organizationId }, db }) => {
-    const rows = await db.teamsProposal.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_LISTED,
+  run: async ({ actor: { organizationId }, db: client }) => {
+    const rows = await client.query.teamsProposals.findMany({
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      limit: MAX_LISTED,
       where: { state: { in: ["approved", "waiting"] } },
     });
 
-    const listed = await toListed(prisma, await readProposals(prisma, { organizationId, rows }));
+    const listed = await toListed(db, await readProposals(db, { organizationId, rows }));
     return listed.map(({ kind: _kind, ...proposal }) => proposal);
   },
   tool: false,
@@ -265,7 +265,7 @@ export const openProposalPart = defineTeamsChange({
   needs: "writes",
   output: z.object({ left: z.int() }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, tx }, { partId, proposalId }) => {
+  run: async ({ actor: { organizationId }, db: client, tx }, { partId, proposalId }) => {
     const proposal = await findProposal(tx, { id: proposalId, organizationId });
 
     if (!proposal?.parts.some(({ id }) => id === partId)) {
@@ -274,10 +274,10 @@ export const openProposalPart = defineTeamsChange({
 
     const opened = new Set([...proposal.openedIds, partId]);
 
-    await db.teamsProposal.updateMany({
-      data: { openedIds: [...opened] },
-      where: { id: proposal.id },
-    });
+    await client
+      .update(tables.teamsProposals)
+      .set({ openedIds: [...opened] })
+      .where(eq(tables.teamsProposals.id, proposal.id));
 
     return {
       aboutId: proposal.id,

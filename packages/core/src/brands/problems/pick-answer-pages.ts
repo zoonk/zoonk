@@ -1,6 +1,6 @@
 import "server-only";
 import { pickCompanyPages } from "@zoonk/ai/tasks/brands/pick-company-pages";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import {
   type ContentAnalytics,
@@ -22,9 +22,10 @@ const MAX_POSTING_CHARACTERS = 4000;
 async function readPosting(target: AnswerTarget): Promise<string | null> {
   const opening =
     target.kind === "opening"
-      ? await prisma.brandOpening.findUnique({
-          select: { source: { select: { extractedText: true } } },
+      ? await db.query.brandOpenings.findFirst({
+          columns: {},
           where: { id: target.id },
+          with: { source: { columns: { extractedText: true } } },
         })
       : null;
 
@@ -56,7 +57,7 @@ export async function pickAnswerPages({
   const [asked, reading, picked] = await Promise.all([
     readAsked(target),
     findAnsweringCompany(courseId),
-    prisma.chapterSource.count({ where: { chapterId } }),
+    db.$count(tables.chapterSources, eq(tables.chapterSources.chapterId, chapterId)),
   ]);
 
   const isPicked = picked > 0 || reading?.pickedOnly;
@@ -76,13 +77,14 @@ export async function pickAnswerPages({
     pages: pages.map(({ title, url }) => ({ address: toAddress(url), title })),
   });
 
-  await prisma.chapterSource.createMany({
-    data: data.pages.flatMap((number, position) => {
-      const page = pages[number - 1];
-      return page ? [{ chapterId, position, sourceId: page.id }] : [];
-    }),
-    skipDuplicates: true,
+  const rows = data.pages.flatMap((number, position) => {
+    const page = pages[number - 1];
+    return page ? [{ chapterId, position, sourceId: page.id }] : [];
   });
+
+  if (rows.length > 0) {
+    await db.insert(tables.chapterSources).values(rows).onConflictDoNothing();
+  }
 }
 
 /**
@@ -93,15 +95,16 @@ export async function countUnreadDocuments(courseId: string): Promise<number> {
   const reading = await findAnsweringCompany(courseId);
 
   return reading
-    ? prisma.brandDocument.count({
-        where: {
+    ? db.$count(
+        tables.brandDocuments,
+        matching.brandDocuments({
           OR: reading.uses.map((use) => DOCUMENT_USES[use]),
-          archivedAt: null,
+          archivedAt: { isNull: true },
           createdAt: { gt: new Date(Date.now() - LONGEST_READING_MS) },
           organizationId: reading.organizationId,
-          readAt: null,
+          readAt: { isNull: true },
           state: { in: ["owed", "reading"] },
-        },
-      })
+        }),
+      )
     : 0;
 }

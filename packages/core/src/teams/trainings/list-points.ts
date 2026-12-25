@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -33,14 +33,14 @@ export const listPoints = defineTeamsRead({
     trainingId: uuidSchema(),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId, seesNames }, db }, { trainingId }) => {
+  run: async ({ actor: { organizationId, seesNames }, db: client }, { trainingId }) => {
     const [training, points] = await Promise.all([
-      db.teamsTraining.findFirst({
+      client.teamsTraining.findFirst({
         include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
         where: { id: trainingId },
       }),
-      db.teamsPoint.findMany({
-        include: { settledBy: { select: { id: true, name: true } } },
+      client.query.teamsPoints.findMany({
+        with: { settledBy: { columns: { id: true, name: true } } },
         orderBy: POINTS_IN_ORDER,
         where: { trainingId },
       }),
@@ -51,19 +51,18 @@ export const listPoints = defineTeamsRead({
     }
 
     const [sources, lessons] = await Promise.all([
-      prisma.source.findMany({
-        select: {
+      db.query.sources.findMany({
+        columns: { id: true, title: true },
+        with: {
           brandDocuments: {
-            select: { documentId: true },
-            where: { document: { archivedAt: null, organizationId } },
+            columns: { documentId: true },
+            where: { document: { archivedAt: { isNull: true }, organizationId } },
           },
-          id: true,
-          title: true,
         },
         where: { id: { in: points.flatMap(({ sourceId }) => sourceId ?? []) } },
       }),
-      prisma.lesson.findMany({
-        select: { id: true, title: true },
+      db.query.lessons.findMany({
+        columns: { id: true, title: true },
         where: { id: { in: points.flatMap(({ lessonId }) => lessonId ?? []) } },
       }),
     ]);

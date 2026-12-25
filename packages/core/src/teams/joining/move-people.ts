@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, prisma } from "@zoonk/db";
+import { db, DbNull } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
@@ -21,7 +21,7 @@ export async function movePeople({
   listId: string;
   organizationId: string;
 }): Promise<{ isDone: boolean }> {
-  const isDone = await prisma.$transaction(async (tx) => {
+  const isDone = await db.transaction(async (tx) => {
     await lockCompany(tx, organizationId);
 
     const { teamsImport } = systemDb(tx, organizationId);

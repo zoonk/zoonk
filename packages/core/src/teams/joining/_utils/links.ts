@@ -1,3 +1,4 @@
+import { foundRow, matching, tables } from "@zoonk/db";
 import "server-only";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { addDays } from "@zoonk/utils/calendar-day";
@@ -17,9 +18,12 @@ export async function makeLink(
 ): Promise<{ endsAt: Date; id: string; token: string }> {
   const token = newToken();
 
-  const { endsAt, id } = await db.teamsLink.create({
-    data: { ...link, digest: digestToken(token), endsAt: addDays(now, days) },
-  });
+  const { endsAt, id } = foundRow(
+    await db
+      .insert(tables.teamsLinks)
+      .values({ ...link, digest: digestToken(token), endsAt: addDays(now, days) })
+      .returning(),
+  );
 
   return { endsAt, id, token };
 }
@@ -28,10 +32,13 @@ export async function stopLink(
   db: CompanyDb,
   { kind, linkId, now }: Pick<TeamsLink, "kind"> & { linkId: string; now: Date },
 ) {
-  const { count } = await db.teamsLink.updateMany({
-    data: { stoppedAt: now },
-    where: { id: linkId, kind, stoppedAt: null },
-  });
+  const count =
+    (
+      await db
+        .update(tables.teamsLinks)
+        .set({ stoppedAt: now })
+        .where(matching.teamsLinks({ id: linkId, kind, stoppedAt: { isNull: true } }))
+    ).rowCount ?? 0;
 
   return count === 0
     ? refuse("stopped")

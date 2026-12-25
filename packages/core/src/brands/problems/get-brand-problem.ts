@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -24,11 +24,13 @@ export type BrandProblemDetail = ProblemSummary & {
 };
 
 const COURSE_SELECT = {
-  academyCourse: { select: { hiddenAt: true, original: { select: { hiddenAt: true } } } },
-  archivedAt: true,
-  id: true,
-  outlineStatus: true,
-  title: true,
+  columns: { archivedAt: true, id: true, outlineStatus: true, title: true },
+  with: {
+    academyCourse: {
+      columns: { hiddenAt: true },
+      with: { original: { columns: { hiddenAt: true } } },
+    },
+  },
 } as const;
 
 function isOnPage(
@@ -72,22 +74,28 @@ export async function getBrandProblem({
     return { status: "notFound" };
   }
 
-  const own = { id: problemId, organizationId: reader.organizationId };
+  const own = {
+    id: problemId,
+    organizationId: reader.organizationId,
+  } satisfies Filter<"brandProblems">;
 
   const [[asked], row] = await Promise.all([
-    prisma.$queryRaw<AskedProblem[]>`
+    db
+      .execute<AskedProblem>(sql`
       SELECT * FROM (${askedProblems(reader.organizationId)}) asked WHERE id = ${problemId}::uuid
-    `,
-    prisma.brandProblem.findFirst({
-      include: {
-        course: { select: COURSE_SELECT },
-        merged: {
-          orderBy: { title: "asc" },
-          select: { course: { select: COURSE_SELECT }, id: true, title: true },
-        },
-        mergedInto: { select: { id: true, title: true } },
-      },
+    `)
+      .then(({ rows }) => rows),
+    db.query.brandProblems.findFirst({
       where: own,
+      with: {
+        course: { ...COURSE_SELECT },
+        merged: {
+          columns: { id: true, title: true },
+          orderBy: { title: "asc" },
+          with: { course: { ...COURSE_SELECT } },
+        },
+        mergedInto: { columns: { id: true, title: true } },
+      },
     }),
   ]);
 

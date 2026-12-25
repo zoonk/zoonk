@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { asc, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { type TeamsMessageKind } from "./message-facts";
@@ -14,12 +14,15 @@ type Clock = {
 };
 
 export const CLOCK = {
-  company: { select: { closedAt: true, timeZone: true, workingHours: true } },
-  groups: {
-    orderBy: [{ joinedOn: "asc" as const }, { groupId: "asc" as const }],
-    select: { group: { select: { workingHours: true } } },
+  with: {
+    company: { columns: { closedAt: true, timeZone: true, workingHours: true } },
+    groups: {
+      columns: {},
+      with: { group: { columns: { workingHours: true } } },
+      orderBy: (row) => [asc(row.joinedOn), asc(row.groupId)],
+    },
   },
-};
+} as const;
 
 export function readClock({ company, groups, timeZone }: Omit<Clock, "awayFrom" | "awayUntil">) {
   return {

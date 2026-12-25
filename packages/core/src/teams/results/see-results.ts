@@ -1,3 +1,4 @@
+import { asc, matching, tables } from "@zoonk/db";
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -37,23 +38,33 @@ export const seeResults = defineTeamsRead({
     const since = new Date(today.getTime() - (MONTH_DAYS - 1) * MS_PER_DAY);
 
     const [required, [learned = 0], paid, latest] = await Promise.all([
-      db.teamsWork.findMany({
-        distinct: ["personId"],
-        select: { personId: true },
-        where: { doneOn: null, person: { leftOn: null }, training: { cardId: { not: null } } },
-      }),
+      db
+        .selectDistinct({ personId: tables.teamsWorks.personId })
+        .from(tables.teamsWorks)
+        .where(
+          matching.teamsWorks({
+            doneOn: { isNull: true },
+            person: { leftOn: { isNull: true } },
+            training: { cardId: { isNotNull: true } },
+          }),
+        ),
       countLearners(db, { periodDays: MONTH_DAYS, periods: 1, today }),
       db.teamsWork.aggregate({
         _sum: { plannedMinutes: true },
         where: { doneOn: { gte: since }, dueOn: { not: null } },
       }),
-      db.teamsTopics.findFirst({ orderBy: { week: "desc" }, where: { kind: "knows" } }),
+      db.query.teamsTopics.findFirst({ orderBy: { week: "desc" }, where: { kind: "knows" } }),
     ]);
 
     const topics = latest
-      ? await db.teamsTopics.findMany({
-          include: { group: { select: { id: true, name: true } } },
-          where: { groupId: { not: null }, kind: "knows", trainingId: null, week: latest.week },
+      ? await db.query.teamsTopics.findMany({
+          with: { group: { columns: { id: true, name: true } } },
+          where: {
+            groupId: { isNotNull: true },
+            kind: "knows",
+            trainingId: { isNull: true },
+            week: { eq: latest.week },
+          },
         })
       : [];
 
@@ -66,11 +77,11 @@ export const seeResults = defineTeamsRead({
 
     const known = [...new Set(teams.flatMap(({ steps }) => steps.map((step) => step.trainingId)))];
 
-    const courses = await db.teamsTraining.findMany({
-      orderBy: [{ title: "asc" }, { id: "asc" }],
-      select: { id: true, title: true },
-      take: MOST_COURSES,
-      where: { id: { in: known } },
+    const courses = await db.query.teamsTrainings.findMany({
+      columns: { id: true, title: true },
+      orderBy: (row) => [asc(row.title), asc(row.id)],
+      limit: MOST_COURSES,
+      where: { id: { in: [...known] } },
     });
 
     return {

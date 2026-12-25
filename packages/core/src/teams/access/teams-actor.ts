@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { type TeamsPerson, type TransactionClient, prisma } from "@zoonk/db";
+import { db, matching, tables, type TeamsPerson, type TransactionClient } from "@zoonk/db";
 import {
   type CompanyCaller,
   type CompanyRefusal,
@@ -57,19 +57,19 @@ type ActorResult = CompanyRefusal | (TeamsActor & { status: "ready" });
  * doesn't exist.
  */
 export async function findTeamsActor(
-  db: TransactionClient,
+  client: TransactionClient,
   { clientId, organizationId, userId }: CompanyCaller,
 ): Promise<FoundActor | null> {
-  const person = await db.teamsPerson.findFirst({
-    include: {
-      company: { select: { address: true, aiSeesNames: true, timeZone: true } },
-      groups: { select: { groupId: true }, where: { leads: true } },
+  const person = await client.query.teamsPeople.findFirst({
+    with: {
+      company: { columns: { address: true, aiSeesNames: true, timeZone: true } },
+      groups: { columns: { groupId: true }, where: { leads: true } },
     },
     where: {
-      approvedAt: { not: null },
-      leftOn: null,
+      approvedAt: { isNotNull: true },
+      leftOn: { isNull: true },
       organizationId,
-      stays: { some: { toDay: null } },
+      stays: { toDay: { isNull: true } },
       userId,
     },
   });
@@ -105,12 +105,12 @@ export async function getTeamsActor({
     return caller;
   }
 
-  const actor = await findTeamsActor(prisma, caller);
+  const actor = await findTeamsActor(db, caller);
   return actor ? { ...actor, status: "ready" } : { status: "notFound" };
 }
 
 export async function findReach(
-  db: TransactionClient,
+  client: TransactionClient,
   { leads, organizationId, role }: TeamsActor,
 ): Promise<TeamsReach> {
   if (RANK[role] >= RANK.runs) {
@@ -121,11 +121,10 @@ export async function findReach(
     return { kind: "nobody" };
   }
 
-  const people = await db.teamsGroupPerson.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: { groupId: { in: [...leads] }, organizationId },
-  });
+  const people = await client
+    .selectDistinct({ personId: tables.teamsGroupPeople.personId })
+    .from(tables.teamsGroupPeople)
+    .where(matching.teamsGroupPeople({ groupId: { in: [...leads] }, organizationId }));
 
   return { groupIds: leads, kind: "teams", personIds: people.map(({ personId }) => personId) };
 }

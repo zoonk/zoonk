@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { hasLivePlan } from "../has-live-plan";
 import { openWaitingStays } from "./stays";
 
 async function openAll(organizationId: string): Promise<number> {
-  const opened = await prisma.$transaction((tx) =>
+  const opened = await db.transaction((tx) =>
     openWaitingStays(tx, { now: new Date(), organizationId }),
   );
 

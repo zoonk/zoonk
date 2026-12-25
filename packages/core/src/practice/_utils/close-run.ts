@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { settleHoldInWrite } from "../../brands/billing/holds";
 import { type OwnDb } from "../../teams/access/own-db";
 import { startByPractice } from "../../teams/lessons/start-course";
@@ -41,14 +41,17 @@ export async function closeRun({
       (run.channel === "colleague" && ending === "personLeft") ||
       countsAsPracticed(lastState(playRun(open))));
 
-  const { count } = await db.practiceRun.updateMany({
-    data: {
-      endedAt: now,
-      ending,
-      result: runResultSchema.parse({ ...open.result, ...result, counts, partner: null }),
-    },
-    where: { endedAt: null, id: run.id },
-  });
+  const count =
+    (
+      await db
+        .update(tables.practiceRuns)
+        .set({
+          endedAt: now,
+          ending,
+          result: runResultSchema.parse({ ...open.result, ...result, counts, partner: null }),
+        })
+        .where(matching.practiceRuns({ endedAt: { isNull: true }, id: run.id }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return;

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, matching, tables, type TransactionClient } from "@zoonk/db";
 import { type SystemDb } from "../../access/system-db";
 import { oweMessage } from "../../messages/owe-message";
 import { findLeadsOf } from "./find-leads";
@@ -20,52 +20,75 @@ export async function handOver(
   const mine = { where: { answererId: personId } };
   const other = { where: { otherAnswererId: personId } };
 
-  await db.teamsTraining.updateMany({ data: { keeperId: nextId }, where: { keeperId: personId } });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ keeperId: nextId })
+    .where(eq(tables.teamsTrainings.keeperId, personId));
 
   // Two different people answer, so the one who's left stays the only one when they'd be the same. A column that's
   // empty is neither the same nor different to the database, so it's asked for by name.
-  await db.teamsTraining.updateMany({
-    data: { answererId: nextId },
-    where: { ...mine.where, OR: [{ otherAnswererId: null }, { otherAnswererId: { not: nextId } }] },
-  });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ answererId: nextId })
+    .where(
+      matching.teamsTrainings({
+        ...mine.where,
+        OR: [{ otherAnswererId: { isNull: true } }, { otherAnswererId: { ne: nextId } }],
+      }),
+    );
 
-  await db.teamsTraining.updateMany({
-    data: { otherAnswererId: nextId },
-    where: { ...other.where, OR: [{ answererId: null }, { answererId: { not: nextId } }] },
-  });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ otherAnswererId: nextId })
+    .where(
+      matching.teamsTrainings({
+        ...other.where,
+        OR: [{ answererId: { isNull: true } }, { answererId: { ne: nextId } }],
+      }),
+    );
 
   await db.teamsTraining.updateMany({ data: { answererId: null }, ...mine });
   await db.teamsTraining.updateMany({ data: { otherAnswererId: null }, ...other });
 
-  await db.teamsAssignment.updateMany({
-    data: { checkerId: nextId },
-    where: { checkerId: personId },
-  });
+  await db
+    .update(tables.teamsAssignments)
+    .set({ checkerId: nextId })
+    .where(eq(tables.teamsAssignments.checkerId, personId));
 
-  await db.teamsNote.updateMany({
-    data: { toId: nextId },
-    where: { answeredAt: null, kind: { not: "question" }, toId: personId },
-  });
+  await db
+    .update(tables.teamsNotes)
+    .set({ toId: nextId })
+    .where(
+      matching.teamsNotes({
+        answeredAt: { isNull: true },
+        kind: { ne: "question" },
+        toId: personId,
+      }),
+    );
 
   // Whoever asked picked them, and may have had a reason not to ask anybody else. They hear it and pick again.
-  const asked = await db.teamsNote.updateManyAndReturn({
-    data: { toId: null },
-    where: { answeredAt: null, kind: "question", toId: personId },
-  });
+  const asked = await db
+    .update(tables.teamsNotes)
+    .set({ toId: null })
+    .where(matching.teamsNotes({ answeredAt: { isNull: true }, kind: "question", toId: personId }))
+    .returning();
 
   await Promise.all(
     asked.map(({ fromId, id }) => oweMessage(tx, { about: id, kind: "answer", personId: fromId })),
   );
 
-  await db.teamsPerson.updateMany({
-    data: { buddyId: null, buddyUntil: null },
-    where: { buddyId: personId },
-  });
+  await db
+    .update(tables.teamsPeople)
+    .set({ buddyId: null, buddyUntil: null })
+    .where(eq(tables.teamsPeople.buddyId, personId));
 
-  await db.teamsGroupPerson.updateMany({ data: { leads: false }, where: { personId } });
+  await db
+    .update(tables.teamsGroupPeople)
+    .set({ leads: false })
+    .where(eq(tables.teamsGroupPeople.personId, personId));
 
-  await db.teamsLink.updateMany({
-    data: { stoppedAt: now },
-    where: { madeById: personId, stoppedAt: null },
-  });
+  await db
+    .update(tables.teamsLinks)
+    .set({ stoppedAt: now })
+    .where(matching.teamsLinks({ madeById: personId, stoppedAt: { isNull: true } }));
 }

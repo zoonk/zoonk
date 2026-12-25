@@ -1,7 +1,7 @@
 import "server-only";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { isOpenPhrase } from "@zoonk/ai/tasks/audio/hear-clip-ending";
-import { type MediaAsset, prisma } from "@zoonk/db";
+import { type MediaAsset, db, foundRow, tables } from "@zoonk/db";
 import { type SafeReturn, withoutPayload } from "@zoonk/utils/error";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
 import { type RefusedUsage } from "../../entitlements/contract";
@@ -25,7 +25,7 @@ type Voicing = SafeReturn<MediaAsset> | RefusedUsage | { status: "unauthorized" 
 const voicing = new Map<string, Promise<Voicing>>();
 
 export function findSpeechClip(reuseKey: string): Promise<MediaAsset | null> {
-  return prisma.mediaAsset.findUnique({ where: { reuseKey } });
+  return db.query.mediaAssets.findFirst({ where: { reuseKey } }).then((row) => row ?? null);
 }
 
 export function toSpeechClip(asset: MediaAsset): SpeechClip {
@@ -79,22 +79,25 @@ export async function storeSpeechClip({
 }): Promise<MediaAsset> {
   const { row } = await createOrFindByIdentity({
     create: () =>
-      prisma.$transaction(async (tx) => {
-        const clip = await tx.mediaAsset.create({
-          data: {
-            checkOwedAt: owedTo ? new Date() : null,
-            durationMs: candidate.durationMs,
-            kind: "audio",
-            language,
-            mimeType: AUDIO_MIME_TYPE,
-            ownerId,
-            prompt: text,
-            reuseKey,
-            url: candidate.url,
-            visibility: ownerId ? "private" : "public",
-            ...toProvenanceData(candidate.provenance),
-          },
-        });
+      db.transaction(async (tx) => {
+        const clip = foundRow(
+          await tx
+            .insert(tables.mediaAssets)
+            .values({
+              checkOwedAt: owedTo ? new Date() : null,
+              durationMs: candidate.durationMs,
+              kind: "audio",
+              language,
+              mimeType: AUDIO_MIME_TYPE,
+              ownerId,
+              prompt: text,
+              reuseKey,
+              url: candidate.url,
+              visibility: ownerId ? "private" : "public",
+              ...toProvenanceData(candidate.provenance),
+            })
+            .returning(),
+        );
 
         if (owedTo) {
           await oweFollowUps({

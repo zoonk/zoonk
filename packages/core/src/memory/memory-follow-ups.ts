@@ -1,5 +1,5 @@
 import "server-only";
-import { type LanguageConversationKind, prisma } from "@zoonk/db";
+import { type LanguageConversationKind, db } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
 import { conversationScenarioSchema } from "../language/conversations/conversation-contract";
@@ -37,9 +37,9 @@ export async function proposeCallMemory({
   turns: ConversationTurn[];
   userId: string;
 }): Promise<ProposedMemoryUpdate | null> {
-  const conversation = await prisma.languageConversation.findFirst({
-    include: { goal: { select: { timezone: true } } },
+  const conversation = await db.query.languageConversations.findFirst({
     where: { id: conversationId, userId },
+    with: { goal: { columns: { timezone: true } } },
   });
 
   if (!conversation || !CALLS_THAT_TEACH_MEMORY.has(conversation.kind)) {

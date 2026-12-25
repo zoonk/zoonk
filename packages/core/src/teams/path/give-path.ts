@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -124,8 +124,14 @@ async function readNames(db: SystemDb, to: PathTo): Promise<string[]> {
 
   const found =
     to.kind === "groups"
-      ? await db.teamsGroup.findMany({ select: { name: true }, where: { id: { in: to.groupIds } } })
-      : await db.teamsPerson.findMany({ select: { name: true }, where: { id: to.personId } });
+      ? await db.query.teamsGroups.findMany({
+          columns: { name: true },
+          where: { id: { in: [...to.groupIds] } },
+        })
+      : await db.query.teamsPeople.findMany({
+          columns: { name: true },
+          where: { id: to.personId },
+        });
 
   return found.toSorted(byName).map(({ name }) => name);
 }
@@ -253,10 +259,10 @@ export const stopPath = defineTeamsChange({
     // Holds the month, so a row somebody adds at once isn't given on.
     await saveRows(db, { path, rows: readRows(path) });
 
-    await db.teamsAssignment.updateMany({
-      data: from.kind === "person" ? { stoppedAt: now } : { whoeverJoins: false },
-      where: { id: { in: ids } },
-    });
+    await db
+      .update(tables.teamsAssignments)
+      .set(from.kind === "person" ? { stoppedAt: now } : { whoeverJoins: false })
+      .where(matching.teamsAssignments({ id: { in: [...ids] } }));
 
     if (from.kind === "person") {
       await bringUpToDate(tx, { now, organizationId, personIds: [from.personId] });

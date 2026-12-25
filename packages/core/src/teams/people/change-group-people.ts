@@ -1,3 +1,4 @@
+import { matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -64,9 +65,9 @@ export const changeGroupPeople = defineTeamsChange({
     }
 
     const [found, people, held, { today }] = await Promise.all([
-      db.teamsGroup.findMany({ where: { id: { in: groupIds } } }),
-      db.teamsPerson.findMany({ where: { id: { in: personIds } } }),
-      db.teamsGroupPerson.findMany({ where: { groupId: { in: groupIds } } }),
+      db.query.teamsGroups.findMany({ where: { id: { in: [...groupIds] } } }),
+      db.query.teamsPeople.findMany({ where: { id: { in: [...personIds] } } }),
+      db.query.teamsGroupPeople.findMany({ where: { groupId: { in: [...groupIds] } } }),
       readToday(db, now),
     ]);
 
@@ -78,26 +79,36 @@ export const changeGroupPeople = defineTeamsChange({
 
     // Beside the door's own filter an empty `OR` is every row, so with nobody going nothing is asked.
     if (going.length > 0) {
-      await db.teamsGroupPerson.deleteMany({ where: { OR: going } });
+      await db.delete(tables.teamsGroupPeople).where(matching.teamsGroupPeople({ OR: going }));
     }
 
-    await db.teamsGroupPerson.createMany({
-      data: coming.map((move) => ({ ...move, joinedOn: today })),
-      skipDuplicates: true,
-    });
+    if (coming.length > 0) {
+      await db
+        .insert(tables.teamsGroupPeople)
+        .values(coming.map((move) => ({ ...move, joinedOn: today })))
+        .onConflictDoNothing();
+    }
 
     const led = groups.flatMap(({ groupId, leads }) => (leads ? [{ groupId, leads }] : []));
 
     if (led.length > 0) {
-      await db.teamsGroupPerson.updateMany({
-        data: { leads: false },
-        where: { OR: led.map(({ groupId, leads }) => ({ groupId, personId: { notIn: leads } })) },
-      });
+      await db
+        .update(tables.teamsGroupPeople)
+        .set({ leads: false })
+        .where(
+          matching.teamsGroupPeople({
+            OR: led.map(({ groupId, leads }) => ({ groupId, personId: { notIn: [...leads] } })),
+          }),
+        );
 
-      await db.teamsGroupPerson.updateMany({
-        data: { leads: true },
-        where: { OR: led.map(({ groupId, leads }) => ({ groupId, personId: { in: leads } })) },
-      });
+      await db
+        .update(tables.teamsGroupPeople)
+        .set({ leads: true })
+        .where(
+          matching.teamsGroupPeople({
+            OR: led.map(({ groupId, leads }) => ({ groupId, personId: { in: [...leads] } })),
+          }),
+        );
     }
 
     await giveAndTell(tx, { now, organizationId: actor.organizationId, personIds });

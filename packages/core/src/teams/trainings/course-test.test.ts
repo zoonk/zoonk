@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
@@ -21,7 +21,10 @@ import { setCourseMark, writeCourseTest } from "./set-course-test";
 
 async function writeQuestions(lessonId: string) {
   await libraryStepFixture({ kind: "check", lessonId });
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+  await db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed" })
+    .where(eq(tables.lessons.id, lessonId));
 }
 
 describe("the test at the end of a company's own course", () => {
@@ -53,7 +56,7 @@ describe("the test at the end of a company's own course", () => {
     expect(editions[0]?.lessons.at(-1)?.id).toBe(test?.id);
     expect(notYet).toBe("unwritten");
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({ where: { id: test?.id } });
+    const lesson = foundRow(await db.query.lessons.findFirst({ where: { id: test?.id } }));
     const spec = parseStoredLessonSpec(lesson.spec);
 
     expect(spec?.screens.map(({ kind }) => kind)).toStrictEqual(
@@ -72,22 +75,24 @@ describe("the test at the end of a company's own course", () => {
   });
 
   it("is added to a language the course got after it, with nobody translating it", async () => {
-    const { db, draft, organizationId } = world;
+    const { db: client, draft, organizationId } = world;
     const { spanishId, trainingId } = draft;
-    const spanish = await db.teamsEdition.findFirstOrThrow({ where: { id: spanishId } });
+    const spanish = foundRow(
+      await client.query.teamsEditions.findFirst({ where: { id: spanishId } }),
+    );
     const { courseId } = spanish;
     const course = { courseId, organizationId, trainingId };
 
-    await db.teamsEdition.deleteMany({ where: { id: spanishId } });
+    await client.delete(tables.teamsEditions).where(eq(tables.teamsEditions.id, spanishId));
     await get(world, { capability: writeCourseTest, sent: { trainingId } });
-    const ofFirst = await findCourseTest(prisma, { courseId: draft.courseId, organizationId });
+    const ofFirst = await findCourseTest(db, { courseId: draft.courseId, organizationId });
     await writeQuestions(ofFirst?.id ?? "");
-    await db.teamsEdition.create({ data: { courseId, language: "es", trainingId } });
+    await client.insert(tables.teamsEditions).values({ courseId, language: "es", trainingId });
 
-    await expect(findCourseTest(prisma, { courseId, organizationId })).resolves.toBeNull();
+    await expect(findCourseTest(db, { courseId, organizationId })).resolves.toBeNull();
     await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
 
-    const added = await findCourseTest(prisma, { courseId, organizationId });
+    const added = await findCourseTest(db, { courseId, organizationId });
 
     expect(added).toMatchObject({
       isPlaced: true,
@@ -108,21 +113,29 @@ describe("the test at the end of a company's own course", () => {
   });
 
   it("waits outside a course people take until somebody read it, and asks only whoever hasn't begun", async () => {
-    const { db, draft, organizationId, people } = world;
+    const { db: client, draft, organizationId, people } = world;
     const { courseId, editionId, spanishId, trainingId } = draft;
     const now = new Date();
 
-    await db.teamsEdition.deleteMany({ where: { id: spanishId } });
-    await db.teamsEdition.updateMany({ data: { readyAt: now }, where: { id: editionId } });
-    await db.teamsTraining.updateMany({ data: { state: "ready" }, where: { id: trainingId } });
+    await client.delete(tables.teamsEditions).where(eq(tables.teamsEditions.id, spanishId));
+    await client
+      .update(tables.teamsEditions)
+      .set({ readyAt: now })
+      .where(eq(tables.teamsEditions.id, editionId));
+    await client
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
-    await db.teamsAssignment.create({ data: { forEveryone: true, kind: "training", trainingId } });
+    await client
+      .insert(tables.teamsAssignments)
+      .values({ forEveryone: true, kind: "training", trainingId });
 
     const personIds = [people.nina.id, people.noah.id];
-    await prisma.$transaction((tx) => giveMissing(tx, { now, organizationId, personIds }));
+    await db.transaction((tx) => giveMissing(tx, { now, organizationId, personIds }));
 
-    const works = await db.teamsWork.findMany({
-      where: { personId: { in: personIds }, trainingId },
+    const works = await client.query.teamsWorks.findMany({
+      where: { personId: { in: [...personIds] }, trainingId },
     });
 
     const workOf = (id: string) => works.find(({ personId }) => personId === id)?.id ?? "";
@@ -137,20 +150,22 @@ describe("the test at the end of a company's own course", () => {
     const lessonsOfNoah = await see("noah");
 
     // Noah began before there was a test.
-    await db.teamsOwnPart.createMany({
-      data: lessonsOfNoah.lessons.map(({ id: lessonId }, position) => ({
-        language: "en",
-        lessonId,
-        lessonVersion: 1,
-        position,
-        trainingId,
-        userId: people.noah.userId,
-        workId: workOf(people.noah.id),
-      })),
-    });
+    await client
+      .insert(tables.teamsOwnParts)
+      .values(
+        lessonsOfNoah.lessons.map(({ id: lessonId }, position) => ({
+          language: "en",
+          lessonId,
+          lessonVersion: 1,
+          position,
+          trainingId,
+          userId: people.noah.userId,
+          workId: workOf(people.noah.id),
+        })),
+      );
 
     await get(world, { capability: writeCourseTest, sent: { trainingId } });
-    const test = await findCourseTest(prisma, { courseId, organizationId });
+    const test = await findCourseTest(db, { courseId, organizationId });
     const lessonId = test?.id ?? "";
 
     expect(test).toMatchObject({ isPlaced: false });
@@ -180,28 +195,30 @@ describe("the test at the end of a company's own course", () => {
   });
 
   it("is nobody's to pass once it's taken out, and whoever waited only for it is done", async () => {
-    const { db, organizationId, people, refunds } = world;
+    const { db: client, organizationId, people, refunds } = world;
     const { trainingId } = refunds;
     const workId = refunds.workOf("nina");
 
-    await db.teamsOwnPart.createMany({
-      data: refunds.lessons.map(({ id: lessonId }, position) => ({
-        doneAt: position < 2 ? new Date() : null,
-        isCheck: position === 2,
-        language: "en",
-        lessonId,
-        lessonVersion: 1,
-        position,
-        trainingId,
-        userId: people.nina.userId,
-        workId,
-      })),
-    });
+    await client
+      .insert(tables.teamsOwnParts)
+      .values(
+        refunds.lessons.map(({ id: lessonId }, position) => ({
+          doneAt: position < 2 ? new Date() : null,
+          isCheck: position === 2,
+          language: "en",
+          lessonId,
+          lessonVersion: 1,
+          position,
+          trainingId,
+          userId: people.nina.userId,
+          workId,
+        })),
+      );
 
     const readWork = () =>
-      systemDb(prisma, organizationId).teamsWork.findFirst({ where: { id: workId } });
+      systemDb(db, organizationId).teamsWork.findFirst({ where: { id: workId } });
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       finishWork(tx, {
         facts: { check: { passed: false } },
         now: new Date(),

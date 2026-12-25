@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { connectLanguageConversation } from "../language/conversations/connect-language-conversation";
 import { redeemLanguageCallSdp } from "../language/conversations/redeem-language-call-sdp";
 
@@ -52,9 +52,9 @@ export function testCallCompletionInput<T extends object>(conversationId: string
 
 /** Fake clock advances must not leave this file's open connections in later budget decisions. */
 export async function cleanupTestCalls() {
-  await prisma.liveCallConnection.deleteMany({
-    where: { conversationId: { in: [...ownedConversationIds] } },
-  });
+  await db
+    .delete(tables.liveCallConnections)
+    .where(matching.liveCallConnections({ conversationId: { in: [...ownedConversationIds] } }));
 
   ownedConversationIds.clear();
   originatingConnectionIds.clear();

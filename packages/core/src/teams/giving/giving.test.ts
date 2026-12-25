@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
@@ -95,23 +96,26 @@ describe("giving", () => {
   it("says who has it and gives them its new day, but for whoever got a day of their own later", async () => {
     const { db, people } = world;
 
-    const assignment = await db.teamsAssignment.create({
-      data: {
-        createdAt: new Date("2026-04-01T12:00:00.000Z"),
-        dueOn: new Date(FAR),
-        kind: "task",
-        words: "Learn the new till",
-      },
-    });
+    const assignment = foundRow(
+      await db
+        .insert(tables.teamsAssignments)
+        .values({
+          createdAt: new Date("2026-04-01T12:00:00.000Z"),
+          dueOn: new Date(FAR),
+          kind: "task",
+          words: "Learn the new till",
+        })
+        .returning(),
+    );
 
     const { id: assignmentId } = assignment;
 
-    await db.teamsAssignmentTarget.createMany({
-      data: [people.nina.id, people.noah.id].map((personId) => ({ assignmentId, personId })),
-    });
+    await db
+      .insert(tables.teamsAssignmentTargets)
+      .values([people.nina.id, people.noah.id].map((personId) => ({ assignmentId, personId })));
 
     const daysOf = async () => {
-      const works = await db.teamsWork.findMany({ where: { assignmentId } });
+      const works = await db.query.teamsWorks.findMany({ where: { assignmentId } });
 
       return Object.fromEntries(
         works.map(({ dueOn, personId }) => [
@@ -141,9 +145,9 @@ describe("giving", () => {
 
     await expect(daysOf()).resolves.toStrictEqual({ nina: "2099-02-01", noah: "2099-02-01" });
 
-    const ninas = await db.teamsWork.findFirstOrThrow({
-      where: { assignmentId, personId: people.nina.id },
-    });
+    const ninas = foundRow(
+      await db.query.teamsWorks.findFirst({ where: { assignmentId, personId: people.nina.id } }),
+    );
 
     await run("leo", changeTheirDay, { day: "2099-03-01", workId: ninas.id });
 
@@ -154,7 +158,10 @@ describe("giving", () => {
       status: "refused",
     });
 
-    await db.teamsWork.updateMany({ data: { startedOn: new Date() }, where: { id: ninas.id } });
+    await db
+      .update(tables.teamsWorks)
+      .set({ startedOn: new Date() })
+      .where(eq(tables.teamsWorks.id, ninas.id));
 
     await expect(run("leo", seeGiving, { assignmentId })).resolves.toStrictEqual({
       data: { forEveryone: false, notYet: 1, started: 1, to: ["Nina Park", "Noah Fischer"] },
@@ -165,13 +172,19 @@ describe("giving", () => {
   it("lets nobody but whoever runs the company change one person's day for what everybody has", async () => {
     const { db, people } = world;
 
-    const assignment = await db.teamsAssignment.create({
-      data: { forEveryone: true, kind: "task", words: "Read the fire plan" },
-    });
+    const assignment = foundRow(
+      await db
+        .insert(tables.teamsAssignments)
+        .values({ forEveryone: true, kind: "task", words: "Read the fire plan" })
+        .returning(),
+    );
 
-    const work = await db.teamsWork.create({
-      data: { assignmentId: assignment.id, kind: "task", personId: people.nina.id },
-    });
+    const work = foundRow(
+      await db
+        .insert(tables.teamsWorks)
+        .values({ assignmentId: assignment.id, kind: "task", personId: people.nina.id })
+        .returning(),
+    );
 
     const sent = { day: FAR, workId: work.id };
 
@@ -186,25 +199,33 @@ describe("giving", () => {
   it("is taken back from one person alone, and whoever started keeps it", async () => {
     const { db, people } = world;
 
-    const assignment = await db.teamsAssignment.create({
-      data: { kind: "task", words: "Tidy the back room" },
-    });
+    const assignment = foundRow(
+      await db
+        .insert(tables.teamsAssignments)
+        .values({ kind: "task", words: "Tidy the back room" })
+        .returning(),
+    );
 
     const { id: assignmentId } = assignment;
     const both = [people.nina.id, people.noah.id];
 
-    await db.teamsAssignmentTarget.createMany({
-      data: both.map((personId) => ({ assignmentId, personId })),
-    });
+    if (both.length > 0) {
+      await db
+        .insert(tables.teamsAssignmentTargets)
+        .values(both.map((personId) => ({ assignmentId, personId })));
+    }
 
-    const [ninas, noahs] = await db.teamsWork.createManyAndReturn({
-      data: both.map((personId, index) => ({
-        assignmentId,
-        kind: "task" as const,
-        personId,
-        startedOn: index === 0 ? new Date() : null,
-      })),
-    });
+    const [ninas, noahs] = await db
+      .insert(tables.teamsWorks)
+      .values(
+        both.map((personId, index) => ({
+          assignmentId,
+          kind: "task",
+          personId,
+          startedOn: index === 0 ? new Date() : null,
+        })),
+      )
+      .returning();
 
     await setAway(people.noah, new Date("2026-03-09"));
 
@@ -216,9 +237,9 @@ describe("giving", () => {
     await setAway(people.noah, null);
 
     const readStopped = async () => {
-      const { stoppedAt } = await db.teamsAssignment.findFirstOrThrow({
-        where: { id: assignmentId },
-      });
+      const { stoppedAt } = foundRow(
+        await db.query.teamsAssignments.findFirst({ where: { id: assignmentId } }),
+      );
 
       return stoppedAt !== null;
     };
@@ -239,8 +260,13 @@ describe("giving", () => {
     const { trainingId } = refunds;
     const ninas = refunds.workOf("nina");
 
-    await db.teamsAssignment.create({ data: { forEveryone: true, kind: "training", trainingId } });
-    await db.teamsWork.updateMany({ data: { startedOn: new Date() }, where: { id: ninas } });
+    await db
+      .insert(tables.teamsAssignments)
+      .values({ forEveryone: true, kind: "training", trainingId });
+    await db
+      .update(tables.teamsWorks)
+      .set({ startedOn: new Date() })
+      .where(eq(tables.teamsWorks.id, ninas));
 
     await expect(
       own.as("maya", () =>
@@ -253,7 +279,10 @@ describe("giving", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      db.teamsWork.findMany({ select: { id: true }, where: { doneOn: null, trainingId } }),
+      db.query.teamsWorks.findMany({
+        columns: { id: true },
+        where: { doneOn: { isNull: true }, trainingId },
+      }),
     ).resolves.toStrictEqual([{ id: ninas }]);
   });
 

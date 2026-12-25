@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { COMPANY_CHANGES, companyChange } from "../../_test-utils/company-change-cases";
-import { companyWorld, readCompanyView } from "../../_test-utils/company-world";
+import { readCompanyView } from "../../_test-utils/company-view";
+import { companyWorld } from "../../_test-utils/company-world";
 import { proposedChange } from "../../content-fixes/_utils/prepare-content-fix";
 import { prepareContentFixes } from "../../content-fixes/_utils/prepare-content-fixes";
 import { COMPANY_MODELS, FIX_HANDLERS } from "../../content-fixes/handlers/registry";
@@ -201,7 +202,7 @@ describe("what an approver reads", () => {
 
   it("tells an approver which lesson a question practices, and which question an answer explains", async () => {
     const { bankItem, lessonId, organizationId, owner } = await companyWorld();
-    const { title } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+    const { title } = foundRow(await db.query.lessons.findFirst({ where: { id: lessonId } }));
     await signInAs(owner);
 
     const options = ["Yes", "No"].map((text, index) => ({
@@ -382,7 +383,7 @@ describe(proposeBrandChanges, () => {
     expect(result).toMatchObject({ status: "invalid" });
 
     await expect(
-      prisma.contentFix.count({ where: { organizationId: world.organizationId } }),
+      db.$count(tables.contentFixes, eq(tables.contentFixes.organizationId, world.organizationId)),
     ).resolves.toBe(0);
   });
 

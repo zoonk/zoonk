@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { type HeldLesson, type WritingPayer } from "../jobs";
 import { isPutAway, startLessons } from "./course-work";
@@ -20,14 +20,14 @@ async function listUnwritten({
   isFirst,
   payer: { organizationId },
 }: Omit<Named, "requestId">): Promise<string[]> {
-  if (await isPutAway(prisma, { courseId, organizationId })) {
+  if (await isPutAway(db, { courseId, organizationId })) {
     return [];
   }
 
-  const placed = await prisma.chapterLesson.findMany({
-    orderBy: [{ chapter: { createdAt: "asc" } }, { position: "asc" }],
-    select: { lessonId: true },
-    where: { chapter: { courses: { some: { courseId } } } },
+  const placed = await db.query.chapterLessons.findMany({
+    columns: { lessonId: true },
+    orderBy: { chapter: { createdAt: "asc" }, position: "asc" },
+    where: { chapter: { courses: { courseId } } },
   });
 
   const lessonIds = [...placed.map(({ lessonId }) => lessonId), ...beside];
@@ -55,7 +55,7 @@ export async function holdNamedLessons({
   >(async (earlier, lessonId) => {
     const answers = await earlier;
 
-    const answer = await prisma.$transaction((tx) =>
+    const answer = await db.transaction((tx) =>
       holdLessons(tx, { lessonIds: [lessonId], now, payer, requestId }),
     );
 
@@ -68,7 +68,7 @@ export async function holdNamedLessons({
     const { organizationId } = payer;
     const starting = held.map(({ lessonId }) => lessonId);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       startLessons(tx, { by: requestId, courseId, lessonIds: starting, organizationId }),
     );
   }

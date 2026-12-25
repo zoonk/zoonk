@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -28,7 +29,7 @@ export const applyPeopleList = defineTeamsChange({
   }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { answers, left, listId }) => {
-    const list = await db.teamsImport.findFirst({ where: { id: listId, kind: "people" } });
+    const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "people" } });
 
     if (!list) {
       return notThere();
@@ -59,10 +60,10 @@ export const applyPeopleList = defineTeamsChange({
       leave: left.filter((id) => missing.has(id)),
     };
 
-    await db.teamsImport.updateMany({
-      data: { appliedAt: now, made: NOTHING_MADE, rows: agreed },
-      where: { id: listId },
-    });
+    await db
+      .update(tables.teamsImports)
+      .set({ appliedAt: now, made: NOTHING_MADE, rows: agreed })
+      .where(eq(tables.teamsImports.id, listId));
 
     await oweListMove(tx, { listId, organizationId: actor.organizationId, userId: actor.userId });
 

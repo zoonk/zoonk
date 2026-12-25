@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { vi } from "vitest";
@@ -25,14 +25,22 @@ export async function signedInAs<T>(userId: string | null, run: () => Promise<T>
 
   const session =
     userId &&
-    (await prisma.session.create({
-      data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId },
-    }));
+    foundRow(
+      await db
+        .insert(tables.sessions)
+        .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId })
+        .returning(),
+    );
 
   return signed.run(session ? { sessionId: session.id, userId: session.userId } : null, run);
 }
 
 export async function provenUser({ email, name = "" }: { email: string; name?: string }) {
   const { id } = await userFixture({ email, name });
-  return prisma.user.update({ data: { emailVerified: true }, where: { id } });
+  return db
+    .update(tables.users)
+    .set({ emailVerified: true })
+    .where(eq(tables.users.id, id))
+    .returning()
+    .then(foundRow);
 }

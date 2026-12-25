@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
@@ -11,25 +11,30 @@ const TYPED = "I'd call the shop before I promise a day.";
 describe("the copy of somebody's data", () => {
   it("has what's theirs at a company, and nothing of the company's or of a colleague's", async () => {
     const world = await makeTeamsWorld({ hasOwnThings: true });
-    const { db, organizationId, people } = world;
+    const { db: client, organizationId, people } = world;
     const { nina, noah } = people;
 
     const answer = (persona: "nina" | "noah", words: string) =>
-      db.teamsOwnAnswer.create({
-        data: {
+      client
+        .insert(tables.teamsOwnAnswers)
+        .values({
           answer: { text: words },
           id: randomUUID(),
           partId: world.partOf(persona),
           stepId: randomUUID(),
           userId: people[persona].userId,
-        },
-      });
+        })
+        .returning()
+        .then(foundRow);
 
     await answer("nina", TYPED);
     await answer("noah", "Noah's own words");
 
     // Whoever left keeps what's theirs in the copy until it's deleted, 30 days later.
-    await db.teamsPerson.updateMany({ data: { leftOn: new Date() }, where: { id: nina.id } });
+    await client
+      .update(tables.teamsPeople)
+      .set({ leftOn: new Date() })
+      .where(eq(tables.teamsPeople.id, nina.id));
 
     mockSession(nina.userId);
     const data = await exportCurrentUserData();
@@ -55,7 +60,7 @@ describe("the copy of somebody's data", () => {
 
     expect(company?.sent.flatMap(({ shown }) => shown)).not.toStrictEqual([]);
 
-    const lessons = await prisma.lesson.findMany({ where: { organizationId } });
+    const lessons = await db.query.lessons.findMany({ where: { organizationId } });
 
     const hidden = [
       "Noah's own words",

@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import "server-only";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
@@ -46,10 +46,8 @@ export function getListeningSkillIds({
 }
 
 const LISTENING_GOAL_SELECT = {
-  examBlueprint: true,
-  kind: true,
-  language: true,
-  targetLanguage: true,
+  columns: { kind: true, language: true, targetLanguage: true },
+  with: { examBlueprint: true },
 } as const;
 
 export async function loadGoalListeningSkillIds({
@@ -82,12 +80,18 @@ export async function loadGoalListeningSkillIds({
 /** Internal: the caller must already have resolved the goal for the learner. */
 export async function loadListeningSkillIds(
   goalId: string,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<Set<string>> {
   const [goal, plan] = await readDatabaseFacts(
     tx,
-    () => tx.goal.findUnique({ select: LISTENING_GOAL_SELECT, where: { id: goalId } }),
-    () => tx.plan.findUnique({ select: { graph: true }, where: { goalId } }),
+    () =>
+      tx.query.goals
+        .findFirst({ ...LISTENING_GOAL_SELECT, where: { id: goalId } })
+        .then((row) => row ?? null),
+    () =>
+      tx.query.plans
+        .findFirst({ columns: { graph: true }, where: { goalId } })
+        .then((row) => row ?? null),
   );
 
   if (!goal) {
@@ -121,9 +125,9 @@ export async function loadListeningSkills({
     return [];
   }
 
-  const skills = await prisma.skill.findMany({
-    select: { description: true, id: true, name: true },
-    where: { id: { in: skillIds } },
+  const skills = await db.query.skills.findMany({
+    columns: { description: true, id: true, name: true },
+    where: { id: { in: [...skillIds] } },
   });
 
   const byId = new Map(skills.map((skill) => [skill.id, skill]));

@@ -5,7 +5,7 @@ import {
   type SubjectScopeContext,
   type TutorScreenContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { findLessonConnection } from "../../plans/load-goal-connections";
 import { type LessonQuestionContextInput, type LessonScopeContextInput } from "../contract";
@@ -125,17 +125,19 @@ async function isOwnScreen(subject: ScreenSubject): Promise<boolean> {
       return [lesson, chapter, chapter?.homeCourse].some((row) => row?.visibility === "private");
     }
     case "chapter": {
-      const chapter = await prisma.chapter.findUnique({
-        select: { homeCourse: { select: { visibility: true } }, visibility: true },
+      const chapter = await db.query.chapters.findFirst({
+        columns: { visibility: true },
         where: { id: subject.chapterId },
+        with: { homeCourse: { columns: { visibility: true } } },
       });
 
       return [chapter, chapter?.homeCourse].some((row) => row?.visibility === "private");
     }
     case "item": {
-      const item = await prisma.item.findUnique({
-        select: { skill: { select: { visibility: true } }, teamOnly: true },
+      const item = await db.query.items.findFirst({
+        columns: { teamOnly: true },
         where: { id: subject.item.id },
+        with: { skill: { columns: { visibility: true } } },
       });
 
       return item?.teamOnly === true || item?.skill.visibility === "private";

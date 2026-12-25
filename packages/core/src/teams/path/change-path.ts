@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -90,10 +90,10 @@ async function stopRow(
   db: SystemDb,
   { now: stoppedAt, row }: { now: Date; row: SavedRow },
 ): Promise<void> {
-  await db.teamsAssignment.updateMany({
-    data: { stoppedAt },
-    where: { id: { in: listGiven(row) }, stoppedAt: null },
-  });
+  await db
+    .update(tables.teamsAssignments)
+    .set({ stoppedAt })
+    .where(matching.teamsAssignments({ id: { in: listGiven(row) }, stoppedAt: { isNull: true } }));
 }
 
 /**
@@ -101,13 +101,15 @@ async function stopRow(
  * says it's done.
  */
 async function dropTasks(db: SystemDb, row: SavedRow): Promise<void> {
-  await db.teamsWork.deleteMany({
-    where: {
-      assignmentId: { in: listGiven(row) },
-      doneOn: null,
-      kind: { in: ["meeting", "task"] },
-    },
-  });
+  await db
+    .delete(tables.teamsWorks)
+    .where(
+      matching.teamsWorks({
+        assignmentId: { in: listGiven(row) },
+        doneOn: { isNull: true },
+        kind: { in: ["meeting", "task"] },
+      }),
+    );
 }
 
 type RowChange = Exclude<z.output<typeof changeSchema>, { kind: "title" }>;
@@ -185,7 +187,7 @@ export const changePath = defineTeamsChange({
   output: z.object({ pathId: uuidSchema() }),
   reach: "company",
   run: async ({ actor: { organizationId }, db, now, tx }, { change, pathId }) => {
-    const path = await db.teamsPath.findFirst({ where: { id: pathId } });
+    const path = await db.query.teamsPaths.findFirst({ where: { id: pathId } });
 
     if (!path) {
       return notThere();
@@ -194,7 +196,12 @@ export const changePath = defineTeamsChange({
     const { title } = path;
 
     if (change.kind === "title") {
-      if ((await db.teamsPath.count({ where: { id: { not: pathId }, title: change.title } })) > 0) {
+      if (
+        (await db.$count(
+          tables.teamsPaths,
+          matching.teamsPaths({ id: { ne: pathId }, title: change.title }),
+        )) > 0
+      ) {
         return refuse("nameTaken");
       }
 

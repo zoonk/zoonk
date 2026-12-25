@@ -49,12 +49,12 @@ export async function readMonths(
   db: SystemDb,
   { personIds, today }: { personIds: readonly string[]; today: Date },
 ): Promise<Map<string, Month>> {
-  const works = await db.teamsWork.findMany({
-    include: {
+  const works = await db.query.teamsWorks.findMany({
+    with: {
       assignment: true,
-      person: { include: CLOCK },
-      situation: { select: { title: true } },
-      training: { select: { cardId: true, title: true } },
+      person: { ...CLOCK },
+      situation: { columns: { title: true } },
+      training: { columns: { cardId: true, title: true } },
     },
     orderBy: { id: "asc" },
     where: { ...IN_A_MONTH, personId: { in: [...personIds] } },

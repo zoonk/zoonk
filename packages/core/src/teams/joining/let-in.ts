@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
@@ -17,7 +17,7 @@ async function keepPaid(organizationIds: readonly string[], now: Date): Promise<
 
 export async function listCompaniesToOpen(now: Date): Promise<string[]> {
   // The nearest first day of each company, since tomorrow in London is already today in Tokyo.
-  const people = await everyCompanyDb(prisma).teamsPerson.findMany({
+  const people = await everyCompanyDb(db).teamsPerson.findMany({
     distinct: ["organizationId"],
     orderBy: [{ organizationId: "asc" }, { firstDay: { nulls: "first", sort: "asc" } }],
     select: { company: { select: { timeZone: true } }, firstDay: true, organizationId: true },
@@ -53,7 +53,7 @@ const UNINVITED = {
 };
 
 async function findStarting(now: Date) {
-  const { teamsPerson } = everyCompanyDb(prisma);
+  const { teamsPerson } = everyCompanyDb(db);
 
   const where = {
     ...UNINVITED,
@@ -92,7 +92,7 @@ async function findStarting(now: Date) {
  */
 export async function oweFirstInvitations(now: Date): Promise<number> {
   const [there, starting] = await Promise.all([
-    everyCompanyDb(prisma).teamsPerson.findMany({
+    everyCompanyDb(db).teamsPerson.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       take: MOST_AT_ONCE,
       where: { ...UNINVITED, stays: { some: { toDay: null } } },
@@ -109,7 +109,7 @@ export async function oweFirstInvitations(now: Date): Promise<number> {
 
   await Promise.all(
     [...together.values()].map((people) =>
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         oweMessages(tx, {
           about: FIRST_INVITATION,
           kind: "invite",

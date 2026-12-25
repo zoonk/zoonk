@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { listCharges } from "../../_test-utils/company-learner";
@@ -14,7 +14,7 @@ import { holdForCompany, isOn } from "./hold-for-company";
 type Asked = Omit<Parameters<typeof holdForCompany>[1], "id"> & { id?: string };
 
 function hold({ id = randomUUID(), ...asked }: Asked) {
-  return prisma.$transaction((tx) => holdForCompany(tx, { ...asked, id }));
+  return db.transaction((tx) => holdForCompany(tx, { ...asked, id }));
 }
 
 async function holdId(asked: Asked): Promise<string> {
@@ -28,7 +28,7 @@ async function holdId(asked: Asked): Promise<string> {
 }
 
 function charge(id: string, micros: number) {
-  return prisma.$transaction((tx) =>
+  return db.transaction((tx) =>
     chargeHold(tx, {
       holdId: id,
       kind: "ai",
@@ -68,8 +68,8 @@ describe("a company's money for AI", () => {
   });
 
   it("starts nothing the company turned off, and lets what's going on finish", async () => {
-    const { db, organizationId } = await payingTeam();
-    await db.teamsCompany.updateMany({ data: { callsOn: false, helpOn: false }, where: {} });
+    const { db: client, organizationId } = await payingTeam();
+    await client.update(tables.teamsCompanies).set({ callsOn: false, helpOn: false });
 
     await expect(hold({ organizationId, what: "call" })).resolves.toStrictEqual({ status: "off" });
     await expect(hold({ organizationId, what: "help" })).resolves.toStrictEqual({ status: "off" });
@@ -114,20 +114,22 @@ describe("a company's money for AI", () => {
       const userId = randomUUID();
       const asked = { organizationId, userId, what };
 
-      const first = await prisma.brandHold.findUniqueOrThrow({
-        where: { id: await holdId(asked) },
-      });
+      const first = foundRow(
+        await db.query.brandHolds.findFirst({ where: { id: await holdId(asked) } }),
+      );
 
       // The first, and as many more as leave room for one.
-      await prisma.brandHold.createMany({
-        data: Array.from({ length: PERSON_DAY[what] - 2 }, () => ({
-          heldMicros: 0,
-          organizationId,
-          periodId: first.periodId,
-          userId,
-          workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
-        })),
-      });
+      await db
+        .insert(tables.brandHolds)
+        .values(
+          Array.from({ length: PERSON_DAY[what] - 2 }, () => ({
+            heldMicros: 0,
+            organizationId,
+            periodId: first.periodId,
+            userId,
+            workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
+          })),
+        );
 
       const both = await Promise.all([hold(asked), hold(asked)]);
 
@@ -136,15 +138,17 @@ describe("a company's money for AI", () => {
       // What a law or a date asks for still starts, and not all day.
       await expect(hold({ ...asked, mustStart: true })).resolves.toMatchObject({ status: "held" });
 
-      await prisma.brandHold.createMany({
-        data: Array.from({ length: PERSON_DAY[what] * (DATED_TIMES - 1) }, () => ({
-          heldMicros: 0,
-          organizationId,
-          periodId: first.periodId,
-          userId,
-          workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
-        })),
-      });
+      await db
+        .insert(tables.brandHolds)
+        .values(
+          Array.from({ length: PERSON_DAY[what] * (DATED_TIMES - 1) }, () => ({
+            heldMicros: 0,
+            organizationId,
+            periodId: first.periodId,
+            userId,
+            workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
+          })),
+        );
 
       await expect(hold({ ...asked, mustStart: true })).resolves.toStrictEqual({
         status: "personFull",
@@ -175,10 +179,12 @@ describe(hasLivePlan, () => {
     const { organizationId, subscription } = await payingTeam();
 
     const failedFor = (days: number) =>
-      prisma.subscription.update({
-        data: { periodStart: new Date(Date.now() - days * MS_PER_DAY), status: "past_due" },
-        where: { id: subscription.id },
-      });
+      db
+        .update(tables.subscriptions)
+        .set({ periodStart: new Date(Date.now() - days * MS_PER_DAY), status: "past_due" })
+        .where(eq(tables.subscriptions.id, subscription.id))
+        .returning()
+        .then(foundRow);
 
     await failedFor(6);
 
@@ -197,27 +203,33 @@ describe(hasLivePlan, () => {
     const { organizationId } = await makeCompany();
     const over = new Date(Date.now() - MS_PER_DAY);
 
-    const plan = await prisma.subscription.create({
-      data: {
-        periodEnd: over,
-        periodStart: new Date(Date.now() - 100 * MS_PER_DAY),
-        plan: "teams",
-        provider: "zoonk",
-        referenceId: organizationId,
-        status: "active",
-      },
-    });
+    const plan = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          periodEnd: over,
+          periodStart: new Date(Date.now() - 100 * MS_PER_DAY),
+          plan: "teams",
+          provider: "zoonk",
+          referenceId: organizationId,
+          status: "active",
+        })
+        .returning(),
+    );
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
 
-    await prisma.subscription.update({ data: { canceledAt: over }, where: { id: plan.id } });
+    await db
+      .update(tables.subscriptions)
+      .set({ canceledAt: over })
+      .where(eq(tables.subscriptions.id, plan.id));
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(false);
   });
 
   it("has none once the company closed", async () => {
-    const { db, organizationId } = await payingTeam();
-    await db.teamsCompany.updateMany({ data: { closedAt: new Date() }, where: {} });
+    const { db: client, organizationId } = await payingTeam();
+    await client.update(tables.teamsCompanies).set({ closedAt: new Date() });
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(false);
   });

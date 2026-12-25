@@ -7,9 +7,9 @@ import { listedSchema } from "./list-contract";
 
 /** `isFixed`: an owner's own name, email and number change by an owner's hand alone, whoever brings the list. */
 async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Promise<KnownPerson[]> {
-  const people = await db.teamsPerson.findMany({
-    include: { groups: { include: { group: { select: { name: true } } } } },
-    where: { approvedAt: { not: null }, leftOn: null },
+  const people = await db.query.teamsPeople.findMany({
+    with: { groups: { with: { group: { columns: { name: true } } } } },
+    where: { approvedAt: { isNotNull: true }, leftOn: { isNull: true } },
   });
 
   return people.map(({ firstDay, groups, importId, ...person }) => ({
@@ -31,14 +31,17 @@ async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Prom
 export async function readWhatsThere(db: PeopleDb, actor: Pick<TeamsActor, "role">) {
   const [known, groups] = await Promise.all([
     readKnown(db, actor),
-    db.teamsGroup.findMany({ orderBy: [{ name: "asc" }, { id: "asc" }], select: { name: true } }),
+    db.query.teamsGroups.findMany({
+      columns: { name: true },
+      orderBy: (row) => [asc(row.name), asc(row.id)],
+    }),
   ]);
 
   return { known, teams: groups.map(({ name }) => name) };
 }
 
 export async function findOpenList(db: PeopleDb, listId: string) {
-  const list = await db.teamsImport.findFirst({ where: { id: listId, kind: "people" } });
+  const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "people" } });
   const listed = z.array(listedSchema).safeParse(list?.rows);
   return list && listed.success ? { list, listed: listed.data } : null;
 }

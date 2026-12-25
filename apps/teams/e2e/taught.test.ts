@@ -1,5 +1,6 @@
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 
 test("a lead teaches a course to the team in a room, and whoever was there has it", async ({
@@ -62,20 +63,20 @@ test("a class that still has to be signed says so, with a message for whoever wa
     worker: phone,
   });
 
-  const { organizationId } = await prisma.teamsCompany.findFirstOrThrow({
-    where: { address: company },
-  });
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address: company } }),
+  );
 
   const rules = { hash: `rules-${company}`, kind: "policy" as const, language: "en" };
 
-  await prisma.teamsText.create({
-    data: { ...rules, organizationId, words: "Two people for anything over 50 pounds." },
-  });
+  await db
+    .insert(tables.teamsTexts)
+    .values({ ...rules, organizationId, words: "Two people for anything over 50 pounds." });
 
-  await prisma.teamsTraining.update({
-    data: { policyHash: rules.hash },
-    where: { id: trainingId },
-  });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ policyHash: rules.hash })
+    .where(eq(tables.teamsTrainings.id, trainingId));
 
   await page.goto(`/c/${company}/courses/${trainingId}/taught`);
   await page.getByLabel("Taught at").fill("The back room");

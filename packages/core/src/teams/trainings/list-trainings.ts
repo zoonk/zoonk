@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type Filter, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCourse } from "../../requirements/course-hours";
@@ -26,14 +26,14 @@ const trainingSchema = z.object({
   writing: z.boolean(),
 });
 
-export const KEPT_TRAININGS = { state: { not: "retired" } } as const;
+export const KEPT_TRAININGS = { state: { ne: "retired" } } satisfies Filter<"teamsTrainings">;
 
 /** How many lessons each has, or the part of it that was picked. */
 export async function measureCourses(
-  db: TransactionClient,
+  client: TransactionClient,
   editions: readonly { chapterIds: string[]; courseId: string }[],
 ): Promise<Map<string, number>> {
-  const placed = await db.courseChapter.findMany({
+  const placed = await client.courseChapter.findMany({
     select: {
       chapter: { select: { _count: { select: { lessons: true } } } },
       chapterId: true,
@@ -59,8 +59,8 @@ export const listTrainings = defineTeamsRead({
   needs: "writes",
   output: z.array(trainingSchema),
   reach: "company",
-  run: async ({ actor: { seesNames }, db }) => {
-    const trainings = await db.teamsTraining.findMany({
+  run: async ({ actor: { seesNames }, db: client }) => {
+    const trainings = await client.teamsTraining.findMany({
       include: {
         _count: { select: { points: { where: { state: "open" } } } },
         editions: EDITIONS_IN_ORDER,
@@ -72,7 +72,7 @@ export const listTrainings = defineTeamsRead({
     });
 
     const sizes = await measureCourses(
-      prisma,
+      db,
       trainings.flatMap(({ editions }) => editions.slice(0, 1)),
     );
 

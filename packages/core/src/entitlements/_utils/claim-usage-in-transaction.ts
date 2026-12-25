@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, type UsageKind, type UsageRecord } from "@zoonk/db";
+import {
+  type TransactionClient,
+  type UsageKind,
+  type UsageRecord,
+  eq,
+  foundRow,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { type UsageDecision } from "../contract";
 import { getEstimatedCostMicros } from "../limits";
 import { getCompanyCostMicros } from "./admit-sponsor";
@@ -31,12 +39,14 @@ async function findRefusedLessonReplay({
     return null;
   }
 
-  const [event] = await transaction.$queryRaw<{ startedAt: Date }[]>`
+  const [event] = (
+    await transaction.execute<{ startedAt: Date }>(sql`
     SELECT started_at AS "startedAt" FROM learning_events
     WHERE user_id = ${userId}::uuid AND kind = 'lesson'
       AND content_ids @> jsonb_build_object('lessonId', ${lessonId}::text)
     ORDER BY started_at ASC LIMIT 1
-  `;
+  `)
+  ).rows;
 
   return event?.startedAt ?? null;
 }
@@ -115,16 +125,19 @@ async function reuseClaim({
     return { decision, recorded: false };
   }
 
-  await transaction.usageRecord.update({
-    data: { countedAt: replayedAt ?? now, sponsorOrganizationId: sponsor?.organizationId ?? null },
-    where: { id: existing.id },
-  });
+  foundRow(
+    await transaction
+      .update(tables.usageRecords)
+      .set({ countedAt: replayedAt ?? now, sponsorOrganizationId: sponsor?.organizationId ?? null })
+      .where(eq(tables.usageRecords.id, existing.id))
+      .returning({ id: tables.usageRecords.id }),
+  );
 
   return { decision: { status: "allowed" }, recordId: existing.id, recorded: true };
 }
 
 /** Retrying a partial answer spends again but does not use a second tutor message. */
-function retriesPaidMessage(existing: UsageRecord | null, revision?: number) {
+function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number) {
   return (
     existing?.kind === "tutorMessage" &&
     revision !== undefined &&
@@ -261,8 +274,8 @@ export async function claimUsageInTransaction({
     kind === "lessonStart" ? { ...subject, lessonId: targetId } : subject,
   );
 
-  const existing = await transaction.usageRecord.findUnique({
-    where: { userUsageTarget: { kind, targetId, userId: viewer.userId } },
+  const existing = await transaction.query.usageRecords.findFirst({
+    where: { kind, targetId, userId: viewer.userId },
   });
 
   const retry = retriesPaidMessage(existing, tutorRevision);
@@ -290,24 +303,27 @@ export async function claimUsageInTransaction({
     return { decision: { status: "signUpRequired" }, recorded: false };
   }
 
-  const record = await transaction.usageRecord.create({
-    data: {
-      costMicros,
-      countedAt: kind === "lessonStart" && !preparing ? now : null,
-      createdAt: now,
-      expiresAt,
-      generated,
-      guestSpendMicros: viewer.isGuest ? costMicros : 0,
-      kind,
-      releasedAt: retry ? now : null,
-      seconds: seconds ?? 0,
-      signings: expiresAt ? 1 : null,
-      sponsorOrganizationId: sponsorId,
-      targetId: recordTarget,
-      tutorRevision,
-      userId: viewer.userId,
-    },
-  });
+  const record = foundRow(
+    await transaction
+      .insert(tables.usageRecords)
+      .values({
+        costMicros,
+        countedAt: kind === "lessonStart" && !preparing ? now : null,
+        createdAt: now,
+        expiresAt,
+        generated,
+        guestSpendMicros: viewer.isGuest ? costMicros : 0,
+        kind,
+        releasedAt: retry ? now : null,
+        seconds: seconds ?? 0,
+        signings: expiresAt ? 1 : null,
+        sponsorOrganizationId: sponsorId,
+        targetId: recordTarget,
+        tutorRevision,
+        userId: viewer.userId,
+      })
+      .returning(),
+  );
 
   return { decision, recordId: record.id, recorded: true };
 }

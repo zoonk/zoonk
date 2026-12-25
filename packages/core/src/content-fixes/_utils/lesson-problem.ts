@@ -66,17 +66,17 @@ export async function lessonProblem(
     whole?: boolean;
   },
 ): Promise<string | null> {
-  const lesson = await db.lesson.findUnique({
-    select: {
+  const lesson = await db.query.lessons.findFirst({
+    columns: {
       contentStatus: true,
       identityKey: true,
-      organization: { select: { slug: true } },
       ownerId: true,
       setAsideAt: true,
       specStatus: true,
       targetLanguage: true,
       visibility: true,
     },
+    with: { organization: { columns: { slug: true } } },
     where: { id: lessonId },
   });
 

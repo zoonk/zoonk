@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/practice/practice-marks";
 import { type PracticeReview, reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
 import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -269,7 +269,9 @@ describe("a practice", () => {
 
     const marked = await priya.open();
     const second = await priya.say(marked, "my boss does this to me too");
-    const kept = await prisma.practiceLine.findMany({ where: { runId: { in: [listed, marked] } } });
+    const kept = await db.query.practiceLines.findMany({
+      where: { runId: { in: [listed, marked] } },
+    });
 
     expect(isBeforeAnyModel).toBe(true);
     expect(first).toMatchObject({ data: { danger: "selfHarm" } });
@@ -319,7 +321,7 @@ describe("a practice", () => {
     await writer.talk(runId, "When do you need it?");
     await writer.talk(runId, RUDE);
     const ofRun = { where: { runId } };
-    await prisma.practiceLine.updateMany({ data: { createdAt: said }, ...ofRun });
+    await db.practiceLine.updateMany({ data: { createdAt: said }, ...ofRun });
 
     const goBack = async () => {
       const back = await writer.own(() =>
@@ -332,18 +334,17 @@ describe("a practice", () => {
 
       const copyId = back.status === "ready" ? back.data.runId : "";
 
-      return prisma.practiceRun.findUniqueOrThrow({
-        include: { lines: true },
-        where: { id: copyId },
-      });
+      return db.query.practiceRuns
+        .findFirst({ with: { lines: true }, where: { id: copyId } })
+        .then(foundRow);
     };
 
     const ofCompany = await goBack();
 
-    await prisma.practiceRun.update({
-      data: { createdAt: said, situationId: null },
-      where: { id: runId },
-    });
+    await db
+      .update(tables.practiceRuns)
+      .set({ createdAt: said, situationId: null })
+      .where(eq(tables.practiceRuns.id, runId));
 
     const ofTheirOwn = await goBack();
 
@@ -381,20 +382,26 @@ describe("a practice", () => {
   });
 
   it("closes what somebody left a day ago, and counts it on their day when they said enough", async () => {
-    const { db, people, practice } = world;
+    const { db: client, people, practice } = world;
     const leftAt = new Date(Date.now() - 2 * MS_PER_DAY);
     const { situationId } = practice;
 
-    const { id: assignmentId } = await db.teamsAssignment.create({
-      data: { kind: "situation", situationId },
-    });
+    const { id: assignmentId } = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ kind: "situation", situationId })
+        .returning(),
+    );
 
     const leave = async (persona: "nina" | "noah" | "priya", { at, said }: Left) => {
       const personId = people[persona].id;
 
-      const { id: workId } = await db.teamsWork.create({
-        data: { assignmentId, kind: "situation", personId, situationId },
-      });
+      const { id: workId } = foundRow(
+        await client
+          .insert(tables.teamsWorks)
+          .values({ assignmentId, kind: "situation", personId, situationId })
+          .returning(),
+      );
 
       const runId = await as(persona).open({ workId });
 
@@ -403,14 +410,14 @@ describe("a practice", () => {
         Promise.resolve(),
       );
 
-      await prisma.practiceRun.update({
-        data: { createdAt: at, updatedAt: at },
-        where: { id: runId },
-      });
+      await db
+        .update(tables.practiceRuns)
+        .set({ createdAt: at, updatedAt: at })
+        .where(eq(tables.practiceRuns.id, runId));
 
       return async () => ({
-        run: await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } }),
-        work: await db.teamsWork.findFirstOrThrow({ where: { id: workId } }),
+        run: foundRow(await db.query.practiceRuns.findFirst({ where: { id: runId } })),
+        work: foundRow(await client.query.teamsWorks.findFirst({ where: { id: workId } })),
       });
     };
 
@@ -435,23 +442,29 @@ describe("a practice", () => {
   });
 
   it("tells the work it was practiced, once, and nothing about how it went", async () => {
-    const { db, people, practice } = world;
+    const { db: client, people, practice } = world;
 
-    const assignment = await db.teamsAssignment.create({
-      data: { givenById: people.maya.id, kind: "situation", situationId: practice.situationId },
-    });
+    const assignment = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ givenById: people.maya.id, kind: "situation", situationId: practice.situationId })
+        .returning(),
+    );
 
-    const work = await db.teamsWork.create({
-      data: {
-        assignmentId: assignment.id,
-        kind: "situation",
-        personId: people.marcus.id,
-        situationId: practice.situationId,
-      },
-    });
+    const work = foundRow(
+      await client
+        .insert(tables.teamsWorks)
+        .values({
+          assignmentId: assignment.id,
+          kind: "situation",
+          personId: people.marcus.id,
+          situationId: practice.situationId,
+        })
+        .returning(),
+    );
 
     const marcus = as("marcus");
-    const read = () => db.teamsWork.findFirst({ where: { id: work.id } });
+    const read = () => client.query.teamsWorks.findFirst({ where: { id: work.id } });
 
     const short = await marcus.open({ workId: work.id });
     await marcus.talk(short, "When do you need it?");
@@ -470,8 +483,9 @@ describe("a practice", () => {
   it("sets money aside for each run, gives it back once it ends, and passes it to every model", async () => {
     const noah = as("noah");
     const runId = await noah.open();
-    const run = await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } });
-    const hold = () => prisma.brandHold.findUniqueOrThrow({ where: { id: run.holdId ?? "" } });
+    const run = foundRow(await db.query.practiceRuns.findFirst({ where: { id: runId } }));
+    const hold = () =>
+      db.query.brandHolds.findFirst({ where: { id: run.holdId ?? "" } }).then(foundRow);
     const open = await hold();
 
     await noah.talk(runId, RUDE);
@@ -665,14 +679,14 @@ describe("a practice", () => {
       );
 
     const holds = () =>
-      prisma.brandHold.findMany({
+      db.query.brandHolds.findMany({
         orderBy: { createdAt: "asc" },
         where: { organizationId: tested.organizationId },
       });
 
     await Promise.all([askTest(), askTest()]);
     const [first, ...others] = await holds();
-    await prisma.$transaction((tx) => settleHoldInWrite(tx, first?.id ?? ""));
+    await db.transaction((tx) => settleHoldInWrite(tx, first?.id ?? ""));
     await askTest();
     const after = await holds();
 
@@ -718,17 +732,23 @@ describe("a practice", () => {
 
   it("leaves people the page they had while another is written, and gives them ours back at once", async () => {
     const edited = await makeTeamsWorld();
-    const { db, people, practice } = edited;
+    const { db: client, people, practice } = edited;
     const { situationId } = practice;
     const { page } = sofaArrivedTorn;
 
-    const { id: assignmentId } = await db.teamsAssignment.create({
-      data: { kind: "situation", situationId },
-    });
+    const { id: assignmentId } = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ kind: "situation", situationId })
+        .returning(),
+    );
 
-    const { id: workId } = await db.teamsWork.create({
-      data: { assignmentId, kind: "situation", personId: people.noah.id, situationId },
-    });
+    const { id: workId } = foundRow(
+      await client
+        .insert(tables.teamsWorks)
+        .values({ assignmentId, kind: "situation", personId: people.noah.id, situationId })
+        .returning(),
+    );
 
     const save = (changed: Partial<typeof page>) =>
       get(edited, {
@@ -764,12 +784,15 @@ describe("a practice", () => {
 
   it("gives nobody a page that never passed, however it's edited", async () => {
     const drafted = await makeTeamsWorld();
-    const { db } = drafted;
+    const { db: client } = drafted;
     const page = { ...sofaArrivedTorn.page, offer: "The one on display, on Friday." };
 
-    const { id: situationId } = await db.teamsSituation.create({
-      data: { channels: ["chat"], language: "en", page, title: page.title },
-    });
+    const { id: situationId } = foundRow(
+      await client
+        .insert(tables.teamsSituations)
+        .values({ channels: ["chat"], language: "en", page, title: page.title })
+        .returning(),
+    );
 
     const sent = { channels: ["chat"], page: { ...page, story: "Another." }, situationId };
     await get(drafted, { as: "writer", capability: saveSituationPage, sent });
@@ -804,7 +827,7 @@ describe("a practice", () => {
     const twice = await Promise.allSettled([make(runId, "tell Diane"), make(runId, "tell Diane")]);
     const layoff = await make(layoffId, "fire Ana");
     const made = await writer.see(runId);
-    const layoffRun = await prisma.practiceRun.findUnique({ where: { id: layoffId } });
+    const layoffRun = await db.query.practiceRuns.findFirst({ where: { id: layoffId } });
 
     expect(writePracticeSituation).toHaveBeenCalledTimes(2);
     expect(twice.filter(({ status }) => status === "fulfilled")).not.toHaveLength(0);
@@ -818,7 +841,7 @@ describe("a practice", () => {
     const runId = await carla.open();
     await carla.talk(runId, RUDE);
     await carla.talk(runId, RUDE);
-    const lines = () => prisma.practiceLine.count({ where: { runId } });
+    const lines = () => db.$count(tables.practiceLines, eq(tables.practiceLines.runId, runId));
 
     await carla.own(() => reviewRun({ company: carla.company, runId }));
 
@@ -829,7 +852,10 @@ describe("a practice", () => {
     // Only this one is made old, since the clean-up goes over every company at once.
     // Its first line alone is what its review goes with.
     const createdAt = new Date(Date.now() - DAYS_AGO * MS_PER_DAY);
-    await prisma.practiceLine.updateMany({ data: { createdAt }, where: { position: 0, runId } });
+    await db
+      .update(tables.practiceLines)
+      .set({ createdAt })
+      .where(matching.practiceLines({ position: 0, runId }));
 
     await forgetOldPractice({ now: new Date() });
 

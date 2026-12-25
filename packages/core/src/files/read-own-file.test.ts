@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { get } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
@@ -184,15 +184,15 @@ describe(readOwnFile, () => {
     const thumbnail = `${guestFolder}/map-${randomUUID()}.webp`;
     const chapter = await libraryChapterFixture({ ownerId: account.id, visibility: "private" });
 
-    await prisma.chapterMindMap.create({
-      data: {
+    await db
+      .insert(tables.chapterMindMaps)
+      .values({
         chapterId: chapter.id,
         imageUrl: `https://store.private.blob.vercel-storage.com/${image}`,
         language: "en",
         status: "completed",
         thumbnailUrl: `https://store.private.blob.vercel-storage.com/${thumbnail}`,
-      },
-    });
+      });
 
     vi.mocked(get).mockImplementation(async (pathname) => storedFile({ bytes: "map", pathname }));
 

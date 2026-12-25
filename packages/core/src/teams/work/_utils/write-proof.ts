@@ -1,5 +1,11 @@
 import "server-only";
-import { type TeamsOwnPart, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import {
+  foundRow,
+  tables,
+  type TeamsOwnPart,
+  type TeamsProof,
+  type TransactionClient,
+} from "@zoonk/db";
 import { addMonths } from "@zoonk/utils/calendar-day";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
 import { type RequirementFacts, mayHoldFor, pickClause } from "../../../requirements/applies-to";
@@ -14,14 +20,16 @@ const MONTHS_PER_YEAR = 12;
 type Finished = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 
 export function readFinished(db: SystemDb, workId: string) {
-  return db.teamsWork.findFirst({
-    include: {
-      assignment: true,
-      person: { include: { groups: { select: { leads: true } } } },
-      training: { include: { editions: true, policy: true, situation: true } },
-    },
-    where: { id: workId },
-  });
+  return db.query.teamsWorks
+    .findFirst({
+      with: {
+        assignment: true,
+        person: { with: { groups: { columns: { leads: true } } } },
+        training: { with: { editions: true, policy: true, situation: true } },
+      },
+      where: { id: workId },
+    })
+    .then((row) => row ?? null);
 }
 
 type Law = { card: LawCard | null; facts: RequirementFacts };
@@ -65,10 +73,10 @@ export function getKeepUntil({
 async function readSignedInWith(tx: TransactionClient, userId: string | null) {
   const session =
     userId &&
-    (await tx.session.findFirst({
+    (await tx.query.sessions.findFirst({
+      columns: { signedInWith: true },
       orderBy: { updatedAt: "desc" },
-      select: { signedInWith: true },
-      where: { signedInWith: { not: null }, userId },
+      where: { signedInWith: { isNotNull: true }, userId },
     }));
 
   return session ? session.signedInWith : null;
@@ -115,8 +123,9 @@ export async function writeProof(
   const signature = signatureSchema.safeParse(work.signature).data;
   const cardHash = card && (await keepCard(db, card));
 
-  return db.teamsProof.create({
-    data: {
+  return db
+    .insert(tables.teamsProofs)
+    .values({
       cardHash,
       cardId: card?.id,
       code: createCertificateCode(),
@@ -125,7 +134,6 @@ export async function writeProof(
       keepUntil: getKeepUntil({ card, doneOn, facts, until }),
       language: work.language,
       lawFields: (card && training.companyFacts) ?? undefined,
-      // Nobody measured a training given in a room or somewhere else.
       minimumMet: least === null || parts.length === 0 ? null : countSeconds(parts) >= least,
       personId: person.id,
       personName: person.name,
@@ -151,6 +159,7 @@ export async function writeProof(
       validUntil: until,
       withoutPractice,
       workId: work.id,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

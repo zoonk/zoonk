@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type SpokenTake, prisma } from "@zoonk/db";
+import { type SpokenTake, db, foundRow, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 
@@ -7,8 +7,9 @@ import { type FixtureAttrs } from "./_utils/fixture-attrs";
 export async function spokenTakeFixture(
   attrs: FixtureAttrs<SpokenTake, "context" | "words"> & Pick<SpokenTake, "userId">,
 ) {
-  return prisma.spokenTake.create({
-    data: {
+  return db
+    .insert(tables.spokenTakes)
+    .values({
       audioSha256: sha256("recording"),
       context: {},
       disputedAt: new Date(),
@@ -22,6 +23,7 @@ export async function spokenTakeFixture(
       userLanguage: "pt",
       words: [],
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { z } from "zod";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { type CompanyRefusal } from "../../companies/company-caller";
@@ -22,16 +22,16 @@ export const seeOwnAi = defineTeamsRead({
     seesNames: z.boolean(),
   }),
   reach: "company",
-  run: async ({ actor, db, now }) => {
+  run: async ({ actor, db: database, now }) => {
     const [{ aiProposes, aiSeesNames }, used] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
-      prisma.oauthRefreshToken.findFirst({
-        include: { client: { select: { name: true } } },
+      database.query.teamsCompanies.findFirst().then(foundRow),
+      db.query.oauthRefreshTokens.findFirst({
+        with: { client: { columns: { name: true } } },
         orderBy: { createdAt: "desc" },
         where: {
           expiresAt: { gt: now },
           referenceId: actor.organizationId,
-          revoked: null,
+          revoked: { isNull: true },
           userId: actor.userId,
         },
       }),
@@ -54,9 +54,9 @@ export const letAiPropose = defineTeamsChange({
   needs: "runs",
   output: z.object({ proposes: z.boolean() }),
   reach: "company",
-  run: async ({ db }, { allowed }) => {
-    const { aiProposes } = await db.teamsCompany.findFirstOrThrow();
-    await db.teamsCompany.updateMany({ data: { aiProposes: allowed }, where: {} });
+  run: async ({ db: database }, { allowed }) => {
+    const { aiProposes } = foundRow(await database.query.teamsCompanies.findFirst());
+    await database.teamsCompany.updateMany({ data: { aiProposes: allowed }, where: {} });
 
     return {
       after: { proposes: allowed },
@@ -73,8 +73,8 @@ export const hideNamesFromAi = defineTeamsChange({
   needs: "owns",
   output: z.object({ seesNames: z.boolean() }),
   reach: "company",
-  run: async ({ db }) => {
-    await db.teamsCompany.updateMany({ data: { aiSeesNames: false }, where: {} });
+  run: async ({ db: database }) => {
+    await database.teamsCompany.updateMany({ data: { aiSeesNames: false }, where: {} });
 
     return {
       after: { seesNames: false },
@@ -92,8 +92,8 @@ const showNames = defineTeamsChange({
   needs: "owns",
   output: z.object({ seesNames: z.boolean() }),
   reach: "company",
-  run: async ({ db }) => {
-    await db.teamsCompany.updateMany({ data: { aiSeesNames: true }, where: {} });
+  run: async ({ db: database }) => {
+    await database.teamsCompany.updateMany({ data: { aiSeesNames: true }, where: {} });
 
     return {
       after: { seesNames: true },
@@ -115,7 +115,7 @@ export async function showNamesToAi({
   approval?: PasskeyAssertion;
   company: string;
 }): Promise<CompanyRefusal | PasskeyHold | { status: "shown" }> {
-  const organizationId = await findCompanyId(prisma, company);
+  const organizationId = await findCompanyId(db, company);
 
   if (!organizationId) {
     return { status: "notFound" };

@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
@@ -21,7 +21,7 @@ function toDate(value: string | null | undefined): Date | null | undefined {
 }
 
 async function productCourseIds(db: TransactionClient, productId: string): Promise<string[]> {
-  const courses = await db.course.findMany({ select: { id: true }, where: { productId } });
+  const courses = await db.query.courses.findMany({ columns: { id: true }, where: { productId } });
   return courses.map((course) => course.id);
 }
 
@@ -67,7 +67,7 @@ async function moved(tx: TransactionClient, { id, website }: { id: string; websi
     return {};
   }
 
-  const product = await tx.product.findUniqueOrThrow({ where: { id } });
+  const product = foundRow(await tx.query.products.findFirst({ where: { id } }));
   const { organizationId, websiteDocumentId } = product;
   const place = await findProductWebsite(tx, { current: product, organizationId, website });
 
@@ -82,7 +82,7 @@ async function renamed(tx: TransactionClient, { id, name }: { id: string; name?:
     return {};
   }
 
-  const product = await tx.product.findUniqueOrThrow({ where: { id } });
+  const product = foundRow(await tx.query.products.findFirst({ where: { id } }));
   const normalizedName = toNameKey(name);
 
   return normalizedName === product.normalizedName
@@ -110,8 +110,8 @@ export const productSet = sharedRowHandler({
   fields: productFields,
   load: async (db, id) => {
     const [row, courseIds] = await Promise.all([
-      db.product.findUnique({
-        select: {
+      db.query.products.findFirst({
+        columns: {
           archivedAt: true,
           customersKnow: true,
           description: true,
@@ -143,7 +143,7 @@ export const productSet = sharedRowHandler({
   model: "Product",
   rules:
     "A product research saved. name may change only its case, spaces and punctuation (research and learners find it by its key). Course titles made from it keep theirs (fix them with Course set); plans studying its courses re-plan at their next planning write.",
-  table: sql`products`,
+  table: "products",
   validate: (row, next, { db, id, scope }) =>
     scope.kind === "company"
       ? companyProductProblem(db, { id, next, organizationId: scope.organizationId, row })
@@ -151,14 +151,17 @@ export const productSet = sharedRowHandler({
   write: async (tx, id, values) => {
     const data = z.object(productFields).partial().parse(values);
 
-    await tx.product.update({
-      data: {
-        ...data,
-        ...(await renamed(tx, { id, ...data })),
-        ...(await moved(tx, { id, ...data })),
-      },
-      where: { id },
-    });
+    foundRow(
+      await tx
+        .update(tables.products)
+        .set({
+          ...data,
+          ...(await renamed(tx, { id, ...data })),
+          ...(await moved(tx, { id, ...data })),
+        })
+        .where(eq(tables.products.id, id))
+        .returning({ id: tables.products.id }),
+    );
   },
 });
 
@@ -183,7 +186,7 @@ function releaseDateProblem(next: Record<string, Json>): string | null {
 export const productReleaseSet = sharedRowHandler({
   fields: releaseFields,
   load: async (db, id) => {
-    const row = await db.productRelease.findUnique({ where: { id } });
+    const row = await db.query.productReleases.findFirst({ where: { id } });
 
     return (
       row && {
@@ -203,19 +206,21 @@ export const productReleaseSet = sharedRowHandler({
   model: "ProductRelease",
   rules:
     "A release research saved. Dates are YYYY-MM-DD; a release dated only by month (releasedMonthOnly) has the month's first day. Its dates decide which release is current, so new goals link by them and main courses move to the release they make current. name may change only its case, spaces and punctuation. A later reading of the releases page that states a date writes it again.",
-  table: sql`product_releases`,
+  table: "product_releases",
   validate: (row, next) => keyProblem({ name: next.name, row }) ?? releaseDateProblem(next),
   write: (tx, id, values) => {
     const data = z.object(releaseFields).partial().parse(values);
 
-    return tx.productRelease.update({
-      data: {
+    return tx
+      .update(tables.productReleases)
+      .set({
         ...data,
         releasedAt: toDate(data.releasedAt),
         supportEndsAt: toDate(data.supportEndsAt),
-      },
-      where: { id },
-    });
+      })
+      .where(eq(tables.productReleases.id, id))
+      .returning()
+      .then(foundRow);
   },
 });
 
@@ -242,19 +247,13 @@ export const organizationSet = sharedRowHandler({
   fields: brandFields,
   load: async (db, id, scope) => {
     const [row, members, courses] = await Promise.all([
-      db.organization.findUnique({
-        select: {
-          brandSite: { select: { id: true } },
-          description: true,
-          domain: true,
-          kind: true,
-          name: true,
-          website: true,
-        },
+      db.query.organizations.findFirst({
+        columns: { description: true, domain: true, kind: true, name: true, website: true },
         where: { id },
+        with: { brandSite: { columns: { id: true } } },
       }),
-      db.member.count({ where: { organizationId: id } }),
-      db.course.findMany({ select: { id: true }, where: { organizationId: id } }),
+      db.$count(tables.members, eq(tables.members.organizationId, id)),
+      db.query.courses.findMany({ columns: { id: true }, where: { organizationId: id } }),
     ]);
 
     return (
@@ -269,7 +268,7 @@ export const organizationSet = sharedRowHandler({
   model: "Organization",
   rules:
     "A brand research wrote: it has a domain, and a page if it has members. Its slug and domain stay, so course addresses keep working.",
-  table: sql`organizations`,
+  table: "organizations",
   validate: (row, next, { db, scope }) =>
     scope.kind === "company" && next.website !== row.website
       ? companyWebsiteProblem(db, {
@@ -278,5 +277,10 @@ export const organizationSet = sharedRowHandler({
         })
       : null,
   write: (tx, id, values) =>
-    tx.organization.update({ data: z.object(brandFields).partial().parse(values), where: { id } }),
+    tx
+      .update(tables.organizations)
+      .set(z.object(brandFields).partial().parse(values))
+      .where(eq(tables.organizations.id, id))
+      .returning()
+      .then(foundRow),
 });

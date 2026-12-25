@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { sha256 } from "@zoonk/utils/sha256";
 import { readRequestOwner } from "./_utils/request-owner";
@@ -27,19 +27,21 @@ function getFirstStopKey({ id, sourceIds }: { id: string; sourceIds: readonly st
 }
 
 async function isFirstLessonReady(chapterId: string): Promise<boolean> {
-  const first = await prisma.chapterLesson.findFirst({
+  const first = await db.query.chapterLessons.findFirst({
+    columns: {},
     orderBy: { position: "asc" },
-    select: { lesson: { select: { contentStatus: true } } },
     where: { chapterId },
+    with: { lesson: { columns: { contentStatus: true } } },
   });
 
   return first?.lesson.contentStatus === "completed";
 }
 
 async function isPlaced({ goalId, key }: { goalId: string; key: string }): Promise<boolean> {
-  const placed = await prisma.planItem.count({
-    where: { lesson: { identityKey: key }, plan: { goalId } },
-  });
+  const placed = await db.$count(
+    tables.planItems,
+    matching.planItems({ lesson: { identityKey: key }, plan: { goalId } }),
+  );
 
   return placed > 0;
 }
@@ -63,8 +65,8 @@ export async function findFirstStop({
   /** A later request that opened the same plan; the one the goal started from by default. */
   requestId?: string;
 }): Promise<FirstStopTarget | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { onboardingDraftId: true, organizationId: true, userId: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { onboardingDraftId: true, organizationId: true, userId: true },
     where: { id: goalId },
   });
 
@@ -79,7 +81,7 @@ export async function findFirstStop({
 
   const draft =
     goal?.organizationId && draftId
-      ? await prisma.onboardingDraft.findFirst({
+      ? await db.query.onboardingDrafts.findFirst({
           where: { id: draftId, organizationId: goal.organizationId, userId: goal.userId },
         })
       : null;

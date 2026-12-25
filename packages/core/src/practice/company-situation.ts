@@ -1,9 +1,10 @@
-import "server-only";
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import "server-only";
 import {
   type PracticeStop,
   writePracticeSituation,
 } from "@zoonk/ai/tasks/practice/write-practice-situation";
+import { foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toWorkKey } from "../brands/billing/_utils/bill-amounts";
@@ -40,11 +41,11 @@ const claimSituation = defineTeamsChange({
     const workKey = toWorkKey("practice", `chat:${requestId}`);
 
     // Settled or not: a request already heard never writes a second time.
-    if (await tx.brandHold.findUnique({ where: { workKey } })) {
+    if (await tx.query.brandHolds.findFirst({ where: { workKey } })) {
       return refuse("busy");
     }
 
-    const company = await db.teamsCompany.findFirst();
+    const company = await db.query.teamsCompanies.findFirst();
 
     const held = await holdForCompany(tx, {
       id: requestId,
@@ -84,7 +85,7 @@ const keepSituation = defineTeamsChange({
   reach: "company",
   run: async ({ actor, db, tx }, { holdId, language, page }) => {
     await lockBill(tx, actor.organizationId);
-    const hold = await tx.brandHold.findUnique({ where: { id: holdId } });
+    const hold = await tx.query.brandHolds.findFirst({ where: { id: holdId } });
 
     if (hold?.organizationId !== actor.organizationId || hold.settledAt) {
       return refuse("notHeld");
@@ -96,9 +97,12 @@ const keepSituation = defineTeamsChange({
       return { after: null, before: null, output: { situationId: null } };
     }
 
-    const made = await db.teamsSituation.create({
-      data: { channels: ["phone", "chat"], isOpen: false, language, page, title: page.title },
-    });
+    const made = foundRow(
+      await db
+        .insert(tables.teamsSituations)
+        .values({ channels: ["phone", "chat"], isOpen: false, language, page, title: page.title })
+        .returning(),
+    );
 
     return {
       aboutId: made.id,

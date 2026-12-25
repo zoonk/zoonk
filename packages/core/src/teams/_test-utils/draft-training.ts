@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
@@ -21,15 +21,22 @@ function toQuestion({ id, question }: { id: string; question: string }) {
   };
 }
 
-export async function makeDraft({ db, organizationId }: { db: SystemDb; organizationId: string }) {
+export async function makeDraft({
+  db: client,
+  organizationId,
+}: {
+  db: SystemDb;
+  organizationId: string;
+}) {
   const [questionId, unansweredId] = [randomUUID(), randomUUID()];
 
   const [{ courseId, lessonIds }, spanish, library, training, law] = await Promise.all([
     makeCourse({ organizationId }),
     makeCourse({ language: "es", organizationId }),
     makeCourse({ organizationId: null }),
-    db.teamsTraining.create({
-      data: {
+    client
+      .insert(tables.teamsTrainings)
+      .values({
         brief: toBrief({
           questions: [
             toQuestion({ id: questionId, question: "Who pays to send it back?" }),
@@ -37,17 +44,23 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
           ],
         }),
         title: "Big orders",
-      },
-    }),
-    db.teamsTraining.create({ data: { cardId: "test-law", state: "ready", title: "Test law" } }),
+      })
+      .returning()
+      .then(foundRow),
+    client
+      .insert(tables.teamsTrainings)
+      .values({ cardId: "test-law", state: "ready", title: "Test law" })
+      .returning()
+      .then(foundRow),
   ]);
 
   const trainingId = training.id;
 
   const [address, oldDocument] = await Promise.all(
     ["Refund policy", "Old handbook"].map((title, index) =>
-      prisma.brandDocument.create({
-        data: {
+      db
+        .insert(tables.brandDocuments)
+        .values({
           audience: "team",
           createdAt: new Date(`2026-05-0${index + 1}`),
           organizationId,
@@ -56,46 +69,64 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
           state: "ready",
           title,
           url: `https://finch.example/${randomUUID()}`,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ),
   );
 
-  const file = await prisma.brandDocument.create({
-    data: {
-      audience: "team",
-      createdAt: new Date("2026-05-03"),
-      organizationId,
-      origin: "upload",
-      readAt: new Date(),
-      state: "ready",
-      title: "Packing guide.pdf",
-      url: getSourceUploadPathname({ fileName: "Packing guide.pdf", userId: organizationId }),
-    },
-  });
+  const file = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({
+        audience: "team",
+        createdAt: new Date("2026-05-03"),
+        organizationId,
+        origin: "upload",
+        readAt: new Date(),
+        state: "ready",
+        title: "Packing guide.pdf",
+        url: getSourceUploadPathname({ fileName: "Packing guide.pdf", userId: organizationId }),
+      })
+      .returning(),
+  );
 
-  const edition = await db.teamsEdition.create({ data: { courseId, language: "en", trainingId } });
+  const edition = foundRow(
+    await client
+      .insert(tables.teamsEditions)
+      .values({ courseId, language: "en", trainingId })
+      .returning(),
+  );
 
   const [other, point] = await Promise.all([
-    db.teamsEdition.create({ data: { courseId: spanish.courseId, language: "es", trainingId } }),
-    db.teamsPoint.create({
-      data: { key: "big-orders", page: 5, textHash: sha256(WORDS), trainingId, words: WORDS },
-    }),
+    client
+      .insert(tables.teamsEditions)
+      .values({ courseId: spanish.courseId, language: "es", trainingId })
+      .returning()
+      .then(foundRow),
+    client
+      .insert(tables.teamsPoints)
+      .values({ key: "big-orders", page: 5, textHash: sha256(WORDS), trainingId, words: WORDS })
+      .returning()
+      .then(foundRow),
   ]);
 
-  const proposal = await db.teamsProposal.create({
-    data: {
-      askedById: randomUUID(),
-      clientId: "their-ai",
-      kind: "situation",
-      payload: payloadSchema.parse({
-        give: { to: { kind: "everyone" }, what: { kind: "training", trainingId } },
-        reason: "Support keeps asking about big orders",
-        situation: { page: READY_SITUATIONS[0]?.page },
-      }),
-      requestKey: "big-orders",
-    },
-  });
+  const proposal = foundRow(
+    await client
+      .insert(tables.teamsProposals)
+      .values({
+        askedById: randomUUID(),
+        clientId: "their-ai",
+        kind: "situation",
+        payload: payloadSchema.parse({
+          give: { to: { kind: "everyone" }, what: { kind: "training", trainingId } },
+          reason: "Support keeps asking about big orders",
+          situation: { page: READY_SITUATIONS[0]?.page },
+        }),
+        requestKey: "big-orders",
+      })
+      .returning(),
+  );
 
   return {
     addressId: address?.id ?? "",

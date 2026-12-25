@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { readToday } from "./_utils/read-today";
@@ -60,8 +60,8 @@ export async function forgetWhoLeft(
   const userIds = gone.flatMap(({ userId }) => userId ?? []);
 
   const [parts, runs] = await Promise.all([
-    db.teamsOwnPart.deleteMany({ where: { userId: { in: userIds } } }),
-    db.practiceRun.deleteMany({ where: { userId: { in: userIds } } }),
+    db.delete(tables.teamsOwnParts).where(matching.teamsOwnParts({ userId: { in: [...userIds] } })),
+    db.delete(tables.practiceRuns).where(matching.practiceRuns({ userId: { in: [...userIds] } })),
   ]);
 
   return parts.count + runs.count;

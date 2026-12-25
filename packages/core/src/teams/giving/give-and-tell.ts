@@ -24,14 +24,17 @@ async function pickWhatToTell(
   const db = systemDb(tx, organizationId);
 
   const [months, there] = await Promise.all([
-    db.teamsAssignment.findMany({
-      select: { id: true, pathId: true },
-      where: { id: { in: works.map(({ assignmentId }) => assignmentId) }, pathId: { not: null } },
+    db.query.teamsAssignments.findMany({
+      columns: { id: true, pathId: true },
+      where: {
+        id: { in: works.map(({ assignmentId }) => assignmentId) },
+        pathId: { isNotNull: true },
+      },
     }),
     // Whoever starts on a day ahead hears it from their invitation.
-    db.teamsStay.findMany({
-      select: { personId: true },
-      where: { personId: { in: works.map(({ personId }) => personId) }, toDay: null },
+    db.query.teamsStays.findMany({
+      columns: { personId: true },
+      where: { personId: { in: works.map(({ personId }) => personId) }, toDay: { isNull: true } },
     }),
   ]);
 

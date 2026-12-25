@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readReadySituations } from "../../practice/list-practices";
@@ -13,10 +13,13 @@ import { pickFew, pickTitled, searchInput } from "./search-contract";
 
 /** Only the few that match are read whole, which is what tells whether somebody can open them. */
 async function findCourses(
-  db: OwnDb,
+  database: OwnDb,
   { organizationId, search }: { organizationId: string; search: string },
 ) {
-  const [courses, person] = await Promise.all([listMyCourses(db), db.teamsPerson.findFirst()]);
+  const [courses, person] = await Promise.all([
+    listMyCourses(database),
+    database.query.teamsPeople.findFirst(),
+  ]);
 
   const titles = await getEditionTitles({
     asked: courses.map(({ training, work }) => ({
@@ -35,7 +38,7 @@ async function findCourses(
   const open = titled.filter(({ course }) => course.work === null);
 
   const found = await outlineCourses(
-    { client: prisma, db, organizationId },
+    { client: db, db: database, organizationId },
     pickFew([...pickTitled(given, search), ...pickTitled(open, search)]).map(
       ({ course }) => course,
     ),
@@ -63,11 +66,11 @@ export const searchOwn = defineOwnRead({
       z.object({ situationId: uuidSchema(), title: z.string(), workId: uuidSchema().nullable() }),
     ),
   }),
-  run: async ({ actor: { organizationId }, db }, { search }) => {
+  run: async ({ actor: { organizationId }, db: database }, { search }) => {
     const [courses, situations, proofs] = await Promise.all([
-      findCourses(db, { organizationId, search }),
-      readReadySituations(db),
-      readOwnProofs(db, organizationId),
+      findCourses(database, { organizationId, search }),
+      readReadySituations(database),
+      readOwnProofs(database, organizationId),
     ]);
 
     return {

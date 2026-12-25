@@ -65,7 +65,11 @@ export async function holdHelp({
   }
 
   const now = new Date();
-  const user = await tx.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } });
+
+  const user = await tx.query.users.findFirst({
+    columns: { isAnonymous: true },
+    where: { id: userId },
+  });
 
   if (user?.isAnonymous) {
     return null;

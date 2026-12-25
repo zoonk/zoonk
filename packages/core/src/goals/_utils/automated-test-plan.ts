@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sameAs } from "@zoonk/db";
 import "server-only";
 import { isAutomatedTestRequest } from "@zoonk/utils/automated-test";
 import { safeAsync } from "@zoonk/utils/error";
@@ -35,22 +35,23 @@ export async function findAutomatedTestPlanId(
     return undefined;
   }
 
-  const plan = await tx.plan.findFirst({
+  const plan = await tx.query.plans.findFirst({
+    columns: { id: true },
     orderBy: { createdAt: "desc" },
-    select: { id: true },
     where: {
       goal: {
         kind: draft.kind,
         language: draft.language,
         // A card's goals share its words, so their title, exam or language tells them apart.
-        ...(draft.kind === "exam" && { examBlueprintId: draft.examBlueprintId ?? null }),
-        ...(draft.kind === "language" && { targetLanguage: draft.targetLanguage }),
-        prompt: { equals: draft.prompt.trim(), mode: "insensitive" },
-        status: { not: "archived" },
-        title: { equals: draft.title.trim(), mode: "insensitive" },
+        ...(draft.kind === "exam" && { examBlueprintId: sameAs(draft.examBlueprintId ?? null) }),
+        ...(draft.kind === "language" &&
+          draft.targetLanguage && { targetLanguage: draft.targetLanguage }),
+        prompt: { ilike: draft.prompt.trim() },
+        status: { ne: "archived" },
+        title: { ilike: draft.title.trim() },
         user: { analyticsDisabled: true },
       },
-      items: { some: {} },
+      items: true,
     },
   });
 

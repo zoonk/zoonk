@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -29,15 +29,15 @@ export const listCourseWords = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ actor: { organizationId } }, { after }) => {
-    const [course, following] = await prisma.course.findMany({
-      include: {
+    const [course, following] = await db.query.courses.findMany({
+      with: {
         courseChapters: {
-          include: { chapter: { include: { lessons: { orderBy: { position: "asc" } } } } },
-          orderBy: [{ level: "asc" }, { position: "asc" }],
+          with: { chapter: { with: { lessons: { orderBy: { position: "asc" } } } } },
+          orderBy: (row) => [asc(row.level), asc(row.position)],
         },
       },
       orderBy: { id: "asc" },
-      take: 2,
+      limit: 2,
       where: { organizationId, ...(after && { id: { gt: after } }) },
     });
 
@@ -79,13 +79,13 @@ export const listEveryProof = defineTeamsRead({
     ),
   }),
   reach: "people",
-  run: async ({ db, now }, { after }) => {
+  run: async ({ db: client, now }, { after }) => {
     const [company, { name }] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
-      db.organization.read(),
+      client.query.teamsCompanies.findFirst().then(foundRow),
+      client.organization.read(),
     ]);
 
-    const found = await db.teamsProof.findMany({
+    const found = await client.teamsProof.findMany({
       include: { correctedBy: { select: { id: true } } },
       orderBy: [{ personName: "asc" }, { personId: "asc" }, { doneOn: "asc" }, { id: "asc" }],
       take: PROOFS_AT_ONCE + 1,

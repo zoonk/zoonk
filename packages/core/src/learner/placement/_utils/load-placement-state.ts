@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { type ExamAreaColorKey } from "../../../exams/exam-area-colors";
@@ -142,7 +142,7 @@ export async function loadPlacementWithSummary({
   plan: goalPlan,
   today,
   userId,
-  tx = prisma,
+  tx = db,
 }: PlacementRead): Promise<PlacementLoad> {
   const exam = await loadGoalExam(goalId, tx);
   const attempt = exam.placement?.attempt;

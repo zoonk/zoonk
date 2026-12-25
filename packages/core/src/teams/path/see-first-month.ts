@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -31,22 +31,21 @@ export const seeFirstMonth = defineTeamsRead({
     weeks: z.int(),
   }),
   reach: "people",
-  run: async ({ actor: { organizationId, personId: me }, db, now }, { personId }) => {
+  run: async ({ actor: { organizationId, personId: me }, db: client, now }, { personId }) => {
     const [person, shown, { today }] = await Promise.all([
-      db.teamsPerson.findFirst({
-        include: { buddy: { select: { id: true, name: true } } },
-        where: { id: personId, leftOn: null },
+      client.query.teamsPeople.findFirst({
+        with: { buddy: { columns: { id: true, name: true } } },
+        where: { id: personId, leftOn: { isNull: true } },
       }),
-      db.teamsShownPractice.findMany({
-        include: { situation: { select: { title: true } } },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        where: { answeredAt: null, personId, until: { gt: now } },
+      client.query.teamsShownPractices.findMany({
+        with: { situation: { columns: { title: true } } },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+        where: { answeredAt: { isNull: true }, personId, until: { gt: now } },
       }),
-      readToday(db, now),
+      readToday(client, now),
     ]);
 
-    const month =
-      person && (await readMonth(systemDb(prisma, organizationId), { personId, today }));
+    const month = person && (await readMonth(systemDb(db, organizationId), { personId, today }));
 
     if (!person || !month) {
       return notThere();
@@ -82,20 +81,20 @@ export const listNewPeople = defineTeamsRead({
   needs: "leads",
   output: z.array(namedSchema.extend({ week: z.int(), weeks: z.int() })),
   reach: "people",
-  run: async ({ actor: { organizationId, personId: me }, db, now }) => {
-    const { today } = await readToday(db, now);
+  run: async ({ actor: { organizationId, personId: me }, db: client, now }) => {
+    const { today } = await readToday(client, now);
 
-    const people = await db.teamsPerson.findMany({
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      select: { id: true, name: true },
+    const people = await client.query.teamsPeople.findMany({
+      columns: { id: true, name: true },
+      orderBy: (row) => [asc(row.name), asc(row.id)],
       where: {
-        id: { not: me },
-        leftOn: null,
-        works: { some: { ...IN_A_MONTH, dueOn: { gte: today } } },
+        id: { ne: me },
+        leftOn: { isNull: true },
+        works: { ...IN_A_MONTH, dueOn: { gte: today } },
       },
     });
 
-    const months = await readMonths(systemDb(prisma, organizationId), {
+    const months = await readMonths(systemDb(db, organizationId), {
       personIds: people.map(({ id }) => id),
       today,
     });

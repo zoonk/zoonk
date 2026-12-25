@@ -1,6 +1,6 @@
 import "server-only";
 import { getBrandAmounts } from "@zoonk/company-prices/brand-amounts";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { defineApprovedAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -21,7 +21,7 @@ export const setMonthlyLimit = defineApprovedAction({
   }),
   passkey: "fromTools",
   async read({ organizationId }, { limitCents }) {
-    const { limitMicros } = await readBillTerms(prisma, organizationId);
+    const { limitMicros } = await readBillTerms(db, organizationId);
 
     return {
       details: {
@@ -35,11 +35,17 @@ export const setMonthlyLimit = defineApprovedAction({
   returnPath: DASHBOARD_PATHS.billing,
   role: "owner",
   async run({ organizationId }, { limitCents }) {
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       await lockBill(tx, organizationId);
       const limit = limitCents === null ? null : toMicros(limitCents);
 
-      await tx.brandSite.update({ data: { monthlyLimitMicros: limit }, where: { organizationId } });
+      foundRow(
+        await tx
+          .update(tables.brandSites)
+          .set({ monthlyLimitMicros: limit })
+          .where(eq(tables.brandSites.organizationId, organizationId))
+          .returning({ id: tables.brandSites.id }),
+      );
 
       await noteNewLimit(tx, { now: new Date(), organizationId });
     });

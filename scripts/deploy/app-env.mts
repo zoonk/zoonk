@@ -45,8 +45,7 @@ export async function getPreviewAccess(): Promise<PreviewAccess> {
 
 /**
  * Neon's URLs say `sslmode=require`, which pg 8 already treats as `verify-full` but warns about on
- * every boot, since pg 9 will stop verifying the certificate. Only the URL pg reads changes: Prisma's
- * CLI reads the unpooled one and would treat `verify-full` as `prefer`, falling back to plain TCP.
+ * every boot, since pg 9 will stop verifying the certificate.
  */
 function withVerifiedCertificate(databaseUrl: string): string {
   const url = new URL(databaseUrl);

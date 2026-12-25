@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type TeamsPerson, prisma } from "@zoonk/db";
+import { db, foundRow, tables, type TeamsPerson } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
@@ -16,24 +16,27 @@ vi.mock("@zoonk/auth/proven-email-session", () => ({
   signInProvenEmail: async ({ email }: { email: string }) => {
     const user = await provenUser({ email });
 
-    const { id } = await prisma.session.create({
-      data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id },
-    });
+    const { id } = foundRow(
+      await db
+        .insert(tables.sessions)
+        .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id })
+        .returning(),
+    );
 
     return id;
   },
 }));
 
 async function givePlan(world: TeamsWorld) {
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       periodStart: new Date("2026-01-01"),
       plan: "teams",
       provider: "zoonk",
       referenceId: world.organizationId,
       status: "active",
-    },
-  });
+    });
 }
 
 async function makeLink(world: TeamsWorld, maxPeople = 20) {
@@ -271,7 +274,7 @@ describe("an invitation", () => {
       signedInAs(forwarded.id, () => acceptInvitation(token, "en")),
     ).resolves.toStrictEqual({ status: "ended" });
 
-    const user = await prisma.user.findFirst({ where: { email: person.email ?? "" } });
+    const user = await db.query.users.findFirst({ where: { email: person.email ?? "" } });
 
     expect(user).toMatchObject({ name: "Noah Fischer" });
   });

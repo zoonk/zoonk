@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
@@ -11,9 +11,9 @@ import { createGoalPath } from "./create-goal-plan";
 import { decidePathChange } from "./path/decide-path-change";
 
 async function readPlan(planId: string) {
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
+    columns: { kind: true, lessonId: true, skillId: true, status: true },
     orderBy: { position: "asc" },
-    select: { kind: true, lessonId: true, skillId: true, status: true },
     where: { planId },
   });
 
@@ -40,7 +40,7 @@ async function setup(status: "active" | "paused" = "active") {
 
   await createGoalPath({ goalId: source.goal.id, graph: library.graph });
   await createGoalPath({ goalId: other.goal.id, graph: library.graph });
-  await prisma.goal.update({ data: { status }, where: { id: other.goal.id } });
+  await db.update(tables.goals).set({ status }).where(eq(tables.goals.id, other.goal.id));
   mockSession(user.id);
 
   const [sourceShown, otherShown] = await Promise.all([
@@ -54,7 +54,7 @@ async function setup(status: "active" | "paused" = "active") {
   await markSkillsKnown({ knownAt: NOW, skillIds: [skillId], timeZone: "UTC", userId: user.id });
 
   const memory = () =>
-    prisma.learnerSkill.findUniqueOrThrow({ where: { userSkill: { skillId, userId: user.id } } });
+    db.query.learnerSkills.findFirst({ where: { skillId, userId: user.id } }).then(foundRow);
 
   const known = await memory();
 
@@ -68,9 +68,11 @@ async function setup(status: "active" | "paused" = "active") {
 
   const otherAfter = await readPlan(other.plan.id);
 
-  const otherChange = await prisma.planChange.findFirstOrThrow({
-    where: { kind: "testedOut", planId: other.plan.id, status: "applied" },
-  });
+  const otherChange = foundRow(
+    await db.query.planChanges.findFirst({
+      where: { kind: "testedOut", planId: other.plan.id, status: "applied" },
+    }),
+  );
 
   return {
     known,
@@ -135,7 +137,11 @@ describe("undoing a test-out shared across goals", () => {
 
   it("clears the assumption when the only other goal keeping it was archived", async () => {
     const fixture = await setup();
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: fixture.otherGoalId } });
+
+    await db
+      .update(tables.goals)
+      .set({ status: "archived" })
+      .where(eq(tables.goals.id, fixture.otherGoalId));
 
     await expect(fixture.undoSource()).resolves.toMatchObject({
       change: { status: "undone" },

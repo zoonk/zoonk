@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, eq, type Filter, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { type z } from "zod";
 import { type CompanyCaller } from "../../companies/company-caller";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -20,34 +20,36 @@ type Asked = z.output<typeof proposalInput>;
 type Refused = { message: string; status: "invalid" } | { status: "tooManyWaiting" };
 type Proposed = { proposalId: string; status: "proposed" };
 
-async function hasTeams(db: SystemDb, to: ProposedTo): Promise<boolean> {
+async function hasTeams(client: SystemDb, to: ProposedTo): Promise<boolean> {
   const ids = to.kind === "teams" ? [...new Set(to.groupIds)] : [];
 
   return (
-    ids.length === 0 || (await db.teamsGroup.count({ where: { id: { in: ids } } })) === ids.length
+    ids.length === 0 ||
+    (await client.$count(tables.teamsGroups, matching.teamsGroups({ id: { in: [...ids] } }))) ===
+      ids.length
   );
 }
 
 async function isTheirs(
-  db: SystemDb,
+  client: SystemDb,
   { id, kind }: { id: string; kind: "situation" | "training" },
 ): Promise<boolean> {
-  const where = { id, state: { not: "retired" as const } };
+  const where = { id, state: { ne: "retired" as const } } satisfies Filter<"teamsTrainings">;
 
   return kind === "training"
-    ? (await db.teamsTraining.count({ where })) > 0
-    : (await db.teamsSituation.count({ where })) > 0;
+    ? (await client.$count(tables.teamsTrainings, matching.teamsTrainings(where))) > 0
+    : (await client.$count(tables.teamsSituations, matching.teamsSituations(where))) > 0;
 }
 
 async function findGiveProblem(
-  db: SystemDb,
+  client: SystemDb,
   { give, lessons }: { give: ProposalPayload["give"]; lessons: Proposal | null },
 ): Promise<string | null> {
   if (!give) {
     return null;
   }
 
-  if (!(await hasTeams(db, give.to))) {
+  if (!(await hasTeams(client, give.to))) {
     return "give.to: no team of yours has one of those ids. get_workplace has them.";
   }
 
@@ -69,22 +71,22 @@ async function findGiveProblem(
     null;
 
   return !id ||
-    (await isTheirs(db, { id, kind: what.kind === "training" ? "training" : "situation" }))
+    (await isTheirs(client, { id, kind: what.kind === "training" ? "training" : "situation" }))
     ? null
     : "give.what: nothing of yours has that id.";
 }
 
 async function findProblem(
-  db: SystemDb,
+  client: SystemDb,
   { lessons, payload }: { lessons: Proposal | null; payload: ProposalPayload },
 ): Promise<string | null> {
   const { give, message, path } = payload;
 
-  if (message && !(await isTheirs(db, message.about))) {
+  if (message && !(await isTheirs(client, message.about))) {
     return "message.about: nothing of yours has that id.";
   }
 
-  if (message && !(await hasTeams(db, message.to))) {
+  if (message && !(await hasTeams(client, message.to))) {
     return "message.to: no team of yours has one of those ids. get_workplace has them.";
   }
 
@@ -99,13 +101,13 @@ async function findProblem(
       .map((id) => ({ id, kind: "situation" as const })),
   ];
 
-  const isAllTheirs = await Promise.all(named.map((thing) => isTheirs(db, thing)));
+  const isAllTheirs = await Promise.all(named.map((thing) => isTheirs(client, thing)));
 
   if (isAllTheirs.includes(false)) {
     return "path.things: nothing of yours has one of those ids.";
   }
 
-  return findGiveProblem(db, { give, lessons });
+  return findGiveProblem(client, { give, lessons });
 }
 
 /** Only whoever's AI sent the lessons adds to their proposal, and only while nobody decided. */
@@ -128,8 +130,8 @@ async function store(
   const { clientId, organizationId, userId } = caller;
   const { batchId, requestKey, ...asked } = input;
   await lockCompany(tx, organizationId);
-  const db = systemDb(tx, organizationId);
-  const earlier = await db.teamsProposal.findFirst({ where: { requestKey } });
+  const client = systemDb(tx, organizationId);
+  const earlier = await client.query.teamsProposals.findFirst({ where: { requestKey } });
 
   if (earlier) {
     return { proposalId: earlier.id, status: "proposed" };
@@ -142,7 +144,7 @@ async function store(
   }
 
   const payload = payloadSchema.parse(asked);
-  const problem = await findProblem(db, { lessons, payload });
+  const problem = await findProblem(client, { lessons, payload });
 
   if (problem) {
     return { message: problem, status: "invalid" };
@@ -151,27 +153,32 @@ async function store(
   const kind = toProposalKind(payload);
 
   if (lessons) {
-    await db.teamsProposal.updateMany({
-      // Somebody who opened its lessons hasn't seen the conversation that came since, which goes by its own id.
-      data: {
+    await client
+      .update(tables.teamsProposals)
+      .set({
         kind,
         openedIds: lessons.openedIds.filter((id) => id !== lessons.id),
         payload,
         requestKey,
-      },
-      where: { id: lessons.id },
-    });
+      })
+      .where(eq(tables.teamsProposals.id, lessons.id));
 
     return { proposalId: lessons.id, status: "proposed" };
   }
 
-  if ((await db.teamsProposal.count({ where: { state: "waiting" } })) >= MAX_WAITING) {
+  if (
+    (await client.$count(tables.teamsProposals, eq(tables.teamsProposals.state, "waiting"))) >=
+    MAX_WAITING
+  ) {
     return { status: "tooManyWaiting" };
   }
 
-  const { id: proposalId } = await db.teamsProposal.create({
-    data: { askedById: userId, clientId, kind, payload, requestKey },
-  });
+  const { id: proposalId } = foundRow(
+    await client
+      .insert(tables.teamsProposals)
+      .values({ askedById: userId, clientId, kind, payload, requestKey })
+      .returning(),
+  );
 
   return { proposalId, status: "proposed" };
 }
@@ -181,7 +188,7 @@ export function proposeToTeam(asked: {
   caller: CompanyCaller;
   input: Asked;
 }): Promise<Proposed | Refused> {
-  return prisma.$transaction((tx) => store(tx, asked));
+  return db.transaction((tx) => store(tx, asked));
 }
 
 export async function openLessonsProposal({
@@ -191,29 +198,31 @@ export async function openLessonsProposal({
   batchId: string;
   caller: CompanyCaller;
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockCompany(tx, organizationId);
-    const db = systemDb(tx, organizationId);
+    const client = systemDb(tx, organizationId);
 
-    if ((await db.teamsProposal.count({ where: { batchId } })) > 0) {
+    if (
+      (await client.$count(tables.teamsProposals, eq(tables.teamsProposals.batchId, batchId))) > 0
+    ) {
       return;
     }
 
-    const fix = await tx.contentFix.findFirst({
+    const fix = await tx.query.contentFixes.findFirst({
       orderBy: { id: "asc" },
       where: { batchId, organizationId },
     });
 
-    await db.teamsProposal.create({
-      data: {
+    await client
+      .insert(tables.teamsProposals)
+      .values({
         askedById: userId,
         batchId,
         clientId,
         kind: "lessons",
         payload: payloadSchema.parse({ reason: fix?.reason ?? "" }),
         requestKey: `batch:${batchId}`,
-      },
-    });
+      });
   });
 }
 
@@ -227,17 +236,19 @@ export async function withdrawProposal({
   organizationId: string;
   userId: string;
 }): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const [withdrawn] = await systemDb(tx, organizationId).teamsProposal.updateManyAndReturn({
       data: { decidedAt: new Date(), state: "withdrawn" },
       where: { OR: [{ id }, { batchId: id }], askedById: userId, state: "waiting" },
     });
 
     if (withdrawn?.batchId) {
-      await tx.contentFix.updateMany({
-        data: { decidedAt: new Date(), deciderId: userId, status: "withdrawn" },
-        where: { batchId: withdrawn.batchId, organizationId, status: "proposed" },
-      });
+      await tx
+        .update(tables.contentFixes)
+        .set({ decidedAt: new Date(), deciderId: userId, status: "withdrawn" })
+        .where(
+          matching.contentFixes({ batchId: withdrawn.batchId, organizationId, status: "proposed" }),
+        );
     }
 
     return withdrawn !== undefined;

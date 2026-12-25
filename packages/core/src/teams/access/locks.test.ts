@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables, type TransactionClient } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { holdLock } from "../../_test-utils/learner-lock";
 import { createCertificateCode } from "../../certificates/_utils/certificate-code";
@@ -66,7 +66,7 @@ describe("a change on its way while somebody decides who may do what", () => {
       });
 
   const bringBack = (persona: Persona) =>
-    prisma.$transaction((tx) =>
+    db.transaction((tx) =>
       openStay(tx, {
         now: new Date(),
         organizationId: world.organizationId,
@@ -81,14 +81,17 @@ describe("a change on its way while somebody decides who may do what", () => {
     await world.db.teamsPerson.updateMany(setRole("maya", "owns"));
 
     await expect(
-      during(({ db }) => db.teamsPerson.updateMany(setRole("maya", "learns")), makeOwner),
+      during(
+        ({ db: client }) => client.teamsPerson.updateMany(setRole("maya", "learns")),
+        makeOwner,
+      ),
     ).resolves.toStrictEqual({ status: "forbidden" });
 
     await world.db.teamsPerson.updateMany(setRole("maya", "owns"));
 
     await expect(
       during(
-        ({ db }) => db.teamsPerson.updateMany(setRole("maya", "learns")),
+        ({ db: client }) => client.teamsPerson.updateMany(setRole("maya", "learns")),
         () => run(makeGroup, { name: "Night shift" }, "maya"),
       ),
     ).resolves.toStrictEqual({ status: "forbidden" });
@@ -124,8 +127,11 @@ describe("a change on its way while somebody decides who may do what", () => {
 
     await expect(
       during(
-        ({ db }) =>
-          db.teamsGroupPerson.updateMany({ data: { leads: false }, where: { personId: elena.id } }),
+        ({ db: client }) =>
+          client
+            .update(tables.teamsGroupPeople)
+            .set({ leads: false })
+            .where(eq(tables.teamsGroupPeople.personId, elena.id)),
         () => run(openPerson, { personId: carla.id }, "elena"),
       ),
     ).resolves.toStrictEqual({ status: "forbidden" });
@@ -226,7 +232,7 @@ describe("what somebody has, while more is given to them", () => {
     const inWork = { now: new Date(), organizationId, workId: refunds.workOf("nina") };
 
     const press = () =>
-      prisma.$transaction(async (tx) => {
+      db.transaction(async (tx) => {
         await startWork(tx, { ...inWork, language: "en", plannedMinutes: 15 });
         return finishWork(tx, inWork);
       });
@@ -237,7 +243,7 @@ describe("what somebody has, while more is given to them", () => {
   });
 
   it("leaves their list once they took it elsewhere", async () => {
-    const { db, organizationId, people, refunds } = world;
+    const { db: client, organizationId, people, refunds } = world;
     const workId = refunds.workOf("noah");
 
     const proof = {
@@ -250,7 +256,7 @@ describe("what somebody has, while more is given to them", () => {
     };
 
     const add = () =>
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         addOutsideProofs(tx, {
           confirmedBy: "Maya Torres",
           importId: null,
@@ -262,32 +268,37 @@ describe("what somebody has, while more is given to them", () => {
       );
 
     await expect(whileGiven({ persona: "noah", workId }, add)).resolves.toBe(1);
-    await expect(db.teamsWork.count({ where: { id: workId } })).resolves.toBe(0);
+    await expect(client.$count(tables.teamsWorks, eq(tables.teamsWorks.id, workId))).resolves.toBe(
+      0,
+    );
   });
 
   it("has the right day once the one they typed is corrected", async () => {
-    const { db, people, refunds } = world;
+    const { db: client, people, refunds } = world;
     const workId = refunds.workOf("priya");
     const wrong = new Date("2026-04-20");
 
-    await db.teamsWork.updateMany({
-      data: { doneOn: wrong, taughtOn: wrong },
-      where: { id: workId },
-    });
+    await client
+      .update(tables.teamsWorks)
+      .set({ doneOn: wrong, taughtOn: wrong })
+      .where(eq(tables.teamsWorks.id, workId));
 
-    const { id: proofId } = await db.teamsProof.create({
-      data: {
-        code: createCertificateCode(),
-        doneOn: wrong,
-        personId: people.priya.id,
-        personName: "Priya Raman",
-        source: "inPerson",
-        taughtOn: wrong,
-        title: "Refunds after 30 days",
-        trainingId: refunds.trainingId,
-        workId,
-      },
-    });
+    const { id: proofId } = foundRow(
+      await client
+        .insert(tables.teamsProofs)
+        .values({
+          code: createCertificateCode(),
+          doneOn: wrong,
+          personId: people.priya.id,
+          personName: "Priya Raman",
+          source: "inPerson",
+          taughtOn: wrong,
+          title: "Refunds after 30 days",
+          trainingId: refunds.trainingId,
+          workId,
+        })
+        .returning(),
+    );
 
     const sent = { changes: { taughtOn: "2026-04-02" }, proofId, why: "Typed wrong" };
 
@@ -295,9 +306,9 @@ describe("what somebody has, while more is given to them", () => {
       get(world, { capability: correctProof, sent }),
     );
 
-    await expect(db.teamsWork.findFirst({ where: { id: workId } })).resolves.toMatchObject({
-      taughtOn: new Date("2026-04-02"),
-    });
+    await expect(
+      client.query.teamsWorks.findFirst({ where: { id: workId } }),
+    ).resolves.toMatchObject({ taughtOn: new Date("2026-04-02") });
   });
 
   it("moves with its day of a first month, and goes once that's taken out", async () => {

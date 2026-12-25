@@ -1,6 +1,6 @@
 import "server-only";
 import { pickCompanyPages } from "@zoonk/ai/tasks/brands/pick-company-pages";
-import { prisma } from "@zoonk/db";
+import { asc, db, foundRow, matching, tables } from "@zoonk/db";
 import { MAX_PICKED_PAGES } from "../../brands/problems/_utils/company-sources";
 import {
   type ContentAnalytics,
@@ -20,12 +20,17 @@ async function listPages({
   documentIds: readonly string[];
   organizationId: string;
 }): Promise<Page[]> {
-  const links = await prisma.brandDocumentSource.findMany({
-    orderBy: [{ createdAt: "asc" }, { sourceId: "asc" }],
-    select: { source: { select: { id: true, kind: true, title: true, url: true } } },
+  const links = await db.query.brandDocumentSources.findMany({
+    columns: {},
+    with: { source: { columns: { id: true, kind: true, title: true, url: true } } },
+    orderBy: (row) => [asc(row.createdAt), asc(row.sourceId)],
     where: {
-      document: { archivedAt: null, id: { in: [...documentIds] }, organizationId },
-      source: { extractedText: { not: null }, organizationId, replacedById: null },
+      document: { archivedAt: { isNull: true }, id: { in: [...documentIds] }, organizationId },
+      source: {
+        extractedText: { isNotNull: true },
+        organizationId,
+        replacedById: { isNull: true },
+      },
     },
   });
 
@@ -47,8 +52,8 @@ async function pickWebPages({
     return [...pages];
   }
 
-  const { title } = await prisma.course.findUniqueOrThrow({ where: { id: courseId } });
-  const need = await readTrainingNeed(prisma, { id: courseId, organizationId, title });
+  const { title } = foundRow(await db.query.courses.findFirst({ where: { id: courseId } }));
+  const need = await readTrainingNeed(db, { id: courseId, organizationId, title });
 
   const { data } = await pickCompanyPages({
     analytics: toContentAnalytics({
@@ -76,8 +81,11 @@ export async function linkPickedDocuments(input: {
   const { courseId, organizationId, trainingId } = input.course;
 
   const [training, chapter] = await Promise.all([
-    systemDb(prisma, organizationId).teamsTraining.findFirst({ where: { id: trainingId } }),
-    prisma.chapter.findFirst({ orderBy: { createdAt: "asc" }, where: { homeCourseId: courseId } }),
+    systemDb(db, organizationId).teamsTraining.findFirst({ where: { id: trainingId } }),
+    db.query.chapters.findFirst({
+      orderBy: { createdAt: "asc" },
+      where: { homeCourseId: courseId },
+    }),
   ]);
 
   const { documentIds } = readBrief(training?.brief);
@@ -96,11 +104,16 @@ export async function linkPickedDocuments(input: {
 
   const sourceIds = [...files, ...web].map(({ id }) => id);
 
-  await prisma.$transaction([
-    prisma.chapterSource.deleteMany({
-      where: { chapter: { homeCourseId: courseId }, sourceId: { notIn: sourceIds } },
-    }),
-    prisma.chapterSource.createMany({
+  await db.$transaction([
+    db
+      .delete(tables.chapterSources)
+      .where(
+        matching.chapterSources({
+          chapter: { homeCourseId: courseId },
+          sourceId: { notIn: [...sourceIds] },
+        }),
+      ),
+    db.chapterSource.createMany({
       data: sourceIds.map((sourceId, position) => ({ chapterId: chapter.id, position, sourceId })),
       skipDuplicates: true,
     }),

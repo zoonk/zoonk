@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { type SystemDb } from "../access/system-db";
 import { type Persona } from "./teams-world";
 
@@ -31,9 +32,12 @@ export async function makeFirstMonth({
     return { checkOf: () => "", pathId: "" };
   }
 
-  const { id: pathId } = await db.teamsPath.create({
-    data: { rows: [], title: "First month in Support" },
-  });
+  const { id: pathId } = foundRow(
+    await db
+      .insert(tables.teamsPaths)
+      .values({ rows: [], title: "First month in Support" })
+      .returning(),
+  );
 
   // Every row of a month is given at one instant, which is what tells one giving from another.
   const createdAt = new Date();
@@ -45,15 +49,21 @@ export async function makeFirstMonth({
       const personId = people[about].id;
       const words = "Listen to three calls";
 
-      const { id: assignmentId } = await db.teamsAssignment.create({
-        data: { checkerId, createdAt, kind: "task", pathId, whoeverJoins: false, words },
-      });
+      const { id: assignmentId } = foundRow(
+        await db
+          .insert(tables.teamsAssignments)
+          .values({ checkerId, createdAt, kind: "task", pathId, whoeverJoins: false, words })
+          .returning(),
+      );
 
-      await db.teamsAssignmentTarget.create({ data: { assignmentId, personId } });
+      await db.insert(tables.teamsAssignmentTargets).values({ assignmentId, personId });
 
-      const { id: workId } = await db.teamsWork.create({
-        data: { assignmentId, dueOn: FAR_OFF, kind: "task", personId },
-      });
+      const { id: workId } = foundRow(
+        await db
+          .insert(tables.teamsWorks)
+          .values({ assignmentId, dueOn: FAR_OFF, kind: "task", personId })
+          .returning(),
+      );
 
       const row = {
         given: [{ assignmentId, from: "2099-01-08" }],
@@ -72,7 +82,7 @@ export async function makeFirstMonth({
   );
 
   const rows = made.map(({ row }) => row);
-  await db.teamsPath.updateMany({ data: { rows }, where: { id: pathId } });
+  await db.update(tables.teamsPaths).set({ rows }).where(eq(tables.teamsPaths.id, pathId));
 
   return {
     checkOf: (persona: Persona) => made.find(({ checker }) => checker === persona)?.workId ?? "",

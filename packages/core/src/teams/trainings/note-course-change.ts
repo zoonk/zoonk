@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, tables, type TransactionClient } from "@zoonk/db";
 import { type FixUnit } from "../../content-fixes/_utils/resolved-change";
 import { systemDb } from "../access/system-db";
 import { markBehind } from "../languages/language-pair";
@@ -48,10 +48,10 @@ async function readWholeTrainings(
     where: { editions: { some: { courseId: { in: courseIds } } } },
   });
 
-  const there = await tx.course.findMany({
-    select: { id: true },
+  const there = await tx.query.courses.findMany({
+    columns: { id: true },
     where: {
-      archivedAt: null,
+      archivedAt: { isNull: true },
       id: { in: trainings.flatMap(({ editions }) => editions.map(({ courseId }) => courseId)) },
     },
   });
@@ -126,8 +126,8 @@ async function noteMainChange(tx: TransactionClient, { edition, lessonIds, now }
 async function noteOtherChange(tx: TransactionClient, { edition, ...changed }: Change) {
   const { courseId, organizationId, trainingId } = edition;
 
-  const lessons = await tx.lesson.findMany({
-    select: { id: true, identityKey: true },
+  const lessons = await tx.query.lessons.findMany({
+    columns: { id: true, identityKey: true },
     where: { homeChapter: { homeCourseId: courseId }, id: { in: [...changed.lessonIds] } },
   });
 
@@ -154,13 +154,13 @@ export async function noteCourseChange(
   await followArchive(tx, { changes, deciderId, now, organizationId });
   await reopenUntaughtPoints(tx, { lessonIds, organizationId });
 
-  const courses = await tx.course.findMany({
-    select: { id: true },
+  const courses = await tx.query.courses.findMany({
+    columns: { id: true },
     where: {
       OR: [
         { id: { in: idsOf(units, "course") } },
-        { homeChapters: { some: { id: { in: idsOf(units, "chapter") } } } },
-        { homeChapters: { some: { homeLessons: { some: { id: { in: lessonIds } } } } } },
+        { homeChapters: { id: { in: idsOf(units, "chapter") } } },
+        { homeChapters: { homeLessons: { id: { in: [...lessonIds] } } } },
       ],
       id: { notIn: listWholeCourses(changes) },
       organizationId,
@@ -181,10 +181,10 @@ export async function noteCourseChange(
   if (!byHand) {
     await Promise.all(
       editions.map(({ id, readLessonIds }) =>
-        db.teamsEdition.updateMany({
-          data: { readLessonIds: readLessonIds.filter((read) => !lessonIds.includes(read)) },
-          where: { id },
-        }),
+        db
+          .update(tables.teamsEditions)
+          .set({ readLessonIds: readLessonIds.filter((read) => !lessonIds.includes(read)) })
+          .where(eq(tables.teamsEditions.id, id)),
       ),
     );
   }

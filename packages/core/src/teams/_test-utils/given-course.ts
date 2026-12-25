@@ -1,4 +1,4 @@
-import { type Lesson } from "@zoonk/db";
+import { type Lesson, matching, tables } from "@zoonk/db";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { runOwnCapability } from "../access/run-own-capability";
@@ -18,11 +18,11 @@ export async function writeCourse(
   }: { language?: string; lessons: readonly Pick<Lesson, "id">[]; trainingId: string },
 ) {
   const course = await courseOf(lessons, { organizationId });
-  await db.teamsEdition.deleteMany({ where: { language, trainingId } });
+  await db.delete(tables.teamsEditions).where(matching.teamsEditions({ language, trainingId }));
 
-  await db.teamsEdition.create({
-    data: { courseId: course.id, language, readyAt: new Date(), trainingId },
-  });
+  await db
+    .insert(tables.teamsEditions)
+    .values({ courseId: course.id, language, readyAt: new Date(), trainingId });
 
   return course;
 }

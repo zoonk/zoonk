@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, matching, tables } from "@zoonk/db";
 import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
 import { listPathStages } from "../../plans/path/path-stages";
 import { type PlanSettings } from "../../plans/path/plan-state";
@@ -29,10 +29,10 @@ export async function settleHiddenPractices(
   );
 
   if (passed.length > 0) {
-    await tx.planItem.updateMany({
-      data: { status: "skipped" },
-      where: { id: { in: passed }, status: "todo" },
-    });
+    await tx
+      .update(tables.planItems)
+      .set({ status: "skipped" })
+      .where(matching.planItems({ id: { in: [...passed] }, status: "todo" }));
   }
 }
 

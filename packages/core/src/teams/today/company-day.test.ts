@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { takeMessage } from "../messages/send-messages";
@@ -33,7 +33,7 @@ async function giveByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?:
     data: { assignmentId: assignment.id, personId: world.people.nina.id },
   });
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     giveMissing(tx, {
       now: new Date(),
       organizationId: world.organizationId,
@@ -90,13 +90,13 @@ describe("a company's morning", () => {
 
   it("brings back who was away, with their days added, and starts next year's round clean", async () => {
     const world = await makeTeamsWorld();
-    const { db, organizationId, people } = world;
+    const { db: client, organizationId, people } = world;
     const trainingId = await giveByDay(world, { dueOn: new Date("2026-06-20"), everyMonths: 12 });
 
-    await db.teamsPerson.updateMany({
-      data: { awayFrom: new Date("2026-06-03"), awayUntil: new Date("2026-06-17") },
-      where: { id: people.nina.id },
-    });
+    await client
+      .update(tables.teamsPeople)
+      .set({ awayFrom: new Date("2026-06-03"), awayUntil: new Date("2026-06-17") })
+      .where(eq(tables.teamsPeople.id, people.nina.id));
 
     const back = new Date("2026-06-17T08:12:00Z");
     await bringBackWhoIsDue({ now: back, organizationId });
@@ -104,7 +104,7 @@ describe("a company's morning", () => {
 
     expect(first?.dueOn).toStrictEqual(new Date("2026-07-04"));
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       finishWork(tx, {
         facts: { taught: { at: "The shop", by: "Ruth Adler", on: new Date("2026-06-17") } },
         now: back,
@@ -146,23 +146,26 @@ describe("a company's morning", () => {
 
   it("ends last days and forgets who left a month ago, in a closed company too, and nothing they did elsewhere", async () => {
     const [world, elsewhere] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
-    const { db, organizationId, people } = world;
+    const { db: client, organizationId, people } = world;
     const longAfter = new Date("2027-04-10T08:12:00Z");
     const yesterday = new Date("2027-04-09");
-    const herRuns = await db.practiceRun.count({ where: { userId: people.nina.userId } });
+    const herRuns = await client.$count(
+      tables.practiceRuns,
+      eq(tables.practiceRuns.userId, people.nina.userId),
+    );
 
     await Promise.all([
-      db.teamsCompany.updateMany({ data: { closedAt: WEDNESDAY }, where: {} }),
-      db.teamsPerson.updateMany({
-        data: { leavesOn: yesterday },
-        where: { id: { in: [people.noah.id, people.victor.id] } },
-      }),
-      prisma.practiceRun.createMany({
-        data: [
+      client.update(tables.teamsCompanies).set({ closedAt: WEDNESDAY }),
+      client
+        .update(tables.teamsPeople)
+        .set({ leavesOn: yesterday })
+        .where(matching.teamsPeople({ id: { in: [people.noah.id, people.victor.id] } })),
+      db.insert(tables.practiceRuns).values(
+        [
           { organizationId, userId: people.former.userId },
           { organizationId: elsewhere.organizationId, userId: people.former.userId },
-        ].map((run) => ({ ...run, channel: "chat" as const, page: {} })),
-      }),
+        ].map((run) => ({ ...run, channel: "chat", page: {} })),
+      ),
     ]);
 
     await expect(listCompaniesAtDawn(longAfter)).resolves.toContainEqual({
@@ -174,10 +177,10 @@ describe("a company's morning", () => {
     await closeLastDays({ now: longAfter, organizationId });
 
     const [noah, victor, runs] = await Promise.all([
-      db.teamsPerson.findFirst({ where: { id: people.noah.id } }),
-      db.teamsPerson.findFirst({ where: { id: people.victor.id } }),
-      prisma.practiceRun.findMany({
-        select: { organizationId: true },
+      client.query.teamsPeople.findFirst({ where: { id: people.noah.id } }),
+      client.query.teamsPeople.findFirst({ where: { id: people.victor.id } }),
+      db.query.practiceRuns.findMany({
+        columns: { organizationId: true },
         where: { userId: people.former.userId },
       }),
     ]);
@@ -186,36 +189,42 @@ describe("a company's morning", () => {
     expect(victor?.leftOn).toBeNull();
     expect(runs).toStrictEqual([{ organizationId: elsewhere.organizationId }]);
 
-    await expect(db.practiceRun.count({ where: { userId: people.nina.userId } })).resolves.toBe(
-      herRuns,
-    );
+    await expect(
+      client.$count(tables.practiceRuns, eq(tables.practiceRuns.userId, people.nina.userId)),
+    ).resolves.toBe(herRuns);
   });
 
   it("writes to a lead on a Monday about whoever is in their team as it leaves", async () => {
     const world = await makeTeamsWorld();
-    const { db, organizationId, people, refunds } = world;
+    const { db: client, organizationId, people, refunds } = world;
 
     await expect(findMonday({ now: WEDNESDAY, organizationId })).resolves.toBeNull();
 
     const monday = await findMonday({ now: MONDAY, organizationId });
-    await db.teamsWork.updateMany({ data: { dueOn: null }, where: {} });
+    await client.update(tables.teamsWorks).set({ dueOn: null });
 
-    await db.teamsWork.updateMany({
-      data: { dueOn: new Date("2026-06-12") },
-      where: {
-        id: { in: [refunds.workOf("nina"), refunds.workOf("noah"), world.lifting.workOf("carla")] },
-      },
-    });
+    await client
+      .update(tables.teamsWorks)
+      .set({ dueOn: new Date("2026-06-12") })
+      .where(
+        matching.teamsWorks({
+          id: {
+            in: [refunds.workOf("nina"), refunds.workOf("noah"), world.lifting.workOf("carla")],
+          },
+        }),
+      );
 
     await oweLeadNotes({ monday: monday ?? MONDAY, now: MONDAY, organizationId });
-    const messages = await db.teamsMessage.findMany({ where: { kind: "leadWeek" } });
+    const messages = await client.query.teamsMessages.findMany({ where: { kind: "leadWeek" } });
 
-    await db.teamsGroupPerson.deleteMany({ where: { personId: people.nina.id } });
+    await client
+      .delete(tables.teamsGroupPeople)
+      .where(eq(tables.teamsGroupPeople.personId, people.nina.id));
 
-    await db.teamsGroupPerson.updateMany({
-      data: { leads: false },
-      where: { personId: people.elena.id },
-    });
+    await client
+      .update(tables.teamsGroupPeople)
+      .set({ leads: false })
+      .where(eq(tables.teamsGroupPeople.personId, people.elena.id));
 
     vi.setSystemTime(MONDAY_AT_TEN);
 

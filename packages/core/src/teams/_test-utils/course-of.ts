@@ -1,4 +1,4 @@
-import { type Lesson, prisma } from "@zoonk/db";
+import { db, eq, foundRow, type Lesson, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -29,10 +29,12 @@ export async function courseOf(
       chapterLessonFixture({ chapterId: chapter.id, lessonId, position }),
     ),
     last &&
-      prisma.lesson.update({
-        data: { identityKey: getCourseTestKey({ id: course.id, organizationId }) },
-        where: { id: last.id },
-      }),
+      db
+        .update(tables.lessons)
+        .set({ identityKey: getCourseTestKey({ id: course.id, organizationId }) })
+        .where(eq(tables.lessons.id, last.id))
+        .returning()
+        .then(foundRow),
   ]);
 
   return course;

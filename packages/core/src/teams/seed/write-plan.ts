@@ -1,5 +1,5 @@
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { openPeriod } from "../../brands/billing/_utils/period";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
@@ -9,10 +9,10 @@ const AI_INSIDE_CENTS = 20_000n;
 
 /** For a database that never asked the central bank. A real rate is newer, so it wins. */
 async function writeOldRate(): Promise<void> {
-  await prisma.exchangeRate.createMany({
-    data: [{ currency: "brl", day: new Date("2026-01-02"), rate: REAIS_PER_DOLLAR }],
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.exchangeRates)
+    .values([{ currency: "brl", day: new Date("2026-01-02"), rate: REAIS_PER_DOLLAR }])
+    .onConflictDoNothing();
 }
 
 function monthOf(now: Date, months = 0): Date {
@@ -30,33 +30,38 @@ async function writeContract({
   people: number;
   subscriptionId: string;
 }): Promise<void> {
-  const contract = await prisma.organizationContract.create({
-    data: {
-      aiInside: true,
-      aiInsideUpTo: AI_INSIDE_CENTS,
-      contactName: "Beatriz Nogueira",
-      currency: "BRL",
-      endsOn: new Date(monthOf(now, 11).getTime() - 1),
-      givenAt: now,
-      organizationId,
-      payEveryMonths: 1,
-      payHow: "bankTransfer",
-      people,
-      price: BigInt(TEAM_PRICES.brl.person),
-      priceUnit: "personMonth",
-      product: "teams",
-      startsOn: monthOf(now),
-      state: "agreed",
-      subscriptionId,
-    },
-  });
+  const contract = foundRow(
+    await db
+      .insert(tables.organizationContracts)
+      .values({
+        aiInside: true,
+        aiInsideUpTo: AI_INSIDE_CENTS,
+        contactName: "Beatriz Nogueira",
+        currency: "BRL",
+        endsOn: new Date(monthOf(now, 11).getTime() - 1),
+        givenAt: now,
+        organizationId,
+        payEveryMonths: 1,
+        payHow: "bankTransfer",
+        people,
+        price: BigInt(TEAM_PRICES.brl.person),
+        priceUnit: "personMonth",
+        product: "teams",
+        startsOn: monthOf(now),
+        state: "agreed",
+        subscriptionId,
+      })
+      .returning(),
+  );
 
-  await prisma.contractPayment.createMany({
-    data: Array.from({ length: 11 }, (_, month) => ({
-      contractId: contract.id,
-      dueOn: new Date(monthOf(now, month + 1).getTime() - 1),
-    })),
-  });
+  await db
+    .insert(tables.contractPayments)
+    .values(
+      Array.from({ length: 11 }, (_, month) => ({
+        contractId: contract.id,
+        dueOn: new Date(monthOf(now, month + 1).getTime() - 1),
+      })),
+    );
 }
 
 export async function writePlan({
@@ -72,26 +77,28 @@ export async function writePlan({
   pays: "card" | "contract";
   people: number;
 }): Promise<void> {
-  const { id } = await prisma.subscription.findFirstOrThrow({
-    select: { id: true },
-    where: { plan: TEAMS_PLAN.name, referenceId: organizationId },
-  });
+  const { id } = foundRow(
+    await db.query.subscriptions.findFirst({
+      columns: { id: true },
+      where: { plan: TEAMS_PLAN.name, referenceId: organizationId },
+    }),
+  );
 
   await writeOldRate();
 
-  await prisma.subscription.update({
-    data: {
+  await db
+    .update(tables.subscriptions)
+    .set({
       periodEnd: pays === "card" ? monthOf(now, 1) : monthOf(now, 11),
       periodStart: monthOf(now),
-    },
-    where: { id },
-  });
+    })
+    .where(eq(tables.subscriptions.id, id));
 
   if (pays === "contract") {
     await writeContract({ now, organizationId, people, subscriptionId: id });
   }
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await endAiCeiling(tx, { now, organizationId });
 
     await openPeriod(tx, {

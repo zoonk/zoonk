@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type TeamsAssignment, prisma } from "@zoonk/db";
+import { db, type Filter, matching, tables, type TeamsAssignment } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { findLawCard } from "../../requirements/requirements";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -57,7 +57,7 @@ async function give(
 }
 
 function giveTo(world: TeamsWorld, personIds: readonly string[], now = NOW) {
-  return prisma.$transaction((tx) =>
+  return db.transaction((tx) =>
     giveMissing(tx, { now, organizationId: world.organizationId, personIds }),
   );
 }
@@ -67,7 +67,7 @@ async function giveToAll(world: TeamsWorld, assignmentId: string) {
 }
 
 function finish(world: TeamsWorld, workId: string, facts?: WorkFacts) {
-  return prisma.$transaction((tx) =>
+  return db.transaction((tx) =>
     finishWork(tx, { facts, now: NOW, organizationId: world.organizationId, workId }),
   );
 }
@@ -87,7 +87,7 @@ async function readLessons(
   world: TeamsWorld,
   { persona, trainingId, workId }: { persona: Persona; trainingId: string; workId: string },
 ) {
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     startWork(tx, {
       language: "en",
       now: NOW,
@@ -190,24 +190,27 @@ describe("giving something", () => {
 
   it("stops when the plan ended or the company closed, and what's there stays", async () => {
     const other = await makeTeamsWorld();
-    const { db, organizationId, people } = other;
-    const there = await db.teamsWork.count();
+    const { db: client, organizationId, people } = other;
+    const there = await client.$count(tables.teamsWorks);
     const training = await makeTraining(other);
-    const plan = { plan: "teams", referenceId: organizationId };
+    const plan = { plan: "teams", referenceId: organizationId } satisfies Filter<"subscriptions">;
 
     await give(other, { trainingId: training.id });
 
-    await prisma.subscription.updateMany({ data: { endedAt: NOW }, where: plan });
+    await db.update(tables.subscriptions).set({ endedAt: NOW }).where(matching.subscriptions(plan));
 
     await expect(giveTo(other, [people.nina.id])).resolves.toStrictEqual([]);
 
-    await prisma.subscription.updateMany({ data: { endedAt: null }, where: plan });
-    await db.teamsCompany.updateMany({ data: { closedAt: NOW }, where: {} });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: null })
+      .where(matching.subscriptions(plan));
+    await client.update(tables.teamsCompanies).set({ closedAt: NOW });
 
     await expect(giveTo(other, [people.nina.id])).resolves.toStrictEqual([]);
-    await expect(db.teamsWork.count()).resolves.toBe(there);
+    await expect(client.$count(tables.teamsWorks)).resolves.toBe(there);
 
-    await db.teamsCompany.updateMany({ data: { closedAt: null }, where: {} });
+    await client.update(tables.teamsCompanies).set({ closedAt: null });
 
     await expect(giveTo(other, [people.nina.id])).resolves.toHaveLength(1);
   });
@@ -257,14 +260,14 @@ describe("finishing something", () => {
     const given = await givenTo("nina", {}, { everyMonths: 12 });
     await readLessons(world, given);
 
-    await prisma.session.create({
-      data: {
+    await db
+      .insert(tables.sessions)
+      .values({
         expiresAt: new Date("2099-01-01"),
         signedInWith: "google",
         token: randomUUID(),
         userId: world.people.nina.userId,
-      },
-    });
+      });
 
     const answers = await Promise.all([finish(world, given.workId), finish(world, given.workId)]);
     const proofs = await world.db.teamsProof.findMany({ where: { workId: given.workId } });
@@ -517,7 +520,7 @@ describe("the law a training answers", () => {
     // The photo of the sheet comes in weeks later, and changes no day.
     const later = new Date("2026-05-20T15:00:00.000Z");
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       finishWork(tx, {
         facts: {
           signature: { sheet: { at: later.toISOString(), fileUrl: "https://files.example/s.jpg" } },

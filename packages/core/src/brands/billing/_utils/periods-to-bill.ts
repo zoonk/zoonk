@@ -1,43 +1,48 @@
 import "server-only";
-import { type BrandPeriod, prisma } from "@zoonk/db";
+import { type BrandPeriod, db } from "@zoonk/db";
 import { findLivePlan } from "../../../companies/money/find-live-plan";
 import { readBillTerms } from "./bill-terms";
 
 /** The months of plans paid by card that ended and aren't billed yet: all but the one each live plan is in. */
 export async function listPeriodsToBill(organizationId: string): Promise<BrandPeriod[]> {
-  const { planName } = await readBillTerms(prisma, organizationId);
+  const { planName } = await readBillTerms(db, organizationId);
 
-  const live = await prisma.subscription.findMany({
-    select: { id: true, periodStart: true },
-    where: { endedAt: null, plan: planName, provider: "stripe", referenceId: organizationId },
+  const live = await db.query.subscriptions.findMany({
+    columns: { id: true, periodStart: true },
+    where: {
+      endedAt: { isNull: true },
+      plan: planName,
+      provider: "stripe",
+      referenceId: organizationId,
+    },
   });
 
-  return prisma.brandPeriod.findMany({
+  return db.query.brandPeriods.findMany({
     orderBy: { startsAt: "asc" },
     where: {
+      billedAt: { isNull: true },
+      organizationId,
+      subscription: { provider: "stripe" },
       NOT: live.map(({ id, periodStart }) => ({
         startsAt: periodStart ?? undefined,
         subscriptionId: id,
       })),
-      billedAt: null,
-      organizationId,
-      subscription: { provider: "stripe" },
     },
   });
 }
 
 /** The same for contracts. A month is over when the contract is in another one, or ended. */
 export async function listContractPeriodsToBill(organizationId: string): Promise<BrandPeriod[]> {
-  const { planName } = await readBillTerms(prisma, organizationId);
-  const live = await findLivePlan(prisma, { now: new Date(), organizationId, planName });
+  const { planName } = await readBillTerms(db, organizationId);
+  const live = await findLivePlan(db, { now: new Date(), organizationId, planName });
 
-  return prisma.brandPeriod.findMany({
+  return db.query.brandPeriods.findMany({
     orderBy: { startsAt: "asc" },
     where: {
-      NOT: live ? { startsAt: live.startsAt, subscriptionId: live.id } : undefined,
-      billedAt: null,
+      billedAt: { isNull: true },
       organizationId,
       subscription: { provider: "zoonk" },
+      NOT: live ? { startsAt: { eq: live.startsAt }, subscriptionId: live.id } : undefined,
     },
   });
 }

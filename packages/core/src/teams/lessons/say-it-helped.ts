@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -25,8 +26,8 @@ export const sayItHelped = defineOwnChange({
     const workId = given?.work?.id ?? null;
 
     const last = trainingId
-      ? await db.teamsOwnPart.findFirst({
-          orderBy: [{ position: "desc" }],
+      ? await db.query.teamsOwnParts.findFirst({
+          orderBy: { position: "desc" },
           where: { trainingId, workId },
         })
       : null;
@@ -39,18 +40,21 @@ export const sayItHelped = defineOwnChange({
       return refuse("notStarted");
     }
 
-    await db.teamsOwnPart.updateMany({ data: { helped }, where: { id: last.id } });
+    await db
+      .update(tables.teamsOwnParts)
+      .set({ helped })
+      .where(eq(tables.teamsOwnParts.id, last.id));
 
     if (words) {
-      await db.teamsNote.create({
-        data: {
+      await db
+        .insert(tables.teamsNotes)
+        .values({
           kind: "feedback",
           showsName: false,
           toId: given.training.keeperId,
           trainingId,
           words,
-        },
-      });
+        });
     }
 
     return { helped };

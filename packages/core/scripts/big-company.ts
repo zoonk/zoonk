@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TeamsProof, type TeamsWork, prisma } from "@zoonk/db";
+import { db, sql, tables, type TeamsProof, type TeamsWork } from "@zoonk/db";
 import {
   type CompanyWriter,
   type SeededCompany,
@@ -65,8 +65,8 @@ async function inLots<Row>(
 }
 
 async function hire(company: CompanyWriter): Promise<Hired[]> {
-  const { db } = company;
-  const shops = await db.teamsGroup.findMany({ orderBy: { createdAt: "asc" } });
+  const { db: client } = company;
+  const shops = await client.query.teamsGroups.findMany({ orderBy: { createdAt: "asc" } });
 
   const people = Array.from({ length: PEOPLE }, (_, index) => ({
     email: at(String(index)),
@@ -78,53 +78,57 @@ async function hire(company: CompanyWriter): Promise<Hired[]> {
   }));
 
   await inLots(people, (lot) =>
-    prisma.user.createMany({
-      data: lot.map(({ email, name, userId }) => ({
-        email,
-        emailVerified: true,
-        id: userId,
-        name,
-        username: email.split("@")[0],
-      })),
-    }),
+    db
+      .insert(tables.users)
+      .values(
+        lot.map(({ email, name, userId }) => ({
+          email,
+          emailVerified: true,
+          id: userId,
+          name,
+          username: email.split("@")[0],
+        })),
+      ),
   );
 
   await inLots(people, (lot) =>
-    db.teamsPerson.createMany({
-      data: lot.map(({ email, id, joined, name, userId }) => ({
-        approvedAt: joined,
-        email,
-        firstDay: joined,
-        id,
-        name,
-        userId,
-      })),
-    }),
+    client
+      .insert(tables.teamsPeople)
+      .values(
+        lot.map(({ email, id, joined, name, userId }) => ({
+          approvedAt: joined,
+          email,
+          firstDay: joined,
+          id,
+          name,
+          userId,
+        })),
+      ),
   );
 
   await inLots(people, (lot) =>
-    db.teamsStay.createMany({
-      data: lot.map(({ id, joined }) => ({ fromDay: joined, personId: id })),
-    }),
+    client
+      .insert(tables.teamsStays)
+      .values(lot.map(({ id, joined }) => ({ fromDay: joined, personId: id }))),
   );
 
   await inLots(people, (lot) =>
-    db.teamsGroupPerson.createMany({
-      data: lot.flatMap(({ id, index, joined }) => {
+    client.insert(tables.teamsGroupPeople).values(
+      lot.flatMap(({ id, index, joined }) => {
         const shop = shops[index % shops.length];
 
         return shop
           ? [{ groupId: shop.id, joinedOn: joined, leads: index < SHOPS, personId: id }]
           : [];
       }),
-    }),
+    ),
   );
 
   return people;
 }
 
 async function giveToAll(company: CompanyWriter): Promise<Given[]> {
-  const { db } = company;
+  const { db: client } = company;
 
   const written = [
     await company.addCourse("answering", { isOpen: true, keeper: "Lena Voss" }),
@@ -132,29 +136,35 @@ async function giveToAll(company: CompanyWriter): Promise<Given[]> {
     await company.addCourse("refunds", { keeper: "Lena Voss" }),
   ];
 
-  const past = await db.teamsTraining.createManyAndReturn({
-    data: Array.from({ length: PAST_COURSES }, (_, index) => ({
-      cardId: index === 0 ? "us-harassment" : null,
-      state: "ready" as const,
-      title: `Working safely, part ${index + 1}`,
-    })),
-  });
+  const past = await client
+    .insert(tables.teamsTrainings)
+    .values(
+      Array.from({ length: PAST_COURSES }, (_, index) => ({
+        cardId: index === 0 ? "us-harassment" : null,
+        state: "ready",
+        title: `Working safely, part ${index + 1}`,
+      })),
+    )
+    .returning();
 
   const courses = [
     ...written.map(({ title, trainingId }) => ({ title, trainingId })),
     ...past.map(({ id, title }) => ({ title, trainingId: id })),
   ];
 
-  const assignments = await db.teamsAssignment.createManyAndReturn({
-    data: courses.map(({ trainingId }, index) => ({
-      createdAt: company.at(index * DAYS_BETWEEN + 1),
-      dueOn: company.day(index * DAYS_BETWEEN - DAYS_BETWEEN / 2),
-      forEveryone: true,
-      givenById: company.person("Ray Quill").id,
-      kind: "training" as const,
-      trainingId,
-    })),
-  });
+  const assignments = await client
+    .insert(tables.teamsAssignments)
+    .values(
+      courses.map(({ trainingId }, index) => ({
+        createdAt: company.at(index * DAYS_BETWEEN + 1),
+        dueOn: company.day(index * DAYS_BETWEEN - DAYS_BETWEEN / 2),
+        forEveryone: true,
+        givenById: company.person("Ray Quill").id,
+        kind: "training",
+        trainingId,
+      })),
+    )
+    .returning();
 
   return assignments.flatMap(({ id, trainingId }, index) => {
     const course = courses.find((item) => item.trainingId === trainingId);
@@ -186,14 +196,16 @@ function toWork(company: CompanyWriter, { given, person }: { given: Given; perso
 }
 
 async function writeYear(company: CompanyWriter, people: readonly Hired[]): Promise<void> {
-  const { db } = company;
+  const { db: client } = company;
   const everything = await giveToAll(company);
 
   const works = people.flatMap((person) =>
     everything.map((given) => ({ given, person, work: toWork(company, { given, person }) })),
   );
 
-  await inLots(works, (lot) => db.teamsWork.createMany({ data: lot.map(({ work }) => work) }));
+  await inLots(works, (lot) =>
+    client.insert(tables.teamsWorks).values(lot.map(({ work }) => work)),
+  );
 
   await inLots(
     works.flatMap(({ given, person, work }) =>
@@ -215,7 +227,7 @@ async function writeYear(company: CompanyWriter, people: readonly Hired[]): Prom
           ]
         : [],
     ),
-    (lot) => db.teamsProof.createMany({ data: lot }),
+    (lot) => client.insert(tables.teamsProofs).values(lot),
   );
 }
 
@@ -234,5 +246,5 @@ export async function seedBigCompany(now: Date): Promise<void> {
   await company.openMonth();
 
   // The planner still knows these tables as they were, a few rows each.
-  await prisma.$executeRaw`ANALYZE`;
+  await db.execute(sql`ANALYZE`);
 }

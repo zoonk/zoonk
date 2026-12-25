@@ -1,5 +1,12 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type StudySessionBlock,
+  type TransactionClient,
+  db,
+  desc,
+  sql,
+} from "@zoonk/db";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
@@ -28,7 +35,7 @@ import { type BlockPayload, readBlockPayload } from "../../sessions/block-payloa
 import { type TurnState, isHeldForTurn, loadTurnStates } from "./dated-mocks";
 import { type LongTaskRecord, getDueLongTask } from "./due-long-task";
 
-export type StopClient = TransactionClient | typeof prisma;
+export type StopClient = TransactionClient;
 
 export type ActiveBlock = Pick<
   StudySessionBlock,
@@ -132,11 +139,11 @@ async function loadLongTaskRecords({
   goalId: string;
   weekStart: Date;
 }): Promise<LongTaskRecord[]> {
-  const rows = await client.$queryRaw<{ localDate: Date; task: unknown }[]>`
+  const { rows } = await client.execute<{ localDate: Date; task: unknown }>(sql`
     SELECT b.payload -> 'longTask' AS task, s.local_date AS "localDate"
     FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
     WHERE s.goal_id = ${goalId}::uuid AND b.payload ? 'longTask'
-  `;
+  `);
 
   return rows.flatMap(({ localDate, task }) => {
     const { data } = longTaskSchema.safeParse(task);
@@ -216,9 +223,8 @@ async function loadActiveBlocks({
   client: StopClient;
   goalId: string;
 }): Promise<ActiveBlock[]> {
-  const blocks = await client.studySessionBlock.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: {
+  const blocks = await client.query.studySessionBlocks.findMany({
+    columns: {
       estimatedMinutes: true,
       id: true,
       kind: true,
@@ -228,6 +234,7 @@ async function loadActiveBlocks({
       startedAt: true,
       status: true,
     },
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { session: { goalId }, status: "active" },
   });
 
@@ -240,7 +247,7 @@ async function loadActiveBlocks({
  * (`savePathFor`), since an unsaved one is worked out on connections of its own.
  */
 export async function loadPathFacts({
-  client = prisma,
+  client = db,
   readBlueprint,
   goal,
   now,
@@ -261,7 +268,7 @@ export async function loadPathFacts({
     return null;
   }
 
-  if (client !== prisma && !hasSavedPath(plan.inputsKey)) {
+  if (client !== db && !hasSavedPath(plan.inputsKey)) {
     return null;
   }
 
@@ -274,7 +281,7 @@ export async function loadPathFacts({
     loadActiveBlocks({ client, goalId: goal.id }),
     known?.subscribed ??
       findPlus({ db: client, now, subject: { goalId: goal.id }, userId: goal.userId }).then(
-        (plus) => plus !== null,
+        Boolean,
       ),
     goal.kind === "exam"
       ? loadTurnStates({ client, settings, targetDate: goal.targetDate, today })

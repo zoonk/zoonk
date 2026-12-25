@@ -1,3 +1,4 @@
+import { matching, tables } from "@zoonk/db";
 import { type SystemDb } from "../../access/system-db";
 import { normalizeHeader } from "../list/column-words";
 import { type Member } from "./list-contract";
@@ -5,7 +6,7 @@ import { type Member } from "./list-contract";
 type InTeams = { id: string; teams: readonly string[] };
 
 async function findTeams(db: SystemDb, names: readonly string[]) {
-  const existing = await db.teamsGroup.findMany({ select: { id: true, name: true } });
+  const existing = await db.query.teamsGroups.findMany({ columns: { id: true, name: true } });
   const known = new Set(existing.map(({ name }) => normalizeHeader(name)));
 
   const missing = new Map(
@@ -30,9 +31,9 @@ async function findLeads(db: SystemDb, written: readonly string[]) {
     return new Map<string, string>();
   }
 
-  const people = await db.teamsPerson.findMany({
-    select: { email: true, id: true, name: true },
-    where: { approvedAt: { not: null }, leftOn: null },
+  const people = await db.query.teamsPeople.findMany({
+    columns: { email: true, id: true, name: true },
+    where: { approvedAt: { isNotNull: true }, leftOn: { isNull: true } },
   });
 
   const byName = Map.groupBy(people, ({ name }) => normalizeHeader(name));
@@ -64,17 +65,19 @@ export async function addToTeams(
     }),
   );
 
-  const already = await db.teamsGroupPerson.findMany({
+  const already = await db.query.teamsGroupPeople.findMany({
     where: { personId: { in: people.map(({ id }) => id) } },
   });
 
   const had = new Set(already.map((member) => keyOf(member)));
   const joined = members.filter((member) => !had.has(keyOf(member)));
 
-  await db.teamsGroupPerson.createMany({
-    data: joined.map((member) => ({ ...member, joinedOn: today })),
-    skipDuplicates: true,
-  });
+  if (joined.length > 0) {
+    await db
+      .insert(tables.teamsGroupPeople)
+      .values(joined.map((member) => ({ ...member, joinedOn: today })))
+      .onConflictDoNothing();
+  }
 
   return { groups: made, joined };
 }
@@ -111,7 +114,7 @@ export async function addLeads(
       ),
   );
 
-  const already = await db.teamsGroupPerson.findMany({
+  const already = await db.query.teamsGroupPeople.findMany({
     where: { personId: { in: [...wanted.values()].map(({ personId }) => personId) } },
   });
 
@@ -120,10 +123,12 @@ export async function addLeads(
 
   const promoted = [...wanted.values()].filter((member) => had.get(keyOf(member))?.leads === false);
 
-  await db.teamsGroupPerson.createMany({
-    data: joined.map((member) => ({ ...member, joinedOn: today })),
-    skipDuplicates: true,
-  });
+  if (joined.length > 0) {
+    await db
+      .insert(tables.teamsGroupPeople)
+      .values(joined.map((member) => ({ ...member, joinedOn: today })))
+      .onConflictDoNothing();
+  }
 
   await setLeads(db, { leads: true, members: promoted });
   return { joined, promoted };
@@ -135,10 +140,15 @@ export async function setLeads(
 ): Promise<void> {
   await Promise.all(
     [...Map.groupBy(members, ({ groupId }) => groupId)].map(([groupId, together]) =>
-      db.teamsGroupPerson.updateMany({
-        data: { leads },
-        where: { groupId, personId: { in: together.map(({ personId }) => personId) } },
-      }),
+      db
+        .update(tables.teamsGroupPeople)
+        .set({ leads })
+        .where(
+          matching.teamsGroupPeople({
+            groupId,
+            personId: { in: together.map(({ personId }) => personId) },
+          }),
+        ),
     ),
   );
 }
@@ -148,7 +158,9 @@ export async function moveTo(
   db: SystemDb,
   { joined, people }: { joined: readonly Member[]; people: readonly string[] },
 ): Promise<Member[]> {
-  const members = await db.teamsGroupPerson.findMany({ where: { personId: { in: [...people] } } });
+  const members = await db.query.teamsGroupPeople.findMany({
+    where: { personId: { in: [...people] } },
+  });
 
   const isNew = new Set(joined.map((member) => keyOf(member)));
 
@@ -162,7 +174,7 @@ export async function moveTo(
 
   await Promise.all(
     left.map(({ groupId, personId }) =>
-      db.teamsGroupPerson.deleteMany({ where: { groupId, personId } }),
+      db.delete(tables.teamsGroupPeople).where(matching.teamsGroupPeople({ groupId, personId })),
     ),
   );
 

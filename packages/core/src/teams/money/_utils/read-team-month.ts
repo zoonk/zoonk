@@ -116,18 +116,18 @@ export async function readTeamMonths(
       by: ["periodId", "work"],
       where: { kind: "ai", periodId: { in: periodIds } },
     }),
-    tx.brandCharge.findMany({
-      select: { amountMicros: true, periodId: true },
-      where: { kind: "people", periodId: { in: periodIds } },
+    tx.query.brandCharges.findMany({
+      columns: { amountMicros: true, periodId: true },
+      where: { kind: "people", periodId: { in: [...periodIds] } },
     }),
     listStays(tx, periods),
-    tx.subscription.findMany({
-      select: { ...PLAN_END, id: true },
-      where: { id: { in: subscriptionIds } },
+    tx.query.subscriptions.findMany({
+      columns: { ...PLAN_END.columns, id: true },
+      where: { id: { in: [...subscriptionIds] } },
     }),
-    tx.organizationContract.findMany({
-      select: { aiInside: true, aiInsideUpTo: true, subscriptionId: true },
-      where: { subscriptionId: { in: subscriptionIds } },
+    tx.query.organizationContracts.findMany({
+      columns: { aiInside: true, aiInsideUpTo: true, subscriptionId: true },
+      where: { subscriptionId: { in: [...subscriptionIds] } },
     }),
   ]);
 

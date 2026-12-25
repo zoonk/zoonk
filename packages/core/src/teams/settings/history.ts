@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -32,8 +32,8 @@ export const readHistory = defineTeamsRead({
   needs: "runs",
   output: z.object({ entries: z.array(entrySchema), next: uuidSchema().nullable() }),
   reach: "people",
-  run: async ({ actor: { organizationId }, db }, { after }) => {
-    const found = await db.teamsHistory.findMany({
+  run: async ({ actor: { organizationId }, db: client }, { after }) => {
+    const found = await client.teamsHistory.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: PAGE_SIZE + 1,
       where: { NOT: { aboutId: null, what: "keepSituation" }, what: { in: [...HISTORY_KINDS] } },
@@ -46,13 +46,13 @@ export const readHistory = defineTeamsRead({
     const about = { where: { id: { in: ids } } };
 
     const [people, groups, trainings, situations, documents] = await Promise.all([
-      db.teamsPerson.findMany({ select: { id: true, name: true }, ...about }),
-      db.teamsGroup.findMany({ select: { id: true, name: true }, ...about }),
-      db.teamsTraining.findMany({ select: { id: true, title: true }, ...about }),
-      db.teamsSituation.findMany({ select: { id: true, title: true }, ...about }),
-      prisma.brandDocument.findMany({
-        select: { id: true, title: true },
-        where: { id: { in: ids }, organizationId },
+      client.teamsPerson.findMany({ select: { id: true, name: true }, ...about }),
+      client.teamsGroup.findMany({ select: { id: true, name: true }, ...about }),
+      client.teamsTraining.findMany({ select: { id: true, title: true }, ...about }),
+      client.teamsSituation.findMany({ select: { id: true, title: true }, ...about }),
+      db.query.brandDocuments.findMany({
+        columns: { id: true, title: true },
+        where: { id: { in: [...ids] }, organizationId },
       }),
     ]);
 

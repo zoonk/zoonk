@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -23,23 +23,23 @@ export const searchMade = defineTeamsRead({
     required: z.array(foundSchema),
   }),
   reach: "company",
-  run: async ({ actor, db }, { search }) => {
+  run: async ({ actor, db: client }, { search }) => {
     const [trainings, required, situations, documents] = await Promise.all([
-      db.teamsTraining.findMany({
-        orderBy: [{ title: "asc" }, { id: "asc" }],
-        select: { cardId: true, id: true, state: true, title: true },
+      client.query.teamsTrainings.findMany({
+        columns: { cardId: true, id: true, state: true, title: true },
+        orderBy: (row) => [asc(row.title), asc(row.id)],
         where: KEPT_TRAININGS,
       }),
       holdsNeed(actor, "runs")
-        ? db.teamsTraining.findMany({ select: { id: true }, where: REQUIRED_TRAININGS })
+        ? client.query.teamsTrainings.findMany({ columns: { id: true }, where: REQUIRED_TRAININGS })
         : [],
-      db.teamsSituation.findMany({
-        orderBy: [{ title: "asc" }, { id: "asc" }],
-        select: { id: true, title: true },
+      client.query.teamsSituations.findMany({
+        columns: { id: true, title: true },
+        orderBy: (row) => [asc(row.title), asc(row.id)],
       }),
-      prisma.brandDocument.findMany({
-        orderBy: [{ title: "asc" }, { id: "asc" }],
-        select: { id: true, origin: true, replacementTitle: true, state: true, title: true },
+      db.query.brandDocuments.findMany({
+        columns: { id: true, origin: true, replacementTitle: true, state: true, title: true },
+        orderBy: (row) => [asc(row.title), asc(row.id)],
         where: { ...KEPT_DOCUMENTS, organizationId: actor.organizationId },
       }),
     ]);

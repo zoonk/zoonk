@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
+import { DbNull, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -20,8 +20,8 @@ export const seeWorkingHours = defineTeamsRead({
   reach: "company",
   run: async ({ db }) => {
     const [company, groups] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow({ select: { workingHours: true } }),
-      db.teamsGroup.findMany(),
+      db.query.teamsCompanies.findFirst({ columns: { workingHours: true } }).then(foundRow),
+      db.query.teamsGroups.findMany(),
     ]);
 
     return {
@@ -46,17 +46,18 @@ export const changeWorkingHours = defineTeamsChange({
   reach: "company",
   run: async ({ db }, { groupId, hours }) => {
     const data = { workingHours: hours ?? DbNull };
-    const group = groupId ? await db.teamsGroup.findFirst({ where: { id: groupId } }) : null;
+    const group = groupId ? await db.query.teamsGroups.findFirst({ where: { id: groupId } }) : null;
 
     if (groupId && !group) {
       return notThere();
     }
 
     const { workingHours } =
-      group ?? (await db.teamsCompany.findFirstOrThrow({ select: { workingHours: true } }));
+      group ??
+      foundRow(await db.query.teamsCompanies.findFirst({ columns: { workingHours: true } }));
 
     await (groupId
-      ? db.teamsGroup.updateMany({ data, where: { id: groupId } })
+      ? db.update(tables.teamsGroups).set(data).where(eq(tables.teamsGroups.id, groupId))
       : db.teamsCompany.updateMany({ data, where: {} }));
 
     return {

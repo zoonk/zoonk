@@ -17,7 +17,7 @@ export const seeProofFile = defineTeamsRead({
   output: outputSchema,
   reach: "people",
   run: async ({ db }, { id }) => {
-    const proof = await db.teamsProof.findFirst({ where: { id } });
+    const proof = await db.query.teamsProofs.findFirst({ where: { id } });
     const url = proof && getProofFile(proof);
     return url ? { url } : notThere();
   },
@@ -31,8 +31,8 @@ export const seeSentFile = defineTeamsRead({
   output: outputSchema,
   reach: "people",
   run: async ({ db }, { id }) => {
-    const sent = await db.teamsImport.findFirst({
-      where: { appliedAt: null, id, kind: "proofs", undoneAt: null },
+    const sent = await db.query.teamsImports.findFirst({
+      where: { appliedAt: { isNull: true }, id, kind: "proofs", undoneAt: { isNull: true } },
     });
 
     const url = sent && readSentFile(sent.rows);

@@ -1,5 +1,5 @@
 import "server-only";
-import { type LawText, prisma } from "@zoonk/db";
+import { asc, db, type LawText, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { sha256 } from "@zoonk/utils/sha256";
 import { summarizeTextChange } from "../../library/sources/text-change";
@@ -39,11 +39,11 @@ function listCitedPages(): CitedPage[] {
 export async function listDueLawPages({ now }: { now: Date }): Promise<string[]> {
   const urls = listCitedPages().map(({ url }) => url);
 
-  const recent = await prisma.lawText.findMany({
-    select: { url: true },
+  const recent = await db.query.lawTexts.findMany({
+    columns: { url: true },
     where: {
       updatedAt: { gt: new Date(now.getTime() - READ_EVERY_DAYS * MS_PER_DAY) },
-      url: { in: urls },
+      url: { in: [...urls] },
     },
   });
 
@@ -77,24 +77,29 @@ export async function saveLawPage({
   url: string;
   words: string | null;
 }): Promise<void> {
-  const kept = await prisma.lawText.findUnique({ where: { url } });
+  const kept = await db.query.lawTexts.findFirst({ where: { url } });
 
   const least = (kept?.words?.length ?? 0) * LEAST_SHARE;
 
   // No answer says neither that the page changed nor that it's the same.
   if (words === null || words.length < least) {
-    await prisma.lawText.upsert({
-      create: { failures: 1, updatedAt: now, url },
-      update: { failures: { increment: 1 }, updatedAt: now },
-      where: { url },
-    });
+    await db
+      .insert(tables.lawTexts)
+      .values({ failures: 1, updatedAt: now, url })
+      .onConflictDoUpdate({
+        set: { failures: sql`${tables.lawTexts.failures} + ${1}`, updatedAt: now },
+        target: tables.lawTexts.url,
+      });
 
     return;
   }
 
   const read = { ...toRead(kept, { now, words }), updatedAt: now };
 
-  await prisma.lawText.upsert({ create: { ...read, url }, update: read, where: { url } });
+  await db
+    .insert(tables.lawTexts)
+    .values({ ...read, url })
+    .onConflictDoUpdate({ set: read, target: tables.lawTexts.url });
 }
 
 type PageState = Pick<LawText, "changedAt" | "failures" | "readAt" | "textHash" | "url">;
@@ -124,12 +129,11 @@ function wantsAPerson({
 async function findWaiting(now: Date) {
   const pages = new Map(listCitedPages().map((page) => [page.url, page]));
 
-  const texts = await prisma.lawText.findMany({
-    // Every page of Admin counts these, and a law's words can be a book.
-    omit: { changedWords: true, words: true },
-    orderBy: [{ changedAt: "asc" }, { url: "asc" }],
+  const texts = await db.query.lawTexts.findMany({
+    columns: { changedWords: false, words: false },
+    orderBy: (row) => [asc(row.changedAt), asc(row.url)],
     where: {
-      OR: [{ changedAt: { not: null } }, { failures: { gte: FAILURES_BEFORE_ASKING } }],
+      OR: [{ changedAt: { isNotNull: true } }, { failures: { gte: FAILURES_BEFORE_ASKING } }],
       url: { in: [...pages.keys()] },
     },
   });
@@ -168,9 +172,9 @@ export async function listLawChanges({ now }: { now: Date }) {
 
   const waiting = await findWaiting(now);
 
-  const said = await prisma.lawText.findMany({
-    select: { changedWords: true, url: true, words: true },
-    where: { changedAt: { not: null }, url: { in: waiting.map(({ page }) => page.url) } },
+  const said = await db.query.lawTexts.findMany({
+    columns: { changedWords: true, url: true, words: true },
+    where: { changedAt: { isNotNull: true }, url: { in: waiting.map(({ page }) => page.url) } },
   });
 
   const saidAt = new Map(said.map((text) => [text.url, text]));
@@ -209,24 +213,28 @@ export async function settleLawChange({
     return staff;
   }
 
-  const text = await prisma.lawText.findUnique({ where: { url } });
+  const text = await db.query.lawTexts.findFirst({ where: { url } });
   const { changedWords = null } = text ?? {};
 
   if (!text || (changedWords && sha256(changedWords)) !== hash) {
     return { status: "changedAgain" as const };
   }
 
-  const { count } = await prisma.lawText.updateMany({
-    data: {
-      changedAt: null,
-      changedWords: null,
-      failures: 0,
-      readAt: now,
-      // Opened by hand because it stopped answering: whatever it says once it does again is where we start.
-      ...(changedWords ? { textHash: hash, words: changedWords } : { textHash: null, words: null }),
-    },
-    where: { changedWords, url },
-  });
+  const count =
+    (
+      await db
+        .update(tables.lawTexts)
+        .set({
+          changedAt: null,
+          changedWords: null,
+          failures: 0,
+          readAt: now,
+          ...(changedWords
+            ? { textHash: hash, words: changedWords }
+            : { textHash: null, words: null }),
+        })
+        .where(matching.lawTexts({ changedWords, url }))
+    ).rowCount ?? 0;
 
   return { status: count > 0 ? ("settled" as const) : ("changedAgain" as const) };
 }

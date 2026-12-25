@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandBillNoticeKind, prisma } from "@zoonk/db";
+import { type BrandBillNoticeKind, db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -31,30 +31,42 @@ export type OwedBillNotice = {
 export async function claimBillNotices(
   organizationId: string,
 ): Promise<(OwedBillNotice & { periodId: string })[]> {
-  const claimed = await prisma.brandBillNotice.updateManyAndReturn({
-    data: { sentAt: new Date() },
-    where: {
-      period: { closedAt: null, organization: { kind: { not: "teams" } }, organizationId },
-      sentAt: null,
-    },
-  });
+  const claimed = await db
+    .update(tables.brandBillNotices)
+    .set({ sentAt: new Date() })
+    .where(
+      matching.brandBillNotices({
+        period: {
+          closedAt: { isNull: true },
+          organization: { kind: { ne: "teams" } },
+          organizationId,
+        },
+        sentAt: { isNull: true },
+      }),
+    )
+    .returning();
 
   if (claimed.length === 0) {
     return [];
   }
 
   const [company, periods, { fixedMicros, limitMicros }] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: {
-        brandSite: { select: { languages: true } },
-        members: { select: { user: { select: { email: true } } }, where: { role: "owner" } },
-        name: true,
-        slug: true,
-      },
-      where: { id: organizationId },
-    }),
-    prisma.brandPeriod.findMany({ where: { id: { in: claimed.map((row) => row.periodId) } } }),
-    readBillTerms(prisma, organizationId),
+    db.query.organizations
+      .findFirst({
+        columns: { name: true, slug: true },
+        where: { id: organizationId },
+        with: {
+          brandSite: { columns: { languages: true } },
+          members: {
+            columns: {},
+            where: { role: "owner" },
+            with: { user: { columns: { email: true } } },
+          },
+        },
+      })
+      .then(foundRow),
+    db.query.brandPeriods.findMany({ where: { id: { in: claimed.map((row) => row.periodId) } } }),
+    readBillTerms(db, organizationId),
   ]);
 
   return claimed.flatMap(({ kind, periodId }) => {
@@ -84,5 +96,8 @@ export async function returnBillNotice({
   kind,
   periodId,
 }: Pick<OwedBillNotice, "kind"> & { periodId: string }): Promise<void> {
-  await prisma.brandBillNotice.updateMany({ data: { sentAt: null }, where: { kind, periodId } });
+  await db
+    .update(tables.brandBillNotices)
+    .set({ sentAt: null })
+    .where(matching.brandBillNotices({ kind, periodId }));
 }

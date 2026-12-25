@@ -87,8 +87,8 @@ export async function loadLessonHolds({
       : null;
 
   const paid = sponsor
-    ? await client.lesson.findMany({
-        select: { id: true },
+    ? await client.query.lessons.findMany({
+        columns: { id: true },
         where: {
           OR: [{ organizationId: sponsor.organizationId }, { ownerId: userId }],
           id: { in: [...lessonIds] },
@@ -109,13 +109,18 @@ export async function loadLessonHolds({
   }
 
   const [claimed, explained] = await Promise.all([
-    client.usageRecord.findMany({
-      select: { targetId: true },
-      where: { countedAt: { not: null }, kind: "lessonStart", targetId: { in: ownIds }, userId },
+    client.query.usageRecords.findMany({
+      columns: { targetId: true },
+      where: {
+        countedAt: { isNotNull: true },
+        kind: "lessonStart",
+        targetId: { in: [...ownIds] },
+        userId,
+      },
     }),
-    client.lesson.findMany({
-      select: { id: true },
-      where: { id: { in: ownIds }, planItems: { some: ownExplanationItems(userId).where } },
+    client.query.lessons.findMany({
+      columns: { id: true },
+      where: { id: { in: [...ownIds] }, planItems: ownExplanationItems(userId).where },
     }),
   ]);
 

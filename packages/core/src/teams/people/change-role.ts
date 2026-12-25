@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -29,7 +30,7 @@ export const changeRole = defineTeamsChange({
       return refuse("lastOwner");
     }
 
-    await db.teamsPerson.updateMany({ data: { role }, where: { id: personId } });
+    await db.update(tables.teamsPeople).set({ role }).where(eq(tables.teamsPeople.id, personId));
 
     return {
       aboutId: personId,

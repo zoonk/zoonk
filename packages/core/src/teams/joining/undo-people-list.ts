@@ -1,3 +1,4 @@
+import { eq, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -34,15 +35,19 @@ export const undoPeopleList = defineTeamsChange({
     ];
 
     const [owners, otherOwners] = await Promise.all([
-      db.teamsPerson.count({ where: { id: { in: touched }, leftOn: null, role: "owns" } }),
-      db.teamsPerson.count({
-        where: {
-          id: { notIn: touched },
-          leftOn: null,
+      db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ id: { in: [...touched] }, leftOn: { isNull: true }, role: "owns" }),
+      ),
+      db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({
+          id: { notIn: [...touched] },
+          leftOn: { isNull: true },
           role: "owns",
-          stays: { some: { toDay: null } },
-        },
-      }),
+          stays: { toDay: { isNull: true } },
+        }),
+      ),
     ]);
 
     if (owners > 0 && actor.role !== "owns") {
@@ -53,10 +58,10 @@ export const undoPeopleList = defineTeamsChange({
       return refuse("lastOwner");
     }
 
-    await db.teamsImport.updateMany({
-      data: { made: { ...made.data, state: "undoing" }, undoneAt: now },
-      where: { id: listId },
-    });
+    await db
+      .update(tables.teamsImports)
+      .set({ made: { ...made.data, state: "undoing" }, undoneAt: now })
+      .where(eq(tables.teamsImports.id, listId));
 
     await oweListMove(tx, { listId, organizationId: actor.organizationId, userId: actor.userId });
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
 
 /**
@@ -6,11 +6,11 @@ import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
  * load it: a question by its use, a prompt by the admission that showed it.
  */
 export async function findUnheldMockItems() {
-  const admissions = await prisma.writingAdmission.findMany({ select: { itemIds: true } });
+  const admissions = await db.query.writingAdmissions.findMany({ columns: { itemIds: true } });
 
   return {
     id: { notIn: admissions.flatMap(({ itemIds }) => itemIds) },
-    mockUses: { none: {} },
+    mockUses: false,
     runId: SEEDED_MOCK_RUN_ID,
-  };
+  } satisfies Filter<"items">;
 }

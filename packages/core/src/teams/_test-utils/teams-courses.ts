@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type GenerationStatus, prisma } from "@zoonk/db";
+import { db, type GenerationStatus } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -79,5 +79,5 @@ export async function makeCourse({
 }
 
 export function readHolds(organizationId: string) {
-  return prisma.brandHold.findMany({ orderBy: { createdAt: "asc" }, where: { organizationId } });
+  return db.query.brandHolds.findMany({ orderBy: { createdAt: "asc" }, where: { organizationId } });
 }

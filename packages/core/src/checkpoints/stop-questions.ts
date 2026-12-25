@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, matching, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsageFor } from "../entitlements/claim-usage";
@@ -61,9 +61,9 @@ export async function loadFightSkillIds({
 }): Promise<string[]> {
   const rows =
     lessonIds.length > 0
-      ? await prisma.lessonSkill.findMany({
+      ? await db.query.lessonSkills.findMany({
+          columns: { lessonId: true, skillId: true },
           orderBy: { createdAt: "asc" },
-          select: { lessonId: true, skillId: true },
           where: { lessonId: { in: [...lessonIds] } },
         })
       : [];
@@ -85,15 +85,20 @@ export async function loadFightSkillIds({
   });
 
   const [missed, seen] = await Promise.all([
-    prisma.mistake.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: { ...openVisibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
-    }),
-    prisma.attempt.groupBy({
-      by: ["skillId"],
-      where: { skillId: { in: skillIds }, userId: goal.userId },
-    }),
+    db
+      .selectDistinct({ skillId: tables.mistakes.skillId })
+      .from(tables.mistakes)
+      .where(
+        matching.mistakes({
+          ...openVisibleMistakeWhere,
+          ...mistakesOf(goal),
+          skillId: { in: [...skillIds] },
+        }),
+      ),
+    db
+      .selectDistinct({ skillId: tables.attempts.skillId })
+      .from(tables.attempts)
+      .where(matching.attempts({ skillId: { in: skillIds }, userId: goal.userId })),
   ]);
 
   const chapters = Map.groupBy(

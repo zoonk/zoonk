@@ -1,4 +1,12 @@
-import { type TransactionClient } from "@zoonk/db";
+import {
+  eq,
+  type Filter,
+  foundRow,
+  matching,
+  sql,
+  tables,
+  type TransactionClient,
+} from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isCompanyFile } from "../../brands/documents/_utils/company-file";
@@ -46,9 +54,16 @@ async function checkMayAdd(
     refuse("noPlan");
   }
 
-  await tx.$queryRaw`SELECT 1 FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(
+    sql`SELECT 1 FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`,
+  );
 
-  if ((await tx.brandDocument.count({ where: { organizationId } })) >= MAX_FREE_DOCUMENTS) {
+  if (
+    (await tx.$count(
+      tables.brandDocuments,
+      eq(tables.brandDocuments.organizationId, organizationId),
+    )) >= MAX_FREE_DOCUMENTS
+  ) {
     refuse("freeUsed");
   }
 }
@@ -123,8 +138,8 @@ export const addDocumentAddress = defineTeamsChange({
     const { origin, title } = address;
     const after = { address: address.url };
 
-    const same = await tx.brandDocument.findFirst({
-      where: { archivedAt: null, organizationId, url: address.url },
+    const same = await tx.query.brandDocuments.findFirst({
+      where: { archivedAt: { isNull: true }, organizationId, url: address.url },
     });
 
     if (same) {
@@ -133,9 +148,12 @@ export const addDocumentAddress = defineTeamsChange({
 
     await checkMayAdd(tx, { now, organizationId });
 
-    const { id: documentId } = await tx.brandDocument.create({
-      data: { ...DOCUMENT_USES.team, organizationId, origin, title, url: address.url },
-    });
+    const { id: documentId } = foundRow(
+      await tx
+        .insert(tables.brandDocuments)
+        .values({ ...DOCUMENT_USES.team, organizationId, origin, title, url: address.url })
+        .returning(),
+    );
 
     await oweReading(tx, { documentId, userId });
     return { aboutId: documentId, after, before: null, output: { documentId } };
@@ -166,9 +184,13 @@ export const skipUnreadPages = defineTeamsChange({
   output: addedSchema,
   reach: "company",
   run: async ({ actor: { organizationId, userId }, tx }, { documentId }) => {
-    const theirs = { archivedAt: null, id: documentId, organizationId };
+    const theirs = {
+      archivedAt: { isNull: true },
+      id: documentId,
+      organizationId,
+    } satisfies Filter<"brandDocuments">;
 
-    if ((await tx.brandDocument.count({ where: theirs })) === 0) {
+    if ((await tx.$count(tables.brandDocuments, matching.brandDocuments(theirs))) === 0) {
       return notThere();
     }
 
@@ -186,7 +208,7 @@ export const takeOutDocument = defineTeamsChange({
   output: addedSchema,
   reach: "company",
   run: async ({ actor: { organizationId }, now, tx }, { documentId }) => {
-    const document = await tx.brandDocument.findFirst({
+    const document = await tx.query.brandDocuments.findFirst({
       where: { id: documentId, organizationId },
     });
 
@@ -194,10 +216,13 @@ export const takeOutDocument = defineTeamsChange({
       return notThere();
     }
 
-    await tx.brandDocument.update({
-      data: { archivedAt: document.archivedAt ?? now },
-      where: { id: documentId },
-    });
+    foundRow(
+      await tx
+        .update(tables.brandDocuments)
+        .set({ archivedAt: document.archivedAt ?? now })
+        .where(eq(tables.brandDocuments.id, documentId))
+        .returning({ id: tables.brandDocuments.id }),
+    );
 
     return {
       aboutId: documentId,

@@ -1,3 +1,4 @@
+import { type Filter, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
@@ -19,8 +20,8 @@ export const listShownToMe = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ actor, db, now }) => {
-    const shown = await db.teamsShownPractice.findMany({
-      include: { person: { select: { name: true } } },
+    const shown = await db.query.teamsShownPractices.findMany({
+      with: { person: { columns: { name: true } } },
       orderBy: { createdAt: "desc" },
       where: { toId: actor.personId, until: { gt: now } },
     });
@@ -51,8 +52,8 @@ export const seeShownPractice = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ actor, db, now }, { shownId }) => {
-    const shown = await db.teamsShownPractice.findFirst({
-      include: { person: { select: { name: true } } },
+    const shown = await db.query.teamsShownPractices.findFirst({
+      with: { person: { columns: { name: true } } },
       where: { id: shownId, toId: actor.personId, until: { gt: now } },
     });
 
@@ -86,17 +87,21 @@ export const answerShownPractice = defineTeamsChange({
   output: z.object({ shownId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { answer, line, shownId }) => {
-    const where = { id: shownId, toId: actor.personId, until: { gt: now } };
-    const shown = await db.teamsShownPractice.findFirst({ where });
+    const where = {
+      id: shownId,
+      toId: actor.personId,
+      until: { gt: now },
+    } satisfies Filter<"teamsShownPractices">;
+    const shown = await db.query.teamsShownPractices.findFirst({ where });
 
     if (!shown || !shownWordsSchema.parse(shown.words).lines[line]) {
       return notThere();
     }
 
-    await db.teamsShownPractice.updateMany({
-      data: { answer, answerLine: line, answerSeenAt: null, answeredAt: now },
-      where,
-    });
+    await db
+      .update(tables.teamsShownPractices)
+      .set({ answer, answerLine: line, answerSeenAt: null, answeredAt: now })
+      .where(matching.teamsShownPractices(where));
 
     await oweMessage(tx, { about: shownId, kind: "shownAnswer", personId: shown.personId });
 

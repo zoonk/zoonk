@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsEdition, type TransactionClient, prisma } from "@zoonk/db";
+import { asc, db, type TeamsEdition, type TransactionClient } from "@zoonk/db";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -20,12 +20,12 @@ type Holder = { editions: TeamsEdition[]; organizationId: string };
 
 const NONE: TeamsEdition[] = [];
 
-async function listEditions(db: SystemDb, trainingIds: string[]) {
+async function listEditions(client: SystemDb, trainingIds: string[]) {
   const editions =
     trainingIds.length > 0
-      ? await db.teamsEdition.findMany({
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-          where: { trainingId: { in: trainingIds } },
+      ? await client.query.teamsEditions.findMany({
+          orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+          where: { trainingId: { in: [...trainingIds] } },
         })
       : [];
 
@@ -35,8 +35,8 @@ async function listEditions(db: SystemDb, trainingIds: string[]) {
 async function findOurs(tx: TransactionClient, cardIds: string[]): Promise<Map<string, Holder>> {
   const ours =
     cardIds.length > 0
-      ? await tx.organization.findUnique({
-          select: { id: true },
+      ? await tx.query.organizations.findFirst({
+          columns: { id: true },
           where: { slug: ZOONK_TEAMS_SLUG },
         })
       : null;
@@ -45,14 +45,14 @@ async function findOurs(tx: TransactionClient, cardIds: string[]): Promise<Map<s
     return new Map();
   }
 
-  const db = systemDb(tx, ours.id);
+  const client = systemDb(tx, ours.id);
 
-  const written = await db.teamsTraining.findMany({
-    where: { cardId: { in: cardIds }, state: "ready" },
+  const written = await client.query.teamsTrainings.findMany({
+    where: { cardId: { in: [...cardIds] }, state: "ready" },
   });
 
   const editions = await listEditions(
-    db,
+    client,
     written.map(({ id }) => id),
   );
 
@@ -78,11 +78,11 @@ async function findHolders(
   }: { company: Awaited<ReturnType<typeof readPlacedCompany>>; trainingIds: string[] },
 ): Promise<Map<string, Holder>> {
   const { organizationId } = company;
-  const db = systemDb(tx, organizationId);
+  const client = systemDb(tx, organizationId);
 
   const [trainings, editions] = await Promise.all([
-    db.teamsTraining.findMany({ where: { id: { in: trainingIds } } }),
-    listEditions(db, trainingIds),
+    client.query.teamsTrainings.findMany({ where: { id: { in: [...trainingIds] } } }),
+    listEditions(client, trainingIds),
   ]);
 
   const ours = await findOurs(
@@ -130,7 +130,7 @@ async function pickEditions(tx: TransactionClient, { asked, organizationId }: As
 
 export async function getEditionTitles(
   ask: AskedOf,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<(string | null)[]> {
   if (ask.asked.length === 0) {
     return [];
@@ -142,8 +142,8 @@ export async function getEditionTitles(
     one && one.edition.language !== main ? one.edition.courseId : null,
   );
 
-  const courses = await tx.course.findMany({
-    select: { id: true, title: true },
+  const courses = await tx.query.courses.findMany({
+    columns: { id: true, title: true },
     where: { id: { in: others.filter((id) => id !== null) } },
   });
 
@@ -153,7 +153,7 @@ export async function getEditionTitles(
 
 export async function getEditions(
   { asked, organizationId }: AskedOf,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<(Edition | null)[]> {
   if (asked.length === 0) {
     return [];
@@ -204,7 +204,7 @@ export async function getEditions(
  */
 export async function getEdition(
   { organizationId, ...ask }: Asked & { organizationId: string },
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<Edition | null> {
   const [edition = null] = await getEditions({ asked: [ask], organizationId }, tx);
   return edition;

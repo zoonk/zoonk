@@ -1,20 +1,20 @@
 import "server-only";
-import { type ContractProduct, type TransactionClient, prisma } from "@zoonk/db";
+import { type ContractProduct, db, type TransactionClient } from "@zoonk/db";
 import { CONTRACT_PLANS } from "./contract-terms";
 import { HELD_PLAN_FIELDS, type HeldPlan, toHeldPlan } from "./plan-days";
 
 export async function readHeldPlans({
-  db = prisma,
+  db: client = db,
   organizationIds,
   product,
 }: {
-  db?: Pick<TransactionClient, "subscription">;
+  db?: TransactionClient;
   organizationIds: readonly string[];
   product: ContractProduct;
 }): Promise<HeldPlan[]> {
-  const rows = await db.subscription.findMany({
+  const rows = await client.query.subscriptions.findMany({
+    ...HELD_PLAN_FIELDS,
     orderBy: { periodStart: "desc" },
-    select: HELD_PLAN_FIELDS,
     where: {
       plan: { in: [...CONTRACT_PLANS[product]] },
       referenceId: { in: [...organizationIds] },

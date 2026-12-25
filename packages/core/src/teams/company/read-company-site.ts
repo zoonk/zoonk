@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
@@ -50,7 +50,7 @@ export async function readCompanySite(typed: string): Promise<CompanySite | null
 
   const { id: userId } = account;
 
-  const counted = await prisma.$transaction((tx) =>
+  const counted = await db.transaction((tx) =>
     countOnceToday(tx, { key: `teams-sites:${userId}`, limit: MOST_SITES }),
   );
 
@@ -72,13 +72,13 @@ export async function readCompanySite(typed: string): Promise<CompanySite | null
   const color = (found && (await readIconColor(found.image))) ?? readThemeColor(themeColor);
 
   // Only what we stored for them is ever shown as a logo, whatever they send when they open the company.
-  await prisma.verification.create({
-    data: {
+  await db
+    .insert(tables.verifications)
+    .values({
       expiresAt: new Date(Date.now() + MS_PER_DAY),
       identifier: lookKey({ domain, userId }),
       value: JSON.stringify({ logo }),
-    },
-  });
+    });
 
   return { color, description, domain, logo, name: siteName ?? toName(domain) };
 }
@@ -87,7 +87,7 @@ export async function findReadLogo(key: {
   domain: string;
   userId: string;
 }): Promise<string | null> {
-  const row = await prisma.verification.findFirst({
+  const row = await db.query.verifications.findFirst({
     orderBy: { createdAt: "desc" },
     where: { expiresAt: { gt: new Date() }, identifier: lookKey(key) },
   });

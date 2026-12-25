@@ -1,7 +1,7 @@
 import "server-only";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
+import { type BrandPeriod, db, desc, type Subscription } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
@@ -54,7 +54,9 @@ const planSchema = z.discriminatedUnion("kind", [
 type Plan = z.infer<typeof planSchema>;
 
 async function readContract({ id }: Subscription): Promise<Plan> {
-  const contract = await prisma.organizationContract.findUnique({ where: { subscriptionId: id } });
+  const contract = await db.query.organizationContracts.findFirst({
+    where: { subscriptionId: id },
+  });
 
   return contract
     ? {
@@ -68,10 +70,10 @@ async function readContract({ id }: Subscription): Promise<Plan> {
 }
 
 async function readPlan(organizationId: string, now: Date): Promise<Plan> {
-  const plan = await prisma.subscription.findFirst({
-    orderBy: [{ periodStart: "desc" }, { id: "desc" }],
+  const plan = await db.query.subscriptions.findFirst({
+    orderBy: (row) => [desc(row.periodStart), desc(row.id)],
     where: {
-      endedAt: null,
+      endedAt: { isNull: true },
       periodStart: { lte: now },
       plan: TEAMS_PLAN.name,
       referenceId: organizationId,
@@ -99,13 +101,13 @@ async function readPlan(organizationId: string, now: Date): Promise<Plan> {
 }
 
 async function readMonths(organizationId: string, now: Date): Promise<TeamMonth[]> {
-  const periods = await prisma.brandPeriod.findMany({
+  const periods = await db.query.brandPeriods.findMany({
     orderBy: { startsAt: "desc" },
-    take: BILLS_SHOWN,
+    limit: BILLS_SHOWN,
     where: { organizationId },
   });
 
-  return readTeamMonths(prisma, { now, periods });
+  return readTeamMonths(db, { now, periods });
 }
 
 export const seeBill = defineTeamsRead({
@@ -124,11 +126,11 @@ export const seeBill = defineTeamsRead({
   reach: "company",
   run: async ({ actor: { organizationId }, now }) => {
     const [[company], months, plan, people, ceiling] = await Promise.all([
-      listTeamsBillSettings(prisma, [organizationId]),
+      listTeamsBillSettings(db, [organizationId]),
       readMonths(organizationId, now),
       readPlan(organizationId, now),
-      countPeople(prisma, organizationId),
-      readShownCeiling(prisma, { now, organizationId }),
+      countPeople(db, organizationId),
+      readShownCeiling(db, { now, organizationId }),
     ]);
 
     if (!company) {
@@ -178,19 +180,24 @@ export const seeAi = defineTeamsRead({
   reach: "company",
   run: async ({ actor: { organizationId }, now }) => {
     const [[company], period, ceiling, terms] = await Promise.all([
-      listTeamsBillSettings(prisma, [organizationId]),
-      prisma.brandPeriod.findFirst({
-        where: { closedAt: null, endsAt: { gt: now }, organizationId, startsAt: { lte: now } },
+      listTeamsBillSettings(db, [organizationId]),
+      db.query.brandPeriods.findFirst({
+        where: {
+          closedAt: { isNull: true },
+          endsAt: { gt: now },
+          organizationId,
+          startsAt: { lte: now },
+        },
       }),
-      readShownCeiling(prisma, { now, organizationId }),
-      readBillTerms(prisma, organizationId),
+      readShownCeiling(db, { now, organizationId }),
+      readBillTerms(db, organizationId),
     ]);
 
     if (!company) {
       return notThere();
     }
 
-    const [month] = await readTeamMonths(prisma, { now, periods: period ? [period] : [] });
+    const [month] = await readTeamMonths(db, { now, periods: period ? [period] : [] });
 
     return {
       aiCents: month?.ai.cents ?? 0,

@@ -173,8 +173,9 @@ export async function findFirstLessonId(
     trainingId,
   }: { lessonId: string; organizationId: string; trainingId: string },
 ): Promise<string> {
-  const lesson = await db.lesson.findFirst({
-    select: { homeChapter: { select: { homeCourseId: true } }, identityKey: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { identityKey: true },
+    with: { homeChapter: { columns: { homeCourseId: true } } },
     where: { id: lessonId, organizationId },
   });
 

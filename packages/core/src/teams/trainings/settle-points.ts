@@ -1,4 +1,4 @@
-import { type TeamsPoint } from "@zoonk/db";
+import { matching, tables, type TeamsPoint } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -16,7 +16,9 @@ export async function findPoints(
   { pointIds, trainingId }: { pointIds: readonly string[]; trainingId: string },
 ): Promise<TeamsPoint[]> {
   const ids = [...new Set(pointIds)];
-  const points = await db.teamsPoint.findMany({ where: { id: { in: ids }, trainingId } });
+  const points = await db.query.teamsPoints.findMany({
+    where: { id: { in: [...ids] }, trainingId },
+  });
   return points.length === ids.length ? points : notThere();
 }
 
@@ -39,22 +41,21 @@ export const settlePoints = defineTeamsChange({
     const points = await findPoints(db, { pointIds, trainingId });
     const isOpen = as === "open";
 
-    await db.teamsPoint.updateMany({
-      data: {
-        // Whoever settles it read the new words, so there's nothing left to compare.
+    await db
+      .update(tables.teamsPoints)
+      .set({
         ...(!isOpen && { earlierWords: null }),
         settledById: isOpen ? null : actor.personId,
         state: as,
         why: isOpen ? null : (why ?? null),
-      },
-      where: { id: { in: points.map(({ id }) => id) } },
-    });
+      })
+      .where(matching.teamsPoints({ id: { in: points.map(({ id }) => id) } }));
 
     // The page stopped saying these, so once somebody looked there's nothing to keep.
     if (!isOpen) {
-      await db.teamsPoint.deleteMany({
-        where: { id: { in: points.map(({ id }) => id) }, words: "" },
-      });
+      await db
+        .delete(tables.teamsPoints)
+        .where(matching.teamsPoints({ id: { in: points.map(({ id }) => id) }, words: "" }));
     }
 
     return {

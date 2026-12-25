@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { rewriteLessonLine } from "@zoonk/ai/tasks/brands/rewrite-lesson-line";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getCompanyEditor } from "../../companies/get-company-editor";
@@ -54,9 +54,9 @@ export async function suggestLine({
 
   const { lessonId, ...line } = parsed.data;
 
-  const lesson = await prisma.lesson.findFirst({
-    select: { language: true, title: true },
-    where: { id: lessonId, organizationId: editor.organizationId, ownerId: null },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { language: true, title: true },
+    where: { id: lessonId, organizationId: editor.organizationId, ownerId: { isNull: true } },
   });
 
   if (!lesson) {

@@ -1,4 +1,10 @@
-import { type LiveCallConnection, type LiveCallEndReason, type TransactionClient } from "@zoonk/db";
+import {
+  type LiveCallConnection,
+  type LiveCallEndReason,
+  type TransactionClient,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { settleHoldInWrite } from "../../brands/billing/holds";
 
 /** Requires the learner's lock; returns whether this caller changed the connection to ended. */
@@ -21,10 +27,13 @@ export async function settleLiveCall({
     return false;
   }
 
-  const { count } = await transaction.liveCallConnection.updateMany({
-    data: { costMicros, endReason, endedAt: now, state: "ended" },
-    where: { id: connection.id, state: connection.state },
-  });
+  const count =
+    (
+      await transaction
+        .update(tables.liveCallConnections)
+        .set({ costMicros, endReason, endedAt: now, state: "ended" })
+        .where(matching.liveCallConnections({ id: connection.id, state: connection.state }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return false;
@@ -37,10 +46,16 @@ export async function settleLiveCall({
   }
 
   if (connection.userId) {
-    await transaction.usageRecord.updateMany({
-      data: { costMicros, seconds: learnerSeconds },
-      where: { kind: "conversation", targetId: connection.id, userId: connection.userId },
-    });
+    await transaction
+      .update(tables.usageRecords)
+      .set({ costMicros, seconds: learnerSeconds })
+      .where(
+        matching.usageRecords({
+          kind: "conversation",
+          targetId: connection.id,
+          userId: connection.userId,
+        }),
+      );
   }
 
   return true;

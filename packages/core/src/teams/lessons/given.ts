@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type OwnDb } from "../access/own-db";
 import { type Edition, getEditions } from "../trainings/get-edition";
@@ -20,7 +20,12 @@ export function getGivenId({ training, work }: Given): string {
 }
 
 async function hasBegunAlone(db: OwnDb, trainingId: string): Promise<boolean> {
-  return (await db.teamsOwnPart.count({ where: { trainingId, workId: null } })) > 0;
+  return (
+    (await db.$count(
+      tables.teamsOwnParts,
+      matching.teamsOwnParts({ trainingId, workId: { isNull: true } }),
+    )) > 0
+  );
 }
 
 /**
@@ -29,7 +34,7 @@ async function hasBegunAlone(db: OwnDb, trainingId: string): Promise<boolean> {
  * theirs nor open isn't there.
  */
 export async function findGiven(db: OwnDb, givenId: string): Promise<Given | null> {
-  const work = await db.teamsWork.findFirst({ where: { id: givenId } });
+  const work = await db.query.teamsWorks.findFirst({ where: { id: givenId } });
 
   if (work && (work.kind !== "training" || !work.trainingId)) {
     return null;
@@ -38,8 +43,11 @@ export async function findGiven(db: OwnDb, givenId: string): Promise<Given | nul
   const trainingId = work?.trainingId ?? givenId;
 
   const [training, open] = await Promise.all([
-    db.teamsTraining.findFirst({ where: { id: trainingId } }),
-    work ?? db.teamsWork.findFirst({ where: { doneOn: null, kind: "training", trainingId } }),
+    db.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
+    work ??
+      db.query.teamsWorks.findFirst({
+        where: { doneOn: { isNull: true }, kind: "training", trainingId },
+      }),
   ]);
 
   if (!training) {
@@ -92,8 +100,8 @@ async function findLeftLessons(
   const left =
     gone.length === 0
       ? []
-      : await client.lesson.findMany({
-          select: { estimatedMinutes: true, id: true, title: true },
+      : await client.query.lessons.findMany({
+          columns: { estimatedMinutes: true, id: true, title: true },
           where: { id: { in: [...new Set(gone)] } },
         });
 
@@ -149,9 +157,14 @@ async function readParts(
   const workIds = given.flatMap(({ work }) => work?.id ?? []);
   const aloneIds = given.flatMap(({ training, work }) => (work ? [] : training.id));
 
-  const parts = await db.teamsOwnPart.findMany({
-    orderBy: [{ position: "asc" }],
-    where: { OR: [{ workId: { in: workIds } }, { trainingId: { in: aloneIds }, workId: null }] },
+  const parts = await db.query.teamsOwnParts.findMany({
+    orderBy: { position: "asc" },
+    where: {
+      OR: [
+        { workId: { in: [...workIds] } },
+        { trainingId: { in: [...aloneIds] }, workId: { isNull: true } },
+      ],
+    },
   });
 
   const byCourse = Map.groupBy(parts, ({ trainingId, workId }) => workId ?? trainingId);
@@ -166,7 +179,10 @@ export async function outlineCourses(
     return [];
   }
 
-  const [person, partsOf] = await Promise.all([db.teamsPerson.findFirst(), readParts(db, given)]);
+  const [person, partsOf] = await Promise.all([
+    db.query.teamsPeople.findFirst(),
+    readParts(db, given),
+  ]);
 
   const startedIn = (one: Given) => partsOf(one)[0]?.language ?? one.work?.language;
 
@@ -264,7 +280,9 @@ async function hasScreens(
   { client }: Pick<Scope, "client">,
   { lessonId, lessonVersion: version }: TeamsOwnPart,
 ): Promise<boolean> {
-  return (await client.step.count({ where: { lessonId, staged: false, version } })) > 0;
+  return (
+    (await client.$count(tables.steps, matching.steps({ lessonId, staged: false, version }))) > 0
+  );
 }
 
 /**

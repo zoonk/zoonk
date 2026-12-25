@@ -73,7 +73,7 @@ export async function readEdition(
 ) {
   const [course, row] = await Promise.all([
     findTeachableCourse(db, { chapterIds, courseId, organizationId }),
-    db.course.findUnique({ select: { outlineStatus: true }, where: { id: courseId } }),
+    db.query.courses.findFirst({ columns: { outlineStatus: true }, where: { id: courseId } }),
   ]);
 
   const lessons = course?.lessons ?? [];

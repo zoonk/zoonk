@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -26,9 +27,9 @@ export const sayAway = defineTeamsChange({
     await lockPeople(tx, { organizationId, personIds: [personId] });
 
     const [person, { today }] = await Promise.all([
-      db.teamsPerson.findFirst({
-        include: { stays: { where: { toDay: null } } },
-        where: { id: personId, leftOn: null },
+      db.query.teamsPeople.findFirst({
+        with: { stays: { where: { toDay: { isNull: true } } } },
+        where: { id: personId, leftOn: { isNull: true } },
       }),
       readToday(db, now),
     ]);
@@ -51,18 +52,15 @@ export const sayAway = defineTeamsChange({
     }
 
     if (away) {
-      await db.teamsPerson.updateMany({
-        data: {
-          awayFrom: new Date(away.from),
-          awayUntil: away.until ? new Date(away.until) : null,
-        },
-        where: { id: personId },
-      });
+      await db
+        .update(tables.teamsPeople)
+        .set({ awayFrom: new Date(away.from), awayUntil: away.until ? new Date(away.until) : null })
+        .where(eq(tables.teamsPeople.id, personId));
     } else if (isAhead) {
-      await db.teamsPerson.updateMany({
-        data: { awayFrom: null, awayUntil: null },
-        where: { id: personId },
-      });
+      await db
+        .update(tables.teamsPeople)
+        .set({ awayFrom: null, awayUntil: null })
+        .where(eq(tables.teamsPeople.id, personId));
     }
 
     if (away ? isOver : !isAhead) {

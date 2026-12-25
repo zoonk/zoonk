@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { sql, type TransactionClient } from "@zoonk/db";
 
 const COMPANY_LOCK_NAMESPACE = 51_887;
 const STAY_LOCK_NAMESPACE = 51_888;
@@ -19,9 +19,9 @@ export async function lockCompany(tx: TransactionClient, organizationId: string)
     throw new Error("A change that opens or ends a stay declares `changesPeople: true`.");
   }
 
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT pg_advisory_xact_lock(
-      ${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}::uuid::text))::text`;
+      ${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}::uuid::text))::text`);
 }
 
 /**
@@ -31,9 +31,9 @@ export async function lockCompany(tx: TransactionClient, organizationId: string)
 export async function shareCompany(tx: TransactionClient, organizationId: string): Promise<void> {
   ordinary.add(tx);
 
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT pg_advisory_xact_lock_shared(
-      ${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}::uuid::text))::text`;
+      ${COMPANY_LOCK_NAMESPACE}::int, hashtext(${organizationId}::uuid::text))::text`);
 }
 
 /**
@@ -46,10 +46,10 @@ export async function shareOwnStay(
 ): Promise<void> {
   ordinary.add(tx);
 
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT pg_advisory_xact_lock_shared(
       ${STAY_LOCK_NAMESPACE}::int,
-      hashtext(${organizationId}::uuid::text || ${userId}::uuid::text))::text`;
+      hashtext(${organizationId}::uuid::text || ${userId}::uuid::text))::text`);
 }
 
 /**
@@ -60,8 +60,8 @@ export async function lockStays(
   tx: TransactionClient,
   { organizationId, userIds }: { organizationId: string; userIds: readonly string[] },
 ): Promise<void> {
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT pg_advisory_xact_lock(
       ${STAY_LOCK_NAMESPACE}::int, hashtext(${organizationId}::uuid::text || user_id::text))::text
-    FROM unnest(${[...userIds]}::uuid[]) AS user_id`;
+    FROM unnest(${sql.param([...userIds])}::uuid[]) AS user_id`);
 }

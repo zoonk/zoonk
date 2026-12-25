@@ -16,8 +16,8 @@ export const seeNotice = defineOwnRead({
   output: z.object({ hasRead: z.boolean(), line: z.string().nullable(), version: z.string() }),
   run: async ({ db }) => {
     const [company, person] = await Promise.all([
-      db.teamsCompany.findFirst(),
-      db.teamsPerson.findFirst(),
+      db.query.teamsCompanies.findFirst(),
+      db.query.teamsPeople.findFirst(),
     ]);
 
     const line = company?.noticeLine ?? null;
@@ -37,7 +37,7 @@ export const markNoticeRead = defineOwnChange({
   name: "markNoticeRead",
   output: z.object({ hasRead: z.literal(true) }),
   run: async ({ actor, db, now, tx }, { language, version, words }) => {
-    const company = await db.teamsCompany.findFirst();
+    const company = await db.query.teamsCompanies.findFirst();
 
     if (version !== getNoticeVersion(company?.noticeLine ?? null)) {
       return refuse("changed");

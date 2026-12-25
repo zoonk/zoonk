@@ -1,5 +1,13 @@
 import "server-only";
-import { type MockExam, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type MockExam,
+  type StudySessionBlock,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
@@ -31,7 +39,11 @@ export async function countWritingExtrasLeft({
   tx: TransactionClient;
   userId: string;
 }): Promise<number> {
-  const used = await tx.writingAdmission.count({ where: { extra: true, localDate, userId } });
+  const used = await tx.$count(
+    tables.writingAdmissions,
+    matching.writingAdmissions({ extra: true, localDate: { eq: localDate }, userId }),
+  );
+
   return Math.max(0, DAILY_EXTRA_WRITES - used);
 }
 
@@ -120,9 +132,9 @@ export async function admitWriting({
     return { status: "signUpRequired" };
   }
 
-  await tx.writingAdmission.create({
-    data: { extra, id: admissionId, itemIds, localDate, userId },
-  });
+  await tx
+    .insert(tables.writingAdmissions)
+    .values({ extra, id: admissionId, itemIds, localDate, userId });
 
   await target.save(admissionId, itemIds);
 
@@ -147,10 +159,12 @@ function blockAdmission({
 
   return {
     checkRewrite: async (previousAttemptId: string, itemId: string | undefined) => {
-      const previous = await tx.attempt.findFirst({
+      const [askedItemId] = payload.itemIds;
+
+      const previous = await tx.query.attempts.findFirst({
         where: {
           id: previousAttemptId,
-          itemId: payload.itemIds[0],
+          ...(askedItemId && { itemId: askedItemId }),
           studySessionId: block.sessionId,
           userId,
         },
@@ -161,7 +175,7 @@ function blockAdmission({
       if (
         !answered.success ||
         answered.data.conditions.admissionId !== writing.admissionId ||
-        itemId !== payload.itemIds[0]
+        itemId !== askedItemId
       ) {
         throw new InvalidWritingRewriteError();
       }
@@ -172,18 +186,21 @@ function blockAdmission({
 
       return (
         itemId !== undefined &&
-        (await tx.attempt.count({
-          where: { id: getWritingAttemptId({ admissionId, itemId }), userId },
-        })) > 0
+        (await tx.$count(
+          tables.attempts,
+          matching.attempts({ id: getWritingAttemptId({ admissionId, itemId }), userId }),
+        )) > 0
       );
     },
     save: (admissionId: string, itemIds: string[]) =>
-      tx.studySessionBlock.update({
-        data: {
+      tx
+        .update(tables.studySessionBlocks)
+        .set({
           payload: { ...payload, itemIds, writing: { ...writing, admissionId, draft: null } },
-        },
-        where: { id: block.id },
-      }),
+        })
+        .where(eq(tables.studySessionBlocks.id, block.id))
+        .returning({ id: tables.studySessionBlocks.id })
+        .then(foundRow),
   };
 }
 
@@ -197,9 +214,11 @@ function mockAdmission({ mock, tx }: { mock: MockExam; tx: TransactionClient }) 
   return {
     currentId: getString(conditions, "writingAdmissionId"),
     save: (writingAdmissionId: string) =>
-      tx.mockExam.update({
-        data: { conditions: { ...conditions, writingAdmissionId } },
-        where: { id: mock.id },
-      }),
+      tx
+        .update(tables.mockExams)
+        .set({ conditions: { ...conditions, writingAdmissionId } })
+        .where(eq(tables.mockExams.id, mock.id))
+        .returning({ id: tables.mockExams.id })
+        .then(foundRow),
   };
 }

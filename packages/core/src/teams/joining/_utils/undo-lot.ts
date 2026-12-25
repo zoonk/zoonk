@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, matching, tables, type TransactionClient } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
@@ -15,9 +15,14 @@ type Lot = { made: Made; now: Date; organizationId: string };
 async function leaveTeams(db: SystemDb, joined: readonly Member[]): Promise<void> {
   await Promise.all(
     [...Map.groupBy(joined, ({ groupId }) => groupId)].map(([groupId, members]) =>
-      db.teamsGroupPerson.deleteMany({
-        where: { groupId, personId: { in: members.map(({ personId }) => personId) } },
-      }),
+      db
+        .delete(tables.teamsGroupPeople)
+        .where(
+          matching.teamsGroupPeople({
+            groupId,
+            personId: { in: members.map(({ personId }) => personId) },
+          }),
+        ),
     ),
   );
 }
@@ -36,18 +41,20 @@ async function removePeople(
     made.joined.filter(({ personId }) => gone.has(personId)),
   );
 
-  const kept = await db.teamsProof.findMany({
-    select: { personId: true },
+  const kept = await db.query.teamsProofs.findMany({
+    columns: { personId: true },
     where: { personId: { in: [...lot] } },
   });
 
-  await db.teamsPerson.deleteMany({
-    where: {
-      id: { in: [...lot], notIn: kept.flatMap(({ personId }) => (personId ? [personId] : [])) },
-      userId: null,
-      works: { none: {} },
-    },
-  });
+  await db
+    .delete(tables.teamsPeople)
+    .where(
+      matching.teamsPeople({
+        id: { in: [...lot], notIn: kept.flatMap(({ personId }) => (personId ? [personId] : [])) },
+        userId: { isNull: true },
+        works: false,
+      }),
+    );
 
   return {
     ...made,
@@ -68,14 +75,14 @@ async function splitWhoCame(
 ): Promise<Map<string, string>> {
   const db = systemDb(tx, organizationId);
 
-  const came = await db.teamsPerson.findMany({
-    include: { groups: true },
+  const came = await db.query.teamsPeople.findMany({
+    with: { groups: true },
     where: {
       id: {
         in: lot.flatMap(({ before, hadCome, id }) => (!hadCome && "email" in before ? [id] : [])),
       },
-      leftOn: null,
-      userId: { not: null },
+      leftOn: { isNull: true },
+      userId: { isNotNull: true },
     },
   });
 
@@ -104,11 +111,13 @@ async function splitWhoCame(
     }),
   });
 
-  await db.teamsGroupPerson.createMany({
-    data: back.flatMap(({ id: personId }, index) =>
-      (came[index]?.groups ?? []).map(({ groupId, joinedOn }) => ({ groupId, joinedOn, personId })),
-    ),
-  });
+  const rows = back.flatMap(({ id: personId }, index) =>
+    (came[index]?.groups ?? []).map(({ groupId, joinedOn }) => ({ groupId, joinedOn, personId })),
+  );
+
+  if (rows.length > 0) {
+    await db.insert(tables.teamsGroupPeople).values(rows);
+  }
 
   await openStays(tx, { now, organizationId, personIds: back.map(({ id }) => id) });
   return new Map(came.map(({ id }, index) => [id, back[index]?.id ?? id]));
@@ -125,14 +134,14 @@ async function restorePeople(
     lot
       .filter(({ id }) => !split.has(id))
       .map(({ before: { firstDay, ...before }, id }) =>
-        db.teamsPerson.updateMany({
-          data: {
+        db
+          .update(tables.teamsPeople)
+          .set({
             ...before,
             ...("email" in before && NO_INVITATION),
             ...(firstDay !== undefined && { firstDay: firstDay ? new Date(firstDay) : null }),
-          },
-          where: { id },
-        }),
+          })
+          .where(eq(tables.teamsPeople.id, id)),
       ),
   );
 
@@ -169,12 +178,13 @@ async function restoreTeams(
     made.joined.filter((member) => isBack(member)),
   );
 
-  await db.teamsGroupPerson.createMany({
-    data: made.left
-      .filter((member) => isBack(member))
-      .map((member) => ({ ...member, joinedOn: today })),
-    skipDuplicates: true,
-  });
+  const rows = made.left
+    .filter((member) => isBack(member))
+    .map((member) => ({ ...member, joinedOn: today }));
+
+  if (rows.length > 0) {
+    await db.insert(tables.teamsGroupPeople).values(rows).onConflictDoNothing();
+  }
 
   await giveAndTell(tx, { now, organizationId, personIds });
 
@@ -223,9 +233,9 @@ export async function undoLot(
   const db = systemDb(tx, organizationId);
   await setLeads(db, { leads: false, members: made.promoted });
 
-  await db.teamsGroup.deleteMany({
-    where: { id: { in: made.groups }, people: { none: {} }, targets: { none: {} } },
-  });
+  await db
+    .delete(tables.teamsGroups)
+    .where(matching.teamsGroups({ id: { in: [...made.groups] }, people: false, targets: false }));
 
   return { ...next, state: "undone" };
 }

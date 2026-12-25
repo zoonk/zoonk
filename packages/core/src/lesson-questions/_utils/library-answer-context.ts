@@ -1,7 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { loadVisitRuns } from "../../lesson-player/_utils/lesson-runs";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
@@ -27,13 +27,13 @@ async function getRecordedAnswer({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<SnapshotAnswer | null> {
-  const attempt = await prisma.attempt.findFirst({
+  const attempt = await db.query.attempts.findFirst({
+    columns: { isCorrect: true },
     orderBy: { answeredAt: "desc" },
-    select: { isCorrect: true },
     where: {
       userId,
       ...(mistakeId
-        ? { answer: { equals: mistakeId, path: ["practiceMistakeId"] } }
+        ? { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId) }
         : { ...NOT_MISTAKE_PRACTICE, stepId: step.id }),
     },
   });
@@ -82,11 +82,13 @@ export async function findPrivateCheck({
     return retry;
   }
 
-  return prisma.attempt.findFirst({
-    orderBy: { answeredAt: "desc" },
-    select: { answer: true, isCorrect: true },
-    where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
-  });
+  return db.query.attempts
+    .findFirst({
+      columns: { answer: true, isCorrect: true },
+      orderBy: { answeredAt: "desc" },
+      where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+    })
+    .then((row) => row ?? null);
 }
 
 function checkedActivityAnswer({

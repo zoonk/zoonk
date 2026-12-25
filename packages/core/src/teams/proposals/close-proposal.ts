@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type Proposal } from "./find-proposal";
 
@@ -31,10 +31,16 @@ export async function closeProposal(
   }
 
   if (batchId) {
-    await tx.contentFix.updateMany({
-      data: { decidedAt: now, deciderId: userId, status: "rejected" },
-      where: { batchId, organizationId, status: { in: ["approved", "proposed"] } },
-    });
+    await tx
+      .update(tables.contentFixes)
+      .set({ decidedAt: now, deciderId: userId, status: "rejected" })
+      .where(
+        matching.contentFixes({
+          batchId,
+          organizationId,
+          status: { in: ["approved", "proposed"] },
+        }),
+      );
   }
 
   return ended;

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { type SystemDb } from "../access/system-db";
 import { sheetOf } from "./files-of";
 import { type Persona } from "./teams-world";
@@ -21,41 +22,51 @@ async function addProofs({ db, organizationId, people: { carla, noah } }: Given)
     title: "First aid",
   };
 
-  const proof = await db.teamsProof.create({
-    data: {
-      ...record,
-      code: randomUUID(),
-      fileUrl: sheetOf(organizationId),
-      taughtBy: "S. Okafor",
-    },
-  });
+  const proof = foundRow(
+    await db
+      .insert(tables.teamsProofs)
+      .values({
+        ...record,
+        code: randomUUID(),
+        fileUrl: sheetOf(organizationId),
+        taughtBy: "S. Okafor",
+      })
+      .returning(),
+  );
 
-  await db.teamsProof.create({
-    data: { ...record, code: randomUUID(), correctsId: proof.id, why: "The whole name" },
-  });
+  await db
+    .insert(tables.teamsProofs)
+    .values({ ...record, code: randomUUID(), correctsId: proof.id, why: "The whole name" });
 
-  const warehouse = await db.teamsProof.create({
-    data: {
-      ...record,
-      code: randomUUID(),
-      fileUrl: sheetOf(organizationId),
-      personId: carla.id,
-      personName: "Carla Mendes",
-    },
-  });
+  const warehouse = foundRow(
+    await db
+      .insert(tables.teamsProofs)
+      .values({
+        ...record,
+        code: randomUUID(),
+        fileUrl: sheetOf(organizationId),
+        personId: carla.id,
+        personName: "Carla Mendes",
+      })
+      .returning(),
+  );
 
-  const pastList = await db.teamsImport.create({
-    data: {
-      appliedAt: new Date(),
-      fileName: "2025.csv",
-      kind: "proofs",
-      rows: { kind: "list", lines: [] },
-    },
-  });
+  const pastList = foundRow(
+    await db
+      .insert(tables.teamsImports)
+      .values({
+        appliedAt: new Date(),
+        fileName: "2025.csv",
+        kind: "proofs",
+        rows: { kind: "list", lines: [] },
+      })
+      .returning(),
+  );
 
   const send = (name: string) =>
-    db.teamsImport.create({
-      data: {
+    db
+      .insert(tables.teamsImports)
+      .values({
         kind: "proofs",
         rows: {
           file: `https://files.private.blob.vercel-storage.com/teams-people/${organizationId}-${noah.id}/${name}.jpg`,
@@ -63,8 +74,9 @@ async function addProofs({ db, organizationId, people: { carla, noah } }: Given)
           personId: noah.id,
           said: { doneOn: "2025-10-04", givenBy: null, title: "First aid", validUntil: null },
         },
-      },
-    });
+      })
+      .returning()
+      .then(foundRow);
 
   const [answered, waiting] = [await send("one"), await send("two")];
 
@@ -80,37 +92,43 @@ async function addProofs({ db, organizationId, people: { carla, noah } }: Given)
 export async function addRequired(given: Given) {
   const { db, hasPolicy, people, refunds } = given;
 
-  const forklifts = await db.teamsTraining.create({
-    data: {
-      answererId: people.elena.id,
-      cardId: "us-forklifts",
-      isOpen: true,
-      state: "ready",
-      title: "Forklifts",
-    },
-  });
+  const forklifts = foundRow(
+    await db
+      .insert(tables.teamsTrainings)
+      .values({
+        answererId: people.elena.id,
+        cardId: "us-forklifts",
+        isOpen: true,
+        state: "ready",
+        title: "Forklifts",
+      })
+      .returning(),
+  );
 
   if (hasPolicy) {
-    await db.teamsText.create({
-      data: { hash: "how-we-refund", kind: "policy", language: "en", words: "Ask Elena first." },
-    });
+    await db
+      .insert(tables.teamsTexts)
+      .values({ hash: "how-we-refund", kind: "policy", language: "en", words: "Ask Elena first." });
 
-    await db.teamsTraining.updateMany({
-      data: { policyHash: "how-we-refund" },
-      where: { id: refunds.trainingId },
-    });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ policyHash: "how-we-refund" })
+      .where(eq(tables.teamsTrainings.id, refunds.trainingId));
   }
 
-  const questions = await db.teamsNote.createManyAndReturn({
-    data: Object.values(people).map(({ id }) => ({
-      fromId: people.carla.id,
-      kind: "question" as const,
-      showsName: false,
-      toId: id,
-      trainingId: refunds.trainingId,
-      words: "What if it broke on the way?",
-    })),
-  });
+  const questions = await db
+    .insert(tables.teamsNotes)
+    .values(
+      Object.values(people).map(({ id }) => ({
+        fromId: people.carla.id,
+        kind: "question",
+        showsName: false,
+        toId: id,
+        trainingId: refunds.trainingId,
+        words: "What if it broke on the way?",
+      })),
+    )
+    .returning();
 
   return {
     ...(await addProofs(given)),

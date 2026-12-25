@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { addReadySituation } from "../../practice/situations";
@@ -17,17 +18,20 @@ async function openAlone() {
     userFixture(),
   ]);
 
-  const { id: personId } = await db.teamsPerson.create({
-    data: {
-      approvedAt: new Date(),
-      email: "ana@ipe.example",
-      name: "Ana Souza",
-      role: "owns",
-      userId,
-    },
-  });
+  const { id: personId } = foundRow(
+    await db
+      .insert(tables.teamsPeople)
+      .values({
+        approvedAt: new Date(),
+        email: "ana@ipe.example",
+        name: "Ana Souza",
+        role: "owns",
+        userId,
+      })
+      .returning(),
+  );
 
-  await db.teamsStay.create({ data: { fromDay: new Date("2026-03-02"), personId } });
+  await db.insert(tables.teamsStays).values({ fromDay: new Date("2026-03-02"), personId });
   const asOwner = <T>(run: () => Promise<T>) => signedInAs(userId, run);
 
   const added = await asOwner(() =>
@@ -43,7 +47,7 @@ async function openAlone() {
     asOwner,
     company,
     db,
-    listGiven: () => db.teamsAssignment.findMany({ include: { targets: true } }),
+    listGiven: () => db.query.teamsAssignments.findMany({ with: { targets: true } }),
     send: () =>
       asOwner(() =>
         changeTeams(sendToChat, { company, input: { maxPeople: 7, teamName: "Team", what } }),
@@ -62,7 +66,7 @@ describe("sending something to a group chat", () => {
     });
 
     const answers = await Promise.all([send(), send(), send()]);
-    const groups = await db.teamsGroup.findMany();
+    const groups = await db.query.teamsGroups.findMany();
 
     expect(answers).toMatchObject([{ status: "ready" }, { status: "ready" }, { status: "ready" }]);
     expect(groups.map(({ name }) => name)).toStrictEqual(["Team"]);
@@ -74,7 +78,9 @@ describe("sending something to a group chat", () => {
 
   it("still gives whoever joins what the team was given before for its people alone", async () => {
     const { asOwner, company, db, listGiven, send, what } = await openAlone();
-    const { id: groupId } = await db.teamsGroup.create({ data: { name: "Shop" } });
+    const { id: groupId } = foundRow(
+      await db.insert(tables.teamsGroups).values({ name: "Shop" }).returning(),
+    );
 
     await asOwner(() =>
       changeTeams(give, {
@@ -101,9 +107,12 @@ describe("sending something to a group chat", () => {
     await writeOurTrainings(YORK);
     const { asOwner, company, db, listGiven } = await openAlone();
 
-    const { id: trainingId } = await db.teamsTraining.create({
-      data: { cardId: YORK, state: "ready", title: "Harassment at work" },
-    });
+    const { id: trainingId } = foundRow(
+      await db
+        .insert(tables.teamsTrainings)
+        .values({ cardId: YORK, state: "ready", title: "Harassment at work" })
+        .returning(),
+    );
 
     const what = { kind: "training" as const, trainingId };
 

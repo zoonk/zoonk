@@ -8,7 +8,9 @@ export async function findToChange(
   db: PeopleDb,
   { actor, personId }: { actor: Pick<TeamsActor, "role">; personId: string },
 ) {
-  const person = await db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } });
+  const person = await db.query.teamsPeople.findFirst({
+    where: { id: personId, leftOn: { isNull: true } },
+  });
 
   if (!person) {
     return notThere();

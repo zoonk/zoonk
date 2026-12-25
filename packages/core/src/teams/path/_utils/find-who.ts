@@ -44,12 +44,13 @@ export async function findPlaces(
   const personIds = [...new Set(placed.map(({ work }) => work.personId))];
 
   const [people, checkers, leads] = await Promise.all([
-    db.teamsPerson.findMany({
-      select: { buddy: { select: { id: true, leftOn: true, name: true } }, id: true },
-      where: { id: { in: personIds } },
+    db.query.teamsPeople.findMany({
+      columns: { id: true },
+      with: { buddy: { columns: { id: true, leftOn: true, name: true } } },
+      where: { id: { in: [...personIds] } },
     }),
-    db.teamsPerson.findMany({
-      select: { id: true, name: true },
+    db.query.teamsPeople.findMany({
+      columns: { id: true, name: true },
       where: { id: { in: placed.flatMap(({ work }) => work.assignment.checkerId ?? []) } },
     }),
     findLeadsOf(db, personIds),

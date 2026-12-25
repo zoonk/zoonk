@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -17,9 +17,9 @@ async function useLearner({ plus = false }: { plus?: boolean } = {}) {
   const user = await userFixture();
 
   if (plus) {
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
   }
 
   mockSession(user.id);
@@ -74,7 +74,9 @@ describe(claimUsage, () => {
       status: "limitReached",
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(20);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(20);
   });
 
   it("lets a learner restart a lesson they already started without counting it again", async () => {
@@ -85,7 +87,10 @@ describe(claimUsage, () => {
     await usageRecordsFixture({ count: 19, createdAt: NOW, userId: user.id });
 
     await expect(startLesson({ lessonId })).resolves.toStrictEqual({ status: "allowed" });
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(20);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(20);
   });
 
   it("replays the same start concurrently and waits thirty days instead of resetting on the first", async () => {
@@ -95,7 +100,10 @@ describe(claimUsage, () => {
     const decisions = await Promise.all(Array.from({ length: 5 }, () => startLesson({ lessonId })));
 
     expect(decisions.every((decision) => decision.status === "allowed")).toBe(true);
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(20);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(20);
 
     vi.setSystemTime(new Date("2026-09-30T23:59:59Z"));
 
@@ -147,9 +155,9 @@ describe(claimUsage, () => {
     ).resolves.toStrictEqual({ status: "allowed" });
 
     await expect(
-      prisma.usageRecord.findUniqueOrThrow({
-        where: { userUsageTarget: { kind: "conversation", targetId, userId: user.id } },
-      }),
+      db.query.usageRecords
+        .findFirst({ where: { kind: "conversation", targetId, userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ costMicros: getLiveCallReservationMicros(120), seconds: 120 });
   });
 
@@ -294,9 +302,9 @@ describe(claimUsage, () => {
       goalFixture({ userId: free.id }),
       goalFixture({ userId: free.id }),
       goalFixture({ userId: free.id }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: plus.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: plus.id, status: "active" }),
       usageRecordsFixture({ count: 10, createdAt: NOW, kind: "goal", userId: plus.id }),
     ]);
 

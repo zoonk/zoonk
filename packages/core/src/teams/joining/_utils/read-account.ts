@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { io } from "next/cache";
 import { isSharedDomain } from "../../../brands/pages/company-email";
 import { getSession } from "../../../users/get-session";
@@ -19,8 +19,9 @@ export async function readAccount(): Promise<Account | null> {
 
   const live =
     session &&
-    (await prisma.session.findUnique({
-      select: { expiresAt: true, impersonatedBy: true, user: true, userId: true },
+    (await db.query.sessions.findFirst({
+      columns: { expiresAt: true, impersonatedBy: true, userId: true },
+      with: { user: true },
       where: { id: session.session.id },
     }));
 

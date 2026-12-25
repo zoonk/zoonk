@@ -1,5 +1,12 @@
 import "server-only";
-import { type LiveCallConnection, type LiveCallEndReason, prisma } from "@zoonk/db";
+import {
+  type LiveCallConnection,
+  type LiveCallEndReason,
+  db,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { saveCallInWrite } from "../ai-calls/save-call";
@@ -70,12 +77,12 @@ async function settle({
 }: OpenCall & { closing: LiveCallClosing | null; reason: LiveCallEndReason }): Promise<
   "moved" | "settled"
 > {
-  return prisma.$transaction(async (transaction) => {
+  return db.transaction(async (transaction) => {
     await lockUsageForViewer({ transaction, userId: connection.userId ?? connection.id });
 
-    const current = await transaction.liveCallConnection.findUniqueOrThrow({
-      where: { id: connection.id },
-    });
+    const current = foundRow(
+      await transaction.query.liveCallConnections.findFirst({ where: { id: connection.id } }),
+    );
 
     if (
       current.providerSessionId !== connection.providerSessionId ||
@@ -174,7 +181,7 @@ export async function endLiveCall({
   cutsOff?: boolean;
   reason: LiveCallEndReason;
 }): Promise<EndLiveCallResult> {
-  const connection = await prisma.liveCallConnection.findUnique({ where: { id: connectionId } });
+  const connection = await db.query.liveCallConnections.findFirst({ where: { id: connectionId } });
 
   if (!connection) {
     return { status: "notFound" };
@@ -198,10 +205,10 @@ export async function endLiveCall({
   const closing = unanswered ? null : await closeSession(call);
 
   if (closing === "held") {
-    await prisma.liveCallConnection.updateMany({
-      data: { lastActiveAt: new Date() },
-      where: { id: connection.id, state: "live" },
-    });
+    await db
+      .update(tables.liveCallConnections)
+      .set({ lastActiveAt: new Date() })
+      .where(matching.liveCallConnections({ id: connection.id, state: "live" }));
 
     return { status: "held" };
   }

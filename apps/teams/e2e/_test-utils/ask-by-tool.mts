@@ -1,6 +1,7 @@
+import { db } from "@zoonk/db";
 import { findTeamsEditor } from "../../../../packages/core/src/teams/access/teams-editor";
 import { askForTeam } from "../../../../packages/core/src/teams/ai/request-tools";
-import { prisma } from "../../../../packages/db/src/index";
+import { db } from "../../../../packages/db/src/index";
 
 const [organizationId = "", userId = "", input = "{}"] = process.argv.slice(2);
 
@@ -20,4 +21,4 @@ if (answer.status !== "ok") {
 }
 
 process.stdout.write(`\n${JSON.stringify(answer.data)}\n`);
-await prisma.$disconnect();
+await db.$disconnect();

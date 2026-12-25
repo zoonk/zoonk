@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, matching, tables, type TransactionClient } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -41,11 +41,14 @@ export async function readMyMonthToday(
   client: TransactionClient,
   { organizationId, personId, today }: { organizationId: string; personId: string; today: Date },
 ): Promise<MonthToday> {
-  const db = systemDb(client, organizationId);
+  const database = systemDb(client, organizationId);
 
   const [month, arrivedToday] = await Promise.all([
-    readMonth(db, { personId, today }),
-    db.teamsStay.count({ where: { fromDay: today, personId, toDay: null } }),
+    readMonth(database, { personId, today }),
+    database.$count(
+      tables.teamsStays,
+      matching.teamsStays({ fromDay: { eq: today }, personId, toDay: { isNull: true } }),
+    ),
   ]);
 
   const all = month?.items ?? [];
@@ -75,9 +78,9 @@ export const seeMyMonth = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyMonth",
   output: z.object({ items: z.array(monthItemSchema), today: z.date() }),
-  run: async ({ actor: { organizationId, personId }, db, now }) => {
-    const today = getDateInTimeZone({ date: now, timeZone: await readTimeZone(db) });
-    const month = await readMonth(systemDb(prisma, organizationId), { personId, today });
+  run: async ({ actor: { organizationId, personId }, db: database, now }) => {
+    const today = getDateInTimeZone({ date: now, timeZone: await readTimeZone(database) });
+    const month = await readMonth(systemDb(db, organizationId), { personId, today });
 
     const items = month?.items.filter(({ day, who }) => day > 0 || who === null) ?? [];
     return { items, today };

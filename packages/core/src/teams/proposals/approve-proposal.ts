@@ -1,7 +1,7 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { type CompanyRefusal } from "../../companies/company-caller";
@@ -45,7 +45,7 @@ async function findForApprover({
   company: string;
   proposalId: string;
 }): Promise<CompanyRefusal | (Found & { status: "found" })> {
-  const organizationId = await findCompanyId(prisma, company);
+  const organizationId = await findCompanyId(db, company);
 
   if (!organizationId || !isUuid(proposalId)) {
     return { status: "notFound" };
@@ -57,7 +57,7 @@ async function findForApprover({
     return actor;
   }
 
-  const proposal = await findProposal(prisma, { id: proposalId, organizationId });
+  const proposal = await findProposal(db, { id: proposalId, organizationId });
 
   if (!proposal) {
     return { status: "notFound" };
@@ -111,7 +111,7 @@ async function apply({ actor, proposal }: Found): Promise<Decided> {
     }
   }
 
-  await systemDb(prisma, organizationId).teamsProposal.updateMany({
+  await systemDb(db, organizationId).teamsProposal.updateMany({
     data: { state: "applied" },
     where: { id, state: "approved" },
   });
@@ -127,7 +127,7 @@ async function saveYes({ actor, proposal }: Found, digest: string): Promise<bool
   const { fixes, id, organizationId } = proposal;
   const waiting = fixes.filter(({ status }) => status === "proposed").map((fix) => fix.id);
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await shareCompany(tx, organizationId);
     const still = await findTeamsActor(tx, actor);
 
@@ -144,12 +144,14 @@ async function saveYes({ actor, proposal }: Found, digest: string): Promise<bool
       return false;
     }
 
-    const approved = await tx.contentFix.updateMany({
-      data: { deciderId: actor.userId, status: "approved" },
-      where: { id: { in: waiting }, organizationId, status: "proposed" },
-    });
+    const approved = await tx
+      .update(tables.contentFixes)
+      .set({ deciderId: actor.userId, status: "approved" })
+      .where(
+        matching.contentFixes({ id: { in: [...waiting] }, organizationId, status: "proposed" }),
+      );
 
-    if (approved.count !== waiting.length) {
+    if ((approved.rowCount ?? 0) !== waiting.length) {
       throw new Error("Something in this proposal was decided while somebody approved it.");
     }
 

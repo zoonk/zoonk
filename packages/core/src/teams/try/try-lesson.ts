@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonWhereInput, prisma } from "@zoonk/db";
+import { db, type Filter, matching, tables } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isUuid } from "@zoonk/utils/uuid";
 import {
@@ -19,7 +19,7 @@ async function listOurCourseIds(): Promise<string[]> {
   const organizationId = await findVisitorPlace();
 
   const editions = organizationId
-    ? await systemDb(prisma, organizationId).teamsEdition.findMany({
+    ? await systemDb(db, organizationId).teamsEdition.findMany({
         select: { courseId: true },
         where: { readyAt: { not: null }, training: { cardId: { not: null }, state: "ready" } },
       })
@@ -32,14 +32,14 @@ async function listOurCourseIds(): Promise<string[]> {
  * A law's course as we wrote it, and zoonk.com's public library. Never a company's or a person's. A lesson's
  * id is a claim, so this is asked for the page and for each answer.
  */
-async function whereOpen(): Promise<LessonWhereInput> {
+async function whereOpen(): Promise<Filter<"lessons">> {
   return {
     OR: [
       { homeChapter: { homeCourseId: { in: await listOurCourseIds() } } },
       { organization: { slug: AI_ORG_SLUG }, visibility: "public" },
     ],
     contentStatus: "completed",
-    ownerId: null,
+    ownerId: { isNull: true },
   };
 }
 
@@ -50,7 +50,8 @@ export async function openTriedLesson(lessonId: string): Promise<LessonPreview |
   }
 
   const id = lessonId.toLowerCase();
-  const isOpen = (await prisma.lesson.count({ where: { AND: [{ id }, await whereOpen()] } })) > 0;
+  const isOpen =
+    (await db.$count(tables.lessons, matching.lessons({ AND: [{ id }, await whereOpen()] }))) > 0;
   const loaded = isOpen ? await getLoadedPlayableLesson(id) : null;
 
   return loaded && toLessonPreview({ loaded, reader: READER });

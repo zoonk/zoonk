@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
+import { asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -43,15 +43,15 @@ const lineSchema = z.object({
 const listSchema = z.object({ kind: z.literal("list"), lines: z.array(lineSchema) });
 
 async function findList(db: PeopleDb, listId: string) {
-  const list = await db.teamsImport.findFirst({ where: { id: listId, kind: "proofs" } });
+  const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "proofs" } });
   const read = listSchema.safeParse(list?.rows);
   return list && read.success ? { lines: read.data.lines, list } : null;
 }
 
 async function readPlaces(db: PeopleDb): Promise<PastPlace[]> {
-  const trainings = await db.teamsTraining.findMany({
-    orderBy: [{ title: "asc" }, { id: "asc" }],
-    where: { state: { not: "retired" } },
+  const trainings = await db.query.teamsTrainings.findMany({
+    orderBy: (row) => [asc(row.title), asc(row.id)],
+    where: { state: { ne: "retired" } },
   });
 
   return trainings.map(({ cardId, id, title }) => ({
@@ -61,9 +61,9 @@ async function readPlaces(db: PeopleDb): Promise<PastPlace[]> {
 }
 
 async function readPeople(db: PeopleDb) {
-  return db.teamsPerson.findMany({
-    select: { email: true, id: true, name: true, number: true },
-    where: { approvedAt: { not: null }, leftOn: null },
+  return db.query.teamsPeople.findMany({
+    columns: { email: true, id: true, name: true, number: true },
+    where: { approvedAt: { isNotNull: true }, leftOn: { isNull: true } },
   });
 }
 
@@ -74,9 +74,9 @@ const startPastTraining = defineTeamsChange({
   output: startedListOutput,
   reach: "people",
   run: async ({ db, now }, { fileName, rows }) => {
-    const { country, timeZone } = await db.teamsCompany.findFirstOrThrow({
-      select: { country: true, timeZone: true },
-    });
+    const { country, timeZone } = foundRow(
+      await db.query.teamsCompanies.findFirst({ columns: { country: true, timeZone: true } }),
+    );
 
     const today = toIsoDay(getCompanyDay({ timeZone }, now));
     const lines = readPast(rows, { country, today });
@@ -224,10 +224,13 @@ export const addPastTraining = defineTeamsChange({
     }
 
     // Claimed first, so two presses at once add it once.
-    const { count } = await db.teamsImport.updateMany({
-      data: { appliedAt: now },
-      where: { appliedAt: null, id: listId },
-    });
+    const count =
+      (
+        await db
+          .update(tables.teamsImports)
+          .set({ appliedAt: now })
+          .where(matching.teamsImports({ appliedAt: { isNull: true }, id: listId }))
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return refuse("alreadyAdded");
@@ -288,18 +291,18 @@ export const undoPastTraining = defineTeamsChange({
     const { organizationId } = actor;
     const system = systemDb(tx, organizationId);
 
-    const proofs = await db.teamsProof.findMany({
-      select: { personId: true, trainingId: true },
+    const proofs = await db.query.teamsProofs.findMany({
+      columns: { personId: true, trainingId: true },
       where: { importId: listId },
     });
 
     const personIds = proofs.map(({ personId }) => personId);
     const { count } = await system.teamsProof.deleteMany({ where: { importId: listId } });
 
-    await db.teamsImport.updateMany({
-      data: { rows: DbNull, undoneAt: now },
-      where: { id: listId },
-    });
+    await db
+      .update(tables.teamsImports)
+      .set({ rows: null, undoneAt: now })
+      .where(eq(tables.teamsImports.id, listId));
 
     await lockPeople(tx, { organizationId, personIds });
 

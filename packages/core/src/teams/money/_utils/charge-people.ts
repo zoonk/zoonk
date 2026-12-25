@@ -1,5 +1,11 @@
 import "server-only";
-import { type BrandPeriod, type Subscription, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandPeriod,
+  foundRow,
+  type Subscription,
+  tables,
+  type TransactionClient,
+} from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { toMicros } from "../../../brands/billing/_utils/bill-amounts";
 import { countPersonDays, toPeopleCents } from "./people-days";
@@ -9,11 +15,8 @@ import { TEAMS_PLAN } from "./teams-plan";
 type Plan = Pick<Subscription, "canceledAt" | "endedAt" | "periodEnd" | "provider">;
 
 export const PLAN_END = {
-  canceledAt: true,
-  endedAt: true,
-  periodEnd: true,
-  provider: true,
-} as const satisfies Record<keyof Plan, true>;
+  columns: { canceledAt: true, endedAt: true, periodEnd: true, provider: true },
+} as const;
 
 function getEnd({ canceledAt, endedAt, periodEnd, provider }: Plan): Date | undefined {
   if (provider === "stripe") {
@@ -50,19 +53,18 @@ export function toMonthPeople({
 
 /** A card's plan stops the moment a contract starts, whose first day is that one: it's on the contract alone. */
 async function readPlan(tx: TransactionClient, period: BrandPeriod): Promise<Plan> {
-  const plan = await tx.subscription.findUniqueOrThrow({
-    select: PLAN_END,
-    where: { id: period.subscriptionId },
-  });
+  const plan = foundRow(
+    await tx.query.subscriptions.findFirst({ ...PLAN_END, where: { id: period.subscriptionId } }),
+  );
 
   const { endedAt, provider } = plan;
 
   const contract =
     provider === "stripe" && endedAt
-      ? await tx.subscription.findFirst({
-          select: { periodStart: true },
+      ? await tx.query.subscriptions.findFirst({
+          columns: { periodStart: true },
           where: {
-            OR: [{ periodEnd: null }, { periodEnd: { gt: endedAt } }],
+            OR: [{ periodEnd: { isNull: true } }, { periodEnd: { gt: endedAt } }],
             periodStart: { gt: period.startsAt, lte: endedAt },
             plan: TEAMS_PLAN.name,
             provider: "zoonk",
@@ -92,8 +94,9 @@ export async function chargePeople(tx: TransactionClient, period: BrandPeriod): 
   const { cents } = await countMonthPeople(tx, { period });
 
   if (cents > 0) {
-    await tx.brandCharge.createMany({
-      data: [
+    await tx
+      .insert(tables.brandCharges)
+      .values([
         {
           amountMicros: toMicros(cents),
           kind: "people",
@@ -102,8 +105,7 @@ export async function chargePeople(tx: TransactionClient, period: BrandPeriod): 
           periodId: period.id,
           sourceKey: period.id,
         },
-      ],
-      skipDuplicates: true,
-    });
+      ])
+      .onConflictDoNothing();
   }
 }

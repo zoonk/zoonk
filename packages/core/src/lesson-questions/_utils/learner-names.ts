@@ -1,16 +1,12 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 /** Names are read only to exclude them from outgoing web searches. */
 export async function loadLearnerNames(userId: string): Promise<string[]> {
-  const user = await prisma.user.findUnique({
-    select: {
-      email: true,
-      learningProfile: { select: { buddyName: true } },
-      name: true,
-      username: true,
-    },
+  const user = await db.query.users.findFirst({
+    columns: { email: true, name: true, username: true },
     where: { id: userId },
+    with: { learningProfile: { columns: { buddyName: true } } },
   });
 
   if (!user) {

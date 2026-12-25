@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 // oxlint-disable-next-line eslint/no-restricted-imports -- Spying on `io` takes the whole module; `refresh` isn't used.
 import * as nextCache from "next/cache";
@@ -32,9 +32,12 @@ describe(getActiveSubscription, () => {
   it("returns the current learner's active subscription", async () => {
     const user = await authenticateFixtureUser();
 
-    const subscription = await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+        .returning(),
+    );
 
     await expect(getActiveSubscription()).resolves.toMatchObject({
       id: subscription.id,
@@ -49,12 +52,12 @@ describe(getActiveSubscription, () => {
     const user = await authenticateFixtureUser();
 
     await Promise.all([
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "canceled" },
-      }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "trialing" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "canceled" }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "trialing" }),
     ]);
 
     await expect(getActiveSubscription()).resolves.toMatchObject({
@@ -68,8 +71,9 @@ describe(getActiveSubscription, () => {
   it("does not grant access after an Apple entitlement period expires", async () => {
     const user = await authenticateFixtureUser();
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: new Date(Date.now() - 60_000),
         plan: "plus",
         provider: "apple",
@@ -77,8 +81,7 @@ describe(getActiveSubscription, () => {
         referenceId: user.id,
         status: "active",
         userId: user.id,
-      },
-    });
+      });
 
     await expect(getActiveSubscription()).resolves.toBeNull();
     await expect(hasPlus()).resolves.toBe(false);
@@ -88,8 +91,9 @@ describe(getActiveSubscription, () => {
     const user = await authenticateFixtureUser();
     const beforeRequest = new Date("2026-10-13T12:00:00Z");
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: new Date("2026-10-13T12:01:00Z"),
         plan: "plus",
         provider: "apple",
@@ -97,8 +101,7 @@ describe(getActiveSubscription, () => {
         referenceId: user.id,
         status: "active",
         userId: user.id,
-      },
-    });
+      });
 
     const entered = Promise.withResolvers<null>();
     const request = Promise.withResolvers<null>();
@@ -130,9 +133,9 @@ describe(getActiveSubscription, () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: otherUser.id, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: otherUser.id, status: "active" });
 
     await expect(getActiveSubscription()).resolves.toBeNull();
     await expect(hasPlus()).resolves.toBe(false);
@@ -141,7 +144,7 @@ describe(getActiveSubscription, () => {
   it("propagates subscription lookup failures", async () => {
     await authenticateFixtureUser();
 
-    vi.spyOn(prisma.subscription, "findFirst").mockRejectedValueOnce(
+    vi.spyOn(db.query.subscriptions, "findFirst").mockRejectedValueOnce(
       new Error("Subscription lookup failed"),
     );
 

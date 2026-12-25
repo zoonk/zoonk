@@ -60,7 +60,10 @@ export async function findWhatsLeft(
 
   const [course, openPoints] = [
     edition ? await findTeachableCourse(tx, { ...edition, organizationId }) : null,
-    await db.teamsPoint.findMany({ select: { key: true }, where: { state: "open", trainingId } }),
+    await db.query.teamsPoints.findMany({
+      columns: { key: true },
+      where: { state: "open", trainingId },
+    }),
   ];
 
   const brief = readBrief(training.brief);

@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { foundRow, tables, type TransactionClient } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
@@ -26,10 +26,11 @@ async function makeEmptyCourse(
   }: { from: string; id: string; language: string; organizationId: string },
 ): Promise<void> {
   await lockCourseHome({ homeId: organizationId, transaction: tx });
-  const { title } = await tx.course.findUniqueOrThrow({ where: { id: from } });
+  const { title } = foundRow(await tx.query.courses.findFirst({ where: { id: from } }));
 
-  await tx.course.create({
-    data: {
+  await tx
+    .insert(tables.courses)
+    .values({
       id,
       isPublished: false,
       language,
@@ -39,8 +40,7 @@ async function makeEmptyCourse(
       slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
       title,
       visibility: "private",
-    },
-  });
+    });
 }
 
 /**

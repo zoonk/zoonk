@@ -1,15 +1,15 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { sql, type TransactionClient } from "@zoonk/db";
 
 /** Held while somebody's list is worked out, so two writes that give at once don't both add to it. */
 export async function lockPeople(
   tx: TransactionClient,
   { organizationId, personIds }: { organizationId: string; personIds: readonly string[] },
 ): Promise<void> {
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT 1 FROM teams_people
-    WHERE organization_id = ${organizationId}::uuid AND id = ANY(${[...personIds]}::uuid[])
-    ORDER BY id FOR NO KEY UPDATE`;
+    WHERE organization_id = ${organizationId}::uuid AND id = ANY(${sql.param([...personIds])}::uuid[])
+    ORDER BY id FOR NO KEY UPDATE`);
 }
 
 /**
@@ -20,9 +20,11 @@ export async function lockWork(
   tx: TransactionClient,
   { organizationId, workId }: { organizationId: string; workId: string },
 ): Promise<boolean> {
-  const rows = await tx.$queryRaw<unknown[]>`
+  const rows = (
+    await tx.execute<unknown>(sql`
     SELECT 1 FROM teams_works
-    WHERE organization_id = ${organizationId}::uuid AND id = ${workId}::uuid FOR NO KEY UPDATE`;
+    WHERE organization_id = ${organizationId}::uuid AND id = ${workId}::uuid FOR NO KEY UPDATE`)
+  ).rows;
 
   return rows.length > 0;
 }
@@ -32,7 +34,7 @@ export async function lockProof(
   tx: TransactionClient,
   { organizationId, proofId }: { organizationId: string; proofId: string },
 ): Promise<void> {
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT 1 FROM teams_proofs
-    WHERE organization_id = ${organizationId}::uuid AND id = ${proofId}::uuid FOR NO KEY UPDATE`;
+    WHERE organization_id = ${organizationId}::uuid AND id = ${proofId}::uuid FOR NO KEY UPDATE`);
 }

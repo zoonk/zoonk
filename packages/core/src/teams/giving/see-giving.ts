@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, type Filter, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -16,13 +16,23 @@ export const seeGiving = defineTeamsRead({
     to: z.array(z.string()),
   }),
   reach: "people",
-  run: async ({ actor, db }, { assignmentId }) => {
-    const { forEveryone, to } = await readGiving({ actor, db, tx: prisma }, assignmentId);
-    const open = { assignmentId, doneOn: null, person: { leftOn: null } };
+  run: async ({ actor, db: client }, { assignmentId }) => {
+    const { forEveryone, to } = await readGiving({ actor, db: client, tx: db }, assignmentId);
+    const open = {
+      assignmentId,
+      doneOn: { isNull: true },
+      person: { leftOn: { isNull: true } },
+    } satisfies Filter<"teamsWorks">;
 
     const [started, notYet] = await Promise.all([
-      db.teamsWork.count({ where: { ...open, startedOn: { not: null } } }),
-      db.teamsWork.count({ where: { ...open, startedOn: null } }),
+      client.$count(
+        tables.teamsWorks,
+        matching.teamsWorks({ ...open, startedOn: { isNotNull: true } }),
+      ),
+      client.$count(
+        tables.teamsWorks,
+        matching.teamsWorks({ ...open, startedOn: { isNull: true } }),
+      ),
     ]);
 
     return { forEveryone, notYet, started, to: nameSome(to) };

@@ -1,7 +1,7 @@
 import "server-only";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { insertChapters } from "../../content-fixes/handlers/company-outline-rows";
 import {
@@ -58,7 +58,7 @@ export async function nameLanguage({
   course,
   ...run
 }: Run & { course: PointCourse }): Promise<void> {
-  const pair = await findLanguagePair(prisma, course);
+  const pair = await findLanguagePair(db, course);
 
   if (!pair || !needsNaming(pair)) {
     return;
@@ -69,9 +69,9 @@ export async function nameLanguage({
   const taught = listTaught(first);
 
   const [{ description }, lessons] = await Promise.all([
-    prisma.course.findUniqueOrThrow({ where: { id: first.id } }),
-    prisma.lesson.findMany({
-      select: { canDo: true, description: true, id: true, title: true },
+    db.query.courses.findFirst({ where: { id: first.id } }).then(foundRow),
+    db.query.lessons.findMany({
+      columns: { canDo: true, description: true, id: true, title: true },
       where: { id: { in: taught.map(({ id }) => id) } },
     }),
   ]);
@@ -91,8 +91,8 @@ export async function nameLanguage({
     title: first.title,
   });
 
-  await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT 1 FROM courses WHERE id = ${courseId}::uuid FOR NO KEY UPDATE`;
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT 1 FROM courses WHERE id = ${courseId}::uuid FOR NO KEY UPDATE`);
     const now = await findTeachableCourse(tx, { courseId, organizationId });
 
     if (!now || !needsNaming({ first, other: now })) {
@@ -100,7 +100,7 @@ export async function nameLanguage({
     }
 
     await dropCourseTest(tx, course);
-    await tx.courseChapter.deleteMany({ where: { courseId } });
+    await tx.delete(tables.courseChapters).where(eq(tables.courseChapters.courseId, courseId));
 
     await systemDb(tx, organizationId).teamsEdition.updateMany({
       data: { readyAt: null },
@@ -131,15 +131,18 @@ export async function nameLanguage({
       },
     });
 
-    await tx.course.update({
-      data: {
-        description: data.description,
-        normalizedTitle: normalizeString(data.title),
-        outlineStatus: "completed",
-        title: data.title,
-      },
-      where: { id: courseId },
-    });
+    foundRow(
+      await tx
+        .update(tables.courses)
+        .set({
+          description: data.description,
+          normalizedTitle: normalizeString(data.title),
+          outlineStatus: "completed",
+          title: data.title,
+        })
+        .where(eq(tables.courses.id, courseId))
+        .returning({ id: tables.courses.id }),
+    );
   });
 }
 
@@ -148,7 +151,7 @@ export async function nameLanguage({
  * room for its new version.
  */
 export async function openStaleLessons(course: PointCourse): Promise<string[]> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockTraining(tx, course);
     const pair = await findLanguagePair(tx, course);
 
@@ -182,14 +185,14 @@ async function listRulesToFind(
 ) {
   const { first, organizationId } = pair;
 
-  const waiting = await listWaitingLessons(prisma, {
+  const waiting = await listWaitingLessons(db, {
     lessonIds: listTaught(first).map(({ id }) => id),
     organizationId,
   });
 
   const unapproved = new Set(waiting.map(({ lessonId }) => lessonId));
 
-  return systemDb(prisma, organizationId).teamsPoint.findMany({
+  return systemDb(db, organizationId).teamsPoint.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { key: true, lessonId: true, words: true },
     where: {
@@ -209,8 +212,8 @@ export async function findUntold({
   ...run
 }: Run & { course: PointCourse }): Promise<Record<string, string[]>> {
   const { organizationId, trainingId } = course;
-  const pair = await findLanguagePair(prisma, course);
-  const lessons = pair && !needsNaming(pair) ? await listSaidLessons(prisma, pair) : [];
+  const pair = await findLanguagePair(db, course);
+  const lessons = pair && !needsNaming(pair) ? await listSaidLessons(db, pair) : [];
 
   if (!pair || lessons.length === 0 || !isWhole(pair, lessons)) {
     return {};
@@ -227,7 +230,7 @@ export async function findUntold({
     analytics: toRun(run, organizationId),
     language: pair.first.language,
     // A question about a rule doesn't teach it.
-    lessons: await readNewestLessonTexts(prisma, {
+    lessons: await readNewestLessonTexts(db, {
       lessonIds: lessons.map(({ id }) => id),
       organizationId,
     }),
@@ -272,7 +275,7 @@ export async function finishLanguage({
 }): Promise<void> {
   const { courseId, organizationId, trainingId } = course;
 
-  const isReady = await prisma.$transaction(async (tx) => {
+  const isReady = await db.transaction(async (tx) => {
     const training = await lockTraining(tx, course);
     const edition = training?.editions.find((one) => one.courseId === courseId);
 

@@ -1,13 +1,13 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { asc, type TransactionClient } from "@zoonk/db";
 
 export async function findNextChapterId(
-  db: Pick<TransactionClient, "courseChapter">,
+  db: TransactionClient,
   { chapterId, courseId }: { chapterId: string; courseId: string },
 ): Promise<string | null> {
-  const placed = await db.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: { chapterId: true },
+  const placed = await db.query.courseChapters.findMany({
+    columns: { chapterId: true },
+    orderBy: (row) => [asc(row.level), asc(row.position)],
     where: { courseId },
   });
 

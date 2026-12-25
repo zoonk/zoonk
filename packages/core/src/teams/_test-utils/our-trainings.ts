@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { findRequirement } from "../../requirements/requirements";
 import { systemDb } from "../access/system-db";
 import { keepOurTrainings } from "../required/keep-our-trainings";
@@ -8,27 +8,31 @@ export async function writeOurTrainings(...cardIds: readonly string[]): Promise<
   const cards = cardIds.map((id) => findRequirement(id)).filter((card) => card !== null);
   await keepOurTrainings({ cards });
 
-  const { id } = await prisma.organization.findUniqueOrThrow({ where: { slug: ZOONK_TEAMS_SLUG } });
+  const { id } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } }),
+  );
 
-  const trainings = await systemDb(prisma, id).teamsTraining.findMany({
+  const trainings = await systemDb(db, id).teamsTraining.findMany({
     include: { editions: true },
     where: { cardId: { in: [...cardIds] } },
   });
 
   const courseIds = trainings.flatMap(({ editions }) => editions.map(({ courseId }) => courseId));
 
-  await prisma.lesson.updateMany({
-    data: { contentStatus: "completed" },
-    where: { homeChapter: { homeCourseId: { in: courseIds } } },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed" })
+    .where(matching.lessons({ homeChapter: { homeCourseId: { in: [...courseIds] } } }));
 
   await keepOurTrainings({ cards });
 }
 
 export async function moveOurVersion(cardId: string): Promise<void> {
-  const { id } = await prisma.organization.findUniqueOrThrow({ where: { slug: ZOONK_TEAMS_SLUG } });
+  const { id } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } }),
+  );
 
-  await systemDb(prisma, id).teamsTraining.updateMany({
+  await systemDb(db, id).teamsTraining.updateMany({
     data: { version: { increment: 1 } },
     where: { cardId },
   });

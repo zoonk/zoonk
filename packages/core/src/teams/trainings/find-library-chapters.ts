@@ -1,5 +1,5 @@
 import "server-only";
-import { getListedCourseWhere, prisma } from "@zoonk/db";
+import { asc, db, type Filter, getListedCourseWhere } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { toTerms } from "../../library/sources/material-pages";
@@ -21,10 +21,10 @@ const GIVEN = {
     ...getListedCourseWhere({ targetLanguage: null }),
     organization: { slug: AI_ORG_SLUG },
   },
-  lessons: { some: {} },
-  outlineStatus: "completed" as const,
-  visibility: "public" as const,
-};
+  lessons: true,
+  outlineStatus: "completed",
+  visibility: "public",
+} satisfies Filter<"chapters">;
 
 function whereGiven({ language, term }: { language: string; term: string }) {
   const contains = { contains: escapeLike(term), mode: "insensitive" as const };
@@ -42,22 +42,24 @@ function whereGiven({ language, term }: { language: string; term: string }) {
 }
 
 const CHAPTER_SELECT = {
-  homeCourse: { select: { id: true, title: true } },
-  id: true,
-  lessons: {
-    orderBy: { position: "asc" },
-    select: {
-      lesson: { select: { contentStatus: true, estimatedMinutes: true, id: true, title: true } },
+  columns: { id: true, title: true },
+  with: {
+    homeCourse: { columns: { id: true, title: true } },
+    lessons: {
+      columns: {},
+      with: {
+        lesson: { columns: { contentStatus: true, estimatedMinutes: true, id: true, title: true } },
+      },
+      orderBy: { position: "asc" },
     },
   },
-  title: true,
 } as const;
 
 function findMatches(where: ReturnType<typeof whereGiven>) {
-  return prisma.chapter.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: CHAPTER_SELECT,
-    take: MATCHES_PER_TERM,
+  return db.query.chapters.findMany({
+    ...CHAPTER_SELECT,
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    limit: MATCHES_PER_TERM,
     where,
   });
 }
@@ -95,9 +97,9 @@ export async function loadLibraryChapters({
   courseIds: readonly string[];
   language?: string;
 }): Promise<LibraryChapter[]> {
-  const starts = await prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: { chapterId: true, courseId: true },
+  const starts = await db.query.courseChapters.findMany({
+    columns: { chapterId: true, courseId: true },
+    orderBy: (row) => [asc(row.level), asc(row.position)],
     where: { chapter: { ...GIVEN, language }, courseId: { in: [...courseIds] } },
   });
 
@@ -110,9 +112,9 @@ export async function loadLibraryChapters({
     ),
   ];
 
-  const found = await prisma.chapter.findMany({
-    select: CHAPTER_SELECT,
-    where: { ...GIVEN, id: { in: ids }, language },
+  const found = await db.query.chapters.findMany({
+    ...CHAPTER_SELECT,
+    where: { ...GIVEN, id: { in: [...ids] }, language },
   });
 
   const byId = new Map(found.map((chapter) => [chapter.id, chapter]));

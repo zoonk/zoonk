@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { TeamsProposalState } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -75,7 +75,7 @@ export const getRequest = defineCapability({
   products,
   role: "member",
   run: async ({ organizationId, slug }, { requestId }) => {
-    const found = await findProposal(prisma, { id: requestId, organizationId });
+    const found = await findProposal(db, { id: requestId, organizationId });
 
     return found
       ? {
@@ -106,7 +106,7 @@ export const withdrawRequest = defineCapability({
   products,
   role: "member",
   run: async ({ organizationId, userId }, { requestId }) => {
-    const found = await findProposal(prisma, { id: requestId, organizationId });
+    const found = await findProposal(db, { id: requestId, organizationId });
 
     return found
       ? {

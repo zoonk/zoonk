@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -21,7 +22,9 @@ export const excusePerson = defineTeamsChange({
   output: z.object({ workId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db }, { until, why, workId }) => {
-    const work = await db.teamsWork.findFirst({ where: { doneOn: null, id: workId } });
+    const work = await db.query.teamsWorks.findFirst({
+      where: { doneOn: { isNull: true }, id: workId },
+    });
 
     if (!work) {
       return notThere();
@@ -30,10 +33,10 @@ export const excusePerson = defineTeamsChange({
     refuseThemselves(actor, [work.personId]);
     const excusedWhy = until && why ? why : null;
 
-    await db.teamsWork.updateMany({
-      data: { excusedUntil: until && new Date(until), excusedWhy },
-      where: { id: workId },
-    });
+    await db
+      .update(tables.teamsWorks)
+      .set({ excusedUntil: until && new Date(until), excusedWhy })
+      .where(eq(tables.teamsWorks.id, workId));
 
     return {
       aboutId: work.personId,

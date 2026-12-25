@@ -59,10 +59,16 @@ export function findOwnHold(
 ): Promise<BrandHold | null> {
   const { id, work } = toUsageHold({ kind, targetId });
 
-  return db.brandHold.findFirst({
-    orderBy: { id: "desc" },
-    where: { settledAt: null, userId, workKey: { startsWith: toWorkKey(work, `${id}:`) } },
-  });
+  return db.query.brandHolds
+    .findFirst({
+      orderBy: { id: "desc" },
+      where: {
+        settledAt: { isNull: true },
+        userId,
+        workKey: { like: `${toWorkKey(work, `${id}:`)}%` },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /** Whether this company pays for a lesson they started, so what goes on in it is its own to finish. */
@@ -75,9 +81,9 @@ export async function isPaidStart(
   }: { lessonId?: string | null; organizationId: string; userId: string },
 ): Promise<boolean> {
   const start = lessonId
-    ? await db.usageRecord.findUnique({
-        select: { sponsorOrganizationId: true },
-        where: { userUsageTarget: { kind: "lessonStart", targetId: lessonId, userId } },
+    ? await db.query.usageRecords.findFirst({
+        columns: { sponsorOrganizationId: true },
+        where: { kind: "lessonStart", targetId: lessonId, userId },
       })
     : null;
 

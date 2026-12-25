@@ -9,9 +9,9 @@ export async function readNewestRate(tx: TransactionClient, currency: string) {
     return null;
   }
 
-  const newest = await tx.exchangeRate.findFirst({
+  const newest = await tx.query.exchangeRates.findFirst({
+    columns: { rate: true },
     orderBy: { day: "desc" },
-    select: { rate: true },
     where: { currency },
   });
 
@@ -23,8 +23,8 @@ export async function readNewestRate(tx: TransactionClient, currency: string) {
 }
 
 async function readContractPrice(tx: TransactionClient, plan: LivePlan): Promise<number | null> {
-  const contract = await tx.organizationContract.findUnique({
-    select: { price: true, priceUnit: true },
+  const contract = await tx.query.organizationContracts.findFirst({
+    columns: { price: true, priceUnit: true },
     where: { subscriptionId: plan.id },
   });
 
@@ -45,9 +45,9 @@ export async function readPersonCents(
     return agreed;
   }
 
-  const last = await tx.brandPeriod.findFirst({
+  const last = await tx.query.brandPeriods.findFirst({
+    columns: { personCents: true },
     orderBy: { startsAt: "desc" },
-    select: { personCents: true },
     where: { subscriptionId: plan.id },
   });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type AnswerExplanation, type Step, prisma } from "@zoonk/db";
+import { type AnswerExplanation, type Step, asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyAuthor } from "../../../companies/get-company-editor";
@@ -58,10 +58,12 @@ export const screenPartsFields = {
 };
 
 export const SCREEN_PARTS_INCLUDE = {
-  answerExplanations: { orderBy: { id: "asc" } },
-  sharedTutorAnswers: { orderBy: { id: "asc" } },
-  source: { select: { id: true, title: true, url: true } },
-  tutorFigures: { orderBy: { id: "asc" }, where: { status: "ready" } },
+  with: {
+    answerExplanations: { orderBy: { id: "asc" } },
+    sharedTutorAnswers: { orderBy: { id: "asc" } },
+    source: { columns: { id: true, title: true, url: true } },
+    tutorFigures: { orderBy: { id: "asc" }, where: { status: "ready" } },
+  },
 } as const;
 
 type ScreenRow = Pick<Step, "marks" | "sourcePage"> & {
@@ -132,10 +134,11 @@ export const lessonPracticeFields = {
 };
 
 function findTopics(lessonId: string) {
-  return prisma.lessonSkill.findMany({
-    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-    select: { skill: { select: { description: true, id: true, name: true } } },
+  return db.query.lessonSkills.findMany({
+    columns: {},
+    orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
     where: { lessonId },
+    with: { skill: { columns: { description: true, id: true, name: true } } },
   });
 }
 
@@ -143,19 +146,19 @@ async function readQuestions(
   { organizationId, seesTeam }: CompanyAuthor,
   { page, skillIds }: { page: number; skillIds: string[] },
 ) {
-  const found = await prisma.item.findMany({
+  const found = await db.query.items.findMany({
     ...readPage(page),
-    include: {
-      _count: { select: { steps: { where: CURRENT_STEPS } } },
-      answerExplanations: { orderBy: { id: "asc" } },
-    },
     orderBy: { id: "asc" },
     where: {
       organizationId,
-      retiredAt: null,
-      skill: { ownerId: null },
-      skillId: { in: skillIds },
+      retiredAt: { isNull: true },
+      skill: { ownerId: { isNull: true } },
+      skillId: { in: [...skillIds] },
       ...(!seesTeam && { teamOnly: false }),
+    },
+    with: {
+      answerExplanations: { orderBy: { id: "asc" } },
+      steps: { columns: { id: true }, limit: 1, orderBy: { id: "asc" }, where: CURRENT_STEPS },
     },
   });
 
@@ -163,7 +166,7 @@ async function readQuestions(
 
   return {
     nextPage,
-    questions: rows.map(({ _count, answerExplanations, content, format, id }) => {
+    questions: rows.map(({ answerExplanations, content, format, id, steps }) => {
       const { hiddenExplanations, own } = splitExplanations(answerExplanations);
 
       return {
@@ -172,7 +175,7 @@ async function readQuestions(
         format,
         hiddenExplanations,
         id,
-        onScreen: _count.steps > 0,
+        onScreen: steps.length > 0,
       };
     }),
   };
@@ -208,12 +211,12 @@ export const listLessonQuestions = defineCapability({
   products: ["brands", "teams"],
   role: "member",
   run: async (actor, { lessonId, page }) => {
-    const lesson = await prisma.lesson.findFirst({
-      select: { id: true },
+    const lesson = await db.query.lessons.findFirst({
+      columns: { id: true },
       where: {
         id: lessonId,
         organizationId: actor.organizationId,
-        ownerId: null,
+        ownerId: { isNull: true },
         ...contentSeenBy(actor),
       },
     });

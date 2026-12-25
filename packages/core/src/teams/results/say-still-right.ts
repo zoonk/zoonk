@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -20,7 +21,7 @@ export const sayStillRight = defineTeamsChange({
   output: z.object({ askAgainOn: z.date() }),
   reach: "company",
   run: async ({ actor, db, now }, { trainingId }) => {
-    const training = await db.teamsTraining.findFirst({ where: { id: trainingId } });
+    const training = await db.query.teamsTrainings.findFirst({ where: { id: trainingId } });
 
     if (training?.state !== "ready" || !maySayStillRight(actor, training)) {
       return notThere();
@@ -28,10 +29,10 @@ export const sayStillRight = defineTeamsChange({
 
     const askAgainOn = getKeeperDay(now);
 
-    await db.teamsTraining.updateMany({
-      data: { askKeeperOn: askAgainOn },
-      where: { id: trainingId },
-    });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ askKeeperOn: askAgainOn })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     return {
       aboutId: trainingId,

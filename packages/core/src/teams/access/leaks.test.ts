@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { databaseSchema } from "@zoonk/db/schema";
 import {
   TEAMS_COMPANY_MODELS,
@@ -115,16 +115,16 @@ describe("what a company can't learn about somebody", () => {
       },
     });
 
-    const db = companyDb(prisma, {
+    const client = companyDb(db, {
       organizationId: world.organizationId,
       personId: world.people.maya.id,
       reach: { kind: "everyone" },
     });
 
-    const notes = await db.teamsNote.findMany({ where: { id } });
+    const notes = await client.query.teamsNotes.findMany({ where: { id } });
 
     expect(notes).toHaveLength(1);
     expect(JSON.stringify(notes)).not.toContain(world.people.nina.id);
-    expect(() => db.teamsPerson.findMany({ include: { notes: true } })).toThrow("teamsNote");
+    expect(() => client.query.teamsPeople.findMany({ with: { notes: true } })).toThrow("teamsNote");
   });
 });

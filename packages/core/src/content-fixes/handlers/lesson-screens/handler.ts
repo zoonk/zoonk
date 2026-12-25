@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, max, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../../_utils/fix-scope";
 import { lessonProblem } from "../../_utils/lesson-problem";
@@ -134,16 +134,19 @@ async function resolve(
     return refuse(unavailable);
   }
 
-  const [lesson, latest] = await Promise.all([
+  const [lesson, [latest]] = await Promise.all([
     readLessonScreens(db, id),
-    db.step.aggregate({ _max: { version: true }, where: { lessonId: id } }),
+    db
+      .select({ version: max(tables.steps.version) })
+      .from(tables.steps)
+      .where(eq(tables.steps.lessonId, id)),
   ]);
 
   if (!lesson) {
     return refuse("id: this lesson is missing. Choose a published lesson.");
   }
 
-  const version = (latest._max.version ?? 0) + 1;
+  const version = (latest?.version ?? 0) + 1;
 
   const { problems, written } =
     "restore" in proposed
@@ -265,7 +268,7 @@ export const lessonSetScreens = defineFixHandler({
     });
   },
   stored: storedScreensSchema,
-  table: sql`library_lessons`,
+  table: "library_lessons",
   targets: ({ id, before, after }) => [
     { id, model: "Lesson", part: "screens" },
     { id, model: "Lesson", part: "summary" },

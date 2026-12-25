@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, prisma } from "@zoonk/db";
+import { db, DbNull } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { UNDO_DAYS } from "./_utils/list-contract";
@@ -14,7 +14,7 @@ export async function forgetOldLists({ now }: { now: Date }): Promise<number> {
     rows: { not: DbNull },
   };
 
-  const companies = await everyCompanyDb(prisma).teamsImport.findMany({
+  const companies = await everyCompanyDb(db).teamsImport.findMany({
     distinct: ["organizationId"],
     select: { organizationId: true },
     where: old,
@@ -22,7 +22,7 @@ export async function forgetOldLists({ now }: { now: Date }): Promise<number> {
 
   const forgotten = await Promise.all(
     companies.map(({ organizationId }) =>
-      systemDb(prisma, organizationId).teamsImport.updateMany({
+      systemDb(db, organizationId).teamsImport.updateMany({
         data: { made: DbNull, rows: DbNull },
         where: old,
       }),

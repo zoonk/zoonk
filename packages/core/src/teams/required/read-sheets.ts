@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -65,13 +65,13 @@ export const readSheets = defineTeamsRead({
     topicIds: z.array(z.string()),
   }),
   reach: "people",
-  run: async ({ actor, db, now }, { trainingId }) => {
+  run: async ({ actor, db: client, now }, { trainingId }) => {
     const { organizationId } = actor;
 
     const [organization, training, left] = await Promise.all([
-      db.organization.read(),
-      db.teamsTraining.findFirst({ where: { id: trainingId } }),
-      readWhatsLeft(db, { now, organizationId, trainings: { id: trainingId } }),
+      client.organization.read(),
+      client.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
+      readWhatsLeft(client, { now, organizationId, trainings: { id: trainingId } }),
     ]);
 
     if (!training) {
@@ -82,7 +82,7 @@ export const readSheets = defineTeamsRead({
       .flatMap(([workId, what]) => (what === "sheet" ? [workId] : []))
       .slice(0, MOST);
 
-    const works = await readOpenWorks(systemDb(prisma, organizationId), { now, workIds });
+    const works = await readOpenWorks(systemDb(db, organizationId), { now, workIds });
     const [first] = works;
 
     return {

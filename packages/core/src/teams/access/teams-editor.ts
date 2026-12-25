@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type BrandRole } from "../../brands/team/roles";
 import { type CompanyCaller, type CompanyRefusal } from "../../companies/company-caller";
 import { type CompanyEditor } from "../../companies/get-company-editor";
@@ -10,8 +10,8 @@ import { type TeamsNeed, findTeamsActor, holdsNeed } from "./teams-actor";
 const NEEDED: Record<BrandRole, TeamsNeed> = { admin: "runs", member: "writes", owner: "owns" };
 
 async function mayPropose(organizationId: string): Promise<boolean> {
-  const company = await prisma.teamsCompany.findUnique({
-    select: { aiProposes: true },
+  const company = await db.query.teamsCompanies.findFirst({
+    columns: { aiProposes: true },
     where: { organizationId },
   });
 
@@ -26,7 +26,7 @@ export async function findTeamsEditor(
   caller: CompanyCaller,
   { needsPlan, proposes, role }: { needsPlan: boolean; proposes: boolean; role: BrandRole },
 ): Promise<CompanyEditor | CompanyRefusal | { status: "subscriptionNeeded" }> {
-  const actor = await findTeamsActor(prisma, caller);
+  const actor = await findTeamsActor(db, caller);
 
   if (!actor) {
     return { status: "notFound" };
@@ -40,7 +40,7 @@ export async function findTeamsEditor(
 
   const subscribed = await hasLivePlan(organizationId);
 
-  if (needsPlan && !subscribed && !(await isAlone(prisma, organizationId))) {
+  if (needsPlan && !subscribed && !(await isAlone(db, organizationId))) {
     return { status: "subscriptionNeeded" };
   }
 

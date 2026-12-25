@@ -1,4 +1,4 @@
-import { type Step, type TransactionClient } from "@zoonk/db";
+import { type Step, type TransactionClient, asc } from "@zoonk/db";
 import { loadLessonDataTables } from "../../../library/data-tables/load-data-tables";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { isOurTeamsLesson } from "../../_utils/fix-scope";
@@ -26,31 +26,38 @@ export async function readLessonScreens(db: TransactionClient, id: string) {
 }
 
 async function findLessonScreens(db: TransactionClient, id: string) {
-  return db.lesson.findUnique({
-    select: {
-      language: true,
-      organization: { select: { slug: true } },
-      sentences: { include: { sentence: true }, orderBy: { position: "asc" } },
-      skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }], select: { skillId: true } },
-      steps: {
-        include: {
-          item: {
-            select: { content: true, format: true, id: true, retiredAt: true, skillId: true },
-          },
-          optionPictures: { orderBy: { optionId: "asc" } },
-          sources: { orderBy: { sourceId: "asc" } },
-        },
-        orderBy: { position: "asc" },
-        where: CURRENT_STEPS,
+  return db.query.lessons
+    .findFirst({
+      columns: {
+        language: true,
+        summary: true,
+        targetLanguage: true,
+        title: true,
+        visibility: true,
       },
-      summary: true,
-      targetLanguage: true,
-      title: true,
-      visibility: true,
-      words: { include: { word: true }, orderBy: { position: "asc" } },
-    },
-    where: { id },
-  });
+      where: { id },
+      with: {
+        organization: { columns: { slug: true } },
+        sentences: { orderBy: { position: "asc" }, with: { sentence: true } },
+        skills: {
+          columns: { skillId: true },
+          orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+        },
+        steps: {
+          orderBy: { position: "asc" },
+          where: CURRENT_STEPS,
+          with: {
+            item: {
+              columns: { content: true, format: true, id: true, retiredAt: true, skillId: true },
+            },
+            optionPictures: { orderBy: { optionId: "asc" } },
+            sources: { orderBy: { sourceId: "asc" } },
+          },
+        },
+        words: { orderBy: { position: "asc" }, with: { word: true } },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 function toScreenLesson(lesson: NonNullable<Awaited<ReturnType<typeof findLessonScreens>>>) {

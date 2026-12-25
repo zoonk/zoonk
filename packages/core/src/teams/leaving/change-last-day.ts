@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -32,7 +33,10 @@ export const changeLastDay = defineTeamsChange({
       return refuse("lastOwner");
     }
 
-    await db.teamsPerson.updateMany({ data: { leavesOn }, where: { id: personId } });
+    await db
+      .update(tables.teamsPeople)
+      .set({ leavesOn })
+      .where(eq(tables.teamsPeople.id, personId));
 
     return {
       aboutId: personId,
@@ -55,7 +59,9 @@ export const seePlace = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db }, { personId }) => {
-    const person = await db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } });
+    const person = await db.query.teamsPeople.findFirst({
+      where: { id: personId, leftOn: { isNull: true } },
+    });
 
     return person
       ? {

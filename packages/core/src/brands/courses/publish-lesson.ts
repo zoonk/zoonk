@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getCompanyEditor } from "../../companies/get-company-editor";
 import { toJson } from "../../content-fixes/_utils/resolved-change";
 import { checkScreenContentChange } from "../../content-fixes/screen-content-rules";
@@ -222,10 +222,12 @@ async function findSamePress({
   organizationId: string;
   requestKey: string;
 }) {
-  return prisma.contentFix.findUnique({
-    select: { batchId: true, requestKept: true },
-    where: { organizationRequest: { organizationId, requestKey } },
-  });
+  return db.query.contentFixes
+    .findFirst({
+      columns: { batchId: true, requestKept: true },
+      where: { organizationId, requestKey },
+    })
+    .then((row) => row ?? null);
 }
 
 function withKept(answer: PublishAnswer, kept: string[]): PublishAnswer {

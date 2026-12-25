@@ -1,3 +1,4 @@
+import { desc, foundRow, tables } from "@zoonk/db";
 import "server-only";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { addDays } from "@zoonk/utils/calendar-day";
@@ -20,7 +21,7 @@ export async function startList(
   db: PeopleDb,
   { lines, ...list }: { fileName: string | null; kind: ListKind; lines: number; rows: object },
 ) {
-  const { id } = await db.teamsImport.create({ data: list });
+  const { id } = foundRow(await db.insert(tables.teamsImports).values(list).returning());
   const { fileName } = list;
   return { aboutId: id, after: { fileName, lines }, before: null, output: { id } };
 }
@@ -31,8 +32,8 @@ export function getUndoEnd(appliedAt: Date): Date {
 
 /** The lists somebody can still undo by their days, the newest first. */
 export function listRecent(db: PeopleDb, { kind, now }: { kind: ListKind; now: Date }) {
-  return db.teamsImport.findMany({
-    orderBy: [{ appliedAt: "desc" }, { id: "desc" }],
+  return db.query.teamsImports.findMany({
+    orderBy: (row) => [desc(row.appliedAt), desc(row.id)],
     where: { appliedAt: { gt: addDays(now, -UNDO_DAYS) }, kind },
   });
 }
@@ -41,7 +42,7 @@ export async function findToUndo(
   db: PeopleDb,
   { kind, listId, now }: { kind: ListKind; listId: string; now: Date },
 ) {
-  const list = await db.teamsImport.findFirst({ where: { id: listId, kind } });
+  const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind } });
 
   if (!list?.appliedAt) {
     return notThere();

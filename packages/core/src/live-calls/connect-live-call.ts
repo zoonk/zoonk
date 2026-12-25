@@ -1,5 +1,5 @@
 import "server-only";
-import { type LiveCallConnection, prisma } from "@zoonk/db";
+import { db, type LiveCallConnection } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -68,7 +68,7 @@ export async function connectLiveCall<Refusal = never>({
 }: ConnectLiveCallInput<Refusal>): Promise<
   LiveCallRefusal | Refusal | { setup: Omit<LiveCallSetup, "sessionUrl">; status: "ready" }
 > {
-  const call = await owner.load(prisma);
+  const call = await owner.load(db);
 
   if (!call) {
     return { status: "notFound" };
@@ -78,7 +78,7 @@ export async function connectLiveCall<Refusal = never>({
     return { status: "conversationEnded" };
   }
 
-  const refused = call.refuse(await forSubject(prisma, viewer, call.subject));
+  const refused = call.refuse(await forSubject(db, viewer, call.subject));
 
   if (refused) {
     return refused;

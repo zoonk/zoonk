@@ -1,5 +1,5 @@
 import { del, list } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, eq, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getUserBlobFolders } from "@zoonk/utils/user-blobs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,10 +36,10 @@ async function makePayingWorld() {
   const { organizationId } = world;
   const customer = `cus_${organizationId}`;
 
-  await prisma.organization.update({
-    data: { stripeCustomerId: customer },
-    where: { id: organizationId },
-  });
+  await db
+    .update(tables.organizations)
+    .set({ stripeCustomerId: customer })
+    .where(eq(tables.organizations.id, organizationId));
 
   const { id } = fake.addSubscription({
     customer,
@@ -62,16 +62,18 @@ function remove({ address, as }: TeamsWorld, name = "Finch Home") {
 
 /** Read from the database's own constraints, so a new table is here without anybody adding it. */
 async function countWhatNamesIt(organizationId: string): Promise<Record<string, number>> {
-  const tables = await prisma.$queryRaw<{ column: string; table: string }[]>`
+  const dataTables = (
+    await db.execute<{ column: string; table: string }>(sql`
     SELECT constraints.conrelid::regclass::text AS "table", columns.attname AS "column"
     FROM pg_constraint constraints
     JOIN pg_attribute columns
       ON columns.attrelid = constraints.conrelid AND columns.attnum = constraints.conkey[1]
-    WHERE constraints.contype = 'f' AND constraints.confrelid = 'organizations'::regclass`;
+    WHERE constraints.contype = 'f' AND constraints.confrelid = 'organizations'::regclass`)
+  ).rows;
 
   const counted = await Promise.all(
-    tables.map(async ({ column, table }) => {
-      const [row] = await prisma.$queryRawUnsafe<{ rows: number }[]>(
+    dataTables.map(async ({ column, table }) => {
+      const [row] = await db.$queryRawUnsafe<{ rows: number }[]>(
         `SELECT count(*)::int AS rows FROM ${table} WHERE ${column} = $1::uuid`,
         organizationId,
       );
@@ -155,10 +157,11 @@ describe("a company's data", () => {
 
   it("deletes everything but its bills, once it closed, its last bill is out and an owner wrote its name", async () => {
     const world = await makePayingWorld();
-    const { db, organizationId, people } = world;
+    const { db: database, organizationId, people } = world;
 
-    await db.teamsProof.create({
-      data: {
+    await database
+      .insert(tables.teamsProofs)
+      .values({
         code: organizationId,
         doneOn: new Date(),
         keepUntil: new Date("2099-01-01"),
@@ -166,16 +169,20 @@ describe("a company's data", () => {
         personName: "Nina Park",
         source: "here",
         title: "Fire safety",
-      },
-    });
+      });
 
-    await db.teamsHistory.create({
-      data: { after: { has: true }, by: "person", personName: "Maya Torres", what: "changeLogo" },
-    });
+    await database
+      .insert(tables.teamsHistories)
+      .values({
+        after: { has: true },
+        by: "person",
+        personName: "Maya Torres",
+        what: "changeLogo",
+      });
 
-    await db.teamsHistory.create({
-      data: { by: "person", personId: people.victor.id, what: "openCompany" },
-    });
+    await database
+      .insert(tables.teamsHistories)
+      .values({ by: "person", personId: people.victor.id, what: "openCompany" });
 
     const file = `https://store.private.blob.vercel-storage.com/teams/${organizationId}/sheet.jpg`;
 
@@ -192,7 +199,10 @@ describe("a company's data", () => {
 
     // Whatever Stripe's event does, the hourly run does too.
     await reconcileCompanyBill(organizationId);
-    const bills = await prisma.brandPeriod.count({ where: { organizationId } });
+    const bills = await db.$count(
+      tables.brandPeriods,
+      eq(tables.brandPeriods.organizationId, organizationId),
+    );
 
     expect(bills).toBe(1);
 
@@ -212,7 +222,7 @@ describe("a company's data", () => {
     // It never paid, so what it used still counts for whoever opened it.
     const { userId } = people.victor;
 
-    await expect(listUnpaidOpened(prisma, [userId])).resolves.toStrictEqual(
+    await expect(listUnpaidOpened(db, [userId])).resolves.toStrictEqual(
       new Map([[userId, [organizationId]]]),
     );
 
@@ -222,10 +232,10 @@ describe("a company's data", () => {
     ]);
 
     const [proofs, parts, runs, history] = await Promise.all([
-      db.teamsProof.count(),
-      db.teamsOwnPart.count(),
-      db.practiceRun.count(),
-      db.teamsHistory.count(),
+      database.$count(tables.teamsProofs),
+      database.$count(tables.teamsOwnParts),
+      database.$count(tables.practiceRuns),
+      database.$count(tables.teamsHistories),
     ]);
 
     expect({ history, parts, proofs, runs }).toStrictEqual({
@@ -246,10 +256,10 @@ describe("a company's data", () => {
     const world = await makeTeamsWorld({ isPaid: false });
     await startPaying(world);
 
-    await prisma.subscription.updateMany({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { referenceId: world.organizationId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: new Date(), status: "canceled" })
+      .where(eq(tables.subscriptions.referenceId, world.organizationId));
 
     await world.db.teamsCompany.updateMany({ data: { closedAt: new Date() }, where: {} });
 

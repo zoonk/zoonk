@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import {
   type CompanyCaller,
@@ -34,19 +34,21 @@ export async function toBrandActor(
     return caller;
   }
 
-  const member = await prisma.member.findFirst({
-    select: {
-      organization: { select: { brandSite: { select: { toolsSeeTeam: true } }, slug: true } },
-      organizationId: true,
-      role: true,
-    },
+  const member = await db.query.members.findFirst({
+    columns: { organizationId: true, role: true },
     where: {
       organization: {
-        brandSite: { claimedAt: { not: null }, removedAt: null },
-        slug: { not: AI_ORG_SLUG },
+        brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
+        slug: { ne: AI_ORG_SLUG },
       },
       organizationId: caller.organizationId,
       userId: caller.userId,
+    },
+    with: {
+      organization: {
+        columns: { slug: true },
+        with: { brandSite: { columns: { toolsSeeTeam: true } } },
+      },
     },
   });
 

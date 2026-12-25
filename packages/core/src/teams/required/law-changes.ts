@@ -1,3 +1,4 @@
+import { foundRow, matching, tables } from "@zoonk/db";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -54,9 +55,9 @@ export const seeLawChange = defineTeamsRead({
   run: async ({ db, now }, { trainingId }) => {
     const [company, training, ours] = await Promise.all([
       readPlacedCompany(db),
-      db.teamsTraining.findFirst({
-        include: { editions: { select: { id: true } } },
-        where: { id: trainingId, state: { not: "retired" } },
+      db.query.teamsTrainings.findFirst({
+        with: { editions: { columns: { id: true } } },
+        where: { id: trainingId, state: { ne: "retired" } },
       }),
       findOurTrainings(),
     ]);
@@ -112,8 +113,8 @@ export const tellLawChange = defineTeamsChange({
     const { organizationId, personId, userId } = actor;
 
     const [company, training, ours] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
-      db.teamsTraining.findFirst({ where: { id: trainingId, state: "ready" } }),
+      db.query.teamsCompanies.findFirst().then(foundRow),
+      db.query.teamsTrainings.findFirst({ where: { id: trainingId, state: "ready" } }),
       findOurTrainings(tx),
     ]);
 
@@ -127,12 +128,14 @@ export const tellLawChange = defineTeamsChange({
     const version = ours.get(card.id)?.version ?? 0;
 
     // Asked twice at once, one of them moves the version and the other finds it moved.
-    const moved = await db.teamsTraining.updateMany({
-      data: { version },
-      where: { editions: { none: {} }, id: trainingId, version: { lt: version } },
-    });
+    const moved = await db
+      .update(tables.teamsTrainings)
+      .set({ version })
+      .where(
+        matching.teamsTrainings({ editions: false, id: trainingId, version: { lt: version } }),
+      );
 
-    if (!news || moved.count === 0) {
+    if (!news || (moved.rowCount ?? 0) === 0) {
       return refuse("nothingNew");
     }
 
@@ -140,18 +143,21 @@ export const tellLawChange = defineTeamsChange({
     const [language] = company.languages;
     const words = Object.entries(news.words).find(([locale]) => locale === language)?.[1];
 
-    const assignment = await db.teamsAssignment.create({
-      data: {
-        dueOn: day >= getCompanyDay(company, now) ? day : null,
-        forEveryone: true,
-        givenById: personId,
-        kind: "news",
-        newsVersion: version,
-        trainingId,
-        whoeverJoins: false,
-        words: words ?? news.words.en,
-      },
-    });
+    const assignment = foundRow(
+      await db
+        .insert(tables.teamsAssignments)
+        .values({
+          dueOn: day >= getCompanyDay(company, now) ? day : null,
+          forEveryone: true,
+          givenById: personId,
+          kind: "news",
+          newsVersion: version,
+          trainingId,
+          whoeverJoins: false,
+          words: words ?? news.words.en,
+        })
+        .returning(),
+    );
 
     const { isGoing } = await giveOut(tx, {
       assignmentId: assignment.id,

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -50,9 +50,15 @@ describe("undoing added exam strategy", () => {
     mockSession(user.id);
 
     const countExtraItems = () =>
-      prisma.planItem.count({
-        where: { kind: "lesson", planId: plan.id, skillId: strategy!.skillId, status: "todo" },
-      });
+      db.$count(
+        tables.planItems,
+        matching.planItems({
+          kind: "lesson",
+          planId: plan.id,
+          skillId: strategy!.skillId,
+          status: "todo",
+        }),
+      );
 
     const operations = [{ kind: "setExtras" as const, skillIds: [strategy!.skillId] }];
     const added = await changeGoalPath({ goalId: goal.id, input: { operations } });
@@ -70,7 +76,7 @@ describe("undoing added exam strategy", () => {
 
     await expect(countExtraItems()).resolves.toBe(0);
 
-    const undone = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const undone = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(parsePlanSettings(undone.settings).extras ?? []).toStrictEqual([]);
   });

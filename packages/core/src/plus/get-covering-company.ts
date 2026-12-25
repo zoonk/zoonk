@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserSubscriptionCacheTag } from "../cache/tags";
 import { readCovers } from "../learner/facts/plus";
@@ -26,8 +26,8 @@ export async function getCoveringCompany(): Promise<string | null> {
     return null;
   }
 
-  const company = await prisma.organization.findUnique({
-    select: { name: true },
+  const company = await db.query.organizations.findFirst({
+    columns: { name: true },
     where: { id: cover.organizationId },
   });
 

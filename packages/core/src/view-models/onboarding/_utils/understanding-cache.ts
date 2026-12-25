@@ -1,6 +1,6 @@
 import "server-only";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
@@ -88,8 +88,8 @@ export async function findCachedUnderstanding({
   normalizedPrompt,
   userId,
 }: CacheKey & { now: Date }): Promise<GoalUnderstanding | null> {
-  const row = await prisma.goalUnderstanding.findUnique({
-    where: { userLanguagePrompt: { language, normalizedPrompt, userId } },
+  const row = await db.query.goalUnderstandings.findFirst({
+    where: { language, normalizedPrompt, userId },
   });
 
   // Relative dates ("this year", "in 6 months") resolve against the day: reuse lasts a day.
@@ -128,9 +128,15 @@ export async function saveUnderstanding({
 
   const data = { generatedAt: new Date(), model, promptVersion, result, runId };
 
-  await prisma.goalUnderstanding.upsert({
-    create: { ...data, language, normalizedPrompt, userId },
-    update: data,
-    where: { userLanguagePrompt: { language, normalizedPrompt, userId } },
-  });
+  await db
+    .insert(tables.goalUnderstandings)
+    .values({ ...data, language, normalizedPrompt, userId })
+    .onConflictDoUpdate({
+      set: data,
+      target: [
+        tables.goalUnderstandings.userId,
+        tables.goalUnderstandings.language,
+        tables.goalUnderstandings.normalizedPrompt,
+      ],
+    });
 }

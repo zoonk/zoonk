@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { giveLot, listLots } from "./give-out";
 
@@ -23,11 +23,11 @@ export async function listGivings(
  * gives and writes once.
  */
 export async function giveWhatWaited({ organizationId, trainingId }: OneTraining): Promise<void> {
-  const assignmentIds = await listGivings(prisma, { organizationId, trainingId });
+  const assignmentIds = await listGivings(db, { organizationId, trainingId });
 
   const lots = await Promise.all(
     assignmentIds.map(async (assignmentId) => {
-      const some = await listLots(prisma, { assignmentId, organizationId });
+      const some = await listLots(db, { assignmentId, organizationId });
       return some.map((personIds) => ({ assignmentId, personIds }));
     }),
   );
@@ -36,7 +36,7 @@ export async function giveWhatWaited({ organizationId, trainingId }: OneTraining
   await lots.flat().reduce<Promise<void>>(async (earlier, { assignmentId, personIds }) => {
     await earlier;
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       giveLot(tx, { assignmentId, now: new Date(), organizationId, personIds }),
     );
   }, Promise.resolve());

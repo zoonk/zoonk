@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { type TeamsWhere } from "@zoonk/db/teams-models";
 import { PAPER_CARD_IDS } from "../../../requirements/certificate-fields";
 import { type PeopleDb } from "../../access/company-db";
@@ -9,26 +9,25 @@ import { type WhatsLeft, toWhatsLeft } from "./whats-left";
 
 /** It reads how far each person is, which is their own, so nothing but `toWhatsLeft` leaves here. */
 export async function readWhatsLeft(
-  db: PeopleDb,
+  client: PeopleDb,
   {
     now,
     organizationId,
     trainings,
   }: { now: Date; organizationId: string; trainings: TeamsWhere<"TeamsTraining"> },
 ): Promise<ReadonlyMap<string, WhatsLeft>> {
-  const works = await db.teamsWork.findMany({
-    include: WITH_ITS_RULES,
-    orderBy: [{ startedOn: "asc" }, { id: "asc" }],
+  const works = await client.query.teamsWorks.findMany({
+    ...WITH_ITS_RULES,
+    orderBy: (row) => [asc(row.startedOn), asc(row.id)],
     where: {
-      // Nothing is ever said of anybody else.
       OR: [
-        { taughtOn: { not: null } },
-        { training: { policyHash: { not: null } } },
+        { taughtOn: { isNotNull: true } },
+        { training: { policyHash: { isNotNull: true } } },
         { training: { cardId: { in: [...PAPER_CARD_IDS] } } },
       ],
-      doneOn: null,
+      doneOn: { isNull: true },
       kind: "training",
-      startedOn: { not: null },
+      startedOn: { isNotNull: true },
       training: trainings,
     },
   });
@@ -37,7 +36,7 @@ export async function readWhatsLeft(
     return new Map();
   }
 
-  const open = await addTheirs(systemDb(prisma, organizationId), { now, works });
+  const open = await addTheirs(systemDb(db, organizationId), { now, works });
 
   return new Map(
     open.flatMap((work) => {

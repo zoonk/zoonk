@@ -1,5 +1,5 @@
 import "server-only";
-import { type prisma } from "@zoonk/db";
+import { type db, db } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
@@ -10,47 +10,49 @@ import { type WorkNeed, signatureSchema } from "../work-facts";
 import { type FinishedWork, listNeeds } from "./list-needs";
 
 export const WITH_ITS_RULES = {
-  assignment: true,
-  person: { include: { groups: { select: { leads: true } } } },
-  training: { include: { editions: true, policy: true, situation: true } },
+  with: {
+    assignment: true,
+    person: { with: { groups: { columns: { leads: true } } } },
+    training: { with: { editions: true, policy: true, situation: true } },
+  },
 } as const;
 
 type WorkWithRules = Awaited<
-  ReturnType<typeof prisma.teamsWork.findMany<{ include: typeof WITH_ITS_RULES }>>
+  ReturnType<typeof db.teamsWork.findMany<{ include: typeof WITH_ITS_RULES }>>
 >[number];
 
 export async function readOpenWorks(
-  db: SystemDb,
+  client: SystemDb,
   { now, workIds }: { now: Date; workIds: readonly string[] },
 ) {
-  const works = await db.teamsWork.findMany({
-    include: WITH_ITS_RULES,
+  const works = await client.query.teamsWorks.findMany({
+    ...WITH_ITS_RULES,
     orderBy: { id: "asc" },
     where: { id: { in: [...workIds] } },
   });
 
-  return addTheirs(db, { now, works });
+  return addTheirs(client, { now, works });
 }
 
 /** How far each person is, which only our own code reads. */
 export async function addTheirs(
-  db: SystemDb,
+  client: SystemDb,
   { now, works }: { now: Date; works: readonly WorkWithRules[] },
 ) {
   const [company, parts, proofs, places] = await Promise.all([
-    readPlacedCompany(db),
-    db.teamsOwnPart.findMany({
+    readPlacedCompany(client),
+    client.query.teamsOwnParts.findMany({
       orderBy: { position: "asc" },
       where: { workId: { in: works.map(({ id }) => id) } },
     }),
-    db.teamsProof.findMany({
-      select: { personId: true, trainingId: true, workId: true },
+    client.query.teamsProofs.findMany({
+      columns: { personId: true, trainingId: true, workId: true },
       where: {
         personId: { in: works.map(({ personId }) => personId) },
         trainingId: { in: works.flatMap(({ trainingId }) => trainingId ?? []) },
       },
     }),
-    findPlaces(db, works),
+    findPlaces(client, works),
   ]);
 
   /** Whoever says it's done in a first month may be another person for each. Either of two who meet says it. */

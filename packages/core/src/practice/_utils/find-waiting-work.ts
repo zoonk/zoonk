@@ -2,11 +2,11 @@ import { type OwnDb } from "../../teams/access/own-db";
 
 export async function findWaitingWork(db: OwnDb, situationId: string): Promise<string | null> {
   const [works, trainings] = await Promise.all([
-    db.teamsWork.findMany({
-      orderBy: [{ dueOn: "asc" }, { id: "asc" }],
-      where: { doneOn: null, practicedOn: null },
+    db.query.teamsWorks.findMany({
+      orderBy: (row) => [asc(row.dueOn), asc(row.id)],
+      where: { doneOn: { isNull: true }, practicedOn: { isNull: true } },
     }),
-    db.teamsTraining.findMany({ where: { situationId } }),
+    db.query.teamsTrainings.findMany({ where: { situationId } }),
   ]);
 
   const courses = new Set(trainings.map(({ id }) => id));

@@ -49,13 +49,13 @@ export async function ExamTotals({ exam }: { exam: AdminExam }) {
       <StatTile
         icon={<TargetIcon />}
         title="Goals"
-        value={exam._count.goals.toLocaleString("en")}
+        value={exam.totals.goals.toLocaleString("en")}
       />
 
       <StatTile
         icon={<ListChecksIcon />}
         title="Practice questions"
-        value={exam._count.items.toLocaleString("en")}
+        value={exam.totals.items.toLocaleString("en")}
       />
 
       <StatTile

@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, tables } from "@zoonk/db";
 import "server-only";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
@@ -174,8 +174,9 @@ export async function insertGoalRecords(
     ? null
     : await resolveReadyOpening(tx, { ...start, hasMaterial, organizationId, productId: null });
 
-  await tx.goal.create({
-    data: {
+  await tx
+    .insert(tables.goals)
+    .values({
       ...start,
       ...opening,
       audienceChoice,
@@ -189,19 +190,17 @@ export async function insertGoalRecords(
       replacesGoalId,
       sourceCourseId: courseStart?.sourceCourseId,
       sourcePlanId,
-
       subjectIsDiscipline,
       targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
       targetRegion: draft.targetRegion ?? null,
       timezone: input.timeZone ?? null,
-    },
-  });
+    });
 
   await saveDraftReadingScript(tx, { draft, userId });
 
-  await tx.plan.create({
-    data: { goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) },
-  });
+  await tx
+    .insert(tables.plans)
+    .values({ goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) });
 }
 
 async function pauseGoal(
@@ -212,11 +211,11 @@ async function pauseGoal(
     userId,
   }: { goalId: string; organizationId: string | null; userId: string },
 ): Promise<boolean> {
-  const goal = await tx.goal.findFirst({
+  const goal = await tx.query.goals.findFirst({
     where: {
       id: goalId,
-      kind: { not: "explain" },
-      organizationId: organizationId ?? undefined,
+      kind: { ne: "explain" },
+      ...(organizationId && { organizationId }),
       status: "active",
       userId,
     },

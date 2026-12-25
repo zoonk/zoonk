@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { findCompanyId } from "../../access/find-company";
 import { getTeamsActor, holdsNeed } from "../../access/teams-actor";
 import { type TeamsAnswer } from "../../access/teams-answer";
@@ -19,7 +19,7 @@ export async function readSentRows({
   company: string;
   list: SentList;
 }): Promise<TeamsAnswer<string[][]>> {
-  const organizationId = await findCompanyId(prisma, company);
+  const organizationId = await findCompanyId(db, company);
   const actor = organizationId ? await getTeamsActor({ organizationId }) : null;
 
   // Asked before the file is opened: reading one is work nobody else gets to ask us for.

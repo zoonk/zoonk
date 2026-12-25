@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
@@ -71,7 +71,7 @@ describe("opening a company", () => {
     ]);
 
     await expect(
-      everyCompanyDb(prisma).teamsCompany.count({ where: { emailDomain: domain } }),
+      everyCompanyDb(db).teamsCompany.count({ where: { emailDomain: domain } }),
     ).resolves.toBe(1);
   });
 
@@ -136,23 +136,26 @@ describe("opening a company", () => {
 
     const opened = await signedInAs(owner.id, () => openCompany(finch()));
     const address = opened.status === "opened" ? opened.address : "";
-    const { teamsCompany, teamsPerson } = everyCompanyDb(prisma);
+    const { teamsCompany, teamsPerson } = everyCompanyDb(db);
     const { organizationId } = await teamsCompany.findFirstOrThrow({ where: { address } });
-    const db = systemDb(prisma, organizationId);
+    const client = systemDb(db, organizationId);
 
-    await db.teamsPerson.create({
-      data: { leftOn: new Date("2026-01-01"), name: "Paula Reyes", userId: former.id },
-    });
+    await client
+      .insert(tables.teamsPeople)
+      .values({ leftOn: new Date("2026-01-01"), name: "Paula Reyes", userId: former.id });
 
     const ask = (userId: string) =>
       signedInAs(userId, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));
 
     // An account stopped for a while is still its owner's.
-    await prisma.user.update({ data: { banned: true }, where: { id: owner.id } });
+    await db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, owner.id));
 
     await expect(ask(colleague.id)).resolves.toStrictEqual({ status: "waits" });
 
-    await db.teamsPerson.updateMany({ data: { userId: null }, where: { userId: owner.id } });
+    await client
+      .update(tables.teamsPeople)
+      .set({ userId: null })
+      .where(eq(tables.teamsPeople.userId, owner.id));
 
     await expect(ask(former.id)).resolves.toStrictEqual({ status: "waits" });
 
@@ -181,21 +184,23 @@ describe("opening a company", () => {
     const company = opened.status === "opened" ? opened.address : "";
     const see = () => signedInAs(user.id, () => askTeams(seeDayOne, { company, input: {} }));
 
-    const { organizationId } = await everyCompanyDb(prisma).teamsCompany.findFirstOrThrow({
+    const { organizationId } = await everyCompanyDb(db).teamsCompany.findFirstOrThrow({
       where: { address: company },
     });
 
-    const db = systemDb(prisma, organizationId);
+    const client = systemDb(db, organizationId);
 
-    await db.teamsPerson.createMany({
-      data: [{ approvedAt: new Date(), name: "Noah Reyes" }, { name: "Somebody who asked" }],
-    });
+    await client
+      .insert(tables.teamsPeople)
+      .values([{ approvedAt: new Date(), name: "Noah Reyes" }, { name: "Somebody who asked" }]);
 
     await expect(see()).resolves.toMatchObject({
       data: { course: null, need, others: { names: ["Noah Reyes"], total: 1 } },
     });
 
-    await db.teamsAssignment.create({ data: { kind: "task", words: "Bring your badge" } });
+    await client
+      .insert(tables.teamsAssignments)
+      .values({ kind: "task", words: "Bring your badge" });
 
     await expect(see()).resolves.toMatchObject({ data: null, status: "ready" });
   });
@@ -218,7 +223,7 @@ describe("opening a company", () => {
       });
     });
 
-    const history = await everyCompanyDb(prisma).teamsHistory.findFirst({
+    const history = await everyCompanyDb(db).teamsHistory.findFirst({
       orderBy: { createdAt: "desc" },
       where: { company: { address: company }, what: "changeCompanySettings" },
     });

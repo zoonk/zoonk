@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
@@ -20,7 +20,7 @@ async function readAiCosts(
 ): Promise<Map<string, number>> {
   const costs = await Promise.all(
     months.map(async ({ endsAt, id, startsAt }) => {
-      const { _sum } = await prisma.aiCall.aggregate({
+      const { _sum } = await db.aiCall.aggregate({
         _sum: { costUsd: true },
         where: { createdAt: { gte: startsAt, lt: endsAt }, payerOrganizationId: organizationId },
       });
@@ -33,13 +33,13 @@ async function readAiCosts(
 }
 
 async function readUse(organizationId: string, now: Date) {
-  const periods = await prisma.brandPeriod.findMany({
+  const periods = await db.query.brandPeriods.findMany({
     orderBy: { startsAt: "desc" },
-    take: MONTHS_SHOWN,
+    limit: MONTHS_SHOWN,
     where: { organizationId },
   });
 
-  const months = await readTeamMonths(prisma, { now, periods });
+  const months = await readTeamMonths(db, { now, periods });
 
   const costs = await readAiCosts(organizationId, months);
 
@@ -63,17 +63,17 @@ export async function getTeamsCustomer(id: string) {
   const now = new Date();
 
   const [companies, organization, contracts, counts] = await Promise.all([
-    readCompanies(prisma),
+    readCompanies(db),
     isUuid(id)
-      ? prisma.organization.findFirst({
-          select: { id: true, logo: true, name: true },
+      ? db.query.organizations.findFirst({
+          columns: { id: true, logo: true, name: true },
           where: { id, kind: "teams" },
         })
       : null,
     isUuid(id)
-      ? prisma.organizationContract.findMany({
-          include: SHOWN_CONTRACT_FIELDS,
-          orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
+      ? db.query.organizationContracts.findMany({
+          ...SHOWN_CONTRACT_FIELDS,
+          orderBy: (row) => [desc(row.startsOn), desc(row.createdAt)],
           where: { organizationId: id, product: "teams" },
         })
       : [],
@@ -96,13 +96,13 @@ export async function getTeamsCustomer(id: string) {
   ]);
 
   const [names, plans, months, ceiling] = await Promise.all([
-    prisma.user.findMany({
-      select: { id: true, name: true },
+    db.query.users.findMany({
+      columns: { id: true, name: true },
       where: { id: { in: staffIds.filter((staffId) => staffId !== null) } },
     }),
     readHeldPlans({ organizationIds: [id], product: "teams" }),
     readUse(id, now),
-    readShownCeiling(prisma, { now, organizationId: id }),
+    readShownCeiling(db, { now, organizationId: id }),
   ]);
 
   return {
@@ -147,8 +147,8 @@ export async function getTeamsRequest(id: string) {
   }
 
   const request = isUuid(id)
-    ? await prisma.organizationContract.findFirst({
-        include: SHOWN_CONTRACT_FIELDS,
+    ? await db.query.organizationContracts.findFirst({
+        ...SHOWN_CONTRACT_FIELDS,
         where: { id, product: "teams" },
       })
     : null;

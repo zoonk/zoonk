@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { loadCompanySources } from "../../../brands/problems/_utils/company-sources";
 import { findAnsweringCompany } from "../../../brands/problems/company-pages";
@@ -46,7 +46,7 @@ async function readTypedPage({
   organizationId: string;
   trainingId: string;
 }): Promise<PointPage[]> {
-  const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
+  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
     where: { id: trainingId },
   });
 
@@ -93,7 +93,7 @@ export async function listPointBatches({
     })),
   ];
 
-  const known = await systemDb(prisma, organizationId).teamsPoint.findMany({
+  const known = await systemDb(db, organizationId).teamsPoint.findMany({
     select: { sourceId: true, textHash: true },
     where: { trainingId, words: { not: "" } },
   });
@@ -117,14 +117,15 @@ export async function countUnreadPicks({
   organizationId: string;
 }): Promise<number> {
   return documentIds.length > 0
-    ? prisma.brandDocument.count({
-        where: {
-          archivedAt: null,
+    ? db.$count(
+        tables.brandDocuments,
+        matching.brandDocuments({
+          archivedAt: { isNull: true },
           id: { in: [...documentIds] },
           organizationId,
-          readAt: null,
+          readAt: { isNull: true },
           state: { in: ["owed", "reading"] },
-        },
-      })
+        }),
+      )
     : 0;
 }

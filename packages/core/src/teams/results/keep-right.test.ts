@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type Persona, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -85,7 +86,7 @@ describe("a course that's half a year old", () => {
       get(world, { as: "victor", capability: seeNote, sent: { noteId } }),
     ).resolves.toMatchObject({ from: "Leo Martins", trainingId, words: sent.words });
 
-    const messages = await db.teamsMessage.findMany({ where: { about: noteId } });
+    const messages = await db.query.teamsMessages.findMany({ where: { about: noteId } });
 
     expect(messages.map(({ personId }) => personId)).toStrictEqual([people.victor.id]);
 
@@ -133,7 +134,7 @@ describe("a course that's half a year old", () => {
     await askKeepers({ now: DAWN, organizationId });
     await askKeepers({ now: new Date("2026-06-04T08:12:00Z"), organizationId });
 
-    const messages = await db.teamsMessage.findMany({ where: { kind: "stillRight" } });
+    const messages = await db.query.teamsMessages.findMany({ where: { kind: "stillRight" } });
 
     expect(messages.map(({ about, personId }) => ({ about, personId }))).toStrictEqual([
       { about: trainingId, personId: people.writer.id },
@@ -145,7 +146,10 @@ describe("a course that's half a year old", () => {
       facts: { path: `/courses/${trainingId}/still-right`, title: "Refunds after 30 days" },
     });
 
-    await db.teamsMessage.updateMany({ data: { sentAt: null }, where: { kind: "stillRight" } });
+    await db
+      .update(tables.teamsMessages)
+      .set({ sentAt: null })
+      .where(eq(tables.teamsMessages.kind, "stillRight"));
     await get(world, { as: "maya", capability: sayStillRight, sent: { trainingId } });
 
     await expect(take()).resolves.toBeNull();

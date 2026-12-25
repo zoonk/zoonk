@@ -1,7 +1,7 @@
 import "server-only";
 import { askAboutCourse } from "@zoonk/ai/tasks/teams/ask-about-course";
 import { readDocumentPoints } from "@zoonk/ai/tasks/teams/read-document-points";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, eq, type Filter, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import {
   type ContentAnalytics,
   toContentAnalytics,
@@ -17,14 +17,14 @@ type PointsRun = { analytics?: ContentAnalytics; workflowRunId: string };
 export type PointCourse = { courseId: string; organizationId: string; trainingId: string };
 
 export async function findPointCourse(courseId: string): Promise<PointCourse | null> {
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  const course = await db.query.courses.findFirst({ where: { id: courseId } });
   const organizationId = course?.organizationId;
 
   if (!organizationId) {
     return null;
   }
 
-  const edition = await systemDb(prisma, organizationId).teamsEdition.findFirst({
+  const edition = await systemDb(db, organizationId).teamsEdition.findFirst({
     where: { courseId },
   });
 
@@ -44,8 +44,10 @@ function toAnalytics({
 }
 
 async function findNeed({ courseId, organizationId }: PointCourse) {
-  const { language, title } = await prisma.course.findUniqueOrThrow({ where: { id: courseId } });
-  const need = await readTrainingNeed(prisma, { id: courseId, organizationId, title });
+  const { language, title } = foundRow(
+    await db.query.courses.findFirst({ where: { id: courseId } }),
+  );
+  const need = await readTrainingNeed(db, { id: courseId, organizationId, title });
   return { language, need: need.summary };
 }
 
@@ -93,25 +95,27 @@ function toOwnWords({ page, sourceId, text, textHash }: PointPage): FoundPoint {
 }
 
 /** A rule nobody taught yet just goes. One a lesson teaches opens, for somebody to say what to do with it. */
-async function settleGone(db: SystemDb, ids: readonly string[]): Promise<void> {
-  const gone = { id: { in: [...ids] } };
+async function settleGone(client: SystemDb, ids: readonly string[]): Promise<void> {
+  const gone = { id: { in: [...ids] } } satisfies Filter<"teamsPoints">;
 
-  await db.teamsPoint.deleteMany({ where: { ...gone, state: { notIn: ["practiced", "taught"] } } });
+  await client
+    .delete(tables.teamsPoints)
+    .where(matching.teamsPoints({ ...gone, state: { notIn: ["practiced", "taught"] } }));
 
-  const taught = await db.teamsPoint.findMany({ where: gone });
+  const taught = await client.query.teamsPoints.findMany({ where: gone });
 
   await Promise.all(
     taught.map(({ earlierWords, id, words }) =>
-      db.teamsPoint.updateMany({
-        data: {
+      client
+        .update(tables.teamsPoints)
+        .set({
           earlierWords: earlierWords ?? words,
           settledById: null,
           state: "open",
           why: null,
           words: "",
-        },
-        where: { id },
-      }),
+        })
+        .where(eq(tables.teamsPoints.id, id)),
     ),
   );
 }
@@ -133,7 +137,7 @@ async function savePointsInWrite(
     unread: readonly PointPage[];
   },
 ): Promise<void> {
-  const db = systemDb(tx, organizationId);
+  const client = systemDb(tx, organizationId);
 
   await changeBrief(tx, {
     change: ({ aside, owed }) => ({
@@ -149,7 +153,9 @@ async function savePointsInWrite(
     trainingId,
   });
 
-  const known = await db.teamsPoint.findMany({ where: { sourceId: { not: null }, trainingId } });
+  const known = await client.query.teamsPoints.findMany({
+    where: { sourceId: { isNotNull: true }, trainingId },
+  });
   const same = new Map(unchanged.map((page) => [`${page.sourceId}:${page.textHash}`, page]));
   const onSamePage = known.filter((point) => same.has(`${point.sourceId}:${point.textHash}`));
   const missed = new Map(unread.map((page) => [`${page.sourceId}:${page.page}`, page.textHash]));
@@ -175,33 +181,40 @@ async function savePointsInWrite(
 
   await Promise.all([
     ...[...kept, ...moved, ...stuck].map(({ id, page, textHash }) =>
-      db.teamsPoint.updateMany({ data: { page, textHash }, where: { id } }),
+      client
+        .update(tables.teamsPoints)
+        .set({ page, textHash })
+        .where(eq(tables.teamsPoints.id, id)),
     ),
     ...reworded.map(({ earlierWords, id, page, textHash, words }) =>
-      db.teamsPoint.updateMany({
-        data: { earlierWords, page, settledById: null, state: "open", textHash, why: null, words },
-        where: { id },
-      }),
+      client
+        .update(tables.teamsPoints)
+        .set({ earlierWords, page, settledById: null, state: "open", textHash, why: null, words })
+        .where(eq(tables.teamsPoints.id, id)),
     ),
   ]);
 
-  await settleGone(db, gone);
+  await settleGone(client, gone);
 
   // The page changed again below the words that stand for it, so what somebody said about it is asked again.
-  await db.teamsPoint.updateMany({
-    data: { settledById: null, state: "open", why: null },
-    where: { key: { in: asked.map((point) => toPointKey(point)) }, trainingId },
-  });
+  await client
+    .update(tables.teamsPoints)
+    .set({ settledById: null, state: "open", why: null })
+    .where(
+      matching.teamsPoints({ key: { in: asked.map((point) => toPointKey(point)) }, trainingId }),
+    );
 
-  await db.teamsPoint.createMany({
-    data: added.map((point) => ({ ...point, trainingId })),
-    skipDuplicates: true,
-  });
+  if (added.length > 0) {
+    await client
+      .insert(tables.teamsPoints)
+      .values(added.map((point) => ({ ...point, trainingId })))
+      .onConflictDoNothing();
+  }
 }
 
 /** Internal workflow bridge: every lot of pages saved together. Saved again, it changes nothing. */
 export async function savePoints(input: Parameters<typeof savePointsInWrite>[1]): Promise<void> {
-  await prisma.$transaction((tx) => savePointsInWrite(tx, input));
+  await db.transaction((tx) => savePointsInWrite(tx, input));
 }
 
 /** Internal workflow bridge, one model call: asked once and only when rules were read. */
@@ -211,7 +224,7 @@ export async function askQuestions({
 }: PointsRun & { course: PointCourse }): Promise<void> {
   const { organizationId, trainingId } = course;
 
-  const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
+  const points = await systemDb(db, organizationId).teamsPoint.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     where: { trainingId },
   });
@@ -229,7 +242,7 @@ export async function askQuestions({
     rules: points.map(({ words }) => words),
   });
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     changeBrief(tx, {
       change: ({ questions }) => ({
         questions:

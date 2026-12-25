@@ -1,7 +1,7 @@
 import "server-only";
 import { type WorkFieldParams, classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { type WorkField, isWorkField } from "@zoonk/ai/tasks/items/work-fields";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { sha256 } from "@zoonk/utils/sha256";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -22,7 +22,7 @@ async function saveGoalField({
   goalId: string;
   source: string;
 }) {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await db.query.goals.findFirst({ where: { id: goalId } });
 
   if (!goal) {
     return;
@@ -31,7 +31,7 @@ async function saveGoalField({
   const planInputs = getGoalField(goal.details) !== field;
 
   const retry = await writeLearnerChange({ planInputs, userId: goal.userId }, async (tx) => {
-    const current = await tx.goal.findUnique({ where: { id: goalId } });
+    const current = await tx.query.goals.findFirst({ where: { id: goalId } });
     const input = getGoalFieldInput(current?.details);
     const details = isJsonObject(current?.details) ? current.details : {};
 
@@ -47,11 +47,11 @@ async function saveGoalField({
       return unchanged(true);
     }
 
-    await tx.$executeRaw`
+    await tx.execute(sql`
       UPDATE goals
       SET details = details || ${JSON.stringify({ field, fieldSource: source })}::jsonb
       WHERE id = ${goalId}::uuid
-    `;
+    `);
 
     return false;
   });
@@ -69,8 +69,8 @@ export async function resolveGoalField({
   analytics?: WorkFieldParams["analytics"];
   goalId: string;
 }): Promise<WorkField | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { details: true, title: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { details: true, title: true },
     where: { id: goalId },
   });
 

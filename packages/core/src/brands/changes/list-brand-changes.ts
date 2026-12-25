@@ -1,6 +1,6 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } from "@zoonk/db";
+import { type ContentFixStatus, type ContentFixUnit, type SQL, db, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
@@ -53,13 +53,15 @@ export type BrandChangeRow = {
 };
 
 const include = {
-  decider: { select: { email: true, name: true } },
-  proposer: { select: { email: true, image: true, name: true } },
-  revertedBy: { select: { id: true }, where: { status: "applied" as const } },
-};
+  with: {
+    decider: { columns: { email: true, name: true } },
+    proposer: { columns: { email: true, image: true, name: true } },
+    revertedBy: { columns: { id: true }, where: { status: "applied" } },
+  },
+} as const;
 
 /** What staff changed in this company's content shows in its history too, as Zoonk's. */
-function toOwnUnitSql(organizationId: string): Sql {
+function toOwnUnitSql(organizationId: string): SQL {
   const id = sql`${organizationId}::uuid`;
 
   return sql`(fix.organization_id IS NULL AND fix.status = 'applied' AND (
@@ -86,11 +88,13 @@ function findNewest({ after, organizationId, show }: Listing & { organizationId:
 
   const before = after && isUuid(after) ? sql`WHERE newest.id < ${after}::uuid` : sql``;
 
-  return prisma.$queryRaw<{ batchId: string; id: string }[]>(sql`
+  return db
+    .execute<{ batchId: string; id: string }>(sql`
     SELECT newest.batch_id::text AS "batchId", newest.id::text AS id FROM (
       SELECT DISTINCT ON (fix.batch_id) fix.batch_id, fix.id FROM content_fixes fix
       WHERE ${shown} ORDER BY fix.batch_id, fix.id DESC
-    ) newest ${before} ORDER BY newest.id DESC LIMIT ${PAGE_SIZE + 1}`);
+    ) newest ${before} ORDER BY newest.id DESC LIMIT ${PAGE_SIZE + 1}`)
+    .then(({ rows }) => rows);
 }
 
 /** A full page of what this person or tool may see: one left out makes room for the next. */
@@ -108,8 +112,8 @@ async function findShown(
 }
 
 async function readVia(clientIds: readonly string[]): Promise<Map<string, string>> {
-  const clients = await prisma.oauthClient.findMany({
-    select: { clientId: true, name: true },
+  const clients = await db.query.oauthClients.findMany({
+    columns: { clientId: true, name: true },
     where: { clientId: { in: [...new Set(clientIds)] } },
   });
 
@@ -147,8 +151,8 @@ export async function listBrandChanges({
   const found = await findShown(actor, { after, show });
   const firsts = found.slice(0, PAGE_SIZE);
 
-  const fixes = await prisma.contentFix.findMany({
-    include,
+  const fixes = await db.query.contentFixes.findMany({
+    ...include,
     orderBy: { id: "asc" },
     where: {
       OR: [{ organizationId: company }, { id: { in: firsts.map((fix) => fix.id) } }],

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,14 +58,13 @@ function askForLesson({
 }
 
 function findUse({ kind, userId }: { kind: "lessonStart" | "tutorMessage"; userId: string }) {
-  return prisma.usageRecord.findFirstOrThrow({
-    orderBy: { createdAt: "desc" },
-    where: { kind, userId },
-  });
+  return db.query.usageRecords
+    .findFirst({ orderBy: { createdAt: "desc" }, where: { kind, userId } })
+    .then(foundRow);
 }
 
 function startGoal({ language, userId }: { language: string | null; userId: string }) {
-  return prisma.$transaction(async (transaction) => {
+  return db.transaction(async (transaction) => {
     const viewer = await getEntitlementViewerFor(userId, transaction);
 
     if (!viewer) {
@@ -92,19 +91,26 @@ const FREE_MESSAGES = 10;
 const LONG_CALL = 600;
 
 function subscribe(userId: string) {
-  return prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-  });
+  return db
+    .insert(tables.subscriptions)
+    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
+    .returning()
+    .then(foundRow);
 }
 
 async function fillMonth(organizationId: string) {
   const { id } = await readMonth(organizationId);
 
-  return prisma.brandPeriod.update({ data: { settledMicros: 1_000_000n }, where: { id } });
+  return db
+    .update(tables.brandPeriods)
+    .set({ settledMicros: 1_000_000n })
+    .where(eq(tables.brandPeriods.id, id))
+    .returning()
+    .then(foundRow);
 }
 
 function helpIn({ lessonId, userId }: { lessonId: string; userId: string }) {
-  return prisma.$transaction((tx) =>
+  return db.transaction((tx) =>
     holdHelp({ costMicros: 2000, requestId: randomUUID(), subject: { lessonId }, tx, userId }),
   );
 }
@@ -121,7 +127,7 @@ describe("who pays for what somebody learns alone", () => {
   });
 
   it("the company they work for, apart from their own free plan, until they leave", async () => {
-    const { db, organizationId, personId, user } = await coveredLearner();
+    const { db: client, organizationId, personId, user } = await coveredLearner();
     const { excel } = await ownGoals(user.id);
     const lesson = await companyLesson({ organizationId: null, written: false });
 
@@ -137,9 +143,9 @@ describe("who pays for what somebody learns alone", () => {
       reservedMicros: BigInt(LESSON_HOLD_MICROS),
     });
 
-    await addOwner({ db });
+    await addOwner({ db: client });
 
-    await prisma.$transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
+    await db.transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
 
     await expect(ask({ goalId: excel.id, userId: user.id })).resolves.toStrictEqual({
       status: "allowed",
@@ -158,7 +164,9 @@ describe("who pays for what somebody learns alone", () => {
     await expect(ask({ userId: user.id })).resolves.toStrictEqual({ status: "allowed" });
     await expect(findOwnHolds(user.id)).resolves.toStrictEqual([]);
 
-    await expect(prisma.brandHold.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId)),
+    ).resolves.toBe(0);
   });
 
   it("the first company they joined, of two", async () => {
@@ -221,8 +229,8 @@ describe("who pays for what somebody learns alone", () => {
   });
 
   it("their free plan, for the help and the calls their company turned off", async () => {
-    const { db, user } = await coveredLearner();
-    await db.teamsCompany.updateMany({ data: { callsOn: false, helpOn: false }, where: {} });
+    const { db: client, user } = await coveredLearner();
+    await client.update(tables.teamsCompanies).set({ callsOn: false, helpOn: false });
 
     await expect(ask({ userId: user.id })).resolves.toStrictEqual({ status: "allowed" });
 
@@ -241,12 +249,15 @@ describe("who pays for what somebody learns alone", () => {
   });
 
   it("their own Plus, whatever their company turned off, filled or ended", async () => {
-    const { db, organizationId, subscription, user } = await coveredLearner({
-      company: await payingTeam({ limit: 1 }),
-    });
+    const {
+      db: client,
+      organizationId,
+      subscription,
+      user,
+    } = await coveredLearner({ company: await payingTeam({ limit: 1 }) });
 
     await subscribe(user.id);
-    await db.teamsCompany.updateMany({ data: { callsOn: false, helpOn: false }, where: {} });
+    await client.update(tables.teamsCompanies).set({ callsOn: false, helpOn: false });
     await fillMonth(organizationId);
     await usageRecordsFixture({ count: FREE_MESSAGES, kind: "tutorMessage", userId: user.id });
 
@@ -256,10 +267,10 @@ describe("who pays for what somebody learns alone", () => {
       status: "allowed",
     });
 
-    await prisma.subscription.update({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: new Date(), status: "canceled" })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await expect(startGoal({ language: null, userId: user.id })).resolves.toStrictEqual({
       status: "allowed",
@@ -297,9 +308,9 @@ describe("who pays for what somebody learns alone", () => {
     const { spanish } = await ownGoals(user.id);
     const lesson = await companyLesson({ organizationId: null, written: false });
 
-    await prisma.userLearningProfile.create({
-      data: { activeGoalId: spanish.id, userId: user.id },
-    });
+    await db
+      .insert(tables.userLearningProfiles)
+      .values({ activeGoalId: spanish.id, userId: user.id });
 
     await askForLesson({ goalId: spanish.id, lessonId: lesson.id, userId: user.id });
     await ask({ userId: user.id });
@@ -309,7 +320,10 @@ describe("who pays for what somebody learns alone", () => {
 
     const spanishLesson = await companyLesson({ organizationId: null, written: false });
 
-    await prisma.lesson.update({ data: { targetLanguage: "es" }, where: { id: spanishLesson.id } });
+    await db
+      .update(tables.lessons)
+      .set({ targetLanguage: "es" })
+      .where(eq(tables.lessons.id, spanishLesson.id));
 
     await askForLesson({ lessonId: spanishLesson.id, userId: user.id });
 
@@ -354,7 +368,7 @@ describe("who pays for what somebody learns alone", () => {
 
     const written = await write(second);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       chargeHold(tx, {
         holdId: written,
         kind: "ai",
@@ -390,14 +404,14 @@ describe("who pays for what somebody learns alone", () => {
     const { spanish } = await ownGoals(user.id);
     const call = await anotherLiveConversation({ minutes: 5, userId: user.id });
 
-    await prisma.languageConversation.update({
-      data: { goalId: spanish.id, targetLanguage: "es" },
-      where: { id: call.id },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ goalId: spanish.id, targetLanguage: "es" })
+      .where(eq(tables.languageConversations.id, call.id));
 
     const viewer = { isGuest: false, tier: "free", userId: user.id } as const;
 
-    const reserved = await prisma.$transaction(async (transaction) => {
+    const reserved = await db.transaction(async (transaction) => {
       await lockUsageForViewer({ transaction, userId: user.id });
 
       return reserveLiveCall({
@@ -415,21 +429,21 @@ describe("who pays for what somebody learns alone", () => {
 
     expect(reserved.connection).toMatchObject({ payerOrganizationId: organizationId });
 
-    await prisma.liveCallConnection.update({
-      data: {
+    await db
+      .update(tables.liveCallConnections)
+      .set({
         providerSessionId: randomUUID(),
         startedAt: new Date(Date.now() - 60_000),
         state: "starting",
-      },
-      where: { id: reserved.connection.id },
-    });
+      })
+      .where(eq(tables.liveCallConnections.id, reserved.connection.id));
 
     await endLiveCall({ connectionId: reserved.connection.id, reason: "learner" });
     await endLiveCall({ connectionId: reserved.connection.id, reason: "learner" });
 
-    const { costMicros } = await prisma.liveCallConnection.findUniqueOrThrow({
-      where: { id: reserved.connection.id },
-    });
+    const { costMicros } = foundRow(
+      await db.query.liveCallConnections.findFirst({ where: { id: reserved.connection.id } }),
+    );
 
     const charges = await listCharges(organizationId);
 
@@ -449,10 +463,10 @@ describe("who pays for what somebody learns alone", () => {
   it("the company for a day they worked there, not for one after its plan ended", async () => {
     const { subscription, user } = await coveredLearner();
 
-    await prisma.subscription.update({
-      data: { periodStart: new Date(Date.now() - 8 * MS_PER_DAY), status: "past_due" },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodStart: new Date(Date.now() - 8 * MS_PER_DAY), status: "past_due" })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await ask({ userId: user.id });
 

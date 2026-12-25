@@ -5,7 +5,7 @@ import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-o
 import { UnusableOutputError } from "@zoonk/ai/unusable-output";
 import { placeHolds } from "@zoonk/core/brands/billing/holds";
 import { type TeamsJob, type WritingPayer, getTeamsJobTurn } from "@zoonk/core/teams/jobs";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
@@ -62,17 +62,17 @@ async function askedCourse(kind: "company" | "free") {
   const { organizationId } = await payingTeam();
   const course = await makeCourse({ contentStatus: "pending", organizationId });
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     createTraining(tx, { course: { id: course.courseId }, organizationId, title: "Refunds" }),
   );
 
   const requestId = randomUUID();
   const { courseId } = course;
-  await prisma.$transaction((tx) => openWork(tx, { by: requestId, courseId, organizationId }));
+  await db.transaction((tx) => openWork(tx, { by: requestId, courseId, organizationId }));
 
   const held =
     kind === "company"
-      ? await prisma.$transaction((tx) =>
+      ? await db.transaction((tx) =>
           placeHolds(tx, {
             asks: [{ id: requestId, micros: 1000, work: "outline" }],
             now: new Date(),
@@ -107,21 +107,26 @@ async function askedLanguage({ limit }: { limit?: number } = {}) {
     makeCourse({ chapters: [], language: "es", organizationId }),
   ]);
 
-  const { id: trainingId } = await prisma.teamsTraining.create({
-    data: { organizationId, state: "ready", title: "Refunds" },
-  });
+  const { id: trainingId } = foundRow(
+    await db
+      .insert(tables.teamsTrainings)
+      .values({ organizationId, state: "ready", title: "Refunds" })
+      .returning(),
+  );
 
   for (const [courseId, language] of [
     [first.courseId, "en"],
     [spanish.courseId, "es"],
   ] as const) {
     // oxlint-disable-next-line no-await-in-loop -- The first one made is the training's own language.
-    await prisma.teamsEdition.create({ data: { courseId, language, organizationId, trainingId } });
+    await db
+      .insert(tables.teamsEditions)
+      .values({ courseId, language, organizationId, trainingId });
   }
 
   const requestId = randomUUID();
 
-  const held = await prisma.$transaction((tx) =>
+  const held = await db.transaction((tx) =>
     placeHolds(tx, {
       asks: [{ id: requestId, micros: 1000, work: "outline" }],
       now: new Date(),
@@ -166,17 +171,17 @@ async function changedCourse() {
   const { job, lessonIds, organizationId } = await askedCourse("company");
   const { courseId } = job;
 
-  await prisma.lesson.updateMany({
-    data: { contentStatus: "completed" },
-    where: { homeChapter: { homeCourseId: courseId } },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed" })
+    .where(matching.lessons({ homeChapter: { homeCourseId: courseId } }));
 
-  const { id: trainingId } = await prisma.teamsTraining.findFirstOrThrow({
-    where: { organizationId },
-  });
+  const { id: trainingId } = foundRow(
+    await db.query.teamsTrainings.findFirst({ where: { organizationId } }),
+  );
 
   const changeBriefTo = async (change: (brief: Brief) => Partial<Brief>) => {
-    await prisma.$transaction((tx) => changeBrief(tx, { change, organizationId, trainingId }));
+    await db.transaction((tx) => changeBrief(tx, { change, organizationId, trainingId }));
   };
 
   const owe = (what: keyof Brief["owed"]) =>
@@ -186,10 +191,12 @@ async function changedCourse() {
   await owe("reading");
 
   const readTraining = async () => {
-    const { brief, points } = await prisma.teamsTraining.findUniqueOrThrow({
-      include: { points: true },
-      where: { id: trainingId },
-    });
+    const { brief, points } = foundRow(
+      await db.query.teamsTrainings.findFirst({
+        with: { points: true },
+        where: { id: trainingId },
+      }),
+    );
 
     const { going, owed } = readBrief(brief);
     return { going, owed, states: points.map(({ state }) => state) };
@@ -197,7 +204,7 @@ async function changedCourse() {
 
   /** What the write of a correction by hand does as it ends. */
   const correct = () =>
-    prisma.$transaction((tx) =>
+    db.transaction((tx) =>
       noteCourseChange(tx, {
         byHand: true,
         changes: [],
@@ -226,11 +233,14 @@ function taught(): Awaited<ReturnType<typeof placeDocumentPoints>> {
 async function giveOurs({ courseId, lessonIds }: { courseId: string; lessonIds: string[] }) {
   const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await createTraining(tx, { course: { id: courseId }, organizationId, title: "Excel" });
 
     // Pressing it is the yes: one of ours is never a draft.
-    await tx.teamsTraining.updateMany({ data: { state: "ready" }, where: { organizationId } });
+    await tx
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.organizationId, organizationId));
 
     await requestWriting(tx, {
       lessons: lessonIds,
@@ -239,9 +249,9 @@ async function giveOurs({ courseId, lessonIds }: { courseId: string; lessonIds: 
     });
   });
 
-  const { input } = await prisma.followUp.findFirstOrThrow({
-    where: { kind: "teams", userId: user.id },
-  });
+  const { input } = foundRow(
+    await db.query.followUps.findFirst({ where: { kind: "teams", userId: user.id } }),
+  );
 
   return { job: input as TeamsJob, organizationId };
 }
@@ -265,7 +275,7 @@ describe(teamsJobWorkflow, () => {
       { analytics: { holdId: job.holdId }, target: { id: job.courseId, kind: "team" } },
     ]);
 
-    const holds = await prisma.brandHold.findMany({ where: { organizationId } });
+    const holds = await db.query.brandHolds.findMany({ where: { organizationId } });
     const lessonHolds = holds.filter(({ id }) => id !== job.holdId).map(({ id }) => id);
     const writings = listWritings();
 
@@ -303,7 +313,7 @@ describe(teamsJobWorkflow, () => {
 
       writers.push(holdId ?? "");
 
-      await prisma.$transaction((tx) =>
+      await db.transaction((tx) =>
         chargeHold(tx, {
           holdId: holdId ?? "",
           kind: "ai",
@@ -313,17 +323,17 @@ describe(teamsJobWorkflow, () => {
         }),
       );
 
-      await prisma.lesson.updateMany({
-        data: { contentStatus: "completed" },
-        where: { id: { in: lessonIds } },
-      });
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(matching.lessons({ id: { in: [...lessonIds] } }));
 
       return { runId: "writing-run" } as never;
     });
 
     await Promise.all(given.map(({ job }) => teamsJobWorkflow(job)));
 
-    const holds = await prisma.brandHold.findMany({
+    const holds = await db.query.brandHolds.findMany({
       where: { organizationId: { in: given.map(({ organizationId }) => organizationId) } },
     });
 
@@ -344,7 +354,7 @@ describe(teamsJobWorkflow, () => {
 
     expect(months.map(({ reservedMicros }) => reservedMicros)).toStrictEqual([0n, 0n]);
 
-    const editions = await prisma.teamsEdition.findMany({ where: { courseId } });
+    const editions = await db.query.teamsEditions.findMany({ where: { courseId } });
 
     expect(editions.map(({ readyAt }) => readyAt)).toStrictEqual([
       expect.any(Date),
@@ -361,7 +371,9 @@ describe(teamsJobWorkflow, () => {
       lessonIds.map(() => ({ holdId: null })),
     );
 
-    await expect(prisma.brandHold.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId)),
+    ).resolves.toBe(0);
   });
 
   it("says a course in another language, a lesson for each of the first one's, on the company's bill", async () => {
@@ -370,7 +382,7 @@ describe(teamsJobWorkflow, () => {
 
     await teamsJobWorkflow(job);
 
-    const lessons = await prisma.lesson.findMany({
+    const lessons = await db.query.lessons.findMany({
       where: { homeChapter: { homeCourseId: job.courseId } },
     });
 
@@ -392,22 +404,22 @@ describe(teamsJobWorkflow, () => {
     const { job, organizationId, trainingId } = await askedLanguage({ limit: 1.5 });
     mockOutline();
 
-    await prisma.teamsPoint.create({
-      data: {
+    await db
+      .insert(tables.teamsPoints)
+      .values({
         key: "rule",
         organizationId,
         state: "taught",
         textHash: "",
         trainingId,
         words: TYPED,
-      },
-    });
+      });
 
     vi.mocked(sleep).mockImplementation(async () => {
-      await prisma.lesson.updateMany({
-        data: { contentStatus: "completed" },
-        where: { homeChapter: { homeCourseId: job.courseId } },
-      });
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(matching.lessons({ homeChapter: { homeCourseId: job.courseId } }));
     });
 
     await teamsJobWorkflow(job);
@@ -445,16 +457,16 @@ describe(teamsJobWorkflow, () => {
     const { job, owe, readTraining, trainingId } = await changedCourse();
     const { organizationId } = job.payer;
 
-    await prisma.teamsPoint.create({
-      data: {
+    await db
+      .insert(tables.teamsPoints)
+      .values({
         key: "rule",
         organizationId,
         state: "taught",
         textHash: "",
         trainingId,
         words: TYPED,
-      },
-    });
+      });
 
     vi.mocked(readDocumentPoints).mockRejectedValue(new UnusableOutputError("Refused"));
     vi.mocked(placeDocumentPoints).mockRejectedValue(new UnusableOutputError("Refused"));
@@ -516,16 +528,18 @@ describe(teamsJobWorkflow, () => {
     const { job, organizationId } = await askedCourse("company");
 
     const readGoing = async () => {
-      const { brief } = await prisma.teamsTraining.findFirstOrThrow({ where: { organizationId } });
+      const { brief } = foundRow(
+        await db.query.teamsTrainings.findFirst({ where: { organizationId } }),
+      );
       return readBrief(brief);
     };
 
     const brief = await readGoing();
 
-    await prisma.teamsTraining.updateMany({
-      data: { brief: toBrief({ ...brief, words: "Only the driver says yes." }) },
-      where: { organizationId },
-    });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ brief: toBrief({ ...brief, words: "Only the driver says yes." }) })
+      .where(eq(tables.teamsTrainings.organizationId, organizationId));
 
     vi.mocked(readDocumentPoints).mockRejectedValue(new Error("Both models are down"));
 

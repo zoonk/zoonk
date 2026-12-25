@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange, defineOwnRead } from "../access/define-teams-capability";
@@ -22,11 +22,11 @@ const noteSchema = z.object({
 });
 
 async function toShown(
-  db: TransactionClient,
+  client: TransactionClient,
   notes: readonly OpenedNote[],
 ): Promise<z.input<typeof noteSchema>[]> {
-  const lessons = await db.lesson.findMany({
-    select: { id: true, title: true },
+  const lessons = await client.query.lessons.findMany({
+    columns: { id: true, title: true },
     where: { id: { in: notes.flatMap(({ lessonId }) => lessonId ?? []) } },
   });
 
@@ -41,7 +41,7 @@ export const listNotes = defineOwnRead({
   input: z.strictObject({}),
   name: "listNotes",
   output: z.array(noteSchema),
-  run: async ({ actor }) => toShown(prisma, await findNotes(prisma, { actor })),
+  run: async ({ actor }) => toShown(db, await findNotes(db, { actor })),
 });
 
 export const seeNote = defineOwnRead({
@@ -49,7 +49,7 @@ export const seeNote = defineOwnRead({
   name: "seeNote",
   output: noteSchema,
   run: async ({ actor }, { noteId }) => {
-    const [shown] = await toShown(prisma, await findNotes(prisma, { actor, noteId }));
+    const [shown] = await toShown(db, await findNotes(db, { actor, noteId }));
     return shown ?? notThere();
   },
 });
@@ -59,7 +59,7 @@ export const seeNotePhoto = defineOwnRead({
   name: "seeNotePhoto",
   output: z.object({ pathname: z.string() }),
   run: async ({ actor }, { noteId }) => {
-    const pathname = await findNotePhoto(prisma, { actor, noteId });
+    const pathname = await findNotePhoto(db, { actor, noteId });
     return pathname ? { pathname } : notThere();
   },
 });

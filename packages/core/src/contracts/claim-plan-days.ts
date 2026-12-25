@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContractProduct, type TransactionClient } from "@zoonk/db";
+import { type ContractProduct, sql, type TransactionClient } from "@zoonk/db";
 import { readHeldPlans } from "./find-plans";
 import { type HeldPlan } from "./plan-days";
 
@@ -60,7 +60,9 @@ export async function claimPlanDays({
   product: ContractProduct;
   tx: TransactionClient;
 }): Promise<HeldPlan[]> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${`${product}:${family.headId}`}))::text`;
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${`${product}:${family.headId}`}))::text`,
+  );
 
   const plans = await readHeldPlans({ db: tx, organizationIds: family.memberIds, product });
   return findPlansOnDays({ asked, family, plans });

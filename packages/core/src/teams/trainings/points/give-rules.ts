@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { systemDb } from "../../access/system-db";
 import { findPointCourse } from "./read-points";
 
@@ -23,15 +23,21 @@ export async function giveRulesToLessons({
     return;
   }
 
-  const db = systemDb(prisma, course.organizationId);
+  const client = systemDb(db, course.organizationId);
   const byLesson = Map.groupBy(rules, ({ lesson }) => lessonIds[lesson] ?? null);
 
   await Promise.all(
     [...byLesson].map(([lessonId, given]) =>
-      db.teamsPoint.updateMany({
-        data: { lessonId },
-        where: { id: { in: given.map(({ id }) => id) }, settledById: null, state: "open" },
-      }),
+      client
+        .update(tables.teamsPoints)
+        .set({ lessonId })
+        .where(
+          matching.teamsPoints({
+            id: { in: given.map(({ id }) => id) },
+            settledById: { isNull: true },
+            state: "open",
+          }),
+        ),
     ),
   );
 }

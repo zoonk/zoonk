@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { asc, db, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -42,24 +42,24 @@ function byDayThenHour(a: ForNewPerson, b: ForNewPerson): number {
 }
 
 async function readRows(
-  db: SystemDb,
+  client: SystemDb,
   where: NonNullable<Parameters<SystemDb["teamsWork"]["findMany"]>[0]>["where"],
 ): Promise<Row[]> {
-  const works = await db.teamsWork.findMany({
-    include: {
-      assignment: { select: { checkerId: true, pathId: true, words: true } },
-      person: { select: { id: true, name: true } },
+  const works = await client.query.teamsWorks.findMany({
+    with: {
+      assignment: { columns: { checkerId: true, pathId: true, words: true } },
+      person: { columns: { id: true, name: true } },
     },
-    orderBy: [{ dueOn: "asc" }, { id: "asc" }],
+    orderBy: (row) => [asc(row.dueOn), asc(row.id)],
     where: {
       AND: [where ?? {}],
-      assignment: { pathId: { not: null } },
+      assignment: { pathId: { isNotNull: true } },
       kind: { in: ["meeting", "task"] },
-      person: { leftOn: null },
+      person: { leftOn: { isNull: true } },
     },
   });
 
-  const places = await findPlaces(db, works);
+  const places = await findPlaces(client, works);
 
   const rows = works.flatMap(({ assignment, doneOn, dueOn, id: workId, person }) => {
     const { given, who } = places.get(workId) ?? {};
@@ -87,11 +87,11 @@ async function readRows(
 
   const before =
     said.length > 0
-      ? await db.teamsWork.findMany({
-          select: { dueOn: true, personId: true },
+      ? await client.query.teamsWorks.findMany({
+          columns: { dueOn: true, personId: true },
           where: {
-            assignment: { pathId: { not: null } },
-            doneOn: null,
+            assignment: { pathId: { isNotNull: true } },
+            doneOn: { isNull: true },
             kind: { in: ["meeting", "situation"] },
             personId: { in: said.map(({ personId }) => personId) },
           },
@@ -112,14 +112,14 @@ async function readRows(
 }
 
 export async function listForNewPeople(
-  db: SystemDb,
+  client: SystemDb,
   { personId, runs, today }: { personId: string; runs: boolean; today: Date },
 ): Promise<ForNewPerson[]> {
-  const rows = await readRows(db, {
+  const rows = await readRows(client, {
     OR: [
       { assignment: { checkerId: personId } },
       { person: { buddyId: personId } },
-      { person: await whereTheyMayLead(db, { personId, runs }) },
+      { person: await whereTheyMayLead(client, { personId, runs }) },
     ],
     doneOn: null,
     personId: { not: personId },
@@ -147,14 +147,14 @@ const rowSchema = z.object({
 });
 
 async function findLed(
-  db: SystemDb,
+  client: SystemDb,
   { actor: { leads, role }, personIds }: { actor: TeamsActor; personIds: readonly string[] },
 ): Promise<Set<string>> {
   if (holdsNeed({ leads: [], role }, "runs")) {
     return new Set(personIds);
   }
 
-  const led = await db.teamsGroupPerson.findMany({
+  const led = await client.query.teamsGroupPeople.findMany({
     where: { groupId: { in: [...leads] }, personId: { in: [...personIds] } },
   });
 
@@ -165,11 +165,11 @@ export const seeNewPeopleToMe = defineOwnRead({
   input: z.strictObject({}),
   name: "seeNewPeopleToMe",
   output: z.object({ rows: z.array(rowSchema), today: z.date() }),
-  run: async ({ actor, db, now }) => {
+  run: async ({ actor, db: client, now }) => {
     const { organizationId, personId } = actor;
-    const today = getDateInTimeZone({ date: now, timeZone: await readTimeZone(db) });
+    const today = getDateInTimeZone({ date: now, timeZone: await readTimeZone(client) });
     const runs = holdsNeed({ leads: [], role: actor.role }, "runs");
-    const system = systemDb(prisma, organizationId);
+    const system = systemDb(db, organizationId);
     const rows = await listForNewPeople(system, { personId, runs, today });
 
     const led = await findLed(system, { actor, personIds: rows.map((row) => row.personId) });
@@ -215,18 +215,23 @@ async function answerRow(
     return refuse("notAQuestion");
   }
 
-  const db = systemDb(tx, organizationId);
+  const client = systemDb(tx, organizationId);
 
-  const person = await db.teamsPerson.findFirstOrThrow({ include: CLOCK, where: { id: personId } });
+  const person = foundRow(
+    await client.query.teamsPeople.findFirst({ ...CLOCK, where: { id: personId } }),
+  );
 
   const { hours, timeZone } = readClock(person);
   const today = getDateInTimeZone({ date: now, timeZone });
   const again = addWorkingDays(today, ASK_AGAIN_IN, hours.days);
 
-  const { count } = await db.teamsWork.updateMany({
-    data: { dueOn: again },
-    where: { doneOn: null, dueOn: { lt: again }, id: workId },
-  });
+  const count =
+    (
+      await client
+        .update(tables.teamsWorks)
+        .set({ dueOn: again })
+        .where(matching.teamsWorks({ doneOn: { isNull: true }, dueOn: { lt: again }, id: workId }))
+    ).rowCount ?? 0;
 
   return { isDone, isRepeat: count === 0 };
 }
@@ -251,8 +256,14 @@ export const answerForWhoTheyLead = defineTeamsChange({
   needs: "leads",
   output: z.object({ isDone: z.boolean() }),
   reach: "people",
-  run: async ({ actor: { organizationId, personId: by }, db, now, tx }, { answer, workId }) => {
-    const isReached = await db.teamsWork.count({ where: { id: workId, personId: { not: by } } });
+  run: async (
+    { actor: { organizationId, personId: by }, db: client, now, tx },
+    { answer, workId },
+  ) => {
+    const isReached = await client.$count(
+      tables.teamsWorks,
+      matching.teamsWorks({ id: workId, personId: { ne: by } }),
+    );
 
     const [row] = isReached ? await readRows(systemDb(tx, organizationId), { id: workId }) : [];
 

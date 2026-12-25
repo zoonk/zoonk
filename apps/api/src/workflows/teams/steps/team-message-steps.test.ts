@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sendTeamMessagesStep } from "./team-message-steps";
@@ -29,35 +29,40 @@ async function inviteNoah() {
     slug: `teams-${randomUUID()}`,
   });
 
-  await prisma.teamsCompany.create({
-    data: {
+  await db
+    .insert(tables.teamsCompanies)
+    .values({
       address: `finch-${randomUUID()}`,
       country: "US",
       languages: ["en"],
       organizationId,
       timeZone: "America/New_York",
-    },
-  });
+    });
 
-  const [maya, noah] = await prisma.teamsPerson.createManyAndReturn({
-    data: ["Maya Torres", "Noah Fischer"].map((name) => ({
-      approvedAt: WORKING,
-      email: `${name.split(" ")[0]?.toLowerCase()}-${randomUUID()}@finchhome.com`,
-      name,
-      organizationId,
-    })),
-  });
+  const [maya, noah] = await db
+    .insert(tables.teamsPeople)
+    .values(
+      ["Maya Torres", "Noah Fischer"].map((name) => ({
+        approvedAt: WORKING,
+        email: `${name.split(" ")[0]?.toLowerCase()}-${randomUUID()}@finchhome.com`,
+        name,
+        organizationId,
+      })),
+    )
+    .returning();
 
-  return prisma.teamsMessage.create({
-    data: {
+  return db
+    .insert(tables.teamsMessages)
+    .values({
       about: maya?.id ?? "",
       day: new Date("2026-06-03"),
       kind: "invite",
       notBefore: WORKING,
       organizationId,
       personId: noah?.id ?? "",
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 describe(sendTeamMessagesStep, () => {

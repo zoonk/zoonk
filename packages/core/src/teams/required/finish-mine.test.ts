@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
@@ -58,7 +58,7 @@ async function makeChicago(minutes: number) {
     data: { forEveryone: true, kind: "training", trainingId },
   });
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     giveMissing(tx, {
       now: new Date(),
       organizationId: world.organizationId,
@@ -227,14 +227,14 @@ describe("a question that’s about whoever else answers", () => {
     });
 
     const whatLeoSees = async () => {
-      const db = companyDb(prisma, {
+      const client = companyDb(db, {
         organizationId: world.organizationId,
         personId: leo.id,
         reach: { kind: "everyone" },
       });
 
       const answers = [
-        await db.teamsNote.findMany(),
+        await client.query.teamsNotes.findMany(),
         await get(world, { as: "leo", capability: seeHome }),
         await get(world, { as: "leo", capability: seeQuestionsToMe }),
       ];
@@ -244,7 +244,7 @@ describe("a question that’s about whoever else answers", () => {
 
     await expect(whatLeoSees()).resolves.not.toContain(words);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       endStay(tx, { now: new Date(), organizationId: world.organizationId, personId: elena.id }),
     );
 

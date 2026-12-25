@@ -1,4 +1,4 @@
-import { type BrandDocument, type TransactionClient, prisma } from "@zoonk/db";
+import { type BrandDocument, type TransactionClient, db } from "@zoonk/db";
 import { isSamePage } from "../../../library/products/site-addresses";
 
 /** What the company already reads at this address for the same people, with or without `www`. */
@@ -8,11 +8,11 @@ export async function findSameAddress(
     organizationId,
     url,
   }: Pick<BrandDocument, "audience" | "organizationId"> & { url: string },
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<{ id: string; title: string } | null> {
-  const documents = await db.brandDocument.findMany({
-    select: { id: true, title: true, url: true },
-    where: { archivedAt: null, audience, organizationId, origin: { not: "upload" } },
+  const documents = await client.query.brandDocuments.findMany({
+    columns: { id: true, title: true, url: true },
+    where: { archivedAt: { isNull: true }, audience, organizationId, origin: { ne: "upload" } },
   });
 
   return documents.find((document) => document.url && isSamePage(document.url, url)) ?? null;

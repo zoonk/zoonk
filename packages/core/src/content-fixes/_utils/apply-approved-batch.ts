@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -124,9 +124,9 @@ export async function applyApprovedBatch({
 }: ApprovedBatch & { isWhole?: boolean }): Promise<Decided> {
   const { batchId, deciderId, scope } = batch;
 
-  const approved = await prisma.contentFix.findMany({
+  const approved = await db.query.contentFixes.findMany({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
     where: { ...ofScope(scope), batchId, deciderId, status: "approved" },
   });
 

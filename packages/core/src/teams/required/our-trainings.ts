@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
@@ -7,11 +7,11 @@ export type OurTraining = { languages: readonly string[]; mark: number | null; v
 
 /** By the law's card, all of them or these. One whose lessons aren't written isn't here, so no company is ever offered it. */
 export async function findOurTrainings(
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
   cardIds?: readonly string[],
 ): Promise<ReadonlyMap<string, OurTraining>> {
-  const ours = await tx.organization.findUnique({
-    select: { id: true },
+  const ours = await tx.query.organizations.findFirst({
+    columns: { id: true },
     where: { slug: ZOONK_TEAMS_SLUG },
   });
 

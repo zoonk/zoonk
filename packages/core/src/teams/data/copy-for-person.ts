@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { runPageSchema, runResultSchema } from "../../practice/practice-run";
 import { shownWordsSchema } from "../../practice/show-practice";
 import { everyCompanyDb } from "../access/system-db";
@@ -7,16 +7,16 @@ import { everyCompanyDb } from "../access/system-db";
 const byCreation = [{ createdAt: "asc" as const }, { id: "asc" as const }];
 
 async function readAnswers(userId: string) {
-  const db = everyCompanyDb(prisma);
+  const client = everyCompanyDb(db);
 
-  const parts = await db.teamsOwnPart.findMany({
-    include: { answers: { orderBy: byCreation } },
+  const parts = await client.query.teamsOwnParts.findMany({
+    with: { answers: { orderBy: byCreation } },
     orderBy: byCreation,
     where: { userId },
   });
 
-  const trainings = await db.teamsTraining.findMany({
-    select: { id: true, title: true },
+  const trainings = await client.query.teamsTrainings.findMany({
+    columns: { id: true, title: true },
     where: { id: { in: parts.map(({ trainingId }) => trainingId) } },
   });
 
@@ -40,7 +40,7 @@ async function readAnswers(userId: string) {
 }
 
 async function readPractices(userId: string) {
-  const runs = await everyCompanyDb(prisma).practiceRun.findMany({
+  const runs = await everyCompanyDb(db).practiceRun.findMany({
     include: { lines: { orderBy: { position: "asc" } } },
     orderBy: byCreation,
     where: { userId },
@@ -70,7 +70,7 @@ async function readPractices(userId: string) {
 
 /** By whoever they are on each company's list, since what they sent is the company's to read too. */
 async function readSent(userId: string) {
-  const people = await everyCompanyDb(prisma).teamsPerson.findMany({
+  const people = await everyCompanyDb(db).teamsPerson.findMany({
     select: {
       notes: { orderBy: byCreation },
       organizationId: true,
@@ -113,9 +113,9 @@ export async function readCompanyCopies(userId: string) {
 
   const ids = new Set([...answers, ...practices, ...sent].map((row) => row.organizationId));
 
-  const companies = await prisma.organization.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { id: true, name: true },
+  const companies = await db.query.organizations.findMany({
+    columns: { id: true, name: true },
+    orderBy: (row) => [asc(row.name), asc(row.id)],
     where: { id: { in: [...ids] } },
   });
 

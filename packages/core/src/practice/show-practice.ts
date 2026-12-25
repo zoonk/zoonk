@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -35,8 +36,8 @@ async function readShowable({ db, runId }: { db: OwnDb; runId: string }) {
 }
 
 async function findAssignment({ db, workId }: { db: OwnDb; workId: string | null }) {
-  const work = workId ? await db.teamsWork.findFirst({ where: { id: workId } }) : null;
-  return work ? db.teamsAssignment.findFirst({ where: { id: work.assignmentId } }) : null;
+  const work = workId ? await db.query.teamsWorks.findFirst({ where: { id: workId } }) : null;
+  return work ? db.query.teamsAssignments.findFirst({ where: { id: work.assignmentId } }) : null;
 }
 
 export const seeWhoToShow = defineOwnRead({
@@ -84,8 +85,8 @@ export const showPractice = defineOwnChange({
     const { organizationId, personId } = actor;
     await lockPeople(tx, { organizationId, personIds: [personId] });
 
-    const waiting = await db.teamsShownPractice.findMany({
-      where: { answeredAt: null, toId, until: { gt: now } },
+    const waiting = await db.query.teamsShownPractices.findMany({
+      where: { answeredAt: { isNull: true }, toId, until: { gt: now } },
     });
 
     // Shown again before it's answered, it's the same one.
@@ -97,15 +98,18 @@ export const showPractice = defineOwnChange({
       return { shownId: same.id };
     }
 
-    const shown = await db.teamsShownPractice.create({
-      data: {
-        assignmentId: assignment?.showOne ? assignment.id : null,
-        situationId: open.run.situationId,
-        toId,
-        until: new Date(now.getTime() + DAYS_SHOWN * MS_PER_DAY),
-        words,
-      },
-    });
+    const shown = foundRow(
+      await db
+        .insert(tables.teamsShownPractices)
+        .values({
+          assignmentId: assignment?.showOne ? assignment.id : null,
+          situationId: open.run.situationId,
+          toId,
+          until: new Date(now.getTime() + DAYS_SHOWN * MS_PER_DAY),
+          words,
+        })
+        .returning(),
+    );
 
     await oweMessage(tx, { about: shown.id, kind: "shown", personId: toId });
     return { shownId: shown.id };
@@ -117,7 +121,12 @@ export const takePracticeBack = defineOwnChange({
   name: "takePracticeBack",
   output: z.object({ shownId: uuidSchema() }),
   run: async ({ db }, { shownId }) => {
-    const { count } = await db.teamsShownPractice.deleteMany({ where: { id: shownId } });
+    const count =
+      (
+        await db
+          .delete(tables.teamsShownPractices)
+          .where(eq(tables.teamsShownPractices.id, shownId))
+      ).rowCount ?? 0;
     return count === 0 ? notThere() : { shownId };
   },
 });
@@ -138,8 +147,8 @@ export const listMyShown = defineOwnRead({
   output: z.object({ shown: z.array(myShownSchema) }),
   run: async ({ db, now }) => {
     const [shown, names] = await Promise.all([
-      db.teamsShownPractice.findMany({
-        orderBy: [{ createdAt: "desc" }],
+      db.query.teamsShownPractices.findMany({
+        orderBy: { createdAt: "desc" },
         where: { until: { gt: now } },
       }),
       db.names.findMany(),

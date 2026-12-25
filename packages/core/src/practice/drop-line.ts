@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
@@ -22,12 +23,15 @@ export const dropPracticeLine = defineOwnChange({
     }
 
     if (!line.isDropped) {
-      await db.practiceLine.updateMany({ data: { isDropped: true }, where: { id: line.id } });
+      await db
+        .update(tables.practiceLines)
+        .set({ isDropped: true })
+        .where(eq(tables.practiceLines.id, line.id));
 
-      await db.practiceRun.updateMany({
-        data: { result: runResultSchema.parse({ ...result, review: null, reviewClaimedAt: null }) },
-        where: { id: runId },
-      });
+      await db
+        .update(tables.practiceRuns)
+        .set({ result: runResultSchema.parse({ ...result, review: null, reviewClaimedAt: null }) })
+        .where(eq(tables.practiceRuns.id, runId));
     }
 
     return { runId };

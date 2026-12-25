@@ -14,9 +14,9 @@ export async function findMissed(
     return new Map();
   }
 
-  const runs = await db.practiceRun.findMany({
-    orderBy: [{ endedAt: "desc" }, { id: "desc" }],
-    where: { endedAt: { not: null }, workId: { in: [...workIds] } },
+  const runs = await db.query.practiceRuns.findMany({
+    orderBy: (row) => [desc(row.endedAt), desc(row.id)],
+    where: { endedAt: { isNotNull: true }, workId: { in: [...workIds] } },
   });
 
   const reviews = runs.flatMap(({ result, workId }) => {

@@ -40,22 +40,27 @@ export async function readCoverage(
   const where = { correctedBy: { none: {} }, trainingId: { in: ids } };
 
   const [people, inGroups, given, works, dated, undated] = await Promise.all([
-    db.teamsPerson.findMany({
-      select: { awayFrom: true, awayUntil: true, id: true, name: true },
-      where: { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } } },
-    }),
-    db.teamsGroupPerson.findMany({ select: { groupId: true, personId: true } }),
-    db.teamsAssignment.findMany({
-      select: {
-        forEveryone: true,
-        targets: { select: { groupId: true, personId: true } },
-        trainingId: true,
+    db.query.teamsPeople.findMany({
+      columns: { awayFrom: true, awayUntil: true, id: true, name: true },
+      where: {
+        approvedAt: { isNotNull: true },
+        leftOn: { isNull: true },
+        stays: { toDay: { isNull: true } },
       },
-      where: { kind: "training", newsVersion: null, stoppedAt: null, trainingId: { in: ids } },
     }),
-    db.teamsWork.findMany({
-      select: {
-        assignment: { select: { everyMonths: true } },
+    db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
+    db.query.teamsAssignments.findMany({
+      columns: { forEveryone: true, trainingId: true },
+      with: { targets: { columns: { groupId: true, personId: true } } },
+      where: {
+        kind: "training",
+        newsVersion: { isNull: true },
+        stoppedAt: { isNull: true },
+        trainingId: { in: [...ids] },
+      },
+    }),
+    db.query.teamsWorks.findMany({
+      columns: {
         dueOn: true,
         excusedUntil: true,
         excusedWhy: true,
@@ -64,8 +69,8 @@ export async function readCoverage(
         startedOn: true,
         trainingId: true,
       },
-      // What's done left a proof, and a company has a round of each for every year.
-      where: { doneOn: null, kind: "training", trainingId: { in: ids } },
+      with: { assignment: { columns: { everyMonths: true } } },
+      where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
     }),
     db.teamsProof.groupBy({
       _max: { validUntil: true },

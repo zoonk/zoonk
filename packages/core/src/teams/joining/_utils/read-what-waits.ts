@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsPerson, prisma } from "@zoonk/db";
+import { db, type TeamsPerson } from "@zoonk/db";
 import { PRACTICE_MINUTES } from "../../../practice/practice-minutes";
 import { type SystemDb } from "../../access/system-db";
 import { countMinutes } from "../../lessons/given";
@@ -20,19 +20,19 @@ export type Waiting = {
  * Whoever holds the link reads them, so what a colleague typed isn't here: "Coffee with Ruth" names somebody.
  */
 export async function readWhatWaits(
-  db: SystemDb,
+  client: SystemDb,
   person: Pick<TeamsPerson, "id" | "language" | "organizationId">,
 ): Promise<Waiting[]> {
   const { id: personId, language, organizationId } = person;
-  const waiting = await findWhatWaits(prisma, { now: new Date(), organizationId, personId });
+  const waiting = await findWhatWaits(db, { now: new Date(), organizationId, personId });
 
   const idsOf = (key: "situationId" | "trainingId") => [
     ...new Set(waiting.flatMap((work) => work[key] ?? [])),
   ];
 
   const [trainings, situations, editions] = await Promise.all([
-    db.teamsTraining.findMany({ where: { id: { in: idsOf("trainingId") } } }),
-    db.teamsSituation.findMany({ where: { id: { in: idsOf("situationId") } } }),
+    client.query.teamsTrainings.findMany({ where: { id: { in: idsOf("trainingId") } } }),
+    client.query.teamsSituations.findMany({ where: { id: { in: idsOf("situationId") } } }),
     getEditions({
       asked: idsOf("trainingId").map((trainingId) => ({ language, trainingId })),
       organizationId,

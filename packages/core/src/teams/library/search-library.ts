@@ -1,3 +1,4 @@
+import { foundRow } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -36,7 +37,9 @@ export const searchLibrary = defineTeamsRead({
   output: z.array(foundSchema),
   reach: "company",
   run: async ({ db }, { words }) => {
-    const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
+    const { languages } = foundRow(
+      await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
+    );
     const language = languages[0] ?? DEFAULT_LOCALE;
 
     const [listed, alike] = await Promise.all([

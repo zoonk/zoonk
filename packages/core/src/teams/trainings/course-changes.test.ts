@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { approveBrandChanges } from "../../brands/changes/decide-brand-changes";
@@ -36,11 +36,11 @@ async function publish(world: TeamsWorld, change: unknown, persona: Persona = "w
   );
 }
 
-async function readTraining({ db }: TeamsWorld, title = "Refund a late order") {
-  return db.teamsTraining.findFirst({
-    include: { editions: { orderBy: { language: "asc" } } },
+async function readTraining({ db: client }: TeamsWorld, title = "Refund a late order") {
+  return client.query.teamsTrainings.findFirst({
+    with: { editions: { orderBy: { language: "asc" } } },
     orderBy: { createdAt: "desc" },
-    where: { editions: { some: {} }, title },
+    where: { editions: true, title },
   });
 }
 
@@ -70,8 +70,8 @@ describe("a team's course, changed through the engine every company shares", () 
     const courseId = training?.editions[0]?.courseId ?? "";
 
     const [course, lessons] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: courseId } }),
-      prisma.lesson.findMany({ where: { homeChapter: { homeCourseId: courseId } } }),
+      db.query.courses.findFirst({ where: { id: courseId } }).then(foundRow),
+      db.query.lessons.findMany({ where: { homeChapter: { homeCourseId: courseId } } }),
     ]);
 
     expect(course).toMatchObject({ isPublished: false, visibility: "private" });
@@ -146,44 +146,53 @@ describe("a team's course, changed through the engine every company shares", () 
 
   it("is taken from whoever hasn't started it once whoever runs the company archives it", async () => {
     const world = await payingWorld();
-    const { db, people } = world;
+    const { db: client, people } = world;
     await publish(world, toCourse());
     const training = await readTraining(world);
     const trainingId = training?.id;
     const archive = { archive: true, id: training?.editions[0]?.courseId, model: "Course" };
 
-    await db.teamsTraining.updateMany({ data: { state: "ready" }, where: { id: trainingId } });
+    await client
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
-    const assignment = await db.teamsAssignment.create({ data: { kind: "training", trainingId } });
+    const assignment = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ kind: "training", trainingId })
+        .returning(),
+    );
     const given = { assignmentId: assignment.id };
 
-    await db.teamsAssignmentTarget.createMany({
-      data: [people.carla, people.nina].map(({ id: personId }) => ({ ...given, personId })),
-    });
+    await client
+      .insert(tables.teamsAssignmentTargets)
+      .values([people.carla, people.nina].map(({ id: personId }) => ({ ...given, personId })));
 
-    await db.teamsWork.createMany({
-      data: [
-        { ...given, kind: "training", personId: people.carla.id, trainingId },
-        {
-          ...given,
-          kind: "training",
-          personId: people.nina.id,
-          startedOn: new Date("2026-04-08"),
-          trainingId,
-        },
-      ],
-    });
+    await client.insert(tables.teamsWorks).values([
+      { ...given, kind: "training", personId: people.carla.id, trainingId },
+      {
+        ...given,
+        kind: "training",
+        personId: people.nina.id,
+        startedOn: new Date("2026-04-08"),
+        trainingId,
+      },
+    ]);
 
     await expect(publish(world, archive)).resolves.toMatchObject({ status: "invalid" });
     await expect(publish(world, archive, "maya")).resolves.toMatchObject({ status: "published" });
     await expect(readTraining(world)).resolves.toMatchObject({ isOpen: false, state: "retired" });
 
     await expect(
-      db.teamsWork.findMany({ select: { personId: true }, where: { trainingId } }),
+      client.query.teamsWorks.findMany({ columns: { personId: true }, where: { trainingId } }),
     ).resolves.toStrictEqual([{ personId: people.nina.id }]);
 
     await expect(
-      db.teamsAssignment.count({ where: { stoppedAt: null, trainingId } }),
+      client.$count(
+        tables.teamsAssignments,
+        matching.teamsAssignments({ stoppedAt: { isNull: true }, trainingId }),
+      ),
     ).resolves.toBe(0);
   });
 

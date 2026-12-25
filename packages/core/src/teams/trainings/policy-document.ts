@@ -35,15 +35,15 @@ export async function readPolicyDocument(
   tx: TransactionClient,
   { documentId, organizationId }: { documentId: string; organizationId: string },
 ): Promise<{ title: string; words: string } | null> {
-  const document = await tx.brandDocument.findFirst({
-    include: {
+  const document = await tx.query.brandDocuments.findFirst({
+    with: {
       sources: {
-        include: { source: true },
+        with: { source: true },
         orderBy: { source: { createdAt: "asc" } },
-        where: { source: { extractedText: { not: null }, replacedById: null } },
+        where: { source: { extractedText: { isNotNull: true }, replacedById: { isNull: true } } },
       },
     },
-    where: { archivedAt: null, id: documentId, organizationId },
+    where: { archivedAt: { isNull: true }, id: documentId, organizationId },
   });
 
   if (!document) {

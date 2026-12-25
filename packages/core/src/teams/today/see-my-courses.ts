@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -21,10 +21,14 @@ const courseSchema = z.object({
 
 export type MyCourse = z.output<typeof courseSchema>;
 
-async function listBegunIds(db: OwnDb): Promise<string[]> {
+async function listBegunIds(database: OwnDb): Promise<string[]> {
   const [parts, done] = await Promise.all([
-    db.teamsOwnPart.findMany({ where: { doneAt: null, workId: null } }),
-    db.teamsWork.findMany({ where: { doneOn: { not: null }, kind: "training" } }),
+    database.query.teamsOwnParts.findMany({
+      where: { doneAt: { isNull: true }, workId: { isNull: true } },
+    }),
+    database.query.teamsWorks.findMany({
+      where: { doneOn: { isNotNull: true }, kind: "training" },
+    }),
   ]);
 
   const doneIds = new Set(done.map(({ trainingId }) => trainingId));
@@ -35,19 +39,19 @@ async function listBegunIds(db: OwnDb): Promise<string[]> {
  * What they were given and didn't finish, by its day, then the company's open ones by title, with the ones
  * they began while they were open. One nobody can open yet is on it too, until `outlineCourses` says so.
  */
-export async function listMyCourses(db: OwnDb): Promise<Given[]> {
+export async function listMyCourses(database: OwnDb): Promise<Given[]> {
   const [works, begunIds] = await Promise.all([
-    db.teamsWork.findMany({
-      orderBy: [{ dueOn: "asc" }, { id: "asc" }],
-      where: { doneOn: null, kind: "training" },
+    database.query.teamsWorks.findMany({
+      orderBy: (row) => [asc(row.dueOn), asc(row.id)],
+      where: { doneOn: { isNull: true }, kind: "training" },
     }),
-    listBegunIds(db),
+    listBegunIds(database),
   ]);
 
   const givenIds = new Set(works.flatMap(({ trainingId }) => trainingId ?? []));
 
-  const trainings = await db.teamsTraining.findMany({
-    orderBy: [{ title: "asc" }, { id: "asc" }],
+  const trainings = await database.query.teamsTrainings.findMany({
+    orderBy: (row) => [asc(row.title), asc(row.id)],
     where: { OR: [{ isOpen: true, state: "ready" }, { id: { in: [...givenIds, ...begunIds] } }] },
   });
 
@@ -69,17 +73,21 @@ export const seeMyCourses = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyCourses",
   output: z.object({ given: z.array(courseSchema), open: z.array(courseSchema), today: z.date() }),
-  run: async ({ actor: { organizationId }, db, now }) => {
+  run: async ({ actor: { organizationId }, db: database, now }) => {
     const [courses, done, timeZone] = await Promise.all([
-      listMyCourses(db).then((given) =>
-        outlineCourses({ client: prisma, db, organizationId }, given),
+      listMyCourses(database).then((given) =>
+        outlineCourses({ client: db, db: database, organizationId }, given),
       ),
-      db.teamsWork.findMany({ where: { doneOn: { not: null }, kind: "training" } }),
-      readTimeZone(db),
+      database.query.teamsWorks.findMany({
+        where: { doneOn: { isNotNull: true }, kind: "training" },
+      }),
+      readTimeZone(database),
     ]);
 
     const given = courses.flatMap((course) => course?.work?.assignmentId ?? []);
-    const assignments = await db.teamsAssignment.findMany({ where: { id: { in: given } } });
+    const assignments = await database.query.teamsAssignments.findMany({
+      where: { id: { in: [...given] } },
+    });
     const timeOf = new Map(assignments.map(({ atTime, id }) => [id, atTime]));
 
     const doneTrainings = new Set(done.map(({ trainingId }) => trainingId));

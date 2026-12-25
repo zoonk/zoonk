@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { eq, tables, type TransactionClient } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { pickKeys } from "@zoonk/utils/records";
 import { type SystemDb, systemDb } from "../../access/system-db";
@@ -21,9 +21,12 @@ async function findTaken(db: SystemDb, people: readonly Ids[]) {
   const emails = people.flatMap(({ email }) => (email ? [email] : []));
   const numbers = people.flatMap(({ number }) => (number ? [number] : []));
 
-  const others = await db.teamsPerson.findMany({
-    select: { email: true, id: true, number: true },
-    where: { OR: [{ email: { in: emails } }, { number: { in: numbers } }], leftOn: null },
+  const others = await db.query.teamsPeople.findMany({
+    columns: { email: true, id: true, number: true },
+    where: {
+      OR: [{ email: { in: [...emails] } }, { number: { in: [...numbers] } }],
+      leftOn: { isNull: true },
+    },
   });
 
   return (key: "email" | "number", value: string | null | undefined, id?: string) =>
@@ -70,8 +73,8 @@ async function addPeople(
 }
 
 async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<Made["changed"]> {
-  const before = await db.teamsPerson.findMany({
-    where: { id: { in: lot.map(({ id }) => id) }, leftOn: null },
+  const before = await db.query.teamsPeople.findMany({
+    where: { id: { in: lot.map(({ id }) => id) }, leftOn: { isNull: true } },
   });
 
   const byId = new Map(before.map((person) => [person.id, person]));
@@ -96,14 +99,14 @@ async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<
 
   await Promise.all(
     withFacts.map(({ after: { firstDay, ...after }, id }) =>
-      db.teamsPerson.updateMany({
-        data: {
+      db
+        .update(tables.teamsPeople)
+        .set({
           ...after,
           ...("email" in after && NO_INVITATION),
           ...(firstDay && { firstDay: new Date(firstDay) }),
-        },
-        where: { id },
-      }),
+        })
+        .where(eq(tables.teamsPeople.id, id)),
     ),
   );
 

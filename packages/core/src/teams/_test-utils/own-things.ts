@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import { type SystemDb } from "../access/system-db";
 
 const DAY = new Date("2026-03-02");
@@ -33,15 +34,20 @@ export async function makeOwnThings<Name extends string>({
     language?: string;
     words?: string;
   }) => {
-    const assignment = await db.teamsAssignment.create({ data: attrs });
+    const assignment = foundRow(await db.insert(tables.teamsAssignments).values(attrs).returning());
 
-    await db.teamsAssignmentTarget.createMany({
-      data: them.map(({ id }) => ({ assignmentId: assignment.id, personId: id })),
-    });
+    if (them.length > 0) {
+      await db
+        .insert(tables.teamsAssignmentTargets)
+        .values(them.map(({ id }) => ({ assignmentId: assignment.id, personId: id })));
+    }
 
-    return db.teamsWork.createManyAndReturn({
-      data: them.map(({ id }) => ({ assignmentId: assignment.id, kind: attrs.kind, personId: id })),
-    });
+    return db
+      .insert(tables.teamsWorks)
+      .values(
+        them.map(({ id }) => ({ assignmentId: assignment.id, kind: attrs.kind, personId: id })),
+      )
+      .returning();
   };
 
   if (isEmpty) {
@@ -54,49 +60,63 @@ export async function makeOwnThings<Name extends string>({
     };
   }
 
-  const alone = await db.teamsTraining.create({
-    data: { isOpen: true, state: "ready", title: "How we answer customers" },
-  });
+  const alone = foundRow(
+    await db
+      .insert(tables.teamsTrainings)
+      .values({ isOpen: true, state: "ready", title: "How we answer customers" })
+      .returning(),
+  );
 
   // One after the other, so two worlds list them in the same order.
   const languages = await giveEach({ kind: "language", language: "es" });
   const tasks = await giveEach({ kind: "task", words: "Get your headset from Ruth" });
 
   const [parts, notes] = await Promise.all([
-    db.teamsOwnPart.createManyAndReturn({
-      data: them.map(({ userId }) => ({
-        doneAt: DAY,
-        language: "en",
-        lessonId,
-        lessonVersion: 1,
-        position: 0,
-        trainingId: alone.id,
-        userId,
-      })),
-    }),
-    db.teamsNote.createManyAndReturn({
-      data: them.map(({ id }) => ({
-        answer: "By phone, since March.",
-        answeredAt: DAY,
-        fromId: id,
-        kind: "question" as const,
-        words: "Do we still do this by email?",
-      })),
-    }),
-    db.teamsEdition.create({
-      data: { courseId, language: "en", readyAt: DAY, trainingId: alone.id },
-    }),
+    db
+      .insert(tables.teamsOwnParts)
+      .values(
+        them.map(({ userId }) => ({
+          doneAt: DAY,
+          language: "en",
+          lessonId,
+          lessonVersion: 1,
+          position: 0,
+          trainingId: alone.id,
+          userId,
+        })),
+      )
+      .returning(),
+    db
+      .insert(tables.teamsNotes)
+      .values(
+        them.map(({ id }) => ({
+          answer: "By phone, since March.",
+          answeredAt: DAY,
+          fromId: id,
+          kind: "question",
+          words: "Do we still do this by email?",
+        })),
+      )
+      .returning(),
+    db
+      .insert(tables.teamsEditions)
+      .values({ courseId, language: "en", readyAt: DAY, trainingId: alone.id })
+      .returning()
+      .then(foundRow),
   ]);
 
-  const asked = await db.teamsNote.createManyAndReturn({
-    data: them.map(({ id }) => ({
-      fromId: id,
-      kind: "wrong" as const,
-      photoUrl: "sources/tape.jpg",
-      toId: id,
-      words: "It's the paper tape now.",
-    })),
-  });
+  const asked = await db
+    .insert(tables.teamsNotes)
+    .values(
+      them.map(({ id }) => ({
+        fromId: id,
+        kind: "wrong",
+        photoUrl: "sources/tape.jpg",
+        toId: id,
+        words: "It's the paper tape now.",
+      })),
+    )
+    .returning();
 
   return {
     askedOf: (persona: string) => find(asked, ({ toId }) => toId === people[persona]?.id),

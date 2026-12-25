@@ -1,3 +1,4 @@
+import { asc, type Filter } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -64,11 +65,11 @@ function getOften({
 
 export const REQUIRED_TRAININGS = {
   OR: [
-    { cardId: { not: null } },
-    { assignments: { some: { everyMonths: { not: null }, stoppedAt: null } } },
+    { cardId: { isNotNull: true } },
+    { assignments: { everyMonths: { isNotNull: true }, stoppedAt: { isNull: true } } },
   ],
-  state: { not: "retired" as const },
-};
+  state: { ne: "retired" as const },
+} satisfies Filter<"teamsTrainings">;
 
 export const listRequired = defineTeamsRead({
   input: z.strictObject({}),
@@ -85,15 +86,15 @@ export const listRequired = defineTeamsRead({
   run: async ({ db, now }) => {
     const [company, trainings] = await Promise.all([
       readPlacedCompany(db),
-      db.teamsTraining.findMany({
-        include: {
+      db.query.teamsTrainings.findMany({
+        with: {
           assignments: {
+            columns: { everyMonths: true },
             orderBy: { createdAt: "asc" },
-            select: { everyMonths: true },
-            where: { stoppedAt: null },
+            where: { stoppedAt: { isNull: true } },
           },
         },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: REQUIRED_TRAININGS,
       }),
     ]);

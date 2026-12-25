@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsPerson, prisma } from "@zoonk/db";
+import { asc, db, type TeamsPerson } from "@zoonk/db";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { cacheTag } from "next/cache";
 import { getUserSessionCacheTag } from "../../cache/tags";
@@ -52,20 +52,30 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
   const { email, id: userId, image, name } = session.user;
   cacheTag(getUserSessionCacheTag(userId));
 
-  const people = await prisma.teamsPerson.findMany({
-    include: {
-      company: { select: { address: true, closedAt: true, color: true, noticeLine: true } },
-      groups: { select: { groupId: true }, take: 1, where: { leads: true } },
-      stays: { select: { id: true }, take: 1, where: { toDay: null } },
+  const people = await db.query.teamsPeople.findMany({
+    with: {
+      company: { columns: { address: true, closedAt: true, color: true, noticeLine: true } },
+      groups: {
+        columns: { groupId: true },
+        orderBy: (row) => [asc(row.groupId), asc(row.personId)],
+        limit: 1,
+        where: { leads: true },
+      },
+      stays: {
+        columns: { id: true },
+        orderBy: { id: "asc" },
+        limit: 1,
+        where: { toDay: { isNull: true } },
+      },
     },
-    where: { leftOn: null, userId },
+    where: { leftOn: { isNull: true }, userId },
   });
 
   // Somebody else lets them in, takes them out and changes what they are there.
   cacheTag(...people.map(({ organizationId }) => getTeamsTag(organizationId)));
 
-  const looks = await prisma.organization.findMany({
-    select: { id: true, logo: true, name: true },
+  const looks = await db.query.organizations.findMany({
+    columns: { id: true, logo: true, name: true },
     where: { id: { in: people.map(({ organizationId }) => organizationId) } },
   });
 
@@ -114,21 +124,21 @@ export async function listTeamsForTools({
   organizationId: string | null;
   userId: string;
 }) {
-  const people = await prisma.teamsPerson.findMany({
-    include: { company: { select: { address: true } } },
+  const people = await db.query.teamsPeople.findMany({
+    with: { company: { columns: { address: true } } },
     where: {
-      approvedAt: { not: null },
-      leftOn: null,
-      role: { not: "learns" },
-      stays: { some: { toDay: null } },
+      approvedAt: { isNotNull: true },
+      leftOn: { isNull: true },
+      role: { ne: "learns" },
+      stays: { toDay: { isNull: true } },
       userId,
       ...(organizationId && { organizationId }),
     },
   });
 
-  const named = await prisma.organization.findMany({
+  const named = await db.query.organizations.findMany({
+    columns: { id: true, name: true },
     orderBy: { name: "asc" },
-    select: { id: true, name: true },
     where: { id: { in: people.map((person) => person.organizationId) } },
   });
 

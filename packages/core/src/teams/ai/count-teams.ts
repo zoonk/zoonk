@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { reachedWhere } from "../giving/_utils/reach-people";
 import { byName } from "../people/_utils/by-name";
@@ -13,7 +13,7 @@ export async function countTeams(
   const works = reachedWhere({ kind: "everyone" });
 
   const [people, groups] = await Promise.all([
-    db.teamsPerson.count({ where: works }),
+    db.$count(tables.teamsPeople, matching.teamsPeople(works)),
     db.teamsGroup.findMany({
       include: { _count: { select: { people: { where: { person: works } } } } },
     }),

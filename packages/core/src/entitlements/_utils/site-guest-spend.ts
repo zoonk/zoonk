@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { findBrandSubscription } from "../../brands/sites/subscription";
 import { claimCompanyDay, refundCompanyDay } from "./company-day";
 import { claimSharedDay, readSharedDayLeft, refundSharedDay } from "./shared-guest-day";
@@ -9,9 +9,9 @@ const CLAIMED_DAY_MICROS = 25_000_000;
 /** A page nobody claimed gives whoever tries it a real lesson, and little more. */
 const UNCLAIMED_DAY_MICROS = 5_000_000;
 
-async function getDayBudget(db: TransactionClient, organizationId: string): Promise<number> {
-  const site = await db.brandSite.findUnique({
-    select: { claimedAt: true },
+async function getDayBudget(client: TransactionClient, organizationId: string): Promise<number> {
+  const site = await client.query.brandSites.findFirst({
+    columns: { claimedAt: true },
     where: { organizationId },
   });
 
@@ -27,10 +27,10 @@ type SiteSpend = {
 
 /** Pages nobody pays for add up, so together they have a day of their own too. */
 async function sharesUnpaidDay(
-  db: TransactionClient,
+  client: TransactionClient,
   { now, organizationId }: Pick<SiteSpend, "now" | "organizationId">,
 ): Promise<boolean> {
-  return (await findBrandSubscription({ db, now, organizationId })) === null;
+  return !(await findBrandSubscription({ db: client, now, organizationId }));
 }
 
 export async function readSiteGuestLeft({
@@ -38,10 +38,10 @@ export async function readSiteGuestLeft({
   organizationId,
 }: Pick<SiteSpend, "now" | "organizationId">): Promise<number> {
   const [budget, isShared, today] = await Promise.all([
-    getDayBudget(prisma, organizationId),
-    sharesUnpaidDay(prisma, { now, organizationId }),
-    prisma.brandGuestSpendDay.findUnique({
-      where: { organizationDay: { day: getUsagePeriodStarts(now).day, organizationId } },
+    getDayBudget(db, organizationId),
+    sharesUnpaidDay(db, { now, organizationId }),
+    db.query.brandGuestSpendDays.findFirst({
+      where: { day: { eq: getUsagePeriodStarts(now).day }, organizationId },
     }),
   ]);
 

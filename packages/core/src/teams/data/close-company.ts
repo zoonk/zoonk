@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { pressBilling } from "../../brands/billing/ask-billing";
 import { findLivePlan } from "../../companies/money/find-live-plan";
@@ -16,10 +16,10 @@ export const seeClosing = defineTeamsRead({
   needs: "runs",
   output: z.object({ closedAt: z.date().nullable(), paysByCard: z.boolean() }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, now }) => {
+  run: async ({ actor: { organizationId }, db: client, now }) => {
     const [{ closedAt }, plan] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
-      findLivePlan(prisma, { now, organizationId, planName: TEAMS_PLAN.name }),
+      client.query.teamsCompanies.findFirst().then(foundRow),
+      findLivePlan(db, { now, organizationId, planName: TEAMS_PLAN.name }),
     ]);
 
     return { closedAt, paysByCard: plan?.provider === "stripe" };
@@ -34,12 +34,15 @@ const markClosed = defineTeamsChange({
   needs: "owns",
   output: z.object({}),
   reach: "company",
-  run: async ({ actor, db, now, tx }) => {
+  run: async ({ actor, db: client, now, tx }) => {
     if (await hasLivePlan(actor.organizationId, { db: tx, now })) {
       return refuse("contract");
     }
 
-    await db.teamsCompany.updateMany({ data: { closedAt: now }, where: { closedAt: null } });
+    await client
+      .update(tables.teamsCompanies)
+      .set({ closedAt: now })
+      .where(matching.teamsCompanies({ closedAt: { isNull: true } }));
     return { after: null, before: null, output: {} };
   },
   tool: false,
@@ -51,8 +54,8 @@ export const openAgain = defineTeamsChange({
   needs: "owns",
   output: z.object({}),
   reach: "company",
-  run: async ({ db }) => {
-    await db.teamsCompany.updateMany({ data: { closedAt: null }, where: {} });
+  run: async ({ db: client }) => {
+    await client.teamsCompany.updateMany({ data: { closedAt: null }, where: {} });
     return { after: null, before: null, output: {} };
   },
   tool: false,

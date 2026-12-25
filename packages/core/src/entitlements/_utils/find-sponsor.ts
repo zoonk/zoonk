@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, jsonAt } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { getRoom } from "../../brands/billing/_utils/period";
@@ -38,11 +38,11 @@ type SponsorQuery = {
 function heldLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
   return {
     OR: [
-      { lesson: { organizationId: { not: null }, ownerId: null } },
-      { facts: { equals: true, path: ["firstStop"] }, lesson: { ownerId: userId } },
+      { lesson: { organizationId: { isNotNull: true }, ownerId: { isNull: true } } },
+      { RAW: (row) => jsonAt(row.facts, ["firstStop"]).eq(true), lesson: { ownerId: userId } },
     ],
     lessonId,
-  };
+  } satisfies Filter<"planItems">;
 }
 
 /**
@@ -50,17 +50,20 @@ function heldLesson({ lessonId, userId }: { lessonId: string; userId: string }) 
  * that one, so a company never pays for a lesson studied for something else.
  */
 async function findLessonGoal(
-  db: TransactionClient,
+  client: TransactionClient,
   { goalId, lessonId, userId }: { goalId?: string | null; lessonId: string; userId: string },
 ) {
-  const items = await db.planItem.findMany({
-    select: {
-      lesson: { select: { organizationId: true, ownerId: true } },
-      plan: { select: { goal: true } },
-    },
+  const items = await client.query.planItems.findMany({
+    columns: {},
     where: {
       ...heldLesson({ lessonId, userId }),
-      plan: { goal: { id: goalId ?? undefined, organizationId: { not: null }, userId } },
+      plan: {
+        goal: { ...(goalId && { id: goalId }), organizationId: { isNotNull: true }, userId },
+      },
+    },
+    with: {
+      lesson: { columns: { organizationId: true, ownerId: true } },
+      plan: { columns: {}, with: { goal: true } },
     },
   });
 
@@ -73,15 +76,15 @@ async function findLessonGoal(
 }
 
 async function findStartedSponsor(
-  db: TransactionClient,
+  client: TransactionClient,
   { subject, userId }: Pick<SponsorQuery, "subject" | "userId">,
 ): Promise<Sponsor | null> {
   const lessonId = subject?.lessonId;
 
   const start = lessonId
-    ? await db.usageRecord.findUnique({
-        select: { countedAt: true, sponsorOrganizationId: true },
-        where: { userUsageTarget: { kind: "lessonStart", targetId: lessonId, userId } },
+    ? await client.query.usageRecords.findFirst({
+        columns: { countedAt: true, sponsorOrganizationId: true },
+        where: { kind: "lessonStart", targetId: lessonId, userId },
       })
     : null;
 
@@ -96,11 +99,11 @@ async function findStartedSponsor(
 }
 
 async function findGoalSponsor(
-  db: TransactionClient,
+  client: TransactionClient,
   { organizationId, subject, userId }: SponsorQuery,
 ): Promise<{ openingId: string | null; sponsor: Sponsor } | null> {
   const goal = subject?.goalId
-    ? await db.goal.findFirst({ where: { id: subject.goalId, userId } })
+    ? await client.query.goals.findFirst({ where: { id: subject.goalId, userId } })
     : null;
 
   const payer = goal ? goal.organizationId : (organizationId ?? null);
@@ -120,7 +123,7 @@ async function findGoalSponsor(
 
 /** The company pays people it knows: an account that accepted its notice, on a page that's up. */
 export async function canPay(
-  db: TransactionClient,
+  client: TransactionClient,
   {
     now,
     openingId,
@@ -132,9 +135,15 @@ export async function canPay(
     return false;
   }
 
-  const person = await db.brandPerson.findFirst({
-    select: { organization: { select: { brandSite: true } } },
-    where: { consentedAt: { not: null }, organizationId, user: { isAnonymous: false }, userId },
+  const person = await client.query.brandPeople.findFirst({
+    columns: {},
+    where: {
+      consentedAt: { isNotNull: true },
+      organizationId,
+      user: { isAnonymous: false },
+      userId,
+    },
+    with: { organization: { columns: {}, with: { brandSite: true } } },
   });
 
   const site = person?.organization.brandSite;
@@ -148,7 +157,7 @@ export async function canPay(
     return false;
   }
 
-  return Boolean(await findBrandSubscription({ db, now, organizationId }));
+  return Boolean(await findBrandSubscription({ db: client, now, organizationId }));
 }
 
 /**
@@ -156,19 +165,20 @@ export async function canPay(
  * own plan or Zoonk does. Whether the bill has room is decided by the hold that follows.
  */
 export async function findLessonSponsor({
-  db = prisma,
+  db: client = db,
   now,
   subject,
   userId,
 }: SponsorQuery & { subject: ClaimSubject & { lessonId: string } }): Promise<Sponsor | null> {
-  const held = subject.goalId === null ? null : await findLessonGoal(db, { ...subject, userId });
+  const held =
+    subject.goalId === null ? null : await findLessonGoal(client, { ...subject, userId });
 
   const organizationId = held?.goal.organizationId;
 
   if (
     !held ||
     !organizationId ||
-    !(await canPay(db, { now, openingId: held.goal.brandOpeningId, organizationId, userId }))
+    !(await canPay(client, { now, openingId: held.goal.brandOpeningId, organizationId, userId }))
   ) {
     return null;
   }
@@ -178,12 +188,15 @@ export async function findLessonSponsor({
 
 /** The company that pays for help, a plan or anything else that isn't a lesson. */
 export async function findWorkSponsor(query: SponsorQuery): Promise<Sponsor | null> {
-  const { db = prisma, now, userId } = query;
-  const started = await findStartedSponsor(db, query);
+  const { db: client = db, now, userId } = query;
+  const started = await findStartedSponsor(client, query);
 
-  const found = started ? { openingId: null, sponsor: started } : await findGoalSponsor(db, query);
+  const found = started
+    ? { openingId: null, sponsor: started }
+    : await findGoalSponsor(client, query);
 
-  return found && (await canPay(db, { ...found.sponsor, now, openingId: found.openingId, userId }))
+  return found &&
+    (await canPay(client, { ...found.sponsor, now, openingId: found.openingId, userId }))
     ? found.sponsor
     : null;
 }
@@ -193,7 +206,7 @@ export async function findWorkSponsor(query: SponsorQuery): Promise<Sponsor | nu
  * something now. Takes nothing.
  */
 export async function findOpenSponsor(query: SponsorQuery): Promise<Sponsor | null> {
-  const { db = prisma } = query;
+  const { db: client = db } = query;
   const sponsor = await findWorkSponsor(query);
 
   if (!sponsor) {
@@ -203,10 +216,10 @@ export async function findOpenSponsor(query: SponsorQuery): Promise<Sponsor | nu
   const { organizationId } = sponsor;
 
   const [terms, period] = await Promise.all([
-    readBillTerms(db, organizationId),
-    db.brandPeriod.findFirst({
+    readBillTerms(client, organizationId),
+    client.query.brandPeriods.findFirst({
       orderBy: { startsAt: "desc" },
-      where: { closedAt: null, organizationId },
+      where: { closedAt: { isNull: true }, organizationId },
     }),
   ]);
 

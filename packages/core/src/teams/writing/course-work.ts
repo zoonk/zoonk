@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import {
   type Brief,
@@ -139,7 +139,7 @@ async function endAsk(tx: TransactionClient, { by, courseId, organizationId }: A
 
 /** Internal workflow bridge, whichever way its run ended. */
 export async function closeWork(ask: Ask): Promise<void> {
-  await prisma.$transaction((tx) => endAsk(tx, ask));
+  await db.transaction((tx) => endAsk(tx, ask));
 }
 
 /** Its test teaches no rule, so nobody waits for that one. */
@@ -192,7 +192,7 @@ export async function findLook(
  * write, so of all that work on a course the last one to end looks for every one of them.
  */
 export async function takeLook(ask: PointCourse & { by: string }): Promise<Look | null> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const look = await findLook(tx, ask);
 
     if (look === null) {

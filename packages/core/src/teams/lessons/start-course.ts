@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
+import { eq, matching, sql, tables, type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type OwnDb } from "../access/own-db";
 import { type TeamsActor } from "../access/teams-actor";
@@ -19,19 +19,19 @@ const PIN_YEARS = 1;
 
 /** A version somebody is in keeps its screens until a year after their last visit. */
 export async function pinLessons(
-  tx: Pick<TransactionClient, "$executeRaw">,
+  tx: TransactionClient,
   { lessons, now }: { lessons: readonly { id: string; version: number }[]; now: Date },
 ): Promise<void> {
   const until = new Date(now);
   until.setUTCFullYear(until.getUTCFullYear() + PIN_YEARS);
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     INSERT INTO lesson_pins (lesson_id, version, until)
     SELECT lesson_id, version, ${until} FROM unnest(
-      ${lessons.map(({ id }) => id)}::uuid[], ${lessons.map(({ version }) => version)}::int[]
+      ${sql.param(lessons.map(({ id }) => id))}::uuid[], ${sql.param(lessons.map(({ version }) => version))}::int[]
     ) AS pinned (lesson_id, version) ORDER BY lesson_id
     ON CONFLICT (lesson_id, version) DO UPDATE
-    SET until = GREATEST(lesson_pins.until, EXCLUDED.until), updated_at = now()`;
+    SET until = GREATEST(lesson_pins.until, EXCLUDED.until), updated_at = now()`);
 }
 
 /** Longer than anybody looks at a first screen before they answer it. */
@@ -46,14 +46,15 @@ async function mayStart(
     return true;
   }
 
-  const replaced = await tx.step.count({
-    where: {
+  const replaced = await tx.$count(
+    tables.steps,
+    matching.steps({
       lessonId: lesson.id,
       retiredAt: { gte: new Date(now.getTime() - REPLACED_WITHIN_MS) },
       staged: false,
       version,
-    },
-  });
+    }),
+  );
 
   return replaced > 0;
 }
@@ -89,18 +90,22 @@ async function fixCourse(
   const trainingId = training.id;
 
   // Two devices may answer their first question at once: the first one fixes the course for both.
-  await db.teamsOwnPart.createMany({
-    data: written.map(({ id: lessonId, isCheck, version: lessonVersion }, position) => ({
-      isCheck,
-      language,
-      lessonId,
-      lessonVersion,
-      position,
-      trainingId,
-      workId,
-    })),
-    skipDuplicates: true,
-  });
+  if (written.length > 0) {
+    await db
+      .insert(tables.teamsOwnParts)
+      .values(
+        written.map(({ id: lessonId, isCheck, version: lessonVersion }, position) => ({
+          isCheck,
+          language,
+          lessonId,
+          lessonVersion,
+          position,
+          trainingId,
+          workId,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
   await pinLessons(tx, { lessons: written, now });
   return true;
@@ -142,9 +147,11 @@ async function startCourse({
     return notThere();
   }
 
-  return db.teamsOwnPart.findFirst({
-    where: { lessonId: onScreen.id, trainingId: training.id, workId: work?.id ?? null },
-  });
+  return db.query.teamsOwnParts
+    .findFirst({
+      where: { lessonId: onScreen.id, trainingId: training.id, workId: work?.id ?? null },
+    })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -176,10 +183,10 @@ export async function startByPractice(starting: Starting, workId: string): Promi
     await fixCourse(starting, { ...course, written });
   }
 
-  await db.teamsOwnPart.updateMany({
-    data: { isOptional: true },
-    where: { isCheck: false, workId },
-  });
+  await db
+    .update(tables.teamsOwnParts)
+    .set({ isOptional: true })
+    .where(matching.teamsOwnParts({ isCheck: false, workId }));
 }
 
 async function beginAgain(
@@ -191,10 +198,11 @@ async function beginAgain(
 
   // Of two devices that begin it at once, the second finds what the first one made.
   if (held) {
-    await db.teamsOwnPart.deleteMany({ where: { id: gone.id } });
+    await db.delete(tables.teamsOwnParts).where(eq(tables.teamsOwnParts.id, gone.id));
 
-    await db.teamsOwnPart.createMany({
-      data: [
+    await db
+      .insert(tables.teamsOwnParts)
+      .values([
         {
           isCheck,
           isOptional,
@@ -206,13 +214,14 @@ async function beginAgain(
           trainingId,
           workId,
         },
-      ],
-    });
+      ]);
 
     await pinLessons(tx, { lessons: [{ id: lessonId, version }], now });
   }
 
-  return db.teamsOwnPart.findFirst({ where: { lessonId, trainingId, workId } });
+  return db.query.teamsOwnParts
+    .findFirst({ where: { lessonId, trainingId, workId } })
+    .then((row) => row ?? null);
 }
 
 async function findPart({

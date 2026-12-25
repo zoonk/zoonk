@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, db } from "@zoonk/db";
 import { type LibraryProvenance } from "../../../library/_utils/library-rows";
 import { readTrainingNeed } from "../../../teams/trainings/training-need";
 import { type AnswerTarget } from "../brand-request-contract";
@@ -20,16 +20,20 @@ export type Asked = {
 
 /** What the company published about how it works, with something in it to read. */
 const CULTURE_DOCUMENT = {
-  archivedAt: null,
+  archivedAt: { isNull: true },
   audience: "public",
-  sources: { some: { source: { extractedText: { not: null }, visibility: "public" } } },
+  sources: { source: { extractedText: { isNotNull: true }, visibility: "public" } },
   topic: "culture",
-} as const;
+} satisfies Filter<"brandDocuments">;
 
-async function readProblem(id: string, db: TransactionClient): Promise<Asked | null> {
-  const problem = await db.brandProblem.findFirst({
-    include: { products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT } },
-    where: { ...ANSWERED_PROBLEM, id, organization: { brandSite: { removedAt: null } } },
+async function readProblem(id: string, client: TransactionClient): Promise<Asked | null> {
+  const problem = await client.query.brandProblems.findFirst({
+    where: {
+      ...ANSWERED_PROBLEM,
+      id,
+      organization: { brandSite: { removedAt: { isNull: true } } },
+    },
+    with: { products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT } },
   });
 
   if (!problem) {
@@ -53,12 +57,14 @@ async function readProblem(id: string, db: TransactionClient): Promise<Asked | n
 }
 
 /** One the company hid since is still written for whoever started it. */
-async function readAcademyCourse(id: string, db: TransactionClient): Promise<Asked | null> {
-  const course = await db.course.findFirst({
-    include: {
-      academyCourse: { include: { original: { include: { product: true } }, product: true } },
+async function readAcademyCourse(id: string, client: TransactionClient): Promise<Asked | null> {
+  const course = await client.query.courses.findFirst({
+    where: {
+      academyCourse: true,
+      id,
+      organization: { brandSite: { removedAt: { isNull: true } } },
     },
-    where: { academyCourse: { isNot: null }, id, organization: { brandSite: { removedAt: null } } },
+    with: { academyCourse: { with: { original: { with: { product: true } }, product: true } } },
   });
 
   if (!course?.organizationId || !course.academyCourse) {
@@ -80,9 +86,9 @@ async function readAcademyCourse(id: string, db: TransactionClient): Promise<Ask
 }
 
 /** A need only this person has: its course is private and theirs. */
-async function readPersonalRequest(id: string, db: TransactionClient): Promise<Asked | null> {
-  const draft = await db.onboardingDraft.findFirst({
-    where: { id, organization: { brandSite: { removedAt: null } } },
+async function readPersonalRequest(id: string, client: TransactionClient): Promise<Asked | null> {
+  const draft = await client.query.onboardingDrafts.findFirst({
+    where: { id, organization: { brandSite: { removedAt: { isNull: true } } } },
   });
 
   const understood = readBrandUnderstanding(draft?.understanding);
@@ -108,66 +114,66 @@ function toNeed(title: string) {
 function publicCompany(language: string) {
   return {
     brandSite: {
-      claimedAt: { not: null },
-      languages: { has: language },
-      removedAt: null,
-      state: "ready" as const,
+      claimedAt: { isNotNull: true },
+      languages: { arrayContains: [language] },
+      removedAt: { isNull: true },
+      state: "ready",
     },
-  };
+  } satisfies Filter<"organizations">;
 }
 
 async function readOpening(
   { id, language }: { id: string; language: string },
-  db: TransactionClient,
+  client: TransactionClient,
 ): Promise<Asked | null> {
-  const opening = await db.brandOpening.findFirst({
+  const opening = await client.query.brandOpenings.findFirst({
     where: { id, organization: publicCompany(language) },
   });
 
-  return (
-    opening && {
-      language,
-      need: toNeed(opening.title),
-      organizationId: opening.organizationId,
-      ownerId: null,
-      products: [],
-      provenance: null,
-      teamId: null,
-    }
-  );
+  return opening
+    ? {
+        language,
+        need: toNeed(opening.title),
+        organizationId: opening.organizationId,
+        ownerId: null,
+        products: [],
+        provenance: null,
+        teamId: null,
+      }
+    : null;
 }
 
 /** Null when the company published nothing about how it works, so a job's path has no such lessons. */
 async function readCulture(
   { id, language }: { id: string; language: string },
-  db: TransactionClient,
+  client: TransactionClient,
 ): Promise<Asked | null> {
-  const company = await db.organization.findFirst({
-    where: { ...publicCompany(language), brandDocuments: { some: CULTURE_DOCUMENT }, id },
+  const company = await client.query.organizations.findFirst({
+    where: { ...publicCompany(language), brandDocuments: CULTURE_DOCUMENT, id },
   });
 
-  return (
-    company && {
-      language,
-      need: toNeed(company.name),
-      organizationId: company.id,
-      ownerId: null,
-      products: [],
-      provenance: null,
-      teamId: null,
-    }
-  );
+  return company
+    ? {
+        language,
+        need: toNeed(company.name),
+        organizationId: company.id,
+        ownerId: null,
+        products: [],
+        provenance: null,
+        teamId: null,
+      }
+    : null;
 }
 
 /** Its name is what the team asked for, kept on the course so no list of what customers ask has it. */
-async function readTeamCourse(id: string, db: TransactionClient): Promise<Asked | null> {
-  const course = await db.course.findFirst({
-    include: { organization: { select: { kind: true } } },
+async function readTeamCourse(id: string, client: TransactionClient): Promise<Asked | null> {
+  const course = await client.query.courses.findFirst({
+    with: { organization: { columns: { kind: true } } },
     where: {
-      archivedAt: null,
+      archivedAt: { isNull: true },
       id,
-      organization: { OR: [{ kind: "teams" }, { brandSite: { removedAt: null } }] },
-      userId: null,
+      organization: { OR: [{ kind: "teams" }, { brandSite: { removedAt: { isNull: true } } }] },
+      userId: { isNull: true },
       visibility: "private",
     },
   });
@@ -177,7 +183,7 @@ async function readTeamCourse(id: string, db: TransactionClient): Promise<Asked 
         language: course.language,
         need:
           course.organization?.kind === "teams"
-            ? await readTrainingNeed(db, { ...course, organizationId: course.organizationId })
+            ? await readTrainingNeed(client, { ...course, organizationId: course.organizationId })
             : toNeed(course.title),
         organizationId: course.organizationId,
         ownerId: null,
@@ -194,21 +200,21 @@ async function readTeamCourse(id: string, db: TransactionClient): Promise<Asked 
  */
 export function readAsked(
   target: AnswerTarget,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<Asked | null> {
   switch (target.kind) {
     case "academy":
-      return readAcademyCourse(target.id, db);
+      return readAcademyCourse(target.id, client);
     case "culture":
-      return readCulture(target, db);
+      return readCulture(target, client);
     case "opening":
-      return readOpening(target, db);
+      return readOpening(target, client);
     case "problem":
-      return readProblem(target.id, db);
+      return readProblem(target.id, client);
     case "request":
-      return readPersonalRequest(target.id, db);
+      return readPersonalRequest(target.id, client);
     case "team":
-      return readTeamCourse(target.id, db);
+      return readTeamCourse(target.id, client);
     default:
       return target satisfies never;
   }

@@ -1,6 +1,6 @@
 import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import { auth } from "@zoonk/auth";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -10,7 +10,9 @@ import { onTestFinished, vi } from "vitest";
 
 function cleanupConnections(userId: string) {
   onTestFinished(async () => {
-    await prisma.liveCallConnection.deleteMany({ where: { userId } });
+    await db
+      .delete(tables.liveCallConnections)
+      .where(eq(tables.liveCallConnections.userId, userId));
   });
 }
 
@@ -22,21 +24,24 @@ export async function authenticatedCallFixture() {
     goalFixture({ kind: "language", language: "pt", targetLanguage: "en", userId: user.id }),
   ]);
 
-  const conversation = await prisma.languageConversation.create({
-    data: {
-      chapterId: chapter.id,
-      goalId: goal.id,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: GEMINI_LIVE_MODEL,
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
-  });
+  const conversation = foundRow(
+    await db
+      .insert(tables.languageConversations)
+      .values({
+        chapterId: chapter.id,
+        goalId: goal.id,
+        kind: "practice",
+        language: "pt",
+        level: "A2",
+        liveModel: GEMINI_LIVE_MODEL,
+        minutes: 1,
+        scenario: RENTING_SCENARIO,
+        targetLanguage: "en",
+        titleSnapshot: RENTING_SCENARIO.title,
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   const signIn = await auth.api.signInEmail({
     body: { email: user.email, password: user.password },

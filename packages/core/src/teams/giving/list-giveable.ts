@@ -25,7 +25,7 @@ export const listGiveable = defineTeamsRead({
 
     const [company, paths, trainings, situations] = await Promise.all([
       readPlacedCompany(db),
-      db.teamsPath.findMany({ orderBy: ready.orderBy, select: { id: true, title: true } }),
+      db.query.teamsPaths.findMany({ columns: { id: true, title: true }, orderBy: ready.orderBy }),
       db.teamsTraining.findMany({ ...ready, include: { situation: true } }),
       db.teamsSituation.findMany(ready),
     ]);

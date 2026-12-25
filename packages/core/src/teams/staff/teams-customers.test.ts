@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
@@ -78,15 +78,20 @@ function contract({
 
 async function openOpal(userId?: string) {
   const company = await makeCompany({ name: "Opal" });
-  const { db } = company;
+  const { db: database } = company;
   await startPaying(company);
 
   if (userId) {
-    const { id: personId } = await db.teamsPerson.create({
-      data: { approvedAt: new Date(), name: "Ana", role: "owns", userId },
-    });
+    const { id: personId } = foundRow(
+      await database
+        .insert(tables.teamsPeople)
+        .values({ approvedAt: new Date(), name: "Ana", role: "owns", userId })
+        .returning(),
+    );
 
-    await db.teamsHistory.create({ data: { by: "person", personId, what: "openCompany" } });
+    await database
+      .insert(tables.teamsHistories)
+      .values({ by: "person", personId, what: "openCompany" });
   }
 }
 
@@ -132,21 +137,30 @@ describe("a company our team looks after", () => {
     }
 
     const { organizationId } = opened;
-    const db = systemDb(prisma, organizationId);
-    const waiting = await db.teamsPerson.create({ data: { approvedAt: new Date(), name: "Ana" } });
+    const database = systemDb(db, organizationId);
+    const waiting = foundRow(
+      await database
+        .insert(tables.teamsPeople)
+        .values({ approvedAt: new Date(), name: "Ana" })
+        .returning(),
+    );
 
-    await expect(db.teamsMessage.findMany()).resolves.toMatchObject([{ kind: "invite" }]);
+    await expect(database.query.teamsMessages.findMany()).resolves.toMatchObject([
+      { kind: "invite" },
+    ]);
 
     await expect(giveTeamsPlan({ organizationId, sent: contract() })).resolves.toMatchObject({
       status: "given",
     });
 
-    await expect(db.teamsCompany.findFirst()).resolves.toMatchObject({
+    await expect(database.query.teamsCompanies.findFirst()).resolves.toMatchObject({
       aiCeilingEndedAt: expect.any(Date),
     });
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
-    await expect(db.teamsStay.count({ where: { personId: waiting.id } })).resolves.toBe(1);
+    await expect(
+      database.$count(tables.teamsStays, eq(tables.teamsStays.personId, waiting.id)),
+    ).resolves.toBe(1);
 
     await expect(getTeamsCustomer(organizationId)).resolves.toMatchObject({
       contracts: [{ aiInside: true, aiInsideUpTo: 20_000, price: 400, stage: "active" }],
@@ -182,15 +196,18 @@ describe("a company our team looks after", () => {
     const over = new Date(`${addIsoDays({ day: today, days: -10 })}T00:00:00Z`);
     const { contractId } = given;
 
-    const { subscriptionId } = await prisma.organizationContract.update({
-      data: { endsOn: over },
-      where: { id: contractId },
-    });
+    const { subscriptionId } = foundRow(
+      await db
+        .update(tables.organizationContracts)
+        .set({ endsOn: over })
+        .where(eq(tables.organizationContracts.id, contractId))
+        .returning(),
+    );
 
-    await prisma.subscription.update({
-      data: { periodEnd: over },
-      where: { id: subscriptionId ?? undefined },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: over })
+      .where(eq(tables.subscriptions.id, subscriptionId ?? undefined));
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
 
@@ -210,10 +227,10 @@ describe("a company our team looks after", () => {
     const { organizationId } = company;
     const customer = `cus_${organizationId}`;
 
-    await prisma.organization.update({
-      data: { stripeCustomerId: customer },
-      where: { id: organizationId },
-    });
+    await db
+      .update(tables.organizations)
+      .set({ stripeCustomerId: customer })
+      .where(eq(tables.organizations.id, organizationId));
 
     const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
 
@@ -242,13 +259,13 @@ describe("a company our team looks after", () => {
 
   it("is on our list while its AI is paused at our ceiling, until our team lifts it", async () => {
     const company = await makeCompany({ name: "Quartz Paused" });
-    const { db, organizationId } = company;
+    const { db: database, organizationId } = company;
     await startPaying(company);
 
-    await prisma.brandPeriod.updateMany({
-      data: { settledMicros: 50_000_000n },
-      where: { organizationId },
-    });
+    await db
+      .update(tables.brandPeriods)
+      .set({ settledMicros: 50_000_000n })
+      .where(eq(tables.brandPeriods.organizationId, organizationId));
 
     await expect(findPaused()).resolves.toMatchObject({
       customers: [{ id: organizationId, needs: [{ kind: "aiPaused" }] }],
@@ -260,7 +277,7 @@ describe("a company our team looks after", () => {
       customers: [{ id: organizationId, needs: [] }],
     });
 
-    await expect(db.teamsHistory.findMany()).resolves.toMatchObject([
+    await expect(database.query.teamsHistories.findMany()).resolves.toMatchObject([
       { by: "zoonk", what: "liftAiCeiling" },
     ]);
   });

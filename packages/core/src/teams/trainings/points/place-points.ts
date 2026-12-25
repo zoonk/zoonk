@@ -1,7 +1,7 @@
 import "server-only";
 import { type PlacedPoint, placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { stillTeaches } from "@zoonk/ai/tasks/teams/quoted-words";
-import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
+import { db, matching, tables, type TeamsPoint, type TransactionClient } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import {
   type ContentAnalytics,
@@ -25,7 +25,7 @@ export async function listPointsToPlace({
 }: PointCourse): Promise<{ lots: Point[][]; startedAt: string }> {
   const startedAt = new Date().toISOString();
 
-  const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
+  const points = await systemDb(db, organizationId).teamsPoint.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { id: true, words: true },
     // A page that stopped saying something leaves the point with no words: only a person says what to do then.
@@ -36,7 +36,7 @@ export async function listPointsToPlace({
 }
 
 async function readPractice({ organizationId, trainingId }: PointCourse) {
-  const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
+  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
     include: { situation: true },
     where: { id: trainingId },
   });
@@ -55,13 +55,13 @@ type CourseText = {
 /** Every lesson's screens and the conversation people practice in it. */
 async function readCourseText(course: PointCourse): Promise<CourseText> {
   const { courseId, organizationId } = course;
-  const found = await findTeachableCourse(prisma, { courseId, organizationId });
+  const found = await findTeachableCourse(db, { courseId, organizationId });
   // A question about a rule doesn't teach it.
   const lessonIds = found?.lessons.flatMap(({ id, isTest }) => (isTest ? [] : [id])) ?? [];
 
   return {
     language: found?.language ?? "en",
-    lessons: await readNewestLessonTexts(prisma, { lessonIds, organizationId }),
+    lessons: await readNewestLessonTexts(db, { lessonIds, organizationId }),
     practice: await readPractice(course),
   };
 }
@@ -119,12 +119,15 @@ export async function placePoints({
     return placed ? [{ data: toSaved(placed, text), id, words }] : [];
   });
 
-  await prisma.$transaction(async (tx) => {
-    const db = systemDb(tx, organizationId);
+  await db.transaction(async (tx) => {
+    const client = systemDb(tx, organizationId);
 
     await Promise.all(
       saved.map(({ data: place, id, words }) =>
-        db.teamsPoint.updateMany({ data: place, where: { id, settledById: null, words } }),
+        client
+          .update(tables.teamsPoints)
+          .set(place)
+          .where(matching.teamsPoints({ id, settledById: { isNull: true }, words })),
       ),
     );
   });
@@ -140,7 +143,7 @@ export async function endCheck({
   trainingId,
   unjudged,
 }: PointCourse & { startedAt: string; unjudged: readonly Point[] }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await changeBrief(tx, {
       change: ({ owed }) => ({ owed: { ...owed, check: settleOwed(owed.check, startedAt) } }),
       organizationId,
@@ -159,8 +162,8 @@ async function listTaughtLessons(
   tx: TransactionClient,
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
 ): Promise<string[]> {
-  const changed = await tx.lesson.findMany({
-    select: { id: true, identityKey: true },
+  const changed = await tx.query.lessons.findMany({
+    columns: { id: true, identityKey: true },
     where: { id: { in: [...lessonIds] } },
   });
 
@@ -177,11 +180,11 @@ export async function reopenUntaughtPoints(
   tx: TransactionClient,
   { organizationId, ...changed }: { lessonIds: readonly string[]; organizationId: string },
 ): Promise<void> {
-  const db = systemDb(tx, organizationId);
+  const client = systemDb(tx, organizationId);
   const lessonIds = await listTaughtLessons(tx, { ...changed, organizationId });
 
-  const taught = await db.teamsPoint.findMany({
-    where: { lessonId: { in: lessonIds }, settledById: null, state: "taught" },
+  const taught = await client.query.teamsPoints.findMany({
+    where: { lessonId: { in: [...lessonIds] }, settledById: { isNull: true }, state: "taught" },
   });
 
   if (taught.length === 0) {
@@ -196,8 +199,8 @@ export async function reopenUntaughtPoints(
     return !stillTeaches({ page, words: why ?? "" });
   });
 
-  await db.teamsPoint.updateMany({
-    data: { state: "open", why: null },
-    where: { id: { in: untaught.map(({ id }) => id) } },
-  });
+  await client
+    .update(tables.teamsPoints)
+    .set({ state: "open", why: null })
+    .where(matching.teamsPoints({ id: { in: untaught.map(({ id }) => id) } }));
 }

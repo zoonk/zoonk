@@ -1,6 +1,6 @@
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
-import { DbNull, prisma } from "@zoonk/db";
+import { db, eq, type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../teams/_test-utils/ask-teams";
@@ -46,29 +46,38 @@ describe("after a practice", () => {
   ) => world.as(persona, () => runOwn(asked));
 
   it("asks for one to show until they show it, keeps the work done, and asks again once it's taken back", async () => {
-    const { address: company, db, people, practice } = world;
+    const { address: company, db: client, people, practice } = world;
     const { situationId } = practice;
 
-    const { id: assignmentId } = await db.teamsAssignment.create({
-      data: { givenById: people.leo.id, kind: "situation", showOne: true, situationId },
-    });
+    const { id: assignmentId } = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ givenById: people.leo.id, kind: "situation", showOne: true, situationId })
+        .returning(),
+    );
 
-    const work = await db.teamsWork.create({
-      data: { assignmentId, kind: "situation", personId: people.nina.id, situationId },
-    });
+    const work = foundRow(
+      await client
+        .insert(tables.teamsWorks)
+        .values({ assignmentId, kind: "situation", personId: people.nina.id, situationId })
+        .returning(),
+    );
 
     const runId = practice.runOf("nina");
-    await db.practiceRun.updateMany({ data: { workId: work.id }, where: { id: runId } });
+    await client
+      .update(tables.practiceRuns)
+      .set({ workId: work.id })
+      .where(eq(tables.practiceRuns.id, runId));
     const before = await today("nina");
 
     // Short of the four lines that count, so the work itself is moved by hand.
     await own("nina", { capability: endPractice, company, sent: { runId } });
     const day = new Date();
 
-    await db.teamsWork.updateMany({
-      data: { doneOn: day, practicedOn: day },
-      where: { id: work.id },
-    });
+    await client
+      .update(tables.teamsWorks)
+      .set({ doneOn: day, practicedOn: day })
+      .where(eq(tables.teamsWorks.id, work.id));
 
     const asked = await today("nina");
 
@@ -101,25 +110,31 @@ describe("after a practice", () => {
   });
 
   it("doesn't ask a lead to show one to themselves when they gave it to their whole team", async () => {
-    const { db, people, practice } = world;
+    const { db: client, people, practice } = world;
     const { situationId } = practice;
 
-    const { id: assignmentId } = await db.teamsAssignment.create({
-      data: { givenById: people.leo.id, kind: "situation", showOne: true, situationId },
-    });
+    const { id: assignmentId } = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ givenById: people.leo.id, kind: "situation", showOne: true, situationId })
+        .returning(),
+    );
 
     const day = new Date();
 
-    const works = await db.teamsWork.createManyAndReturn({
-      data: [people.leo.id, people.nina.id].map((personId) => ({
-        assignmentId,
-        doneOn: day,
-        kind: "situation" as const,
-        personId,
-        practicedOn: day,
-        situationId,
-      })),
-    });
+    const works = await client
+      .insert(tables.teamsWorks)
+      .values(
+        [people.leo.id, people.nina.id].map((personId) => ({
+          assignmentId,
+          doneOn: day,
+          kind: "situation",
+          personId,
+          practicedOn: day,
+          situationId,
+        })),
+      )
+      .returning();
 
     const [lead, member] = [await today("leo"), await today("nina")];
 
@@ -134,7 +149,7 @@ describe("after a practice", () => {
   });
 
   it("writes to whoever it was shown to, then to whoever showed it, and to nobody else", async () => {
-    const { address: company, db, organizationId, people, practice } = world;
+    const { address: company, db: client, organizationId, people, practice } = world;
     const runId = practice.runOf("marcus");
     await own("marcus", { capability: endPractice, company, sent: { runId } });
 
@@ -154,7 +169,7 @@ describe("after a practice", () => {
       }),
     );
 
-    const messages = await db.teamsMessage.findMany({
+    const messages = await client.query.teamsMessages.findMany({
       orderBy: { createdAt: "asc" },
       where: { about: shownId },
     });
@@ -165,10 +180,12 @@ describe("after a practice", () => {
     ]);
 
     const answer = messages.find(({ kind }) => kind === "shownAnswer");
-    const person = await db.teamsPerson.findFirstOrThrow({ where: { id: people.marcus.id } });
+    const person = foundRow(
+      await client.query.teamsPeople.findFirst({ where: { id: people.marcus.id } }),
+    );
 
     await expect(
-      answer && readShownAnswer({ db, message: answer, now: new Date(), person }),
+      answer && readShownAnswer({ db: client, message: answer, now: new Date(), person }),
     ).resolves.toStrictEqual({
       from: "Leo Martins",
       path: `/practice/shown/${shownId}`,
@@ -177,11 +194,14 @@ describe("after a practice", () => {
   });
 
   it("opens for whoever they may show it to, who leads nobody, and offers nobody who left", async () => {
-    const { address: company, db, people, practice } = world;
+    const { address: company, db: client, people, practice } = world;
     const runId = practice.runOf("priya");
     const toId = people.noah.id;
 
-    await db.teamsPerson.updateMany({ data: { buddyId: toId }, where: { id: people.priya.id } });
+    await client
+      .update(tables.teamsPeople)
+      .set({ buddyId: toId })
+      .where(eq(tables.teamsPeople.id, people.priya.id));
 
     await own("priya", { capability: endPractice, company, sent: { runId } });
 
@@ -196,14 +216,22 @@ describe("after a practice", () => {
       await get(world, { as: "noah", capability: seeShownPractice, sent: { shownId } }),
     ];
 
-    const message = await db.teamsMessage.findFirstOrThrow({ where: { about: shownId } });
-    const person = await db.teamsPerson.findFirstOrThrow({ where: { id: toId } });
-    const facts = await readShown({ db, message, now: new Date(), person });
+    const message = foundRow(
+      await client.query.teamsMessages.findFirst({ where: { about: shownId } }),
+    );
+    const person = foundRow(await client.query.teamsPeople.findFirst({ where: { id: toId } }));
+    const facts = await readShown({ db: client, message, now: new Date(), person });
 
-    await db.teamsPerson.updateMany({ data: { leftOn: new Date() }, where: { id: toId } });
+    await client
+      .update(tables.teamsPeople)
+      .set({ leftOn: new Date() })
+      .where(eq(tables.teamsPeople.id, toId));
     const offeredLater = await findPeople();
     const shownLater = await ask(world, show);
-    await db.teamsPerson.updateMany({ data: { leftOn: null }, where: { id: toId } });
+    await client
+      .update(tables.teamsPeople)
+      .set({ leftOn: null })
+      .where(eq(tables.teamsPeople.id, toId));
 
     expect(offered.people.map(({ id }) => id)).toContain(toId);
 
@@ -219,27 +247,28 @@ describe("after a practice", () => {
 
   it("counts who was given a practice once, whatever the year, and nobody who left", async () => {
     const team = await makeTeamsWorld();
-    const { db, organizationId, people, practice } = team;
+    const { db: client, organizationId, people, practice } = team;
     const { situationId } = practice;
 
-    const { id: assignmentId } = await db.teamsAssignment.create({
-      data: { everyMonths: 12, kind: "situation", situationId },
-    });
+    const { id: assignmentId } = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ everyMonths: 12, kind: "situation", situationId })
+        .returning(),
+    );
 
     const lastYear = new Date("2025-04-01");
     const round = { assignmentId, kind: "situation" as const, situationId };
     const done = { ...round, doneOn: lastYear, practicedOn: lastYear, startedOn: lastYear };
 
-    await db.teamsWork.createMany({
-      data: [
-        { ...done, personId: people.noah.id },
-        { ...done, personId: people.nina.id },
-        { ...done, personId: people.priya.id },
-        { ...round, personId: people.priya.id, round: 2 },
-      ],
-    });
+    await client.insert(tables.teamsWorks).values([
+      { ...done, personId: people.noah.id },
+      { ...done, personId: people.nina.id },
+      { ...done, personId: people.priya.id },
+      { ...round, personId: people.priya.id, round: 2 },
+    ]);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       endStay(tx, { now: new Date(), organizationId, personId: people.noah.id }),
     );
 
@@ -251,17 +280,18 @@ describe("after a practice", () => {
   });
 
   it("comes back on Today days later with somebody new, and only once", async () => {
-    const { db, people, practice } = world;
+    const { db: client, people, practice } = world;
     const { situationId } = practice;
     const { userId } = people.noah;
     const longAgo = new Date(Date.now() - 6 * MS_PER_DAY);
 
-    const ofNoah = { situationId, userId };
-    await db.practiceRun.deleteMany({ where: ofNoah });
+    const ofNoah = { situationId, userId } satisfies Filter<"practiceRuns">;
+    await client.delete(tables.practiceRuns).where(matching.practiceRuns(ofNoah));
     const page = { isHard: false, language: "en", scene: {} };
 
-    await db.practiceRun.create({
-      data: {
+    await client
+      .insert(tables.practiceRuns)
+      .values({
         ...ofNoah,
         channel: "chat",
         createdAt: longAgo,
@@ -269,11 +299,10 @@ describe("after a practice", () => {
         ending: "theyLeft",
         page,
         result: { counts: true },
-      },
-    });
+      });
 
     const back = await today("noah");
-    await db.practiceRun.create({ data: { ...ofNoah, channel: "chat", page } });
+    await client.insert(tables.practiceRuns).values({ ...ofNoah, channel: "chat", page });
     const after = await today("noah");
 
     expect(back.comingBack).toStrictEqual([
@@ -284,14 +313,14 @@ describe("after a practice", () => {
   });
 
   it("leaves only the lessons about what they missed, and the company never hears which", async () => {
-    const { address: company, db, practice, refunds } = world;
+    const { address: company, db: client, practice, refunds } = world;
     const { situationId } = practice;
     const [first, second, check] = refunds.lessons.map(({ id }) => id);
 
-    await db.teamsTraining.updateMany({
-      data: { mark: null, situationId },
-      where: { id: refunds.trainingId },
-    });
+    await client
+      .update(tables.teamsTrainings)
+      .set({ mark: null, situationId })
+      .where(eq(tables.teamsTrainings.id, refunds.trainingId));
 
     const seeRefunds = async (persona: "marcus" | "priya") => {
       const seen = await own(persona, {
@@ -311,22 +340,24 @@ describe("after a practice", () => {
         data: { lessons: missed, moment: 1, note: null, title: "Diane left", tryThis: "Ask." },
       } as Awaited<ReturnType<typeof reviewPractice>>);
 
-      await db.practiceRun.updateMany({
-        data: { endedAt: null, ending: null, result: DbNull, workId },
-        where: { id: runId },
-      });
+      await client
+        .update(tables.practiceRuns)
+        .set({ endedAt: null, ending: null, result: null, workId })
+        .where(eq(tables.practiceRuns.id, runId));
 
-      await db.practiceLine.createMany({
-        data: [2, 3, 4].map((position) => ({
-          marks: { ...NO_MARKS, asked: true },
-          mood: 4,
-          position,
-          runId,
-          side: "person" as const,
-          userId: world.people[persona].userId,
-          words: "And then?",
-        })),
-      });
+      await client
+        .insert(tables.practiceLines)
+        .values(
+          [2, 3, 4].map((position) => ({
+            marks: { ...NO_MARKS, asked: true },
+            mood: 4,
+            position,
+            runId,
+            side: "person",
+            userId: world.people[persona].userId,
+            words: "And then?",
+          })),
+        );
 
       await own(persona, { capability: endPractice, company, sent: { runId } });
       const before = await seeRefunds(persona);
@@ -344,8 +375,8 @@ describe("after a practice", () => {
     expect(known(priya.after)).toStrictEqual([true, false, true]);
     expect(priya.after?.lessons.map(({ id }) => id)).toStrictEqual([first, second, check]);
 
-    const works = await db.teamsWork.findMany({
-      omit: { createdAt: true, id: true, personId: true, updatedAt: true },
+    const works = await client.query.teamsWorks.findMany({
+      columns: { createdAt: false, id: false, personId: false, updatedAt: false },
       where: { id: { in: [refunds.workOf("priya"), refunds.workOf("marcus")] } },
     });
 
@@ -354,14 +385,14 @@ describe("after a practice", () => {
 
     const together = practice.colleagueRunOf("leo");
 
-    await db.practiceRun.updateMany({
-      data: { endedAt: null, ending: null, workId: leo },
-      where: { id: together },
-    });
+    await client
+      .update(tables.practiceRuns)
+      .set({ endedAt: null, ending: null, workId: leo })
+      .where(eq(tables.practiceRuns.id, together));
 
     await own("leo", { capability: endPractice, company, sent: { runId: together } });
 
-    await expect(db.teamsWork.findFirst({ where: { id: leo } })).resolves.toMatchObject({
+    await expect(client.query.teamsWorks.findFirst({ where: { id: leo } })).resolves.toMatchObject({
       doneOn: null,
       practicedOn: expect.any(Date) as Date,
     });

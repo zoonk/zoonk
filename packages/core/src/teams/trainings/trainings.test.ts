@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeCourse } from "../_test-utils/teams-courses";
@@ -10,19 +10,19 @@ import { getEdition } from "./get-edition";
 const TITLE = "Refunds after 30 days";
 
 function create(input: Parameters<typeof createTraining>[1]) {
-  return prisma.$transaction((tx) => createTraining(tx, input));
+  return db.transaction((tx) => createTraining(tx, input));
 }
 
 function markReady(organizationId: string, language: string) {
-  return prisma.teamsEdition.updateMany({
-    data: { readyAt: new Date() },
-    where: { language, organizationId },
-  });
+  return db
+    .update(tables.teamsEditions)
+    .set({ readyAt: new Date() })
+    .where(matching.teamsEditions({ language, organizationId }));
 }
 
 describe(createTraining, () => {
   it("makes a draft of the company's own course, or of chapters picked from Zoonk's library", async () => {
-    const { db, organizationId } = await makeCompany();
+    const { db: client, organizationId } = await makeCompany();
 
     const [own, library] = await Promise.all([
       makeCourse({ organizationId }),
@@ -42,8 +42,8 @@ describe(createTraining, () => {
 
     expect(made).toMatchObject([{ status: "created" }, { status: "created" }]);
 
-    const trainings = await db.teamsTraining.findMany({
-      include: { editions: true },
+    const trainings = await client.query.teamsTrainings.findMany({
+      with: { editions: true },
       orderBy: { title: "asc" },
     });
 
@@ -60,7 +60,7 @@ describe(createTraining, () => {
   });
 
   it("refuses any course the company may not give, and leaves nothing behind", async () => {
-    const [{ db, organizationId }, other, user] = await Promise.all([
+    const [{ db: client, organizationId }, other, user] = await Promise.all([
       makeCompany(),
       makeCompany({ name: "Harbor Dental" }),
       userFixture(),
@@ -75,18 +75,30 @@ describe(createTraining, () => {
     ]);
 
     const [personal] = await Promise.all([
-      prisma.course.create({
-        data: {
+      db
+        .insert(tables.courses)
+        .values({
           language: "en",
           normalizedTitle: "mine",
           slug: randomUUID(),
           title: "Mine",
           userId: user.id,
           visibility: "private",
-        },
-      }),
-      prisma.course.update({ data: { targetLanguage: "it" }, where: { id: language.courseId } }),
-      prisma.course.update({ data: { visibility: "private" }, where: { id: unlisted.courseId } }),
+        })
+        .returning()
+        .then(foundRow),
+      db
+        .update(tables.courses)
+        .set({ targetLanguage: "it" })
+        .where(eq(tables.courses.id, language.courseId))
+        .returning()
+        .then(foundRow),
+      db
+        .update(tables.courses)
+        .set({ visibility: "private" })
+        .where(eq(tables.courses.id, unlisted.courseId))
+        .returning()
+        .then(foundRow),
     ]);
 
     const forged = [
@@ -103,13 +115,13 @@ describe(createTraining, () => {
     );
 
     expect(answers).toStrictEqual(forged.map(() => ({ status: "notTeachable" })));
-    await expect(db.teamsTraining.count()).resolves.toBe(0);
+    await expect(client.$count(tables.teamsTrainings)).resolves.toBe(0);
   });
 });
 
 describe(getEdition, () => {
   it("gives somebody their language once all of it is written, and the main one until then", async () => {
-    const { db, organizationId } = await makeCompany();
+    const { db: client, organizationId } = await makeCompany();
 
     const [english, spanish] = await Promise.all([
       makeCourse({ organizationId }),
@@ -121,11 +133,11 @@ describe(getEdition, () => {
     const course = { id: spanish.courseId };
 
     const add = () =>
-      prisma.$transaction((tx) => addEdition(tx, { course, organizationId, trainingId }));
+      db.transaction((tx) => addEdition(tx, { course, organizationId, trainingId }));
 
     await expect(add()).resolves.toMatchObject({ status: "created", trainingId });
     await expect(add()).resolves.toStrictEqual({ status: "languageTaken" });
-    await expect(db.teamsTraining.count()).resolves.toBe(1);
+    await expect(client.$count(tables.teamsTrainings)).resolves.toBe(1);
 
     const read = (language: string) => getEdition({ language, organizationId, trainingId });
 

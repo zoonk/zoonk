@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TransactionClient } from "@zoonk/db";
 import { type ClaimSubject } from "../entitlements/_utils/find-sponsor";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { type Cover } from "../teams/cover/find-covers";
@@ -18,8 +18,8 @@ async function findGoalLanguage(
   db: TransactionClient,
   { goalId, userId }: { goalId: string; userId: string },
 ): Promise<string | null> {
-  const goal = await db.goal.findFirst({
-    select: { targetLanguage: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { targetLanguage: true },
     where: { id: goalId, userId },
   });
 
@@ -34,8 +34,8 @@ async function findLessonLanguage(
   db: TransactionClient,
   { goalId, lessonId, userId }: { goalId?: string | null; lessonId: string; userId: string },
 ): Promise<string | null> {
-  const lesson = await db.lesson.findUnique({
-    select: { targetLanguage: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { targetLanguage: true },
     where: { id: lessonId },
   });
 
@@ -43,9 +43,10 @@ async function findLessonLanguage(
     return lesson?.targetLanguage ?? null;
   }
 
-  const held = await db.planItem.count({
-    where: { lessonId, plan: { goal: { id: goalId, userId } } },
-  });
+  const held = await db.$count(
+    tables.planItems,
+    matching.planItems({ lessonId, plan: { goal: { id: goalId, userId } } }),
+  );
 
   return held > 0 ? findGoalLanguage(db, { goalId, userId }) : null;
 }

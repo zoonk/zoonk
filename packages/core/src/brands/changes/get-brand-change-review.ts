@@ -1,7 +1,15 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
-import { type ContentFix, type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
+import {
+  type ContentFix,
+  type ContentFixStatus,
+  type ContentFixUnit,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
@@ -165,13 +173,13 @@ export async function getBrandChangeReview({
   "use cache: private";
 
   const fixes = isUuid(batchId)
-    ? await prisma.contentFix.findMany({
-        include: {
-          proposer: { select: { email: true, image: true, name: true } },
-          revertedBy: { select: { id: true }, where: { status: "applied" } },
-        },
+    ? await db.query.contentFixes.findMany({
         orderBy: { id: "asc" },
-        where: { batchId, organizationId: { not: null } },
+        where: { batchId, organizationId: { isNotNull: true } },
+        with: {
+          proposer: { columns: { email: true, image: true, name: true } },
+          revertedBy: { columns: { id: true }, where: { status: "applied" } },
+        },
       })
     : [];
 
@@ -212,15 +220,18 @@ export async function getBrandChangeReview({
       units: fixes,
       viewer: actor,
     }),
-    prisma.organization.findUniqueOrThrow({
-      select: { brandSite: { select: { color: true } }, logo: true, name: true },
-      where: { id: organizationId },
-    }),
-    prisma.passkey.count({ where: { userId: actor.userId } }),
+    db.query.organizations
+      .findFirst({
+        columns: { logo: true, name: true },
+        where: { id: organizationId },
+        with: { brandSite: { columns: { color: true } } },
+      })
+      .then(foundRow),
+    db.$count(tables.passkeys, eq(tables.passkeys.userId, actor.userId)),
     first.proposerClientId === DASHBOARD_CLIENT
       ? null
-      : prisma.oauthClient.findUnique({
-          select: { name: true },
+      : db.query.oauthClients.findFirst({
+          columns: { name: true },
           where: { clientId: first.proposerClientId },
         }),
   ]);

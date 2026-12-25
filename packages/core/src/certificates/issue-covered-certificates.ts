@@ -1,16 +1,20 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { listAccounts } from "../teams/cover/list-accounts";
 import { issueCertificates } from "./_utils/issue-certificates";
 
 /** Whoever works at a company and earned something they can't show yet. Only a sweep reads it, never the company. */
 export async function listLockedCertificateOwners(organizationId: string): Promise<string[]> {
-  const locked = await prisma.certificate.findMany({
-    distinct: ["userId"],
-    select: { userId: true },
-    where: { issuedAt: null, userId: { in: await listAccounts(organizationId) } },
-  });
+  const locked = await db
+    .selectDistinct({ userId: tables.certificates.userId })
+    .from(tables.certificates)
+    .where(
+      matching.certificates({
+        issuedAt: { isNull: true },
+        userId: { in: await listAccounts(organizationId) },
+      }),
+    );
 
   return locked.map(({ userId }) => userId);
 }

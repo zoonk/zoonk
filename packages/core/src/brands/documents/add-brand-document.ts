@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -50,9 +50,7 @@ export async function createDocumentUpload({
   const isFull =
     inSetup &&
     (!(await hasSetupRoom(organizationId)) ||
-      !(await prisma.$transaction((tx) =>
-        claimSetupUse(tx, { limit: "uploadsADay", organizationId }),
-      )));
+      !(await db.transaction((tx) => claimSetupUse(tx, { limit: "uploadsADay", organizationId }))));
 
   if (isFull) {
     return { status: "setupFull" };
@@ -69,9 +67,13 @@ async function dropRefusedFile({
   organizationId: string;
   pathname: string;
 }): Promise<void> {
-  const used = await prisma.brandDocument.count({
-    where: { OR: [{ replacementUrl: pathname }, { url: pathname }], organizationId },
-  });
+  const used = await db.$count(
+    tables.brandDocuments,
+    matching.brandDocuments({
+      OR: [{ replacementUrl: pathname }, { url: pathname }],
+      organizationId,
+    }),
+  );
 
   const { error } = used > 0 ? {} : await safeAsync(() => deleteUploadedBlob(pathname));
 
@@ -233,8 +235,8 @@ export async function addDocumentAddress({
     return { status: "invalid" };
   }
 
-  const fix = await prisma.contentFix.findFirst({
-    select: { unitId: true },
+  const fix = await db.query.contentFixes.findFirst({
+    columns: { unitId: true },
     where: { batchId: published.batchId, status: "applied" },
   });
 

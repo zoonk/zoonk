@@ -1,3 +1,4 @@
+import { asc, matching, tables } from "@zoonk/db";
 import "server-only";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { sha256 } from "@zoonk/utils/sha256";
@@ -35,7 +36,7 @@ export async function readStillRight({
 }: MessageGiven<SystemDb>): Promise<StillRightFacts | null> {
   const { today } = await readToday(db, now);
 
-  const training = await db.teamsTraining.findFirst({
+  const training = await db.query.teamsTrainings.findFirst({
     where: { askKeeperOn: { lte: today }, id: trainingId, keeperId: person.id, state: "ready" },
   });
 
@@ -47,9 +48,9 @@ export async function readGiven({
   message: { about: assignmentId },
   person,
 }: MessageGiven<SystemDb>): Promise<GivenFacts | null> {
-  const work = await db.teamsWork.findFirst({
-    include: { assignment: { include: { givenBy: true } }, situation: true, training: true },
-    where: { assignmentId, doneOn: null, personId: person.id },
+  const work = await db.query.teamsWorks.findFirst({
+    with: { assignment: { with: { givenBy: true } }, situation: true, training: true },
+    where: { assignmentId, doneOn: { isNull: true }, personId: person.id },
   });
 
   if (!work || work.assignment.givenById === person.id) {
@@ -78,10 +79,16 @@ export async function readDueSoon({
   const dueOn = new Date(about);
   const { today } = await readToday(db, now);
 
-  const works = await db.teamsWork.findMany({
-    include: { assignment: true, situation: true, training: true },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { AND: [IN_NO_MONTH], doneOn: null, dueOn, personId: person.id, ...notExcusedOn(today) },
+  const works = await db.query.teamsWorks.findMany({
+    with: { assignment: true, situation: true, training: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: {
+      AND: [IN_NO_MONTH],
+      doneOn: { isNull: true },
+      dueOn: { eq: dueOn },
+      personId: person.id,
+      ...notExcusedOn(today),
+    },
   });
 
   const titles = works.flatMap(
@@ -116,15 +123,17 @@ export async function readNudge({
 }: MessageGiven<SystemDb>): Promise<NudgeFacts | null> {
   const { from, kind, thing } = NUDGE.exec(about)?.groups ?? {};
 
-  const sender = await db.teamsPerson.findFirst({ where: { id: from, leftOn: null } });
+  const sender = await db.query.teamsPeople.findFirst({
+    where: { id: from, leftOn: { isNull: true } },
+  });
 
   if (kind === "words") {
     return sender && { from: sender.name, title: null };
   }
 
   const found = await (kind === "training"
-    ? db.teamsTraining.findFirst({ where: { id: thing } })
-    : db.teamsSituation.findFirst({ where: { id: thing } }));
+    ? db.query.teamsTrainings.findFirst({ where: { id: thing } })
+    : db.query.teamsSituations.findFirst({ where: { id: thing } }));
 
   return sender && found ? { from: sender.name, title: found.title } : null;
 }
@@ -135,15 +144,16 @@ async function listLedPeople(
 ): Promise<string[]> {
   const { today } = await readToday(db, now);
 
-  const people = await db.teamsGroupPerson.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: {
-      group: { people: { some: { leads: true, personId } } },
-      person: { leftOn: null, ...hereOn(today) },
-      personId: { not: personId },
-    },
-  });
+  const people = await db
+    .selectDistinct({ personId: tables.teamsGroupPeople.personId })
+    .from(tables.teamsGroupPeople)
+    .where(
+      matching.teamsGroupPeople({
+        group: { people: { leads: true, personId } },
+        person: { leftOn: { isNull: true }, ...hereOn(today) },
+        personId: { ne: personId },
+      }),
+    );
 
   return people.map((person) => person.personId);
 }
@@ -160,12 +170,12 @@ export async function readLeadWeek({
 }: MessageGiven<PeopleDb>): Promise<LeadWeekFacts | null> {
   const monday = new Date(about);
 
-  const works = await db.teamsWork.findMany({
-    include: { assignment: true, situation: true, training: true },
-    orderBy: [{ dueOn: "asc" }, { id: "asc" }],
+  const works = await db.query.teamsWorks.findMany({
+    with: { assignment: true, situation: true, training: true },
+    orderBy: (row) => [asc(row.dueOn), asc(row.id)],
     where: {
       AND: [IN_NO_MONTH],
-      doneOn: null,
+      doneOn: { isNull: true },
       dueOn: { lt: new Date(monday.getTime() + MS_PER_WEEK) },
       personId: { in: await listLedPeople(db, { now, personId: person.id }) },
       ...notExcusedOn(monday),

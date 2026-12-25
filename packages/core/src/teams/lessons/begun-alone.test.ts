@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
 import { stepContentSchemas } from "../../library/steps/contract/step-contract";
@@ -72,13 +72,19 @@ describe("a course somebody began by themselves", () => {
     await expect(isListed("carla")).resolves.toBe(true);
 
     await get(world, { capability: retireTraining, sent: { trainingId } });
-    await prisma.course.update({ data: { archivedAt: new Date() }, where: { id: courseId } });
+    await db
+      .update(tables.courses)
+      .set({ archivedAt: new Date() })
+      .where(eq(tables.courses.id, courseId));
 
     await expect(isListed("carla")).resolves.toBe(false);
     await expect(isListed("nina")).resolves.toBe(true);
     await expect(opened()).resolves.toStrictEqual(before);
 
-    await prisma.course.update({ data: { archivedAt: null }, where: { id: courseId } });
+    await db
+      .update(tables.courses)
+      .set({ archivedAt: null })
+      .where(eq(tables.courses.id, courseId));
     const open = { isOpen: true, state: "ready" as const };
     await world.db.teamsTraining.updateMany({ data: open, where: { id: trainingId } });
 

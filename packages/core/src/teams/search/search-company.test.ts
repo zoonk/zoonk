@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -8,16 +8,19 @@ import { type CompanySearch, searchCompany } from "./search-company";
 const DAY = new Date("2026-03-02");
 const FAR = new Date("2099-01-08");
 
-async function addZephyrs({ db, groupId, organizationId, people, refunds }: TeamsWorld) {
+async function addZephyrs({ db: client, groupId, organizationId, people, refunds }: TeamsWorld) {
   const hire = async (name: string, attrs: { group?: string; left?: boolean; waits?: boolean }) => {
-    const person = await db.teamsPerson.create({
-      data: { approvedAt: attrs.waits ? null : DAY, leftOn: attrs.left ? DAY : null, name },
-    });
+    const person = foundRow(
+      await client
+        .insert(tables.teamsPeople)
+        .values({ approvedAt: attrs.waits ? null : DAY, leftOn: attrs.left ? DAY : null, name })
+        .returning(),
+    );
 
     if (attrs.group) {
-      await db.teamsGroupPerson.create({
-        data: { groupId: attrs.group, joinedOn: DAY, personId: person.id },
-      });
+      await client
+        .insert(tables.teamsGroupPeople)
+        .values({ groupId: attrs.group, joinedOn: DAY, personId: person.id });
     }
   };
 
@@ -32,26 +35,33 @@ async function addZephyrs({ db, groupId, organizationId, people, refunds }: Team
     title: string,
     attrs: { cardId?: string; isOpen?: boolean; state?: "draft" | "ready" | "retired" } = {},
   ) => {
-    const { id } = await db.teamsTraining.create({ data: { state: "ready", title, ...attrs } });
+    const { id } = foundRow(
+      await client
+        .insert(tables.teamsTrainings)
+        .values({ state: "ready", title, ...attrs })
+        .returning(),
+    );
 
-    await db.teamsEdition.create({
-      data: { courseId: refunds.courseId, language: "en", readyAt: DAY, trainingId: id },
-    });
+    await client
+      .insert(tables.teamsEditions)
+      .values({ courseId: refunds.courseId, language: "en", readyAt: DAY, trainingId: id });
 
     return id;
   };
 
   const rehearse = (title: string, attrs: { isOpen?: boolean; state?: "draft" | "ready" } = {}) =>
-    db.teamsSituation.create({
-      data: {
+    client
+      .insert(tables.teamsSituations)
+      .values({
         channels: ["chat"],
         language: "en",
         page: sofaArrivedTorn.page,
         state: "ready",
         title,
         ...attrs,
-      },
-    });
+      })
+      .returning()
+      .then(foundRow);
 
   const [given, givenPractice] = await Promise.all([
     teach("Zephyr given"),
@@ -62,39 +72,44 @@ async function addZephyrs({ db, groupId, organizationId, people, refunds }: Team
     teach("Zephyr retired", { isOpen: true, state: "retired" }),
     rehearse("Zephyr call for all", { isOpen: true }),
     rehearse("Zephyr draft call", { isOpen: true, state: "draft" }),
-    prisma.brandDocument.createMany({
-      data: [
+    db.insert(tables.brandDocuments).values(
+      [
         { archivedAt: null, title: "Zephyr handbook" },
         { archivedAt: DAY, title: "Zephyr old handbook" },
       ].map((document) => ({
         ...document,
-        audience: "team" as const,
+        audience: "team",
         organizationId,
-        origin: "site" as const,
-        state: "ready" as const,
+        origin: "site",
+        state: "ready",
         url: `https://finch.example/${randomUUID()}`,
       })),
-    }),
-    db.teamsProof.create({
-      data: {
+    ),
+    client
+      .insert(tables.teamsProofs)
+      .values({
         code: randomUUID(),
         doneOn: DAY,
         personId: people.nina.id,
         personName: "Nina Park",
         source: "here",
         title: "Zephyr certificate",
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   ]);
 
   const giveNina = async (thing: { kind: "situation" | "training" } & Record<string, unknown>) => {
-    const { id: assignmentId } = await db.teamsAssignment.create({
-      data: { dueOn: FAR, givenById: people.maya.id, ...thing },
-    });
+    const { id: assignmentId } = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({ dueOn: FAR, givenById: people.maya.id, ...thing })
+        .returning(),
+    );
 
-    await db.teamsWork.create({
-      data: { assignmentId, dueOn: FAR, personId: people.nina.id, ...thing },
-    });
+    await client
+      .insert(tables.teamsWorks)
+      .values({ assignmentId, dueOn: FAR, personId: people.nina.id, ...thing });
   };
 
   await giveNina({ kind: "training", trainingId: given });

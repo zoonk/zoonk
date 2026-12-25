@@ -8,7 +8,7 @@ export type BillLine = { cents: number; count: number; kind: BrandChargeKind };
 
 /** What the ledger says a month owes, in whole cents of its own currency. */
 export async function readBillLines(
-  db: Pick<TransactionClient, "brandCharge">,
+  db: TransactionClient,
   period: Pick<BrandPeriod, "id" | "usdRate">,
 ): Promise<BillLine[]> {
   const sums = await db.brandCharge.groupBy({

@@ -1,5 +1,6 @@
 import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { PRACTICE_MOODS, PRACTICE_REASONS } from "@zoonk/ai/tasks/practice/practice-turn";
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
@@ -57,7 +58,7 @@ export const settlePracticeLine = defineOwnChange({
     }
 
     if (danger && !line.heard) {
-      await db.practiceLine.deleteMany({ where: { id: line.id } });
+      await db.delete(tables.practiceLines).where(eq(tables.practiceLines.id, line.id));
 
       await closeRun({
         db,
@@ -89,9 +90,12 @@ export const settlePracticeLine = defineOwnChange({
     const state = lastState(playRun({ lines, page: open.page }));
     const { leaves, mood, turn } = state;
 
-    await db.practiceLine.updateMany({ data: { marks: heard, mood }, where: { id: line.id } });
+    await db
+      .update(tables.practiceLines)
+      .set({ marks: heard, mood })
+      .where(eq(tables.practiceLines.id, line.id));
 
-    await db.practiceRun.updateMany({ data: { mood }, where: { id: runId } });
+    await db.update(tables.practiceRuns).set({ mood }).where(eq(tables.practiceRuns.id, runId));
 
     if (leaves) {
       await closeRun({

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signApproval } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { requirements } from "../requirements/requirements";
@@ -53,17 +53,17 @@ async function nameOurCourse() {
   const lesson = card.lessons.slice(0, 1);
   await keepOurTrainings({ cards: [{ ...card, id: cardId, languages: ["en"], lessons: lesson }] });
 
-  const { id: organizationId } = await prisma.organization.findUniqueOrThrow({
-    where: { slug: ZOONK_TEAMS_SLUG },
-  });
+  const { id: organizationId } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } }),
+  );
 
-  const lessons = await prisma.lesson.findMany({
+  const lessons = await db.query.lessons.findMany({
     orderBy: { identityKey: "asc" },
-    where: { identityKey: { startsWith: `teams-law:${cardId}:` } },
+    where: { identityKey: { like: `${`teams-law:${cardId}:`}%` } },
   });
 
   const readTraining = () =>
-    systemDb(prisma, organizationId).teamsTraining.findFirstOrThrow({
+    systemDb(db, organizationId).teamsTraining.findFirstOrThrow({
       include: { editions: true },
       where: { cardId },
     });
@@ -119,13 +119,15 @@ describe("the lessons staff write for our own company's courses", () => {
       state: "ready",
     });
 
-    const fixes = await prisma.contentFix.findMany({ where: { unitId: { in: lessonIds } } });
+    const fixes = await db.query.contentFixes.findMany({
+      where: { unitId: { in: [...lessonIds] } },
+    });
 
     expect(fixes.flatMap(({ media }) => media)).toStrictEqual([]);
 
     // Its question joins those people are asked again later.
     await expect(
-      prisma.item.count({ where: { skill: { lessons: { some: { lessonId: last } } } } }),
+      db.$count(tables.items, matching.items({ skill: { lessons: { lessonId: last } } })),
     ).resolves.toBe(1);
   });
 
@@ -147,9 +149,9 @@ describe("the lessons staff write for our own company's courses", () => {
     const { organizationId } = await makeTeamsWorld();
     const { lessonIds } = await nameOurCourse();
 
-    const theirs = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonIds[0] } });
+    const theirs = foundRow(await db.query.lessons.findFirst({ where: { id: lessonIds[0] } }));
     await courseOf([theirs], { organizationId });
-    await prisma.lesson.update({ data: { organizationId }, where: { id: theirs.id } });
+    await db.update(tables.lessons).set({ organizationId }).where(eq(tables.lessons.id, theirs.id));
 
     await expect(send([writes(theirs.id)])).resolves.toMatchObject({
       message: expect.stringContaining(PRIVATE_CONTENT),

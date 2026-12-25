@@ -1,5 +1,5 @@
 import { createGeminiLiveSession } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -53,7 +53,9 @@ async function ownedCall(call: Partial<OwnedCall> = {}) {
   };
 
   onTestFinished(async () => {
-    await prisma.liveCallConnection.deleteMany({ where: { userId: user.id } });
+    await db
+      .delete(tables.liveCallConnections)
+      .where(eq(tables.liveCallConnections.userId, user.id));
   });
 
   const connect = () => connectLiveCall({ owner, scheduleDeadline: async () => null, viewer });
@@ -108,7 +110,7 @@ describe("a live call that isn't a language conversation", () => {
     await expect(leave(setup.connectionId)).resolves.toStrictEqual({ status: "ended" });
 
     await expect(
-      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toMatchObject([{ seconds: 50 }]);
   });
 

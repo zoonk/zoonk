@@ -1,6 +1,6 @@
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { hasLivePlan } from "../has-live-plan";
@@ -17,11 +17,11 @@ export const seeWritingCost = defineTeamsRead({
     lessonCents: z.int(),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, now }) => {
+  run: async ({ actor: { organizationId }, db: client, now }) => {
     const [company, isPaying, alone] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      client.query.teamsCompanies.findFirst().then(foundRow),
       hasLivePlan(organizationId, { now }),
-      isAlone(prisma, organizationId),
+      isAlone(db, organizationId),
     ]);
 
     const asked = company.currency ?? getBillCurrency(company.country);

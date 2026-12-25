@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandDescription, describeBrand } from "@zoonk/ai/tasks/brands/describe-brand";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
@@ -40,11 +40,11 @@ type Found = PageToPublish & { company: BrandDescription };
 export async function saveFoundCompany(input: Found): Promise<boolean> {
   const { company, kind, language, organizationId, runId, site } = input;
 
-  const saved = await prisma.$transaction(async (tx) => {
+  const saved = await db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    const row = await tx.brandSite.findUnique({
-      where: { organizationId, removedAt: null, runId, state: "reading" },
+    const row = await tx.query.brandSites.findFirst({
+      where: { organizationId, removedAt: { isNull: true }, runId, state: "reading" },
     });
 
     if (!row) {
@@ -53,8 +53,9 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
 
     const identity = { identityKey: sourceKey(organizationId), language };
 
-    const source = await tx.source.upsert({
-      create: {
+    const [made] = await tx
+      .insert(tables.sources)
+      .values({
         ...identity,
         contentHash: sha256(site.pages),
         extractedText: site.pages,
@@ -63,24 +64,31 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
         readState: "read",
         title: company.name,
         url: site.url,
-      },
-      update: {},
-      where: { languageIdentity: identity },
-    });
+      })
+      .onConflictDoNothing({ target: [tables.sources.language, tables.sources.identityKey] })
+      .returning();
+
+    const source = made ?? foundRow(await tx.query.sources.findFirst({ where: identity }));
 
     const website = await saveMainWebsite(tx, { domain: site.domain, organizationId });
 
     await saveProducts(tx, input, { sourceId: source.id, websiteDocumentId: website.id });
 
-    await tx.organization.update({
-      data: { description: company.line, name: company.name, website: site.url },
-      where: { id: organizationId },
-    });
+    foundRow(
+      await tx
+        .update(tables.organizations)
+        .set({ description: company.line, name: company.name, website: site.url })
+        .where(eq(tables.organizations.id, organizationId))
+        .returning({ id: tables.organizations.id }),
+    );
 
-    await tx.brandSite.update({
-      data: { languages: [language], linkedSites: site.linked, siteKind: kind, state: "found" },
-      where: { organizationId },
-    });
+    foundRow(
+      await tx
+        .update(tables.brandSites)
+        .set({ languages: [language], linkedSites: site.linked, siteKind: kind, state: "found" })
+        .where(eq(tables.brandSites.organizationId, organizationId))
+        .returning({ id: tables.brandSites.id }),
+    );
 
     return true;
   });

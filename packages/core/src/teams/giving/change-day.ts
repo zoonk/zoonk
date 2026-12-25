@@ -1,3 +1,4 @@
+import { eq, matching, tables } from "@zoonk/db";
 import "server-only";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -41,10 +42,10 @@ export const changeDay = defineTeamsChange({
     const dueInDays = by?.kind === "daysIn" ? by.days : null;
     const { today: datedOn } = await readToday(db, now);
 
-    await db.teamsAssignment.updateMany({
-      data: { datedOn, dueInDays, dueOn },
-      where: { id: assignmentId },
-    });
+    await db
+      .update(tables.teamsAssignments)
+      .set({ datedOn, dueInDays, dueOn })
+      .where(eq(tables.teamsAssignments.id, assignmentId));
 
     await giveOut(tx, { assignmentId, isRedated: true, now, organizationId, userId });
 
@@ -71,7 +72,10 @@ export const changeTheirDay = defineTeamsChange({
   run: async ({ actor, db, now }, { day, workId }) => {
     const { dueOn: before, personId, title } = await readTheirs({ actor, db }, workId);
     const dueOn = await checkDay(db, { day, now });
-    await db.teamsWork.updateMany({ data: { dueOn }, where: { doneOn: null, id: workId } });
+    await db
+      .update(tables.teamsWorks)
+      .set({ dueOn })
+      .where(matching.teamsWorks({ doneOn: { isNull: true }, id: workId }));
 
     return {
       aboutId: personId,

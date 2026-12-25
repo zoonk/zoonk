@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc, matching, tables } from "@zoonk/db";
 import { findSubscribedBrands } from "../sites/subscription";
 import { readAiPrice } from "./_utils/ai-price";
 import { listBillTerms } from "./_utils/bill-terms";
@@ -17,13 +17,18 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
   }
 
   const [terms, subscribed, periods] = await Promise.all([
-    listBillTerms(prisma, organizationIds),
+    listBillTerms(db, organizationIds),
     findSubscribedBrands(organizationIds),
-    prisma.brandPeriod.findMany({
-      distinct: ["organizationId"],
-      orderBy: [{ organizationId: "asc" }, { startsAt: "desc" }],
-      where: { closedAt: null, organizationId: { in: [...organizationIds] } },
-    }),
+    db
+      .selectDistinctOn([tables.brandPeriods.organizationId])
+      .from(tables.brandPeriods)
+      .where(
+        matching.brandPeriods({
+          closedAt: { isNull: true },
+          organizationId: { in: [...organizationIds] },
+        }),
+      )
+      .orderBy(tables.brandPeriods.organizationId, desc(tables.brandPeriods.startsAt)),
   ]);
 
   const running = new Map(periods.map((period) => [period.organizationId, period]));

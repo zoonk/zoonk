@@ -23,19 +23,20 @@ export const seeTeamPractice = defineTeamsRead({
   reach: "people",
   run: async ({ db, now }) => {
     const [works, topics, trainings, { today }] = await Promise.all([
-      db.teamsWork.findMany({
-        include: { situation: { select: { title: true } } },
-        where: { kind: "situation", person: { leftOn: null } },
+      db.query.teamsWorks.findMany({
+        with: { situation: { columns: { title: true } } },
+        where: { kind: "situation", person: { leftOn: { isNull: true } } },
       }),
-      db.teamsTopics.findMany({
-        include: { group: { select: { name: true } } },
+      db.query.teamsTopics.findMany({
+        with: { group: { columns: { name: true } } },
         orderBy: { week: "desc" },
-        where: { groupId: { not: null }, kind: "hardPractice" },
+        where: { groupId: { isNotNull: true }, kind: "hardPractice" },
       }),
-      db.teamsTraining.findMany({
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, situation: { select: { title: true } } },
-        where: { situationId: { not: null }, state: "ready" },
+      db.query.teamsTrainings.findMany({
+        columns: { id: true },
+        with: { situation: { columns: { title: true } } },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+        where: { situationId: { isNotNull: true }, state: "ready" },
       }),
       readToday(db, now),
     ]);

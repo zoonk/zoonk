@@ -1,5 +1,6 @@
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { foundRow, matching, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../teams/_test-utils/ask-teams";
 import { startPaying } from "../teams/_test-utils/paying-team";
@@ -69,10 +70,10 @@ describe("the doors to a practice", () => {
 
   it("lets whoever writes a draft talk to it, and leaves no trace of it on any list", async () => {
     const { db, practice } = world;
-    await db.teamsSituation.updateMany({ data: { state: "draft" }, where: {} });
+    await db.update(tables.teamsSituations).set({ state: "draft" });
 
     const [writer, nina] = [await tryIt("writer"), await tryIt("nina")];
-    await db.teamsSituation.updateMany({ data: { state: "ready" }, where: {} });
+    await db.update(tables.teamsSituations).set({ state: "ready" });
 
     if (writer.status !== "ready") {
       throw new Error(`The try answered ${JSON.stringify(writer)}`);
@@ -84,7 +85,7 @@ describe("the doors to a practice", () => {
     const [seen, listed, row, shown] = [
       await see("writer", runId),
       await get(world, { as: "writer", capability: listMyPractices }),
-      await db.practiceRun.findFirst({ where: { id: runId } }),
+      await db.query.practiceRuns.findFirst({ where: { id: runId } }),
       await ask(world, {
         as: "writer",
         capability: showPractice,
@@ -103,13 +104,19 @@ describe("the doors to a practice", () => {
     const { db, people, practice } = world;
     const { situationId } = practice;
 
-    const { id: assignmentId } = await db.teamsAssignment.create({
-      data: { kind: "situation", situationId },
-    });
+    const { id: assignmentId } = foundRow(
+      await db
+        .insert(tables.teamsAssignments)
+        .values({ kind: "situation", situationId })
+        .returning(),
+    );
 
-    const work = await db.teamsWork.create({
-      data: { assignmentId, kind: "situation", personId: people.marcus.id, situationId },
-    });
+    const work = foundRow(
+      await db
+        .insert(tables.teamsWorks)
+        .values({ assignmentId, kind: "situation", personId: people.marcus.id, situationId })
+        .returning(),
+    );
 
     const { code, runId } = await startTogether("nina", "answer");
 
@@ -131,11 +138,14 @@ describe("the doors to a practice", () => {
     await get(world, { as: "nina", capability: endPractice, sent: { runId } });
 
     const [ended, done] = [
-      await db.practiceRun.findMany({ where: { id: { in: [runId, theirs] } } }),
-      await db.teamsWork.findFirst({ where: { id: work.id } }),
+      await db.query.practiceRuns.findMany({ where: { id: { in: [runId, theirs] } } }),
+      await db.query.teamsWorks.findFirst({ where: { id: work.id } }),
     ];
 
-    const lines = await db.practiceLine.count({ where: { runId: { in: [runId, theirs] } } });
+    const lines = await db.$count(
+      tables.practiceLines,
+      matching.practiceLines({ runId: { in: [runId, theirs] } }),
+    );
     const late = await ask(world, { as: "priya", capability: joinColleague, sent: { code } });
 
     expect(invite).toMatchObject({

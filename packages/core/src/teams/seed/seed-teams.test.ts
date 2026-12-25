@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -8,17 +8,17 @@ import { seedTeams } from "./seed-teams";
 const NOW = new Date();
 
 async function openSeeded(address: string): Promise<SystemDb> {
-  const { id } = await prisma.organization.findUniqueOrThrow({
-    where: { slug: `teams-seed-${address}` },
-  });
+  const { id } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: `teams-seed-${address}` } }),
+  );
 
-  return systemDb(prisma, id);
+  return systemDb(db, id);
 }
 
-async function readWorks(db: SystemDb, title: string) {
-  const works = await db.teamsWork.findMany({
-    include: { person: true },
-    orderBy: [{ person: { name: "asc" } }, { round: "asc" }],
+async function readWorks(client: SystemDb, title: string) {
+  const works = await client.query.teamsWorks.findMany({
+    with: { person: true },
+    orderBy: { person: { name: "asc" }, round: "asc" },
     where: { training: { title } },
   });
 
@@ -40,10 +40,10 @@ describe("the seeded companies", () => {
   }, MS_PER_MINUTE);
 
   it("pay like real ones: a month open at the price of each person, in their own currency", async () => {
-    const months = await prisma.brandPeriod.findMany({
+    const months = await db.query.brandPeriods.findMany({
+      columns: { closedAt: true, currency: true, personCents: true },
       orderBy: { currency: "asc" },
-      select: { closedAt: true, currency: true, personCents: true },
-      where: { organization: { slug: { startsWith: "teams-seed-" } } },
+      where: { organization: { slug: { like: "teams-seed-%" } } },
     });
 
     expect(months).toStrictEqual([
@@ -54,8 +54,10 @@ describe("the seeded companies", () => {
 
   it("have twelve and eight people at work today, one of them at both", async () => {
     const [atFinch, atIpe] = await Promise.all(
-      [finch, ipe].map((db) =>
-        db.teamsPerson.findMany({ where: { leftOn: null, stays: { some: { toDay: null } } } }),
+      [finch, ipe].map((client) =>
+        client.query.teamsPeople.findMany({
+          where: { leftOn: { isNull: true }, stays: { toDay: { isNull: true } } },
+        }),
       ),
     );
 

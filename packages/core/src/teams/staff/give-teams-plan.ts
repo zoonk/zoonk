@@ -2,7 +2,7 @@ import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -83,7 +83,7 @@ export async function giveTeamsPlan({
     return given;
   }
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await fixTeamsCurrency(tx, {
       currency: signer.currency ?? getBillCurrency(signer.country),
       organizationId,
@@ -114,8 +114,8 @@ async function isPastItsLastDay({
   timeZone: string;
 }): Promise<boolean> {
   const contract = isUuid(contractId)
-    ? await prisma.organizationContract.findFirst({
-        select: { endedAt: true, endsOn: true },
+    ? await db.query.organizationContracts.findFirst({
+        columns: { endedAt: true, endsOn: true },
         where: { id: contractId, organizationId, state: "agreed" },
       })
     : null;
@@ -157,23 +157,29 @@ async function endLateContract({
     return { status: "invalid" as const };
   }
 
-  await prisma.$transaction(async (tx) => {
-    const { subscriptionId } = await tx.organizationContract.update({
-      data: {
-        endedAt: new Date(),
-        endedById: gate.userId,
-        endedWhy: why.trim(),
-        endsOn: toDay(lastDay),
-      },
-      where: { endedAt: null, id: contractId },
-    });
+  await db.transaction(async (tx) => {
+    const { subscriptionId } = foundRow(
+      await tx
+        .update(tables.organizationContracts)
+        .set({
+          endedAt: new Date(),
+          endedById: gate.userId,
+          endedWhy: why.trim(),
+          endsOn: toDay(lastDay),
+        })
+        .where(matching.organizationContracts({ endedAt: { isNull: true }, id: contractId }))
+        .returning(),
+    );
 
     const { endsAt } = toMoments({ endsOn: lastDay, startsOn: lastDay, timeZone });
 
-    await tx.subscription.update({
-      data: { canceledAt: new Date(), periodEnd: endsAt },
-      where: { id: subscriptionId ?? undefined },
-    });
+    foundRow(
+      await tx
+        .update(tables.subscriptions)
+        .set({ canceledAt: new Date(), periodEnd: endsAt })
+        .where(eq(tables.subscriptions.id, subscriptionId ?? undefined))
+        .returning({ id: tables.subscriptions.id }),
+    );
   });
 
   return { status: "done" as const };
@@ -235,9 +241,9 @@ export async function stopTeamsCard({
 
   const signer = await findTeamsSigner(organizationId);
 
-  const plan = await prisma.subscription.findFirst({
+  const plan = await db.query.subscriptions.findFirst({
     where: {
-      endedAt: null,
+      endedAt: { isNull: true },
       plan: TEAMS_PLAN.name,
       provider: "stripe",
       referenceId: organizationId,

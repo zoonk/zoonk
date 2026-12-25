@@ -20,14 +20,14 @@ export async function findKeepGoing(
     userId,
   }: { language: string; now: Date; trainingId: string; userId: string },
 ): Promise<KeepGoing | null> {
-  const edition = await db.teamsEdition.findFirst({ where: { language, trainingId } });
+  const edition = await db.query.teamsEditions.findFirst({ where: { language, trainingId } });
 
   const course =
     edition &&
-    (await tx.course.findFirst({
-      select: { id: true },
+    (await tx.query.courses.findFirst({
+      columns: { id: true },
       where: {
-        archivedAt: null,
+        archivedAt: { isNull: true },
         id: edition.courseId,
         isPublished: true,
         organization: { slug: AI_ORG_SLUG },

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getCompanyEditor } from "../../companies/get-company-editor";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -46,33 +46,33 @@ export async function exportCourse({
   }
 
   const course = isUuid(courseId)
-    ? await prisma.course.findFirst({
-        include: {
+    ? await db.query.courses.findFirst({
+        where: { id: courseId, organizationId: actor.organizationId, userId: { isNull: true } },
+        with: {
           courseChapters: {
-            include: {
+            orderBy: (row) => [asc(row.level), asc(row.position)],
+            with: {
               chapter: {
-                include: {
+                with: {
                   lessons: {
-                    include: {
+                    orderBy: { position: "asc" },
+                    with: {
                       lesson: {
-                        include: {
+                        with: {
                           steps: {
-                            include: { mediaAsset: { select: { alt: true, url: true } } },
                             orderBy: { position: "asc" },
                             where: CURRENT_STEPS,
+                            with: { mediaAsset: { columns: { alt: true, url: true } } },
                           },
                         },
                       },
                     },
-                    orderBy: { position: "asc" },
                   },
                 },
               },
             },
-            orderBy: [{ level: "asc" }, { position: "asc" }],
           },
         },
-        where: { id: courseId, organizationId: actor.organizationId, userId: null },
       })
     : null;
 

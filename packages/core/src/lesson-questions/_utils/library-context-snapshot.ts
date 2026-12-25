@@ -1,6 +1,6 @@
 import "server-only";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_utils/lesson-rows";
@@ -76,15 +76,17 @@ async function buildMistakeContext({
   context,
   learner,
   lesson,
+  mistakeId,
 }: {
   context: Exclude<LessonScopeContextInput, { kind: "lesson" }>;
   learner: LearnerScope;
   lesson: QuestionLessonContext;
+  mistakeId: string;
 }) {
   const { userId } = learner;
 
-  const mistake = await prisma.mistake.findFirst({
-    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: context.mistakeId },
+  const mistake = await db.query.mistakes.findFirst({
+    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: mistakeId },
   });
 
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
@@ -100,10 +102,10 @@ async function buildMistakeContext({
 
   const practiced =
     context.kind === "answer" || needsPrivateCheck(replay.lesson.step)
-      ? await prisma.attempt.findFirst({
+      ? await db.query.attempts.findFirst({
+          columns: { answer: true, isCorrect: true },
           orderBy: { answeredAt: "desc" },
-          select: { answer: true, isCorrect: true },
-          where: { answer: { equals: mistake.id, path: ["practiceMistakeId"] }, userId },
+          where: { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistake.id), userId },
         })
       : null;
 
@@ -169,7 +171,7 @@ export async function buildLibraryQuestionContextSnapshot({
   const { userId } = learner;
 
   if (context.kind !== "lesson" && context.mistakeId) {
-    return buildMistakeContext({ context, learner, lesson });
+    return buildMistakeContext({ context, learner, lesson, mistakeId: context.mistakeId });
   }
   // Use the learner's opened version even when a background check has replaced it.
   const [version, finishedAt] = await Promise.all([

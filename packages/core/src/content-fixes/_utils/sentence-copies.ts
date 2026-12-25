@@ -1,17 +1,16 @@
-import { type StepWhereInput, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { conversationLine } from "../../library/language/_utils/language-lesson-activities";
 import { copySpokenSentence } from "../../library/language/_utils/language-lesson-steps";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
 
-export async function findSentenceCopies(db: TransactionClient, where: StepWhereInput[]) {
+export async function findSentenceCopies(db: TransactionClient, where: Filter<"steps">[]) {
   const sources =
     where.length === 0
       ? []
-      : await db.step.findMany({
-          orderBy: { id: "asc" },
-          select: {
+      : await db.query.steps.findMany({
+          columns: {
             content: true,
             id: true,
             kind: true,
@@ -19,6 +18,7 @@ export async function findSentenceCopies(db: TransactionClient, where: StepWhere
             position: true,
             sentenceId: true,
           },
+          orderBy: { id: "asc" },
           where: { OR: where, kind: { in: ["spokenAnswer", "reply"] }, ...CURRENT_STEPS },
         });
 
@@ -29,8 +29,8 @@ export async function findSentenceCopies(db: TransactionClient, where: StepWhere
     return { spoken, threads: [] };
   }
 
-  const later = await db.step.findMany({
-    select: { content: true, id: true, lessonId: true, position: true },
+  const later = await db.query.steps.findMany({
+    columns: { content: true, id: true, lessonId: true, position: true },
     where: {
       ...CURRENT_STEPS,
       OR: replies.map(({ lessonId, position }) => ({ lessonId, position: { gt: position } })),
@@ -75,19 +75,18 @@ export async function copySentences(
     return;
   }
 
-  const links = await tx.lessonSentence.findMany({
-    select: {
-      lessonId: true,
-      sentence: { select: { romanization: true, sentence: true } },
-      sentenceId: true,
-      translation: true,
-    },
-    where: {
-      OR: screens.flatMap(({ lessonId, sentenceId }) =>
-        sentenceId ? [{ lessonId, sentenceId }] : [],
-      ),
-    },
-  });
+  const places = screens.flatMap(({ lessonId, sentenceId }) =>
+    sentenceId ? [{ lessonId, sentenceId }] : [],
+  );
+
+  const links =
+    places.length > 0
+      ? await tx.query.lessonSentences.findMany({
+          columns: { lessonId: true, sentenceId: true, translation: true },
+          where: { OR: places },
+          with: { sentence: { columns: { romanization: true, sentence: true } } },
+        })
+      : [];
 
   const linkOf = new Map(links.map((link) => [`${link.lessonId}:${link.sentenceId}`, link]));
 
@@ -108,8 +107,14 @@ export async function copySentences(
             }
           : { ...spokenPrompt(screen.content), ...copySpokenSentence(sentence) };
 
-      // oxlint-disable-next-line no-await-in-loop -- Each screen gets its own content, and an interactive transaction runs one statement at a time.
-      await tx.step.update({ data: { content }, where: { id: screen.id } });
+      foundRow(
+        // oxlint-disable-next-line no-await-in-loop -- Each screen gets its own content, and an interactive transaction runs one statement at a time.
+        await tx
+          .update(tables.steps)
+          .set({ content })
+          .where(eq(tables.steps.id, screen.id))
+          .returning({ id: tables.steps.id }),
+      );
     }
   }
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
@@ -45,17 +45,17 @@ export const seeCourseChanges = defineTeamsRead({
     waiting: z.array(waitingSchema),
   }),
   reach: "company",
-  run: async ({ actor, db }, { trainingId }) => {
+  run: async ({ actor, db: client }, { trainingId }) => {
     const { organizationId } = actor;
 
     const [training, points] = await Promise.all([
-      db.teamsTraining.findFirst({
+      client.teamsTraining.findFirst({
         include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
         where: { id: trainingId },
       }),
-      db.teamsPoint.findMany({
+      client.query.teamsPoints.findMany({
         orderBy: POINTS_IN_ORDER,
-        where: { OR: [{ earlierWords: { not: null } }, { state: "open" }], trainingId },
+        where: { OR: [{ earlierWords: { isNotNull: true } }, { state: "open" }], trainingId },
       }),
     ]);
 
@@ -66,23 +66,23 @@ export const seeCourseChanges = defineTeamsRead({
     }
 
     const [course, sources] = await Promise.all([
-      findTeachableCourse(prisma, { ...edition, organizationId }),
-      prisma.source.findMany({
-        select: { id: true, title: true },
+      findTeachableCourse(db, { ...edition, organizationId }),
+      db.query.sources.findMany({
+        columns: { id: true, title: true },
         where: { id: { in: points.flatMap(({ sourceId }) => sourceId ?? []) } },
       }),
     ]);
 
     const lessons = course?.lessons ?? [];
 
-    const waiting = await listWaitingLessons(prisma, {
+    const waiting = await listWaitingLessons(db, {
       lessonIds: lessons.map(({ id }) => id),
       organizationId,
     });
 
     const states = await getLessonGenerationStates(
       waiting.map(({ id }) => id),
-      prisma,
+      db,
     );
 
     const brief = readBrief(training.brief);
@@ -107,7 +107,7 @@ export const seeCourseChanges = defineTeamsRead({
       isUnchecked: isUnchecked(brief, edition.courseId),
       lessons: lessons.map(({ id, title }) => ({ id, title })),
       title: training.title,
-      took: mayTell ? await countWhoTookIt(prisma, { organizationId, trainingId }) : null,
+      took: mayTell ? await countWhoTookIt(db, { organizationId, trainingId }) : null,
       waiting: waiting.map(({ id, isWritten, lessonId, title }) => ({
         id,
         isRead: read.has(id),

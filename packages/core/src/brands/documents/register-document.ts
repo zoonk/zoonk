@@ -1,6 +1,14 @@
 import "server-only";
 import { issueSignedToken, presignUrl } from "@vercel/blob";
-import { type BrandDocument, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandDocument,
+  type Filter,
+  foundRow,
+  matching,
+  sql,
+  tables,
+  type TransactionClient,
+} from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
@@ -67,15 +75,15 @@ async function lockWaitingFile(
   tx: TransactionClient,
   { documentId, organizationId }: { documentId: string; organizationId: string },
 ): Promise<string | null> {
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT id FROM brand_documents
     WHERE id = ${documentId}::uuid AND organization_id = ${organizationId}::uuid
     FOR UPDATE
-  `;
+  `);
 
-  const document = await tx.brandDocument.findFirst({
-    select: { replacementUrl: true },
-    where: { id: documentId, organizationId, runId: null },
+  const document = await tx.query.brandDocuments.findFirst({
+    columns: { replacementUrl: true },
+    where: { id: documentId, organizationId, runId: { isNull: true } },
   });
 
   return document?.replacementUrl ?? null;
@@ -104,18 +112,27 @@ export async function registerDocumentFile(
     : null;
 
   if (replaces) {
-    const { count } = await tx.brandDocument.updateMany({
-      // A reading still going on is of an older file, so it no longer holds the document.
-      data: {
-        ...NOTHING_UNREAD,
-        problem: null,
-        replacementTitle: fileName,
-        replacementUrl: pathname,
-        runId: null,
-        state: "owed",
-      },
-      where: { archivedAt: null, id: replaces, organizationId, origin: "upload" },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.brandDocuments)
+          .set({
+            ...NOTHING_UNREAD,
+            problem: null,
+            replacementTitle: fileName,
+            replacementUrl: pathname,
+            runId: null,
+            state: "owed",
+          })
+          .where(
+            matching.brandDocuments({
+              archivedAt: { isNull: true },
+              id: replaces,
+              organizationId,
+              origin: "upload",
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return { documentId: null, passedOver: null };
@@ -124,9 +141,12 @@ export async function registerDocumentFile(
 
   const { id: documentId } = replaces
     ? { id: replaces }
-    : await tx.brandDocument.create({
-        data: { ...use, organizationId, origin: "upload", title: fileName, url: pathname },
-      });
+    : foundRow(
+        await tx
+          .insert(tables.brandDocuments)
+          .values({ ...use, organizationId, origin: "upload", title: fileName, url: pathname })
+          .returning(),
+      );
 
   await oweReading(tx, { documentId, userId });
   return { documentId, passedOver };
@@ -159,22 +179,25 @@ export async function readAgain(
   { documentId, organizationId, userId }: Asked,
 ): Promise<boolean> {
   const address = {
-    archivedAt: null,
+    archivedAt: { isNull: true },
     id: documentId,
     organizationId,
-    origin: { not: "upload" as const },
-  };
+    origin: { ne: "upload" as const },
+  } satisfies Filter<"brandDocuments">;
 
-  const { count } = await tx.brandDocument.updateMany({
-    data: { state: "owed" },
-    where: { ...address, state: { in: ["failed", "ready"] } },
-  });
+  const count =
+    (
+      await tx
+        .update(tables.brandDocuments)
+        .set({ state: "owed" })
+        .where(matching.brandDocuments({ ...address, state: { in: ["failed", "ready"] } }))
+    ).rowCount ?? 0;
 
   if (count > 0) {
     await oweReading(tx, { documentId, userId });
   }
 
-  return (await tx.brandDocument.count({ where: address })) > 0;
+  return (await tx.$count(tables.brandDocuments, matching.brandDocuments(address))) > 0;
 }
 
 /** Uses a file without the pages that couldn't be read, which a person decides knowing which they are. */

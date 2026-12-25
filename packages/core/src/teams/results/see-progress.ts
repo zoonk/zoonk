@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsWork, prisma } from "@zoonk/db";
+import { db, desc, type Filter, matching, tables, type TeamsWork } from "@zoonk/db";
 import { daysBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -30,21 +30,20 @@ function signedOf(works: readonly Pick<TeamsWork, "signature">[]) {
   return signed.find((policy) => policy !== undefined);
 }
 
-const HERE = { person: { leftOn: null } };
+const HERE = { person: { leftOn: { isNull: true } } } satisfies Filter<"teamsWorks">;
 
 const GOING_MINUTES = 15;
 
 async function isStillGoing(
-  db: PeopleDb,
+  client: PeopleDb,
   { now, trainingId }: { now: Date; trainingId: string },
 ): Promise<boolean> {
-  const given = await db.teamsAssignment.findMany({
-    include: { targets: true },
+  const given = await client.query.teamsAssignments.findMany({
+    with: { targets: true },
     where: {
       createdAt: { gt: new Date(now.getTime() - GOING_MINUTES * MS_PER_MINUTE) },
-      // A first month never reaches whoever was there already.
-      pathId: null,
-      stoppedAt: null,
+      pathId: { isNull: true },
+      stoppedAt: { isNull: true },
       trainingId,
     },
   });
@@ -63,22 +62,22 @@ async function isStillGoing(
         personIds: targets.flatMap(({ personId }) => personId ?? []),
       };
 
-  const { today } = await readToday(db, now);
+  const { today } = await readToday(client, now);
 
-  const without = await db.teamsPerson.count({
-    where: {
+  const without = await client.$count(
+    tables.teamsPeople,
+    matching.teamsPeople({
       ...reachedWhere(to),
-      // Both name people by an `OR` of their own.
       AND: [hereOn(today)],
-      works: { none: { kind: "training", trainingId } },
-    },
-  });
+      NOT: { works: { kind: "training", trainingId } },
+    }),
+  );
 
   return without > 0;
 }
 
-async function findTraining(db: PeopleDb, trainingId: string) {
-  const training = await db.teamsTraining.findFirst({
+async function findTraining(client: PeopleDb, trainingId: string) {
+  const training = await client.teamsTraining.findFirst({
     include: {
       editions: { ...EDITIONS_IN_ORDER, where: { readyAt: { not: null } } },
       keeper: { select: { id: true, name: true } },
@@ -89,22 +88,24 @@ async function findTraining(db: PeopleDb, trainingId: string) {
   return training ?? notThere();
 }
 
-function findNews(db: PeopleDb, trainingId: string) {
-  return db.teamsAssignment.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    where: { kind: "news", stoppedAt: null, trainingId },
-  });
+function findNews(client: PeopleDb, trainingId: string) {
+  return client.query.teamsAssignments
+    .findFirst({
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: { kind: "news", stoppedAt: { isNull: true }, trainingId },
+    })
+    .then((row) => row ?? null);
 }
 
 async function readNews(
-  db: PeopleDb,
+  client: PeopleDb,
   { timeZone, trainingId }: { timeZone: string; trainingId: string },
 ) {
-  const news = await findNews(db, trainingId);
+  const news = await findNews(client, trainingId);
 
   const works = news
-    ? await db.teamsWork.findMany({
-        select: { doneOn: true, personId: true, startedOn: true },
+    ? await client.query.teamsWorks.findMany({
+        columns: { doneOn: true, personId: true, startedOn: true },
         where: { ...HERE, assignmentId: news.id },
       })
     : [];
@@ -154,18 +155,18 @@ export const seeProgress = defineTeamsRead({
     trainingId: uuidSchema(),
   }),
   reach: "people",
-  run: async ({ actor, db, now }, { trainingId }) => {
-    const { timeZone, today } = await readToday(db, now);
+  run: async ({ actor, db: client, now }, { trainingId }) => {
+    const { timeZone, today } = await readToday(client, now);
 
     const [training, works, topics, isGoing, news] = await Promise.all([
-      findTraining(db, trainingId),
-      db.teamsWork.findMany({
-        select: { doneOn: true, dueOn: true, personId: true, startedOn: true },
+      findTraining(client, trainingId),
+      client.query.teamsWorks.findMany({
+        columns: { doneOn: true, dueOn: true, personId: true, startedOn: true },
         where: { ...HERE, kind: "training", trainingId },
       }),
-      readTopics(db, { actor, trainingId }),
-      isStillGoing(db, { now, trainingId }),
-      readNews(db, { timeZone, trainingId }),
+      readTopics(client, { actor, trainingId }),
+      isStillGoing(client, { now, trainingId }),
+      readNews(client, { timeZone, trainingId }),
     ]);
 
     const days = works.flatMap(({ doneOn, dueOn }) => (!doneOn && dueOn ? dueOn.getTime() : []));
@@ -190,9 +191,9 @@ export const seeProgress = defineTeamsRead({
           }
         : null,
       languages: training.editions.map(({ language }) => language),
-      lawGiving: await readLawGiving(db, training.cardId),
+      lawGiving: await readLawGiving(client, training.cardId),
       news,
-      said: await findFeedback(prisma, { actor, keeperId: training.keeperId, now, trainingId }),
+      said: await findFeedback(db, { actor, keeperId: training.keeperId, now, trainingId }),
       title: training.title,
       today,
       trainingId,
@@ -227,11 +228,11 @@ export const listProgress = defineTeamsRead({
     today: z.date(),
   }),
   reach: "people",
-  run: async ({ db, now }, { about, after, state, trainingId }) => {
+  run: async ({ db: client, now }, { about, after, state, trainingId }) => {
     const [training, { today }, news] = await Promise.all([
-      findTraining(db, trainingId),
-      readToday(db, now),
-      about === "news" ? findNews(db, trainingId) : null,
+      findTraining(client, trainingId),
+      readToday(client, now),
+      about === "news" ? findNews(client, trainingId) : null,
     ]);
 
     if (about === "news" && !news) {
@@ -248,7 +249,7 @@ export const listProgress = defineTeamsRead({
       started: { some: { ...isOpen, startedOn: { not: null } } },
     };
 
-    const found = await db.teamsPerson.findMany({
+    const found = await client.teamsPerson.findMany({
       include: { works: { orderBy: [{ round: "desc" }, { createdAt: "desc" }], where: given } },
       orderBy: [{ name: "asc" }, { id: "asc" }],
       take: PAGE_SIZE + 1,
@@ -260,9 +261,9 @@ export const listProgress = defineTeamsRead({
 
     const hashes = people.flatMap(({ works }) => signedOf(works)?.textHash ?? []);
 
-    const texts = await db.teamsText.findMany({
-      select: { createdAt: true, hash: true },
-      where: { hash: { in: hashes } },
+    const texts = await client.query.teamsTexts.findMany({
+      columns: { createdAt: true, hash: true },
+      where: { hash: { in: [...hashes] } },
     });
 
     const savedAt = new Map(texts.map(({ createdAt, hash }) => [hash, createdAt]));

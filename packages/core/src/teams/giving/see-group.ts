@@ -40,11 +40,11 @@ export const seeGroup = defineTeamsRead({
   reach: "people",
   run: async ({ db, now }, { groupId }) => {
     const [group, assignments, paths, { today }] = await Promise.all([
-      db.teamsGroup.findFirst({
-        include: {
+      db.query.teamsGroups.findFirst({
+        with: {
           people: {
-            include: { person: { select: { id: true, leftOn: true, name: true } } },
-            orderBy: [{ leads: "desc" }, { person: { name: "asc" } }, { personId: "asc" }],
+            with: { person: { columns: { id: true, leftOn: true, name: true } } },
+            orderBy: { leads: "desc", person: { name: "asc" }, personId: "asc" },
           },
         },
         where: { id: groupId },
@@ -62,16 +62,14 @@ export const seeGroup = defineTeamsRead({
           stoppedAt: null,
         },
       }),
-      db.teamsPath.findMany({
-        orderBy: [{ title: "asc" }, { id: "asc" }],
-        select: { id: true, title: true },
+      db.query.teamsPaths.findMany({
+        columns: { id: true, title: true },
+        orderBy: (row) => [asc(row.title), asc(row.id)],
         where: {
           assignments: {
-            some: {
-              OR: [{ forEveryone: true }, { targets: { some: { groupId } } }],
-              stoppedAt: null,
-              whoeverJoins: true,
-            },
+            OR: [{ forEveryone: true }, { targets: { groupId } }],
+            stoppedAt: { isNull: true },
+            whoeverJoins: true,
           },
         },
       }),

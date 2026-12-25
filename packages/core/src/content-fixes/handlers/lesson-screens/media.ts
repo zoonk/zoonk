@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, jsonAt } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { sha256 } from "@zoonk/utils/sha256";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
@@ -62,15 +62,19 @@ async function prepareAlphabetClip(
   const existing =
     typeof audioUrl === "string" &&
     typeof audioText === "string" &&
-    (await db.step.findFirst({
-      select: { id: true },
+    (await db.query.steps.findFirst({
+      columns: { id: true },
       where: {
         AND: [
-          { content: { equals: audioUrl, path: ["audioUrl"] } },
-          { content: { equals: audioText, path: ["audioText"] } },
+          { RAW: (row) => jsonAt(row.content, ["audioUrl"]).eq(audioUrl) },
+          { RAW: (row) => jsonAt(row.content, ["audioText"]).eq(audioText) },
         ],
         kind: "alphabet",
-        lesson: { ownerId: null, targetLanguage: lesson.targetLanguage, visibility: "public" },
+        lesson: {
+          ownerId: { isNull: true },
+          targetLanguage: lesson.targetLanguage,
+          visibility: "public",
+        },
       },
     }));
 

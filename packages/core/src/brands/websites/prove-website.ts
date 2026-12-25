@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
+import { type BrandClaimProof, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -24,28 +24,28 @@ export type WebsiteProof = {
 /** Another company runs this domain's page, or showed more than a mailbox or a link there. */
 export async function isRunByAnother(
   { domain, organizationId }: { domain: string; organizationId: string },
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<boolean> {
   const [page, website] = await Promise.all([
-    db.organization.findFirst({
-      select: { id: true },
+    client.query.organizations.findFirst({
+      columns: { id: true },
       where: {
-        brandSite: { claimedAt: { not: null }, removedAt: null },
+        brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
         domain,
-        id: { not: organizationId },
+        id: { ne: organizationId },
       },
     }),
-    db.brandDocument.findFirst({
-      select: { id: true },
+    client.query.brandDocuments.findFirst({
+      columns: { id: true },
       where: {
-        organizationId: { not: organizationId },
+        organizationId: { ne: organizationId },
         proof: { notIn: ["email", "link"] },
         provedDomain: domain,
       },
     }),
   ]);
 
-  return page !== null || website !== null;
+  return Boolean(page ?? website);
 }
 
 /** The website, while it still has to be shown to be the company's. */
@@ -57,16 +57,16 @@ async function findContext({ documentId, email: typed, method, organizationId }:
   }
 
   const website = isUuid(documentId)
-    ? await prisma.brandDocument.findFirst({
-        include: { organization: { select: { domain: true } } },
+    ? await db.query.brandDocuments.findFirst({
         where: {
-          archivedAt: null,
+          archivedAt: { isNull: true },
           audience: "public",
           id: documentId,
           organizationId: actor.organizationId,
           origin: "site",
-          provedDomain: null,
+          provedDomain: { isNull: true },
         },
+        with: { organization: { columns: { domain: true } } },
       })
     : null;
 
@@ -169,13 +169,16 @@ export async function finishWebsiteProof(
     return { status: checked };
   }
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     await lockNames(tx);
     await lockBrandProducts(tx, organizationId);
 
-    const { count: used } = await tx.verification.deleteMany({
-      where: { expiresAt: { gt: new Date() }, id, identifier },
-    });
+    const used =
+      (
+        await tx
+          .delete(tables.verifications)
+          .where(matching.verifications({ expiresAt: { gt: new Date() }, id, identifier }))
+      ).rowCount ?? 0;
 
     if (used === 0) {
       return { status: "expired" as const };
@@ -185,17 +188,27 @@ export async function finishWebsiteProof(
       return { status: "hasOwner" as const };
     }
 
-    const { count } = await tx.brandDocument.updateMany({
-      data: {
-        proof: method,
-        provedAt: new Date(),
-        provedDomain: domain,
-        // A reading still going on began before it was theirs, so it no longer holds the website.
-        runId: null,
-        state: "owed",
-      },
-      where: { archivedAt: null, id: websiteId, organizationId, provedDomain: null },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.brandDocuments)
+          .set({
+            proof: method,
+            provedAt: new Date(),
+            provedDomain: domain,
+            // A reading still going on began before it was theirs, so it no longer holds the website.
+            runId: null,
+            state: "owed",
+          })
+          .where(
+            matching.brandDocuments({
+              archivedAt: { isNull: true },
+              id: websiteId,
+              organizationId,
+              provedDomain: { isNull: true },
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return { status: "notFound" as const };

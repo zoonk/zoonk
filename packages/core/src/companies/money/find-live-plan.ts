@@ -9,22 +9,21 @@ type Asked = { now: Date; organizationId: string; planName: string };
 
 /** Of two paid by card at once, the first is the one that stays. */
 async function findCardPlan(
-  db: Pick<TransactionClient, "subscription">,
+  db: TransactionClient,
   { now, organizationId, planName }: Asked,
 ): Promise<LivePlan | null> {
-  const plan = await db.subscription.findFirst({
+  const plan = await db.query.subscriptions.findFirst({
+    columns: { id: true, periodEnd: true, periodStart: true },
     orderBy: { id: "asc" },
-    select: { id: true, periodEnd: true, periodStart: true },
     where: {
       OR: [
         { status: { in: ["active", "trialing"] } },
-        // A failed renewal keeps its plan for a week from the start of the unpaid month.
         {
           periodStart: { gt: new Date(now.getTime() - MS_PER_WEEK), lte: now },
           status: "past_due",
         },
       ],
-      endedAt: null,
+      endedAt: { isNull: true },
       plan: planName,
       provider: "stripe",
       referenceId: organizationId,
@@ -41,15 +40,15 @@ async function findCardPlan(
  * starts in its place.
  */
 async function findContractPlan(
-  db: Pick<TransactionClient, "subscription">,
+  db: TransactionClient,
   { now, organizationId, planName }: Asked,
 ): Promise<LivePlan | null> {
-  const plan = await db.subscription.findFirst({
+  const plan = await db.query.subscriptions.findFirst({
+    columns: { id: true, periodStart: true },
     orderBy: { periodStart: "desc" },
-    select: { id: true, periodStart: true },
     where: {
-      OR: [{ canceledAt: null }, { periodEnd: { gt: now } }],
-      endedAt: null,
+      OR: [{ canceledAt: { isNull: true } }, { periodEnd: { gt: now } }],
+      endedAt: { isNull: true },
       periodStart: { lte: now },
       plan: planName,
       provider: "zoonk",
@@ -62,9 +61,6 @@ async function findContractPlan(
     : null;
 }
 
-export async function findLivePlan(
-  db: Pick<TransactionClient, "subscription">,
-  asked: Asked,
-): Promise<LivePlan | null> {
+export async function findLivePlan(db: TransactionClient, asked: Asked): Promise<LivePlan | null> {
   return (await findContractPlan(db, asked)) ?? (await findCardPlan(db, asked));
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { io } from "next/cache";
 import { z } from "zod";
@@ -61,25 +61,27 @@ function readTopics(words: string | undefined): Record<string, string>[] {
 export async function readCertificate(typed: string): Promise<Certificate | null> {
   await io();
   const code = normalizeCertificateCode(typed);
-  const proof = code && (await everyCompanyDb(prisma).teamsProof.findFirst({ where: { code } }));
+  const proof = code && (await everyCompanyDb(db).teamsProof.findFirst({ where: { code } }));
 
   if (!proof || (proof.source !== "here" && proof.source !== "inPerson")) {
     return null;
   }
 
   const { organizationId, source } = proof;
-  const db = systemDb(prisma, organizationId);
+  const client = systemDb(db, organizationId);
 
   const [company, organization, text, correction] = await Promise.all([
-    readPlacedCompany(db),
-    prisma.organization.findUniqueOrThrow({
-      select: { logo: true, name: true },
-      where: { id: organizationId },
-    }),
+    readPlacedCompany(client),
+    db.query.organizations
+      .findFirst({ columns: { logo: true, name: true }, where: { id: organizationId } })
+      .then(foundRow),
     proof.cardHash
-      ? db.teamsText.findFirst({ where: { hash: proof.cardHash, kind: "card" } })
+      ? client.query.teamsTexts.findFirst({ where: { hash: proof.cardHash, kind: "card" } })
       : null,
-    db.teamsProof.findFirst({ select: { code: true }, where: { correctsId: proof.id } }),
+    client.query.teamsProofs.findFirst({
+      columns: { code: true },
+      where: { correctsId: proof.id },
+    }),
   ]);
 
   const card: LawCard | null = proof.cardId ? findLawCard(proof.cardId) : null;

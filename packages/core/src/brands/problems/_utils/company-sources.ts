@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type SourceWhereInput, prisma } from "@zoonk/db";
+import { type Filter, asc, db, desc, jsonAt, matching, tables } from "@zoonk/db";
 import { libraryRowsFor } from "../../../library/_utils/library-visibility";
 import { listProductPageIds } from "../../../library/products/product-pages";
 import { type SourceTopic, toSourceTitle } from "../../../library/sources/source-contract";
@@ -16,16 +16,18 @@ const MAX_NAMES = 2000;
 /** An official notice or a table is never about how to use what a company sells. */
 const COMPANY_TOPICS = ["guideline", "product", "regulation", "software"] satisfies SourceTopic[];
 
-const FILE = { kind: "upload" } as const satisfies SourceWhereInput;
-const NOT_A_FILE = { kind: { not: "upload" } } as const satisfies SourceWhereInput;
+const FILE = { kind: "upload" } satisfies Filter<"sources">;
+const NOT_A_FILE = { kind: { ne: "upload" } } satisfies Filter<"sources">;
 
 const READ_COLUMNS = {
-  contentHash: true,
-  extractedText: true,
-  id: true,
-  mimeType: true,
-  structure: true,
-  title: true,
+  columns: {
+    contentHash: true,
+    extractedText: true,
+    id: true,
+    mimeType: true,
+    structure: true,
+    title: true,
+  },
 } as const;
 
 /** Which of a company's pages may be read, and what they help with. */
@@ -51,9 +53,9 @@ export type CourseReading = CompanyReading & {
  * every one is public, so what's written from them may be too. Everything that lists, picks or reads
  * a company's pages goes through here.
  */
-async function whereReadable({ organizationId, uses }: CompanyReading) {
+async function whereReadable({ organizationId, uses }: CompanyReading): Promise<Filter<"sources">> {
   const productPages = uses.includes("product")
-    ? await listProductPageIds({ archivedAt: null, organizationId })
+    ? await listProductPageIds({ archivedAt: { isNull: true }, organizationId })
     : [];
 
   // What its website said first, which no product points to when we found none on it.
@@ -61,15 +63,19 @@ async function whereReadable({ organizationId, uses }: CompanyReading) {
 
   const inDocuments = {
     brandDocuments: {
-      some: {
-        document: { OR: uses.map((use) => DOCUMENT_USES[use]), archivedAt: null, organizationId },
+      document: {
+        OR: uses.map((use) => DOCUMENT_USES[use]),
+        archivedAt: { isNull: true },
+        organizationId,
       },
     },
-  };
+  } satisfies Filter<"sources">;
 
-  const aboutCompany = [
-    { structure: { equals: DbNull } },
-    ...COMPANY_TOPICS.map((topic) => ({ structure: { equals: topic, path: ["topic"] } })),
+  const aboutCompany: Filter<"sources">[] = [
+    { structure: { isNull: true } },
+    ...COMPANY_TOPICS.map((topic): Filter<"sources"> => ({
+      RAW: (row) => jsonAt(row.structure, ["topic"]).eq(topic),
+    })),
   ];
 
   return {
@@ -78,17 +84,17 @@ async function whereReadable({ organizationId, uses }: CompanyReading) {
       { OR: aboutCompany },
       libraryRowsFor({ ownerId: null, teamId: uses.includes("team") ? organizationId : null }),
     ],
-    extractedText: { not: null },
-    replacedById: null,
+    extractedText: { isNotNull: true },
+    replacedById: { isNull: true },
   };
 }
 
 /** Every web page there is to pick from, by name. Files are always read. */
 export async function listCompanyPageNames(reading: CompanyReading) {
-  const sources = await prisma.source.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, structure: true, title: true, url: true },
-    take: MAX_NAMES,
+  const sources = await db.query.sources.findMany({
+    columns: { id: true, structure: true, title: true, url: true },
+    limit: MAX_NAMES,
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { AND: [await whereReadable(reading), NOT_A_FILE] },
   });
 
@@ -99,8 +105,8 @@ export async function listCompanyPageNames(reading: CompanyReading) {
   }));
 }
 
-async function listPickedIds({ courseId, where }: { courseId: string; where: SourceWhereInput }) {
-  const picks = await prisma.chapterSource.findMany({
+async function listPickedIds({ courseId, where }: { courseId: string; where: Filter<"sources"> }) {
+  const picks = await db.query.chapterSources.findMany({
     orderBy: { position: "asc" },
     where: { chapter: { homeCourseId: courseId }, source: where },
   });
@@ -118,9 +124,9 @@ async function whereOnTheWeb({
   pickedIds: readonly string[];
   pickedOnly: boolean;
   uses: CompanyReading["uses"];
-  where: SourceWhereInput;
-}): Promise<SourceWhereInput | null> {
-  const pages = { AND: [where, NOT_A_FILE] };
+  where: Filter<"sources">;
+}): Promise<Filter<"sources"> | null> {
+  const pages = { AND: [where, NOT_A_FILE] } satisfies Filter<"sources">;
 
   if (pickedOnly || pickedIds.length > 0) {
     return { AND: [pages, { id: { in: [...pickedIds] } }] };
@@ -128,7 +134,8 @@ async function whereOnTheWeb({
 
   // A team is taught what it's given, so pages that aren't about the need would be lessons.
   const isLeftOut =
-    uses.includes("team") && (await prisma.source.count({ where: pages })) > MAX_PICKED_PAGES;
+    uses.includes("team") &&
+    (await db.$count(tables.sources, matching.sources(pages))) > MAX_PICKED_PAGES;
 
   return isLeftOut ? null : pages;
 }
@@ -149,22 +156,26 @@ export async function loadCompanySources({
   const web = await whereOnTheWeb({ pickedIds, pickedOnly, uses, where });
 
   const [files, pages, productPages] = await Promise.all([
-    prisma.source.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-      select: READ_COLUMNS,
-      take: MAX_SOURCES,
-      where: { AND: [where, FILE, ...(pickedOnly ? [{ id: { in: pickedIds } }] : [])] },
+    db.query.sources.findMany({
+      ...READ_COLUMNS,
+      limit: MAX_SOURCES,
+      orderBy: (row) => [desc(row.createdAt), asc(row.id)],
+      where: { AND: [where, FILE, ...(pickedOnly ? [{ id: { in: [...pickedIds] } }] : [])] },
     }),
     web
-      ? prisma.source.findMany({
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-          select: READ_COLUMNS,
-          take: MAX_SOURCES,
+      ? db.query.sources.findMany({
+          ...READ_COLUMNS,
+          limit: MAX_SOURCES,
+          orderBy: (row) => [asc(row.createdAt), asc(row.id)],
           where: web,
         })
       : [],
     pickedIds.length === 0 && productIds.length > 0
-      ? listProductPageIds({ archivedAt: null, id: { in: [...productIds] }, organizationId })
+      ? listProductPageIds({
+          archivedAt: { isNull: true },
+          id: { in: [...productIds] },
+          organizationId,
+        })
       : [],
   ]);
 

@@ -10,7 +10,7 @@ import {
   type PracticeMarks,
 } from "@zoonk/ai/tasks/practice/practice-marks";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
-import { prisma } from "@zoonk/db";
+import { db, eq, type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
@@ -54,7 +54,9 @@ describe("a practice call", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    await prisma.liveCallConnection.deleteMany({ where: { purpose: "practice" } });
+    await db
+      .delete(tables.liveCallConnections)
+      .where(eq(tables.liveCallConnections.purpose, "practice"));
 
     vi.mocked(markPracticeLine).mockImplementation(async ({ line }) => {
       const { danger = null, ...marks } = MARKS.get(line) ?? {};
@@ -149,7 +151,7 @@ describe("a practice call", () => {
     const runId = await nina.open();
     const { connectionId } = await nina.goLive(runId);
     const call = { connectionId, runId };
-    const run = await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } });
+    const run = foundRow(await db.query.practiceRuns.findFirst({ where: { id: runId } }));
     const { scene } = runPageSchema.parse(run.page);
     const [session] = vi.mocked(createGptRealtimeSession).mock.lastCall ?? [];
 
@@ -234,18 +236,18 @@ describe("a practice call", () => {
     const nina = as("nina");
     const runId = await nina.open();
     const { connectionId } = await nina.goLive(runId);
-    const { holdId } = await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } });
+    const { holdId } = foundRow(await db.query.practiceRuns.findFirst({ where: { id: runId } }));
 
-    await prisma.liveCallConnection.update({
-      data: { startedAt: new Date(Date.now() - MS_PER_MINUTE) },
-      where: { id: connectionId },
-    });
+    await db
+      .update(tables.liveCallConnections)
+      .set({ startedAt: new Date(Date.now() - MS_PER_MINUTE) })
+      .where(eq(tables.liveCallConnections.id, connectionId));
 
     await expect(nina.leave(runId, connectionId)).resolves.toStrictEqual({ status: "ended" });
 
-    const connection = await prisma.liveCallConnection.findUniqueOrThrow({
-      where: { id: connectionId },
-    });
+    const connection = foundRow(
+      await db.query.liveCallConnections.findFirst({ where: { id: connectionId } }),
+    );
 
     expect(connection).toMatchObject({
       holdId,
@@ -257,11 +259,14 @@ describe("a practice call", () => {
     expect(connection.costMicros).toBeGreaterThanOrEqual(100_000);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "conversation", targetId: connectionId } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "conversation", targetId: connectionId }),
+      ),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.brandHold.findUniqueOrThrow({ where: { id: holdId ?? "" } }),
+      db.query.brandHolds.findFirst({ where: { id: holdId ?? "" } }).then(foundRow),
     ).resolves.toMatchObject({ settledAt: null });
   });
 
@@ -279,7 +284,7 @@ describe("a practice call", () => {
     await endLiveCall({ connectionId, reason: "deadline" });
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connectionId } }),
+      db.query.liveCallConnections.findFirst({ where: { id: connectionId } }).then(foundRow),
     ).resolves.toMatchObject({ costMicros: getGptRealtimeCostMicros(60), state: "ended" });
 
     // One that never sent a line isn't free, or a changed browser would only have to keep quiet.
@@ -289,7 +294,7 @@ describe("a practice call", () => {
     await endLiveCall({ connectionId: silent.connectionId, reason: "deadline" });
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: silent.connectionId } }),
+      db.query.liveCallConnections.findFirst({ where: { id: silent.connectionId } }).then(foundRow),
     ).resolves.toMatchObject({ costMicros: getGptRealtimeCostMicros(300) });
   });
 
@@ -301,7 +306,7 @@ describe("a practice call", () => {
     await expect(nina.connect(runId)).resolves.toStrictEqual({ status: "failed" });
     await expect(nina.connect(runId)).resolves.toMatchObject({ status: "ready" });
 
-    const [failed, ready] = await prisma.liveCallConnection.findMany({
+    const [failed, ready] = await db.query.liveCallConnections.findMany({
       orderBy: { createdAt: "asc" },
       where: { conversationId: runId },
     });
@@ -385,12 +390,18 @@ describe("a practice call", () => {
     await nina.hear({ connectionId, runId }, OFFER);
     await nina.leave(runId, connectionId);
 
-    const where = { organizationId: world.organizationId };
-    await prisma.teamsCompany.update({ data: { callsOn: false }, where });
+    const where = { organizationId: world.organizationId } satisfies Filter<"teamsCompanies">;
+    await db
+      .update(tables.teamsCompanies)
+      .set({ callsOn: false })
+      .where(matching.teamsCompanies(where));
 
     const back = await nina.connect(runId);
     const again = await as("priya").start();
-    await prisma.teamsCompany.update({ data: { callsOn: true }, where });
+    await db
+      .update(tables.teamsCompanies)
+      .set({ callsOn: true })
+      .where(matching.teamsCompanies(where));
 
     expect(back).toMatchObject({
       setup: { continuesCall: true, script: { cues: { opening: expect.stringContaining(OFFER) } } },
@@ -456,10 +467,10 @@ describe("a practice call", () => {
     const runId = await nina.open();
     const { connectionId } = await nina.goLive(runId);
 
-    await prisma.liveCallConnection.update({
-      data: { startedAt: new Date(Date.now() - 21 * MS_PER_MINUTE) },
-      where: { id: connectionId },
-    });
+    await db
+      .update(tables.liveCallConnections)
+      .set({ startedAt: new Date(Date.now() - 21 * MS_PER_MINUTE) })
+      .where(eq(tables.liveCallConnections.id, connectionId));
 
     await expect(nina.hear({ connectionId, runId }, ASK)).resolves.toMatchObject({
       status: "ready",

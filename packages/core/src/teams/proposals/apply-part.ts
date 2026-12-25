@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { saveTeamsChange } from "../access/run-teams-capability";
@@ -118,8 +118,8 @@ export async function applyPart(applying: Applying): Promise<string | null> {
   const { organizationId, userId } = actor;
   const caller = { clientId: DASHBOARD_CLIENT, organizationId, userId };
 
-  const outcome = await prisma
-    .$transaction(async (tx) => {
+  const outcome = await db
+    .transaction(async (tx) => {
       await shareCompany(tx, organizationId);
 
       const { count } = await systemDb(tx, organizationId).teamsProposal.updateMany({

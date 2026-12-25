@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { uploadImage } from "../../images/upload-image";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
@@ -37,10 +37,13 @@ export async function changeBrandLogo({
     throw uploaded.error;
   }
 
-  await prisma.organization.update({
-    data: { logo: uploaded?.data ?? null, logoOwedAt: null },
-    where: { id },
-  });
+  foundRow(
+    await db
+      .update(tables.organizations)
+      .set({ logo: uploaded?.data ?? null, logoOwedAt: null })
+      .where(eq(tables.organizations.id, id))
+      .returning({ id: tables.organizations.id }),
+  );
 
   revalidateCourseContent(sitePageTags(id));
 

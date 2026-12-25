@@ -1,6 +1,6 @@
 import "server-only";
 import { sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { logWarning } from "@zoonk/utils/logger";
@@ -87,9 +87,7 @@ async function mayAskModel(): Promise<boolean> {
 
   return (
     organizationId !== null &&
-    prisma.$transaction((tx) =>
-      claimVisit(tx, { now: new Date(), organizationId, what: "sentence" }),
-    )
+    db.transaction((tx) => claimVisit(tx, { now: new Date(), organizationId, what: "sentence" }))
   );
 }
 

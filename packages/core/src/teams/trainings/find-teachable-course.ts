@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { asc, type TransactionClient } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
@@ -26,17 +26,18 @@ function findCourses(
   db: TransactionClient,
   { courseIds, organizationId }: { courseIds: string[]; organizationId: string },
 ) {
-  return db.course.findMany({
-    include: {
+  return db.query.courses.findMany({
+    with: {
       courseChapters: {
-        include: {
+        with: {
           chapter: {
-            select: {
+            columns: {},
+            with: {
               lessons: {
-                orderBy: { position: "asc" },
-                select: {
+                columns: {},
+                with: {
                   lesson: {
-                    select: {
+                    columns: {
                       contentStatus: true,
                       estimatedMinutes: true,
                       id: true,
@@ -45,11 +46,12 @@ function findCourses(
                     },
                   },
                 },
+                orderBy: { position: "asc" },
               },
             },
           },
         },
-        orderBy: [{ level: "asc" }, { position: "asc" }],
+        orderBy: (row) => [asc(row.level), asc(row.position)],
       },
     },
     where: {
@@ -58,10 +60,10 @@ function findCourses(
         { organization: { slug: ZOONK_TEAMS_SLUG } },
         { isPublished: true, organization: { slug: AI_ORG_SLUG }, visibility: "public" },
       ],
-      archivedAt: null,
-      id: { in: courseIds },
-      targetLanguage: null,
-      userId: null,
+      archivedAt: { isNull: true },
+      id: { in: [...courseIds] },
+      targetLanguage: { isNull: true },
+      userId: { isNull: true },
     },
   });
 }

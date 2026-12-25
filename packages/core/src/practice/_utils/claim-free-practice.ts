@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { matching, sql, tables, type TransactionClient } from "@zoonk/db";
 import { everyCompanyDb, systemDb } from "../../teams/access/system-db";
 
 const FREE_RUNS = 3;
@@ -12,15 +12,15 @@ export async function claimFreePractice(
   { organizationId, userId }: { organizationId: string; userId: string },
 ): Promise<boolean> {
   // One account asking for two companies at once would break the unique key and with it the whole write.
-  await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(sql`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`);
   const db = systemDb(tx, organizationId);
 
   const [company, elsewhere, runs] = await Promise.all([
-    db.teamsCompany.findFirst(),
+    db.query.teamsCompanies.findFirst(),
     everyCompanyDb(tx).teamsCompany.findFirst({
       where: { freePracticeById: userId, organizationId: { not: organizationId } },
     }),
-    db.practiceRun.count({ where: { channel: { not: "colleague" } } }),
+    db.$count(tables.practiceRuns, matching.practiceRuns({ channel: { ne: "colleague" } })),
   ]);
 
   if (company?.freePracticeById) {
@@ -32,10 +32,13 @@ export async function claimFreePractice(
     return false;
   }
 
-  const { count } = await db.teamsCompany.updateMany({
-    data: { freePracticeById: userId },
-    where: { freePracticeById: null },
-  });
+  const count =
+    (
+      await db
+        .update(tables.teamsCompanies)
+        .set({ freePracticeById: userId })
+        .where(matching.teamsCompanies({ freePracticeById: { isNull: true } }))
+    ).rowCount ?? 0;
 
   return count > 0;
 }

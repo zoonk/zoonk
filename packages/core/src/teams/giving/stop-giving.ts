@@ -1,3 +1,4 @@
+import { eq, matching, tables } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -24,7 +25,10 @@ export const stopGiving = defineTeamsChange({
       return { aboutId: assignmentId, after: null, before, output };
     }
 
-    await db.teamsAssignment.updateMany({ data: { stoppedAt: now }, where: { id: assignmentId } });
+    await db
+      .update(tables.teamsAssignments)
+      .set({ stoppedAt: now })
+      .where(eq(tables.teamsAssignments.id, assignmentId));
     await giveOut(tx, { assignmentId, now, organizationId, userId });
 
     return { aboutId: assignmentId, after: { stopped: true }, before, output };
@@ -43,9 +47,12 @@ export const takeBack = defineTeamsChange({
     const { organizationId } = actor;
     const { assignmentId, personId, title } = await readTheirs({ actor, db }, workId);
 
-    const { count } = await db.teamsAssignmentTarget.deleteMany({
-      where: { assignmentId, personId },
-    });
+    const count =
+      (
+        await db
+          .delete(tables.teamsAssignmentTargets)
+          .where(matching.teamsAssignmentTargets({ assignmentId, personId }))
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return refuse("notByName");
@@ -53,15 +60,18 @@ export const takeBack = defineTeamsChange({
 
     // With nobody left, it's over, or it would be something given to no one.
     if ((await countTargets(tx, { assignmentId, organizationId })) === 0) {
-      await db.teamsAssignment.updateMany({
-        data: { stoppedAt: now },
-        where: { id: assignmentId },
-      });
+      await db
+        .update(tables.teamsAssignments)
+        .set({ stoppedAt: now })
+        .where(eq(tables.teamsAssignments.id, assignmentId));
     }
 
     await giveMissing(tx, { now, organizationId, personIds: [personId] });
 
-    const left = await db.teamsWork.count({ where: { doneOn: null, id: workId } });
+    const left = await db.$count(
+      tables.teamsWorks,
+      matching.teamsWorks({ doneOn: { isNull: true }, id: workId }),
+    );
 
     return {
       aboutId: personId,

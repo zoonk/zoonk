@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { organizationFixture } from "../../../packages/testing/src/fixtures/orgs";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
@@ -14,26 +15,26 @@ test.use({ viewport: PHONE });
 
 /** Its courses come from a daily run of the API's. */
 async function keepOurCompany(): Promise<string> {
-  const { id } = await prisma.organization.upsert({
+  const { id } = await db.organization.upsert({
     create: { kind: "teams", name: "Zoonk", slug: OURS },
     update: {},
     where: { slug: OURS },
   });
 
-  await prisma.teamsCompany.createMany({
-    data: [
+  await db
+    .insert(tables.teamsCompanies)
+    .values([
       { address: OURS, country: "US", languages: ["en"], organizationId: id, timeZone: "UTC" },
-    ],
-    skipDuplicates: true,
-  });
+    ])
+    .onConflictDoNothing();
 
   return id;
 }
 
 async function countSpent(organizationId: string) {
   const [calls, days] = await Promise.all([
-    prisma.aiCall.count(),
-    prisma.brandGuestSpendDay.findMany({ where: { organizationId } }),
+    db.$count(tables.aiCalls),
+    db.query.brandGuestSpendDays.findMany({ where: { organizationId } }),
   ]);
 
   return { calls, micros: days.reduce((sum, { spentMicros }) => sum + spentMicros, 0) };
@@ -169,10 +170,12 @@ test("an owner answers a customer first, then has it in their group chat and see
 
   await expect(page.getByText("Nobody is waiting")).toBeVisible();
 
-  const { organizationId } = await prisma.teamsCompany.findUniqueOrThrow({ where: { address } });
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
 
-  const given = await prisma.teamsWork.findMany({
-    include: { person: { select: { name: true } } },
+  const given = await db.query.teamsWorks.findMany({
+    with: { person: { columns: { name: true } } },
     where: { organizationId },
   });
 
@@ -192,15 +195,16 @@ async function openTwoTeams(people: { email: string; name: string; role: "owns" 
     slug: address,
   });
 
-  await prisma.teamsCompany.create({
-    data: { address, country: "US", languages: ["en"], organizationId, timeZone: "UTC" },
-  });
+  await db
+    .insert(tables.teamsCompanies)
+    .values({ address, country: "US", languages: ["en"], organizationId, timeZone: "UTC" });
 
   const [users, groups] = await Promise.all([
-    prisma.user.findMany({ where: { email: { in: people.map(({ email }) => email) } } }),
-    prisma.teamsGroup.createManyAndReturn({
-      data: ["Shop", "Warehouse"].map((name) => ({ name, organizationId })),
-    }),
+    db.query.users.findMany({ where: { email: { in: people.map(({ email }) => email) } } }),
+    db
+      .insert(tables.teamsGroups)
+      .values(["Shop", "Warehouse"].map((name) => ({ name, organizationId })))
+      .returning(),
     startPaying(address),
   ]);
 
@@ -214,24 +218,32 @@ async function openTwoTeams(people: { email: string; name: string; role: "owns" 
     userId: users.find(({ email }) => email === person.email)?.id,
   }));
 
-  await prisma.teamsPerson.createMany({
-    data: seats.map((seat) => ({ ...seat, approvedAt: joined, firstDay: joined, organizationId })),
-  });
+  if (seats.length > 0) {
+    await db
+      .insert(tables.teamsPeople)
+      .values(
+        seats.map((seat) => ({ ...seat, approvedAt: joined, firstDay: joined, organizationId })),
+      );
+  }
 
-  await prisma.teamsStay.createMany({
-    data: seats.map(({ id: personId }) => ({ fromDay: joined, organizationId, personId })),
-  });
+  if (seats.length > 0) {
+    await db
+      .insert(tables.teamsStays)
+      .values(seats.map(({ id: personId }) => ({ fromDay: joined, organizationId, personId })));
+  }
 
-  await prisma.teamsGroupPerson.createMany({
-    data: seats
-      .slice(people.length)
-      .map(({ id: personId }, index) => ({
-        groupId: groups[index]?.id ?? "",
-        joinedOn: joined,
-        organizationId,
-        personId,
-      })),
-  });
+  await db
+    .insert(tables.teamsGroupPeople)
+    .values(
+      seats
+        .slice(people.length)
+        .map(({ id: personId }, index) => ({
+          groupId: groups[index]?.id ?? "",
+          joinedOn: joined,
+          organizationId,
+          personId,
+        })),
+    );
 
   return { address, organizationId };
 }
@@ -262,7 +274,9 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   await expect(page).toHaveURL(new RegExp(`/c/${address}/practice/situation/`, "u"));
   await expect(page.getByRole("button", { name: "Give it" })).toBeVisible();
 
-  await expect(prisma.teamsAssignment.count({ where: { organizationId } })).resolves.toBe(0);
+  await expect(
+    db.$count(tables.teamsAssignments, eq(tables.teamsAssignments.organizationId, organizationId)),
+  ).resolves.toBe(0);
 
   // The page for a group chat leads there too, from an old tab or an address somebody kept.
   const situationId = new URL(page.url()).pathname.split("/").at(-1);

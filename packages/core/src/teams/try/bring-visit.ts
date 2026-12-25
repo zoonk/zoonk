@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { addReadySituation } from "../../practice/situations";
 import { findCompanyId } from "../access/find-company";
 import { changeTeams } from "../access/run-teams-capability";
@@ -31,25 +31,36 @@ async function bringChats({
     return;
   }
 
-  const theirs = { organizationId: visitor.organizationId, userId: visitor.userId };
+  const theirs = {
+    organizationId: visitor.organizationId,
+    userId: visitor.userId,
+  } satisfies Filter<"practiceRuns">;
 
-  await prisma.$transaction(async (tx) => {
-    const { page } = await tx.teamsSituation.findFirstOrThrow({
-      select: { page: true },
-      where: { id: situationId, organizationId },
+  await db.transaction(async (tx) => {
+    const { page } = foundRow(
+      await tx.query.teamsSituations.findFirst({
+        columns: { page: true },
+        where: { id: situationId, organizationId },
+      }),
+    );
+
+    const runs = await tx.query.practiceRuns.findMany({
+      columns: { id: true, page: true },
+      where: theirs,
     });
-
-    const runs = await tx.practiceRun.findMany({ select: { id: true, page: true }, where: theirs });
 
     const ids = runs.flatMap(({ id, page: ran }) => (isSameScene(ran, page) ? [id] : []));
     const now = { organizationId, userId };
 
-    await tx.practiceRun.updateMany({
-      data: { ...now, situationId },
-      where: { ...theirs, id: { in: ids } },
-    });
+    await tx
+      .update(tables.practiceRuns)
+      .set({ ...now, situationId })
+      .where(matching.practiceRuns({ ...theirs, id: { in: [...ids] } }));
 
-    await tx.practiceLine.updateMany({ data: now, where: { ...theirs, runId: { in: ids } } });
+    await tx
+      .update(tables.practiceLines)
+      .set(now)
+      .where(matching.practiceLines({ ...theirs, runId: { in: [...ids] } }));
   });
 }
 
@@ -79,7 +90,7 @@ export async function bringVisit({
   if (tried.kind === "practice") {
     const { readyId } = tried;
     const added = await changeTeams(addReadySituation, { company, input: { readyId } });
-    const organizationId = await findCompanyId(prisma, company);
+    const organizationId = await findCompanyId(db, company);
 
     if (added.status !== "ready" || !organizationId) {
       return box;

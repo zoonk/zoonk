@@ -9,8 +9,8 @@ export async function countLearners(
   const end = today.getTime() + MS_PER_DAY;
   const from = new Date(end - periods * length);
 
-  const works = await db.teamsWork.findMany({
-    select: { doneOn: true, personId: true, startedOn: true },
+  const works = await db.query.teamsWorks.findMany({
+    columns: { doneOn: true, personId: true, startedOn: true },
     where: { OR: [{ doneOn: { gte: from } }, { startedOn: { gte: from } }] },
   });
 

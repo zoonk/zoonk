@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type GenericEndpointContext } from "better-auth";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
@@ -94,7 +94,7 @@ describe("sign-in events", () => {
       signInAsGuest(),
     ]);
 
-    const sessions = await prisma.session.findMany({
+    const sessions = await db.session.findMany({
       orderBy: { signedInWith: { nulls: "last", sort: "asc" } },
       select: { signedInWith: true, userId: true },
       where: { userId: { in: [withCode, guestId] } },

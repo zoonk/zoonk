@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -17,18 +17,23 @@ import { readTeamsBillFacts, readTeamsCeilingFacts } from "./read-bill-facts";
 type Company = Pick<Awaited<ReturnType<typeof makeCompany>>, "db" | "organizationId">;
 
 async function addPeople(
-  { db }: Company,
+  { db: client }: Company,
   { cameIn = true, count, role }: { cameIn?: boolean; count: number; role?: "owns" | "runs" },
 ): Promise<string[]> {
   const people = await Promise.all(
     Array.from({ length: count }, async () => {
       const user = cameIn ? await userFixture() : null;
 
-      const { id } = await db.teamsPerson.create({
-        data: { approvedAt: new Date(), name: "Ana", role, userId: user?.id },
-      });
+      const { id } = foundRow(
+        await client
+          .insert(tables.teamsPeople)
+          .values({ approvedAt: new Date(), name: "Ana", role, userId: user?.id })
+          .returning(),
+      );
 
-      await db.teamsStay.create({ data: { fromDay: new Date("2026-01-05"), personId: id } });
+      await client
+        .insert(tables.teamsStays)
+        .values({ fromDay: new Date("2026-01-05"), personId: id });
       return id;
     }),
   );
@@ -37,7 +42,7 @@ async function addPeople(
 }
 
 function chat(organizationId: string, more: { mustStart?: boolean; started?: boolean } = {}) {
-  return prisma.$transaction((tx) =>
+  return db.transaction((tx) =>
     holdForCompany(tx, { ...more, id: randomUUID(), organizationId, what: "chat" }),
   );
 }
@@ -49,7 +54,7 @@ async function spend(organizationId: string, dollars: number): Promise<void> {
     throw new Error(`Refused: ${held.status}`);
   }
 
-  await prisma.$transaction((tx) =>
+  await db.transaction((tx) =>
     chargeHold(tx, {
       holdId: held.holdId,
       kind: "ai",
@@ -113,29 +118,29 @@ describe("a company whose card never paid", () => {
 
     expect(lastOnes.map(({ status }) => status).toSorted()).toStrictEqual(["held", "paused"]);
 
-    const shown = await readShownCeiling(prisma, { now: new Date(), organizationId: first });
+    const shown = await readShownCeiling(db, { now: new Date(), organizationId: first });
 
     expect(shown).toMatchObject({ ceilingCents: 3005, state: "reached", usedCents: 3000 });
 
-    await prisma.organization.update({
-      data: { metadata: toOpenedMark(opener.id) },
-      where: { id: first },
-    });
+    await db
+      .update(tables.organizations)
+      .set({ metadata: toOpenedMark(opener.id) })
+      .where(eq(tables.organizations.id, first));
 
-    await prisma.teamsCompany.delete({ where: { organizationId: first } });
+    await db.delete(tables.teamsCompanies).where(eq(tables.teamsCompanies.organizationId, first));
 
     await expect(chat(third)).resolves.toStrictEqual({ status: "paused" });
 
-    await endAiCeiling(prisma, { now: new Date(), organizationId: second });
+    await endAiCeiling(db, { now: new Date(), organizationId: second });
 
     await expect(chat(second)).resolves.toMatchObject({ status: "held" });
     await expect(chat(third)).resolves.toMatchObject({ status: "held" });
 
     // Handing it over to a second account gives it no ceiling of its own.
-    await prisma.teamsPerson.updateMany({
-      data: { role: "learns" },
-      where: { organizationId: third, userId: opener.id },
-    });
+    await db
+      .update(tables.teamsPeople)
+      .set({ role: "learns" })
+      .where(matching.teamsPeople({ organizationId: third, userId: opener.id }));
 
     await spend(third, 25);
 
@@ -154,41 +159,44 @@ describe("a company whose card never paid", () => {
     await spend(organizationId, 50);
     const { endsAt } = await readMonth(organizationId);
 
-    await prisma.brandPeriod.updateMany({ data: { closedAt: endsAt }, where: { organizationId } });
+    await db
+      .update(tables.brandPeriods)
+      .set({ closedAt: endsAt })
+      .where(eq(tables.brandPeriods.organizationId, organizationId));
 
-    await prisma.brandPeriod.create({
-      data: {
+    await db
+      .insert(tables.brandPeriods)
+      .values({
         endsAt: new Date(endsAt.getTime() + 30 * MS_PER_DAY),
         organizationId,
         startsAt: endsAt,
         subscriptionId: subscription.id,
-      },
-    });
+      });
 
-    await prisma.subscription.update({
-      data: { periodEnd: new Date(endsAt.getTime() + 30 * MS_PER_DAY), periodStart: endsAt },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(endsAt.getTime() + 30 * MS_PER_DAY), periodStart: endsAt })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await expect(chat(organizationId)).resolves.toStrictEqual({ status: "paused" });
 
     await expect(
-      readShownCeiling(prisma, { now: new Date(endsAt.getTime() + 1), organizationId }),
+      readShownCeiling(db, { now: new Date(endsAt.getTime() + 1), organizationId }),
     ).resolves.toMatchObject({ state: "reached", until: null });
   });
 
   it("has none once it ended", async () => {
     const { organizationId } = await payingTeam();
     await spend(organizationId, 500);
-    await endAiCeiling(prisma, { now: new Date(), organizationId });
+    await endAiCeiling(db, { now: new Date(), organizationId });
 
     await expect(chat(organizationId)).resolves.toMatchObject({ status: "held" });
-    await expect(readShownCeiling(prisma, { now: new Date(), organizationId })).resolves.toBeNull();
+    await expect(readShownCeiling(db, { now: new Date(), organizationId })).resolves.toBeNull();
   });
 
   it("tells whoever owns or runs it at 80% and at the end, in its own money", async () => {
     const company = await payingTeam({ country: "BR" });
-    const { db, organizationId } = company;
+    const { db: client, organizationId } = company;
 
     const [owner, runner] = [
       await addPeople(company, { count: 1, role: "owns" }),
@@ -201,7 +209,7 @@ describe("a company whose card never paid", () => {
     const told = async () => {
       await oweTeamsBillNotices(organizationId);
 
-      const messages = await db.teamsMessage.findMany({ where: { kind: "ceiling" } });
+      const messages = await client.query.teamsMessages.findMany({ where: { kind: "ceiling" } });
 
       return (kind: string) => messages.filter(({ about }) => about === kind);
     };
@@ -237,9 +245,9 @@ describe("a company whose card never paid", () => {
       readTeamsCeilingFacts({ now, organizationId, what: "ceilingNear" }),
     ).resolves.toBeNull();
 
-    await expect(db.teamsMessage.findMany({ where: { kind: "bill" } })).resolves.toMatchObject([
-      { about: "usageJump", personId: owner[0] },
-    ]);
+    await expect(
+      client.query.teamsMessages.findMany({ where: { kind: "bill" } }),
+    ).resolves.toMatchObject([{ about: "usageJump", personId: owner[0] }]);
 
     await expect(
       readTeamsBillFacts({ now, organizationId, what: "usageJump" }),

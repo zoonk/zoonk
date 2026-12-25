@@ -1,4 +1,4 @@
-import { type FeedbackContentKind, prisma } from "@zoonk/db";
+import { type FeedbackContentKind, type Filter, db } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { stepsPlayableBy } from "../../library/lessons/lesson-versions";
 
@@ -15,14 +15,14 @@ type ProvenanceLookup = (params: LookupParams) => Promise<ContentProvenance | nu
 
 const NO_PROVENANCE: ContentProvenance = { model: null, promptVersion: null, runId: null };
 
-const provenanceSelect = { model: true, promptVersion: true, runId: true } as const;
+const provenanceSelect = { columns: { model: true, promptVersion: true, runId: true } } as const;
 
 async function findCourseProvenance({ contentId, userId }: LookupParams) {
-  const visibleCourse = userId
-    ? { OR: [{ visibility: "public" as const }, { userId }] }
-    : { visibility: "public" as const };
+  const visibleCourse: Filter<"courses"> = userId
+    ? { OR: [{ visibility: "public" }, { userId }] }
+    : { visibility: "public" };
 
-  const course = await prisma.course.findFirst({ where: { ...visibleCourse, id: contentId } });
+  const course = await db.query.courses.findFirst({ where: { ...visibleCourse, id: contentId } });
 
   return course ? { ...NO_PROVENANCE, runId: course.outlineRunId } : null;
 }
@@ -32,10 +32,9 @@ async function findLessonQuestionProvenance({ contentId, userId }: LookupParams)
     return null;
   }
 
-  return prisma.lessonQuestion.findFirst({
-    select: provenanceSelect,
-    where: { id: contentId, thread: { userId } },
-  });
+  return db.query.lessonQuestions
+    .findFirst({ ...provenanceSelect, where: { id: contentId, thread: { userId } } })
+    .then((row) => row ?? null);
 }
 
 async function findPlanProvenance({ contentId, userId }: LookupParams) {
@@ -43,10 +42,9 @@ async function findPlanProvenance({ contentId, userId }: LookupParams) {
     return null;
   }
 
-  return prisma.plan.findFirst({
-    select: provenanceSelect,
-    where: { goal: { userId }, id: contentId },
-  });
+  return db.query.plans
+    .findFirst({ ...provenanceSelect, where: { goal: { userId }, id: contentId } })
+    .then((row) => row ?? null);
 }
 
 async function findPlanChangeProvenance({ contentId, userId }: LookupParams) {
@@ -54,38 +52,40 @@ async function findPlanChangeProvenance({ contentId, userId }: LookupParams) {
     return null;
   }
 
-  return prisma.planChange.findFirst({
-    select: provenanceSelect,
-    where: { id: contentId, plan: { goal: { userId } } },
-  });
+  return db.query.planChanges
+    .findFirst({ ...provenanceSelect, where: { id: contentId, plan: { goal: { userId } } } })
+    .then((row) => row ?? null);
 }
 
 const provenanceLookups: Record<FeedbackContentKind, ProvenanceLookup> = {
   answerExplanation: ({ contentId }) =>
-    prisma.answerExplanation.findUnique({ select: provenanceSelect, where: { id: contentId } }),
+    db.query.answerExplanations
+      .findFirst({ ...provenanceSelect, where: { id: contentId } })
+      .then((row) => row ?? null),
   chapter: ({ contentId, userId }) =>
-    prisma.chapter.findFirst({
-      select: provenanceSelect,
-      where: { id: contentId, ...libraryRowsVisibleTo(userId) },
-    }),
+    db.query.chapters
+      .findFirst({ ...provenanceSelect, where: { id: contentId, ...libraryRowsVisibleTo(userId) } })
+      .then((row) => row ?? null),
   course: findCourseProvenance,
   item: ({ contentId }) =>
-    prisma.item.findUnique({ select: provenanceSelect, where: { id: contentId } }),
+    db.query.items
+      .findFirst({ ...provenanceSelect, where: { id: contentId } })
+      .then((row) => row ?? null),
   lesson: ({ contentId, userId }) =>
-    prisma.lesson.findFirst({
-      select: provenanceSelect,
-      where: { id: contentId, ...libraryRowsVisibleTo(userId) },
-    }),
+    db.query.lessons
+      .findFirst({ ...provenanceSelect, where: { id: contentId, ...libraryRowsVisibleTo(userId) } })
+      .then((row) => row ?? null),
   lessonQuestion: findLessonQuestionProvenance,
   mediaAsset: ({ contentId }) =>
-    prisma.mediaAsset.findUnique({ select: provenanceSelect, where: { id: contentId } }),
+    db.query.mediaAssets
+      .findFirst({ ...provenanceSelect, where: { id: contentId } })
+      .then((row) => row ?? null),
   plan: findPlanProvenance,
   planChange: findPlanChangeProvenance,
   step: ({ contentId, userId }) =>
-    prisma.step.findFirst({
-      select: provenanceSelect,
-      where: { id: contentId, ...stepsPlayableBy(userId) },
-    }),
+    db.query.steps
+      .findFirst({ ...provenanceSelect, where: { id: contentId, ...stepsPlayableBy(userId) } })
+      .then((row) => row ?? null),
 };
 
 /** Null means the content is absent or inaccessible to this viewer. */

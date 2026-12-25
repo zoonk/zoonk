@@ -359,7 +359,7 @@ describe("questioning a diff", () => {
   });
 
   it("asks whether a migration is safe on production data", () => {
-    const migration = file("packages/db/src/prisma/migrations/1_x/migration.sql", [
+    const migration = file("packages/db/src/migrations/1_x/migration.sql", [
       'ALTER TABLE "goal" ADD COLUMN "focus" TEXT NOT NULL;',
       'CREATE INDEX "goal_focus_idx" ON "goal"("focus");',
       'ALTER TABLE "goal" ADD COLUMN "note" TEXT;',
@@ -405,18 +405,6 @@ describe("questioning suppressions", () => {
 });
 
 describe("questioning server cost", () => {
-  it("asks whether Prisma's distinct reads rows that grow with a learner's history", () => {
-    const read = file("packages/core/src/sessions/_utils/answers.ts", [
-      'distinct: ["itemId"],',
-      '    distinct: "skillId",',
-      "const distinct = new Set(options);",
-      "return distinct.size >= MIN_OPTIONS;",
-    ]);
-
-    assert.deepEqual(names([read]), ["In-memory distinct 1,2"]);
-    assert.deepEqual(names([file("apps/admin/src/x.ts", ['distinct: ["itemId"],'])]), []);
-  });
-
   it("asks how many model calls a workflow step repeats on a retry", () => {
     const lines = [
       '  "use step";',

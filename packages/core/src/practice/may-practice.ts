@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { eq, tables, type TransactionClient } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { type TeamsActor } from "../teams/access/teams-actor";
@@ -18,10 +18,10 @@ async function hasTalkedEnough(
   tx: TransactionClient,
   { now, organizationId, userId }: { now: Date; organizationId: string; userId: string },
 ): Promise<boolean> {
-  const calls = await tx.liveCallConnection.findMany({
-    select: { endedAt: true, startedAt: true },
+  const calls = await tx.query.liveCallConnections.findMany({
+    columns: { endedAt: true, startedAt: true },
     where: {
-      OR: [{ payerOrganizationId: organizationId }, { payerOrganizationId: null }],
+      OR: [{ payerOrganizationId: organizationId }, { payerOrganizationId: { isNull: true } }],
       purpose: "practice",
       startedAt: { gte: getUsagePeriodStarts(now).day },
       userId,
@@ -68,7 +68,7 @@ export async function payForRun({
     refuse("talkedToday");
   }
 
-  const work = workId ? await db.teamsWork.findFirst({ where: { id: workId } }) : null;
+  const work = workId ? await db.query.teamsWorks.findFirst({ where: { id: workId } }) : null;
 
   const held = await holdForCompany(tx, {
     id,
@@ -81,7 +81,10 @@ export async function payForRun({
   });
 
   if (held.status === "held") {
-    await db.practiceRun.updateMany({ data: { holdId: held.holdId }, where: { id } });
+    await db
+      .update(tables.practiceRuns)
+      .set({ holdId: held.holdId })
+      .where(eq(tables.practiceRuns.id, id));
     return;
   }
 

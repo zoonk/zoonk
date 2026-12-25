@@ -12,7 +12,7 @@ export const tickWork = defineOwnChange({
   name: "tickWork",
   output: z.object({ isDone: z.boolean() }),
   run: async ({ actor, db, now, tx }, { workId }) => {
-    const work = await db.teamsWork.findFirst({ where: { id: workId } });
+    const work = await db.query.teamsWorks.findFirst({ where: { id: workId } });
 
     if (!work || !TICKED.has(work.kind)) {
       return notThere();
@@ -33,10 +33,10 @@ export const startLanguage = defineOwnChange({
   name: "startLanguage",
   output: z.object({ language: z.string() }),
   run: async ({ actor, db, now, tx }, { workId }) => {
-    const work = await db.teamsWork.findFirst({ where: { id: workId, kind: "language" } });
+    const work = await db.query.teamsWorks.findFirst({ where: { id: workId, kind: "language" } });
 
     const assignment = work
-      ? await db.teamsAssignment.findFirst({ where: { id: work.assignmentId } })
+      ? await db.query.teamsAssignments.findFirst({ where: { id: work.assignmentId } })
       : null;
 
     if (!assignment?.language) {

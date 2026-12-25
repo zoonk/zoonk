@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import { type BrandPeriod, type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { findLivePlan } from "../../../companies/money/find-live-plan";
 import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
 import { findBrandSubscription } from "../../sites/subscription";
@@ -17,8 +17,8 @@ async function openTeamPeriod(
   }
 
   const { endsAt, id: subscriptionId, startsAt } = plan;
-  const where = { subscriptionStart: { startsAt, subscriptionId } };
-  const opened = await tx.brandPeriod.findUnique({ where });
+  const where = { startsAt: { eq: startsAt }, subscriptionId } satisfies Filter<"brandPeriods">;
+  const opened = await tx.query.brandPeriods.findFirst({ where });
 
   if (opened) {
     return opened.closedAt ? null : opened;
@@ -63,11 +63,21 @@ export async function openPeriod(
 
   const { periodEnd: endsAt, periodStart: startsAt } = subscription;
 
-  const period = await tx.brandPeriod.upsert({
-    create: { endsAt, organizationId, startsAt, subscriptionId: subscription.id },
-    update: {},
-    where: { subscriptionStart: { startsAt, subscriptionId: subscription.id } },
-  });
+  const [made] = await tx
+    .insert(tables.brandPeriods)
+    .values({ endsAt, organizationId, startsAt, subscriptionId: subscription.id })
+    .onConflictDoNothing({
+      target: [tables.brandPeriods.subscriptionId, tables.brandPeriods.startsAt],
+    })
+    .returning();
+
+  const period =
+    made ??
+    foundRow(
+      await tx.query.brandPeriods.findFirst({
+        where: { startsAt: { eq: startsAt }, subscriptionId: subscription.id },
+      }),
+    );
 
   return period.closedAt ? null : period;
 }

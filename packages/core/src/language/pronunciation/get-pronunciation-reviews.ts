@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -28,16 +28,14 @@ async function findSayableReviews({
   language: string;
   userId: string;
 }) {
-  const rows = await prisma.pronunciationReview.findMany({
-    orderBy: [{ dueAt: "asc" }, { id: "asc" }],
-    select: {
-      dueAt: true,
-      id: true,
-      sentence: { select: { audioUrl: true, romanization: true, sentence: true } },
-      userLanguage: true,
-      word: { select: { id: true, word: true } },
+  const rows = await db.query.pronunciationReviews.findMany({
+    columns: { dueAt: true, id: true, userLanguage: true },
+    orderBy: (row) => [asc(row.dueAt), asc(row.id)],
+    where: { dueAt, language, sentenceId: { isNotNull: true }, userId },
+    with: {
+      sentence: { columns: { audioUrl: true, romanization: true, sentence: true } },
+      word: { columns: { id: true, word: true } },
     },
-    where: { dueAt, language, sentenceId: { not: null }, userId },
   });
 
   return rows.flatMap(({ sentence, ...row }) => {
@@ -123,10 +121,14 @@ export async function getPronunciationReviews(
   });
 
   const [guides, nextDay] = await Promise.all([
-    prisma.wordPronunciation.findMany({
-      select: { pronunciation: true, tip: true, userLanguage: true, wordId: true },
-      where: { OR: rows.map((row) => ({ userLanguage: row.userLanguage, wordId: row.word.id })) },
-    }),
+    rows.length > 0
+      ? db.query.wordPronunciations.findMany({
+          columns: { pronunciation: true, tip: true, userLanguage: true, wordId: true },
+          where: {
+            OR: rows.map((row) => ({ userLanguage: row.userLanguage, wordId: row.word.id })),
+          },
+        })
+      : [],
     rows.length > 0
       ? null
       : findNextPronunciationDay({

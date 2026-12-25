@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanItem, type TransactionClient } from "@zoonk/db";
+import { type PlanItem, type TransactionClient, tables } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type PlanLevel, getUnitLevels, listPlanLevels } from "../../language/levels/plan-levels";
@@ -16,10 +16,15 @@ import { issueCertificates } from "./issue-certificates";
  * Each read is its own query, so none overlaps another on the transaction's connection.
  */
 async function loadLanguagePlans(tx: TransactionClient, planIds: readonly string[]) {
-  const plans = await tx.plan.findMany({
-    select: {
+  const plans = await tx.query.plans.findMany({
+    columns: { graph: true, id: true, settings: true },
+    where: {
+      goal: { kind: "language", primaryCourse: { visibility: "public" } },
+      id: { in: [...planIds] },
+    },
+    with: {
       goal: {
-        select: {
+        columns: {
           examBlueprintId: true,
           id: true,
           kind: true,
@@ -30,13 +35,6 @@ async function loadLanguagePlans(tx: TransactionClient, planIds: readonly string
           userId: true,
         },
       },
-      graph: true,
-      id: true,
-      settings: true,
-    },
-    where: {
-      goal: { kind: "language", primaryCourse: { visibility: "public" } },
-      id: { in: [...planIds] },
     },
   });
 
@@ -44,9 +42,8 @@ async function loadLanguagePlans(tx: TransactionClient, planIds: readonly string
     return [];
   }
 
-  const items = await tx.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: {
+  const items = await tx.query.planItems.findMany({
+    columns: {
       chapterId: true,
       completedAt: true,
       id: true,
@@ -58,6 +55,7 @@ async function loadLanguagePlans(tx: TransactionClient, planIds: readonly string
       skillId: true,
       status: true,
     },
+    orderBy: { position: "asc" },
     where: { kind: "lesson", planId: { in: plans.map((plan) => plan.id) } },
   });
 
@@ -79,8 +77,8 @@ async function loadPlanLevels(tx: TransactionClient, plan: LanguagePlan): Promis
     ...plan.items.flatMap((item) => item.skillId ?? []),
   ]);
 
-  const skills = await tx.skill.findMany({
-    select: { cefrLevel: true, id: true, level: true },
+  const skills = await tx.query.skills.findMany({
+    columns: { cefrLevel: true, id: true, level: true },
     where: { id: { in: [...skillIds] } },
   });
 
@@ -103,9 +101,9 @@ async function loadCanDos(
   const dueLevels = new Set(due.map((entry) => entry.level));
   const unitIds = [...unitLevels].flatMap(([id, level]) => (dueLevels.has(level) ? id : []));
 
-  const chapters = await tx.chapter.findMany({
-    select: { id: true, objectives: true },
-    where: { id: { in: unitIds } },
+  const chapters = await tx.query.chapters.findMany({
+    columns: { id: true, objectives: true },
+    where: { id: { in: [...unitIds] } },
   });
 
   const objectives = new Map(chapters.map((chapter) => [chapter.id, chapter.objectives]));
@@ -151,8 +149,8 @@ async function awardPlanLevels(
     return [];
   }
 
-  const held = await tx.certificate.findMany({
-    select: { key: true },
+  const held = await tx.query.certificates.findMany({
+    columns: { key: true },
     where: {
       key: { in: earned.map(({ level }) => getLevelKey({ language, level })) },
       kind: "languageLevel",
@@ -188,7 +186,9 @@ async function awardPlanLevels(
     userId: goal.userId,
   }));
 
-  await tx.certificate.createMany({ data: rows });
+  if (rows.length > 0) {
+    await tx.insert(tables.certificates).values(rows);
+  }
 
   await issueCertificates(tx, { now: new Date(), userId: goal.userId });
   const changed = plan.items.filter(({ id }) => attributable.has(id));

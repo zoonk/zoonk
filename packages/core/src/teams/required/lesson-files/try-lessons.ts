@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { applyApprovedBatch } from "../../../content-fixes/_utils/apply-approved-batch";
 import { prepareBatch, storeBatch } from "../../../content-fixes/_utils/fix-batch";
 import { STAFF_SCOPE } from "../../../content-fixes/_utils/fix-scope";
@@ -16,8 +16,8 @@ type PackedCourse = {
 };
 
 async function writeCourse({ card, language, lessons }: PackedCourse, deciderId: string) {
-  const rows = await prisma.lesson.findMany({
-    include: { steps: { orderBy: { version: "desc" }, take: 1 } },
+  const rows = await db.query.lessons.findMany({
+    with: { steps: { orderBy: { version: "desc" }, limit: 1 } },
     where: {
       identityKey: { in: lessons.map(({ identityKey }) => identityKey) },
       language,
@@ -49,10 +49,10 @@ async function writeCourse({ card, language, lessons }: PackedCourse, deciderId:
     scope: STAFF_SCOPE,
   });
 
-  await prisma.contentFix.updateMany({
-    data: { deciderId, status: "approved" },
-    where: { batchId },
-  });
+  await db
+    .update(tables.contentFixes)
+    .set({ deciderId, status: "approved" })
+    .where(eq(tables.contentFixes.batchId, batchId));
 
   const decided = await applyApprovedBatch({ batchId, deciderId, scope: STAFF_SCOPE });
   const stale = decided.fixes.filter(({ status }) => status !== "applied");
@@ -69,7 +69,7 @@ async function writeCourse({ card, language, lessons }: PackedCourse, deciderId:
 export async function tryLessons(courses: readonly PackedCourse[]): Promise<number> {
   const cards = requirements.filter(({ id }) => courses.some(({ card }) => card === id));
   await keepOurTrainings({ cards });
-  const decider = await prisma.user.findFirstOrThrow({ where: { role: "admin" } });
+  const decider = foundRow(await db.query.users.findFirst({ where: { role: "admin" } }));
 
   for (const course of courses) {
     // oxlint-disable-next-line no-await-in-loop -- One course at a time says which one stopped it.

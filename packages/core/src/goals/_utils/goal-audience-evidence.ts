@@ -1,5 +1,12 @@
 import { type PractitionerAudienceParams } from "@zoonk/ai/tasks/profile/practitioner-audience";
-import { AnyNull, type Goal, type MemoryFact, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type Goal,
+  type MemoryFact,
+  type TransactionClient,
+  desc,
+  jsonAt,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { sha256 } from "@zoonk/utils/sha256";
 import {
@@ -14,13 +21,13 @@ const MAX_BACKGROUND_STATEMENTS = 6;
 const MAX_BACKGROUND_LENGTH = 500;
 
 export const AUDIENCE_GOALS = {
-  OR: [{ primaryCourseId: null }, { primaryCourse: { visibility: "public" as const } }],
-  goalSources: { none: { origin: "upload" as const } },
-  kind: "learn" as const,
-  sourceCourseId: null,
-  status: "active" as const,
+  NOT: { goalSources: { origin: "upload" } },
+  OR: [{ primaryCourseId: { isNull: true } }, { primaryCourse: { visibility: "public" } }],
+  kind: "learn",
+  sourceCourseId: { isNull: true },
+  status: "active",
   subjectIsDiscipline: true,
-};
+} satisfies Filter<"goals">;
 
 export type AudienceEvidence = Omit<
   PractitionerAudienceParams,
@@ -32,9 +39,9 @@ export function supportsGoalAudience(goal: Pick<Goal, "details">): boolean {
 }
 
 export async function findAudienceGoal(tx: TransactionClient, goalId: string) {
-  const goal = await tx.goal.findUnique({
-    include: { plan: { select: { graph: true, id: true } } },
+  const goal = await tx.query.goals.findFirst({
     where: { id: goalId, ...AUDIENCE_GOALS },
+    with: { plan: { columns: { graph: true, id: true } } },
   });
 
   return goal && supportsGoalAudience(goal) ? goal : null;
@@ -68,17 +75,17 @@ export async function readAudienceInputs({
     return { evidence: null, hasBackground: false, hash: null, state };
   }
 
-  const facts = await tx.memoryFact.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { statement: true },
-    take: MAX_BACKGROUND_STATEMENTS,
+  const facts = await tx.query.memoryFacts.findMany({
+    columns: { statement: true },
+    limit: MAX_BACKGROUND_STATEMENTS,
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: {
       AND: [
-        { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+        { OR: [{ expiresAt: { isNull: true } }, { expiresAt: { gt: new Date() } }] },
         {
           OR: [
-            { sourceRef: { equals: AnyNull } },
-            { NOT: { sourceRef: { equals: "profile", path: ["kind"] } } },
+            { RAW: (row) => jsonAt(row.sourceRef).isNull() },
+            { NOT: { RAW: (row) => jsonAt(row.sourceRef, ["kind"]).eq("profile") } },
           ],
         },
       ],

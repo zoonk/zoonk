@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, type Filter, jsonAt, matching, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SystemDb, everyCompanyDb, systemDb } from "../teams/access/system-db";
@@ -17,9 +17,9 @@ const HAS_REVIEW = { result: { gt: "", path: ["review", "title"] } };
  * A review quotes the talk, so it goes with the first of its lines: a practice somebody went back into is newer
  * than they are. What it says about the lessons they need is the course's, and stays.
  */
-async function forgetReviews(db: SystemDb, before: Date): Promise<number> {
-  const runs = await db.practiceRun.findMany({
-    where: { ...HAS_REVIEW, lines: { some: { createdAt: { lt: before } } } },
+async function forgetReviews(client: SystemDb, before: Date): Promise<number> {
+  const runs = await client.query.practiceRuns.findMany({
+    where: { ...HAS_REVIEW, lines: { createdAt: { lt: before } } },
   });
 
   await chunk(runs, REVIEWS_AT_ONCE).reduce<Promise<unknown>>(async (earlier, some) => {
@@ -29,15 +29,15 @@ async function forgetReviews(db: SystemDb, before: Date): Promise<number> {
       some.map(async ({ id, result: saved }) => {
         const { review, ...result } = runResultSchema.parse(saved);
 
-        await db.practiceRun.updateMany({
-          data: {
+        await client
+          .update(tables.practiceRuns)
+          .set({
             result: {
               ...result,
               review: review && { ...review, note: null, title: "", tryThis: "" },
             },
-          },
-          where: { id },
-        });
+          })
+          .where(eq(tables.practiceRuns.id, id));
       }),
     );
   }, Promise.resolve());
@@ -51,9 +51,13 @@ async function forgetReviews(db: SystemDb, before: Date): Promise<number> {
  */
 export async function forgetOldPractice({ now }: { now: Date }): Promise<number> {
   const before = new Date(now.getTime() - DAYS_KEPT * MS_PER_DAY);
-  const everywhere = everyCompanyDb(prisma);
-  const old = { createdAt: { lt: before } };
-  const oldOwn = { ...old, NOT: { page: { equals: {} } }, situationId: null };
+  const everywhere = everyCompanyDb(db);
+  const old = { createdAt: { lt: before } } satisfies Filter<"practiceLines">;
+  const oldOwn = {
+    ...old,
+    situationId: { isNull: true },
+    NOT: { RAW: (row) => jsonAt(row.page).eq({}) },
+  } satisfies Filter<"practiceRuns">;
   const ofCompany = { organizationId: true } as const;
 
   const found = await Promise.all([
@@ -78,17 +82,19 @@ export async function forgetOldPractice({ now }: { now: Date }): Promise<number>
 
   const forgotten = await Promise.all(
     companies.map(async (organizationId) => {
-      const db = systemDb(prisma, organizationId);
+      const client = systemDb(db, organizationId);
 
-      const own = await db.practiceRun.findMany({ where: oldOwn });
-      const erased = await eraseRuns(db, own);
+      const own = await client.query.practiceRuns.findMany({ where: oldOwn });
+      const erased = await eraseRuns(client, own);
 
       // Before the lines, which say whose review it is.
-      const reviewed = await forgetReviews(db, before);
+      const reviewed = await forgetReviews(client, before);
 
       const gone = await Promise.all([
-        db.practiceLine.deleteMany({ where: old }),
-        db.teamsShownPractice.deleteMany({ where: { until: { lt: now } } }),
+        client.delete(tables.practiceLines).where(matching.practiceLines(old)),
+        client
+          .delete(tables.teamsShownPractices)
+          .where(matching.teamsShownPractices({ until: { lt: now } })),
       ]);
 
       return gone.reduce((total, { count }) => total + count, erased + reviewed);

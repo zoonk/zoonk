@@ -1,5 +1,12 @@
 import "server-only";
-import { type TeamsAssignment, type TransactionClient } from "@zoonk/db";
+import {
+  asc,
+  foundRow,
+  matching,
+  tables,
+  type TeamsAssignment,
+  type TransactionClient,
+} from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { latest } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../../access/system-db";
@@ -46,10 +53,10 @@ function keyOf({ createdAt, from, groupIds, personIds }: Giving): string {
 }
 
 export async function readGivings(db: SystemDb, path: Pick<TeamsPath, "id" | "rows">) {
-  const assignments = await db.teamsAssignment.findMany({
-    include: { targets: true },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { pathId: path.id, stoppedAt: null },
+  const assignments = await db.query.teamsAssignments.findMany({
+    with: { targets: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { pathId: path.id, stoppedAt: { isNull: true } },
   });
 
   const placeOf = new Map(
@@ -110,24 +117,29 @@ async function giveRow(
 ): Promise<SavedRow["given"][number]> {
   const { createdAt, forEveryone, from, givenById, groupIds, personIds, whoeverJoins } = giving;
 
-  const { id: assignmentId } = await db.teamsAssignment.create({
-    data: {
-      ...toColumns(row.thing),
-      createdAt,
-      everyMonths,
-      forEveryone,
-      givenById,
-      pathId,
-      whoeverJoins,
-    },
-  });
+  const { id: assignmentId } = foundRow(
+    await db
+      .insert(tables.teamsAssignments)
+      .values({
+        ...toColumns(row.thing),
+        createdAt,
+        everyMonths,
+        forEveryone,
+        givenById,
+        pathId,
+        whoeverJoins,
+      })
+      .returning(),
+  );
 
-  await db.teamsAssignmentTarget.createMany({
-    data: [
-      ...groupIds.map((groupId) => ({ assignmentId, groupId })),
-      ...personIds.map((personId) => ({ assignmentId, personId })),
-    ],
-  });
+  const rows = [
+    ...groupIds.map((groupId) => ({ assignmentId, groupId })),
+    ...personIds.map((personId) => ({ assignmentId, personId })),
+  ];
+
+  if (rows.length > 0) {
+    await db.insert(tables.teamsAssignmentTargets).values(rows);
+  }
 
   return { assignmentId, from };
 }
@@ -163,10 +175,13 @@ export async function saveRows(
   db: SystemDb,
   { path, rows, title = path.title }: { path: TeamsPath; rows: SavedRow[]; title?: string },
 ): Promise<void> {
-  const { count } = await db.teamsPath.updateMany({
-    data: { rows: sortRows(rows), title },
-    where: { id: path.id, updatedAt: path.updatedAt },
-  });
+  const count =
+    (
+      await db
+        .update(tables.teamsPaths)
+        .set({ rows: sortRows(rows), title })
+        .where(matching.teamsPaths({ id: path.id, updatedAt: { eq: path.updatedAt } }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     refuse("changedSince");
@@ -176,11 +191,17 @@ export async function saveRows(
 type OneMonth = { pathId: string; today: Date };
 
 export async function findWhoIsInIt(db: SystemDb, { pathId, today }: OneMonth): Promise<string[]> {
-  const works = await db.teamsWork.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: { assignment: { pathId }, dueOn: { gte: today }, person: { leftOn: null }, round: 1 },
-  });
+  const works = await db
+    .selectDistinct({ personId: tables.teamsWorks.personId })
+    .from(tables.teamsWorks)
+    .where(
+      matching.teamsWorks({
+        assignment: { pathId },
+        dueOn: { gte: today },
+        person: { leftOn: { isNull: true } },
+        round: 1,
+      }),
+    );
 
   return works.map(({ personId }) => personId);
 }
@@ -229,13 +250,13 @@ export async function moveRow(
 
   const db = systemDb(tx, organizationId);
 
-  const works = await db.teamsWork.findMany({
-    include: { person: { include: CLOCK } },
+  const works = await db.query.teamsWorks.findMany({
+    with: { person: { ...CLOCK } },
     where: {
       assignmentId: { in: before.given.map(({ assignmentId }) => assignmentId) },
-      doneOn: null,
+      doneOn: { isNull: true },
       round: 1,
-      startedOn: null,
+      startedOn: { isNull: true },
     },
   });
 
@@ -245,10 +266,10 @@ export async function moveRow(
   // Whoever started on one day moves to one day, so hundreds of people are a few writes.
   await Promise.all(
     [...Map.groupBy(works, (work) => toNewDay(work))].map(([day, them]) =>
-      db.teamsWork.updateMany({
-        data: { dueOn: new Date(day) },
-        where: { id: { in: them.map(({ id }) => id) } },
-      }),
+      db
+        .update(tables.teamsWorks)
+        .set({ dueOn: new Date(day) })
+        .where(matching.teamsWorks({ id: { in: them.map(({ id }) => id) } })),
     ),
   );
 }
@@ -257,10 +278,12 @@ export async function updateGiven(
   db: SystemDb,
   { given, thing }: Pick<SavedRow, "given" | "thing">,
 ): Promise<void> {
-  await db.teamsAssignment.updateMany({
-    data: toColumns(thing),
-    where: { id: { in: given.map(({ assignmentId }) => assignmentId) } },
-  });
+  await db
+    .update(tables.teamsAssignments)
+    .set(toColumns(thing))
+    .where(
+      matching.teamsAssignments({ id: { in: given.map(({ assignmentId }) => assignmentId) } }),
+    );
 }
 
 export async function bringUpToDate(

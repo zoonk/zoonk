@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { tables, type TransactionClient } from "@zoonk/db";
 import { type FixScope } from "../../content-fixes/_utils/fix-scope";
 import { systemDb } from "../access/system-db";
 import { isAsked } from "../required/_utils/is-asked";
@@ -85,14 +85,14 @@ export async function makeCourseTraining(
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
 
-  if ((await db.teamsCompany.count()) === 0) {
+  if ((await db.$count(tables.teamsCompanies)) === 0) {
     return;
   }
 
   const course = { id: courseId };
 
-  const keeper = await db.teamsPerson.findFirst({
-    where: { leftOn: null, userId: deciderId ?? null },
+  const keeper = await db.query.teamsPeople.findFirst({
+    where: { leftOn: { isNull: true }, userId: deciderId ?? null },
   });
 
   const made = trainingId

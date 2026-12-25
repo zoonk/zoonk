@@ -1,7 +1,8 @@
 import { type BrowserContext } from "@playwright/test";
+import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 
@@ -15,35 +16,43 @@ async function openShop({
   context: BrowserContext;
 }): Promise<string> {
   const email = await signInNewPerson({ baseURL, context, name: "Maya Torres" });
-  const user = await prisma.user.findUniqueOrThrow({ select: { id: true }, where: { email } });
+  const user = foundRow(
+    await db.query.users.findFirst({ columns: { id: true }, where: { email } }),
+  );
   const address = `finch-${uniqueTag()}`;
   const joined = { approvedAt: FIRST_DAY, firstDay: FIRST_DAY };
 
-  const { id: organizationId } = await prisma.organization.create({
-    data: { kind: "teams", name: address, slug: address },
-  });
+  const { id: organizationId } = foundRow(
+    await db
+      .insert(tables.organizations)
+      .values({ kind: "teams", name: address, slug: address })
+      .returning(),
+  );
 
-  await prisma.teamsCompany.create({
-    data: {
+  await db
+    .insert(tables.teamsCompanies)
+    .values({
       address,
       country: "US",
       languages: ["en"],
       organizationId,
       region: "NY",
       timeZone: "America/New_York",
-    },
-  });
+    });
 
-  const people = await prisma.teamsPerson.createManyAndReturn({
-    data: [
+  const people = await db
+    .insert(tables.teamsPeople)
+    .values([
       { ...joined, email, name: "Maya Torres", organizationId, role: "owns", userId: user.id },
       { ...joined, email: `carla-${address}@finch.example`, name: "Carla Mendes", organizationId },
-    ],
-  });
+    ])
+    .returning();
 
-  await prisma.teamsStay.createMany({
-    data: people.map(({ id: personId }) => ({ fromDay: FIRST_DAY, organizationId, personId })),
-  });
+  if (people.length > 0) {
+    await db
+      .insert(tables.teamsStays)
+      .values(people.map(({ id: personId }) => ({ fromDay: FIRST_DAY, organizationId, personId })));
+  }
 
   await startPaying(address);
   return address;

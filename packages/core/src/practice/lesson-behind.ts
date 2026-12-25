@@ -9,11 +9,13 @@ export async function listLessonsBehind(
   { situationId, workId }: Pick<PracticeRun, "situationId" | "workId">,
 ): Promise<LessonBehind[]> {
   const work = workId
-    ? await db.teamsWork.findFirst({ where: { id: workId, kind: "training" } })
+    ? await db.query.teamsWorks.findFirst({ where: { id: workId, kind: "training" } })
     : null;
 
   const training =
-    !work && situationId ? await db.teamsTraining.findFirst({ where: { situationId } }) : null;
+    !work && situationId
+      ? await db.query.teamsTrainings.findFirst({ where: { situationId } })
+      : null;
 
   const givenId = work?.id ?? training?.id;
   const given = givenId ? await findGiven(db, givenId) : null;

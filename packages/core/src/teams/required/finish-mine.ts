@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, type TransactionClient } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -34,9 +34,9 @@ const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 async function readMine({
   actor,
-  db,
+  db: client,
   now,
-  tx = prisma,
+  tx = db,
   workId,
 }: {
   actor: TeamsActor;
@@ -45,7 +45,7 @@ async function readMine({
   tx?: TransactionClient;
   workId: string;
 }) {
-  const mine = await db.teamsWork.findFirst({ where: { id: workId } });
+  const mine = await client.query.teamsWorks.findFirst({ where: { id: workId } });
 
   const [open] = mine
     ? await readOpenWorks(systemDb(tx, actor.organizationId), { now, workIds: [workId] })
@@ -81,8 +81,8 @@ export const seeWhatsLeft = defineOwnRead({
     trainingId: uuidSchema().nullable(),
     waitsFor: z.array(z.enum(NEEDS)),
   }),
-  run: async ({ actor, db, now }, { workId }) => {
-    const open = await readMine({ actor, db, now, workId });
+  run: async ({ actor, db: client, now }, { workId }) => {
+    const open = await readMine({ actor, db: client, now, workId });
     const { card, facts, isFirstTime, parts, work } = open;
     const { training } = work;
     const least = leastSeconds({ card, facts, isFirstTime });
@@ -92,8 +92,8 @@ export const seeWhatsLeft = defineOwnRead({
     );
 
     const [answerers, proof, edition] = await Promise.all([
-      db.names.findMany({ where: { id: { in: answererIds } } }),
-      db.teamsProof.findFirst({ orderBy: [{ id: "desc" }], where: { workId } }),
+      client.names.findMany({ where: { id: { in: answererIds } } }),
+      client.query.teamsProofs.findFirst({ orderBy: { id: "desc" }, where: { workId } }),
       training &&
         getEdition({
           language: work.language ?? work.person.language,
@@ -143,8 +143,8 @@ export const signPolicy = defineOwnChange({
     .refine(({ drawing, how }) => (how === "drawn") === (drawing !== undefined)),
   name: "signPolicy",
   output: z.object({ isDone: z.boolean() }),
-  run: async ({ actor, db, now, tx }, { drawing, how, name, textHash, workId }) => {
-    const { work } = await readMine({ actor, db, now, tx, workId });
+  run: async ({ actor, db: client, now, tx }, { drawing, how, name, textHash, workId }) => {
+    const { work } = await readMine({ actor, db: client, now, tx, workId });
     const policy = work.training?.policy;
 
     if (!policy || work.doneOn) {

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -95,9 +95,9 @@ export async function addLessonPicture({
 
   const { lessonId, pathname } = parsed.data;
 
-  const lesson = await prisma.lesson.findFirst({
-    select: { visibility: true },
-    where: { id: lessonId, organizationId, ownerId: null },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { visibility: true },
+    where: { id: lessonId, organizationId, ownerId: { isNull: true } },
   });
 
   if (!lesson) {
@@ -105,9 +105,10 @@ export async function addLessonPicture({
   }
 
   // Theirs could be a document's file, which stays: only one nobody registered is a picture's.
-  const isDocument = await prisma.brandDocument.count({
-    where: { OR: [{ replacementUrl: pathname }, { url: pathname }] },
-  });
+  const isDocument = await db.$count(
+    tables.brandDocuments,
+    matching.brandDocuments({ OR: [{ replacementUrl: pathname }, { url: pathname }] }),
+  );
 
   const blob = isDocument === 0 ? await readUploadedBlob(pathname) : null;
 
@@ -130,19 +131,22 @@ export async function addLessonPicture({
   const teamId = teamOnly ? organizationId : null;
   const file = await uploadImageFile({ image: read, readers: { ownerId: null, teamId } });
 
-  const { id } = await prisma.mediaAsset.create({
-    data: {
-      ...file,
-      kind: "image",
-      mimeType: "image/webp",
-      model: COMPANY_WRITER,
-      organizationId,
-      promptVersion: "upload",
-      reuseKey: scopeCompanyKey({ key: `image:upload:${pathname}`, organizationId, teamOnly }),
-      runId: "upload",
-      visibility: teamOnly ? "private" : "public",
-    },
-  });
+  const { id } = foundRow(
+    await db
+      .insert(tables.mediaAssets)
+      .values({
+        ...file,
+        kind: "image",
+        mimeType: "image/webp",
+        model: COMPANY_WRITER,
+        organizationId,
+        promptVersion: "upload",
+        reuseKey: scopeCompanyKey({ key: `image:upload:${pathname}`, organizationId, teamOnly }),
+        runId: "upload",
+        visibility: teamOnly ? "private" : "public",
+      })
+      .returning(),
+  );
 
   return {
     picture: { id, url: toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url: file.url }) },

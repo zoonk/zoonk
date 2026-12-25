@@ -1,8 +1,9 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { HEAVY, giveCourse, openShop } from "./_test-utils/shop";
 
 async function openCompany({
@@ -18,25 +19,25 @@ async function openCompany({
   const token = randomBytes(32).toString("base64url");
   const invited = `Ivy ${uniqueTag()}`;
 
-  const { organizationId } = await prisma.teamsCompany.findFirstOrThrow({
-    where: { address: shop.company },
-  });
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address: shop.company } }),
+  );
 
-  await prisma.teamsPerson.updateMany({
-    data: { role: "runs" },
-    where: { groups: { some: { leads: true } }, organizationId },
-  });
+  await db
+    .update(tables.teamsPeople)
+    .set({ role: "runs" })
+    .where(matching.teamsPeople({ groups: { leads: true }, organizationId }));
 
-  await prisma.teamsPerson.create({
-    data: {
+  await db
+    .insert(tables.teamsPeople)
+    .values({
       approvedAt: new Date(),
       email: `ivy-${randomUUID()}@finch.example`,
       inviteDigest: createHash("sha256").update(token).digest("hex"),
       inviteEndsAt: new Date("2099-01-01"),
       name: invited,
       organizationId,
-    },
-  });
+    });
 
   return { ...shop, invited, token };
 }

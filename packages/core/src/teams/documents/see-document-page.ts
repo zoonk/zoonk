@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, prisma } from "@zoonk/db";
+import { asc, db, type Source } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PrivateFile, readPrivateFile } from "../../files/private-file";
@@ -63,19 +63,25 @@ export const seeDocumentPage = defineTeamsRead({
     title: z.string(),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db }, { documentId, page: asked, pointId }) => {
+  run: async ({ actor: { organizationId }, db: client }, { documentId, page: asked, pointId }) => {
     const [document, point] = await Promise.all([
-      prisma.brandDocument.findFirst({
-        include: {
+      db.query.brandDocuments.findFirst({
+        with: {
           sources: {
-            include: { source: true },
-            orderBy: [{ createdAt: "asc" }, { sourceId: "asc" }],
-            where: { source: { extractedText: { not: null }, organizationId, replacedById: null } },
+            with: { source: true },
+            orderBy: (row) => [asc(row.createdAt), asc(row.sourceId)],
+            where: {
+              source: {
+                extractedText: { isNotNull: true },
+                organizationId,
+                replacedById: { isNull: true },
+              },
+            },
           },
         },
-        where: { archivedAt: null, id: documentId, organizationId },
+        where: { archivedAt: { isNull: true }, id: documentId, organizationId },
       }),
-      pointId ? db.teamsPoint.findFirst({ where: { id: pointId } }) : null,
+      pointId ? client.query.teamsPoints.findFirst({ where: { id: pointId } }) : null,
     ]);
 
     if (!document) {
@@ -110,8 +116,8 @@ const seeDocumentFile = defineTeamsRead({
   output: z.object({ pathname: z.string(), title: z.string() }),
   reach: "company",
   run: async ({ actor: { organizationId } }, { documentId }) => {
-    const document = await prisma.brandDocument.findFirst({
-      where: { archivedAt: null, id: documentId, organizationId, origin: "upload" },
+    const document = await db.query.brandDocuments.findFirst({
+      where: { archivedAt: { isNull: true }, id: documentId, organizationId, origin: "upload" },
     });
 
     return document?.url ? { pathname: document.url, title: document.title } : notThere();

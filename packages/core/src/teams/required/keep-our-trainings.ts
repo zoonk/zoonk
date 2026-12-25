@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
@@ -40,15 +40,17 @@ function getVersion({ changes = [] }: Requirement): number {
 }
 
 async function findOurCompany(tx: TransactionClient): Promise<string> {
-  await tx.organization.createMany({
-    data: [{ kind: "teams", name: BRAND_NAME, slug: ZOONK_TEAMS_SLUG }],
-    skipDuplicates: true,
-  });
+  await tx
+    .insert(tables.organizations)
+    .values([{ kind: "teams", name: BRAND_NAME, slug: ZOONK_TEAMS_SLUG }])
+    .onConflictDoNothing();
 
-  const { id } = await tx.organization.findUniqueOrThrow({
-    select: { id: true },
-    where: { slug: ZOONK_TEAMS_SLUG },
-  });
+  const { id } = foundRow(
+    await tx.query.organizations.findFirst({
+      columns: { id: true },
+      where: { slug: ZOONK_TEAMS_SLUG },
+    }),
+  );
 
   await systemDb(tx, id).teamsCompany.createMany({
     data: [
@@ -87,12 +89,14 @@ async function saveSkills(
     select: { id: true, identityKey: true },
   });
 
-  await tx.lessonSkill.createMany({
-    data: skills.flatMap(({ id: skillId, identityKey }) => {
-      const lessonId = idOf.get(identityKey);
-      return lessonId ? [{ lessonId, skillId }] : [];
-    }),
+  const rows = skills.flatMap(({ id: skillId, identityKey }) => {
+    const lessonId = idOf.get(identityKey);
+    return lessonId ? [{ lessonId, skillId }] : [];
   });
+
+  if (rows.length > 0) {
+    await tx.insert(tables.lessonSkills).values(rows);
+  }
 }
 
 async function saveOutline(
@@ -104,36 +108,42 @@ async function saveOutline(
   const asks = new Map(card.asks.map(({ id, words }) => [id, readWords(words, language)]));
   const home = { language, organizationId, visibility: "private" as const };
 
-  const course = await tx.course.create({
-    data: {
-      ...FROM_CARD,
-      ...home,
-      ...named(title),
-      generatedAt: new Date(),
-      isPublished: false,
-      outlineStatus: "completed",
-      slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
-    },
-  });
+  const course = foundRow(
+    await tx
+      .insert(tables.courses)
+      .values({
+        ...FROM_CARD,
+        ...home,
+        ...named(title),
+        generatedAt: new Date(),
+        isPublished: false,
+        outlineStatus: "completed",
+        slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
+      })
+      .returning(),
+  );
 
-  const chapter = await tx.chapter.create({
-    data: {
-      ...FROM_CARD,
-      ...home,
-      ...named(title),
-      description: title,
-      homeCourseId: course.id,
-      identityKey: key,
-      level: LEVEL,
-      objectives: [...asks.values()],
-      outlineStatus: "completed",
-      slug: toSlug(title) || "chapter",
-    },
-  });
+  const chapter = foundRow(
+    await tx
+      .insert(tables.chapters)
+      .values({
+        ...FROM_CARD,
+        ...home,
+        ...named(title),
+        description: title,
+        homeCourseId: course.id,
+        identityKey: key,
+        level: LEVEL,
+        objectives: [...asks.values()],
+        outlineStatus: "completed",
+        slug: toSlug(title) || "chapter",
+      })
+      .returning(),
+  );
 
-  await tx.courseChapter.create({
-    data: { chapterId: chapter.id, courseId: course.id, level: LEVEL, position: 0 },
-  });
+  await tx
+    .insert(tables.courseChapters)
+    .values({ chapterId: chapter.id, courseId: course.id, level: LEVEL, position: 0 });
 
   const lessons = withSlugs(listLawLessons({ card, language }), []);
 
@@ -157,27 +167,34 @@ async function saveOutline(
 
   await saveSkills(tx, { home, idOf, lessons });
 
-  await tx.chapterLesson.createMany({
-    data: lessons.flatMap(({ identityKey }, position) => {
-      const lessonId = idOf.get(identityKey);
-      return lessonId ? [{ chapterId: chapter.id, lessonId, position }] : [];
-    }),
+  const rows = lessons.flatMap(({ identityKey }, position) => {
+    const lessonId = idOf.get(identityKey);
+    return lessonId ? [{ chapterId: chapter.id, lessonId, position }] : [];
   });
+
+  if (rows.length > 0) {
+    await tx.insert(tables.chapterLessons).values(rows);
+  }
 
   return course.id;
 }
 
-async function keepTraining(db: SystemDb, card: Requirement): Promise<string> {
+async function keepTraining(client: SystemDb, card: Requirement): Promise<string> {
   const version = getVersion(card);
 
-  await db.teamsTraining.createMany({
-    data: [{ cardId: card.id, mark: getMark(card), title: card.name.en, version }],
-    skipDuplicates: true,
-  });
+  await client
+    .insert(tables.teamsTrainings)
+    .values([{ cardId: card.id, mark: getMark(card), title: card.name.en, version }])
+    .onConflictDoNothing();
 
-  const { id } = await db.teamsTraining.findFirstOrThrow({ where: { cardId: card.id } });
+  const { id } = foundRow(
+    await client.query.teamsTrainings.findFirst({ where: { cardId: card.id } }),
+  );
 
-  await db.teamsTraining.updateMany({ data: { version }, where: { id, version: { lt: version } } });
+  await client
+    .update(tables.teamsTrainings)
+    .set({ version })
+    .where(matching.teamsTrainings({ id, version: { lt: version } }));
 
   return id;
 }
@@ -186,16 +203,16 @@ async function keepOutline(tx: TransactionClient, outline: Outline): Promise<num
   const { card, language, organizationId } = outline;
   await lockCourseHome({ homeId: organizationId, transaction: tx });
 
-  const db = systemDb(tx, organizationId);
-  const trainingId = await keepTraining(db, card);
-  const existing = await db.teamsEdition.findFirst({ where: { language, trainingId } });
+  const client = systemDb(tx, organizationId);
+  const trainingId = await keepTraining(client, card);
+  const existing = await client.query.teamsEditions.findFirst({ where: { language, trainingId } });
 
   if (existing) {
     return 0;
   }
 
   const courseId = await saveOutline(tx, outline);
-  await db.teamsEdition.create({ data: { courseId, language, trainingId } });
+  await client.insert(tables.teamsEditions).values({ courseId, language, trainingId });
   return 1;
 }
 
@@ -203,7 +220,7 @@ async function listMissing(
   organizationId: string,
   cards: readonly Requirement[],
 ): Promise<Outline[]> {
-  const kept = await systemDb(prisma, organizationId).teamsTraining.findMany({
+  const kept = await systemDb(db, organizationId).teamsTraining.findMany({
     include: { editions: { select: { language: true } } },
     where: { cardId: { in: cards.map(({ id }) => id) } },
   });
@@ -219,15 +236,20 @@ async function listMissing(
   });
 }
 
-async function findWritten(tx: TransactionClient, db: SystemDb) {
-  const waiting = await db.teamsEdition.findMany({ where: { readyAt: null } });
+async function findWritten(tx: TransactionClient, client: SystemDb) {
+  const waiting = await client.query.teamsEditions.findMany({
+    where: { readyAt: { isNull: true } },
+  });
 
-  const courses = await tx.course.findMany({
-    include: {
+  const courses = await tx.query.courses.findMany({
+    with: {
       courseChapters: {
-        include: {
+        with: {
           chapter: {
-            select: { lessons: { select: { lesson: { select: { contentStatus: true } } } } },
+            columns: {},
+            with: {
+              lessons: { columns: {}, with: { lesson: { columns: { contentStatus: true } } } },
+            },
           },
         },
       },
@@ -254,28 +276,38 @@ async function findWritten(tx: TransactionClient, db: SystemDb) {
  * before.
  */
 async function openWritten(tx: TransactionClient, organizationId: string): Promise<number> {
-  const db = systemDb(tx, organizationId);
-  const written = await findWritten(tx, db);
+  const client = systemDb(tx, organizationId);
+  const written = await findWritten(tx, client);
 
-  await db.teamsEdition.updateMany({
-    data: { readyAt: new Date() },
-    where: { id: { in: written.map(({ id }) => id) }, readyAt: null },
-  });
+  await client
+    .update(tables.teamsEditions)
+    .set({ readyAt: new Date() })
+    .where(
+      matching.teamsEditions({
+        id: { in: written.map(({ id }) => id) },
+        readyAt: { isNull: true },
+      }),
+    );
 
-  await db.teamsTraining.updateMany({
-    data: { state: "ready" },
-    where: { id: { in: written.map(({ trainingId }) => trainingId) }, state: "draft" },
-  });
+  await client
+    .update(tables.teamsTrainings)
+    .set({ state: "ready" })
+    .where(
+      matching.teamsTrainings({
+        id: { in: written.map(({ trainingId }) => trainingId) },
+        state: "draft",
+      }),
+    );
 
   return written.length;
 }
 
 /** Two batches at once each look after both are saved, so the last one sees all. */
 export async function openWrittenTrainings(): Promise<void> {
-  const ours = await prisma.organization.findUnique({ where: { slug: ZOONK_TEAMS_SLUG } });
+  const ours = await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } });
 
   if (ours) {
-    await prisma.$transaction((tx) => openWritten(tx, ours.id));
+    await db.transaction((tx) => openWritten(tx, ours.id));
   }
 }
 
@@ -288,16 +320,16 @@ export type KeptTrainings = { opened: number; outlined: number };
 export async function keepOurTrainings({
   cards = lawCourses,
 }: { cards?: readonly Requirement[] } = {}): Promise<KeptTrainings> {
-  const organizationId = await prisma.$transaction((tx) => findOurCompany(tx));
+  const organizationId = await db.transaction((tx) => findOurCompany(tx));
 
   const missing = await listMissing(organizationId, cards);
 
   // One write for each language, so a slow one never undoes the others.
   const outlined = await missing.reduce<Promise<number>>(async (earlier, outline) => {
     const before = await earlier;
-    return before + (await prisma.$transaction((tx) => keepOutline(tx, outline)));
+    return before + (await db.transaction((tx) => keepOutline(tx, outline)));
   }, Promise.resolve(0));
 
-  const opened = await prisma.$transaction((tx) => openWritten(tx, organizationId));
+  const opened = await db.transaction((tx) => openWritten(tx, organizationId));
   return { opened, outlined };
 }

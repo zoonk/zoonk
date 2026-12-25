@@ -1,6 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -104,10 +104,13 @@ const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
 
 /** When the company lost its page, because it was taken down or went to someone else. */
 async function findLostAt(organizationId: string): Promise<Date | null> {
-  const company = await prisma.organization.findUniqueOrThrow({
-    select: { brandSite: { select: { removedAt: true } }, hiddenFrom: true },
-    where: { id: organizationId },
-  });
+  const company = foundRow(
+    await db.query.organizations.findFirst({
+      columns: {},
+      where: { id: organizationId },
+      with: { brandSite: { columns: { removedAt: true } }, hiddenFrom: true },
+    }),
+  );
 
   return company.hiddenFrom?.createdAt ?? company.brandSite?.removedAt ?? null;
 }
@@ -130,17 +133,18 @@ async function endSecondSubscription({
   organizationId,
   subscription,
 }: CompanySubscription): Promise<boolean> {
-  const { planName } = await readBillTerms(prisma, organizationId);
+  const { planName } = await readBillTerms(db, organizationId);
 
-  const others = await prisma.subscription.count({
-    where: {
-      endedAt: null,
+  const others = await db.$count(
+    tables.subscriptions,
+    matching.subscriptions({
+      endedAt: { isNull: true },
       plan: planName,
       provider: "stripe",
       referenceId: organizationId,
-      stripeSubscriptionId: { not: subscription.id },
-    },
-  });
+      stripeSubscriptionId: { ne: subscription.id },
+    }),
+  );
 
   if (others === 0 || !LIVE_STATUSES.has(subscription.status)) {
     return false;
@@ -200,24 +204,24 @@ const LATE_CHECKOUT_MS = 2 * MS_PER_DAY;
  * heard of included. Whoever lost their page is here only until their plan ended and its last bill went out.
  */
 export async function listBilledCompanies(): Promise<string[]> {
-  const running = await prisma.subscription.findMany({
-    select: { referenceId: true },
-    where: { endedAt: null, plan: { in: [COMPANY_PLAN.name, TEAMS_PLAN.name] } },
+  const running = await db.query.subscriptions.findMany({
+    columns: { referenceId: true },
+    where: { endedAt: { isNull: true }, plan: { in: [COMPANY_PLAN.name, TEAMS_PLAN.name] } },
   });
 
-  const companies = await prisma.organization.findMany({
-    select: { id: true },
+  const companies = await db.query.organizations.findMany({
+    columns: { id: true },
     where: {
       OR: [
         { id: { in: running.map((plan) => plan.referenceId) } },
-        { brandPeriods: { some: { billedAt: null } } },
+        { brandPeriods: { billedAt: { isNull: true } } },
         {
           OR: [
-            { brandSite: { isNot: null } },
+            { brandSite: true },
             { kind: "teams" },
             { hiddenFrom: { createdAt: { gt: new Date(Date.now() - LATE_CHECKOUT_MS) } } },
           ],
-          stripeCustomerId: { not: null },
+          stripeCustomerId: { isNotNull: true },
         },
       ],
     },
@@ -227,8 +231,8 @@ export async function listBilledCompanies(): Promise<string[]> {
 }
 
 async function syncWithStripe(organizationId: string): Promise<void> {
-  const company = await prisma.organization.findUnique({
-    select: { stripeCustomerId: true },
+  const company = await db.query.organizations.findFirst({
+    columns: { stripeCustomerId: true },
     where: { id: organizationId },
   });
 
@@ -267,9 +271,10 @@ export async function reconcileCompanyBill(organizationId: string): Promise<void
  * hourly run ends the plan.
  */
 export async function endPlanOfLostPage(organizationId: string): Promise<void> {
-  const paying = await prisma.organization.count({
-    where: { id: organizationId, stripeCustomerId: { not: null } },
-  });
+  const paying = await db.$count(
+    tables.organizations,
+    matching.organizations({ id: organizationId, stripeCustomerId: { isNotNull: true } }),
+  );
 
   if (paying === 0) {
     return;

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { API_URL } from "@zoonk/utils/url";
 import { cookies, headers } from "next/headers";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
@@ -23,8 +23,8 @@ const FORWARDED = ["user-agent", "x-forwarded-for", "x-real-ip"] as const;
 type Visitor = { organizationId: string; userId: string };
 
 export async function findVisitorPlace(): Promise<string | null> {
-  const ours = await prisma.organization.findUnique({
-    select: { id: true },
+  const ours = await db.query.organizations.findFirst({
+    columns: { id: true },
     where: { slug: ZOONK_TEAMS_SLUG },
   });
 
@@ -40,7 +40,7 @@ export async function readVisitor(): Promise<Visitor | null> {
   }
 
   const [session, organizationId] = await Promise.all([
-    prisma.session.findUnique({ include: { user: true }, where: { token } }),
+    db.query.sessions.findFirst({ with: { user: true }, where: { token } }),
     findVisitorPlace(),
   ]);
 
@@ -81,7 +81,7 @@ export async function startVisitor(): Promise<Visitor | null> {
   });
 
   const [session, organizationId] = await Promise.all([
-    prisma.session.findUnique({ where: { token } }),
+    db.query.sessions.findFirst({ where: { token } }),
     findVisitorPlace(),
   ]);
 

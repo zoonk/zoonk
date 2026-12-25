@@ -1,5 +1,5 @@
-import "server-only";
 import { PRACTICE_MISSES, type PracticeDanger } from "@zoonk/ai/tasks/practice/practice-marks";
+import "server-only";
 import {
   PRACTICE_MOODS,
   PRACTICE_REASONS,
@@ -7,6 +7,7 @@ import {
 } from "@zoonk/ai/tasks/practice/practice-turn";
 import { getDoorNote, getMoodNote } from "@zoonk/ai/tasks/practice/speak-on-call";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { markLiveCallActive } from "../../live-calls/mark-live-call-active";
@@ -63,16 +64,19 @@ const saveSaidOnCall = defineOwnChange({
 
     if (last.side === "other") {
       if (last.words !== words && last.words.startsWith(words)) {
-        await db.practiceLine.updateMany({ data: { words }, where: { id: last.id } });
+        await db
+          .update(tables.practiceLines)
+          .set({ words })
+          .where(eq(tables.practiceLines.id, last.id));
         return { isSaved: true };
       }
 
       return { isSaved: false };
     }
 
-    await db.practiceLine.create({
-      data: { mood: run.mood, position: last.position + 1, runId, side: "other", words },
-    });
+    await db
+      .insert(tables.practiceLines)
+      .values({ mood: run.mood, position: last.position + 1, runId, side: "other", words });
 
     return { isSaved: true };
   },
@@ -199,9 +203,9 @@ const claimCallDoor = defineOwnChange({
       return answered.words === start ? refuse("busy") : { kept: answered.words, turn: state.turn };
     }
 
-    await db.practiceLine.create({
-      data: { mood: run.mood, position: line.position + 1, runId, side: "other", words: start },
-    });
+    await db
+      .insert(tables.practiceLines)
+      .values({ mood: run.mood, position: line.position + 1, runId, side: "other", words: start });
 
     return { kept: null, turn: state.turn };
   },
@@ -221,10 +225,13 @@ const keepDoorWords = defineOwnChange({
       return notThere();
     }
 
-    const { count } = await db.practiceLine.updateMany({
-      data: { words },
-      where: { id: answered.id },
-    });
+    const count =
+      (
+        await db
+          .update(tables.practiceLines)
+          .set({ words })
+          .where(eq(tables.practiceLines.id, answered.id))
+      ).rowCount ?? 0;
 
     return { isKept: count > 0 };
   },

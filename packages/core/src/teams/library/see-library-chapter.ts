@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -27,12 +27,12 @@ export const seeLibraryChapter = defineTeamsRead({
     today: z.date(),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, now }, { chapterId }) => {
+  run: async ({ actor: { organizationId }, db: client, now }, { chapterId }) => {
     const [chapter] = await loadLibraryChapters({ chapterIds: [chapterId], courseIds: [] });
 
     const course =
       chapter &&
-      (await findTeachableCourse(prisma, {
+      (await findTeachableCourse(db, {
         chapterIds: [chapterId],
         courseId: chapter.course.id,
         organizationId,
@@ -42,8 +42,8 @@ export const seeLibraryChapter = defineTeamsRead({
       return notThere();
     }
 
-    const { today } = await readToday(db, now);
-    const nextId = await findNextChapterId(prisma, { chapterId, courseId: course.id });
+    const { today } = await readToday(client, now);
+    const nextId = await findNextChapterId(db, { chapterId, courseId: course.id });
 
     const [next] = nextId ? await loadLibraryChapters({ chapterIds: [nextId], courseIds: [] }) : [];
 

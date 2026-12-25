@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -31,7 +31,7 @@ describe("a document people read and sign", () => {
       visibility: "private",
     });
 
-    const document = await prisma.brandDocument.create({
+    const document = await db.brandDocument.create({
       data: {
         audience: "team",
         organizationId,
@@ -109,7 +109,10 @@ describe("a document people read and sign", () => {
 
     await expect(sign("nina", work?.id ?? "")).resolves.toStrictEqual({ isDone: true });
 
-    await prisma.source.update({ data: { extractedText: SECOND }, where: { id: sourceId } });
+    await db
+      .update(tables.sources)
+      .set({ extractedText: SECOND })
+      .where(eq(tables.sources.id, sourceId));
 
     const seen = await get(world, { capability: seeTraining, sent: { trainingId } });
 
@@ -183,7 +186,7 @@ describe("a document people read and sign", () => {
 
     for (const extractedText of [SECOND, `${SECOND} Leave by the back door.`]) {
       // oxlint-disable-next-line no-await-in-loop -- One change after another.
-      await prisma.source.update({ data: { extractedText }, where: { id: sourceId } });
+      await db.update(tables.sources).set({ extractedText }).where(eq(tables.sources.id, sourceId));
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await get(world, { capability: setCoursePolicy, sent: { documentId, trainingId } });
     }
@@ -195,15 +198,15 @@ describe("a document people read and sign", () => {
   });
 
   it("is one more part of a course, for whoever hasn't finished it", async () => {
-    const { db, people, refunds } = world;
+    const { db: client, people, refunds } = world;
     const { trainingId } = refunds;
     const { documentId } = await addDocument(FIRST);
     const doneOn = new Date("2026-04-08");
 
-    await db.teamsWork.updateMany({
-      data: { doneOn },
-      where: { personId: people.leo.id, trainingId },
-    });
+    await client
+      .update(tables.teamsWorks)
+      .set({ doneOn })
+      .where(matching.teamsWorks({ personId: people.leo.id, trainingId }));
 
     await get(world, {
       as: "writer",
@@ -220,7 +223,7 @@ describe("a document people read and sign", () => {
     expect(left.waitsFor).toContain("signature");
 
     await expect(
-      db.teamsWork.findFirst({ where: { personId: people.leo.id, trainingId } }),
+      client.query.teamsWorks.findFirst({ where: { personId: people.leo.id, trainingId } }),
     ).resolves.toMatchObject({ doneOn });
   });
 });

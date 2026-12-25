@@ -4,6 +4,10 @@ import {
   type LanguageSkill,
   type StepKind,
   type TransactionClient,
+  eq,
+  foundRow,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { toCefrLevel } from "@zoonk/utils/cefr";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -51,32 +55,34 @@ export async function addSkillEvidence(
   tx: TransactionClient,
   { evidence, language, skill, startScore, userId }: SkillEvidence,
 ): Promise<void> {
-  // `INSERT ... ON CONFLICT DO NOTHING`: an upsert with nothing to update isn't a database upsert
-  // in Prisma, so two first answers would both try to create the row.
-  await tx.languageSkillLevel.createMany({
-    data: { language, score: startScore, skill, startScore, userId },
-    skipDuplicates: true,
-  });
+  // Two first answers at once both try to create the row, and the second leaves it as it is.
+  await tx
+    .insert(tables.languageSkillLevels)
+    .values({ language, score: startScore, skill, startScore, userId })
+    .onConflictDoNothing();
 
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT "id" FROM "language_skill_levels"
     WHERE "user_id" = ${userId}::uuid
       AND "language" = ${language}
       AND "skill" = ${skill}::"LanguageSkill"
     FOR UPDATE
-  `;
+  `);
 
-  const current = await tx.languageSkillLevel.findUniqueOrThrow({
-    where: { userLanguageSkill: { language, skill, userId } },
-  });
+  const current = foundRow(
+    await tx.query.languageSkillLevels.findFirst({ where: { language, skill, userId } }),
+  );
 
   const next = applyLevelEvidence(current, evidence);
   const raised = next.score > current.score;
 
-  await tx.languageSkillLevel.update({
-    data: { ...next, ...(raised && current.raisedAt === null && { raisedAt: new Date() }) },
-    where: { id: current.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.languageSkillLevels)
+      .set({ ...next, ...(raised && current.raisedAt === null && { raisedAt: new Date() }) })
+      .where(eq(tables.languageSkillLevels.id, current.id))
+      .returning({ id: tables.languageSkillLevels.id }),
+  );
 }
 
 /** Callers must derive `userId` from the authenticated session. */
@@ -141,26 +147,30 @@ export async function writeLanguageStepEvidence(
 
   if (word) {
     // Key-share locks keep a staff merge from deleting this word before the learned row is saved.
-    const [original] = await tx.$queryRaw<{ id: string; word: string }[]>`
+    const [original] = (
+      await tx.execute<{ id: string; word: string }>(sql`
       SELECT id, word FROM words WHERE id = ${word.wordId}::uuid FOR KEY SHARE
-    `;
+    `)
+    ).rows;
 
     const [current] =
       original || !word.stepId
         ? []
-        : await tx.$queryRaw<{ id: string; word: string }[]>`
+        : (
+            await tx.execute<{ id: string; word: string }>(sql`
           SELECT word.id, word.word FROM library_steps AS step
           JOIN words AS word ON word.id = step.word_id
           WHERE step.id = ${word.stepId}::uuid FOR KEY SHARE OF word
-        `;
+        `)
+          ).rows;
 
     const learned = original ?? current;
 
     if (learned) {
-      await tx.learnerWord.createMany({
-        data: { language, text: learned.word, userId, wordId: learned.id },
-        skipDuplicates: true,
-      });
+      await tx
+        .insert(tables.learnerWords)
+        .values({ language, text: learned.word, userId, wordId: learned.id })
+        .onConflictDoNothing();
     }
   }
 
@@ -193,11 +203,9 @@ export async function recordLanguageLessonWindow(
     userId: string;
   },
 ) {
-  const where = { userLanguageSkill: { language, skill, userId } };
-
-  const current = await tx.languageSkillLevel.findUnique({
-    select: { livingPlanWindow: true, score: true, startScore: true },
-    where,
+  const current = await tx.query.languageSkillLevels.findFirst({
+    columns: { livingPlanWindow: true, score: true, startScore: true },
+    where: { language, skill, userId },
   });
 
   const livingPlanWindow = recordLivingPlanAnswers({
@@ -228,11 +236,15 @@ export async function recordLanguageLessonWindow(
     }
   }
 
-  await tx.languageSkillLevel.upsert({
-    create: { language, livingPlanWindow, score: startScore, skill, startScore, userId },
-    update: { livingPlanWindow },
-    where,
-  });
+  const levels = tables.languageSkillLevels;
+
+  await tx
+    .insert(levels)
+    .values({ language, livingPlanWindow, score: startScore, skill, startScore, userId })
+    .onConflictDoUpdate({
+      set: { livingPlanWindow },
+      target: [levels.userId, levels.language, levels.skill],
+    });
 
   return closed;
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -24,13 +24,13 @@ export const seeWorkplace = defineTeamsRead({
     work: z.array(z.string()),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId, seesNames }, db }) => {
+  run: async ({ actor: { organizationId, seesNames }, db: client }) => {
     const [company, look, counted, hasPlan, waiting] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
-      db.organization.read(),
-      countTeams(prisma, organizationId),
+      client.query.teamsCompanies.findFirst().then(foundRow),
+      client.organization.read(),
+      countTeams(db, organizationId),
       hasLivePlan(organizationId),
-      db.teamsProposal.count({ where: { state: "waiting" } }),
+      client.$count(tables.teamsProposals, eq(tables.teamsProposals.state, "waiting")),
     ]);
 
     return { ...company, ...counted, hasPlan, name: look.name, seesNames, waiting };

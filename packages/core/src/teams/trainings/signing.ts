@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { eq, foundRow, tables, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -39,7 +39,9 @@ async function keepPolicy(
     return refuse("tooLong");
   }
 
-  const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
+  const { languages } = foundRow(
+    await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
+  );
 
   const policyHash = await keepText(db, {
     kind: "policy",
@@ -56,18 +58,24 @@ async function askAgain(
   { actor: { organizationId, personId, userId }, db, now, tx }: Writing & { now: Date },
   { trainingId, version }: { trainingId: string; version: number },
 ): Promise<void> {
-  await db.teamsTraining.updateMany({ data: { version }, where: { id: trainingId } });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ version })
+    .where(eq(tables.teamsTrainings.id, trainingId));
 
-  const { id: assignmentId } = await db.teamsAssignment.create({
-    data: {
-      forEveryone: true,
-      givenById: personId,
-      kind: "training",
-      newsVersion: version,
-      trainingId,
-      whoeverJoins: false,
-    },
-  });
+  const { id: assignmentId } = foundRow(
+    await db
+      .insert(tables.teamsAssignments)
+      .values({
+        forEveryone: true,
+        givenById: personId,
+        kind: "training",
+        newsVersion: version,
+        trainingId,
+        whoeverJoins: false,
+      })
+      .returning(),
+  );
 
   await giveOut(tx, { assignmentId, now, organizationId, userId });
 }
@@ -101,10 +109,10 @@ export const setCoursePolicy = defineTeamsChange({
       return refuse("keeperOnly");
     }
 
-    await db.teamsTraining.updateMany({
-      data: { policyDocumentId: documentId, policyHash },
-      where: { id: trainingId },
-    });
+    await db
+      .update(tables.teamsTrainings)
+      .set({ policyDocumentId: documentId, policyHash })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     if (!policy && training.policyHash) {
       await finishWhoWaited(tx, { organizationId, userId });
@@ -135,8 +143,13 @@ export const askToSign = defineTeamsChange({
   output: z.object({ trainingId: uuidSchema() }),
   reach: "company",
   run: async ({ actor, db, tx }, { documentId }) => {
-    const earlier = await db.teamsTraining.findFirst({
-      where: { cardId: null, editions: { none: {} }, policyDocumentId: documentId, state: "ready" },
+    const earlier = await db.query.teamsTrainings.findFirst({
+      where: {
+        cardId: { isNull: true },
+        editions: false,
+        policyDocumentId: documentId,
+        state: "ready",
+      },
     });
 
     if (earlier) {
@@ -146,9 +159,12 @@ export const askToSign = defineTeamsChange({
 
     const { title, ...policy } = await keepPolicy({ actor, db, tx }, documentId);
 
-    const { id: trainingId } = await db.teamsTraining.create({
-      data: { ...policy, keeperId: actor.personId, state: "ready", title },
-    });
+    const { id: trainingId } = foundRow(
+      await db
+        .insert(tables.teamsTrainings)
+        .values({ ...policy, keeperId: actor.personId, state: "ready", title })
+        .returning(),
+    );
 
     return { aboutId: trainingId, after: { title }, before: null, output: { trainingId } };
   },

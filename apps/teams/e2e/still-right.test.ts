@@ -1,5 +1,6 @@
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { prisma } from "../../../packages/db/src/index";
+import { db } from "../../../packages/db/src/index";
 import { HEAVY, openShop } from "./_test-utils/shop";
 
 test("whoever keeps a course right is asked on their Today, reads it again and says it still is", async ({
@@ -17,12 +18,12 @@ test("whoever keeps a course right is asked on their Today, reads it again and s
     worker: context,
   });
 
-  const keeper = await prisma.teamsPerson.findFirstOrThrow({ where: { name: worker } });
+  const keeper = foundRow(await db.query.teamsPeople.findFirst({ where: { name: worker } }));
 
-  await prisma.teamsTraining.update({
-    data: { askKeeperOn: new Date("2026-01-05"), keeperId: keeper.id },
-    where: { id: trainingId },
-  });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ askKeeperOn: new Date("2026-01-05"), keeperId: keeper.id })
+    .where(eq(tables.teamsTrainings.id, trainingId));
 
   const errors: string[] = [];
   page.on("pageerror", ({ message }) => errors.push(message));

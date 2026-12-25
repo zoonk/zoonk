@@ -80,9 +80,9 @@ export const readLawList = defineTeamsRead({
   run: async ({ db }) => {
     const [company, trainings, ours] = await Promise.all([
       readPlacedCompany(db),
-      db.teamsTraining.findMany({
-        select: { cardId: true, id: true },
-        where: { cardId: { not: null }, state: { not: "retired" } },
+      db.query.teamsTrainings.findMany({
+        columns: { cardId: true, id: true },
+        where: { cardId: { isNotNull: true }, state: { ne: "retired" } },
       }),
       findOurTrainings(),
     ]);

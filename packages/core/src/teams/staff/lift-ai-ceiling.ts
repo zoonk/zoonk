@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { writeZoonkHistory } from "../access/history";
@@ -28,7 +28,7 @@ export async function liftAiCeiling({
     return { status: "notFound" as const };
   }
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     if (await endAiCeiling(tx, { now: new Date(), organizationId })) {
       await writeZoonkHistory(tx, {
         entry: { after: null, before: null, what: "liftAiCeiling" },

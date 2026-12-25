@@ -1,5 +1,12 @@
 import "server-only";
-import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  jsonAt,
+  matching,
+  tables,
+  type TeamsProof,
+  type TransactionClient,
+} from "@zoonk/db";
 import { addDays, latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { deleteStoredFiles } from "../../files/delete-stored-files";
@@ -18,7 +25,7 @@ async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promis
     return [...chains];
   }
 
-  const earlier = await db.teamsProof.findMany({ where: { id: { in: ids } } });
+  const earlier = await db.query.teamsProofs.findMany({ where: { id: { in: [...ids] } } });
   const byId = new Map(earlier.map((proof) => [proof.id, proof]));
 
   const longer = chains.map((chain) => {
@@ -70,10 +77,13 @@ async function findUnusedFiles(db: SystemDb, proofs: readonly TeamsProof[]): Pro
   }
 
   const [standing, waiting] = await Promise.all([
-    db.teamsProof.findMany({ select: { fileUrl: true }, where: { fileUrl: { in: files } } }),
-    db.teamsWork.findMany({
-      select: { signature: true },
-      where: { doneOn: null, signature: { not: DbNull } },
+    db.query.teamsProofs.findMany({
+      columns: { fileUrl: true },
+      where: { fileUrl: { in: [...files] } },
+    }),
+    db.query.teamsWorks.findMany({
+      columns: { signature: true },
+      where: { doneOn: { isNull: true }, signature: { isNotNull: true } },
     }),
   ]);
 
@@ -108,21 +118,21 @@ export async function forgetProofs(
 
   const [company, { kept }] = await Promise.all([readPlacedCompany(db), findWhoIsGone(db, now)]);
 
-  const isGone = { personId: { notIn: kept.map(({ id }) => id) } };
+  const isGone = { personId: { notIn: kept.map(({ id }) => id) } } satisfies Filter<"teamsProofs">;
 
-  const old = await db.teamsProof.findMany({
+  const old = await db.query.teamsProofs.findMany({
     where: {
       OR: [
-        { keepUntil: null, ...isGone },
-        { keepUntil: passed, ...isGone },
-        { keepUntil: passed, validUntil: passed },
+        { keepUntil: { isNull: true }, ...isGone },
+        { keepUntil: { eq: passed }, ...isGone },
+        { keepUntil: { eq: passed }, validUntil: { eq: passed } },
       ],
-      correctedBy: { none: {} },
+      correctedBy: false,
     },
   });
 
-  const people = await db.teamsPerson.findMany({
-    select: { id: true, place: true },
+  const people = await db.query.teamsPeople.findMany({
+    columns: { id: true, place: true },
     where: { id: { in: old.map(({ personId }) => personId) } },
   });
 
@@ -147,24 +157,37 @@ export async function forgetProofs(
     return 0;
   }
 
-  const { count } = await db.teamsProof.deleteMany({
-    where: { id: { in: proofs.map(({ id }) => id) } },
-  });
+  const count =
+    (
+      await db
+        .delete(tables.teamsProofs)
+        .where(matching.teamsProofs({ id: { in: proofs.map(({ id }) => id) } }))
+    ).rowCount ?? 0;
 
   // What they signed, and what they sent, go with the record of it.
-  await db.teamsWork.updateMany({
-    data: { signature: DbNull },
-    where: { doneOn: { not: null }, id: { in: proofs.flatMap(({ workId }) => workId ?? []) } },
-  });
+  await db
+    .update(tables.teamsWorks)
+    .set({ signature: null })
+    .where(
+      matching.teamsWorks({
+        doneOn: { isNotNull: true },
+        id: { in: proofs.flatMap(({ workId }) => workId ?? []) },
+      }),
+    );
 
   const files = await findUnusedFiles(db, proofs);
 
   await Promise.all(
     files.map((file) =>
-      db.teamsImport.updateMany({
-        data: { rows: DbNull },
-        where: { kind: "proofs", rows: { equals: file, path: ["file"] } },
-      }),
+      db
+        .update(tables.teamsImports)
+        .set({ rows: null })
+        .where(
+          matching.teamsImports({
+            kind: "proofs",
+            RAW: (row) => jsonAt(row.rows, ["file"]).eq(file),
+          }),
+        ),
     ),
   );
 

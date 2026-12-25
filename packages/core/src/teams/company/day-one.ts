@@ -1,3 +1,4 @@
+import { asc, desc, type Filter, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { listCompanyLaws } from "../../requirements/company-laws";
@@ -24,32 +25,36 @@ export const seeDayOne = defineTeamsRead({
     .nullable(),
   reach: "people",
   run: async ({ actor, db }) => {
-    if ((await db.teamsAssignment.count()) > 0) {
+    if ((await db.$count(tables.teamsAssignments)) > 0) {
       return null;
     }
 
-    const others = { approvedAt: { not: null }, id: { not: actor.personId }, leftOn: null };
+    const others = {
+      approvedAt: { isNotNull: true },
+      id: { ne: actor.personId },
+      leftOn: { isNull: true },
+    } satisfies Filter<"teamsPeople">;
 
     const [company, opened, courses, lawCourses, situation, names, total] = await Promise.all([
       readPlacedCompany(db),
-      db.teamsHistory.findFirst({ where: { what: "openCompany" } }),
-      db.teamsTraining.findMany({
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: 1,
-        where: { cardId: null, state: { not: "retired" } },
+      db.query.teamsHistories.findFirst({ where: { what: "openCompany" } }),
+      db.query.teamsTrainings.findMany({
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        limit: 1,
+        where: { cardId: { isNull: true }, state: { ne: "retired" } },
       }),
-      db.teamsTraining.count({ where: { cardId: { not: null } } }),
-      db.teamsSituation.findFirst({
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      db.$count(tables.teamsTrainings, matching.teamsTrainings({ cardId: { isNotNull: true } })),
+      db.query.teamsSituations.findFirst({
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { state: "ready" },
       }),
-      db.teamsPerson.findMany({
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { name: true },
-        take: FACES,
+      db.query.teamsPeople.findMany({
+        columns: { name: true },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+        limit: FACES,
         where: others,
       }),
-      db.teamsPerson.count({ where: others }),
+      db.$count(tables.teamsPeople, matching.teamsPeople(others)),
     ]);
 
     const [course] = courses;

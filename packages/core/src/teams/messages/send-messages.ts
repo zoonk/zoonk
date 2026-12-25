@@ -1,5 +1,13 @@
 import "server-only";
-import { type TeamsPerson, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+  type TeamsPerson,
+  type TransactionClient,
+} from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
@@ -29,7 +37,7 @@ export type TeamsEmail = {
 }[TeamsMessageKind];
 
 export async function listDueMessages(now: Date): Promise<string[]> {
-  const due = await everyCompanyDb(prisma).teamsMessage.findMany({
+  const due = await everyCompanyDb(db).teamsMessage.findMany({
     orderBy: [{ notBefore: "asc" }, { id: "asc" }],
     select: { id: true },
     take: MOST_AT_ONCE,
@@ -52,17 +60,22 @@ async function findAddress(
     return email;
   }
 
-  const user = await tx.user.findUnique({ select: { email: true }, where: { id: userId } });
+  const user = await tx.query.users.findFirst({ columns: { email: true }, where: { id: userId } });
   return user?.email ?? null;
 }
 
-async function postpone(db: SystemDb, id: string, notBefore: Date): Promise<null> {
-  await db.teamsMessage.updateMany({ data: { notBefore }, where: { id, sentAt: null } });
+async function postpone(client: SystemDb, id: string, notBefore: Date): Promise<null> {
+  await client
+    .update(tables.teamsMessages)
+    .set({ notBefore })
+    .where(matching.teamsMessages({ id, sentAt: { isNull: true } }));
   return null;
 }
 
-async function drop(db: SystemDb, id: string): Promise<null> {
-  await db.teamsMessage.deleteMany({ where: { id, sentAt: null } });
+async function drop(client: SystemDb, id: string): Promise<null> {
+  await client
+    .delete(tables.teamsMessages)
+    .where(matching.teamsMessages({ id, sentAt: { isNull: true } }));
   return null;
 }
 
@@ -73,7 +86,7 @@ async function drop(db: SystemDb, id: string): Promise<null> {
 async function readFacts(
   tx: TransactionClient,
   {
-    db,
+    db: client,
     kind,
     message,
     now,
@@ -89,7 +102,7 @@ async function readFacts(
   const reader = MESSAGE_READERS[kind];
 
   if (reader.to === "themselves") {
-    return reader.read({ db, message, now, person });
+    return reader.read({ db: client, message, now, person });
   }
 
   const { id: personId, organizationId, userId } = person;
@@ -116,7 +129,7 @@ async function readFacts(
  * waits for their hours, or it isn't true anymore and goes.
  */
 export function takeMessage({ id, now }: { id: string; now: Date }): Promise<TeamsEmail | null> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const found = await everyCompanyDb(tx).teamsMessage.findFirst({
       include: { person: { include: CLOCK } },
       where: { id, sentAt: null },
@@ -128,39 +141,41 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
 
     const { person, ...message } = found;
     const { kind, organizationId } = message;
-    const db = systemDb(tx, organizationId);
+    const client = systemDb(tx, organizationId);
     const to = await findAddress(tx, person);
 
     if (person.leftOn || person.company.closedAt || !to || !isKind(kind)) {
-      return drop(db, id);
+      return drop(client, id);
     }
 
     const moment = getMessageMoment(person, now);
 
     if (!moment || moment > now) {
-      return postpone(db, id, moment ?? new Date(now.getTime() + MS_PER_DAY));
+      return postpone(client, id, moment ?? new Date(now.getTime() + MS_PER_DAY));
     }
 
-    const { count } = await db.teamsMessage.updateMany({
-      data: { sentAt: now },
-      where: { id, sentAt: null },
-    });
+    const count =
+      (
+        await client
+          .update(tables.teamsMessages)
+          .set({ sentAt: now })
+          .where(matching.teamsMessages({ id, sentAt: { isNull: true } }))
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return null;
     }
 
     const [facts, company, look] = await Promise.all([
-      readFacts(tx, { db, kind, message, now, person }),
-      db.teamsCompany.findFirstOrThrow(),
-      tx.organization.findUniqueOrThrow({
-        select: { logo: true, name: true },
-        where: { id: organizationId },
-      }),
+      readFacts(tx, { db: client, kind, message, now, person }),
+      client.query.teamsCompanies.findFirst().then(foundRow),
+      tx.query.organizations
+        .findFirst({ columns: { logo: true, name: true }, where: { id: organizationId } })
+        .then(foundRow),
     ]);
 
     if (!facts) {
-      await db.teamsMessage.deleteMany({ where: { id } });
+      await client.delete(tables.teamsMessages).where(eq(tables.teamsMessages.id, id));
       return null;
     }
 
@@ -183,16 +198,16 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
 }
 
 export async function returnMessage({ id, now }: { id: string; now: Date }): Promise<void> {
-  const message = await everyCompanyDb(prisma).teamsMessage.findFirst({ where: { id } });
+  const message = await everyCompanyDb(db).teamsMessage.findFirst({ where: { id } });
 
   if (!message) {
     return;
   }
 
-  const db = systemDb(prisma, message.organizationId);
+  const client = systemDb(db, message.organizationId);
 
   if (now.getTime() - message.day.getTime() > GIVE_UP_DAYS * MS_PER_DAY) {
-    await db.teamsMessage.deleteMany({ where: { id } });
+    await client.delete(tables.teamsMessages).where(eq(tables.teamsMessages.id, id));
 
     reportFailure("A company's message was refused for days, so it was dropped", {
       details: { kind: message.kind },
@@ -201,8 +216,8 @@ export async function returnMessage({ id, now }: { id: string; now: Date }): Pro
     return;
   }
 
-  await db.teamsMessage.updateMany({
-    data: { notBefore: new Date(now.getTime() + RETRY_MINUTES * MS_PER_MINUTE), sentAt: null },
-    where: { id },
-  });
+  await client
+    .update(tables.teamsMessages)
+    .set({ notBefore: new Date(now.getTime() + RETRY_MINUTES * MS_PER_MINUTE), sentAt: null })
+    .where(eq(tables.teamsMessages.id, id));
 }

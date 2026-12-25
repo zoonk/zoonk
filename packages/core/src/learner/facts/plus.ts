@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
 import { type Plus } from "../../plus/find-plus";
@@ -14,7 +14,7 @@ export async function readCovers(userId: string): Promise<Cover[]> {
 
   cacheTag(getUserSubscriptionCacheTag(userId));
 
-  return findCovers(prisma, { now: await getRequestInstant(), userId });
+  return findCovers(db, { now: await getRequestInstant(), userId });
 }
 
 /** The company whose uses count for this person, or null when their own do. */
@@ -34,7 +34,7 @@ export async function readPlus(userId: string, goalId?: string): Promise<Plus | 
     return { kind: "own" };
   }
 
-  const cover = await pickCover(prisma, {
+  const cover = await pickCover(db, {
     covers,
     subject: goalId ? { goalId } : CURRENT_GOAL,
     userId,

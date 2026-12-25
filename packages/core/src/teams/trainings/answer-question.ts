@@ -1,4 +1,4 @@
-import { type TeamsNote, type TransactionClient } from "@zoonk/db";
+import { matching, tables, type TeamsNote, type TransactionClient } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -46,8 +46,8 @@ async function saveAnswer(
 
   const key = `question:${questionId}`;
   const words = `${question} ${answer}`;
-  await db.teamsPoint.deleteMany({ where: { key, trainingId } });
-  await db.teamsPoint.create({ data: { key, textHash: sha256(words), trainingId, words } });
+  await db.delete(tables.teamsPoints).where(matching.teamsPoints({ key, trainingId }));
+  await db.insert(tables.teamsPoints).values({ key, textHash: sha256(words), trainingId, words });
 }
 
 type AskedNote = Pick<TeamsNote, "id" | "organizationId" | "trainingId">;
@@ -89,7 +89,7 @@ export const answerCourseQuestion = defineTeamsChange({
   reach: "company",
   run: async ({ actor, db, tx }, { answer, questionId, trainingId }) => {
     const { organizationId, personId } = actor;
-    const training = await db.teamsTraining.findFirst({ where: { id: trainingId } });
+    const training = await db.query.teamsTrainings.findFirst({ where: { id: trainingId } });
     const asked = readBrief(training?.brief).questions.find(({ id }) => id === questionId);
 
     if (!asked) {

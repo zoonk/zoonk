@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -26,7 +26,7 @@ function pick(steps: { content: unknown; id: string }[], option: number): Lesson
 }
 
 async function publishAnotherVersion(lessonId: string) {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const version = await startLessonVersion(tx, lessonId);
 
     const data = (["check", "explanation"] as const).map((kind, position) => ({
@@ -40,25 +40,28 @@ async function publishAnotherVersion(lessonId: string) {
       version,
     }));
 
-    return tx.step.createManyAndReturn({ data });
+    return tx.insert(tables.steps).values(data).returning();
   });
 }
 
-async function giveNextRound({ db, people, refunds }: TeamsWorld) {
-  await db.teamsWork.updateMany({
-    data: { doneOn: DAY_ONE },
-    where: { id: refunds.workOf("nina") },
-  });
+async function giveNextRound({ db: client, people, refunds }: TeamsWorld) {
+  await client
+    .update(tables.teamsWorks)
+    .set({ doneOn: DAY_ONE })
+    .where(eq(tables.teamsWorks.id, refunds.workOf("nina")));
 
-  const work = await db.teamsWork.create({
-    data: {
-      assignmentId: refunds.assignmentId,
-      kind: "training",
-      personId: people.nina.id,
-      round: 2,
-      trainingId: refunds.trainingId,
-    },
-  });
+  const work = foundRow(
+    await client
+      .insert(tables.teamsWorks)
+      .values({
+        assignmentId: refunds.assignmentId,
+        kind: "training",
+        personId: people.nina.id,
+        round: 2,
+        trainingId: refunds.trainingId,
+      })
+      .returning(),
+  );
 
   return work.id;
 }
@@ -74,17 +77,20 @@ describe("one lesson open four times at once", () => {
       playableLessonFixture({ steps: ["check", "explanation"] }),
     ]);
 
-    const { db, refunds } = world;
+    const { db: client, refunds } = world;
     const lessonId = lesson.id;
     const course = await writeCourse(world, { lessons: [lesson], trainingId: refunds.trainingId });
 
-    const alone = await db.teamsTraining.create({
-      data: { isOpen: true, state: "ready", title: "Refunds, for anybody" },
-    });
+    const alone = foundRow(
+      await client
+        .insert(tables.teamsTrainings)
+        .values({ isOpen: true, state: "ready", title: "Refunds, for anybody" })
+        .returning(),
+    );
 
-    await db.teamsEdition.create({
-      data: { courseId: course.id, language: "en", readyAt: DAY_ONE, trainingId: alone.id },
-    });
+    await client
+      .insert(tables.teamsEditions)
+      .values({ courseId: course.id, language: "en", readyAt: DAY_ONE, trainingId: alone.id });
 
     const answer = (givenId: string, option: number, version = 1, screens = steps) =>
       playAs(world, "nina", { givenId, lessonId, version }).answer({
@@ -167,11 +173,14 @@ describe("a lesson they left for over a year", () => {
       await playableLessonFixture({ steps: ["check", "explanation"] }),
     ];
 
-    const { db, refunds } = world;
+    const { db: client, refunds } = world;
     const { trainingId } = refunds;
     const givenId = refunds.workOf("nina");
     await writeCourse(world, { lessons: [done, begun], trainingId });
-    await db.teamsTraining.updateMany({ data: { mark: null }, where: { id: trainingId } });
+    await client
+      .update(tables.teamsTrainings)
+      .set({ mark: null })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     const play = (lessonId: string, version: number) =>
       playAs(world, "nina", { givenId, lessonId, version });
@@ -215,9 +224,9 @@ describe("a lesson they left for over a year", () => {
       waitsFor: [],
     });
 
-    await expect(db.teamsWork.findFirst({ where: { id: givenId } })).resolves.toMatchObject({
-      doneOn: new Date("2027-05-10"),
-    });
+    await expect(
+      client.query.teamsWorks.findFirst({ where: { id: givenId } }),
+    ).resolves.toMatchObject({ doneOn: new Date("2027-05-10") });
   });
 });
 

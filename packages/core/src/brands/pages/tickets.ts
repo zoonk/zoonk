@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { groupBrandTickets } from "@zoonk/ai/tasks/brands/group-brand-tickets";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, desc, eq, foundRow, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
@@ -27,13 +27,13 @@ const MAX_DAILY_TYPED = 10;
 type Asked = { csv: string } | { questions: string };
 
 async function pageLanguage(tx: TransactionClient, { organizationId, userId }: BrandActor) {
-  const site = await tx.brandSite.findUnique({
-    select: { languages: true },
+  const site = await tx.query.brandSites.findFirst({
+    columns: { languages: true },
     where: {
-      claimedAt: { not: null },
-      organization: { members: { some: { role: { in: ["admin", "owner"] }, userId } } },
+      claimedAt: { isNotNull: true },
+      organization: { members: { role: { in: ["admin", "owner"] }, userId } },
       organizationId,
-      removedAt: null,
+      removedAt: { isNull: true },
       state: { in: ["draft", "found", "ready"] },
     },
   });
@@ -53,7 +53,7 @@ async function reserveImport(actor: BrandActor, isTyped: boolean) {
       return { status: "notFound" as const };
     }
 
-    const isTaken = await tx.verification.findFirst({
+    const isTaken = await tx.query.verifications.findFirst({
       where: { expiresAt: { gt: new Date() }, identifier },
     });
 
@@ -66,18 +66,21 @@ async function reserveImport(actor: BrandActor, isTyped: boolean) {
       return { status: "limited" as const };
     }
 
-    const { id: importId } = await tx.verification.create({
-      data: {
-        expiresAt: new Date(Date.now() + READING_MINUTES * MS_PER_MINUTE),
-        identifier,
-        value: randomUUID(),
-      },
-    });
+    const { id: importId } = foundRow(
+      await tx
+        .insert(tables.verifications)
+        .values({
+          expiresAt: new Date(Date.now() + READING_MINUTES * MS_PER_MINUTE),
+          identifier,
+          value: randomUUID(),
+        })
+        .returning(),
+    );
 
-    const problems = await tx.brandProblem.findMany({
-      orderBy: [{ ticketCount: "desc" }, { id: "asc" }],
-      select: { id: true, identityKey: true, title: true },
-      take: MATCH_LIMIT,
+    const problems = await tx.query.brandProblems.findMany({
+      columns: { id: true, identityKey: true, title: true },
+      limit: MATCH_LIMIT,
+      orderBy: (row) => [desc(row.ticketCount), asc(row.id)],
       where: { language, organizationId },
     });
 
@@ -179,25 +182,26 @@ export async function importBrandTickets({
       return { status: "notFound" as const };
     }
 
-    await tx.verification.updateMany({
-      data: { expiresAt: new Date(Date.now() + (isTyped ? 0 : MS_PER_DAY)) },
-      where: { id: importId },
-    });
+    await tx
+      .update(tables.verifications)
+      .set({ expiresAt: new Date(Date.now() + (isTyped ? 0 : MS_PER_DAY)) })
+      .where(eq(tables.verifications.id, importId));
 
     if (!isTyped && counts.size > 0) {
-      await tx.$executeRaw`
+      await tx.execute(sql`
         UPDATE brand_problems SET ticket_count = typed_count
         WHERE organization_id = ${organizationId}::uuid AND language = ${language}
           AND ticket_count > typed_count
-      `;
+      `);
     }
 
     const selected = await Promise.all(
       [...counts].map(([identityKey, { title, count }]) => {
         const key = { identityKey, language, organizationId };
 
-        return tx.brandProblem.upsert({
-          create: {
+        return tx
+          .insert(tables.brandProblems)
+          .values({
             ...key,
             ...toProvenanceData(provenance),
             answerable: false,
@@ -205,14 +209,24 @@ export async function importBrandTickets({
             ticketCount: count,
             title,
             typedCount: isTyped ? count : 0,
-          },
-          select: { id: true, identityKey: true, title: true },
-          update: {
-            ticketCount: { increment: count },
-            ...(isTyped && { typedCount: { increment: count } }),
-          },
-          where: { organizationLanguageIdentity: key },
-        });
+          })
+          .onConflictDoUpdate({
+            set: {
+              ticketCount: sql`${tables.brandProblems.ticketCount} + ${count}`,
+              ...(isTyped && { typedCount: sql`${tables.brandProblems.typedCount} + ${count}` }),
+            },
+            target: [
+              tables.brandProblems.organizationId,
+              tables.brandProblems.language,
+              tables.brandProblems.identityKey,
+            ],
+          })
+          .returning({
+            id: tables.brandProblems.id,
+            identityKey: tables.brandProblems.identityKey,
+            title: tables.brandProblems.title,
+          })
+          .then(foundRow);
       }),
     );
 

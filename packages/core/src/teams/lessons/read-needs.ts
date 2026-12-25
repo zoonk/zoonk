@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { type WorkNeed } from "../work/work-facts";
@@ -24,6 +24,6 @@ export async function readNeeds({
     return new Map();
   }
 
-  const open = await readOpenWorks(systemDb(prisma, organizationId), { now, workIds });
+  const open = await readOpenWorks(systemDb(db, organizationId), { now, workIds });
   return new Map(open.map((one) => [one.work.id, listWorkNeeds(one)]));
 }

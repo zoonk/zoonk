@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -43,12 +43,15 @@ describe("a company's own AI", () => {
   it("reads nobody's name or email until its owner lets names out", async () => {
     const world = await makeTeamsWorld({ hasOwnThings: true });
     const { organizationId } = world;
-    const people = await prisma.teamsPerson.findMany({ where: { organizationId } });
+    const people = await db.query.teamsPeople.findMany({ where: { organizationId } });
     const theirs = people.flatMap(({ email, name }) => (email ? [email, name] : [name]));
     const said = (answers: string) => theirs.filter((words) => answers.includes(words));
 
     const closed = await askAsTheirAi(world);
-    await prisma.teamsCompany.update({ data: { aiSeesNames: true }, where: { organizationId } });
+    await db
+      .update(tables.teamsCompanies)
+      .set({ aiSeesNames: true })
+      .where(eq(tables.teamsCompanies.organizationId, organizationId));
     const open = await askAsTheirAi(world);
 
     expect(READS.length).toBeGreaterThan(10);
@@ -61,25 +64,25 @@ describe("a company's own AI", () => {
     const clientId = randomUUID();
     const see = (as: "maya" | "victor") => get(world, { as, capability: seeOwnAi });
 
-    await prisma.oauthClient.create({ data: { clientId, name: "Claude", redirectUris: [] } });
+    await db.insert(tables.oauthClients).values({ clientId, name: "Claude", redirectUris: [] });
 
-    await prisma.oauthRefreshToken.create({
-      data: {
+    await db
+      .insert(tables.oauthRefreshTokens)
+      .values({
         clientId,
         expiresAt: new Date(Date.now() + MS_PER_DAY),
         referenceId: world.organizationId,
         token: randomUUID(),
         userId: world.people.maya.userId ?? "",
-      },
-    });
+      });
 
     await expect(see("maya")).resolves.toMatchObject({ connected: "Claude" });
     await expect(see("victor")).resolves.toMatchObject({ connected: null });
 
-    await prisma.oauthRefreshToken.updateMany({
-      data: { revoked: new Date() },
-      where: { clientId },
-    });
+    await db
+      .update(tables.oauthRefreshTokens)
+      .set({ revoked: new Date() })
+      .where(eq(tables.oauthRefreshTokens.clientId, clientId));
 
     await expect(see("maya")).resolves.toMatchObject({ connected: null });
   });
