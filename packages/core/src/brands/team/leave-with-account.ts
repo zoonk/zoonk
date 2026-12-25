@@ -1,26 +1,10 @@
 import "server-only";
-import { type TransactionClient, asc, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { after } from "next/server";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { isActive } from "../_utils/brand-actor";
+import { startFollowUps } from "../../follow-ups/follow-up-starter";
 import { endLostPlan } from "../billing/handle-company-event";
+import { passOnPage } from "./keep-owned";
 import { lockTeam } from "./lock-team";
-
-/** Another owner first, then the admin who joined first. */
-async function findWhoRunsIt(
-  tx: TransactionClient,
-  { organizationId, userId }: { organizationId: string; userId: string },
-) {
-  const people = await tx.query.members.findMany({
-    columns: { id: true, role: true, userId: true },
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: { organizationId, role: { in: ["admin", "owner"] }, userId: { ne: userId } },
-    with: { user: { columns: { banned: true, isAnonymous: true } } },
-  });
-
-  const active = people.filter(({ user }) => isActive(user));
-  return active.find(({ role }) => role === "owner") ?? active[0] ?? null;
-}
 
 async function leaveBrand(
   tx: TransactionClient,
@@ -28,12 +12,7 @@ async function leaveBrand(
 ): Promise<void> {
   await lockTeam(tx, organizationId);
 
-  const leaver = await tx.query.members.findFirst({
-    columns: { role: true },
-    where: { organizationId, userId },
-  });
-
-  const next = await findWhoRunsIt(tx, { organizationId, userId });
+  const next = await passOnPage(tx, { leaverId: userId, organizationId });
 
   // They stay until the account goes, so a deletion that fails after this leaves them their page.
   if (!next) {
@@ -41,26 +20,12 @@ async function leaveBrand(
     return;
   }
 
-  // Now, so a teammate deleting theirs at the same moment never hands the page to this one.
+  // Now, so a teammate deleting theirs at the same moment never leaves the page to this one.
   await tx.delete(tables.members).where(matching.members({ organizationId, userId }));
 
-  if (leaver?.role !== "owner" || next.role === "owner") {
-    return;
+  if (next.isNew) {
+    after(() => startFollowUps(next.userId));
   }
-
-  foundRow(
-    await tx
-      .update(tables.members)
-      .set({ role: "owner" })
-      .where(eq(tables.members.id, next.id))
-      .returning({ id: tables.members.id }),
-  );
-
-  await oweFollowUps({
-    db: tx,
-    followUps: [{ input: { organizationId }, kind: "tellNewOwner" }],
-    userId: next.userId,
-  });
 }
 
 /**

@@ -1,4 +1,5 @@
 import { deleteUserDependenciesBeforeAuthDelete } from "@zoonk/auth/account-deletion";
+import { registerCompanyLeaver } from "@zoonk/auth/company-leaver";
 import { type User, db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -91,6 +92,26 @@ describe("an owner who deletes their account", () => {
 
     await expect(findBrandSubscription({ organizationId })).resolves.toMatchObject({
       cancelAtPeriodEnd: true,
+    });
+  });
+
+  it("gives the page to an admin on the hourly run when the deletion couldn't", async () => {
+    const { organizationId, owner, planId } = await paidCompany();
+    const { member } = await brandMemberFixture({ organizationId, role: "admin" });
+
+    registerCompanyLeaver(async () => {
+      throw new Error("The page couldn't be passed on");
+    });
+
+    await deleteAccount(owner);
+    await reconcileCompanyBill(organizationId);
+
+    await expect(db.query.members.findFirst({ where: { id: member.id } })).resolves.toMatchObject({
+      role: "owner",
+    });
+
+    await expect(fake.client.subscriptions.retrieve(planId)).resolves.toMatchObject({
+      cancel_at_period_end: false,
     });
   });
 

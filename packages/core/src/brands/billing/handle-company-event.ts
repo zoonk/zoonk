@@ -5,6 +5,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { keepOwned } from "../team/keep-owned";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { askBilling } from "./ask-billing";
 import { billPeriod, listPeriodsToBill } from "./bill-period";
@@ -54,7 +55,8 @@ async function billEndedPeriods({
  * Whoever lost their page has no dashboard to cancel from, so their plan ends here at once. A
  * checkout or a renewal paid after that bought nothing, so its money goes back, even when the
  * payment only succeeds once the plan is over. A page whose only owner deleted their account stays
- * up, so its plan ends with the month that's paid, as if they had canceled.
+ * up: an admin owns it from then, or its plan ends with the month that's paid, as if they had
+ * canceled.
  */
 export async function syncCompanySubscription(subscriptionId: string): Promise<void> {
   const found = await saveCompanySubscription(subscriptionId);
@@ -65,9 +67,11 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
 
   const { hasOwner, lostAt } = await readPage(found.organizationId);
 
+  const isOwned = lostAt !== null || hasOwner || (await keepOwned(found.organizationId));
+
   const isChanged = lostAt
     ? await endPlan(found.subscription)
-    : !hasOwner && (await endWithMonth(found.subscription));
+    : !isOwned && (await endWithMonth(found.subscription));
 
   const saved = isChanged ? await saveCompanySubscription(subscriptionId) : found;
 
