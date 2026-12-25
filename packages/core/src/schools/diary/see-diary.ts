@@ -40,6 +40,8 @@ async function readDiarySubjects({
 
 const seenSchema = diaryFactsSchema.extend({
   classId: z.string(),
+  /** Its attendance leaves as a table too. */
+  mayExport: z.boolean(),
   /** Every class of the school prints from here. */
   mayPrintAll: z.boolean(),
   mayTakeAttendance: z.boolean(),
@@ -103,6 +105,7 @@ export const seeDiary = defineSchoolRead({
     return {
       ...facts,
       classId,
+      mayExport: may("change", "exports"),
       mayPrintAll: may("change", "classes"),
       mayTakeAttendance: may("change", "attendance"),
       schoolId: school.id,

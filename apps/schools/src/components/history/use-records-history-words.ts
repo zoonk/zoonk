@@ -18,6 +18,8 @@ export function useRecordsHistoryWords(): Partial<Record<string, string>> {
     changeSchoolStart: t("How the school works"),
     dropLateChange: t("Threw away what came late"),
     endHold: t("Records can be deleted again"),
+    exportAttendance: t("Attendance downloaded"),
+    exportStudents: t("List of students downloaded"),
     fillImport: bringing,
     forgetChildRecords: t("A student’s records deleted"),
     holdRecords: t("Records kept from being deleted"),

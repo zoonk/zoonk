@@ -1141,6 +1141,7 @@
     "./schools/curricula/guess-sheet-columns": "./src/schools/curricula/guess-sheet-columns.ts",
     "./schools/curricula/official-curricula": "./src/schools/curricula/official-curricula.ts",
     "./schools/data/delete-closed-school": "./src/schools/data/delete-closed-school.ts",
+    "./schools/data/export-class": "./src/schools/data/export-class.ts",
     "./schools/data/forget-child": "./src/schools/data/forget-child.ts",
     "./schools/data/forget-old-records": "./src/schools/data/forget-old-records.ts",
     "./schools/data/get-data": "./src/schools/data/get-data.ts",
