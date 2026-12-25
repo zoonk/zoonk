@@ -36,8 +36,8 @@ def starts():
 
 
 def load(clip, semitones=0.0):
-    """`clip` leaves out the file type, since a clip made again can come back in another."""
-    path = next(clip.parent.glob(f"{clip.name}.*"))
+    """`clip` leaves out the file type: a clip made again can come back in another, and the newest is the one to use."""
+    path = max(clip.parent.glob(f"{clip.name}.*"), key=lambda file: file.stat().st_mtime)
     rate = round(RATE * 2 ** (-semitones / 12))
     command = ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "2", "-ar", str(rate), "-f", "f32le", "-"]
     raw = subprocess.run(command, capture_output=True, check=True).stdout

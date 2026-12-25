@@ -11,8 +11,8 @@ RATE = 48000
 
 
 def load(clip):
-    """`clip` leaves out the file type, since a clip made again can come back in another."""
-    path = next(clip.parent.glob(f"{clip.name}.*"))
+    """`clip` leaves out the file type: a clip made again can come back in another, and the newest is the one to use."""
+    path = max(clip.parent.glob(f"{clip.name}.*"), key=lambda file: file.stat().st_mtime)
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).astype(float)
 
