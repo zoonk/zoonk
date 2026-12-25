@@ -2901,6 +2901,10 @@ msgctxt "kj0qlC"
 msgid "Speaking practice calls, fewer than with Plus (exam speaking tasks come with Plus)"
 msgstr "Übungsgespräche, weniger als mit Plus (Sprechaufgaben für Prüfungen sind bei Plus dabei)"
 
+msgctxt "kt4Drn"
+msgid "{count, plural, one {Fix # mistake} other {Fix # mistakes}}"
+msgstr "{count, plural, other {# Fehler korrigieren}}"
+
 #. Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”.
 msgctxt "kycF45"
 msgid "**{arg1}** of {arg2}"
