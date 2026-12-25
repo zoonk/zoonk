@@ -13,12 +13,12 @@ import { ADDRESS, Row, TeamChildPage, toId } from "./team-frame";
 import { useBillCurrency } from "./team-local";
 import { VICTOR } from "./team-people";
 
-/** A month starts on the day the company paid. */
+/** A month starts on the day the company paid, and both of its days count. */
 const MONTHS = [
-  { calls: 0, chats: 0, days: ["2026-09-12", "2026-10-12"], lessons: 0, people: 12 },
-  { calls: 12, chats: 40, days: ["2026-10-12", "2026-11-12"], lessons: 18, people: 48 },
-  { calls: 96, chats: 310, days: ["2026-11-12", "2026-12-12"], lessons: 64, people: 148 },
-  { calls: 41, chats: 150, days: ["2026-12-12", "2027-01-12"], lessons: 42, people: 148 },
+  { calls: 0, chats: 0, days: ["2026-09-12", "2026-10-11"], lessons: 0, people: 12 },
+  { calls: 12, chats: 40, days: ["2026-10-12", "2026-11-11"], lessons: 18, people: 48 },
+  { calls: 96, chats: 310, days: ["2026-11-12", "2026-12-11"], lessons: 64, people: 148 },
+  { calls: 41, chats: 150, days: ["2026-12-12", "2027-01-11"], lessons: 42, people: 148 },
 ] as const;
 
 function toMonth(
@@ -30,13 +30,14 @@ function toMonth(
   const ai = lessons * prices.lesson + calls * prices.call + chats * prices.chat;
 
   return {
-    ai: { cents: ai, kinds: null },
+    ai: { cents: ai, kinds: null, owedCents: ai },
     currency,
-    endsAt: new Date(to),
+    firstDay: new Date(from),
+    fixedCents: 0,
     id: toId(Date.parse(from)),
+    lastDay: new Date(to),
     people: { cents: people * prices.person, count: people },
     personCents: prices.person,
-    startsAt: new Date(from),
     totalCents: people * prices.person + ai,
   };
 }
@@ -56,7 +57,7 @@ export function BillingPage() {
             <MonthTotal
               cents={month.totalCents}
               currency={month.currency}
-              startsAt={month.startsAt}
+              startsOn={month.firstDay}
             />
             <MonthLines company={ADDRESS} month={month} />
           </>
