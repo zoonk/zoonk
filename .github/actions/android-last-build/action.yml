@@ -31,7 +31,8 @@ runs:
     # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
     # a fresh checkout on another runner reuses them. The API answers with a short-lived link to the
     # artifact, and aria2 reads it over several connections at once: over one, as the download
-    # action does, the same gigabyte took anywhere from 10 seconds to over a minute.
+    # action does, the same gigabyte took anywhere from 10 seconds to over a minute. It lands in
+    # memory, which takes a third of the time the disk does.
     - name: Restore the last build
       id: restore
       if: inputs.save != 'true'
@@ -63,14 +64,17 @@ runs:
             --header "Authorization: Bearer $GH_TOKEN" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip") \
             && aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none \
-              --dir="$RUNNER_TEMP" --out="android-build-$artifact.zip" "$link"; then
-            build="$RUNNER_TEMP/android-build-$artifact.zip"
+              --dir=/dev/shm --out="android-build-$artifact.zip" "$link"; then
+            build="/dev/shm/android-build-$artifact.zip"
             break
           fi
           echo "The build run $run saved couldn't be downloaded, so this job tries the one before it."
         done
         if [[ -z "$build" ]]; then miss "No $ARTIFACT from main could be downloaded"; fi
 
+        # A build is several gigabytes, and Linux slows a process down to the disk's speed once a
+        # fifth of the memory waits to be written.
+        sudo sysctl --quiet --write vm.dirty_ratio=80
         unzip -p "$build" project.tar.zst | zstd -dc | tar -xf - -C apps/android &
         project=$!
         unzip -p "$build" home.tar.zst | zstd -dc | tar -xf - -C "$HOME"
@@ -89,15 +93,21 @@ runs:
         mkdir -p "$RUNNER_TEMP/android-build"
         rm -rf apps/android/build/reports
 
+        # Files of the same name go side by side, where `--long` finds the many copies Gradle keeps of
+        # a jar. That halves the archive.
+        pack() {
+          find "${@:2}" -printf '%f\t%s\t%p\0' | sort -z | cut -z -f3- \
+            | tar --null --no-recursion --files-from=- -cf - \
+            | zstd -T0 --long -q -o "$RUNNER_TEMP/android-build/$1.tar.zst"
+        }
+
         cd apps/android
-        tar -cf - .gradle build-logic/.gradl[e] build */build */*/build \
-          | zstd -T0 -q -o "$RUNNER_TEMP/android-build/project.tar.zst"
+        pack project .gradle build-logic/.gradl[e] build */build */*/build
 
         cd "$HOME"
+        rm -rf .gradle/caches/build-cache-* .gradle/wrapper/dists/*/*/*.zip
         # Robolectric keeps the Android jars its tests run on in the local Maven repository.
-        tar -cf - --exclude='.gradle/caches/build-cache-*' --exclude='.gradle/wrapper/dists/*/*/*.zip' \
-          .gradle/caches .gradle/wrapper .m2/repository/org/robolectri[c] \
-          | zstd -T0 -q -o "$RUNNER_TEMP/android-build/home.tar.zst"
+        pack home .gradle/caches .gradle/wrapper .m2/repository/org/robolectri[c]
 
         du -h "$RUNNER_TEMP/android-build"/*
 
