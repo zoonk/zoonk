@@ -11,7 +11,7 @@ import { OpenGraphLogo } from "./open-graph-logo";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
-import { SHARE_CARD_SIZE } from "./share-card-image";
+import { type OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
 import { type ShareCardTitle } from "./share-card-title";
 import { SHARE_CARD_TONES, type ShareCardTone } from "./share-card-tones";
@@ -55,10 +55,15 @@ type CatalogOpenGraphImageParams = {
  * right. The title is drawn whole, so a caller whose title has no bound, such as a course's, cuts it
  * first.
  */
-export function createShareCardImage({ art, ...text }: ShareCardText & { art: ReactNode }) {
+export function createShareCardImage({
+  art,
+  renderer,
+  ...text
+}: ShareCardText & { art: ReactNode; renderer?: typeof OWN_PICTURES_RENDERER }) {
   return new ImageResponse(<ShareCardLayout art={art} {...text} />, {
     ...SHARE_CARD_SIZE,
     fonts: shareCardFonts,
+    renderer,
   });
 }
 
