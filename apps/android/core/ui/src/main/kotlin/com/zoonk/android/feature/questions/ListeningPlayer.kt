@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.questions
 
+import android.os.SystemClock
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,7 +48,6 @@ import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.theme.withTabularFigures
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.TimeSource
 
 /** The questions a recording's set asks, so the learner reads them before it plays; [current] is the one on screen. */
 data class ListeningQuestions(
@@ -81,12 +82,16 @@ fun ListeningStimulus(
     var toggled by rememberSaveable(playsKey) { mutableStateOf<Boolean?>(null) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(playsKey, session) { plays.interrupted(session, playsKey, restartOnce = practice) }
+    LaunchedEffect(playsKey, session) {
+        if (plays.sounding?.key != playsKey) plays.interrupted(session, playsKey, restartOnce = practice)
+    }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         listening.task?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
 
         ListeningPlayer(
+            playsKey = playsKey,
+            sounds = plays,
             url = audio.url,
             durationMs = audio.durationMs,
             title = listening.title,
@@ -151,10 +156,13 @@ fun ListeningStimulus(
 
 /**
  * Main's `ListeningPlayer`. [plays] null is review: play and stop freely. [onPlayed] gets a way to
- * stop the sound, for a play counted nowhere else.
+ * stop the sound, for a play counted nowhere else. The sound plays on through a rotation or a fold, still the same play, and
+ * stops when the learner leaves.
  */
 @Composable
 private fun ListeningPlayer(
+    playsKey: String,
+    sounds: ListeningPlays,
     url: String,
     durationMs: Long?,
     title: String?,
@@ -166,38 +174,49 @@ private fun ListeningPlayer(
     onEnded: () -> Unit,
     onInterrupted: () -> Unit,
 ) {
-    val owner = remember { Any() }
+    val owner = "listening:$playsKey"
+    val activity = LocalActivity.current
     val playback by speech.playback.collectAsStateWithLifecycle()
     val state = playback?.takeIf { it.owner == owner }?.state ?: SpeechState.Idle
-    var startedAt by remember { mutableStateOf<TimeSource.Monotonic.ValueTimeMark?>(null) }
-    var elapsedMs by remember { mutableStateOf(0L) }
+    var startedAt by remember(playsKey) { mutableStateOf(sounds.sounding?.takeIf { it.key == playsKey }?.startedAt) }
+    var elapsedMs by remember(playsKey) { mutableStateOf(0L) }
     val review = plays == null
     val usedUp = plays != null && played >= plays
     val playing = state == SpeechState.Playing
     val loading = state == SpeechState.Loading
 
-    DisposableEffect(owner) { onDispose { speech.stop(owner) } }
+    DisposableEffect(owner) {
+        onDispose {
+            if (activity?.isChangingConfigurations != true) {
+                speech.stop(owner)
+                if (sounds.sounding?.key == playsKey) sounds.sounding = null
+            }
+        }
+    }
 
     LaunchedEffect(startedAt) {
         val start = startedAt ?: return@LaunchedEffect
         while (true) {
-            elapsedMs = start.elapsedNow().inWholeMilliseconds
+            elapsedMs = SystemClock.elapsedRealtime() - start
             delay(TICK_MS)
         }
     }
-
-    var ended by remember { mutableStateOf(false) }
 
     // A play counts once its sound starts; one that stops short of its end was cut off.
     LaunchedEffect(state) {
         when {
             state == SpeechState.Playing && startedAt == null -> {
-                startedAt = TimeSource.Monotonic.markNow()
+                val now = SystemClock.elapsedRealtime()
+                startedAt = now
+                sounds.sounding = ListeningPlays.Sounding(playsKey, now)
                 if (!review) onPlayed { speech.stop(owner) }
             }
 
             state != SpeechState.Playing && state != SpeechState.Loading && startedAt != null -> {
                 startedAt = null
+                val mine = sounds.sounding?.takeIf { it.key == playsKey }
+                val ended = mine?.reachedEnd == true
+                if (mine != null) sounds.sounding = null
                 if (ended) {
                     onEnded()
                 } else if (!review) {
@@ -209,8 +228,9 @@ private fun ListeningPlayer(
 
     fun play() {
         elapsedMs = 0
-        ended = false
-        speech.speak(owner, language = "", segments = listOf(SpokenText(text = null, recording = url))) { ended = true }
+        speech.speak(owner, language = "", segments = listOf(SpokenText(text = null, recording = url))) {
+            sounds.sounding?.takeIf { it.key == playsKey }?.reachedEnd = true
+        }
     }
 
     OutlinedCard(Modifier.fillMaxWidth()) {
