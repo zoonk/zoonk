@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
   type LessonLimit,
@@ -152,11 +153,14 @@ export function StopWords({
 
         {isReady && stop.about}
         {isReady && extra}
-        <StatusRegion className={failed ? LINE_CLASS : "sr-only"}>
-          {failed &&
-            (stop.lessonId
-              ? t("We couldn’t get this lesson ready")
-              : t("We couldn’t get this ready"))}
+        <StatusRegion className={failed ? undefined : "sr-only"}>
+          {failed && (
+            <p className={cn(LINE_CLASS, "text-center")}>
+              {stop.lessonId
+                ? t("We couldn’t get this lesson ready")
+                : t("We couldn’t get this ready")}
+            </p>
+          )}
           {written && (stop.lessonId ? t("Your lesson is ready.") : t("Ready to start."))}
         </StatusRegion>
         {children}
