@@ -3,7 +3,7 @@ import { stripeClient } from "@zoonk/auth/stripe/client";
 import { db } from "@zoonk/db";
 import type Stripe from "stripe";
 
-const INVOICES_READ = 100;
+const INVOICES_READ = 1000;
 
 /** The ones a customer still owes. Stripe keeps one our team wrote off apart from the ones it's trying. */
 const OWED = ["open", "uncollectible"] as const satisfies Stripe.Invoice.Status[];

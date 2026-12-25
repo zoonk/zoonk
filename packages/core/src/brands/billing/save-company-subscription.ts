@@ -12,8 +12,9 @@ import { fixTeamsCurrency } from "../../teams/money/_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY } from "../../teams/money/_utils/teams-plan";
 import { sitePageTags } from "../sites/get-site";
 import { readBillTerms } from "./_utils/bill-terms";
+import { openCardMonths } from "./_utils/card-months";
 import { lockBill, lockPlan } from "./_utils/lock-bill";
-import { openCardMonths, openPeriod } from "./_utils/period";
+import { openPeriod } from "./_utils/period";
 import { getStripeId } from "./_utils/stripe-id";
 import type Stripe from "stripe";
 
@@ -146,10 +147,10 @@ async function followTeamsMonths(
   const month = { now, startsAt: foundRow(periodStart), status, subscriptionId };
 
   await openCardMonths(tx, {
-    anchor: toDate(subscription.billing_cycle_anchor),
     card,
     currency: subscription.currency,
     personCents: readPersonCents(subscription),
+    subscription: subscription.id,
   });
 
   if (isUnpaid(subscription) || status === "paused") {

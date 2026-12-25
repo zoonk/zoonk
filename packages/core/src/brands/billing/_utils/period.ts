@@ -1,15 +1,8 @@
 import "server-only";
 import { type BrandPeriod, type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db";
-import { addMonths } from "@zoonk/utils/calendar-day";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { listContractMonths } from "../../../companies/money/contract-month";
 import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
-import {
-  readCardPrice,
-  readNewestRate,
-  readPersonCents,
-} from "../../../companies/money/month-money";
-import { type Card } from "../../../contracts/card";
+import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
 import { type Contract, getPersonPrice } from "../../../contracts/contract";
 import { readContracts } from "../../../contracts/read-contracts";
 import { findBrandSubscription } from "../../sites/subscription";
@@ -155,102 +148,6 @@ export async function openContractMonths(
         organizationId,
         personCents: getPersonPrice(contract),
         startsAt,
-        subscriptionId,
-        usdRate,
-      })),
-    )
-    .onConflictDoNothing();
-}
-
-/** Each month Stripe counts from its anchor, from the last one we know until the one it's in. */
-function listCardMonths(
-  { periodStart, startedAt }: Card,
-  { anchor, known }: { anchor: Date; known: Date | null },
-): { endsAt: Date; startsAt: Date }[] {
-  if (!periodStart) {
-    return [];
-  }
-
-  const starts: Date[] = [];
-
-  for (let month = 0; addMonths(anchor, month) < periodStart; month += 1) {
-    starts.push(addMonths(anchor, month));
-  }
-
-  const missed = starts.map((startsAt, index) => ({
-    endsAt: starts[index + 1] ?? periodStart,
-    startsAt,
-  }));
-
-  // A whole month, also of one Stripe cut short: a day costs its share of all the month's days.
-  const months = starts.length + (addMonths(anchor, starts.length) > periodStart ? 0 : 1);
-
-  return [
-    ...missed.filter(({ endsAt, startsAt }) =>
-      known ? startsAt >= known : endsAt > (startedAt ?? periodStart),
-    ),
-    { endsAt: addMonths(anchor, months), startsAt: periodStart },
-  ];
-}
-
-/**
- * Every month a Teams company's card had up to its last day here, whenever the news of each comes: before midnight or
- * after it, once or twice, before what comes next took its place or after.
- */
-export async function openCardMonths(
-  tx: TransactionClient,
-  {
-    anchor,
-    card,
-    currency,
-    personCents: agreed,
-  }: {
-    anchor: Date;
-    card: Card;
-    /** The card's own: a contract can have fixed another one for the company since its page was opened. */
-    currency: string;
-    personCents?: number;
-  },
-): Promise<void> {
-  const { endsAt: cardEndsAt, id: subscriptionId, referenceId: organizationId, stopsOn } = card;
-  const { timeZone } = await readBillTerms(tx, organizationId);
-
-  const newest = await tx.query.brandPeriods.findFirst({
-    columns: { endsAt: true, startsAt: true },
-    orderBy: { startsAt: "desc" },
-    where: { subscriptionId },
-  });
-
-  // It gave nobody anything before its days were over.
-  if (!newest && card.isOver) {
-    return;
-  }
-
-  const missing = listCardMonths(card, { anchor, known: newest?.endsAt ?? null })
-    .filter(({ startsAt }) => !newest || startsAt > newest.startsAt)
-    .filter(
-      ({ startsAt }) => !stopsOn || getDateInTimeZone({ date: startsAt, timeZone }) <= stopsOn,
-    )
-    // One that Stripe began before it heard that the company had closed.
-    .filter(({ startsAt }) => !cardEndsAt || startsAt < cardEndsAt);
-
-  if (missing.length === 0) {
-    return;
-  }
-
-  const [usdRate, personCents] = await Promise.all([
-    readNewestRate(tx, currency),
-    readCardPrice(tx, { agreed, subscriptionId }),
-  ]);
-
-  await tx
-    .insert(tables.brandPeriods)
-    .values(
-      missing.map((month) => ({
-        ...month,
-        currency,
-        organizationId,
-        personCents,
         subscriptionId,
         usdRate,
       })),

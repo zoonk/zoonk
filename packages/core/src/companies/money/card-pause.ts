@@ -1,6 +1,7 @@
 import { type BrandPeriod, type TransactionClient, eq, tables } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { inTurn } from "../../_utils/in-turn";
 
 /** `pauses` is written as moments, in turn: paused, resumed, paused. */
 export type Pauses = Pick<BrandPeriod, "pauses">;
@@ -39,6 +40,42 @@ async function readMonths(tx: TransactionClient, subscriptionId: string) {
   });
 
   return { months, open: open[0] ?? null };
+}
+
+/**
+ * Pauses that began and ended before anybody told us. One we heard of in time is known by the moments we heard it, so
+ * it's any that crosses this one. A month whose bill is closed stays as it was asked.
+ */
+export async function addMissedPauses(
+  tx: TransactionClient,
+  {
+    missed,
+    subscriptionId,
+  }: { missed: readonly { from: Date; to: Date }[]; subscriptionId: string },
+): Promise<void> {
+  const months = await tx.query.brandPeriods.findMany({
+    columns: { closedAt: true, id: true, pauses: true, startsAt: true },
+    orderBy: { startsAt: "desc" },
+    where: { subscriptionId },
+  });
+
+  const known = months.flatMap((month) => listPauses(month));
+
+  const found = missed
+    .filter(({ from, to }) => !known.some((one) => one.from < to && (!one.to || one.to > from)))
+    .map((pause) => ({ ...pause, month: months.find(({ startsAt }) => startsAt <= pause.from) }));
+
+  await inTurn(
+    months.filter(({ closedAt }) => !closedAt),
+    async (month) => {
+      const own = found.filter((pause) => pause.month === month);
+
+      if (own.length > 0) {
+        const pauses = [...month.pauses, ...own.flatMap(({ from, to }) => [from, to])];
+        await write(tx, { id: month.id, pauses: pauses.toSorted((a, b) => Number(a) - Number(b)) });
+      }
+    },
+  );
 }
 
 const write = (tx: TransactionClient, { id, pauses }: { id: string; pauses: Date[] }) =>
