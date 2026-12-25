@@ -1,7 +1,6 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
-import { ProvenanceFields } from "@/components/provenance";
 import { type AdminSkill } from "@/data/skills/get-skill";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
@@ -72,14 +71,6 @@ export async function SkillDetails({ skill }: { skill: AdminSkill }) {
         <DetailField label="Created">{formatDateTime(skill.createdAt, { timeZone })}</DetailField>
         <DetailField label="Updated">{formatDateTime(skill.updatedAt, { timeZone })}</DetailField>
       </DetailFields>
-    </AdminSection>
-  );
-}
-
-export function SkillWrittenBy({ skill }: { skill: AdminSkill }) {
-  return (
-    <AdminSection title="Written by">
-      <ProvenanceFields provenance={skill} />
     </AdminSection>
   );
 }

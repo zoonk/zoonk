@@ -7,6 +7,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { WrittenBySection } from "@/components/provenance";
 import { getSkill } from "@/data/skills/get-skill";
 import { toWords } from "@/lib/format";
 import { languagePairName } from "@/lib/language-filter";
@@ -16,7 +17,7 @@ import { Suspense } from "react";
 import { SkillActionsMenu } from "./skill-actions-menu";
 import { SkillGraph } from "./skill-graph";
 import { SkillLearners } from "./skill-learners";
-import { SkillCard, SkillDetails, SkillUsedIn, SkillWrittenBy } from "./skill-overview";
+import { SkillCard, SkillDetails, SkillUsedIn } from "./skill-overview";
 import { SkillUsage } from "./skill-usage";
 
 export const metadata: Metadata = { title: "Skill" };
@@ -90,7 +91,7 @@ async function SkillDetailContent({ params, searchParams }: PageProps<"/skills/[
         ) : null}
 
         {tab === "details" ? (
-          <AdminDetailColumns aside={<SkillWrittenBy skill={skill} />}>
+          <AdminDetailColumns aside={<WrittenBySection provenance={skill} title="Written by" />}>
             <SkillDetails skill={skill} />
           </AdminDetailColumns>
         ) : null}

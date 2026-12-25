@@ -7,6 +7,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { WrittenBySection } from "@/components/provenance";
 import { type AdminMediaAsset, getMedia } from "@/data/media/get-media";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
@@ -16,7 +17,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { formatMediaUsage } from "../_utils/media-format";
 import { MediaPreview } from "../media-preview";
-import { MediaDetails, MediaPrompt, MediaWrittenBy } from "./media-overview";
+import { MediaDetails, MediaPrompt } from "./media-overview";
 import { MediaUsage } from "./media-usage";
 
 /** A picture has no name of its own: it is named by the first lesson that shows it. */
@@ -87,7 +88,7 @@ async function MediaDetailContent({ params, searchParams }: PageProps<"/media/[i
         ) : null}
 
         {tab === "made" ? (
-          <AdminDetailColumns aside={<MediaWrittenBy asset={asset} />}>
+          <AdminDetailColumns aside={<WrittenBySection provenance={asset} title="Made by" />}>
             <MediaPrompt asset={asset} />
           </AdminDetailColumns>
         ) : null}

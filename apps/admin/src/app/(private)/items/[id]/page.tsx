@@ -7,6 +7,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { WrittenBySection } from "@/components/provenance";
 import { ReviewFlagNotice } from "@/components/review-flag-notice";
 import { getItem } from "@/data/items/get-item";
 import { ITEM_FORMAT_LABELS, getItemLabel } from "@/lib/item-label";
@@ -16,7 +17,7 @@ import { type Metadata } from "next";
 import { Suspense } from "react";
 import { ItemAnswers } from "./item-answers";
 import { ItemExplanations } from "./item-explanations";
-import { ItemAbout, ItemDetails, ItemQuestion, ItemWrittenBy } from "./item-overview";
+import { ItemAbout, ItemDetails, ItemQuestion } from "./item-overview";
 
 export const metadata: Metadata = { title: "Practice question" };
 
@@ -85,7 +86,7 @@ async function ItemDetailContent({ params, searchParams }: PageProps<"/items/[id
           </>
         ) : null}
 
-        {tab === "written" ? <ItemWrittenBy item={item} /> : null}
+        {tab === "written" ? <WrittenBySection provenance={item} title="Written by" /> : null}
       </AdminDetailBody>
     </>
   );

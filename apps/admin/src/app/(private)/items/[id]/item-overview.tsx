@@ -3,7 +3,6 @@ import { AdminSection } from "@/components/admin-section";
 import { ContentWords } from "@/components/content-words";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
-import { ProvenanceFields } from "@/components/provenance";
 import { type AdminItem } from "@/data/items/get-item";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -78,14 +77,6 @@ export async function ItemDetails({ item }: { item: AdminItem }) {
         </DetailField>
         <DetailField label="Updated">{formatDateTime(item.updatedAt, { timeZone })}</DetailField>
       </DetailFields>
-    </AdminSection>
-  );
-}
-
-export function ItemWrittenBy({ item }: { item: AdminItem }) {
-  return (
-    <AdminSection title="Written by">
-      <ProvenanceFields provenance={item} />
     </AdminSection>
   );
 }

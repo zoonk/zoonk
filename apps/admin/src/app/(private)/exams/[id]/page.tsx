@@ -7,6 +7,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { WrittenBySection } from "@/components/provenance";
 import { getExam } from "@/data/exams/get-exam";
 import { countryName } from "@/lib/country-name";
 import { languageName } from "@/lib/language-filter";
@@ -17,13 +18,7 @@ import { ExamActions } from "./exam-actions";
 import { ExamBlueprint } from "./exam-blueprint";
 import { ExamDaysLookup } from "./exam-days-lookup";
 import { ExamEditionHistory } from "./exam-edition-history";
-import {
-  ExamChecking,
-  ExamDetails,
-  ExamEditionDates,
-  ExamTotals,
-  ExamWrittenBy,
-} from "./exam-overview";
+import { ExamChecking, ExamDetails, ExamEditionDates, ExamTotals } from "./exam-overview";
 import { ExamSkillGraph } from "./exam-skill-graph";
 
 export const metadata: Metadata = { title: "Exam" };
@@ -97,7 +92,16 @@ async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id
         {tab === "graph" ? <ExamSkillGraph exam={exam} showAll={query.all === "1"} /> : null}
 
         {tab === "details" ? (
-          <AdminDetailColumns aside={<ExamWrittenBy exam={exam} />}>
+          <AdminDetailColumns
+            aside={
+              <>
+                <WrittenBySection provenance={exam} title="Blueprint written by" />
+                {exam.skillGraph ? (
+                  <WrittenBySection provenance={exam.skillGraph} title="Skill graph written by" />
+                ) : null}
+              </>
+            }
+          >
             <ExamDetails exam={exam} />
           </AdminDetailColumns>
         ) : null}

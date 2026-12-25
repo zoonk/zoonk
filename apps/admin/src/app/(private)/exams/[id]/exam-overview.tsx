@@ -2,7 +2,6 @@ import { AdminCheckDate } from "@/components/admin-check-date";
 import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
-import { ProvenanceFields } from "@/components/provenance";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
 import { StateMark } from "@/components/state-mark";
 import { type AdminExam } from "@/data/exams/get-exam";
@@ -161,21 +160,5 @@ export async function ExamDetails({ exam }: { exam: AdminExam }) {
         </DetailField>
       </DetailFields>
     </AdminSection>
-  );
-}
-
-export function ExamWrittenBy({ exam }: { exam: AdminExam }) {
-  return (
-    <>
-      <AdminSection title="Blueprint written by">
-        <ProvenanceFields provenance={exam} />
-      </AdminSection>
-
-      {exam.skillGraph ? (
-        <AdminSection title="Skill graph written by">
-          <ProvenanceFields provenance={exam.skillGraph} />
-        </AdminSection>
-      ) : null}
-    </>
   );
 }

@@ -2,7 +2,6 @@ import { AdminJson } from "@/components/admin-json";
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
-import { ProvenanceFields } from "@/components/provenance";
 import { type AdminMediaAsset } from "@/data/media/get-media";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
@@ -20,14 +19,6 @@ export function MediaPrompt({ asset }: { asset: AdminMediaAsset }) {
         <AdminSectionEmpty>No prompt was kept for it.</AdminSectionEmpty>
       )}
       <AdminJson label="Scene" value={asset.scene} />
-    </AdminSection>
-  );
-}
-
-export function MediaWrittenBy({ asset }: { asset: AdminMediaAsset }) {
-  return (
-    <AdminSection title="Made by">
-      <ProvenanceFields provenance={asset} />
     </AdminSection>
   );
 }
