@@ -41,41 +41,21 @@ export function estimateFileWeight({
   return testCount * FALLBACK_SECONDS_PER_TEST[suite];
 }
 
-export function partitionShard({
-  current,
-  total,
-  weights,
-}: {
-  current: number;
-  total: number;
-  weights: readonly { file: string; weight: number }[];
-}): string[] {
-  return partitionWeightedItems({
-    current,
-    items: weights.map(({ file, weight }) => ({ key: file, weight })),
-    total,
-  });
-}
-
 export async function listTestFiles({
   directory,
-  excludes,
   root,
   suite,
 }: {
   directory: string;
-  excludes: readonly string[];
   root: string;
   suite: ShardSuite;
 }): Promise<string[]> {
   const entries = await readdir(join(root, directory), { recursive: true, withFileTypes: true });
-  const excluded = new Set(excludes);
   const pattern = suite === "player" ? VITEST_FILE_PATTERN : PLAYWRIGHT_FILE_PATTERN;
 
   return entries
     .filter((entry) => entry.isFile() && pattern.test(entry.name))
     .map((entry) => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
-    .filter((file) => !excluded.has(file))
     .toSorted((left, right) => left.localeCompare(right));
 }
 
@@ -103,7 +83,6 @@ async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       dir: { type: "string" },
-      exclude: { default: [], multiple: true, type: "string" },
       format: { default: "path", type: "string" },
       root: { type: "string" },
       shard: { type: "string" },
@@ -131,15 +110,15 @@ async function main(): Promise<void> {
   const durationsPath = resolve(import.meta.dirname, "shard-durations.json");
 
   const [files, durationsJson] = await Promise.all([
-    listTestFiles({ directory: values.dir, excludes: values.exclude, root, suite }),
+    listTestFiles({ directory: values.dir, root, suite }),
     readFile(durationsPath, "utf8"),
   ]);
 
   const durations = parseSuiteDurations(durationsJson, suite);
 
-  const weights = await Promise.all(
+  const items = await Promise.all(
     files.map(async (file) => ({
-      file,
+      key: file,
       weight: estimateFileWeight({
         content: file in durations ? "" : await readFile(join(root, file), "utf8"),
         durations,
@@ -149,7 +128,7 @@ async function main(): Promise<void> {
     })),
   );
 
-  const selected = partitionShard({ current, total, weights });
+  const selected = partitionWeightedItems({ current, items, total });
 
   if (selected.length === 0) {
     return;

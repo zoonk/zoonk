@@ -1,7 +1,0 @@
-import learn from "@zoonk/learn/messages/de.po";
-import { createMessagesProvider } from "@zoonk/learner-web/i18n/messages-provider";
-import learnerWeb from "@zoonk/learner-web/messages/de.po";
-import player from "@zoonk/player/messages/de.po";
-import app from "../../../messages/de.po";
-
-export const Messages = createMessagesProvider(player, learn, learnerWeb, app);

@@ -79,7 +79,6 @@ export async function FormulaLesson() {
       <DemoLesson
         answered
         back="#"
-        finished={null}
         isHelp
         language={getFormattingLocale(locale)}
         lesson={lesson}

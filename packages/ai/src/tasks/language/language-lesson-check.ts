@@ -1,10 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getLessonCheckModels } from "../quality/lesson-check-models";
 import {
   type LessonQualityIssue,
@@ -94,13 +93,6 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const reviewers = getLessonCheckModels({ kind: "language", writerModel: params.writerModel });
   const model = params.model ?? reviewers.model;
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels: reviewers.fallbackModels,
-    model,
-    serviceTier,
-    useFallback,
-  });
-
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: params.learnerLanguage,
     targetLanguage: params.targetLanguage,
@@ -117,20 +109,18 @@ SCREENS:
 ${JSON.stringify(numbered, null, 1)}
 `;
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels: reviewers.fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "language-lesson-check",
+    useFallback,
+    userPrompt,
   });
 
   const { issues: listed, respellings } = result.output;

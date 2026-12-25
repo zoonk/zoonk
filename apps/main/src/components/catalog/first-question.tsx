@@ -1,5 +1,8 @@
 import { NoSessionNote } from "@/components/public/no-account-note";
-import { StartLink, getSecondaryStartControlClassName } from "@/components/public/public-start";
+import {
+  getSecondaryStartControlClassName,
+  getStartControlClassName,
+} from "@/components/public/public-start";
 import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
@@ -114,9 +117,9 @@ async function ContinueLesson({ href, secondary }: { href: string; secondary: bo
           {label}
         </a>
       ) : (
-        <StartLink className="w-full sm:w-auto sm:self-start" href={href}>
+        <a className={getStartControlClassName("w-full sm:w-auto sm:self-start")} href={href}>
           {label}
-        </StartLink>
+        </a>
       )}
     </>
   );

@@ -4,9 +4,9 @@ import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
-import { toRun } from "../../brands/problems/_test-utils/company-requests";
 import { endWork } from "../_test-utils/end-work";
 import { startPaying } from "../_test-utils/paying-team";
 import { makeCourse } from "../_test-utils/teams-courses";
@@ -297,7 +297,7 @@ describe("a new version of a course people take", () => {
 function mockTold(state: "missing" | "taught") {
   vi.mocked(placeDocumentPoints).mockImplementation(
     async ({ rules }) =>
-      toRun({
+      taskResult({
         points: rules.map((words) =>
           state === "taught" ? { lesson: 0, state, words } : { lesson: null, state, why: null },
         ),
@@ -384,7 +384,7 @@ describe("a course in one more language", () => {
 
     vi.mocked(translateCourseOutline).mockImplementation(
       async ({ lessons, title }) =>
-        toRun({
+        taskResult({
           description: `pt ${title}`,
           lessons: lessons.map((lesson) => ({
             canDo: `pt ${lesson.canDo}`,

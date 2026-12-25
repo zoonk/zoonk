@@ -63,7 +63,6 @@ export type DrawingRows = {
   find: () => Promise<DrawingRow | null>;
   /** Updates the map only where the filter still holds, so a run that lost the map writes nothing. */
   update: (args: { data: DrawingData; where: DrawingWhere }) => Promise<number>;
-  /** Names the map in errors and logs. */
   label: string;
 };
 

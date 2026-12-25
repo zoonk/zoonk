@@ -8,8 +8,6 @@ import {
 } from "./alphabet-lesson";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./alphabet-lesson.prompt.md", () => ({
   default: "Write the {{TARGET_LANGUAGE}} lesson in {{LEARNER_LANGUAGE}}.\n",
 }));

@@ -115,14 +115,6 @@ type Json = Record<string, unknown>;
 
 const GRAPH_SKILL_LISTS = ["skills", "optionSkills", "extraSkills"] as const;
 
-const SETTING_NAME_LISTS = [
-  "examSubjects",
-  "focusAreas",
-  "pastBasicsAreas",
-  "reducedAreas",
-  "skippedAreas",
-] as const;
-
 export function renameText(value: unknown, names: Names): unknown {
   return typeof value === "string" ? (names.get(value) ?? value) : value;
 }
@@ -203,80 +195,6 @@ export function renameGraphNames(
         record: graph,
       })
     : graph;
-}
-
-function renameChoice(choice: Json, names: Names): Json {
-  const grouped = renameKeys({
-    change: (value) => renameText(value, names),
-    keys: ["group"],
-    record: choice,
-  });
-
-  return renameKeys({
-    change: (value) => renameList(value, names),
-    keys: ["subjects"],
-    record: grouped,
-  });
-}
-
-/** A plan's settings with its picks and its focused, skipped and reduced areas renamed. */
-export function renameSettingNames(settings: unknown, names: Names): unknown {
-  if (!isJsonObject(settings)) {
-    return settings;
-  }
-
-  const listed = renameKeys({
-    change: (value) => renameList(value, names),
-    keys: SETTING_NAME_LISTS,
-    record: settings,
-  });
-
-  const picked = renameKeys({
-    change: (choices) => renameEach(choices, (choice) => renameChoice(choice, names)),
-    keys: ["examChoices"],
-    record: listed,
-  });
-
-  const focused = renameKeys({
-    change: (parts) =>
-      renameEach(parts, (part) =>
-        renameKeys({ change: (value) => renameText(value, names), keys: ["area"], record: part }),
-      ),
-    keys: ["focusParts"],
-    record: picked,
-  });
-
-  return renameKeys({
-    change: (schedule) => renameEach(schedule, (entry) => renameScheduledWriting(entry, names)),
-    keys: ["writingSchedule"],
-    record: focused,
-  });
-}
-
-/** A title can join several names, as a written test that takes two parts. */
-function renameJoined(value: unknown, names: Names): unknown {
-  return typeof value === "string"
-    ? value
-        .split(" / ")
-        .map((part) => names.get(part) ?? part)
-        .join(" / ")
-    : value;
-}
-
-function renameTitle(record: Json, names: Names): Json {
-  return renameKeys({ change: (title) => renameJoined(title, names), keys: ["title"], record });
-}
-
-function renameScheduledWriting(entry: Json, names: Names): Json {
-  return renameKeys({
-    change: (tasks) => renameEach(tasks, (task) => renameTitle(task, names)),
-    keys: ["tasks"],
-    record: renameKeys({
-      change: (test) => renameRecord(test, (written) => renameTitle(written, names)),
-      keys: ["test"],
-      record: entry,
-    }),
-  });
 }
 
 function renameCriteria(record: Json, key: string, names: Names): Json {

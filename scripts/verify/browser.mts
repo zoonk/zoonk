@@ -22,7 +22,6 @@ import {
 } from "../../packages/testing/src/accessibility/target-size.ts";
 import { type LoadMeasurement } from "./checks.mts";
 import { neutralTextOnly } from "./contrast.mts";
-import { isBlockedFrameProbe } from "./frame-console.mts";
 import { watchMainButton } from "./main-button.mts";
 import { watchNetwork } from "./network-quiet.mts";
 import { installPageHelpers } from "./page-helpers.mts";
@@ -94,11 +93,12 @@ function recordTraffic(page: Page, actions: Map<string, string>) {
   page.on("console", (message) => {
     const type = message.type();
 
-    const blockedProbe = isBlockedFrameProbe({
-      argumentsCount: message.args().length,
-      text: message.text(),
-      url: message.location().url,
-    });
+    // Script-disabled srcdoc rejects init probes before they can identify the frame.
+    const blockedProbe =
+      message.args().length === 0 &&
+      message.location().url === "about:srcdoc" &&
+      message.text() ===
+        "Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set.";
 
     if ((type === "error" || type === "warning") && !blockedProbe) {
       traffic.console.push({ text: message.text().slice(0, CONSOLE_TEXT_LENGTH), type });

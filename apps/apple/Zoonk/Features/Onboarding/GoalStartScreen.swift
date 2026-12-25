@@ -336,9 +336,7 @@ private struct GoalStartFlow: View {
       // has them under its page.
       .onChange(of: shownDraft.map(questionsBehind), initial: true) { _, behind in
         guard let behind, !behind.isEmpty, path == [.draft] else { return }
-        var instantly = Transaction()
-        instantly.disablesAnimations = true
-        withTransaction(instantly) { path = behind + [.draft] }
+        withTransaction(\.disablesAnimations, true) { path = behind + [.draft] }
       }
       .onDisappear {
         composer.leave()
@@ -477,9 +475,7 @@ private struct GoalStartFlow: View {
       if next.count > path.count, next.starts(with: path.dropLast()) {
         path = next
       } else {
-        var instantly = Transaction()
-        instantly.disablesAnimations = true
-        withTransaction(instantly) { path = next }
+        withTransaction(\.disablesAnimations, true) { path = next }
       }
     }
   }
@@ -538,9 +534,7 @@ private struct GoalStartFlow: View {
     guard let shown = shownDraft else { return }
     let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
     edit(goal)
-    var instantly = Transaction()
-    instantly.disablesAnimations = true
-    withTransaction(instantly) { path = [.draft] }
+    withTransaction(\.disablesAnimations, true) { path = [.draft] }
     send(goal.words, intent: goal.intent)
   }
 
@@ -676,7 +670,7 @@ struct DraftView: View {
     case .understanding:
       UnderstandingWaitView(
         goal: draft.prompt, generationID: draft.generationId, onboardingID: draft.id,
-        readResult: reload)
+        readResult: { await card.reread { $0.status != .understanding } })
     case .failed:
       failed(draft)
     case .understood:
@@ -720,25 +714,6 @@ struct DraftView: View {
     } catch {
       retryError = GoalError.starting(error)
     }
-  }
-
-  /// A run that ended before the draft was saved reads it again a moment later.
-  private func reload() async -> Bool {
-    for attempt in 0..<5 {
-      await card.refresh()
-
-      if let status = card.value?.status, status != .understanding {
-        return true
-      }
-
-      do {
-        try await Task.sleep(for: .seconds(attempt + 1))
-      } catch {
-        return true
-      }
-    }
-
-    return false
   }
 }
 

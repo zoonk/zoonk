@@ -13,7 +13,6 @@ struct PlacementTestEnd: Equatable {
   /// The finish its Undo gives back; nil when giving it back wouldn't restore what the screen
   /// counts.
   var changeId: String?
-  var heldUntilTomorrow = false
   /// The number of the stage the course goes on from.
   var stage: Int?
   /// The course as the result draws it; nil when the result came before the plan.
@@ -154,8 +153,8 @@ extension PlacementTestEnd {
   init(read result: PlacementTestResult) {
     self.init(
       lessonsSkipped: result.lessonsSkipped, changeId: result.changeId,
-      heldUntilTomorrow: result.heldUntilTomorrow == true, stage: result.stage,
-      course: result.course, nextLesson: result.nextLesson, attemptId: result.attemptId)
+      stage: result.stage, course: result.course, nextLesson: result.nextLesson,
+      attemptId: result.attemptId)
   }
 
   /// A finish: Undo only when it restores every lesson the screen counts.
@@ -166,7 +165,6 @@ extension PlacementTestEnd {
     self.init(
       lessonsSkipped: lessonsSkipped,
       changeId: finished.lessonsSkipped == lessonsSkipped ? finished.changeId : nil,
-      heldUntilTomorrow: result?.heldUntilTomorrow ?? finished.heldUntilTomorrow,
       stage: result?.stage, course: result?.course, nextLesson: result?.nextLesson,
       attemptId: attemptId)
   }

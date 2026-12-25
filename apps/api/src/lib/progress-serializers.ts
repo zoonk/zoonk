@@ -14,18 +14,7 @@ import {
   patternPercent,
 } from "@zoonk/core/progress/score-performance";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-
-const WEEKDAY_KEYS = [
-  "sunday",
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-] as const;
-
-const DAYPART_KEYS = ["night", "morning", "afternoon", "evening"] as const;
+import { DAYPART_KEYS, WEEKDAY_KEYS } from "./openapi/schemas/current-user-progress";
 
 function serializeWeekday(dayOfWeek: number) {
   return WEEKDAY_KEYS.at(dayOfWeek) ?? WEEKDAY_KEYS[0];

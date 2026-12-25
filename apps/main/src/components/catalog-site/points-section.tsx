@@ -26,13 +26,11 @@ export function PointsSection({
           <Headline className="st-idea-title" id={id}>
             {title}
           </Headline>
-          {points.length > 0 && (
-            <ul className="st-points">
-              {points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          )}
+          <ul className="st-points">
+            {points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
         </div>
         {scene}
       </div>

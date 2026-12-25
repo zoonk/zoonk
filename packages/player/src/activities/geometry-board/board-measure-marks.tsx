@@ -3,13 +3,17 @@
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DRAWING_LABEL_HALO } from "../_utils/drawing-label";
-import { type BoardMeasure, interiorAngles, sideSquares } from "./board-geometry";
+import {
+  type BoardMeasure,
+  type Vector,
+  around,
+  interiorAngles,
+  sideSquares,
+} from "./board-geometry";
 import { cornerWedge } from "./board-marks";
 import { type BoardReading } from "./board-measure";
 import { type BoardScale } from "./board-scale";
 import { BOARD_TONES, cornerTone, squareTone } from "./board-tones";
-
-type Vector = { x: number; y: number };
 
 const WEDGE_RADIUS = 26;
 const MIN_WEDGE_RADIUS = 12;
@@ -34,10 +38,6 @@ export function awayFromMiddle(point: Vector, middle: Vector, distance: number):
     x: point.x + ((point.x - middle.x) / length) * distance,
     y: point.y + ((point.y - middle.y) / length) * distance,
   };
-}
-
-function around<T>(items: readonly T[], index: number): T | undefined {
-  return items[(index + items.length) % items.length];
 }
 
 function BoardLabel({
@@ -76,10 +76,6 @@ function AngleWedges({
 
   return pixels.map((corner, index) => {
     const [previous, next] = [around(pixels, index - 1), around(pixels, index + 1)];
-
-    if (!previous || !next) {
-      return null;
-    }
 
     const shortest = Math.min(
       Math.hypot(previous.x - corner.x, previous.y - corner.y),
@@ -147,7 +143,7 @@ function SideLengths({
   const middle = centroid(pixels);
 
   return pixels.map((pixel, index) => {
-    const next = around(pixels, index + 1) ?? pixel;
+    const next = around(pixels, index + 1);
     const midpoint = { x: (pixel.x + next.x) / 2, y: (pixel.y + next.y) / 2 };
 
     return (

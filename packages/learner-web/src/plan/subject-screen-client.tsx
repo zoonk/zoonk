@@ -66,11 +66,7 @@ export function SubjectScreenClient() {
   );
 }
 
-/**
- * "Ask" opens the buddy's conversation; only what the learner sends there is answered. The page
- * places it twice (the bar on a phone, a row in the side column from wide screens), so both open
- * the one conversation.
- */
+/** "Ask" opens the buddy's conversation; only what the learner sends there is answered. */
 function ChosenSubject({
   goalId,
   hasMindMaps,
@@ -110,7 +106,7 @@ function ChosenSubject({
             setWrittenCadence: (cadence) => change([{ cadence, kind: "setWrittenCadence" }]),
             write: () => writeNow({ goalId }),
           }}
-          ask={<AskTutorEntry size="task" />}
+          ask={<AskTutorEntry />}
           hrefs={{
             answer: (attemptId) => `/essay/answers/${attemptId}`,
             back: "/plan",

@@ -9,11 +9,21 @@ import { completeLanguageConversation } from "@zoonk/core/language/conversations
 import { prepareSpeakingMock } from "@zoonk/core/language/conversations/prepare-language-calls";
 import { getSession } from "@zoonk/core/users/get-session";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import {
+  RENTING_SCENARIO,
+  languageConversationFixture,
+  languageGoalFixture,
+} from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import {
+  CALL_FEEDBACK,
+  CALL_REVIEW,
+} from "../../../../../packages/core/src/language/conversations/_test-utils/call-feedback";
 import { conversationReviewWorkflow } from "./conversation-review-workflow";
 
 vi.mock("@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session", () => ({
@@ -35,38 +45,6 @@ vi.mock("@zoonk/ai/tasks/memory/memory-gate", () => ({ gateMemoryFact: vi.fn() }
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 vi.mock("@zoonk/ai/tasks/language/speaking-score", () => ({ scoreSpeaking: vi.fn() }));
 
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
-
-const FEEDBACK = {
-  communication: "Você perguntou se o apartamento estava livre.",
-  corrections: [
-    {
-      occurrences: [{ better: "Is it available?", said: "It is available?" }],
-      why: "Em perguntas, o verbo vem antes do sujeito.",
-    },
-  ],
-  pronunciation: [],
-  strength: null,
-};
-
-/** The review names each quote's line; what a call keeps doesn't. */
-const REVIEW = {
-  ...FEEDBACK,
-  corrections: FEEDBACK.corrections.map((correction) => ({
-    ...correction,
-    occurrences: correction.occurrences.map((occurrence) => ({ ...occurrence, line: 2 })),
-  })),
-};
-
 const TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
   { speaker: "learner" as const, text: "It is available?" },
@@ -81,16 +59,6 @@ const MOVING_FACT = {
   statement: "Está se mudando para Toronto",
 };
 
-function modelAnswer<T>(data: T) {
-  return {
-    data,
-    provenance: PROVENANCE,
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  };
-}
-
 /** Calls settled by earlier tests may still be read while this one runs. */
 function extractionsFor(userId: string) {
   return vi
@@ -102,22 +70,7 @@ async function liveCall() {
   const user = await userFixture();
   const startedAt = new Date();
 
-  const conversation = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        kind: "practice",
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        startedAt,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })
-      .returning(),
-  );
+  const conversation = await languageConversationFixture({ startedAt, userId: user.id });
 
   const connection = foundRow(
     await db
@@ -143,11 +96,11 @@ describe(conversationReviewWorkflow, () => {
   beforeEach(() => {
     vi.mocked(writeConversationFeedback)
       .mockReset()
-      .mockResolvedValue(modelAnswer({ ...REVIEW, understood: 1 }));
+      .mockResolvedValue(taskResult({ ...CALL_REVIEW, understood: 1 }));
 
     vi.mocked(extractMemoryFacts)
       .mockReset()
-      .mockResolvedValue(modelAnswer({ facts: [] }));
+      .mockResolvedValue(taskResult({ facts: [] }));
 
     vi.mocked(gateMemoryFact)
       .mockReset()
@@ -176,7 +129,7 @@ describe(conversationReviewWorkflow, () => {
     ]);
 
     expect(conversation).toMatchObject({
-      feedback: FEEDBACK,
+      feedback: CALL_FEEDBACK,
       reviewRunId: run.runId,
       status: "completed",
     });
@@ -234,7 +187,7 @@ describe(conversationReviewWorkflow, () => {
 
   it("remembers what the learner said about their life once the call settles, and only then", async () => {
     const call = await liveCall();
-    vi.mocked(extractMemoryFacts).mockResolvedValue(modelAnswer({ facts: [MOVING_FACT] }));
+    vi.mocked(extractMemoryFacts).mockResolvedValue(taskResult({ facts: [MOVING_FACT] }));
 
     const completion = {
       ...call,
@@ -288,13 +241,11 @@ describe(conversationReviewWorkflow, () => {
         .update(tables.goals)
         .set({ details: { level: "A2", reason: "Preciso do TOEFL", targetLevel: "B1+" } })
         .where(eq(tables.goals.id, goal.id)),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(
-      modelAnswer({
+      taskResult({
         ...RENTING_SCENARIO,
         objectives: [
           {

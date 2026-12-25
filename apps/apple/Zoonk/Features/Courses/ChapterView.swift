@@ -11,7 +11,7 @@ struct ChapterView: View {
 
     Group {
       switch catalog.chapter(chapter.key).state {
-      case .idle, .loading:
+      case .idle, .loading, .empty:
         PageLoading()
           .accessibilityLabel(
             Text(
@@ -22,9 +22,6 @@ struct ChapterView: View {
           .onAppear {
             UsageAnalytics.track(.publicPageViewed(contentID: chapter.id, page: .chapter))
           }
-      case .empty:
-        ChapterLandingList(
-          chapter: chapter, course: course.value, detail: ChapterDetail(chapter: nil, lessons: []))
       case .failed(let failure):
         CatalogFailureRecoveryView(context: .chapter, failure: failure) {
           await catalog.chapter(chapter.key).refresh()
@@ -267,8 +264,8 @@ private struct ChapterLessonsSection: View {
         RowLink(
           value: CourseDestination.lesson(
             LessonReference(
-              chapter: chapter, chapterNumber: number, id: lesson.id, lessonCount: lessons.count,
-              number: offset + 1, title: lesson.displayTitle()))
+              chapter: chapter, chapterNumber: number, id: lesson.id,
+              title: lesson.displayTitle()))
         ) {
           ListRow(Text(lesson.displayTitle())) {
             Text(offset + 1, format: .number)

@@ -1,5 +1,4 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import {
   type MemoryCallInput,
   type MemoryExtractionInput,
@@ -53,28 +52,6 @@ function hasInput(read: ExtractionInput["read"]): boolean {
     default:
       return read satisfies never;
   }
-}
-
-async function proposeFacts({
-  analytics,
-  extraction,
-  today,
-}: {
-  analytics: AiGenerationContext;
-  extraction: ExtractionInput;
-  today: string;
-}) {
-  const { language, read } = extraction;
-
-  const { data, provenance } = await extractMemoryFacts({
-    ...read,
-    analytics,
-    language,
-    today,
-    wait: read.source === "chat" ? "soon" : "later",
-  });
-
-  return { facts: data.facts, provenance };
 }
 
 async function loadExtractionInput({
@@ -153,14 +130,16 @@ export async function proposeMemoryUpdate(
 
   const today = getDateInTimeZone({ date: new Date(), timeZone: zone });
 
-  const { facts, provenance } = await proposeFacts({
+  const { data, provenance } = await extractMemoryFacts({
+    ...extraction.read,
     analytics: { contentScope: "personal", distinctId: userId, goalId: goalId ?? undefined },
-    extraction,
+    language: extraction.language,
     today: toIsoDay(today),
+    wait: extraction.read.source === "chat" ? "soon" : "later",
   });
 
   return {
-    candidates: toMemoryCandidates({ facts, today }),
+    candidates: toMemoryCandidates({ facts: data.facts, today }),
     context: {
       goalId: goalId ?? undefined,
       language: extraction.language,

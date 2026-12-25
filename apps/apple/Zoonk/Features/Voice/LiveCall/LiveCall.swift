@@ -77,7 +77,6 @@ final class LiveCall {
 
   /// A call takes two to seven seconds to connect, and one that falls back to another model longer.
   static let connectTimeout = Duration.seconds(30)
-  /// How often the microphone is read and the ending rules run.
   static let tick = Duration.milliseconds(200)
   /// A voice dips between words; below the speech level this long and the learner stopped.
   private static let micHangover: TimeInterval = 1
@@ -110,7 +109,6 @@ final class LiveCall {
   /// This connection's talk time, after which the character says goodbye.
   @ObservationIgnored private var talkSeconds: Int
   @ObservationIgnored private var attempt = 0
-  /// The server was told the call ended, once.
   @ObservationIgnored private var toldServer = false
   @ObservationIgnored private var script: LiveCallScript?
   @ObservationIgnored private var hardStopAt: Date?
@@ -298,7 +296,6 @@ final class LiveCall {
     }
   }
 
-  /// The learner chose to do the call by typing.
   func startTyping() async {
     micBlocked = true
     await start()
@@ -307,7 +304,8 @@ final class LiveCall {
   /// Returns whether the caller should show the intro again.
   func endFromControl() -> Bool {
     if phase == .connecting, !continuing {
-      cancel()
+      track(.learnerEnded)
+      leave()
       return true
     }
 
@@ -320,16 +318,6 @@ final class LiveCall {
   func hangUp() {
     attempt += 1
     end(.learnerEnded)
-  }
-
-  /// The learner cancelled while calling: the reservation goes, and nothing is saved.
-  func cancel() {
-    guard phase == .connecting else {
-      return
-    }
-
-    track(.learnerEnded)
-    leave()
   }
 
   /// A call still going shows as dropped.
@@ -368,7 +356,6 @@ final class LiveCall {
     transport?.reply(script.typedReplyCue(trimmed))
   }
 
-  /// A key typed in the reply field: the learner is answering.
   func typing() {
     advance(.typing)
   }

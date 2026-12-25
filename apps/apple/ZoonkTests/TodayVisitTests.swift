@@ -15,13 +15,13 @@ final class TodayVisitTests: XCTestCase {
     let visit = try await todayVisit(day, goal: .exam, holding: "createPlanExamChoice")
     try await visit.activate(String(localized: "Choose", table: "Plan"))
     try await visit.activate("Spanish")
-    try await visit.server.waitForHeldRequest()
+    try await visit.server.held.waitUntilHeld()
     let sheet = try XCTUnwrap(visit.window.rootViewController?.presentedViewController)
 
     visit.window.frame.size.width = 1200
     try await waitForLayout(in: visit.window)
     try await visit.server.release()
-    let failure = String(localized: "That didn’t save. Try again.", table: "Today")
+    let failure = String(localized: .didntSave)
     try await waitForTestCondition("The lost answer needs a visible retry") {
       spoken(in: visit.window).contains(failure)
     }
@@ -71,7 +71,7 @@ final class TodayVisitTests: XCTestCase {
     let visit = try await todayVisit(day, goal: .learn, holding: operation)
     let label = String(localized: "Try again", table: "Plan")
     try await visit.activate(label)
-    try await visit.server.waitForHeldRequest()
+    try await visit.server.held.waitUntilHeld()
     try await visit.leaveAndComeBack()
     try await visit.activate(label)
     try await visit.server.release()
@@ -99,7 +99,7 @@ final class TodayVisitTests: XCTestCase {
     }
     let retry = String(localized: "Try again", table: "Plan")
     try await visit.activate(retry)
-    try await visit.server.waitForHeldRequest()
+    try await visit.server.held.waitUntilHeld()
     try await visit.server.release()
     await store.today.refresh()
     let busy = String(localized: "In progress", table: "DesignSystem")
@@ -124,7 +124,7 @@ final class TodayVisitTests: XCTestCase {
     let paused = try await PausedToday(in: self, plans: plans)
 
     try await activate(Self.resume, in: paused.window)
-    try await plans.waitForHeldCall()
+    try await plans.heldCall.waitUntilHeld()
     try await paused.leave()
     await plans.releaseHeldCall()
     try await paused.comeBack()
@@ -179,7 +179,8 @@ private struct PausedToday {
   init(in test: XCTestCase, plans: PlanAPIStub) async throws {
     let dependencies = AppDependencies.hosted()
     let cache = AppCache(session: dependencies.sessionStore)
-    let learner = LearnerSummaryStore(api: PausedGoalSummary(), cache: cache)
+    let learner = LearnerSummaryStore(
+      api: OneGoalSummary(kind: .exam, status: .paused), cache: cache)
     await learner.summary.load()
     let tabs = PausedTabs()
 
@@ -236,45 +237,4 @@ private struct PausedTodayHost: View {
         .tag(1)
     }
   }
-}
-
-/// One paused goal, the active one.
-private struct PausedGoalSummary: LearnerSummaryAPIClient {
-  func getSummary(token: String) async throws -> LearnerSummary {
-    LearnerSummary(
-      activeGoalID: PageServer.goalID,
-      analytics: LearnerAnalytics(
-        disabled: false, goalKind: nil, plan: "free", planStage: nil, usageDataSharing: nil,
-        username: nil),
-      buddy: BuddyLook(), buddyName: nil,
-      goals: [
-        LearnerGoal(
-          id: PageServer.goalID, kind: .exam, language: "en", status: .paused,
-          targetDate: "2027-11-14", displayName: "ENEM", title: "ENEM")
-      ],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
-      level: nil, nextChangeAt: .distantFuture,
-      places: LearnerPlaces(
-        certificates: false, exam: true, lessons: false, mindMaps: false,
-        mistakes: false, speaking: false),
-      readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo")
-  }
-
-  func switchGoal(token: String, goalID: String) async throws {}
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
-  }
-
-  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
-    true
-  }
-  func setContentCountry(token: String, goalID: String, country: String?) async throws
-    -> ContentCountryChange
-  {
-    .notOffered
-  }
-  func retryRebuild(token: String, goalID: String) async throws {}
-  func setAudience(token: String, goalID: String, audience: String) async throws {}
 }

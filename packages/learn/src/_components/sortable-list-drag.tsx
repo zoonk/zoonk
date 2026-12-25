@@ -72,18 +72,15 @@ function useSortableAnnouncements(items: readonly SortableItem[]): {
 
 function DraggableRow({
   children,
-  disabled,
   id,
   row: Row,
 }: React.ComponentProps<typeof SortableRow> & { row: typeof SortableRow }) {
   const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({
-    disabled,
     id,
   });
 
   return (
     <Row
-      disabled={disabled}
       drag={{
         attributes,
         isDragging,
@@ -99,7 +96,7 @@ function DraggableRow({
 }
 
 export function DraggableList({ onReorder, ...props }: SortableListProps) {
-  const { disabled, items } = props;
+  const { items } = props;
   const dndId = useId();
   const { announcements, instructions } = useSortableAnnouncements(items);
 
@@ -112,10 +109,6 @@ export function DraggableList({ onReorder, ...props }: SortableListProps) {
   );
 
   function handleDragEnd({ active, over }: DragEndEvent) {
-    if (disabled) {
-      return;
-    }
-
     const ids = items.map((item) => item.id);
     const [from, to] = [ids.indexOf(String(active.id)), ids.indexOf(String(over?.id))];
 

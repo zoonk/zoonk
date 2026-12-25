@@ -7,7 +7,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts, getUsageResets } from "../entitlements/_utils/usage-periods";
@@ -560,10 +560,6 @@ describe("a guest making all chapter maps", () => {
     await useIsolatedBudgetDay();
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("takes each map from the day all guests share", async () => {
     const { chapters, goal, guest } = await guestCourseGoal();
 
@@ -591,13 +587,7 @@ describe("a guest making all chapter maps", () => {
   });
 
   it("starts nothing once the day all guests share is spent", async () => {
-    await db
-      .insert(tables.guestSpendDays)
-      .values({
-        day: getUsagePeriodStarts(new Date()).day,
-        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-      });
-
+    await spendGuestDay();
     const { goal, guest } = await guestCourseGoal();
 
     await expect(requestGoalMindMaps({ goalId: goal.id })).resolves.toMatchObject({

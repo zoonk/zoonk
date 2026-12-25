@@ -13,6 +13,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../../packages/auth/src/guests/link-guest-account";
@@ -20,7 +21,6 @@ import {
   getBillPeriod,
   payingCompany,
 } from "../../../../../../packages/core/src/_test-utils/company-learner";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { followUpsWorkflow } from "../../follow-ups/follow-ups-workflow";
 import { goalContentWorkflow } from "../../goals/goal-content-workflow";
 import { startBrandRequestRun } from "./start-brand-request-run";

@@ -5,10 +5,10 @@ import { readDocumentPoints } from "@zoonk/ai/tasks/teams/read-document-points";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { endContracts } from "../../_test-utils/contract-fixture";
-import { toRun } from "../../brands/problems/_test-utils/company-requests";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { loadLessonLawsInput } from "../../library/lessons/lesson-laws";
 import { endWork } from "../_test-utils/end-work";
@@ -50,7 +50,7 @@ const run = { workflowRunId: "test" };
 function mockReading(): void {
   vi.mocked(readDocumentPoints).mockImplementation(
     async ({ pages }) =>
-      toRun({
+      taskResult({
         points: pages.flatMap(({ text }, page) =>
           RULES.filter((rule) => text.includes(rule)).map((words) => ({
             isAboutNeed: words !== RULES[19],
@@ -63,7 +63,7 @@ function mockReading(): void {
 
   vi.mocked(placeDocumentPoints).mockImplementation(
     async ({ lessons, rules }) =>
-      toRun({
+      taskResult({
         points: rules.map((words) => {
           const lesson = lessons.findIndex(({ text }) => text.includes(words));
 
@@ -75,7 +75,7 @@ function mockReading(): void {
   );
 
   vi.mocked(askAboutCourse).mockResolvedValue(
-    toRun({
+    taskResult({
       questions: [{ choices: ["We do", "The customer"], question: "Who pays?" }],
     }) as unknown as Awaited<ReturnType<typeof askAboutCourse>>,
   );

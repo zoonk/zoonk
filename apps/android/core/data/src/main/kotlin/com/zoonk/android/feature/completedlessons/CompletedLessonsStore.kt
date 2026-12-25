@@ -9,10 +9,10 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
 import com.zoonk.api.models.CompletedLessonList
-import kotlinx.coroutines.flow.first
 import java.util.UUID
 
 /** All the learner's completed lessons, narrowed to a goal or one of its groups when selected. */
@@ -85,36 +85,30 @@ class CompletedLessonsStore(
     }
 
     /**
-     * Appends the next page; a list read again or changed meanwhile is asked for its next page again, from where it
-     * ends now. A lesson already shown is left out: a replay moves it to the top and shifts the pages after it.
-     * False when it didn't load, so the page offers to try again.
+     * Appends the next page, as [appendNext] does. A lesson already shown is left out: a replay moves it to the top and
+     * shifts the pages after it.
      */
-    suspend fun more(query: CompletedLessonsQuery): Boolean {
-        val list = lessons[query]
-        while (true) {
-            val cursor =
-                list.state.value.value
-                    ?.pagination
-                    ?.nextCursor ?: return true
-            val session = sessions.current ?: return true
-            val revision = list.revision
+    suspend fun more(query: CompletedLessonsQuery): Boolean =
+        lessons[query].appendNext(
+            cursor = { it.pagination.nextCursor },
+            read = { cursor -> sessions.current?.let { nextPage(it, query, cursor) } },
+            append = { shown, next -> shown.append(next) },
+        )
 
-            val next =
-                try {
-                    api.page(session, query, cursor, PAGE_SIZE)
-                } catch (e: ApiException) {
-                    if (e.error == ApiError.Unauthorized) sessions.expire(session)
-                    return false
-                }
-
-            if (sessions.current != session) return true
-            // A read of the list on its way would land without this page, so the page waits for it.
-            list.isRefreshing.first { !it }
-            if (list.revision == revision) {
-                list.update { it.append(next) }
-                return true
+    /** Null once another session took over. */
+    private suspend fun nextPage(
+        session: AuthenticatedSession,
+        query: CompletedLessonsQuery,
+        cursor: String,
+    ): CompletedLessonList? {
+        val page =
+            try {
+                api.page(session, query, cursor, PAGE_SIZE)
+            } catch (e: ApiException) {
+                if (e.error == ApiError.Unauthorized) sessions.expire(session)
+                throw e
             }
-        }
+        return page.takeIf { sessions.current == session }
     }
 
     private companion object {

@@ -1,6 +1,9 @@
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
-import { getQrCode } from "@zoonk/ui/lib/qr-runs";
+import encodeQR from "qr";
 import { type ShapedText } from "./shaped-text";
+
+/** The smallest quiet zone `qr` allows; the certificate's paper is the quiet zone, so it's left out. */
+const QR_BORDER = 1;
 
 /** A name or title drawn by Pango, placed on its first baseline as CSS would place the text. */
 export function ShapedImage({ above, text }: { above: number; text: ShapedText }) {
@@ -57,16 +60,43 @@ export function CheckMark({ size }: { size: number }) {
   );
 }
 
-/** The certificate's paper is its quiet zone. Module edges land on whole pixels, so no hairline seams show between rows. */
+type QrRun = { length: number; start: number; y: number };
+
+function addModule({ dark, runs, x, y }: { dark: boolean; runs: QrRun[]; x: number; y: number }) {
+  const last = runs.at(-1);
+
+  if (!dark) {
+    return runs;
+  }
+
+  if (last && last.y === y && last.start + last.length === x) {
+    return [...runs.slice(0, -1), { ...last, length: last.length + 1 }];
+  }
+
+  return [...runs, { length: 1, start: x, y }];
+}
+
+function getQrRuns(matrix: boolean[][]): QrRun[] {
+  return matrix
+    .slice(QR_BORDER, -QR_BORDER)
+    .flatMap((row, y) =>
+      row
+        .slice(QR_BORDER, -QR_BORDER)
+        .reduce<QrRun[]>((runs, dark, x) => addModule({ dark, runs, x, y }), []),
+    );
+}
+
+/** Module edges land on whole pixels, so no hairline seams show between rows. */
 export function QrCode({ size, url }: { size: number; url: string }) {
-  const { modules, runs } = getQrCode(url);
+  const matrix = encodeQR(url, "raw", { border: QR_BORDER, ecc: "medium" });
+  const modules = matrix.length - QR_BORDER * 2;
   const edge = (index: number) => Math.round((index * size) / modules);
 
   return (
     <div
       style={{ display: "flex", flexShrink: 0, height: size, position: "relative", width: size }}
     >
-      {runs.map((run) => (
+      {getQrRuns(matrix).map((run) => (
         <div
           key={`${run.y}-${run.start}`}
           style={{

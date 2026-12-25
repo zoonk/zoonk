@@ -12,7 +12,6 @@ import { type ComponentType } from "react";
 export type ActivityPhase = "answering" | "checked" | "explore";
 
 type ActivityRendererSharedProps = {
-  /** Controlled by the player reducer; renderers must not own a second answer state. */
   readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   expected: ActivityExpected | null;
@@ -35,9 +34,7 @@ export type ActivityRenderer<TId extends ActivityTemplateId> = ComponentType<
   ActivityRendererProps<TId>
 >;
 
-export type AnyActivityRendererProps = ActivityRendererSharedProps & {
-  content: ActivityStepContent;
-};
+export type AnyActivityRendererProps = ActivityRendererProps<ActivityTemplateId>;
 
 /** A checked activity as Explain's panel reads it. */
 export type ActivityCheckedProps<TId extends ActivityTemplateId> = {
@@ -47,12 +44,7 @@ export type ActivityCheckedProps<TId extends ActivityTemplateId> = {
   isCorrect: boolean;
 };
 
-export type AnyActivityCheckedProps = {
-  answer: ActivityAnswer | null;
-  content: ActivityStepContent;
-  expected?: ActivityExpected | null;
-  isCorrect: boolean;
-};
+export type AnyActivityCheckedProps = ActivityCheckedProps<ActivityTemplateId>;
 
 export type ActivityStepProps = {
   expected?: ActivityExpected | null;

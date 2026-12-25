@@ -1,6 +1,6 @@
 import { alignAnswerWords } from "@zoonk/core/player/contracts/align-answer-words";
 import { type AnswerDiffPart } from "@zoonk/learn/_components/answer-diff-parts";
-import { narrowUnspaced } from "@zoonk/learn/_utils/narrow-unspaced";
+import { joinUnchanged, narrowUnspaced } from "@zoonk/learn/_utils/narrow-unspaced";
 
 const EDGE_PUNCTUATION = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
 
@@ -201,21 +201,5 @@ export function placeCorrections({
 }): AnswerDiffPart[] | null {
   const placed = placeEach({ answer, corrections, from: 0 });
 
-  if (!placed) {
-    return null;
-  }
-
-  const parts: AnswerDiffPart[] = [];
-
-  for (const part of placed.filter((each) => each.text)) {
-    const last = parts.at(-1);
-
-    if (last?.kind === "same" && part.kind === "same") {
-      parts[parts.length - 1] = { kind: "same", text: `${last.text}${part.text}` };
-    } else {
-      parts.push(part);
-    }
-  }
-
-  return parts;
+  return placed && joinUnchanged(placed);
 }

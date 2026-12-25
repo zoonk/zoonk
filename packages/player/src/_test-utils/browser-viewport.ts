@@ -1,6 +1,6 @@
 import { page } from "vitest/browser";
 
-const HARNESS_VIEWPORT = { height: 720, width: 1280 };
+export const HARNESS_VIEWPORT = { height: 720, width: 1280 };
 
 export async function atViewport(
   size: { height: number; width: number },

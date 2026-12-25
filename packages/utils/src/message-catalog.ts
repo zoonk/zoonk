@@ -1,10 +1,10 @@
 import { isJsonObject } from "./json";
 
-/** The words in a `.po` file somebody imported. `name` says which ones didn't load. */
-export function readCatalog(file: unknown, name: string): Record<string, unknown> {
-  if (!isJsonObject(file) || !isJsonObject(file.default)) {
-    throw new Error(`Could not load ${name}.`);
+/** The catalog a `.po` file's module holds. Throws, naming `what`, when it holds none. */
+export function readCatalog(translations: unknown, what: string): Record<string, unknown> {
+  if (!isJsonObject(translations) || !isJsonObject(translations.default)) {
+    throw new Error(`Could not load ${what}.`);
   }
 
-  return file.default;
+  return translations.default;
 }

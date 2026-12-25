@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { normalizeMemberCoverage } from "./member-coverage";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./member-coverage.prompt.md", () => ({ default: "" }));
 
 const SKILLS = [

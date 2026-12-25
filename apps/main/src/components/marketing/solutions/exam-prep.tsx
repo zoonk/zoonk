@@ -9,7 +9,6 @@ import { getAiLessonsQuestion, getMockScoreQuestion } from "../pages/shared-ques
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 
-/** The three questions a visitor asks first, the first one open. */
 async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
   const [t, aiQuestion, scoreQuestion, { exams: examList }] = await Promise.all([
     getExtracted("marketing"),

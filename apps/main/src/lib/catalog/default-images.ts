@@ -21,24 +21,6 @@ const DEFAULT_CHAPTER_IMAGES: Record<CourseCategory, string> = {
   tech: "/catalog/chapters/tech.webp",
 };
 
-function getValidCategory(category: string): CourseCategory | null {
-  if (isValidCategory(category)) {
-    return category;
-  }
-
-  return null;
-}
-
-export function getDefaultChapterImage({
-  categories,
-}: {
-  categories: { category: string }[];
-}): string {
-  const category = categories.map((item) => getValidCategory(item.category)).find(Boolean);
-
-  if (!category) {
-    return DEFAULT_CHAPTER_IMAGE;
-  }
-
-  return DEFAULT_CHAPTER_IMAGES[category];
+export function getDefaultChapterImage(subject: string): string {
+  return isValidCategory(subject) ? DEFAULT_CHAPTER_IMAGES[subject] : DEFAULT_CHAPTER_IMAGE;
 }

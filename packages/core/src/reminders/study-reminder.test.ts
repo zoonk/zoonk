@@ -4,7 +4,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockAccountSession, mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import { claimStudyReminderOffer } from "./claim-study-reminder-offer";
@@ -37,15 +37,27 @@ async function accountLearner() {
   return user;
 }
 
+async function endSession(id: string, how: "deleted" | "expired") {
+  const session = eq(tables.sessions.id, id);
+
+  await (how === "deleted"
+    ? db.delete(tables.sessions).where(session)
+    : db
+        .update(tables.sessions)
+        .set({ expiresAt: new Date(0) })
+        .where(session));
+}
+
+async function readEnabledAt(userId: string) {
+  const reminder = foundRow(await db.query.studyReminders.findFirst({ where: { userId } }));
+  return reminder.enabledAt;
+}
+
 function phone(label = "Ana's iPhone") {
   return { label, locale: "en" as const, platform: "ios" as const, token: `token-${randomUUID()}` };
 }
 
 describe("study reminder settings", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("reads defaults in the active goal's zone without saving anything", async () => {
     const user = await accountLearner();
 
@@ -167,6 +179,46 @@ describe("study reminder settings", () => {
 
     await expect(getStudyReminder()).resolves.toMatchObject({ quiet: false });
   });
+
+  it.each(["deleted", "expired"] as const)(
+    "turning push back on restarts the 7 quiet days after the phone's session is %s",
+    async (state) => {
+      const user = await userFixture();
+      const device = phone();
+
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
+      const first = await signIn({ user });
+      await selectStudyReminderPhone(device);
+      await updateStudyReminder({ locale: "en", pushOn: true });
+
+      await endSession(first.id, state);
+
+      vi.setSystemTime(new Date("2026-11-07T12:00:00Z"));
+      await signIn({ user });
+
+      await expect(updateStudyReminder({ locale: "en", pushOn: true })).resolves.toStrictEqual({
+        status: "phoneRequired",
+      });
+
+      await selectStudyReminderPhone(device);
+
+      await expect(updateStudyReminder({ locale: "en", pushOn: true })).resolves.toMatchObject({
+        reminder: { push: { on: true }, quiet: false },
+        status: "updated",
+      });
+
+      await expect(readEnabledAt(user.id)).resolves.toStrictEqual(new Date("2026-11-07T12:00:00Z"));
+
+      vi.setSystemTime(new Date("2026-11-15T12:00:00Z"));
+
+      await expect(selectStudyReminderPhone(phone())).resolves.toMatchObject({
+        reminder: { quiet: true },
+      });
+
+      await expect(readEnabledAt(user.id)).resolves.toStrictEqual(new Date("2026-11-07T12:00:00Z"));
+    },
+  );
 });
 
 describe(getStudyReminderForAdmin, () => {
@@ -261,14 +313,7 @@ describe("study reminder phone", () => {
       await selectStudyReminderPhone(device);
       await updateStudyReminder({ locale: "en", pushOn: true });
 
-      if (state === "deleted") {
-        await db.delete(tables.sessions).where(eq(tables.sessions.id, session.id));
-      } else {
-        await db
-          .update(tables.sessions)
-          .set({ expiresAt: new Date(0) })
-          .where(eq(tables.sessions.id, session.id));
-      }
+      await endSession(session.id, state);
 
       await expect(
         db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),

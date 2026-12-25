@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure, part } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { getMockFormatMix } from "./mock-format-mix";
 import { planOptionMock } from "./mock-option-plan";
 import { getSubjectShares, listMockOptions } from "./mock-options";
@@ -16,10 +18,6 @@ const TESTS = {
 
 type Scoring = NonNullable<ExamStructure["mock"]>["scoring"];
 
-function part(name: string, questions: number) {
-  return { citation, maxPoints: null, minimum: null, name, qualifying: false, questions };
-}
-
 function structureWith({
   questions = () => null,
   scoring,
@@ -27,12 +25,8 @@ function structureWith({
   questions?: (name: string) => number | null;
   scoring: Partial<Scoring>;
 }): ExamStructure {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: { description: "", method: "wrongCancelsRight", ...scoring },
       sections: [
         { day: null, kind: "objective", minutes: 480, name: "Provas objetivas", questions: 170 },
@@ -40,13 +34,12 @@ function structureWith({
       timeLimitMinutes: 480,
       totalQuestions: 170,
     },
-    rules: [],
     subjects: Object.entries(TESTS)
       .flatMap(([group, names]) =>
         names.map((name) => ({ citation, group, name, questions: questions(name), topics: [] })),
       )
       .map((subject) => ({ ...subject, weight: null })),
-  };
+  });
 }
 
 const BY_PARTS = structureWith({
@@ -55,14 +48,14 @@ const BY_PARTS = structureWith({
 
 const BANK: MockCandidate[] = Object.values(TESTS).flatMap((names) =>
   names.flatMap((name) =>
-    Array.from({ length: 30 }, (_, index) => ({
-      answered: false,
-      area: name,
-      difficulty: null,
-      itemFormat: "trueFalse" as const,
-      itemId: `${name}#${index}`,
-      skillId: `${name}-skill-${index % 3}`,
-    })),
+    Array.from({ length: 30 }, (_, index) =>
+      mockCandidate({
+        area: name,
+        itemFormat: "trueFalse",
+        itemId: `${name}#${index}`,
+        skillId: `${name}-skill-${index % 3}`,
+      }),
+    ),
   ),
 );
 
@@ -176,15 +169,14 @@ function seatAfterOneWrite(
   candidates.push(
     ...writes.flatMap(({ questionsPerSkill, skillIds }) =>
       skillIds.flatMap((skillId) =>
-        Array.from({ length: questionsPerSkill }, (_, index) => ({
-          answered: false,
-          area: skillId,
-          difficulty: null,
-          format: "choice",
-          itemFormat: "multipleChoice" as const,
-          itemId: `${skillId}#${index}`,
-          skillId,
-        })),
+        Array.from({ length: questionsPerSkill }, (_, index) =>
+          mockCandidate({
+            area: skillId,
+            format: "choice",
+            itemId: `${skillId}#${index}`,
+            skillId,
+          }),
+        ),
       ),
     ),
   );
@@ -228,12 +220,8 @@ describe("writing a weekly paper's questions", () => {
   it("writes what each section seats when the notice lists its subjects in another order", () => {
     const papers = ["Mathematics", "History"];
 
-    const structure: ExamStructure = {
-      formats: [],
+    const structure: ExamStructure = blueprintStructure({
       mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
         scoring: { description: "", method: "raw" },
         sections: papers.map((name) => ({
           day: null,
@@ -245,11 +233,10 @@ describe("writing a weekly paper's questions", () => {
         timeLimitMinutes: 180,
         totalQuestions: 90,
       },
-      rules: [],
       subjects: papers
         .toReversed()
         .map((name) => ({ citation, name, questions: 45, topics: [], weight: null })),
-    };
+    });
 
     expect(seatAfterOneWrite(structure, papers)).toBe(45);
   });

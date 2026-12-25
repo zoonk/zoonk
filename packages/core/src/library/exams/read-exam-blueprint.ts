@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { cacheTag } from "next/cache";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
@@ -37,5 +37,15 @@ export async function readLearnerExamBlueprint({
         version: version.updatedAt.getTime(),
         wordsVersion: words?.updatedAt.getTime() ?? 0,
       })
+    : null;
+}
+
+/** Uncached, so only the id and the language, never the whole goal, reach the cached read's key. */
+export async function readGoalBlueprint({
+  examBlueprintId,
+  language,
+}: Pick<Goal, "examBlueprintId" | "language">) {
+  return examBlueprintId
+    ? readLearnerExamBlueprint({ blueprintId: examBlueprintId, language })
     : null;
 }

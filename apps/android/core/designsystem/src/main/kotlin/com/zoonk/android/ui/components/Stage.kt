@@ -56,7 +56,6 @@ import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.chip
-import com.zoonk.android.ui.theme.zoonkType
 
 enum class StageAlign { Center, Start }
 
@@ -294,21 +293,11 @@ fun StageTitle(
 }
 
 @Composable
-fun StageKicker(
-    chip: String?,
-    detail: String?,
-) {
+fun StageKicker(chip: String) {
     Row(
         Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        chip?.let { StageChip(it) }
-        Spacer(Modifier.weight(1f))
-        detail?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
-        }
-    }
+    ) { StageChip(chip) }
 }
 
 @Composable

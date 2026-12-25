@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamEdition } from "../../library/exams/blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { getExamEditionDays } from "./exam-edition-days";
 
 const citation = { passage: "", sourceId: "notice" };
@@ -12,8 +13,7 @@ function edition({
   year: number | null;
 }): ExamEdition {
   return {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: [
       {
         citation,
@@ -30,9 +30,6 @@ function edition({
         startTime: day.startTime ?? null,
       })),
     ],
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
     timeZone: "America/Sao_Paulo",
     year,
   };

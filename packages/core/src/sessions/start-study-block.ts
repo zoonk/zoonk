@@ -41,12 +41,10 @@ export type StartStudyBlockResult =
 /** Starts or resumes a block the learner owns. */
 export async function startStudyBlock({
   blockId,
-  expectedLessonId,
   input,
   sessionId,
 }: {
   blockId: string;
-  expectedLessonId?: string;
   input: StudyBlockStartInput;
   sessionId: string;
 }): Promise<StartStudyBlockResult> {
@@ -77,7 +75,6 @@ export async function startStudyBlock({
     db.transaction(async (tx) => {
       const result = await startBlockInTransaction({
         blockId,
-        expectedLessonId,
         input,
         mockSetup,
         session,

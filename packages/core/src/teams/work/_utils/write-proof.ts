@@ -7,7 +7,8 @@ import {
   tables,
 } from "@zoonk/db";
 import { MONTHS_PER_YEAR, addMonths } from "@zoonk/utils/calendar-day";
-import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { type RequirementFacts, mayHoldFor, pickClause } from "../../../requirements/applies-to";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type SystemDb, systemDb } from "../../access/system-db";
@@ -115,7 +116,7 @@ export async function writeProof(
     .values({
       cardHash,
       cardId: card?.id,
-      code: createCertificateCode(),
+      code: createRandomCode(CERTIFICATE_CODE_LENGTH),
       doneOn,
       fileUrl: signature?.sheet?.fileUrl,
       keepUntil: getKeepUntil({ card, doneOn, facts, until }),

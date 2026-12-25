@@ -1,10 +1,8 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./read-certificate-photo.prompt.md";
 import { type TeamsTaskOptions } from "./run-teams-task";
 
@@ -49,37 +47,20 @@ export async function readCertificatePhoto({
 }: ReadCertificatePhotoParams) {
   const userPrompt = "Read this photo.";
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          messages: [
-            {
-              content: [
-                { data: image, mediaType, type: "file" },
-                { text: userPrompt, type: "text" },
-              ],
-              role: "user",
-            },
-          ],
-          model,
-          output: Output.object({ schema }),
-          providerOptions: buildProviderOptions({
-            fallbackModels: [],
-            model,
-            serviceTier: taskServiceTier("read-certificate-photo"),
-            useFallback,
-          }),
-          reasoning,
-        }),
-      ),
+    fallbackModels: [],
+    file: { data: image, mediaType },
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("read-certificate-photo"),
     systemPrompt,
     task: "read-certificate-photo",
+    useFallback,
+    userPrompt,
   });
 
-  failFilteredAnswer(result);
   const { doneOn, givenBy, person, subject, title, validUntil } = result.output;
 
   const data: PrintedCertificate =

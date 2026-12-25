@@ -112,8 +112,8 @@ export async function prepare(options: PrepareOptions) {
     );
   }
 
-  if (frozen.generate) {
-    await checkPendingGeneration({ dir, frozen, options, resumed: Boolean(saved) });
+  if (saved && frozen.generate) {
+    await checkPendingGeneration({ dir, frozen, options });
   }
 
   const currentGenerationSource =
@@ -475,12 +475,10 @@ async function checkPendingGeneration({
   dir,
   frozen,
   options,
-  resumed,
 }: {
   dir: string;
   frozen: Frozen;
   options: PrepareOptions;
-  resumed: boolean;
 }) {
   const sealed = await Promise.all(
     frozen.slots.map((slot) => readOptional(runFile(dir, slot), runSchema)),
@@ -494,10 +492,6 @@ async function checkPendingGeneration({
 
   assertTakesNewRuns(resolveModel(frozen.challengerModel));
   await assertPromptsCurrent([options.task.id]);
-
-  if (!resumed) {
-    return;
-  }
 
   const pending = runs.filter((run) => !sealed.includes(run));
 

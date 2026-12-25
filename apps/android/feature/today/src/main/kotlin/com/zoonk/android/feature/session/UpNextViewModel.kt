@@ -16,6 +16,7 @@ import com.zoonk.android.data.LessonReadinessFollower
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
+import com.zoonk.android.data.generationSource
 import com.zoonk.android.data.isStopped
 import com.zoonk.android.feature.mock.MockPaperWait
 import com.zoonk.android.navigation.AppRoute
@@ -92,12 +93,7 @@ class UpNextViewModel(
     var came by mutableStateOf<GoalNextView?>(null)
         private set
 
-    private val source =
-        object : GenerationSource {
-            override fun events(id: String) = generations().events(id)
-
-            override suspend fun status(id: String) = generations().status(id)
-        }
+    private val source = generationSource { generations() }
     private val follower = GenerationFollower(GenerationKind.Lesson, viewModelScope, source)
     private val lessonReadiness = LessonReadinessFollower(follower)
 
@@ -223,7 +219,7 @@ class UpNextViewModel(
         lessonReadiness.followRun(generationId)
         lessonReadiness.follow(read = { cache.request(shows = null) { readiness(it, lessonId) } }) { answer ->
             val waiting = asked && answer.status == LessonReadiness.Status.NOT_STARTED
-            if (!waiting) lesson = answer.toState(lessonId)
+            if (!waiting) lesson = LessonState(lessonId, answer.status, answer.setAside)
             !answer.setAside &&
                 (waiting || answer.status == LessonReadiness.Status.GENERATING || answer.status == LessonReadiness.Status.FAILED)
         }
@@ -289,10 +285,3 @@ private fun endOf(
         run.isStopped -> StopEnd.Stopped
         else -> null
     }
-
-private fun LessonReadiness.toState(lessonId: UUID) =
-    LessonState(
-        lessonId,
-        status,
-        setAside,
-    )

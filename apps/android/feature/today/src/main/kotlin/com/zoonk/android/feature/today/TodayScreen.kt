@@ -446,12 +446,7 @@ internal fun FirstGoalPage(
                 if (guest && signUpAsked) SignUpPrompt { navigate(AppRoute.Login) }
                 coveredBy?.let { PaidByNote(it) }
             }
-            GoalErrorAlert(
-                error,
-                onCreateAccount = { navigate(AppRoute.Login) },
-                onOpenPlan = { navigate(AppRoute.Plan()) },
-                onSubscribe = { navigate(AppRoute.Subscription) },
-            )
+            GoalErrorAlert(error, navigate)
             LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
         }
     }
@@ -487,7 +482,6 @@ internal fun UnfinishedGoal(
     val words = draft.prompt.labelCased(currentLocale())
 
     SuggestionCard(
-        label = words,
         mark = SuggestionMark.Symbol(R.drawable.ic_edit),
         card = {
             SuggestionHeader(words, maxLines = 2)
@@ -657,8 +651,8 @@ private fun Preparing(
     if (onboarding != null && left != null) {
         if (left == OnboardingLeft.Reveal) {
             TabPlanReveal(
-                app,
-                navigator,
+                app.plans,
+                app.goalStops,
                 reveal,
                 onboarding.goal,
                 buddy,
@@ -687,7 +681,7 @@ private fun Preparing(
     if (poll.stalled || onboarding == null) {
         TodayPage(padding) {
             TodayPageHeader(stringResource(R.string.today_title))
-            if (poll.stalled) PlanWaitStalled(poll.restart) else TodayPlanWait(read.displayName)
+            if (poll.stalled) GenerationFailureNotice(GenerationFailure.Connection, poll.restart) else TodayPlanWait(read.displayName)
         }
     } else {
         preparing()
@@ -775,12 +769,6 @@ internal fun todayRevealFrame(padding: PaddingValues): RevealFrame =
         }
     }
 
-/** Polling gave up: it may still be building, so Reconnect starts reading again. */
-@Composable
-private fun PlanWaitStalled(onReconnect: () -> Unit) {
-    GenerationFailureNotice(GenerationFailure.Connection, onReconnect)
-}
-
 @Composable
 internal fun TodayPlanWait(goalTitle: String) {
     Column(
@@ -845,22 +833,16 @@ internal fun TodayAtRest(
     padding: PaddingValues,
     @DrawableRes icon: Int,
     sentence: String,
-    clause: String? = null,
     banner: @Composable () -> Unit = {},
-    detail: @Composable () -> Unit = {},
-    failure: String? = null,
-    other: (@Composable () -> Unit)? = null,
     main: @Composable (Modifier) -> Unit,
 ) {
     TodayPage(
         padding,
-        note = failure?.let { { BarError(it) } },
-        bottomBar = { TaskActions(back = other) { modifier -> main(modifier) } },
+        bottomBar = { TaskActions(content = main) },
     ) {
         banner()
         TodayPageHeader(stringResource(R.string.today_title))
-        TodayStatusLine(icon = icon, sentence = sentence, clause = clause)
-        detail()
+        TodayStatusLine(icon = icon, sentence = sentence, clause = null)
     }
 }
 

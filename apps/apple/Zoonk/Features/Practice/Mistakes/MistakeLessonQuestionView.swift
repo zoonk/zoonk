@@ -347,9 +347,7 @@ struct MistakeLessonQuestionView: View {
       mistake: SpokenMistakeTarget(
         mistakeId: entry.mistakeId, attemptId: attemptId,
         run: run, onStale: onStale, questionStartedAt: shownAt),
-      onPracticeGraded: { feedback in
-        if let result = try? MistakePracticeGrade(feedback) { show(result) }
-      },
+      onPracticeGraded: { show(MistakePracticeGrade($0)) },
       onCheckingChanged: { busy in
         speechChecking = busy
         if busy { checking() } else if grade == nil { failed() }

@@ -1,4 +1,4 @@
-/** Inside a sheet or under another title, use `CallReason`. */
+/** A whole screen saying a call can't go on. */
 export function CallOffMessage({ children, title }: { children: React.ReactNode; title?: string }) {
   return (
     <div className="flex flex-col gap-2" role="alert">

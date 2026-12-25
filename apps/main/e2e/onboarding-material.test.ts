@@ -4,7 +4,7 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
 import { personalizeGoal, reachGoalOverview } from "./onboarding-fixtures";
-import { LONG_NOTES, pasteInto } from "./paste";
+import { LONG_NOTES, LONG_NOTES_TITLE, pasteInto } from "./paste";
 
 const DRAFT_URL = /\/start\?draft=[0-9a-f-]{36}$/u;
 
@@ -28,8 +28,6 @@ function cellCycleCard({ draftId, prompt }: { draftId: string; prompt: string })
   };
 }
 
-const NOTES_TITLE = "Interphase: G1, S and G2.";
-
 test.describe("A goal sent with the learner's material", () => {
   test("takes a long paste whole as material, asks to add it again once it can't be read, and creates the goal with it", async ({
     noProgressUser: user,
@@ -42,20 +40,20 @@ test.describe("A goal sent with the learner's material", () => {
     const goalBox = page.getByRole("textbox", { name: "I want to" });
     const send = page.getByRole("button", { name: "Continue" });
     const attached = page.getByRole("list", { name: "Your material" });
-    const removeNotes = page.getByRole("button", { name: `Remove ${NOTES_TITLE}` });
+    const removeNotes = page.getByRole("button", { name: `Remove ${LONG_NOTES_TITLE}` });
 
     await goalBox.fill(words);
     await pasteInto(goalBox, LONG_NOTES);
 
-    await expect(attached).toContainText(NOTES_TITLE);
+    await expect(attached).toContainText(LONG_NOTES_TITLE);
     await expect(goalBox).toHaveValue(words);
 
     await page.reload();
 
-    await expect(attached).toContainText(NOTES_TITLE);
+    await expect(attached).toContainText(LONG_NOTES_TITLE);
     await expect(goalBox).toHaveValue(words);
 
-    await attached.getByRole("button", { exact: true, name: NOTES_TITLE }).click();
+    await attached.getByRole("button", { exact: true, name: LONG_NOTES_TITLE }).click();
 
     await expect(page.getByRole("dialog", { name: "Your text" })).toContainText("Week 24");
 
@@ -77,7 +75,7 @@ test.describe("A goal sent with the learner's material", () => {
     await send.click();
 
     await expect(
-      page.getByText(`We can’t read “${NOTES_TITLE}” anymore. Remove it and add it again.`),
+      page.getByText(`We can’t read “${LONG_NOTES_TITLE}” anymore. Remove it and add it again.`),
     ).toBeVisible();
 
     await expect(attached).toContainText("Can’t be read anymore");
@@ -146,7 +144,7 @@ test.describe("A goal sent with the learner's material", () => {
     await page.getByRole("button", { name: "Back to What do you want to learn?" }).click();
 
     await expect(goalBox).toHaveValue(words);
-    await expect(attached).toContainText(NOTES_TITLE);
+    await expect(attached).toContainText(LONG_NOTES_TITLE);
 
     await send.click();
     await edit.click();
@@ -196,7 +194,7 @@ test("a syllabus pasted in the Plan's box before its code arrives stays put, the
   await page.getByRole("button", { name: "Build my plan" }).click();
 
   await expect(page).toHaveURL(/\/start$/u);
-  await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
+  await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
   await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue("");
 });
 
@@ -211,7 +209,7 @@ test("a syllabus pasted in the Plan's box and sent before its code arrives opens
   await release();
 
   await expect(page).toHaveURL(/\/start$/u);
-  await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
+  await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
   await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue("");
 });
 
@@ -227,7 +225,7 @@ test.describe("Material sent with the learner's words, or without any", () => {
     await page.getByRole("button", { name: "Continue" }).click();
 
     await expect(page.getByRole("heading", { name: "What do you want to do?" })).toBeVisible();
-    await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
+    await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
 
     await page.getByRole("radio", { name: /^Prepare for an exam/u }).click();
 
@@ -275,7 +273,7 @@ test.describe("Material sent with the learner's words, or without any", () => {
 
     await expect(field).toHaveValue("Why do cells divide?");
     await expect(page.getByText("How it works", { exact: true })).toBeHidden();
-    await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
+    await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
   });
 
   test("asks the material a question sent with it, in the learner's own words", async ({

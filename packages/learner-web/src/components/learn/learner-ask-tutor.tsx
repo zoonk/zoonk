@@ -27,7 +27,6 @@ export function LearnerAskTutor({
   return <AskTutor {...props} tutor={tutor} />;
 }
 
-/** One conversation for a page that places the tutor's entry more than once (`AskTutorEntry`). */
 export function LearnerTutorScope({
   buddy,
   canAsk,

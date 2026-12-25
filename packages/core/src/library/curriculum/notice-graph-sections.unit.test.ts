@@ -1,4 +1,5 @@
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it } from "vitest";
 import {
   addNoticeSections,
@@ -35,7 +36,6 @@ const OPENING = {
 const GRAPH: GoalSkillGraph = {
   courses: [{ countrySpecific: false, key: "bio", levels: ["beginner"], title: "Biology" }],
   estimatedHours: 1,
-  phases: [{ estimatedHours: 1, milestone: "Explain cell structures", title: "Foundations" }],
   skills: [OPENING],
 };
 
@@ -166,16 +166,7 @@ const WRITTEN = {
       },
     ],
   },
-  provenance: {
-    generatedAt: "2026-11-29T00:00:00.000Z",
-    latencyMs: 10,
-    model: "test/section-writer",
-    promptVersion: "test",
-    provider: "test",
-    requestedModel: "test/section-writer",
-    runId: "section-run",
-    usage: {},
-  },
+  provenance: taskResult(null).provenance,
 };
 
 describe(addNoticeSections, () => {
@@ -200,7 +191,6 @@ describe(addNoticeSections, () => {
         { area: "Statistics", estimatedLessons: 8, key: "notice-s2-sample", topics: ["Sampling"] },
       ]);
 
-      expect(result.graph.phases).toStrictEqual(GRAPH.phases);
       expect(result.graph.courses.map(({ key }) => key)).toStrictEqual(["bio", "stats"]);
       expect(result.provenanceByKey).toStrictEqual({ "notice-s2-sample": WRITTEN.provenance });
       expect(result.needsCoverage).toBe(expected);

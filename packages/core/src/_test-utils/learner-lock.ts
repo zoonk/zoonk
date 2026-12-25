@@ -53,20 +53,28 @@ export async function waitForBlockedStatement(
 export function holdLock({
   beforeCommit,
   lock,
+  timeoutMs,
 }: {
   beforeCommit?: (tx: TransactionClient) => Promise<unknown>;
   lock: (tx: TransactionClient) => Promise<unknown>;
+  timeoutMs?: number;
 }) {
   const held = Promise.withResolvers<number>();
   const released = Promise.withResolvers<null>();
 
-  const done = db.transaction(async (tx) => {
-    await lock(tx);
-    const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)).rows;
-    held.resolve(backend?.pid ?? 0);
-    await released.promise;
-    await beforeCommit?.(tx);
-  });
+  const done = db.transaction(
+    async (tx) => {
+      await lock(tx);
+
+      const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
+        .rows;
+
+      held.resolve(backend?.pid ?? 0);
+      await released.promise;
+      await beforeCommit?.(tx);
+    },
+    { timeoutMs },
+  );
 
   done.catch((error: unknown) => held.reject(error));
 
@@ -108,6 +116,10 @@ export function holdLessonLock(lessonId: string) {
     lock: (tx) =>
       tx.execute(sql`SELECT id FROM library_lessons WHERE id = ${lessonId}::uuid FOR UPDATE`),
   });
+}
+
+export function holdChapterMapsLock() {
+  return holdLock({ lock: (tx) => tx.execute(sql`LOCK TABLE chapter_mind_maps IN SHARE MODE`) });
 }
 
 export function holdProductLock({

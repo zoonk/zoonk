@@ -1,11 +1,13 @@
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import {
+  type OnboardingStep,
+  type OnboardingView,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getCountryName } from "@zoonk/utils/countries";
 import { type OnboardingAnswer } from "../onboarding-actions";
 
 /** An answer on its way to the server, in the order the learner gave it. */
-export type QueuedAnswer = { id: number; input: OnboardingAnswer; step: PathOnboardingStep };
+export type QueuedAnswer = { id: number; input: OnboardingAnswer; step: OnboardingStep };
 
 export type AnswerQueue = {
   answers: QueuedAnswer[];
@@ -25,11 +27,11 @@ export type AnswerQueue = {
 };
 
 export type FlowState = {
-  current: PathOnboardingStep;
-  history: PathOnboardingStep[];
+  current: OnboardingStep;
+  history: OnboardingStep[];
   queue: AnswerQueue;
   /** The server's last word: it still lists steps whose answers are on their way. */
-  view: PathOnboardingView;
+  view: OnboardingView;
 };
 
 export const EMPTY_QUEUE: AnswerQueue = {
@@ -44,19 +46,13 @@ export const EMPTY_QUEUE: AnswerQueue = {
 };
 
 /** These read the server, so they open on their loading state until every answer before them is saved. */
-const GATES = new Set<PathOnboardingStep>(["placement", "plan"]);
+const GATES = new Set<OnboardingStep>(["placement", "plan"]);
 
-function isGate(step: PathOnboardingStep): boolean {
+function isGate(step: OnboardingStep): boolean {
   return GATES.has(step);
 }
 
-function isCovered({
-  answers,
-  step,
-}: {
-  answers: readonly QueuedAnswer[];
-  step: PathOnboardingStep;
-}) {
+function isCovered({ answers, step }: { answers: readonly QueuedAnswer[]; step: OnboardingStep }) {
   return answers.some(
     (answer) =>
       answer.step === step || (answer.input.question === "skipProfile" && isProfileQuestion(step)),
@@ -69,13 +65,13 @@ function findNextStep({
   steps,
 }: {
   answers: readonly QueuedAnswer[];
-  steps: readonly PathOnboardingStep[];
-}): PathOnboardingStep {
+  steps: readonly OnboardingStep[];
+}): OnboardingStep {
   return steps.find((step) => !isCovered({ answers, step })) ?? "plan";
 }
 
 /** The steps still ahead as the learner sees them: those whose answers are on their way are done. */
-export function getStepsAhead(state: Pick<FlowState, "queue" | "view">): PathOnboardingStep[] {
+export function getStepsAhead(state: Pick<FlowState, "queue" | "view">): OnboardingStep[] {
   return state.view.steps.filter((step) => !isCovered({ answers: state.queue.answers, step }));
 }
 
@@ -112,9 +108,9 @@ function arrive({
   history,
   next,
 }: {
-  history: PathOnboardingStep[];
-  next: PathOnboardingStep;
-}): PathOnboardingStep[] {
+  history: OnboardingStep[];
+  next: OnboardingStep;
+}): OnboardingStep[] {
   const seen = history.indexOf(next);
   return seen === -1 ? history : history.slice(0, seen);
 }
@@ -132,7 +128,7 @@ function enqueue({
 }: {
   input: OnboardingAnswer;
   queue: AnswerQueue;
-  step: PathOnboardingStep;
+  step: OnboardingStep;
 }): { id: number; queue: AnswerQueue } {
   const id = queue.nextId;
   const answer = { id, input, step };
@@ -171,7 +167,7 @@ export function answerStep({
 }: {
   input: OnboardingAnswer;
   state: FlowState;
-  step: PathOnboardingStep;
+  step: OnboardingStep;
   waits?: boolean;
 }): FlowState {
   if (state.current !== step) {
@@ -230,8 +226,8 @@ function keepAskedRequired({
   view,
 }: {
   state: FlowState;
-  view: PathOnboardingView;
-}): PathOnboardingView {
+  view: OnboardingView;
+}): OnboardingView {
   return { ...view, required: [...new Set([...state.view.required, ...view.required])] };
 }
 
@@ -246,7 +242,7 @@ export function saveAnswer({
 }: {
   id: number;
   state: FlowState;
-  view: PathOnboardingView;
+  view: OnboardingView;
 }): FlowState {
   const saved = state.queue.answers.find((answer) => answer.id === id);
   const answers = state.queue.answers.filter((answer) => answer.id !== id);
@@ -297,7 +293,7 @@ export function askRequired({
   required,
   state,
 }: {
-  required: readonly PathOnboardingStep[];
+  required: readonly OnboardingStep[];
   state: FlowState;
 }): FlowState {
   const steps = [
@@ -372,22 +368,22 @@ export function goBack(state: FlowState): FlowState {
   };
 }
 
-const STEP_SCREENS = new Set<string>([
+export const QUESTION_STEPS = [
   "contentCountry",
   "reason",
   "target",
   "targetDate",
   "examChoice",
   "level",
-  "buddy",
-  "placement",
-]);
+] as const;
 
-function isStepScreen(step: unknown): step is PathOnboardingStep {
+const STEP_SCREENS = new Set<string>([...QUESTION_STEPS, "buddy", "placement"]);
+
+function isStepScreen(step: unknown): step is OnboardingStep {
   return typeof step === "string" && STEP_SCREENS.has(step);
 }
 
-export function getAnsweredScreens(view: PathOnboardingView): PathOnboardingStep[] {
+export function getAnsweredScreens(view: OnboardingView): OnboardingStep[] {
   const answered = view.goal.details.answered;
   return Array.isArray(answered) ? answered.filter((step) => isStepScreen(step)) : [];
 }

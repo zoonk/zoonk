@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
-import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { payloadSchema } from "../../proposals/proposal-contract";
 import { answerLawQuestion } from "../../required/law-list";
 import { tickDuty } from "../../required/tick-duty";
@@ -64,7 +65,7 @@ async function fillManyPeople(world: TeamsWorld): Promise<Record<string, never>>
     .insert(tables.teamsProofs)
     .values(
       people.map(({ id, name }) => ({
-        code: createCertificateCode(),
+        code: createRandomCode(CERTIFICATE_CODE_LENGTH),
         doneOn: new Date("2026-04-08"),
         personId: id,
         personName: name,
@@ -171,7 +172,7 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
       await client
         .insert(tables.teamsProofs)
         .values({
-          code: createCertificateCode(),
+          code: createRandomCode(CERTIFICATE_CODE_LENGTH),
           doneOn: new Date("2026-04-08"),
           personId,
           personName: "Nina Park",

@@ -1,5 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
-import { classSource, elementName } from "../utils/jsx.js";
+import { classSource, elementName, literalProp } from "../utils/jsx.js";
 
 /** The pieces a screen's bottom bar is drawn with, and the props that pass one. */
 const BAR = new Set([
@@ -20,15 +20,6 @@ const LOUD_CLASS = /variant:\s*["'](?:outline|secondary)["']/u;
 /** A bar's own size: an action drawn this big is a bar's, even when a helper draws it outside one. */
 const BAR_SIZE_CLASS = /size:\s*["']xl["']|TASK_WRAPPING_ACTION_CLASS/u;
 const HAND_STACK = /max-lg:flex-col/u;
-
-function literal(opening, key) {
-  const value = opening.attributes.find(
-    (attr) => attr.type === "JSXAttribute" && attr.name.name === key,
-  )?.value;
-
-  const expression = value?.type === "JSXExpressionContainer" ? value.expression : value;
-  return expression?.type === "Literal" ? String(expression.value) : "";
-}
 
 function inBar(node) {
   for (let parent = node.parent; parent; parent = parent.parent) {
@@ -60,11 +51,15 @@ export default defineRule({
 
         const classes = classSource(context, node);
 
-        if (!LOUD_VARIANT.test(literal(node, "variant")) && !LOUD_CLASS.test(classes)) {
+        if (!LOUD_VARIANT.test(literalProp(node, "variant") ?? "") && !LOUD_CLASS.test(classes)) {
           return;
         }
 
-        if (inBar(node.parent) || literal(node, "size") === "xl" || BAR_SIZE_CLASS.test(classes)) {
+        if (
+          inBar(node.parent) ||
+          literalProp(node, "size") === "xl" ||
+          BAR_SIZE_CLASS.test(classes)
+        ) {
           context.report({ messageId: "loud", node });
         }
       },

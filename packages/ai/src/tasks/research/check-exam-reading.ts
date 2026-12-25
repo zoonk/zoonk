@@ -6,6 +6,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import systemPrompt from "./check-exam-reading.prompt.md";
+import { cited } from "./cited-passages";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
 /**
@@ -14,8 +15,6 @@ import { type ResearchDocument, toDocumentParts } from "./research-documents";
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
-
-const cited = { document: z.number().int(), passage: z.string() };
 
 const schema = z.object({
   missingSubjects: z.array(z.object({ ...cited, name: z.string() })),

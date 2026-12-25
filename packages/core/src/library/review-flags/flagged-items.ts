@@ -90,9 +90,7 @@ async function toSetRewrite({
       ...ITEM_WRITING_SKILL_SELECT,
       where: { id: { in: [...skillIds] } },
     }),
-    set.examBlueprintId
-      ? loadLearnerBlueprint({ examBlueprintId: set.examBlueprintId, language: set.language })
-      : null,
+    loadLearnerBlueprint(set),
   ]);
 
   const exam = blueprint ? toItemExam(blueprint) : null;

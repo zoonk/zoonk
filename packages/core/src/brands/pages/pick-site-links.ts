@@ -1,5 +1,5 @@
 import { type PageTags } from "../../library/products/page-tags";
-import { isSamePage, toPath } from "../../library/products/site-addresses";
+import { isSamePage, toHost, toPath } from "../../library/products/site-addresses";
 
 /** Pages that say nothing about what a company offers, by a word of their address. */
 const ELSEWHERE =
@@ -7,10 +7,6 @@ const ELSEWHERE =
 
 const FILE = /\.(?!html?$|php$|aspx?$)[a-z\d]{2,5}$/iu;
 const MAX_DEPTH = 3;
-
-function hostOf(url: string): string {
-  return new URL(url).hostname.replace(/^www\./u, "");
-}
 
 function readDepth(url: string): number {
   return toPath(url).split("/").filter(Boolean).length;
@@ -21,7 +17,7 @@ function isOffer({ home, url }: { home: string; url: string }): boolean {
   const depth = readDepth(url);
 
   return (
-    hostOf(url) === hostOf(home) &&
+    toHost(url) === toHost(home) &&
     !isSamePage(url, home) &&
     depth > 0 &&
     depth <= MAX_DEPTH &&

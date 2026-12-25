@@ -44,7 +44,7 @@ const afterAlignment = z.object({
   summary: z.custom<Summary>(),
 });
 
-async function readSaved<Schema extends z.ZodType>(
+export async function readSaved<Schema extends z.ZodType>(
   path: string,
   schema: Schema,
 ): Promise<z.infer<Schema> | undefined> {

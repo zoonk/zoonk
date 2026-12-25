@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,7 +22,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -73,16 +71,14 @@ internal fun MockChooser(
     goalId: UUID,
     app: AppContainer,
     navigator: AppNavigator,
-    mockStore: MockStore = app.mocks,
-    starter: MockStarter = app.mockStarter,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val sessionId = (session as? SessionState.SignedIn)?.session?.localId
-    val options = mockStore.options[goalId]
+    val options = app.mocks.options[goalId]
     val state by options.collectShown()
     val viewModel =
         viewModel(key = "mock-chooser:$goalId:$sessionId") {
-            MockChooserViewModel(goalId, starter, { scope -> mockStore.paperWait(scope, goalId) }) { mockStore.refused(goalId) }
+            MockChooserViewModel(goalId, app.mockStarter, { scope -> app.mocks.paperWait(scope, goalId) }) { app.mocks.refused(goalId) }
         }
     val opened by viewModel.opened.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -92,7 +88,6 @@ internal fun MockChooser(
     val focus =
         rememberPressFocus(
             loaded?.let { "start" },
-            // On a phone the action is in the list's first row, which can be scrolled away.
             reveal = { listState.scrollToItem(0) },
         )
 

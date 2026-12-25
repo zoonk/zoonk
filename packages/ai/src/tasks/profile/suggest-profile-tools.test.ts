@@ -4,7 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { suggestProfileTools } from "./suggest-profile-tools";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./suggest-profile-tools.prompt.md", () => ({ default: "Suggest tools." }));
 
 vi.mock("ai", async (importOriginal) => {

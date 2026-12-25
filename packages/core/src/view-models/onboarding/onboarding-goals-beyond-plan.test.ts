@@ -2,15 +2,16 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockAccountSession } from "../../_test-utils/mock-session";
-import { pathGoalCreateInputSchema } from "../../goals/goal-path-contract";
+import { createPathGoals } from "../../goals/create-goals";
+import { goalCreateInputSchema } from "../../goals/goal-contract";
 import { updatePathGoal } from "../../goals/update-path-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { parseStoredUnderstanding } from "./_utils/onboarding-draft";
-import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { getPathOnboarding } from "./get-onboarding";
 import { type OnboardingDraftView } from "./onboarding-contract";
 import { startGoalUnderstanding } from "./start-goal-understanding";
@@ -19,19 +20,11 @@ async function useLearner({ plus = false } = {}) {
   const user = await userFixture();
 
   if (plus) {
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   mockAccountSession({ user });
   return user;
-}
-
-function subscribe(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-    .returning()
-    .then(foundRow);
 }
 
 type CardGoal = { subject: string; targetDate?: string; title: string };
@@ -94,7 +87,7 @@ function confirm(draft: OnboardingDraftView) {
     .slice(0, draft.activeGoalsLeft ?? undefined)
     .map((goal) => goal.draft);
 
-  return createPathOnboardingGoals({ goals });
+  return createPathGoals({ goals });
 }
 
 async function readWaitingGoals() {
@@ -164,7 +157,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
 
     expect(waiting?.locked).toBe(false);
 
-    const added = await createPathOnboardingGoals(pathGoalCreateInputSchema.parse(waiting?.input));
+    const added = await createPathGoals(goalCreateInputSchema.parse(waiting?.input));
     const [chemistry] = added.status === "created" ? added.goals : [];
     const startedIds = created.status === "created" ? created.goals.map((goal) => goal.id) : [];
 
@@ -191,7 +184,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       { input: { goals: [{ title: STATISTICS.title }] }, locked: true },
     ]);
 
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     await expect(readWaitingGoals()).resolves.toMatchObject([{ locked: false }]);
   });
@@ -200,7 +193,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     const user = await useLearner();
     await follow(user.id, 2);
     await confirm(await readCard(user.id, [STATISTICS, CHEMISTRY]));
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     const waiting = await readWaitingGoals();
 
@@ -209,7 +202,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       CHEMISTRY.title,
     ]);
 
-    await createPathOnboardingGoals(pathGoalCreateInputSchema.parse(waiting[1]?.input));
+    await createPathGoals(goalCreateInputSchema.parse(waiting[1]?.input));
 
     await expect(readWaitingGoals()).resolves.toMatchObject([
       { input: { goals: [{ title: STATISTICS.title }] } },
@@ -222,7 +215,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     const draft = await readCard(user.id, [{ ...STATISTICS, targetDate: yesterday }]);
     const understanding = draft.understanding?.status === "goals" ? draft.understanding : null;
 
-    await createPathOnboardingGoals({
+    await createPathGoals({
       goals: understanding?.goals.slice(0, 1).map((goal) => goal.draft) ?? [],
     });
 
@@ -231,7 +224,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     expect(waiting?.input.goals[0]?.targetDate).toBeUndefined();
 
     await expect(
-      createPathOnboardingGoals(pathGoalCreateInputSchema.parse(waiting?.input)),
+      createPathGoals(goalCreateInputSchema.parse(waiting?.input)),
     ).resolves.toMatchObject({ goals: [{ examDate: null, title: STATISTICS.title }] });
   });
 

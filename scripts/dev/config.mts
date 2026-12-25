@@ -9,24 +9,6 @@ const DNS_LABEL_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u;
  * Linked worktrees share the primary checkout's directory and get Portless's branch prefix, while
  * separate clones stay isolated even on the same branch name.
  */
-function getProjectNameFromCommonDirectory({
-  gitCommonDirectory,
-  override,
-}: {
-  gitCommonDirectory: string;
-  override?: string;
-}): string {
-  const projectName = override || basename(dirname(gitCommonDirectory));
-
-  if (!DNS_LABEL_PATTERN.test(projectName)) {
-    throw new Error(
-      `The development project name "${projectName}" must be a valid DNS label. Set ZOONK_DEV_PROJECT to a lowercase name containing only letters, numbers, and hyphens.`,
-    );
-  }
-
-  return projectName;
-}
-
 export function getProjectName({
   currentDirectory,
   environment = process.env,
@@ -40,10 +22,15 @@ export function getProjectName({
     { cwd: currentDirectory, encoding: "utf8" },
   ).trim();
 
-  return getProjectNameFromCommonDirectory({
-    gitCommonDirectory,
-    override: environment.ZOONK_DEV_PROJECT,
-  });
+  const projectName = environment.ZOONK_DEV_PROJECT || basename(dirname(gitCommonDirectory));
+
+  if (!DNS_LABEL_PATTERN.test(projectName)) {
+    throw new Error(
+      `The development project name "${projectName}" must be a valid DNS label. Set ZOONK_DEV_PROJECT to a lowercase name containing only letters, numbers, and hyphens.`,
+    );
+  }
+
+  return projectName;
 }
 
 export function getServiceName({

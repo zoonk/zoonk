@@ -17,8 +17,6 @@ import { useContinueStudy } from "../lib/session/use-study-navigation";
 
 const HREFS = { exit: "/today" };
 
-const NO_TASK: TomorrowTask = { minutes: null, title: null };
-
 /**
  * The block's question isn't admitted yet. The page's read says where it stands; the answer to the
  * learner's own tap, handed over in this tab, says more: it's being written, or a try failed.
@@ -30,7 +28,7 @@ export function WritingStartClient({
 }: {
   blockId: string;
   initial: WritingStartState;
-  task: TomorrowTask | null;
+  task: TomorrowTask;
 }) {
   const router = useRouter();
   const continueStudy = useContinueStudy();
@@ -50,7 +48,7 @@ export function WritingStartClient({
         const answer = await startWritingFromBrowser({ blockId });
         return answer === "notWriting" ? { status: "failed" } : answer;
       }}
-      task={task ?? NO_TASK}
+      task={task}
     />
   );
 }

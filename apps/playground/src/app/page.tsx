@@ -1,6 +1,6 @@
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Suspense } from "react";
 import { GalleryNav } from "./_components/gallery-nav";
+import { GallerySkeleton } from "./_components/gallery-skeleton";
 import { PreviewDeviceNav } from "./_components/preview-device-nav";
 import { PreviewFrame } from "./_components/preview-frame";
 import { SiteNav } from "./_components/site-nav";
@@ -63,15 +63,6 @@ async function Gallery({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
         <PreviewFrame device={device} src={src} title={entry.label} />
       </section>
-    </div>
-  );
-}
-
-function GallerySkeleton() {
-  return (
-    <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <Skeleton className="h-96 w-full rounded-xl" />
-      <Skeleton className="h-208 w-98 rounded-xl" />
     </div>
   );
 }

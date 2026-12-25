@@ -143,6 +143,8 @@ struct RangeBar: View {
   let range: WritingRange?
   let max: Double
   var minimum: Double?
+  var tint = Color.success
+  var uncertainOpacity = 0.4
 
   var body: some View {
     if let range {
@@ -151,8 +153,9 @@ struct RangeBar: View {
 
       MeterParts(
         parts: [
-          low > 0 ? .init(weight: low, fill: .color(.success)) : nil,
-          high > low ? .init(weight: high - low, fill: .color(.success.opacity(0.4))) : nil,
+          low > 0 ? .init(weight: low, fill: .color(tint)) : nil,
+          high > low
+            ? .init(weight: high - low, fill: .color(tint.opacity(uncertainOpacity))) : nil,
           high < 1 ? .init(weight: 1 - high, fill: .track) : nil,
         ].compactMap { $0 }
       )

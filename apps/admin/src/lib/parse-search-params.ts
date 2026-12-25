@@ -40,7 +40,7 @@ function parsePageSize(value: SearchParamValue): number {
   return Math.min(Math.max(pageSize, MIN_PAGE_SIZE), MAX_PAGE_SIZE);
 }
 
-function parseIntegerParam(value: SearchParamValue): number | null {
+export function parseIntegerParam(value: SearchParamValue): number | null {
   const firstValue = readQueryParam(value);
   const trimmedValue = firstValue?.trim();
 

@@ -2,6 +2,7 @@ import { sameAs } from "@zoonk/db";
 import { type CompanyProduct } from "../../companies/get-company-editor";
 import { COMPANY_WRITER, STAFF_WRITER } from "../../library/courses/whole-course";
 import { ZOONK_TEAMS_SLUG } from "../../teams/zoonk-company";
+import { PRIVATE_CONTENT } from "./resolved-change";
 
 /**
  * Whose content a change may touch and who reviews it: Zoonk's staff or one company's team. Without
@@ -50,6 +51,15 @@ export function isPrivateTo(
  */
 export function isOurTeamsLesson(lesson: { organization: { slug: string } | null }): boolean {
   return lesson.organization?.slug === ZOONK_TEAMS_SLUG;
+}
+
+type OwnedRow = Parameters<typeof isPrivateTo>[1];
+
+export function privateProblem(
+  scope: FixScope,
+  ...rows: readonly (OwnedRow | null)[]
+): string | undefined {
+  return rows.some((row) => row && isPrivateTo(scope, row)) ? PRIVATE_CONTENT : undefined;
 }
 
 /** Whether a new row is for the team alone, before it exists to be asked. */

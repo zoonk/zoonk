@@ -52,18 +52,6 @@ msgctxt "MgRkLo"
 msgid "For professionals"
 msgstr "For professionals"
 
-#: src/_components/brain-power-amount.tsx
-#: src/_components/moment-readouts.tsx
-msgctxt "XjzZDx"
-msgid "<number>+{points}</number> <words>Brain Power</words>"
-msgstr "<number>+{points}</number> <words>Brain Power</words>"
-
-#. Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives.
-#: src/_components/brain-power-amount.tsx
-msgctxt "_Q0taG"
-msgid "BP"
-msgstr "BP"
-
 #: src/_components/cap-words.ts
 #: src/speech/record-note.tsx
 #: src/writing/writing-rewrite.tsx
@@ -106,7 +94,6 @@ msgstr "Skipped"
 #: src/_components/lesson-list.tsx
 #: src/_components/lessons-meter.tsx
 #: src/generation/generation-step-label.ts
-#: src/generation/generation-wait.tsx
 #: src/mock/mock-speaking.tsx
 #: src/session/story/story-set-done.tsx
 msgctxt "studyItemDone"
@@ -157,10 +144,17 @@ msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} of {total}"
 
+#: src/_components/choice-picker.tsx
+#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/understood-row.tsx
+msgctxt "C9D4Tz"
+msgid "Edit {field}"
+msgstr "Edit {field}"
+
 #: src/_components/closer-row.tsx
 #: src/_components/stop-row.tsx
 #: src/journey/path-stage-row.tsx
-#: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
 msgctxt "9G_42V"
@@ -170,7 +164,6 @@ msgstr ", done"
 #. [block-status] Read aloud after a study block's title: the learner passed it over.
 #: src/_components/closer-row.tsx
 #: src/_components/stop-row.tsx
-#: src/journey/unit-call-row.tsx
 msgctxt "bUQLj8"
 msgid ", skipped"
 msgstr ", skipped"
@@ -323,14 +316,14 @@ msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}
 msgstr "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
 
 #: src/_components/days-left.tsx
-msgctxt "daysLeft.vjhiy6"
-msgid "{days, plural, one {~# day left} other {~# days left}}"
-msgstr "{days, plural, one {~# day left} other {~# days left}}"
-
-#: src/_components/days-left.tsx
 msgctxt "daysLeft.1L3MIn"
 msgid "Day not set yet"
 msgstr "Day not set yet"
+
+#: src/_components/days-left.tsx
+msgctxt "daysLeft.vjhiy6"
+msgid "{days, plural, one {~# day left} other {~# days left}}"
+msgstr "{days, plural, one {~# day left} other {~# days left}}"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.qYeHQe"
@@ -340,7 +333,6 @@ msgstr "{days, plural, one {About # day left} other {About # days left}}"
 #: src/_components/detail-page.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/steps-bar.tsx
-#: src/ceremonies/use-ceremony-copy.ts
 #: src/challenge/challenge-footer.tsx
 #: src/checkpoints/checkpoint-result-view.tsx
 #: src/collection/collection-labels.tsx
@@ -363,7 +355,7 @@ msgstr "{days, plural, one {About # day left} other {About # days left}}"
 #: src/questions/test-out-result.tsx
 #: src/session/lesson-moment.tsx
 #: src/session/next-stop-bar.tsx
-#: src/session/question-block/block-body.tsx
+#: src/session/question-block/question-block.tsx
 #: src/session/story/result-story.tsx
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
@@ -396,7 +388,7 @@ msgid "Start"
 msgstr "Start"
 
 #: src/_components/download-row.tsx
-#: src/certificates/certificate-page.tsx
+#: src/certificates/certificate-sharing.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
@@ -504,11 +496,6 @@ msgstr "<label>Right:</label> <answer></answer>"
 msgctxt "jr1d5u"
 msgid "<label>Not quite:</label> <answer></answer>"
 msgstr "<label>Not quite:</label> <answer></answer>"
-
-#: src/_components/feedback-line.tsx
-msgctxt "NJyk7s"
-msgid "<label>Best reply:</label> <answer></answer>"
-msgstr "<label>Best reply:</label> <answer></answer>"
 
 #: src/_components/feedback-line.tsx
 msgctxt "Sj5_A7"
@@ -913,11 +900,10 @@ msgctxt "8PETCo"
 msgid "You first matched:"
 msgstr "You first matched:"
 
-#. How many answers the learner got right in a fight with the Trickster.
 #: src/_components/moment-readouts.tsx
-msgctxt "42ufnf"
-msgid "{correct, plural, =0 {<number>#</number> right} one {<number>#</number> right} other {<number>#</number> right}}"
-msgstr "{correct, plural, =0 {<number>#</number> right} one {<number>#</number> right} other {<number>#</number> right}}"
+msgctxt "XjzZDx"
+msgid "<number>+{points}</number> <words>Brain Power</words>"
+msgstr "<number>+{points}</number> <words>Brain Power</words>"
 
 #. Counts words the learner said aloud in pronunciation practice.
 #: src/_components/moment-readouts.tsx
@@ -1199,7 +1185,6 @@ msgstr "We couldn’t open this step. Try again."
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
-#: src/profile-questions/about-you-question-screen.tsx
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-action.tsx
 msgctxt "_4tOwT"
@@ -1211,6 +1196,7 @@ msgstr "Skip"
 #: src/_components/verdict-explain.tsx
 #: src/language/conversation/call-limit-screen.tsx
 #: src/live-call/call-problem.tsx
+#: src/mistakes/mistake-practice-run.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/onboarding-bar.tsx
 msgctxt "cyR7Kh"
@@ -2302,13 +2288,6 @@ msgctxt "6Vl5-v"
 msgid "{buddy} grew up!"
 msgstr "{buddy} grew up!"
 
-#. Puts the new glasses on the learner's buddy. The buddy wears them, not the learner.
-#: src/ceremonies/use-ceremony-copy.ts
-#: src/session/story/use-beat-choice.ts
-msgctxt "d5UGw8"
-msgid "Wear them"
-msgstr "Wear them"
-
 #: src/certificates/certificate-copy-button.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "p556q3"
@@ -2527,11 +2506,6 @@ msgid "Can do"
 msgstr "Can do"
 
 #: src/certificates/certificate-name.tsx
-msgctxt "CG1x0d"
-msgid "Name on your certificates"
-msgstr "Name on your certificates"
-
-#: src/certificates/certificate-name.tsx
 msgctxt "Zeqtwb"
 msgid "Your name, as it should appear"
 msgstr "Your name, as it should appear"
@@ -2540,6 +2514,11 @@ msgstr "Your name, as it should appear"
 msgctxt "m4c_De"
 msgid "Your full name"
 msgstr "Your full name"
+
+#: src/certificates/certificate-name.tsx
+msgctxt "CG1x0d"
+msgid "Name on your certificates"
+msgstr "Name on your certificates"
 
 #: src/certificates/certificate-page.tsx
 #: src/certificates/certificates-screen.tsx
@@ -2569,11 +2548,6 @@ msgstr "Verified certificate · issued by Zoonk"
 msgctxt "ko85l6"
 msgid "Certificate of completion, issued on <whole>{date}</whole>."
 msgstr "Certificate of completion, issued on <whole>{date}</whole>."
-
-#: src/certificates/certificate-page.tsx
-msgctxt "CXRlIo"
-msgid "Print"
-msgstr "Print"
 
 #. Link under a small picture of a certificate on a phone: opens the certificate's picture at full size.
 #: src/certificates/certificate-page.tsx
@@ -2648,6 +2622,11 @@ msgid "Share"
 msgstr "Share"
 
 #: src/certificates/certificate-sharing.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr "Print"
+
+#: src/certificates/certificate-sharing.tsx
 msgctxt "L2bkq_"
 msgid "Add to LinkedIn"
 msgstr "Add to LinkedIn"
@@ -2718,11 +2697,9 @@ msgctxt "Tfnp_R"
 msgid "Still starting. This is taking longer than usual."
 msgstr "Still starting. This is taking longer than usual."
 
-#. The name of a study step: a second go at the Trickster's questions.
 #: src/challenge/challenge-footer.tsx
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/use-checkpoint-outcome.ts
-#: src/session/use-block-copy.ts
 msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "Rematch"
@@ -2866,7 +2843,6 @@ msgstr "Question {current, number} of {total, number}"
 #: src/checkpoints/checkpoint-duel-view.tsx
 #: src/checkpoints/duel-aside.tsx
 #: src/collection/collection-labels.tsx
-#: src/session/use-block-copy.ts
 msgctxt "2yz8Wb"
 msgid "The Trickster"
 msgstr "The Trickster"
@@ -2883,14 +2859,12 @@ msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is los
 msgstr "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost."
 
 #: src/checkpoints/checkpoint-labels.tsx
-#: src/checkpoints/duel-aside.tsx
 msgctxt "N6ZXzw"
 msgid "You won"
 msgstr "You won"
 
 #. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
 #: src/checkpoints/checkpoint-labels.tsx
-#: src/checkpoints/duel-aside.tsx
 msgctxt "Uq2vNC"
 msgid "The Trickster won"
 msgstr "The Trickster won"
@@ -3493,7 +3467,6 @@ msgstr "Help"
 #: src/conversation/tutor-mock-rows.tsx
 #: src/journey/plan-sections.tsx
 #: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
 msgctxt "6ppMud"
 msgid "Mock exam"
 msgstr "Mock exam"
@@ -5053,11 +5026,6 @@ msgid "Your exam"
 msgstr "Your exam"
 
 #: src/journey/plan-sections.tsx
-msgctxt "jWfWEA"
-msgid "Brands"
-msgstr "Brands"
-
-#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"
@@ -5373,17 +5341,6 @@ msgctxt "8hQwmQ"
 msgid "What to practice most"
 msgstr "What to practice most"
 
-#: src/language-aim/language-focus.tsx
-#: src/onboarding/understood/edit-material.tsx
-#: src/onboarding/understood/instrument-picker.tsx
-#: src/onboarding/understood/purpose-picker.tsx
-#: src/onboarding/understood/understood-aim-picker.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/understood-row.tsx
-msgctxt "C9D4Tz"
-msgid "Edit {field}"
-msgstr "Edit {field}"
-
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
 msgid "Get by on trips"
@@ -5621,14 +5578,14 @@ msgid "What you’ll practice"
 msgstr "What you’ll practice"
 
 #: src/language/conversation/challenge-call-gate.tsx
-msgctxt "QJJTto"
-msgid "This call needs a subscription"
-msgstr "This call needs a subscription"
-
-#: src/language/conversation/challenge-call-gate.tsx
 msgctxt "uIeu_F"
 msgid "Longer calls need a subscription"
 msgstr "Longer calls need a subscription"
+
+#: src/language/conversation/challenge-call-gate.tsx
+msgctxt "QJJTto"
+msgid "This call needs a subscription"
+msgstr "This call needs a subscription"
 
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "DMe1t1"
@@ -5723,7 +5680,7 @@ msgstr "Words to practice saying"
 #. [noun] Names a review activity.
 #: src/language/conversation/conversation-result.tsx
 #: src/missions/onboarding-mission-words.tsx
-#: src/session/use-review-title.ts
+#: src/session/use-block-copy.ts
 msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Review"
@@ -5734,6 +5691,13 @@ msgstr "Review"
 msgctxt "eisS9Z"
 msgid "Call ended"
 msgstr "Call ended"
+
+#: src/language/conversation/focus-step.tsx
+#: src/language/conversation/speaking-mock-result.tsx
+#: src/language/exam-speaking/exam-speaking-result.tsx
+msgctxt "_xKvH5"
+msgid "Work on this first"
+msgstr "Work on this first"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -5799,12 +5763,6 @@ msgid "Not rated"
 msgstr "Not rated"
 
 #: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "_xKvH5"
-msgid "Work on this first"
-msgstr "Work on this first"
-
-#: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "7XlUaL"
 msgid "See every criterion"
@@ -5830,7 +5788,6 @@ msgstr "Call {name}"
 #. The name of a study step: a live voice call in the language being learned.
 #: src/language/conversation/use-unit-call-name.ts
 #: src/live-call/live-call-screen.tsx
-#: src/session/use-block-copy.ts
 msgctxt "f-GKc4"
 msgid "Call"
 msgstr "Call"
@@ -7370,13 +7327,11 @@ msgid "We couldn’t share this map. Try again."
 msgstr "We couldn’t share this map. Try again."
 
 #: src/mind-maps/own-map-controls.tsx
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "zHaOtw"
 msgid "We couldn’t stop sharing. Try again."
 msgstr "We couldn’t stop sharing. Try again."
 
 #: src/mind-maps/own-map-controls.tsx
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "T3M_P6"
 msgid "The link no longer opens this map."
 msgstr "The link no longer opens this map."
@@ -7934,12 +7889,12 @@ msgctxt "ldmGQ_"
 msgid "{count, plural, one {{amount} question to redo} other {{amount} questions to redo}}"
 msgstr "{count, plural, one {{amount} question to redo} other {{amount} questions to redo}}"
 
-#: src/mistakes/drill/use-drill-line.ts
+#: src/mistakes/drill/drill-intro.tsx
 msgctxt "Ov3qiO"
 msgid "There’s a trap in here. Find it before you answer."
 msgstr "There’s a trap in here. Find it before you answer."
 
-#: src/mistakes/drill/use-drill-line.ts
+#: src/mistakes/drill/drill-intro.tsx
 msgctxt "UBNlk7"
 msgid "Only answer when you’re sure. Saying you’re not sure is fine."
 msgstr "Only answer when you’re sure. Saying you’re not sure is fine."
@@ -7974,7 +7929,6 @@ msgstr "Your practice isn’t saved yet"
 #. Title when a day's practice of mistakes opens and every one of its mistakes was already fixed elsewhere.
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mistakes/practice-done.tsx
-#: src/session/use-block-copy.ts
 msgctxt "Q3nyx6"
 msgid "Already fixed"
 msgstr "Already fixed"
@@ -8110,11 +8064,6 @@ msgstr "Ran out of time"
 msgctxt "Wgnnu5"
 msgid "Guessed"
 msgstr "Guessed"
-
-#: src/mistakes/use-cause-label.ts
-msgctxt "v5Hndp"
-msgid "Not sorted yet"
-msgstr "Not sorted yet"
 
 #: src/mistakes/use-mistake-practice.ts
 #: src/session/question-block/question-block-status.tsx
@@ -9944,16 +9893,6 @@ msgctxt "LlmdDR"
 msgid "Reading the exam’s official documents"
 msgstr "Reading the exam’s official documents"
 
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "3jIQ1i"
-msgid "The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out."
-msgstr "The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out."
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "RrIhMw"
-msgid "{document, select, notice {Your plan will follow the exam’s subjects, topics and dates.} other {Your plan will follow the official guide’s parts, topics and dates.}}"
-msgstr "{document, select, notice {Your plan will follow the exam’s subjects, topics and dates.} other {Your plan will follow the official guide’s parts, topics and dates.}}"
-
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "Tgcqx2"
 msgid "Let’s start with your lessons"
@@ -10009,7 +9948,6 @@ msgstr "Lesson 1 is ready"
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/reveal-body.tsx
-#: src/onboarding/steps/setup-strip.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Your plan is ready"
@@ -10419,11 +10357,6 @@ msgstr "Test"
 msgctxt "eBoUdl"
 msgid "Start lesson"
 msgstr "Start lesson"
-
-#: src/placement-test/placement-test-screens.tsx
-msgctxt "Yr5YUZ"
-msgid "You undid these today. Answer again tomorrow to skip them."
-msgstr "You undid these today. Answer again tomorrow to skip them."
 
 #. Over the name of the chapter a course's placement test starts the learner in.
 #: src/placement-test/placement-test-screens.tsx
@@ -11121,11 +11054,6 @@ msgctxt "h71iYS"
 msgid "{group}: {subject}."
 msgstr "{group}: {subject}."
 
-#: src/plan/use-relearn-sentence.ts
-msgctxt "U1dGge"
-msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
-msgstr "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
-
 #: src/plan/use-skipped-lessons-sentences.ts
 msgctxt "KUuKmG"
 msgid "{count, plural, one {The lesson is back in your plan.} other {The lessons are back in your plan.}}"
@@ -11313,6 +11241,11 @@ msgstr "No full mock exam: {dates}."
 msgctxt "qd8BIn"
 msgid "{lessons, plural, one {Skipped # lesson you already know.} other {Skipped # lessons you already know.}}"
 msgstr "{lessons, plural, one {Skipped # lesson you already know.} other {Skipped # lessons you already know.}}"
+
+#: src/plan/use-system-change-sentence.ts
+msgctxt "U1dGge"
+msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
+msgstr "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
 
 #. [joined-parts] One plan change: {skipped} says the lessons it skipped, {back} the topics that came back.
 #: src/plan/use-system-change-sentence.ts
@@ -12523,6 +12456,12 @@ msgctxt "zSzHqS"
 msgid "Remind me"
 msgstr "Remind me"
 
+#. Puts the new glasses on the learner's buddy. The buddy wears them, not the learner.
+#: src/session/story/use-beat-choice.ts
+msgctxt "d5UGw8"
+msgid "Wear them"
+msgstr "Wear them"
+
 #: src/session/study-block-skip-menu.tsx
 msgctxt "AsEGDY"
 msgid "Skip this call"
@@ -12586,16 +12525,6 @@ msgstr "Practice now"
 msgctxt "RBw4AC"
 msgid "Start {title}"
 msgstr "Start {title}"
-
-#: src/session/use-block-copy.ts
-msgctxt "n1W87b"
-msgid "New lesson"
-msgstr "New lesson"
-
-#: src/session/use-block-copy.ts
-msgctxt "GYx283"
-msgid "{count, plural, one {Fix # mistake} other {Fix # mistakes}}"
-msgstr "{count, plural, one {Fix # mistake} other {Fix # mistakes}}"
 
 #. A block practising one subject the learner chose. {subject} names it, like "Percentages".
 #: src/session/use-block-copy.ts
@@ -13003,7 +12932,6 @@ msgid "What the exam asks"
 msgstr "What the exam asks"
 
 #: src/syllabus/subject-more.tsx
-#: src/syllabus/use-subject-progress.ts
 msgctxt "steZKm"
 msgid "{total, plural, one {{done, number} of # topic} other {{done, number} of # topics}}"
 msgstr "{total, plural, one {{done, number} of # topic} other {{done, number} of # topics}}"
@@ -13223,11 +13151,6 @@ msgctxt "jrDQIZ"
 msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 
-#: src/syllabus/use-subject-progress.ts
-msgctxt "gdK5-t"
-msgid "{total, plural, one {# topic} other {# topics}}"
-msgstr "{total, plural, one {# topic} other {# topics}}"
-
 #. Button that asks for the next lessons to be made ready.
 #: src/today/today-action.tsx
 msgctxt "vjjzth"
@@ -13425,17 +13348,17 @@ msgctxt "1OFkqD"
 msgid "<big>{score}</big> of {max}"
 msgstr "<big>{score}</big> of {max}"
 
-#. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
-#: src/writing/writing-choice.tsx
-msgctxt "NESD7K"
-msgid "The questions depend on this choice: {groups}"
-msgstr "The questions depend on this choice: {groups}"
-
 #. Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices.
 #: src/writing/writing-choice.tsx
 msgctxt "roeX78"
 msgid "{task} depends on this choice: {groups}"
 msgstr "{task} depends on this choice: {groups}"
+
+#. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
+#: src/writing/writing-choice.tsx
+msgctxt "NESD7K"
+msgid "The questions depend on this choice: {groups}"
+msgstr "The questions depend on this choice: {groups}"
 
 #. Button to choose the named exam options before taking the written test. {groups} is a list of notice labels, such as Specialty area.
 #: src/writing/writing-choice.tsx

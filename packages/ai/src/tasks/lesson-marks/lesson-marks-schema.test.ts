@@ -39,7 +39,7 @@ function exampleOf({ example, text }: { example: string; text: string }) {
       ideas: [],
       screens: [{ example, icon: null, idea: null, screen: 1, underline: null }],
     },
-    screens: [{ ...explanation, text }],
+    screens: [{ ...pictured, text }],
   }).screens[0]?.example;
 }
 
@@ -152,16 +152,7 @@ describe(normalizeLessonMarks, () => {
     const trace = "A expressão `new Pedido(31)` executa `Pedido(int codigo)` com 31.";
 
     function exampleFor({ example, screen = program }: { example: string; screen?: MarksScreen }) {
-      const marks = normalizeLessonMarks({
-        ideas,
-        output: {
-          ideas: [],
-          screens: [{ example, icon: null, idea: 1, screen: 1, underline: null }],
-        },
-        screens: [screen],
-      });
-
-      return marks.screens[0]?.example;
+      return exampleOf({ example, text: screen.text });
     }
 
     it("keeps the block with the sentence that traces it when the quote loses the blank line between them", () => {

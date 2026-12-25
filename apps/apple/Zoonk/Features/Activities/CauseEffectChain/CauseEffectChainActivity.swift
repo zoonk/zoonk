@@ -120,20 +120,17 @@ private struct CauseEffectCanvas: View {
   private var links: [Link] { learnerLinks ?? [] }
 
   private var isExploring: Bool { context.phase == .explore }
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
 
   /// A choice check guides: only real links are kept, each confirmed with its why.
   private var isGuided: Bool {
     if case .choice = context.check { !isExploring } else { false }
   }
 
-  private var isLocked: Bool { isChecked || isExploring }
+  private var isLocked: Bool { context.phase.isChecked || isExploring }
 
   var body: some View {
     let shown = fields.shownLinks(
-      learnerLinks: learnerLinks, isChecked: isChecked, isGuided: isGuided)
+      learnerLinks: learnerLinks, isChecked: context.phase.isChecked, isGuided: isGuided)
 
     VStack(alignment: .leading, spacing: 12) {
       VStack(spacing: 8) {
@@ -162,7 +159,7 @@ private struct CauseEffectCanvas: View {
           LessonRichText(refusal)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
-            .opacity(isChecked ? 0 : 1)
+            .opacity(context.phase.isChecked ? 0 : 1)
             .accessibilityHidden(true)
         }
       }
@@ -325,7 +322,7 @@ private struct CauseEffectCanvas: View {
   private func linkRow(_ link: Link, state: CauseEffectFields.LinkState) -> some View {
     let why = fields.links.first { $0.from == link.from && $0.to == link.to }?.why
     // A checked chain of the learner's own says why in Explain, so its rows keep their size.
-    let isOwnChecked = isChecked && !isGuided && learnerLinks != nil
+    let isOwnChecked = context.phase.isChecked && !isGuided && learnerLinks != nil
     let showsWhy = (isGuided || isLocked) && state != .incorrect && !isOwnChecked
 
     return HStack(alignment: .firstTextBaseline, spacing: 8) {

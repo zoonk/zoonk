@@ -33,14 +33,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.ui.components.AnswerResult
@@ -94,17 +91,11 @@ internal fun WordChip(
         verticalArrangement = Arrangement.Center,
     ) {
         Column(if (hidden) Modifier.reservesRoom() else Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(targetText(word, language), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(inLanguage(word, language), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Romanization(romanization)
         }
     }
 }
-
-/** Words in the language being learned, which TalkBack then reads in that language's voice. */
-internal fun targetText(
-    text: String,
-    language: String,
-) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(text) } }
 
 /**
  * Rows of words in the language being learned run in that language's direction, so a sentence in

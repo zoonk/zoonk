@@ -1,28 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
+import { at, change } from "./moved-fixtures.mts";
 import { type Press, pressFindings } from "./press-checks.mts";
 import { type Region } from "./press-probe.mts";
-import { type Action, type Moved, type Place } from "./states-probe.mts";
-
-function at(top: number, overrides: Partial<Place> = {}): Place {
-  return { height: 36, left: 16, top, width: 120, ...overrides };
-}
-
-function change(label: string, before: Place, after: Place, overrides: Partial<Moved> = {}): Moved {
-  return {
-    after,
-    anchor: false,
-    before,
-    carried: false,
-    drawn: false,
-    holds: false,
-    inside: false,
-    isTarget: false,
-    label,
-    reworded: false,
-    ...overrides,
-  };
-}
+import { type Action, type Moved } from "./states-probe.mts";
 
 function region(label: string, top: number, overrides: Partial<Region> = {}): Region {
   return { floating: false, label, place: at(top, { height: 27 }), tied: false, ...overrides };

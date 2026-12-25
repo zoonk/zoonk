@@ -1,7 +1,7 @@
 import "server-only";
 import { getString } from "@zoonk/utils/json";
 import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
-import { type LiveCallTurn } from "../_utils/live-call-turn";
+import { type ConversationTurn } from "../../language/_utils/conversation-transcript";
 import { GEMINI_LIVE_MODEL, type GeminiLiveVoice } from "./gemini-live-model";
 import { getGeminiLiveStartupInput } from "./gemini-live-startup-input";
 
@@ -43,7 +43,7 @@ export async function createGeminiLiveSession({
   instructions: string;
   pace: "conversation" | "longTurns";
   signal: AbortSignal;
-  turns: readonly LiveCallTurn[];
+  turns: readonly ConversationTurn[];
   voice: GeminiLiveVoice;
 }): Promise<string> {
   await assertLiveCallBudget();

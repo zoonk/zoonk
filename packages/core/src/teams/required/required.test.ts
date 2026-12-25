@@ -2,7 +2,8 @@ import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { createCertificateCode } from "../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
@@ -947,7 +948,7 @@ describe("a year later", () => {
           ["priya", 13],
         ] as const
       ).map(([persona, monthsAgo]) => ({
-        code: createCertificateCode(),
+        code: createRandomCode(CERTIFICATE_CODE_LENGTH),
         doneOn: addMonths(today, -monthsAgo),
         personId: people[persona].id,
         personName: persona,
@@ -988,7 +989,7 @@ describe("a year later", () => {
       .insert(tables.teamsProofs)
       .values(
         Object.entries(workOf).map(([personId, persona]) => ({
-          code: createCertificateCode(),
+          code: createRandomCode(CERTIFICATE_CODE_LENGTH),
           doneOn,
           personId,
           personName: persona,

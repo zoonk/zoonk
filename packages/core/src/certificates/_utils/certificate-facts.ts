@@ -1,9 +1,8 @@
 import { type Certificate, type Course, type User } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { CEFR_LEVELS, type CefrLevel } from "@zoonk/utils/cefr";
 import {
-  CERTIFIED_LEVELS,
   type CertificateFacts,
-  type CertifiedLevel,
   type OwnedCertificateFacts,
   courseCertificateDetailsSchema,
   languageLevelCertificateDetailsSchema,
@@ -35,8 +34,8 @@ function getRecipientName(user: CertificateRow["user"]): string | null {
   return user.isAnonymous ? null : user.name.trim() || null;
 }
 
-function toCertifiedLevel(level: string | null): CertifiedLevel | null {
-  return CERTIFIED_LEVELS.find((band) => band === level) ?? null;
+function toCertifiedLevel(level: string | null): CefrLevel | null {
+  return CEFR_LEVELS.find((band) => band === level) ?? null;
 }
 
 function getKindDetails(row: CertificateRow) {

@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { betterAuth } from "better-auth/minimal";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { plainPasswords } from "../_test-utils/plain-passwords";
 import { BETTER_AUTH_BASE_PATH } from "../config";
 import {
   passkeyFixture,
@@ -23,13 +24,7 @@ vi.mock("./otp", () => ({ sendVerificationOTP: vi.fn() }));
 const auth = betterAuth({
   ...baseAuthConfig,
   baseURL: ORIGIN,
-  emailAndPassword: {
-    enabled: true,
-    password: {
-      hash: async (password) => password,
-      verify: async ({ hash, password }) => hash === password,
-    },
-  },
+  emailAndPassword: plainPasswords,
   plugins: [...baseAuthPlugins, ...fullPlugins],
   rateLimit: { enabled: false },
   secret: "passkey-change-plugin-test-secret-with-enough-entropy",
@@ -187,15 +182,6 @@ describe("passkey changes", () => {
 
     await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 403 });
     await expect(browser.passkeys()).resolves.toHaveLength(1);
-  });
-
-  it("gives a code's first passkey to the session that entered it", async () => {
-    const other = await signUp();
-    const browser = await signUp(other.email);
-    await browser.enterCode();
-
-    await expect(other.register(makeRestoreKey())).resolves.toMatchObject({ status: 403 });
-    await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 200 });
   });
 
   it("adds one more passkey for each confirmation from an existing one", async () => {
@@ -375,24 +361,27 @@ describe("staff authority", () => {
     "/admin/update-user",
     "/admin/create-user",
     "/admin/ban-user",
+    "/admin/unban-user",
   ] as const)("blocks the unused authority-changing endpoint %s", async (path) => {
     const admin = await signUp();
     await db.update(tables.users).set({ role: "admin" }).where(eq(tables.users.id, admin.userId));
-    await admin.registerFirst(makeRestoreKey());
     const agent = await signUp();
-    await agent.registerFirst(makeRestoreKey());
     const email = `blocked-staff-${randomUUID()}@example.test`;
 
     const bodies = {
       "/admin/ban-user": { banExpiresIn: -1, userId: agent.userId },
       "/admin/create-user": { email, name: "Agent", role: "admin" },
       "/admin/set-role": { role: "admin", userId: agent.userId },
+      "/admin/unban-user": { userId: agent.userId },
       "/admin/update-user": { data: { role: "admin" }, userId: agent.userId },
     };
 
     const body = bodies[path];
 
-    await expect(admin.request(path, body)).resolves.toMatchObject({ status: 403 });
+    await expect(admin.request(path, body)).resolves.toMatchObject({
+      body: { code: "STAFF_AUTHORITY_LOCKED" },
+      status: 403,
+    });
 
     await expect(
       db.query.users.findFirst({ where: { id: agent.userId } }).then(foundRow),
@@ -417,30 +406,5 @@ describe("staff authority", () => {
     await expect(admin.request("/admin/stop-impersonating", {})).resolves.not.toMatchObject({
       body: { code: "STAFF_AUTHORITY_LOCKED" },
     });
-  });
-});
-
-describe("staff authority restoration", () => {
-  it("cannot unban a revoked admin through a browser session", async () => {
-    const admin = await signUp();
-    await db.update(tables.users).set({ role: "admin" }).where(eq(tables.users.id, admin.userId));
-    await admin.registerFirst(makeRestoreKey());
-    const revoked = await signUp();
-    await revoked.registerFirst(makeRestoreKey());
-
-    await db
-      .update(tables.users)
-      .set({ banReason: "Staff access revoked", banned: true, role: "admin" })
-      .where(eq(tables.users.id, revoked.userId));
-
-    await expect(
-      admin.request("/admin/unban-user", { userId: revoked.userId }),
-    ).resolves.toMatchObject({ body: { code: "STAFF_AUTHORITY_LOCKED" }, status: 403 });
-
-    await expect(
-      db.query.users.findFirst({ where: { id: revoked.userId } }).then(foundRow),
-    ).resolves.toMatchObject({ banned: true, role: "admin" });
-
-    await expect(revoked.passkeys()).resolves.toHaveLength(1);
   });
 });

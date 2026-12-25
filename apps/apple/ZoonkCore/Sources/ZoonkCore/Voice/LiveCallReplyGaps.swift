@@ -6,7 +6,6 @@ import Foundation
 /// left out. A turn the character never answered (the learner spoke again after
 /// a slow reply's wait, or the call ended) counts as unanswered.
 public struct LiveCallReplyGaps: Equatable {
-  /// A gap longer than this is a slow reply.
   public static let slow: TimeInterval = 3
   /// Two of the microphone's samples: the character's words sooner than this overlap the learner.
   private static let overlap: TimeInterval = 0.4

@@ -5,27 +5,30 @@ import { MapMaker, MapRetry } from "@/components/tools/lazy-tool-boxes";
 import { OWN_MIND_MAP_ACTIONS } from "@/lib/mind-maps/own-mind-map-actions";
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type OwnMindMapLinks, OwnMindMapScreen } from "@zoonk/learn/mind-maps/own-mind-map-screen";
+import { type OwnMindMapLinks } from "@zoonk/learn/mind-maps/own-mind-map-actions";
+import { OwnMindMapScreen } from "@zoonk/learn/mind-maps/own-mind-map-screen";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { getPathname, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
-import { useMemo } from "react";
+
+function whole(href: string) {
+  return `${globalThis.location.origin}${href}`;
+}
+
+function publicPage(slug: string) {
+  return `/map/${slug}`;
+}
 
 function useLinks(): OwnMindMapLinks {
   const signUp = useSignUpHref();
 
-  return useMemo(() => {
-    const whole = (href: string) => `${globalThis.location.origin}${href}`;
-    const publicPage = (slug: string) => `/map/${slug}`;
-
-    return {
-      list: "/mind-maps",
-      publicPage,
-      publicUrl: (slug) => whole(publicPage(slug)),
-      sharedUrl: (code) => whole(`/m/${code}`),
-      signUp,
-    };
-  }, [signUp]);
+  return {
+    list: "/mind-maps",
+    publicPage,
+    publicUrl: (slug) => whole(publicPage(slug)),
+    sharedUrl: (code) => whole(`/m/${code}`),
+    signUp,
+  };
 }
 
 /**
@@ -71,10 +74,6 @@ function UnderstandBox({ title }: { title: string }) {
   );
 }
 
-function EmptyMaker() {
-  return <MapMaker />;
-}
-
 export function OwnMindMapClient({ guest, map }: { guest: boolean; map: OwnMindMapView }) {
   const router = useRouter();
   const links = useLinks();
@@ -86,7 +85,7 @@ export function OwnMindMapClient({ guest, map }: { guest: boolean; map: OwnMindM
       guest={guest}
       initial={map}
       links={links}
-      maker={EmptyMaker}
+      maker={MapMaker}
       onDeleted={() => router.push("/mind-maps")}
       retry={MapRetry}
     />

@@ -35,7 +35,6 @@ private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
     return minOf(bound, maxOf(reached, afterScore))
 }
 
-/** Each screen as its last answer left it. */
 private fun LessonPlayerState.answeredAs(saved: List<RunAnswer>): LessonPlayerState {
     val last = saved.associateBy(RunAnswer::stepId)
     val picks = last.values.mapNotNull { run -> run.answer?.let { run.stepId to it } }.toMap()
@@ -227,6 +226,5 @@ private fun LessonPlayerState.withLeftOut(
         is DaySkill.Speaking -> copy(unavailableStepIds = stepIds)
     }
 
-/** The screens [restore] left out, back in the lesson. */
 internal fun LessonPlayerState.putBack(restore: SkillRestore): LessonPlayerState =
     withLeftOut(restore.skill, leftOutBy(restore.skill) - restore.leftOut.toSet())

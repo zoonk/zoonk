@@ -72,11 +72,9 @@ import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import java.text.Collator
 import java.util.Locale
 
-/** What the learner picked on a map: one region, or one class in the legend. */
 internal sealed interface MapPick {
     data class Region(
         val id: String,
@@ -107,7 +105,6 @@ internal sealed interface MapPick {
     }
 }
 
-/** A listed region with the class it falls in. */
 internal class MapEntry(
     val region: LessonVisual.Map.Region,
     val classIndex: Int,
@@ -246,7 +243,6 @@ private fun MapDataNote(visual: LessonVisual.Map) {
     }
 }
 
-/** A map visual laid on its drawing: what every part of the figure reads. */
 internal class MapFigure(
     val map: BaseMap,
     val visual: LessonVisual.Map,
@@ -296,7 +292,6 @@ internal fun tapped(
     pick: MapPick?,
 ): MapPick? = id?.takeUnless { pick == MapPick.Region(it) }?.let(MapPick::Region)
 
-/** Colors captured in composition for drawing the shapes. */
 internal class MapShapeColors(
     val tones: List<Color>,
     val muted: Color,
@@ -455,7 +450,6 @@ internal fun MapReadout(
     }
 }
 
-/** A region's value with its unit, or, on a map without numbers, its class's label. */
 @Composable
 private fun regionValue(
     visual: LessonVisual.Map,
@@ -477,7 +471,6 @@ fun writtenFractionDigits(value: Double): Int =
         0
     }
 
-/** One class's regions by name, each with its value, row by row in two columns while they fit. */
 @Composable
 private fun MapClassRegions(
     visual: LessonVisual.Map,

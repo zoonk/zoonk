@@ -11,13 +11,16 @@ import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { toSerbianLatin } from "@zoonk/utils/reading-script";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { SPEECH_PROVENANCE, mockClipVoice, voicedClip } from "../audio/_test-utils/clip-voice";
+import { randomSerbianKey } from "../library/language/_test-utils/random-serbian-key";
 import {
+  applyFix,
   approve,
   optionsFor,
   proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { recordFixClip } from "./_test-utils/mock-fix-voice";
@@ -27,14 +30,13 @@ import { proposeContentFix } from "./propose-content-fix";
 import { retryContentFixMedia } from "./retry-content-fix-media";
 import { updateLessonsShowing } from "./update-lessons-showing";
 
-const SERBIAN_LETTERS = "абвгдђежзијклљмнњопрстћуфхцчџш";
-
-function randomCyrillic(): string {
-  return Array.from(
-    crypto.getRandomValues(new Uint8Array(12)),
-    (byte) => SERBIAN_LETTERS[byte % SERBIAN_LETTERS.length],
-  ).join("");
-}
+const OLD_CLIP = {
+  audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
+  audioModel: "old-voice",
+  audioPromptVersion: "v1",
+  audioRunId: "old-run",
+  audioUrl: "https://blob.test/original.mp3",
+};
 
 async function pendingClip(fixId: string) {
   const pending = await listPendingFixMedia(fixId);
@@ -59,7 +61,7 @@ async function proposeVoiceAndApprove(input: unknown) {
   mockClipVoice();
   await voiceContentFix({ fixId: fix.id });
 
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
   const decision = await approve({ fixId: fix.id, key });
 
   expect(decision).toMatchObject({ fix: { status: "applied" } });
@@ -141,7 +143,7 @@ describe("word and sentence fixes", () => {
       { input: { fixId: fix.id }, key: fix.id, kind: "prepareContentFixMedia" },
     ]);
 
-    await signInApprover();
+    await signInStaffWithPasskey();
 
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
 
@@ -160,7 +162,7 @@ describe("word and sentence fixes", () => {
       mediaOwedAt: null,
     });
 
-    const { key, user: approver } = await signInApprover();
+    const { key, user: approver } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -203,7 +205,7 @@ describe("word and sentence fixes", () => {
       db.query.contentFixes.findFirst({ where: { id: fix.id } }).then(foundRow),
     ).resolves.toMatchObject({ media: [{ result: "failed" }], mediaOwedAt: expect.any(Date) });
 
-    await signInApprover();
+    await signInStaffWithPasskey();
 
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
   });
@@ -217,7 +219,7 @@ describe("word and sentence fixes", () => {
       reason: "The clip says another word.",
     });
 
-    const { user: staff } = await signInApprover();
+    const { user: staff } = await signInStaffWithPasskey();
 
     await expect(retryContentFixMedia(fix.id)).resolves.toStrictEqual({
       retried: 0,
@@ -248,11 +250,7 @@ describe("word and sentence fixes", () => {
     mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
   });
 
   it("keeps approval gated until both clips are ready and leaves a completed clip alone on retry", async () => {
@@ -291,7 +289,7 @@ describe("word and sentence fixes", () => {
       },
     );
 
-    await signInApprover();
+    await signInStaffWithPasskey();
 
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
     await expect(listPendingFixMedia(fix.id)).resolves.toStrictEqual([second]);
@@ -319,15 +317,7 @@ describe("word and sentence fixes", () => {
   it("puts the original clip back when a re-recording is reverted", async () => {
     const { word } = await languageLessonFixture();
 
-    const original = {
-      audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
-      audioModel: "old-voice",
-      audioPromptVersion: "v1",
-      audioRunId: "old-run",
-      audioUrl: "https://blob.test/original-rent.mp3",
-    };
-
-    await db.update(tables.words).set(original).where(eq(tables.words.id, word.id));
+    await db.update(tables.words).set(OLD_CLIP).where(eq(tables.words.id, word.id));
 
     const { fix } = await proposeVoiceAndApprove({
       changes: [{ id: word.id, model: "Word", revoice: true }],
@@ -335,23 +325,18 @@ describe("word and sentence fixes", () => {
     });
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "The old clip was right." });
 
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
+    const revert = proposedFix(
+      await revertFix({ fixId: fix.id, reason: "The old clip was right." }),
+    );
 
-    expect(revert.fix).toMatchObject({ mediaOwed: false });
+    expect(revert).toMatchObject({ mediaOwed: false });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: revert.fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     await expect(
       db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
-    ).resolves.toMatchObject(original);
+    ).resolves.toMatchObject(OLD_CLIP);
   });
 
   it("goes stale when the clip changed after a re-recording was proposed", async () => {
@@ -371,7 +356,7 @@ describe("word and sentence fixes", () => {
       .set({ audioUrl: "https://blob.test/newer-rent.mp3" })
       .where(eq(tables.words.id, word.id));
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "stale" },
@@ -385,15 +370,7 @@ describe("word and sentence fixes", () => {
   it("puts the original text and its clip back when a text fix is reverted", async () => {
     const { word } = await languageLessonFixture({ wordText: uniqueWordText() });
 
-    const original = {
-      audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
-      audioModel: "old-voice",
-      audioPromptVersion: "v1",
-      audioRunId: "old-run",
-      audioUrl: "https://blob.test/original-rent.mp3",
-    };
-
-    await db.update(tables.words).set(original).where(eq(tables.words.id, word.id));
+    await db.update(tables.words).set(OLD_CLIP).where(eq(tables.words.id, word.id));
 
     const { fix } = await proposeVoiceAndApprove({
       changes: [{ id: word.id, model: "Word", set: { word: "rental" } }],
@@ -401,24 +378,19 @@ describe("word and sentence fixes", () => {
     });
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "The old word was right." });
 
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
+    const revert = proposedFix(
+      await revertFix({ fixId: fix.id, reason: "The old word was right." }),
+    );
 
-    expect(revert.fix).toMatchObject({ mediaOwed: false });
-    expect(revert.fix.effects).not.toContainEqual(expect.objectContaining({ kind: "voiceOwed" }));
+    expect(revert).toMatchObject({ mediaOwed: false });
+    expect(revert.effects).not.toContainEqual(expect.objectContaining({ kind: "voiceOwed" }));
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: revert.fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     await expect(
       db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
-    ).resolves.toMatchObject({ ...original, word: word.word });
+    ).resolves.toMatchObject({ ...OLD_CLIP, word: word.word });
   });
 
   it("goes stale when the clip changed after a text fix was proposed", async () => {
@@ -438,7 +410,7 @@ describe("word and sentence fixes", () => {
       .set({ audioUrl: "https://blob.test/newer-rent.mp3" })
       .where(eq(tables.words.id, word.id));
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "stale" },
@@ -450,16 +422,8 @@ describe("word and sentence fixes", () => {
   });
 
   it("keeps a sentence's clip when its new text says what the clip says, and its revert keeps it too", async () => {
-    const clip = {
-      audioGeneratedAt: new Date("2026-01-01T00:00:00.000Z"),
-      audioModel: "old-voice",
-      audioPromptVersion: "v1",
-      audioRunId: "old-run",
-      audioUrl: "https://blob.test/rent-12.mp3",
-    };
-
     const { sentence } = await languageLessonFixture({ sentenceText: "The rent is 12 dollars" });
-    await db.update(tables.sentences).set(clip).where(eq(tables.sentences.id, sentence.id));
+    await db.update(tables.sentences).set(OLD_CLIP).where(eq(tables.sentences.id, sentence.id));
 
     await signInProposer();
 
@@ -478,34 +442,26 @@ describe("word and sentence fixes", () => {
     expect(fix).toMatchObject({ media: [], mediaOwed: false });
     expect(fix.effects).not.toContainEqual(expect.objectContaining({ kind: "voiceOwed" }));
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.sentences.findFirst({ where: { id: sentence.id } }).then(foundRow),
-    ).resolves.toMatchObject({ ...clip, sentence: "The rent is twelve dollars" });
+    ).resolves.toMatchObject({ ...OLD_CLIP, sentence: "The rent is twelve dollars" });
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
+    const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
 
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
+    expect(revert).toMatchObject({ mediaOwed: false });
 
-    expect(revert.fix).toMatchObject({ mediaOwed: false });
+    const approver = await signInStaffWithPasskey();
 
-    const approver = await signInApprover();
-
-    await expect(approve({ fixId: revert.fix.id, key: approver.key })).resolves.toMatchObject({
+    await expect(approve({ fixId: revert.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
     await expect(
       db.query.sentences.findFirst({ where: { id: sentence.id } }).then(foundRow),
-    ).resolves.toMatchObject({ ...clip, sentence: "The rent is 12 dollars" });
+    ).resolves.toMatchObject({ ...OLD_CLIP, sentence: "The rent is 12 dollars" });
   });
 
   it("refuses to keep a clip a sentence doesn't have, or one whose text stays", async () => {
@@ -581,7 +537,7 @@ describe("word and sentence fixes", () => {
 
   it("writes a Serbian word's romanization from its new text and refuses text in Latin letters", async () => {
     const { word } = await languageLessonFixture();
-    const suffix = randomCyrillic();
+    const suffix = randomSerbianKey();
 
     const serbian = await wordFixture({
       organizationId: word.organizationId,
@@ -780,7 +736,7 @@ describe("word and sentence fixes", () => {
       lessonIds: expect.arrayContaining([lesson.id, other.lesson.id]),
     });
 
-    const { key, user } = await signInApprover();
+    const { key, user } = await signInStaffWithPasskey();
     const decision = await whileLessonHeld(other.lesson.id, () => approve({ fixId: fix.id, key }));
 
     expect(decision).toMatchObject({ fix: { status: "applied" } });
@@ -895,7 +851,7 @@ describe("word and sentence fixes", () => {
       reason: "Match the translation to the rental period.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(
@@ -965,17 +921,9 @@ describe("word and sentence fixes", () => {
       .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
+    const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
 
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: revert.fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     const [revertedStep, revertedLink] = await readFixed();
 
@@ -1047,7 +995,7 @@ describe("word and sentence fixes", () => {
       ]),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     for (const fix of result.fixes) {
       // oxlint-disable-next-line no-await-in-loop -- each fix has its own approval

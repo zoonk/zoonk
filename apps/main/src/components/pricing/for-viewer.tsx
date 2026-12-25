@@ -27,16 +27,6 @@ export function ForViewer({
   return <ViewerVersion versions={renderEveryVersion(render)} />;
 }
 
-export function PlanNextStep({
-  render,
-  viewerState,
-}: {
-  render: RenderForViewer;
-  viewerState?: PlusViewerState;
-}) {
-  if (viewerState) {
-    return <div className="mt-5 flex flex-col gap-2.5">{render(viewerState)}</div>;
-  }
-
+export function PlanNextStep({ render }: { render: RenderForViewer }) {
   return <PlanNextStepVersion versions={renderEveryVersion(render)} />;
 }

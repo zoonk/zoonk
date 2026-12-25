@@ -16,13 +16,11 @@ import { MockPreparingNote, type MockWritingWait } from "./mock-preparing";
 
 export function ChooserLayout({
   aside,
-  asideClassName,
   bar,
   bottomBar,
   children,
 }: {
   aside?: ReactNode;
-  asideClassName?: string;
   bar: ReactNode;
   bottomBar?: ReactNode;
   children: ReactNode;
@@ -30,12 +28,7 @@ export function ChooserLayout({
   const t = useExtracted();
 
   return (
-    <PageWithAside
-      aside={aside}
-      asideClassName={asideClassName}
-      asideLabel={t("Your last mock exam")}
-      bottomBar={bottomBar}
-    >
+    <PageWithAside aside={aside} asideLabel={t("Your last mock exam")} bottomBar={bottomBar}>
       <article className="flex min-w-0 flex-col">
         {bar}
         <Page className="gap-8">{children}</Page>

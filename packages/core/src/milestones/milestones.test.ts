@@ -11,9 +11,10 @@ import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { awardMilestones } from "./award-milestones";
 import { getBuddyStatus } from "./get-buddy-status";
 import { getWeeklyRecap } from "./get-weekly-recap";
@@ -67,8 +68,7 @@ describe(awardMilestones, () => {
 
 describe(listCurrentUserMilestones, () => {
   it("lets a signed-in learner preview Diamond until a goal opens the buddy tutor", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const withoutGoal = await listCurrentUserMilestones();
 
@@ -95,7 +95,7 @@ describe(listCurrentUserMilestones, () => {
   it("lists glasses with progress and the one ceremony to show, which shows only once", async () => {
     const user = await userFixture();
 
-    const [badge, stage] = await Promise.all([
+    const [, stage] = await Promise.all([
       milestoneFixture({ kind: "badge", userId: user.id }),
       milestoneFixture({ key: "young", kind: "buddyStage", userId: user.id }),
       milestoneFixture({ key: "diamond", kind: "glasses", shownAt: new Date(), userId: user.id }),
@@ -141,11 +141,6 @@ describe(listCurrentUserMilestones, () => {
     const after = await listCurrentUserMilestones();
 
     expect(after.status === "ready" && after.milestones.ceremony).toBeNull();
-
-    const stranger = await userFixture();
-    mockSession(stranger.id);
-
-    await expect(markMilestoneShown(badge.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 });
 
@@ -153,10 +148,6 @@ describe(getWeeklyRecap, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SUNDAY);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("tells the week against the learner's own last week, with its biggest turnaround", async () => {

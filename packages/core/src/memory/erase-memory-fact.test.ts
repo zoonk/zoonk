@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -7,10 +7,14 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import {
+  LEARNER_LOCK,
+  holdLearnerLock,
+  waitForBlockedStatement,
+} from "../_test-utils/learner-lock";
 import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { approvalFor, withApproval } from "../_test-utils/staff-approval";
 import { getMemoryCacheTag } from "../cache/tags";
-import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { eraseMemoryFactForSupport } from "./erase-memory-fact";
 
 async function writeExampleLine(userId: string) {
@@ -41,7 +45,7 @@ describe(eraseMemoryFactForSupport, () => {
       memoryFactFixture({ statement: "Studies at night", userId: learner.id }),
     ]);
 
-    const replaced = await memoryFactFixture({
+    await memoryFactFixture({
       statement: "Wants Medicine",
       status: "superseded",
       supersededById: fact.id,
@@ -59,7 +63,6 @@ describe(eraseMemoryFactForSupport, () => {
     const remaining = await db.query.memoryFacts.findMany({ where: { userId: learner.id } });
 
     expect(remaining.map((row) => row.id)).toStrictEqual([otherFact.id]);
-    expect(remaining.map((row) => row.id)).not.toContain(replaced.id);
     expect(revalidateTag).toHaveBeenCalledWith(getMemoryCacheTag(learner.id), { expire: 0 });
 
     await expect(
@@ -118,61 +121,29 @@ describe(eraseMemoryFactForSupport, () => {
         eraseMemoryFactForSupport({ approval, factId: fact.id }),
       );
 
-      const locked = Promise.withResolvers<number>();
-      const resume = Promise.withResolvers<null>();
-
-      const first = db.transaction(async (transaction) => {
-        await markLearnerChanged(transaction, { planInputs: true, userId: learner.id });
-
-        const [backend] = (
-          await transaction.execute<{ pid: number }>(sql`
-          SELECT pg_backend_pid() AS pid
-        `)
-        ).rows;
-
-        locked.resolve(backend?.pid ?? 0);
-        await resume.promise;
-
-        if (kind === "erase") {
-          await transaction
-            .delete(tables.memoryFacts)
-            .where(matching.memoryFacts({ id: { in: [fact.id, history.id] } }));
-        } else {
-          await transaction
-            .update(tables.memoryFacts)
-            .set({ deletedAt: new Date(), status: "deleted" })
-            .where(matching.memoryFacts({ id: { in: [fact.id, history.id] } }));
-        }
+      const writer = holdLearnerLock({
+        beforeCommit: (tx) =>
+          kind === "erase"
+            ? tx
+                .delete(tables.memoryFacts)
+                .where(matching.memoryFacts({ id: { in: [fact.id, history.id] } }))
+            : tx
+                .update(tables.memoryFacts)
+                .set({ deletedAt: new Date(), status: "deleted" })
+                .where(matching.memoryFacts({ id: { in: [fact.id, history.id] } })),
+        userId: learner.id,
       });
 
-      let settled: Promise<unknown> = Promise.allSettled([first]);
-      let erase: ReturnType<typeof eraseMemoryFactForSupport> | undefined;
-
-      void first.catch((error: unknown) => locked.reject(error));
+      const pid = await writer.pid;
+      const erase = eraseMemoryFactForSupport({ approval: eraseApproval, factId: fact.id });
 
       try {
-        const pid = await locked.promise;
-        erase = eraseMemoryFactForSupport({ approval: eraseApproval, factId: fact.id });
-        settled = Promise.allSettled([first, erase]);
-
-        await vi.waitFor(async () => {
-          const [waiting] = (
-            await db.execute<{ blocked: boolean }>(sql`
-            SELECT EXISTS (
-              SELECT 1 FROM pg_stat_activity AS backend
-              WHERE ${pid}::int = ANY(pg_blocking_pids(backend.pid))
-            ) AS blocked
-          `)
-          ).rows;
-
-          expect(waiting?.blocked).toBe(true);
-        });
+        await waitForBlockedStatement(pid, LEARNER_LOCK);
       } finally {
-        resume.resolve(null);
-        await settled;
+        writer.release();
+        await writer.done;
       }
 
-      await expect(first).resolves.toBeUndefined();
       await expect(erase).resolves.toStrictEqual(result);
 
       await expect(

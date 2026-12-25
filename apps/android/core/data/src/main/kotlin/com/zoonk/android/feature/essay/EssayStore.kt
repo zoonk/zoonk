@@ -30,7 +30,6 @@ import com.zoonk.api.models.WritingStartInput
 import com.zoonk.api.models.WritingStartLimitReachedTask
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
-import kotlinx.serialization.SerializationException
 import retrofit2.Response
 import java.util.UUID
 
@@ -212,7 +211,6 @@ class LiveEssayApi(
     ): UUID = perform { api.clients(session).exams.createWritingBlock(goalId, CreateWritingBlockRequest(taskKey)) }.blockId
 
     private companion object {
-        const val CONFLICT = 409
         const val TOO_MANY_REQUESTS = 429
     }
 }
@@ -220,8 +218,6 @@ class LiveEssayApi(
 private inline fun <reified T> Response<*>.refusalBody(): T? =
     try {
         errorBody()?.string()?.let { ApiJson.decodeFromString<T>(it) }
-    } catch (e: SerializationException) {
-        null
     } catch (e: IllegalArgumentException) {
         null
     }

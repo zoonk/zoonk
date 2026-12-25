@@ -6,18 +6,13 @@ import {
   getContributionCalendarDateRangeFromEndDate,
   getContributionCalendarDates,
 } from "@zoonk/utils/contribution-calendar";
-import {
-  type ProgressHistoryOptions,
-  dailyProgressInWindow,
-  readLifetimeDailyProgress,
-} from "./_utils/daily-progress-rows";
 import { getProgressSession } from "./_utils/progress-cache";
 import {
   type LearningActivityTotals,
   getLearningActivityTotals,
 } from "./get-learning-activity-totals";
 import { getRequestProgressDateContext } from "./get-request-date-context";
-import { LEARNING_DAY_WHERE, isLearningDay } from "./progress-metrics";
+import { LEARNING_DAY_WHERE } from "./progress-metrics";
 
 /** Dates are learner-local labels; a day with anything finished is a learning day. */
 export type LearningActivityDay = {
@@ -77,26 +72,14 @@ async function findLearningActivityDays({
   endDate,
   startDate,
   userId,
-  history,
-}: ContributionCalendarDateRange & ProgressHistoryOptions & { userId: string }): Promise<
-  LearningActivityDay[]
-> {
-  const rows =
-    history === "lifetime"
-      ? dailyProgressInWindow({
-          endDate,
-          rows: await readLifetimeDailyProgress(userId),
-          startDate,
-        }).filter((row) => isLearningDay(row))
-      : await listLearningActivityRows({ endDate, startDate, userId });
+}: LearningActivityDateQuery): Promise<LearningActivityDay[]> {
+  const rows = await listLearningActivityRows({ endDate, startDate, userId });
 
   return buildLearningActivityDays({ endDate, rows, startDate });
 }
 
 /** Returns 53 weeks of local dates plus lifetime totals; null without a session. */
-export async function getLearningActivity({
-  history,
-}: ProgressHistoryOptions = {}): Promise<LearningActivityData | null> {
+export async function getLearningActivity(): Promise<LearningActivityData | null> {
   "use cache: private";
 
   const [session, dateContext] = await Promise.all([
@@ -111,8 +94,8 @@ export async function getLearningActivity({
   const dateRange = getContributionCalendarDateRangeFromEndDate(dateContext.currentDate);
 
   const [days, totals] = await Promise.all([
-    findLearningActivityDays({ ...dateRange, history, userId: session.user.id }),
-    history ? getLearningActivityTotals({ history }) : getLearningActivityTotals(),
+    findLearningActivityDays({ ...dateRange, userId: session.user.id }),
+    getLearningActivityTotals(),
   ]);
 
   return totals ? { ...totals, days } : null;

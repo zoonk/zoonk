@@ -160,7 +160,6 @@ function OptionGroup({
   );
 }
 
-/** The exam, or each of its tests and all of them, then one subject at a time. */
 function MockOptionLists({
   onPick,
   options,

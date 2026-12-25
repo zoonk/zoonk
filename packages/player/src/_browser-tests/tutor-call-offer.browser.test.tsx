@@ -1,39 +1,10 @@
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { type TutorCardActions, getTutorCards } from "@zoonk/learn/conversation/tutor-cards";
-import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { render } from "../_test-utils/render";
+import { renderLearnScreen } from "../_test-utils/learn-screen";
+import { OFFERED_CALL } from "../_test-utils/offered-call";
 
-type CallOffer = Extract<TutorToolOffer, { kind: "conversationCall" }>;
-
-const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
-  analytics: { track: vi.fn() },
-  linkComponent: ({ children, className, href }) => (
-    <a className={className} href={href}>
-      {children}
-    </a>
-  ),
-  loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
-};
-
-const OFFERED_CALL: CallOffer = {
-  call: {
-    character: { name: "Ana", role: "recruiter" },
-    defaultMinutes: 2,
-    limit: null,
-    minutes: [1, 2, 3, 5],
-    paused: false,
-    plusMinutes: [],
-  },
-  chapterId: "01a11014-0000-7000-8000-000000000002",
-  goalId: "01a11014-0000-7000-8000-00000000000a",
-  kind: "conversationCall",
-  unitTitle: "Talking about your projects",
-};
-
-function renderOffer(offer: CallOffer) {
+function renderOffer(offer: typeof OFFERED_CALL) {
   const tools: TutorCardActions["tools"] = {
     getGoalContentCountry: () => null,
     getGoalRegion: () => null,
@@ -59,7 +30,7 @@ function renderOffer(offer: CallOffer) {
 
   const cards = getTutorCards({ decide: vi.fn(), tools });
 
-  render(<LearnProvider adapters={LEARN_ADAPTERS}>{cards.renderToolOffer(offer)}</LearnProvider>);
+  renderLearnScreen(cards.renderToolOffer(offer));
 }
 
 describe("the tutor's call offer", () => {

@@ -1,4 +1,3 @@
-import { cn } from "@zoonk/ui/lib/utils";
 import { getIdeaSlots, getSlotRows } from "../_utils/idea-slots";
 
 const COLUMN_GAP = 14;
@@ -6,15 +5,7 @@ const ROW_GAP = 12;
 const PAD = 6;
 const SCALE = 1.25;
 
-export function IdeaMiniMap({
-  className,
-  count,
-  current,
-}: {
-  className?: string;
-  count: number;
-  current: number;
-}) {
+export function IdeaMiniMap({ count, current }: { count: number; current: number }) {
   const slots = getIdeaSlots(count);
   const rows = getSlotRows(slots);
   const top = rows.first * ROW_GAP - PAD;
@@ -24,7 +15,7 @@ export function IdeaMiniMap({
   return (
     <svg
       aria-hidden="true"
-      className={cn("text-faint shrink-0 overflow-visible", className)}
+      className="text-faint shrink-0 overflow-visible"
       data-slot="idea-mini-map"
       height={height * SCALE}
       viewBox={`${String(-COLUMN_GAP - PAD)} ${String(top)} ${String(width)} ${String(height)}`}

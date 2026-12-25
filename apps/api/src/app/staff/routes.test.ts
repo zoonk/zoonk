@@ -126,7 +126,7 @@ describe("staff route authorization", () => {
   });
 
   it.each(routes)("$path rechecks the role on the next call", async ({ call, scopes }) => {
-    const { user } = await signInStaff(scopes);
+    const { user } = await signInStaff({ scopes });
     const before = await call();
 
     expect([200, 404]).toContain(before.status);

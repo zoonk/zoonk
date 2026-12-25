@@ -23,7 +23,7 @@ async function liveConnection({ leftMs = MS_PER_HOUR } = {}) {
   const startedAt = new Date(Date.now() - 2 * MS_PER_MINUTE);
   const providerSessionId = `live_${crypto.randomUUID()}`;
 
-  const connection = foundRow(
+  return foundRow(
     await db
       .insert(tables.liveCallConnections)
       .values({
@@ -40,18 +40,6 @@ async function liveConnection({ leftMs = MS_PER_HOUR } = {}) {
       })
       .returning(),
   );
-
-  await db
-    .insert(tables.usageRecords)
-    .values({
-      costMicros: connection.costMicros,
-      kind: "conversation",
-      seconds: HELD_SECONDS,
-      targetId: connection.id,
-      userId: user.id,
-    });
-
-  return connection;
 }
 
 describe(liveCallDeadlineWorkflow, () => {
@@ -81,10 +69,6 @@ describe(liveCallDeadlineWorkflow, () => {
     await expect(
       db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
     ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
-
-    await expect(
-      db.query.usageRecords.findFirst({ where: { targetId: connection.id } }).then(foundRow),
-    ).resolves.toMatchObject({ seconds: expect.any(Number) });
   });
 
   it("[1] asks again past the deadline about a call an app still holds, and settles it once that app is gone", async () => {

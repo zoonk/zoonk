@@ -1,16 +1,16 @@
-import { randomUUID } from "node:crypto";
-import { authorizeSite, redeemSiteCode, siteLoginState } from "@zoonk/auth/site-login";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type SeedPersonaName } from "@zoonk/db/seed/learners/seed-personas";
 import { seedPersonaCopy } from "@zoonk/e2e/fixtures/seed";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { toCookieHeaders } from "../../../packages/auth/src/_test-utils/cookie-headers";
 import { auth } from "../../../packages/auth/src/testing";
+import { siteToken } from "./site-account";
+import { openCompany } from "./visited-company";
 
 const PERSONA_PASSWORD = "password123";
 
@@ -20,62 +20,10 @@ async function signIn(email: string) {
     returnHeaders: true,
   });
 
-  return headers
-    .getSetCookie()
-    .map((entry) => entry.split(";")[0])
-    .join("; ");
-}
-
-export async function openCompany() {
-  const company = await brandSiteFixture({ name: "Cedar School" });
-  const organizationId = company.organization.id;
-  const hostname = `class-${randomUUID()}.example`;
-  const verifiedAt = new Date();
-
-  const [domain, subscription] = await Promise.all([
-    db
-      .insert(tables.brandDomains)
-      .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt })
-      .returning()
-      .then(foundRow),
-    db
-      .insert(tables.subscriptions)
-      .values({
-        periodStart: new Date(),
-        plan: "brand",
-        referenceId: organizationId,
-        status: "active",
-      })
-      .returning()
-      .then(foundRow),
-  ]);
-
-  return {
-    ...company,
-    client: {
-      domainId: domain.id,
-      hostname,
-      organizationId,
-      subscriptionId: subscription.id,
-      verifiedAt,
-    },
-  };
+  return toCookieHeaders(headers).get("cookie") ?? "";
 }
 
 type Company = Awaited<ReturnType<typeof openCompany>>;
-
-async function customCookie({ client, cookies }: { client: Company["client"]; cookies: string }) {
-  const { challenge, state, verifier } = siteLoginState();
-  const headers = new Headers({ cookie: cookies });
-  const code = await authorizeSite({ challenge, headers, site: client, state });
-  const token = code && (await redeemSiteCode({ code, site: client, verifier }));
-
-  if (!token) {
-    throw new Error("The site could not redeem the learner's code");
-  }
-
-  return token;
-}
 
 /** A few of each: every one of a year's plan would be the same question asked again. */
 const SAMPLE = 3;
@@ -307,7 +255,7 @@ export async function personaAccount({
     cookies,
     custom: {
       host: company.client.hostname,
-      token: await customCookie({ client: company.client, cookies }),
+      token: await siteToken({ cookies, site: company.client }),
     },
     email,
     goalId,

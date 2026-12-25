@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
@@ -166,9 +167,7 @@ describe("Openings from a company's jobs page", () => {
 
     await Promise.all([
       signInAs(user),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "brand", referenceId: organizationId, status: "active" }),
+      subscriptionFixture({ plan: "brand", referenceId: organizationId }),
     ]);
 
     const userId = user.id;
@@ -210,14 +209,7 @@ describe("Openings from a company's jobs page", () => {
 
     await expect(readOpenings(paying.organizationId)).resolves.toStrictEqual([]);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        plan: "brand",
-        provider: "stripe",
-        referenceId: paying.organizationId,
-        status: "active",
-      });
+    await subscriptionFixture({ plan: "brand", referenceId: paying.organizationId });
 
     const due = await listDueJobsPages();
 

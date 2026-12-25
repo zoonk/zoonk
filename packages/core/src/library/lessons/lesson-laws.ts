@@ -1,6 +1,7 @@
 import "server-only";
 import { type Lesson, type Source, type TransactionClient, asc, db, sql, tables } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { loadCompanySources } from "../../brands/problems/_utils/company-sources";
 import { findAnsweringCompany } from "../../brands/problems/company-pages";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
@@ -198,9 +199,7 @@ export async function linkLessonSources({
       return source ? [{ found, source }] : [];
     });
 
-    const texts = linked.filter(
-      ({ source }, index) => linked.findIndex((other) => other.source.id === source.id) === index,
-    );
+    const texts = uniqueBy(linked, ({ source }) => source.id);
 
     const laws = texts.map(({ found, source }, index) => ({
       hints: found.articles,

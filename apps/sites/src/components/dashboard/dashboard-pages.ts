@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** In the order the sidebar lists them. */
 export function useDashboardPages(): FramePlace[] {
   const t = useExtracted();
 
@@ -63,7 +62,6 @@ export function useSettingsPage(): FramePlace {
   };
 }
 
-/** The company's page as its visitors see it. */
 export function useYourPage() {
   const t = useExtracted();
 

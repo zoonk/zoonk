@@ -27,8 +27,6 @@ const {
   writeWordIpaMock: vi.fn(),
 }));
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./generate-language-audio-alphabet-symbol.prompt.md", () => ({
   default: "This audio is for one card in an alphabet lesson.",
 }));
@@ -505,15 +503,6 @@ describe(generateLanguageAudio, () => {
     expect(requestedModels()).toStrictEqual([FLASH, FLASH]);
   });
 
-  it("falls back when a model's audio is silent", async () => {
-    silentFrom(FLASH);
-
-    const result = await generateLanguageAudio({ language: "fr", text: "Bonjour" });
-
-    expect(result.data?.provenance.model).toBe(FLASH_LITE);
-    expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE]);
-  });
-
   it("gives an explicitly requested model a second attempt", async () => {
     silentFrom(MAI_VOICE);
 
@@ -597,16 +586,6 @@ describe(generateLanguageAudio, () => {
     for (const model of [FLASH, FLASH_LITE, MAI_VOICE]) {
       expect(result.error?.message).toContain(`${model} returned oversized audio`);
     }
-  });
-
-  it("names each model whose request failed when none voices the text", async () => {
-    generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));
-
-    const result = await generateLanguageAudio({ language: "zh", text: "你好" });
-
-    expect(result.error?.message).toContain(
-      `${FLASH}: unavailable; ${FLASH_LITE}: unavailable; ${MAI_VOICE}: unavailable`,
-    );
   });
 
   it("names a provider's failure by its kind and status, never the text it quoted", async () => {

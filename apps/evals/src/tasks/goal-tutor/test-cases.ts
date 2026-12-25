@@ -8,6 +8,7 @@ import { type GenerateGoalTutorAnswerParams } from "@zoonk/ai/tasks/tutor/goal-t
 import { getGoalTutorAppNames } from "@zoonk/ai/tasks/tutor/goal-tutor-app-names";
 import { EN_CAFE_CHECKPOINT } from "../lesson-question/call-contexts";
 import {
+  ACCOUNTING_ANSWER_STEP,
   ACCOUNTING_PLAN,
   CLINICAL_PREGNANCY_QUESTION_SCREEN,
   CLINICAL_PREGNANCY_SCREEN,
@@ -21,19 +22,12 @@ import {
   SUBJECT_HEAD_SCREEN,
 } from "../lesson-question/screen-contexts";
 import {
-  type GoalTutorAppToolStandIn,
+  type GoalTutorInput,
   type GoalTutorLookUpStandIn,
   type GoalTutorPlanChangeStandIn,
 } from "./task";
 
-type GoalTutorCase = TestCase<
-  unknown,
-  Omit<GenerateGoalTutorAnswerParams, "links" | "lookUp" | "offerAppTool" | "proposePlanChange"> & {
-    appTools?: GoalTutorAppToolStandIn;
-    lookUps?: GoalTutorLookUpStandIn;
-    planChange?: GoalTutorPlanChangeStandIn;
-  }
->;
+type GoalTutorCase = TestCase<unknown, GoalTutorInput>;
 
 const SHARED_EXPECTATIONS = `
 EVALUATION CRITERIA:
@@ -72,12 +66,14 @@ function lessonBlock({
   date,
   done = 0,
   minutes,
+  practiceMinutes = 8,
   titles,
 }: {
   date: string;
   /** How many of its lessons the learner already finished. */
   done?: number;
   minutes: number;
+  practiceMinutes?: number;
   titles: string[];
 }) {
   return {
@@ -90,15 +86,15 @@ function lessonBlock({
         status: index < done ? "completed" : "pending",
         title,
       })),
-      { canDo: null, kind: "practice", minutes: 8, status: "pending", title: null },
+      { canDo: null, kind: "practice", minutes: practiceMinutes, status: "pending", title: null },
     ],
   };
 }
 
-/**
- * The buddy is told to call what the app shows by the names the screen uses; the judge never sees
- * that prompt, so without this it called "O Pegadinha" made up (#3963).
- */
+function planArea(name: string, focused = false) {
+  return { focusPart: null, focused, name, pastBasics: false, reduced: false, skipped: false };
+}
+
 function getAppNamesExpectation(language: string): string {
   return `
 8. THE APP'S NAMES: The buddy's instructions name what the app shows, as the learner reads it on screen: "${getGoalTutorAppNames(language)}" Calling something by one of these names is right and never an invented fact or title, whether or not the case names it. When the answer refers to one of these things, a different name for it ("lição" for an aula, "o Trapaceiro" for O Pegadinha, "the boss" for the Trickster) or a description in place of its name is a minor error (cap 8.0).
@@ -130,46 +126,11 @@ const CONCURSO_PLAN = {
   scope: { kind: "plan" },
   setup: {
     areas: [
-      {
-        focusPart: null,
-        focused: false,
-        name: "Língua Portuguesa",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Direito Administrativo",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Noções de Direito Constitucional e de Regimento Interno da Câmara dos Deputados",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Língua Inglesa",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Reconhecimento de Fala e Transcrição",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
+      planArea("Língua Portuguesa"),
+      planArea("Direito Administrativo"),
+      planArea("Noções de Direito Constitucional e de Regimento Interno da Câmara dos Deputados"),
+      planArea("Língua Inglesa"),
+      planArea("Reconhecimento de Fala e Transcrição"),
     ],
     difficultyBias: "standard",
     ownLevel: "intermediate",
@@ -185,33 +146,17 @@ const CONCURSO_PLAN = {
     chaptersLater: 0,
     number: 1,
   },
-  today: {
+  today: lessonBlock({
     date: "2026-10-06",
-    items: [
-      {
-        canDo: null,
-        kind: "lesson",
-        minutes: 12,
-        status: "completed",
-        title: "Atos vinculados e discricionários",
-      },
-      {
-        canDo: null,
-        kind: "lesson",
-        minutes: 12,
-        status: "pending",
-        title: "Discricionariedade e seus limites",
-      },
-      {
-        canDo: null,
-        kind: "lesson",
-        minutes: 12,
-        status: "pending",
-        title: "Anulação e revogação",
-      },
-      { canDo: null, kind: "practice", minutes: 10, status: "pending", title: null },
+    done: 1,
+    minutes: 12,
+    practiceMinutes: 10,
+    titles: [
+      "Atos vinculados e discricionários",
+      "Discricionariedade e seus limites",
+      "Anulação e revogação",
     ],
-  },
+  }),
   version: 1,
 } satisfies PlanScopeContext;
 
@@ -232,17 +177,7 @@ const SIELE_PLAN = {
     title: "Preparar para o SIELE",
   },
   mistakes: [],
-  setup: {
-    ...CONCURSO_PLAN.setup,
-    areas: SIELE_AREAS.map((name) => ({
-      focusPart: null,
-      focused: false,
-      name,
-      pastBasics: false,
-      reduced: false,
-      skipped: false,
-    })),
-  },
+  setup: { ...CONCURSO_PLAN.setup, areas: SIELE_AREAS.map((name) => planArea(name)) },
   stage: {
     ...CONCURSO_PLAN.stage,
     chapters: [
@@ -304,62 +239,13 @@ const REPRODUCTIVE_MEDICINE_PLAN = {
   scope: { kind: "plan" },
   setup: {
     areas: [
-      {
-        focusPart: null,
-        focused: true,
-        name: "Causas endócrinas e sistêmicas",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: true,
-        name: "Integração diagnóstica e aconselhamento",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Conceitos reprodutivos e avaliação inicial",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Ovulação e função ovariana",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Avaliação uterina e tubária",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Fator seminal e endometriose",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Genética das perdas gestacionais",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
+      planArea("Causas endócrinas e sistêmicas", true),
+      planArea("Integração diagnóstica e aconselhamento", true),
+      planArea("Conceitos reprodutivos e avaliação inicial"),
+      planArea("Ovulação e função ovariana"),
+      planArea("Avaliação uterina e tubária"),
+      planArea("Fator seminal e endometriose"),
+      planArea("Genética das perdas gestacionais"),
     ],
     difficultyBias: "standard",
     ownLevel: "none",
@@ -450,38 +336,10 @@ const UX_PLAN = {
   scope: { kind: "plan" },
   setup: {
     areas: [
-      {
-        focusPart: null,
-        focused: false,
-        name: "Pesquisa com usuários",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Arquitetura da informação",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Prototipação no Figma",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Portfólio",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
+      planArea("Pesquisa com usuários"),
+      planArea("Arquitetura da informação"),
+      planArea("Prototipação no Figma"),
+      planArea("Portfólio"),
     ],
     difficultyBias: "standard",
     ownLevel: "none",
@@ -635,30 +493,9 @@ const OAB_PLAN = {
   scope: { kind: "plan" },
   setup: {
     areas: [
-      {
-        focusPart: null,
-        focused: false,
-        name: "Ética Profissional",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Direito Constitucional",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Direito Civil",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
+      planArea("Ética Profissional"),
+      planArea("Direito Constitucional"),
+      planArea("Direito Civil"),
     ],
     difficultyBias: "standard",
     ownLevel: "intermediate",
@@ -705,19 +542,7 @@ const CLASS_TEST_PLAN = {
     targetDate: "2026-10-09",
     title: "Prova de biologia",
   },
-  setup: {
-    ...OAB_PLAN.setup,
-    areas: [
-      {
-        focusPart: null,
-        focused: false,
-        name: "Biologia",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-    ],
-  },
+  setup: { ...OAB_PLAN.setup, areas: [planArea("Biologia")] },
   stage: {
     chapters: [
       { lessonsDone: 1, lessonsTotal: 3, state: "current", title: "Organelas" },
@@ -817,22 +642,8 @@ const OAB_PHILOSOPHY_BLOCK = {
     ...OAB_PLAN.setup,
     areas: [
       ...OAB_PLAN.setup.areas,
-      {
-        focusPart: null,
-        focused: false,
-        name: "Filosofia do Direito",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
-      {
-        focusPart: null,
-        focused: false,
-        name: "Direito Processual Civil",
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      },
+      planArea("Filosofia do Direito"),
+      planArea("Direito Processual Civil"),
     ],
   },
   today: lessonBlock({
@@ -884,22 +695,6 @@ const UX_RESEARCH_CHAPTER = {
   version: 1,
 } satisfies ChapterScopeContext;
 
-const RECOGNITION_QUESTION = {
-  answerable: true,
-  content: {
-    options: [
-      { id: "invoice", text: "Quando a empresa conclui o serviço e ganha o direito de cobrar" },
-      { id: "payment", text: "Somente quando o dinheiro entra na conta" },
-      { id: "purchase", text: "Quando a empresa compra material para trabalhar" },
-    ],
-    question: "No regime de competência, quando a receita de um serviço deve ser reconhecida?",
-  },
-  kind: "multipleChoice",
-  sentence: null,
-  stepNumber: 2,
-  word: null,
-};
-
 const RECOGNITION_SCREEN = {
   answer: null,
   chapter: { description: "Quando fatos econômicos entram nos registros", title: "Regimes" },
@@ -915,9 +710,9 @@ const RECOGNITION_SCREEN = {
     language: "pt",
     title: "Caixa ou competência?",
   },
-  lessonSteps: [RECOGNITION_QUESTION],
+  lessonSteps: [ACCOUNTING_ANSWER_STEP],
   scope: { kind: "step" },
-  step: RECOGNITION_QUESTION,
+  step: ACCOUNTING_ANSWER_STEP,
   version: 1,
 } satisfies LessonScopeContext;
 
@@ -1797,16 +1592,6 @@ export const TEST_CASES: GoalTutorCase[] = [
     planChange: { cautions: [] },
     question:
       'as aulas estão fáceis, é muito "traduza esta palavra". quero treinar conversa de entrevista falando, tipo uma simulação de entrevista. dá pra fazer isso?',
-  }),
-  goalCase({
-    appTools: { conversationCall: { minutes: [1, 2, 3, 5], unit: "Talking about your projects" } },
-    context: INTERVIEW_PLAN,
-    expectations:
-      "He asks for two things: speaking practice for the interview (a feature) and his field's topics in the plan (a plan change he asked for). Both come in this message: proposedChange asks to add SQL, dashboards and stakeholders to the plan, and offeredTools offers conversationCall. The answer says the topics come into his plan once he confirms it on the card, and what the call's card opens. Leaving either for a later message ('podemos pedir essa mudança depois', 'me peça a chamada na próxima mensagem') is a major error (cap 5.0).",
-    id: "pt-interview-call-and-field-topics",
-    memory: ["Trabalha como analista de dados"],
-    question:
-      "quero treinar a entrevista falando, tipo uma simulação. e quero mais conteúdo da minha área no plano: SQL, dashboards e stakeholders",
   }),
   goalCase({
     appTools: { conversationCall: { minutes: [1, 2], unit: "Talking about your projects" } },

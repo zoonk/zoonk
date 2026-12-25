@@ -1,8 +1,6 @@
-const LOCAL_HOSTS = new Set(["127.0.0.1", "[::1]", "localhost"]);
+import { getSiteHost } from "@zoonk/utils/site-host";
 
-function hostOf(address: string): string | null {
-  return URL.canParse(address) ? new URL(address).hostname.replace(/^www\./u, "") : null;
-}
+const LOCAL_HOSTS = new Set(["127.0.0.1", "[::1]", "localhost"]);
 
 /**
  * Where a tool really is, since its name is only what it says about itself: the site its answer
@@ -18,10 +16,10 @@ export function readToolAddresses({
   redirectUri?: string;
   uri: string | null;
 }): string[] {
-  const target = redirectUri ? hostOf(redirectUri) : null;
+  const target = redirectUri ? getSiteHost(redirectUri) : null;
   const isLocal = !target || LOCAL_HOSTS.has(target);
   const isPublished = clientId.startsWith("https://");
-  const publisher = isPublished ? hostOf(clientId) : uri && hostOf(uri);
+  const publisher = isPublished ? getSiteHost(clientId) : uri && getSiteHost(uri);
 
   return [...new Set([!isLocal && target, publisher].filter((host) => typeof host === "string"))];
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { db, matching, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { z } from "zod";
-import { type PrivateFile, readPrivateFile } from "../../files/private-file";
+import { type PrivateFile, readPrivateFile } from "../../files/read-private-file";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { runOwnCapability } from "../access/run-own-capability";
@@ -105,5 +105,7 @@ export async function readLessonFile(asked: {
     (answer) => answer.status === "ready" && seeLessonFile.output.parse(answer.data).isTheirs,
   );
 
-  return isTheirs ? readPrivateFile(asked) : { status: "notFound" };
+  return isTheirs
+    ? readPrivateFile({ file: asked.pathname, ifNoneMatch: asked.ifNoneMatch })
+    : { status: "notFound" };
 }

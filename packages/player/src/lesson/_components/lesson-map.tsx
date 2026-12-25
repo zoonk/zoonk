@@ -4,6 +4,7 @@ import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/les
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { type IdeaSlot, getIdeaSlots, getSlotRows } from "../_utils/idea-slots";
@@ -79,12 +80,7 @@ function useBranchPaths() {
       return;
     }
 
-    const draw = () => setPaths(readBranchPaths(root));
-    draw();
-    const observer = new ResizeObserver(draw);
-    observer.observe(root);
-
-    return () => observer.disconnect();
+    return watchLayout(() => setPaths(readBranchPaths(root)), [root]);
   }, []);
 
   return { paths, ref };

@@ -188,8 +188,6 @@ final class LessonPlayerStore {
   /// The lesson's example lines are written once, after the learner's first action.
   private var exampleLinesWriting: Task<Void, Never>?
   private var exampleLinesWritten = false
-  /// Device-graded answers the server hasn't taken yet, oldest first: the lesson can't finish
-  /// without them.
   private(set) var refusedSteps: Set<String> = []
   private(set) var held: [HeldAnswer] = []
   /// Device-graded answers given before the run started, held with its id once it does.
@@ -1302,8 +1300,6 @@ final class LessonPlayerStore {
     finishIfCompleted()
   }
 
-  /// Once, the first time the learner leaves a started lesson unfinished: closing it or leaving the
-  /// app.
   /// Once per visit, as the lesson's first scene shows.
   func reportFirstScene() {
     guard !reportedFirstScene, let goalID, state?.currentStep != nil else {

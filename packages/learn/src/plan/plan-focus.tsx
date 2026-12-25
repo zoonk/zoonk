@@ -183,7 +183,7 @@ function FocusChoices({ onSaved, showHint }: { onSaved: () => void; showHint: bo
           id={formId}
           onSubmit={(event) => {
             event.preventDefault();
-            void save();
+            save();
           }}
         >
           <fieldset className="flex flex-col gap-2">

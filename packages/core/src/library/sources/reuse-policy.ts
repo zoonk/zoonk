@@ -1,5 +1,6 @@
 import { BRAZILIAN_EXAM_BOARDS, mentionsName } from "@zoonk/utils/exam-boards";
 import { type ReusePolicy } from "./source-contract";
+import { isOfficialSite } from "./source-lookup-identity";
 
 type KnownPublisher = { domains: readonly string[]; names: readonly string[]; policy: ReusePolicy };
 
@@ -41,18 +42,6 @@ const KNOWN_PUBLISHERS: readonly KnownPublisher[] = [
   },
 ];
 
-function getHostname(url: string | null | undefined): string | null {
-  if (!url || !URL.canParse(url)) {
-    return null;
-  }
-
-  return new URL(url).hostname.replace(/^www\./u, "");
-}
-
-function matchesDomain({ domains, hostname }: { domains: readonly string[]; hostname: string }) {
-  return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
-}
-
 function findKnownPublisher({
   publisher,
   url,
@@ -60,11 +49,9 @@ function findKnownPublisher({
   publisher?: string | null;
   url?: string | null;
 }): KnownPublisher | undefined {
-  const hostname = getHostname(url);
-
   return KNOWN_PUBLISHERS.find(
     (known) =>
-      (hostname !== null && matchesDomain({ domains: known.domains, hostname })) ||
+      isOfficialSite({ domains: known.domains, url: url ?? null }) ||
       known.names.some((name) => mentionsName({ name, text: publisher ?? "" })),
   );
 }

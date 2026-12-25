@@ -1,7 +1,7 @@
 "use client";
 
 import { type SoundName, playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
-import { createContext, use, useEffect, useMemo, useRef } from "react";
+import { createContext, use, useEffect, useRef } from "react";
 import { useStoryHost } from "../session/story/story-host";
 
 /**
@@ -67,8 +67,5 @@ export function useQuestionRunFeel({
   const verdict = isCorrect ? "right" : "miss";
   useCheckSound({ check, silent, sound: isCorrect === null ? null : verdict });
 
-  return useMemo(
-    () => ({ arrives: true, onPick: () => playSound("select", { silent }) }),
-    [silent],
-  );
+  return { arrives: true, onPick: () => playSound("select", { silent }) };
 }

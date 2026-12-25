@@ -74,18 +74,6 @@ export function mapColumn({
   };
 }
 
-export function keepKnownReferences({
-  column,
-  data,
-  known,
-}: {
-  column: string;
-  data: TableRows;
-  known: ReadonlySet<string>;
-}): TableRows {
-  return mapColumn({ column, data, map: (value) => (known.has(value) ? value : null) });
-}
-
 function getRowPlaceholders({ columnCount, rowIndex }: { columnCount: number; rowIndex: number }) {
   const firstParameter = rowIndex * columnCount + 1;
   return `(${Array.from({ length: columnCount }, (_, index) => `$${firstParameter + index}`).join(", ")})`;

@@ -384,12 +384,8 @@ struct AccountSheet: View {
         path.removeAll()
       }
     case .signedOut, .unavailable:
-      switch path.last {
-      case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount,
-        .logIn, .plus, .preferences, .privacy, .profile, .reminders, .subscription:
+      if path.last?.isDeletion != true {
         path.removeAll()
-      case .deleteAccount, nil:
-        break
       }
     case .restoring:
       break

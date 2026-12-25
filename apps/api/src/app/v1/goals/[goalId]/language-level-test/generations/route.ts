@@ -1,4 +1,4 @@
-import { httpStatus } from "@/lib/api-errors";
+import { acceptedGeneration } from "@/lib/accepted-generation";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { levelTestError } from "@/lib/level-test-errors";
@@ -34,13 +34,7 @@ async function createLevelTestGeneration(
     wait: "learner",
   });
 
-  return NextResponse.json(
-    { generationId, status: "started" },
-    {
-      headers: { Location: `/v1/generations/${encodeURIComponent(generationId)}` },
-      status: httpStatus.accepted,
-    },
-  );
+  return acceptedGeneration(generationId, "started");
 }
 
 export const POST = withApiErrorBoundary(

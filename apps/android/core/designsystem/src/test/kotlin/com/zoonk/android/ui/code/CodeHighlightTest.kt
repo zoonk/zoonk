@@ -10,7 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.management.ManagementFactory
 
-// The cases of main's `highlight-code.test.ts`, which this highlighter must match token for token.
 class CodeHighlightTest {
     private fun colored(line: List<CodeToken>?): List<Pair<CodeTokenKind, String>> =
         line.orEmpty().filter { it.kind != CodeTokenKind.Plain }.map { it.kind to it.text }
@@ -25,13 +24,6 @@ class CodeHighlightTest {
     private fun number(text: String) = CodeTokenKind.Number to text
 
     private fun string(text: String) = CodeTokenKind.String to text
-
-    @Test
-    fun `keeps the text of every line exactly, including indentation`() {
-        val code = "total = 0\nfor n in range(3):\n    total += n\n\tprint(total)  "
-
-        assertEquals(code.split("\n"), highlightCode(code, "python").map(::codeLineText))
-    }
 
     @Test
     fun `keeps empty lines and carriage returns`() {

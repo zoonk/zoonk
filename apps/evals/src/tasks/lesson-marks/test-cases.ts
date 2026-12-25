@@ -21,13 +21,11 @@ function marksCase({
   id: MarksLessonId;
   origin?: "production";
 }): TestCase<never, MarksCaseInput> {
-  const { level: _level, ...input } = getMarksLesson(id);
-
   return {
     expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
     id,
     ...(origin && { origin }),
-    userInput: input,
+    userInput: getMarksLesson(id),
   };
 }
 

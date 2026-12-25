@@ -58,7 +58,6 @@ export function toOwnAnswers({ savedAnswers }: Pick<LessonScreen, "savedAnswers"
   return savedAnswers.flatMap(({ asked, isOwn, text }) => (isOwn ? [{ asked, text }] : []));
 }
 
-/** All someone sees of a screen. */
 export function toSeen(live: LessonScreen) {
   return {
     answers: toOwnAnswers(live),

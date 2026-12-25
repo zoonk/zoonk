@@ -91,12 +91,11 @@ fun choiceAction(choiceGroups: List<String>): String =
 fun ChooseOnToday(
     choiceGroups: List<String>,
     onChoose: () -> Unit,
-    modifier: Modifier = Modifier,
     task: String? = null,
 ) {
     val groups = formatList(choiceGroups, currentLocale())
     FlowRow(
-        modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {

@@ -80,22 +80,18 @@ class VoiceAnswerRecorderTest {
 
     @Test
     fun aLastingRefusalPointsToSettings() {
-        refuse(asksAgain = false)
-        rule.onNodeWithText(appString(R.string.audio_microphone_off_title)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.audio_microphone_ask_again)).assertDoesNotExist()
-    }
-
-    private fun refuse(asksAgain: Boolean) {
         shadowOf(rule.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
         rule.setContent {
             ZoonkTheme { Recorder(voiceAnswerModel(KEY) { GradeOutcome.Failed }, rememberAppNavigator()) }
         }
         rule.onNodeWithText(appString(R.string.audio_record)).performClick()
         rule.runOnIdle {
-            shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, asksAgain)
+            shadowOf(rule.activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, false)
             val request = shadowOf(rule.activity).lastRequestedPermission
             rule.activity.activityResultRegistry.dispatchResult(request.requestCode, false)
         }
+        rule.onNodeWithText(appString(R.string.audio_microphone_off_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_microphone_ask_again)).assertDoesNotExist()
     }
 
     /** The microphone turned off for good shows how to turn it on; back from Settings with it on, Record returns. */

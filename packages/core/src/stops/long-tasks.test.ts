@@ -1,11 +1,12 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { describe, expect, it, vi } from "vitest";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { finishAndSettle } from "../exams/mocks/_test-utils/settle-handed-in";
 import { catchUpMockReplan } from "../plans/replan-after-mock";
 import { readBlockPayload } from "../sessions/block-payload";
+import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import {
   PATH_NOW,
   PATH_TODAY,
@@ -24,11 +25,6 @@ const FIRST_MOCK = 15;
 const MOCK_KEY = `mock:${FIRST_MOCK}`;
 const TEST_KEY = `test:${FIRST_MOCK}`;
 
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
-
 async function examGoalFixture({
   chapters = [9, 9, 9],
   plus,
@@ -40,25 +36,14 @@ async function examGoalFixture({
   studied?: number;
   written?: boolean;
 }) {
-  const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "How it's scored", method: "raw" },
-        sections: written
-          ? (CGU.mock?.sections ?? [])
-              .toReversed()
-              .map((section) => ({ ...section, day: section.kind === "written" ? 1 : 2 }))
-          : [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
-        timeLimitMinutes: 30,
-        totalQuestions: 18,
-      },
-      rules: [],
-      subjects: [],
-    },
+  const blueprint = await mockBlueprintFixture({
+    sections: written
+      ? (CGU.mock?.sections ?? [])
+          .toReversed()
+          .map((section) => ({ ...section, day: section.kind === "written" ? 1 : 2 }))
+      : [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
+    timeLimitMinutes: 30,
+    totalQuestions: 18,
   });
 
   const fixture = await pathGoalFixture({
@@ -72,9 +57,7 @@ async function examGoalFixture({
     .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: fixture.user.id, status: "active" });
+    await subscriptionFixture({ referenceId: fixture.user.id });
   }
 
   const next = pick(
@@ -91,7 +74,7 @@ async function examGoalFixture({
 
 describe("a long task between two blocks", () => {
   it("offers the mock before the next block, and a skip passes it for good", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, nextLessonKey } = await examGoalFixture({ plus: true });
     const next = await readNext(goal.id);
 
@@ -126,7 +109,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("waits for the block at hand to end, however many lessons were studied in it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, nextLessonKey } = await examGoalFixture({ plus: true, studied: 16 });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
@@ -136,7 +119,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("opens the written day with its own name and clock without asking for a paper or starting one", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal } = await examGoalFixture({ plus: true, written: true });
     const read = await readNext(goal.id);
 
@@ -169,7 +152,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("moves an open written paper past one block, even after a retry and a start from the old screen", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal } = await examGoalFixture({ plus: true, written: true });
     const goalId = goal.id;
     const current = await readNext(goalId);
@@ -207,7 +190,7 @@ describe("a long task between two blocks", () => {
   it.each([{}, { day: null }])(
     "moves a single-day paper with the native request %j",
     async (fields) => {
-      setClock();
+      freezeClock(PATH_NOW);
       const { goal } = await examGoalFixture({ plus: true });
       const body = deferMockBodySchema.parse({ ...fields, stopKey: MOCK_KEY, timeZone: PATH_ZONE });
 
@@ -219,7 +202,7 @@ describe("a long task between two blocks", () => {
   );
 
   it("keeps the last paper in place when moving it would promise a sitting during rest", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal } = await examGoalFixture({ plus: true });
     const timeZone = "Pacific/Kiritimati";
 
@@ -245,7 +228,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("serializes a move with Start and never moves a started clock", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal } = await examGoalFixture({ plus: true });
     const goalId = goal.id;
     const request = { goalId, stopKey: MOCK_KEY, timeZone: PATH_ZONE };
@@ -270,7 +253,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("starts the mock as the exam's whole paper with its real clock", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal } = await examGoalFixture({ plus: true });
     const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: MOCK_KEY });
     const mock = foundRow(await db.query.mockExams.findFirst({ where: { goalId: goal.id } }));
@@ -293,7 +276,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("moves on to the next lessons once the mock is finished, and has the path follow its result", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, nextLessonKey } = await examGoalFixture({ plus: true });
     const { opening } = await startedStop({ goalId: goal.id, stopKey: MOCK_KEY });
     const blockId = opening.kind === "mock" ? opening.blockId : "";
@@ -308,7 +291,7 @@ describe("a long task between two blocks", () => {
       }),
     );
 
-    await catchUpMockReplan({ goalId: goal.id, timeZone: PATH_ZONE, userId: owed.userId });
+    await catchUpMockReplan({ goalId: goal.id, userId: owed.userId });
 
     const [mock, plan] = await Promise.all([
       db.query.mockExams.findFirst({ where: { goalId: goal.id } }).then(foundRow),
@@ -333,7 +316,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("gives a learner without mock exams the all-topic test in the same place", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, skills } = await examGoalFixture({ plus: false });
     const next = await readNext(goal.id);
 
@@ -360,7 +343,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("asks the all-topic test about every topic before a second question on any, however many topics", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, skills } = await examGoalFixture({ chapters: [9, 9, 9, 4], plus: false });
     const next = await readNext(goal.id);
     const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: TEST_KEY });
@@ -382,7 +365,7 @@ describe("a long task between two blocks", () => {
   });
 
   it("stays due with nothing to ask until the learner skips it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, skills } = await examGoalFixture({ plus: false });
     const start = { goalId: goal.id, stopKey: TEST_KEY, timeZone: PATH_ZONE };
 

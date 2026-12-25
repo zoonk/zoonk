@@ -20,13 +20,12 @@ function isPostalCode(before: string): boolean {
 }
 
 const DIGIT_GROUPS = /\b[1-9]\d{0,2}(?: \d{3})+\b/gu;
-const NUMBER_THEN_WORD = /(?<=\d)[ \t]+(?=[\p{L}%°])/gu;
+const NUMBER_THEN_WORD = /(?<=\d)[ \t]+(?=[\p{L}\p{Sc}%°])/gu;
 const NUMBER_AT_END = /(?<=\d)[ \t]+$/u;
 const LEADING_SPACE = /^[ \t]+/u;
 const ENDS_WITH_DIGIT = /\d$/u;
 const STARTS_WITH_WORD = /^[\p{L}%°]/u;
 
-/** A sign and its amount, apart by a space or by the no-break space a question's text keeps them with. */
 const CURRENCY_THEN_NUMBER = /(?<sign>\p{Lu}{0,2}\p{Sc})[  ](?=\d)/gu;
 
 /**

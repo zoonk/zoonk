@@ -7,7 +7,8 @@
   "type": "module",
   "exports": {
     "./build-catalogs": "./src/build-catalogs.ts",
-    "./define-eloqnt-config": "./src/define-eloqnt-config.ts"
+    "./define-eloqnt-config": "./src/define-eloqnt-config.ts",
+    "./next-intl-options": "./src/next-intl-options.ts"
   },
   "scripts": {
     "i18n": "node src/translations/translate-aligned.ts",

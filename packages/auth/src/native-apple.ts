@@ -4,12 +4,11 @@ import { reportAuthEvent } from "./auth-events";
 import {
   type VerifiedAppleAuthorization,
   deleteAttemptSessions,
-  throwAfterAppleRevocation,
-  throwAfterSessionCleanup,
+  throwAfterCleanup,
 } from "./native-apple-cleanup";
 import { getAppleClient } from "./native-apple-client";
 import { type NativeAppleCredentials } from "./native-apple-contract";
-import { type NativeAppleSession, isNativeAppleSession } from "./native-apple-response";
+import { isNativeAppleSession } from "./native-apple-response";
 import {
   type NativeAppleAuthAttempt,
   type NativeAppleAuthChanges,
@@ -71,9 +70,9 @@ async function exchangeVerifiedAuthorization(
     }
 
     return { ...originalIdentity, authorization, clientIdentifier };
-    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterAppleRevocation rethrows once Apple's token is revoked.
+    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterCleanup rethrows once Apple's token is revoked.
   } catch (error) {
-    return throwAfterAppleRevocation({
+    return throwAfterCleanup({
       authorization,
       clientIdentifier,
       error,
@@ -96,7 +95,7 @@ async function createVerifiedSession({
   const attempt = await createSession(credentials);
 
   if (!attempt.success) {
-    return throwAfterSessionCleanup({
+    return throwAfterCleanup({
       ...verifiedAuthorization,
       changes: attempt.changes,
       error: attempt.error,
@@ -106,7 +105,7 @@ async function createVerifiedSession({
   const { changes, response } = attempt;
 
   if (!isNativeAppleSession(response)) {
-    return throwAfterSessionCleanup({
+    return throwAfterCleanup({
       ...verifiedAuthorization,
       changes,
       error: new Error("Native Apple sign-in did not create a session"),
@@ -114,22 +113,15 @@ async function createVerifiedSession({
   }
 
   const account = await getExactAppleAccount(verifiedAuthorization).catch(
-    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterSessionCleanup rethrows once the attempt's session is gone.
-    (error: unknown) =>
-      throwAfterSessionCleanup({
-        ...verifiedAuthorization,
-        changes,
-        error,
-        responseSessionToken: response.token,
-      }),
+    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterCleanup rethrows once the attempt's session is gone.
+    (error: unknown) => throwAfterCleanup({ ...verifiedAuthorization, changes, error }),
   );
 
   if (!account || account.userId !== response.user.id) {
-    return throwAfterSessionCleanup({
+    return throwAfterCleanup({
       ...verifiedAuthorization,
       changes,
       error: new NativeAppleAccountError("Apple account does not belong to the authenticated user"),
-      responseSessionToken: response.token,
     });
   }
 
@@ -145,12 +137,12 @@ async function requireExpectedAppleAccount({
   verifiedAuthorization: VerifiedAppleAuthorization;
 }) {
   const account = await getExactAppleAccount(verifiedAuthorization).catch(
-    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterAppleRevocation rethrows once Apple's token is revoked.
-    (error: unknown) => throwAfterAppleRevocation({ ...verifiedAuthorization, error }),
+    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterCleanup rethrows once Apple's token is revoked.
+    (error: unknown) => throwAfterCleanup({ ...verifiedAuthorization, error }),
   );
 
   if (!account || account.userId !== expectedUserId) {
-    return throwAfterAppleRevocation({
+    return throwAfterCleanup({
       ...verifiedAuthorization,
       error: new NativeAppleAccountError("Apple reauthorization does not match the current user"),
     });
@@ -160,12 +152,10 @@ async function requireExpectedAppleAccount({
 async function persistAppleAuthorization({
   accountId,
   changes,
-  session,
   verifiedAuthorization,
 }: {
   accountId: string;
   changes: NativeAppleAuthChanges;
-  session: NativeAppleSession;
   verifiedAuthorization: VerifiedAppleAuthorization;
 }) {
   try {
@@ -183,14 +173,9 @@ async function persistAppleAuthorization({
         .where(eq(tables.accounts.id, accountId))
         .returning({ id: tables.accounts.id }),
     );
-    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterSessionCleanup rethrows once the attempt's session is gone.
+    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterCleanup rethrows once the attempt's session is gone.
   } catch (error) {
-    return throwAfterSessionCleanup({
-      ...verifiedAuthorization,
-      changes,
-      error,
-      responseSessionToken: session.token,
-    });
+    return throwAfterCleanup({ ...verifiedAuthorization, changes, error });
   }
 }
 
@@ -209,12 +194,7 @@ export async function signInWithNativeApple(request: NativeAppleSessionRequest) 
     verifiedAuthorization,
   });
 
-  await persistAppleAuthorization({
-    accountId: account.id,
-    changes,
-    session,
-    verifiedAuthorization,
-  });
+  await persistAppleAuthorization({ accountId: account.id, changes, verifiedAuthorization });
 
   // The grant is already saved on the account, so nothing is revoked; the guest keeps its progress.
   await linkNativeAppleGuest({
@@ -222,7 +202,7 @@ export async function signInWithNativeApple(request: NativeAppleSessionRequest) 
     sessionToken: session.token,
     userId: session.user.id,
   }).catch(async (error: unknown) => {
-    await deleteAttemptSessions({ changes, responseSessionToken: session.token });
+    await deleteAttemptSessions(changes);
     throw error;
   });
 
@@ -249,11 +229,10 @@ export async function reauthorizeAppleForAccountDeletion({
   });
 
   if (session.user.id !== expectedUserId) {
-    return throwAfterSessionCleanup({
+    return throwAfterCleanup({
       ...verifiedAuthorization,
       changes,
       error: new NativeAppleAccountError("Apple reauthorization does not match the current user"),
-      responseSessionToken: session.token,
     });
   }
 

@@ -1,9 +1,8 @@
 import "server-only";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "@zoonk/ai/provider-options";
-import { Output, generateText } from "ai";
+import { type Reasoning, taskServiceTier } from "@zoonk/ai/provider-options";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./image-prompt-safety-rewrite.prompt.md";
 
 /**
@@ -43,27 +42,18 @@ export async function rewriteImageInputForSafetyRetry({
 }: ImageInputSafetyRewriteParams) {
   const userPrompt = getImageInputSafetyRewriteUserPrompt({ errorContext, input });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("image-input-safety-rewrite"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("image-input-safety-rewrite"),
     systemPrompt,
     task: "image-prompt-safety-rewrite",
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

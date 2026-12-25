@@ -13,11 +13,12 @@ import {
 } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { start } from "workflow/api";
 import { readStreamToEnd } from "../_test-utils/read-run-stream";
-import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { courseOutlineWorkflow } from "./course-outline-workflow";
 
 vi.mock("@zoonk/ai/tasks/curriculum/course-outline", async (importOriginal) => ({

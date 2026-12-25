@@ -36,7 +36,6 @@ import com.zoonk.android.ui.theme.zoonkType
 internal fun MistakesTally(
     open: Long,
     fixed: Long,
-    modifier: Modifier = Modifier,
 ) {
     if (open + fixed == 0L) return
     val locale = currentLocale()
@@ -44,7 +43,7 @@ internal fun MistakesTally(
     val fixedNumber = formatNumber(fixed.toDouble(), locale)
     val fixedCount = pluralStringResource(R.plurals.mistakes_fixed_count, fixed.toInt(), fixedNumber)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

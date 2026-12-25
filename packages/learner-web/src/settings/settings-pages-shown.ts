@@ -12,9 +12,5 @@ export async function getSettingsPagesShown(): Promise<SettingsPagesShown> {
 
   const hasAccount = Boolean(session && !session.user.isAnonymous);
 
-  return {
-    plus: hasAccount && Boolean(subscription ?? coveredBy),
-    showLogout: hasAccount,
-    showProfile: hasAccount,
-  };
+  return { hasAccount, plus: hasAccount && Boolean(subscription ?? coveredBy) };
 }

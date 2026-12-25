@@ -43,8 +43,7 @@ struct CourseCatalogGrid: View {
       SectionFooter {
         if page.canLoadMore {
           CourseGridLoadMoreView(
-            failure: courseGridLoadMoreFailure(catalog.loadMoreFailure),
-            isLoading: catalog.isLoadingMore
+            failure: catalog.loadMoreFailure, isLoading: catalog.isLoadingMore
           ) {
             await catalog.loadMoreCourses(category: category)
           }
@@ -104,7 +103,7 @@ struct CourseCatalogGrid: View {
 
   @ViewBuilder
   private func link(_ course: CourseSummary, isColumn: Bool) -> some View {
-    let destination = CourseDestination.course(CourseReference(course))
+    let destination = CourseDestination.course(CourseReference(id: course.id, title: course.title))
     let cell = CourseCell(
       course: course, isColumn: isColumn, showsSubject: category == nil)
 
@@ -206,13 +205,8 @@ private struct CourseCell: View {
   }
 }
 
-enum CourseGridLoadMoreFailure: Equatable {
-  case network
-  case unavailable
-}
-
-struct CourseGridLoadMoreView: View {
-  let failure: CourseGridLoadMoreFailure?
+private struct CourseGridLoadMoreView: View {
+  let failure: APIError?
   let isLoading: Bool
   let retry: @MainActor () async -> Void
 
@@ -221,7 +215,18 @@ struct CourseGridLoadMoreView: View {
       if let failure {
         VStack(spacing: 10) {
           Label {
-            failureDescription(failure)
+            if failure == .network {
+              Text(
+                "Couldn’t load more while offline.",
+                tableName: "Courses",
+                comment:
+                  "Message when another course page cannot load because the device is offline.")
+            } else {
+              Text(
+                "Couldn’t load more courses.",
+                tableName: "Courses",
+                comment: "Message when another course page cannot be loaded.")
+            }
           } icon: {
             Image(
               systemName: failure == .network
@@ -254,30 +259,4 @@ struct CourseGridLoadMoreView: View {
     .frame(maxWidth: .infinity)
     .padding(.vertical, 16)
   }
-
-  @ViewBuilder
-  private func failureDescription(_ failure: CourseGridLoadMoreFailure) -> some View {
-    switch failure {
-    case .network:
-      Text(
-        "Couldn’t load more while offline.",
-        tableName: "Courses",
-        comment: "Message when another course page cannot load because the device is offline.")
-    case .unavailable:
-      Text(
-        "Couldn’t load more courses.",
-        tableName: "Courses",
-        comment: "Message when another course page cannot be loaded.")
-    }
-  }
-}
-
-private func courseGridLoadMoreFailure(
-  _ failure: APIError?
-) -> CourseGridLoadMoreFailure? {
-  guard let failure else {
-    return nil
-  }
-
-  return failure == .network ? .network : .unavailable
 }

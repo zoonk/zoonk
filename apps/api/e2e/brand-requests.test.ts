@@ -11,6 +11,8 @@ import { z } from "zod";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const ACCEPTED = 202;
 const CREATED = 201;
 const RUN_TIMEOUT_MS = 30_000;
@@ -43,12 +45,6 @@ function listPlanTitles(goalId: string) {
 }
 
 test.describe("A company's page", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("takes someone from what they typed and sent to a plan that opens on it", async () => {
     const [{ organization }, { api, userId }, stranger] = await Promise.all([
       brandSiteFixture(),

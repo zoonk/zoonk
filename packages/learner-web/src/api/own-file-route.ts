@@ -1,4 +1,4 @@
-import { toPrivateFileResponse } from "@zoonk/core/files/private-file";
+import { toPrivateFileResponse } from "@zoonk/core/files/private-file-response";
 import { readOwnFile } from "@zoonk/core/files/read-own-file";
 
 const STATUS = { notFound: 404, unauthorized: 401 } as const;

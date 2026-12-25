@@ -104,8 +104,8 @@ const EXAM_PLACES: Record<string, (learner: Learner) => Promise<boolean>> = {
     return facts?.subscribed ?? false;
   },
   "what readiness counts": async ({ exam, user }) => {
-    const { test } = await loadPreparationFacts({ goalId: exam.id, userId: user.id });
-    return test.kind === "mockExams";
+    const { testKind } = await loadPreparationFacts({ goalId: exam.id, userId: user.id });
+    return testKind === "mockExams";
   },
 };
 

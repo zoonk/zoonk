@@ -7,7 +7,7 @@ import { type GenerationKind, getGenerationKind } from "./generation-kinds";
 import { type GenerationRun, isFollowing } from "./generation-run";
 import { useGenerationCopy } from "./use-generation-copy";
 
-export function getActiveStepLabel({
+function getActiveStepLabel({
   copy,
   progress,
   run,

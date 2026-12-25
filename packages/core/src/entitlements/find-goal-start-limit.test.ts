@@ -1,15 +1,13 @@
 import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { findGoalStartLimit } from "./find-goal-start-limit";
 
 describe(findGoalStartLimit, () => {
   it("says a free learner following three goals can't start another, while quick questions don't count", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await Promise.all([
       goalFixture({ kind: "explain", status: "active", userId: user.id }),
@@ -30,8 +28,7 @@ describe(findGoalStartLimit, () => {
   });
 
   it("names the goals followed before the day's new goals, and the day's once one is paused", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const [goal] = await Promise.all([
       goalFixture({ status: "active", userId: user.id }),
@@ -53,8 +50,7 @@ describe(findGoalStartLimit, () => {
   });
 
   it("names the rolling cap before goals followed, since pausing one cannot open the window", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const createdAt = new Date(Date.now() - 5 * 86_400_000);
 
     await Promise.all([
@@ -74,9 +70,7 @@ describe(findGoalStartLimit, () => {
   });
 
   it("says a guest's one goal is taken", async () => {
-    const guest = await userFixture();
-    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
 
     await expect(findGoalStartLimit()).resolves.toBeNull();
 

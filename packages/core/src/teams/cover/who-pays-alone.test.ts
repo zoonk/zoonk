@@ -13,6 +13,7 @@ import { LESSON_HOLD_MICROS } from "../../brands/billing/_utils/bill-amounts";
 import { chargeHold } from "../../brands/billing/charges";
 import { holdLessonWriting } from "../../brands/billing/hold-lesson-writing";
 import { settleHold } from "../../brands/billing/holds";
+import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
@@ -116,7 +117,26 @@ function helpIn({ lessonId, userId }: { lessonId: string; userId: string }) {
 }
 
 function claimCall({ seconds, userId }: { seconds: number; userId: string }) {
-  return claimUsageFor({ kind: "conversation", seconds, targetId: randomUUID(), userId });
+  return db.transaction(async (transaction) => {
+    await lockUsageForViewer({ transaction, userId });
+    const viewer = await getEntitlementViewerFor(userId, transaction);
+
+    if (!viewer) {
+      throw new Error("The learner is gone.");
+    }
+
+    const { decision } = await claimUsageInTransaction({
+      generated: false,
+      kind: "conversation",
+      now: new Date(),
+      seconds,
+      targetId: randomUUID(),
+      transaction,
+      viewer,
+    });
+
+    return decision;
+  });
 }
 
 describe("who pays for what somebody learns alone", () => {

@@ -5,8 +5,6 @@ import XCTest
 
 @MainActor
 final class VisitOutcomeTests: XCTestCase {
-  /// A later change on the same page doesn't hide an earlier one that failed: the time's save fails
-  /// while the email's, made after it, saves, and the page still says so (review of `697b994fb2`).
   func testATimeThatDidntSaveSaysSoWhenTheEmailSavedMeanwhile() async throws {
     let api = VisitRemindersAPI(fails: { $0.time != nil })
     await api.holdUpdates()
@@ -19,22 +17,19 @@ final class VisitOutcomeTests: XCTestCase {
     let picker = try XCTUnwrap(views(UIDatePicker.self, in: window).first, "The time's picker")
     picker.date = picker.date.addingTimeInterval(3_600)
     picker.sendActions(for: .valueChanged)
-    await api.waitForHeldUpdate()
+    try await api.held.waitUntilHeld()
     window.rootViewController?.dismiss(animated: false)
     try await activate(where: { $0.hasPrefix(Self.email) }, in: window)
     await api.releaseUpdate()
     try await waitForTestCondition("The email's change did not save") {
       await api.saved > 0
     }
-    try await waitForTestCondition("Expected state did not arrive") {
+    try await waitForTestCondition("The time's failure didn't show: \(spoken(in: window))") {
       shows(Self.didntSave, in: window)
     }
-    XCTAssertTrue(
-      shows(Self.didntSave, in: window), "The time's failure shows: \(spoken(in: window))")
   }
 
-  private static let didntSave = String(
-    localized: "That didn’t save. Try again.", table: "Settings")
+  private static let didntSave = String(localized: .didntSave)
   private static let email = String(localized: "Email reminders", table: "Reminders")
   private static let change = String(localized: "Change", table: "Reminders")
 
@@ -75,9 +70,8 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
 
   private let fails: @Sendable (StudyReminderChange) -> Bool
   private var holds = false
-  private var held: TestContinuation<Void>?
+  let held = HeldReply()
   private var completed = 0
-  private var heldWaiter: TestContinuation<Void>?
   private(set) var saved = 0
 
   init(fails: @escaping @Sendable (StudyReminderChange) -> Bool = { _ in true }) {
@@ -86,18 +80,9 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
 
   func holdUpdates() { holds = true }
 
-  func waitForHeldUpdate(file: StaticString = #filePath, line: UInt = #line) async {
-    guard held == nil else {
-      return
-    }
-
-    await withTestVoidContinuation(file: file, line: line) { heldWaiter = $0 }
-  }
-
   func releaseUpdate(file: StaticString = #filePath, line: UInt = #line) async {
     let before = completed
-    held?.resume()
-    held = nil
+    held.release()
     _ = try? await waitForTestCondition(
       "The released response did not finish", file: file, line: line
     ) { await self.completed > before }
@@ -111,11 +96,7 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
     defer { completed += 1 }
     if holds {
       holds = false
-      await withTestVoidContinuation { continuation in
-        held = continuation
-        heldWaiter?.resume()
-        heldWaiter = nil
-      }
+      try await held.wait()
     }
 
     guard !fails(change) else {

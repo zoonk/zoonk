@@ -7,6 +7,7 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { expectVerdict } from "../_test-utils/activity-player";
+import { LEARN_ADAPTERS } from "../_test-utils/learn-screen";
 import { render } from "../_test-utils/render";
 import {
   buildAdapters,
@@ -42,17 +43,6 @@ function printed(output: string, stopped: Partial<CodeRunResult> = {}): CodeRunO
     status: "finished",
   };
 }
-
-const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
-  analytics: { track: vi.fn() },
-  linkComponent: ({ children, className, href }) => (
-    <a className={className} href={href}>
-      {children}
-    </a>
-  ),
-  loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
-};
 
 function openJava(runCode: RunCode, content: ActivityContentFor<"codeRunner"> = javaRunner) {
   const lesson = buildLesson([activityStep({ content })]);

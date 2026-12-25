@@ -109,10 +109,8 @@ export function ActivityPlot({
 export function ActivityPlotGridY({
   format,
   ticks,
-  align = "end",
 }: {
   format: (value: number) => string;
-  align?: "start" | "end";
   ticks: readonly number[];
 }) {
   const { x, y } = usePlotScales();
@@ -131,9 +129,9 @@ export function ActivityPlotGridY({
           <text
             className="fill-muted-foreground"
             dominantBaseline="middle"
-            x={align === "start" ? 0 : left - TICK_GAP}
+            x={left - TICK_GAP}
             y={y.toPixel(tick)}
-            textAnchor={align}
+            textAnchor="end"
           >
             {format(tick)}
           </text>
@@ -174,13 +172,7 @@ export function ActivityPlotLine({
   );
 }
 
-export function ActivityPlotArea({
-  className,
-  points,
-}: {
-  className?: string;
-  points: readonly PlotPoint[];
-}) {
+export function ActivityPlotArea({ points }: { points: readonly PlotPoint[] }) {
   const scales = usePlotScales();
   const pixels = toPixels(points, scales);
   const [bottom] = scales.y.range;
@@ -193,7 +185,7 @@ export function ActivityPlotArea({
   return (
     <path
       aria-hidden="true"
-      className={cn("fill-viz-accent-soft", className)}
+      className="fill-viz-accent-soft"
       d={`${linePath(pixels)} L${last.x} ${bottom} L${first.x} ${bottom} Z`}
     />
   );
@@ -247,15 +239,7 @@ export function ActivityPlotDot({
   );
 }
 
-export function ActivityPlotBand({
-  className,
-  from,
-  to,
-}: {
-  className?: string;
-  from: number;
-  to: number;
-}) {
+export function ActivityPlotBand({ from, to }: { from: number; to: number }) {
   const { x, y } = usePlotScales();
   const [bottom, top] = y.range;
   const [left, right] = [x.toPixel(Math.min(from, to)), x.toPixel(Math.max(from, to))];
@@ -263,7 +247,7 @@ export function ActivityPlotBand({
   return (
     <rect
       aria-hidden="true"
-      className={cn("fill-viz-secondary-soft", className)}
+      className="fill-viz-secondary-soft"
       height={bottom - top}
       width={Math.max(right - left, 1)}
       x={left}

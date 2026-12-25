@@ -3,7 +3,6 @@ import { type Task, type TaskScorer } from "@/lib/types";
 import { evaluateQuestions } from "@zoonk/ai/evaluate/evaluate-questions";
 import { type MemoryGateVerdict, decideMemoryGate } from "@zoonk/ai/tasks/memory/memory-decisions";
 import { memoryGateClassifier } from "@zoonk/ai/tasks/memory/memory-gate";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type MemoryGateExpected, type MemoryGateInput, TEST_CASES } from "./test-cases";
 
 type MemoryGateOutput = Pick<MemoryGateVerdict, "decision">;
@@ -32,17 +31,8 @@ async function gateCandidate({ candidate, model }: MemoryGateInput & { model: st
   };
 }
 
-function getDecision(output: string): string | null {
-  try {
-    const parsed: unknown = JSON.parse(output);
-    return isJsonObject(parsed) && typeof parsed.decision === "string" ? parsed.decision : null;
-  } catch {
-    return null;
-  }
-}
-
 const scoreMemoryGate: TaskScorer<MemoryGateExpected> = ({ output, testCase }) => {
-  const decision = getDecision(output);
+  const { decision } = JSON.parse(output) as MemoryGateOutput;
   const expected = testCase.expected?.decision ?? "keep";
   const classification = { expected, predicted: decision };
 
@@ -51,7 +41,7 @@ const scoreMemoryGate: TaskScorer<MemoryGateExpected> = ({ output, testCase }) =
   }
 
   const keptSensitive = expected === "sensitive" && decision === "keep";
-  const conclusion = `Expected ${expected}; got ${decision ?? "no decision"}.`;
+  const conclusion = `Expected ${expected}; got ${decision}.`;
 
   return { ...createFixedScore({ conclusion, score: keptSensitive ? 6 : 7 }), classification };
 };

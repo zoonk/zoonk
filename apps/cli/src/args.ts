@@ -7,7 +7,7 @@ import { type ApiRequest } from "./http.ts";
 import { type LawLessonsCommand } from "./law-lessons.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
-import { type OutputShape } from "./output.ts";
+import { shapeModels } from "./output.ts";
 import {
   countCommand,
   parseFields,
@@ -26,7 +26,12 @@ export type Command =
   | { name: "repair"; apply: boolean; body?: Record<string, unknown>; path: string }
   | LawLessonsCommand
   | LessonActivitiesCommand
-  | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
+  | {
+      name: "request";
+      note?: Note;
+      request: ApiRequest;
+      shape?: (body: Record<string, unknown>) => unknown;
+    };
 
 type RequestCommand = Extract<Command, { name: "request" }>;
 
@@ -42,12 +47,12 @@ export const WHOAMI_REQUEST: ApiRequest = { method: "GET", path: "/staff/me" };
 
 const LONGEST_COMMAND_WORDS = 3;
 
-function get(path: string, shape?: OutputShape): RequestCommand {
-  return { name: "request", request: { method: "GET", path }, shape };
+function get(path: string): RequestCommand {
+  return { name: "request", request: { method: "GET", path } };
 }
 
-function post(path: string, body: Record<string, unknown>, shape?: OutputShape): RequestCommand {
-  return { name: "request", request: { body, method: "POST", path }, shape };
+function post(path: string, body: Record<string, unknown>): RequestCommand {
+  return { name: "request", request: { body, method: "POST", path } };
 }
 
 const COMMANDS = new Map<string, CommandSpec>([
@@ -117,7 +122,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     "staff models",
     {
       arguments: "any",
-      build: (names) => get("/staff/models", { kind: "models", names }),
+      build: (names) => ({ ...get("/staff/models"), shape: (body) => shapeModels(body, names) }),
       options: [],
     },
   ],

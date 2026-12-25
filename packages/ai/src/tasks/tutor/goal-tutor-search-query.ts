@@ -1,3 +1,4 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type PlanScopeContext } from "../lessons/lesson-question-context";
 import { collectPublicText } from "./goal-tutor-search-public-text";
 import {
@@ -172,7 +173,6 @@ function blankLongNumber(span: string): string {
     .join("");
 }
 
-/** A query's words, without the ones shaped like personal data. */
 function toPublicShapedWords(text: string): string[] {
   return toPlainText(text)
     .replaceAll(ATTACHED_SECTION, "§ ")
@@ -253,7 +253,6 @@ function isAllowedRun({
   return allowed.public.has(run) || SEARCH_TERMS.has(run);
 }
 
-/** Whether every run of a word is allowed, each read after the run before it. */
 function areAllowedRuns({
   allowed,
   previous,
@@ -380,7 +379,6 @@ function keepWords({ allowed, words }: { allowed: Allowed; words: readonly strin
   return kept;
 }
 
-/** At most Parallel's length, cut after a whole word. */
 function cutAtWord(query: string): string {
   if (query.length <= MAX_QUERY_LENGTH) {
     return query;
@@ -411,11 +409,6 @@ function hasSubject({ allowed, query }: { allowed: Allowed; query: string }): bo
     );
 }
 
-function dedupe(queries: readonly string[]): string[] {
-  const keys = queries.map((query) => normalizeSearchWord(query));
-  return queries.filter((_, index) => keys.indexOf(keys[index] ?? "") === index);
-}
-
 /**
  * Built in code from the model's queries, so none of the learner's data reaches the search
  * provider: words go out only from vocabularies the same for every learner (the public text asked
@@ -437,5 +430,8 @@ export function buildSearchQueries({
     cutAtWord(keepWords({ allowed, words: toPublicShapedWords(query) }).join(" ")),
   );
 
-  return dedupe(built.filter((query) => hasSubject({ allowed, query }))).slice(0, MAX_QUERIES);
+  return uniqueBy(
+    built.filter((query) => hasSubject({ allowed, query })),
+    (query) => normalizeSearchWord(query),
+  ).slice(0, MAX_QUERIES);
 }

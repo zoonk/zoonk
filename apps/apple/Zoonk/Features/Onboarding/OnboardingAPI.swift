@@ -119,7 +119,7 @@ struct AttachedSource: Decodable, Equatable, Identifiable, Sendable {
 
 struct MaterialInput: Encodable, Sendable {
   let kind: String
-  var language = OnboardingAPI.language
+  let language: String
   var text: String?
   var url: String?
   var pathname: String?
@@ -129,23 +129,19 @@ struct MaterialInput: Encodable, Sendable {
   /// Named as its chip is, so the added source and a draft opened again keep that name.
   static func text(_ text: String, language: String? = nil) -> MaterialInput {
     let title = PastedMaterial.title(of: text)
-    return MaterialInput(kind: "text", text: text, title: title.isEmpty ? nil : title)
-      .read(in: language)
+    return MaterialInput(
+      kind: "text", language: language ?? OnboardingAPI.language, text: text,
+      title: title.isEmpty ? nil : title)
   }
 
   static func link(_ url: String, language: String? = nil) -> MaterialInput {
-    MaterialInput(kind: "link", url: url).read(in: language)
+    MaterialInput(kind: "link", language: language ?? OnboardingAPI.language, url: url)
   }
 
   static func file(_ pathname: String, fileName: String, language: String? = nil) -> MaterialInput {
-    MaterialInput(kind: "file", pathname: pathname, fileName: fileName).read(in: language)
-  }
-
-  /// Added with no goal, so nothing is linked until a goal or an answer sends it.
-  private func read(in language: String?) -> MaterialInput {
-    var input = self
-    input.language = language ?? OnboardingAPI.language
-    return input
+    MaterialInput(
+      kind: "file", language: language ?? OnboardingAPI.language, pathname: pathname,
+      fileName: fileName)
   }
 }
 
@@ -290,7 +286,6 @@ struct LevelTest: Decodable, Equatable, Sendable {
   var canStop: Bool?
   /// The test's ceiling, its check included, fixed before the first question.
   let total: Int
-  /// About how long its questions take.
   let estimatedMinutes: Int
   let levels: [Level]?
   let next: Next?
@@ -800,7 +795,6 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  /// Where reading an attached source stands.
   func readStatus(sourceID: String, token: String) async throws -> SourceReadStatus {
     let output = try await clients.perform(token: token) { client in
       try await client.getSource(path: .init(sourceId: sourceID))

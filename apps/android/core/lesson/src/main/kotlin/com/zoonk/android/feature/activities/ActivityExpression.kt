@@ -111,10 +111,6 @@ object ActivityExpression {
             val value: Double,
         ) : Node
 
-        data class Constant(
-            val value: Double,
-        ) : Node
-
         data class Variable(
             val name: String,
         ) : Node
@@ -425,7 +421,7 @@ object ActivityExpression {
             val function = functions[name.lowercase()]
             if (!isSymbol('(')) {
                 if (function != null) throw Invalid(token.position)
-                constants[name]?.let { return Node.Constant(it) }
+                constants[name]?.let { return Node.Number(it) }
                 variables += name
                 return Node.Variable(name)
             }
@@ -457,7 +453,6 @@ object ActivityExpression {
         val value =
             when (node) {
                 is Node.Number -> node.value
-                is Node.Constant -> node.value
                 is Node.Variable -> variables[node.name] ?: throw Invalid()
                 is Node.Negate -> -evaluate(node.argument, variables)
                 is Node.Call -> node.function.apply(node.args.map { evaluate(it, variables) })
