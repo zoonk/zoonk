@@ -14,7 +14,7 @@ window.NUMBERS = {
   copy: {
     en: {
       kicker: "Next.js <b>16.4.6 → 16.5.0</b> · Turbopack",
-      title: "Same code, no config changes.<br>Our builds got faster.",
+      title: "Production builds, up to 41% faster",
       chart: "Clean production build, seconds",
       rows: { main: "Web app", api: "API", evals: "Evals", admin: "Admin", blog: "Blog" },
       series: ["16.4.6", "16.5.0"],
@@ -27,7 +27,7 @@ window.NUMBERS = {
     },
     pt: {
       kicker: "Next.js <b>16.4.6 → 16.5.0</b> · Turbopack",
-      title: "Mesmo código, nenhuma config nova.<br>Nossos builds ficaram mais rápidos.",
+      title: "Builds de produção até 41% mais rápidos",
       chart: "Build de produção do zero, em segundos",
       rows: { main: "App web", api: "API", evals: "Evals", admin: "Admin", blog: "Blog" },
       series: ["16.4.6", "16.5.0"],
