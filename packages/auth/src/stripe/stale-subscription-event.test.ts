@@ -70,7 +70,6 @@ const reported = vi.fn(async (_change: SubscriptionChange) => {});
 
 describe("a Stripe subscription update delivered after a newer one", () => {
   beforeEach(() => {
-    reported.mockClear();
     registerSubscriptionChangeSink(reported);
   });
 

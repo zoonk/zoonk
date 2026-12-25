@@ -11,7 +11,6 @@ vi.mock("stripe", () => ({
 
 describe(getStripePriceTable, () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_key");
   });
 

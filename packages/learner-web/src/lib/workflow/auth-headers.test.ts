@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 type SessionRead = { data: { session: { token: string } } | null; error: unknown };
 
@@ -17,10 +17,6 @@ async function loadHelpers() {
 }
 
 describe("getWorkflowAuthHeaders", () => {
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
   it("reads the session once for all of a page's calls, so polling can't use up the session read limit", async () => {
     auth.getSession.mockResolvedValue(session("token-1"));
     const { getWorkflowAuthHeaders: getHeaders } = await loadHelpers();

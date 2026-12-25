@@ -30,7 +30,6 @@ describe("ensureGuestSession", () => {
   });
 
   afterEach(() => {
-    vi.clearAllMocks();
     vi.unstubAllGlobals();
   });
 

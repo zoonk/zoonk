@@ -18,7 +18,6 @@ const request = vi.fn();
 
 describe("Apple REST authentication", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     getClientSecret.mockResolvedValue("native-client-secret");
   });
 
