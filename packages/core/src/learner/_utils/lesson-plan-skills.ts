@@ -32,7 +32,3 @@ export async function loadLessonPlanSkillIds({
     ]),
   );
 }
-
-/** Uses plan skills when a lesson belongs to a plan, otherwise its own skills. */
-
-/** Lesson answers map to the plan's skill when available; other answers keep their recorded skill. */

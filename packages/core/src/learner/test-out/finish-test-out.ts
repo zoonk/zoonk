@@ -133,7 +133,6 @@ async function recordFinish({
           items: plan.items,
           knownSkillIds,
           testedOutAt: answeredAt,
-          timeZone,
         })
       : { itemIds: [], sharedItemIds: [] };
 

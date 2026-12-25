@@ -10,18 +10,16 @@ import { type GoalPlanItem, loadGoalPlan } from "./goal-skill-graph";
 import { type LeftOutSkill, testOutKnownPlanItems } from "./test-out-known-plan-items";
 import { unchanged, writeLearnerChange } from "./write-learner-change";
 
-/** Existing learned memory outranks inferred knowledge. A supplied transaction must already have marked the learner changed. */
+/** Existing learned memory outranks inferred knowledge. */
 export async function markSkillsKnown({
   knownAt,
   skillIds,
   timeZone,
-  transaction,
   userId,
 }: {
   knownAt: Date;
   skillIds: readonly string[];
   timeZone: string;
-  transaction?: TransactionClient;
   userId: string;
 }): Promise<void> {
   if (skillIds.length === 0) {
@@ -35,12 +33,12 @@ export async function markSkillsKnown({
     timeZone,
   });
 
-  const write = async (tx: TransactionClient) => {
+  await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
     const written = await loadExamWritingSkillIdsForLearner({ skillIds, tx, userId });
     const objective = skillIds.filter((id) => !written.has(id));
 
     if (objective.length === 0) {
-      return 0;
+      return unchanged(null);
     }
 
     const created = await tx.learnerSkill.createMany({
@@ -53,17 +51,8 @@ export async function markSkillsKnown({
       where: { reps: 0, skillId: { in: objective }, userId },
     });
 
-    return created.count + updated.count;
-  };
-
-  if (transaction) {
-    await write(transaction);
-    return;
-  }
-
-  await writeLearnerChange({ planInputs: true, userId }, async (tx) =>
-    (await write(tx)) === 0 ? unchanged(null) : null,
-  );
+    return created.count + updated.count === 0 ? unchanged(null) : null;
+  });
 }
 
 /** Returns changed ids, the announcement's undoable plan change, lesson count, and resulting version; only todo items change. */
@@ -82,7 +71,6 @@ export async function markPlanItemsTestedOut({
   announceAlso?: readonly string[];
   /** Other writes that must land with the announcement (see `announceTestedOutItems`). */
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
-  /** Today's blocks not started follow the re-plan (see `announceTestedOutItems`). */
   goalId: string;
   items: readonly GoalPlanItem[];
   knownSkillIds: ReadonlySet<string>;
@@ -114,7 +102,6 @@ export async function markPlanItemsTestedOut({
             knownSkillIds,
             placedSkills,
             testedOutAt,
-            timeZone,
           });
 
           const result = [...changed.requestedItemIds, ...changed.standInIds];
