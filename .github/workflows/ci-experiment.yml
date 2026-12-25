@@ -5,130 +5,157 @@ on:
     branches: [cw/exciting-wozniak-218m8j]
 
 permissions:
+  actions: read
   contents: read
 
 env:
   PNPM_CONFIG_RUNTIME: "false"
-  E2E_API_URL: http://localhost:4000
-  E2E_TESTING: "true"
-  MAIN_APP_URL: http://localhost:3000
-  NEXT_PUBLIC_APP_DOMAIN: localhost:3000
-  NEXT_PUBLIC_API_URL: http://localhost:4000
 
 jobs:
-  bench:
-    name: ${{ matrix.what }} (${{ matrix.runner }})
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-26.04, ubuntu-26.04-arm]
-        what: [build main, api workflows, core and api, player]
+  android-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          install: false
+      - run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: ./.github/actions/android-last-build
+        with:
+          build: checks
+      - name: Weigh what the saved build holds
+        run: |
+          du -xsm ~/.gradle/caches/* ~/.gradle/caches/*/* ~/.gradle/wrapper ~/.m2 2>/dev/null | sort -rn | head -40
+          echo "--- transforms by age"
+          for t in ~/.gradle/caches/*/transforms; do echo "$t $(ls "$t" | wc -l) entries"; find "$t" -maxdepth 1 -mindepth 1 -printf '%TY-%Tm-%Td\n' | sort | uniq -c | tail -12; done
+          echo "--- project"
+          cd apps/android && du -xsm .gradle build */build */*/build 2>/dev/null | sort -rn | head -12
+      - name: Which lint options this AGP has
+        run: |
+          jar=$(find ~/.gradle/caches -name "gradle-9*.jar" -path "*com.android.tools.build*" | head -1); echo "$jar"
+          for c in BooleanOption OptionalBooleanOption IntegerOption StringOption; do unzip -p "$jar" "com/android/build/gradle/options/$c.class" | strings -n 6 | grep -i lint; done
+      - name: What one feature's analysis waits for
+        run: |
+          cd apps/android && ./gradlew --no-daemon --console=plain --no-build-cache --dry-run :feature:today:lintAnalyzeRelease 2>&1 | grep -iE "lint" | head -80
+      - name: Analyze every module again, with a profile
+        env:
+          GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8 -XX:StartFlightRecording=filename=/tmp/lint.jfr,settings=profile
+        run: |
+          find apps/android -type d \( -name "lint_partial_results" -o -name "lintAnalyzeRelease" \) -path "*/build/*" -prune -print | head -60 | tee /tmp/removed.txt | wc -l
+          xargs rm -rf < /tmp/removed.txt
+          (while sleep 5; do echo "cpu $(date +%T) $(vmstat 1 2 | tail -1 | awk '{print 100-$15}')% busy"; done) > /tmp/cpu.txt &
+          sampler=$!
+          cd apps/android
+          ./gradlew --no-daemon --console=plain --no-build-cache --warning-mode=fail -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="$GRADLE_OPTS" -Pandroid.experimental.lint.reservedMemoryPerTask=512m --info :app:lintRelease > /tmp/gradle.txt 2>&1 || { tail -60 /tmp/gradle.txt; exit 1; }
+          kill $sampler
+          grep -E "BUILD|actionable" /tmp/gradle.txt
+      - name: When each analysis started and ended
+        if: always()
+        run: |
+          grep -nE "lintAnalyzeRelease.*(started|completed|Took)" /tmp/gradle.txt | cut -c1-200 | head -60
+          cat /tmp/cpu.txt
+      - name: Where the time goes
+        if: always()
+        run: |
+          ls -la /tmp/lint*.jfr || exit 0
+          cat > /tmp/lab.py <<'LAB'
+          """Attribute JFR execution samples of a lint run to detectors and phases. usage: jfr print ... | python3 lint-lab.py"""
+          import sys,re,collections
+          det=collections.Counter(); phase=collections.Counter(); leaf=collections.Counter(); n=0
+          frames=[]; instack=False
+          def flush():
+              global n
+              if not frames: return
+              n+=1
+              leaf[frames[0]]+=1
+              d=next((re.search(r"([A-Za-z0-9_]+(?:Detector|Visitor|Checker))\b",f)[1] for f in frames if re.search(r"(Detector|\.checks\.|com\.zoonk\.lint)",f) and re.search(r"([A-Za-z0-9_]+(?:Detector|Visitor|Checker))\b",f)),None)
+              det[d or "(no detector)"]+=1
+              for p,rx in (("parse/UAST env","UastEnvironment|KotlinUastResolve|configureProject"),("resolve (K2 analysis)","analysis\\.api|LowLevelFir|\\.fir\\."),("class files","ClassReader|JarFileIssue|visitClass"),("resources xml","ResourceVisitor|XmlVisitor"),("compile","kotlin\\.cli|kotlinc"),("gradle","org\\.gradle\\.")):
+                  if any(re.search(rx,f) for f in frames): phase[p]+=1; break
+              else: phase["other"]+=1
+          for line in sys.stdin:
+              s=line.strip()
+              if s.startswith("stackTrace = ["): instack=True; frames=[]; continue
+              if instack:
+                  if s.startswith("]"): instack=False; flush(); frames=[]
+                  else: frames.append(re.sub(r"\s+line:.*","",s))
+          print("samples",n)
+          for t,c in (("phase",phase),("detector",det),("leaf",leaf)):
+              print("==",t)
+              for k,v in c.most_common(28): print(f"{100*v/max(1,n):5.1f}% {k[:150]}")
+          LAB
+          jfr print --events jdk.ExecutionSample --stack-depth 200 /tmp/lint.jfr | python3 /tmp/lab.py
+
+  apple-tests:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/apple-last-build
+        with:
+          build: mac
+      - name: Build the tests
+        env:
+          XCODEBUILD_ARGUMENTS: -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+        run: |
+          sysctl -n hw.ncpu machdep.cpu.brand_string hw.memsize
+          sed -i '' '/MAC_TEST_ACTION)$/s/-parallel-testing-enabled NO/-parallel-testing-enabled $(PARALLEL)/' apps/apple/Makefile
+          grep -n 'PARALLEL' apps/apple/Makefile
+          time make -C apps/apple build-mac-tests PARALLEL=NO > /tmp/build.txt 2>&1 || { tail -40 /tmp/build.txt; exit 1; }
+      - name: Run them one at a time and in parallel
+        env:
+          XCODEBUILD_ARGUMENTS: -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO -resultBundlePath ${{ runner.temp }}/lab.xcresult
+        run: |
+          for mode in "NO" "YES" "YES -parallel-testing-worker-count 2" "YES -parallel-testing-worker-count 3" "NO"; do
+            rm -rf "$RUNNER_TEMP/lab.xcresult"
+            start=$(date +%s)
+            make -C apps/apple test-mac MAC_TEST_ACTION=test-without-building PARALLEL="$mode" > /tmp/t.txt 2>&1 && code=0 || code=$?
+            echo "== $mode: exit $code in $(( $(date +%s) - start ))s"
+            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/lab.xcresult" | grep -E '"(passedTests|failedTests|skippedTests|totalTestCount|testName)"' | head -12
+          done
+
+  main-prerender:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 20
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+      E2E_API_URL: http://localhost:4000
+      E2E_TESTING: "true"
+      MAIN_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_DOMAIN: localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
     steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Describe the runner
-        run: |
-          lscpu | grep -E "Architecture|Model name|^CPU\(s\)|Thread|Core"
-          free -m | head -2
-          ls /usr/lib/postgresql || true
-
-      - name: Install Postgres when the image lacks it
-        run: test -x /usr/lib/postgresql/18/bin/postgres || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-18; }
-
-      - name: Start Postgres
-        uses: ./.github/actions/start-postgres
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/start-postgres
         with:
           database: zoonk_e2e
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: false
-          cache: true
-          save-cache: false
-
-      - name: Setup Playwright headless shell
-        if: matrix.what == 'player'
-        uses: ./.github/actions/setup-playwright-browser
-
-      - name: Wait for Postgres
-        uses: ./.github/actions/wait-for-postgres
-
-      - name: Build Main
-        if: matrix.what == 'build main'
+      - uses: ./.github/actions/wait-for-postgres
+      - name: Prerender with more workers
         run: |
+          lscpu | grep -E "Model name|^CPU\(s\)"
           pnpm --filter @zoonk/db db:setup:e2e
-          pnpm turbo run build:e2e --filter main --env-mode=loose --log-order=stream --log-prefix=none
-
-      - name: Run the API's workflows
-        if: matrix.what == 'api workflows'
-        run: pnpm turbo run test:workflow --filter=api --concurrency=2
-
-      - name: Run a third of core and the API
-        if: matrix.what == 'core and api'
-        run: pnpm turbo run test --filter=@zoonk/core --filter=api --concurrency=2 -- --shard=1/3
-
-      - name: Run half of the player
-        if: matrix.what == 'player'
-        run: |
-          mapfile -t files < <(node scripts/e2e/shard-tests.mts --root packages/player --dir src --suite player --shard 1/2)
-          pnpm turbo run test --filter=@zoonk/player --concurrency=2 -- "${files[@]}"
-
-  setup:
-    name: setup in parallel
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - name: Check out only what the suites read
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/apps/evals/*
-            /apps/evals/package.json
-            !/apps/android/*
-            !/apps/apple/*
-
-      - name: Count the files
-        run: git ls-files -t | cut -c1 | sort | uniq -c; du -sh --exclude=.git .
-
-      - parallel:
-          - name: Setup Node.js
-            uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-            with:
-              node-version-file: package.json
-
-          - name: Restore the browser
-            uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-            with:
-              path: ~/.cache/ms-playwright
-              key: playwright-headless-shell-Linux-1.66.1
-
-          - name: Start Postgres
-            uses: ./.github/actions/start-postgres
-            with:
-              database: zoonk_e2e
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
-
-      - name: Measure the store and the install
-        run: |
-          store=$(pnpm store path); echo "store $store"; du -sh "$store" node_modules
-          du -sm node_modules/.pnpm/* | sort -rn | head -40
+          pnpm turbo run build:e2e --filter main --env-mode=loose --log-order=stream --log-prefix=none 2>&1 | grep -E "Compiled|workers|Time:|Collecting|Finaliz"
+          cd apps/main
+          for total in 4 5 6 8 4; do
+            start=$(date +%s.%N)
+            CIRCLE_NODE_TOTAL=$total node ../../scripts/run-test-env.mts e2e --quiet-on-success next build --experimental-build-mode=generate > /tmp/g.txt 2>&1 || tail -5 /tmp/g.txt
+            echo "== $((total-1)) workers: $(echo "$(date +%s.%N) - $start" | bc)s $(grep -oE 'using [0-9]+ workers \(2153/2153\) in .*' /tmp/g.txt | tail -1)"
+          done
