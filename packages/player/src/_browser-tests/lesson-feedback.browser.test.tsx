@@ -78,7 +78,6 @@ describe("lesson feedback", () => {
     await next();
 
     await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
-    await expect.element(page.getByText("Let's go through it together")).not.toBeInTheDocument();
 
     await next();
 

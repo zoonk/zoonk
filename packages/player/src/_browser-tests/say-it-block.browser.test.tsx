@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
 import { choiceQuestion, openSayItBlock } from "../_test-utils/question-block";
+import { runAnswer } from "../_test-utils/render-lesson-player";
 import { chooseScreenOption } from "../_test-utils/screen-options";
 import { wavClip } from "../_test-utils/speech-clips";
 import { startTodayAtNoon } from "../_test-utils/today-at-noon";
@@ -27,19 +28,6 @@ const RIGHT: StudyAnswerOutcome = {
   status: "answered",
 };
 
-const CHECKED = {
-  checked: true,
-  correctAnswer: null,
-  corrections: [],
-  expected: null,
-  feedback: null,
-  isCorrect: true,
-  keyPoints: null,
-  savedMistake: false,
-  score: null,
-  spelling: null,
-};
-
 const asked = choiceQuestion({ options: ["Hi", "Bye"], question: "Which one greets?" });
 const replaced = { ...asked, itemId: "replaced", question: "Which one says goodbye?" };
 
@@ -47,7 +35,7 @@ function sayItBlock(actions: Partial<SayItActions> = {}, questions = [asked, rep
   const step = spokenSentenceStep();
 
   const listen = vi.fn<SayItActions["listen"]>(async () => ({
-    result: CHECKED,
+    result: runAnswer({ stepId: step.id }).result,
     status: "answered",
   }));
 

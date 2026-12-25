@@ -14,6 +14,13 @@ vi.mock("../activities/_sandbox/sandbox-host", () => ({
   warmUpSandbox: vi.fn(async () => true),
 }));
 
+function submitButton(template: "codeRunner" | "sqlPlayground") {
+  return page.getByRole("button", {
+    exact: true,
+    name: template === "codeRunner" ? "Continue" : "Check",
+  });
+}
+
 describe("output belongs to the editor revision that ran", () => {
   beforeEach(() => vi.mocked(runInSandbox).mockReset());
 
@@ -79,14 +86,7 @@ describe("output belongs to the editor revision that ran", () => {
       await expect.element(run).toHaveAttribute("aria-busy", "true");
       await expect.element(run).toBeDisabled();
 
-      await expect
-        .element(
-          page.getByRole("button", {
-            exact: true,
-            name: template === "codeRunner" ? "Continue" : "Check",
-          }),
-        )
-        .toBeDisabled();
+      await expect.element(submitButton(template)).toBeDisabled();
 
       await act(async () => {
         vi.mocked(runInSandbox).mock.calls[1]?.[0].onMessage({
@@ -100,14 +100,7 @@ describe("output belongs to the editor revision that ran", () => {
         await current.promise;
       });
 
-      await expect
-        .element(
-          page.getByRole("button", {
-            exact: true,
-            name: template === "codeRunner" ? "Continue" : "Check",
-          }),
-        )
-        .toBeEnabled();
+      await expect.element(submitButton(template)).toBeEnabled();
     },
   );
 
@@ -156,28 +149,14 @@ describe("output belongs to the editor revision that ran", () => {
 
       await page.getByRole("button", { exact: true, name: "Run" }).click();
 
-      await expect
-        .element(
-          page.getByRole("button", {
-            exact: true,
-            name: template === "codeRunner" ? "Continue" : "Check",
-          }),
-        )
-        .toBeEnabled();
+      await expect.element(submitButton(template)).toBeEnabled();
 
       await act(async () => {
         pending.resolve({ status: "done", table: { columns: ["name"], rows: [["old"]] } });
         await pending.promise;
       });
 
-      await expect
-        .element(
-          page.getByRole("button", {
-            exact: true,
-            name: template === "codeRunner" ? "Continue" : "Check",
-          }),
-        )
-        .toBeEnabled();
+      await expect.element(submitButton(template)).toBeEnabled();
     },
   );
 

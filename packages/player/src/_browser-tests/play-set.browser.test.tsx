@@ -9,6 +9,7 @@ import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { BLOCK } from "../_test-utils/question-block";
 import {
   buildAdapters,
+  lessonPlace,
   renderLessonPlayer,
   runAnswer,
   startedRun,
@@ -222,16 +223,7 @@ describe("a set on a real instrument", () => {
   it("shows the notes it heard when the lesson is opened again on another device", async () => {
     const step = activityStep({ content: play });
 
-    const place: LessonPlaceInput["place"] = {
-      atMap: false,
-      examples: [],
-      guesses: [],
-      missing: [],
-      round: 0,
-      samples: [],
-      stepId: step.id,
-      view: "debrief",
-    };
+    const place = lessonPlace({ stepId: step.id, view: "debrief" });
 
     const saved = runAnswer({
       answer: { answer: activityAnswerSchema.parse(playedAnswers.byEar), kind: "activity" },

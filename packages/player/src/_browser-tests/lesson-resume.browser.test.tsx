@@ -9,6 +9,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { reopenAnswered } from "../_test-utils/reopen-answered";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
@@ -42,26 +43,10 @@ async function answerRight() {
 }
 
 async function reopenSql(query?: string) {
-  const sql = activityStep({ content: activityContentFixtures.sqlPlayground });
-  const lesson = buildLesson([sql, teachingStep("explanation"), teachingStep("check")]);
-
-  const resume = [
-    runAnswer({
-      answer: {
-        answer: { columns: ["answer"], kind: "rows", query, rows: [[7]] },
-        kind: "activity",
-      },
-      stepId: sql.id,
-    }),
-  ];
-
-  const adapters = buildAdapters(lesson, {
-    startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+  const adapters = await reopenAnswered({
+    answer: { answer: { columns: ["answer"], kind: "rows", query, rows: [[7]] }, kind: "activity" },
+    step: activityStep({ content: activityContentFixtures.sqlPlayground }),
   });
-
-  renderLessonPlayer({ adapters, lesson, resume });
-
-  await page.getByRole("button", { name: "Previous screen" }).click();
 
   await expect.element(page.getByText("Your result: 1 row")).toBeVisible();
 
@@ -302,25 +287,11 @@ describe("coming back to a lesson", () => {
         exercise: { ...step.exercise, matchColumnsRightItems: rightItems },
       };
 
-      const lesson = buildLesson([matching, teachingStep("explanation"), teachingStep("check")], {
-        language: "pt",
-        targetLanguage: "en",
+      const adapters = await reopenAnswered({
+        answer: { kind: "matchColumns", mistakes: 0, userPairs: pairs },
+        languages: { language: "pt", targetLanguage: "en" },
+        step: matching,
       });
-
-      const resume = [
-        runAnswer({
-          answer: { kind: "matchColumns", mistakes: 0, userPairs: pairs },
-          stepId: matching.id,
-        }),
-      ];
-
-      const adapters = buildAdapters(lesson, {
-        startLesson: () => Promise.resolve(startedRun({ answers: resume })),
-      });
-
-      renderLessonPlayer({ adapters, lesson, resume });
-
-      await page.getByRole("button", { name: "Previous screen" }).click();
 
       await Promise.all(
         pairs.flatMap(({ left, right }) =>
@@ -336,9 +307,6 @@ describe("coming back to a lesson", () => {
   );
 
   it("draws the pairs right and names no card when an old first try picked a removed one", async () => {
-    const matching = activityStep({ content: activityContentFixtures.matchPairs });
-    const lesson = buildLesson([matching, teachingStep("explanation"), teachingStep("check")]);
-
     const pairs = Object.fromEntries(
       activityContentFixtures.matchPairs.fields.pairs.map(({ id }) => [
         id,
@@ -346,20 +314,11 @@ describe("coming back to a lesson", () => {
       ]),
     );
 
-    const saved = runAnswer({
+    const adapters = await reopenAnswered({
       answer: { answer: { kind: "assignment", pairs }, kind: "activity" },
       isCorrect: false,
-      stepId: matching.id,
+      step: activityStep({ content: activityContentFixtures.matchPairs }),
     });
-
-    const resume = [saved];
-
-    const adapters = buildAdapters(lesson, {
-      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
-    });
-
-    renderLessonPlayer({ adapters, lesson, resume });
-    await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expect
       .element(page.getByRole("button", { name: "embarazada, matched with pregnant" }))
@@ -370,27 +329,14 @@ describe("coming back to a lesson", () => {
   });
 
   it("shows a reopened step solver with the learner's wrong first pick", async () => {
-    const solver = activityStep({ content: activityContentFixtures.stepSolver });
-    const lesson = buildLesson([solver, teachingStep("explanation"), teachingStep("check")]);
-
-    const resume = [
-      runAnswer({
-        answer: {
-          answer: { kind: "assignment", pairs: { discount: "b", tax: "b" } },
-          kind: "activity",
-        },
-        isCorrect: false,
-        stepId: solver.id,
-      }),
-    ];
-
-    const adapters = buildAdapters(lesson, {
-      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+    const adapters = await reopenAnswered({
+      answer: {
+        answer: { kind: "assignment", pairs: { discount: "b", tax: "b" } },
+        kind: "activity",
+      },
+      isCorrect: false,
+      step: activityStep({ content: activityContentFixtures.stepSolver }),
     });
-
-    renderLessonPlayer({ adapters, lesson, resume });
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expect.element(page.getByText("Your first pick: Add the tax")).toBeVisible();
     expect(adapters.checkStep).not.toHaveBeenCalled();
@@ -411,23 +357,10 @@ describe("coming back to a lesson", () => {
   });
 
   it("shows a reopened code runner's right output beside a program that prints it", async () => {
-    const runner = activityStep({ content: activityContentFixtures.codeRunner });
-    const lesson = buildLesson([runner, teachingStep("explanation"), teachingStep("check")]);
-
-    const resume = [
-      runAnswer({
-        answer: { answer: { kind: "output", output: "5050" }, kind: "activity" },
-        stepId: runner.id,
-      }),
-    ];
-
-    const adapters = buildAdapters(lesson, {
-      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+    await reopenAnswered({
+      answer: { answer: { kind: "output", output: "5050" }, kind: "activity" },
+      step: activityStep({ content: activityContentFixtures.codeRunner }),
     });
-
-    renderLessonPlayer({ adapters, lesson, resume });
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expect
       .element(
@@ -439,23 +372,10 @@ describe("coming back to a lesson", () => {
   });
 
   it("shows a reopened code tracer as its trace ended", async () => {
-    const tracer = activityStep({ content: activityContentFixtures.codeTracer });
-    const lesson = buildLesson([tracer, teachingStep("explanation"), teachingStep("check")]);
-
-    const resume = [
-      runAnswer({
-        answer: { answer: { kind: "assignment", pairs: { "0": "b" } }, kind: "activity" },
-        stepId: tracer.id,
-      }),
-    ];
-
-    const adapters = buildAdapters(lesson, {
-      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+    await reopenAnswered({
+      answer: { answer: { kind: "assignment", pairs: { "0": "b" } }, kind: "activity" },
+      step: activityStep({ content: activityContentFixtures.codeTracer }),
     });
-
-    renderLessonPlayer({ adapters, lesson, resume });
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expect.element(page.getByText("Step 4 of 4", { exact: true })).toBeVisible();
   });

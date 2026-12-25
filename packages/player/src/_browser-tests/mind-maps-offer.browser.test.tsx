@@ -9,18 +9,8 @@ import { page } from "vitest/browser";
 import { toMindMapsPage } from "../../../learn/src/mind-maps/_utils/mind-maps-page";
 import { type MindMapLibraryActions } from "../../../learn/src/mind-maps/mind-map-actions";
 import { MindMapsScreen } from "../../../learn/src/mind-maps/mind-maps-screen";
+import { LEARN_ADAPTERS } from "../_test-utils/learn-screen";
 import { render } from "../_test-utils/render";
-
-const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
-  analytics: { track: vi.fn() },
-  linkComponent: ({ children, className, href }) => (
-    <a className={className} href={href}>
-      {children}
-    </a>
-  ),
-  loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
-};
 
 const TITLES = ["Atoms", "Bonds", "Reactions"] as const;
 
@@ -68,19 +58,17 @@ function writingView(stop: MindMapAllowanceStop | null): GoalMindMapsView {
 }
 
 /** Atoms' map failed with its lessons written; Reactions' failed while writing its lessons. */
-function failedView(which: "both" | "underFold" | "written"): GoalMindMapsView {
+function failedView(): GoalMindMapsView {
   const served = view(null);
-  const written = which !== "underFold";
-  const underFold = which !== "written";
 
   return {
     ...served,
     chapters: served.chapters.map((row, index) => {
-      if (index === 0 && written) {
+      if (index === 0) {
         return { ...row, status: "failed" };
       }
 
-      return index === 2 && underFold ? { ...row, lessonsToWrite: 1, status: "failed" } : row;
+      return index === 2 ? { ...row, lessonsToWrite: 1, status: "failed" } : row;
     }),
   };
 }
@@ -97,7 +85,7 @@ function actionsWith(overrides: Partial<MindMapLibraryActions>): MindMapLibraryA
 
 function Screen({ actions, served }: { actions: MindMapLibraryActions; served: GoalMindMapsView }) {
   return (
-    <LearnProvider adapters={ADAPTERS}>
+    <LearnProvider adapters={LEARN_ADAPTERS}>
       <MindMapsScreen
         actions={actions}
         hrefs={{ back: "/plan", page: "/mind-maps", study: "/mind-maps/study" }}
@@ -167,51 +155,40 @@ describe("the Mind maps page's gate is the list's offer", () => {
     await expect.element(notMade().getByText("2", { exact: true })).toBeVisible();
   });
 
-  it.each([["the newer read answers first", ["newer", "older"]]] as const)(
-    "a newer read that allows maps wins over Create all's refusal: %s",
-    async (_name, order) => {
-      const reads = {
-        newer: Promise.withResolvers<GoalMindMapsView>(),
-        older: Promise.withResolvers<GoalMindMapsView>(),
-      };
+  it("a newer read that allows maps wins over Create all's refusal when it answers first", async () => {
+    const newer = Promise.withResolvers<GoalMindMapsView>();
+    const older = Promise.withResolvers<GoalMindMapsView>();
+    const queue = [older, newer];
+    const list = vi.fn(() => queue.shift()?.promise ?? Promise.resolve(view(null)));
 
-      const queue = [reads.older, reads.newer];
-      const list = vi.fn(() => queue.shift()?.promise ?? Promise.resolve(view(null)));
+    const actions = actionsWith({
+      list,
+      requestAll: async () => ({
+        accepted: [],
+        joined: [],
+        stop: rollingStop(new Date(Date.now() - 60_000).toISOString()),
+        unstarted: [],
+      }),
+    });
 
-      const actions = actionsWith({
-        list,
-        requestAll: async () => ({
-          accepted: [],
-          joined: [],
-          stop: rollingStop(new Date(Date.now() - 60_000).toISOString()),
-          unstarted: [],
-        }),
-      });
+    const screen = render(<Screen actions={actions} served={view(null)} />);
+    await createAll().click();
 
-      const screen = render(<Screen actions={actions} served={view(null)} />);
-      await createAll().click();
+    await expect.element(usedUp()).toBeVisible();
+    await expect.poll(() => list.mock.calls.length).toBe(1);
 
-      await expect.element(usedUp()).toBeVisible();
-      await expect.poll(() => list.mock.calls.length).toBe(1);
+    // A newer copy of the page starts a newer read of the list.
+    screen.rerender(<Screen actions={actions} served={view(null)} />);
 
-      // A newer copy of the page starts a newer read of the list.
-      screen.rerender(<Screen actions={actions} served={view(null)} />);
+    await expect.poll(() => list.mock.calls.length).toBe(2);
 
-      await expect.poll(() => list.mock.calls.length).toBe(2);
+    newer.resolve(view(null));
+    older.resolve(view(rollingStop(new Date(Date.now() - 60_000).toISOString())));
 
-      for (const which of order) {
-        reads[which].resolve(
-          which === "older"
-            ? view(rollingStop(new Date(Date.now() - 60_000).toISOString()))
-            : view(null),
-        );
-      }
-
-      await expect.element(usedUp()).not.toBeInTheDocument();
-      await expect.element(createAll()).toBeVisible();
-      await expect.element(rowCreate("Bonds")).toBeVisible();
-    },
-  );
+    await expect.element(usedUp()).not.toBeInTheDocument();
+    await expect.element(createAll()).toBeVisible();
+    await expect.element(rowCreate("Bonds")).toBeVisible();
+  });
 
   it("holds the gate for a stop in the offer whose day this device already shows as past, with no day and no read of its own, until a read allows", async () => {
     const read = Promise.withResolvers<GoalMindMapsView>();
@@ -296,27 +273,24 @@ describe("the Mind maps page's gate is the list's offer", () => {
     await expect.element(writingRow()).toBeVisible();
   });
 
-  it.each([{ titles: ["Atoms", "Reactions"], which: "both" }] as const)(
-    "shows every map that didn't finish as a row with its own Try again, on arrival: $which",
-    async ({ titles, which }) => {
-      render(<Screen actions={actionsWith({})} served={failedView(which)} />);
+  it("shows every map that didn't finish as a row with its own Try again, on arrival", async () => {
+    render(<Screen actions={actionsWith({})} served={failedView()} />);
 
-      await expect.element(notMade().getByText(/didn’t finish/u)).not.toBeInTheDocument();
+    await expect.element(notMade().getByText(/didn’t finish/u)).not.toBeInTheDocument();
 
-      await Promise.all(
-        titles.map((title) =>
-          expect
-            .element(
-              notMade()
-                .getByRole("listitem")
-                .filter({ hasText: title })
-                .getByRole("button", { name: "Try again" }),
-            )
-            .toBeVisible(),
-        ),
-      );
-    },
-  );
+    await Promise.all(
+      ["Atoms", "Reactions"].map((title) =>
+        expect
+          .element(
+            notMade()
+              .getByRole("listitem")
+              .filter({ hasText: title })
+              .getByRole("button", { name: "Try again" }),
+          )
+          .toBeVisible(),
+      ),
+    );
+  });
 
   it("leaves the page alone for a refusal only its row gets", async () => {
     const actions = actionsWith({

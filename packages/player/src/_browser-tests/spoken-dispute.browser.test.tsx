@@ -1,16 +1,11 @@
-import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
-import {
-  PronunciationReviewScreen,
-  type PronunciationRoundActions,
-} from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
+import { type PronunciationRoundActions } from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
 import {
   type SpokenDisputeOutcome,
   type SpokenTakeRequests,
 } from "@zoonk/learn/speech/spoken-dispute";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { allowMicrophone } from "../_test-utils/microphone";
 import {
   type Actions,
@@ -25,6 +20,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { renderSayItAgain, stillTake } from "../_test-utils/say-it-again";
 import { recordPlayedClips, wavClip } from "../_test-utils/speech-clips";
 import { verdict as answerFeedback, verdictRisen } from "../_test-utils/verdict-band";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
@@ -114,52 +110,6 @@ function segments() {
 async function sayIt(record = "Record") {
   await page.getByRole("button", { exact: true, name: record }).click();
   await page.getByRole("button", { name: /^Stop/u }).click();
-}
-
-/** A 'Say it again' take of "still": right, or wrong and held open for a dispute. */
-function stillTake(
-  disputeId: string | null,
-): Awaited<ReturnType<PronunciationRoundActions["answer"]>> {
-  return {
-    grade: {
-      attemptId: disputeId ?? crypto.randomUUID(),
-      disputeId,
-      isCorrect: disputeId === null,
-      pieces: [
-        { heard: null, status: null, text: "Is the apartment " },
-        disputeId
-          ? { heard: "steel", status: "different", text: "still" }
-          : { heard: null, status: "correct", text: "still" },
-        { heard: null, status: null, text: " available?" },
-      ],
-    },
-    status: "graded",
-  };
-}
-
-function renderSayItAgain(actions: PronunciationRoundActions, count = 1) {
-  const reviews: PronunciationReviewsView = {
-    goalId: crypto.randomUUID(),
-    language: "en",
-    nextDay: null,
-    sentences: Array.from({ length: count }, () => ({
-      audioUrl: null,
-      id: crypto.randomUUID(),
-      pieces: [
-        { focus: false, text: "Is the apartment " },
-        { focus: true, text: "still" },
-        { focus: false, text: " available?" },
-      ],
-      respelling: "STIL",
-      romanization: null,
-      tip: null,
-      word: "still",
-    })),
-  };
-
-  renderLearnScreen(
-    <PronunciationReviewScreen actions={actions} exitHref="/today" reviews={reviews} />,
-  );
 }
 
 function openSpokenLesson(adapters: Partial<LessonPlayerAdapters>) {

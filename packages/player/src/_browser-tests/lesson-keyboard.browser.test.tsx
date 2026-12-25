@@ -18,11 +18,8 @@ import {
   buildAdapters,
   renderLessonPlayer,
 } from "../_test-utils/render-lesson-player";
-import {
-  type LessonPlayerAdapters,
-  type PlayableLanguageStep,
-  type PlayableLibraryStep,
-} from "../lesson/lesson-player-types";
+import { countPlays } from "../_test-utils/speech-clips";
+import { type LessonPlayerAdapters, type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { getPreviewEntry, previewLesson } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
 import {
@@ -105,37 +102,6 @@ async function dismissOptions() {
   await expect.element(page.getByRole("menu")).toBeVisible();
 
   await press("Escape");
-}
-
-function listeningWithAudio(): PlayableLanguageStep {
-  const step = languageStep("listening");
-  const { sentence } = step.exercise;
-
-  if (!sentence) {
-    throw new Error("The listening step has no sentence");
-  }
-
-  return {
-    ...step,
-    exercise: {
-      ...step.exercise,
-      sentence: { ...sentence, audioUrl: "https://audio.zoonk.test/sentence.mp3" },
-    },
-  };
-}
-
-function countPlays() {
-  const plays = vi.fn();
-
-  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function play(
-    this: HTMLMediaElement,
-  ) {
-    plays();
-    setTimeout(() => this.dispatchEvent(new Event("ended")), 0);
-    return Promise.resolve();
-  });
-
-  return plays;
 }
 
 /** A formula becomes a tab stop once it has been measured against its column. */
@@ -659,10 +625,13 @@ describe("lesson by keyboard", () => {
   });
 
   it.each<[string, () => PlayableLibraryStep]>([
-    ["a listening step", listeningWithAudio],
+    ["a listening step", () => languageStep("listening", {}, { sound: true })],
     [
       "a spoken step answered by listening",
-      () => ({ ...spokenAnswerStep(), listening: listeningWithAudio().exercise }),
+      () => ({
+        ...spokenAnswerStep(),
+        listening: languageStep("listening", {}, { sound: true }).exercise,
+      }),
     ],
   ])(
     "%s plays as it shows; Enter on its play button checks the answer, playing only while there's nothing to check, and P plays",

@@ -172,7 +172,7 @@ export function openPractice(
       }}
     >
       <DrawnMath content={practice}>
-        <SpeechPlayerProvider voice={speechClips().voice}>
+        <SpeechPlayerProvider voice={speechClips()}>
           <main className="flex min-h-dvh flex-col">
             <MistakePracticeRun
               actions={actions}

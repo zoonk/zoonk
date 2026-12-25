@@ -44,12 +44,7 @@ function sentenceStep(kind: "listening" | "reading", ordersPending = false): Pla
 
   const [exercise] = serializeExerciseSteps({
     languages: { language: "pt", targetLanguage: "it" },
-    resources: {
-      distractorWords: [],
-      lessonSentences: [sentence],
-      lessonWords: [],
-      sentenceWords: [],
-    },
+    resources: { distractorWords: [], lessonSentences: [sentence], lessonWords: [] },
     steps: [{ content: {}, id, kind, position: 0, sentence, word: null }],
   });
 
@@ -58,12 +53,6 @@ function sentenceStep(kind: "listening" | "reading", ordersPending = false): Pla
   }
 
   return { exercise, id, kind, position: 0, skillId: null, wordHints: null };
-}
-
-function openLesson(kind: "listening" | "reading") {
-  renderLessonPlayer({
-    lesson: buildLesson([sentenceStep(kind)], { language: "pt", targetLanguage: "it" }),
-  });
 }
 
 async function placeWords(words: string[]) {
@@ -95,34 +84,28 @@ async function expectFirstMiss() {
 }
 
 describe("word orders", () => {
-  it.each([
-    {
-      kind: "reading" as const,
-      lessonVersion: SENTENCE,
-      words: ["Quando", "pioveva", "è", "arrivato", "l'autobus"],
-    },
-  ])(
-    "accepts a $kind built in another right order, marking every word right and showing the lesson's",
-    async ({ kind, lessonVersion, words }) => {
-      openLesson(kind);
+  it("accepts a reading built in another right order, marking every word right and showing the lesson's", async () => {
+    renderLessonPlayer({
+      lesson: buildLesson([sentenceStep("reading")], { language: "pt", targetLanguage: "it" }),
+    });
 
-      await placeWords(words);
-      await check.click();
+    const words = ["Quando", "pioveva", "è", "arrivato", "l'autobus"];
+    await placeWords(words);
+    await check.click();
 
-      await expect.element(feedback.getByText("Correct!")).toBeVisible();
+    await expect.element(feedback.getByText("Correct!")).toBeVisible();
 
-      await expectCount(
-        page
-          .getByRole("group", { name: "Your answer" })
-          .getByRole("button", { name: /\. Correct\.$/u }),
-        words.length,
-      );
+    await expectCount(
+      page
+        .getByRole("group", { name: "Your answer" })
+        .getByRole("button", { name: /\. Correct\.$/u }),
+      words.length,
+    );
 
-      await expect.element(feedback.getByText(EXPLANATION)).toBeVisible();
+    await expect.element(feedback.getByText(EXPLANATION)).toBeVisible();
 
-      await expectOtherVersion(lessonVersion);
-    },
-  );
+    await expectOtherVersion(SENTENCE);
+  });
 });
 
 const CHECK_FAILED = "We couldn’t check your answer this time. Try again.";
@@ -318,65 +301,50 @@ describe("pending word orders", () => {
     },
   );
 
-  it.each(["reading"] as const)(
-    "waits for a real %s miss before offering another try, and shows the answer after the second",
-    async (kind) => {
-      const step = sentenceStep(kind, true);
-      const lesson = buildLesson([step], { language: "pt", targetLanguage: "it" });
-      const server = localAdapters(lesson);
-      const first = Promise.withResolvers<Awaited<ReturnType<LessonPlayerAdapters["checkStep"]>>>();
+  it("waits for a real reading miss before offering another try, and shows the answer after the second", async () => {
+    const step = sentenceStep("reading", true);
+    const lesson = buildLesson([step], { language: "pt", targetLanguage: "it" });
+    const server = localAdapters(lesson);
+    const first = Promise.withResolvers<Awaited<ReturnType<LessonPlayerAdapters["checkStep"]>>>();
 
-      const second =
-        Promise.withResolvers<Awaited<ReturnType<LessonPlayerAdapters["checkStep"]>>>();
+    const second = Promise.withResolvers<Awaited<ReturnType<LessonPlayerAdapters["checkStep"]>>>();
 
-      const checkStep = vi
-        .fn<LessonPlayerAdapters["checkStep"]>()
-        .mockReturnValueOnce(first.promise)
-        .mockReturnValueOnce(second.promise);
+    const checkStep = vi
+      .fn<LessonPlayerAdapters["checkStep"]>()
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise);
 
-      renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
+    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
 
-      await placeWords(
-        kind === "reading"
-          ? ["pioveva", "Quando", "l'autobus", "è", "arrivato"]
-          : ["ônibus", "o", "Quando", "chovia,", "chegou."],
-      );
+    await placeWords(WRONG_ORDER);
+    await check.click();
 
-      await check.click();
+    await expect.element(check).toHaveAttribute("aria-busy", "true");
+    await expect.element(feedback).not.toBeInTheDocument();
 
-      await expect.element(check).toHaveAttribute("aria-busy", "true");
-      await expect.element(feedback).not.toBeInTheDocument();
+    first.resolve(await server.checkStep(checkStep.mock.calls[0]![0]));
+    await expectFirstMiss();
 
-      first.resolve(await server.checkStep(checkStep.mock.calls[0]![0]));
-      await expectFirstMiss();
+    await tryAgain.click();
 
-      await tryAgain.click();
+    await expect.element(feedback).not.toBeInTheDocument();
 
-      await expect.element(feedback).not.toBeInTheDocument();
+    await check.click();
 
-      await check.click();
+    await expect.element(check).toHaveAttribute("aria-busy", "true");
 
-      await expect.element(check).toHaveAttribute("aria-busy", "true");
+    second.resolve(await server.checkStep(checkStep.mock.calls[1]![0]));
 
-      second.resolve(await server.checkStep(checkStep.mock.calls[1]![0]));
+    await expect.element(feedback.getByText("Not quite")).toBeVisible();
 
-      await expect.element(feedback.getByText("Not quite")).toBeVisible();
+    await expect.element(feedback.getByText(/^Right answer:.*arrivato$/u)).toBeVisible();
 
-      await expect
-        .element(
-          feedback.getByText(
-            kind === "reading" ? /^Right answer:.*arrivato$/u : /^Right answer:.*chegou\.$/u,
-          ),
-        )
-        .toBeVisible();
+    await expect.element(feedback.getByRole("insertion").first()).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
+  });
 
-      await expect.element(feedback.getByRole("insertion").first()).toBeVisible();
-      await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
-    },
-  );
-
-  it.each([true])("keeps a locally right answer instant (pending: %s)", async (ordersPending) => {
-    const lesson = buildLesson([sentenceStep("reading", ordersPending)]);
+  it("keeps a locally right answer instant while its orders are pending", async () => {
+    const lesson = buildLesson([sentenceStep("reading", true)]);
     const reply = Promise.withResolvers<Awaited<ReturnType<LessonPlayerAdapters["checkStep"]>>>();
 
     renderLessonPlayer({

@@ -3,12 +3,12 @@ import {
   numberedCheckContent,
   playableStepContent,
 } from "@zoonk/testing/fixtures/playable-step-contents";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { press } from "../_test-utils/activity-player";
+import { PICTURE_POLL_MS, pollPictures } from "../_test-utils/poll-pictures";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
-import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import {
   activityStep,
@@ -20,7 +20,6 @@ import {
 
 const heart = activityContentFixtures.labeledDiagram;
 const OVARY = numberedCheckContent.options.find((option) => option.isCorrect);
-const PICTURE_POLL_MS = 4000;
 const NEXT = { text: "Seeds grow inside the ovary.", title: "Inside the ovary" };
 
 describe("numbered pictures", () => {
@@ -40,18 +39,9 @@ describe("numbered pictures", () => {
   });
 
   it("waits for a numbered picture before taking answers", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-
+    const getLessonPictures = pollPictures();
     const step = numberedCheckStep({ drawn: false, imagePending: true });
     const lesson = buildLesson([step]);
-
-    const getLessonPictures = vi
-      .fn<NonNullable<LessonPlayerAdapters["getLessonPictures"]>>()
-      .mockResolvedValue([]);
 
     renderLessonPlayer({ adapters: buildAdapters(lesson, { getLessonPictures }), lesson });
 
@@ -83,11 +73,7 @@ describe("numbered pictures", () => {
   });
 
   it("keeps an opening guess's answer hidden until its numbered picture is drawn", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
+    const getLessonPictures = pollPictures();
 
     const step = contentStep("hook", {
       content: { ...playableStepContent.hook, image: numberedCheckContent.image },
@@ -95,10 +81,6 @@ describe("numbered pictures", () => {
     });
 
     const lesson = buildLesson([step]);
-
-    const getLessonPictures = vi
-      .fn<NonNullable<LessonPlayerAdapters["getLessonPictures"]>>()
-      .mockResolvedValue([]);
 
     renderLessonPlayer({ adapters: buildAdapters(lesson, { getLessonPictures }), lesson });
 
@@ -127,20 +109,11 @@ describe("numbered pictures", () => {
   });
 
   it("waits for a labeled diagram's numbered picture before taking labels", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-
+    const getLessonPictures = pollPictures();
     const step = activityStep({ content: heart, image: null, imagePending: true });
     const lesson = buildLesson([step]);
     const firstSpot = page.getByRole("button", { exact: true, name: "Put Right atrium on spot 1" });
     const labeled = page.getByRole("button", { name: "Spot 1: Right atrium" });
-
-    const getLessonPictures = vi
-      .fn<NonNullable<LessonPlayerAdapters["getLessonPictures"]>>()
-      .mockResolvedValue([]);
 
     renderLessonPlayer({ adapters: buildAdapters(lesson, { getLessonPictures }), lesson });
 

@@ -1,14 +1,12 @@
-import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
-import { PronunciationReviewScreen } from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
 import { type SpokenTakeRequests } from "@zoonk/learn/speech/spoken-dispute";
 import { settleAnimations } from "@zoonk/testing/accessibility/scan";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atLargeTextOnSmallPhone, cutOffLabels } from "../_test-utils/large-text";
-import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { allowMicrophone } from "../_test-utils/microphone";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { renderSayItAgain, stillTake } from "../_test-utils/say-it-again";
 import { stubTutorApi } from "../_test-utils/tutor-api";
 import { buildTutor } from "../_test-utils/tutor-config";
 import { buildLesson } from "../preview/preview-lesson";
@@ -28,27 +26,6 @@ const MISSED_TAKE: SpokenAnswerGrade = {
   transcript: "The electron is a crowd",
   words: [{ heard: "crowd", status: "different", text: "cloud" }],
   wordsToPractice: [],
-};
-
-const REVIEWS: PronunciationReviewsView = {
-  goalId: crypto.randomUUID(),
-  language: "en",
-  nextDay: null,
-  sentences: [
-    {
-      audioUrl: null,
-      id: crypto.randomUUID(),
-      pieces: [
-        { focus: false, text: "Is the apartment " },
-        { focus: true, text: "still" },
-        { focus: false, text: " available?" },
-      ],
-      respelling: "STIL",
-      romanization: null,
-      tip: null,
-      word: "still",
-    },
-  ],
 };
 
 async function sayIt() {
@@ -101,30 +78,12 @@ function sendInReach() {
   return send.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2));
 }
 
-function renderSayItAgain() {
-  renderLearnScreen(
-    <PronunciationReviewScreen
-      actions={{
-        answer: async () => ({
-          grade: {
-            attemptId: crypto.randomUUID(),
-            disputeId: crypto.randomUUID(),
-            isCorrect: false,
-            pieces: [
-              { heard: null, status: null, text: "Is the apartment " },
-              { heard: "steel", status: "different", text: "still" },
-              { heard: null, status: null, text: " available?" },
-            ],
-          },
-          status: "graded",
-        }),
-        finish: async () => null,
-        spokenTakes: TAKES,
-      }}
-      exitHref="/today"
-      reviews={REVIEWS}
-    />,
-  );
+function renderMissedSayItAgain() {
+  renderSayItAgain({
+    answer: async () => stillTake(crypto.randomUUID()),
+    finish: async () => null,
+    spokenTakes: TAKES,
+  });
 }
 
 describe("a wrong spoken verdict on a 320 px phone with large text", () => {
@@ -176,7 +135,7 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
     allowMicrophone();
     await atLargeTextOnSmallPhone("300%");
 
-    renderSayItAgain();
+    renderMissedSayItAgain();
 
     await sayIt();
 
@@ -189,7 +148,7 @@ describe("a wrong spoken verdict on a 320 px phone with large text", () => {
   it("keeps 'Say it again''s verdict line under the top bar and “Send recording” in reach at 200% text", async () => {
     allowMicrophone();
     await atLargeTextOnSmallPhone();
-    renderSayItAgain();
+    renderMissedSayItAgain();
 
     await sayIt();
 

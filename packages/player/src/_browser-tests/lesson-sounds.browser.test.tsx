@@ -5,9 +5,14 @@ import { type SoundName, vibrationPattern } from "@zoonk/ui/lib/sounds";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "../_test-utils/render";
-import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import {
+  answerRightAndContinue,
+  buildAdapters,
+  completeWithMilestone,
+  renderLessonPlayer,
+} from "../_test-utils/render-lesson-player";
 import { wavClip } from "../_test-utils/speech-clips";
-import { buildLesson, localAdapters } from "../preview/preview-lesson";
+import { buildLesson } from "../preview/preview-lesson";
 import { explanationStep, languageStep, teachingStep } from "../preview/preview-steps";
 
 const RIGHT_OPTION = "Where the electron is most likely to be found";
@@ -201,7 +206,6 @@ describe("lesson sounds", () => {
 
   it("passes the live Sounds choice to the award story while the preference is saving", async () => {
     const steps = buildLesson([teachingStep("check")]);
-    const local = localAdapters(steps);
     const save = Promise.withResolvers<null>();
 
     const completionProviders = vi.fn((story: React.ReactNode, soundsEnabled: boolean) => (
@@ -219,26 +223,7 @@ describe("lesson sounds", () => {
 
     renderLessonPlayer({
       adapters: buildAdapters(steps, {
-        completeLesson: async (input) => {
-          const result = await local.completeLesson(input);
-
-          return result.status === "completed"
-            ? {
-                ...result,
-                completion: {
-                  ...result.completion,
-                  ceremony: {
-                    beltStartBrainPower: null,
-                    earnedAt: new Date().toISOString(),
-                    id: "belt",
-                    key: "orange",
-                    kind: "belt",
-                    shownAt: null,
-                  },
-                },
-              }
-            : result;
-        },
+        completeLesson: completeWithMilestone(steps, { key: "orange", kind: "belt" }),
         saveSounds: async () => {
           await save.promise;
           return true;
@@ -253,9 +238,7 @@ describe("lesson sounds", () => {
       await page.getByRole("button", { name: "Screen options" }).click();
       await page.getByRole("menuitemcheckbox", { name: "Sounds" }).click();
       await userEvent.keyboard("{Escape}");
-      await page.getByRole("radio", { name: RIGHT_OPTION }).click();
-      await page.getByRole("button", { name: /^Check/u }).click();
-      await page.getByRole("button", { name: /^Continue/u }).click();
+      await answerRightAndContinue();
 
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 

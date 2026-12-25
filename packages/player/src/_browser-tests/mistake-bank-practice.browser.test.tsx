@@ -9,14 +9,11 @@ import {
   practiceFeedback,
   bankQuestion as question,
 } from "../_test-utils/mistake-practice";
+import { verdict } from "../_test-utils/verdict-band";
 import { teachingStep } from "../preview/preview-steps";
 
 function bankFeedback() {
   return { ...practiceFeedback(), lessonResult: null };
-}
-
-function verdict() {
-  return page.getByRole("region", { name: "Answer feedback" });
 }
 
 /** Explain holds what the bar's verdict leaves out; outside a tutor's aside it opens as a sheet. */

@@ -16,12 +16,9 @@ async function answer(option: string) {
 }
 
 describe("lesson score", () => {
-  it.each([
-    { isFirstCompletion: true, retryRight: false },
-    { isFirstCompletion: true, retryRight: true },
-  ])(
-    "counts the run's answers, with no bar left at the end, on first completion $isFirstCompletion with retry right $retryRight",
-    async ({ isFirstCompletion, retryRight }) => {
+  it.each([{ retryRight: false }, { retryRight: true }])(
+    "counts the run's answers, with no bar left at the end, with retry right $retryRight",
+    async ({ retryRight }) => {
       await atViewport({ height: 844, width: 390 }, async () => {
         const lesson = buildLesson([teachingStep("check")]);
         const local = localAdapters(lesson);
@@ -54,7 +51,6 @@ describe("lesson score", () => {
                   ...outcome.completion,
                   correctCount: tally.correctCount,
                   incorrectCount: tally.incorrectCount,
-                  isFirstCompletion,
                 },
               };
             },

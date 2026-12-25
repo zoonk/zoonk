@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { type Locator, page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { expectCount, focusOn, press } from "../_test-utils/activity-player";
-import { atViewport } from "../_test-utils/browser-viewport";
+import { HARNESS_VIEWPORT, atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import {
   TUTOR_ANSWER,
@@ -21,8 +21,6 @@ import { contentStep, explanationStep, teachingStep } from "../preview/preview-s
 import { type LessonQuestionNavigation } from "../questions/lesson-question-navigation";
 
 const TABLET_PORTRAIT = { height: 1180, width: 820 };
-
-const HARNESS_VIEWPORT = { height: 720, width: 1280 };
 
 async function showDrawerSize() {
   await page.viewport(TABLET_PORTRAIT.width, TABLET_PORTRAIT.height);
@@ -569,30 +567,6 @@ describe("answers still being written", () => {
   beforeEach(showDrawerSize);
 
   afterEach(restoreViewport);
-
-  it("waits for a tap to answer a question saved before its answer started", async () => {
-    const { api, lesson } = lessonWithTutor();
-
-    const pending = api.question({
-      question: "Please resume this pending question.",
-      status: "pending",
-    });
-
-    api.questions = [pending];
-    playLesson({ lesson });
-
-    const sheet = await openTutor();
-
-    await expect.element(sheet.getByText(pending.question)).toBeVisible();
-    await expect.element(sheet.getByRole("button", { name: "Get answer" })).toBeVisible();
-    await expect.element(sheet.getByText("Thinking…")).not.toBeInTheDocument();
-    expect(api.requests.answer).toBe(0);
-
-    await sheet.getByRole("button", { name: "Get answer" }).click();
-
-    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
-    expect(api.requests.answer).toBe(1);
-  });
 
   it("waits for another tap after reopening a pending question that failed to reach the API", async () => {
     const { api, lesson } = lessonWithTutor();

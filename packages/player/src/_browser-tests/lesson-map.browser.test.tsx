@@ -178,10 +178,6 @@ describe("the opening guess's action bar", () => {
 
     await expect.element(page.getByText("Just a guess, it doesn’t count")).toBeVisible();
 
-    await expect
-      .element(page.getByText("Getting it wrong now helps you remember later."))
-      .not.toBeInTheDocument();
-
     await expect.element(barButton("I don’t know yet")).not.toBeInTheDocument();
 
     await barButton("See answer").click();

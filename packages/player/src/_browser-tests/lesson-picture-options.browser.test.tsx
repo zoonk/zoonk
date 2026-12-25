@@ -1,18 +1,16 @@
 import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { expectCount, press } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { PICTURE_POLL_MS, pollPictures } from "../_test-utils/poll-pictures";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
-import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { inlineImage, pictureCheckStep } from "../preview/preview-steps";
 
 const [GOTHIC, ROMANESQUE, BAROQUE] = pictureCheckContent.options;
 const PHONE = { height: 812, width: 375 };
-
-const PICTURE_POLL_MS = 4000;
 
 function option(alt: string) {
   return page.getByRole("radio", { name: new RegExp(alt, "u") });
@@ -58,19 +56,10 @@ describe("picture options", () => {
   });
 
   it("takes answers from picture descriptions while pictures are drawn", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-
+    const getLessonPictures = pollPictures();
     const step = pictureCheckStep({ drawn: ["gothic", "romanesque"], imagePending: true });
     const lesson = buildLesson([step]);
     const drawn = inlineImage({ alt: BAROQUE?.picture.alt ?? "" });
-
-    const getLessonPictures = vi
-      .fn<NonNullable<LessonPlayerAdapters["getLessonPictures"]>>()
-      .mockResolvedValue([]);
 
     renderLessonPlayer({ adapters: buildAdapters(lesson, { getLessonPictures }), lesson });
 
