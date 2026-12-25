@@ -1,5 +1,11 @@
 package com.zoonk.android.feature.player
 
+import androidx.lifecycle.SavedStateHandle
+import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.DraftsChange
+import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.language.dictation
 import com.zoonk.android.feature.player.model.ActivityFrame
@@ -10,6 +16,7 @@ import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.GuessOption
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -25,11 +32,42 @@ import com.zoonk.api.models.LessonMapIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import org.junit.rules.TemporaryFolder
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 import com.zoonk.api.models.TutorActivityLabeledDiagramFieldsPicture as OptionPicture
 
 /** The learner's buddy, as every lesson has one: its ask holds the bar's end. */
 val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _, _, _ -> }
+
+/** The player with [lesson] open, for a test that reads its state rather than its screens. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal suspend fun TestScope.openPlayer(
+    api: FakeLessonPlayerApi,
+    lesson: PlayableLesson,
+    session: FakeSession,
+    folder: TemporaryFolder,
+    cache: AppCache = AppCache(session, backgroundScope),
+    readingScripts: ReadingScriptStore? = null,
+): LessonPlayerViewModel {
+    val drafts = DraftStore(folder.newFolder(), backgroundScope, StandardTestDispatcher(testScheduler))
+    drafts.follow { DraftsChange("ana") }
+    return LessonPlayerViewModel(
+        lessonId = LESSON_ID,
+        studySessionId = null,
+        firstAnswer = null,
+        tapped = true,
+        store = LessonPlayerStore(api, cache),
+        cache = cache,
+        sessions = session,
+        choices = TodayChoices(drafts),
+        drafts = drafts,
+        saved = SavedStateHandle(),
+        readingScripts = readingScripts,
+    ).also { it.open(lesson) }
+}
 
 fun explanationStep(
     id: String,

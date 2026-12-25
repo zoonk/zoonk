@@ -57,26 +57,6 @@ class PronunciationRoundTest {
         }
 
     @Test
-    fun tryingAgainStartsTheSentenceOver() =
-        runTest {
-            val round =
-                round(
-                    sentence(1, "a"),
-                    grades = listOf(GradeOutcome.Graded(grade(isCorrect = false)), GradeOutcome.Graded(grade(isCorrect = true))),
-                )
-
-            round.record(round.attempt, RECORDING)
-            assertEquals(mapOf(0 to TaskSegment.Wrong), round.outcomes)
-
-            round.tryAgain()
-            assertEquals(RoundStep.Sentence(0), round.step)
-            assertEquals(emptyMap<Int, TaskSegment>(), round.outcomes)
-
-            round.record(round.attempt, RECORDING)
-            assertEquals(mapOf(0 to TaskSegment.Right), round.outcomes)
-        }
-
-    @Test
     fun nothingSaidClosesTheRoundWithoutAResult() =
         runTest {
             val round = round(sentence(1, "a"), sentence(2, "b"))
@@ -178,6 +158,7 @@ class PronunciationRoundTest {
 
             round.record(before, RECORDING)
             round.tryAgain()
+            assertEquals(emptyMap<Int, TaskSegment>(), round.outcomes)
             round.record(before, RECORDING)
             assertEquals(RoundStep.Sentence(0), round.step)
             assertEquals(1, answered.size)
