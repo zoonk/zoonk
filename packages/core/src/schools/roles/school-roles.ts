@@ -7,6 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type RoleAccess } from "../access/roles";
 import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { type SchoolSettings, roleAccessSchema } from "../schools/school-settings";
+import { ROLE_CLASS, getClassName } from "./role-class";
 import {
   ROLE_REACHES,
   type RoleSchool,
@@ -65,9 +66,8 @@ export const seeRoles = defineSchoolRead({
       orderBy: { person: { searchName: "asc" }, createdAt: "asc" },
       where: liveRole(now),
       with: {
-        classSubject: { columns: {}, with: { schoolClass: { columns: { name: true } } } },
+        ...ROLE_CLASS,
         person: { ...NAME_PARTS, with: { logins: { columns: { id: true } } } },
-        schoolClass: { columns: { name: true } },
         student: NAME_PARTS,
       },
     });
@@ -81,8 +81,8 @@ export const seeRoles = defineSchoolRead({
         isOurs: isReadyRole({ kind: school.kind, role: shape.role }),
         people: held
           .filter(({ role }) => role === shape.role)
-          .map(({ classSubject, endsAt, id, person, schoolClass, student }) => ({
-            className: schoolClass?.name ?? classSubject?.schoolClass.name ?? null,
+          .map(({ endsAt, id, person, student, ...role }) => ({
+            className: getClassName(role),
             hasLogin: person.logins.length > 0,
             id,
             lastDay: endsAt && toLastDay({ endsAt, timeZone: school.timeZone }),

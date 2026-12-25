@@ -6,6 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { NAME_PARTS, toFullName } from "../keys/key-students";
+import { ROLE_CLASS, getClassName } from "../roles/role-class";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
 import { invitedSchema, listOpenInvitations, makeInvitations } from "./make-invitations";
@@ -35,13 +36,7 @@ function listStaffNotIn({
         columns: { address: true },
         where: { channel: "email", stoppedAt: { isNull: true } },
       },
-      roles: {
-        where: liveRole(now),
-        with: {
-          classSubject: { columns: {}, with: { schoolClass: { columns: { name: true } } } },
-          schoolClass: { columns: { name: true } },
-        },
-      },
+      roles: { where: liveRole(now), with: ROLE_CLASS },
     },
   });
 }
@@ -72,14 +67,7 @@ export const seeStaffToInvite = defineSchoolRead({
     const keys = await listOpenInvitations({ db, now, personIds });
 
     return people.map((person) => ({
-      classNames: [
-        ...new Set(
-          person.roles.flatMap(
-            ({ classSubject, schoolClass }) =>
-              schoolClass?.name ?? classSubject?.schoolClass.name ?? [],
-          ),
-        ),
-      ],
+      classNames: [...new Set(person.roles.flatMap((role) => getClassName(role) ?? []))],
       emails: person.contacts.map(({ address }) => address),
       name: toFullName(person),
       personId: person.id,

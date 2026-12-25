@@ -13,6 +13,7 @@ import { nameClassmates } from "../day/shown-name";
 import { NAME_PARTS } from "../keys/key-students";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { ROLE_CLASS, getClassName } from "../roles/role-class";
 import { liveRole } from "../roles/role-rules";
 import { BEGAN } from "./enroll";
 import { toShownName } from "./list-people";
@@ -114,14 +115,7 @@ export const seePerson = defineSchoolRead({
               with: { schoolClass: { columns: { id: true, name: true, yearId: true } } },
             },
             merged: NAMES,
-            roles: {
-              columns: { id: true, role: true },
-              where: liveRole(now),
-              with: {
-                classSubject: { columns: {}, with: { schoolClass: { columns: { name: true } } } },
-                schoolClass: { columns: { name: true } },
-              },
-            },
+            roles: { columns: { id: true, role: true }, where: liveRole(now), with: ROLE_CLASS },
           },
         })
         .then(foundRow),
@@ -175,10 +169,10 @@ export const seePerson = defineSchoolRead({
         may("change", "people") && person.officialNumbers
           ? numbersSchema.parse(JSON.parse(unseal(person.officialNumbers)))
           : [],
-      roles: person.roles.map(({ classSubject, id, role, schoolClass }) => ({
-        className: schoolClass?.name ?? classSubject?.schoolClass.name ?? null,
-        id,
-        role,
+      roles: person.roles.map((held) => ({
+        className: getClassName(held),
+        id: held.id,
+        role: held.role,
       })),
       schoolId: school.id,
       student: {

@@ -3,6 +3,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { findSchoolPlace } from "../schools/school-place";
@@ -132,6 +133,16 @@ function addAnswers(old: ListAnswers, given: Partial<ListAnswers>): ListAnswers 
   };
 }
 
+/** A list whose doubts are being answered. Two taps wait here for each other, and the second finds it saved. */
+async function holdAsking(db: SchoolsDb, id: string) {
+  const [row] = (
+    await db.execute<{ content: string }>(sql`
+    SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`)
+  ).rows;
+
+  return row ? openContent(row.content) : refuse("notFound");
+}
+
 /** Answers one doubt or several. What the history keeps is that they were answered, never a name. */
 export const answerImport = defineSchoolChange({
   area: "people",
@@ -139,16 +150,7 @@ export const answerImport = defineSchoolChange({
   name: "answerImport",
   output: z.object({}),
   run: async ({ db, school }, { answers: given, importId: id }) => {
-    const [row] = (
-      await db.execute<{ content: string }>(sql`
-      SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`)
-    ).rows;
-
-    if (!row) {
-      return refuse("notFound");
-    }
-
-    const content = openContent(row.content);
+    const content = await holdAsking(db, id);
     const answers = school.keepsRecords ? given : keepAnswers(given, findSchoolPlace(school));
 
     foundRow(
@@ -174,17 +176,7 @@ export const saveImport = defineSchoolChange({
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ classes: count, people: count }),
   run: async ({ db, may, mayUntil, now, school }, { importId: id }) => {
-    // Two taps wait here for each other, and the second finds it saved.
-    const [row] = (
-      await db.execute<{ content: string }>(sql`
-      SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`)
-    ).rows;
-
-    if (!row) {
-      return refuse("notFound");
-    }
-
-    const content = openContent(row.content);
+    const content = await holdAsking(db, id);
     const { list, place } = await understandImport({ content, db, now, school });
 
     if (list.doubts.classes.length > 0) {
