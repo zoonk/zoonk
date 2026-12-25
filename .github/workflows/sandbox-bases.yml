@@ -40,9 +40,7 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-node-and-pnpm
-        with:
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - uses: ./.github/actions/setup-workspace
       - name: Build and check new code runner bases
         run: pnpm --filter @zoonk/core sandbox:build
       # Queued with the builds, so it never removes a base one is building. A failed prune leaves

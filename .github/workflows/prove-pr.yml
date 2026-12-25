@@ -75,8 +75,8 @@ jobs:
       - name: Start Postgres
         uses: ./.github/actions/start-postgres
 
-      - name: Setup Node.js and pnpm
-        uses: ./.github/actions/setup-node-and-pnpm
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres

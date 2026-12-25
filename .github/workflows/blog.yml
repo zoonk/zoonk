@@ -38,8 +38,6 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: ./.github/actions/setup-node-and-pnpm
-        with:
-          save-cache: true
+      - uses: ./.github/actions/setup-workspace
       - name: Deploy the blog to production
         run: pnpm deploy blog
