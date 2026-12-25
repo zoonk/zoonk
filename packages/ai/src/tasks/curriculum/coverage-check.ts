@@ -1,12 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { getPromptLanguageName, getPromptVarietyName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import { type COURSE_LEVELS } from "./_utils/course-levels";
 import {
@@ -27,15 +26,9 @@ import {
 } from "./exam-outline";
 
 /**
- * On 10 cases (8 Nov 2026), Sonnet 5.5 found every gap at $7.67/1k and 6.46 s p95 and left alone
- * exam weights the notice didn't support, and Terra (9.93) missed a planted gap. On 18 Nov 2026
- * Gemini 4 Hydrogen tied Sonnet 5.5 at 10.00 for $12.23/1k against $7.05/1k; GPT-6.2 Sol scored
- * 9.97 at $4.30/1k but twice flagged a topic the course already covered. On 13 cases x 2 runs (2 Dec
- * 2026), Sonnet scored 9.99 at $8.22/1k (9.5 s p95). Gemini 4 Neon scored 10.00 on all 26 runs at
- * $39/1k (32 s p95), so it took the last place from Haiku 5.5, which shares Sonnet's provider
- * and changed four exam weights a notice gave no basis for. Amazon Ergo 1.0 scored 9.94 at $8.35/1k
- * and made the same kind of change. Gemini Helium was right in 29 of 30 runs at $38/1k and 8 s p50,
- * against $105/1k and 15 s for Neon, right in all 15 (22 Dec 2026).
+ * In the `coverage-check` eval, Sonnet 5.5 found every gap and left alone exam weights the notice
+ * didn't support, where Terra missed a gap (8 Nov 2026). Haiku 5.5 stays out for changing such
+ * weights (2 Dec 2026), and Gemini Helium was right in 29 of 30 runs (22 Dec 2026).
  */
 const defaultModel = "anthropic/claude-sonnet-5.5";
 const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-helium"] as const;
@@ -237,22 +230,19 @@ export async function checkCoverage(params: CoverageCheckParams) {
   const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
   const systemPrompt = selectPromptVariants({ template, variants: toPromptVariants(params) });
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: getSchema(params) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema: getSchema(params),
+    serviceTier,
     systemPrompt,
     task: "coverage-check",
+    useFallback,
+    userPrompt,
   });
 
   const exam = params.goalKind === "exam";

@@ -48,7 +48,7 @@ export const SECURITY_RULES: Rule[] = [
   },
   {
     files: CODE,
-    line: /\b(?:generateText|streamText|generateObject|streamObject|embedMany|embed)\(/u,
+    line: /\b(?:generateText|runObjectTask|streamText|generateObject|streamObject|embedMany|embed)\(/u,
     name: "Model call",
     question:
       "Does only a learner's POST start it, inside their limits and the AI budget? Is learner text kept from steering it (prompt injection), and its output checked before it's saved or shown?",

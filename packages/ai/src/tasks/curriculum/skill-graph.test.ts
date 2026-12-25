@@ -11,8 +11,6 @@ const SKILL_GRAPH_PROMPT_VERSION = getPromptVersion({
   systemPrompt: buildSkillGraphSystemPrompt({ goalKind: "exam", language: "pt" }),
 });
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./skill-graph.prompt.md", () => ({
   default: [
     "Write the skill graph.",

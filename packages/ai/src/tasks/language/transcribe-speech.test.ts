@@ -6,8 +6,6 @@ import { computeCallCostUsd } from "../../pricing/call-cost";
 import { transcribeSpeech } from "./transcribe-speech";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 // Transcription models are paid external services; the real `transcribe` only runs in the test that checks gateway calls stay blocked.
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();

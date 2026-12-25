@@ -1,14 +1,14 @@
 import "server-only";
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { normalizeProgramOutput } from "@zoonk/utils/program-output";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import taskPrompt from "./activity-hint.prompt.md";
 
 const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
@@ -16,12 +16,9 @@ const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 const HINT_TARGET = 220;
 
 /**
- * On 20 cases × 3 runs (18 Dec 2026), Luna passed every code check at 1.6 s p50, 2.8 s p95 and
- * $0.40/1k (comparisons `default-haiku-none`, `default-flash-lite`). Without reasoning it took
- * 1.0 s, but blind readers leaned to the default (`luna-none`). Haiku 5.5 at low reasoning backs it
- * up at 1.5 s p50, 4.2 s p95 and $0.32/1k: on the app's own `RUN_CHECK` it never called a run that
- * stopped early or ran on the learner's changed input a match, though once it named that input.
- * Flash Lite (0.9 s, $1.34/1k) did both and invented mistakes the learner's code didn't have.
+ * In the `activity-hint` eval (18 Dec 2026), Luna passed every check, and blind readers leaned to
+ * it over Luna without reasoning (`luna-none`). Flash Lite stays out: it invented mistakes the
+ * learner's code didn't have.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "medium";
@@ -236,7 +233,7 @@ LANGUAGE: ${getPromptLanguageName({ language })}
 EXERCISE: ${prompt}
 REFERENCE:${formatReference(reference, explanation)}
 TAUGHT:
-${taught.length > 0 ? taught.map((text) => `- ${text}`).join("\n") : "none"}
+${toBullets(taught)}
 COMMON_MISTAKES:
 ${mistakes}
 ${check ? `RUN_CHECK: ${check}\n` : ""}
@@ -245,27 +242,17 @@ ${formatUntrustedInput(formatWork(work, previousHint))}
 
   const systemPrompt = fillPromptLanguages({ learnerLanguage: language, template: basePrompt });
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
     reasoning,
+    schema,
     serviceTier: taskServiceTier("activity-hint"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "activity-hint",
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

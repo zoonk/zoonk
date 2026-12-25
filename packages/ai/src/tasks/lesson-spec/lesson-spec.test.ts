@@ -4,8 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { generateLessonSpec } from "./lesson-spec";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };

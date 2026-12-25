@@ -1,13 +1,15 @@
 import "server-only";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
-import { type LanguageModelUsage, Output, generateText } from "ai";
+import { type LanguageModelUsage } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type TaskProvenance } from "../../provenance/task-provenance";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import { AREA_STARTS, type PlanEdit, normalizePlanEdit } from "./normalize-plan-edit";
 import {
   DEEPENING_SCOPES,
@@ -16,7 +18,7 @@ import {
 } from "./plan-edit-deepening";
 import { type PlanEditSkill, toSkillKey } from "./plan-edit-focus";
 import promptTemplate from "./plan-edit-intent.prompt.md";
-import { formatMemory, formatToday } from "./plan-prompt-format";
+import { formatToday } from "./plan-prompt-format";
 
 /**
  * An edit must match the request, not just its kind: on 58 cases (8 Nov 2026), Flash Lite passed
@@ -199,7 +201,7 @@ function buildUserPrompt(input: PlanEditInput): string {
 
 ${formatUntrustedInput({
   ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
-  MEMORY: formatMemory(input.memory),
+  MEMORY: toBullets(input.memory),
   ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
   REQUEST: input.request,
 })}
@@ -214,7 +216,7 @@ export async function interpretPlanEdit(
   params: PlanEditParams,
 ): Promise<{
   data: PlanEdit;
-  provenance: Awaited<ReturnType<typeof runTaskGeneration>>["provenance"];
+  provenance: TaskProvenance;
   systemPrompt: string;
   usage: LanguageModelUsage;
   userPrompt: string;
@@ -224,26 +226,17 @@ export async function interpretPlanEdit(
   const systemPrompt = getPlanEditPrompt(variants);
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask<RawPlanEdit>({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema: getPlanEditSchema({ kind, variants }),
     serviceTier: taskServiceTier("plan-edit-intent"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object<RawPlanEdit>({ schema: getPlanEditSchema({ kind, variants }) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "plan-edit-intent",
+    useFallback,
+    userPrompt,
   });
 
   const data = normalizePlanEdit({ input: params, raw: result.output });

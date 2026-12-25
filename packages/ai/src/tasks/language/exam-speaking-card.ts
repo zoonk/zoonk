@@ -3,14 +3,13 @@ import { type CefrLevel } from "@zoonk/utils/cefr";
 import { mapJsonStrings } from "@zoonk/utils/json";
 import { hashSeed } from "@zoonk/utils/seeded-random";
 import { replaceEmDashes } from "@zoonk/utils/string";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { formatCast } from "../_utils/cast";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type CallHints, callHints, hintPairsSchema } from "./_utils/scenario-schema";
 import taskPrompt from "./exam-speaking-card.prompt.md";
 import {
@@ -202,28 +201,19 @@ export async function generateExamSpeakingCard(params: GenerateExamSpeakingCardP
   const systemPrompt = buildSystemPrompt(params);
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("exam-speaking-card"),
-    useFallback,
-  });
-
   const schema = cardOutputSchema(params.task.stimulus);
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("exam-speaking-card"),
     systemPrompt,
     task: "exam-speaking-card",
+    useFallback,
+    userPrompt,
   });
 
   const data = repairCard({ card: result.output, stimulus: params.task.stimulus });

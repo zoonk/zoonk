@@ -1,17 +1,12 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { type z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import {
-  type Reasoning,
-  type ServedSpeed,
-  type ServiceTier,
-  buildProviderOptions,
-} from "../../provider-options";
+import { type Reasoning, type ServedSpeed, type ServiceTier } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
+import { toBullets } from "../_utils/to-bullets";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import { fillRespellingRules } from "./_utils/respelling-rules";
 import activitiesPrompt from "./language-lesson-activities.prompt.md";
@@ -30,14 +25,9 @@ import {
 import basePrompt from "./language-lesson.prompt.md";
 
 /**
- * Written once per pair and shared, so quality wins: on 15 cases (8 Nov 2026), Terra scored 8.95
- * (EN 9.18, PT 8.74) at $12.96/1k; Luna at high reasoning scored 8.33 and wrote an English
- * speaker's instructions in Portuguese. Gemini 3.8 Flash (7.36) is below the floor, so it's only an
- * outage route. Gemini 4 Hydrogen scored 7.93 to Terra's 8.84 at $107/1k against $13/1k (18 Nov
- * 2026). Haiku 5.5 (6.75) and Sonnet 5.5 (6.60) scored lower still. On the later steps, twice per
- * case (9 Dec 2026), Flash wrote activities at 7.89 to Terra's 9.34 ($41 against $8/1k, 76 s p50)
- * and fixes at 8.91 to 10.00, every output valid: slow and weaker, but usable while OpenAI is down.
- * Haiku 5.5 wrote activities better (7.95 at $3.18/1k) but failed the fix's schema on all 22 runs.
+ * Written once per pair and shared, so quality wins: Terra scored highest in the `language-lesson`
+ * eval (8 Nov 2026). Gemini 3.8 Flash is slower and below the floor, so it only covers an OpenAI
+ * outage; Haiku 5.5 failed the fix's schema on every run (9 Dec 2026).
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
@@ -107,10 +97,6 @@ export type LanguageLessonParams = LanguageLessonInputs & {
   analytics?: AiGenerationContext;
 };
 
-function formatList(values: readonly string[] | undefined): string {
-  return values && values.length > 0 ? values.map((value) => `- ${value}`).join("\n") : "none";
-}
-
 export function formatLanguageLessonInputs(params: LanguageLessonInputs): string {
   const languages = getLanguagePromptContext({
     targetLanguage: params.targetLanguage,
@@ -124,12 +110,12 @@ ${formatLocalContext({ country: null, language: params.targetLanguage, register:
     LEVEL: ${params.level}
     UNIT: ${params.unitTitle}
     UNIT_CAN_DOS:
-${formatList(params.unitCanDos)}
+${toBullets(params.unitCanDos)}
     LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
     KNOWN_WORDS:
-${formatList(params.knownWords)}
+${toBullets(params.knownWords)}
   `;
 }
 
@@ -157,28 +143,19 @@ export async function runLanguageLessonTask<TOutput, TData>({
     useFallback = true,
   } = params;
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
+    libraryInput: true,
     model,
+    reasoning,
+    schema: output,
     serviceTier,
     speed,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions,
-        model,
-        output: Output.object({ schema: output }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: true,
     systemPrompt: instructions,
     task,
+    useFallback,
+    userPrompt,
   });
 
   return {

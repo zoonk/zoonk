@@ -4,7 +4,6 @@ import { answerEmptyOnce, answerOnceWith } from "../_test-utils/answer-once-with
 import { readSubjectTopics } from "./read-subject-topics";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./read-subject-topics.prompt.md", () => ({ default: "Copy one subject's topics." }));
 
 vi.mock("ai", async (importOriginal) => ({

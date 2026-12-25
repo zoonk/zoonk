@@ -3,8 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { writeListeningSet } from "./write-listening-set";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./write-listening-set.prompt.md", () => ({
   default: "Script in {{TARGET_LANGUAGE}}, feedback in {{LEARNER_LANGUAGE}}.",
 }));

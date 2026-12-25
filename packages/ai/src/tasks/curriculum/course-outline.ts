@@ -1,17 +1,17 @@
 import "server-only";
-import { Output, generateText, streamText } from "ai";
+import { Output, streamText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration, streamTaskGeneration } from "../../provenance/run-task-generation";
+import { streamTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { formatLocalContext } from "../_utils/language-context";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { type PromptProduct, formatProduct } from "../_utils/product";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "./_utils/course-levels";
 import { chapterSchema } from "./_utils/course-outline-schema";
@@ -176,28 +176,21 @@ async function draftOutline({
   const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
   const systemPrompt = buildSystemPrompt(params, mixed.length > 0);
   const userPrompt = buildUserPrompt(params, mixed);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
   const skillAreas = toSkillAreas(params);
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "course-outline",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   const data: CourseOutline = normalizeCourseOutline({
     level: params.level,

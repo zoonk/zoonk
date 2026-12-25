@@ -23,7 +23,6 @@ import {
 } from "./billed-calls";
 import { runTaskGeneration, streamTaskGeneration } from "./run-task-generation";
 
-vi.mock("server-only", () => ({}));
 vi.mock("../tasks/language/check-sentence-orders.prompt.md", () => ({ default: "Check orders." }));
 
 const MODEL = "openai/gpt-6-sol";

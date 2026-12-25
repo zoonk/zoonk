@@ -10,7 +10,6 @@ import { type EvaluationRunRecord, registerEvaluationRunSink } from "./evaluatio
 import { EvaluationTimeoutError } from "./evaluation-timeout";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("../tasks/memory/memory-gate.prompt.md", () => ({ default: "Gate." }));
 vi.mock("../tasks/memory/memory-relevance.prompt.md", () => ({ default: "Relevant?" }));
 

@@ -4,7 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { classifySkillLevels } from "./skill-levels";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./skill-levels.prompt.md", () => ({ default: "Place skills in {{TARGET_LANGUAGE}}." }));
 
 vi.mock("ai", async (importOriginal) => {

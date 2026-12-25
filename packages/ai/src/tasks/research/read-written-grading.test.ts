@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { CASE, TASK, reading } from "./_test-utils/written-reading";
 import { applyWrittenGrading, listWrittenGradingInputs } from "./read-written-grading";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./read-written-grading.prompt.md", () => ({ default: "Read how answers are marked." }));
 
 const RULE = "A questão valerá 30,00 pontos.";

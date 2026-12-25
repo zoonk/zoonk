@@ -1,13 +1,12 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fitOptions } from "../_utils/fit-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { imageRequestSchema } from "../images/image-request-schema";
 import { MAX_CHECK_OPTIONS } from "../lesson-writer/written-lesson-schema";
 import chartPrompt from "./quick-explanation-chart.prompt.md";
@@ -128,26 +127,17 @@ ${formatLocalContext({ country, language, shared: !material && !company })}
 ${formatInputs({ company, material, question })}
   `;
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("quick-explanation"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "quick-explanation",
+    useFallback,
+    userPrompt,
   });
 
   const output: QuickExplanation & { chart?: QuickChart | null } = result.output;

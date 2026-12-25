@@ -1,9 +1,8 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import { toMaterialTranscript } from "./material-transcript";
 import systemPrompt from "./transcribe-material.prompt.md";
 
@@ -45,34 +44,18 @@ export async function transcribeMaterial({
   reasoning,
   useFallback = true,
 }: TranscribeMaterialParams) {
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("transcribe-material"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: [
-          {
-            content: [
-              { text: USER_PROMPT, type: "text" },
-              { data: image.data, mediaType: image.mediaType, type: "file" },
-            ],
-            role: "user",
-          },
-        ],
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
+    file: image,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("transcribe-material"),
     systemPrompt,
     task: "transcribe-material",
+    useFallback,
+    userPrompt: USER_PROMPT,
   });
 
   return {

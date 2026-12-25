@@ -12,17 +12,9 @@ import { type ResearchDocument, toDocumentParts } from "./research-documents";
 import { type SubjectTopics, type TopicSubject, toReadableTopics } from "./subject-topics";
 
 /**
- * Each subject's syllabus is read on its own: a long notice's whole syllabus (787 topics in the
- * TJPB's) and Gemini 3.8 Flash's thinking overran its 65,535 output tokens in one reading (5 Dec
- * 2026). On 9 cases run three times from the documents' text (12 Dec 2026), Gemini 3.8 Flash and
- * GPT-6.1 Terra at low reasoning were right in all 27 runs, at $21.46/1k and $28.50/1k, and copied
- * the ЕГЭ physics codifier's 50 topics word for word (Flash once 49). Luna at low listed the ENEM
- * humanities matrix's description items as topics under its contents in 2 of 3 runs, copied as few
- * as 32 of the codifier's topics word for word, and once left out parts of the Judiciária and TI
- * specialties. On the earlier prompt, Luna at medium, Claude Haiku 5.5 and Claude Sonnet 5.5 all
- * got the matrix wrong too, and DeepSeek V4.1 Flash 1214, right in 41 of 42 runs at $7.38/1k, did
- * once in 3 (22 Dec 2026). A topic left out is lost to every learner of the exam, so Flash, with
- * Terra when Flash fails or refuses.
+ * Each subject is read on its own, since a long notice's whole syllabus overran Gemini 3.8 Flash's
+ * output limit (5 Dec 2026). A topic left out is lost to every learner of the exam, and only Flash
+ * and Terra were right in every run of the `read-subject-topics` eval (12 Dec 2026).
  */
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;

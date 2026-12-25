@@ -1,11 +1,10 @@
 import "server-only";
 import { normalizeString } from "@zoonk/utils/string";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { formatSkillBullets } from "../_utils/skill-bullets";
 import { normalizeResearchPlan, toDomain } from "../research/research-plan";
 import systemPrompt from "./lesson-laws.prompt.md";
@@ -208,27 +207,18 @@ export async function generateLessonLaws(params: LessonLawsParams) {
   const { analytics, isPrivate, model = defaultModel, reasoning, useFallback = true } = params;
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("lesson-laws"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: !isPrivate,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("lesson-laws"),
     systemPrompt,
     task: "lesson-laws",
+    useFallback,
+    userPrompt,
   });
 
   const laws = mergeRepeatedLaws(

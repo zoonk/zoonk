@@ -6,7 +6,6 @@ import { generateExamResearchPlan } from "./research-plan";
 import { generateSourceResearchPlan } from "./source-research-plan";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./research-plan.prompt.md", () => ({ default: "Plan the research." }));
 vi.mock("./source-research-plan.prompt.md", () => ({ default: "Plan the research." }));
 

@@ -16,7 +16,6 @@ vi.mock("../_utils/address-form.prompt.md", () => ({
     "{{#neutral}}Neutral address.{{/neutral}}{{#feminine}}Feminine address.{{/feminine}}{{#masculine}}Masculine address.{{/masculine}}",
 }));
 
-vi.mock("server-only", () => ({}));
 vi.mock("./learner-needs.prompt.md", () => ({ default: "Learner needs rules." }));
 vi.mock("./goal-tutor.prompt.md", () => ({ default: "Tutor every goal." }));
 vi.mock("./goal-tutor-exam.prompt.md", () => ({ default: "Read the exam's notice." }));

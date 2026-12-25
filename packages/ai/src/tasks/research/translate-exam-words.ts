@@ -1,14 +1,12 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { UnusableOutputError } from "../../unusable-output";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type ExamWordLine,
   formatExamWordLines,
@@ -86,27 +84,19 @@ export async function translateExamWords({
     LINES: formatExamWordLines(lines),
   });
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "translate-exam-words",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   const { problems, words } = readExamWordTranslations({
     language,

@@ -2,8 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getAzureSpeechLocale } from "./_utils/azure-speech-locales";
 import { transcribeWithAzureSpeech } from "./azure-speech-transcript";
 
-vi.mock("server-only", () => ({}));
-
 const audio = new Uint8Array([1, 2, 3]);
 
 /** Outside tests, with Azure set up and paid AI on, so the call reaches the stubbed network. */

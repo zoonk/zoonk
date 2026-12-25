@@ -1,11 +1,12 @@
 import "server-only";
-import { type LanguageModelUsage, Output, generateText } from "ai";
+import { type LanguageModelUsage } from "ai";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type TaskProvenance } from "../../provenance/task-provenance";
+import { taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type MindMapStructure,
   mindMapStructureSchema,
@@ -14,12 +15,9 @@ import {
 import promptTemplate from "./mind-map-structure.prompt.md";
 
 /**
- * The mind-map-structure eval (9 Dec 2026, 9 chapters × 2 runs): Haiku 5.5 passed every code check
- * (no name or number a lesson lacks, no lesson left out, labels short enough) on 18 of 18 maps at
- * $1.28 per 1k, p50 9.6s. Luna passed 18 of 18 at $1.59, p50 5.9s, and the judge scored it a little
- * higher (7.97 to 7.74), which alone doesn't switch shared content. Gemini 3.8 Flash passed 18 of
- * 18 at $16.66, p50 16.6s; Gemini 3.5 Flash Lite, at $2.99, drew 4 of 18 maps with three branches.
- * Both fallbacks hold up, so their order stays until a blind read compares them.
+ * In the `mind-map-structure` eval (9 Dec 2026), Haiku 5.5 passed every code check for the least.
+ * Luna scored a little higher, but a score alone doesn't switch shared content, so the order stays
+ * until a blind read.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6-luna"] as const;
@@ -134,7 +132,7 @@ export async function generateMindMapStructure({
   ...source
 }: MindMapStructureParams): Promise<{
   data: MindMapStructure;
-  provenance: Awaited<ReturnType<typeof runTaskGeneration>>["provenance"];
+  provenance: TaskProvenance;
   systemPrompt: string;
   usage: LanguageModelUsage;
   userPrompt: string;
@@ -142,28 +140,19 @@ export async function generateMindMapStructure({
   const systemPrompt = buildSystemPrompt(source);
   const userPrompt = buildUserPrompt(source);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("mind-map-structure"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: mindMapStructureSchema }),
-        prompt: userPrompt,
-        providerOptions,
-      }),
+    fallbackModels,
     // A topic's title and scope were read from a learner's words, so only a chapter's lessons are
     // library input.
     libraryInput: "chapter" in source,
+    model,
+    schema: mindMapStructureSchema,
+    serviceTier: taskServiceTier("mind-map-structure"),
     systemPrompt,
     task: "mind-map-structure",
+    useFallback,
+    userPrompt,
   });
 
   const structure = normalizeMindMapStructure(result.output);

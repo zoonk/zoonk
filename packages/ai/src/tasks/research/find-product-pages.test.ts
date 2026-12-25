@@ -7,8 +7,6 @@ import { findProductPages } from "./find-product-pages";
 import type * as SearchTools from "./research-search-tools";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./find-product-pages.prompt.md", () => ({
   default:
     "Find the pages.\n{{#known}}\nOnly the release page.\n{{/known}}\n{{#release}}\nThe named release.\n{{/release}}\n{{#unreachable}}\nTry the maker's other sites.\n{{/unreachable}}\n",

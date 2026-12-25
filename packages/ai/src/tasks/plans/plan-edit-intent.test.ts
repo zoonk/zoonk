@@ -5,8 +5,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { type PlanEditParams, interpretPlanEdit } from "./plan-edit-intent";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./plan-edit-intent.prompt.md", () => ({
   default: "Changes.{{#exam}} Date.{{/exam}}{{#written}} Cadence.{{/written}}",
 }));

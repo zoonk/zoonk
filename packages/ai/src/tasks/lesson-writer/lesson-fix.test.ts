@@ -7,8 +7,6 @@ import { fixLessonDraft } from "./lesson-fix";
 import { type WrittenLesson, type WrittenScreen } from "./written-lesson-schema";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };

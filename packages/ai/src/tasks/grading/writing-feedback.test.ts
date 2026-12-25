@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { groundedFeedback } from "./writing-feedback";
-
-vi.mock("server-only", () => ({}));
 
 describe(groundedFeedback, () => {
   it("never attributes words from the lesson, a sample or across two fields to the learner", () => {

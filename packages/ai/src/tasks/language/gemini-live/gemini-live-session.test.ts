@@ -8,8 +8,6 @@ import {
 } from "./gemini-live-session";
 import type * as GeminiLiveApi from "./gemini-live-api";
 
-vi.mock("server-only", () => ({}));
-
 /** Only the network is replaced: Google's answers below are the ones it gave on real calls. */
 vi.mock("./gemini-live-api", async (importOriginal) => {
   const original = await importOriginal<typeof GeminiLiveApi>();

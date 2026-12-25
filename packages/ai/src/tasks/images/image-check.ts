@@ -1,20 +1,17 @@
 import "server-only";
 import { getLanguageName } from "@zoonk/utils/languages";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./image-check.prompt.md";
 import { type ImageScene, describeImageScene } from "./image-scene-schema";
 
 /**
- * A check that misses a wrong picture teaches something false, so catching them comes first. Read by
- * eye, 50 of the 372 pictures in production on 16 Dec 2026 were wrong (a grid labeled "2 blocks"
- * drawing 3, an arrow pointing away from what it names). Over three runs GPT-6.1 Terra caught 95% of
- * them and rejected 4% of the good ones, for $2.26/1k at 2.3 s p50. Claude Haiku 5.5 at high
- * reasoning caught 72% and rejected 2%, for $0.56/1k; without reasoning, as it ran before, it can't
- * count and caught 18%. Gemini 3.8 Flash caught 62% at 7.6 s, so it stays last.
+ * A missed wrong picture teaches something false, so catching them comes first: in the
+ * `image-check` eval (16 Dec 2026), Terra caught 95% and rejected 4% of the good ones. Haiku 5.5
+ * needs high reasoning to count, and Gemini 3.8 Flash caught fewer still and took 7.6 s, so it
+ * stays last.
  */
 export const defaultModel = "openai/gpt-6.1-terra";
 export const defaultReasoning: Reasoning = "none";
@@ -90,36 +87,19 @@ export async function checkLessonImage({
 }: ImageCheckParams) {
   const userPrompt = describeImageCheckInput({ alt, language, scene });
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
+    file: image,
+    libraryInput: true,
     model,
     reasoning,
+    schema,
     serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        messages: [
-          {
-            content: [
-              { text: userPrompt, type: "text" },
-              { data: image.data, mediaType: image.mediaType, type: "file" },
-            ],
-            role: "user",
-          },
-        ],
-        model,
-        output: Output.object({ schema }),
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: true,
     systemPrompt,
     task: "image-check",
+    useFallback,
+    userPrompt,
   });
 
   const { matchesScene, onStyle, textCorrect } = result.output;

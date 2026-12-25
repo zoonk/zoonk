@@ -5,8 +5,6 @@ import { type LessonSpec } from "../lesson-spec/lesson-spec-rules";
 import { writeLessonActivities } from "./lesson-activities";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };

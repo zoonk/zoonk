@@ -1,14 +1,8 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import {
-  type CallWait,
-  type Reasoning,
-  buildProviderOptions,
-  chooseServiceTier,
-} from "../../provider-options";
+import { type CallWait, type Reasoning, chooseServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type LessonMarks,
   type MarksIdea,
@@ -20,13 +14,8 @@ import {
 import promptTemplate from "./lesson-marks.prompt.md";
 
 /**
- * On the lesson-marks eval (13 lessons, 5 Nov 2026), Luna at minimal reasoning scored 9.17 at
- * $0.71 per 1,000 lessons and 11s p50, and wrote the about lines that least gave the answer away
- * (9.54). Haiku 5.5 without reasoning took 5.7s but scored 8.08; with its default reasoning, 8.66 in
- * 18.7s; Gemini 3.5 Flash-Lite 8.83 in 19.2s at $16.52. Once icons had to stay apart (15 lessons,
- * a stricter icon rubric), Luna scored 8.70 at $0.77 and 13.6s p50. On today's 20 lessons, run
- * twice at minimal reasoning as the chain sends it (9 Dec 2026), Luna scored 7.97 at $0.72 per 1k,
- * Haiku 5.5 7.87 at $2.33 and Flash-Lite 7.00 at $3.31, each with every output valid.
+ * In the `lesson-marks` eval, Luna at minimal reasoning scored highest for the least and wrote the
+ * about lines that least gave the answer away (5 Nov 2026).
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "minimal";
@@ -112,27 +101,19 @@ export async function tagLesson({
 
   const userPrompt = buildUserPrompt({ ideas, lessonTitle, screens });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: chooseServiceTier({ wait }),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: lessonMarksOutputSchema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
-    systemPrompt: promptTemplate,
+    model,
+    reasoning,
+    schema: lessonMarksOutputSchema,
+    serviceTier: chooseServiceTier({ wait }),
+    systemPrompt,
     task: "lesson-marks",
+    useFallback,
+    userPrompt,
+    versionedPrompt: promptTemplate,
   });
 
   const data: LessonMarks = normalizeLessonMarks({ ideas, output: result.output, screens });

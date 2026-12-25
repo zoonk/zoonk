@@ -1,11 +1,9 @@
 import "server-only";
 import { isOccasionPurpose } from "@zoonk/utils/goal-purpose";
-import { Output, generateText } from "ai";
 import { z } from "zod";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { buildsBoundedPath } from "./_utils/bounded-path";
 import { chapterSchema } from "./_utils/course-outline-schema";
 import { courseSchema } from "./_utils/graph-courses";
@@ -130,27 +128,18 @@ export async function generateGoalOpening(params: GoalOpeningParams) {
   const systemPrompt = buildSystemPrompt(params);
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels: skillGraphFallbackModels,
-    model,
-    serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels: skillGraphFallbackModels,
     libraryInput: Boolean(params.libraryInput),
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "goal-opening",
+    useFallback,
+    userPrompt,
   });
 
   return {

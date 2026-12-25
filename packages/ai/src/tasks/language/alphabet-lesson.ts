@@ -1,10 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import fixPrompt from "./alphabet-lesson-fix.prompt.md";
 import promptTemplate from "./alphabet-lesson.prompt.md";
@@ -83,23 +82,20 @@ async function runAlphabetLessonTask({
   userPrompt: string;
 }) {
   const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
   const systemPrompt = fillPromptLanguages({ ...params, letters: "teach", template });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task,
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

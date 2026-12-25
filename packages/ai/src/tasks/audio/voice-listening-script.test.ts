@@ -9,8 +9,6 @@ const { captureAiGenerationMock, generateSpeechWithProviderMock } = vi.hoisted((
   generateSpeechWithProviderMock: vi.fn<typeof generateSpeechWithProvider>(),
 }));
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./speech-provider", () => ({
   generateSpeechWithProvider: generateSpeechWithProviderMock,
 }));

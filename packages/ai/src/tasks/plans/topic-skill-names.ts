@@ -1,12 +1,13 @@
 import "server-only";
-import { type LanguageModelUsage, Output, generateText } from "ai";
+import { type LanguageModelUsage } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type TaskProvenance } from "../../provenance/task-provenance";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import systemPrompt from "./topic-skill-names.prompt.md";
 
@@ -94,7 +95,7 @@ export async function nameTopicSkills(
   params: TopicSkillNamesParams,
 ): Promise<{
   data: (TopicSkillName | null)[];
-  provenance: Awaited<ReturnType<typeof runTaskGeneration>>["provenance"];
+  provenance: TaskProvenance;
   systemPrompt: string;
   usage: LanguageModelUsage;
   userPrompt: string;
@@ -108,26 +109,17 @@ export async function nameTopicSkills(
 
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("topic-skill-names"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "topic-skill-names",
+    useFallback,
+    userPrompt,
   });
 
   const data = toSkillNames({ count: params.topics.length, raw: result.output });

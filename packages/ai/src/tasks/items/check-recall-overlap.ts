@@ -1,10 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./check-recall-overlap.prompt.md";
 import { type GeneratedItem } from "./item-schemas";
 import { type RecallQuestion, toRecallQuestion } from "./recall-question";
@@ -76,27 +75,17 @@ export async function checkRecallOverlap(params: CheckRecallOverlapParams) {
   });
   /* oxlint-enable eslint/sort-keys */
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
     reasoning,
+    schema,
     serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "check-recall-overlap",
+    useFallback,
+    userPrompt,
   });
 
   const repeats = result.output.checks.flatMap((check): RecallOverlap[] => {

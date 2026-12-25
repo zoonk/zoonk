@@ -1,4 +1,4 @@
-import { normalizeString } from "@zoonk/utils/string";
+import { toLettersAndDigits } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { type ExamOutline, placeInExam } from "../exam-outline";
 import { toExamWeight } from "./exam-weight";
@@ -46,13 +46,6 @@ type GraphSkill = {
   topics?: string[];
 };
 
-function comparable(text: string): string {
-  return normalizeString(text)
-    .replaceAll(/[^\p{L}\p{N} ]/gu, " ")
-    .replaceAll(/\s+/gu, " ")
-    .trim();
-}
-
 function findReference({
   line,
   references,
@@ -60,7 +53,7 @@ function findReference({
   line: string;
   references: readonly { comparableText: string; title: string }[];
 }): string | null {
-  const quote = comparable(line);
+  const quote = toLettersAndDigits(line);
 
   if (!quote) {
     return null;
@@ -121,7 +114,7 @@ export function normalizeCoverage({
   const graphNames = new Set(graphSkills.map((skill) => toSkillNameKey(skill.name)));
 
   const comparableReferences = references.map((reference) => ({
-    comparableText: comparable(reference.text),
+    comparableText: toLettersAndDigits(reference.text),
     title: reference.title,
   }));
 

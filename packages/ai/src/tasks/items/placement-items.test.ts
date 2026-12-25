@@ -7,8 +7,6 @@ import { withItemRules } from "./item-rules";
 import { generatePlacementItems } from "./placement-items";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./placement-items.prompt.md", () => ({
   default:
     "# Goal\n\n{{#quick}}Quick.\n{{/quick}}{{#trueFalse}}Half true.\n{{/trueFalse}}{{#taps}}Taps.\n{{/taps}}",

@@ -4,7 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { gradeTypedAnswer } from "./grade-typed-answer";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("../_utils/regional-forms.prompt.md", () => ({ default: "Regional forms." }));
 
 vi.mock("./grade-typed-answer.prompt.md", () => ({

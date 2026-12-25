@@ -1,10 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type ResearchTopic, formatResearchGoal, normalizeResearchPlan } from "./research-plan";
 import promptTemplate from "./source-research-plan.prompt.md";
 
@@ -62,31 +61,22 @@ export async function generateSourceResearchPlan({
   const isProduct = topic === "product";
   const userPrompt = `TOPIC: ${topic}\n${formatResearchGoal({ details, goal })}`;
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("source-research-plan"),
-    useFallback,
-  });
-
   const systemPrompt = selectPromptVariants({
     template: promptTemplate,
     variants: { product: isProduct },
   });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: isProduct ? productSchema : schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
+    model,
+    reasoning,
+    schema: isProduct ? productSchema : schema,
+    serviceTier: taskServiceTier("source-research-plan"),
     systemPrompt,
     task: "source-research-plan",
+    useFallback,
+    userPrompt,
   });
 
   return {

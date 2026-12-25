@@ -1,14 +1,12 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { type TASK_WAITS } from "../../task-waits";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import { chapterSchema } from "../curriculum/_utils/course-outline-schema";
 import { normalizeCourseOutline } from "../curriculum/_utils/normalize-course-outline";
@@ -63,30 +61,19 @@ async function draftPath({ flaws, path }: { flaws: readonly string[]; path: Bran
     formatUntrustedInput(input),
   ].join("\n\n");
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema: chapterSchema }),
-          prompt: userPrompt,
-          providerOptions: buildProviderOptions({
-            fallbackModels,
-            model,
-            serviceTier: taskServiceTier(task),
-            useFallback,
-          }),
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema: chapterSchema,
+    serviceTier: taskServiceTier(task),
     systemPrompt,
     task,
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   const [chapter] = normalizeCourseOutline({
     level: "beginner",

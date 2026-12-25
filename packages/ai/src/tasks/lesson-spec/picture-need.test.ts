@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { judgePicture } from "./picture-need";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./picture-need.prompt.md", () => ({ default: "Decide whether the picture teaches." }));
 vi.mock("../../evaluate/evaluate-questions", () => ({ evaluateQuestions: vi.fn() }));
 

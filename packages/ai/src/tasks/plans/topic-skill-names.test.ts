@@ -4,7 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { nameTopicSkills } from "./topic-skill-names";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./topic-skill-names.prompt.md", () => ({ default: "Name the shared skills." }));
 
 vi.mock("ai", async (importOriginal) => {

@@ -5,8 +5,6 @@ import { withItemRules } from "./item-rules";
 import { writeItemSet } from "./write-item-set";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./write-item-set.prompt.md", () => ({
   default:
     "# Set{{#plain}}\n- Text, case or a request.{{/plain}}{{#drawn}}\n- The drawing.\n{{DRAWING_RULES}}\n{{/drawn}}{{#usedTitles}}\n- Another subject.{{/usedTitles}}",

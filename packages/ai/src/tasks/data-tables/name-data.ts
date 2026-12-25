@@ -1,16 +1,10 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import {
-  type CallWait,
-  type Reasoning,
-  buildProviderOptions,
-  chooseServiceTier,
-} from "../../provider-options";
+import { type CallWait, type Reasoning, chooseServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { formatSkillBullets } from "../_utils/skill-bullets";
 import { MAX_RESEARCH_DOMAINS, MAX_RESEARCH_QUERIES, toDomain } from "../research/research-plan";
 import systemPrompt from "./name-data.prompt.md";
@@ -126,27 +120,18 @@ export async function generateNamedData(params: NameDataParams) {
 
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: chooseServiceTier({ wait }),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: !isPrivate,
+    model,
+    reasoning,
+    schema,
+    serviceTier: chooseServiceTier({ wait }),
     systemPrompt,
     task: "name-data",
+    useFallback,
+    userPrompt,
   });
 
   const data = result.output.data

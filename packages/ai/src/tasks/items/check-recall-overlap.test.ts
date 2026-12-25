@@ -7,7 +7,6 @@ import { type GeneratedItem } from "./item-schemas";
 import { toRecallQuestion } from "./recall-question";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./check-recall-overlap.prompt.md", () => ({ default: "Find repeats." }));
 
 vi.mock("ai", async (importOriginal) => {
