@@ -942,6 +942,7 @@ final class LessonPlayerStore {
     switch lesson?.status {
     case .ready where holdsWritten: screen = .waiting(outline, .written)
     case .ready: await load(refresh: true)
+    case .failed where lesson?.setAside == true: screen = .waiting(outline, .setAside)
     // The follow returns only once no run writes it, so whatever else it says, it wasn't written.
     case .failed, .generating, .notStarted, .unrecognized, nil:
       screen = .waiting(outline, .failed)
