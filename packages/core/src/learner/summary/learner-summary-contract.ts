@@ -94,7 +94,6 @@ type LearnerSummaryBuddy = {
   studiedToday: boolean;
 };
 
-/** Learner-local YYYY-MM-DD;. */
 export type LearnerSummaryDay = { goalId: string; localDate: string };
 
 /** Lessons and mistakes follow the current goal, or the whole history without one. */
@@ -147,6 +146,5 @@ export type LearnerSummary = {
   tier: LearnerTier;
   /** The active goal's saved time zone, or null when it has none yet. */
   timeZone: string | null;
-  /** Null before session creation, without a goal, or while paused. */
   waitingGoals: LearnerSummaryWaitingGoal[];
 };
