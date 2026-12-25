@@ -17,7 +17,7 @@ struct CodeLineField: UIViewRepresentable {
   let onSubmit: () -> Void
 
   static func verticalInset(_ size: DynamicTypeSize, legibility: LegibilityWeight?) -> CGFloat {
-    let font = TypeStyle.code.uiFont(dynamicTypeSize: size, legibility: legibility)
+    let font = TypeStyle.code.uiFont(size, legibility: legibility)
     return max(0, (44 - font.lineHeight) / 2)
   }
 
@@ -53,7 +53,7 @@ struct CodeLineField: UIViewRepresentable {
     coordinator.parent = self
     let style = Style(
       font: TypeStyle.code.uiFont(
-        dynamicTypeSize: context.environment.dynamicTypeSize,
+        context.environment.dynamicTypeSize,
         legibility: context.environment.legibilityWeight),
       rowGap: TypeStyle.code.rowGap(context.environment.dynamicTypeSize),
       verticalInset: Self.verticalInset(

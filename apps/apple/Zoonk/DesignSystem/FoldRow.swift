@@ -18,7 +18,6 @@ struct FoldRow<Label: View>: View {
 /// column, as on Today, then quiet words where the rows' titles start.
 struct MoreRowsFold: View {
   let words: Text
-  var onRail = false
   @Binding var isUnfolded: Bool
 
   private var chevron: some View {
@@ -38,9 +37,7 @@ struct MoreRowsFold: View {
       }
     } label: {
       ListRow(words.foregroundStyle(.mutedForeground)) {
-        chevron.markColumn().opacity(onRail ? 0 : 1)
-      } trailing: {
-        if onRail { chevron }
+        chevron.markColumn()
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .contentShape(.rect)

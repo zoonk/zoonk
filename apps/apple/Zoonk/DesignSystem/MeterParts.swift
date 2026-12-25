@@ -9,9 +9,6 @@ struct MeterParts: View {
       case color(Color)
       /// The track, filled in `color` from its start this far (0 to 1).
       case share(Double, color: Color = .success)
-      /// A part with nothing behind it yet, such as a phase the time left can't cover: an outline
-      /// of dashes.
-      case dashed
       /// Asked for and not there, such as a note nobody heard: an outline with its name in it,
       /// where there's room.
       case open(name: String)
@@ -19,9 +16,6 @@ struct MeterParts: View {
 
     var weight = 1.0
     var fill: Fill
-    /// A ring over the fill, with the page inside it rather than the track: where the learner is,
-    /// such as the chapter a test starts them in.
-    var ringed = false
   }
 
   let parts: [Part]
@@ -71,13 +65,7 @@ struct MeterParts: View {
         case .color(let color):
           context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(color))
         case .share(let filled, let color):
-          fill(
-            rect, share: filled, with: color, track: !part.ringed, radius: radius, in: context)
-        case .dashed:
-          context.stroke(
-            Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: radius),
-            with: .color(Color(.foreground).opacity(0.35)),
-            style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+          fill(rect, share: filled, with: color, radius: radius, in: context)
         case .open(let name):
           context.stroke(
             Path(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: max(radius - 1, 0)),
@@ -89,10 +77,6 @@ struct MeterParts: View {
                 .foregroundStyle(Color(.foreground)),
               at: CGPoint(x: rect.midX, y: rect.midY))
           }
-        }
-
-        if part.ringed {
-          ring(rect, radius: radius, in: context)
         }
       }
     }
@@ -118,14 +102,11 @@ struct MeterParts: View {
 
   /// The track, filled in `color` from its start this far (0 to 1).
   private func fill(
-    _ rect: CGRect, share: Double, with color: Color, track drawsTrack: Bool, radius: Double,
-    in context: GraphicsContext
+    _ rect: CGRect, share: Double, with color: Color, radius: Double, in context: GraphicsContext
   ) {
     let track = Path(roundedRect: rect, cornerRadius: radius)
     var part = context
-    if drawsTrack {
-      part.fill(track, with: .color(.surface3))
-    }
+    part.fill(track, with: .color(.surface3))
     part.clip(to: track)
     guard share > 0 else { return }
 

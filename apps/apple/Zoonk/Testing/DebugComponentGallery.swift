@@ -569,11 +569,6 @@
           Text(verbatim: "3 min")
         }
 
-        ListRow(Text(verbatim: "Juros compostos"), number: 3) {
-        } trailing: {
-          DisclosureChevron()
-        }
-
         ListRow(Text(verbatim: "Unit 2 · Porcentagem")) {
         } trailing: {
           DisclosureChevron(foldIsOpen: true)

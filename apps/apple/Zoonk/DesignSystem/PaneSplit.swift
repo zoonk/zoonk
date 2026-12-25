@@ -322,7 +322,7 @@ extension EnvironmentValues {
 
 extension View {
   /// Says whether what's inside is laid out as two panes: to the views inside, and to a bar over
-  /// the screen (`taskSegmentsBar(_:)`), which then spans both.
+  /// the screen (`taskProgressBar(_:)`), which then spans both.
   func paneSplit(_ isSplit: Bool) -> some View {
     environment(\.isPaneSplit, isSplit)
       // A list that isn't the screen's root gets UIKit's 8pt margin, not the screen's.

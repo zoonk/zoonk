@@ -1,10 +1,7 @@
 import SwiftUI
 
-/// Main's `SuggestionMark`: a suggestion's own mark is muted; one without (an offer of more lessons
-/// or of more time) takes the warning sparkle.
 struct SuggestionMark: View {
   enum Kind {
-    case sparkle
     case done
     /// In the done mark's place on a line whose save failed.
     case alert
@@ -19,10 +16,6 @@ struct SuggestionMark: View {
 
   var body: some View {
     switch kind {
-    case .sparkle:
-      Image(systemName: "sparkle")
-        .foregroundStyle(.warning)
-        .accessibilityHidden(true)
     case .done:
       StatusMark(status: .done)
     case .alert:
@@ -157,8 +150,6 @@ extension SuggestionDescription where Content == Text {
 struct SuggestionLine<Mark: View, Summary: View, Action: View>: View {
   @Environment(\.stacksContent) private var isStacked
 
-  var alignment = VerticalAlignment.center
-
   @ViewBuilder let mark: Mark
   @ViewBuilder let summary: Summary
   @ViewBuilder let action: Action
@@ -167,7 +158,7 @@ struct SuggestionLine<Mark: View, Summary: View, Action: View>: View {
     // Stacked, two lines of large text say too little, so the summary wraps whole and the action
     // goes under it.
     SuggestionLineLayout(
-      isStacked: isStacked, alignment: isStacked ? .firstTextBaseline : alignment
+      isStacked: isStacked, alignment: isStacked ? .firstTextBaseline : .center
     ) {
       // One part each, however many views they are, and none at all.
       HStack(spacing: 0) {
@@ -441,14 +432,6 @@ private struct BodyRoom: Equatable {
   let insets: CGFloat
 }
 
-extension SuggestionSheetBody where Actions == EmptyView {
-  init(@ViewBuilder content: () -> Content) {
-    self.init(content: content) {
-      EmptyView()
-    }
-  }
-}
-
 /// Main's `SuggestionActions`: a suggestion's answers by role. On the page they start with the main
 /// one, right after the question; its sheet ends with it, as every sheet's bar does.
 struct SuggestionActions<Main: View, Other: View>: View {
@@ -478,8 +461,6 @@ extension EnvironmentValues {
   @Entry var suggestionSheetNote: BarNote?
 }
 
-/// Main's `SuggestionSaveError`: an answer or its Undo didn't save. It sits with the buttons that
-/// made it, in the sheet when they're there, and VoiceOver hears it as it appears.
 /// An Undo the plan refused because it moved on since the change: no retry would help.
 struct UndoRefusedLine: View {
   static let message = LocalizedStringResource(

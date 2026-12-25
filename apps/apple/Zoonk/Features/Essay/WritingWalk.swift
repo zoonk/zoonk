@@ -234,7 +234,7 @@ private struct WritingWalkScreenView: View {
         Section {
           closingRows
         }
-        .sectionSeparator(.top)
+        .sectionTopSeparator()
       }
     }
   }
@@ -259,7 +259,7 @@ private struct WritingWalkScreenView: View {
           .clipped()
       }
     }
-    .sectionSeparator(.top)
+    .sectionTopSeparator()
   }
 
   private var closingRows: some View {

@@ -180,7 +180,6 @@ private struct BandArrival: ViewModifier {
   }
 }
 
-/// Reads the screen's readable columns for the bar.
 private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let shownNote: BarNote?
   let band: BarBand?
@@ -368,7 +367,6 @@ extension View {
   }
 }
 
-/// A bar's backing and its hairline.
 private struct BarFill: View {
   var hairline: Bool
   var tone: VerdictTone?
@@ -525,7 +523,6 @@ struct BarNote: View {
     let perform: () -> Void
   }
 
-  private let heading: AttributedString?
   private let message: AttributedString
   /// A note drawn by its own view, which reads out its own changes.
   private var content: AnyView?
@@ -539,8 +536,7 @@ struct BarNote: View {
     _ message: LocalizedStringResource, tone: Tone = .failure, action: Action? = nil,
     reports: ShownFailure? = .line
   ) {
-    self.init(
-      nil, AttributedString(localized: message), tone: tone, action: action, reports: reports)
+    self.init(AttributedString(localized: message), tone: tone, action: action, reports: reports)
   }
 
   /// For words already localized, such as a server's message.
@@ -548,32 +544,22 @@ struct BarNote: View {
     _ message: String, tone: Tone = .failure, action: Action? = nil,
     reports: ShownFailure? = .line
   ) {
-    self.init(nil, AttributedString(message), tone: tone, action: action, reports: reports)
-  }
-
-  init(heading: LocalizedStringResource, _ message: LocalizedStringResource) {
-    self.init(
-      AttributedString(localized: heading), AttributedString(localized: message), tone: .status,
-      action: nil, reports: nil)
+    self.init(AttributedString(message), tone: tone, action: action, reports: reports)
   }
 
   /// A figure about what's picked, such as a mock's size: main's muted mono line, read as a status.
   init(figure: String) {
-    self.init(nil, AttributedString(figure), tone: .status, action: nil, reports: nil)
+    self.init(AttributedString(figure), tone: .status, action: nil, reports: nil)
     isFigure = true
   }
 
   /// A note that changes on its own, such as a wait following its run.
   init(@ViewBuilder content: () -> some View) {
-    self.init(nil, AttributedString(), tone: .status, action: nil, reports: nil)
+    self.init(AttributedString(), tone: .status, action: nil, reports: nil)
     self.content = AnyView(content())
   }
 
-  private init(
-    _ heading: AttributedString?, _ message: AttributedString, tone: Tone, action: Action?,
-    reports: ShownFailure?
-  ) {
-    self.heading = heading
+  private init(_ message: AttributedString, tone: Tone, action: Action?, reports: ShownFailure?) {
     self.message = message
     self.tone = tone
     self.action = action
@@ -583,14 +569,12 @@ struct BarNote: View {
   /// What the bar reads politely as this note shows or changes; a failure reads itself at once.
   var politeLine: String? {
     guard [.status, .waiting].contains(tone), content == nil else { return nil }
-    return [heading, message].compactMap { $0.map { String($0.characters) } }.joinedSentences()
+    return String(message.characters)
   }
 
   var body: some View {
     if let content {
       content
-    } else if let heading {
-      GateWords(title: Text(heading), line: Text(message))
     } else {
       line
     }

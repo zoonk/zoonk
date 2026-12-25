@@ -234,21 +234,12 @@ extension TypeStyle {
   func width(of text: String, dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?)
     -> Double
   {
-    let font = uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+    let font = uiFont(dynamicTypeSize, legibility: legibility)
 
     return NSAttributedString(
       string: isUppercase ? text.uppercased() : text,
       attributes: [.font: font, .kern: tracking * font.pointSize]
     ).size().width
-  }
-
-  func uiFont(dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?) -> UIFont {
-    let weight = legibility == .bold ? weight.withBoldText : weight
-    let descriptor = UIFontDescriptor(fontAttributes: [
-      .family: family, .traits: [UIFontDescriptor.TraitKey.weight: weight.uiFontWeight],
-    ])
-
-    return UIFont(descriptor: descriptor, size: pointSize(dynamicTypeSize))
   }
 
   /// From one baseline to the next, as `typeStyle(_:)` sets the role's lines.
@@ -513,10 +504,3 @@ private struct CapitalsLevel: ViewModifier {
     content.alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline] + (line - own) / 2 }
   }
 }
-
-#if DEBUG
-  extension EnvironmentValues {
-    /// The type role text here takes, for the debug layout report.
-    var layoutTypeStyle: TypeStyle { typeStyle }
-  }
-#endif

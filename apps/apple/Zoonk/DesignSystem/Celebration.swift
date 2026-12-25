@@ -50,21 +50,18 @@ extension TimeInterval {
 /// the counting digits draw over it, blank until they start so they never say "+0".
 struct EarnedNumber: View {
   let value: Int
-  var delay: TimeInterval = 0
-  /// Something earned reads "+18"; a count, such as a plan's lessons, reads as it is.
-  var isSigned = true
 
   @Environment(\.celebrates) private var celebrates
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var count: Double?
 
   var body: some View {
-    Text(value, format: .number.sign(strategy: isSigned ? .always() : .automatic))
+    Text(value, format: .number.sign(strategy: .always()))
       .monospacedDigit()
       .opacity(count == nil ? 1 : 0)
       .overlay(alignment: .leading) {
         if let count {
-          CountingNumber(count: count, isSigned: isSigned)
+          CountingNumber(count: count)
             .accessibilityHidden(true)
         }
       }
@@ -73,7 +70,7 @@ struct EarnedNumber: View {
 
         // Drawn blank at 0 first, so the count has a start to animate from.
         count = 0
-        try? await Task.sleep(for: .seconds(max(delay, 0.05)))
+        try? await Task.sleep(for: .seconds(0.05))
         guard !Task.isCancelled else { return }
 
         withAnimation(.easeOut(duration: .fill)) {
@@ -87,7 +84,6 @@ struct EarnedNumber: View {
 
 private struct CountingNumber: View, Animatable {
   var count: Double
-  let isSigned: Bool
 
   var animatableData: Double {
     get { count }
@@ -96,10 +92,8 @@ private struct CountingNumber: View, Animatable {
 
   var body: some View {
     if count > 0 {
-      Text(
-        Int(count.rounded(.up)), format: .number.sign(strategy: isSigned ? .always() : .automatic)
-      )
-      .monospacedDigit()
+      Text(Int(count.rounded(.up)), format: .number.sign(strategy: .always()))
+        .monospacedDigit()
     }
   }
 }
@@ -132,46 +126,5 @@ struct Settles: ViewModifier {
 extension View {
   func settles(delay: TimeInterval = 0, from: Double = 0.5) -> some View {
     modifier(Settles(delay: delay, from: from))
-  }
-}
-
-/// One part of a meter. `from` is where the moment knows it started: it fills from there, once.
-struct MeterSegment: View {
-  let share: Double
-  var from: Double?
-  var color: Color
-  var track = Color.surface3
-  var delay: TimeInterval = 0
-
-  @Environment(\.celebrates) private var celebrates
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var filled = false
-
-  private var fills: Bool {
-    guard let from else { return false }
-    return celebrates && !reduceMotion && share > from
-  }
-
-  var body: some View {
-    let start = fills && !filled ? (from ?? 0) / share : 1
-
-    RoundedRectangle(cornerRadius: 3, style: .continuous)
-      .fill(track)
-      .overlay(alignment: .leading) {
-        GeometryReader { proxy in
-          Rectangle()
-            .fill(color)
-            .frame(width: proxy.size.width * min(max(share, 0), 1))
-            .scaleEffect(x: start, anchor: .leading)
-        }
-      }
-      .clipShape(.rect(cornerRadius: 3, style: .continuous))
-      .task {
-        guard fills, !filled else { return }
-
-        withAnimation(.easeOut(duration: .fill).delay(delay)) {
-          filled = true
-        }
-      }
   }
 }
