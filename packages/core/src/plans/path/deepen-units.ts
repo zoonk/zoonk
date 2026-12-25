@@ -1,15 +1,9 @@
 import { addLessonRedos } from "../_utils/lesson-redos";
 import { type DeepenTopicOperation } from "../deepen-operation-contract";
-import { getSkillArea } from "./graph-areas";
 import { type PlanGraph, type PlanSettings, type PlanState } from "./plan-state";
-import {
-  DEFAULT_LESSON_MINUTES,
-  type QueueUnit,
-  buildLessonUnits,
-  getSkillKey,
-} from "./plan-units";
+import { type QueueUnit, buildLessonUnits, getSkillKey } from "./plan-units";
 
-function markDeepeningUnits({
+function addDeepeningUnits({
   graph,
   settings,
   units,
@@ -21,8 +15,6 @@ function markDeepeningUnits({
   if (!settings.deepenings?.length) {
     return units;
   }
-
-  const pinned = new Set(settings.deepenings.flatMap((entry) => entry.lessonIds));
 
   const placeholders = new Set(
     units.filter((unit) => unit.lessonId === null).map((unit) => unit.skillId),
@@ -43,13 +35,10 @@ function markDeepeningUnits({
 
     return [
       {
-        announced: true,
-        area: getSkillArea(skill),
         chapterId: null,
         key: getSkillKey(skill.skillId),
         lessonId: null,
         lessons: 1,
-        minutes: DEFAULT_LESSON_MINUTES,
         round: skill.round,
         skillId: skill.skillId,
         title: skill.name,
@@ -57,17 +46,13 @@ function markDeepeningUnits({
     ];
   });
 
-  return [
-    ...units.map((unit) =>
-      unit.lessonId && pinned.has(unit.lessonId) ? { ...unit, announced: true } : unit,
-    ),
-    ...waiting,
-  ];
+  return [...units, ...waiting];
 }
+
 export function buildDeepeningLessonUnits(
   input: Parameters<typeof buildLessonUnits>[0] & { graph: PlanGraph; settings: PlanSettings },
 ): QueueUnit[] {
-  return markDeepeningUnits({ ...input, units: buildLessonUnits(input) });
+  return addDeepeningUnits({ ...input, units: buildLessonUnits(input) });
 }
 
 export function applyDeepening({

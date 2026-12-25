@@ -1,7 +1,6 @@
 import { isSameFormat } from "@zoonk/ai/tasks/research/format-words";
 import { type Citation, type ExamStructure } from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
-import { toStems } from "./topic-key";
 
 type BlueprintFormat = ExamStructure["formats"][number];
 
@@ -211,43 +210,4 @@ export function findNamedFormats({
   return named.filter(
     (format, index) => !isKnown({ format, known: [...formats, ...named.slice(0, index)] }),
   );
-}
-
-const LINKING_WORDS = ["sobre", "acerca", "about", "entre", "para", "with", "uber", "avec"];
-
-const ASKING_STEMS = new Set(
-  [...Object.values(FORMAT_NAMES).flat(), ...ANNOUNCEMENT_WORDS, ...LINKING_WORDS].flatMap(
-    (phrase) => toStems(phrase),
-  ),
-);
-
-export function toAnnouncedStems(description: string): string[] {
-  return toStems(description).filter((stem) => !ASKING_STEMS.has(stem));
-}
-
-const FORMAT_STEMS = new Set(
-  Object.values(FORMAT_NAMES)
-    .flat()
-    .flatMap((name) => toStems(name))
-    .filter(
-      (stem) =>
-        ![...ANNOUNCEMENT_WORDS, ...LINKING_WORDS].some((word) => toStems(word).includes(stem)),
-    ),
-);
-
-export function toFormatStems(description: string): string[] {
-  return toStems(description).filter((stem) => FORMAT_STEMS.has(stem));
-}
-
-export function listAnnouncedQuestions(formats: readonly BlueprintFormat[]): string[] {
-  return [
-    ...new Set(
-      formats.flatMap((format) => [
-        format.description,
-        ...findPassageFormats(format.citation)
-          .filter((named) => named.kind === format.kind)
-          .map((named) => named.description),
-      ]),
-    ),
-  ];
 }

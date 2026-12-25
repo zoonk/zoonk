@@ -1,8 +1,7 @@
 import { type CourseLevel, type GoalKind } from "@zoonk/db";
-import { markAnnouncedUnits } from "../path/announced-lessons";
 import { findBeyondNoticeSkillIds } from "../path/beyond-notice-skills";
 import { buildDeepeningLessonUnits } from "../path/deepen-units";
-import { getHarderStartSkillIds, getSkillArea, keepWrittenTestsIn } from "../path/graph-areas";
+import { getHarderStartSkillIds, getSkillArea } from "../path/graph-areas";
 import { type ExistingPlanItem } from "../path/plan-items";
 import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "../path/plan-state";
 import { type PlannerLesson, type QueueUnit } from "../path/plan-units";
@@ -19,7 +18,6 @@ import {
 import { putStartLessonFirst } from "../path/start-lesson";
 
 export type TeachingInput = {
-  announcements?: readonly string[];
   bands?: ReadonlyMap<string, CourseLevel>;
   goal: { kind: GoalKind };
   graph: PlanGraph;
@@ -81,11 +79,9 @@ function getStudyRounds(input: TeachingInput): Map<string, number> {
 
 function rankSkills({
   input,
-  examPriority,
   rounds,
 }: {
   input: TeachingInput;
-  examPriority: boolean;
   rounds: ReadonlyMap<string, number>;
 }): RankedSkill[] {
   const skipped = new Set(input.settings.skippedAreas);
@@ -117,8 +113,6 @@ function rankSkills({
       weight: (skill.weight ?? 1) * getSteerFactor({ focused, reduced }),
     });
 
-    const outcome = skill.outcome === true && !examPriority;
-
     const round = rounds.get(skill.skillId) ?? skill.round;
 
     const beyondNotice = beyond.has(skill.skillId);
@@ -131,7 +125,6 @@ function rankSkills({
       focused,
       index,
       mockPriority: mockMiss === "shortPart" ? 2 : Number(mockMiss === "missed"),
-      outcome,
       reduced,
       round,
       value,
@@ -201,11 +194,9 @@ function findTalkFirstLesson({
 }
 
 export function buildTeachingQueue({
-  examPriority,
   input: given,
   preserveCourseOrder,
 }: {
-  examPriority: boolean;
   input: TeachingInput;
   preserveCourseOrder: boolean;
 }) {
@@ -217,32 +208,21 @@ export function buildTeachingQueue({
     }),
   };
 
-  const isExam = input.goal.kind === "exam";
-
   const rounds = getStudyRounds(input);
 
   const ordered = orderSkills({
-    compare: isExam ? compareExamSkills : compareByRound,
+    compare: input.goal.kind === "exam" ? compareExamSkills : compareByRound,
     prerequisites: input.prerequisites,
-    skills: rankSkills({ examPriority, input, rounds }),
+    skills: rankSkills({ input, rounds }),
   });
 
-  const announced = markAnnouncedUnits({
-    announcements: input.announcements ?? [],
-    lessons: input.lessons,
-    skills: input.graph.skills,
-    units: buildDeepeningLessonUnits({ ...input, preserveCourseOrder, skills: ordered }),
-  });
+  const lessonUnits = buildDeepeningLessonUnits({ ...input, preserveCourseOrder, skills: ordered });
 
-  const lessonUnits = putStartLessonFirst({
-    lessonId: input.startLessonId ? null : findTalkFirstLesson({ input, units: announced }),
+  const units = putStartLessonFirst({
+    lessonId: input.startLessonId ? null : findTalkFirstLesson({ input, units: lessonUnits }),
     prerequisites: input.prerequisites,
-    units: announced,
+    units: lessonUnits,
   });
-
-  const units = isExam
-    ? keepWrittenTestsIn({ graph: input.graph, units: lessonUnits })
-    : lessonUnits;
 
   return { ordered, prerequisites: input.prerequisites, rounds, units };
 }

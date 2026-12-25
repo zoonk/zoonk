@@ -16,36 +16,21 @@ export type PlannerLesson = {
 };
 
 export type UnitSkill = {
-  area: string;
   domain?: PlanGraphSkill["domain"];
-  focused?: boolean;
   index?: number;
   lessons: number;
   name: string;
-  outcome?: boolean;
   outlined?: boolean;
   round: number;
-  reduced?: boolean;
   skillId: string;
 };
 
 export type QueueUnit = {
-  announced?: boolean;
-  area: string;
   chapterId: string | null;
-  /** Already sized to a base's selected core: splitting it again would keep only a ninth. */
-  coreOnly?: boolean;
-  depth?: boolean;
-  focused?: boolean;
   key: string;
   lessonId: string | null;
   lessons?: number;
-  minutes: number;
-  outcome?: boolean;
   round: number;
-  reduced?: boolean;
-  /** A chapter's lessons that each teach the same skills, split into runs by skill: taught in order. */
-  sharedRun?: string;
   skillId: string | null;
   title: string;
 };
@@ -74,18 +59,10 @@ function toLessonUnit({
   teaches: UnitSkill;
 }): QueueUnit {
   return {
-    area: teaches.area,
     chapterId: lesson.chapterId,
     key: getLessonKey(lesson.lessonId),
     lessonId: lesson.lessonId,
-    minutes: lesson.minutes,
-    ...(teaches.focused ? { focused: true } : {}),
-    ...(teaches.outcome ? { outcome: true } : {}),
-    ...(teaches.reduced ? { reduced: true } : {}),
     round: lesson.courseOrder?.round ?? skill.round,
-    ...(lesson.chapterId && lesson.skillIds.length > 1
-      ? { sharedRun: `${lesson.chapterId}:${lesson.skillIds.toSorted().join("+")}` }
-      : {}),
     skillId: teaches.skillId,
     title: lesson.title,
   };
@@ -93,15 +70,10 @@ function toLessonUnit({
 
 function toPlaceholderUnit({ lessons, skill }: { lessons: number; skill: UnitSkill }) {
   return {
-    area: skill.area,
     chapterId: null,
     key: getSkillKey(skill.skillId),
     lessonId: null,
     lessons,
-    minutes: lessons * DEFAULT_LESSON_MINUTES,
-    ...(skill.focused ? { focused: true } : {}),
-    ...(skill.outcome ? { outcome: true } : {}),
-    ...(skill.reduced ? { reduced: true } : {}),
     round: skill.round,
     skillId: skill.skillId,
     title: skill.name,
