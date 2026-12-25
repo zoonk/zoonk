@@ -277,17 +277,15 @@ export async function generateOutputs(
   modelId: string,
   { latency = false, runsPerTestCase = RUNS_PER_TEST_CASE }: GenerationOptions = {},
 ): Promise<OutputEntry[]> {
-  const safeModelId = modelId.replaceAll(/[\r\n]/gu, "");
   const model = getModelById(modelId);
 
   if (!model) {
-    throw new Error(`Model ${safeModelId} not found`);
+    throw new Error(`Model ${modelId} not found`);
   }
 
   assertTakesNewRuns(model);
 
-  const generate = () =>
-    generateModelOutputs({ latency, model, runsPerTestCase, safeModelId, task });
+  const generate = () => generateModelOutputs({ latency, model, runsPerTestCase, task });
 
   const tiered = latency ? () => runAtProductionTier(task.id, generate) : generate;
 
@@ -349,17 +347,15 @@ async function generateModelOutputs({
   latency,
   model,
   runsPerTestCase,
-  safeModelId,
   task,
 }: {
   latency: boolean;
   model: ModelConfig;
   runsPerTestCase: number;
-  safeModelId: string;
   task: RegisteredTask;
 }) {
   const modelId = model.id;
-  logInfo(`\nGenerating outputs for task: ${task.name}, model: [${safeModelId}]`);
+  logInfo(`\nGenerating outputs for task: ${task.name}, model: [${modelId}]`);
 
   logInfo(
     `Total test cases: ${task.testCases.length} (${task.testCases.length * runsPerTestCase} runs)`,

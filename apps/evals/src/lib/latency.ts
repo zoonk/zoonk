@@ -1,11 +1,8 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { type RunLatency } from "./eval-tier";
 import { type LatencyBudget } from "./types";
 
 function getPercentile(sortedValues: number[], percentile: number): number {
-  if (sortedValues.length === 0) {
-    return 0;
-  }
-
   const rank = Math.ceil((percentile / 100) * sortedValues.length);
   return sortedValues[Math.max(0, rank - 1)] ?? 0;
 }
@@ -19,31 +16,22 @@ export function summarizeLatency(durationsMs: number[]): { p50: number; p95: num
   };
 }
 
-type MeasuredLatency = {
-  p50: number | null;
-  p95: number | null;
-  /** False when the waits ran at a faster tier than production's, so a pass proves nothing. */
-  provesMeet?: boolean;
-  /** False when the waits ran at a slower tier than production's, so a miss proves nothing. */
-  provesMiss?: boolean;
-};
-
 export function meetsLatencyBudget({
   budget,
   latency,
 }: {
   budget?: LatencyBudget;
-  latency: MeasuredLatency | null;
+  latency: RunLatency | null;
 }): boolean | null {
-  if (!budget || !latency || latency.p50 === null || latency.p95 === null) {
+  if (!budget || !latency) {
     return null;
   }
 
   if (latency.p50 <= budget.p50 && latency.p95 <= budget.p95) {
-    return latency.provesMeet === false ? null : true;
+    return latency.provesMeet ? true : null;
   }
 
-  return latency.provesMiss === false ? null : false;
+  return latency.provesMiss ? false : null;
 }
 
 /**
@@ -62,9 +50,9 @@ export function isNearLatencyBudget({
   latency,
 }: {
   budget?: LatencyBudget;
-  latency: MeasuredLatency | null;
+  latency: RunLatency | null;
 }): boolean {
-  if (!budget || !latency || latency.p50 === null || latency.p95 === null) {
+  if (!budget || !latency) {
     return false;
   }
 

@@ -4,11 +4,7 @@ export function formatPercent(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
 }
 
-function formatSeconds(value: number | null): string {
-  if (value === null) {
-    return "—";
-  }
-
+function formatSeconds(value: number): string {
   return `${value.toFixed(2)}s`;
 }
 

@@ -149,16 +149,18 @@ function isControlFreeOwnerRead({ attempt, packet }: Read) {
   );
 }
 
-function majorClaimsIncludingMissingPairs(comparison: Comparison) {
-  return acceptedReads(comparison).flatMap((read) =>
-    read.verdict.observations.flatMap((observation, index) =>
-      observation.severity === "major"
+function majorClaims(comparison: Comparison) {
+  return acceptedReads(comparison).flatMap((read) => {
+    const pair = read.packet.packet.pairs.find((entry) => entry.pairId === read.mapping.pairId);
+
+    return read.verdict.observations.flatMap((observation, index) =>
+      pair && observation.severity === "major"
         ? [
             {
               caseId: read.mapping.caseId,
               id: [read.packet.id, read.attempt.attempt, read.mapping.pairId, index].join("."),
               observation,
-              pair: read.packet.packet.pairs.find((pair) => pair.pairId === read.mapping.pairId),
+              pair,
               reader: read.packet.reader,
               run: read.mapping.run,
               side: observation.output === "A" ? read.mapping.first : opposite(read.mapping.first),
@@ -166,14 +168,8 @@ function majorClaimsIncludingMissingPairs(comparison: Comparison) {
             },
           ]
         : [],
-    ),
-  );
-}
-
-function majorClaims(comparison: Comparison) {
-  return majorClaimsIncludingMissingPairs(comparison).flatMap((claim) =>
-    claim.pair ? [{ ...claim, pair: claim.pair }] : [],
-  );
+    );
+  });
 }
 
 function summarizeVotes(votes: Direction[]): Direction {

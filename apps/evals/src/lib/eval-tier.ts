@@ -112,36 +112,6 @@ export type RunWait = {
   provesMiss: boolean;
 };
 
-function runWait({
-  calls,
-  durationMs,
-  modelId,
-  taskId,
-}: {
-  calls: Pick<ModelCall, "modelId" | "serviceTier">[] | undefined;
-  durationMs: number;
-  modelId: string;
-  taskId: TaskId;
-}): RunWait {
-  const recorded = calls?.length ? calls : [{ modelId, serviceTier: undefined }];
-
-  const speeds = recorded.map((call) => ({
-    production: SPEED[toMeasuredTier(productionTier({ modelId: call.modelId, taskId }))],
-    served: SPEED[toMeasuredTier(call.serviceTier)],
-  }));
-
-  const slowest = recorded
-    .map((call) => toMeasuredTier(call.serviceTier))
-    .toSorted((a, b) => SPEED[a] - SPEED[b])[0];
-
-  return {
-    durationMs,
-    provesMeet: speeds.every(({ production, served }) => served <= production),
-    provesMiss: speeds.every(({ production, served }) => served >= production),
-    tier: slowest ?? "standard",
-  };
-}
-
 export function isProductionWait(wait: Pick<RunWait, "provesMeet" | "provesMiss">): boolean {
   return wait.provesMeet && wait.provesMiss;
 }
@@ -194,5 +164,21 @@ export function outputWait({
   output: Pick<OutputEntry, "calls" | "duration">;
   taskId: TaskId;
 }): RunWait {
-  return runWait({ calls: output.calls, durationMs: output.duration, modelId, taskId });
+  const recorded = output.calls?.length ? output.calls : [{ modelId, serviceTier: undefined }];
+
+  const speeds = recorded.map((call) => ({
+    production: SPEED[toMeasuredTier(productionTier({ modelId: call.modelId, taskId }))],
+    served: SPEED[toMeasuredTier(call.serviceTier)],
+  }));
+
+  const slowest = recorded
+    .map((call) => toMeasuredTier(call.serviceTier))
+    .toSorted((a, b) => SPEED[a] - SPEED[b])[0];
+
+  return {
+    durationMs: output.duration,
+    provesMeet: speeds.every(({ production, served }) => served <= production),
+    provesMiss: speeds.every(({ production, served }) => served >= production),
+    tier: slowest ?? "standard",
+  };
 }
