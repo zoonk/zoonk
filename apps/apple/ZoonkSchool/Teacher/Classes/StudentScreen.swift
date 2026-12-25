@@ -258,25 +258,11 @@ private struct Family: View {
 
   private func words(_ one: StudentFamily.Element) -> String {
     [
-      relation(one.relation),
+      Relation.name(one.relation),
       one.mayPickUp
         ? String(
           localized: "can pick up", table: "Teacher",
           comment: "After who somebody is to a student, such as “Mother, can pick up”.") : nil,
     ].compactMap(\.self).joined(separator: ", ")
-  }
-
-  /// The school's own word where we have none.
-  private func relation(_ relation: String) -> String {
-    switch relation {
-    case "aunt": String(localized: "Aunt", table: "Teacher")
-    case "father": String(localized: "Father", table: "Teacher")
-    case "grandfather": String(localized: "Grandfather", table: "Teacher")
-    case "grandmother": String(localized: "Grandmother", table: "Teacher")
-    case "guardian": String(localized: "Guardian", table: "Teacher")
-    case "mother": String(localized: "Mother", table: "Teacher")
-    case "uncle": String(localized: "Uncle", table: "Teacher")
-    default: relation
-    }
   }
 }
