@@ -9,6 +9,7 @@ import {
   lstatSync,
   mkdirSync,
   realpathSync,
+  renameSync,
   rmSync,
   statfsSync,
 } from "node:fs";
@@ -33,6 +34,7 @@ import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { tryExclusiveLock } from "../dev/exclusive-lock.mts";
 import { isInside, listProcessDirectories, listRegisteredWorktrees } from "./cleanup.mts";
 import { removeOrphanedProveBases } from "./prove-bases.mts";
+import { findOldEvidence } from "./review-evidence.mts";
 import {
   IDLE_MS,
   changedSince,
@@ -101,6 +103,37 @@ function moveToTrash(target: string): void {
   }
 }
 
+/** One log line per folder, since a folder can hold thousands of screenshots. */
+function removeOldEvidence({
+  dryRun,
+  isBusy,
+  now,
+}: {
+  dryRun: boolean;
+  isBusy: (directory: string) => boolean;
+  now: number;
+}): void {
+  const folders = findOldEvidence({ now, root: reviewDirectory });
+
+  for (const { evidence, folder } of folders.filter((item) => !isBusy(item.folder))) {
+    const summary = `${evidence.length} old screenshots, recordings and test results from ${folder}`;
+
+    if (dryRun) {
+      report(`Would remove ${summary}`);
+    } else {
+      try {
+        for (const target of evidence) {
+          renameSync(target, path.join(trashDirectory, randomUUID()));
+        }
+
+        report(`Removed ${summary}`);
+      } catch (error) {
+        report(`Stopped removing ${summary}: ${String(error)}`);
+      }
+    }
+  }
+}
+
 function removeUnusedCacheEntries({
   baseDirectory,
   now,
@@ -142,8 +175,8 @@ function removeUnusedCacheEntries({
 /**
  * Deletes build output that tasks left behind and every build remakes: in worktrees, scratch and review
  * folders once nothing touched it for `IDLE_MS`, Swift packages no build used for a week, and
- * simulators' wallpaper snapshots. Never where a process is running. Also shuts down emulators
- * nobody has used for hours.
+ * simulators' wallpaper snapshots. Also deletes the screenshots and recordings of review folders idle
+ * for a week. Never where a process is running. Also shuts down emulators nobody has used for hours.
  */
 export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Promise<void> {
   const remove = dryRun ? (target: string) => report(`Would remove ${target}`) : moveToTrash;
@@ -186,6 +219,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     }
   }
 
+  removeOldEvidence({ dryRun, isBusy, now });
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
 
   for (const cache of SHARED_CACHES) {
