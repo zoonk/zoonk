@@ -1062,13 +1062,12 @@ struct LessonWaitingView: View {
   let write: () -> Void
 
   var body: some View {
-    ZoonkList {
+    StageList {
       Section {
         StopStageWords(
           kind: .lesson, title: outline.title, line: line, failed: writing == .failed,
           writing: isWriting ? (progress, progress.kind.name) : nil
         )
-        .stageStartRoom()
 
         if isWriting {
           WritingSteps(wait: progress, name: progress.kind.name)

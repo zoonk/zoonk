@@ -288,13 +288,12 @@
     private func upNext(_ end: StoryEnd) -> some View {
       let next = round.isMultiple(of: 2) ? DebugGoalNext.midBlock : DebugGoalNext.mockNext
 
-      return ZoonkList {
+      return StageList {
         if let stop = next.next {
           Section {
             UpNextWords(
               stop: stop, title: stop.kind == .practice ? next.block.title : nil
             )
-            .stageStartRoom()
           }
         }
       }

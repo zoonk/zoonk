@@ -127,10 +127,10 @@ struct UpNextScreen: View {
       held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
-    ) { isPane in
-      if isPane {
-        UpNextBlock(next: next, stopKey: stop.key)
-      }
+    ) {
+      StopTileMark(
+        kind: stop.learnKind, failed: limit == nil && readiness == .failed,
+        writing: limit == nil ? shownWriting(stop, readiness: readiness) : nil)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
     } actions: {
@@ -150,7 +150,6 @@ struct UpNextScreen: View {
       // Main's: what waits is the lesson itself, a free account away, so its minutes and title stay.
       Section {
         UpNextWords(stop: stop, title: shownTitle(stop), line: Self.keepGoing, isReady: false)
-          .stageStartRoom()
       }
     } else if let limit {
       // Main's `LockedWords`: the cap's words take the title's place, and what stays free is a row
@@ -163,7 +162,6 @@ struct UpNextScreen: View {
             (String(localized: $0), words.line.map { String(localized: $0) })
           }
         )
-        .stageStartRoom()
       }
 
       if let alternative = alternative(to: stop) {
@@ -183,10 +181,8 @@ struct UpNextScreen: View {
           stop: stop, title: shownTitle(stop),
           line: readiness == .failed ? failedLine(stop) : nil,
           isReady: readiness == .ready, failed: readiness == .failed,
-          writing: readiness == .writing && stop.kind != .mock && lost != stop.key
-            ? (steps(stop), writingTitle(stop)) : nil
+          writing: shownWriting(stop, readiness: readiness)
         )
-        .stageStartRoom()
 
         if stop.kind == .mock, readiness == .writing {
           MockPreparingNote(
@@ -239,8 +235,7 @@ struct UpNextScreen: View {
           }
         }
 
-        // An instrument's Review is a set to play, which has no questions to explain.
-        if stop.kind == .review, stop.questions != nil {
+        if stop.explainsReviews {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
       }
@@ -281,6 +276,14 @@ struct UpNextScreen: View {
     case .failed, .ready, .writing:
       EmptyView()
     }
+  }
+
+  /// The wait the stop's mark shows as a ring. A mock's paper shows its own under the title.
+  private func shownWriting(_ stop: GoalStop, readiness: StopReadiness)
+    -> (wait: GenerationWait, name: LocalizedStringResource)?
+  {
+    readiness == .writing && stop.kind != .mock && lost != stop.key
+      ? (steps(stop), writingTitle(stop)) : nil
   }
 
   private func steps(_ stop: GoalStop) -> GenerationWait {
@@ -612,34 +615,6 @@ struct UpNextScreen: View {
   }
 }
 
-/// Beside Up next where there's room: the block by its name and its stops, the one shown highlighted.
-/// A stop from outside the block, such as a dated mock or the stage's mistakes, is listed alone,
-/// with no block's name over it.
-private struct UpNextBlock: View {
-  let next: StudyNext
-  let stopKey: String
-
-  var body: some View {
-    let inBlock = next.blockStops.contains { $0.key == stopKey }
-    let outside = inBlock ? nil : next.stops.first { $0.key == stopKey }
-
-    Section {
-      ForEach(outside.map { [$0] } ?? next.blockStops) { stop in
-        if stop.key == stopKey {
-          StopRow(stop: stop)
-            .currentRow(keepsSeparators: true, fill: .surface3)
-        } else {
-          StopRow(stop: stop)
-        }
-      }
-    } header: {
-      if outside == nil, let title = next.block.title {
-        SectionTitle(Text(verbatim: title))
-      }
-    }
-  }
-}
-
 private struct FollowedStop: Equatable {
   let key: String
   let writing: StopWriting?
@@ -661,7 +636,7 @@ private struct StopSteps {
 
 /// Main's next stop while its lesson is written: what's next, and, only while the goal's lesson 1 is
 /// written, "Play a lesson now" in the bar.
-private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
+private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
   let goalID: String?
   let lessonID: String?
@@ -669,26 +644,25 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let isWritten: Bool
   let isWaiting: Bool
   let note: BarNote?
-  @ViewBuilder let soFar: (_ isPane: Bool) -> SoFar
+  @ViewBuilder let tile: () -> Tile
   @ViewBuilder let upNext: () -> UpNext
   @ViewBuilder let actions: () -> Actions
 
   @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
-    // One column as main's and as in portrait; a foldable's hinge still gives each part a page.
+    // One column as main's; at a hinge the stop's tile takes the page before it, its words the other.
     PaneSplit(atHingeOnly: true) {
-      ZoonkList {
-        soFar(true)
-      }
+      tile()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     } secondary: {
-      ZoonkList {
+      StageList {
         upNext()
       }
+      .environment(\.stagePage, .words)
       .bottomBar(note: note) { bar }
     } single: {
-      ZoonkList {
-        soFar(false)
+      StageList {
         upNext()
       }
       .bottomBar(note: note) { bar }

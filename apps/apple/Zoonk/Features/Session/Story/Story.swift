@@ -187,8 +187,7 @@ struct Story: View {
     let isLastBeat = index == last && !hasEnd
 
     return PracticeTaskLayout(
-      isResult: true, note: choiceNote(choice) ?? (isLastBeat ? lastNote : nil),
-      centersContent: !beat.startsAtTop
+      note: choiceNote(choice) ?? (isLastBeat ? lastNote : nil), startsAtTop: beat.startsAtTop
     ) {
       StoryBeatScreen(
         beat: beat, facts: facts, arrives: arrives, worn: worn[beat.id],
@@ -197,7 +196,7 @@ struct Story: View {
       .environment(\.celebrates, celebrates && arrives)
       .id(beat.id)
       if isLastBeat, let lastDetail {
-        lastDetail()
+        StoryWordsPage { lastDetail() }
       }
     } actions: {
       bar(beat, index: index, choice: choice)
@@ -493,6 +492,16 @@ extension StoryBeat {
   /// Its line stands under the header and its words start the column, as Up next's.
   fileprivate var startsAtTop: Bool {
     if case .nextLevel = self { true } else { false }
+  }
+}
+
+private struct StoryWordsPage<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  @Environment(\.stagePage) private var page
+
+  var body: some View {
+    if page != .object { content }
   }
 }
 

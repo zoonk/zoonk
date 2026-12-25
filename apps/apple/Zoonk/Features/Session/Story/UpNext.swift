@@ -42,7 +42,7 @@ struct StopTileMark: View {
   /// The wait for the stop and what it's called.
   var writing: (wait: GenerationWait, name: LocalizedStringResource)?
 
-  private var isShort: Bool { windowHeight > 0 && windowHeight < 36 * 16 }
+  private var isShort: Bool { isShortStage(windowHeight) }
 
   var body: some View {
     if let writing, !failed {
@@ -82,7 +82,7 @@ struct StopTileMark: View {
 }
 
 /// Main's `WritingTile`: a stop being written, its mark smaller inside a ring that fills as the
-/// writing goes. It takes the tile's room, so the tile that replaces it stands where it did.
+/// writing goes. It stands on the tile's floor, so the tile that replaces it stands where it did.
 private struct WritingRing: View {
   let kind: LearnKind
   let wait: GenerationWait
@@ -118,8 +118,6 @@ private struct WritingRing: View {
       }
       .padding(1.5)
       .frame(width: side, height: side)
-      // The tile's room, so the title under it stays put when the tile replaces the ring.
-      .frame(width: isShort ? 64 : 96, height: isShort ? 64 : 96)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(name))
       .accessibilityValue(Text(share, format: .percent.precision(.fractionLength(0))))
@@ -151,6 +149,7 @@ struct UpNextWords: View {
       kind: stop.learnKind, title: held?.title ?? shown,
       line: held == nil ? line ?? ownLine : nil, heldLine: held?.line,
       facts: held == nil && (isReady || stop.kind == .mock) ? facts : nil,
+      leadsToRow: held == nil && stop.explainsReviews,
       namesKind: stop.learnKind.name != shown, failed: failed, writing: writing)
   }
 
@@ -177,6 +176,8 @@ struct StopStageWords: View {
   /// The line of a cap that took the title's place.
   var heldLine: String?
   var facts: String?
+  /// A row to tap follows, whose own room is no part of the gap over it.
+  var leadsToRow = false
   /// Says the mark's kind where the title doesn't.
   var namesKind = true
   var failed = false
@@ -184,44 +185,43 @@ struct StopStageWords: View {
   var writing: (wait: GenerationWait, name: LocalizedStringResource)?
 
   var body: some View {
-    VStack(spacing: 24) {
+    CenteredStage {
       StopTileMark(kind: kind, failed: failed, writing: writing)
+    } title: {
+      Text(verbatim: title)
+        .stageTitle(title, alignment: .center)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityLabel(
+          Text(
+            verbatim: [title, namesKind ? kind.name : nil].compactMap(\.self).joinedFacts()))
+    } under: {
+      if let heldLine {
+        Text(verbatim: heldLine)
+          .stageSmallLabel()
+          .foregroundStyle(.mutedForeground)
+          .balancedLines()
+      }
 
-      VStack(spacing: 12) {
-        Text(verbatim: title)
-          .typeStyle(.heroTitle)
-          .wholeWords(title, in: .heroTitle, alignment: .center)
-          .accessibilityAddTraits(.isHeader)
-          .accessibilityLabel(
-            Text(
-              verbatim: [title, namesKind ? kind.name : nil].compactMap(\.self).joinedFacts()))
+      if let line {
+        Text(verbatim: line)
+          .stageLabel()
+          .foregroundStyle(.mutedForeground)
+          .balancedLines()
+      }
 
-        if let heldLine {
-          lineText(heldLine, style: .body)
-        }
+      if let facts {
+        let words = Text(verbatim: facts)
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+          .padding(.bottom, leadsToRow ? 12 : 0)
 
-        if let line {
-          lineText(line)
-        }
-
-        if let facts {
-          Text(verbatim: facts)
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
+        if line == nil, heldLine == nil {
+          words.stageReadoutRoom()
+        } else {
+          words
         }
       }
     }
-    .multilineTextAlignment(.center)
-    .frame(maxWidth: .infinity)
-    // The list sized it short at accessibility sizes and cut the title to one line.
-    .fixedSize(horizontal: false, vertical: true)
-  }
-
-  private func lineText(_ line: String, style: TypeStyle = .reading) -> some View {
-    Text(verbatim: line)
-      .typeStyle(style)
-      .foregroundStyle(.mutedForeground)
-      .balancedLines()
   }
 }
 
@@ -291,6 +291,9 @@ struct UpNextActions: View {
 }
 
 extension GoalStop {
+  /// An instrument's Review is a set to play, which has no questions to explain.
+  var explainsReviews: Bool { kind == .review && questions != nil }
+
   var lineStop: StopsLine.Stop {
     switch status {
     case .done: StopsLine.Stop(.done, kind: learnKind)

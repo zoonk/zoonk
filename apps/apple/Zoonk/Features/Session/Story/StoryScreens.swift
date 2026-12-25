@@ -621,6 +621,7 @@ private struct StoryWeekScreen: View {
     } readouts: {
       if let ask {
         ReminderAskTime(ask: ask)
+          .stageReadoutRoom()
       }
     }
   }
