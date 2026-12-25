@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { io } from "next/cache";
 import { z } from "zod";
 import { normalizeCertificateCode } from "../../certificates/certificate-contract";
@@ -11,7 +12,7 @@ import {
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { everyCompanyDb, systemDb } from "../access/system-db";
-import { getCompanyDay, toIsoDay } from "../required/_utils/today";
+import { getCompanyDay } from "../required/_utils/today";
 import { companyPartSchema } from "../required/company-part";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 

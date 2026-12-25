@@ -6,6 +6,7 @@ import { type MyCompanies, getMyCompanies } from "@zoonk/core/teams/company/my-c
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -24,10 +25,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type Waiting = MyCompanies["waiting"][number];
-
-function toIsoDay(date: Date): string {
-  return date.toISOString().slice(0, "YYYY-MM-DD".length);
-}
 
 async function WaitsFor({ waitsFor, ...company }: Waiting) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);

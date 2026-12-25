@@ -1,3 +1,4 @@
+import { useLanguageName } from "@/components/given/given-title";
 import {
   ListGroup,
   ListRow,
@@ -6,7 +7,6 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -14,7 +14,7 @@ import { useExtracted } from "next-intl";
 /** A language isn't one course for everybody: each person learns it at their own level. */
 export function TriedLanguage({ language }: { language: SupportedLocale }) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const nameOf = useLanguageName();
 
   return (
     <ListGroup>
@@ -23,9 +23,7 @@ export function TriedLanguage({ language }: { language: SupportedLocale }) {
           <LanguagesIcon />
         </ListRowIcon>
         <ListRowContent>
-          <ListRowTitle className="text-base first-letter:uppercase">
-            {new Intl.DisplayNames(locale, { type: "language" }).of(language)}
-          </ListRowTitle>
+          <ListRowTitle className="text-base">{nameOf(language)}</ListRowTitle>
           <ListRowDescription>
             {t({
               description:

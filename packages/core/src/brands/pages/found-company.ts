@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type BrandDescription, describeBrand } from "@zoonk/ai/tasks/brands/describe-brand";
 import { prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { sitePageTags } from "../sites/get-site";
@@ -56,7 +56,7 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
     const source = await tx.source.upsert({
       create: {
         ...identity,
-        contentHash: createHash("sha256").update(site.pages).digest("hex"),
+        contentHash: sha256(site.pages),
         extractedText: site.pages,
         fetchedAt: new Date(),
         kind: "official",

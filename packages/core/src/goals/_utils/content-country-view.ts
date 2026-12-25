@@ -1,4 +1,4 @@
-import { isCountryCode } from "@zoonk/utils/countries";
+import { getCountryName, isCountryCode } from "@zoonk/utils/countries";
 import { type GoalContentCountry } from "../country-contract";
 
 export function toCountryChoice({ code, language }: { code: string | null; language: string }) {
@@ -6,7 +6,7 @@ export function toCountryChoice({ code, language }: { code: string | null; langu
     return null;
   }
 
-  return { code, name: new Intl.DisplayNames([language], { type: "region" }).of(code) ?? code };
+  return { code, name: getCountryName({ country: code, userLanguage: language }) };
 }
 
 export function toContentCountryView({

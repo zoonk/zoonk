@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
 import { assertPaidScoring } from "@/lib/paid-scoring";
 import { createFixedScore } from "@/lib/score";
 import { calculateScore } from "@/lib/score-calculation";
 import { type CategoryScore, type TaskScorer, toTokenUsage } from "@/lib/types";
 import { type GeneratedItem, OPTION_LETTERS } from "@zoonk/ai/tasks/items/item-schemas";
+import { sha256 } from "@zoonk/utils/sha256";
 import { Output, generateText } from "ai";
 import z from "zod";
 import { type GenerateItemsCase, checkGeneratedItems } from "../generate-items/scorer";
@@ -59,8 +59,7 @@ function toBlindQuestion(item: GeneratedItem, command: string): ReleasedQuestion
 
 /** The same mix for the same questions on every run, so reruns compare. */
 function shuffle(questions: readonly BlindQuestion[]): BlindQuestion[] {
-  const rank = (question: BlindQuestion) =>
-    createHash("sha256").update(question.text).digest("hex");
+  const rank = (question: BlindQuestion) => sha256(question.text);
 
   return questions.toSorted((first, second) => rank(first).localeCompare(rank(second)));
 }

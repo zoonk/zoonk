@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LawCard } from "../../requirements/requirement-contract";
@@ -8,7 +9,6 @@ import { notThere } from "../access/teams-answer";
 import { leastSeconds } from "../work/_utils/list-needs";
 import { type OpenWork, findLastDay, readOpenWorks } from "../work/_utils/open-works";
 import { readWhatsLeft } from "./_utils/read-whats-left";
-import { toIsoDay } from "./_utils/today";
 import { readCompanyPart } from "./company-part";
 
 const SECONDS_PER_MINUTE = 60;

@@ -1,6 +1,5 @@
-import { toIsoDay } from "@/lib/days";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type DateRole, formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 
@@ -8,10 +7,6 @@ const DAYS_BY_NAME = 7;
 
 /** Nearer than this, a day says its year only by being near: Jan 2, on the last days of December. */
 const DAYS_WITHOUT_YEAR = 180;
-
-function daysAway(day: Date, today: Date): number {
-  return Math.round((day.getTime() - today.getTime()) / MS_PER_DAY);
-}
 
 function getYear(away: number): "never" | undefined {
   return Math.abs(away) < DAYS_WITHOUT_YEAR ? "never" : undefined;
@@ -22,7 +17,7 @@ export function useDayWords(today: Date) {
   const locale = useAppLocale();
 
   return (day: Date, role: DateRole = "row"): string => {
-    const away = daysAway(day, today);
+    const away = daysBetween(today, day);
 
     if (away === 0) {
       return t("Today");
@@ -52,7 +47,7 @@ export function useDateWords(today: Date) {
       locale,
       today: toIsoDay(today),
       weekday: true,
-      year: getYear(daysAway(new Date(isoDate), today)),
+      year: getYear(daysBetween(today, new Date(isoDate))),
     });
 }
 
@@ -70,7 +65,7 @@ export function ByDay({ day, today }: { day: Date | null; today: Date }) {
     return null;
   }
 
-  return daysAway(day, today) === 0
+  return daysBetween(today, day) === 0
     ? t("Today")
     : t({
         description:

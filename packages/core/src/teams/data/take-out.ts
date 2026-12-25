@@ -1,12 +1,13 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { toLessonWords } from "../lessons/_utils/lesson-words";
 import { proofRecordSchema, toProofRecord } from "../proof/_utils/proof-record";
-import { getCompanyDay, toIsoDay } from "../required/_utils/today";
+import { getCompanyDay } from "../required/_utils/today";
 import { drawingSchema, signatureSchema } from "../work/work-facts";
 
 const PROOFS_AT_ONCE = 200;

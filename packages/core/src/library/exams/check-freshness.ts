@@ -1,9 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { addDays } from "../../plans/path/plan-date";
 import { checksProductPage } from "../products/product-pages";
 import { findNewestReleaseSearch, isReleasesPageUnread } from "../products/product-releases";
 import {

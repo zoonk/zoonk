@@ -3,6 +3,7 @@ import { Proposal, type SeenProposal } from "@/components/approve/proposal";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getProposal, getWritingCost } from "@/lib/my-trainings";
+import { runsCompany } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { toBillCents } from "@zoonk/company-prices/team-amounts";
 import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
@@ -89,7 +90,7 @@ async function Approve({ params }: Pick<Props, "params">) {
   const proposal = readyOrMissing(await getProposal({ company, proposalId }));
   const { batchId, give, message, problem, state, via } = proposal;
   const review = batchId ? await getBrandChangeReview({ batchId }) : null;
-  const runs = mine.role === "runs" || mine.role === "owns";
+  const runs = runsCompany(mine);
   const name = findName({ proposal, review });
 
   const { media, price } = await findMedia({ company, problem, review });

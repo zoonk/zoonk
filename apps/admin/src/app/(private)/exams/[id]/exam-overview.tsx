@@ -14,7 +14,7 @@ import { LINK_CLASS } from "@/lib/link-class";
 import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { BrainCircuitIcon, CalendarIcon, ListChecksIcon, TargetIcon } from "lucide-react";
 import { formatExamDate } from "../_utils/format-exam-date";
@@ -30,7 +30,7 @@ function daysAway({
   timeZone: string;
 }): string {
   const today = getDateInTimeZone({ date: now, timeZone });
-  const days = Math.round((examDate.getTime() - today.getTime()) / MS_PER_DAY);
+  const days = daysBetween(today, examDate);
 
   if (days === 0) {
     return "Today";

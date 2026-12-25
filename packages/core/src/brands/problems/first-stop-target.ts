@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
+import { sha256 } from "@zoonk/utils/sha256";
 import { readRequestOwner } from "./_utils/request-owner";
 import { findGoalAnswer } from "./find-answer";
 
@@ -22,7 +22,7 @@ export async function readFirstStopOwner({ draftId }: FirstStopTarget) {
 }
 
 function getFirstStopKey({ id, sourceIds }: { id: string; sourceIds: readonly string[] }): string {
-  const files = createHash("sha256").update(sourceIds.join(",")).digest("hex");
+  const files = sha256(sourceIds.join(","));
   return `brand-first-stop:${id}:${files.slice(0, KEY_HASH_LENGTH)}`;
 }
 

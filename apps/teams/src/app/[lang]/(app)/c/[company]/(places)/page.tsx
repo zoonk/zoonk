@@ -11,7 +11,7 @@ import { getFirstName } from "@/lib/first-name";
 import { getHome } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
 import { getToday } from "@/lib/my-learning";
-import { hasSettings } from "@/lib/places";
+import { runsCompany } from "@/lib/places";
 import { getDayOne } from "@/lib/reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { type Metadata } from "next";
@@ -29,14 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readDay(params: Props["params"]) {
   const company = await getMyPlace({ params, place: "today" });
-  const { address, isClosed, role } = company;
-  const day = hasSettings(company) && !isClosed ? await getDayOne(address) : null;
+  const { address, isClosed } = company;
+  const runs = runsCompany(company) && !isClosed;
+  const day = runs ? await getDayOne(address) : null;
 
   if (day) {
     return { company, day, home: null, mine: null };
   }
 
-  const runs = (role === "runs" || role === "owns") && !isClosed;
   const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
   return { company, day, home, mine };
 }

@@ -4,7 +4,6 @@ import { useDayWords } from "@/components/given/day";
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { changeBuddyAction } from "@/lib/actions/path-actions";
-import { toIsoDay } from "@/lib/days";
 import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
@@ -29,6 +28,7 @@ import {
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

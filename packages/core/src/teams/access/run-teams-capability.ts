@@ -19,18 +19,26 @@ import {
   findTeamsActor,
   holdsNeed,
 } from "./teams-actor";
-import { NOT_FOUND, type Outcome, type TeamsAnswer, toOutcome } from "./teams-answer";
+import { NOT_FOUND, type Outcome, type TeamsAnswer, toOutcome, typed } from "./teams-answer";
 
 export function getTeamsTag(organizationId: string): string {
   return `teams:${organizationId}`;
 }
 
-function typed<Output extends z.ZodType>(
-  _capability: { output: Output },
-  outcome: Outcome,
-): TeamsAnswer<z.output<Output>> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability's own `output` parsed it.
-  return outcome as TeamsAnswer<z.output<Output>>;
+export async function tagCompany(company: string): Promise<void> {
+  const organizationId = await findCompanyId(prisma, company);
+
+  if (organizationId) {
+    cacheTag(getTeamsTag(organizationId));
+  }
+}
+
+export async function refreshCompany(company: string, { status }: Outcome): Promise<void> {
+  const organizationId = status === "ready" ? await findCompanyId(prisma, company) : null;
+
+  if (organizationId) {
+    revalidateCacheTags([getTeamsTag(organizationId)]);
+  }
 }
 
 async function getCaller(capability: TeamsCapability, company: string) {
@@ -184,11 +192,7 @@ export async function askTeams<Input extends z.ZodObject, Output extends z.ZodTy
   capability: TeamsRead<Input, Output>,
   { company, ...asked }: { company: string; input: z.input<Input> },
 ): Promise<TeamsAnswer<z.output<Output>>> {
-  const organizationId = await findCompanyId(prisma, company);
-
-  if (organizationId) {
-    cacheTag(getTeamsTag(organizationId));
-  }
+  await tagCompany(company);
 
   return readTeams(capability, { company, input: asked.input });
 }
@@ -198,11 +202,7 @@ export async function changeTeams<Input extends z.ZodObject, Output extends z.Zo
   { company, ...asked }: { company: string; input: z.input<Input> },
 ): Promise<TeamsAnswer<z.output<Output>>> {
   const outcome = await runTeamsCapability({ capability, company, sent: asked.input });
-  const organizationId = outcome.status === "ready" ? await findCompanyId(prisma, company) : null;
-
-  if (organizationId) {
-    revalidateCacheTags([getTeamsTag(organizationId)]);
-  }
+  await refreshCompany(company, outcome);
 
   return typed(capability, outcome);
 }

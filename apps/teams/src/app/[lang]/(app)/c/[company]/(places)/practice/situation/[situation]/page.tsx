@@ -6,6 +6,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getSituationPage } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
+import { leadsPeople } from "@/lib/places";
 import { getDraftPath } from "@/lib/training-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -48,7 +49,7 @@ async function Situation({ params, searchParams }: Props) {
 
   // What people get, which isn't what's on the screen while a change waits for its test.
   const given = isTested ? page : inUse;
-  const canGive = given && (mine?.leads || mine?.role === "runs" || mine?.role === "owns");
+  const canGive = given && mine && leadsPeople(mine);
 
   return (
     <PlaceChildPage

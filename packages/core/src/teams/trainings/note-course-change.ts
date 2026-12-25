@@ -6,6 +6,7 @@ import { markBehind } from "../languages/language-pair";
 import { isMainLanguage } from "../writing/course-work";
 import { dropWaitingLessons, readWaitedLessonId } from "../writing/waiting-lessons";
 import { changeBrief, dateLessons, forgetLost, isGoing } from "./brief";
+import { EDITIONS_IN_ORDER } from "./in-order";
 import { lockTraining } from "./lock-training";
 import { reopenUntaughtPoints } from "./points/place-points";
 import { putAway } from "./put-away";
@@ -91,13 +92,7 @@ function findChangedEditions(
   return systemDb(tx, organizationId).teamsEdition.findMany({
     include: {
       training: {
-        select: {
-          editions: {
-            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-            select: { courseId: true },
-            take: 1,
-          },
-        },
+        select: { editions: { ...EDITIONS_IN_ORDER, select: { courseId: true }, take: 1 } },
       },
     },
     where: { courseId: { in: courseIds } },

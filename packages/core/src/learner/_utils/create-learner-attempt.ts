@@ -8,6 +8,7 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { type LearnerAnswer } from "../record-learner-answer";
 import { getLearnerLocalTime } from "./local-time";
@@ -102,7 +103,7 @@ export async function insertLearnerAttempts(
       ${rows.map((row) => row.score)}::float8[],
       ${rows.map((row) => row.durationMs)}::int[],
       ${rows.map((row) => row.answeredAt.toISOString())}::timestamp[],
-      ${rows.map((row) => row.localDate.toISOString().slice(0, 10))}::date[],
+      ${rows.map((row) => toIsoDay(row.localDate))}::date[],
       ${rows.map((row) => row.hour)}::smallint[],
       ${rows.map((row) => row.weekday)}::smallint[]
     )

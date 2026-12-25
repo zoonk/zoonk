@@ -1,12 +1,12 @@
 import "server-only";
 import { DbNull, prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { UNDO_DAYS } from "./_utils/list-contract";
 
 /** A list's names and emails go once it can't be undone, added or not. Its people stay. */
 export async function forgetOldLists({ now }: { now: Date }): Promise<number> {
-  const before = new Date(now.getTime() - UNDO_DAYS * MS_PER_DAY);
+  const before = addDays(now, -UNDO_DAYS);
 
   const old = {
     OR: [{ appliedAt: { lt: before } }, { appliedAt: null, createdAt: { lt: before } }],

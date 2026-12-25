@@ -2,6 +2,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { vi } from "vitest";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
@@ -15,7 +16,7 @@ export function day(offset: number): Date {
 }
 
 export function isoDay(offset: number): string {
-  return day(offset).toISOString().slice(0, 10);
+  return toIsoDay(day(offset));
 }
 
 export function setClock(offset: number) {

@@ -1,4 +1,5 @@
-import { addDays, daysBetween, isWorkingDay } from "../../work/_utils/days";
+import { addDays, daysBetween } from "@zoonk/utils/calendar-day";
+import { isWorkingDay } from "../../work/_utils/days";
 import { BEFORE_DAY_ONE } from "../path-parts";
 
 export type WorkingDays = readonly number[];

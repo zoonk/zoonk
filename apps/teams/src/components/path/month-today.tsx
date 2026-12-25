@@ -1,7 +1,6 @@
 import { StateMark } from "@/components/results/state-mark";
 import { getHref } from "@/components/today/get-href";
 import { getCompanyPath } from "@/lib/company-paths";
-import { toIsoDay } from "@/lib/days";
 import { MY_MONTH_PATH } from "@/lib/month-paths";
 import { type ShownMonthItem } from "@zoonk/core/teams/path/month-contract";
 import { type TodayItem, type seeToday } from "@zoonk/core/teams/today/see-today";
@@ -17,6 +16,7 @@ import {
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

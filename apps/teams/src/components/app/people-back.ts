@@ -1,4 +1,5 @@
 import { getCompanyPath } from "@/lib/company-paths";
+import { runsCompany } from "@/lib/places";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { getExtracted } from "next-intl/server";
 
@@ -8,7 +9,7 @@ export async function getPeopleBack({
 }: Pick<MyCompany, "address" | "role">): Promise<{ href: string; label: string }> {
   const t = await getExtracted();
 
-  return role === "runs" || role === "owns"
+  return runsCompany({ role })
     ? { href: getCompanyPath(address, "/people"), label: t({ id: "coworkers", message: "People" }) }
     : {
         href: getCompanyPath(address, "/team"),

@@ -1,8 +1,8 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { toIsoDay } from "../required/_utils/today";
 import { lockPeople } from "../work/_utils/lock-people";
 import { readToday } from "./_utils/read-today";
 import { comeBack, wasSaid } from "./away";

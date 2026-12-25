@@ -11,7 +11,7 @@ import { hasLivePlan } from "../has-live-plan";
 import { setCourseCountry } from "../trainings/course-country";
 import { addEdition } from "../trainings/create-training";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
-import { lockTraining } from "../trainings/lock-training";
+import { lockKeptCourse, lockKeptTraining } from "../trainings/lock-training";
 import { requestLanguageWriting } from "../writing/request-writing";
 import { readLanguageGap } from "./language-pair";
 
@@ -59,12 +59,7 @@ export const addLanguage = defineTeamsChange({
   reach: "company",
   run: async ({ actor, db, now, tx }, { language, requestId, trainingId }) => {
     const { organizationId, userId } = actor;
-    const training = await lockTraining(tx, { organizationId, trainingId });
-    const [first] = training?.editions ?? [];
-
-    if (!training || !first || training.state === "retired") {
-      return notThere();
-    }
+    const { edition: first, training } = await lockKeptCourse(tx, { organizationId, trainingId });
 
     const same = training.editions.find((edition) => edition.language === language);
 
@@ -133,11 +128,11 @@ export const updateLanguage = defineTeamsChange({
   reach: "company",
   run: async ({ actor, now, tx }, { editionId, trainingId }) => {
     const { organizationId, userId } = actor;
-    const training = await lockTraining(tx, { organizationId, trainingId });
-    const [first, ...others] = training?.editions ?? [];
+    const training = await lockKeptTraining(tx, { organizationId, trainingId });
+    const [, ...others] = training.editions;
     const edition = others.find(({ id }) => id === editionId);
 
-    if (!training || !first || !edition || training.state === "retired") {
+    if (!edition) {
       return notThere();
     }
 

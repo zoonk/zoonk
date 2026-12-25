@@ -1,3 +1,4 @@
+import { type z } from "zod";
 import { type CompanyRefusal } from "../../companies/company-caller";
 
 /**
@@ -13,6 +14,15 @@ export type TeamsAnswer<Data> =
 export type Outcome = TeamsAnswer<unknown>;
 
 export const NOT_FOUND = { status: "notFound" } as const satisfies Outcome;
+
+/** Only for what the capability's runner answered, which is already what its `output` parsed. */
+export function typed<Output extends z.ZodType>(
+  _capability: { output: Output },
+  outcome: Outcome,
+): TeamsAnswer<z.output<Output>> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability's own `output` parsed it.
+  return outcome as TeamsAnswer<z.output<Output>>;
+}
 
 class TeamsStopError extends Error {
   readonly outcome: Outcome;

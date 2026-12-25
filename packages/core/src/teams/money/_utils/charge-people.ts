@@ -1,7 +1,7 @@
 import "server-only";
 import { type BrandPeriod, type Subscription, type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { MICROS_PER_CENT } from "../../../brands/billing/_utils/bill-amounts";
+import { toMicros } from "../../../brands/billing/_utils/bill-amounts";
 import { countPersonDays, toPeopleCents } from "./people-days";
 import { type MonthStay, listStays, pickMonthStays } from "./teams-bill-settings";
 import { TEAMS_PLAN } from "./teams-plan";
@@ -95,7 +95,7 @@ export async function chargePeople(tx: TransactionClient, period: BrandPeriod): 
     await tx.brandCharge.createMany({
       data: [
         {
-          amountMicros: BigInt(cents) * BigInt(MICROS_PER_CENT),
+          amountMicros: toMicros(cents),
           kind: "people",
           occurredAt: period.endsAt,
           organizationId: period.organizationId,

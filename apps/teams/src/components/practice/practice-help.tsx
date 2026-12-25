@@ -5,6 +5,7 @@ import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { getCountryName } from "@zoonk/utils/countries";
 import { ExternalLinkIcon, EyeOffIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { QuietLine } from "./practice-parts";
@@ -23,7 +24,7 @@ export function PracticeHelp({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const place = country && new Intl.DisplayNames(locale, { type: "region" }).of(country);
+  const place = country && getCountryName({ country, userLanguage: locale });
 
   return (
     <TaskFrame

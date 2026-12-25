@@ -1,18 +1,13 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
-import { digestToken, newToken } from "./tokens";
+import { makeLink, stopLink } from "./_utils/links";
 
 const LINK_DAYS = 7;
 const MOST_PEOPLE = 5000;
 
-function runsIt(role: string): boolean {
-  return role === "runs" || role === "owns";
-}
-
-/** Its code is told once, here, and only its digest is kept. */
 export const makeJoinLink = defineTeamsChange({
   input: z.strictObject({
     groupId: uuidSchema().optional(),
@@ -23,7 +18,7 @@ export const makeJoinLink = defineTeamsChange({
   output: z.object({ endsAt: z.date(), id: uuidSchema(), path: z.string() }),
   reach: "company",
   run: async ({ actor, db, now }, { groupId, maxPeople }) => {
-    if (!runsIt(actor.role) && !(groupId && actor.leads.includes(groupId))) {
+    if (!holdsNeed(actor, "runs") && !(groupId && actor.leads.includes(groupId))) {
       return groupId ? notThere() : refuse("teamNeeded");
     }
 
@@ -33,24 +28,20 @@ export const makeJoinLink = defineTeamsChange({
       return notThere();
     }
 
-    const token = newToken();
-
-    const link = await db.teamsLink.create({
-      data: {
-        digest: digestToken(token),
-        endsAt: new Date(now.getTime() + LINK_DAYS * MS_PER_DAY),
-        groupId,
-        kind: "join",
-        madeById: actor.personId,
-        maxPeople,
-      },
+    const { endsAt, id, token } = await makeLink(db, {
+      days: LINK_DAYS,
+      groupId,
+      kind: "join",
+      madeById: actor.personId,
+      maxPeople,
+      now,
     });
 
     return {
-      aboutId: link.id,
+      aboutId: id,
       after: { group: group?.name ?? null, maxPeople },
       before: null,
-      output: { endsAt: link.endsAt, id: link.id, path: `/j/${token}` },
+      output: { endsAt, id, path: `/j/${token}` },
     };
   },
   tool: false,
@@ -100,15 +91,6 @@ export const stopJoinLink = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema() }),
   reach: "company",
-  run: async ({ db, now }, { linkId }) => {
-    const { count } = await db.teamsLink.updateMany({
-      data: { stoppedAt: now },
-      where: { id: linkId, kind: "join", stoppedAt: null },
-    });
-
-    return count === 0
-      ? refuse("stopped")
-      : { aboutId: linkId, after: null, before: null, output: { id: linkId } };
-  },
+  run: ({ db, now }, { linkId }) => stopLink(db, { kind: "join", linkId, now }),
   tool: false,
 });

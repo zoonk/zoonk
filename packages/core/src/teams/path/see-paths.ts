@@ -8,6 +8,7 @@ import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { measureCourses } from "../trainings/list-trainings";
 import { readRows } from "./_utils/month-rows";
 import { type Giving, findWhoIsInIt, readGivings } from "./_utils/path-givings";
@@ -63,7 +64,7 @@ export async function describeRows<Row extends Pick<SavedRow, "thing">>(
 
   const [trainings, situations, people] = await Promise.all([
     db.teamsTraining.findMany({
-      include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1 } },
+      include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
       where: { id: { in: ids.trainings } },
     }),
     db.teamsSituation.findMany({ where: { id: { in: ids.situations } } }),

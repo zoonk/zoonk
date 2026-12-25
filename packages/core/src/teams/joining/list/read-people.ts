@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { type Column, normalizeHeader } from "./column-words";
 import { type MatchedColumns, isEmail, splitAddress } from "./match-columns";
@@ -95,7 +96,7 @@ export function readDate(text: string | null, order: DateOrder): string | null {
   return fullYear >= FIRST_YEAR &&
     date.getUTCMonth() === (month ?? 0) - 1 &&
     date.getUTCDate() === day
-    ? date.toISOString().slice(0, "YYYY-MM-DD".length)
+    ? toIsoDay(date)
     : null;
 }
 

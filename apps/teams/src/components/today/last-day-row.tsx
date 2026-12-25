@@ -1,6 +1,5 @@
 import { useDateWords } from "@/components/given/day";
 import { getCompanyPath } from "@/lib/company-paths";
-import { toIsoDay } from "@/lib/days";
 import {
   ListGroup,
   ListRowContent,
@@ -8,6 +7,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { AwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 

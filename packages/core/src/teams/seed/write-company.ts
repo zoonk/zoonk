@@ -5,6 +5,7 @@ import {
   type SeededTeamsCourse,
   writeSeedTeamsCourse,
 } from "@zoonk/db/prisma/seed";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -13,7 +14,6 @@ import { giveRows, saveRows } from "../path/_utils/path-givings";
 import { savePath } from "../path/make-path";
 import { type PathThing } from "../path/path-contract";
 import { openStay } from "../people/stays";
-import { addDays } from "../work/_utils/days";
 import { finishWork, startWork } from "../work/finish-work";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";

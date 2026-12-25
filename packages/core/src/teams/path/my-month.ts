@@ -1,12 +1,13 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { readTimeZone } from "../lessons/returns";
-import { addDays, toWeekday } from "../work/_utils/days";
+import { toWeekday } from "../work/_utils/days";
 import { countWorkingDays } from "./_utils/month-days";
 import { type Month, type MonthItem, isOver, readMonth } from "./_utils/read-month";
 import { monthItemSchema } from "./month-contract";

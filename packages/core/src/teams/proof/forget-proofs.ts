@@ -1,12 +1,12 @@
 import "server-only";
 import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { addDays, latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { deleteStoredFiles } from "../../files/delete-stored-files";
 import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { KEPT_DAYS, findWhoIsGone } from "../people/forget-who-left";
 import { listPossibleFacts, readPlacedCompany } from "../required/law-facts";
-import { addDays, latest } from "../work/_utils/days";
 import { getKeepUntil } from "../work/_utils/write-proof";
 import { signatureSchema } from "../work/work-facts";
 import { getProofFile } from "./_utils/proof-file";

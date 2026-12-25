@@ -4,7 +4,7 @@ import { LibrarySearch } from "@/components/library/library-search";
 import { WhoRow } from "@/components/library/who-row";
 import { getMyPlace } from "@/lib/my-company";
 import { getWhoLearnsAlone } from "@/lib/my-library";
-import { leadsPeople } from "@/lib/places";
+import { leadsPeople, runsCompany } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -31,7 +31,7 @@ async function Library({ params, searchParams }: Props) {
   ]);
 
   const { today } = readyOrMissing(await getWhoLearnsAlone(address));
-  const runs = role === "runs" || role === "owns";
+  const runs = runsCompany({ role });
 
   return (
     <>

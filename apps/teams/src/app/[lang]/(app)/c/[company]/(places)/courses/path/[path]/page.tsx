@@ -9,6 +9,7 @@ import { getMyCompany } from "@/lib/my-company";
 import { getPath } from "@/lib/my-paths";
 import { getSituations } from "@/lib/my-practice";
 import { getTrainings } from "@/lib/my-trainings";
+import { leadsPeople } from "@/lib/places";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
@@ -73,7 +74,7 @@ async function SeenPath({ params }: Pick<Props, "params">) {
 
   const { address, leads, role } = mine;
   const { givenTo, id, people, title, today } = seen.data;
-  const canGive = leads || role === "runs" || role === "owns";
+  const canGive = leadsPeople({ leads, role });
   const isGivenToNewPeople = givenTo.everyone || givenTo.groups.length > 0;
 
   return (

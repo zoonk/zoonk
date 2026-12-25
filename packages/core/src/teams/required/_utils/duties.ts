@@ -1,7 +1,7 @@
+import { addMonths } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { type RequirementFacts } from "../../../requirements/applies-to";
 import { type LawCard } from "../../../requirements/requirement-contract";
-import { addMonths } from "../../work/_utils/days";
 import { type CompanyPart } from "../company-part";
 import { type Coverage } from "./coverage";
 import { listAsks } from "./list-asks";

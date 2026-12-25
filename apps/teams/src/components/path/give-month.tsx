@@ -6,7 +6,6 @@ import { type Draft } from "@/components/give/giving";
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { givePathAction } from "@/lib/actions/path-actions";
-import { toIsoDay } from "@/lib/days";
 import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
@@ -29,6 +28,7 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";

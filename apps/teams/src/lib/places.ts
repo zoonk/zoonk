@@ -29,17 +29,17 @@ const RUNS = [
  * its own capability's to decide.
  */
 export function getPlaces({ leads, role }: Pick<MyCompany, "leads" | "role">): readonly PlaceId[] {
-  if (role === "runs" || role === "owns") {
+  if (runsCompany({ role })) {
     return RUNS;
   }
 
   return leads ? [...LEARNS, "team"] : LEARNS;
 }
 
-export function hasSettings({ role }: Pick<MyCompany, "role">): boolean {
+export function runsCompany({ role }: Pick<MyCompany, "role">): boolean {
   return role === "runs" || role === "owns";
 }
 
 export function leadsPeople({ leads, role }: Pick<MyCompany, "leads" | "role">): boolean {
-  return leads || role === "runs" || role === "owns";
+  return leads || runsCompany({ role });
 }

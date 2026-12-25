@@ -1,7 +1,7 @@
 "use server";
 
 import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
-import { changeTeams, readTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { changeCompanySettings } from "@zoonk/core/teams/company/change-company";
 import { sendLogo } from "@zoonk/core/teams/company/change-logo";
 import { approvePeople, declinePeople } from "@zoonk/core/teams/joining/answer-people";
@@ -23,13 +23,10 @@ import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice"
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { type z } from "zod";
 import { getMyCompany } from "../my-company";
 import { writeNotice } from "../notice-words";
-
-type Input<Capability extends { input: z.ZodObject }> = z.input<Capability["input"]>;
-
-const NOT_FOUND = { status: "notFound" } as const;
+import { type Input, NOT_FOUND, changeFor, changeOwnFor } from "./change-for";
+import { readSentList } from "./sent-list";
 
 /** What's sent is anything: the capability's own schema reads it, and its runner who may. */
 function trust<Sent>(input: Unchecked<Sent>): Sent {
@@ -41,9 +38,7 @@ export async function changeCompanyAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof changeCompanySettings>>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(changeCompanySettings, { company, input: trust(input) })
-    : NOT_FOUND;
+  return changeFor(changeCompanySettings, company, input);
 }
 
 /** Null takes it off. */
@@ -59,66 +54,50 @@ export async function approvePeopleAction(
   company: Unchecked<string>,
   personIds: Unchecked<string[]>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(approvePeople, { company, input: { personIds: trust(personIds) } })
-    : NOT_FOUND;
+  return changeFor(approvePeople, company, { personIds });
 }
 
 export async function declinePeopleAction(
   company: Unchecked<string>,
   personIds: Unchecked<string[]>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(declinePeople, { company, input: { personIds: trust(personIds) } })
-    : NOT_FOUND;
+  return changeFor(declinePeople, company, { personIds });
 }
 
 export async function makeLinkAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof makeJoinLink>>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(makeJoinLink, { company, input: trust(input) })
-    : NOT_FOUND;
+  return changeFor(makeJoinLink, company, input);
 }
 
 export async function stopLinkAction(company: Unchecked<string>, linkId: Unchecked<string>) {
-  return typeof company === "string"
-    ? changeTeams(stopJoinLink, { company, input: { linkId: trust(linkId) } })
-    : NOT_FOUND;
+  return changeFor(stopJoinLink, company, { linkId });
 }
 
 export async function changeRoleAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof changeRole>>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(changeRole, { company, input: trust(input) })
-    : NOT_FOUND;
+  return changeFor(changeRole, company, input);
 }
 
 export async function changeGroupPeopleAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof changeGroupPeople>>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(changeGroupPeople, { company, input: trust(input) })
-    : NOT_FOUND;
+  return changeFor(changeGroupPeople, company, input);
 }
 
 export async function makeGroupAction(company: Unchecked<string>, name: Unchecked<string>) {
-  return typeof company === "string"
-    ? changeTeams(makeGroup, { company, input: { name: trust(name) } })
-    : NOT_FOUND;
+  return changeFor(makeGroup, company, { name });
 }
 
 export async function renameGroupAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof renameGroup>>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(renameGroup, { company, input: trust(input) })
-    : NOT_FOUND;
+  return changeFor(renameGroup, company, input);
 }
 
 export async function findGroupPeopleAction(
@@ -149,43 +128,33 @@ export async function findGroupPeopleAction(
 }
 
 export async function inviteAgainAction(company: Unchecked<string>, personId: Unchecked<string>) {
-  return typeof company === "string"
-    ? changeTeams(inviteAgain, { company, input: { personId: trust(personId) } })
-    : NOT_FOUND;
+  return changeFor(inviteAgain, company, { personId });
 }
 
 export async function changeLastDayAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof changeLastDay>>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(changeLastDay, { company, input: trust(input) })
-    : NOT_FOUND;
+  return changeFor(changeLastDay, company, input);
 }
 
 export async function bringBackAction(company: Unchecked<string>, personId: Unchecked<string>) {
-  return typeof company === "string"
-    ? changeTeams(bringBackPerson, { company, input: { personId: trust(personId) } })
-    : NOT_FOUND;
+  return changeFor(bringBackPerson, company, { personId });
 }
 
 export async function takeOutAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof takeOutPerson>>,
 ) {
-  return typeof company === "string"
-    ? changeTeams(takeOutPerson, { company, input: trust(input) })
-    : NOT_FOUND;
+  return changeFor(takeOutPerson, company, input);
 }
 
 export async function changeNoticeLineAction(company: Unchecked<string>, line: Unchecked<string>) {
-  return typeof company === "string"
-    ? changeTeams(changeNoticeLine, { company, input: { line: trust(line) } })
-    : NOT_FOUND;
+  return changeFor(changeNoticeLine, company, { line });
 }
 
 export async function sendNoticeAction(company: Unchecked<string>) {
-  return typeof company === "string" ? changeTeams(sendNotice, { company, input: {} }) : NOT_FOUND;
+  return changeFor(sendNotice, company, {});
 }
 
 /** The words kept are the ones our server writes for the page they had on screen, never any that are sent. */
@@ -218,24 +187,7 @@ export async function readListAction(company: Unchecked<string>, form: Unchecked
     return NOT_FOUND;
   }
 
-  const file = form.get("file");
-  const text = form.get("text");
-
-  if (file instanceof File) {
-    return readPeopleFrom({
-      company,
-      list: {
-        bytes: new Uint8Array(await file.arrayBuffer()),
-        contentType: file.type,
-        fileName: file.name,
-      },
-    });
-  }
-
-  return readPeopleFrom({
-    company,
-    list: { fileName: null, text: typeof text === "string" ? text : "" },
-  });
+  return readPeopleFrom({ company, list: await readSentList(form) });
 }
 
 export async function addListAction(
@@ -267,7 +219,5 @@ export async function pickLanguageAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof pickLanguage>>,
 ) {
-  return typeof company === "string"
-    ? changeOwn(pickLanguage, { company, input: trust(input) })
-    : NOT_FOUND;
+  return changeOwnFor(pickLanguage, company, input);
 }

@@ -1,9 +1,9 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
+import { sha256 } from "@zoonk/utils/sha256";
 import { readStoredFile } from "../../files/read-stored-file";
 import { drawImage, reviewImage } from "../../library/media/_utils/draw-image";
 import { planLibraryImageScene } from "../../library/media/_utils/plan-library-image";
@@ -98,7 +98,7 @@ export async function storeFixPicture({
   need: PictureNeed;
   scene: ImageScene;
 }) {
-  const key = createHash("sha256").update(need.key).digest("hex");
+  const key = sha256(need.key);
   const readers = await findFixReaders(fixId);
   const hasWords = !need.numberedParts?.length && scene.labels.length > 0;
 

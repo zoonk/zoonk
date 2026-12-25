@@ -1,4 +1,3 @@
-import { toIsoDay } from "@/lib/days";
 import { getFilePath } from "@/lib/file-paths";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -8,6 +7,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

@@ -1,7 +1,7 @@
-import { toIsoDay } from "@/lib/days";
 import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { listEverythingGiven, listPaidMinutes } from "@zoonk/core/teams/results/files";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { CSV_START, toCsvLine } from "@zoonk/utils/csv";
 import { httpStatus } from "@zoonk/utils/http-status";
 

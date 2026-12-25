@@ -1,10 +1,11 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { findToChange } from "../people/_utils/find-to-change";
 import { isLastOwner } from "../people/_utils/is-last-owner";
 import { readToday } from "../people/_utils/read-today";
-import { toIsoDay } from "../required/_utils/today";
 
 /**
  * They go on until then, with a page of what goes with them. The company's morning ends their stay once it
@@ -18,15 +19,7 @@ export const changeLastDay = defineTeamsChange({
   output: z.object({ personId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db, now }, { day, personId }) => {
-    const person = await db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } });
-
-    if (!person) {
-      return notThere();
-    }
-
-    if (person.role === "owns" && actor.role !== "owns") {
-      return refuse("ownersOnly");
-    }
+    const person = await findToChange(db, { actor, personId });
 
     const { today } = await readToday(db, now);
     const leavesOn = day ? new Date(day) : null;

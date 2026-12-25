@@ -5,6 +5,7 @@ import { isLawPoint } from "../required/_utils/law-lessons";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { isUnchecked, readBrief } from "./brief";
 import { type TeachableLesson, findTeachableCourse } from "./find-teachable-course";
+import { EDITIONS_IN_ORDER } from "./in-order";
 
 export type WhatsLeft = {
   isEmpty: boolean;
@@ -26,10 +27,7 @@ type Training = NonNullable<Awaited<ReturnType<typeof findTraining>>>;
 
 function findTraining(db: SystemDb, trainingId: string) {
   return db.teamsTraining.findFirst({
-    include: {
-      editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
-      situation: { select: { state: true } },
-    },
+    include: { editions: EDITIONS_IN_ORDER, situation: { select: { state: true } } },
     where: { id: trainingId },
   });
 }

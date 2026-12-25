@@ -1,4 +1,5 @@
 import { type Goal, prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toChosenStructure } from "../../exams/choices/exam-choices";
 import { unfinishedExtraWritingWhere } from "../../exams/essays/_utils/extra-writing-blocks";
@@ -17,7 +18,7 @@ import { listWrittenTasks, statedWritingTasks } from "../../library/exams/writte
 import { readBlockPayload } from "../../sessions/block-payload";
 import { LESSONS_BETWEEN_ESSAYS } from "../../stops/_utils/due-long-task";
 import { getWrittenTestAreas } from "../path/graph-areas";
-import { addDays, toIsoDate } from "../path/plan-date";
+import { toIsoDate } from "../path/plan-date";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { keptWritingArea, planWritingScope } from "../path/plan-writing-scope";
 import { type WrittenPractice } from "../written-practice-contract";

@@ -3,29 +3,24 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
+import { refuse } from "../access/teams-answer";
 import { findPayer, requestWriting } from "../writing/request-writing";
 import { changeBrief, dateLessons } from "./brief";
 import { dropCourseTest, findCourseTest, makeCourseTest, placeCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { finishWhoWaited } from "./finish-who-waited";
-import { isGiven, lockTraining } from "./lock-training";
+import { isGiven, lockKeptCourse } from "./lock-training";
 
 const USUAL_MARK = 80;
 const LOWEST_MARK = 50;
 const HIGHEST_MARK = 100;
 
 type Named = { organizationId: string; trainingId: string };
-type Training = NonNullable<Awaited<ReturnType<typeof lockTraining>>>;
+type Training = Awaited<ReturnType<typeof lockKeptCourse>>["training"];
 
 /** Only a company's own course can end with a test: a law's has its own, and one of Zoonk's isn't theirs to change. */
 async function holdOwnCourse(tx: TransactionClient, named: Named) {
-  const training = await lockTraining(tx, named);
-  const [first] = training?.editions ?? [];
-
-  if (!training || !first || training.state === "retired") {
-    return notThere();
-  }
+  const { edition: first, training } = await lockKeptCourse(tx, named);
 
   const course = await findTeachableCourse(tx, first);
 

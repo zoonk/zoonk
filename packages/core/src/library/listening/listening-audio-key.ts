@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 import { normalizeSpeechText } from "../../audio/speech-clip-contract";
 import { type ListeningContent } from "./listening-content";
 
@@ -12,10 +12,7 @@ export function getListeningAudioKey(content: ListeningContent): string {
     return [speaker?.voice ?? "", speaker?.accent ?? "", normalizeSpeechText(turn.text)];
   });
 
-  const scriptHash = createHash("sha256")
-    .update(JSON.stringify(heard))
-    .digest("hex")
-    .slice(0, SCRIPT_HASH_LENGTH);
+  const scriptHash = sha256(JSON.stringify(heard)).slice(0, SCRIPT_HASH_LENGTH);
 
   return `listening:${content.scriptLanguage}:${scriptHash}`;
 }

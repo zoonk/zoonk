@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
 import { type TeamsPoint } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { toTerms } from "../../../library/sources/material-pages";
 
 export type FoundPoint = {
@@ -31,9 +31,7 @@ function fold(words: string): string {
 }
 
 export function toPointKey({ sourceId, words }: Pick<FoundPoint, "sourceId" | "words">): string {
-  return createHash("sha256")
-    .update(`${sourceId}\n${fold(words)}`)
-    .digest("hex");
+  return sha256(`${sourceId}\n${fold(words)}`);
 }
 
 function countShared(one: string, other: string): number {

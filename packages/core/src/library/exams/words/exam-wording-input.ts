@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { formatExamName } from "../../../exams/exam-name";
 import { readTestedLanguage } from "../blueprint-language";
 import { dateSourceWords } from "./exam-publication";
@@ -109,9 +109,9 @@ export function wordingInput({ blueprint, exam, list, words }: WordingState) {
     .map(({ kind, text, asks }) => JSON.stringify([text, kind, asks, words[text]]))
     .toSorted();
 
-  return createHash("sha256")
-    .update(JSON.stringify([formatExamName(blueprint), readTestedLanguage(exam.structure), lines]))
-    .digest("hex");
+  return sha256(
+    JSON.stringify([formatExamName(blueprint), readTestedLanguage(exam.structure), lines]),
+  );
 }
 
 /** Only a written part's own name is owed: it reads by its paper's, so no learner waits for it. */

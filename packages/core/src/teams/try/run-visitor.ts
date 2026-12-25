@@ -5,7 +5,13 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type OwnCapability } from "../access/define-teams-capability";
 import { ownDb } from "../access/own-db";
 import { type TeamsActor } from "../access/teams-actor";
-import { NOT_FOUND, type Outcome, type TeamsAnswer, toOutcome } from "../access/teams-answer";
+import {
+  NOT_FOUND,
+  type Outcome,
+  type TeamsAnswer,
+  toOutcome,
+  typed,
+} from "../access/teams-answer";
 import { VISITOR_CLIENT, readVisitor } from "./visitor";
 
 type Visitor = NonNullable<Awaited<ReturnType<typeof readVisitor>>>;
@@ -78,7 +84,5 @@ export async function runVisitorCapability<Output extends z.ZodType>({
     toOutcome(error),
   );
 
-  return outcome.status === "ready"
-    ? { data: capability.output.parse(outcome.data), status: "ready" }
-    : outcome;
+  return typed(capability, outcome);
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { hasUnitCalls } from "../../checkpoints/_utils/call-access";
@@ -40,7 +41,7 @@ import { countLessonProgress } from "../_utils/work-progress";
 import { getWrittenPracticeView, loadWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
-import { addDays, toIsoDate } from "../path/plan-date";
+import { toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
 import { loadSavedPathBases, loadStartedItemIds } from "./load-path-inputs";
 import { loadSkippedEntries } from "./load-skipped-entries";
