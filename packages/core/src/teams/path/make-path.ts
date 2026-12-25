@@ -8,7 +8,7 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { type Adds } from "../access/open-door";
 import { notThere, refuse } from "../access/teams-answer";
-import { checkThings } from "./_utils/check-things";
+import { checkThings, checkWho } from "./_utils/check-things";
 import { type PathThing, pathThingsSchema, pathTitleSchema } from "./path-contract";
 import { sortRows } from "./path-parts";
 import { READY_PATHS } from "./ready/ready-paths";
@@ -68,6 +68,7 @@ export const makePath = defineTeamsChange({
   run: async ({ db, tx, actor: { organizationId } }, { from }) => {
     const make = async () => {
       if (from.kind === "rows") {
+        await checkWho(db, from.things);
         await checkThings({ db, organizationId, tx }, from.things);
         return from;
       }

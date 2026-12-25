@@ -2,11 +2,15 @@ import { randomUUID } from "node:crypto";
 import { type TeamsPerson, db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { get } from "../_test-utils/ask-teams";
+import { ask, get } from "../_test-utils/ask-teams";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTeams } from "../access/run-teams-capability";
 import { getMyCompanies } from "../company/my-companies";
+import { give } from "../giving/give";
+import { changeBuddy } from "../path/change-buddy";
+import { makePath } from "../path/make-path";
+import { changeTraining } from "../trainings/change-training";
 import { approvePeople, declinePeople } from "./answer-people";
 import { joinWithLink, readJoinLink } from "./ask-to-join";
 import { acceptInvitation, readInvitation } from "./invitation";
@@ -55,6 +59,15 @@ async function makeLink(world: TeamsWorld, maxPeople = 20) {
   return made.data.path.slice("/j/".length);
 }
 
+const meet = (personId: string) => ({
+  at: null,
+  day: 1,
+  kind: "meet",
+  who: { kind: "person", personId },
+  words: "Say hello",
+});
+
+const NOBODY = ["notFound", "notFound", "notFound", "notFound"];
 const NAMES = ["Ana", "Bea", "Caio", "Dan", "Eva", "Fay", "Gil", "Hal", "Ida", "Jon"];
 
 async function join(name: string, token: string): Promise<string> {
@@ -170,6 +183,45 @@ describe("a link in a group chat", () => {
     await expect(
       world.db.$count(tables.teamsPeople, eq(tables.teamsPeople.userId, stranger.id)),
     ).resolves.toBe(0);
+  });
+
+  it("is nobody a company can count on before a yes, nor after they left", async () => {
+    const world = await makeTeamsWorld({ hasOwnThings: true });
+    const { groupId, people, refunds } = world;
+    const { trainingId } = refunds;
+
+    const tryAll = async (personId: string) => {
+      const answers = await Promise.all([
+        ask(world, { capability: changeTraining, sent: { keeperId: personId, trainingId } }),
+        ask(world, {
+          capability: changeBuddy,
+          sent: { buddy: { id: personId, until: "2099-01-08" }, personId: people.nina.id },
+        }),
+        ask(world, {
+          capability: makePath,
+          sent: { from: { kind: "rows", things: [meet(personId)], title: "First month" } },
+        }),
+        ask(world, {
+          capability: give,
+          sent: {
+            by: null,
+            to: { groupIds: [groupId("Support")], kind: "some" },
+            what: { checkerId: personId, kind: "task", words: "Show your notes" },
+            whoeverJoins: false,
+          },
+        }),
+      ]);
+
+      return answers.map(({ status }) => status);
+    };
+
+    await expect(tryAll(people.waiting.id)).resolves.toStrictEqual(NOBODY);
+    await expect(tryAll(people.former.id)).resolves.toStrictEqual(NOBODY);
+    await expect(tryAll(people.leo.id)).resolves.toStrictEqual(NOBODY.map(() => "ready"));
+
+    await expect(
+      get(world, { capability: declinePeople, sent: { personIds: [people.waiting.id] } }),
+    ).resolves.toStrictEqual({ declined: 1 });
   });
 
   it("stops at as many people as whoever made it said, at its day and when it's stopped", async () => {

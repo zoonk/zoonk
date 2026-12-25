@@ -51,7 +51,10 @@ export async function findPlaces(
     }),
     db.query.teamsPeople.findMany({
       columns: { id: true, name: true },
-      where: { id: { in: placed.flatMap(({ work }) => work.assignment.checkerId ?? []) } },
+      where: {
+        id: { in: placed.flatMap(({ work }) => work.assignment.checkerId ?? []) },
+        leftOn: { isNull: true },
+      },
     }),
     findLeadsOf(db, personIds),
   ]);

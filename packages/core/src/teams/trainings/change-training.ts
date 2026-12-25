@@ -149,7 +149,7 @@ export const changeTraining = defineTeamsChange({
       trainingId,
     });
 
-    if (change.keeperId && !(await db.names.findFirst({ where: { id: change.keeperId } }))) {
+    if (change.keeperId && !(await db.workThere([change.keeperId]))) {
       return notThere();
     }
 

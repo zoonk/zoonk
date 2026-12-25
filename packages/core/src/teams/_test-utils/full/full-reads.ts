@@ -1,0 +1,121 @@
+import { randomUUID } from "node:crypto";
+import { db, foundRow, matching, tables } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { placeAt, playAs } from "../given-course";
+import { makeCourse } from "../teams-courses";
+import { type TeamsWorld } from "../teams-world";
+import { COURSE_TRIES } from "../tries/course-tries";
+import { COMPANY_READS } from "./company-reads";
+import { DRAFT_READS } from "./draft-reads";
+import { startPast } from "./fill-people";
+import { type FullRead } from "./full-read";
+import { LAW_READS } from "./law-reads";
+import { MONEY_READS } from "./money-reads";
+import { MONTH_READS } from "./month-reads";
+import { OWN_READS } from "./own-reads";
+import { TEAM_READS } from "./team-reads";
+
+const SHORT = 8;
+
+async function runsOf(world: TeamsWorld, index: number): Promise<{ runId: string }> {
+  const runs = await world.db.query.practiceRuns.findMany({
+    orderBy: { id: "desc" },
+    where: {
+      createdAt: { gt: new Date(Date.now() - MS_PER_DAY) },
+      userId: world.people.nina.userId,
+    },
+  });
+
+  return { runId: foundRow(runs[index]).id };
+}
+
+const RUNS: readonly FullRead[] = Array.from({ length: 5 }, (_, index) => ({
+  as: "nina",
+  input: (world) => runsOf(world, index),
+}));
+
+/** The way in to a new version of a lesson somebody still has to read. */
+async function waitForYes(world: TeamsWorld): Promise<{ trainingId: string }> {
+  await COURSE_TRIES.publishCourseChanges?.input(world, "maya");
+  return { trainingId: world.draft.trainingId };
+}
+
+async function nameInLibrary(): Promise<{ words: string }> {
+  const words = `Zymurgy${randomUUID().slice(0, SHORT)}`;
+  const { chapterIds } = await makeCourse({ organizationId: null });
+
+  await db
+    .update(tables.chapters)
+    .set({ title: words })
+    .where(matching.chapters({ id: { in: [...chapterIds] } }));
+
+  return { words };
+}
+
+async function startLesson(world: TeamsWorld): Promise<{ givenId: string; lessonId: string }> {
+  const lesson = foundRow(world.refunds.lessons[1]);
+  const at = { givenId: world.refunds.workOf("priya"), lessonId: lesson.id };
+  await playAs(world, "priya", at).move(placeAt(foundRow(lesson.steps[1]).id));
+  return at;
+}
+
+const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
+  readPastTraining: [{ input: async (world) => ({ listId: await startPast(world) }) }],
+  readPracticeForModel: RUNS,
+  searchLibrary: [{ input: nameInLibrary }],
+  seeCourseChanges: [{ input: waitForYes, isOwnWorld: true }],
+  seeDayOne: [
+    {
+      input: async ({ db: client }) => {
+        await client.delete(tables.teamsWorks);
+        await client.delete(tables.teamsAssignments);
+
+        await client
+          .insert(tables.teamsHistories)
+          .values({ after: { need: "calm angry customers" }, by: "person", what: "openCompany" });
+
+        return {};
+      },
+      isOwnWorld: true,
+    },
+  ],
+  seeDocumentPage: [
+    { input: ({ draft }) => ({ documentId: draft.addressId, page: 2 }) },
+    { input: ({ draft }) => ({ documentId: draft.addressId, pointId: draft.pointId }) },
+  ],
+  seeLesson: [{ as: "priya", input: startLesson }],
+  seePerson: [
+    { input: ({ people }) => ({ personId: people.priya.id }) },
+    { input: ({ people }) => ({ personId: people.marcus.id }) },
+  ],
+  seePractice: RUNS,
+  seeSituation: [
+    {
+      as: "nina",
+      input: ({ practice }) => ({
+        situationId: practice.situationId,
+        workId: practice.askedWorkOf("nina"),
+      }),
+    },
+  ],
+  seeTraining: [{ input: ({ refunds }) => ({ trainingId: refunds.trainingId }) }],
+};
+
+const ALL = [
+  DRAFT_READS,
+  LAW_READS,
+  MONEY_READS,
+  MONTH_READS,
+  COMPANY_READS,
+  OTHER_READS,
+  OWN_READS,
+  TEAM_READS,
+];
+
+/** What each read is asked besides its case, so every field it has is seen with something in it. */
+export const FULL_READS: Partial<Record<string, readonly FullRead[]>> = Object.fromEntries(
+  [...new Set(ALL.flatMap((reads) => Object.keys(reads)))].map((name) => [
+    name,
+    ALL.flatMap((reads) => reads[name] ?? []),
+  ]),
+);

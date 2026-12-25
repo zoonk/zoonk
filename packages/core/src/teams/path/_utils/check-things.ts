@@ -7,20 +7,21 @@ import { type PathThing } from "../path-contract";
 
 type Checking = { db: CompanyDb; organizationId: string; tx: TransactionClient };
 
-export async function checkThings(checking: Checking, things: readonly PathThing[]): Promise<void> {
+/** For a row somebody writes now. One that names whoever left since can still be given: their lead does that part. */
+export async function checkWho(
+  db: Pick<CompanyDb, "workThere">,
+  things: readonly PathThing[],
+): Promise<void> {
   const named = things.flatMap((thing) =>
     "who" in thing && thing.who?.kind === "person" ? thing.who.personId : [],
   );
 
-  const ids = [...new Set(named)];
-
-  const found =
-    ids.length > 0 ? await checking.db.names.findMany({ where: { id: { in: ids } } }) : [];
-
-  if (found.length !== ids.length) {
+  if (!(await db.workThere(named))) {
     notThere();
   }
+}
 
+export async function checkThings(checking: Checking, things: readonly PathThing[]): Promise<void> {
   await Promise.all(
     things.map(async (thing) => {
       if (thing.kind === "learn" && thing.trainingId) {
