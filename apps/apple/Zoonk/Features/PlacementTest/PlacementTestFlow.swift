@@ -262,25 +262,12 @@ struct PlacementTestFlow: View {
     .taskThroughPush(id: phase == .waiting ? waitRound : nil) { await waitForQuestions() }
   }
 
-  /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
   private func save(_ button: FocusTestPress, _ action: @escaping () async throws -> Void) {
     guard pressed == nil, !isAnswering, !undoRequest.isRunning else {
       return
     }
 
-    pressed = button
-    failed = false
-
-    tasks.run {
-      defer { pressed = nil }
-
-      do {
-        try await action()
-      } catch is CancellationError {
-      } catch {
-        failed = true
-      }
-    }
+    tasks.save(button, pressed: $pressed, failed: $failed, action)
   }
 
   private func notNow() {
