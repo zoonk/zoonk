@@ -17,8 +17,11 @@ extension View {
   /// A task whose title shows on some of its screens only, such as a test's questions: with nil,
   /// `name` names the screen for the system, and the bar shows it as its own title unless the
   /// screen also removes `.title` from its toolbar.
-  func taskTitle(_ title: Text?, name: Text, reservesActions: Bool = false) -> some View {
-    modifier(TaskTitleToolbar(title: title, name: name, reservesActions: reservesActions))
+  func taskTitle(
+    _ title: Text?, name: Text, style: TypeStyle = .rowTitle, reservesActions: Bool = false
+  ) -> some View {
+    modifier(
+      TaskTitleToolbar(title: title, name: name, style: style, reservesActions: reservesActions))
   }
 
   /// A task's close in its toolbar, the item the bar keeps when it runs out of room (iPhone Duo's
@@ -98,6 +101,7 @@ private struct TaskTitleToolbar: ViewModifier {
   let title: Text?
   /// What the system calls the screen (VoiceOver, the window, Back's menu): the title when it shows.
   let name: Text
+  var style = TypeStyle.rowTitle
   var reservesActions = false
 
   /// The bookmark and menu together, including the bar's padding.
@@ -106,7 +110,7 @@ private struct TaskTitleToolbar: ViewModifier {
   /// Capped like the system's bar title: past it, a long press shows the whole title large.
   private func heading(_ title: Text) -> some View {
     title
-      .typeStyle(.rowTitle)
+      .typeStyle(style)
       .lineLimit(1)
       .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       .accessibilityAddTraits(.isHeader)

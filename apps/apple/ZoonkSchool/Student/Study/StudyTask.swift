@@ -8,6 +8,7 @@ struct StudyTask<Content: View>: View {
   var title: String?
   /// What VoiceOver calls it, when the title alone doesn't say.
   var titleName: String?
+  var titleStyle = TypeStyle.rowTitle
   var signing: SigningChoice?
   @ViewBuilder let content: Content
 
@@ -18,7 +19,7 @@ struct StudyTask<Content: View>: View {
         .taskTitle(
           title.map {
             Text(verbatim: $0).accessibilityLabel(Text(verbatim: titleName ?? $0))
-          }, name: Text(verbatim: titleName ?? title ?? ""),
+          }, name: Text(verbatim: titleName ?? title ?? ""), style: titleStyle,
           reservesActions: true
         )
         .taskClose {
