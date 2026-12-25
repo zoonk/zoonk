@@ -104,7 +104,8 @@ public final class WaitingChanges {
 
   private var all: [any WaitingChange] = []
   private var allRefused: [RefusedChange] = []
-  /// After each round, whether something still has to be sent.
+  /// Whether something still has to be sent, before a round and after it: the system may stop the app
+  /// halfway.
   @ObservationIgnored public var whenWaiting: (Bool) -> Void = { _ in }
 
   @ObservationIgnored private let kinds: [String: any WaitingKind]
@@ -206,9 +207,18 @@ public final class WaitingChanges {
     for one in all where one.kind == kind.name && isGone(one.place) { remove(one) }
   }
 
-  /// Sends everything that can go now, and returns once each was tried.
+  /// Sends everything that can go now, and returns once each was tried, or once whoever asked can't
+  /// wait any longer.
   public func sendAll() async {
-    await send().value
+    let round = send()
+    let isOver = AsyncStream<Void> { over in
+      Task {
+        await round.value
+        over.finish()
+      }
+    }
+
+    for await _ in isOver {}
   }
 
   /// Asked again while one round goes on, it's the same round.
@@ -227,6 +237,7 @@ public final class WaitingChanges {
 
     // Read again each time: what was drawn from the list may have been said again since.
     while let next = all.first(where: { !tried.contains($0.key) && canGo($0) }),
+    if hasSomethingToSend { whenWaiting(true) }
       let kind = kinds[next.kind]
     {
       tried.insert(next.key)

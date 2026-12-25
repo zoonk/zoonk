@@ -113,9 +113,16 @@ final class SchoolDependencies {
   /// The app was just left, and the system stops it in a moment.
   func finishSending() async {
     guard waiting.hasSomethingToSend else { return }
-    let time = UIApplication.shared.beginBackgroundTask()
+    var time = UIBackgroundTaskIdentifier.invalid
+    // An app that keeps the time it was lent past its end is stopped for good.
+    func giveBack() {
+      guard time != .invalid else { return }
+      UIApplication.shared.endBackgroundTask(time)
+      time = .invalid
+    }
+    time = UIApplication.shared.beginBackgroundTask(expirationHandler: giveBack)
     await sendBeforeStopping()
-    UIApplication.shared.endBackgroundTask(time)
+    giveBack()
   }
 
   /// The device forgets what was sent before the system stops the app, or the next opening sends it
