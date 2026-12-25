@@ -164,9 +164,11 @@ export async function saveEnrollments({
   // Whoever leaves next week is in their class until then, and whoever left last week isn't.
   const still = inYear.filter(({ endsOn }) => endsOn === null || endsOn >= firstDay);
 
-  const placed = new Set(
-    [...still.filter(({ kind }) => kind === "main"), ...elsewhere].map(({ personId }) => personId),
-  );
+  const own = still.filter(({ kind }) => kind === "main");
+  const hasOwn = new Set(own.map(({ personId }) => personId));
+  const placed = new Set([...hasOwn, ...elsewhere.map(({ personId }) => personId)]);
+  // A class that is nobody's own is a group beside theirs. A move to somebody's class is a person's to say.
+  const isSomeones = new Set(own.map(({ classId }) => classId));
 
   const inClass = new Set(still.map(({ classId, personId }) => `${classId} ${personId}`));
   const hadClass = new Set(inYear.map(({ personId }) => personId));
@@ -176,12 +178,17 @@ export async function saveEnrollments({
 
     return student.classKeys.flatMap((key, index) => {
       const classId = classes.idOf.get(key);
-      const isMain = index === 0;
 
-      return classId &&
-        !(isMain ? placed : inClass).has(isMain ? personId : `${classId} ${personId}`)
-        ? [{ classId, isMain, key, personId, student }]
-        : [];
+      if (!classId) {
+        return [];
+      }
+
+      const isGroup = hasOwn.has(personId) && !isSomeones.has(classId);
+      const isMain = index === 0 && !isGroup;
+
+      const isThere = isMain ? placed.has(personId) : inClass.has(`${classId} ${personId}`);
+
+      return isThere ? [] : [{ classId, isMain, key, personId, student }];
     });
   });
 

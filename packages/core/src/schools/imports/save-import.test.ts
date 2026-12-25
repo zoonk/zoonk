@@ -351,6 +351,44 @@ describe("bringing a school's people", () => {
     expect(school.classes.map(({ name }) => name)).toStrictEqual(["6º Ano A"]);
   });
 
+  it("puts whoever has a class into the groups a second list says, and leaves their own", async () => {
+    const save = async (list: string) => {
+      const importId = await bring(schoolId, list);
+      await changeSchool(saveImport, { importId, schoolId });
+    };
+
+    await save(
+      "Nome,Nascimento,Turma\nAna Lima,2014-03-02,6A\nBia Reis,2014-05-09,6A\nCaio Dias,2014-08-21,6B",
+    );
+
+    await save(
+      "Nome,Nascimento,Turma\nAna Lima,2014-03-02,6C\nCaio Dias,2014-08-21,6C\nBia Reis,2014-05-09,6B",
+    );
+
+    const places = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.enrollments.findMany({
+        columns: { kind: true },
+        with: {
+          person: { columns: { givenName: true } },
+          schoolClass: { columns: { name: true } },
+        },
+      }),
+    );
+
+    // 6B is somebody's own class, so whether Bia moves there is a person's to say.
+    expect(
+      places
+        .map(({ kind, person, schoolClass }) => `${person.givenName} ${schoolClass.name} ${kind}`)
+        .toSorted(),
+    ).toStrictEqual([
+      "Ana 6A main",
+      "Ana 6C extra",
+      "Bia 6A main",
+      "Caio 6B main",
+      "Caio 6C extra",
+    ]);
+  });
+
   it("is closed to a teacher of the school", async () => {
     const importId = await bring(schoolId, "Nome,Turma\nAna Lima,6A");
     const teacher = await userFixture({ name: "Marina Alves" });
