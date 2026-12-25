@@ -90,9 +90,11 @@ async function Today() {
 async function readTeacher() {
   const answer = await getToday();
   const teaches = answer.status === "ready" && answer.data.hasClasses;
+
   const [nextPlans, news] = teaches
     ? await Promise.all([listNextPlans(), getPlanNews()])
     : [[], []];
+
   return { answer, news, nextPlans };
 }
 
