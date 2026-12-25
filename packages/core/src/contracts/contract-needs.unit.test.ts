@@ -8,7 +8,9 @@ import {
 
 function contract(input: Partial<StoredContract>): StoredContract {
   return {
+    coveredIds: [],
     createdAt: new Date("2027-01-10"),
+    endedWhy: null,
     endsOn: new Date("2028-01-31"),
     id: "contract",
     payments: [],
@@ -16,6 +18,7 @@ function contract(input: Partial<StoredContract>): StoredContract {
     price: 27_000_000n,
     startsOn: new Date("2027-02-01"),
     state: "agreed",
+    subscriptionId: "a",
     ...input,
   };
 }

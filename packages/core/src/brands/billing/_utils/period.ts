@@ -1,13 +1,13 @@
 import "server-only";
 import { type BrandPeriod, type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { getContractMonth } from "../../../companies/money/contract-month";
-import { type ContractRun } from "../../../companies/money/contract-runs";
 import {
   findLivePlan,
   getPlanMonth,
   readContractRuns,
 } from "../../../companies/money/find-live-plan";
 import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
+import { type ContractRun } from "../../../contracts/contract-runs";
 import { findBrandSubscription } from "../../sites/subscription";
 import { type BillTerms, readBillTerms } from "./bill-terms";
 
@@ -117,18 +117,14 @@ function listRunMonths({
 }
 
 /**
- * Every month its contracts had until now, so one whose first day already passed when our team gave it, or that
- * began and ended while our hourly job was down, is charged for all its days.
+ * Every month a Teams company's contracts had until now, so one whose first day already passed when our team
+ * gave it, or that began and ended while our hourly job was down, is charged for all its days.
  */
 export async function openContractMonths(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<void> {
-  const { currency, planName, product, timeZone } = await readBillTerms(tx, organizationId);
-
-  if (product !== "teams") {
-    return;
-  }
+  const { currency, planName, timeZone } = await readBillTerms(tx, organizationId);
 
   const [runs, opened] = await Promise.all([
     readContractRuns(tx, { organizationId, planName }),

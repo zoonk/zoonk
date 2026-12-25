@@ -4,6 +4,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { settleContracts } from "../../contracts/settle-contracts";
 import { TEAMS_PLAN } from "../../teams/money/_utils/teams-plan";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
@@ -263,7 +264,16 @@ async function syncWithStripe(organizationId: string): Promise<void> {
 async function openMissedMonths(organizationId: string): Promise<void> {
   await db.transaction(async (tx) => {
     await lockBill(tx, organizationId);
-    await openContractMonths(tx, { now: new Date(), organizationId });
+    const now = new Date();
+    const { product, timeZone } = await readBillTerms(tx, organizationId);
+
+    if (product !== "teams") {
+      return;
+    }
+
+    const family = { headId: organizationId, memberIds: [organizationId] };
+    await settleContracts(tx, { family, now, product, timeZone });
+    await openContractMonths(tx, { now, organizationId });
   });
 }
 

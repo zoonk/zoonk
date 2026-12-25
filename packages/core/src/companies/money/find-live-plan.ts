@@ -1,13 +1,13 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { PAUSES, isPausedAt } from "./card-pause";
-import { getContractMonth } from "./contract-month";
 import {
   CONTRACT_RUN_FIELDS,
   type ContractRun,
   isRunningAt,
   listContractRuns,
-} from "./contract-runs";
+} from "../../contracts/contract-runs";
+import { PAUSES, isPausedAt } from "./card-pause";
+import { getContractMonth } from "./contract-month";
 
 /** By card, `month` is the one Stripe is in. A contract's is counted by `getPlanMonth`. */
 export type LivePlan =

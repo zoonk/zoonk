@@ -8,8 +8,8 @@ import { toCents } from "../../brands/billing/_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { getLimitRoom } from "../../brands/billing/_utils/period";
 import { PAUSES, isPausedAt } from "../../companies/money/card-pause";
-import { findRunAhead } from "../../companies/money/contract-runs";
 import { findLivePlan, readContractRuns } from "../../companies/money/find-live-plan";
+import { findRunAhead } from "../../contracts/contract-runs";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { ceilingSchema, readShownCeiling } from "./_utils/read-ceiling";
@@ -54,7 +54,7 @@ export const cardPlanSchema = z.object({
   endsAt: z.date().nullable(),
   /** Its card failed for a week, so nothing new starts until it's paid, and nobody pays for those days. */
   isPaused: z.boolean(),
-  /** False when a contract ends it. */
+  /** Its owner canceled, and can still keep it. */
   isTheirsToKeep: z.boolean(),
   kind: z.literal("card"),
   monthEndsAt: z.date().nullable(),

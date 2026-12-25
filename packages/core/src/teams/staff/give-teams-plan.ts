@@ -5,12 +5,10 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { latest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { isUuid } from "@zoonk/utils/uuid";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { openContractMonths } from "../../brands/billing/_utils/period";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { readContractRuns } from "../../companies/money/find-live-plan";
 import { ensureRate } from "../../companies/money/month-money";
 import { endContract } from "../../contracts/change-contract";
 import { contractInputSchema } from "../../contracts/contract-terms";
@@ -68,8 +66,8 @@ async function findPaidUntil(
   return days.length > 0 ? latest(...days.map(({ to }) => to)) : null;
 }
 
-/** Stripe's copy of a card's plan follows the contract. The hourly run does it when Stripe doesn't answer now. */
-async function followWithCard(organizationId: string): Promise<void> {
+/** Ends a card's plan when the contract already began. The hourly run does it for any other, or if Stripe's down. */
+async function endCard(organizationId: string): Promise<void> {
   const cards = await db.query.subscriptions.findMany({
     columns: { stripeSubscriptionId: true },
     where: {
@@ -87,17 +85,14 @@ async function followWithCard(organizationId: string): Promise<void> {
     const { error } = await safeAsync(() => syncCompanySubscription(stripeSubscriptionId ?? ""));
 
     if (error) {
-      reportFailure("A company's card doesn't follow its contract yet", {
-        error,
-        key: organizationId,
-      });
+      reportFailure("A company's card goes on beside its contract", { error, key: organizationId });
     }
   }
 }
 
 /**
- * It opens on its first day, paid or not, and the months it already had open here. A card's plan ends the day
- * before, by that same day and in this one press.
+ * It opens on its first day, paid or not, and the months it already had open here. A card's plan pays until the
+ * day before, by that same day and in this one press.
  */
 export async function giveTeamsPlan({
   approval,
@@ -161,35 +156,13 @@ export async function giveTeamsPlan({
     });
   });
 
-  await followWithCard(organizationId);
+  await endCard(organizationId);
   await letWaitingIn(organizationId);
   revalidateCourseContent([getTeamsTag(organizationId)]);
   return given;
 }
 
-/** Whether it's still to come or going on. Another one that began took its place for good. */
-async function isAhead({
-  contractId,
-  organizationId,
-}: {
-  contractId: string;
-  organizationId: string;
-}): Promise<boolean> {
-  const [contract, runs] = await Promise.all([
-    isUuid(contractId)
-      ? db.query.organizationContracts.findFirst({
-          columns: { subscriptionId: true },
-          where: { id: contractId, organizationId, state: "agreed" },
-        })
-      : null,
-    readContractRuns(db, { organizationId, planName: TEAMS_PLAN.name }),
-  ]);
-
-  const run = runs.find(({ id }) => id === contract?.subscriptionId);
-  return run !== undefined && (run.endsAt === null || run.endsAt > new Date());
-}
-
-/** After its last day nothing new starts. A card it was going to replace goes on when it never started. */
+/** After its last day nothing new starts. */
 export async function endTeamsPlan({
   approval,
   contractId,
@@ -205,15 +178,21 @@ export async function endTeamsPlan({
 }) {
   const signer = await findTeamsSigner(organizationId);
 
-  if (!signer || !(await isAhead({ contractId, organizationId }))) {
+  if (!signer) {
     return { status: "notFound" as const };
   }
 
-  const { timeZone } = signer;
-  const ended = await endContract({ approval, contractId, goesOn: true, lastDay, timeZone, why });
+  const ended = await endContract({
+    approval,
+    contractId,
+    family: signer,
+    goesOn: true,
+    lastDay,
+    product: "teams",
+    why,
+  });
 
   if (ended.status === "done") {
-    await followWithCard(organizationId);
     revalidateCourseContent([getTeamsTag(organizationId)]);
   }
 

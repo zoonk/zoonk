@@ -221,25 +221,32 @@ describe("a company our team looks after", () => {
 
     const stops = "plans" in unsaid ? unsaid.plans.map((plan) => plan.id) : [];
 
-    vi.spyOn(fake.client.subscriptions, "update").mockRejectedValueOnce(
-      new Error("Stripe is down"),
-    );
-
     await expect(
       giveTeamsPlan({ organizationId, sent: contract({ startsOn, stops }) }),
     ).resolves.toMatchObject({ status: "given" });
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
-    expect(fake.rows.subscriptions).toMatchObject([{ cancel_at: null, status: "active" }]);
 
     await reconcileCompanyBill(organizationId);
 
-    const firstMoment = getStartOfLocalDay({
-      localDate: new Date(startsOn),
-      timeZone: "America/New_York",
-    });
+    expect(fake.rows.subscriptions).toMatchObject([{ cancel_at: null, status: "active" }]);
 
-    expect(fake.rows.subscriptions).toMatchObject([{ cancel_at: firstMoment.getTime() / 1000 }]);
+    vi.setSystemTime(
+      getStartOfLocalDay({ localDate: new Date(startsOn), timeZone: "America/New_York" }),
+    );
+
+    vi.spyOn(fake.client.subscriptions, "cancel").mockRejectedValueOnce(
+      new Error("Stripe is down"),
+    );
+
+    await expect(reconcileCompanyBill(organizationId)).rejects.toThrow("Stripe is down");
+    await expect(hasLivePlan(organizationId)).resolves.toBe(true);
+
+    await reconcileCompanyBill(organizationId);
+
+    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+
+    vi.useRealTimers();
   });
 
   it("starts no contract on a day another plan was already billed for", async () => {

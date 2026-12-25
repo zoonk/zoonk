@@ -3,12 +3,12 @@ import { type BrandPeriod, type Subscription, type TransactionClient } from "@zo
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { PAUSES, type Pause, isPausedAt } from "../../../companies/money/card-pause";
-import { CONTRACT_RUN_FIELDS, listContractRuns } from "../../../companies/money/contract-runs";
+import { CONTRACT_RUN_FIELDS, listContractRuns } from "../../../contracts/contract-runs";
 import { type Days } from "./people-days";
 import { TEAMS_PLAN } from "./teams-plan";
 
 const PLAN_FIELDS = {
-  columns: { ...CONTRACT_RUN_FIELDS.columns, provider: true, referenceId: true },
+  columns: { ...CONTRACT_RUN_FIELDS.columns, endedAt: true, provider: true, referenceId: true },
 } as const;
 
 export type CompanyPlan = Pick<Subscription, keyof (typeof PLAN_FIELDS)["columns"]> & {

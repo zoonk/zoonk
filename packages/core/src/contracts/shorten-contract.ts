@@ -27,8 +27,7 @@ export function toMoments({
 
 /**
  * Its new last day. One that hadn't started never does, and one our team already ended stays as it was, or ends
- * earlier. Without `why` another contract takes its place, which ends it by starting: if that one is taken back
- * first, this one goes on. False when it can't end then.
+ * earlier. Without `why` another contract began in its place (`settleContracts`). False when it can't end then.
  */
 export async function shortenContract({
   goesOn = false,
@@ -42,7 +41,7 @@ export async function shortenContract({
   /** Its contracts run past the last day that was agreed, so one that did can end later than that. */
   goesOn?: boolean;
   lastDay: string;
-  staffId: string;
+  staffId: string | null;
   subscriptionId: string;
   timeZone: string;
   tx: TransactionClient;

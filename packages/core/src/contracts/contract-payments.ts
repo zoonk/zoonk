@@ -37,18 +37,6 @@ export async function addToPayments(
 ): Promise<void> {
   await lockContract(tx, contractId);
 
-  // Months are counted in order, so one from before with no amount was for an end that was taken back.
-  await tx
-    .delete(tables.contractPayments)
-    .where(
-      matching.contractPayments({
-        amount: { isNull: true },
-        contractId,
-        dueOn: { lt: day },
-        paidOn: { isNull: true },
-      }),
-    );
-
   const next = await tx.query.contractPayments.findFirst({
     orderBy: { dueOn: "asc" },
     where: { contractId, dueOn: { gte: day }, paidOn: { isNull: true } },

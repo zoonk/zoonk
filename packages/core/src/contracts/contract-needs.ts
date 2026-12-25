@@ -1,5 +1,12 @@
 import { type ContractPayment, type OrganizationContract } from "@zoonk/db";
-import { addIsoDays, daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import {
+  addDays,
+  addIsoDays,
+  daysBetweenIsoDays,
+  earliest,
+  toIsoDay,
+} from "@zoonk/utils/calendar-day";
+import { listContractDays } from "./contract-runs";
 
 const SOON_DAYS = 60;
 const TRIAL_SOON_DAYS = 14;
@@ -7,7 +14,16 @@ const JUST_ENDED_DAYS = 30;
 
 export type StoredContract = Pick<
   OrganizationContract,
-  "createdAt" | "endsOn" | "id" | "people" | "price" | "startsOn" | "state"
+  | "coveredIds"
+  | "createdAt"
+  | "endedWhy"
+  | "endsOn"
+  | "id"
+  | "people"
+  | "price"
+  | "startsOn"
+  | "state"
+  | "subscriptionId"
 > & { payments: Pick<ContractPayment, "amount" | "dueOn" | "paidOn">[] };
 
 export type ContractStage =
@@ -64,11 +80,14 @@ export function pickContract<Contract extends StoredContract>(
 }
 
 function findEnd(contracts: readonly StoredContract[], today: string): ContractNeed[] {
-  const last = contracts
-    .filter(({ endsOn, startsOn }) => startsOn && endsOn && endsOn >= startsOn)
-    .toSorted((a, b) => Number(b.endsOn) - Number(a.endsOn))[0];
+  // One that another takes the place of ends there, though nothing is written on it before that.
+  const [last] = listContractDays(contracts)
+    .flatMap(({ contract: { endsOn, price }, endsAt }) =>
+      endsOn ? [{ endsOn: endsAt ? earliest(endsOn, addDays(endsAt, -1)) : endsOn, price }] : [],
+    )
+    .toSorted((a, b) => Number(b.endsOn) - Number(a.endsOn));
 
-  if (!last?.endsOn) {
+  if (!last) {
     return [];
   }
 

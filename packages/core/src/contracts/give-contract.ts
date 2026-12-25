@@ -9,14 +9,13 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import { type PlanFamily, claimPlanDays, findPlansOnDays, listCovered } from "./claim-plan-days";
+import { claimPlanDays, findPlansOnDays } from "./claim-plan-days";
 import {
   CONTRACT_PLANS,
   type ContractInput,
@@ -25,16 +24,18 @@ import {
 } from "./contract-terms";
 import { readHeldPlans } from "./find-plans";
 import { listPayments } from "./payment-days";
-import { type HeldPlan } from "./plan-days";
-import { shortenContract, toDay, toMoments } from "./shorten-contract";
+import { type HeldPlan, type PlanFamily, listCovered } from "./plan-days";
+import { settleContracts } from "./settle-contracts";
+import { toDay, toMoments } from "./shorten-contract";
 
 export type GiveContractResult =
   | StaffSessionRefusal
   | StaffWriteHold
   | { message: string; status: "invalid" }
   /**
-   * Plans already on those days that `stops` didn't name. One paid by card is stopped in Stripe, unless the
-   * product stops it by itself, and one somebody else signed for more places than this is theirs to change.
+   * Plans already on those days that `stops` didn't name: this one takes their place from its first day. One paid
+   * by card is stopped in Stripe, unless the product stops it by itself, and one somebody else signed for more
+   * places than this is theirs to change.
    */
   | { plans: HeldPlan[]; status: "coversOthers" | "hasPlan" | "paidByCard" }
   | { contractId: string; status: "given" }
@@ -256,7 +257,7 @@ export async function giveContract({
   };
 
   // Asked before the passkey too, so nobody signs what's about to be refused.
-  const held = await readHeldPlans({ organizationIds: signer.memberIds, product });
+  const held = await readHeldPlans({ family: signer, product });
 
   const check = async (tx: TransactionClient, onDays: HeldPlan[]) => {
     const message = await findProblem?.(tx, terms);
@@ -291,25 +292,14 @@ export async function giveContract({
   return db.transaction(async (tx) => {
     // First, as whoever saves a card's plan does, so no month closes while its days are being given away.
     await lockBill(tx, organizationId);
+    const now = new Date();
+    const { timeZone } = signer;
+    await settleContracts(tx, { family: signer, now, product, timeZone });
     const onDays = await claimPlanDays({ asked, family: signer, product, tx });
     const refused = await check(tx, onDays);
 
     if (refused) {
       return refused;
-    }
-
-    const lastDay = addIsoDays({ day: terms.startsOn, days: -1 });
-
-    for (const { id } of onDays.filter(({ provider }) => provider === "zoonk")) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await shortenContract({
-        lastDay,
-        staffId: gate.userId,
-        subscriptionId: id,
-        timeZone: signer.timeZone,
-        tx,
-        why: null,
-      });
     }
 
     const contractId = await saveContract({
@@ -321,6 +311,8 @@ export async function giveContract({
       tx,
     });
 
+    // One that starts today or began already takes the others' place here, and any other when it begins.
+    await settleContracts(tx, { family: signer, now, product, timeZone });
     return { contractId, status: "given" as const };
   });
 }

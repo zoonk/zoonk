@@ -8,7 +8,7 @@ import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-co
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { readShownCeiling } from "../money/_utils/read-ceiling";
 import { readTeamMonths } from "../money/_utils/read-team-month";
-import { getTeamsStage, pickTeamsContract } from "./customer-row";
+import { listTeamsStages, pickTeamsContract } from "./customer-row";
 import { countTeams, readCompanies } from "./teams-customers-db";
 
 const MONTHS_SHOWN = 12;
@@ -109,18 +109,20 @@ export async function getTeamsCustomer(id: string) {
       columns: { id: true, name: true },
       where: { id: { in: staffIds.filter((staffId) => staffId !== null) } },
     }),
-    readHeldPlans({ organizationIds: [id], product: "teams" }),
+    readHeldPlans({ family: { headId: id, memberIds: [id] }, product: "teams" }),
     readUse(id, now),
     readShownCeiling(db, { now, organizationId: id }),
   ]);
 
+  const stages = listTeamsStages(contracts, today);
+
   return {
     ceiling,
     company: { address, color, country, id, logo: organization.logo, name: organization.name },
-    contracts: contracts.map((contract) => ({
-      ...toShownContract(contract, today),
-      stage: getTeamsStage(contract, today),
-    })),
+    contracts: contracts.map((contract) => {
+      const shown = toShownContract(contract, today);
+      return { ...shown, stage: stages.get(contract.id) ?? shown.stage };
+    }),
     currentId: pickTeamsContract(contracts, today)?.id ?? null,
     learned: counts.learned.get(id) ?? 0,
     months,
