@@ -1,20 +1,15 @@
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult } from "../lesson-player-types";
+import { BLANK_RESULT } from "./lesson-results";
 
 export function fromSampleAnswer(sampleAnswer: string): LessonStepResult {
   return {
+    ...BLANK_RESULT,
     answerText: null,
     checked: false,
     correctAnswer: sampleAnswer,
-    corrections: [],
-    expected: null,
     feedback: null,
-    heard: null,
     isCorrect: false,
-    keyPoints: null,
-    savedMistake: false,
-    score: null,
-    spelling: null,
   };
 }
 

@@ -6,12 +6,7 @@ import {
 } from "./listening-set-checks";
 import { type ListeningQuestion, type ListeningSet, toListeningItem } from "./listening-set-schema";
 
-const REQUEST = {
-  count: 2,
-  formats: ["multipleChoice", "typed"],
-  optionCount: 3,
-  skillCount: 2,
-} as const;
+const REQUEST = { count: 2, formats: ["multipleChoice", "typed"], skillCount: 2 } as const;
 
 function choice(evidence: string, question: string): ListeningQuestion {
   return {

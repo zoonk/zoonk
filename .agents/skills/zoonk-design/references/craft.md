@@ -245,7 +245,7 @@ Every interface icon on the web is Lucide. Characters, flags, the logo, brand ma
 
 ### I2. Sizes matched to the text
 
-Five sizes (`ICON_RULES`): 16px beside text, 14px as a list's mark, 20px alone in a bar's button that has no outline or beside 18px text, 24px as an empty state's or a notice's one mark, 12px inside a 24px control. A glyph inside an outlined or filled square button is 16px at every button size. No other size, and icons side by side are one size.
+Five sizes (`ICON_SIZES`): 16px beside text, 14px as a list's mark, 20px alone in a bar's button that has no outline or beside 18px text, 24px as an empty state's or a notice's one mark, 12px inside a 24px control. A glyph inside an outlined or filled square button is 16px at every button size. No other size, and icons side by side are one size.
 
 - **Check.** No icon larger than 1.3 times its text's size; one size per row of icons.
 - **Usual break.** `size-4.5` or `size-[18px]`: an icon scaled to fill a gap.

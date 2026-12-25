@@ -15,7 +15,6 @@ function toMaxima(grading: MockTask["grading"]): number[] {
   return (grading?.criteria ?? []).map((criterion) => criterion.points ?? 0);
 }
 
-/** Whether every criterion maximum of `read` has its own match among `stored`'s. */
 function isAmongMaxima({ read, stored }: { read: number[]; stored: number[] }): boolean {
   const left = [...stored];
 
@@ -44,7 +43,6 @@ function toSentences(text: string): string[] {
     .filter(Boolean);
 }
 
-/** A rule's sentences, as written and without its examples in brackets. */
 function toWordings(text: string): Set<string>[] {
   const normalized = normalizeText(text);
 

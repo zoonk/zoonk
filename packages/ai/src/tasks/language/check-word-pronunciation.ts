@@ -1,11 +1,10 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { isCloserToNative } from "./_utils/ipa-similarity";
 import systemPrompt from "./check-word-pronunciation.prompt.md";
 
@@ -71,34 +70,18 @@ export async function checkWordPronunciation({
 }: CheckWordPronunciationParams) {
   const userPrompt = buildUserPrompt({ englishIpa, ipa, language, word });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("check-word-pronunciation"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
+    abortSignal,
     analytics,
-    generate: () =>
-      generateText({
-        abortSignal,
-        instructions: systemPrompt,
-        messages: [
-          {
-            content: [
-              { text: userPrompt, type: "text" },
-              { data: audio, mediaType, type: "file" },
-            ],
-            role: "user",
-          },
-        ],
-        model,
-        output: Output.object({ schema }),
-        providerOptions,
-      }),
+    fallbackModels,
+    file: { data: audio, mediaType },
+    model,
+    schema,
+    serviceTier: taskServiceTier("check-word-pronunciation"),
     systemPrompt,
     task: "check-word-pronunciation",
+    useFallback,
+    userPrompt,
   });
 
   const heard = result.output.heard.replaceAll(/[/[\]]/gu, "").trim();

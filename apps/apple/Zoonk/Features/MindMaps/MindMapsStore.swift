@@ -69,78 +69,60 @@ final class MindMapsStore {
   }
 
   func list(goalId: String) -> Resource<GoalMindMaps> {
-    if let list = lists[goalId] {
-      return list
-    }
+    lists.kept(goalId) {
+      cache.resource(
+        audience: .signedIn, domains: [.goals, .savedMindMaps, .userProgress, .userSubscription],
+        isEmpty: \.isEmpty
+      ) { [api, weak self] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let list: Resource<GoalMindMaps> = cache.resource(
-      audience: .signedIn, domains: [.goals, .savedMindMaps, .userProgress, .userSubscription],
-      isEmpty: \.isEmpty
-    ) { [weak self] session in
-      guard let session else {
-        return nil
+        let started = self?.readStarted()
+        let read = try await api.list(token: session.bearerToken, goalId: goalId)
+        self?.readCameThrough(
+          started, keys: [goalId] + read.chapters.map { "\(goalId):\($0.chapterId)" })
+        self?.listed(read, goalId: goalId)
+        return read
       }
-
-      let started = self?.readStarted()
-      let read = try await api.list(token: session.bearerToken, goalId: goalId)
-      self?.readCameThrough(
-        started, keys: [goalId] + read.chapters.map { "\(goalId):\($0.chapterId)" })
-      self?.listed(read, goalId: goalId)
-      return read
     }
-
-    lists[goalId] = list
-    return list
   }
 
   func map(goalId: String, chapterId: String) -> Resource<ChapterMindMap> {
     let key = "\(goalId):\(chapterId)"
 
-    if let map = maps[key] {
-      return map
-    }
+    return maps.kept(key) {
+      cache.resource(
+        audience: .signedIn, domains: [.goals, .savedMindMaps, .userProgress, .userSubscription]
+      ) { [api, weak self] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let map: Resource<ChapterMindMap> = cache.resource(
-      audience: .signedIn, domains: [.goals, .savedMindMaps, .userProgress, .userSubscription]
-    ) { [weak self] session in
-      guard let session else {
-        return nil
+        let started = self?.readStarted()
+        let read = try await api.map(
+          token: session.bearerToken, goalId: goalId, chapterId: chapterId)
+        self?.readCameThrough(started, keys: [key])
+        return read
       }
-
-      let started = self?.readStarted()
-      let read = try await api.map(
-        token: session.bearerToken, goalId: goalId, chapterId: chapterId)
-      self?.readCameThrough(started, keys: [key])
-      return read
     }
-
-    maps[key] = map
-    return map
   }
 
   func lessonMaps(goalId: String, chapterId: String) -> Resource<ChapterLessonMaps> {
     let key = "\(goalId):\(chapterId)"
 
-    if let resource = lessons[key] {
-      return resource
-    }
+    return lessons.kept(key) {
+      cache.resource(
+        audience: .signedIn, domains: [.goals, .savedMindMaps, .userProgress, .userSubscription]
+      ) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let resource: Resource<ChapterLessonMaps> = cache.resource(
-      audience: .signedIn, domains: [.goals, .savedMindMaps, .userProgress, .userSubscription]
-    ) { session in
-      guard let session else {
-        return nil
+        return try await api.lessonMaps(
+          token: session.bearerToken, goalId: goalId, chapterId: chapterId)
       }
-
-      return try await api.lessonMaps(
-        token: session.bearerToken, goalId: goalId, chapterId: chapterId)
     }
-
-    lessons[key] = resource
-    return resource
   }
 
   /// Where this learner last was in the goal's tab, on this device.

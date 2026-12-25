@@ -3,7 +3,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockSession } from "../../_test-utils/mock-session";
 import {
@@ -98,10 +98,6 @@ describe(dismissGoalUploadRequest, () => {
 });
 
 describe(answerGoalUploadRequest, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("links the learner's uploads to the goal and clears the ask at once", async () => {
     const { goal, user } = await examGoalWaitingForNotice();
 
@@ -131,15 +127,7 @@ describe(answerGoalUploadRequest, () => {
 
   it("leaves the request open and records no answer for a settled unreadable source", async () => {
     const { goal, user } = await examGoalWaitingForNotice();
-
-    const photo = await sourceFixture({
-      kind: "upload",
-      ownerId: user.id,
-      readState: "read",
-      visibility: "private",
-    });
-
-    await learnerSourceFixture({ sourceId: photo.id, userId: user.id });
+    const photo = await uploadPhoto(user.id, "read");
     mockSession(user.id);
 
     await expect(

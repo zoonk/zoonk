@@ -5,11 +5,10 @@ import { getDailySignups } from "@/data/stats/get-daily-signups";
 import { getNewSignups } from "@/data/stats/get-new-signups";
 import { getPaidShare } from "@/data/stats/get-paid-share";
 import { formatPercent } from "@/lib/format";
-import { buildChartData } from "@zoonk/utils/chart";
 import { AdminAnalysisTable } from "../_components/admin-analysis-table";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { completeMetricTrend } from "../_utils/complete-metric-trend";
+import { buildMetricTrend } from "../_utils/metric-trend";
 import { type GrowthAnalysisView } from "../_utils/stats-analysis";
 import { type StatsPeriod } from "../_utils/stats-period";
 import { SubscribersTable } from "./subscribers-table";
@@ -43,7 +42,7 @@ export async function GrowthMetrics({
 }
 
 async function SignupAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, dailySignups] = await Promise.all([
     getNewSignups(current.start, current.end, statsPeriod.timeZone),
@@ -51,13 +50,7 @@ async function SignupAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
     getDailySignups(current.start, current.end, statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(dailySignups, chartPeriod, "en"),
-    emptyValue: 0,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: 0, points: dailySignups, statsPeriod });
 
   return (
     <AdminAnalysisTrend
@@ -71,7 +64,7 @@ async function SignupAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
 }
 
 async function ActivationRateAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
     getActivationRate(current.start, current.end, statsPeriod.timeZone),
@@ -79,13 +72,7 @@ async function ActivationRateAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
     getActivationRateTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(trend, chartPeriod, "en"),
-    emptyValue: null,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: null, points: trend, statsPeriod });
 
   return (
     <AdminAnalysisTrend
@@ -110,12 +97,10 @@ async function PaidShareAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) 
     getPaidShare(previous.end, previous.end, "month", statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(currentValue.trend, chartPeriod, "en"),
+  const dataPoints = buildMetricTrend({
     emptyValue: null,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
+    points: currentValue.trend,
+    statsPeriod,
   });
 
   return (

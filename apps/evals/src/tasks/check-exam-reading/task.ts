@@ -14,14 +14,6 @@ export type CheckReadingExpected = {
   missing: string[][];
 };
 
-function parseOutput(output: string): CheckReadingEvalOutput | null {
-  try {
-    return JSON.parse(output) as CheckReadingEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 function isExpectedSubject({ alternatives, name }: { alternatives: string[]; name: string }) {
   return alternatives.some((words) => normalizeString(name).includes(words));
 }
@@ -92,10 +84,10 @@ function compare({
 }
 
 const scoreReadingCheck: TaskScorer<CheckReadingExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as CheckReadingEvalOutput;
   const expected = testCase.expected;
 
-  if (!parsed || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

@@ -3,13 +3,19 @@ import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import {
+  holdProgress,
+  holdTransaction,
+  waitForBlocked,
+} from "../../../../auth/src/guests/_test-utils/blocked-sessions";
 import {
   createExistingAccount,
   signInAsGuest,
   signInWithPassword,
 } from "../../../../auth/src/guests/_test-utils/guest-auth";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { createLibraryChapter } from "../chapters/create-library-chapter";
 import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
 import { setGoalPrimaryCourse } from "./goal-primary-course";
@@ -22,12 +28,7 @@ const PRIVATE_COURSE = {
   visibility: "private" as const,
 };
 
-const PROVENANCE = {
-  generatedAt: new Date("2026-09-01T00:00:00Z"),
-  model: "test",
-  promptVersion: "test",
-  runId: "test",
-};
+const PROVENANCE = generatedProvenance({ generatedAt: new Date("2026-09-01T00:00:00Z") });
 
 async function createPrivateCourse(ownerId: string) {
   return findOrCreateGoalCourse({
@@ -45,48 +46,6 @@ async function createLinkOwners() {
   ]);
 
   return { account, guest };
-}
-
-async function holdCourseHome(homeId: string) {
-  const release = Promise.withResolvers<null>();
-  const ready = Promise.withResolvers<number>();
-
-  const held = db.transaction(
-    async (transaction) => {
-      await lockCourseHome({ homeId, transaction });
-
-      const {
-        rows: [session],
-      } = await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-      ready.resolve(session?.pid ?? 0);
-      await release.promise;
-    },
-    { timeoutMs: 12_000 },
-  );
-
-  const pid = await ready.promise;
-  return { held, pid, release: () => release.resolve(null) };
-}
-
-async function waitForBlocked({ count = 1, pid }: { count?: number; pid: number }) {
-  return vi.waitFor(
-    async () => {
-      const { rows: waiting } = await db.execute<{ pid: number }>(sql`
-        SELECT pid FROM pg_stat_activity
-        WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `);
-
-      const [first] = waiting;
-
-      if (!first || waiting.length < count) {
-        throw new Error(`Expected ${count} writer(s) blocked by database session ${pid}.`);
-      }
-
-      return first.pid;
-    },
-    { interval: 10, timeout: 4000 },
-  );
 }
 
 function goalData(userId: string) {
@@ -116,7 +75,9 @@ describe("guest linking during private curriculum persistence", () => {
       await db.insert(tables.goals).values(goalData(guest.guestId)).returning(),
     );
 
-    const { held, pid, release } = await holdCourseHome(account.userId);
+    const { blocker, held, release } = await holdTransaction((transaction) =>
+      lockCourseHome({ homeId: account.userId, transaction }),
+    );
 
     const linking = Promise.allSettled([
       signInWithPassword({ email: account.email, headers: guest.headers }),
@@ -124,7 +85,7 @@ describe("guest linking during private curriculum persistence", () => {
 
     const writing = (async () => {
       try {
-        await waitForBlocked({ pid });
+        await waitForBlocked({ blocker, count: 1 });
         const { course } = await createPrivateCourse(guest.guestId);
         await setGoalPrimaryCourse({ courseId: course.id, goalId: goal.id });
         return course;
@@ -157,48 +118,39 @@ describe("guest linking during private curriculum persistence", () => {
 
   it("includes a course committed by an in-flight writer before linking acquires the guest row", async () => {
     const { account, guest } = await createLinkOwners();
-    const release = Promise.withResolvers<null>();
-    const ready = Promise.withResolvers<number>();
 
-    const writing = db.transaction(
-      async (transaction) => {
-        await lockCourseHome({ homeId: guest.guestId, transaction });
+    const {
+      blocker,
+      held: writing,
+      release,
+    } = await holdTransaction(async (transaction) => {
+      await lockCourseHome({ homeId: guest.guestId, transaction });
 
-        const course = foundRow(
-          await transaction
-            .insert(tables.courses)
-            .values({ ...PRIVATE_COURSE, userId: guest.guestId })
-            .returning(),
-        );
+      const course = foundRow(
+        await transaction
+          .insert(tables.courses)
+          .values({ ...PRIVATE_COURSE, userId: guest.guestId })
+          .returning(),
+      );
 
-        const goal = foundRow(
-          await transaction
-            .insert(tables.goals)
-            .values({ ...goalData(guest.guestId), primaryCourseId: course.id })
-            .returning(),
-        );
+      const goal = foundRow(
+        await transaction
+          .insert(tables.goals)
+          .values({ ...goalData(guest.guestId), primaryCourseId: course.id })
+          .returning(),
+      );
 
-        const {
-          rows: [session],
-        } = await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-        ready.resolve(session?.pid ?? 0);
-        await release.promise;
-        return { course, goal };
-      },
-      { timeoutMs: 12_000 },
-    );
-
-    const pid = await ready.promise;
+      return { course, goal };
+    });
 
     const linking = Promise.allSettled([
       signInWithPassword({ email: account.email, headers: guest.headers }),
     ]);
 
     try {
-      await waitForBlocked({ pid });
+      await waitForBlocked({ blocker, count: 1 });
     } finally {
-      release.resolve(null);
+      release();
     }
 
     const [saved, linked] = await Promise.all([writing, linking]);
@@ -216,27 +168,9 @@ describe("guest linking during private curriculum persistence", () => {
 
   it("safely refuses a late private chapter while holding a guest with no courses through deletion", async () => {
     const { account, guest } = await createLinkOwners();
-    const release = Promise.withResolvers<null>();
-    const ready = Promise.withResolvers<number>();
     const identityKey = scopeIdentityKey({ key: randomUUID(), ownerId: guest.guestId });
 
-    const held = db.transaction(
-      async (transaction) => {
-        await transaction.execute(sql`
-          SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-        `);
-
-        const {
-          rows: [session],
-        } = await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-        ready.resolve(session?.pid ?? 0);
-        await release.promise;
-      },
-      { timeoutMs: 12_000 },
-    );
-
-    const pid = await ready.promise;
+    const { blocker, held, release } = await holdProgress(account.userId);
 
     const linking = Promise.allSettled([
       signInWithPassword({ email: account.email, headers: guest.headers }),
@@ -244,7 +178,7 @@ describe("guest linking during private curriculum persistence", () => {
 
     const writing = (async () => {
       try {
-        const linkPid = await waitForBlocked({ pid });
+        await waitForBlocked({ blocker, count: 1 });
 
         const result = Promise.allSettled([
           createLibraryChapter({
@@ -262,12 +196,12 @@ describe("guest linking during private curriculum persistence", () => {
           createPrivateCourse(guest.guestId),
         ]);
 
-        await waitForBlocked({ count: 2, pid: linkPid });
-        release.resolve(null);
+        await waitForBlocked({ blocker, count: 3 });
+        release();
         await held;
         return await result;
       } finally {
-        release.resolve(null);
+        release();
         await held;
       }
     })();
@@ -380,7 +314,7 @@ describe("guest linking during private curriculum persistence", () => {
     ]);
 
     try {
-      await waitForBlocked({ pid });
+      await waitForBlocked({ blocker: pid, count: 1 });
     } finally {
       write.resolve(null);
     }

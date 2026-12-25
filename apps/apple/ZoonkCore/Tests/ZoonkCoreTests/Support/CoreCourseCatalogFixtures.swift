@@ -2,24 +2,13 @@ import Foundation
 
 @testable import ZoonkCore
 
-extension CourseOrganization {
-  static let testFixture = CourseOrganization(
-    id: "00000000-0000-7000-8000-000000000001",
-    logoURL: URL(string: "https://cdn.zoonk.test/organization.png"),
-    name: "Zoonk",
-    slug: "zoonk")
-}
-
 extension CourseSummary {
   static let testFixture = CourseSummary(
     description: "Understand the night sky.",
     id: "00000000-0000-7000-8000-000000000002",
     imageURL: URL(string: "https://cdn.zoonk.test/course.png"),
-    language: "en",
     languageFlag: nil,
-    organization: .testFixture,
     promise: "Read the night sky on your own.",
-    slug: "astronomy",
     subject: .science,
     targetLanguage: nil,
     title: "Astronomy")
@@ -28,11 +17,8 @@ extension CourseSummary {
     description: "Learn how computers work.",
     id: "00000000-0000-7000-8000-000000000003",
     imageURL: nil,
-    language: "en",
     languageFlag: nil,
-    organization: .testFixture,
     promise: "Learn how computers work.",
-    slug: "computer-science",
     subject: .tech,
     targetLanguage: nil,
     title: "Computer Science")
@@ -49,7 +35,6 @@ extension Course {
         id: "00000000-0000-7000-8000-000000000009", language: "pt", title: "Astronomia"),
     ],
     examplePlan: CoursePlanExample(chapterAreas: nil),
-    generationStatus: .completed,
     id: CourseSummary.testFixture.id,
     imageURL: CourseSummary.testFixture.imageURL,
     landingPage: CourseLandingPage(
@@ -58,7 +43,7 @@ extension Course {
     language: "en",
     languageFlag: nil,
     levels: [.beginner],
-    organization: .testFixture,
+    organization: CourseOrganization(slug: "zoonk"),
     quickTestMinutes: 2,
     slug: "astronomy",
     targetLanguage: nil,
@@ -69,10 +54,7 @@ extension CourseChapter {
   static let testFixture = CourseChapter(
     courseID: Course.testFixture.id,
     description: "Meet our cosmic neighborhood.",
-    generationStatus: .completed,
     id: "00000000-0000-7000-8000-000000000004",
-    language: "en",
-    lessonCount: 2,
     lessons: [
       CourseOutlineLesson(id: "00000000-0000-7000-8000-000000000005", title: "The Sun")
     ],
@@ -85,10 +67,7 @@ extension CourseChapter {
   static let resourceTestFixture = CourseChapter(
     courseID: Course.testFixture.id,
     description: "Meet our cosmic neighborhood.",
-    generationStatus: .completed,
     id: "00000000-0000-7000-8000-000000000004",
-    language: "en",
-    lessonCount: nil,
     lessons: [],
     level: .beginner,
     objectives: ["Name the planets"],
@@ -105,26 +84,11 @@ extension CatalogChapterKey {
 
 extension CourseLesson {
   static let testFixture = CourseLesson(
-    chapterID: CourseChapter.testFixture.id,
-    courseID: Course.testFixture.id,
-    description: "A first look at our star.",
     estimatedMinutes: 6,
-    generationStatus: .completed,
     id: "00000000-0000-7000-8000-000000000005",
-    language: "en",
     position: 0,
     slug: "the-sun",
     title: "The Sun")
-}
-
-extension CourseLesson {
-  func with(id: String, status: CatalogGenerationStatus) -> CourseLesson {
-    CourseLesson(
-      chapterID: chapterID, courseID: courseID, description: description,
-      estimatedMinutes: estimatedMinutes, generationStatus: status, id: id, language: language,
-      position: position, slug: slug,
-      title: title)
-  }
 }
 
 extension CatalogSearchResults {
@@ -132,13 +96,9 @@ extension CatalogSearchResults {
     chapters: [
       CatalogChapterSearchResult(
         courseID: Course.testFixture.id,
-        courseSlug: Course.testFixture.slug,
         courseTitle: Course.testFixture.title,
         description: CourseChapter.testFixture.description,
         id: CourseChapter.testFixture.id,
-        language: "en",
-        organizationSlug: CourseOrganization.testFixture.slug,
-        slug: CourseChapter.testFixture.slug,
         title: CourseChapter.testFixture.title)
     ],
     courses: [
@@ -146,9 +106,6 @@ extension CatalogSearchResults {
         description: Course.testFixture.description,
         id: Course.testFixture.id,
         imageURL: Course.testFixture.imageURL,
-        language: Course.testFixture.language,
-        organizationSlug: CourseOrganization.testFixture.slug,
-        slug: Course.testFixture.slug,
         title: Course.testFixture.title)
     ])
 }

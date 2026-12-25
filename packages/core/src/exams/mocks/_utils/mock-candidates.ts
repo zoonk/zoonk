@@ -138,20 +138,16 @@ export function getFormatFilter(typed: readonly ItemFormat[]) {
 export async function loadMockCandidates({
   client = db,
   goal,
-  itemIds,
-  plan,
   skillIds,
-  structure = null,
+  structure,
   userId,
   reuse = false,
   now = new Date(),
 }: {
   client?: TransactionClient;
-  goal: Pick<Goal, "examBlueprintId"> & { id: string | null };
-  itemIds: readonly string[] | null;
-  plan?: Parameters<typeof loadSkillAreas>[1];
+  goal: Pick<Goal, "examBlueprintId" | "id">;
   skillIds: readonly string[];
-  structure?: ExamStructure | null;
+  structure: ExamStructure | null;
   userId: string;
   reuse?: boolean;
   now?: Date;
@@ -160,7 +156,7 @@ export async function loadMockCandidates({
   const mix = getMockFormatMix(structure);
   const choices = getExamChoiceFormats(structure);
 
-  const blocked = itemIds ? null : await unavailableMockUse(client, userId, reuse, now);
+  const blocked = await unavailableMockUse(client, userId, reuse, now);
 
   const [items, areas] = await readDatabaseFacts(
     client,
@@ -178,29 +174,23 @@ export async function loadMockCandidates({
         orderBy: { id: "asc" },
         where: {
           ...getFormatFilter(typed),
-          ...(itemIds
-            ? { id: { in: [...itemIds] } }
-            : {
-                NOT: {
-                  OR: [{ set: { kind: "audio" } }, ...(blocked ? [{ mockUses: blocked }] : [])],
-                },
-                examBlueprintId: sameAs(goal.examBlueprintId),
-                mockOnly: true,
-                organizationId: { isNull: true },
-                retiredAt: { isNull: true },
-                skillId: { in: [...skillIds] },
-              }),
+          NOT: { OR: [{ set: { kind: "audio" } }, { mockUses: blocked }] },
+          examBlueprintId: sameAs(goal.examBlueprintId),
+          mockOnly: true,
+          organizationId: { isNull: true },
+          retiredAt: { isNull: true },
+          skillId: { in: [...skillIds] },
         },
         with: {
           mockUses: { columns: { spentAt: true }, where: { userId } },
           set: { columns: {}, with: { items: { columns: { id: true } } } },
         },
       }),
-    () => (goal.id ? loadSkillAreas(goal.id, plan, client) : new Map<string, string>()),
+    () => loadSkillAreas(goal.id, undefined, client),
   );
 
   return items
-    .filter((item) => itemIds || typed.includes(item.format) || fitsExamChoice({ choices, item }))
+    .filter((item) => typed.includes(item.format) || fitsExamChoice({ choices, item }))
     .map((item) => ({
       answered: Boolean(item.mockUses[0]?.spentAt),
       area: areas.get(item.skillId) ?? null,

@@ -1,7 +1,12 @@
 import { courseOutlineWorkflow } from "@/workflows/courses/course-outline-workflow";
 import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NextRequest } from "next/server";
@@ -11,8 +16,6 @@ import { mockSession } from "../../../../../../../../../../../packages/core/src/
 import { POST as writeOutline } from "./route";
 
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
-
-/** Past the two weeks the plan writes ahead. */
 
 async function farTopic() {
   const [user, course, skill] = await Promise.all([
@@ -25,19 +28,7 @@ async function farTopic() {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: null,
-          courseIds: [course.id],
-          lessons: 12,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 12 }]) },
   });
 
   await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });

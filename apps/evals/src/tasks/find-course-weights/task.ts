@@ -12,14 +12,6 @@ export type FindCourseWeightsExpected =
   | { status: "found"; weights: number[] }
   | { status: "unknown" };
 
-function parseOutput(output: string): CourseWeightsFinding | null {
-  try {
-    return JSON.parse(output) as CourseWeightsFinding;
-  } catch {
-    return null;
-  }
-}
-
 function isSameWeighting({
   expected,
   found,
@@ -36,10 +28,10 @@ function isSameWeighting({
 }
 
 const scoreCourseWeights: TaskScorer<FindCourseWeightsExpected> = ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as CourseWeightsFinding;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

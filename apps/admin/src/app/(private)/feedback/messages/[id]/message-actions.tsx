@@ -1,18 +1,15 @@
 "use client";
 
 import { AdminBarMenu } from "@/components/admin-bar-buttons";
-import { useAdminActionState } from "@/lib/use-admin-action-state";
+import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
 import { type FeedbackStatus } from "@zoonk/db";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { CheckIcon, MailIcon, MailOpenIcon, ReplyIcon } from "lucide-react";
 import { startTransition } from "react";
-import {
-  type UpdateMessageStatusState,
-  updateMessageStatusAction,
-} from "./_actions/update-message-status";
+import { updateMessageStatusAction } from "./_actions/update-message-status";
 
-const INITIAL_STATE: UpdateMessageStatusState = { error: null, status: "idle", submissionId: 0 };
+const INITIAL_STATE: AdminActionState = { error: null, submissionId: 0 };
 
 const STATUS_ACTIONS: Record<FeedbackStatus, { icon: React.ReactNode; label: string }> = {
   new: { icon: <MailIcon aria-hidden="true" />, label: "Mark as new" },

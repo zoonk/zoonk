@@ -15,8 +15,6 @@ extension PracticeHooks {
           router.open(.challenge(planItemId: planItemId, sessionId: sessionId))
         case .mock(let blockId, let sessionId):
           router.open(.mock(blockId: blockId, sessionId: sessionId))
-        case .plan:
-          router.showRoot(of: .plan)
         case .subscription:
           router.present(.subscription)
         case .today:
@@ -67,8 +65,6 @@ extension TutorPlaces {
         router.open(.testOut(.start(.chapter(chapterId))))
       case .chooseFocus(let goalId):
         router.present(.chooseFocus(goalId: goalId))
-      case .call(let conversationId):
-        router.open(.conversation(conversationId: conversationId))
       case .practiceCall(let call):
         router.open(.call(.practice(chapterId: call.chapterId, goalId: call.goalId)))
       case .mockChooser:

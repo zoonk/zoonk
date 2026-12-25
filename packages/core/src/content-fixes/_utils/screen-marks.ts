@@ -46,7 +46,7 @@ export function isTaggedLesson(screens: readonly { marks: unknown }[]): boolean 
 }
 
 /** The saved quotes that still fit the text; one that no longer does is gone. */
-function fittingQuotes(marks: unknown, text: string): MarkedText {
+export function fittingQuotes(marks: unknown, text: string): MarkedText {
   const saved = readSavedStepMarks(marks);
 
   return {

@@ -267,3 +267,22 @@ export function sameLanguageLessonDraft(
     ...overrides,
   });
 }
+
+/** A draft no other lesson shares a word or a sentence with. */
+export function uniqueDraft(key: string = crypto.randomUUID()): LanguageLessonContent {
+  const draft = languageLessonDraft();
+  const suffix = (text: string) => `${text} ${key}`;
+
+  return {
+    ...draft,
+    sentences: draft.sentences.map((sentence) => ({
+      ...sentence,
+      sentence: suffix(sentence.sentence),
+    })),
+    words: draft.words.map((word) => ({
+      ...word,
+      distractors: word.distractors.map(suffix),
+      word: suffix(word.word),
+    })),
+  };
+}

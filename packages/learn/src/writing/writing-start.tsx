@@ -17,8 +17,7 @@ import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { useWritingTaskTitle } from "./writing-header";
 import { WritingRefused } from "./writing-refused";
-import { type WritingStartAnswer } from "./writing-screen";
-import { type TomorrowTask } from "./writing-types";
+import { type TomorrowTask, type WritingStartAnswer } from "./writing-types";
 
 export type WritingStartState =
   | { generationId: string }

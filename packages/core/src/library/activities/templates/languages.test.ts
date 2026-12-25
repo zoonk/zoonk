@@ -1,16 +1,11 @@
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
+import { issueCodes } from "../_test-utils/issue-codes";
 import { checkActivityAnswer } from "../activity-answers";
 import { activityContentSchema } from "../activity-templates";
-import { validateActivity } from "../validate-activity";
 import { patternEnding, sentenceKey } from "./_utils/language";
 
 const fixtures = activityContentFixtures;
-
-function issueCodes(content: unknown): string[] {
-  const result = validateActivity(content);
-  return result.ok ? [] : result.issues.map((item) => item.code);
-}
 
 describe("language helpers", () => {
   it("compares sentences by their words, whatever the case, spacing or punctuation", () => {

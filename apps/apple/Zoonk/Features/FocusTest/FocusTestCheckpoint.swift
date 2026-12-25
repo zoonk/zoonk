@@ -242,7 +242,6 @@ struct FocusTestCheckpoint: View {
     }
   }
 
-  /// Beside "Your plan's focus": what the plan's focus is now.
   private var planFocusMark: Text? {
     guard let focus else {
       return nil
@@ -287,7 +286,6 @@ struct FocusTestCheckpoint: View {
     }
   }
 
-  /// On a plan: the plan's focus and more questions, each opening what the learner can change.
   @ViewBuilder
   private var planRows: some View {
     Section {
@@ -376,7 +374,6 @@ struct FocusTestCheckpoint: View {
     }
   }
 
-  /// What a sheet's button leads to, once the sheet is down.
   private enum SheetExit {
     case changeFocus
     case moreQuestions

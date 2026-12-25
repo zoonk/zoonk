@@ -1,8 +1,9 @@
 import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { listCurrentUserGoalPaths } from "../goals/list-current-user-goals";
 import { updatePathGoal } from "../goals/update-path-goal";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -51,11 +52,6 @@ describe("audience changes", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("saves the learner's own choice as an applied change", async () => {
@@ -157,6 +153,23 @@ describe("audience changes", () => {
       );
     },
   );
+
+  it("changes only the learner's own goals", async () => {
+    const { goal } = await setup();
+    const input = { audience: "practitioner", timeZone: TIME_ZONE } as const;
+
+    await signInLearner();
+
+    await expect(changeOwnLevel({ goalId: goal.id, input })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    mockSession(null);
+
+    await expect(changeOwnLevel({ goalId: goal.id, input })).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
+  });
 
   it("choosing the audience the lessons are already written for only records the choice", async () => {
     const { goal, user } = await setup();

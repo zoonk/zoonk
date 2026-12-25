@@ -69,6 +69,17 @@ describe(parseDocument, () => {
     expect(parsed.text).toContain("| 10 | Wrapped row number |");
   });
 
+  it("reads a text with a very long run of spaces without holding the server", async () => {
+    const text = `Glycolysis${" ".repeat(100_000)}Krebs cycle`;
+
+    const parsed = await parseDocument({
+      bytes: new TextEncoder().encode(`\n ${PAGE_BREAK} ${text}\n`),
+      contentType: "text/plain",
+    });
+
+    expect(parsed.text).toBe(`${PAGE_BREAK} ${text}`);
+  });
+
   it("reads a Word file as text", async () => {
     const parsed = await parseDocument({
       bytes: await readFixture("notice.docx"),

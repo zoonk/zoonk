@@ -1,5 +1,5 @@
 import { accessErrorCodes } from "@/lib/access-error-codes";
-import { createErrorResponse, httpStatus } from "@/lib/api-errors";
+import { createErrorResponse, httpStatus, respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { authRateLimitError } from "@/lib/auth-rate-limit-error";
 import { getAuthError } from "@zoonk/auth/errors";
@@ -27,13 +27,7 @@ async function createGuest(request: NextRequest) {
   );
 
   if (error) {
-    const response = getGuestErrorResponse(error);
-
-    if (response) {
-      return response;
-    }
-
-    throw error;
+    return respondOrThrow(error, getGuestErrorResponse(error));
   }
 
   return NextResponse.json(data, { status: 201 });

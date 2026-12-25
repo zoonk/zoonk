@@ -19,11 +19,6 @@ internal sealed interface PlanAsker {
         val opening: UUID,
     ) : PlanAsker
 
-    /** A suggestion the learner applied: it shows its answer with Undo, or that it didn't save. */
-    data class Suggestion(
-        val item: SlotItem,
-    ) : PlanAsker
-
     /** An exam choice made from its suggestion, which shows the change it applied. */
     data class SuggestedChoice(
         val item: SlotItem.Choice,
@@ -43,9 +38,6 @@ internal class PlanOutcomes(
 ) {
     /** The Adjust plan editor's opening, whose pickers open inside it: it ends when the editor closes. */
     val editor = visit.opening()
-
-    /** The suggestion slot's item while its sheet or panel shows: it ends when that goes. */
-    val suggestion = visit.opening()
 
     /** The language's country picker inside the editor while it shows. */
     val varietyPicker = editor.opening()

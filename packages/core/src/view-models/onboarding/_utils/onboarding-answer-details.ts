@@ -1,12 +1,10 @@
 import { type Goal } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
-import { type ExamChoice } from "../../../exams/choices/exam-choices";
 import { hasCountryReading, isCountryGoal } from "../../../goals/_utils/goal-content-country";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
-import { getAnsweredQuestions, readExamTarget } from "../onboarding-steps";
+import { readExamTarget } from "../onboarding-steps";
 import { getReasonDetails } from "./reason-answer";
 
 /** Profile answers are saved on the learner before an answer reaches the goal. */
@@ -140,28 +138,4 @@ export function isInvalidGoalAnswer({
 
 export function getCountryAnswerData(input: GoalAnswerInput) {
   return input.question === "contentCountry" ? { contentCountry: input.country } : {};
-}
-
-/** Whether the goal already holds an answer to this country or option question, skipped included. */
-export function hasGoalAnswer({
-  current,
-  input,
-  picked,
-}: {
-  current: Goal;
-  input: GoalAnswerInput;
-  picked: readonly ExamChoice[];
-}): boolean {
-  if (input.question === "contentCountry") {
-    const details = isJsonObject(current.details) ? current.details : {};
-
-    return (
-      current.contentCountry !== null || getAnsweredQuestions(details).includes("contentCountry")
-    );
-  }
-
-  return (
-    input.question === "examChoice" &&
-    (input.choices ?? []).some(({ group }) => picked.some((pick) => pick.group === group))
-  );
 }

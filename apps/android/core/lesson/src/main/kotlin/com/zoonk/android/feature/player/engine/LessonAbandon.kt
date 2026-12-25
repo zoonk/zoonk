@@ -2,7 +2,6 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.data.AnalyticsEvent
 
-/** Main's `getAbandonEvent`: a started run left before its end; null otherwise. */
 fun LessonPlayerState.abandonEvent(): AnalyticsEvent.ActivityAbandoned? {
     if (run !is LessonRun.Started || phase == LessonPhase.Completed) return null
     return AnalyticsEvent.ActivityAbandoned(

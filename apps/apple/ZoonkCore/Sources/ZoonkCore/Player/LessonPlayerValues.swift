@@ -52,7 +52,6 @@ public struct LessonStepResult: Hashable, Sendable {
   public var score: Double?
   /// A typed answer right apart from a typo: the right spelling.
   public var spelling: String?
-  /// A spoken answer's words as heard.
   public var heard: SpokenHeard?
   public var savedMistake = false
   /// The id a device-graded answer is saved under, so a late server reply about an earlier
@@ -153,10 +152,6 @@ extension [LessonRunAnswer] {
 }
 
 public enum LessonRunRefusal: Hashable, Sendable, Error {
-  public enum Tier: Hashable, Sendable {
-    case guest, free, plus
-  }
-
   /// The day's cap, a guest's for good, or a monthly cap, where each use comes back 30 days after
   /// it was made, `availableAt` is when the next one does and `total` how many the 30 days give.
   public enum Period: Hashable, Sendable {
@@ -166,7 +161,7 @@ public enum LessonRunRefusal: Hashable, Sendable, Error {
 
   case failed
   /// The plan's lessons are used up: a guest signs up, a free learner upgrades, Plus comes back later.
-  case limitReached(tier: Tier, period: Period)
+  case limitReached(tier: LearnerTier, period: Period)
   case notFound
   /// Over at `until`: the server's wait, counted from when this device received it.
   case slowDown(until: Date)

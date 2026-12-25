@@ -457,16 +457,6 @@ msgctxt "companySources"
 msgid "Sources"
 msgstr "Sources"
 
-#. [being-read] Our AI is reading the document or jobs page.
-#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-#: src/components/dashboard/sources/document-facts.tsx
-#: src/components/dashboard/sources/document-rows.tsx
-#: src/components/setup/material-list.tsx
-msgctxt "beingRead"
-msgid "Reading"
-msgstr "Lecture en cours"
-
 #. Title over the products we found on a company's other website, which its page doesn't have yet. {website} is an address such as shop.acme.com.
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
 msgctxt "8SoxaB"
@@ -564,6 +554,13 @@ msgstr "Adresse de ta page"
 msgctxt "g8lxJo"
 msgid "You can use this address"
 msgstr "Tu peux utiliser cette adresse"
+
+#. [being-read] Our AI is reading the document or jobs page.
+#: src/components/being-read-spinner.tsx
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "beingRead"
+msgid "Reading"
+msgstr "Lecture en cours"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
@@ -682,19 +679,6 @@ msgstr "Propriétaire de la page"
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Utiliser un autre compte"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copié"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Copier"
 
 #. Where a DNS TXT record goes: its name.
 #: src/components/claim-proof.tsx
@@ -1056,6 +1040,18 @@ msgstr "Annuler"
 msgctxt "Hkv-rQ"
 msgid "Copy {what}"
 msgstr "Copier {what}"
+
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Copier"
+
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copié"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
@@ -2381,12 +2377,6 @@ msgctxt "JSphk4"
 msgid "It’s for applicants or our team"
 msgstr "C’est pour les candidats ou notre équipe"
 
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/sources/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "Utilise un fichier PDF, Word, PowerPoint, texte ou image de 20 Mo maximum."
-
 #. Puts a newer file in the place of this one.
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "Hvp-_6"
@@ -2665,6 +2655,11 @@ msgstr "Abonne-toi pour aussi enseigner à partir de tes propres fichiers et dos
 msgctxt "4w1Oif"
 msgid "That’s all the websites we can read today. Try again tomorrow."
 msgstr "On a lu tous les sites web possibles pour aujourd’hui. Réessaie demain."
+
+#: src/components/dashboard/sources/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "Utilise un fichier PDF, Word, PowerPoint, texte ou image de 20 Mo maximum."
 
 #. On a company's other website that offers nothing its page doesn't have already.
 #: src/components/dashboard/sources/website-products.tsx

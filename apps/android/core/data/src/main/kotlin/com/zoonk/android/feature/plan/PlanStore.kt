@@ -91,8 +91,6 @@ interface PlanApi {
         goalId: UUID,
     ): GoalProgress
 
-    /** Whether resuming the paused goal changes its plan. */
-
     suspend fun buildingRunId(
         session: AuthenticatedSession,
         goalId: UUID,

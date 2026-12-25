@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.country
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,7 +49,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.BusyContent
-import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -59,7 +58,6 @@ import com.zoonk.android.ui.components.MediaPending
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionLabel
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.theme.zoonk
 import kotlinx.coroutines.launch
@@ -118,12 +116,7 @@ fun CountrySheet(
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 if (failed) {
-                    Text(
-                        stringResource(R.string.onboarding_save_failed),
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    InlineFailure(stringResource(R.string.onboarding_save_failed))
                 }
                 OutlinedTextField(
                     state = queryField,

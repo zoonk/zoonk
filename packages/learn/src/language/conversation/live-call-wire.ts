@@ -48,7 +48,6 @@ const WIRES: Record<LiveCallProtocol, () => LiveCallWire> = {
   "gpt-live": createGptLiveWire,
 };
 
-/** Our server says which model answered the call. */
 export function createLiveCallWire(protocol: LiveCallProtocol): LiveCallWire {
   return WIRES[protocol]();
 }

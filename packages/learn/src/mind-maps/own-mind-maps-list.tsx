@@ -154,13 +154,11 @@ export function MindMapsTitle({ maker, newMap }: { maker: React.ReactNode; newMa
 export function OwnMindMapsScreen({
   back,
   href,
-  listed,
   maker,
   maps,
 }: {
   back: string;
   href: (id: string) => string;
-  listed: boolean;
   maker: React.ReactNode;
   maps: readonly OwnMindMapView[];
 }) {
@@ -168,14 +166,7 @@ export function OwnMindMapsScreen({
 
   return (
     <DetailLayout
-      bar={
-        <LearnPageBar
-          back={{ href: back }}
-          listed={listed ? "learner" : undefined}
-          root
-          title={t("Mind maps")}
-        />
-      }
+      bar={<LearnPageBar back={{ href: back }} root title={t("Mind maps")} />}
       data-slot="own-mind-maps"
     >
       <MindMapsTitle maker={maker} newMap={maps.length > 0} />

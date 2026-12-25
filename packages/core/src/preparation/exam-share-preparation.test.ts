@@ -1,11 +1,18 @@
 import { db, eq, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getPathGoalPreparation } from "./get-goal-preparation";
 
 describe(getPathGoalPreparation, () => {
@@ -13,10 +20,7 @@ describe(getPathGoalPreparation, () => {
     const [user, blueprint, math, ...languages] = await Promise.all([
       userFixture(),
       examBlueprintFixture({
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: ["Math", "Language"].map((name) => ({
             citation: { passage: "Exam subjects", sourceId: "notice" },
             name,
@@ -24,7 +28,7 @@ describe(getPathGoalPreparation, () => {
             topics: [],
             weight: 0.5,
           })),
-        },
+        }),
       }),
       skillFixture(),
       skillFixture(),
@@ -39,14 +43,13 @@ describe(getPathGoalPreparation, () => {
       userId: user.id,
     });
 
-    const graphSkills = [math, ...languages].map((entry, index) => ({
-      area: index === 0 ? "Math" : "Language",
-      lessons: 1,
-      name: entry.name,
-      round: 0,
-      skillId: entry.id,
-      weight: 1,
-    }));
+    const graphSkills = plannedSkills(
+      [math, ...languages].map((entry, index) => ({
+        ...entry,
+        area: index === 0 ? "Math" : "Language",
+        weight: 1,
+      })),
+    );
 
     const plan = await planFixture({ goalId: goal.id, graph: { skills: graphSkills } });
 
@@ -110,8 +113,7 @@ describe(getPathGoalPreparation, () => {
       status: "unauthorized",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getPathGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });

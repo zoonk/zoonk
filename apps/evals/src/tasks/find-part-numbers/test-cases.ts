@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { UNESP_2026_MANUAL } from "../extract-exam-blueprint/test-cases";
 import { type PartNumbersEvalInput } from "./generate";
 import { type PartNumbersExpected } from "./task";
 
@@ -52,11 +53,6 @@ const YKS_TABLES = [
   "| Yabancı Dil Testi (YDT) | Yabancı Dil Testi | 80 |",
 ].join("\n");
 
-const UNESP_MANUAL = {
-  title: "Vestibular Unesp 2026 – Manual do Candidato",
-  url: "https://vestibular.unesp.br/Home/manualdocandidato/vestibular-unesp-2026----manual-do-candidato.pdf",
-};
-
 const UNESP_FIRST = "Prova de Conhecimentos Gerais (1ª fase)";
 const UNESP_SECOND = "Prova de Conhecimentos Específicos e Redação (2ª fase)";
 
@@ -93,7 +89,6 @@ export const TEST_CASES: PartNumbersCase[] = [
       },
     },
     id: "tr-yks-2025-ayt-science",
-    language: "tr",
     userInput: {
       documents: [
         { text: YKS_TABLES, title: "2025 Yükseköğretim Kurumları Sınavı (YKS) Kılavuzu" },
@@ -112,9 +107,8 @@ export const TEST_CASES: PartNumbersCase[] = [
       "Linguagens e suas Tecnologias": { [UNESP_SECOND]: { maxPoints: null, questions: 12 } },
     },
     id: "pt-unesp-2026-second-phase",
-    language: "pt",
     userInput: {
-      documents: [UNESP_MANUAL],
+      documents: [UNESP_2026_MANUAL],
       exam: "Vestibular Unesp 2026",
       language: "pt",
       ownTests: ["Redação"],
@@ -167,7 +161,6 @@ export const TEST_CASES: PartNumbersCase[] = [
       },
     },
     id: "en-two-papers-written-marks",
-    language: "en",
     userInput: {
       documents: [
         { text: TWO_PAPERS_NOTICE, title: "National Science Certificate regulations 2027" },

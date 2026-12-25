@@ -32,15 +32,7 @@ export function CellValue({
   );
 }
 
-export function Trait({
-  className,
-  traits,
-  value,
-}: {
-  className?: string;
-  traits: GridTraits;
-  value: string;
-}) {
+export function Trait({ traits, value }: { traits: GridTraits; value: string }) {
   if (!traits) {
     return null;
   }
@@ -48,12 +40,7 @@ export function Trait({
   const isDominant = isDominantPhenotype(value);
 
   return (
-    <span
-      className={cn(
-        "text-muted-foreground flex max-w-full flex-wrap items-center justify-center gap-1 text-xs wrap-anywhere",
-        className,
-      )}
-    >
+    <span className="text-muted-foreground flex max-w-full flex-wrap items-center justify-center gap-1 text-xs wrap-anywhere">
       <span
         aria-hidden="true"
         className={cn(

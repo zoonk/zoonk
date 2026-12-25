@@ -1,11 +1,7 @@
 package com.zoonk.android.feature.player.language
 
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,47 +14,23 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.app.LocalSnackbarHostState
-import com.zoonk.android.data.ANA
-import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.DraftStore
-import com.zoonk.android.data.DraftsChange
-import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.previewSpeech
-import com.zoonk.android.feature.player.FakeLessonPlayerApi
-import com.zoonk.android.feature.player.LESSON_ID
-import com.zoonk.android.feature.player.LessonPlayer
-import com.zoonk.android.feature.player.LessonPlayerExits
-import com.zoonk.android.feature.player.LessonPlayerStore
-import com.zoonk.android.feature.player.LessonPlayerViewModel
+import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.LocalLessonSpeech
-import com.zoonk.android.feature.player.TodayChoices
-import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.model.LessonAnswer
-import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.playable
 import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.summaryStep
-import com.zoonk.android.feature.player.testTutor
-import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
@@ -79,60 +51,9 @@ class LanguageStepsFlowTest {
     val folder = TemporaryFolder()
 
     private val speech by lazy { AppContainer.preview(rule.activity).speech }
-    private val session = FakeSession(AuthenticatedSession(ANA, "token-a", "local-a"))
-    private lateinit var api: FakeLessonPlayerApi
+    private val harness = LessonPlayerHarness(rule) { folder.newFolder() }
 
-    private val exits =
-        object : LessonPlayerExits {
-            override fun close() = Unit
-
-            override fun open(route: AppRoute) = Unit
-
-            override fun replace(route: AppRoute) = Unit
-        }
-
-    private fun play(
-        steps: List<LessonStep>,
-        restoration: StateRestorationTester? = null,
-    ) {
-        val lesson = playable(steps).copy(language = "en", targetLanguage = "es")
-        api = FakeLessonPlayerApi(LessonLoad.Ready(lesson))
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        val cache = AppCache(session, scope)
-        val drafts = DraftStore(folder.newFolder(), scope, io = Dispatchers.Main.immediate)
-        runBlocking { drafts.follow { DraftsChange(ANA) } }
-        val viewModel =
-            LessonPlayerViewModel(
-                lessonId = LESSON_ID,
-                studySessionId = null,
-                firstAnswer = null,
-                tapped = true,
-                store = LessonPlayerStore(api, cache),
-                cache = cache,
-                sessions = session,
-                choices = TodayChoices(drafts),
-                drafts = drafts,
-                endsAsGuest = { false },
-                activeGoalId = { null },
-                saved = SavedStateHandle(),
-            )
-
-        val screen: @Composable () -> Unit = {
-            ZoonkTheme {
-                CompositionLocalProvider(
-                    LocalSnackbarHostState provides SnackbarHostState(),
-                    LocalLessonSpeech provides speech,
-                ) {
-                    val state by viewModel.state.collectAsState()
-                    val ending by viewModel.ending.collectAsState()
-                    LaunchedEffect(Unit) { viewModel.open(lesson) }
-                    LessonPlayer(lesson, state, ending, viewModel, exits, rememberAppNavigator(), testTutor)
-                }
-            }
-        }
-        if (restoration == null) rule.setContent(screen) else restoration.setContent(screen)
-        rule.waitUntil { viewModel.state.value?.run is LessonRun.Started }
-    }
+    private fun play(steps: List<LessonStep>) = harness.play(steps, targetLanguage = "es", speech = speech)
 
     private fun tap(text: String) =
         rule
@@ -156,7 +77,10 @@ class LanguageStepsFlowTest {
     /** What the player sent for [stepId], as the API reads it. */
     private fun sent(stepId: String): JsonElement {
         rule.waitForIdle()
-        val input = api.checks.last { it.first == stepId }.second
+        val input =
+            harness.api.checks
+                .last { it.first == stepId }
+                .second
         return Json.parseToJsonElement(ApiJson.encodeToString(input)).jsonObject.getValue("answer")
     }
 

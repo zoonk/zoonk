@@ -2,10 +2,10 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import {
   approve,
   proposeFix,
-  signInApprover,
   signInProposer,
 } from "../../content-fixes/_test-utils/content-fix-steps";
 import { type OwedFollowUp } from "../../follow-ups/follow-up-contract";
@@ -197,7 +197,7 @@ describe("focus Undo across lesson preparation", () => {
       reason: "Use the notice's name",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key: approver.key });
     mockSession(userId);
 

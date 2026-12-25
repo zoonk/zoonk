@@ -272,6 +272,17 @@ function alignTokens({
   return { expectedWords, heardTokens, heardValues, outcomes };
 }
 
+export function withWords(words: SpokenWordResult[], normalizedHeard: string): SpokenAnswerMatch {
+  const correct = words.filter((word) => word.status === "correct").length;
+
+  return {
+    isCorrect: words.length > 0 && correct === words.length,
+    normalizedHeard,
+    score: words.length === 0 ? 0 : correct / words.length,
+    words,
+  };
+}
+
 export function matchSpokenAnswer({
   expected,
   heard,
@@ -301,14 +312,7 @@ export function matchSpokenAnswer({
     });
   });
 
-  const correctCount = words.filter((word) => word.status === "correct").length;
-
-  return {
-    isCorrect: words.length > 0 && correctCount === words.length,
-    normalizedHeard: joinContractions(heardValues.join(separator)),
-    score: words.length === 0 ? 0 : correctCount / words.length,
-    words,
-  };
+  return withWords(words, joinContractions(heardValues.join(separator)));
 }
 
 /**

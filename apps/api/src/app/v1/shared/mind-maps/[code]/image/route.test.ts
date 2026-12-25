@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { get } from "@vercel/blob";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
+import { drawnMindMapFixture } from "@zoonk/testing/fixtures/mind-maps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as readSharedImage } from "./route";
@@ -33,27 +33,12 @@ describe("GET /v1/shared/mind-maps/{code}/image", () => {
     const owner = await userFixture();
     const folder = `https://store.private.blob.vercel-storage.com/images/${owner.id}`;
 
-    const map = foundRow(
-      await db
-        .insert(tables.mindMaps)
-        .values({
-          identityKey: randomUUID(),
-          imageCheckedAt: new Date(),
-          imageHeight: 1024,
-          imageUrl: `${folder}/mind-map.webp`,
-          imageWidth: 1024,
-          language: "en",
-          normalizedTitle: "my notes",
-          ownerId: owner.id,
-          scope: "",
-          shareCode: CODE,
-          status: "completed",
-          thumbnailUrl: `${folder}/mind-map-thumb.webp`,
-          title: "My notes",
-          visibility: "private",
-        })
-        .returning(),
-    );
+    const map = await drawnMindMapFixture({
+      imageUrl: `${folder}/mind-map.webp`,
+      ownerId: owner.id,
+      shareCode: CODE,
+      thumbnailUrl: `${folder}/mind-map-thumb.webp`,
+    });
 
     const views = ["size=full", "size=thumbnail", "download=true"];
     const shared = await Promise.all(views.map((query) => read(query)));

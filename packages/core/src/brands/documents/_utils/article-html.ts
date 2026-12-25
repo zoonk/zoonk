@@ -1,7 +1,7 @@
 import { type DefaultTreeAdapterMap, parse, serializeOuter } from "parse5";
+import { listElements, readAttribute } from "../../../library/products/page-tags";
 
 type Element = DefaultTreeAdapterMap["element"];
-type Parent = DefaultTreeAdapterMap["parentNode"];
 
 /** A site repeats these on every page, so a new menu entry would read as a change to all of them. */
 const AROUND = new Set([
@@ -18,31 +18,8 @@ const AROUND = new Set([
   "template",
 ]);
 
-function readAttribute(element: Element, name: string): string | undefined {
-  return element.attrs.find((attribute) => attribute.name === name)?.value;
-}
-
 function isElement(node: DefaultTreeAdapterMap["childNode"]): node is Element {
   return "tagName" in node;
-}
-
-function listElements(root: Parent): Element[] {
-  const elements: Element[] = [];
-  const pending: Parent[] = [root];
-
-  for (let node = pending.pop(); node; node = pending.pop()) {
-    for (const child of node.childNodes.toReversed()) {
-      if (isElement(child)) {
-        pending.push(child);
-      }
-    }
-
-    if ("tagName" in node) {
-      elements.push(node);
-    }
-  }
-
-  return elements;
 }
 
 function isAround({ child, isBody }: { child: Element; isBody: boolean }): boolean {

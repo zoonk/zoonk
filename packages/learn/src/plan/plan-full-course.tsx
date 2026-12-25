@@ -26,7 +26,7 @@ export function KeepStudyingRow() {
       leading={<FootprintsIcon />}
       onCheckedChange={(on) => {
         if (!isPending) {
-          void change([{ fullCourse: on, kind: "setFullCourse" }], choice.pick(on));
+          change([{ fullCourse: on, kind: "setFullCourse" }], choice.pick(on));
         }
       }}
     />

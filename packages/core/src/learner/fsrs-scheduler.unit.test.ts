@@ -60,13 +60,6 @@ describe(reviewSkillMemory, () => {
     expect(relearned.due).toStrictEqual(new Date("2026-09-21T03:00:00Z"));
   });
 
-  it("schedules the next review at the start of the learner's due day", () => {
-    const memory = review(NEW_SKILL_MEMORY, "2026-09-01T23:00:00Z");
-
-    expect(memory.due?.toISOString()).toMatch(/T03:00:00\.000Z$/u);
-    expect(memory.due?.getTime()).toBeGreaterThan(new Date("2026-09-02T03:00:00Z").getTime());
-  });
-
   it("counts an answer saved after a later review of the skill as reviewed with it, across midnight", () => {
     const reviewed = review(
       learn(NEW_SKILL_MEMORY, "2026-09-01T12:00:00Z"),

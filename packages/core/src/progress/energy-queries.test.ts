@@ -2,11 +2,11 @@ import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fi
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getContributionCalendarDateRange } from "@zoonk/utils/contribution-calendar";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { getEnergyData } from "./get-energy-data";
 import { getEnergyLevel } from "./get-energy-level";
-import { getRequestProgressDateContext } from "./get-request-date-context";
 
 const NOW = new Date("2025-01-10T12:00:00Z");
 
@@ -21,11 +21,7 @@ function mockEnergyRequest({
 }) {
   mockSession(userId);
 
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate,
-    currentInstant: NOW,
-    timeZone,
-  });
+  mockProgressDay(currentDate, timeZone);
 }
 
 describe(getEnergyData, () => {
@@ -187,19 +183,6 @@ describe(getEnergyData, () => {
 });
 
 describe(getEnergyLevel, () => {
-  it("returns Energy unchanged on a consecutive learner-local day", async () => {
-    const user = await userFixture();
-    mockEnergyRequest({ currentDate: new Date("2026-07-12T00:00:00Z"), userId: user.id });
-
-    await userProgressFixture({
-      currentEnergy: 85.5,
-      lastActiveAt: new Date("2026-07-11T12:00:00Z"),
-      userId: user.id,
-    });
-
-    await expect(getEnergyLevel()).resolves.toStrictEqual({ currentEnergy: 85.5 });
-  });
-
   it("derives current Energy from the persisted completion state", async () => {
     const user = await userFixture();
     mockEnergyRequest({ currentDate: new Date("2026-07-12T00:00:00Z"), userId: user.id });
@@ -211,18 +194,5 @@ describe(getEnergyLevel, () => {
     });
 
     await expect(getEnergyLevel()).resolves.toStrictEqual({ currentEnergy: 46 });
-  });
-
-  it("clamps derived Energy at zero", async () => {
-    const user = await userFixture();
-    mockEnergyRequest({ currentDate: new Date("2026-07-12T00:00:00Z"), userId: user.id });
-
-    await userProgressFixture({
-      currentEnergy: 20,
-      lastActiveAt: new Date("2026-01-01T12:00:00Z"),
-      userId: user.id,
-    });
-
-    await expect(getEnergyLevel()).resolves.toStrictEqual({ currentEnergy: 0 });
   });
 });

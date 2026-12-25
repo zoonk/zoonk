@@ -16,9 +16,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,6 +61,8 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
@@ -94,8 +93,7 @@ private val TutorTurn.hasToolOffer: Boolean
     get() = toolOffer != null && toolOffer !is TutorToolOffer.TutorToolOfferUnknownValue
 
 class TutorRoutes(
-    val createAccount: () -> Unit,
-    val signIn: () -> Unit,
+    val login: () -> Unit,
     val subscribe: () -> Unit,
     val open: (AppRoute) -> Unit,
 )
@@ -168,7 +166,7 @@ internal fun TutorThreadView(
                 item(
                     key = "failed",
                     contentType = "failed",
-                ) { LoadFailure(read, vm, routes, Modifier.fillMaxWidth()) }
+                ) { LoadFailure(read, vm, Modifier.fillMaxWidth()) }
             }
 
             loaded == null -> {
@@ -223,7 +221,7 @@ internal fun TutorThreadView(
                 LimitNotice(
                     limit = limit,
                     subject = LimitSubject.Messages,
-                    onCreateAccount = routes.createAccount,
+                    onCreateAccount = routes.login,
                     onSubscribe = routes.subscribe,
                     modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                 )
@@ -231,16 +229,13 @@ internal fun TutorThreadView(
         } else if (failure != null) {
             item(key = "failure", contentType = "failure") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text =
-                            if (failure == TutorFailure.Failed && state.unresolvedQuestion != null) {
-                                stringResource(R.string.tutor_error_last_question)
-                            } else {
-                                failureMessage(failure)
-                            },
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
+                    InlineFailure(
+                        if (failure == TutorFailure.Failed && state.unresolvedQuestion != null) {
+                            stringResource(R.string.tutor_error_last_question)
+                        } else {
+                            failureMessage(failure)
+                        },
+                        politeness = LiveRegionMode.Assertive,
                     )
                     if (failure.blocksComposer) FailureAction(failure, routes, onRetry = vm::send, modifier = Modifier.fillMaxWidth())
                 }
@@ -273,7 +268,6 @@ private fun threadArrangement(
 private fun LoadFailure(
     thread: LoadState.Failed,
     vm: TutorViewModel,
-    routes: TutorRoutes,
     modifier: Modifier = Modifier,
 ) {
     val coroutines = rememberCoroutineScope()
@@ -283,8 +277,6 @@ private fun LoadFailure(
         Text(failureMessage(failure), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         if (failure == TutorFailure.Failed) {
             LoadFailureRetry(onRetry = { coroutines.launch { vm.thread.refresh() } }, inBar = false)
-        } else {
-            FailureAction(failure, routes, onRetry = { coroutines.launch { vm.thread.refresh() } })
         }
     }
 }
@@ -318,7 +310,6 @@ private fun DayLabel(
     )
 }
 
-/** The buddy's hello, which opens its page: its words across the page, as its answers there. */
 @Composable
 fun TutorGreeting(
     text: String,
@@ -419,7 +410,6 @@ private fun TurnView(
     }
 }
 
-/** The learner's question, then the buddy's [answer]: beside its face in a panel, across the page on the buddy's page. */
 @Composable
 private fun TurnLayout(
     question: String,
@@ -630,13 +620,11 @@ private fun CheckAgain(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick = onClick, enabled = enabled) {
-        Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-        Text(stringResource(R.string.tutor_check_again), Modifier.padding(start = ButtonDefaults.IconSpacing))
+    OutlinedButton(onClick = onClick, enabled = enabled, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }) {
+        Text(stringResource(R.string.tutor_check_again))
     }
 }
 
-/** Main's error action: log in again, subscribe, or try again; a limit or a gone lesson has none. */
 @Composable
 internal fun FailureAction(
     failure: TutorFailure?,
@@ -647,7 +635,7 @@ internal fun FailureAction(
 ) {
     when {
         failure == TutorFailure.SignedOut -> {
-            OutlinedButton(onClick = routes.signIn, modifier = modifier) { Text(stringResource(R.string.tutor_sign_in)) }
+            OutlinedButton(onClick = routes.login, modifier = modifier) { Text(stringResource(R.string.tutor_sign_in)) }
         }
 
         failure == TutorFailure.PlusRequired -> {
@@ -657,9 +645,13 @@ internal fun FailureAction(
         failure?.refusal != null || failure == TutorFailure.Gone -> {}
 
         else -> {
-            OutlinedButton(onClick = onRetry, modifier = modifier, enabled = enabled) {
-                Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-                Text(stringResource(R.string.tutor_try_again), Modifier.padding(start = ButtonDefaults.IconSpacing))
+            OutlinedButton(
+                onClick = onRetry,
+                modifier = modifier,
+                enabled = enabled,
+                leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
+            ) {
+                Text(stringResource(R.string.tutor_try_again))
             }
         }
     }
@@ -674,7 +666,6 @@ internal fun EmptyThread(identity: TutorIdentity) {
     )
 }
 
-/** Who can't ask yet: a guest creates an account, a learner whose session ended signs in again. */
 @Composable
 internal fun AccountPrompt(
     access: TutorAccess,
@@ -693,7 +684,7 @@ internal fun AccountPrompt(
             stringResource(if (signedOut) R.string.tutor_error_session else R.string.tutor_guest_title),
             style = MaterialTheme.typography.titleMedium,
         )
-        Button(onClick = if (signedOut) routes.signIn else routes.createAccount) {
+        Button(onClick = routes.login) {
             Text(stringResource(if (signedOut) R.string.tutor_sign_in else R.string.limit_create_account))
         }
     }
@@ -713,7 +704,6 @@ private val AVATAR_SIZE = 32.dp
 
 private val LOADING_HEIGHT = 96.dp
 
-/** A card's one-tap write (a setting it saves, or the new goal it starts reading): what its write shows, and its tap; other cards write nothing. */
 private fun offerWrite(
     vm: TutorViewModel,
     turnId: String,

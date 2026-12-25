@@ -177,7 +177,7 @@ export function ProveWebsite({ documentId, domain, isHosted }: Website) {
           value={proof.name}
         />
       )}
-      {!byEmail && !isHosted && <WebMethods hideLabel method={method} onChange={proof.change} />}
+      {!byEmail && !isHosted && <WebMethods method={method} onChange={proof.change} />}
       <div className="flex flex-col gap-3">
         <EnterButton busy={busy} className="w-full" enter="host" size="lg" type="submit">
           {byEmail ? t("Send me a code") : t("Continue")}

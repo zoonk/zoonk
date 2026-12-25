@@ -4,6 +4,8 @@ import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.eventStream
+import com.zoonk.android.data.jsonResponse
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.player.model.LessonDrawing
@@ -16,9 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
-import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -47,7 +47,7 @@ class TutorApiTest {
     @Test
     fun aConversationBeforeItsFirstQuestionIsNothingYet() =
         runTest {
-            server.enqueue(json("null"))
+            server.enqueue(jsonResponse("null"))
 
             assertNull(api.thread(TutorThreadKey.Plan(GOAL, CONVERSATION), cursor = null, ana))
             val read = server.takeRequest()
@@ -59,7 +59,7 @@ class TutorApiTest {
     @Test
     fun asksInTheConversationTheAppNamed() =
         runTest {
-            server.enqueue(json(question(status = "pending", context = """{"kind":"plan"}""", created = true)))
+            server.enqueue(jsonResponse(question(status = "pending", context = """{"kind":"plan"}""", created = true)))
 
             api.ask(TutorScope.Plan(GOAL, CONVERSATION), "Why?", suggestion = null, REQUEST, ana)
 
@@ -71,7 +71,7 @@ class TutorApiTest {
     @Test
     fun asksWithTheScopesContextAndTheSameRequestEveryTime() =
         runTest {
-            server.enqueue(json(question(status = "pending", context = """{"kind":"item","answered":true}""", created = true)))
+            server.enqueue(jsonResponse(question(status = "pending", context = """{"kind":"item","answered":true}""", created = true)))
 
             val asked = api.ask(TutorScope.Item(ITEM, BLOCK, answered = true), "Why?", suggestion = null, REQUEST, ana)
 
@@ -99,14 +99,14 @@ class TutorApiTest {
                     kind = TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(fix = true, word = "café")),
                 )
             server.enqueue(
-                json(
+                jsonResponse(
                     """{"questions":[${question(
                         status = "completed",
                         context = """{"kind":"call"}""",
                     )}],"hasMore":false,"id":"$CONVERSATION","lessonId":null,"nextCursor":null}""",
                 ),
             )
-            server.enqueue(json(question(status = "pending", context = """{"kind":"call"}""", created = true)))
+            server.enqueue(jsonResponse(question(status = "pending", context = """{"kind":"call"}""", created = true)))
 
             val thread = api.thread(reviewed.thread, cursor = null, ana)
             val asked = api.ask(scope, "Why?", suggestion = null, REQUEST, ana).turn
@@ -132,7 +132,7 @@ class TutorApiTest {
             val change = """{"canApply":true,"id":"$FACT","status":"proposed","form":"table"}"""
             val table = """{"template":"table","fields":{"headings":["Planet","Moons"],"rows":[["Earth","1"]]}}"""
             server.enqueue(
-                events(
+                eventStream(
                     chunk("""{"type":"start"}"""),
                     chunk("""{"type":"text-delta","id":"answer","delta":"An orbit "}"""),
                     chunk("""{"type":"text-delta","id":"answer","delta":"is a path."}"""),
@@ -181,13 +181,10 @@ class TutorApiTest {
     fun aRefusedAnswerSaysWhichLimitRanOut() =
         runTest {
             server.enqueue(
-                MockResponse
-                    .Builder()
-                    .code(403)
-                    .addHeader("Content-Type", "application/json")
-                    .body(
-                        """{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":{"period":"day","tier":"free"}}}}""",
-                    ).build(),
+                jsonResponse(
+                    """{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":{"period":"day","tier":"free"}}}}""",
+                    code = 403,
+                ),
             )
 
             try {
@@ -201,9 +198,13 @@ class TutorApiTest {
     @Test
     fun aStreamCutBeforeItsAnswerIsSavedFailsAndOneCutAfterIsAnswered() =
         runTest {
-            server.enqueue(events(chunk("""{"type":"text-delta","id":"answer","delta":"An orbit"}"""), drop = true))
+            server.enqueue(eventStream(chunk("""{"type":"text-delta","id":"answer","delta":"An orbit"}"""), drop = true))
             server.enqueue(
-                events(chunk("""{"type":"text-delta","id":"answer","delta":"An orbit"}"""), chunk("""{"type":"finish"}"""), drop = true),
+                eventStream(
+                    chunk("""{"type":"text-delta","id":"answer","delta":"An orbit"}"""),
+                    chunk("""{"type":"finish"}"""),
+                    drop = true,
+                ),
             )
 
             try {
@@ -215,28 +216,7 @@ class TutorApiTest {
             assertEquals(TutorAnswerEvent.Finish, api.answer(QUESTION, ana).toList().last())
         }
 
-    private fun json(body: String) =
-        MockResponse
-            .Builder()
-            .addHeader("Content-Type", "application/json")
-            .body(body)
-            .build()
-
     private fun chunk(json: String) = "data: $json\n\n"
-
-    private fun events(
-        vararg events: String,
-        drop: Boolean = false,
-    ): MockResponse {
-        val body = events.joinToString("")
-        val builder =
-            MockResponse
-                .Builder()
-                .addHeader("Content-Type", "text/event-stream")
-                .body(body)
-        if (drop) builder.setHeader("Content-Length", body.length + 100).onResponseEnd(SocketEffect.CloseSocket())
-        return builder.build()
-    }
 
     private fun question(
         status: String,

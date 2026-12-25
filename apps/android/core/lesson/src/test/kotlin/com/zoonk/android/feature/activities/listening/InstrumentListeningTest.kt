@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.activities.music.MusicAudio
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -76,11 +77,11 @@ class InstrumentListeningTest {
         ShadowLooper.idleMainLooper()
 
         assertEquals(listOf(true), answers.map { it.check.isRight })
-        assertEquals(InstrumentListening.Status.Listening, listening.status)
+        assertTrue(listening.isListening)
 
         music.onInterruption?.invoke()
 
-        assertEquals(InstrumentListening.Status.Closed, listening.status)
+        assertFalse(listening.isListening)
         assertEquals(1, ended)
     }
 
@@ -89,7 +90,7 @@ class InstrumentListeningTest {
         listening.setTarget(ListenTarget.Chord(listOf(2, 7, 11)))
         ShadowLooper.idleMainLooper()
 
-        assertEquals(InstrumentListening.Status.Listening, listening.status)
+        assertTrue(listening.isListening)
         assertEquals(emptyList<ListenerEvent>(), answers)
     }
 

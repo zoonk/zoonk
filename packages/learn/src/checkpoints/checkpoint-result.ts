@@ -28,10 +28,10 @@ export function getDuelResultBeats({
   facts,
 }: {
   blockId: string;
-  completion: Parameters<typeof getBlockStoryBeats>[0]["result"] | null;
+  completion: Parameters<typeof getBlockStoryBeats>[0] | null;
   facts: Omit<DuelShowdownFacts, "rematch">;
 }): StoryBeat[] {
-  const told = completion ? getBlockStoryBeats({ result: completion, taskKind: "checkpoint" }) : [];
+  const told = completion ? getBlockStoryBeats(completion) : [];
   const opening = completion?.story?.beats[0];
 
   if (opening?.kind === "done" || opening?.kind === "duelOutcome") {

@@ -52,14 +52,12 @@ function reveal(panel: HTMLElement, keepWhole?: string) {
     : [...content.querySelectorAll(PROTECTED_PARTS)].filter((part) => !panel.contains(part));
 
   const { delta, extraRoom } = getReveal({
-    chip: null,
     feedback: keepWhole ? { bottom: end, top: end } : box,
     parts: parts
       .map((part) => part.getBoundingClientRect())
       .filter((part) => part.height > 0)
       .map(({ top, bottom }) => ({ bottom, top: keepWhole ? top - HEADER_FADE : top })),
     room: scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop,
-    title: null,
     visible: visibleArea(scroller),
   });
 

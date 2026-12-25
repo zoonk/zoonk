@@ -73,16 +73,15 @@ private struct ProcessOrderCanvas: View {
   /// The learner's order; after the check, the right one, each step saying where the learner had it.
   private var steps: some View {
     let byId = Dictionary(fields.steps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    let isChecked = if case .checked = context.phase { true } else { false }
     let results = Dictionary(
       ProcessOrder.results(expected: fields.steps.map(\.id), order: context.answer?.ids ?? []).map {
         ($0.id, OrderStepCheck(position: $0.position, had: $0.learnerPosition))
       }, uniquingKeysWith: { first, _ in first })
 
     return OrderSteps(
-      order: isChecked ? fields.steps.map(\.id) : order, selectedId: $selectedId,
+      order: context.phase.isChecked ? fields.steps.map(\.id) : order, selectedId: $selectedId,
       text: { byId[$0]?.text }, icon: { byId[$0]?.icon?.name },
-      checked: isChecked ? { results[$0] } : nil,
+      checked: context.phase.isChecked ? { results[$0] } : nil,
       onReorder: { moved in
         order = moved
         context.setAnswer(.order(moved))

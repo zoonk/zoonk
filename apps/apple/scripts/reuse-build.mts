@@ -17,25 +17,14 @@ export function contentTime(blobHash: string): number {
   return EPOCH_SECONDS + Number.parseInt(blobHash.slice(0, HASH_DIGITS), 16);
 }
 
-export function parseStagedFiles(output: string): { file: string; hash: string }[] {
-  return output
-    .split("\0")
-    .filter(Boolean)
-    .map((entry) => {
-      const tab = entry.indexOf("\t");
-      const [, hash = ""] = entry.slice(0, tab).split(" ");
-      return { file: entry.slice(tab + 1), hash };
-    });
-}
-
-function parseTrackedFolders(output: string): { folder: string; hash: string }[] {
+export function parseTree(output: string): { hash: string; name: string }[] {
   return output
     .split("\0")
     .filter(Boolean)
     .map((entry) => {
       const tab = entry.indexOf("\t");
       const hash = entry.slice(0, tab).split(" ").at(-1) ?? "";
-      return { folder: entry.slice(tab + 1), hash };
+      return { hash, name: entry.slice(tab + 1) };
     });
 }
 
@@ -51,19 +40,13 @@ function git(...args: string[]): string {
  * because Xcode reads an asset catalog's color and image sets as folders.
  */
 function reuseBuild() {
-  for (const { file, hash } of parseStagedFiles(git("ls-files", "--stage", "-z", "--", "."))) {
-    const time = contentTime(hash);
-    lutimesSync(path.join(appleDirectory, file), time, time);
-  }
-
   // Without `--full-tree`, git lists a tree as if it were the repository's root and finds nothing
   // under this folder's path.
   const tree = git("write-tree", `--prefix=${git("rev-parse", "--show-prefix").trim()}`).trim();
-  const folders = git("ls-tree", "-r", "-d", "-z", "--full-tree", tree);
 
-  for (const { folder, hash } of parseTrackedFolders(folders)) {
+  for (const { hash, name } of parseTree(git("ls-tree", "-r", "-t", "-z", "--full-tree", tree))) {
     const time = contentTime(hash);
-    lutimesSync(path.join(appleDirectory, folder), time, time);
+    lutimesSync(path.join(appleDirectory, name), time, time);
   }
 
   for (const domain of ["com.apple.dt.XCBuild", "org.swift.swift-build"]) {

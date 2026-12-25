@@ -1,8 +1,7 @@
 "use client";
 
 import { type goalMissionSchema } from "@zoonk/core/sessions/mission-contract";
-import { safeAsync } from "@zoonk/utils/error";
-import { useState, useTransition } from "react";
+import { useStopStart } from "../_components/use-stop-start";
 import { type OnboardingMissionLinks } from "./onboarding-mission-links";
 
 export type GoalMission = ReturnType<typeof goalMissionSchema.parse>;
@@ -46,8 +45,11 @@ export function useMissionOpen({
   links: MissionLinks;
   opens: MissionOpens | undefined;
 }): MissionOpen | null {
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const stop = useStopStart(
+    async () =>
+      opens?.kind === "stop" && links.openStop({ goalId: opens.goalId, stopKey: opens.stopKey }),
+  );
+
   const { askBuddy, hrefs } = links;
   const page = (href: string) => ({ href, onOpen: links.openPage });
 
@@ -56,23 +58,8 @@ export function useMissionOpen({
   }
 
   switch (opens.kind) {
-    case "stop": {
-      const { goalId, stopKey } = opens;
-
-      return {
-        failed,
-        open: () => {
-          setFailed(false);
-
-          startTransition(async () => {
-            const { data: opened } = await safeAsync(() => links.openStop({ goalId, stopKey }));
-
-            setFailed(!opened);
-          });
-        },
-        pending,
-      };
-    }
+    case "stop":
+      return stop;
     case "buddy":
       return askBuddy ? { failed: false, open: askBuddy, pending: false } : page(hrefs.buddy);
     case "areaPractice":

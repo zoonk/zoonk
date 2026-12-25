@@ -141,11 +141,12 @@ export function readChapterTitles(chapterIds: readonly string[], from: LibrarySo
       });
 }
 
-export function readSkillEdges(skillIds: readonly string[], from: LibrarySource) {
+function readSkillEdges(skillIds: readonly string[], from: LibrarySource) {
   return from === "shared"
     ? getSkillPrerequisiteRows(toIdKey(skillIds))
     : from.query.skillPrerequisites.findMany({
         columns: { prerequisiteId: true, skillId: true },
+        orderBy: { prerequisiteId: "asc" },
         where: { prerequisiteId: { in: [...skillIds] }, skillId: { in: [...skillIds] } },
       });
 }

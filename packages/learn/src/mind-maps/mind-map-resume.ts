@@ -1,9 +1,8 @@
 "use client";
 
-import { isUuid } from "@zoonk/utils/uuid";
 import { useSyncExternalStore } from "react";
 import { deviceStorage } from "../_utils/device-storage";
-import { type MindMapPlace, type MindMapTab } from "./_utils/mind-map-urls";
+import { type MindMapPlace, type MindMapTab, readMindMapPlace } from "./_utils/mind-map-urls";
 
 type ResumeKey = { goalId: string; view: MindMapTab };
 
@@ -23,12 +22,7 @@ function subscribe(onChange: () => void) {
 
 function parsePlace(stored: string | null): MindMapPlace | null {
   const [chapterId, lessonId] = stored?.split(SEPARATOR) ?? [];
-
-  if (!chapterId || !isUuid(chapterId)) {
-    return null;
-  }
-
-  return { chapterId, lessonId: lessonId && isUuid(lessonId) ? lessonId : null };
+  return readMindMapPlace({ at: chapterId, lesson: lessonId });
 }
 
 /** Null clears it, as finishing a deck does, so the next study starts from its first map. */

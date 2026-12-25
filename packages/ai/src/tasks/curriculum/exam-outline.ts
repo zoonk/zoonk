@@ -1,5 +1,5 @@
 import { namesMatchAcrossSpellings } from "@zoonk/utils/name-words";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeString, toLettersAndDigits } from "@zoonk/utils/string";
 
 type ExamSubject = {
   /** For one of several subjects candidates pick from: no other skill builds on an option's. */
@@ -155,23 +155,17 @@ function findTopic({ outline, value }: { outline: ExamOutline; value: string }):
   }, null);
 }
 
-function toComparable(text: string): string {
-  return normalizeString(text)
-    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}
-
 /**
  * A written task's line describes the task, its lines and points, so an area copied from it goes to
  * the subject that is that written test. A task an ordinary subject lists keeps an area of its own,
  * named by the model, since the plan schedules a written test by its area.
  */
 function findWrittenTestByTask({ name, outline }: { name: string; outline: ExamOutline }): number {
-  const wanted = toComparable(name);
+  const wanted = toLettersAndDigits(name);
 
   const listing = outline.subjects.flatMap((subject, index) =>
     isWrittenTestSubject(subject) &&
-    (subject.writtenTasks ?? []).some((task) => toComparable(task) === wanted)
+    (subject.writtenTasks ?? []).some((task) => toLettersAndDigits(task) === wanted)
       ? [index]
       : [],
   );
@@ -293,14 +287,14 @@ export function placeInExam({
 }
 
 export function findWrittenTaskArea({ area, outline }: { area: string; outline: ExamOutline }) {
-  const wanted = toComparable(area);
+  const wanted = toLettersAndDigits(area);
   const tasks = outline.writtenTasks ?? [];
-  const sections = tasks.filter((task) => toComparable(task.section) === wanted);
+  const sections = tasks.filter((task) => toLettersAndDigits(task.section) === wanted);
 
   const matches =
     sections.length > 0
       ? sections
-      : tasks.filter((task) => toComparable(task.description) === wanted);
+      : tasks.filter((task) => toLettersAndDigits(task.description) === wanted);
 
   const [first] = matches;
 

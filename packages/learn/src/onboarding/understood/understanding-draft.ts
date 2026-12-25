@@ -1,4 +1,4 @@
-import { type PathGoalCreateInput } from "@zoonk/core/goals/goal-path-contract";
+import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 
 export type UnderstandingDraft = {
@@ -30,11 +30,11 @@ export function toUnderstandingDraft({
 /** Only an exam has a date; time said for the goal isn't part of it. */
 function toGoalInput({
   draft: { targetDate, ...goal },
-}: UnderstoodGoalView): PathGoalCreateInput["goals"][number] {
+}: UnderstoodGoalView): GoalCreateInput["goals"][number] {
   return goal.kind === "exam" ? { ...goal, targetDate } : goal;
 }
 
 /** In the draft's zone, which counted the learner's today for the card's dates. */
-export function toGoalCreateInput(draft: UnderstandingDraft): PathGoalCreateInput {
+export function toGoalCreateInput(draft: UnderstandingDraft): GoalCreateInput {
   return { goals: draft.goals.map((goal) => toGoalInput(goal)), timeZone: draft.timeZone };
 }

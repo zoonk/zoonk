@@ -27,7 +27,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,14 +47,12 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-/** A mock's question: the kit's question, its number in the exam and whether it's an essay. */
 data class MockQuestion(
     val question: Question,
     val number: Int,
     val essay: Boolean,
     /** A written test's question: its line limit, counted as the answer is typed. */
     val writing: WritingPromptOutput? = null,
-    val wrongPenalty: Double? = null,
 ) {
     val itemId: String get() = question.itemId
 }
@@ -68,7 +65,7 @@ fun MockExamCurrentQuestionsInner.toMockQuestion(): MockQuestion {
         ApiJson.decodeFromJsonElement<Question>(
             JsonObject(json + ("format" to JsonPrimitive(if (essay) "typed" else format.value))),
         )
-    return MockQuestion(question, number.toInt(), essay, writing, wrongPenalty)
+    return MockQuestion(question, number.toInt(), essay, writing)
 }
 
 enum class MockStep { Submit, EndBreak, StartSpeaking, Finish }
@@ -696,7 +693,7 @@ class MockRunnerViewModel(
                 ?.toInt()
         val last = current.questions.lastOrNull()?.itemId ?: return false
         val draft = current.drafts.firstOrNull { it.itemId == last }
-        return isSavedQuestionExpired(draft?.let { MockDraft(it.itemId.toString(), durationMs = it.durationMs) }, seconds)
+        return seconds != null && (draft?.durationMs ?: 0) >= seconds * 1000L
     }
 
     private suspend fun send(draft: MockDraft): SendResult {

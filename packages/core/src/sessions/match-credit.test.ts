@@ -3,6 +3,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -246,13 +247,7 @@ describe("checkpoint match order", () => {
         id: blockId,
         kind: "checkpoint",
         payload: toBlockPayload({
-          checkpoint: {
-            kind: "boss",
-            mock: false,
-            passMark: 1,
-            rematch: false,
-            timeLimitMinutes: null,
-          },
+          checkpoint: bossCheckpoint(),
           itemIds: [item.id],
           separatesMatches,
         }),

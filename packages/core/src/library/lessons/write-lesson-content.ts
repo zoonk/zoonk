@@ -37,11 +37,11 @@ import { saveLessonContent } from "./_utils/save-lesson-content";
 export type LessonCheckPlan = {
   cite: boolean;
   lesson: WrittenLesson;
-  repairBase?: string | null;
+  repairBase: string | null;
   review: boolean;
   version: number;
   writerModel: string;
-  writerRunId?: string;
+  writerRunId: string;
 };
 
 type LessonContentOutcome =
@@ -57,7 +57,7 @@ export type LessonDraftState = {
   unchanged: LessonGateProblem[] | null;
   review: boolean;
   version: WrittenVersion;
-  writerRunId?: string;
+  writerRunId: string;
 };
 
 export type LessonDraftToFix = {

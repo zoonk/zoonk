@@ -1,6 +1,5 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { deleteCurrentSession } from "@zoonk/auth/native-sessions";
-import { safeAsync } from "@zoonk/utils/error";
 import { type NextRequest } from "next/server";
 
 function getClientCookieHeaders({ headers, request }: { headers: Headers; request: NextRequest }) {
@@ -18,13 +17,7 @@ function getClientCookieHeaders({ headers, request }: { headers: Headers; reques
 }
 
 async function deleteCurrentSessionRoute(request: NextRequest) {
-  const { data: session, error } = await safeAsync(() =>
-    deleteCurrentSession({ headers: request.headers, requestURL: request.url }),
-  );
-
-  if (error) {
-    throw error;
-  }
+  const session = await deleteCurrentSession({ headers: request.headers, requestURL: request.url });
 
   return new Response(null, {
     headers: getClientCookieHeaders({ headers: session.headers, request }),

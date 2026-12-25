@@ -50,14 +50,13 @@ import com.zoonk.api.models.LanguageSkillLevel
 fun SkillLevelsCard(
     progress: LanguageProgress,
     ranges: Map<String, LanguageLevelTestResultResultRangesValue>,
-    modifier: Modifier = Modifier,
 ) {
     val target = progress.target
     val levels = progress.levels.filterNot { it.skill == LanguageSkillLevel.Skill.UNKNOWN_DEFAULT_OPEN_API }
 
     val testName = if ("reading" in ranges || "listening" in ranges) levelTestName(progress.goal.targetLanguage) else null
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(stringResource(R.string.language_practice_estimates)) {
             if (target != null) TargetLabel(target.label)
         }

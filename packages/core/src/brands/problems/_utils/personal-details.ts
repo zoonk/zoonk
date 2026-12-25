@@ -1,10 +1,9 @@
-import { normalizeString } from "@zoonk/utils/string";
+import { hasName } from "../../_utils/customer-names";
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/u;
 const GROUPED_NUMBER = /\d{1,3}(?:[.,\u00A0\u202F' ]\d{3})+(?!\d)/gu;
 const DIGITS = /\d+/gu;
 const MIN_TELLING_DIGITS = 3;
-const MIN_NAME_LENGTH = 3;
 
 /**
  * Every number a text writes, by its digits alone: as it groups them ("12,600") and each run apart,
@@ -13,10 +12,6 @@ const MIN_NAME_LENGTH = 3;
 function listNumbers(text: string): string[] {
   const grouped = (text.match(GROUPED_NUMBER) ?? []).map((number) => number.replaceAll(/\D/gu, ""));
   return [...grouped, ...(text.match(DIGITS) ?? [])];
-}
-
-function listWords(text: string): Set<string> {
-  return new Set(normalizeString(text).split(/[^\p{L}\p{N}]+/u));
 }
 
 /**
@@ -45,11 +40,9 @@ export function hasPersonalDetails({
     ),
   );
 
-  const words = listWords(text);
-
-  const isNamed = names
-    .flatMap((name) => [...listWords(name)])
-    .some((name) => name.length >= MIN_NAME_LENGTH && words.has(name));
-
-  return EMAIL.test(text) || isNamed || listNumbers(text).some((number) => theirs.has(number));
+  return (
+    EMAIL.test(text) ||
+    hasName(text, names) ||
+    listNumbers(text).some((number) => theirs.has(number))
+  );
 }

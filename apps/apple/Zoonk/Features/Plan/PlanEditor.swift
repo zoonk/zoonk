@@ -11,9 +11,8 @@ final class PlanEditor {
     /// The plan no longer allows it, and the screen's own words for that when it has them.
     case invalid(sentence: String?)
     case undone
-    /// What the change's own words say about why nothing changed, when they say it, and the edits
-    /// it asked for, which change nothing until another change does.
-    case unchanged(sentence: String?, edits: [PlanEdit])
+    /// What the change's own words say about why nothing changed, when they say it.
+    case unchanged(sentence: String?)
   }
 
   private(set) var latest: Latest?
@@ -55,8 +54,7 @@ final class PlanEditor {
     let operations = edits.compactMap { try? PracticeJSON.recode($0, as: PlanChangeOperation.self) }
     let sentence = sentence ?? PlanChangeWords.statements(operations)
 
-    return await apply(sentence: sentence, edits: edits, unchanged: unchanged, refused: refused) {
-      api, token in
+    return await apply(sentence: sentence, unchanged: unchanged, refused: refused) { api, token in
       try await api.change(token: token, goalId: goalId, edits: edits)
     }
   }
@@ -69,24 +67,9 @@ final class PlanEditor {
     }
   }
 
-  /// What `edits` would do, without saving; nil when it couldn't be read.
-  func preview(_ edits: [PlanEdit]) async -> PlanChangePreview? {
-    let goalId = goalId
-    let result = await store.ask { api, token in
-      try await api.preview(token: token, goalId: goalId, edits: edits)
-    }
-
-    guard case .done(let preview) = result else {
-      return nil
-    }
-
-    return preview
-  }
-
   @discardableResult
   func apply(
-    sentence: String, edits: [PlanEdit] = [],
-    unchanged: ((UnchangedReason) -> String)? = nil, refused: String? = nil,
+    sentence: String, unchanged: ((UnchangedReason) -> String)? = nil, refused: String? = nil,
     _ request: @escaping (any PlanAPIClient, String) async throws -> PlanChangeOutcome
   ) async -> Bool {
     guard !isSaving else {
@@ -108,7 +91,7 @@ final class PlanEditor {
     case .done(.invalid):
       latest = .invalid(sentence: refused)
     case .done(.unchanged(let reason)):
-      latest = .unchanged(sentence: reason.flatMap { unchanged?($0) }, edits: edits)
+      latest = .unchanged(sentence: reason.flatMap { unchanged?($0) })
     case .done(.undone):
       latest = .undone
       return true

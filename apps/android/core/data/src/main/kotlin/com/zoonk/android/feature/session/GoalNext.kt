@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.session
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.data.recode
 import com.zoonk.android.feature.plan.PathStageView
 import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.ui.components.Limit
@@ -320,21 +321,4 @@ fun NextLevelOffer.toNextLevel(): NextLevel? =
     }
 
 /** The Plan's own copy of a finished goal's offer, read the same way. */
-fun PathNextLevelOffer.toNextLevel(): NextLevel? =
-    when (this) {
-        is PathNextLevelOffer.NextLevelOfferLevelValue -> {
-            NextLevel.Level(value.goalId, value.title, value.startedGoalId, value.field)
-        }
-
-        is PathNextLevelOffer.PathNextLevelAimValue -> {
-            NextLevel.Aim(value.goalId, value.from.value, value.to.value)
-        }
-
-        is PathNextLevelOffer.NextLevelOfferRelatedValue -> {
-            NextLevel.Related(value.goalId, value.courses).takeIf { it.courses.isNotEmpty() }
-        }
-
-        is PathNextLevelOffer.PathNextLevelOfferUnknownValue -> {
-            null
-        }
-    }
+fun PathNextLevelOffer.toNextLevel(): NextLevel? = recode<PathNextLevelOffer, NextLevelOffer>().toNextLevel()

@@ -89,7 +89,7 @@ internal class PlacementTestViewModel(
 
     /** Opens the test, or the one that's open. */
     fun start() =
-        save(Pressed.Main) {
+        save {
             sitting.started()
             open()
         }
@@ -101,7 +101,7 @@ internal class PlacementTestViewModel(
 
     /** Onboarding's "First lesson": every phase starts at its beginning. */
     fun decline() =
-        save(Pressed.Main) { asked ->
+        save { asked ->
             val finished = store.finishPlacement(goalId, fromScratch = true)
             if (finished is WriteOutcome.Done) {
                 earned = finished.value.onboardingMissions
@@ -111,7 +111,7 @@ internal class PlacementTestViewModel(
         }
 
     /** Closes a test the learner came back to after its questions ran out. */
-    fun finish(attempt: PlacementAttempt) = save(Pressed.Main) { close(attempt) }
+    fun finish(attempt: PlacementAttempt) = save { close(attempt) }
 
     fun answer(
         question: PlacementTestPhase.Question,
@@ -216,12 +216,9 @@ internal class PlacementTestViewModel(
     }
 
     /** [action] gets the visit it was asked on, and says whether it saved. */
-    private fun save(
-        button: Pressed,
-        action: suspend (asked: Int) -> Boolean,
-    ) {
+    private fun save(action: suspend (asked: Int) -> Boolean) {
         if (busy) return
-        pressed = button
+        pressed = Pressed.Main
         failure.clear()
         val asked = visit.number
         viewModelScope.launch {

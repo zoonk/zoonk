@@ -1,5 +1,6 @@
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { languageSkillGraphFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -71,19 +72,11 @@ async function stretchedPlan() {
 
   const runId = crypto.randomUUID();
 
-  const kept = foundRow(
-    await db
-      .insert(tables.languageSkillGraphs)
-      .values({
-        generatedAt: new Date(),
-        graph: library.graph,
-        model: "test",
-        promptKey: crypto.randomUUID(),
-        promptVersion: "test",
-        runId,
-      })
-      .returning(),
-  );
+  const kept = await languageSkillGraphFixture({
+    graph: library.graph,
+    promptKey: crypto.randomUUID(),
+    runId,
+  });
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
@@ -186,19 +179,10 @@ describe(repairLanguagePlanSizes, () => {
 
     expect(preview.unverified).toContain(plan.id);
 
-    const unrelated = foundRow(
-      await db
-        .insert(tables.languageSkillGraphs)
-        .values({
-          generatedAt: new Date(),
-          graph: { skills: [] },
-          model: "test",
-          promptKey: crypto.randomUUID(),
-          promptVersion: "test",
-          runId: crypto.randomUUID(),
-        })
-        .returning(),
-    );
+    const unrelated = await languageSkillGraphFixture({
+      graph: { skills: [] },
+      promptKey: crypto.randomUUID(),
+    });
 
     const mismatched = await repairLanguagePlanSizes({
       apply: true,

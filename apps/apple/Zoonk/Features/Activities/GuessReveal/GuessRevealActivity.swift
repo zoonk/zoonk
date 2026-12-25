@@ -60,19 +60,16 @@ private struct GuessRevealCanvas: View {
   var body: some View {
     let guess = context.answer?.number
     let actual = context.check?.numericAnswer ?? fields.trueValue
-    let isRevealed = if case .checked = context.phase { true } else { false }
 
     ActivityGuessScaleView(
       scale: fields.guessScale, unit: fields.unit, guess: guess, actual: actual,
-      isRevealed: isRevealed
+      isRevealed: context.phase.isChecked
     ) { value in
       context.setAnswer(.numeric(value))
     }
   }
 }
 
-/// Main's `GuessRevealExplain`: how far the guess was, how the real value is worked out, and what
-/// to take from it.
 private struct GuessRevealExplain: View {
   let fields: GuessRevealFields
   let guess: Double?

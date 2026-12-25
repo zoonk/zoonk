@@ -2,7 +2,7 @@
 
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
+import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
@@ -16,8 +16,6 @@ import { DeleteDialog, MapActions, MapMenu, useShare } from "./own-map-controls"
 import { GuestKeep, MapProgress, PictureSlot } from "./own-map-parts";
 import { NotDrawn, StopScreen } from "./own-map-stops";
 import { type OwnMindMapActions, type OwnMindMapLinks } from "./own-mind-map-actions";
-
-export type { OwnMindMapActions, OwnMindMapLinks } from "./own-mind-map-actions";
 
 const READ_AGAIN_MS = 2500;
 
@@ -75,34 +73,25 @@ function MapText({ asText, map }: { asText: boolean; map: OwnMindMapView }) {
 }
 
 function MapBody({
-  actions,
   goalBox: GoalBox,
   guest,
   links,
   map,
-  onChange,
   reconnect,
+  share,
 }: {
-  actions: OwnMindMapActions;
   goalBox: React.ComponentType<{ title: string }>;
   guest: boolean;
   links: OwnMindMapLinks;
   map: OwnMindMapView;
-  onChange: (map: OwnMindMapView) => void;
   reconnect: (() => void) | null;
+  share: ReturnType<typeof useShare>;
 }) {
   const t = useExtracted();
   const [viewing, setViewing] = useState(false);
   const [asText, setAsText] = useState(false);
   const title = map.title ?? map.outline?.title ?? map.words ?? t("Your mind map");
   const ready = map.status === "ready";
-
-  const share = useShare({
-    actions,
-    links,
-    map,
-    onShared: (shared) => onChange({ ...map, shareCode: shared?.shareCode ?? null }),
-  });
 
   return (
     <>
@@ -196,6 +185,13 @@ export function OwnMindMapScreen({
   const [deleting, setDeleting] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
+  const share = useShare({
+    actions,
+    links,
+    map,
+    onShared: (shared) => setMap({ ...map, shareCode: shared?.shareCode ?? null }),
+  });
+
   const remove = async () => {
     setDeleting(true);
     const removed = await actions.remove(map.id);
@@ -210,15 +206,6 @@ export function OwnMindMapScreen({
     onDeleted();
   };
 
-  const stopSharing = async () => {
-    if (await actions.stopSharing(map.id)) {
-      setMap({ ...map, shareCode: null });
-      showSuccessToast(t("The link no longer opens this map."));
-    } else {
-      showErrorToast(t("We couldn’t stop sharing. Try again."));
-    }
-  };
-
   const listed = map.status !== "refused" && map.status !== "notDrawn";
 
   return (
@@ -228,7 +215,7 @@ export function OwnMindMapScreen({
           {listed && (
             <MapMenu
               onDelete={() => setConfirming(true)}
-              onStopSharing={map.shareCode ? () => void stopSharing() : undefined}
+              onStopSharing={map.shareCode ? () => void share.stop() : undefined}
             />
           )}
         </LearnPageBar>
@@ -237,13 +224,12 @@ export function OwnMindMapScreen({
     >
       {(map.status === "reading" || map.status === "drawing" || map.status === "ready") && (
         <MapBody
-          actions={actions}
           goalBox={goalBox}
           guest={guest}
           links={links}
           map={map}
-          onChange={setMap}
           reconnect={reconnect}
+          share={share}
         />
       )}
 

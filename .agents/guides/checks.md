@@ -1,6 +1,6 @@
 # Checks for a change
 
-Which checks to run before a commit and before a PR is marked ready. CI is the full gate: every push to a PR runs all the quality checks and, unless it changes only docs and agent instructions, every Vitest and E2E suite on GitHub's machines, so agents run locally only what the change needs, on the machine they share.
+Which checks to run before a commit and before a PR is marked ready. CI is the full gate: every push to a PR runs all the quality checks and every Vitest and E2E suite on GitHub's machines, replaying from turbo's cache the ones whose inputs passed before, so agents run locally only what the change needs, on the machine they share.
 
 - **While you work:** the narrowest check that proves the step, such as the one regression test you're making pass. No hook formats, lints or tests after each edit: however fast the check, its output fills the context with problems in code that's still changing, so format and lint wait for the commit.
 - **Before each commit, and on the final tree before a PR is marked ready:** `pnpm check`, then the tests, pages and devices `pnpm verify:diff --plan` prints for the change, once, after fixing everything the last round found, so a slow check doesn't run again for edits you could have batched. Report the checks and their results.

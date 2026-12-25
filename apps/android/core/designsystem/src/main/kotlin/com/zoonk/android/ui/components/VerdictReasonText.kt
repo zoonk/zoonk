@@ -18,7 +18,7 @@ private val PARAGRAPHS = Regex("\\n\\s*\\n")
 
 private fun isBalanced(text: String): Boolean = listOf("$", "`", "**").all { mark -> (text.split(mark).size - 1) % 2 == 0 }
 
-private fun firstSentence(
+fun firstSentence(
     text: String,
     language: String,
 ): String {

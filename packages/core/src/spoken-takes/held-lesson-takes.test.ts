@@ -6,10 +6,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_HOUR, toUTCMidnight } from "@zoonk/utils/date";
 import { revalidateTag } from "next/cache";
-import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../analytics/server";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
@@ -75,10 +76,6 @@ async function learnerRows(userId: string) {
 }
 
 describe("held lesson takes", () => {
-  beforeEach(() => {
-    vi.mocked(trackServerEvent).mockClear();
-  });
-
   it("holds a wrong take instead of counting it, and counts a right one at once", async () => {
     const { learner, steps } = await learnerInLesson(2);
     const [first, second] = steps;
@@ -477,8 +474,7 @@ describe("held lesson takes", () => {
     assert(first && second);
 
     async function playLesson({ dispute }: { dispute: boolean }) {
-      const learner = await userFixture();
-      mockSession(learner.id);
+      const learner = await signInLearner();
       const run = await lessonRunFixture({ lessonId: lesson.id, userId: learner.id });
 
       if (dispute) {
@@ -613,7 +609,6 @@ describe("held lesson takes", () => {
           localDate: toUTCMidnight(answeredAt),
           stepId: step.id,
           userId: learner.id,
-          weekday: answeredAt.getUTCDay(),
         });
     });
 

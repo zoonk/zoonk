@@ -12,8 +12,9 @@ import {
   sourceFixture,
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { start } from "workflow/api";
 import {
   companyLesson,
@@ -21,41 +22,32 @@ import {
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockHookConflict } from "../../../mocks/workflow";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { flaggedContentWorkflow } from "./flagged-content-workflow";
 
 const LAW_TEXT =
   "Art. 13. A posse ocorrerá no prazo de quinze dias contados da publicação do ato de provimento.";
 
+type WrittenDrills = Awaited<ReturnType<typeof generateStatuteDrills>>["data"];
+
 function drillResult() {
-  return {
-    data: {
-      drills: [
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          isTrue: true,
-          misconception: null,
-          reason: "O art. 13 agora fixa quinze dias.",
-          reference: "Art. 13",
-          statement: "A posse ocorrerá no prazo de quinze dias contados da publicação do ato.",
-        },
-      ],
-      dropped: [],
-    },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      runId: "drills-run",
-      usage: {},
-    },
-  } as unknown as Awaited<ReturnType<typeof generateStatuteDrills>>;
+  return taskResult<WrittenDrills>({
+    drills: [
+      {
+        context: null,
+        difficulty: "medium",
+        format: "trueFalse",
+        image: null,
+        isTrue: true,
+        misconception: null,
+        reason: "O art. 13 agora fixa quinze dias.",
+        reference: "Art. 13",
+        statement: "A posse ocorrerá no prazo de quinze dias contados da publicação do ato.",
+        visual: null,
+      },
+    ],
+    dropped: [],
+  });
 }
 
 async function flagLawChange(sourceId: string): Promise<string[]> {
@@ -97,10 +89,6 @@ function replaceGuideline({ next, old }: { next: { id: string }; old: { id: stri
 }
 
 describe(flaggedContentWorkflow, () => {
-  beforeEach(() => {
-    vi.mocked(start).mockClear();
-  });
-
   it("rewrites a flagged lesson and replaces its law’s fill-in-the-blank drill in place", async () => {
     const [law, skill, lesson] = await Promise.all([
       sourceFixture({

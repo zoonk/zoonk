@@ -10,7 +10,7 @@ import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { getLearnerSession } from "../users/get-session";
-import { loadSkillGroups } from "../view-models/syllabus/_utils/load-syllabus";
+import { loadSkillSubjects } from "../view-models/syllabus/_utils/load-syllabus";
 import { groupCompletedLessons } from "./_utils/completed-lesson-groups";
 import { completedLessonRuns } from "./_utils/completed-lesson-runs";
 import {
@@ -98,7 +98,7 @@ export async function listCurrentUserCompletedLessons(
       LEFT JOIN library_chapters chapter ON chapter.id = latest.home_chapter_id
       ORDER BY latest.ended_at DESC, latest.lesson_id`)
       .then((result) => result.rows),
-    goal ? loadSkillGroups(goal) : null,
+    goal ? loadSkillSubjects(goal) : null,
     readSavedLessonIds(userId, session.site?.organizationId),
   ]);
 

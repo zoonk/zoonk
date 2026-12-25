@@ -48,15 +48,6 @@ export function generatedTypedItem(attrs?: Partial<ItemOf<"typed">>) {
   } satisfies ItemOf<"typed">;
 }
 
-export function generatedProvenance() {
-  return {
-    generatedAt: "2026-09-26T12:00:00.000Z",
-    model: "openai/gpt-6-sol",
-    promptVersion: "test-prompt",
-    runId: `test-run-${randomUUID()}`,
-  };
-}
-
 const PASSAGE = [
   "Last year the town library began opening on Sundays, after a vote in which families asked for",
   "more time to visit together. The change cost little: two librarians moved a weekday shift to",

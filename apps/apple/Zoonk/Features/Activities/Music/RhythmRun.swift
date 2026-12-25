@@ -148,7 +148,6 @@ final class RhythmCalibration {
   private struct Timing {
     let measuredStart: TimeInterval
     let end: TimeInterval
-    let clicksMs: [Double]
   }
 
   private(set) var result: Double??
@@ -197,7 +196,7 @@ final class RhythmCalibration {
     }
 
     taps = []
-    timing = Timing(measuredStart: measuredStart, end: end, clicksMs: clicksMs)
+    timing = Timing(measuredStart: measuredStart, end: end)
 
     finishTask = Task { [weak self] in
       try? await Task.sleep(for: .seconds(end - CACurrentMediaTime()))

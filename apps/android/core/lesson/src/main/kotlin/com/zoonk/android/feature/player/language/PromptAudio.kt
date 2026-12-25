@@ -251,15 +251,8 @@ internal fun PromptAudioInlineButton(
 ) {
     val normal = prompt.state.takeUnless { prompt.slow } ?: SpeechState.Idle
     val slow = prompt.state.takeIf { prompt.slow } ?: SpeechState.Idle
-    val label = pronunciationLabel(normal)
     val slowLabel = speechActionLabel(slow, stringResource(R.string.player_language_play_slowly))
-    IconButton(
-        onClick = { prompt.toggle(url) },
-        modifier = Modifier.semantics { contentDescription = label },
-        colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(normal)),
-    ) {
-        SpeechStatusIcon(normal) { PlayIcon() }
-    }
+    PronunciationButton(normal) { prompt.toggle(url) }
     IconButton(
         onClick = { prompt.toggleSlow(url) },
         modifier = Modifier.semantics { contentDescription = slowLabel },
@@ -268,6 +261,21 @@ internal fun PromptAudioInlineButton(
         SpeechStatusIcon(slow) {
             Icon(painterResource(R.drawable.ic_snail), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
         }
+    }
+}
+
+@Composable
+internal fun PronunciationButton(
+    state: SpeechState,
+    onClick: () -> Unit,
+) {
+    val label = pronunciationLabel(state)
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = label },
+        colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(state)),
+    ) {
+        SpeechStatusIcon(state) { PlayIcon() }
     }
 }
 

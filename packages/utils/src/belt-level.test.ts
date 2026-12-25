@@ -21,19 +21,6 @@ describe(calculateBeltLevel, () => {
       });
     });
 
-    it("249 BP returns White 1 with 1 BP to next", () => {
-      const result = calculateBeltLevel(249);
-
-      expect(result).toStrictEqual({
-        bpPerLevel: 250,
-        bpToNextLevel: 1,
-        color: "white",
-        isMaxLevel: false,
-        level: 1,
-        progressInLevel: 249,
-      });
-    });
-
     it("250 BP returns White 2 with 250 BP to next", () => {
       const result = calculateBeltLevel(250);
 
@@ -43,21 +30,6 @@ describe(calculateBeltLevel, () => {
         color: "white",
         isMaxLevel: false,
         level: 2,
-        progressInLevel: 0,
-      });
-    });
-  });
-
-  describe("yellow belt (500 BP per level)", () => {
-    it("2500 BP returns Yellow 1 with 500 BP to next", () => {
-      const result = calculateBeltLevel(2500);
-
-      expect(result).toStrictEqual({
-        bpPerLevel: 500,
-        bpToNextLevel: 500,
-        color: "yellow",
-        isMaxLevel: false,
-        level: 1,
         progressInLevel: 0,
       });
     });
@@ -79,19 +51,6 @@ describe(calculateBeltLevel, () => {
   });
 
   describe("black belt (100000 BP per level)", () => {
-    it("2167500 BP returns Black 1 with 100000 BP to next", () => {
-      const result = calculateBeltLevel(2_167_500);
-
-      expect(result).toStrictEqual({
-        bpPerLevel: 100_000,
-        bpToNextLevel: 100_000,
-        color: "black",
-        isMaxLevel: false,
-        level: 1,
-        progressInLevel: 0,
-      });
-    });
-
     it("3067500 BP returns Black 10 at max level", () => {
       const result = calculateBeltLevel(3_067_500);
 

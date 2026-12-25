@@ -7,10 +7,11 @@ import { getExamResults } from "@/data/stats/get-exam-results";
 import { countGoalsByStatus, getGoalsReachedTrend } from "@/data/stats/get-goals-reached-trend";
 import { formatPercent } from "@/lib/format";
 import { Table, TableBody, TableCell, TableHead, TableHeader } from "@zoonk/ui/components/table";
+import { sumOf } from "@zoonk/utils/number";
 import { AdminAnalysisTable } from "../_components/admin-analysis-table";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { buildMetricTrend, sumRows, toPercent, toRatePoints } from "../_utils/metric-trend";
+import { buildMetricTrend, toPercent, toRatePoints } from "../_utils/metric-trend";
 import { type OutcomesAnalysisView } from "../_utils/stats-analysis";
 import { type StatsPeriod } from "../_utils/stats-period";
 
@@ -45,8 +46,8 @@ async function GoalsReachedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod 
     countGoalsByStatus(),
   ]);
 
-  const reached = sumRows({ rows: currentRows, value: (row) => row.count });
-  const allGoals = sumRows({ rows: statuses, value: (row) => row.count });
+  const reached = sumOf(currentRows.map((row) => row.count));
+  const allGoals = sumOf(statuses.map((row) => row.count));
   const completed = statuses.find((row) => row.status === "completed")?.count ?? 0;
 
   return (
@@ -54,7 +55,7 @@ async function GoalsReachedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod 
       comparison={{
         comparisonLabel,
         current: reached,
-        previous: sumRows({ rows: previousRows, value: (row) => row.count }),
+        previous: sumOf(previousRows.map((row) => row.count)),
       }}
       description={`Completed goals last updated during the selected period. ${completed.toLocaleString()} of ${allGoals.toLocaleString()} goals are completed overall.`}
       value={reached.toLocaleString()}
@@ -74,8 +75,8 @@ async function GoalsReachedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod 
 
 function getScore(rows: readonly CheckpointOutcomeRow[]): number | null {
   return toPercent({
-    denominator: sumRows({ rows, value: (row) => row.answers }),
-    numerator: sumRows({ rows, value: (row) => row.correct }),
+    denominator: sumOf(rows.map((row) => row.answers)),
+    numerator: sumOf(rows.map((row) => row.correct)),
   });
 }
 
@@ -100,7 +101,7 @@ async function MockExamAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   ]);
 
   const score = getScore(currentRows);
-  const finished = sumRows({ rows: currentRows, value: (row) => row.finished });
+  const finished = sumOf(currentRows.map((row) => row.finished));
 
   return (
     <AdminAnalysisTrend
@@ -145,8 +146,8 @@ async function CheckpointAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
     ),
   ]);
 
-  const passed = sumRows({ rows: currentRows, value: (row) => row.passed });
-  const finished = sumRows({ rows: currentRows, value: (row) => row.finished });
+  const passed = sumOf(currentRows.map((row) => row.passed));
+  const finished = sumOf(currentRows.map((row) => row.finished));
   const passRate = formatPercent(toPercent({ denominator: finished, numerator: passed }));
 
   return (
@@ -154,7 +155,7 @@ async function CheckpointAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
       comparison={{
         comparisonLabel,
         current: passed,
-        previous: sumRows({ rows: previousRows, value: (row) => row.passed }),
+        previous: sumOf(previousRows.map((row) => row.passed)),
       }}
       description={`${passed.toLocaleString()} of ${finished.toLocaleString()} Trickster fights reached the pass mark of seven in ten (${passRate}).`}
       value={passed.toLocaleString()}

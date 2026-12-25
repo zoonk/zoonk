@@ -60,22 +60,15 @@ export type BuddyStatusResult =
   | { buddy: BuddyStatus; status: "ready" }
   | { status: "unauthorized" };
 
-async function measureProgress({
+function measureProgress({
   now,
-  progress: providedProgress,
+  progress,
   timeZone,
-  userId,
 }: {
   now: Date;
-  progress?: UserProgress | null | Promise<UserProgress | null>;
+  progress: UserProgress | null;
   timeZone: string;
-  userId: string;
-}): Promise<{ brainPower: number; energy: number }> {
-  const progress =
-    providedProgress === undefined
-      ? await db.query.userProgress.findFirst({ where: { userId } })
-      : await providedProgress;
-
+}): { brainPower: number; energy: number } {
   if (!progress) {
     return { brainPower: 0, energy: 0 };
   }
@@ -164,7 +157,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
     loadActiveGoalMissions({ goal, now }),
   ]);
 
-  const progress = await measureProgress({ now, progress: userProgress, timeZone, userId });
+  const progress = measureProgress({ now, progress: userProgress, timeZone });
   const belt = calculateBeltLevel(progress.brainPower);
   const next = getNextBuddyStage(belt.color);
   const studiedToday = todayRow ? isLearningDay(todayRow) : false;

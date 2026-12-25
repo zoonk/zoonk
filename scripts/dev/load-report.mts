@@ -1,5 +1,3 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import path from "node:path";
 import { SHORT_LIVED_LABEL, labelOf } from "./load-kinds.mts";
 import {
   type ConcurrencyBucket,
@@ -7,11 +5,10 @@ import {
   type QueueSummary,
   formatConcurrencyLines,
   formatQueueLines,
+  readDatedRecords,
   summarizeConcurrency,
   summarizeQueue,
 } from "./load-queue.mts";
-
-export { readQueueRecords } from "./load-queue.mts";
 
 export type MinuteRecord = {
   at: string;
@@ -70,6 +67,7 @@ const TOP_RESIDENT = 8;
 const BAR_WIDTH = 20;
 const PERCENT = 100;
 const MIN_VISIBLE_SHARE = 0.005;
+const MINUTE_FILE_PATTERN = /^(?<day>\d{4}-\d{2}-\d{2})\.jsonl$/u;
 
 function sum(values: number[]): number {
   return values.reduce((total, value) => total + value, 0);
@@ -306,31 +304,6 @@ function isMinuteRecord(value: unknown): value is MinuteRecord {
   );
 }
 
-export function readMinuteRecords({
-  directory,
-  since,
-}: {
-  directory: string;
-  since: Date;
-}): MinuteRecord[] {
-  if (!existsSync(directory)) {
-    return [];
-  }
-
-  const firstDay = since.toISOString().slice(0, 10);
-
-  return readdirSync(directory)
-    .filter((name) => /^\d{4}-\d{2}-\d{2}\.jsonl$/u.test(name) && name.slice(0, 10) >= firstDay)
-    .toSorted()
-    .flatMap((name) => readFileSync(path.join(directory, name), "utf8").split("\n"))
-    .filter(Boolean)
-    .flatMap((line) => {
-      try {
-        const record: unknown = JSON.parse(line);
-        return isMinuteRecord(record) ? [record] : [];
-      } catch {
-        // A line the recorder was writing when it stopped.
-        return [];
-      }
-    });
+export function readMinuteRecords(options: { directory: string; since: Date }): MinuteRecord[] {
+  return readDatedRecords({ ...options, isRecord: isMinuteRecord, pattern: MINUTE_FILE_PATTERN });
 }

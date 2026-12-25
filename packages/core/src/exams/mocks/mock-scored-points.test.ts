@@ -1,18 +1,17 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
+import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { finishMock } from "./finish-mock";
-import { getMock } from "./get-mock";
 import { mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startAnytimeMock } from "./start-anytime-mock";
 
 const citation = { passage: "From the notice.", sourceId: "source" };
 const UTC = "UTC";
@@ -23,15 +22,11 @@ const AREAS = [
   { group: "P2", name: "Languages" },
 ] as const;
 
-const points = (value: number) => ({ unit: "points", value });
+const points = (value: number) => ({ unit: "points" as const, value });
 
 function scaledStructure() {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "Primary points convert to a 0–100 test score.",
         marking: [
@@ -60,18 +55,13 @@ function scaledStructure() {
       timeLimitMinutes: 24,
       totalQuestions: 16,
     },
-    rules: [],
     subjects: AREAS.map((area) => ({ citation, ...area, questions: 8, topics: [], weight: null })),
-  };
+  });
 }
 
 function structure({ p2Points }: { p2Points: number }) {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "",
         marking: [
@@ -106,9 +96,8 @@ function structure({ p2Points }: { p2Points: number }) {
       timeLimitMinutes: 24,
       totalQuestions: 16,
     },
-    rules: [],
     subjects: AREAS.map((area) => ({ citation, ...area, questions: 8, topics: [], weight: null })),
-  };
+  });
 }
 
 async function setup(examStructure: object = structure({ p2Points: 2 })) {
@@ -121,58 +110,49 @@ async function setup(examStructure: object = structure({ p2Points: 2 })) {
     Promise.all(AREAS.map((area) => skillFixture({ name: `${area.name} ${crypto.randomUUID()}` }))),
   ]);
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: UTC,
+  const { goal } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    skills: skills.map((skill, index) => ({ area: AREAS[index]?.name ?? "", skill })),
     userId: user.id,
   });
 
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: skills.map((skill, index) => ({
-        area: AREAS[index]?.name ?? "",
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
-  });
-
-  await Promise.all([
-    ...skills.map((skill, position) =>
-      planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
+  await Promise.all(
+    skills.map((skill) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: ITEMS_PER_AREA, skillId: skill.id }),
     ),
-    ...skills.flatMap((skill) =>
-      Array.from({ length: ITEMS_PER_AREA }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
-    ),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
-  ]);
+  );
 
-  mockSession(user.id);
   return { blueprint, goal, mathSkillId: skills[0]?.id };
 }
 
-async function readMock(id: string) {
-  const result = await getMock(id);
+type MockQuestion = { itemId: string; skillId: string };
 
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
+async function answerAll({
+  id,
+  isRight,
+}: {
+  id: string;
+  isRight: (question: MockQuestion) => boolean;
+}) {
+  const { current } = await readMock(id);
 
-  return result.mock;
+  await Promise.all(
+    (current?.questions ?? []).map(async (question) =>
+      saveMockAnswer({
+        blockId: id,
+        input: {
+          answer: await pickItemInMock({
+            itemId: question.itemId,
+            mockId: id,
+            right: isRight(question),
+          }),
+          durationMs: 30_000,
+          flagged: false,
+          itemId: question.itemId,
+        },
+      }),
+    ),
+  );
 }
 
 describe("a mock scored in the notice's points", () => {
@@ -181,44 +161,17 @@ describe("a mock scored in the notice's points", () => {
     vi.setSystemTime(SESSION_NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("keeps the points it started with when the notice is read again mid-sitting", async () => {
     const { blueprint, goal, mathSkillId } = await setup();
 
-    const started = await startAnytimeMock({
-      goalId: goal.id,
-      input: { shape: { area: null, day: null, kind: "full" } },
-    });
-
-    const id = started.status === "started" ? started.id : "";
+    const id = await startFullMock(goal.id);
 
     await db
       .update(tables.examBlueprints)
       .set({ structure: structure({ p2Points: 5 }) })
       .where(eq(tables.examBlueprints.id, blueprint.id));
 
-    const running = await readMock(id);
-
-    await Promise.all(
-      (running.current?.questions ?? []).map(async (question) =>
-        saveMockAnswer({
-          blockId: id,
-          input: {
-            answer: await pickItemInMock({
-              itemId: question.itemId,
-              mockId: id,
-              right: question.skillId === mathSkillId,
-            }),
-            durationMs: 30_000,
-            flagged: false,
-            itemId: question.itemId,
-          },
-        }),
-      ),
-    );
+    await answerAll({ id, isRight: (question) => question.skillId === mathSkillId });
 
     await finishMock({ blockId: id, input: { timeZone: UTC } });
 
@@ -243,48 +196,14 @@ describe("a mock scored in the notice's points", () => {
       unjudged: [],
     });
   });
-});
 
-describe("a mock of a scaled exam whose notice states each question's points", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("counts raw points and converts the points, not the right answers, to the exam's scale", async () => {
+  it("converts a scaled exam's raw points, not the right answers, to its scale", async () => {
     const { goal } = await setup(scaledStructure());
 
-    const started = await startAnytimeMock({
-      goalId: goal.id,
-      input: { shape: { area: null, day: null, kind: "full" } },
-    });
-
-    const id = started.status === "started" ? started.id : "";
+    const id = await startFullMock(goal.id);
     const row = foundRow(await db.query.mockExams.findFirst({ where: { id } }));
     const items = mockConditionsSchema.parse(row.conditions).marking?.items ?? {};
-    const running = await readMock(id);
-
-    await Promise.all(
-      (running.current?.questions ?? []).map(async (question) =>
-        saveMockAnswer({
-          blockId: id,
-          input: {
-            answer: await pickItemInMock({
-              itemId: question.itemId,
-              mockId: id,
-              right: items[question.itemId]?.points === 2,
-            }),
-            durationMs: 30_000,
-            flagged: false,
-            itemId: question.itemId,
-          },
-        }),
-      ),
-    );
+    await answerAll({ id, isRight: (question) => items[question.itemId]?.points === 2 });
 
     await finishMock({ blockId: id, input: { timeZone: UTC } });
     const finished = await readMock(id);

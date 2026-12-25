@@ -1,26 +1,16 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
 import { playBlock, startedStop } from "../stops/_test-utils/play-stop";
-import { getChallenge } from "./get-challenge";
+import { readyChallenge } from "./_test-utils/ready-challenge";
 import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
 
 const INPUT = { timeZone: PATH_ZONE };
-
-async function readChallenge(planItemId: string) {
-  const result = await getChallenge({ input: INPUT, planItemId });
-
-  if (result.status !== "ready") {
-    throw new Error(`Expected the challenge, got ${result.status}`);
-  }
-
-  return result.challenge;
-}
 
 async function start(planItemId: string) {
   const result = await startChallenge({ input: INPUT, planItemId });
@@ -50,8 +40,7 @@ async function answerFirst({ blockId, sessionId }: { blockId: string; sessionId:
 }
 
 async function fightFixture() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   const { goal, items } = await pathGoalFixture();
   return { fight: pick(items, items.length - 1), goal };
@@ -61,7 +50,7 @@ describe("a stage's fight opened by its plan item", () => {
   it("can start before the stage's lessons are over, as the block its stop goes on with", async () => {
     const { fight, goal } = await fightFixture();
 
-    await expect(readChallenge(fight.id)).resolves.toMatchObject({
+    await expect(readyChallenge(fight.id)).resolves.toMatchObject({
       blockId: null,
       passMark: 5,
       questions: 7,
@@ -73,7 +62,7 @@ describe("a stage's fight opened by its plan item", () => {
     const destination = await start(fight.id);
     const stopKey = `boss:${fight.stage}`;
 
-    await expect(readChallenge(fight.id)).resolves.toMatchObject({
+    await expect(readyChallenge(fight.id)).resolves.toMatchObject({
       blockId: destination.blockId,
       status: "ready",
     });
@@ -86,7 +75,7 @@ describe("a stage's fight opened by its plan item", () => {
 
     await answerFirst(destination);
 
-    await expect(readChallenge(fight.id)).resolves.toMatchObject({ status: "started" });
+    await expect(readyChallenge(fight.id)).resolves.toMatchObject({ status: "started" });
 
     await expect(startedStop({ goalId: goal.id, stopKey })).resolves.toMatchObject({
       opening: { blockId: destination.blockId, kind: "checkpoint" },
@@ -111,7 +100,7 @@ describe("a stage's fight opened by its plan item", () => {
       status: "ready",
     });
 
-    await expect(readChallenge(fight.id)).resolves.toMatchObject({
+    await expect(readyChallenge(fight.id)).resolves.toMatchObject({
       rematch: true,
       result: { passed: false },
       status: "ready",

@@ -1,10 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import officialPrompt from "./cite-material-official.prompt.md";
 import ownMaterialPrompt from "./cite-material-own-material.prompt.md";
 import basePrompt from "./cite-material.prompt.md";
@@ -58,21 +57,18 @@ export async function citeMaterial({
 }: CiteMaterialParams) {
   const systemPrompt = SYSTEM_PROMPTS[documents];
   const userPrompt = formatUntrustedInput({ MATERIAL: material, SCREENS: formatScreens(screens) });
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "cite-material",
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

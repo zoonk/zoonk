@@ -9,7 +9,6 @@ const LATE_SHARE = 3;
 
 export type PlayTimeline = {
   beatMs: number;
-  /** When each click of the count-in falls. */
   clicks: number[];
   endsAt: number;
   /** The step it starts on: later than the first when Play along takes over midway. */
@@ -63,7 +62,6 @@ export function createTimeline({
   };
 }
 
-/** The step whose moment has come, by one of the timeline's lists of times. */
 export function stepAt({
   from,
   now,

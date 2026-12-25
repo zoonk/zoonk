@@ -1,6 +1,6 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { StatTile } from "@/components/stat-tile";
-import { countItemMistakes } from "@/data/items/get-item";
+import { countOpenItemMistakes } from "@/data/items/get-item";
 import {
   getItemAccuracy,
   getItemAnswerStats,
@@ -14,9 +14,9 @@ const PERCENT = 100;
 
 /** How learners did on it. Accounts left out of analytics aren't counted. */
 export async function ItemAnswers({ itemId }: { itemId: string }) {
-  const [answerStats, mistakes] = await Promise.all([
+  const [answerStats, openMistakes] = await Promise.all([
     getItemAnswerStats([itemId]),
-    countItemMistakes(itemId),
+    countOpenItemMistakes(itemId),
   ]);
 
   const stats = readItemAnswerStats(answerStats, itemId);
@@ -29,7 +29,7 @@ export async function ItemAnswers({ itemId }: { itemId: string }) {
       ) : (
         <div className="grid grid-cols-2 gap-2">
           <StatTile
-            detail={`${formatCount(mistakes.open, "mistake")} still open`}
+            detail={`${formatCount(openMistakes, "mistake")} still open`}
             icon={<MessageSquareIcon />}
             title="Answers"
             value={stats.attempts.toLocaleString("en")}

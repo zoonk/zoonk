@@ -3,7 +3,7 @@ import {
   type SolvableItem,
   type SolveItemsParams,
 } from "@zoonk/ai/tasks/items/solve-items";
-import { taskResult } from "./recorded-outputs";
+import { taskResult } from "@zoonk/testing/task-result";
 
 export function solveAsKeyed(item: SolvableItem): ItemSolution {
   if (item.format === "trueFalse") {

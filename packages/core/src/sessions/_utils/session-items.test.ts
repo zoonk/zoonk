@@ -26,13 +26,19 @@ const matchItem = {
   skillId: "skill",
 };
 
+function parseItem(row: Parameters<typeof parseSessionItem>[0]) {
+  const item = parseSessionItem(row);
+
+  if (!item) {
+    throw new Error("The item should parse");
+  }
+
+  return item;
+}
+
 describe(toSessionQuestion, () => {
   it("shuffles the right column the same way every time, never in the pairs' order", () => {
-    const item = parseSessionItem(matchItem);
-
-    if (!item) {
-      throw new Error("The match item should parse");
-    }
+    const item = parseItem(matchItem);
 
     const first = toSessionQuestion({ blockId, item });
 
@@ -133,14 +139,7 @@ describe("multiple-choice options in a block", () => {
     { content: { fixedOrder: true }, kind: "a set whose order means something" },
     { content: { quoted: true }, kind: "a question quoted from a past paper" },
   ])("keeps the written order for $kind", ({ content }) => {
-    const item = parseSessionItem({
-      ...choiceItem,
-      content: { ...choiceItem.content, ...content },
-    });
-
-    if (!item) {
-      throw new Error("The choice item should parse");
-    }
+    const item = parseItem({ ...choiceItem, content: { ...choiceItem.content, ...content } });
 
     for (const shownIn of [blockId, ...otherBlockIds]) {
       expect(toSessionQuestion({ blockId: shownIn, item }).options).toStrictEqual(OPTION_TEXTS);
@@ -171,11 +170,7 @@ describe("multiple-choice options in a block", () => {
 
 describe(gradeSessionAnswer, () => {
   it("records the wrong tries in shown order and grades a repaired board wrong", () => {
-    const item = parseSessionItem(matchItem);
-
-    if (!item) {
-      throw new Error("The match item should parse");
-    }
+    const item = parseItem(matchItem);
 
     const right = toSessionQuestion({ blockId, item }).right ?? [];
     const matches = matchItem.content.pairs.map((pair) => right.indexOf(pair.right));
@@ -204,11 +199,7 @@ describe(gradeSessionAnswer, () => {
       { left: "10% off", right: "Pay 90%" },
     ];
 
-    const item = parseSessionItem({ ...matchItem, content: { ...matchItem.content, pairs } });
-
-    if (!item) {
-      throw new Error("The match item should parse");
-    }
+    const item = parseItem({ ...matchItem, content: { ...matchItem.content, pairs } });
 
     const right = toSessionQuestion({ blockId, item }).right ?? [];
     const matches = pairs.map((pair) => right.indexOf(pair.right));
@@ -227,11 +218,7 @@ describe(gradeSessionAnswer, () => {
   });
 
   it("grades matches against the order the learner saw", () => {
-    const item = parseSessionItem(matchItem);
-
-    if (!item) {
-      throw new Error("The match item should parse");
-    }
+    const item = parseItem(matchItem);
 
     const right = toSessionQuestion({ blockId, item }).right ?? [];
     const matches = matchItem.content.pairs.map((pair) => right.indexOf(pair.right));
@@ -252,11 +239,7 @@ describe(gradeSessionAnswer, () => {
   });
 
   it("counts an answer meant for another format as wrong", () => {
-    const item = parseSessionItem(matchItem);
-
-    if (!item) {
-      throw new Error("The match item should parse");
-    }
+    const item = parseItem(matchItem);
 
     expect(gradeSessionAnswer({ answer: { selectedIndex: 0 }, blockId, item }).isCorrect).toBe(
       false,

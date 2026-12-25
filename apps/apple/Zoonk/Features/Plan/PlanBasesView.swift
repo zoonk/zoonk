@@ -226,7 +226,8 @@ struct PlanBasesView: View {
   }
 
   private func edit(_ changed: [GoalPlan.Bases.Item]) -> PlanEdit {
-    .baseChoices(changed.map { (skillId: $0.skillId, choice: choices[$0.skillId] ?? $0.choice) })
+    .baseChoices(
+      changed.map { .init(choice: choices[$0.skillId] ?? $0.choice, skillId: $0.skillId) })
   }
 }
 

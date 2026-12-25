@@ -7,7 +7,6 @@ import { extractExamBlueprint } from "./extract-exam-blueprint";
 import type * as Ai from "ai";
 
 vi.mock("../../provenance/ai-generation-sink", () => ({ captureAiGeneration: vi.fn() }));
-vi.mock("server-only", () => ({}));
 vi.mock("./extract-exam-blueprint.prompt.md", () => ({ default: "Read the exam's documents." }));
 vi.mock("./extract-question-formats.prompt.md", () => ({ default: "List the formats." }));
 vi.mock("./find-written-task-subjects.prompt.md", () => ({ default: "Tie tasks to subjects." }));

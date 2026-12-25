@@ -118,7 +118,7 @@ export function wakeSettlement(mock: MockSitting | null): void {
   }
 }
 
-function toHandInStatus(mock: MockSitting | null, section: number): HandInStatus | null {
+export function toHandInStatus(mock: MockSitting | null, section: number): HandInStatus | null {
   if (mock?.status === "expired") {
     return "expired";
   }

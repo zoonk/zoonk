@@ -6,7 +6,7 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ACTIVITY_CARD_CLASS } from "../_components/activity-canvas";
 import { ActivityGuessComparison } from "../_components/activity-guess-comparison";
-import { ActivityTip } from "../_components/activity-tip";
+import { ActivityHintRow } from "../_components/activity-hint";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { type ActivityCheckedProps } from "../activity-renderer";
 
@@ -71,7 +71,9 @@ export function GuessRevealExplain({ answer, content, isCorrect }: GuessRevealPr
         </p>
       )}
 
-      <ActivityTip text={fields.takeaway} />
+      <ActivityHintRow>
+        <LessonRichText text={fields.takeaway} />
+      </ActivityHintRow>
     </div>
   );
 }

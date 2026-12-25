@@ -1,35 +1,26 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishAndSettle } from "./_test-utils/settle-handed-in";
+import { speakingSittingFixture } from "./_test-utils/speaking-sitting";
 import { startMock } from "./_test-utils/start-mock-block";
 import { getMock } from "./get-mock";
 
-async function setDayMissions({
-  planItemId,
-  sessionId,
-}: {
-  planItemId: string;
-  sessionId: string;
-}) {
+async function setDayMissions(sessionId: string) {
   await db
     .update(tables.studySessions)
-    .set({
-      missions: {
-        picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "mock", total: 1 }],
-        version: 1,
-      },
-    })
+    .set({ missions: { picks: [{ anchor: {}, kind: "mock", total: 1 }], version: 1 } })
     .where(eq(tables.studySessions.id, sessionId));
 }
 
@@ -53,14 +44,10 @@ describe("a mock's mission moment", () => {
     vi.setSystemTime(SESSION_NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("says the mock completed the day's mission on every read that day", async () => {
-    const { blockId, planItemId, user } = await scheduledMockSetup();
+    const { blockId, user } = await scheduledMockSetup();
     const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
-    await setDayMissions({ planItemId, sessionId: block.sessionId });
+    await setDayMissions(block.sessionId);
 
     await sitMock(blockId);
 
@@ -203,26 +190,21 @@ describe("a mock's mission moment", () => {
     });
 
     const [call] = await Promise.all([
-      db
-        .insert(tables.languageConversations)
-        .values({
-          endedAt: SESSION_NOW,
-          goalId: goal.id,
-          kind: "examSpeaking",
-          language: "pt",
-          level: "B2",
-          minutes: 6,
-          scenario: {},
-          sectionId,
-          spokenSeconds: 300,
-          startedAt: SESSION_NOW,
-          status: "completed",
-          targetLanguage: "es",
-          titleSnapshot: "Tarea 1",
-          userId: user.id,
-        })
-        .returning()
-        .then(foundRow),
+      languageConversationFixture({
+        endedAt: SESSION_NOW,
+        goalId: goal.id,
+        kind: "examSpeaking",
+        level: "B2",
+        minutes: 6,
+        scenario: {},
+        sectionId,
+        spokenSeconds: 300,
+        startedAt: SESSION_NOW,
+        status: "completed",
+        targetLanguage: "es",
+        titleSnapshot: "Tarea 1",
+        userId: user.id,
+      }),
       studySessionFixture({
         goalId: goal.id,
         localDate: new Date("2026-09-30T00:00:00Z"),
@@ -237,46 +219,7 @@ describe("a mock's mission moment", () => {
       userId: user.id,
     });
 
-    const mock = foundRow(
-      await db
-        .insert(tables.mockExams)
-        .values({
-          conditions: {
-            day: null,
-            examQuestions: null,
-            fullLength: true,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
-            scoring: "raw",
-            sections: [
-              {
-                essays: [],
-                itemIds: [],
-                kind: "speaking",
-                minutes: 40,
-                name: "Expresión e interacción orales",
-                questions: 0,
-                routing: null,
-                speakingSectionId: sectionId,
-              },
-            ],
-            shape: { area: null, day: null, kind: "full" },
-            startTime: null,
-            timeZone: null,
-            timedOutSections: [],
-            wrongPenalty: 1,
-          },
-          finishedAt: SESSION_NOW,
-          goalId: goal.id,
-          sectionIndex: 1,
-          sectionStartedAt: SESSION_NOW,
-          startedAt: SESSION_NOW,
-          status: "finished",
-          userId: user.id,
-        })
-        .returning(),
-    );
+    const mock = await speakingSittingFixture({ sectionId, status: "finished", userId: user.id });
 
     mockSession(user.id);
 

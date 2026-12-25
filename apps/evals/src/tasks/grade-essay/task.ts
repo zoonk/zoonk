@@ -18,9 +18,7 @@ import { TEST_CASES } from "./test-cases";
 
 export type GradeWritingOutput = {
   estimatedLines: number;
-  evidence: Omit<WritingEvidence, "nextStep"> & {
-    nextStep: (Omit<NonNullable<WritingEvidence["nextStep"]>, "title"> & { title?: string }) | null;
-  };
+  evidence: WritingEvidence;
   result: SavedWritingResult;
 };
 

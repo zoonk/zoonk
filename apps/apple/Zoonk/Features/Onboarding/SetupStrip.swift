@@ -54,14 +54,8 @@ struct SetupStrip<Extra: View>: View {
   private func lessonLabel(_ phase: SetupWait.LessonPhase) -> Text {
     switch phase {
     case .notice: noticeTitle ?? Text(Self.notice)
-    case .preparing:
-      Text(
-        "Getting lesson 1 ready", tableName: "Onboarding",
-        comment: "The strip over a wait while the learner's first lesson is prepared")
-    case .writing:
-      Text(
-        "Writing lesson 1", tableName: "Onboarding",
-        comment: "The strip over a wait while the learner's first lesson is written")
+    case .preparing: Text(LocalizedStringResource.preparingLessonOne)
+    case .writing: Text(LocalizedStringResource.writingLessonOne)
     }
   }
 
@@ -90,6 +84,18 @@ extension SetupStrip where Extra == EmptyView {
 }
 
 extension LocalizedStringResource {
+  static var preparingLessonOne: LocalizedStringResource {
+    LocalizedStringResource(
+      "Getting lesson 1 ready", table: "Onboarding",
+      comment: "The strip over a wait while the learner's first lesson is prepared")
+  }
+
+  static var writingLessonOne: LocalizedStringResource {
+    LocalizedStringResource(
+      "Writing lesson 1", table: "Onboarding",
+      comment: "The strip over a wait while the learner's first lesson is written")
+  }
+
   static var lessonOneReady: LocalizedStringResource {
     LocalizedStringResource(
       "Lesson 1 is ready", table: "Onboarding",

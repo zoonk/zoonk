@@ -28,7 +28,7 @@ struct TutorTeachingCard: View {
             .environment(decisions.preview(for: figure.id))
             .frame(minHeight: change.form == .table ? 184 : nil, alignment: .top)
         } else if figure.status == .ready, figure.content != nil {
-          Text.cantShowYet
+          Text(.cantShowYet)
             .typeStyle(.body)
         } else {
           drawing
@@ -61,10 +61,8 @@ struct TutorTeachingCard: View {
       }
 
       if request?.outcome == .failed {
-        FailureLine(
-          message: LocalizedStringResource("That didn’t save. Try again.", table: "Tutor")
-        )
-        .typeStyle(.note)
+        FailureLine(message: .didntSave)
+          .typeStyle(.note)
       }
 
       if change.status == .undone {

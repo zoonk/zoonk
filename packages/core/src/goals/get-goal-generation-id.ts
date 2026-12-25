@@ -1,7 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
-import { isUuid } from "@zoonk/utils/uuid";
-import { getLearnerSession } from "../users/get-session";
+import { findOwnedGoal } from "../learner/_utils/owned-goal";
 
 export type GoalGenerationIdResult =
   | { generationId: string | null; status: "ready" }
@@ -13,22 +11,9 @@ export async function getGoalGenerationId({
 }: {
   goalId: string;
 }): Promise<GoalGenerationIdResult> {
-  const session = await getLearnerSession();
+  const owned = await findOwnedGoal(goalId);
 
-  if (!session) {
-    return { status: "unauthorized" };
-  }
-
-  if (!isUuid(goalId)) {
-    return { status: "notFound" };
-  }
-
-  const organizationId = session.site?.organizationId;
-
-  const goal = await db.query.goals.findFirst({
-    columns: { generationRunId: true },
-    where: { id: goalId, ...(organizationId && { organizationId }), userId: session.user.id },
-  });
-
-  return goal ? { generationId: goal.generationRunId, status: "ready" } : { status: "notFound" };
+  return owned.status === "ready"
+    ? { generationId: owned.goal.generationRunId, status: "ready" }
+    : owned;
 }

@@ -1,19 +1,9 @@
 import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import { beforeEach, describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
+import { GUESS_HOOK } from "../../../testing/src/fixtures/guess-hook";
 import { getChapterTryLesson, getCourseTryLesson } from "./try-lesson";
-
-const guessHook = {
-  options: [
-    { id: "planet", isCorrect: false, text: "Yes, like a tiny planet" },
-    { id: "cloud", isCorrect: true, text: "No, it's more like a cloud" },
-  ],
-  question: "Does the electron circle the nucleus?",
-  reveal: "It's a cloud of chances.",
-  variant: "guess",
-};
 
 const textHook = { text: "Atoms are mostly empty.", variant: "text" };
 
@@ -31,10 +21,6 @@ function firstStep(lessonId: string, step: { content: object; kind: "check" | "h
 }
 
 describe(getCourseTryLesson, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("picks the first lesson that opens with a guess, without its answer", async () => {
     const { course, lessons } = await catalogCourseFixture({ lessonCounts: [2, 1] });
     const [[checked, told] = [], [guessed] = []] = lessons;
@@ -42,7 +28,7 @@ describe(getCourseTryLesson, () => {
     await Promise.all([
       firstStep(checked!.id, { content: check, kind: "check" }),
       firstStep(told!.id, { content: textHook, kind: "hook" }),
-      firstStep(guessed!.id, { content: guessHook, kind: "hook" }),
+      firstStep(guessed!.id, { content: GUESS_HOOK, kind: "hook" }),
     ]);
 
     const pick = await getCourseTryLesson({ courseId: course.id });
@@ -59,7 +45,7 @@ describe(getCourseTryLesson, () => {
           { id: "planet", text: "Yes, like a tiny planet" },
           { id: "cloud", text: "No, it's more like a cloud" },
         ],
-        question: guessHook.question,
+        question: GUESS_HOOK.question,
       },
     });
   });
@@ -70,7 +56,7 @@ describe(getCourseTryLesson, () => {
 
     await Promise.all([
       firstStep(chapterLessons[1]!.id, { content: check, kind: "check" }),
-      firstStep(chapterLessons[8]!.id, { content: guessHook, kind: "hook" }),
+      firstStep(chapterLessons[8]!.id, { content: GUESS_HOOK, kind: "hook" }),
     ]);
 
     const pick = await getCourseTryLesson({ courseId: course.id });
@@ -84,10 +70,6 @@ describe(getCourseTryLesson, () => {
 });
 
 describe(getChapterTryLesson, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("picks among the chapter's own lessons, in any course that places it", async () => {
     const [{ chapters, lessons }, other] = await Promise.all([
       catalogCourseFixture({ lessonCounts: [1, 2] }),
@@ -98,9 +80,9 @@ describe(getChapterTryLesson, () => {
     const chapter = chapters[1]!;
 
     await Promise.all([
-      firstStep(elsewhere!.id, { content: guessHook, kind: "hook" }),
+      firstStep(elsewhere!.id, { content: GUESS_HOOK, kind: "hook" }),
       firstStep(told!.id, { content: textHook, kind: "hook" }),
-      firstStep(guessed!.id, { content: guessHook, kind: "hook" }),
+      firstStep(guessed!.id, { content: GUESS_HOOK, kind: "hook" }),
       courseChapterFixture({ chapterId: chapter.id, courseId: other.course.id, position: 1 }),
     ]);
 

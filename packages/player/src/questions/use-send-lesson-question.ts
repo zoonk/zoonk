@@ -6,7 +6,7 @@ import {
   type LessonScreenSuggestion,
   type TutorTarget,
 } from "@zoonk/core/lesson-questions/contract";
-import { type Dispatch, useCallback, useRef, useState } from "react";
+import { type Dispatch, useRef, useState } from "react";
 import {
   type LessonQuestionApiError,
   type LessonQuestionConnection,
@@ -123,100 +123,84 @@ export function useSendLessonQuestion({
     new Map<string, PendingQuestionCreateRequest>(),
   );
 
-  const submitQuestion = useCallback(
-    async ({
+  const submitQuestion = async ({
+    context,
+    question,
+    suggestion,
+  }: {
+    context: LessonQuestionContext;
+    question: string;
+    suggestion?: LessonScreenSuggestion;
+  }) => {
+    const scope = getLessonQuestionScope(context);
+    const currentState = getState(context);
+
+    const dispatch = (action: LessonQuestionSessionAction["action"]) =>
+      dispatchToContext({ action, context });
+
+    const pendingRequest = pendingRequests.get(scope) ?? null;
+    const blocksNewQuestion = currentState.questions.some(isLessonQuestionAnswerInProgress);
+
+    if (
+      !canAskQuestions ||
+      (!question && !pendingRequest) ||
+      currentState.activeQuestionId ||
+      createRequestsInFlight.current.has(scope) ||
+      currentState.creating ||
+      blocksNewQuestion
+    ) {
+      return;
+    }
+
+    createRequestsInFlight.current.add(scope);
+    preloadTutorMarkdown();
+
+    const request = getQuestionCreateRequest({
       context,
+      lessonStepIds,
+      pendingRequest,
       question,
       suggestion,
-    }: {
-      context: LessonQuestionContext;
-      question: string;
-      suggestion?: LessonScreenSuggestion;
-    }) => {
-      const scope = getLessonQuestionScope(context);
-      const currentState = getState(context);
+    });
 
-      const dispatch = (action: LessonQuestionSessionAction["action"]) =>
-        dispatchToContext({ action, context });
+    dispatch({
+      question: request.input.question,
+      suggestion: request.input.suggestion,
+      type: "questionCreateStarted",
+    });
 
-      const pendingRequest = pendingRequests.get(scope) ?? null;
-      const blocksNewQuestion = currentState.questions.some(isLessonQuestionAnswerInProgress);
+    const input = { ...request.input, requestId: request.requestId };
+    setPendingRequests((current) => new Map(current).set(scope, request));
+    const result = await createLessonQuestionRequest({ connection, input, target });
+    createRequestsInFlight.current.delete(scope);
 
-      if (
-        !canAskQuestions ||
-        (!question && !pendingRequest) ||
-        currentState.activeQuestionId ||
-        createRequestsInFlight.current.has(scope) ||
-        currentState.creating ||
-        blocksNewQuestion
-      ) {
-        return;
-      }
+    if (result.status !== "error" || result.error.kind !== "unknown") {
+      setPendingRequests((current) => new Map([...current].filter(([key]) => key !== scope)));
+    }
 
-      createRequestsInFlight.current.add(scope);
-      preloadTutorMarkdown();
-
-      const request = getQuestionCreateRequest({
+    if (result.status === "error") {
+      await settleCreateError({
         context,
-        lessonStepIds,
-        pendingRequest,
-        question,
-        suggestion,
+        dispatch,
+        error: result.error,
+        onQuestionRejected,
+        reconcileThread,
       });
 
-      dispatch({
-        question: request.input.question,
-        suggestion: request.input.suggestion,
-        type: "questionCreateStarted",
-      });
+      return;
+    }
 
-      const input = { ...request.input, requestId: request.requestId };
-      setPendingRequests((current) => new Map(current).set(scope, request));
-      const result = await createLessonQuestionRequest({ connection, input, target });
-      createRequestsInFlight.current.delete(scope);
+    dispatch({ question: result.data, type: "questionCreated" });
 
-      if (result.status !== "error" || result.error.kind !== "unknown") {
-        setPendingRequests((current) => new Map([...current].filter(([key]) => key !== scope)));
-      }
+    onQuestionSaved?.({ context, question: result.data });
+    onMissionMoment?.(result.data);
 
-      if (result.status === "error") {
-        await settleCreateError({
-          context,
-          dispatch,
-          error: result.error,
-          onQuestionRejected,
-          reconcileThread,
-        });
+    if (shouldGenerateAnswer(result.data.status)) {
+      await streamAnswer({ context, questionId: result.data.id });
+    }
+  };
 
-        return;
-      }
-
-      dispatch({ question: result.data, type: "questionCreated" });
-
-      onQuestionSaved?.({ context, question: result.data });
-      onMissionMoment?.(result.data);
-
-      if (shouldGenerateAnswer(result.data.status)) {
-        await streamAnswer({ context, questionId: result.data.id });
-      }
-    },
-    [
-      connection,
-      canAskQuestions,
-      dispatchToContext,
-      getState,
-      target,
-      lessonStepIds,
-      onMissionMoment,
-      onQuestionRejected,
-      onQuestionSaved,
-      pendingRequests,
-      reconcileThread,
-      streamAnswer,
-    ],
-  );
-
-  const send = useCallback(async () => {
+  const send = async () => {
     const question = state.draft.trim();
 
     await submitQuestion({
@@ -224,13 +208,10 @@ export function useSendLessonQuestion({
       question,
       suggestion: question === state.suggestion?.question ? state.suggestion.suggestion : undefined,
     });
-  }, [state.context, state.draft, state.suggestion, submitQuestion]);
+  };
 
-  const sendSuggestion = useCallback(
-    ({ question, suggestion }: OfferedSuggestion) =>
-      submitQuestion({ context: state.context, question, suggestion }),
-    [state.context, submitQuestion],
-  );
+  const sendSuggestion = ({ question, suggestion }: OfferedSuggestion) =>
+    submitQuestion({ context: state.context, question, suggestion });
 
   const unresolvedQuestion = state.creating
     ? null

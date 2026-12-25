@@ -36,7 +36,6 @@ import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.conversation.CallLimitMessage
 import com.zoonk.android.feature.conversation.bandRange
 import com.zoonk.android.feature.conversation.offeredLimit
 import com.zoonk.android.feature.conversation.taskMinutes
@@ -44,6 +43,8 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LimitNotice
+import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
@@ -266,7 +267,8 @@ private fun CallStatus(
     if (calls.call.paused) {
         if (showPause) CallsPaused()
     } else if (limit != null && !limitLifted(limit)) {
-        CallLimitMessage(limit, { open(AppRoute.Login) }, { open(AppRoute.Subscription) })
+        // Never says how much call time a plan has.
+        LimitNotice(limit, LimitSubject.Calls, { open(AppRoute.Login) }, { open(AppRoute.Subscription) })
     }
 }
 

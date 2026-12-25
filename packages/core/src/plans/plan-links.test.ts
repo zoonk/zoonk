@@ -6,9 +6,10 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { createPathGoals } from "../goals/create-goals";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -65,10 +66,6 @@ describe("plan links", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("shows anyone the subject and the plan's shape, never the owner's goal or private skills", async () => {
@@ -130,8 +127,7 @@ describe("plan links", () => {
 
   it("starts the visitor's own discipline goal from the plan's public structure", async () => {
     const { course, library, plan, secret } = await setup(true);
-    const visitor = await userFixture();
-    mockSession(visitor.id);
+    const visitor = await signInLearner();
 
     const result = await startGoalFromPathLink({ input: { timeZone: "UTC" }, planId: plan.id });
 
@@ -174,8 +170,7 @@ describe("plan links", () => {
 
   it("gives a lost start sent again its one goal, with the shared plan and what it owes", async () => {
     const { course, library, plan } = await setup();
-    const visitor = await userFixture();
-    mockSession(visitor.id);
+    const visitor = await signInLearner();
 
     // Where a request that ends right after its write leaves the learner.
     const lost = await createPathGoals(
@@ -333,8 +328,7 @@ describe("plan links", () => {
       .set({ examBlueprintId: exam.id, kind: "exam", primaryCourseId: null })
       .where(eq(tables.goals.id, goal.id));
 
-    const visitor = await userFixture();
-    mockSession(visitor.id);
+    await signInLearner();
 
     const link = await getPathLink(plan.id);
 
@@ -374,8 +368,7 @@ describe("plan links", () => {
       .set({ primaryCourseId: null })
       .where(eq(tables.goals.id, goal.id));
 
-    const visitor = await userFixture();
-    mockSession(visitor.id);
+    await signInLearner();
 
     await expect(startGoalFromPathLink({ input: {}, planId: plan.id })).resolves.toStrictEqual({
       status: "titleRequired",

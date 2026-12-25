@@ -30,11 +30,6 @@ const graph: GoalSkillGraph = {
     { countrySpecific: false, key: "c", levels: ["beginner"], title: "Course C" },
   ],
   estimatedHours: 5,
-  phases: [
-    { estimatedHours: 1, milestone: "One", title: "Phase one" },
-    { estimatedHours: 2, milestone: "Two", title: "Phase two" },
-    { estimatedHours: 2, milestone: "Three", title: "Phase three" },
-  ],
   skills: [
     skill({ course: "b", key: "b1", level: "overview", phase: 1 }),
     skill({ key: "a2", level: "intermediate", phase: 3 }),
@@ -92,23 +87,18 @@ describe(orderGoalCourses, () => {
     ]);
   });
 
-  it.each([["a", "b", "c"]])(
-    "keeps the first studied course primary when catalog order is %s, %s, %s",
-    (...keys) => {
-      const courses = keys.flatMap((key) => graph.courses.filter((course) => course.key === key));
+  it("keeps the first studied course primary, whatever the catalog order", () => {
+    const skills = [
+      skill({ course: "b", key: "subject-core" }),
+      skill({ course: "a", key: "supporting-foundation" }),
+      skill({ course: "b", key: "subject-mechanism" }),
+    ];
 
-      const skills = [
-        skill({ course: "b", key: "subject-core" }),
-        skill({ course: "a", key: "supporting-foundation" }),
-        skill({ course: "b", key: "subject-mechanism" }),
-      ];
-
-      expect(orderGoalCourses({ ...graph, courses, skills })).toStrictEqual([
-        { countrySpecific: false, key: "b", title: "Course B" },
-        { countrySpecific: false, key: "a", title: "Course A" },
-      ]);
-    },
-  );
+    expect(orderGoalCourses({ ...graph, skills })).toStrictEqual([
+      { countrySpecific: false, key: "b", title: "Course B" },
+      { countrySpecific: false, key: "a", title: "Course A" },
+    ]);
+  });
 });
 
 describe(toGoalCourses, () => {

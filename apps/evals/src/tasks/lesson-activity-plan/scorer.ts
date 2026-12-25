@@ -1,6 +1,7 @@
 import { type Criterion, type TaskCodeChecks } from "@/lib/types";
 import { type PlannedActivityChange } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { parseJsonOrNull } from "@zoonk/utils/json";
 import { type LessonActivityPlanExpected } from "./test-cases";
 
 export const LESSON_ACTIVITY_PLAN_CRITERIA: Criterion[] = [
@@ -19,14 +20,6 @@ export const LESSON_ACTIVITY_PLAN_CRITERIA: Criterion[] = [
 ];
 
 type PlanOutput = { changes: PlannedActivityChange[]; spec: LessonSpec };
-
-function parse(output: string): PlanOutput | null {
-  try {
-    return JSON.parse(output) as PlanOutput;
-  } catch {
-    return null;
-  }
-}
 
 function findProblems({
   plan,
@@ -65,7 +58,7 @@ export const checkLessonActivityPlan: TaskCodeChecks<LessonActivityPlanExpected>
   output,
   testCase,
 }) => {
-  const plan = parse(output);
+  const plan = parseJsonOrNull(output) as PlanOutput | null;
 
   if (!plan) {
     const problems = ["The output isn't a revised plan."];

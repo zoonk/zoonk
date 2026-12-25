@@ -1,5 +1,5 @@
-import { db, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
@@ -32,9 +32,7 @@ async function connected() {
   const site = await brandSiteFixture();
   const organizationId = site.organization.id;
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "company", referenceId: organizationId, status: "active" });
+  await subscriptionFixture({ plan: "company", referenceId: organizationId });
 
   const { accessToken: token } = await connectedToolFixture({ organizationId, user: site.owner });
   return { site, slug: site.organization.slug, token };

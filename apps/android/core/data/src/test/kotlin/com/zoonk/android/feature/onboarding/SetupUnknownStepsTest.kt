@@ -3,6 +3,7 @@ package com.zoonk.android.feature.onboarding
 import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.jsonResponse
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.data.unknownAnswer
 import com.zoonk.android.feature.maps.UnreachableBaseMaps
@@ -11,7 +12,6 @@ import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -59,13 +59,7 @@ class SetupUnknownStepsTest {
         answer: JsonElement,
         ask: suspend () -> PathOnboarding,
     ): PathOnboarding {
-        server.enqueue(
-            MockResponse
-                .Builder()
-                .addHeader("Content-Type", "application/json")
-                .body(answer.toString())
-                .build(),
-        )
+        server.enqueue(jsonResponse(answer.toString()))
         return ask()
     }
 

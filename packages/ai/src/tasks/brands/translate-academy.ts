@@ -1,14 +1,12 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { fillPageWords } from "./company-box-label";
 import { countLinesInAnotherScript } from "./page-script";
 import promptTemplate from "./translate-academy.prompt.md";
@@ -65,32 +63,19 @@ async function draftLines({
     LINES: lines.map(({ kind, text }, index) => `${index + 1}. [${kind}] ${text}`).join("\n"),
   });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("translate-academy"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("translate-academy"),
     systemPrompt,
     task: "translate-academy",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   const written = new Map(result.output.lines.map(({ number, text }) => [number, text]));
 

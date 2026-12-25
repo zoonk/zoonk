@@ -116,13 +116,7 @@ export async function reportExamResult({
 
   await ensureGoalExamWords(goal);
 
-  const blueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint({
-        examBlueprintId: goal.examBlueprintId,
-        language: goal.language,
-        wording: "store",
-      })
-    : null;
+  const blueprint = await loadLearnerBlueprint({ ...goal, wording: "store" });
 
   const calendar = getExamCalendar({ blueprint, goal });
   const timeZone = getAnswerTimeZone({ goal, timeZone: requestTimeZone });

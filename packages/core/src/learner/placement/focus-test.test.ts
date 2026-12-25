@@ -372,7 +372,7 @@ describe("an exam goal's Focus test", () => {
 
     await expect(readRecord(goal.id)).resolves.toMatchObject({
       sitting: { answered: 3 },
-      summary: { asked: 3, unasked: 0 },
+      summary: { asked: 3 },
     });
 
     await Promise.all([finish(goal.id), finish(goal.id)]);

@@ -1,11 +1,10 @@
 import { type ContentCounts, sumContentCounts } from "@/data/stats/_utils/content-created";
 import { countLibraryContent } from "@/data/stats/count-library-content";
 import { getDailyContentCreated } from "@/data/stats/get-daily-content-created";
-import { buildChartData } from "@zoonk/utils/chart";
 import { AdminAnalysisTable } from "../_components/admin-analysis-table";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { completeMetricTrend } from "../_utils/complete-metric-trend";
+import { buildMetricTrend } from "../_utils/metric-trend";
 import { type ContentAnalysisView } from "../_utils/stats-analysis";
 import { type StatsPeriod } from "../_utils/stats-period";
 import { ActivityUseAnalysis } from "./activity-use-analysis";
@@ -119,7 +118,7 @@ async function ContentMetricAnalysis({
   metric: ContentMetric;
   statsPeriod: StatsPeriod;
 }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { comparisonLabel, current, previous } = statsPeriod;
 
   const [currentContent, previousContent] = await Promise.all([
     getDailyContentCreated(current.start, current.end, statsPeriod.timeZone),
@@ -129,19 +128,13 @@ async function ContentMetricAnalysis({
   const created = sumContentCounts(currentContent);
   const currentValue = getMetricCount({ counts: created, metric });
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(
-      currentContent.map((row) => ({
-        count: getMetricCount({ counts: row, metric }),
-        date: row.date,
-      })),
-      chartPeriod,
-      "en",
-    ),
+  const dataPoints = buildMetricTrend({
     emptyValue: 0,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
+    points: currentContent.map((row) => ({
+      count: getMetricCount({ counts: row, metric }),
+      date: row.date,
+    })),
+    statsPeriod,
   });
 
   return (

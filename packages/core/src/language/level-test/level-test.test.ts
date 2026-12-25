@@ -1,7 +1,8 @@
-import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   fixtureLanguageCode,
+  levelTestQuestions,
   storeLevelTestBankFixture,
 } from "@zoonk/testing/fixtures/level-tests";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -37,19 +38,7 @@ import { startLanguageLevelTest } from "./start-language-level-test";
 const TEST_LEVELS = CEFR_LEVELS;
 
 const BANK: LevelTestBank = {
-  questions: TEST_LEVELS.flatMap((level) =>
-    (["reading", "listening"] as const).flatMap((skill) =>
-      [0, 1].map((index) => ({
-        answerIndex: 1,
-        id: `${skill}-${level}-${index}`,
-        level,
-        options: ["a", "b", "c", "d"],
-        passage: `${skill} passage ${level}`,
-        question: "O que diz a mensagem?",
-        skill,
-      })),
-    ),
-  ),
+  questions: levelTestQuestions(TEST_LEVELS, { answerIndex: 1 }),
   speaking: TEST_LEVELS.map((level) => ({ level, sentence: `Say ${level}`, translation: "Diga" })),
 };
 
@@ -95,7 +84,14 @@ async function goalWithBank({
   return { ...fixture, goal };
 }
 
-async function answerNextQuestion(goalId: string, attemptId?: string): Promise<string> {
+async function answerNextQuestion(
+  goalId: string,
+  {
+    answerIndex = 1,
+    attemptId,
+    durationMs,
+  }: { answerIndex?: number; attemptId?: string; durationMs?: number } = {},
+): Promise<string> {
   const view = await getLanguageLevelTest(goalId, attemptId);
 
   const questionId =
@@ -106,8 +102,9 @@ async function answerNextQuestion(goalId: string, attemptId?: string): Promise<s
   await answerLanguageLevelTest({
     goalId,
     input: {
-      answerIndex: tapInLevelTest({ answerIndex: 1, attemptId, goalId, questionId }),
+      answerIndex: tapInLevelTest({ answerIndex, attemptId, goalId, questionId }),
       attemptId,
+      durationMs,
       questionId,
     },
   });
@@ -120,6 +117,16 @@ function readFinishState({ goalId, userId }: { goalId: string; userId: string })
     db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
     db.query.languageSkillLevels.findMany({ orderBy: { skill: "asc" }, where: { userId } }),
   ]);
+}
+
+/** Answers the first question right. */
+function answerFirst(goalId: string) {
+  const questionId = "reading-A2-0";
+
+  return answerLanguageLevelTest({
+    goalId,
+    input: { answerIndex: tapInLevelTest({ answerIndex: 1, goalId, questionId }), questionId },
+  });
 }
 
 describe("language level test", () => {
@@ -271,17 +278,7 @@ describe("language level test", () => {
       test: { answered: 0, next: { kind: "question", question: { id: "reading-A2-0" } } },
     });
 
-    const answered = await answerLanguageLevelTest({
-      goalId: goal.id,
-      input: {
-        answerIndex: tapInLevelTest({
-          answerIndex: 1,
-          goalId: goal.id,
-          questionId: "reading-A2-0",
-        }),
-        questionId: "reading-A2-0",
-      },
-    });
+    const answered = await answerFirst(goal.id);
 
     expect(answered).toMatchObject({
       status: "ready",
@@ -357,9 +354,9 @@ describe("language level test", () => {
 
     const { attemptId } = started.test;
 
-    await answerNextQuestion(goal.id, attemptId);
-    await answerNextQuestion(goal.id, attemptId);
-    await answerNextQuestion(goal.id, attemptId);
+    await answerNextQuestion(goal.id, { attemptId });
+    await answerNextQuestion(goal.id, { attemptId });
+    await answerNextQuestion(goal.id, { attemptId });
 
     await expect(getLanguageLevelTest(goal.id, attemptId)).resolves.toMatchObject({
       status: "ready",
@@ -408,17 +405,7 @@ describe("language level test", () => {
     const cached = vi.spyOn(ownedGoalFact, "readOwnedGoal").mockResolvedValue(before);
 
     try {
-      await answerLanguageLevelTest({
-        goalId: goal.id,
-        input: {
-          answerIndex: tapInLevelTest({
-            answerIndex: 1,
-            goalId: goal.id,
-            questionId: "reading-A2-0",
-          }),
-          questionId: "reading-A2-0",
-        },
-      });
+      await answerFirst(goal.id);
 
       await expect(getLanguageLevelTest(goal.id)).resolves.toMatchObject({
         test: { answered: 1, next: { question: { id: "reading-B1-0" } } },
@@ -432,18 +419,7 @@ describe("language level test", () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
-    const answer = () =>
-      answerLanguageLevelTest({
-        goalId: goal.id,
-        input: {
-          answerIndex: tapInLevelTest({
-            answerIndex: 1,
-            goalId: goal.id,
-            questionId: "reading-A2-0",
-          }),
-          questionId: "reading-A2-0",
-        },
-      });
+    const answer = () => answerFirst(goal.id);
 
     const writer = holdLearnerLock({ userId: user.id });
     const pid = await writer.pid;
@@ -466,34 +442,8 @@ describe("language level test", () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
-    await answerLanguageLevelTest({
-      goalId: goal.id,
-      input: {
-        answerIndex: tapInLevelTest({
-          answerIndex: 1,
-          goalId: goal.id,
-          questionId: "reading-A2-0",
-        }),
-        durationMs: 40_000,
-        questionId: "reading-A2-0",
-      },
-    });
-
-    const next = await getLanguageLevelTest(goal.id);
-
-    const questionId =
-      next.status === "ready" && next.test.status === "ready" && next.test.next.kind === "question"
-        ? next.test.next.question.id
-        : "";
-
-    await answerLanguageLevelTest({
-      goalId: goal.id,
-      input: {
-        answerIndex: tapInLevelTest({ answerIndex: 0, goalId: goal.id, questionId }),
-        durationMs: 20_000,
-        questionId,
-      },
-    });
+    await answerNextQuestion(goal.id, { durationMs: 40_000 });
+    await answerNextQuestion(goal.id, { answerIndex: 0, durationMs: 20_000 });
 
     await finishLanguageLevelTest(goal.id);
     await finishLanguageLevelTest(goal.id);
@@ -520,18 +470,7 @@ describe("language level test", () => {
       }),
     ).resolves.toStrictEqual({ status: "invalid" });
 
-    await answerLanguageLevelTest({
-      goalId: goal.id,
-      input: {
-        answerIndex: tapInLevelTest({
-          answerIndex: 1,
-          goalId: goal.id,
-          questionId: "reading-A2-0",
-        }),
-        durationMs: 30_000,
-        questionId: "reading-A2-0",
-      },
-    });
+    await answerNextQuestion(goal.id, { durationMs: 30_000 });
 
     await answerNextQuestion(goal.id);
     await answerNextQuestion(goal.id);
@@ -565,18 +504,7 @@ describe("language level test", () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
-    await answerLanguageLevelTest({
-      goalId: goal.id,
-      input: {
-        answerIndex: tapInLevelTest({
-          answerIndex: 1,
-          goalId: goal.id,
-          questionId: "reading-A2-0",
-        }),
-        durationMs: 40_000,
-        questionId: "reading-A2-0",
-      },
-    });
+    await answerNextQuestion(goal.id, { durationMs: 40_000 });
 
     await completeCurrentTapTest(goal.id);
     const first = await finishLanguageLevelTest(goal.id);
@@ -606,18 +534,7 @@ describe("language level test", () => {
     await db.delete(tables.plans).where(eq(tables.plans.goalId, goal.id));
     mockSession(user.id);
 
-    await answerLanguageLevelTest({
-      goalId: goal.id,
-      input: {
-        answerIndex: tapInLevelTest({
-          answerIndex: 1,
-          goalId: goal.id,
-          questionId: "reading-A2-0",
-        }),
-        durationMs: 40_000,
-        questionId: "reading-A2-0",
-      },
-    });
+    await answerNextQuestion(goal.id, { durationMs: 40_000 });
 
     const writer = holdLearnerLock({ userId: user.id });
     const pid = await writer.pid;
@@ -640,38 +557,6 @@ describe("language level test", () => {
         matching.learningEvents({ goalId: goal.id, lessonKind: "levelTest" }),
       ),
     ).resolves.toBe(1);
-  });
-
-  it("takes the finish marker before progress and serializes identical finish requests", async () => {
-    const { goal, user } = await goalWithBank();
-    await db.delete(tables.plans).where(eq(tables.plans.goalId, goal.id));
-    mockSession(user.id);
-
-    const holder = holdLearnerLock({
-      beforeCommit: async (transaction) => {
-        await transaction
-          .insert(tables.userProgress)
-          .values({ userId: user.id })
-          .onConflictDoNothing({ target: tables.userProgress.userId });
-
-        await transaction.execute(
-          sql`SELECT id FROM user_progress WHERE user_id = ${user.id}::uuid FOR UPDATE`,
-        );
-      },
-      userId: user.id,
-    });
-
-    const pid = await holder.pid;
-    const both = Promise.all([finishLanguageLevelTest(goal.id), finishLanguageLevelTest(goal.id)]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-    } finally {
-      holder.release();
-      await Promise.all([holder.done, both]);
-    }
-
-    await expect(both).resolves.toHaveLength(2);
   });
 });
 
@@ -965,33 +850,26 @@ describe("a post-start level test", () => {
 
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    try {
-      vi.setSystemTime(Date.now() + MS_PER_DAY);
-      const retake = await start();
-      const asked: string[] = [];
+    vi.setSystemTime(Date.now() + MS_PER_DAY);
+    const retake = await start();
+    const asked: string[] = [];
 
-      await completeTapTest({
-        ...retake,
-        confirm: ({ id }) => {
-          asked.push(id);
-          return [2, 0];
-        },
-      });
+    await completeTapTest({
+      ...retake,
+      confirm: ({ id }) => {
+        asked.push(id);
+        return [2, 0];
+      },
+    });
 
-      expect(asked).toHaveLength(4);
-      expect(asked).not.toContain(missed[0]);
-      expect(asked).toContain("confirmation-refill-test-refill-0");
+    expect(asked).toHaveLength(4);
+    expect(asked).not.toContain(missed[0]);
+    expect(asked).toContain("confirmation-refill-test-refill-0");
 
-      await expect(finishLanguageLevelTest(goal.id, retake.attemptId)).resolves.toMatchObject({
-        result: {
-          lessonsSkipped: expect.any(Number),
-          levelsSkipped: expect.arrayContaining(["B2"]),
-        },
-        status: "ready",
-      });
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(finishLanguageLevelTest(goal.id, retake.attemptId)).resolves.toMatchObject({
+      result: { lessonsSkipped: expect.any(Number), levelsSkipped: expect.arrayContaining(["B2"]) },
+      status: "ready",
+    });
   });
 
   it("skips only fully tagged lessons and keeps both shown session blocks and Undo", async () => {

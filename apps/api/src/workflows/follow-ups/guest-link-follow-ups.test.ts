@@ -13,6 +13,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { after } from "next/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { toCookieHeaders } from "../../../../../packages/auth/src/_test-utils/cookie-headers";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
@@ -22,18 +23,8 @@ import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
 import { registerFollowUpRuns } from "./register-follow-up-runs";
 
 vi.mock("@zoonk/auth", async () => {
-  const { createRequire } = await import("node:module");
-  /** Better Auth belongs to the auth workspace; don't add it to API just for this harness. */
-  const authRequire = createRequire(
-    new URL("../../../../../packages/auth/package.json", import.meta.url),
-  );
-
-  const { betterAuth } = await import(authRequire.resolve("better-auth/minimal"));
-
-  const { baseAuthConfig, baseAuthPlugins } =
-    await import("../../../../../packages/auth/src/server");
-
-  const { guestPlugin } = await import("../../../../../packages/auth/src/plugins/guest");
+  const { authHarness } = await import("../../../../../packages/auth/src/_test-utils/auth-harness");
+  const { baseAuthConfig, baseAuthPlugins, betterAuth, guestPlugin } = authHarness;
 
   return {
     auth: betterAuth({
@@ -48,15 +39,6 @@ vi.mock("@zoonk/auth", async () => {
     }),
   };
 });
-
-function toCookieHeaders(responseHeaders: Headers) {
-  const cookie = responseHeaders
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-
-  return new Headers({ cookie });
-}
 
 /** A queued map request, a finished chapter's map and a second take, none of whose runs started. */
 async function oweGuestWork(guestId: string) {

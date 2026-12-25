@@ -1,35 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { type Rgba, over } from "./color.mts";
+import { type Rgba, over, toLinear } from "./color.mts";
 import { type Mode, modePalette, resolveColor, seeThroughColor } from "./palette.mts";
 import { readPalette } from "./read-palette.mts";
 import { subjectPalette } from "./subject-palette.mts";
 
-const WCAG = {
-  blueWeight: 0.0722,
-  flare: 0.05,
-  gamma: 2.4,
-  gammaOffset: 0.055,
-  gammaScale: 1.055,
-  greenWeight: 0.7152,
-  linearScale: 12.92,
-  linearThreshold: 0.04045,
-  redWeight: 0.2126,
-};
+const WCAG = { blueWeight: 0.0722, flare: 0.05, greenWeight: 0.7152, redWeight: 0.2126 };
 
 const MINIMUM_TEXT_CONTRAST = 4.5;
 const MINIMUM_MORE_CONTRAST = 7;
 
-function linear(channel: number): number {
-  return channel <= WCAG.linearThreshold
-    ? channel / WCAG.linearScale
-    : ((channel + WCAG.gammaOffset) / WCAG.gammaScale) ** WCAG.gamma;
-}
-
 function luminance(color: Rgba): number {
   return (
-    WCAG.redWeight * linear(color.red) +
-    WCAG.greenWeight * linear(color.green) +
-    WCAG.blueWeight * linear(color.blue)
+    WCAG.redWeight * toLinear(color.red) +
+    WCAG.greenWeight * toLinear(color.green) +
+    WCAG.blueWeight * toLinear(color.blue)
   );
 }
 

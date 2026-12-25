@@ -220,7 +220,6 @@ def metal(name, folder, color, low, high, brush=0.0, marks=0.5):
     p.color(tone.outputs[2])
     if brush:
         p.bump(p.noise(p.spot(0.05, stretch=(0.02, 1, 1)), 1.0, 3.0), brush, 0.004)
-    return p
 
 
 def glass(folder):
@@ -258,8 +257,7 @@ def real(folder):
     metal("brass", folder, (0.57, 0.46, 0.29), 0.24, 0.5, 0.3)
     metal("steel", folder, (0.55, 0.56, 0.57), 0.16, 0.4, 0.16)
     metal("alloy", folder, (0.74, 0.75, 0.75), 0.42, 0.62, 0.35, 0.2)
-    ball = metal("ball", folder, (0.75, 0.74, 0.72), 0.035, 0.16, 0.0, 0.8)
-    ball.set(Metallic=1.0)
+    metal("ball", folder, (0.75, 0.74, 0.72), 0.035, 0.16, 0.0, 0.8)
     glass(folder)
     cobalt = Paint("cobalt", folder).set(Base_Color=(0.0, 0.055, 0.46, 1), Coat_Weight=0.25, Coat_Roughness=0.2)
     cobalt.rough(cobalt.scale(cobalt.picture(PRINTS, cobalt.spot(10)), 0.32, 0.52, 0.2, 0.8))

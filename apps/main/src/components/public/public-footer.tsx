@@ -101,6 +101,7 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
           <Link href="/courses">{t("Courses")}</Link>
           <Link href="/brands">{t("Brands")}</Link>
           <Link href="/pricing">{t("Pricing")}</Link>
+          <Link href="/download">{t("Get the app")}</Link>
           <a href={BLOG_URL}>{t("Blog")}</a>
           <Link href="/support">
             {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
@@ -119,7 +120,6 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
   );
 }
 
-/** What every public page ends on: the goal box's field where the page has one, then the footer. */
 export function PublicBand({ closing, pathname }: { closing?: ReactNode; pathname?: string }) {
   return (
     <>

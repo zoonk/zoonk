@@ -5,7 +5,6 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
-import { type GoalView } from "../../goals/goal-contract";
 import { findInstrumentChoice } from "../../goals/match-instrument";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
@@ -28,20 +27,15 @@ import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
 import { findOnboardingGoalIds } from "./_utils/onboarding-goals";
 import { readGuide } from "./_utils/onboarding-guide";
 import { readOnboardingPlacement, readQuickTestMinutes } from "./_utils/onboarding-placement";
+import { type OnboardingStep, type OnboardingView } from "./onboarding-contract";
 import {
-  type OnboardingDateProblem,
-  type OnboardingStep,
-  type OnboardingView,
-} from "./onboarding-contract";
-import {
+  type StepGoal,
   getPathOnboardingSteps,
   getStepsThatDecideWhatFollows,
   isBookedExam,
   isPlanRevealOwed,
   isRequiredStep,
 } from "./onboarding-steps";
-
-export type PathOnboardingView = OnboardingView;
 
 export type OnboardingResult =
   | {
@@ -53,38 +47,30 @@ export type OnboardingResult =
 
 function chooseOnboardingSteps({
   bookedExam,
-  dateProblem,
-  details,
   earlierGoals,
   goal,
   instrument,
   notice,
   profile,
   profileState,
-  view,
+  stepGoal,
 }: {
   bookedExam: boolean;
-  dateProblem: OnboardingDateProblem | null;
-  details: Record<string, unknown>;
   earlierGoals: number;
   goal: Pick<Goal, "details" | "kind" | "language" | "planRevealedAt" | "replacesGoalId">;
   instrument: OnboardingView["instrument"];
   notice: Awaited<ReturnType<typeof findExamNotice>>;
   profile: Awaited<ReturnType<typeof findLearningProfileView>>;
   profileState: Awaited<ReturnType<typeof readProfileQuestionState>>;
-  view: GoalView;
+  stepGoal: StepGoal;
 }): OnboardingStep[] {
   const stepOptions = {
     goal: {
-      dateProblem: dateProblem?.kind ?? null,
+      ...stepGoal,
       daysUnknown: notice.daysUnknown || notice.fromMaterial,
-      details,
       hasUnpickedChoice: notice.hasUnpickedChoice,
-      hasUnpickedRequiredChoice: notice.hasUnpickedRequiredChoice,
-      kind: goal.kind,
       planRevealed: goal.planRevealedAt !== null,
       replacesGoalId: goal.replacesGoalId,
-      targetDate: view.examDate,
     },
     profile: { hasBuddy: profile.buddy.picked, hasEarlierGoals: earlierGoals > 0 },
     // Who the learner is changes none of an instrument's lessons, which are the same for everyone.
@@ -234,17 +220,23 @@ export async function readPathOnboarding({
   const dateProblem = getDateProblem({ goalDate, noSitting: notice.noSitting, today });
   const bookedExam = isBookedExam({ details, kind: goal.kind });
 
+  const stepGoal = {
+    dateProblem: dateProblem?.kind ?? null,
+    details,
+    hasUnpickedRequiredChoice: notice.hasUnpickedRequiredChoice,
+    kind: goal.kind,
+    targetDate: view.examDate,
+  };
+
   const plannedSteps = chooseOnboardingSteps({
     bookedExam,
-    dateProblem,
-    details,
     earlierGoals,
     goal,
     instrument,
     notice,
     profile,
     profileState,
-    view,
+    stepGoal,
   });
 
   const test = await readOnboardingPlacement({
@@ -253,14 +245,6 @@ export async function readPathOnboarding({
     requested: details.placementRequested === true,
     steps: plannedSteps,
   });
-
-  const stepGoal = {
-    dateProblem: dateProblem?.kind ?? null,
-    details,
-    hasUnpickedRequiredChoice: notice.hasUnpickedRequiredChoice,
-    kind: goal.kind,
-    targetDate: view.examDate,
-  };
 
   const required = plannedSteps.filter((step) => isRequiredStep({ goal: stepGoal, step }));
   const setup = readSetup({ goal, plannedSteps, required, started, tailor, test });

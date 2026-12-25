@@ -6,14 +6,9 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import instructions from "./grade-reply.prompt.md";
 
 /**
- * On 111 replies × 3 runs (18 Dec 2026), Gemini Decision 2 accepted none of the 162 wrong runs and
- * refused 24 of 171 right ones at this cutoff, at $0.07 per 1k, 0.29 s p50 and 0.39 s p95; without
- * the model reply, on an earlier wording, it accepted 3 wrong runs. Every other model accepted wrong
- * replies: Jev 25, Jev 1.16.0 12 and GPT-6 Luna Decisions 24 on this prompt, and on that earlier
- * wording GPT-6 Luna without reasoning 2 (refusing 48 right ones), Claude Haiku 5.5 29, Gemini 3.5
- * Flash Lite 9 and Gemini 3.8 Flash 3, at 8.7 s p95. No other provider passes, and a fallback that
- * accepts wrong replies would teach mistakes, so a failed call has none and leaves the reply
- * unchecked.
+ * The only model that accepted no wrong reply in the `grade-reply` eval (18 Dec 2026). A fallback
+ * that accepts wrong replies would teach mistakes, so there is none and a failed call leaves the
+ * reply unchecked.
  */
 const EVALUATION_MODEL = "google/gemini-decision-2";
 

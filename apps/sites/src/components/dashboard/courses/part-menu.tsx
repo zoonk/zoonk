@@ -10,7 +10,6 @@ import {
 import { ArrowDownUpIcon, EllipsisIcon, NetworkIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** What can be done with a course, a chapter or a lesson. */
 export function PartMenu({
   label,
   onDelete,

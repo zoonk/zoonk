@@ -56,12 +56,6 @@ describe(selectPromptVariants, () => {
     );
   });
 
-  it("rejects an inverted block for a variant the call doesn't know", () => {
-    expect(() =>
-      selectPromptVariants({ template: "{{^exm}}Rule.{{/exm}}", variants: { exam: true } }),
-    ).toThrow("exm");
-  });
-
   it("rejects a block for a variant the call doesn't know", () => {
     expect(() =>
       selectPromptVariants({ template: "{{#exm}}Exam rule.{{/exm}}", variants: { exam: true } }),

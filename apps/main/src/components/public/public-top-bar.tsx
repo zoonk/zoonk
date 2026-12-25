@@ -5,7 +5,6 @@ import { BRAND_NAME } from "@zoonk/utils/brand";
 import { type ReactNode } from "react";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
 
-/** The public site's logo, in its field's ink. */
 export function SiteHomeLink() {
   return (
     <Link aria-label={BRAND_NAME} className="st-logo" href="/">

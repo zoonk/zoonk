@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -213,7 +212,6 @@ private fun PatternGrid(rows: List<List<@Composable () -> Unit>>) {
                 }
             val width = if (stacked) room else widths.sum()
 
-            /** Measures [row]'s cells at [cellWidths] as tall as the tallest, laying them side by side. */
             fun sideBySide(
                 row: List<Measurable>,
                 cellWidths: List<Int>,
@@ -271,7 +269,6 @@ private fun WordHeader(
     meaning?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall) }
 }
 
-/** A form with its ending in the accent color. */
 @Composable
 private fun Form(
     form: String,

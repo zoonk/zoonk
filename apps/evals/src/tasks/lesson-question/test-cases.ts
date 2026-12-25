@@ -5,6 +5,7 @@ import {
   type LessonScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import {
+  ACCOUNTING_ANSWER_STEP,
   CLINICAL_PREGNANCY_QUESTION_SCREEN,
   CLINICAL_PREGNANCY_SCREEN,
   COMPOUND_INTEREST_CHAPTER,
@@ -114,22 +115,6 @@ const ACCOUNTING_RECOGNITION_STEP = {
   kind: "static",
   sentence: null,
   stepNumber: 1,
-  word: null,
-} satisfies LessonQuestionStepContext;
-
-const ACCOUNTING_ANSWER_STEP = {
-  answerable: true,
-  content: {
-    options: [
-      { id: "invoice", text: "Quando a empresa conclui o serviço e ganha o direito de cobrar" },
-      { id: "payment", text: "Somente quando o dinheiro entra na conta" },
-      { id: "purchase", text: "Quando a empresa compra material para trabalhar" },
-    ],
-    question: "No regime de competência, quando a receita de um serviço deve ser reconhecida?",
-  },
-  kind: "multipleChoice",
-  sentence: null,
-  stepNumber: 2,
   word: null,
 } satisfies LessonQuestionStepContext;
 

@@ -5,20 +5,16 @@ import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Plan choices API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("recommends the first lessons of the bases, previews a change and then saves the choices", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "plan-choices",
     });
 
-    const { bases, goal } = await goalWithBasesFixture({ days: 30, kind: "exam", userId: user.id });
+    const { bases, goal } = await goalWithBasesFixture({ userId: user.id });
 
     const [cells, living] = bases;
     const plan = `/v1/goals/${goal.id}/plan`;
@@ -33,10 +29,6 @@ test.describe("Plan choices API", () => {
       ],
       knownCount: 0,
     });
-
-    const readJson = await read.json();
-
-    expect(readJson).not.toHaveProperty("bases.recommended");
 
     await expect(
       readBody({

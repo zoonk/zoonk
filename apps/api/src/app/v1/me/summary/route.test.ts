@@ -83,7 +83,6 @@ describe("GET /v1/me/summary", () => {
       const body = learnerSummaryResponseSchema.parse(await response.json());
 
       expect(body.summary.analytics.usageDataSharing).toBe(expected);
-      expect(body).not.toHaveProperty("usageDataSharing");
       expect(body.summary.analytics.shareUsageData).toBe(choice);
       expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     },

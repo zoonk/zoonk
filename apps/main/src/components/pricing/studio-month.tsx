@@ -7,7 +7,6 @@ import { getPlanSummaries } from "./pricing-words";
 /** Enough of the free month's marks to run past the edge of any screen. */
 const ENDLESS_MONTHS = 4;
 
-/** A month as marks, one for each lesson. */
 function MonthRow({
   amount,
   endless = false,

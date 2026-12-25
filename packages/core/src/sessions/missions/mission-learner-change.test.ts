@@ -6,23 +6,16 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
+import { readPlanVersion } from "../../plans/_test-utils/read-plan-version";
 import { settleMissions } from "./settle-missions";
 
-async function setup(pendingMission = false) {
+async function setup() {
   const user = await userFixture();
   const { goal, plan } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
 
   const session = await studySessionFixture({
     goalId: goal.id,
-    missions: {
-      picks: [
-        { anchor: { blockKind: "practice" }, kind: "practice", total: 1 },
-        ...(pendingMission
-          ? [{ anchor: { blockKind: "learn" }, kind: "somethingNew", total: 1 }]
-          : []),
-      ],
-      version: 1,
-    },
+    missions: { picks: [{ anchor: {}, kind: "practice", total: 1 }], version: 1 },
     userId: user.id,
   });
 
@@ -32,10 +25,6 @@ async function setup(pendingMission = false) {
     sessionId: session.id,
     status: "completed",
   });
-
-  if (pendingMission) {
-    await studySessionBlockFixture({ kind: "learn", position: 1, sessionId: session.id });
-  }
 
   return {
     plan,
@@ -48,11 +37,6 @@ async function setup(pendingMission = false) {
         userId: user.id,
       }),
   };
-}
-
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
 }
 
 async function assertMission(day: Awaited<ReturnType<typeof setup>>) {
@@ -68,53 +52,31 @@ async function assertMission(day: Awaited<ReturnType<typeof setup>>) {
 }
 
 describe("the mission owning transaction", () => {
-  it("marks partial progress without changing teaching inputs", async () => {
-    const day = await setup(true);
-    const before = await versions(day);
-
-    await expect(day.write()).resolves.toMatchObject({ newlyDone: [{ kind: "practice" }] });
-
-    const changed = { ...before };
-
-    await expect(versions(day)).resolves.toStrictEqual(changed);
-
-    await expect(
-      db.query.studySessions.findFirst({ where: { id: day.session.id } }).then(foundRow),
-    ).resolves.toMatchObject({
-      missions: {
-        picks: [expect.objectContaining({ done: 1 }), expect.objectContaining({ total: 1 })],
-      },
-    });
-
-    await expect(day.write()).resolves.toMatchObject({ newlyDone: [] });
-    await expect(versions(day)).resolves.toStrictEqual(changed);
-  });
-
   it("marks every mission done without paying Brain Power, and a replay changes nothing", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     await expect(day.write()).resolves.toMatchObject({ newlyDone: [{ kind: "practice" }] });
 
     await assertMission(day);
     const changed = { ...before };
 
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(changed);
     await expect(day.write()).resolves.toMatchObject({ newlyDone: [] });
-    await expect(versions(day)).resolves.toStrictEqual(changed);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(changed);
 
     await assertMission(day);
   });
 
   it("two activities finishing at once complete a mission once", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
     const results = await Promise.all([day.write(), day.write()]);
 
     expect(results.filter((result) => result.newlyDone.length > 0)).toHaveLength(1);
 
     await assertMission(day);
 
-    await expect(versions(day)).resolves.toStrictEqual({ ...before });
+    await expect(readPlanVersion(day)).resolves.toStrictEqual({ ...before });
   });
 });

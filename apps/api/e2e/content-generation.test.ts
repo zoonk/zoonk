@@ -15,13 +15,9 @@ import { generationResourceSchema } from "../src/lib/openapi/schemas/workflows";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Content generation API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session for every content generation endpoint", async () => {
     const anonymous = await request.newContext({ baseURL });
     const lessonId = randomUUID();

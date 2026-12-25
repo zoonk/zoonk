@@ -97,7 +97,6 @@ fun MockRun.sectionPlace(
     )
 }
 
-/** Main's `useSectionCounts`. */
 data class SectionCounts(
     val answered: Int,
     val blank: Int,
@@ -122,11 +121,3 @@ fun sectionCounts(
         total = questions.size,
     )
 }
-
-/** A question's own clock ran out on another visit: its saved time already reached its seconds. */
-fun isSavedQuestionExpired(
-    draft: MockDraft?,
-    seconds: Int?,
-): Boolean = seconds != null && (draft?.durationMs ?: 0) >= seconds * MS_PER_SECOND
-
-private const val MS_PER_SECOND = 1000L

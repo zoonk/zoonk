@@ -2,13 +2,13 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSiteSession } from "../_test-utils/mock-session";
 import { getChallenge } from "../checkpoints/get-challenge";
@@ -23,6 +23,7 @@ import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { daysAgo, dueSkillFixture } from "../sessions/_test-utils/session-goal";
 import { type StudyBlockOpening } from "../sessions/block-opening-contract";
 import { getStudyBlock } from "../sessions/get-study-block";
+import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import {
   PATH_NOW,
   PATH_TODAY,
@@ -66,14 +67,6 @@ async function openOnSite({ chapters, goal, lessons, skills, user }: Fixture) {
   ]);
 
   mockSiteSession({ organizationId, userId: user.id });
-}
-
-function subscribe(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-    .returning()
-    .then(foundRow);
 }
 
 async function settleBefore({ fixture, position }: { fixture: Fixture; position: number }) {
@@ -120,21 +113,10 @@ async function examGoal(studied: number) {
     },
   ];
 
-  const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "How it's scored", method: "raw" },
-        sections: studied === FIRST_LONG_TASK ? sections.slice(0, 1) : sections,
-        timeLimitMinutes: 100,
-        totalQuestions: 19,
-      },
-      rules: [],
-      subjects: [],
-    },
+  const blueprint = await mockBlueprintFixture({
+    sections: studied === FIRST_LONG_TASK ? sections.slice(0, 1) : sections,
+    timeLimitMinutes: 100,
+    totalQuestions: 19,
   });
 
   const fixture = await pathGoalFixture({
@@ -162,7 +144,7 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     });
 
     await Promise.all([
-      subscribe(fixture.user.id),
+      subscriptionFixture({ referenceId: fixture.user.id }),
       settleBefore({ fixture, position: 2 }),
       db
         .update(tables.chapters)
@@ -240,7 +222,7 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     const { blueprint, fixture } = await examGoal(FIRST_LONG_TASK);
 
     await Promise.all([
-      subscribe(fixture.user.id),
+      subscriptionFixture({ referenceId: fixture.user.id }),
       db
         .update(tables.items)
         .set({ examBlueprintId: blueprint.id, mockOnly: true })
@@ -288,7 +270,7 @@ async function readScreen(opening: StudyBlockOpening) {
     case "session":
       return getStudyBlock({ blockId: opening.blockId ?? "", sessionId: opening.sessionId });
     case "challenge":
-      return getChallenge({ input: { timeZone: PATH_ZONE }, planItemId: opening.planItemId });
+      return getChallenge({ planItemId: opening.planItemId });
     case "checkpoint": {
       const call = await getCallPage({ blockId: opening.blockId, kind: "checkpoint" });
       return call.status === "ready" ? call : getCheckpoint(opening.blockId);
@@ -315,8 +297,7 @@ async function readScreen(opening: StudyBlockOpening) {
 
 describe("a plan studied on a company's site", () => {
   it.each(Object.entries(REACHED))("starts and opens a %s", async (kind, reach) => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { fixture, stopKey } = await reach();
     await openOnSite(fixture);

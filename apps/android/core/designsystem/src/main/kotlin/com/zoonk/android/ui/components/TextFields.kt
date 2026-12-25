@@ -87,16 +87,9 @@ import com.zoonk.android.ui.theme.zoonk
 import kotlinx.coroutines.flow.drop
 
 /*
- * Main's field (`Input`, `Textarea` under a `Label`): the label above the field, never floating inside
- * it, a 1dp `input` line with `rounded-lg` corners, 44dp tall on one line; focused, the line in ink
- * with main's soft ink ring outside it: Material's outlined colors already draw the line in `outline`
- * (`input`) and in `primary` (ink) while focused. An invalid field draws main's `destructive` mark with its
- * soft 3dp ring, while its message keeps Material's `error` (`destructive-text`) words. Built as Material builds its own outlined field, from
- * `BasicTextField` and Material's decoration and container, so IME, autofill, selection, supporting
- * text and TalkBack behave as Material's; the label is part of the field, so TalkBack reads it as the
- * field's label and a tap on it focuses the field. Material's own fields are reported by the
- * `MaterialTextField` lint check outside this file. [maxLength] caps the words as `fitTo` does and, near the cap,
- * shows how many characters are left inside the field's box, at its end ([CharactersLeftBeside]).
+ * Built from `BasicTextField` and Material's decoration and container, as Material builds its own outlined field, so IME,
+ * autofill, selection and TalkBack behave as Material's. The label sits above the field but stays part of it, so TalkBack
+ * reads it as the field's label and a tap on it focuses the field.
  */
 
 @Composable
@@ -111,7 +104,6 @@ fun OutlinedTextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     prefix: @Composable (() -> Unit)? = null,
-    suffix: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
     maxLength: Int? = null,
@@ -162,7 +154,6 @@ fun OutlinedTextField(
             interactionSource = interaction,
             placeholder = placeholder,
             prefix = prefix,
-            suffix = suffix,
             isError = isError,
             colors = colors,
             contentPadding = padding,
@@ -460,7 +451,6 @@ private fun FieldContainer(
     )
 }
 
-/** Main's `ring-[3px] ring-ring/50` outside a focused field's [ink] line, more contrast included. */
 internal fun Modifier.focusRing(
     shape: Shape,
     ink: Color,
@@ -589,7 +579,6 @@ fun composerFocusThickness(): Dp = if (LocalMoreContrast.current) 3.dp else 1.dp
 /** Main's `px-3`, and its `h-11` on one line of 24sp text. */
 private val FIELD_PADDING = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
 
-/** Main's `aria-invalid:ring-[3px]`, outside the field's line. */
 private val INVALID_RING = 3.dp
 private val FOCUS_RING_WIDTH = 3.dp
 private const val HALF = 0.5f

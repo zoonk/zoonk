@@ -118,13 +118,10 @@ export function KeyboardFretboardHeader({
 
       <div className="flex flex-wrap items-center gap-2">
         {byEar?.onPlay && (
-          <ActivitySoundButton className="justify-start" onPlay={byEar.onPlay}>
-            {t("Play the sound")}
-          </ActivitySoundButton>
+          <ActivitySoundButton onPlay={byEar.onPlay}>{t("Play the sound")}</ActivitySoundButton>
         )}
 
         <ActivitySoundButton
-          className="justify-start"
           disabled={notes.length === 0 || (byEar !== null && checked && !isMelody)}
           onPlay={onHear}
         >

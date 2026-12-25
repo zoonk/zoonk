@@ -1,14 +1,17 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { type Citation } from "./blueprint-contract";
-import { findNamesInDocument, isPassageInDocument, normalizeText } from "./passage-check";
+import {
+  WORD_PATTERN,
+  findNamesInDocument,
+  isPassageInDocument,
+  normalizeText,
+} from "./passage-check";
 
 export type ExtractionDocument = { official?: boolean; sourceId: string; text: string | null };
 
 export type Passage = { document: number; passage: string };
 
 type BlueprintSubject = BlueprintExtraction["subjects"][number];
-
-const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 
 const LIST_ITEM_PATTERN = /^(?:[•·▪◦‣●○■□*–-]|\d{1,2}[.)])\s+\S/u;
 
@@ -93,7 +96,6 @@ function resolvePassage({
   }));
 }
 
-/** The name is in the document's own text, inside a passage quoted from it. */
 function isNameQuoted({
   documents,
   name,

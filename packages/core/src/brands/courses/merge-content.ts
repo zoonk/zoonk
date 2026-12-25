@@ -152,7 +152,6 @@ function mergeRows({
   );
 }
 
-/** Where the texts of `left` aren't those of `right`. */
 function listDifferences(left: Value, right: Value, path: string[]): string[][] {
   if (isSame(left, right)) {
     return [];

@@ -1,5 +1,5 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { sameLanguageLessonDraft } from "../library/language/_test-utils/language-lesson-draft";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
@@ -17,11 +17,6 @@ import { startStop } from "./start-stop";
 const RENT = nounLesson(["rent", "aluguel"]);
 const DESK = nounLesson(["desk", "armário"]);
 const LAMP = nounLesson(["lamp", "abajur"]);
-
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
 
 async function startPractice(goalId: string) {
   const { block } = await readNext(goalId);
@@ -65,7 +60,7 @@ function pickOption(question: LessonQuestion, blockId: string, right: boolean) {
 
 describe("a language block's practice", () => {
   it("asks the block's own words and sentences, keeps each miss for later and closes the block", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, lessons } = await languageBlockFixture({
       contents: [RENT, DESK, LAMP],
@@ -158,7 +153,7 @@ describe("a language block's practice", () => {
   });
 
   it("asks only about studied lessons, else about the ones planned", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const contents = [RENT, DESK, LAMP];
 
@@ -183,7 +178,7 @@ describe("a language block's practice", () => {
   });
 
   it("falls back to the lessons studied before a block that holds nothing to ask, and stays due with none", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const earlier = await languageBlockFixture({
       contents: [null, null, null, RENT],
@@ -214,7 +209,7 @@ describe("a language block's practice", () => {
   });
 
   it("asks a learner of their own language for words by definition, never a sentence that answers itself", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal } = await languageBlockFixture({
       contents: [sameLanguageLessonDraft(), null, null],
@@ -234,7 +229,7 @@ describe("a language block's practice", () => {
   });
 
   it("still takes an answer after the lesson's screen was replaced and deleted", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal } = await languageBlockFixture({
       contents: [RENT],

@@ -1,14 +1,9 @@
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { countWords } from "@zoonk/utils/string";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
-import { type PlayableLibraryStep } from "../lesson-player-types";
+import { type ExplainingStep, isExplaining, isSameSkill } from "./lesson-steps";
 
 type Miss = LessonPlayerState["misses"][number];
-
-export type ExplainingStep = Extract<
-  PlayableLibraryStep,
-  { kind: "explanation" | "workedExample" }
->;
 
 const MISSES_TO_STRUGGLE = 2;
 
@@ -17,14 +12,6 @@ const MIN_STRUGGLE_PAUSE_MS = 45_000;
 const READING_WORDS_PER_MINUTE = 150;
 
 const PAUSE_READING_FACTOR = 3;
-
-export function isExplaining(step: PlayableLibraryStep | null | undefined): step is ExplainingStep {
-  return step?.kind === "explanation" || step?.kind === "workedExample";
-}
-
-function isSameSkill(a: string | null, b: string | null): boolean {
-  return a === null || b === null || a === b;
-}
 
 function isSameIdea(first: Miss, last: Miss): boolean {
   return first.stepId === last.stepId || isSameSkill(first.skillId, last.skillId);
@@ -73,11 +60,7 @@ function getReadingText(step: ExplainingStep): string {
   return [problem, ...steps.map((item) => item.text), result].join(" ");
 }
 
-export function getStrugglePauseMs(step: PlayableLibraryStep): number | null {
-  if (!isExplaining(step)) {
-    return null;
-  }
-
+export function getStrugglePauseMs(step: ExplainingStep): number {
   const words = countWords(getReadingText(step));
   const readingMs = (words / READING_WORDS_PER_MINUTE) * MS_PER_MINUTE;
 

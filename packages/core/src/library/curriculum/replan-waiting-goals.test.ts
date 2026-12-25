@@ -1,10 +1,10 @@
 import { db, eq, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import * as logger from "@zoonk/utils/logger";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
-import { askForLessons } from "../../lookahead/lessons-ask";
+import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import * as planToken from "../../plans/_utils/plan-token";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import {
@@ -37,11 +37,6 @@ describe(replanGoalsWaitingOnSkills, () => {
     vi.setSystemTime(WAITING_START);
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("reports a goal whose plan changed while it re-planned, for later, and re-plans the others", async () => {
@@ -101,8 +96,8 @@ describe(replanGoalsWaitingOnSkills, () => {
     ]);
 
     const [askedAt] = await Promise.all([
-      askForLessons({ goalId: asked.goal.id }),
-      askForLessons({
+      markLessonsAsked(db, { goalId: asked.goal.id, now: new Date() }),
+      markLessonsAsked(db, {
         goalId: stale.goal.id,
         now: new Date(WAITING_START.getTime() - 15 * 60_000 - 1),
       }),

@@ -208,3 +208,25 @@ export function getSkillRetrievability({
 
   return scheduler.model.forgettingCurve(memory, elapsedDays);
 }
+
+/**
+ * Recall as the learner's day ends, in whole days as reviews are scheduled: topics one test covered
+ * stay tied, so an order built on it holds all day.
+ */
+export function getDayEndRecall({
+  memory,
+  now,
+  timeZone,
+}: {
+  memory: SkillMemory;
+  now: Date;
+  timeZone: string;
+}): number | null {
+  if (!hasMemoryState(memory) || !memory.lastReviewedAt) {
+    return null;
+  }
+
+  const days = getLocalDaysBetween({ from: memory.lastReviewedAt, timeZone, to: now }) + 1;
+
+  return scheduler.model.forgettingCurve(memory, Math.max(0, days));
+}
