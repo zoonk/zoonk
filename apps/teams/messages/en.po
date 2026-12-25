@@ -1446,6 +1446,12 @@ msgctxt "91Xwni"
 msgid "Except {days}"
 msgstr "Except {days}"
 
+#. On a list of a company's bills, under one whose card was refused. A button beside it pays it.
+#: src/components/billing/bill-lines.tsx
+msgctxt "qhM4-p"
+msgid "Not paid"
+msgstr "Not paid"
+
 #. On a list of past bills. {fixed} is the price that was agreed, and {price} is what AI added to it.
 #: src/components/billing/bill-lines.tsx
 msgctxt "O4mrJQ"
@@ -1457,6 +1463,17 @@ msgstr "{fixed} agreed, {price} of AI"
 msgctxt "BBMO5a"
 msgid "{price} of AI"
 msgstr "{price} of AI"
+
+#: src/components/billing/bill-lines.tsx
+msgctxt "uWF-at"
+msgid "Pay the bill of {dates}"
+msgstr "Pay the bill of {dates}"
+
+#. A button on a company's bill whose card was refused. It opens Stripe's page.
+#: src/components/billing/bill-lines.tsx
+msgctxt "lD3-8a"
+msgid "Pay"
+msgstr "Pay"
 
 #: src/components/billing/bill-lines.tsx
 msgctxt "04JGdW"
@@ -10240,6 +10257,12 @@ msgctxt "HCQYFO"
 msgid "Nothing from {company} today"
 msgstr "Nothing from {company} today"
 
+#. On a company's Today, for whoever ran it when its last owner left. Opens its plan and bills.
+#: src/components/today/now-owns-row.tsx
+msgctxt "ZOtfWN"
+msgid "You’re the owner now"
+msgstr "You’re the owner now"
+
 #. A row on somebody's Today. {name} asked them to show one practice, which they pick.
 #: src/components/today/practice-rows.tsx
 msgctxt "oro44e"
@@ -10727,10 +10750,22 @@ msgctxt "history.4YsLb_"
 msgid "asked the owner to add a card"
 msgstr "asked the owner to add a card"
 
+#. In a company's history, after “Zoonk”. Its only owner deleted their account, and nobody else runs it.
+#: src/lib/history/money-words.ts
+msgctxt "history.rWXTne"
+msgid "closed the account, which had no owner anymore"
+msgstr "closed the account, which had no owner anymore"
+
 #: src/lib/history/money-words.ts
 msgctxt "history.uiCoRs"
 msgid "started the plan"
 msgstr "started the plan"
+
+#. In a company's history, after “Zoonk”. {name} ran the company, whose last owner deleted their account.
+#: src/lib/history/money-words.ts
+msgctxt "history.HM5Qw_"
+msgid "made {name} the owner, since the last one left"
+msgstr "made {name} the owner, since the last one left"
 
 #: src/lib/history/money-words.ts
 msgctxt "history.wTV777"

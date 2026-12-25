@@ -1238,6 +1238,24 @@ msgctxt "_J8mKb"
 msgid "Meet {name} this week"
 msgstr "이번 주에 {name}님을 만나 보세요"
 
+#. Button in an email to whoever became a company's owner. Opens its plan and its bills.
+#: src/lib/teams/now-owns-words.ts
+msgctxt "2-0sJf"
+msgid "See the plan and bills"
+msgstr ""
+
+#. Email to somebody who ran a company's training and is its owner from now. {company} is a company's name.
+#: src/lib/teams/now-owns-words.ts
+msgctxt "KlYdKr"
+msgid "The last owner of {company} left, and you’ve run it the longest. You can change the plan, add another owner or close the company."
+msgstr ""
+
+#. Email subject. {company} is a company's name.
+#: src/lib/teams/now-owns-words.ts
+msgctxt "pfQLeW"
+msgid "You’re the owner of {company} now"
+msgstr ""
+
 #. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
 #. [reply-button] Button in an email: opens the page where somebody answers a colleague.
 #: src/lib/teams/question-words.ts

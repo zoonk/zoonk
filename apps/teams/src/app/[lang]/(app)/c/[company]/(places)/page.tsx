@@ -5,6 +5,7 @@ import { QuestionsRow } from "@/components/required/questions-row";
 import { Home } from "@/components/results/home";
 import { ClosedToday } from "@/components/today/closed-today";
 import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
+import { NowOwnsRow } from "@/components/today/now-owns-row";
 import { StillRightRows } from "@/components/today/still-right-rows";
 import { getOffer } from "@/lib/billing";
 import { getFirstName } from "@/lib/first-name";
@@ -97,6 +98,7 @@ export default async function TodayPage({ params }: Props) {
       }
     >
       <Suspense fallback={<RowsSkeleton />}>
+        <NowOwnsRow params={params} />
         <QuestionsRow params={params} />
         <NewPeopleToMe params={params} />
         <StillRightRows params={params} />

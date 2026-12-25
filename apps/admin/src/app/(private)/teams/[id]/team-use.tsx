@@ -81,7 +81,11 @@ export function TeamUse({ months }: Pick<TeamsCustomerDetail, "months">) {
         <AdminTableRow key={month.id}>
           <TableCell>
             {`${formatDay(month.firstDay)} to ${formatDay(month.lastDay)}`}
-            {month.isUnpaid && <StateMark state="unpaid">Not paid</StateMark>}
+            {month.isUnpaid && (
+              <span className="ms-3">
+                <StateMark state="unpaid">Not paid</StateMark>
+              </span>
+            )}
           </TableCell>
           {hasFixed && (
             <TableCell numeric>{formatMoney(month.fixedCents, month.currency)}</TableCell>

@@ -34,7 +34,7 @@ export function describeNeed(need: TeamsNeed): string {
     case "alone":
       return "Made a course, alone so far";
     case "closedOwnerless":
-      return "Closed, its only owner deleted their account";
+      return "Closed, nobody owns it";
     case "asked":
       return `Asked to talk ${daysAgo(need.since)}`;
     case "cardFailed":
