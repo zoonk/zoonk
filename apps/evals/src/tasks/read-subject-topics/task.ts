@@ -34,7 +34,7 @@ const scoreTopics: TaskScorer<SubjectTopicsExpected> = ({ output, testCase }) =>
   const parsed = JSON.parse(output) as SubjectTopicsEvalOutput;
   const expected = testCase.expected;
 
-  if (!parsed.topics || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 
