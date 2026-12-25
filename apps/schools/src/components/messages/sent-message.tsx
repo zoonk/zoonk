@@ -1,4 +1,4 @@
-import { getTalkPath } from "@/lib/school-paths";
+import { getTalkPath } from "@/lib/family-paths";
 import { type getSentMessage } from "@zoonk/core/schools/messages/get-messages";
 import {
   ListGroup,

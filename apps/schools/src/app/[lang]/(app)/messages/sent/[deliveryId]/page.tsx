@@ -1,8 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { AudienceName } from "@/components/messages/audience-name";
 import { SentMessage } from "@/components/messages/sent-message";
+import { getSentMessagePath } from "@/lib/family-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getSentMessagePath } from "@/lib/school-paths";
 import { getSentMessage } from "@zoonk/core/schools/messages/get-messages";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";

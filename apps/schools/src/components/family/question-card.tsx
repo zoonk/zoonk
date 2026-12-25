@@ -1,7 +1,7 @@
 "use client";
 
+import { getTalkPath } from "@/lib/family-paths";
 import { askMessage } from "@/lib/message-requests";
-import { getTalkPath } from "@/lib/school-paths";
 import { type FamilyQuestion } from "@zoonk/core/schools/families/list-children";
 import { type answerMessage } from "@zoonk/core/schools/messages/answer-message";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";

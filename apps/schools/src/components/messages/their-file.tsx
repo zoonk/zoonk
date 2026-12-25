@@ -1,6 +1,6 @@
 "use client";
 
-import { getAnswerFilePath } from "@/lib/school-paths";
+import { getAnswerFilePath } from "@/lib/family-paths";
 import { getWorkFileKind } from "@zoonk/core/schools/work/work-file-names";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PaperclipIcon } from "lucide-react";

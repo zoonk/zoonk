@@ -1,6 +1,6 @@
 "use client";
 
-import { getNewMessagePath } from "@/lib/school-paths";
+import { getNewMessagePath } from "@/lib/family-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";

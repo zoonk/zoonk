@@ -1,8 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { OwnMessage, Talk } from "@/components/messages/talk";
 import { TalkList } from "@/components/messages/talk-list";
+import { getTalkPath } from "@/lib/family-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getTalkPath } from "@/lib/school-paths";
 import { getOwnMessage, getTalks, getThread } from "@zoonk/core/schools/messages/get-messages";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";

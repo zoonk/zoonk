@@ -1,7 +1,7 @@
 "use client";
 
+import { getReportPath } from "@/lib/family-paths";
 import { askMessage } from "@/lib/message-requests";
-import { getReportPath } from "@/lib/school-paths";
 import { type stopMessages } from "@zoonk/core/schools/messages/open-message";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";

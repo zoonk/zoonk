@@ -1,8 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { AiChoice } from "@/components/family/ai-choice";
 import { FamilyDetails } from "@/components/family/family-details";
+import { getChildPath } from "@/lib/family-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getChildPath } from "@/lib/school-paths";
 import { getAiChoice, getChildren, getFamily } from "@zoonk/core/schools/families/get-family";
 import { FAMILY_LANGUAGES } from "@zoonk/core/schools/messages/family-words/family-words";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";

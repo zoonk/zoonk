@@ -1,12 +1,12 @@
 "use client";
 
 import { Choices } from "@/components/app/choices";
+import { getSentMessagePath, getTalkPath } from "@/lib/family-paths";
 import {
   sendMessageAction,
   sendToSchoolAction,
   takeBackMessageAction,
 } from "@/lib/message-actions";
-import { getSentMessagePath, getTalkPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { MAX_OPTION, MAX_WORDS, MOST_OPTIONS } from "@zoonk/core/schools/messages/message-asks";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";

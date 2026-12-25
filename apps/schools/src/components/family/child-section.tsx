@@ -1,5 +1,5 @@
+import { getChildPath } from "@/lib/family-paths";
 import { showComingDay, showTimeOfDay } from "@/lib/school-clock";
-import { getChildPath } from "@/lib/school-paths";
 import { type FamilyChild } from "@zoonk/core/schools/families/list-children";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import {

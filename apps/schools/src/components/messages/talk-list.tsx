@@ -1,5 +1,5 @@
 import { SchoolLine } from "@/components/family/school-line";
-import { getSentMessagePath, getTalkPath } from "@/lib/school-paths";
+import { getSentMessagePath, getTalkPath } from "@/lib/family-paths";
 import { type ListedTalk } from "@zoonk/core/schools/messages/list-talks";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import {

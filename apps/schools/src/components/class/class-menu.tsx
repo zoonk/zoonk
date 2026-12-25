@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  getAttendancePath,
-  getClassKeysPath,
-  getClassSetupPath,
-  getNewMessagePath,
-} from "@/lib/school-paths";
+import { getNewMessagePath } from "@/lib/family-paths";
+import { getAttendancePath, getClassKeysPath, getClassSetupPath } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { LearnLink } from "@zoonk/learn/learn-link";

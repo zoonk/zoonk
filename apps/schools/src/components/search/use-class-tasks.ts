@@ -1,3 +1,4 @@
+import { getNewMessagePath } from "@/lib/family-paths";
 import {
   getAskPath,
   getAttendancePath,
@@ -9,7 +10,6 @@ import {
   getDiaryPath,
   getGivePath,
   getGradesPath,
-  getNewMessagePath,
   getPapersPath,
   getReportsPath,
   getRollPath,

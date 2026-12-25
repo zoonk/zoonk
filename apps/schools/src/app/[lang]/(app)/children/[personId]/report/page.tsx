@@ -1,7 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ChildReport } from "@/components/family/child-report";
+import { getChildPath, getReportPath } from "@/lib/family-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getChildPath, getReportPath } from "@/lib/school-paths";
 import { getChildren, getReport } from "@zoonk/core/schools/families/get-family";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";

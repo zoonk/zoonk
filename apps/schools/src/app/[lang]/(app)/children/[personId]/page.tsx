@@ -5,7 +5,7 @@ import { TellAbsence } from "@/components/family/tell-absence";
 import { TheirTeachers } from "@/components/family/write-to-teacher";
 import { StudentDays } from "@/components/student/student-days";
 import { StudentNotes } from "@/components/student/student-notes";
-import { getChildPath, getReportPath } from "@/lib/school-paths";
+import { getChildPath, getReportPath } from "@/lib/family-paths";
 import { getChildren, getTeachers } from "@zoonk/core/schools/families/get-family";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { getNotes } from "@zoonk/core/schools/notes/get-notes";
