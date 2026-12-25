@@ -11,7 +11,7 @@ import { findPayer, requestCheck } from "../writing/request-writing";
 import { dropWaitingLessons, listWaitingLessons } from "../writing/waiting-lessons";
 import { changeBrief, dateLessons, isUnchecked, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
-import { holdCourse } from "./lock-training";
+import { lockKeptCourse } from "./lock-training";
 import { publishWaitingLessons } from "./publish-waiting-lessons";
 
 const MAX_NEWS = 400;
@@ -19,7 +19,7 @@ const MAX_NEWS = 400;
 type Given = { organizationId: string; trainingId: string };
 
 async function findWaiting(tx: TransactionClient, given: Given) {
-  const { edition, training } = await holdCourse(tx, given);
+  const { edition, training } = await lockKeptCourse(tx, given);
 
   const { organizationId } = given;
   const course = await findTeachableCourse(tx, { ...edition, organizationId });

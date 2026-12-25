@@ -6,7 +6,7 @@ import { findPayer, requestCourseWriting, requestWriting } from "../writing/requ
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
-import { holdCourse } from "./lock-training";
+import { lockKeptCourse } from "./lock-training";
 
 export const writeWhatFailed = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -15,7 +15,7 @@ export const writeWhatFailed = defineTeamsChange({
   output: z.object({ lessons: z.int() }),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
-    const { edition } = await holdCourse(tx, { organizationId, trainingId });
+    const { edition } = await lockKeptCourse(tx, { organizationId, trainingId });
 
     const { courseId } = edition;
     const course = await findTeachableCourse(tx, { ...edition, organizationId });

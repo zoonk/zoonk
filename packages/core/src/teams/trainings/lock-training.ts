@@ -22,14 +22,14 @@ export async function lockTraining(tx: TransactionClient, { organizationId, trai
 }
 
 /** Locked too. One the company put away isn't there for whoever changes it. */
-export async function holdTraining(tx: TransactionClient, given: Given) {
+export async function lockKeptTraining(tx: TransactionClient, given: Given) {
   const training = await lockTraining(tx, given);
   return training && training.state !== "retired" ? training : notThere();
 }
 
 /** `edition` is the course in its first language, which a law's course the company took as it is doesn't have. */
-export async function holdCourse(tx: TransactionClient, given: Given) {
-  const training = await holdTraining(tx, given);
+export async function lockKeptCourse(tx: TransactionClient, given: Given) {
+  const training = await lockKeptTraining(tx, given);
   const [edition] = training.editions;
   return edition ? { edition, training } : notThere();
 }

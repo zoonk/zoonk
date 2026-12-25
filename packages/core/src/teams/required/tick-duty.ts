@@ -4,7 +4,7 @@ import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { holdTraining } from "../trainings/lock-training";
+import { lockKeptTraining } from "../trainings/lock-training";
 import { findCompanyAsk, isTickGood } from "./_utils/duties";
 import { getCompanyDay } from "./_utils/today";
 import { readCompanyPart } from "./company-part";
@@ -18,7 +18,7 @@ export const tickDuty = defineTeamsChange({
   reach: "company",
   run: async ({ actor, db, now, tx }, { askId, isDone, trainingId }) => {
     const { organizationId, personId } = actor;
-    const training = await holdTraining(tx, { organizationId, trainingId });
+    const training = await lockKeptTraining(tx, { organizationId, trainingId });
     const card = training.cardId ? findLawCard(training.cardId) : null;
     const ask = card && findCompanyAsk(card, askId);
 

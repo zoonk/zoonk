@@ -12,7 +12,7 @@ import { findPayer, requestWriting } from "../writing/request-writing";
 import { openWaitingLessons } from "../writing/waiting-lessons";
 import { listGoing, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
-import { holdCourse, isGiven, lockTraining } from "./lock-training";
+import { isGiven, lockKeptCourse, lockTraining } from "./lock-training";
 import { findClosestLesson } from "./points/closest-lesson";
 import { SHOWN, findPoints, pointIdsSchema } from "./settle-points";
 
@@ -80,7 +80,7 @@ async function writeWithPoints(
   { points: asked, trainingId }: { points: readonly TeamsPoint[]; trainingId: string },
 ): Promise<Written> {
   const { organizationId, personId, userId } = actor;
-  const { edition, training } = await holdCourse(tx, { organizationId, trainingId });
+  const { edition, training } = await lockKeptCourse(tx, { organizationId, trainingId });
 
   const { courseId } = edition;
   const going = listGoing(readBrief(training.brief), courseId);

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { findPayer, requestCheck } from "../writing/request-writing";
-import { holdCourse } from "./lock-training";
+import { lockKeptCourse } from "./lock-training";
 
 /** For a course nobody could look at since its rules or its lessons changed. */
 export const checkCourse = defineTeamsChange({
@@ -13,7 +13,7 @@ export const checkCourse = defineTeamsChange({
   output: z.object({}),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
-    const { edition } = await holdCourse(tx, { organizationId, trainingId });
+    const { edition } = await lockKeptCourse(tx, { organizationId, trainingId });
 
     const payer = await findPayer(tx, { now, organizationId, trainingId });
     const { courseId } = edition;

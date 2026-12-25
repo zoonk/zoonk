@@ -9,7 +9,7 @@ import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
-import { holdTraining, lockTraining } from "./lock-training";
+import { lockKeptTraining, lockTraining } from "./lock-training";
 import { putAway } from "./put-away";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
@@ -33,7 +33,7 @@ export const approveTraining = defineTeamsChange({
   run: async ({ actor, db, now, tx }, { trainingId }) => {
     const { organizationId } = actor;
 
-    const { askKeeperOn, editions, keeperId, state } = await holdTraining(tx, {
+    const { askKeeperOn, editions, keeperId, state } = await lockKeptTraining(tx, {
       organizationId: actor.organizationId,
       trainingId,
     });
@@ -84,7 +84,7 @@ export const markLessonRead = defineTeamsChange({
   run: async ({ actor, db, tx }, { lessonId, trainingId }) => {
     const { organizationId } = actor;
 
-    const { editions, situationId } = await holdTraining(tx, {
+    const { editions, situationId } = await lockKeptTraining(tx, {
       organizationId: actor.organizationId,
       trainingId,
     });
@@ -143,7 +143,7 @@ export const changeTraining = defineTeamsChange({
   output: z.object({ trainingId: uuidSchema() }),
   reach: "company",
   run: async ({ actor, db, tx }, { trainingId, ...change }) => {
-    const { isOpen, keeperId, title } = await holdTraining(tx, {
+    const { isOpen, keeperId, title } = await lockKeptTraining(tx, {
       organizationId: actor.organizationId,
       trainingId,
     });

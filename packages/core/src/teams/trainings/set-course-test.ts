@@ -9,18 +9,18 @@ import { changeBrief, dateLessons } from "./brief";
 import { dropCourseTest, findCourseTest, makeCourseTest, placeCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { finishWhoWaited } from "./finish-who-waited";
-import { holdCourse, isGiven } from "./lock-training";
+import { isGiven, lockKeptCourse } from "./lock-training";
 
 const USUAL_MARK = 80;
 const LOWEST_MARK = 50;
 const HIGHEST_MARK = 100;
 
 type Named = { organizationId: string; trainingId: string };
-type Training = Awaited<ReturnType<typeof holdCourse>>["training"];
+type Training = Awaited<ReturnType<typeof lockKeptCourse>>["training"];
 
 /** Only a company's own course can end with a test: a law's has its own, and one of Zoonk's isn't theirs to change. */
 async function holdOwnCourse(tx: TransactionClient, named: Named) {
-  const { edition: first, training } = await holdCourse(tx, named);
+  const { edition: first, training } = await lockKeptCourse(tx, named);
 
   const course = await findTeachableCourse(tx, first);
 
