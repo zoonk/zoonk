@@ -170,7 +170,7 @@ jobs:
       - name: Run Gradle
         if: steps.changes.outputs.changed != 'false'
         env:
-          GRADLE_OPTS: -Xmx${{ matrix.heap }} -XX:+UseParallelGC -Dfile.encoding=UTF-8
+          GRADLE_OPTS: -Xmx${{ matrix.heap }} -XX:+UseParallelGC -XX:+UseTransparentHugePages -Dfile.encoding=UTF-8
         run: >-
           make -C apps/android ${{ matrix.target }}
           GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" ${{ matrix.arguments }}"
