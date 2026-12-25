@@ -68,10 +68,9 @@ export type CharacterMoment = { act: string; beat: string; character: string; mo
 export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
   {
     act: "Cheer",
-    beat: "As Done opens",
+    beat: "As Done opens. A lesson that moves its stage on fills the stage's bar instead, unless the learner tested out of it",
     character: "The buddy, large on its stage",
-    moment:
-      "A task's Done, whatever the score. A lesson that moves its stage on fills the stage's bar instead, with no buddy",
+    moment: "A task's Done, whatever the score",
   },
   {
     act: "Cheer",
@@ -81,9 +80,9 @@ export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
   },
   {
     act: "Cheer",
-    beat: "A beat in",
+    beat: "A beat in, on the mission's own screen. A daily mission, or one finished in the chat, has no reaction",
     character: "The buddy, large inside the mission's closed ring",
-    moment: "A whole onboarding mission done. A daily mission's check lands with no character",
+    moment: "A whole onboarding mission done",
   },
   {
     act: "Cheer",
@@ -93,9 +92,9 @@ export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
   },
   {
     act: "Proud",
-    beat: "A beat after the learner puts them on",
+    beat: "A beat after the learner puts them on. Until then the glasses show alone",
     character: "The buddy, large on its stage",
-    moment: "New glasses. Until then the screen shows the glasses alone",
+    moment: "New glasses",
   },
   {
     act: "Glance, then Smile",
@@ -105,45 +104,47 @@ export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
   },
   {
     act: "Glance",
-    beat: "As the offer arrives",
+    beat: "As the buddy offers another explanation",
     character: "The buddy's face on the Ask button",
-    moment: "Two misses on the same idea in a lesson: the buddy can explain it another way",
+    moment: "Two misses on the same idea in a lesson",
   },
   {
     act: "Back to sly",
-    beat: "As the intro opens: he's already sly, so it's one blink",
+    beat: "As it opens: he blinks and his shield springs out. Once the challenge is won he's drawn beaten, still",
     character: "The Trickster behind his shield",
     moment: "A challenge's intro",
   },
   {
     act: "Flinch",
-    beat: "As the verdict comes in",
-    character: "The Trickster, in the verdict on a phone and beside the question on wide screens",
-    moment: "A duel's right answer cracks his shield, unless it decides the duel",
+    beat: "As the verdict comes in and his shield cracks, unless the answer decides the duel",
+    character:
+      "The Trickster, beside the question where the side panel shows, in the verdict elsewhere",
+    moment: "A duel's right answer",
   },
   {
     act: "Smug",
-    beat: "As the verdict comes in",
-    character: "The Trickster, in the verdict on a phone and beside the question on wide screens",
-    moment: "A duel's miss bounces off his shield, unless it decides the duel",
+    beat: "As the verdict comes in and his shield holds, unless the answer decides the duel",
+    character:
+      "The Trickster, beside the question where the side panel shows, in the verdict elsewhere",
+    moment: "A duel's miss",
   },
   {
     act: "Defeated",
-    beat: "As the showdown opens",
+    beat: "As the showdown opens and his shield breaks in two",
     character: "The Trickster, large on his own screen",
-    moment: "A challenge won: his shield breaks in two",
+    moment: "A challenge won",
   },
   {
     act: "Cheer",
-    beat: "Two beats in, after his shield breaks",
+    beat: "Two beats in, after his shield breaks. A win that finishes a stage shows him alone",
     character: "The buddy beside him",
-    moment: "A challenge won, unless the win finishes a stage, where he falls alone",
+    moment: "A challenge won",
   },
   {
     act: "Triumph",
-    beat: "As the showdown opens",
+    beat: "As the showdown opens and his shield holds",
     character: "The Trickster, large on his own screen",
-    moment: "A challenge lost: his shield holds",
+    moment: "A challenge lost",
   },
 ];
 
@@ -277,7 +278,7 @@ export const CHARACTER_ACTS: readonly CharacterAct[] = [
   {
     act: "sly",
     character: "trickster",
-    does: "A blink, his face swapping while his eyes are shut (the grin drops, the lids lift), the crown and the tail easing back after it. From sly it's only a blink.",
+    does: "A blink, his face swapping while his eyes are shut (the grin drops, the lids lift), the crown and the tail easing back after it, as the shield draws in and springs out. From sly the face only blinks.",
     name: "Back to sly",
   },
   {
