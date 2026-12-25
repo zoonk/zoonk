@@ -29,6 +29,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
     "typescript": "catalog:"
   }
