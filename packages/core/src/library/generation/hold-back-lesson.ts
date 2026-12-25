@@ -28,20 +28,15 @@ export async function moveOnWithoutLesson(
   const planIds = [...new Set(items.map((item) => item.planId))];
 
   /** Queue changes lock blocks before plan items; use the same order to avoid a cycle. */
-  const blocks = await tx.$queryRaw<{ id: string; sessionId: string }[]>`
-    SELECT block.id, block.session_id AS "sessionId" FROM study_session_blocks AS block
+  const blocks = await tx.$queryRaw<{ id: string }[]>`
+    SELECT block.id FROM study_session_blocks AS block
     WHERE block.kind = 'learn' AND block.lesson_id = ${lessonId}::uuid AND block.status = 'active'
     ORDER BY block.id FOR UPDATE OF block
   `;
 
   await tx.studySessionBlock.updateMany({
     data: { status: "skipped" },
-    where: {
-      id: { in: blocks.map((block) => block.id) },
-      kind: "learn",
-      lessonId,
-      status: "active",
-    },
+    where: { id: { in: blocks.map((block) => block.id) } },
   });
 
   await tx.planItem.deleteMany({ where: { lessonId, status: { in: ["todo", "skipped"] } } });

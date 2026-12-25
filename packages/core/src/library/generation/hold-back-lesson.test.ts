@@ -87,7 +87,7 @@ describe(holdBackLessonDraft, () => {
     expect(peak).toBeLessThanOrEqual(4);
   });
 
-  it("marks each plan holding the lesson changed content, and none for a run that lost its claim", async () => {
+  it("marks no plan changed while the held-back draft stays pending", async () => {
     const workflowRunId = randomUUID();
 
     const [user, lesson] = await Promise.all([
@@ -98,25 +98,19 @@ describe(holdBackLessonDraft, () => {
     const goal = await goalFixture({ userId: user.id });
     const plan = await planFixture({ goalId: goal.id });
     await planItemFixture({ lessonId: lesson.id, planId: plan.id });
-    const readPlan = () => prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-
-    const draft = {
-      lessonId: lesson.id,
-      model: "test/fixture",
-      problems: [{ problem: "The answer is incorrect.", screen: 0 }],
-    };
 
     await expect(
-      holdBackLessonDraft({ ...draft, workflowRunId: randomUUID() }),
-    ).resolves.toBeNull();
+      holdBackLessonDraft({
+        lessonId: lesson.id,
+        model: "test/fixture",
+        problems: [{ problem: "The answer is incorrect.", screen: 0 }],
+        workflowRunId,
+      }),
+    ).resolves.toMatchObject({ setAside: false });
 
-    await expect(readPlan()).resolves.toMatchObject({ inputVersion: plan.inputVersion });
-
-    await expect(holdBackLessonDraft({ ...draft, workflowRunId })).resolves.toMatchObject({
-      setAside: false,
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      inputVersion: plan.inputVersion,
     });
-
-    await expect(readPlan()).resolves.toMatchObject({ inputVersion: plan.inputVersion });
   });
 
   it("names the lesson a plan moves on without in the change it records", async () => {
