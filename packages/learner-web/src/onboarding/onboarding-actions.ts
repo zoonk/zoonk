@@ -200,7 +200,6 @@ export async function finishPlacementTestAction(
 
   return {
     changeId: completion.changeId,
-    ...(completion.heldUntilTomorrow && { heldUntilTomorrow: completion.heldUntilTomorrow }),
     lessonsSkipped: completion.lessonsSkipped,
     onboardingMissions: finished.onboardingMissions,
     result: completion.result ?? null,

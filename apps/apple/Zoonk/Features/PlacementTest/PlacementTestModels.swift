@@ -47,7 +47,6 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
 
   var attemptId: String?
   var changeId: String?
-  var heldUntilTomorrow: Bool?
   let finishedAt: Date
   let lessonsSkipped: Int
   var startLevel: String?

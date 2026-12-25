@@ -253,8 +253,8 @@ private fun CourseLine(course: PlacementTestPhase.Course) {
 /**
  * Main's `PlacementResult`: where the course's test starts the learner. The chapter of the next lesson, or
  * its stage while that has no name yet, is the title under "You start here", over the course's bar, how much of it was skipped and the lesson that's next. A result that exists before the plan does has no line to draw
- * and says only where they start. A sentence shows only for what the picture can't: lessons Undo put back, or skips
- * held until tomorrow. A saved result opened again from the plan offers a new test ([onRetake]) while one can start.
+ * and says only where they start. A sentence shows only for what the picture can't: lessons Undo put back.
+ * A saved result opened again from the plan offers a new test ([onRetake]) while one can start.
  */
 @Composable
 internal fun ColumnScope.PlacementResult(
@@ -276,12 +276,7 @@ internal fun ColumnScope.PlacementResult(
                 place?.let { OnboardingSubject(stringResource(R.string.placementtest_you_start_here)) }
                 OnboardingHeading(
                     title = place ?: lessonsSkippedLine(if (undone) 0 else result.lessonsSkipped),
-                    description =
-                        when {
-                            restored != null -> restoredLessonsLine(restored)
-                            result.heldUntilTomorrow && result.lessonsSkipped == 0 -> stringResource(R.string.placementtest_retake_tomorrow)
-                            else -> null
-                        },
+                    description = restored?.let { restoredLessonsLine(it) },
                     announceDescription = undone,
                 )
             }

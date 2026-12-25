@@ -1291,9 +1291,6 @@
     "You start here" : {
       "comment" : "Over the name of the chapter a course's placement test starts the learner in."
     },
-    "You undid these today. Answer again tomorrow to skip them." : {
-
-    },
     "You’re adding material quickly. Try again in a few minutes." : {
       "comment" : "Material is added too quickly"
     },

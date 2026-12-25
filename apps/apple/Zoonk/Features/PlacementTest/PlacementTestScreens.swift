@@ -25,9 +25,7 @@ struct PlacementTestResultView: View {
       subject: place == nil ? nil : String(localized: PlacementTestCopy.youStartHere),
       title: place.map { Text(verbatim: $0) }
         ?? Text(PlacementTestCopy.lessonsSkipped(restored ? 0 : end.lessonsSkipped)),
-      description: undo?.restored
-        ?? (end.heldUntilTomorrow && end.lessonsSkipped == 0
-          ? Text(PlacementTestCopy.retakeTomorrow) : nil),
+      description: undo?.restored,
       continueLabel: onboarding
         ? nil
         : end.nextLesson == nil || end.revisited || restored

@@ -5,7 +5,6 @@ import Foundation
 struct PlacementFinish: Equatable, Sendable {
   let lessonsSkipped: Int
   var changeId: String?
-  var heldUntilTomorrow = false
   let result: PlacementTestResult?
   /// The missions this finish ended, whose moment plays as the result closes.
   var onboardingMissions: OnboardingMissions?
@@ -26,7 +25,6 @@ enum PlacementFinishOutcome: Equatable, Sendable {
 
 private struct PlacementFinishCompletion: Decodable {
   let changeId: String?
-  let heldUntilTomorrow: Bool?
   let lessonsSkipped: Int
   let onboardingMissions: OnboardingMissions?
   let result: PlacementTestResult?
@@ -70,8 +68,7 @@ extension OnboardingAPI {
       return .finished(
         PlacementFinish(
           lessonsSkipped: completion.lessonsSkipped, changeId: completion.changeId,
-          heldUntilTomorrow: completion.heldUntilTomorrow == true, result: completion.result,
-          onboardingMissions: completion.onboardingMissions))
+          result: completion.result, onboardingMissions: completion.onboardingMissions))
     case .conflict:
       return .stale
     case .unauthorized:
