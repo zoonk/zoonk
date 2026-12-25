@@ -291,6 +291,7 @@ filter:
     - updateCurrentUserNewsletter
     - updateCurrentUserStudyReminder
     - updateGoal
+    - setCurrentUserMessageLanguage
     - setCurrentUserReadingScript
     - updateGoalFocusTest
     - updateLibraryLessonClock

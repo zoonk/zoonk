@@ -5,6 +5,7 @@ struct AppView: View {
   @Environment(\.timeZone) private var timeZone
   @Environment(BuddyStore.self) private var buddy
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(MessageLanguage.self) private var messageLanguage
   @Environment(TodayStore.self) private var today
   @Environment(PushNotifications.self) private var notifications
   @Environment(SessionStore.self) private var session
@@ -35,6 +36,9 @@ struct AppView: View {
         if session.authenticatedSession != nil {
           await reminders.refreshPhoneToken()
         }
+      }
+      .task(id: session.authenticatedSession) {
+        await messageLanguage.followApp()
       }
       // A purchase's alert is for the sign-in it was made for, even when it came while another
       // screen was open.
@@ -69,6 +73,7 @@ struct AppView: View {
 
       Task {
         await session.reconcileSynchronizedCredential()
+        await messageLanguage.followApp()
 
         await subscriptions.reconcileUnfinishedTransactions(
           owner: { session.subscriptionOwner },
