@@ -10,7 +10,7 @@ In the owner's words, posts should sound like talking to people, "just showing s
 - **Short.** One idea per post. A follow-up gets its own post or reply.
 - **Positive.** Say what Zoonk does; never what others get wrong.
 - **Goals most people recognize:** a language before a move, the SAT, the ENEM, a career change. The app's own suggestions per language are the safe choice.
-- **The link goes in the post** as `zoonk.com`, on its own line at the end.
+- **The link goes in the post** as `zoonk.com`, on its own line at the end. A [performance post](performance-posts.md) has none.
 
 ## Two voices
 

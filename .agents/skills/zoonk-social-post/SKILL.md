@@ -9,6 +9,8 @@ A Zoonk post sounds like a person showing a friend something cool: what it is, w
 
 Read [voice](references/voice.md) before drafting and [platforms](references/platforms.md) before choosing lengths, sizes and link placement. Follow [copywriting](../copywriting/SKILL.md) for copy craft and run its [AI tells](../copywriting/references/ai-tells.md) self-check on every draft; this skill only adds what is Zoonk's own.
 
+A post about a gain we measured in our own code (faster, smaller, lighter to run) speaks to other developers, not learners: write it as [performance posts](references/performance-posts.md) says.
+
 A profile's cover, bio and other fields follow [profiles](references/profiles.md) instead of the workflow below.
 
 ## Workflow
