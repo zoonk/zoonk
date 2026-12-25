@@ -4,7 +4,7 @@ export async function atViewport(
   size: { height: number; width: number },
   play: () => Promise<void>,
 ) {
-  const { innerHeight, innerWidth } = window;
+  const { innerHeight, innerWidth } = globalThis;
   await page.viewport(size.width, size.height);
 
   try {
