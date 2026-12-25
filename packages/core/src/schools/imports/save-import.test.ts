@@ -447,7 +447,7 @@ describe("who may bring what", () => {
 
     const importId = await bring(
       schoolId,
-      "Nome,Turma,Cargo,E-mail,Mãe\nAna Lima,6A,Aluno,,Rosa Lima\nCaio Prado,,Diretor,caio@example.com,",
+      'Nome,Turma,Cargo,E-mail,Mãe,Endereço\nAna Lima,6A,Aluno,,Rosa Lima,"Rua do Sol, 9"\nCaio Prado,,Diretor,caio@example.com,,',
     );
 
     await changeSchool(saveImport, { importId, schoolId });
@@ -457,6 +457,16 @@ describe("who may bring what", () => {
     expect(listStudents(school)).toStrictEqual(["Ana Lima 6A 1"]);
     expect(school.guardians).toStrictEqual([]);
     expect(school.contacts).toBe(0);
+
+    await expect(
+      workInSchool(schoolId, ({ db: client }) =>
+        client.$count(
+          tables.schoolPeople,
+          matching.schoolPeople({ homeAddress: { isNotNull: true } }),
+        ),
+      ),
+    ).resolves.toBe(0);
+
     // His job has a name and reaches nothing until someone who may give it does.
     expect(caio?.roles).toStrictEqual([
       { classSubject: null, reach: "schoolClass", role: "principal" },
