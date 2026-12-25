@@ -27,11 +27,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -41,6 +41,15 @@ import java.util.UUID
 
 class OnboardingStoreTest {
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
+
+    private fun TestScope.store(api: OnboardingApi): OnboardingStore {
+        val session = FakeSession(ana)
+        return OnboardingStore(
+            api,
+            AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
+            session,
+        ) { SignInResult.SignedIn }
+    }
 
     private fun limit(
         period: String,
@@ -131,27 +140,14 @@ class OnboardingStoreTest {
     @Test
     fun limitsSayWhatRanOutAndWhen() =
         runTest {
-            val session = FakeSession(ana)
             val api = FakeOnboardingApi()
-            val store =
-                OnboardingStore(
-                    api,
-                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
-                    session,
-                ) { SignInResult.SignedIn }
+            val store = store(api)
 
             api.refusal =
                 ApiException(
                     ApiError.Unavailable,
                     "USAGE_LIMIT_REACHED",
-                    details =
-                        buildJsonObject {
-                            putJsonObject("limit") {
-                                put("period", "rolling30Days")
-                                put("resource", "smallAi")
-                                put("tier", "free")
-                            }
-                        },
+                    details = buildJsonObject { put("limit", limit("rolling30Days", "smallAi", "free")) },
                 )
             val read = store.sendGoal("pass the bar exam", "en")
             assertEquals(GoalError.ReadLimit(UsageLimit("rolling30Days", "smallAi", "free")), read.startError())
@@ -253,14 +249,8 @@ class OnboardingStoreTest {
     @Test
     fun aGoalFromASharedPlanFollowsThatPlan() =
         runTest {
-            val session = FakeSession(ana)
             val api = FakeOnboardingApi()
-            val store =
-                OnboardingStore(
-                    api,
-                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
-                    session,
-                ) { SignInResult.SignedIn }
+            val store = store(api)
             val input =
                 PathGoalCreateInput(
                     goals =
@@ -285,14 +275,8 @@ class OnboardingStoreTest {
     @Test
     fun fileNamedInAnyLanguageUploadsToAnAsciiPathAndSendsItsName() =
         runTest {
-            val session = FakeSession(ana)
             val api = FakeOnboardingApi()
-            val store =
-                OnboardingStore(
-                    api,
-                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
-                    session,
-                ) { SignInResult.SignedIn }
+            val store = store(api)
 
             store.attachFile(PickedFile("한국사 프린트.PDF", "application/pdf", 3) { "abc".byteInputStream() }, "ko")
 
@@ -306,14 +290,8 @@ class OnboardingStoreTest {
     @Test
     fun materialAddedAgainAfterItsReadFailedShowsItBeingReadAgain() =
         runTest {
-            val session = FakeSession(ana)
             val api = FakeOnboardingApi().apply { readStatuses = listOf("reading", "unreadable") }
-            val store =
-                OnboardingStore(
-                    api,
-                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
-                    session,
-                ) { SignInResult.SignedIn }
+            val store = store(api)
             val notes = PickedFile("notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }
 
             fun shownStatus() =
@@ -351,17 +329,11 @@ class OnboardingStoreTest {
     @Test
     fun aPageWithNothingToReadIsRefusedAsALinkWhileAFileStaysUnsupported() =
         runTest {
-            val session = FakeSession(ana)
             val api =
                 FakeOnboardingApi().apply {
                     attachFailure = ApiException(ApiError.Unavailable, code = "UNPROCESSABLE_ENTITY", status = 422)
                 }
-            val store =
-                OnboardingStore(
-                    api,
-                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
-                    session,
-                ) { SignInResult.SignedIn }
+            val store = store(api)
 
             assertEquals(WriteOutcome.Refused(Refusal.UnreadableLink), store.attachLink("https://example.com/empty", "en"))
             assertEquals(
@@ -373,14 +345,8 @@ class OnboardingStoreTest {
     @Test
     fun guestFileOverTheirSizeIsRefusedBeforeItUploads() =
         runTest {
-            val session = FakeSession(ana)
             val api = FakeOnboardingApi()
-            val store =
-                OnboardingStore(
-                    api,
-                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
-                    session,
-                ) { SignInResult.SignedIn }
+            val store = store(api)
             val big = PickedFile("lecture.pdf", "application/pdf", GUEST_MAX_UPLOAD_BYTES + 1) { "abc".byteInputStream() }
 
             val guest = store.attachFile(big, "en", guest = true)
@@ -394,17 +360,11 @@ class OnboardingStoreTest {
     @Test
     fun guestMaterialPastTheirBoundsSaysWhichBound() =
         runTest {
-            val session = FakeSession(ana)
             val api =
                 FakeOnboardingApi().apply {
                     attachFailure = ApiException(ApiError.Unavailable, "SIGN_UP_REQUIRED", 403, buildJsonObject { put("bound", "pages") })
                 }
-            val store =
-                OnboardingStore(
-                    api,
-                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
-                    session,
-                ) { SignInResult.SignedIn }
+            val store = store(api)
 
             val pages = store.attachText("Chapter 1…", "en")
             api.attachFailure = ApiException(ApiError.Unavailable, "SIGN_UP_REQUIRED", 403)

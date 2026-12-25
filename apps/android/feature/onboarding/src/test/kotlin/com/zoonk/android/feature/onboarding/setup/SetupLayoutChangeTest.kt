@@ -4,9 +4,6 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -28,7 +25,6 @@ import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
@@ -125,7 +121,6 @@ class SetupLayoutChangeTest {
             }
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
-        SetupTest.visible = true
         SetupTest.store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
         SetupTest.plans = PlanStore(FakePlanApi().apply { shownPlan = planOf() }, cache)
         scenario = ActivityScenario.launch(SetupTestActivity::class.java)
@@ -141,11 +136,8 @@ class SetupLayoutChangeTest {
 
 /** What outlives [SetupTestActivity]'s recreations, as the app's container does. */
 object SetupTest {
-    /** False while the learner is away from the setup, its view model kept, as a screen over it keeps it. */
-    var visible by mutableStateOf(true)
     lateinit var store: OnboardingStore
     lateinit var plans: PlanStore
-    lateinit var navigator: AppNavigator
 }
 
 class SetupTestActivity : ComponentActivity() {
@@ -153,10 +145,7 @@ class SetupTestActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             ZoonkTheme {
-                SetupTest.navigator = rememberAppNavigator()
-                if (SetupTest.visible) {
-                    GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID, personalize = true), SetupTest.store, SetupTest.plans, SetupTest.navigator)
-                }
+                GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID, personalize = true), SetupTest.store, SetupTest.plans, rememberAppNavigator())
             }
         }
     }

@@ -17,6 +17,7 @@ import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -33,8 +34,8 @@ import org.junit.runner.RunWith
 class MaterialReadingQuestionTest {
     private val photo = AttachedSource("3f9d2c1e-3b4a-4c5d-8e6f-7a8b9c0d1e2f", "IMG_2041.jpg", SourceReadStatus.READABLE)
 
-    @Test
-    fun aQuestionTheServerStillReadsForGoesAgainOnceItsRead() =
+    /** Asks about the photo on a screen whose server is still reading it, then runs [body]. */
+    private fun check(body: TestScope.(FakeOnboardingApi, StartGoalViewModel) -> Unit) =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             val models = ViewModelStore()
@@ -48,22 +49,27 @@ class MaterialReadingQuestionTest {
                 vm.question.setTextAndPlaceCursorAtEnd("What is the mitotic spindle?")
                 vm.ask("en")
                 runCurrent()
-
-                assertEquals(listOf("What is the mitotic spindle?"), api.asked)
-                assertEquals("What is the mitotic spindle?", vm.asking)
-                assertEquals("", vm.question.text.toString())
-                assertEquals(emptyList<MaterialTurn>(), vm.turns)
-
-                api.askFailure = ApiException(ApiError.Unavailable)
-                advanceTimeBy(READ_CHECK.inWholeMilliseconds + 1)
-
-                assertEquals(listOf("What is the mitotic spindle?", "What is the mitotic spindle?"), api.asked)
-                assertNull(vm.asking)
-                assertEquals(listOf("What is the mitotic spindle?"), vm.turns.map { it.question })
+                body(api, vm)
             } finally {
                 models.clear()
                 Dispatchers.resetMain()
             }
+        }
+
+    @Test
+    fun aQuestionTheServerStillReadsForGoesAgainOnceItsRead() =
+        check { api, vm ->
+            assertEquals(listOf("What is the mitotic spindle?"), api.asked)
+            assertEquals("What is the mitotic spindle?", vm.asking)
+            assertEquals("", vm.question.text.toString())
+            assertEquals(emptyList<MaterialTurn>(), vm.turns)
+
+            api.askFailure = ApiException(ApiError.Unavailable)
+            advanceTimeBy(READ_CHECK.inWholeMilliseconds + 1)
+
+            assertEquals(listOf("What is the mitotic spindle?", "What is the mitotic spindle?"), api.asked)
+            assertNull(vm.asking)
+            assertEquals(listOf("What is the mitotic spindle?"), vm.turns.map { it.question })
         }
 
     @Test
@@ -73,30 +79,14 @@ class MaterialReadingQuestionTest {
     fun leavingTheScreenPutsBackAQuestionStillWaiting() = leavingPutsBackAQuestionStillWaiting { it.visit.end() }
 
     private fun leavingPutsBackAQuestionStillWaiting(leave: (StartGoalViewModel) -> Unit) =
-        runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            val models = ViewModelStore()
-            try {
-                val api = FakeOnboardingApi().apply { askFailure = ApiException(ApiError.Unavailable, "materialReading", status = 409) }
-                val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
-                val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
-                val vm = StartGoalViewModel(store, SavedStateHandle(), null, null, null).also { models.put("start", it) }
-                vm.setAttached(listOf(photo))
+        check { api, vm ->
+            leave(vm)
+            api.askFailure = ApiException(ApiError.Unavailable)
+            advanceTimeBy(READ_CHECK.inWholeMilliseconds * 3)
 
-                vm.question.setTextAndPlaceCursorAtEnd("What is the mitotic spindle?")
-                vm.ask("en")
-                runCurrent()
-                leave(vm)
-                api.askFailure = ApiException(ApiError.Unavailable)
-                advanceTimeBy(READ_CHECK.inWholeMilliseconds * 3)
-
-                assertEquals(listOf("What is the mitotic spindle?"), api.asked)
-                assertNull(vm.asking)
-                assertEquals(emptyList<MaterialTurn>(), vm.turns)
-                assertEquals("What is the mitotic spindle?", vm.question.text.toString())
-            } finally {
-                models.clear()
-                Dispatchers.resetMain()
-            }
+            assertEquals(listOf("What is the mitotic spindle?"), api.asked)
+            assertNull(vm.asking)
+            assertEquals(emptyList<MaterialTurn>(), vm.turns)
+            assertEquals("What is the mitotic spindle?", vm.question.text.toString())
         }
 }
