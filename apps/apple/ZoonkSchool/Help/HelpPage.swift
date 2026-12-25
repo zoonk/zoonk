@@ -68,6 +68,16 @@ private struct AccountRows: View {
         Text("On every phone and computer, this one too.", tableName: "Places")
       }
 
+      if leaving.outcome == .notLeft {
+        FailureLine(
+          message: LocalizedStringResource(
+            "We couldn’t log you out. Check your connection and try again.", table: "Places"),
+          systemImage: "exclamationmark.triangle", reports: .change
+        )
+        .rowInsets(.top, 0)
+        .listRowSeparator(.hidden, edges: .top)
+      }
+
       if let deletion {
         Button {
           openURL(deletion)
@@ -82,13 +92,6 @@ private struct AccountRows: View {
         .foregroundStyle(.primary)
         .accessibilityRemoveTraits(.isButton)
         .accessibilityAddTraits(.isLink)
-      }
-    } footer: {
-      if leaving.outcome == .notLeft {
-        FailureLine(
-          message: LocalizedStringResource(
-            "We couldn’t log you out. Check your connection and try again.", table: "Places"),
-          systemImage: "exclamationmark.triangle", reports: .change)
       }
     }
   }
