@@ -67,6 +67,8 @@ struct FaceTile: View {
   var hasWarning = false
   let action: () -> Void
 
+  @Environment(\.colorScheme) private var colorScheme
+
   var body: some View {
     Button(action: action) {
       VStack(spacing: 4) {
@@ -86,7 +88,12 @@ struct FaceTile: View {
         if let mark { corner(mark, foreground) }
       }
       .overlay(alignment: .topLeading) {
-        if hasWarning { corner("exclamationmark.circle", .warning) }
+        if hasWarning {
+          corner("exclamationmark.circle", .warningText)
+            // A filled tile is as light or dark as the other mode's page.
+            .environment(
+              \.colorScheme, tone == .solid ? (colorScheme == .dark ? .light : .dark) : colorScheme)
+        }
       }
     }
     .buttonStyle(FaceTileStyle(tone: tone))

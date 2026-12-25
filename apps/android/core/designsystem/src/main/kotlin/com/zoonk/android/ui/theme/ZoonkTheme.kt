@@ -115,10 +115,12 @@ private class Scheme(
     val zoonk: ZoonkColors,
 )
 
-private val Light = scheme(LightPalette, dark = false, fixed = LightPalette)
-private val Dark = scheme(DarkPalette, dark = true, fixed = LightPalette)
-private val LightMoreContrast = scheme(LightMoreContrastPalette, dark = false, fixed = LightMoreContrastPalette)
-private val DarkMoreContrast = scheme(DarkMoreContrastPalette, dark = true, fixed = LightMoreContrastPalette)
+private val Light = scheme(LightPalette, dark = false, fixed = LightPalette, inverse = DarkPalette)
+private val Dark = scheme(DarkPalette, dark = true, fixed = LightPalette, inverse = LightPalette)
+private val LightMoreContrast =
+    scheme(LightMoreContrastPalette, dark = false, fixed = LightMoreContrastPalette, inverse = DarkMoreContrastPalette)
+private val DarkMoreContrast =
+    scheme(DarkMoreContrastPalette, dark = true, fixed = LightMoreContrastPalette, inverse = LightMoreContrastPalette)
 
 /**
  * `tertiary` is progress's blue, which Material never draws by default, so progress indicators
@@ -129,6 +131,7 @@ private fun scheme(
     palette: ZoonkPalette,
     dark: Boolean,
     fixed: ZoonkPalette,
+    inverse: ZoonkPalette,
 ): Scheme =
     with(palette) {
         Scheme(
@@ -183,6 +186,6 @@ private fun scheme(
                     onTertiaryFixed = fixed.foreground,
                     onTertiaryFixedVariant = fixed.successText,
                 ),
-            zoonk = zoonkColors(),
+            zoonk = zoonkColors(inverse),
         )
     }
