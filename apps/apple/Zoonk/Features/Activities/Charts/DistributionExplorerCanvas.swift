@@ -394,11 +394,13 @@ struct DistributionExplorerCanvas: View {
 
     handles = next
 
-    if case .numeric = context.check {
-      context.setAnswer(
-        context.isPractice
-          ? .controls(["from": next.from, "to": next.to])
-          : .numeric(DistributionModel.percent(fields.distribution, next)))
+    let isNumeric = if case .numeric = context.check { true } else { false }
+
+    // A turn asks for the handles themselves, whatever the practice asks at its end.
+    if context.use == .turn || (context.isPractice && isNumeric) {
+      context.setAnswer(.controls(["from": next.from, "to": next.to]))
+    } else if isNumeric {
+      context.setAnswer(.numeric(DistributionModel.percent(fields.distribution, next)))
     }
   }
 
