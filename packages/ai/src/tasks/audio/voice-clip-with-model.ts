@@ -2,7 +2,6 @@ import "server-only";
 import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
-import { type TTSVoice } from "@zoonk/utils/languages";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { decodeSpeechWav, encodeMp3 } from "./convert-wav-to-mp3";
@@ -61,7 +60,6 @@ export async function voiceClipWithModel({
   reading,
   text,
   usage,
-  voice = DEFAULT_LANGUAGE_AUDIO_VOICE,
 }: {
   analytics?: AiGenerationContext;
   language: string;
@@ -71,7 +69,6 @@ export async function voiceClipWithModel({
   reading?: WordReading;
   text: string;
   usage?: LanguageAudioUsage;
-  voice?: TTSVoice;
 }): Promise<ClipVoicing> {
   const maxSeconds = getMaxSeconds(text);
 
@@ -81,7 +78,6 @@ export async function voiceClipWithModel({
     model,
     reading,
     usagePrompt: usage ? usagePrompts[usage] : "",
-    voice,
   });
 
   const spoken = await safeAsync(() =>
@@ -94,7 +90,7 @@ export async function voiceClipWithModel({
       requestedModel,
       task: TASK,
       text,
-      voice,
+      voice: DEFAULT_LANGUAGE_AUDIO_VOICE,
     }),
   );
 
