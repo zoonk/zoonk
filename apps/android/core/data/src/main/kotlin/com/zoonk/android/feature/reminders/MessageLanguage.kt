@@ -10,9 +10,8 @@ import com.zoonk.android.data.perform
 import com.zoonk.api.models.MessageLanguage as MessageLanguageBody
 
 /**
- * Study reminders and the newsletter follow the app's language when the learner switches it on this device: it's
- * compared with the last one this learner used here, since Android can switch it while the app is closed. Another
- * language on another device is no switch, and leaves them as they are.
+ * Android can switch the language while the app is closed, so it's compared with the last one this learner used here. A
+ * device that was always in another language is no switch, and changes nothing.
  */
 class MessageLanguage(
     private val api: ApiClients,

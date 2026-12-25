@@ -1,9 +1,8 @@
 import Foundation
 import Observation
 
-/// Study reminders and the newsletter follow the app's language when the learner switches it on this
-/// device: the app's language is compared with the last one this learner used here. Another language
-/// on another device is no switch, and leaves them as they are.
+/// iOS never says the language changed, so it's compared with the last one this learner used here. A
+/// device that was always in another language is no switch, and changes nothing.
 @MainActor
 @Observable
 final class MessageLanguage {

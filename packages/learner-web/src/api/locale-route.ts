@@ -6,7 +6,6 @@ import { type NextRequest, NextResponse } from "next/server";
 import { LOCALE_COOKIE_MAX_AGE } from "../i18n/routing";
 import { isSameOriginRequest } from "../lib/http/is-same-origin-request";
 
-/** Every web language switch saves here. The choice itself is kept even when the messages' language isn't. */
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request.headers)) {
     return new NextResponse(null, { status: 403 });

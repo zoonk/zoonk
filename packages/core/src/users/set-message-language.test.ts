@@ -13,17 +13,19 @@ function readRows(user: { email: string; id: string }) {
   ]);
 }
 
+/** Leaves the user signed in. */
+async function turnMessagesOn(user: Awaited<ReturnType<typeof userFixture>>) {
+  mockAccountSession({ user });
+  await updateStudyReminder({ emailOn: true, locale: "en", time: "21:15" });
+  await setNewsletter({ locale: "en", subscribed: true });
+}
+
 describe(setMessageLanguage, () => {
   it("moves a learner's reminders and newsletter to the new language, and nobody else's", async () => {
     const [learner, other] = await Promise.all([userFixture(), userFixture()]);
 
-    for (const user of [other, learner]) {
-      mockAccountSession({ user });
-      // oxlint-disable-next-line no-await-in-loop -- Each save belongs to the session mocked just before it.
-      await updateStudyReminder({ emailOn: true, locale: "en", time: "21:15" });
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await setNewsletter({ locale: "en", subscribed: true });
-    }
+    await turnMessagesOn(other);
+    await turnMessagesOn(learner);
 
     await expect(setMessageLanguage({ locale: "pt" })).resolves.toStrictEqual({ status: "saved" });
 

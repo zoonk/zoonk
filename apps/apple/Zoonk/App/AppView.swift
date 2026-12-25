@@ -37,7 +37,7 @@ struct AppView: View {
           await reminders.refreshPhoneToken()
         }
       }
-      .task(id: session.authenticatedSession) {
+      .task(id: session.account?.user.id) {
         await messageLanguage.followApp()
       }
       // A purchase's alert is for the sign-in it was made for, even when it came while another
