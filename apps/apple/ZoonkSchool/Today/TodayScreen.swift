@@ -30,18 +30,34 @@ struct TodayScreen: View {
       }
     // A kind of person newer than this build has no day here to show either.
     case .adult, .unknown:
-      PlacePage(.today) {
-        Section {
-          Label {
-            Text("You’re not in a school yet", tableName: "Today")
-          } icon: {
-            Image(systemName: "building.columns")
-          }
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
-        }
-      }
+      NoSchool()
     }
+  }
+}
+
+/// Joining a school and opening one are the web's.
+private struct NoSchool: View {
+  var body: some View {
+    StateMessage {
+      Label {
+        Text("You’re not in a school yet", tableName: "Today")
+      } icon: {
+        Image(systemName: "building.columns")
+      }
+    } actions: {
+      WebPageButton(
+        words: Text("I have a code", tableName: "Today"), page: WebAddress.school("join")
+      )
+      .buttonStyle(.mainAction)
+      WebPageButton(
+        words: Text(
+          "Add a school", tableName: "Today",
+          comment: "Starts setting up the person's own school."), page: WebAddress.school("new")
+      )
+      .buttonStyle(.outline)
+    }
+    .barTitleAfterHero(String(localized: SchoolPlace.today.title))
+    .lonePage()
   }
 }
 

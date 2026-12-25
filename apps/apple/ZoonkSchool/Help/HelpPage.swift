@@ -37,7 +37,6 @@ enum HelpFailure {
 
 private struct AccountRows: View {
   @Environment(SchoolSessions.self) private var sessions
-  @Environment(\.openURL) private var openURL
 
   let leaving: VisitRequest<HelpFailure>
   let person: PersonHere
@@ -82,30 +81,11 @@ private struct AccountRows: View {
         .listRowSeparator(.hidden, edges: .top)
       }
 
-      if let deletion {
-        Button {
-          openURL(deletion)
-        } label: {
-          ListRow(Text("Delete account", tableName: "Places")) {
-            RowSymbol("trash")
-          } trailing: {
-            Image(systemName: "arrow.up.right.square")
-              .foregroundStyle(.mutedForeground)
-          }
-        }
-        .foregroundStyle(.primary)
-        .accessibilityRemoveTraits(.isButton)
-        .accessibilityAddTraits(.isLink)
-      }
+      // An account is a learner's too, and is deleted where theirs is.
+      WebPageRow(
+        words: Text("Delete account", tableName: "Places"), symbol: "trash",
+        page: WebAddress.account("settings/privacy"))
     }
-  }
-
-  /// An account is a learner's too, and is deleted where theirs is.
-  private var deletion: URL? {
-    let language = Locale.appLanguage.language.languageCode?.identifier ?? "en"
-    return URL(
-      string:
-        "https://www.zoonk.com\(language == "en" ? "" : "/\(language)")/settings/privacy")
   }
 
   /// Nobody is out before the school heard it: on a lost phone, what wasn't heard ended nothing.

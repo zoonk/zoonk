@@ -298,6 +298,7 @@ private struct NoInternet: View {
   }
 }
 
+/// Attendance is taken here. The rest is read on the web's own pages.
 private struct ToCheck: View {
   let today: TeacherToday
   let untaken: [TeacherMeeting]
@@ -318,36 +319,31 @@ private struct ToCheck: View {
       }
       ForEach(today.toCheck.indices, id: \.self) { index in
         let work = today.toCheck[index]
-        row(
-          Text("Students’ work to read", tableName: "Today"), symbol: "tray",
-          detail: [work.className, work.count.formatted()].joinedFacts())
+        WebPageRow(
+          words: Text("Students’ work to read", tableName: "Today"), symbol: "tray",
+          detail: [work.className, work.count.formatted()].joinedFacts(),
+          page: WebAddress.school(
+            work.assignmentId.map { "given/\($0)" } ?? "classes/\(work.classId)/work"))
       }
       ForEach(today.fixedTests, id: \.assignmentId) { test in
-        row(
-          test.isWaiting
+        WebPageRow(
+          words: test.isWaiting
             ? Text(
               "A question in “\(test.title)” has a wrong answer key, \(test.className)",
               tableName: "Today")
             : Text(
               "We corrected a question in “\(test.title)”, \(test.className)", tableName: "Today"),
-          symbol: "key")
+          symbol: "key", page: WebAddress.school("tests/\(test.assignmentId)"))
       }
       ForEach(today.newcomers, id: \.enrollmentId) { child in
-        row(
-          Text("\(child.name) joins \(child.className)", tableName: "Today"),
+        WebPageRow(
+          words: Text("\(child.name) joins \(child.className)", tableName: "Today"),
           symbol: "person.badge.plus",
-          detail: PlanDate.text(child.startsOn, today: child.startsOn))
+          detail: PlanDate.text(child.startsOn, today: child.startsOn),
+          page: WebAddress.school("joining/\(child.enrollmentId)"))
       }
     } header: {
-      SectionTitle(Text("To check", tableName: "Today"))
-    }
-  }
-
-  private func row(_ words: Text, symbol: String, detail: String? = nil) -> some View {
-    ListRow(words) {
-      RowSymbol(symbol)
-    } trailing: {
-      if let detail { DayDetail(words: detail) }
+      SectionTitle(Text("Waiting for you", tableName: "Today"))
     }
   }
 }

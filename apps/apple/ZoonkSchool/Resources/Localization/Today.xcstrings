@@ -32,6 +32,9 @@
         }
       }
     },
+    "Add a school" : {
+      "comment" : "Starts setting up the person's own school."
+    },
     "All done" : {},
     "At school" : {},
     "Attendance not taken, %@" : {},
@@ -41,6 +44,7 @@
     "From your teacher" : {},
     "Getting ready…" : {},
     "How did it go?" : {},
+    "I have a code" : {},
     "Later today" : {},
     "Next lessons" : {},
     "No class today" : {},
@@ -61,10 +65,10 @@
     "That didn’t save. Try again." : {
       "comment" : "A change couldn't be saved"
     },
-    "To check" : {},
     "To do" : {},
     "Tomorrow" : {},
     "Try again" : {},
+    "Waiting for you" : {},
     "We corrected a question in “%@”, %@" : {
       "localizations" : {
         "en" : {

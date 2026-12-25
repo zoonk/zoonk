@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,7 +21,11 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.StatusMessage
@@ -36,6 +41,7 @@ import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.rememberOpenSchoolPage
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 
@@ -105,9 +111,19 @@ private fun AdultDay(
     }
 }
 
+/** Joining a school and opening one are the web's. */
 @Composable
 private fun NoSchool(modifier: Modifier) {
-    StatusMessage(ZoonkR.drawable.ic_school, stringResource(R.string.school_none), description = null, modifier) {}
+    val openSchoolPage = rememberOpenSchoolPage()
+    val outside: @Composable () -> Unit = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) }
+    StatusMessage(ZoonkR.drawable.ic_school, stringResource(R.string.school_none), description = null, modifier) {
+        Button({ openSchoolPage("join") }, trailingIcon = outside, size = ButtonSize.Large) {
+            Text(stringResource(R.string.school_none_code))
+        }
+        OutlinedButton({ openSchoolPage("new") }, trailingIcon = outside, size = ButtonSize.Large) {
+            Text(stringResource(R.string.school_none_add))
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
