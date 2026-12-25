@@ -7,6 +7,13 @@ import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
 import { lockCompany } from "./_utils/lock-company";
 
+/** Let in and there now, as whoever presses anything has to be. */
+const CAN_ACT = {
+  approvedAt: { isNotNull: true },
+  leftOn: { isNull: true },
+  stays: { toDay: { isNull: true } },
+} as const;
+
 /** Who has run it for the longest, with an account to do it with. */
 async function findNextOwner(
   tx: TransactionClient,
@@ -14,7 +21,7 @@ async function findNextOwner(
 ): Promise<string | null> {
   const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
     columns: { id: true, userId: true },
-    where: { leftOn: { isNull: true }, role: "runs", userId: { ne: userId } },
+    where: { ...CAN_ACT, role: "runs", userId: { ne: userId } },
     with: { stays: { columns: { fromDay: true }, where: { toDay: { isNull: true } } } },
   });
 
@@ -33,7 +40,7 @@ async function hasOtherOwner(
 ): Promise<boolean> {
   const owners = await systemDb(tx, organizationId).query.teamsPeople.findMany({
     columns: { userId: true },
-    where: { leftOn: { isNull: true }, role: "owns" },
+    where: { ...CAN_ACT, role: "owns" },
   });
 
   return owners.some(({ userId: account }) => account !== null && account !== userId);

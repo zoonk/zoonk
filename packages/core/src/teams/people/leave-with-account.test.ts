@@ -10,6 +10,7 @@ import { leaveCompanies } from "./leave-with-account";
 type Person = {
   fromDay: string;
   hasAccount?: boolean;
+  isWaiting?: boolean;
   name: string;
   role: "learns" | "owns" | "runs";
 };
@@ -18,7 +19,7 @@ async function makeTeam(people: readonly Person[]) {
   const { db: client, organizationId } = await makeCompany({});
   const accounts = new Map<string, string>();
 
-  for (const { fromDay, hasAccount = true, name, role } of people) {
+  for (const { fromDay, hasAccount = true, isWaiting = false, name, role } of people) {
     // oxlint-disable-next-line no-await-in-loop -- One after the other, as they came.
     const userId = hasAccount ? (await userFixture()).id : null;
 
@@ -27,7 +28,7 @@ async function makeTeam(people: readonly Person[]) {
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await client
         .insert(tables.teamsPeople)
-        .values({ approvedAt: new Date(), name, role, userId })
+        .values({ approvedAt: isWaiting ? null : new Date(), name, role, userId })
         .returning(),
     );
 
@@ -71,6 +72,7 @@ describe("a company whose owner deletes their account", () => {
       { fromDay: "2026-02-01", name: "Kai", role: "runs" },
       { fromDay: "2026-01-02", hasAccount: false, name: "Lu", role: "runs" },
       { fromDay: "2026-01-02", name: "Mo", role: "learns" },
+      { fromDay: "2026-01-02", isWaiting: true, name: "Nia", role: "owns" },
     ]);
 
     await leave("Ada");
@@ -78,7 +80,7 @@ describe("a company whose owner deletes their account", () => {
     await expect(read()).resolves.toStrictEqual({
       isClosed: false,
       messages: ["nowOwns"],
-      owners: ["Kai"],
+      owners: ["Kai", "Nia"],
       said: ["handOver"],
     });
   });
