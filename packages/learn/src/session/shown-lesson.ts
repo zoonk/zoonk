@@ -20,5 +20,10 @@ export function getShownLesson({
     return { generationId: read.generationId ?? generationId, lesson: "writing" };
   }
 
-  return { generationId: null, lesson: read.status === "ready" ? "ready" : "failed" };
+  if (read.status === "ready") {
+    return { generationId: null, lesson: "ready" };
+  }
+
+  const unasked = lesson === "unwritten" && read.status === "notStarted";
+  return { generationId: null, lesson: unasked ? "unwritten" : "failed" };
 }

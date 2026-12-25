@@ -25,8 +25,8 @@ import { useKindName } from "./use-kind-name";
 import { useNextStop } from "./use-next-stop";
 import { useSessionAction } from "./use-session-action";
 
-/** `notStarted`: the learner asked for the lesson and readiness hasn't answered since. */
-export type NextStopLesson = "failed" | "notStarted" | "ready" | "writing";
+/** `notStarted`: the learner asked for the lesson and readiness hasn't answered since; `unwritten`: nobody has asked. */
+export type NextStopLesson = "failed" | "notStarted" | "ready" | "unwritten" | "writing";
 
 /** The next stop as its screen draws it. */
 export type NextStopView = {

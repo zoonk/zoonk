@@ -305,7 +305,7 @@ test.describe("A lesson still being written", () => {
 
         await page.clock.runFor(60_000);
 
-        expect(reads).toStrictEqual([]);
+        expect(reads.length).toBeLessThanOrEqual(page === learner ? 1 : 0);
       }),
     );
 

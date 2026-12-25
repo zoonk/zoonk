@@ -1,7 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useReducer, useRef } from "react";
-import { takeLessonWritingHandoff } from "./lesson-writing-handoff";
+import { useReducer, useRef } from "react";
 import { type LessonWritingAnswer, askToWriteLesson } from "./lesson-writing-request";
 
 export type LessonRequest = LessonWritingAnswer | { status: "idle" } | { status: "requesting" };
@@ -19,23 +18,19 @@ function writingReducer(state: WritingState, action: WritingAction): WritingStat
 }
 
 /** Loading or mounting the wait never starts AI work. */
-export function useLessonWriting(lessonId: string) {
+export function useLessonWriting({
+  initialRequest,
+  lessonId,
+}: {
+  initialRequest: LessonRequest;
+  lessonId: string;
+}) {
   const [{ attempt, request }, dispatch] = useReducer(writingReducer, {
     attempt: 0,
-    request: { status: "idle" },
+    request: initialRequest,
   });
 
   const requesting = useRef(false);
-
-  // Before the first paint, and again when Next.js shows a page it kept, whose state is the last visit's.
-  useLayoutEffect(() => {
-    const answer = takeLessonWritingHandoff(lessonId);
-
-    if (answer) {
-      dispatch({ type: "ask" });
-      dispatch({ request: answer, type: "answered" });
-    }
-  }, [lessonId]);
 
   async function requestAgain() {
     if (requesting.current) {
@@ -63,5 +58,12 @@ export function useLessonWriting(lessonId: string) {
     return next.status === "failed" ? null : undefined;
   }
 
-  return { attempt, request, restart, retry: requestAgain, start: requestAgain };
+  return {
+    attempt,
+    generationId: request.status === "writing" ? request.generationId : null,
+    request,
+    restart,
+    retry: requestAgain,
+    start: requestAgain,
+  };
 }
