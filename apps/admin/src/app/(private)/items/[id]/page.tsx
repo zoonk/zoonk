@@ -84,7 +84,11 @@ async function ItemDetailContent({ params, searchParams }: PageProps<"/items/[id
           <>
             <ItemDetails item={item} />
             <ItemExplanations item={item} />
-            <ItemGrades item={item} />
+            {item.format === "typed" && (
+              <Suspense fallback={<AdminSectionSkeleton rows={2} />}>
+                <ItemGrades itemId={item.id} />
+              </Suspense>
+            )}
           </>
         ) : null}
 
