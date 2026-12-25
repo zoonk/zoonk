@@ -310,7 +310,7 @@ class AppContainer private constructor(
     val missionMoments = MissionMoments()
     val ratings = RatingRequests(context.getSharedPreferences(RatingRequests.FILE, Context.MODE_PRIVATE), BuildConfig.VERSION_NAME)
     val plans = PlanStore(LivePlanApi(api, missionMoments), cache, learnerSummary.summary)
-    val goalContent = GoalContentStore(LiveGoalContentApi(api), cache)
+    val goalContent = GoalContentStore(LiveGoalContentApi(api), cache, timeZone)
     val mindMaps = MindMapStore(LiveMindMapApi(api, images), cache)
     val ownMindMaps = OwnMindMapStore(LiveOwnMindMapApi(api), cache)
 
