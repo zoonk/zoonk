@@ -39,10 +39,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonkType
 
-/**
- * One of a page's lists: its [label], how many it holds (none when the page's readout already says), and what TalkBack
- * says for both when the words alone don't. A [mark] is drawn in the label's place, which TalkBack then reads for it.
- */
 @Immutable
 data class CountTab(
     val label: String,
@@ -51,12 +47,7 @@ data class CountTab(
     val mark: (@Composable () -> Unit)? = null,
 )
 
-/**
- * The tabs between a page's lists (to fix and fixed, chapters, lessons and saved): Material's tabs, each with how
- * many its list holds beside its label, its words starting on the column's edge. A page too narrow for them (a book's
- * page beside the rail, a large text size) scrolls the row, as main's tabs do, so a label is never cut or broken.
- * With [apart], the last tab sits at the row's end, away from the others, where the row has room for it.
- */
+/** A label is never cut or broken: a row too narrow for its tabs scrolls, as main's do. */
 @Composable
 fun CountTabs(
     tabs: List<CountTab>,
