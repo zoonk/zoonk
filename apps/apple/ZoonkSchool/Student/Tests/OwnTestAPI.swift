@@ -45,6 +45,23 @@ struct TestRead: Equatable, Sendable {
       })
   }
 
+  /// The same with what was said since, and `left` of its time at `now`.
+  func saying(_ answers: [String: PracticeAnswer], left: Duration?, at now: Date) throws -> TestRead
+  {
+    guard var open = shown.open else { return self }
+    var shown = shown
+
+    for index in open.questions.indices {
+      guard let answer = answers[open.questions[index].questionId] else { continue }
+      open.questions[index].own = try PracticeJSON.recode(answer)
+    }
+
+    open.leftMs = left.map { $0 / .milliseconds(1) }
+    shown.open = open
+    shown.now = now
+    return try TestRead(shown)
+  }
+
   static func == (one: Self, other: Self) -> Bool { one.shown == other.shown }
 
   private static func moment(_ wire: String) -> Date? {

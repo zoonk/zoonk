@@ -181,16 +181,29 @@ final class StudentStore {
     "test:\(owner):\(id)"
   }
 
-  /// Puts on the screen the open test an earlier run of the app left, until the school answers.
+  /// Puts on the screen the open test an earlier run of the app left, until the school answers. Time
+  /// nobody was here for is given back, so its clock goes on from now.
   func restoreTest(_ id: String) async {
     guard let owner = cache.session.current?.ownerID, test[id].value == nil else { return }
     let left = try? await kept.read(
       TestToTake.self, prefix: Self.name(ofTest: id, of: owner)
     ).first
-    guard let left, let read = try? TestRead(left), cache.session.current?.ownerID == owner else {
+    guard var left, cache.session.current?.ownerID == owner else { return }
+    left.now = serverClock.now
+    if let read = try? TestRead(left) { test[id].offer(read) }
+  }
+
+  /// Everything said in it on this device, sent or not, and how long is left.
+  func keepTest(_ id: String, _ answers: [String: PracticeAnswer], left: Duration?) {
+    guard let owner = cache.session.current?.ownerID, let before = test[id].value,
+      let read = try? before.saying(answers, left: left, at: serverClock.now)
+    else {
       return
     }
-    test[id].offer(read)
+
+    // One on its way says more than this, such as what was said on another device.
+    if !test[id].isRefreshing { test[id].update { _ in read } }
+    kept.keep(read.shown, as: Self.name(ofTest: id, of: owner), of: owner)
   }
 
   func startTest(_ id: String, key: UUID) async -> MutationResult<SchoolAnswer<Void>> {

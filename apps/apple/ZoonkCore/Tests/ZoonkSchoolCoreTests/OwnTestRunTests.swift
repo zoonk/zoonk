@@ -86,29 +86,92 @@ struct OwnTestRunTests {
     #expect(school.said.map(\.answer) == [0])
   }
 
-  @Test func aTestWhoseTimeEndedWhileTheyWereAwayStopsAndLeavesNothingOnTheDevice() async throws {
+  @Test(arguments: [true, false], [true, false])
+  func answersThatNeverGotThereAreToldOnceAndNeverCalledHandedIn(
+    isRefused: Bool, isOnTheScreen: Bool
+  ) async throws {
     let app = await open()
     school.isOffline = true
     app.run.say(0, isTyped: false)
+    app.run.goOn()
+    app.run.say(1, isTyped: false)
     await app.waiting.sendAll()
+    if !isOnTheScreen { app.run.close() }
+
     school.isOffline = false
-    school.isOver = true
-    await app.run.beat()
-    #expect(app.run.isOver)
+    if isRefused {
+      school.refusal = SchoolRefusal(code: "REFUSED", reason: "yearClosed")
+    } else {
+      school.isOver = true
+    }
+    await app.waiting.sendAll()
+    #expect(school.said.isEmpty)
     #expect(app.waiting.own.isEmpty)
+    #expect(app.waiting.refused.map(\.label) == ["Planets"])
+    #expect(app.run.isOver == isOnTheScreen)
+    #expect(app.run.hasLost == isOnTheScreen)
   }
 
-  @Test func anAnswerNobodyCanTakeAnymoreIsSaidWhenItsTestIsNotOnTheScreen() async throws {
+  @Test func theTimeTheSchoolGivesBackIsTheirsAndOnlyItsOwnEndHandsTheTestIn() async throws {
+    // The tablet was closed in the middle, and the end it kept is long past.
+    school.left = -300
+    let app = await open()
+    app.run.say(1, isTyped: false)
+    school.left = 9 * 60
+    app.run.timeUp()
+    try await eventually { !app.run.isMoving }
+    #expect(school.handedIn == 0)
+    #expect(!app.run.isOver)
+    #expect(try #require(app.run.left) > .seconds(8 * 60))
+
+    school.left = 0
+    app.run.timeUp()
+    try await eventually { app.run.isOver }
+    #expect(school.handedIn == 1)
+    #expect(!app.run.hasLost)
+  }
+
+  @Test func withNoSignalAtTheEndTheTestWaitsForTheSchoolToSay() async throws {
+    school.left = 0
     let app = await open()
     school.isOffline = true
-    app.run.say(0, isTyped: false)
-    await app.waiting.sendAll()
-    app.run.close()
+    app.run.timeUp()
+    try await eventually { !app.run.isMoving }
+    #expect(!app.run.isOver)
+    #expect(!app.run.hasFailed)
+    #expect(school.handedIn == 0)
+  }
 
-    school.isOffline = false
-    school.refusal = SchoolRefusal(code: "REFUSED", reason: "yearClosed")
-    await app.waiting.sendAll()
-    #expect(app.waiting.refused.map(\.label) == ["Planets"])
+  @Test func aTestOpenedAgainHasEveryAnswerTheyGave() async throws {
+    let first = await open()
+    first.run.say(1, isTyped: false)
+    first.run.goOn()
+    first.run.say(0, isTyped: false)
+    await first.waiting.sendAll()
+    first.run.close()
+    await first.kept.settle()
+
+    // It opens as it was when they began, and then the school says what it has.
+    let again = await open()
+    await again.run.take(school.test)
+    #expect(again.run.running?.answers == ["a": 1, "b": 0])
+    #expect(again.run.running?.index == 2)
+  }
+
+  @Test func whatTheSchoolSaysLaterNeverTakesWhatTheyAreDoing() async throws {
+    let first = await open()
+    first.run.say(1, isTyped: false)
+    first.run.goOn()
+    first.run.say(1, isTyped: false)
+    await first.waiting.sendAll()
+    await first.kept.settle()
+
+    let again = await open()
+    let read = school.test
+    again.run.say(0, isTyped: false)
+    await again.run.take(read)
+    #expect(again.run.running?.answers == ["a": 0, "b": 1])
+    #expect(again.run.running?.index == 0)
   }
 
   /// A tablet set to last year still shows the time that's really left.
@@ -144,7 +207,7 @@ struct OwnTestRunTests {
     let waiting = WaitingChanges(kinds: [kind], kept: kept, sessions: sessions)
     let run = Run(
       api: school, waiting: waiting, kind: kind, clock: ServerClock(), pause: pause)
-    await run.take(school.test)
+    await run.take(school.began)
     return App(run: run, waiting: waiting, kept: kept)
   }
 }
@@ -155,6 +218,8 @@ private final class School: OwnTestAPI {
   var isFirst = false
   var isOffline = false
   var isOver = false
+  /// In seconds. Nil for no clock.
+  var left: TimeInterval?
   var refusal: SchoolRefusal?
   var handedIn = 0
   private(set) var said: [SaidOnTest<Int>] = []
@@ -162,26 +227,37 @@ private final class School: OwnTestAPI {
 
   private let questions = ["a", "b"].map { AskedOnTest(id: $0, question: $0) }
 
+  /// As it was read when they started it.
+  var began: OwnTest<String, Int> { test(said: [:]) }
+
+  /// As it's read now.
   var test: OwnTest<String, Int> {
+    test(said: Dictionary(said.map { ($0.questionID, ($0.answer, $0.at)) }) { $1 })
+  }
+
+  private var endsAt: Date? { left.map { .now + $0 } }
+
+  private func test(said: [String: (answer: Int, at: Date?)]) -> OwnTest<String, Int> {
     OwnTest(
       state: .open, title: "Planets", total: 2, minutes: 30, isFirst: isFirst, isLarge: false,
       isAgain: false, seesResults: false,
       open: .init(
-        workID: "work", questions: isFirst ? [questions[0]] : questions, said: [:], endsAt: nil))
+        workID: "work", questions: isFirst ? [questions[0]] : questions, said: said,
+        endsAt: endsAt))
   }
 
   func answer(_ given: SaidOnTest<Int>, _ key: UUID) throws -> TestBeat<String> {
     if isOffline { throw APIError.network }
     if let refusal { throw refusal }
-    if keys.insert(key).inserted { said.append(given) }
+    if !isOver, keys.insert(key).inserted { said.append(given) }
     return TestBeat(
-      isOver: isOver, endsAt: nil, now: .now,
+      isOver: isOver, endsAt: endsAt, now: .now,
       after: .next(isFirst && given.questionID == "a" ? questions[1] : nil))
   }
 
   func beat(_ workID: String) async throws -> TestBeat<String> {
     if isOffline { throw APIError.network }
-    return TestBeat(isOver: isOver, endsAt: nil, now: .now)
+    return TestBeat(isOver: isOver, endsAt: endsAt, now: .now)
   }
 
   func handIn(_ workID: String) async throws {
