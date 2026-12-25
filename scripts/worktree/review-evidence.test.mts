@@ -6,60 +6,57 @@ import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { findOldEvidence } from "./review-evidence.mts";
 
 function makeReviewFolder(paths: string[]): string {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "zoonk-review-")));
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), "zoonk-review-")));
 
   for (const path of paths) {
-    const target = join(root, path);
+    const target = join(folder, path);
     mkdirSync(join(target, ".."), { recursive: true });
     writeFileSync(target, "");
   }
 
-  return root;
+  return folder;
 }
 
 const inAWeek = () => Date.now() + MS_PER_WEEK + 1000;
 
 describe(findOldEvidence, () => {
   it("finds screenshots, recordings and test results and keeps notes, data and scripts", () => {
-    const root = makeReviewFolder([
-      "task/REPORT.md",
-      "task/report.html",
-      "task/answers.json",
-      "task/walk.py",
-      "task/shots/Home.PNG",
-      "task/walk.mp4",
-      "task/run.xcresult/Data/picture.png",
-      "notes/REPORT.md",
-      "loose.png",
+    const folder = makeReviewFolder([
+      "REPORT.md",
+      "report.html",
+      "answers.json",
+      "strings.xml",
+      "walk.py",
+      "movie.mp4/NOTES.md",
+      "shots/Home.PNG",
+      "walk.webm",
+      "run.xcresult/Data/picture.png",
+      "build/test-results/debug/run.xml",
+      "build/test-results/debug/NOTES.md",
     ]);
 
-    const found = findOldEvidence({ now: inAWeek(), root });
-
-    expect(found.map(({ folder }) => folder)).toStrictEqual([join(root, "task")]);
-
-    expect(found.flatMap(({ evidence }) => evidence).toSorted()).toStrictEqual(
-      ["task/run.xcresult", "task/shots/Home.PNG", "task/walk.mp4"].map((path) => join(root, path)),
+    expect(findOldEvidence({ folder, now: inAWeek() }).toSorted()).toStrictEqual(
+      ["build/test-results/debug/run.xml", "run.xcresult", "shots/Home.PNG", "walk.webm"].map(
+        (path) => join(folder, path),
+      ),
     );
   });
 
-  it("keeps everything in a folder marked .keep or holding a git checkout", () => {
-    const root = makeReviewFolder([
-      "marked/.keep",
-      "marked/takes/guitar.wav",
-      "checkout/repo/.git/HEAD",
-      "checkout/repo/public/logo.png",
-      "worktree/repo/.git",
-      "worktree/repo/public/logo.png",
-    ]);
+  it.each([
+    { name: "a .keep file", protection: "takes/.keep" },
+    { name: "a git checkout", protection: "repo/.git/HEAD" },
+    { name: "a git worktree", protection: "repo/.git" },
+  ])("keeps everything in a folder that holds $name", ({ protection }) => {
+    const folder = makeReviewFolder([protection, "shots/home.png"]);
 
-    expect(findOldEvidence({ now: inAWeek(), root })).toStrictEqual([]);
+    expect(findOldEvidence({ folder, now: inAWeek() })).toStrictEqual([]);
   });
 
-  it("keeps old screenshots that were copied in recently", () => {
-    const root = makeReviewFolder(["task/before.png"]);
+  it("keeps recent evidence, and old screenshots that were copied in recently", () => {
+    const folder = makeReviewFolder(["before.png", "run.xcresult/Info.plist"]);
     const longAgo = new Date("2026-01-01T00:00:00Z");
-    utimesSync(join(root, "task/before.png"), longAgo, longAgo);
+    utimesSync(join(folder, "before.png"), longAgo, longAgo);
 
-    expect(findOldEvidence({ now: Date.now(), root })).toStrictEqual([]);
+    expect(findOldEvidence({ folder, now: Date.now() })).toStrictEqual([]);
   });
 });

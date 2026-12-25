@@ -106,31 +106,28 @@ function moveToTrash(target: string): void {
 /** One log line per folder, since a folder can hold thousands of screenshots. */
 function removeOldEvidence({
   dryRun,
-  isBusy,
+  folder,
   now,
 }: {
   dryRun: boolean;
-  isBusy: (directory: string) => boolean;
+  folder: string;
   now: number;
 }): void {
-  const folders = findOldEvidence({ now, root: reviewDirectory });
+  try {
+    const evidence = findOldEvidence({ folder, now });
 
-  for (const { evidence, folder } of folders.filter((item) => !isBusy(item.folder))) {
-    const summary = `${evidence.length} old screenshots, recordings and test results from ${folder}`;
-
-    if (dryRun) {
-      report(`Would remove ${summary}`);
-    } else {
-      try {
-        for (const target of evidence) {
-          renameSync(target, path.join(trashDirectory, randomUUID()));
-        }
-
-        report(`Removed ${summary}`);
-      } catch (error) {
-        report(`Stopped removing ${summary}: ${String(error)}`);
+    if (!dryRun) {
+      for (const target of evidence) {
+        renameSync(target, path.join(trashDirectory, randomUUID()));
       }
     }
+
+    if (evidence.length > 0) {
+      const verb = dryRun ? "Would remove" : "Removed";
+      report(`${verb} ${evidence.length} old screenshots, recordings and results from ${folder}`);
+    }
+  } catch (error) {
+    report(`Kept what's left in ${folder}: ${String(error)}`);
   }
 }
 
@@ -175,8 +172,8 @@ function removeUnusedCacheEntries({
 /**
  * Deletes build output that tasks left behind and every build remakes: in worktrees, scratch and review
  * folders once nothing touched it for `IDLE_MS`, Swift packages no build used for a week, and
- * simulators' wallpaper snapshots. Also deletes the screenshots and recordings of review folders idle
- * for a week. Never where a process is running. Also shuts down emulators nobody has used for hours.
+ * simulators' wallpaper snapshots. Also deletes the week-old screenshots and recordings of review
+ * folders. Never where a process is running. Also shuts down emulators nobody has used for hours.
  */
 export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Promise<void> {
   const remove = dryRun ? (target: string) => report(`Would remove ${target}`) : moveToTrash;
@@ -219,7 +216,14 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     }
   }
 
-  removeOldEvidence({ dryRun, isBusy, now });
+  const reviewFolders = readEntries(reviewDirectory)
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => path.join(reviewDirectory, name));
+
+  for (const folder of reviewFolders.filter((directory) => !isBusy(directory))) {
+    removeOldEvidence({ dryRun, folder, now });
+  }
+
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
 
   for (const cache of SHARED_CACHES) {
