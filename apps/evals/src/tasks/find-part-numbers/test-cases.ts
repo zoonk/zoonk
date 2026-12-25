@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { UNESP_2026_MANUAL } from "../extract-exam-blueprint/test-cases";
 import { type PartNumbersEvalInput } from "./generate";
 import { type PartNumbersExpected } from "./task";
 
@@ -51,11 +52,6 @@ const YKS_TABLES = [
   "| | Biyoloji | 13 |",
   "| Yabancı Dil Testi (YDT) | Yabancı Dil Testi | 80 |",
 ].join("\n");
-
-const UNESP_MANUAL = {
-  title: "Vestibular Unesp 2026 – Manual do Candidato",
-  url: "https://vestibular.unesp.br/Home/manualdocandidato/vestibular-unesp-2026----manual-do-candidato.pdf",
-};
 
 const UNESP_FIRST = "Prova de Conhecimentos Gerais (1ª fase)";
 const UNESP_SECOND = "Prova de Conhecimentos Específicos e Redação (2ª fase)";
@@ -114,7 +110,7 @@ export const TEST_CASES: PartNumbersCase[] = [
     id: "pt-unesp-2026-second-phase",
     language: "pt",
     userInput: {
-      documents: [UNESP_MANUAL],
+      documents: [UNESP_2026_MANUAL],
       exam: "Vestibular Unesp 2026",
       language: "pt",
       ownTests: ["Redação"],

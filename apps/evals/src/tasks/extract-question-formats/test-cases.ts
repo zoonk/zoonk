@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { OAB_48_NOTICE } from "../extract-exam-blueprint/test-cases";
 import { type FormatsEvalInput } from "./generate";
 import { type FormatsExpected } from "./task";
 
@@ -179,15 +180,7 @@ export const TEST_CASES: FormatsCase[] = [
       present: [{ kind: "multipleChoice", options: 4, select: null }],
     },
     id: "pt-oab-48-1a-fase",
-    userInput: {
-      documents: [
-        {
-          title: "Edital de abertura do 48º Exame de Ordem Unificado",
-          url: "https://s.oab.org.br/arquivos/2026/09/fb43fb37-838e-4d33-a863-99fa1f98b921.pdf",
-        },
-      ],
-      exam: "48º Exame de Ordem Unificado, 1ª fase",
-    },
+    userInput: { documents: [OAB_48_NOTICE], exam: "48º Exame de Ordem Unificado, 1ª fase" },
   },
   {
     // One passage names both of Math's formats, and the framework mentions the SAT Essay, a

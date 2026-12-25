@@ -5,6 +5,19 @@ export const CGU_WRITTEN_TASKS = [
   "uma questão envolvendo situação-problema, relacionada a conhecimentos específicos do cargo/especialidade, a ser respondida em até 60 linhas, no valor de 70,00 pontos",
 ];
 
+export const CGU_ADMINISTRACAO_TOPICS = [
+  "1 Organização administrativa",
+  "1.1 Administração direta e indireta; descentralização e desconcentração; agentes públicos; funções da administração pública: formulação, execução, regulação e controle de políticas e ações públicas; arranjos de cooperação com entes federativos e entidades não estatais",
+  "2 Modelos de administração",
+  "2.1 Burocracia e profissionalização; gestão orientada a resultados; participação e governança; limites e contribuições de diferentes modelos na realidade brasileira",
+  "3 Políticas públicas",
+  "3.1 Problema público, agenda e formulação; instrumentos de ação estatal; implementação, monitoramento e avaliação; intersetorialidade e atores governamentais e sociais",
+  "4 Planejamento e recursos",
+  "4.1 Funções do planejamento e do orçamento; relação entre PPA, LDO e LOA; receita e despesa em nível conceitual; restrições fiscais, escolhas alocativas e sustentabilidade das ações",
+  "5 Serviços e transformação digital",
+  "5.1 Orientação ao usuário; simplificação e acessibilidade; coordenação de serviços; oportunidades e riscos da automação e da inteligência artificial na administração",
+];
+
 export const CGU_BLUEPRINT: ExamOutline = {
   name: "CGU, Auditor Federal de Finanças e Controle - Auditoria (Cebraspe)",
   notes: [
@@ -88,18 +101,7 @@ export const CGU_BLUEPRINT: ExamOutline = {
       group: "Conhecimentos básicos (P1)",
       name: "Administração Pública e Fundamentos de Políticas Públicas",
       questions: null,
-      topics: [
-        "1 Organização administrativa",
-        "1.1 Administração direta e indireta; descentralização e desconcentração; agentes públicos; funções da administração pública: formulação, execução, regulação e controle de políticas e ações públicas; arranjos de cooperação com entes federativos e entidades não estatais",
-        "2 Modelos de administração",
-        "2.1 Burocracia e profissionalização; gestão orientada a resultados; participação e governança; limites e contribuições de diferentes modelos na realidade brasileira",
-        "3 Políticas públicas",
-        "3.1 Problema público, agenda e formulação; instrumentos de ação estatal; implementação, monitoramento e avaliação; intersetorialidade e atores governamentais e sociais",
-        "4 Planejamento e recursos",
-        "4.1 Funções do planejamento e do orçamento; relação entre PPA, LDO e LOA; receita e despesa em nível conceitual; restrições fiscais, escolhas alocativas e sustentabilidade das ações",
-        "5 Serviços e transformação digital",
-        "5.1 Orientação ao usuário; simplificação e acessibilidade; coordenação de serviços; oportunidades e riscos da automação e da inteligência artificial na administração",
-      ],
+      topics: CGU_ADMINISTRACAO_TOPICS,
       weight: null,
     },
     {

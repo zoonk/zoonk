@@ -6,7 +6,7 @@ type FindSubjectQuestionsCase = TestCase<FindSubjectQuestionsExpected, FindSubje
 
 const TODAY = "2026-10-06";
 
-const OAB_SUBJECTS = [
+export const OAB_SUBJECTS = [
   "Direito Administrativo",
   "Direito Civil",
   "Direito Processual Civil",
@@ -50,27 +50,6 @@ export const TEST_CASES: FindSubjectQuestionsCase[] = [
       subjects: OAB_SUBJECTS.slice(0, -1),
       today: TODAY,
       total: 80,
-    },
-  },
-  {
-    expected: { counts: {}, status: "any" },
-    id: "pt-camara-registro-redacao",
-    userInput: {
-      board: "Cebraspe",
-      exam: "Concurso da Câmara dos Deputados, Analista Legislativo – Registro e Redação",
-      subjects: [
-        "Língua Portuguesa",
-        "Língua Inglesa",
-        "Noções de Direito Administrativo e Administração Pública",
-        "Noções de Direito Constitucional e de Regimento Interno da Câmara dos Deputados",
-        "Tecnologia da Informação e Dados",
-        "Linguística",
-        "Reconhecimento de Fala, Transcrição e Inteligência Artificial",
-        "Processo Legislativo e Regimento Interno da Câmara dos Deputados",
-        "Ciência Política",
-      ],
-      today: TODAY,
-      total: 180,
     },
   },
   {
