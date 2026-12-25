@@ -79,6 +79,7 @@ private struct SchoolLayer: ViewModifier {
       .fullScreenCover(item: router.task(over: depth)) { task in
         AnyView(task.screen.modifier(SchoolLayer(depth: depth + 1)))
           .environment(router)
+          .environment(\.isTaskScreen, true)
           .zoonkStyles()
       }
       .sheet(item: router.sheet(over: depth)) { sheet in
