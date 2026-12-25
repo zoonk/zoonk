@@ -30,10 +30,8 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
-import com.zoonk.android.feature.questions.ListeningQuestions
+import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ListeningStimulus
-import com.zoonk.android.feature.questions.Question
-import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TranscriptLine
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.trueFalseLabel
@@ -236,43 +234,33 @@ fun RunLoadFailed(
 }
 
 /**
- * Main's `SetRecording`: a recording its set's questions are about, played before they're answered. [askedIn] keeps its plays
- * apart from those of another task that asks it, and [transcript] shows what it said once it may. A caller that goes on to the
- * set's next question keys it by the set, so it keeps playing while the learner answers along, as in the exam.
+ * Main's `SetRecording` in practice: a recording its set's questions are about, with its [transcript] once that may show. A caller that goes
+ * on to the set's next question keys it by the set, so it keeps playing while the learner answers along; one that starts it over
+ * for each question passes the question's id as [playsFor].
  */
 @Composable
 fun ListeningSet(
     set: ItemSet,
-    askedIn: String,
     app: AppContainer,
-    practice: Boolean = false,
-    questions: ListeningQuestions? = null,
     transcript: List<TranscriptLine>? = null,
-    placed: Boolean = true,
+    playsFor: String = set.id,
 ) {
     val listening = set.listening ?: return
-    val session = app.sessions.current ?: return
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (placed) SetPlace(set)
-        ListeningStimulus(
-            listening = if (transcript == null) listening else listening.copy(transcript = transcript),
-            playsKey = "$askedIn:${set.id}",
-            session = session,
-            speech = app.speech,
-            plays = app.listeningPlays,
-            practice = practice,
-            questions = questions,
-        )
-    }
+    ListeningStimulus(playsFor, if (transcript == null) listening else listening.copy(transcript = transcript), app.speech)
 }
 
-/** The questions a run asks about [question]'s recording, to read before it plays. */
-fun listeningQuestions(
-    questions: List<Question>,
-    question: Question,
-): ListeningQuestions {
-    val onRecording = questions.filter { it.set?.id == question.set?.id }
-    return ListeningQuestions(onRecording.indexOfFirst { it.itemId == question.itemId }, onRecording.map { it.question })
+/**
+ * What a question already answered was about, in a mock's review and the mistakes notebook. Rows about one recording each play
+ * their own, kept apart by [playsFor], so closing one never stops another.
+ */
+@Composable
+fun AnsweredItemSet(
+    set: ItemSet,
+    app: AppContainer,
+    playsFor: String,
+    continued: Boolean = false,
+) {
+    if (set.listening != null) ListeningSet(set, app, playsFor = playsFor) else ItemSetText(set, continued = continued)
 }
 
 /** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */

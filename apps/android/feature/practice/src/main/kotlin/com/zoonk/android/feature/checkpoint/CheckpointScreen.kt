@@ -59,7 +59,6 @@ import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
-import com.zoonk.android.feature.practice.listeningQuestions
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
@@ -325,9 +324,7 @@ internal fun DuelPlay(
                     key(set.id) {
                         ListeningSet(
                             set,
-                            askedIn = read.checkpoint.blockId.toString(),
                             app = app,
-                            questions = listeningQuestions(read.questions, question),
                             transcript = state.transcripts[set.id],
                         )
                     }
@@ -725,12 +722,8 @@ private fun Review(
                 Box(Modifier.padding(top = 16.dp)) {
                     ListeningSet(
                         set,
-                        askedIn =
-                            duel.read.checkpoint.blockId
-                                .toString(),
                         app = app,
                         transcript = duel.state.transcripts[set.id],
-                        placed = false,
                     )
                 }
             }

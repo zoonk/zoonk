@@ -524,7 +524,6 @@
     "Leave" : {},
     "Leave blank" : {},
     "Left blank" : {},
-    "Listen again as often as you like." : {},
     "Matched with %@" : {
       "comment" : "VoiceOver value of a match card already paired, naming the card it is paired with."
     },
@@ -558,10 +557,10 @@
     "Open the lesson" : {},
     "Other questions" : {},
     "Past exam question · %@" : {},
+    "Pause" : {},
     "Play it again" : {},
     "Play the recording" : {},
     "Playing" : {},
-    "Playing. It doesn’t pause, like in the exam." : {},
     "Practice %lld mistakes" : {
       "comment" : "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”.",
       "localizations" : {
@@ -672,33 +671,11 @@
     "Questions on %@. Your plan skips what you already know." : {
       "comment" : "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
     },
-    "Questions on this recording (%lld)" : {
-      "comment" : "Folds the list of every question about a recording, to read before it plays.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Question on this recording (%lld)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Questions on this recording (%lld)"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Ran out of time" : {
       "comment" : "Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time."
     },
     "Read it all again" : {},
+    "Recording" : {},
     "Rematch" : {
       "comment" : "Over a fight's second go"
     },
@@ -841,9 +818,9 @@
     "You beat the Trickster!" : {
       "comment" : "A won Trickster duel."
     },
-    "You can listen one more time." : {},
-    "You hear it once, like in the exam. Read the questions first." : {},
-    "You hear it twice, like in the exam. Read the questions first." : {},
+    "You can’t play it again. A mock exam follows the real exam’s rules." : {
+      "comment" : "Under a mock exam's recording, once the learner asks for one play too many."
+    },
     "You passed the test" : {},
     "You won" : {},
     "You won the rematch" : {
@@ -852,7 +829,6 @@
     "You’re offline" : {
       "comment" : "Title when a practice screen can't load offline."
     },
-    "You’ve used every play. Answer from what you heard." : {},
     "Your answer" : {},
     "Your answers are saved" : {
       "comment" : "A test's result after the learner stopped it early."

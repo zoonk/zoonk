@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -76,7 +75,6 @@ import com.zoonk.android.ui.components.UpdateButton
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 @Composable
 fun MistakePracticeScreen(
@@ -188,8 +186,6 @@ internal fun PracticeRun(
         return
     }
 
-    // Each run plays its recordings anew.
-    val askedIn = rememberSaveable { UUID.randomUUID().toString() }
     val questions = state.read.questions
     val task = state.read.tasks.getOrNull(run.index)
     val question = (task as? MistakePracticeTask.Bank)?.question
@@ -253,12 +249,12 @@ internal fun PracticeRun(
                 controls = viewModel,
                 words = state.read.words,
                 app = app,
-                askedIn = askedIn,
                 navigator = navigator,
                 part = part,
                 inlineSet = inlineSet,
                 draft = draft,
                 onDraft = { answer -> saved = Draft(state.place, it.itemId, answer) },
+                startsOver = true,
             )
         }
     }

@@ -195,15 +195,6 @@ extension QuestionBlockDetail {
 
     return questions[index - 1].set?.id == set.id
   }
-
-  func recordingQuestions(for question: PracticeQuestion) -> (prompts: [String], current: Int)? {
-    guard let setId = question.set?.id, question.set?.listening != nil else { return nil }
-
-    let onRecording = questions.filter { $0.set?.id == setId }
-    return (
-      onRecording.map(\.question), onRecording.firstIndex { $0.itemId == question.itemId } ?? 0
-    )
-  }
 }
 
 enum DrillStage: Equatable {

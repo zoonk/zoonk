@@ -141,7 +141,6 @@ import com.zoonk.android.feature.profile.ProfileQuestionsStore
 import com.zoonk.android.feature.profile.SayingsStore
 import com.zoonk.android.feature.pronunciation.LivePronunciationApi
 import com.zoonk.android.feature.pronunciation.PronunciationStore
-import com.zoonk.android.feature.questions.ListeningPlays
 import com.zoonk.android.feature.rating.RatingRequests
 import com.zoonk.android.feature.recap.RecapStore
 import com.zoonk.android.feature.reminders.FirebasePush
@@ -456,7 +455,6 @@ class AppContainer private constructor(
     val mocks = MockStore(LiveMockApi(api), cache)
     val mockStarter = MockStarter(LiveMockStartApi(api), cache, mocks)
     val mockRuns = MockRunStore(LiveMockRunApi(api, baseMaps, File(context.cacheDir, "mock-exports")), cache, drafts, timeZone)
-    val listeningPlays = ListeningPlays(drafts, scope)
 
     init {
         scope.launch {

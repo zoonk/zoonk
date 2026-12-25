@@ -272,7 +272,6 @@ internal fun Runner(
                 controls = viewModel,
                 words = detail.trueFalseWords,
                 app = app,
-                askedIn = blockId,
                 navigator = navigator,
                 part = part,
                 inlineSet = inlineSet,

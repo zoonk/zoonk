@@ -288,7 +288,7 @@ struct MistakePracticeScreen: View {
           answer: $0.answer, correctAnswer: $0.grade.correctAnswer, isCorrect: $0.grade.isCorrect)
       },
       isLocked: !state.acceptsAnswer,
-      askedIn: "mistake:\(step.entry.mistakeId)",
+      askedIn: "\(currentRun?.roundId ?? ""):\(question.itemId)",
       draft: $draft,
       onSubmit: { answer in
         Task { await check(answer, by: .check) }

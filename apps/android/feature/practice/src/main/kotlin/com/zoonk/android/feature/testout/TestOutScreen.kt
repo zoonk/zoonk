@@ -216,7 +216,6 @@ private fun TestOutBody(
                     TestOutRunPage(
                         title,
                         topic,
-                        sitting.id.toString(),
                         questions,
                         sitting.trueFalseLabels.recode(),
                         sitting.lessonsAhead.toInt(),
@@ -367,7 +366,6 @@ private fun StartActions(
 internal class TestOutRunPage(
     val title: String,
     val topic: String,
-    val sittingId: String,
     val questions: List<Question>,
     val words: TrueFalseWords,
     val lessonsAhead: Int,
@@ -397,7 +395,6 @@ internal fun TestOutQuestions(
         words = page.words,
         app = app,
         screen = "test-out",
-        askedIn = page.sittingId,
         pending = ui.pending,
         failures = ui.failures,
         onAnswer = { question, answer -> viewModel.answer(questions, question, answer) },

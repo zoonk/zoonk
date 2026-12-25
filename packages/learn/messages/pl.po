@@ -6813,34 +6813,9 @@ msgid "Saved"
 msgstr "Zapisane"
 
 #: src/listening/listening-player.tsx
-msgctxt "jKT4no"
-msgid "Listen again as often as you like."
-msgstr "Możesz słuchać ponownie tyle razy, ile chcesz."
-
-#: src/listening/listening-player.tsx
-msgctxt "R9wLlc"
-msgid "The recording stopped before the end, so you can play it once more from the start."
-msgstr "Nagranie zatrzymało się przed końcem, więc możesz odtworzyć je jeszcze raz od początku."
-
-#: src/listening/listening-player.tsx
-msgctxt "xszPTB"
-msgid "You’ve used every play. Answer from what you heard."
-msgstr "Nie masz już odtworzeń. Odpowiedz na podstawie tego, co udało ci się usłyszeć."
-
-#: src/listening/listening-player.tsx
-msgctxt "U8nTz3"
-msgid "You can listen one more time."
-msgstr "Możesz posłuchać jeszcze raz."
-
-#: src/listening/listening-player.tsx
-msgctxt "GPsm_J"
-msgid "You hear it once, like in the exam. Read the questions first."
-msgstr "Usłyszysz nagranie raz, tak jak na egzaminie. Najpierw przeczytaj pytania."
-
-#: src/listening/listening-player.tsx
-msgctxt "ORdNHa"
-msgid "You hear it twice, like in the exam. Read the questions first."
-msgstr "Usłyszysz nagranie dwa razy, tak jak na egzaminie. Najpierw przeczytaj pytania."
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} z {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
@@ -6852,11 +6827,6 @@ msgstr "Odtwórz ponownie"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Odtwórz nagranie"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "Odtwarzanie"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6871,9 +6841,9 @@ msgid "Pause"
 msgstr "Wstrzymaj"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} z {total}"
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "Odtwarzanie"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
@@ -6881,19 +6851,14 @@ msgid "The recording didn’t load. Check your connection and try again."
 msgstr "Nie udało się wczytać nagrania. Sprawdź połączenie z internetem i spróbuj ponownie."
 
 #: src/listening/listening-player.tsx
-msgctxt "Qq4qMa"
-msgid "Playing. It doesn’t pause, like in the exam."
-msgstr "Odtwarzamy nagranie. Tak jak na egzaminie nie można go wstrzymać."
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "Nie możesz odtworzyć tego ponownie. Egzamin próbny odbywa się na takich samych zasadach jak prawdziwy egzamin."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Tekst nagrania"
-
-#: src/listening/listening-stimulus.tsx
-msgctxt "IKiWjm"
-msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
-msgstr "{count, plural, =0 {Pytania do tego nagrania (#)} one {Pytanie do tego nagrania (#)} many {Pytania do tego nagrania (#)} other {Pytania do tego nagrania (#)}}"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx

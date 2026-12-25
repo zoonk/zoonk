@@ -6813,34 +6813,9 @@ msgid "Saved"
 msgstr "저장됨"
 
 #: src/listening/listening-player.tsx
-msgctxt "jKT4no"
-msgid "Listen again as often as you like."
-msgstr "원하는 만큼 다시 들어 보세요."
-
-#: src/listening/listening-player.tsx
-msgctxt "R9wLlc"
-msgid "The recording stopped before the end, so you can play it once more from the start."
-msgstr "재생이 중간에 멈춰서 처음부터 한 번 더 들을 수 있어요."
-
-#: src/listening/listening-player.tsx
-msgctxt "xszPTB"
-msgid "You’ve used every play. Answer from what you heard."
-msgstr "재생 횟수를 다 썼어요. 들은 내용을 바탕으로 답해 보세요."
-
-#: src/listening/listening-player.tsx
-msgctxt "U8nTz3"
-msgid "You can listen one more time."
-msgstr "한 번 더 들을 수 있어요."
-
-#: src/listening/listening-player.tsx
-msgctxt "GPsm_J"
-msgid "You hear it once, like in the exam. Read the questions first."
-msgstr "실제 시험처럼 한 번만 들을 수 있어요. 먼저 문제를 읽어 보세요."
-
-#: src/listening/listening-player.tsx
-msgctxt "ORdNHa"
-msgid "You hear it twice, like in the exam. Read the questions first."
-msgstr "실제 시험처럼 두 번 들을 수 있어요. 먼저 문제를 읽어 보세요."
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed}/{total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
@@ -6852,11 +6827,6 @@ msgstr "다시 재생하기"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "녹음 재생하기"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "재생 중"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6871,9 +6841,9 @@ msgid "Pause"
 msgstr "일시 정지"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed}/{total}"
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "재생 중"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
@@ -6881,19 +6851,14 @@ msgid "The recording didn’t load. Check your connection and try again."
 msgstr "녹음 파일을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
 
 #: src/listening/listening-player.tsx
-msgctxt "Qq4qMa"
-msgid "Playing. It doesn’t pause, like in the exam."
-msgstr "재생하고 있어요. 실제 시험처럼 일시 정지할 수 없어요."
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "다시 재생할 수 없어요. 모의고사는 실제 시험의 규칙을 따라요."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "대본"
-
-#: src/listening/listening-stimulus.tsx
-msgctxt "IKiWjm"
-msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
-msgstr "{count, plural, =0 {이 녹음에 관한 문제 #개} other {이 녹음에 관한 문제 #개}}"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
