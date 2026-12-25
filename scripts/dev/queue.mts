@@ -4,7 +4,7 @@ import { availableParallelism, homedir, totalmem } from "node:os";
 import { basename, join } from "node:path";
 import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
-import { readQueueRecords, usualSeconds } from "./load-queue.mts";
+import { type QueueRecord, readQueueRecords, usualSeconds } from "./load-queue.mts";
 import {
   applyCommandExit,
   getPnpmCommand,
@@ -33,58 +33,33 @@ const logDirectory =
   process.env.ZOONK_QUEUE_LOG_DIR ??
   (process.env.ZOONK_QUEUE_DIR ? undefined : join(homedir(), ".cache", "zoonk", "load"));
 
-export function computeQueueSlots(
-  options: { cpus?: number; memoryBytes?: number; override?: string } = {},
-): number {
-  const cpus = options.cpus ?? availableParallelism();
-  const memoryBytes = options.memoryBytes ?? totalmem();
-  const override = "override" in options ? options.override : process.env.ZOONK_QUEUE_SLOTS;
-  const parsed = Number(override);
-
-  if (Number.isInteger(parsed) && parsed > 0) {
-    return parsed;
-  }
-
-  const byMemory = Math.floor(memoryBytes / GIGABYTE / GIGABYTES_PER_JOB);
-  const byCores = Math.floor(cpus / CORES_PER_SLOT);
-  return Math.max(1, Math.min(byMemory, byCores));
+function positiveInteger(value: string | undefined): number | undefined {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
-export function computeJobCores(
-  options: { cpus?: number; override?: string; slots?: number } = {},
-): number {
-  const cpus = options.cpus ?? availableParallelism();
-  const slots = options.slots ?? queueSlots;
-  const override = "override" in options ? options.override : process.env.ZOONK_QUEUE_CORES;
-  const parsed = Number(override);
+const cpus = availableParallelism();
 
-  if (Number.isInteger(parsed) && parsed > 0) {
-    return parsed;
-  }
+export const queueSlots =
+  positiveInteger(process.env.ZOONK_QUEUE_SLOTS) ??
+  Math.max(
+    1,
+    Math.min(
+      Math.floor(totalmem() / GIGABYTE / GIGABYTES_PER_JOB),
+      Math.floor(cpus / CORES_PER_SLOT),
+    ),
+  );
 
-  return Math.max(1, Math.min(MAX_JOB_CORES, Math.floor(cpus / Math.max(1, slots))));
-}
-
-export const queueSlots = computeQueueSlots();
-export const queueJobCores = computeJobCores({ slots: queueSlots });
+export const queueJobCores =
+  positiveInteger(process.env.ZOONK_QUEUE_CORES) ??
+  Math.max(1, Math.min(MAX_JOB_CORES, Math.floor(cpus / queueSlots)));
 
 export type QueueTurn = {
   environment: { ZOONK_QUEUE_CORES: string; ZOONK_QUEUE_TICKET: string };
-  release: (exit?: number | null) => void;
+  release: () => void;
 };
 
-type QueueEvent = {
-  at: string;
-  command: string;
-  cores: number;
-  deferred?: string;
-  exit?: number | null;
-  ranSec?: number;
-  slots: number;
-  waitedSec: number;
-};
-
-function recordQueueEvent(event: QueueEvent): void {
+function recordQueueEvent(event: QueueRecord): void {
   if (!logDirectory || process.env.CI) {
     return;
   }
@@ -177,47 +152,30 @@ export async function waitForTurn({
     waited: 0,
   };
 
-  function release(exit?: number | null): void {
+  function release(): void {
     if (state.released) {
       return;
     }
 
     state.released = true;
     line.leave();
-    process.off("exit", onExit);
+    process.off("exit", release);
 
     if (state.grantedAt !== undefined) {
-      const defaultExit = typeof process.exitCode === "number" ? process.exitCode : 0;
-
       recordQueueEvent({
         at: new Date().toISOString(),
         command,
-        cores: queueJobCores,
-        exit: exit ?? defaultExit,
         ranSec: roundTenth((performance.now() - state.grantedAt) / 1000),
-        slots: queueSlots,
         waitedSec: roundTenth(state.waited),
       });
     }
   }
 
-  function onExit(): void {
-    release();
-  }
-
-  process.once("exit", onExit);
+  process.once("exit", release);
   const ahead = line.getAhead()?.length ?? 0;
 
   if (github && ahead >= queueSlots) {
-    recordQueueEvent({
-      at: new Date().toISOString(),
-      command,
-      cores: queueJobCores,
-      deferred: github,
-      exit: BUSY_EXIT_CODE,
-      slots: queueSlots,
-      waitedSec: 0,
-    });
+    recordQueueEvent({ at: new Date().toISOString(), command, deferred: github, waitedSec: 0 });
 
     release();
     stopForGitHub({ ahead, workflow: github });
@@ -283,7 +241,7 @@ async function runQueue(): Promise<void> {
       environment: { ...environment, ...turn?.environment },
     });
 
-    turn?.release(result.code);
+    turn?.release();
     applyCommandExit(result);
   }
 }

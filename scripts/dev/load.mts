@@ -3,13 +3,9 @@ import { closeSync, existsSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { tryExclusiveLock } from "./exclusive-lock.mts";
+import { readQueueRecords } from "./load-queue.mts";
 import { LOAD_DIRECTORY, RECORDER_LOCK, recordLoad, startLoadRecorder } from "./load-record.mts";
-import {
-  formatLoadReport,
-  readMinuteRecords,
-  readQueueRecords,
-  summarizeLoad,
-} from "./load-report.mts";
+import { formatLoadReport, readMinuteRecords, summarizeLoad } from "./load-report.mts";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DEFAULT_HOURS = 24;
