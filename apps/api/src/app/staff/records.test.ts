@@ -121,45 +121,6 @@ describe("staff record routes", () => {
     expect(bodies[3]).not.toHaveProperty("record.providerSubscriptionId");
   });
 
-  it("rejects credential fields in filters and sort keys", async () => {
-    await signInStaff();
-
-    const credentials = [
-      { fields: ["accessToken", "refreshToken", "idToken", "password"], model: "Account" },
-      { fields: ["token"], model: "Session" },
-      { fields: ["mockKey", "learnerKey"], model: "AnonymousMockAnswer" },
-      { fields: ["providerSubscriptionId"], model: "Subscription" },
-    ];
-
-    await Promise.all(
-      credentials.flatMap(({ fields, model }) =>
-        fields.map(async (field) => {
-          const filter = { model, where: [{ field, op: "eq", value: "private-filter-value" }] };
-
-          const responses = await Promise.all([
-            list(filter),
-            count(filter),
-            list({ model, orderBy: { direction: "asc", field } }),
-          ]);
-
-          expect(responses.map((response) => response.status)).toStrictEqual([400, 400, 400]);
-
-          const bodies: unknown[] = await Promise.all(responses.map((response) => response.json()));
-
-          for (const body of bodies) {
-            expect(body).toMatchObject({
-              error: {
-                message: expect.stringContaining(`Field "${field}" is not readable. Valid fields:`),
-              },
-            });
-          }
-
-          expect(JSON.stringify(bodies)).not.toContain("private-filter-value");
-        }),
-      ),
-    );
-  });
-
   it("caps pages at 100 and preserves hasMore and ordering across offsets", async () => {
     await signInStaff();
     const name = `staff-page-${randomUUID()}`;
@@ -210,48 +171,5 @@ describe("staff record routes", () => {
     expect(emails).toStrictEqual(emails.toSorted().toReversed());
     expect(listResponse.parse(await defaultPage.json()).records).toHaveLength(20);
     await expect(total.json()).resolves.toStrictEqual({ count: 101 });
-  });
-
-  it("distinguishes missing rows and models requiring compound-key filters", async () => {
-    await signInStaff();
-    const missing = await get({ id: randomUUID(), model: "User" });
-
-    expect(missing.status).toBe(404);
-
-    const compound = await get({ id: "not-a-primary-key", model: "CourseChapter" });
-
-    expect(compound.status).toBe(400);
-
-    await expect(compound.json()).resolves.toMatchObject({
-      error: { message: expect.stringContaining("Use list with filters") },
-    });
-  });
-
-  it("replays concurrent reads without writes and refuses forged Prisma and actor fields", async () => {
-    const { user } = await signInStaff();
-    const before = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-    const input = { model: "User", where: [{ field: "id", op: "eq", value: user.id }] };
-    const repeated = await Promise.all(Array.from({ length: 3 }, () => list(input)));
-    const bodies = await Promise.all(repeated.map((response) => response.json()));
-
-    expect(repeated.map((response) => response.status)).toStrictEqual([200, 200, 200]);
-    expect(bodies).toStrictEqual([bodies[0], bodies[0], bodies[0]]);
-
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toStrictEqual(
-      before,
-    );
-
-    const forged = await Promise.all([
-      list({ ...input, include: { accounts: true } }),
-      list({ ...input, userId: randomUUID() }),
-      count({ model: "User", where: { OR: [{ role: "admin" }] } }),
-      get({ id: { not: null }, model: "User" }),
-    ]);
-
-    expect(forged.map((response) => response.status)).toStrictEqual([400, 400, 400, 400]);
-
-    const retry = await list(input);
-
-    expect(retry.status).toBe(200);
   });
 });

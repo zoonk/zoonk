@@ -38,11 +38,17 @@ describe("GET /staff/me", () => {
   });
 
   it("logs one line per call, refused ones included, without the token", async () => {
-    const admin = await adminFixture();
-    const { accessToken } = await cliTokenFixture({ user: admin });
+    const [admin, learner] = await Promise.all([adminFixture(), userFixture()]);
+
+    const [{ accessToken }, learnerLogin] = await Promise.all([
+      cliTokenFixture({ user: admin }),
+      cliTokenFixture({ user: learner }),
+    ]);
+
     const log = vi.spyOn(logger, "logInfo");
 
     await whoami(`Bearer ${accessToken}`);
+    await whoami(`Bearer ${learnerLogin.accessToken}`);
     await whoami("Bearer not-a-real-token");
 
     const lines = log.mock.calls.map(([line]) => String(line));
@@ -54,6 +60,7 @@ describe("GET /staff/me", () => {
         outcome: "ready",
         verb: "me",
       }),
+      expect.objectContaining({ actorUserId: learner.id, outcome: "forbidden", verb: "me" }),
       expect.objectContaining({ actorUserId: null, outcome: "unauthorized", verb: "me" }),
     ]);
 
@@ -115,40 +122,6 @@ describe("GET /staff/me", () => {
     const byCookie = await getStaffMe();
 
     expect([byBearer.status, byCookie.status]).toStrictEqual([401, 401]);
-  });
-
-  it("writes one audit line per call like every staff route, refusals included", async () => {
-    const [admin, learner] = await Promise.all([adminFixture(), userFixture()]);
-
-    const [staffLogin, learnerLogin] = await Promise.all([
-      cliTokenFixture({ user: admin }),
-      cliTokenFixture({ user: learner }),
-    ]);
-
-    const log = vi.spyOn(logger, "logInfo");
-    log.mockClear();
-
-    const responses = [
-      await whoami(`Bearer ${staffLogin.accessToken}`),
-      await whoami(`Bearer ${learnerLogin.accessToken}`),
-    ];
-
-    expect(responses.map((response) => response.status)).toStrictEqual([200, 403]);
-
-    expect(log.mock.calls.map(([line]): unknown => JSON.parse(String(line)))).toStrictEqual([
-      expect.objectContaining({
-        actorUserId: admin.id,
-        event: "staff.read",
-        outcome: "ready",
-        verb: "me",
-      }),
-      expect.objectContaining({
-        actorUserId: learner.id,
-        event: "staff.read",
-        outcome: "forbidden",
-        verb: "me",
-      }),
-    ]);
   });
 
   it("refuses an organization admin who isn't a platform admin", async () => {

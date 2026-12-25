@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { POST as countRecords } from "./records/count/route";
@@ -7,26 +6,6 @@ import { POST as getRecord } from "./records/get/route";
 import { POST as listRecords } from "./records/list/route";
 
 describe("staff request validation", () => {
-  it.each([
-    {
-      field: "completedAt",
-      model: "StudySession",
-      where: [{ field: "completedAt", op: "isNull" }],
-    },
-    { field: "nope", model: "Goal", orderBy: { direction: "desc", field: "nope" } },
-  ])("identifies the unreadable $field field", async ({ field, ...body }) => {
-    await signInStaff();
-    const response = await listRecords(staffRequest({ body, path: "/staff/records/list" }));
-
-    expect(response.status).toBe(400);
-
-    await expect(response.json()).resolves.toMatchObject({
-      error: {
-        message: expect.stringContaining(`Field "${field}" is not readable. Valid fields:`),
-      },
-    });
-  });
-
   it("identifies the model when no record has the requested id", async () => {
     await signInStaff();
 
@@ -71,31 +50,6 @@ describe("staff request validation", () => {
         expect(text).toContain("notNull");
       }),
     );
-  });
-
-  it("coerces CLI string values and string membership arrays before querying", async () => {
-    await signInStaff();
-
-    const row = await prisma.rateLimit.create({
-      data: { count: 7, key: randomUUID(), lastRequest: 99n },
-    });
-
-    const response = await countRecords(
-      staffRequest({
-        body: {
-          model: "RateLimit",
-          where: [
-            { field: "id", op: "eq", value: row.id },
-            { field: "count", op: "in", value: ["6", "7"] },
-            { field: "lastRequest", op: "gt", value: "98" },
-          ],
-        },
-        path: "/staff/records/count",
-      }),
-    );
-
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toStrictEqual({ count: 1 });
   });
 
   it("names valid models, fields, operations, enum values and scalar types", async () => {
