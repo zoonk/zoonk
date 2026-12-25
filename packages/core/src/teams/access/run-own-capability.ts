@@ -1,8 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { cacheTag } from "next/cache";
 import { type z } from "zod";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { followTimeZone } from "../people/_utils/follow-time-zone";
@@ -10,17 +8,9 @@ import { shareOwnStay } from "../people/_utils/lock-company";
 import { type OwnCapability, type OwnChange, type OwnRead } from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
 import { type OwnDb, ownDb } from "./own-db";
-import { getTeamsTag } from "./run-teams-capability";
+import { refreshCompany, tagCompany } from "./run-teams-capability";
 import { type TeamsActor, findTeamsActor } from "./teams-actor";
-import { NOT_FOUND, type Outcome, type TeamsAnswer, toOutcome } from "./teams-answer";
-
-function typed<Output extends z.ZodType>(
-  _capability: { output: Output },
-  outcome: Outcome,
-): TeamsAnswer<z.output<Output>> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability's own `output` parsed it.
-  return outcome as TeamsAnswer<z.output<Output>>;
-}
+import { NOT_FOUND, type Outcome, type TeamsAnswer, toOutcome, typed } from "./teams-answer";
 
 async function findBegunIds(
   db: TransactionClient,
@@ -148,11 +138,7 @@ export async function askOwn<Input extends z.ZodObject, Output extends z.ZodType
   capability: OwnRead<Input, Output>,
   { company, ...asked }: { company: string; input: z.input<Input> },
 ): Promise<TeamsAnswer<z.output<Output>>> {
-  const organizationId = await findCompanyId(prisma, company);
-
-  if (organizationId) {
-    cacheTag(getTeamsTag(organizationId));
-  }
+  await tagCompany(company);
 
   return readOwn(capability, { company, input: asked.input });
 }
@@ -166,11 +152,7 @@ export async function changeOwn<Input extends z.ZodObject, Output extends z.ZodT
   { company, ...asked }: { company: string; input: z.input<Input> },
 ): Promise<TeamsAnswer<z.output<Output>>> {
   const outcome = await runOwnCapability({ capability, company, sent: asked.input });
-  const organizationId = outcome.status === "ready" ? await findCompanyId(prisma, company) : null;
-
-  if (organizationId) {
-    revalidateCacheTags([getTeamsTag(organizationId)]);
-  }
+  await refreshCompany(company, outcome);
 
   return typed(capability, outcome);
 }

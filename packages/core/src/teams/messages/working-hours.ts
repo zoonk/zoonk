@@ -1,11 +1,11 @@
 import { addDays } from "@zoonk/utils/calendar-day";
+import { toMinuteOfDay } from "@zoonk/utils/clock";
 import { DAYS_PER_WEEK, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone, getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { isWorkingDay } from "../work/_utils/days";
 
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
-const MINUTES_PER_HOUR = 60;
 
 /** In the time zone of whoever gets them. A day is 1 for Monday to 7 for Sunday. */
 export const workingHoursSchema = z
@@ -34,13 +34,8 @@ export function pickWorkingHours(saved: readonly unknown[]): WorkingHours {
   return own?.data ?? OFFICE_HOURS;
 }
 
-function toMinutes(clock: string): number {
-  const [hours = 0, minutes = 0] = clock.split(":").map(Number);
-  return hours * MINUTES_PER_HOUR + minutes;
-}
-
 function toInstant({ clock, day, timeZone }: { clock: string; day: Date; timeZone: string }): Date {
-  const wall = day.getTime() + toMinutes(clock) * MS_PER_MINUTE;
+  const wall = day.getTime() + toMinuteOfDay(clock) * MS_PER_MINUTE;
   const near = new Date(wall - getTimeZoneOffsetMs({ date: new Date(wall), timeZone }));
   return new Date(wall - getTimeZoneOffsetMs({ date: near, timeZone }));
 }
