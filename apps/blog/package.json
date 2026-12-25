@@ -5,6 +5,7 @@
   "scripts": {
     "build": "next build && tsx ../../packages/page-markdown/src/after-build.mts src/lib/markdown-site.ts",
     "build:clear": "node ../../scripts/dev/build-output.mts .next",
+    "check:types": "node ../../scripts/check/package-types.mts",
     "dev": "node ../../scripts/dev/run-service.mts blog",
     "dev:app": "next dev",
     "dev:direct": "next dev -p 3300",

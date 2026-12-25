@@ -8,6 +8,7 @@
     "build:clear": "node ../../scripts/dev/build-output.mts .next",
     "build:e2e": "node ../../scripts/e2e/prepare-catalogs.mts main && node ../../scripts/run-test-env.mts e2e tsx e2e/prepare-data.ts && node ../../scripts/run-test-env.mts e2e --quiet-on-success next build && node ../../scripts/run-test-env.mts e2e tsx ../../packages/page-markdown/src/after-build.mts src/lib/public/markdown-site.ts",
     "build:e2e:clear": "node ../../scripts/dev/build-output.mts .next-e2e",
+    "check:types": "node ../../scripts/check/package-types.mts",
     "dev": "node ../../scripts/dev/run-service.mts main",
     "dev:app": "next dev",
     "dev:direct": "next dev",

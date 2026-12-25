@@ -129,6 +129,21 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/db/.env.test.local"],
       "persistent": true
     },
+    "//#lint": { "inputs": ["$TURBO_DEFAULT$", "!**/*.{kt,kts,po,swift,xcstrings}"] },
+    "//#check:queries": { "inputs": ["$TURBO_DEFAULT$", "!**/*.{kt,kts,po,swift,xcstrings}"] },
+    "//#perf:styles": { "inputs": ["$TURBO_DEFAULT$", "!**/*.{kt,kts,po,swift,xcstrings}"] },
+    "//#knip": { "inputs": ["$TURBO_DEFAULT$", "!**/*.{kt,kts,swift,xcstrings}"] },
+    "//#knip:production": { "inputs": ["$TURBO_DEFAULT$", "!**/*.{kt,kts,swift,xcstrings}"] },
+    "//#check:source-rules": {},
+    "//#agent-rules:check": { "cache": false, "inputs": ["package.json"] },
+    "//#check:lfs": { "cache": false, "inputs": ["package.json"] },
+    "//#check:store-contract": { "cache": false, "inputs": ["package.json"] },
+    "//#verify:catalog": { "cache": false, "inputs": ["package.json"] },
+    "check:types": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/check/package-types.mts"]
+    },
+    "eval:languages": { "dependsOn": ["transit"] },
     "transit": { "dependsOn": ["^transit"] },
     "typecheck": { "dependsOn": ["transit"], "outputs": [".next/types/**", "next-env.d.ts"] }
   }

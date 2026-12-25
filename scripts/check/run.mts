@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -15,37 +15,28 @@ const FIXES: Check[] = [
   { command: "pnpm i18n:extract", name: "web catalogs" },
   { command: "pnpm --filter @zoonk/i18n i18n:spacing", name: "translation spacing" },
   { command: "pnpm format:fix", name: "format" },
+  { command: "node scripts/dev/typegen.mts", name: "route types" },
 ];
 
-/** Lanes run side by side. Lint and the route types write the same files, so they share one. */
-const CHECKS: Check[][] = [
-  [
-    { command: "pnpm lint", name: "lint and types" },
-    {
-      command: "pnpm turbo typecheck --filter='./apps/*' --continue --output-logs=errors-only",
-      name: "route types",
-    },
-    { command: "node scripts/check/query-traps.mts", name: "query traps" },
-  ],
-  [
-    { command: "pnpm knip", name: "unused code" },
-    { command: "pnpm knip:production", name: "unused shipped code" },
-    { command: "pnpm perf:styles", name: "stylesheets" },
-  ],
-  [
-    { command: "node scripts/deploy/store-contract.mts", name: "apps in the stores" },
-    { command: "pnpm agent-rules:check", name: "agent rules" },
-    { command: "pnpm --filter evals eval:languages", name: "eval languages" },
-  ],
-  [
-    {
-      command: "pnpm exec vitest run apps/apple/scripts scripts/check scripts/verify",
-      name: "source rules",
-    },
-    { command: "pnpm i18n:lint --continue --output-logs=errors-only", name: "translations" },
-    { command: "pnpm verify:catalog", name: "catalog wording" },
-    { command: "git lfs fsck --pointers HEAD", name: "eval results and site pictures in LFS" },
-  ],
+/**
+ * Turborepo tasks, so a check whose files haven't changed since it last passed, here, in another
+ * worktree or on CI, replays instead of running. `turbo.json` says which files each one reads, and
+ * leaves uncached the ones that also read Git's history or the stores' releases.
+ */
+const CHECKS = [
+  "//#lint",
+  "check:types",
+  "//#check:queries",
+  "//#knip",
+  "//#knip:production",
+  "//#perf:styles",
+  "//#check:source-rules",
+  "i18n:lint",
+  "eval:languages",
+  "//#agent-rules:check",
+  "//#check:store-contract",
+  "//#verify:catalog",
+  "//#check:lfs",
 ];
 
 type Failure = { name: string; output: string };
@@ -73,15 +64,27 @@ function run({ command, name }: Check): Promise<Failure[]> {
   });
 }
 
-async function runInOrder(checks: Check[]): Promise<Failure[]> {
+async function runFixes(): Promise<Failure[]> {
   const failures: Failure[] = [];
 
-  for (const check of checks) {
-    // oxlint-disable-next-line no-await-in-loop -- Each check in a lane waits for the one before it.
-    failures.push(...(await run(check)));
+  for (const fix of FIXES) {
+    // oxlint-disable-next-line no-await-in-loop -- Each fix waits for the one before it.
+    failures.push(...(await run(fix)));
   }
 
   return failures;
+}
+
+/** Turborepo prints each failing check's output and names it. */
+function runChecks(): boolean {
+  const options = ["--continue=always", "--output-logs=errors-only", "--concurrency=4"];
+
+  const { status } = spawnSync("pnpm", ["exec", "turbo", "run", ...CHECKS, ...options], {
+    cwd: ROOT,
+    stdio: "inherit",
+  });
+
+  return status === 0;
 }
 
 /** The content of every file that differs from the index, to tell what the fixes wrote. */
@@ -105,15 +108,14 @@ function editedFiles(): Map<string, string> {
 }
 
 const before = editedFiles();
-const unfixed = await runInOrder(FIXES);
+const failed = await runFixes();
 const after = editedFiles();
 
 const rewritten = [...new Set([...before.keys(), ...after.keys()])].filter(
   (path) => before.get(path) !== after.get(path),
 );
 
-const lanes = await Promise.all(CHECKS.map((lane) => runInOrder(lane)));
-const failed = [...unfixed, ...lanes.flat()];
+const passed = runChecks();
 
 for (const { name, output } of failed) {
   process.stdout.write(`\n── ${name}\n\n${output.trim()}\n`);
@@ -129,4 +131,4 @@ if (failed.length > 0) {
   process.stdout.write(`\n${failed.length} failed: ${failed.map(({ name }) => name).join("; ")}\n`);
 }
 
-process.exitCode = failed.length + rewritten.length > 0 ? 1 : 0;
+process.exitCode = passed && failed.length === 0 && rewritten.length === 0 ? 0 : 1;

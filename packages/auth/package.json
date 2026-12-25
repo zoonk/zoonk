@@ -61,6 +61,7 @@
     "./username-rules": "./src/username-rules.ts"
   },
   "scripts": {
+    "check:types": "node ../../scripts/check/package-types.mts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsrs --noEmit"

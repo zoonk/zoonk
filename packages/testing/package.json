@@ -6,6 +6,7 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
+    "check:types": "node ../../scripts/check/package-types.mts",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
