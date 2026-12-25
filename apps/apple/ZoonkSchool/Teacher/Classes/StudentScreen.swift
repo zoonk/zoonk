@@ -147,6 +147,7 @@ private struct StudentPart<Value: Equatable & Sendable, Content: View>: View {
 
 /// How much of what they met in each subject they know now.
 private struct Knows: View {
+  @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var nameWidth = 112.0
 
   let learning: StudentLearning
@@ -158,13 +159,13 @@ private struct Knows: View {
           ForEach(learning.subjects, id: \.key) { subject in
             let share = Double(subject.known) / Double(max(subject.met, 1))
 
-            HStack(spacing: 16) {
+            AccessibilityStack(spacing: 16, stackedSpacing: 8) {
               Text(
                 verbatim: SchoolSubject.name(
                   subject.name.additionalProperties, in: learning.languages)
               )
               .typeStyle(.body)
-              .frame(width: nameWidth, alignment: .leading)
+              .frame(width: isStacked ? nil : nameWidth, alignment: .leading)
               Meter(value: share).accessibilityHidden(true)
               DayDetail(
                 words: share.formatted(

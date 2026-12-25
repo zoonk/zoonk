@@ -27,6 +27,7 @@ struct RollCards: View {
         BigQuantity(count, style: .heroTitle)
           .announcesStatus(count)
           .padding(.vertical, 16)
+          .frame(maxWidth: .infinity, alignment: .leading)
           .listRowEdges()
           .pageColumnFrame()
       }
