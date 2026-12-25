@@ -14,6 +14,7 @@ import com.zoonk.android.data.LessonReadinessFollower
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.generationSource
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.LessonGeneration
@@ -49,12 +50,7 @@ class LessonWritingViewModel(
         GenerationFollower(
             kind = GenerationKind.Lesson,
             scope = viewModelScope,
-            source =
-                object : GenerationSource {
-                    override fun events(id: String) = generations(owner).events(id)
-
-                    override suspend fun status(id: String) = generations(owner).status(id)
-                },
+            source = generationSource { generations(owner) },
             restart = ::writeAgain,
         )
 

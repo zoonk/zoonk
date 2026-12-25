@@ -15,6 +15,7 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.data.generationSource
 import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.questions.requireAskable
@@ -298,12 +299,7 @@ class OnboardingStore(
     fun takeHandedOver(): PastedMaterial? = handed.also { handed = null }
 
     /** Reads as whoever is signed in at each read: a visitor's first send signs in a guest while its run is followed. */
-    val generations: GenerationSource =
-        object : GenerationSource {
-            override fun events(id: String) = api.generations(sessions.current).events(id)
-
-            override suspend fun status(id: String) = api.generations(sessions.current).status(id)
-        }
+    val generations: GenerationSource = generationSource { api.generations(sessions.current) }
 
     suspend fun sendGoal(
         goal: String,
