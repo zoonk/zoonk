@@ -13,6 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { SPEECH_PROVENANCE, mockClipVoice, voicedClip } from "../audio/_test-utils/clip-voice";
+import { randomSerbianKey } from "../library/language/_test-utils/random-serbian-key";
 import {
   approve,
   optionsFor,
@@ -35,15 +36,6 @@ const OLD_CLIP = {
   audioRunId: "old-run",
   audioUrl: "https://blob.test/original.mp3",
 };
-
-const SERBIAN_LETTERS = "абвгдђежзијклљмнњопрстћуфхцчџш";
-
-function randomCyrillic(): string {
-  return Array.from(
-    crypto.getRandomValues(new Uint8Array(12)),
-    (byte) => SERBIAN_LETTERS[byte % SERBIAN_LETTERS.length],
-  ).join("");
-}
 
 async function pendingClip(fixId: string) {
   const pending = await listPendingFixMedia(fixId);
@@ -560,7 +552,7 @@ describe("word and sentence fixes", () => {
 
   it("writes a Serbian word's romanization from its new text and refuses text in Latin letters", async () => {
     const { word } = await languageLessonFixture();
-    const suffix = randomCyrillic();
+    const suffix = randomSerbianKey();
 
     const serbian = await wordFixture({
       organizationId: word.organizationId,

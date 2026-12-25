@@ -8,8 +8,8 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { signInLearner } from "../_test-utils/sign-in-learner";
+import { lessonAllowance } from "./_test-utils/lesson-allowance";
 import { claimUsage } from "./claim-usage";
-import { getAllowance } from "./get-allowance";
 
 const NOW = new Date("2026-11-13T12:00:00Z");
 const WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
@@ -17,11 +17,6 @@ const CUTOFF = new Date(NOW.getTime() - WINDOW_MS);
 
 function start(targetId = randomUUID()) {
   return claimUsage({ kind: "lessonStart", targetId });
-}
-
-async function lessonAllowance() {
-  const allowance = await getAllowance();
-  return allowance?.items.find((item) => item.kind === "lessonStart");
 }
 
 describe("rolling lesson admission", () => {

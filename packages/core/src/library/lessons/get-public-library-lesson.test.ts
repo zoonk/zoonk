@@ -2,17 +2,8 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { GUESS_HOOK } from "../../../../testing/src/fixtures/guess-hook";
 import { getPublicLibraryLesson } from "./get-public-library-lesson";
-
-const guessHook = {
-  options: [
-    { id: "planet", isCorrect: false, text: "Yes, like a tiny planet" },
-    { id: "cloud", isCorrect: true, text: "No, it's more like a cloud" },
-  ],
-  question: "Does the electron circle the nucleus?",
-  reveal: "It's a cloud of chances.",
-  variant: "guess",
-};
 
 const summary = {
   ideas: [{ text: "The planet picture can't work." }, { text: "The electron is a cloud." }],
@@ -23,7 +14,7 @@ describe(getPublicLibraryLesson, () => {
     const lesson = await libraryLessonFixture({ contentStatus: "completed", summary });
 
     await Promise.all([
-      libraryStepFixture({ content: guessHook, kind: "hook", lessonId: lesson.id, position: 0 }),
+      libraryStepFixture({ content: GUESS_HOOK, kind: "hook", lessonId: lesson.id, position: 0 }),
       libraryStepFixture({ lessonId: lesson.id, position: 1 }),
     ]);
 
@@ -38,7 +29,7 @@ describe(getPublicLibraryLesson, () => {
           { id: "planet", text: "Yes, like a tiny planet" },
           { id: "cloud", text: "No, it's more like a cloud" },
         ],
-        question: guessHook.question,
+        question: GUESS_HOOK.question,
       },
       id: lesson.id,
       summary: {

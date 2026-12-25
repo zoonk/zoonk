@@ -19,9 +19,9 @@ import {
   specialtyBlueprintFixture,
   twoChoiceBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
+import { loadChoices } from "../../exams/choices/_test-utils/load-choices";
 import { linkGoalToExamBlueprint } from "../../library/exams/exam-learners";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { parsePlanSettings } from "../../plans/path/plan-state";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getPathOnboarding } from "./get-onboarding";
 
@@ -74,11 +74,6 @@ async function publicStructure(goalId: string) {
   );
 
   return goal.examBlueprint?.structure;
-}
-
-async function loadChoices(planId: string) {
-  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
-  return parsePlanSettings(plan.settings).examChoices;
 }
 
 describe("onboarding an exam with a choice", () => {

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
 import * as applying from "../../content-fixes/_utils/apply-approved-fix";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { currentSteps } from "../../library/lessons/_test-utils/current-steps";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import {
   edited,
@@ -25,14 +25,6 @@ vi.mock(import("../changes/publish-brand-changes"), async (load) => {
   const real = await load();
   return { ...real, publishBrandChanges: vi.fn(real.publishBrandChanges) };
 });
-
-function currentSteps(lessonId: string) {
-  return db.query.steps.findMany({
-    orderBy: { position: "asc" },
-    where: { lessonId, ...CURRENT_STEPS },
-    with: { item: true },
-  });
-}
 
 /** What people read in the lesson and are asked later, whichever rows hold it. */
 async function readWhole(world: CompanyWorld) {

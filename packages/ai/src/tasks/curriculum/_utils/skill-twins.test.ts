@@ -1,34 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { graphSkill } from "../_test-utils/graph-skill";
 import { type SkillGraph } from "./normalize-skill-graph";
 import { findTwinCandidates, mergeSkillTwins } from "./skill-twins";
-
-type GraphSkill = SkillGraph["skills"][number];
-
-function skill(overrides: Partial<GraphSkill> & { key: string; name: string }): GraphSkill {
-  return {
-    area: "Língua Portuguesa",
-    course: "portugues",
-    description: `${overrides.name}.`,
-    estimatedLessons: 3,
-    examWeight: 3,
-    level: "intermediate",
-    outcome: false,
-    phase: 1,
-    prerequisites: [],
-    topics: [],
-    ...overrides,
-  };
-}
 
 describe(findTwinCandidates, () => {
   it("asks about earlier skills of the same area whose names act on the same thing", () => {
     const skills = [
-      skill({ key: "graficos", name: "Interpretar gráficos e tabelas" }),
-      skill({ key: "generos", name: "Distinguir tipos e gêneros textuais" }),
-      skill({ key: "ler", name: "Ler e comparar dados em gráficos e tabelas" }),
-      skill({ key: "coesao", name: "Analisar a coesão do texto" }),
-      skill({ area: "Matemática", key: "estatistica", name: "Ler gráficos de barras" }),
-      skill({ key: "textos", name: "Classificar gêneros textuais" }),
+      graphSkill({ key: "graficos", name: "Interpretar gráficos e tabelas" }),
+      graphSkill({ key: "generos", name: "Distinguir tipos e gêneros textuais" }),
+      graphSkill({ key: "ler", name: "Ler e comparar dados em gráficos e tabelas" }),
+      graphSkill({ key: "coesao", name: "Analisar a coesão do texto" }),
+      graphSkill({ area: "Matemática", key: "estatistica", name: "Ler gráficos de barras" }),
+      graphSkill({ key: "textos", name: "Classificar gêneros textuais" }),
     ];
 
     expect(
@@ -50,9 +33,17 @@ describe(mergeSkillTwins, () => {
     ],
     estimatedHours: 1.2,
     skills: [
-      skill({ key: "graficos", name: "Interpretar gráficos e tabelas", topics: ["1 Gráficos"] }),
-      skill({ key: "coesao", name: "Analisar a coesão do texto", prerequisites: ["graficos"] }),
-      skill({
+      graphSkill({
+        key: "graficos",
+        name: "Interpretar gráficos e tabelas",
+        topics: ["1 Gráficos"],
+      }),
+      graphSkill({
+        key: "coesao",
+        name: "Analisar a coesão do texto",
+        prerequisites: ["graficos"],
+      }),
+      graphSkill({
         key: "ler",
         name: "Ler e comparar dados em gráficos e tabelas",
         outcome: true,
@@ -60,12 +51,12 @@ describe(mergeSkillTwins, () => {
         prerequisites: ["coesao"],
         topics: ["2 Tabelas"],
       }),
-      skill({ key: "resumo", name: "Resumir textos", phase: 2, prerequisites: ["ler"] }),
+      graphSkill({ key: "resumo", name: "Resumir textos", phase: 2, prerequisites: ["ler"] }),
     ],
   };
 
   it("keeps optional strategy when twins collapse the phase it used", () => {
-    const extra = skill({
+    const extra = graphSkill({
       area: "Estratégia de prova",
       key: "tempo",
       name: "Distribuir o tempo",
@@ -85,7 +76,7 @@ describe(mergeSkillTwins, () => {
     expect(merged.extraSkills).toStrictEqual([{ ...extra, phase: 1 }]);
   });
 
-  it("merges a twin into the earlier skill, which takes its edges, topics and outcome", () => {
+  it("merges a twin into the earlier graphSkill, which takes its edges, topics and outcome", () => {
     const merged = mergeSkillTwins({ graph, twins: new Map([["ler", "graficos"]]) });
 
     expect(merged.skills.map((item) => [item.key, item.prerequisites])).toStrictEqual([
@@ -94,7 +85,7 @@ describe(mergeSkillTwins, () => {
       ["resumo", ["graficos"]],
     ]);
 
-    // The twin needed the skill that needs it: that edge would close a loop, so it goes.
+    // The twin needed the graphSkill that needs it: that edge would close a loop, so it goes.
     expect(merged.skills[0]).toMatchObject({ outcome: true, topics: ["1 Gráficos", "2 Tabelas"] });
     expect(merged.estimatedHours).toBe(0.9);
   });

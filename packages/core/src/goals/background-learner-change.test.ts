@@ -13,6 +13,7 @@ import { linkGoalToExamBlueprint, unlinkGoalFromSharedExam } from "../library/ex
 import { recordGoalNoticeFormats } from "../library/exams/notice-formats";
 import { noticeWaitFixture } from "../plans/_test-utils/notice-landing";
 import { claimNoticeLanding, endNoticeWait } from "../plans/notice-wait";
+import { FIVE_CHOICES_NOTICE } from "./_test-utils/five-choices-notice";
 import { recordGoalBuildFailure, recordGoalGeneration } from "./record-goal-generation";
 
 async function setup() {
@@ -178,23 +179,7 @@ describe("background goal plan marks", () => {
     const before = await stamp(user.id, plan.id);
 
     const request: Parameters<typeof recordGoalNoticeFormats>[0] = {
-      documents: [{ sourceId: "notice", text: "The exam has five options per question." }],
-      formats: [
-        {
-          count: null,
-          countPassage: null,
-          description: "Five choices",
-          document: 1,
-          entry: null,
-          kind: "multipleChoice",
-          markingPassage: null,
-          options: 5,
-          partialCredit: null,
-          passage: "five options per question",
-          sections: [],
-          select: null,
-        },
-      ],
+      ...FIVE_CHOICES_NOTICE,
       goalId: goal.id,
     };
 

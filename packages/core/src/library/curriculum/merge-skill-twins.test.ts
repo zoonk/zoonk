@@ -1,27 +1,10 @@
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { describe, expect, it, vi } from "vitest";
+import { graphSkill } from "../../../../ai/src/tasks/curriculum/_test-utils/graph-skill";
 import { mockDecision } from "../identity/_test-utils/identity-mocks";
 import { type CurriculumScope } from "./curriculum-scope";
 import { mergeGraphSkillTwins } from "./merge-skill-twins";
 import { type GoalSkillGraph } from "./save-goal-skills";
-
-type GraphSkill = GoalSkillGraph["skills"][number];
-
-function skill(overrides: Partial<GraphSkill> & { key: string; name: string }): GraphSkill {
-  return {
-    area: "Língua Portuguesa",
-    course: "portugues",
-    description: `${overrides.name}.`,
-    estimatedLessons: 3,
-    examWeight: 3,
-    level: "intermediate",
-    outcome: false,
-    phase: 1,
-    prerequisites: [],
-    topics: [],
-    ...overrides,
-  };
-}
 
 const graph: GoalSkillGraph = {
   courses: [
@@ -29,14 +12,14 @@ const graph: GoalSkillGraph = {
   ],
   estimatedHours: 1.2,
   skills: [
-    skill({ key: "graficos", name: "Interpretar gráficos e tabelas" }),
-    skill({ key: "generos", name: "Distinguir tipos e gêneros textuais" }),
-    skill({
+    graphSkill({ key: "graficos", name: "Interpretar gráficos e tabelas" }),
+    graphSkill({ key: "generos", name: "Distinguir tipos e gêneros textuais" }),
+    graphSkill({
       key: "ler",
       name: "Ler e comparar dados em gráficos e tabelas",
       prerequisites: ["generos"],
     }),
-    skill({ key: "classificar", name: "Classificar gêneros textuais" }),
+    graphSkill({ key: "classificar", name: "Classificar gêneros textuais" }),
   ],
 };
 
@@ -70,12 +53,12 @@ describe(mergeGraphSkillTwins, () => {
     expect(merged.estimatedHours).toBe(0.9);
   });
 
-  it("keeps both skills when the decision fails or names a skill it wasn't asked about", async () => {
+  it("keeps both skills when the decision fails or names a graphSkill it wasn't asked about", async () => {
     vi.mocked(decideLibraryIdentity).mockReset();
     vi.mocked(decideLibraryIdentity).mockRejectedValueOnce(new Error("Jev is down"));
 
     vi.mocked(decideLibraryIdentity).mockResolvedValueOnce({
-      match: { id: "a-library-skill", model: "test/jev", probability: 0.9 },
+      match: { id: "a-library-graphSkill", model: "test/jev", probability: 0.9 },
       verdicts: [],
     });
 
@@ -91,8 +74,8 @@ describe(mergeGraphSkillTwins, () => {
       ...graph,
       skills: [
         ...graph.skills,
-        skill({ key: "novo-generos", name: "Reconhecer gêneros textuais pela função" }),
-        skill({ key: "novo-tipos", name: "Diferenciar gêneros textuais por sua função" }),
+        graphSkill({ key: "novo-generos", name: "Reconhecer gêneros textuais pela função" }),
+        graphSkill({ key: "novo-tipos", name: "Diferenciar gêneros textuais por sua função" }),
       ],
     };
 
@@ -132,8 +115,8 @@ describe(mergeGraphSkillTwins, () => {
         },
       ],
       skills: [
-        skill({ key: "general", name: "Interpretar gráficos e tabelas" }),
-        skill({
+        graphSkill({ key: "general", name: "Interpretar gráficos e tabelas" }),
+        graphSkill({
           course: "clinical",
           key: "clinical",
           name: "Ler e comparar dados em gráficos e tabelas",

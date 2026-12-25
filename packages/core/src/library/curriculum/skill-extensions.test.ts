@@ -1,14 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { plannedSkills } from "@zoonk/testing/fixtures/goals";
-import {
-  courseChapterFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
-import {
-  chapterLessonFixture,
-  libraryLessonFixture,
-} from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,8 +8,8 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { mockProgressDay } from "../../_test-utils/progress-day";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { EVERYONE } from "../private-to";
+import { addEnglishChapter } from "./_test-utils/english-chapter";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
 import { listSkillExtensions, planSkillExtensions } from "./skill-extensions";
 import { tagTeachingChapters } from "./teaching-chapters";
@@ -26,51 +18,6 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 const SKILL_LESSONS = 20;
 const OUTLINED_LESSONS = 5;
-
-async function addChapter({
-  courseId,
-  lessons,
-  position,
-  skillId,
-  title,
-  tools = [],
-}: {
-  courseId: string;
-  lessons: number;
-  position: number;
-  skillId: string;
-  title: string;
-  tools?: { essential: boolean; name: string }[];
-}) {
-  const chapter = await libraryChapterFixture({
-    language: "pt",
-    targetLanguage: "en",
-    title,
-    tools,
-  });
-
-  const created = await Promise.all(
-    Array.from({ length: lessons }, (_, index) =>
-      libraryLessonFixture({
-        estimatedMinutes: DEFAULT_LESSON_MINUTES,
-        homeChapterId: chapter.id,
-        language: "pt",
-        targetLanguage: "en",
-        title: `${title} ${index + 1}`,
-      }),
-    ),
-  );
-
-  await Promise.all([
-    courseChapterFixture({ chapterId: chapter.id, courseId, level: "beginner", position }),
-    db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId }),
-    ...created.map((lesson, index) =>
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: index }),
-    ),
-  ]);
-
-  return chapter;
-}
 
 async function courseSetup() {
   const [course, skill] = await Promise.all([
@@ -83,11 +30,11 @@ async function courseSetup() {
     }),
   ]);
 
-  const chapter = await addChapter({
+  const chapter = await addEnglishChapter({
     courseId: course.id,
     lessons: OUTLINED_LESSONS,
     position: 0,
-    skillId: skill.id,
+    skillIds: [skill.id],
     title: "Candidaturas e entrevistas",
   });
 
@@ -132,11 +79,11 @@ async function learnSetup(skills: { lessons: number; outlined: number }[]) {
 
   await Promise.all(
     skills.map((spec, index) =>
-      addChapter({
+      addEnglishChapter({
         courseId: course.id,
         lessons: spec.outlined,
         position: index,
-        skillId: created[index]?.id ?? "",
+        skillIds: [created[index]?.id ?? ""],
         title: `Quantum chapter ${index + 1}`,
       }),
     ),
@@ -267,11 +214,11 @@ describe("skill extensions", () => {
       ),
     ]);
 
-    const chapter = await addChapter({
+    const chapter = await addEnglishChapter({
       courseId: course.id,
       lessons: OUTLINED_LESSONS,
       position: 0,
-      skillId: skills[0]?.id ?? "",
+      skillIds: [skills[0]?.id ?? ""],
       title: "Abertura da entrevista",
     });
 
@@ -395,11 +342,11 @@ describe("skill extensions", () => {
       skillFixture({ language: "pt", name: `Negociar salário ${crypto.randomUUID()}` }),
     ]);
 
-    const later = await addChapter({
+    const later = await addEnglishChapter({
       courseId: course.id,
       lessons: 3,
       position: 1,
-      skillId: other.id,
+      skillIds: [other.id],
       title: "Negociação de salário",
     });
 
@@ -423,11 +370,11 @@ describe("skill extensions", () => {
     const { chapter, course, skill } = await courseSetup();
     const ref = { description: skill.description, id: skill.id, key: skill.id, name: skill.name };
 
-    await addChapter({
+    await addEnglishChapter({
       courseId: course.id,
       lessons: 4,
       position: 1,
-      skillId: skill.id,
+      skillIds: [skill.id],
       title: "Entrevistas gravadas no editor de vídeo",
       tools: [{ essential: true, name: "Editor de vídeo" }],
     });
@@ -448,11 +395,11 @@ describe("skill extensions", () => {
     const { chapter, course, skill } = await courseSetup();
     const ref = { description: skill.description, id: skill.id, key: skill.id, name: skill.name };
 
-    const later = await addChapter({
+    const later = await addEnglishChapter({
       courseId: course.id,
       lessons: 4,
       position: 1,
-      skillId: skill.id,
+      skillIds: [skill.id],
       title: "Entrevistas com perguntas situacionais",
     });
 
@@ -476,11 +423,11 @@ describe("skill extensions", () => {
     const { chapter, course, skill } = await courseSetup();
     const ref = { description: skill.description, id: skill.id, key: skill.id, name: skill.name };
 
-    const toolChapter = await addChapter({
+    const toolChapter = await addEnglishChapter({
       courseId: course.id,
       lessons: 4,
       position: 1,
-      skillId: skill.id,
+      skillIds: [skill.id],
       title: "Entrevistas gravadas no editor de vídeo",
       tools: [{ essential: true, name: "Editor de vídeo" }],
     });
@@ -503,11 +450,11 @@ describe("skill extensions", () => {
   it("puts the next chapter in the stand-in's place this week, before the rest of the skill", async () => {
     const { course, goal, plan, skill } = await setup();
 
-    await addChapter({
+    await addEnglishChapter({
       courseId: course.id,
       lessons: 4,
       position: 1,
-      skillId: skill.id,
+      skillIds: [skill.id],
       title: "Entrevistas com perguntas situacionais",
     });
 

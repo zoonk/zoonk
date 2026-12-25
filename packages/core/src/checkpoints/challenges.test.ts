@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { SESSION_NOW, reachedFightFixture } from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
+import { readyChallenge } from "./_test-utils/ready-challenge";
 import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
@@ -17,16 +18,6 @@ async function bossSetup(options?: { itemsPerSkill: number }) {
     .where(eq(tables.plans.id, fixture.plan.id));
 
   return fixture;
-}
-
-async function challengeOf(planItemId: string) {
-  const result = await getChallenge({ planItemId });
-
-  if (result.status !== "ready") {
-    throw new Error(`Expected the challenge, got ${result.status}`);
-  }
-
-  return result.challenge;
 }
 
 describe("a stage's fight", () => {
@@ -42,7 +33,7 @@ describe("a stage's fight", () => {
   it("with too few questions, Start asks for them to be written, then starts with the ones written since", async () => {
     const { boss, skills } = await bossSetup({ itemsPerSkill: 1 });
 
-    await expect(challengeOf(boss.id)).resolves.toMatchObject({
+    await expect(readyChallenge(boss.id)).resolves.toMatchObject({
       passMark: 5,
       questions: 7,
       status: "ready",

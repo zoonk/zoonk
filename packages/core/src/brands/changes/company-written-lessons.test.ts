@@ -11,6 +11,7 @@ import { completeLibraryLesson } from "../../lesson-player/complete-library-less
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { claimLibraryGeneration } from "../../library/claims/generation-claim";
 import { completeLessonContent } from "../../library/generation/lesson-generation-state";
+import { currentSteps } from "../../library/lessons/_test-utils/current-steps";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { LISTED_COURSE } from "../academy/listed-course";
 import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
@@ -129,14 +130,6 @@ function claim(lessonId: string) {
   return claimLibraryGeneration({ id: lessonId, target: "lessonContent", workflowRunId: RUN });
 }
 
-function readScreens(lessonId: string) {
-  return db.query.steps.findMany({
-    orderBy: { position: "asc" },
-    where: { lessonId, ...CURRENT_STEPS },
-    with: { item: true },
-  });
-}
-
 /** Someone picks it on the company's page, by what it helps with. */
 async function customerOf({ organization, organizationId }: Company, words: string) {
   const [user, problem] = await Promise.all([
@@ -173,7 +166,7 @@ async function study({ goalId, lessonId }: { goalId: string; lessonId: string })
   }
 
   const { runId } = started.run;
-  const steps = await readScreens(lessonId);
+  const steps = await currentSteps(lessonId);
   const check = steps.find((step) => step.kind === "check");
 
   for (const optionId of ["b", "a"]) {
@@ -238,7 +231,7 @@ describe("lessons a company's own AI writes", () => {
     });
 
     const lesson = await findLesson(theirs);
-    const steps = await readScreens(lesson.id);
+    const steps = await currentSteps(lesson.id);
     const question = steps.find((step) => step.kind === "check")?.item;
 
     expect(lesson.contentStatus).toBe("completed");
@@ -306,7 +299,7 @@ describe("lessons a company's own AI writes", () => {
     const applied = "fixes" in decided && decided.fixes[0]?.status === "applied";
 
     expect(claimed).toBe(applied ? "completed" : "claimed");
-    await expect(readScreens(other.id)).resolves.toHaveLength(applied ? 5 : 0);
+    await expect(currentSteps(other.id)).resolves.toHaveLength(applied ? 5 : 0);
   });
 
   it("go back to a lesson nobody wrote when undone, and come back when that's undone", async () => {
@@ -328,7 +321,7 @@ describe("lessons a company's own AI writes", () => {
       summary: null,
     });
 
-    await expect(readScreens(lesson.id)).resolves.toStrictEqual([]);
+    await expect(currentSteps(lesson.id)).resolves.toStrictEqual([]);
 
     await undoBrandChanges({
       input: { batchId: "batchId" in undone ? undone.batchId : "" },
@@ -336,14 +329,14 @@ describe("lessons a company's own AI writes", () => {
     });
 
     await expect(findLesson(theirs)).resolves.toMatchObject({ contentStatus: "completed" });
-    await expect(readScreens(lesson.id)).resolves.toHaveLength(5);
+    await expect(currentSteps(lesson.id)).resolves.toHaveLength(5);
   });
 
   it("keep what the company wrote beside a screen when its words change", async () => {
     const theirs = await payingBrand();
     await approve(theirs, await suggest(theirs, course([{ ...OUTLINE, ...screens }])));
     const lesson = await findLesson(theirs);
-    const steps = await readScreens(lesson.id);
+    const steps = await currentSteps(lesson.id);
     const screen = steps.find(({ kind }) => kind === "explanation");
     const answer = "Raise it until your leg is straight.";
     const create = { answer, stepId: screen?.id, suggestion: "simpler" };
@@ -430,7 +423,7 @@ describe("lessons a company's own AI writes", () => {
     await approve(theirs, await suggest(theirs, course([lesson])));
 
     const { id } = await findLesson(theirs);
-    const saved = await readScreens(id);
+    const saved = await currentSteps(id);
 
     const refusalOfEdit = async (kind: string, content: object) => {
       const screen = saved.find((step) => step.kind === kind);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { answer } from "../_test-utils/placement-answer";
 import { type PlacementEvidence, getPlacementBeliefs } from "./placement-beliefs";
 import { getTargetDifficulty } from "./placement-difficulty";
 import { type PlacementSkill } from "./placement-graph";
@@ -69,19 +70,6 @@ const FOUNDED: PlacementSkill[] = (
 function statusByLevel(ownLevel: OwnLevel | null) {
   const beliefs = getPlacementBeliefs({ evidence: [], ownLevel, skills: BANDED });
   return BANDED.map((skill) => getSkillPlacementStatus(beliefs.get(skill.id)));
-}
-
-function answer(
-  skillId: string,
-  outcome: PlacementEvidence["outcome"],
-  format: PlacementEvidence["format"] = "multipleChoice",
-): PlacementEvidence {
-  return {
-    ...(format === "multipleChoice" && { content: { options: ["a", "b", "c", "d"], select: 1 } }),
-    format,
-    outcome,
-    skillId,
-  };
 }
 
 function place(evidence: PlacementEvidence[], skills = CHAIN) {

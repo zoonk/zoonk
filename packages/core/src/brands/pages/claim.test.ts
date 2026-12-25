@@ -13,6 +13,7 @@ import { signInAs } from "../../_test-utils/brand-member";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { getSession } from "../../users/get-session";
 import { getSite } from "../sites/get-site";
+import { ownersOf } from "./_test-utils/owners-of";
 import { proveWebsite, typedPage } from "./_test-utils/page-claims";
 import { beginBrandClaim, finishBrandClaim } from "./claim";
 import { listClaimDisputes, settleClaimDispute } from "./claim-disputes";
@@ -59,13 +60,6 @@ async function sessionOf(user: User) {
 }
 
 type User = Awaited<ReturnType<typeof userFixture>>;
-
-function ownersOf(organizationId: string) {
-  return db.query.members.findMany({
-    columns: { role: true, userId: true },
-    where: { organizationId },
-  });
-}
 
 describe("Page claims", () => {
   beforeEach(() => {

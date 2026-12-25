@@ -13,6 +13,7 @@ import { cleanupTestCalls, connectTestCall } from "../../_test-utils/connect-tes
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
+import { readyChallenge } from "../../checkpoints/_test-utils/ready-challenge";
 import { getChallenge } from "../../checkpoints/get-challenge";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
@@ -421,20 +422,10 @@ async function upcomingCallFixture({ speaking }: { speaking: number }) {
   return { ...setup, boss };
 }
 
-async function introOf(planItemId: string) {
-  const result = await getChallenge({ planItemId });
-
-  if (result.status !== "ready") {
-    throw new Error(`Expected the challenge, got ${result.status}`);
-  }
-
-  return result.challenge;
-}
-
 describe("a language checkpoint's challenge intro", () => {
   it("describes the unit's call before its day, never a duel of questions", async () => {
     const { boss } = await upcomingCallFixture({ speaking: 1 });
-    const intro = await introOf(boss.id);
+    const intro = await readyChallenge(boss.id);
 
     expect(intro).toMatchObject({
       call: { level: "A2", minutes: 2, targetLanguage: "en", title: RENTING_SCENARIO.title },
@@ -460,7 +451,7 @@ describe("a language checkpoint's challenge intro", () => {
       .set({ score: 2 })
       .where(matching.languageSkillLevels({ skill: "speaking", userId: user.id }));
 
-    const intro = await introOf(boss.id);
+    const intro = await readyChallenge(boss.id);
 
     expect(intro).toMatchObject({
       call: { level: "A2", minutes: 2, targetLanguage: "en", title: RENTING_SCENARIO.title },
@@ -470,7 +461,7 @@ describe("a language checkpoint's challenge intro", () => {
 
   it("shows the unit and what it covers before its call is written", async () => {
     const { boss, renting } = await upcomingCallFixture({ speaking: 2 });
-    const intro = await introOf(boss.id);
+    const intro = await readyChallenge(boss.id);
 
     expect(intro).toMatchObject({
       call: {

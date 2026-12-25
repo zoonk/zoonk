@@ -30,6 +30,7 @@ import {
   choiceBlueprintFixture,
   twoChoiceBlueprintFixture,
 } from "./_test-utils/choice-blueprint";
+import { loadChoices } from "./_test-utils/load-choices";
 import { choosePathExamOption } from "./choose-exam-option";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -64,11 +65,6 @@ async function setup({ built = true }: { built?: boolean } = {}) {
   mockSession(user.id);
 
   return { goal, library, plan, user };
-}
-
-async function loadChoices(planId: string) {
-  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
-  return parsePlanSettings(plan.settings).examChoices;
 }
 
 const spanish = { group: FOREIGN, subjects: [SPANISH], timeZone: TIME_ZONE };

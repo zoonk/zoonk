@@ -19,6 +19,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getHookByToken, getRun } from "workflow/api";
 import { getWorld } from "workflow/runtime";
+import { MISTAKE_CAUSE } from "../../../../../packages/testing/src/fixtures/mistake-causes";
 import { startOnce } from "../_shared/run-token";
 import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
 
@@ -41,15 +42,6 @@ vi.mock("@zoonk/core/language/level-test/prepare-level-test-audio", () => ({
 
 const WAIT = { interval: 200, timeout: 10_000 };
 
-const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
-
 function classified() {
   return taskResult({ cause: "trap" as const });
 }
@@ -61,7 +53,7 @@ async function owedCause() {
   await db
     .insert(tables.followUps)
     .values({
-      input: { cause: CAUSE, mistakeId: mistake.id },
+      input: { cause: MISTAKE_CAUSE, mistakeId: mistake.id },
       key: mistake.id,
       kind: "classifyMistakeCause",
       userId: user.id,
@@ -421,13 +413,13 @@ describe(followUpsWorkflow, () => {
         .insert(tables.followUps)
         .values([
           {
-            input: { cause: CAUSE, mistakeId },
+            input: { cause: MISTAKE_CAUSE, mistakeId },
             key: mistakeId,
             kind: "classifyMistakeCause",
             userId,
           },
           {
-            input: { cause: CAUSE, mistakeId: later.id },
+            input: { cause: MISTAKE_CAUSE, mistakeId: later.id },
             key: later.id,
             kind: "classifyMistakeCause",
             userId,

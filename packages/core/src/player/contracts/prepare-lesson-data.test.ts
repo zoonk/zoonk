@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { anyOrder } from "../../_test-utils/any-order";
+import { makeLessonWord } from "./_test-utils/lesson-word";
 import {
   type TranslationOption,
   type WordBankOption,
@@ -22,19 +23,6 @@ const alphabetContent = {
   readingAid: "a",
   symbol: "a",
 };
-
-function makeWord(overrides: Partial<WordInput> = {}): WordInput {
-  return {
-    audioUrl: null,
-    distractors: [],
-    id: "1",
-    pronunciation: null,
-    romanization: null,
-    translation: "translation",
-    word: "word",
-    ...overrides,
-  };
-}
 
 function makeSentence(overrides: Partial<SentenceInput> = {}): SentenceInput {
   return {
@@ -256,7 +244,7 @@ describe(serializeExerciseSteps, () => {
 
   it("builds translation options from stored distractors and hydrated metadata", () => {
     const result = serializeTranslation(
-      makeWord({
+      makeLessonWord({
         distractors: ["boa tarde", "bom dia", "até logo"],
         id: "10",
         pronunciation: "boa noite",
@@ -281,7 +269,7 @@ describe(serializeExerciseSteps, () => {
 
   it("adds the visible translation prompt punctuation to every translation option", () => {
     const result = serializeTranslation(
-      makeWord({
+      makeLessonWord({
         distractors: ["Boa tarde", "Boa noite."],
         translation: "Good morning!",
         word: "Bom dia",
@@ -354,7 +342,7 @@ describe(withTileWords, () => {
     "removes sentence cues without changing the answer to $sentence",
     ({ language, learnerLanguage = "pt", sentence, translation, tiles, vocabulary }) => {
       const [exercise] = serialize({
-        lessonWords: vocabulary ? [makeWord({ word: vocabulary })] : [],
+        lessonWords: vocabulary ? [makeLessonWord({ word: vocabulary })] : [],
         steps: [
           makeStep({
             content: {},

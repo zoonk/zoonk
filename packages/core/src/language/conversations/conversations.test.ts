@@ -32,6 +32,7 @@ import { mistakeListInputSchema } from "../../mistakes/contract";
 import { getMistakePractice } from "../../mistakes/get-mistake-practice";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
 import { pick } from "../../stops/_test-utils/path-goal";
+import { CALL_FEEDBACK, CALL_REVIEW } from "./_test-utils/call-feedback";
 import { startedLiveCalls } from "./_test-utils/started-live-calls";
 import { writeTestCall } from "./_test-utils/write-test-call";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
@@ -45,27 +46,6 @@ import { listUnitCalls } from "./list-unit-calls";
 import { prepareCall } from "./prepare-call";
 import { writePersonalScenario } from "./prepare-language-calls";
 import { startLanguageConversation } from "./start-language-conversation";
-
-const FEEDBACK = {
-  communication: "Você perguntou se o apartamento estava livre.",
-  corrections: [
-    {
-      occurrences: [{ better: "Is it available?", said: "It is available?" }],
-      why: "Em perguntas, o verbo vem antes do sujeito.",
-    },
-  ],
-  pronunciation: [],
-  strength: null,
-};
-
-/** The review names each quote's line; what a call keeps doesn't. */
-const REVIEW = {
-  ...FEEDBACK,
-  corrections: FEEDBACK.corrections.map((correction) => ({
-    ...correction,
-    occurrences: correction.occurrences.map((occurrence) => ({ ...occurrence, line: 2 })),
-  })),
-};
 
 const TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
@@ -137,7 +117,7 @@ describe("language conversations", () => {
     vi.mocked(checkCallGoodbye).mockResolvedValue(goodbyeAnswer(false));
 
     vi.mocked(writeConversationFeedback).mockResolvedValue(
-      taskResult({ ...REVIEW, understood: 2 }),
+      taskResult({ ...CALL_REVIEW, understood: 2 }),
     );
   });
 
@@ -838,7 +818,7 @@ describe("language conversations", () => {
 
     expect(first).toMatchObject({
       conversation: {
-        result: { brainPower: 20, feedback: { ...FEEDBACK, kind: "call" }, spokenSeconds: 42 },
+        result: { brainPower: 20, feedback: { ...CALL_FEEDBACK, kind: "call" }, spokenSeconds: 42 },
         status: "completed",
       },
       status: "completed",

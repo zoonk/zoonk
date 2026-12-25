@@ -2,6 +2,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { findDetails } from "../goals/_test-utils/find-details";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
@@ -40,13 +41,6 @@ async function setup(details: Record<string, unknown> = AIMED) {
   return { goal, plan };
 }
 
-function readDetails(goalId: string) {
-  return db.query.goals
-    .findFirst({ columns: { details: true }, where: { id: goalId } })
-    .then(foundRow)
-    .then((goal) => goal.details);
-}
-
 async function readPlanFocus(goalId: string) {
   const plan = await getGoalPath(goalId);
   return plan.status === "ready" ? plan.plan.languageFocus : undefined;
@@ -63,7 +57,7 @@ describe("a language goal's focus as a plan change", () => {
 
     expect(result).toMatchObject({ change: { canUndo: true }, status: "applied" });
 
-    await expect(readDetails(goal.id)).resolves.toMatchObject({
+    await expect(findDetails(goal.id)).resolves.toMatchObject({
       languageFocus: "conversation",
       targetScore: "B1",
     });
@@ -80,7 +74,7 @@ describe("a language goal's focus as a plan change", () => {
     const preview = await previewPathChange({ goalId: goal.id, input: TO_CONVERSATION });
 
     expect(preview.status).toBe("ready");
-    await expect(readDetails(goal.id)).resolves.not.toHaveProperty("languageFocus");
+    await expect(findDetails(goal.id)).resolves.not.toHaveProperty("languageFocus");
   });
 
   it("puts the focus back when the learner undoes the change", async () => {

@@ -10,6 +10,7 @@ import {
 } from "../_test-utils/learner-lock";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { chapterMapClaims } from "../mind-maps/_utils/bulk-chapters";
+import { lessonAllowance } from "./_test-utils/lesson-allowance";
 import { type UsageLedger, decideBundle } from "./_utils/usage-ledger";
 import { claimUsage, claimUsageFor } from "./claim-usage";
 import { getAllowance } from "./get-allowance";
@@ -17,11 +18,6 @@ import { getAllowance } from "./get-allowance";
 const NOW = new Date("2026-11-13T12:00:00Z");
 const WINDOW_MS = 30 * MS_PER_DAY;
 const LIMIT = 20;
-
-async function lessonAllowance() {
-  const allowance = await getAllowance();
-  return allowance?.items.find((entry) => entry.kind === "lessonStart");
-}
 
 function freeLedger({ now, starts }: { now: Date; starts: readonly Date[] }): UsageLedger {
   const inWindow = starts

@@ -19,15 +19,6 @@ import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups-workflow";
 
 export const WAIT = { timeout: 10_000 };
 
-export const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
-
 export async function savedGoal() {
   const user = await userFixture();
   const organization = await aiOrganizationFixture();

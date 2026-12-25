@@ -27,6 +27,7 @@ import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
 import { toMemoryFactView } from "../memory/_utils/memory-fact-view";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
+import { storedSnapshot } from "./_test-utils/stored-snapshot";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import {
   claimLessonQuestionAnswer,
@@ -86,11 +87,6 @@ async function askAnswered({ answer, ...asked }: Parameters<typeof ask>[0] & { a
   const question = await ask(asked);
   await answerWith({ answer, questionId: question.id });
   return question;
-}
-
-async function storedSnapshot(questionId: string) {
-  const stored = foundRow(await db.query.lessonQuestions.findFirst({ where: { id: questionId } }));
-  return parseLessonQuestionContextSnapshot(stored.contextSnapshot);
 }
 
 async function claimedHistory(questionId: string) {

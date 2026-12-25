@@ -1,15 +1,7 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { plannedSkills } from "@zoonk/testing/fixtures/goals";
-import {
-  courseChapterFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
-import {
-  chapterLessonFixture,
-  lessonSkillFixture,
-  libraryLessonFixture,
-} from "@zoonk/testing/fixtures/library-lessons";
+import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -17,57 +9,13 @@ import { mockSession } from "../_test-utils/mock-session";
 import { awardLanguageLevelCertificates } from "../certificates/_utils/award-language-certificates";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
 import { getPlanLevelLabel, listPlanLevels } from "../language/levels/plan-levels";
+import { addEnglishChapter } from "../library/curriculum/_test-utils/english-chapter";
 import { listSkillExtensions } from "../library/curriculum/skill-extensions";
 import { unplannedGoalFixture } from "./_test-utils/plan-library";
 import { loadPlanScope } from "./_utils/plan-scope";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
-import { DEFAULT_LESSON_MINUTES } from "./path/plan-units";
 import { refreshGoalPath } from "./refresh-goal-path";
-
-async function addChapter({
-  courseId,
-  lessons,
-  position,
-  skillIds,
-  title,
-}: {
-  courseId: string;
-  lessons: number;
-  position: number;
-  skillIds: string[];
-  title: string;
-}) {
-  const chapter = await libraryChapterFixture({ language: "pt", targetLanguage: "en", title });
-
-  const created = await Promise.all(
-    Array.from({ length: lessons }, (_, index) =>
-      libraryLessonFixture({
-        estimatedMinutes: DEFAULT_LESSON_MINUTES,
-        homeChapterId: chapter.id,
-        language: "pt",
-        targetLanguage: "en",
-        title: `${title} ${index + 1}`,
-      }),
-    ),
-  );
-
-  await Promise.all([
-    courseChapterFixture({ chapterId: chapter.id, courseId, level: "beginner", position }),
-    ...skillIds.map((skillId) =>
-      db
-        .insert(tables.chapterSkills)
-        .values({ chapterId: chapter.id, skillId })
-        .returning()
-        .then(foundRow),
-    ),
-    ...created.map((lesson, index) =>
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: index }),
-    ),
-  ]);
-
-  return chapter;
-}
 
 function beginnerSkill() {
   return skillFixture({ cefrLevel: "A1", language: "pt", level: "beginner", targetLanguage: "en" });
@@ -132,7 +80,7 @@ describe("a language situation's lessons, up to its size", () => {
 
       for (const [position, chapter] of chapters.entries()) {
         // oxlint-disable-next-line no-await-in-loop -- Chapters keep their course order.
-        await addChapter({
+        await addEnglishChapter({
           courseId: course.id,
           lessons: chapter.lessons,
           position,
@@ -174,7 +122,7 @@ describe("a language situation's lessons, up to its size", () => {
 
     for (const position of [0, 1, 2]) {
       // oxlint-disable-next-line no-await-in-loop -- Chapters keep their course order.
-      await addChapter({
+      await addEnglishChapter({
         courseId: course.id,
         lessons: 8,
         position,
@@ -220,14 +168,14 @@ describe("a language situation's lessons, up to its size", () => {
     const skill = await beginnerSkill();
 
     const [first] = await Promise.all([
-      addChapter({
+      addEnglishChapter({
         courseId: course.id,
         lessons: 4,
         position: 0,
         skillIds: [skill.id],
         title: "A",
       }),
-      addChapter({
+      addEnglishChapter({
         courseId: course.id,
         lessons: 2,
         position: 1,
@@ -278,14 +226,14 @@ describe("a language situation's lessons, up to its size", () => {
     const skill = await beginnerSkill();
 
     const [basics, next] = await Promise.all([
-      addChapter({
+      addEnglishChapter({
         courseId: course.id,
         lessons: 4,
         position: 0,
         skillIds: [skill.id],
         title: "A",
       }),
-      addChapter({
+      addEnglishChapter({
         courseId: course.id,
         lessons: 4,
         position: 1,
@@ -343,7 +291,7 @@ describe("a language situation's lessons, up to its size", () => {
 
     const skill = await beginnerSkill();
 
-    const chapter = await addChapter({
+    const chapter = await addEnglishChapter({
       courseId: course.id,
       lessons: 10,
       position: 0,

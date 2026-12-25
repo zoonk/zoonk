@@ -12,9 +12,8 @@ import { decidePathChange } from "../plans/path/decide-path-change";
 import { parsePlanSettings } from "../plans/path/plan-state";
 import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import { PATH_ZONE, pathGoalFixture, settleItems } from "./_test-utils/path-goal";
-import { expectStudy } from "./_test-utils/play-stop";
+import { readNext } from "./_test-utils/play-stop";
 import { deferMock } from "./defer-mock";
-import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
 
@@ -91,11 +90,6 @@ async function buddyAnswer({ goalId, userId }: { goalId: string; userId: string 
   );
 
   return { questionId: question.id, revision: 1 };
-}
-
-async function readNext(goalId: string) {
-  const read = await getGoalNext({ goalId, timeZone: PATH_ZONE });
-  return expectStudy(read.status === "ready" ? read.next : undefined);
 }
 
 function blockKinds(next: Awaited<ReturnType<typeof readNext>>) {

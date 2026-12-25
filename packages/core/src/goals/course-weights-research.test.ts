@@ -13,6 +13,7 @@ import { createGoalPath } from "../plans/create-goal-plan";
 import { readCourseWeights } from "../plans/path/course-weights";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
+import { FIVE_CHOICES_NOTICE } from "./_test-utils/five-choices-notice";
 import {
   copyStoredCourseWeights,
   findCourseWeightsLookup,
@@ -286,26 +287,7 @@ describe("background plan inputs", () => {
     const userLock = /FROM users[\s\S]*FOR (?:NO KEY )?UPDATE/u;
     await waitForBlockedStatement(pid, userLock);
 
-    const formats = recordGoalNoticeFormats({
-      documents: [{ sourceId: "notice", text: "The exam has five options per question." }],
-      formats: [
-        {
-          count: null,
-          countPassage: null,
-          description: "Five choices",
-          document: 1,
-          entry: null,
-          kind: "multipleChoice",
-          markingPassage: null,
-          options: 5,
-          partialCredit: null,
-          passage: "five options per question",
-          sections: [],
-          select: null,
-        },
-      ],
-      goalId: goal.id,
-    });
+    const formats = recordGoalNoticeFormats({ ...FIVE_CHOICES_NOTICE, goalId: goal.id });
 
     await waitForBlockedStatement(pid, userLock, 2);
     const saving = answerPathOnboardingQuestion({ goalId: goal.id, input });

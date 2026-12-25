@@ -23,6 +23,7 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
+import { MISTAKE_CAUSE } from "../../../../../packages/testing/src/fixtures/mistake-causes";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
 import { mockSupplyWorkflow } from "../goals/mock-questions-workflow";
@@ -44,15 +45,6 @@ vi.mock("@zoonk/core/exams/mocks/settle-mock", () => ({ settleMock: vi.fn() }));
 
 // Force a competing plan write after core's quick retry without timing real database writers.
 vi.mock("@zoonk/core/plans/replan-after-mock", () => ({ catchUpMockReplan: vi.fn() }));
-
-const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
 
 /** A learner who finished a chapter whose lessons are written, with its map owed. */
 async function owedMindMap() {
@@ -579,7 +571,7 @@ describe(followUpsWorkflow, () => {
     await db
       .insert(tables.followUps)
       .values({
-        input: { cause: CAUSE, mistakeId: mistake.id },
+        input: { cause: MISTAKE_CAUSE, mistakeId: mistake.id },
         key: mistake.id,
         kind: "classifyMistakeCause",
         userId: user.id,

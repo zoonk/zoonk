@@ -1,8 +1,9 @@
-import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
+import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { signInLearner } from "../_test-utils/sign-in-learner";
+import { studiedDayFixture } from "./_test-utils/studied-day";
 import { getCurrentUserProgress } from "./get-current-user-progress";
 import { getCurrentUserScorePatterns } from "./get-score-patterns";
 
@@ -18,25 +19,7 @@ describe(getCurrentUserProgress, () => {
   it("composes compact caller-owned progress without detail collections", async () => {
     const user = await signInLearner();
 
-    await Promise.all([
-      userProgressFixture({
-        currentEnergy: 80,
-        lastActiveAt: CURRENT_DATE,
-        totalBrainPower: 15_000n,
-        userId: user.id,
-      }),
-      dailyProgressFixtureMany([
-        {
-          correctAnswers: 9,
-          date: CURRENT_DATE,
-          energyAtEnd: 80,
-          incorrectAnswers: 3,
-          lessonsCompleted: 1,
-          timeSpentSeconds: 120,
-          userId: user.id,
-        },
-      ]),
-    ]);
+    await studiedDayFixture({ date: CURRENT_DATE, userId: user.id });
 
     const result = await getCurrentUserProgress();
 

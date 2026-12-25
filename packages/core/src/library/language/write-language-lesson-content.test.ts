@@ -22,8 +22,9 @@ import { findPronunciationReviewWords } from "../../language/pronunciation/sched
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { STEP_CONTRACT_VERSION, parseStepContent } from "../steps/contract/step-contract";
-import { languageLessonDraft } from "./_test-utils/language-lesson-draft";
+import { type languageLessonDraft, uniqueDraft } from "./_test-utils/language-lesson-draft";
 import { publishLanguageDraft } from "./_test-utils/publish-language-draft";
+import { randomSerbianKey } from "./_test-utils/random-serbian-key";
 import { loadPracticeWords } from "./_utils/practice-words";
 import { findSilentAudio, recordUnvoiceableAudio } from "./silent-audio";
 import { writeLanguageLessonDraft } from "./write-language-lesson-content";
@@ -45,33 +46,6 @@ async function writeAndPublishLanguageLesson(
 
 function linksOf(lessonId: string) {
   return db.query.lessonWords.findMany({ orderBy: { position: "asc" }, where: { lessonId } });
-}
-
-const SERBIAN_LETTERS = "абвгдђежзијклљмнњопрстћуфхцчџш";
-
-function randomSerbianKey(): string {
-  return Array.from(
-    crypto.getRandomValues(new Uint8Array(12)),
-    (byte) => SERBIAN_LETTERS[byte % SERBIAN_LETTERS.length],
-  ).join("");
-}
-
-function uniqueDraft(key: string): Draft {
-  const draft = languageLessonDraft();
-  const suffix = (text: string) => `${text} ${key}`;
-
-  return {
-    ...draft,
-    sentences: draft.sentences.map((sentence) => ({
-      ...sentence,
-      sentence: suffix(sentence.sentence),
-    })),
-    words: draft.words.map((word) => ({
-      ...word,
-      distractors: word.distractors.map(suffix),
-      word: suffix(word.word),
-    })),
-  };
 }
 
 function mockDraft(draft: Draft, runId: string = crypto.randomUUID()) {

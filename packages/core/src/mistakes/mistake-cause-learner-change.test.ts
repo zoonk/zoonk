@@ -3,16 +3,8 @@ import { db, foundRow } from "@zoonk/db";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { MISTAKE_CAUSE } from "../../../testing/src/fixtures/mistake-causes";
 import { resolveMistakeCause } from "./resolve-mistake-cause";
-
-const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
 
 function classifiedAs(cause: "gap" | "trap") {
   vi.mocked(classifyMistakeCause).mockResolvedValueOnce({
@@ -32,7 +24,7 @@ describe(resolveMistakeCause, () => {
     const mistake = await mistakeFixture({ attemptId: original.id, cause: null, userId: user.id });
 
     classifiedAs("trap");
-    await resolveMistakeCause({ cause: CAUSE, mistakeId: mistake.id, userId: user.id });
+    await resolveMistakeCause({ cause: MISTAKE_CAUSE, mistakeId: mistake.id, userId: user.id });
 
     await expect(
       db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
@@ -54,7 +46,7 @@ describe(resolveMistakeCause, () => {
     classifiedAs("gap");
 
     await expect(
-      resolveMistakeCause({ cause: CAUSE, mistakeId: settled.id, userId: user.id }),
+      resolveMistakeCause({ cause: MISTAKE_CAUSE, mistakeId: settled.id, userId: user.id }),
     ).resolves.toBeNull();
 
     await expect(
@@ -69,7 +61,7 @@ describe(resolveMistakeCause, () => {
     vi.mocked(classifyMistakeCause).mockRejectedValueOnce(new Error("model down"));
 
     await expect(
-      resolveMistakeCause({ cause: CAUSE, mistakeId: open.id, userId: user.id }),
+      resolveMistakeCause({ cause: MISTAKE_CAUSE, mistakeId: open.id, userId: user.id }),
     ).rejects.toThrow("model down");
 
     await expect(

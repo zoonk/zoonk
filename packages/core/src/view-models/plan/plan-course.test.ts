@@ -2,13 +2,9 @@ import { type PlanItemStatus, db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { readPlanScreen } from "../../plans/_test-utils/read-plan-screen";
 import { courseGoalFixture, signedInCourseGoal } from "../_test-utils/course-goal";
 import { getPlanTabPathView } from "./get-plan-view";
-
-async function readPlan() {
-  const result = await getPlanTabPathView();
-  return result.status === "ready" ? result.view.plan : null;
-}
 
 describe("the plan's course", () => {
   it("says which course the plan is built from, and is finished once every lesson was studied or tested out", async () => {
@@ -28,7 +24,7 @@ describe("the plan's course", () => {
         ),
       );
 
-    const plan = await readPlan();
+    const plan = await readPlanScreen();
 
     expect(plan?.state).toBeNull();
 
@@ -45,7 +41,7 @@ describe("the plan's course", () => {
     ).toStrictEqual(["overview"]);
 
     await setStatuses(["done", "testedOut", "testedOut", "done"]);
-    const finished = await readPlan();
+    const finished = await readPlanScreen();
 
     expect(finished?.state).toBe("finished");
   });

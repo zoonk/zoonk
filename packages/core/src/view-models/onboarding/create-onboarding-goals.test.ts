@@ -13,6 +13,7 @@ import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-ut
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { moveLanguageGoalToExam } from "../../exams/move-language-goal";
+import { findDetails } from "../../goals/_test-utils/find-details";
 import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { createPathGoals } from "../../goals/create-goals";
 import { type GoalDraft } from "../../goals/goal-contract";
@@ -87,13 +88,6 @@ function findLinkedGoalIds(sourceIds: string[]) {
 
 function readMaterialIds(goalId: string | undefined) {
   return loadGoalMaterial(goalId ?? "").then((sources) => sources.map((source) => source.id));
-}
-
-function findDetails(goalId: string | undefined) {
-  return db.query.goals
-    .findFirst({ columns: { details: true }, where: { id: foundRow(goalId) } })
-    .then(foundRow)
-    .then((goal) => goal.details);
 }
 
 function countClaims(userId: string) {
