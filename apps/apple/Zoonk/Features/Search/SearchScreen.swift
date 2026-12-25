@@ -23,7 +23,7 @@ struct SearchScreen: View {
   @State private var isFeedbackPresented = false
   @State private var goalSwitch = GoalSwitch()
   /// Continue's start, which opens the stop once it lands.
-  @State private var continuing = VisitRequest<ContinueOutcome>()
+  @State private var continuing = VisitRequest<StopOpening>()
 
   /// `isFieldActive` for ⌘K over a task, where Search opens with its field taking the keyboard.
   init(isFieldActive: Bool = false) {
@@ -264,22 +264,7 @@ struct SearchScreen: View {
     case .feedback:
       isFeedbackPresented = true
     case .startStop(let request):
-      continuing.run { [today] in
-        switch await today.start(request) {
-        case .done(let destination): .opened(destination)
-        case .failed: .failed
-        case .obsolete: nil
-        }
-      } then: { [router] outcome in
-        guard case .opened(let destination) = outcome else { return }
-
-        // What changed since the summary was read shows on Today, as a tap there would.
-        if case .changed = destination {
-          router.showRoot(of: .today)
-        } else {
-          router.openStudy(destination)
-        }
-      }
+      continuing.open(request, today: today, router: router)
     case .switchGoal(let goalID):
       goalSwitch.start(goalID, learner: learner, router: router)
     }
@@ -309,10 +294,4 @@ private struct SearchTitle: ViewModifier {
       content.barTitleAfterHero(String(localized: AppTab.search.title))
     }
   }
-}
-
-/// How Continue's start ended for the visit that asked.
-private enum ContinueOutcome: Equatable {
-  case opened(StudyDestination)
-  case failed
 }
