@@ -5,7 +5,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { nameCourses } from "../classes/name-courses";
-import { readPlaceNow } from "../people/place-now";
+import { readPlacesNow } from "../people/place-now";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { COLUMN_KINDS } from "./cell";
 import { cellSchema } from "./cell-schema";
@@ -98,13 +98,13 @@ export async function readSharedMarks({
   personId: string;
   school: SchoolFacts;
 }) {
-  const enrollment = await readPlaceNow(db, { now, personId, school });
+  const { groups, own } = await readPlacesNow(db, { now, personId, school });
 
-  if (!enrollment) {
+  if (!own) {
     return null;
   }
 
-  const shared = await readShared({ audience, db, now, place: enrollment, school });
+  const shared = await readShared({ audience, db, groups, now, place: own, school });
 
   if (!shared) {
     return null;

@@ -1,5 +1,5 @@
 import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
-import { eq, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -9,6 +9,7 @@ import { askByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { closeTerm, shareTerm, takeBackTerm } from "../marks/close-term";
 import { saveComment } from "../marks/reports";
+import { seeSharedMarks } from "../marks/shared-marks";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
 import { seeMessage } from "../messages/see-message";
@@ -169,6 +170,63 @@ describe("a child's report", { timeout: 60_000 }, () => {
         writtenIn: "es",
       },
     ]);
+  });
+
+  it("shows the marks of a group beside her class, which the family hears about too", async () => {
+    const group = await makeOneSchool({
+      classes: [
+        { grade: "6", name: "6A", students: [AVA], subjects: ["math"] },
+        { grade: "6", name: "Group B", students: [], subjects: ["math"] },
+      ],
+      families: [
+        {
+          children: [{ maySee: true, name: AVA }],
+          email: mother.email,
+          name: ["Maya", "Moss"],
+          relation: "mother",
+        },
+      ],
+      place: "US-OR",
+      timeZone: "America/Los_Angeles",
+    });
+
+    const place = { classSubjectId: group.subjectId("Group B", "math"), termKey: "1" };
+
+    const [columnId = ""] = await writeColumns(group, [
+      { className: "Group B", marks: [], subject: "math", termKey: "1" },
+    ]);
+
+    await group.within(async (db) => {
+      const classId = group.classId("Group B");
+
+      const { id: enrollmentId } = await db
+        .insert(tables.enrollments)
+        .values({
+          classId,
+          gradeKey: "6",
+          kind: "extra",
+          personId: group.personId(AVA),
+          startsOn: new Date("2026-09-01"),
+        })
+        .returning()
+        .then(foundRow);
+
+      await db.insert(tables.marks).values({ classId, columnId, enrollmentId, number: 80 });
+    });
+
+    await ready(changeSchool(closeTerm, place));
+    await ready(changeSchool(shareTerm, place));
+    wait(2 * DAY);
+    await signInToSchool(mother);
+
+    await expect(
+      askSchool(seeSharedMarks, { personId: group.personId(AVA) }),
+    ).resolves.toMatchObject({
+      data: {
+        paper: { className: "6A" },
+        terms: [{ subjects: [{ name: { en: "Mathematics · Group B" }, value: 80 }] }],
+      },
+    });
   });
 
   it("waits three days for the rest, then adds what comes later without a second message", async () => {

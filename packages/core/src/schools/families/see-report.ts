@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { readAsks } from "../messages/message-asks";
 import { pickLanguage, readMessageFor } from "../messages/read-message";
-import { readPlaceNow } from "../people/place-now";
+import { readPlacesNow } from "../people/place-now";
 
 const wordsSchema = z.object({
   /** What each teacher wrote, by subject, in the reader's language. `original` says which words these are. */
@@ -22,14 +22,14 @@ export const seeReportWords = defineSchoolRead({
   name: "seeReportWords",
   output: z.array(wordsSchema),
   run: async ({ actor, db, now, school }, { personId }) => {
-    const enrollment = await readPlaceNow(db, { now, personId, school });
+    const { groups, own } = await readPlacesNow(db, { now, personId, school });
 
     const reader = await db.query.schoolPeople.findFirst({
       where: { id: actor.personId },
       with: { contacts: { orderBy: { createdAt: "asc" } } },
     });
 
-    if (!enrollment || !reader) {
+    if (!own || !reader) {
       return [];
     }
 
@@ -43,13 +43,15 @@ export const seeReportWords = defineSchoolRead({
       },
     });
 
+    const placeIds = new Set([own, ...groups].map(({ id }) => id));
+
     const mine = messages.flatMap((message) => {
       const asks = readAsks(message.asks);
-      const isMine = asks?.kind === "report" && asks.enrollmentId === enrollment.id;
+      const isMine = asks?.kind === "report" && placeIds.has(asks.enrollmentId);
       return isMine ? [{ asks, message }] : [];
     });
 
-    return Promise.all(
+    const told = await Promise.all(
       mine.map(async ({ asks, message }) => {
         const read = await readMessageFor({ childIds: [], db, language, message });
 
@@ -64,6 +66,12 @@ export const seeReportWords = defineSchoolRead({
         };
       }),
     );
+
+    // A group beside their class tells of its own subject apart.
+    return [...Map.groupBy(told, ({ termKey }) => termKey).values()].flatMap((same) => {
+      const [first] = same;
+      return first ? [{ ...first, lines: same.flatMap(({ lines }) => lines) }] : [];
+    });
   },
   target: ({ personId }) => ({ person: personId }),
 });
