@@ -25,7 +25,7 @@ import {
 } from "react";
 import { type CourseProgress } from "./course-progress-contract";
 
-type ProgressScope = { courseId: string; lessonId: string | null };
+type ProgressScope = { courseId: string; lessonId: string };
 
 const ProgressKeyContext = createContext<string | null>(null);
 
@@ -47,8 +47,7 @@ function subscribe(listener: () => void) {
 }
 
 function getProgressUrl({ courseId, lessonId }: ProgressScope): string {
-  const path = `/api/learner/courses/${encodeURIComponent(courseId)}/progress`;
-  return lessonId ? `${path}?lesson=${encodeURIComponent(lessonId)}` : path;
+  return `/api/learner/courses/${encodeURIComponent(courseId)}/progress?lesson=${encodeURIComponent(lessonId)}`;
 }
 
 function toProgress(body: unknown): CourseProgress | null {
@@ -104,7 +103,7 @@ export function CourseProgressScope({
   const learner = useLearnerSummary();
   const identity = learner.status === "ready" ? learner.summary.identity : null;
   const url = getProgressUrl({ courseId, lessonId });
-  const key = identity && lessonId ? `${identity.userId} ${identity.signedInAt} ${url}` : null;
+  const key = identity ? `${identity.userId} ${identity.signedInAt} ${url}` : null;
 
   useEffect(() => {
     if (key) {

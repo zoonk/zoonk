@@ -6,7 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 import { getCoursePromise } from "./course-landing-page";
 
-export const LIST_COURSES_LIMIT = 20;
+const LIST_COURSES_LIMIT = 20;
 
 type ListCoursesInput = {
   category?: CourseCategory;
