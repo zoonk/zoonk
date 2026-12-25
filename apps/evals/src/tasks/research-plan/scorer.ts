@@ -1,4 +1,4 @@
-import { createFixedScore } from "@/lib/score";
+import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { type ResearchSearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan";
@@ -24,7 +24,6 @@ type ScoredPlan = ResearchSearchPlan & {
 };
 
 const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
 
 function includesAny({ value, words }: { value: string | null; words: string[] }): boolean {
   return words.some((word) => normalizeString(value ?? "").includes(normalizeString(word)));
@@ -128,11 +127,6 @@ export const scoreResearchPlan: TaskScorer<ResearchPlanExpected> = ({ output, te
   }
 
   const checks = listChecks({ expected: testCase.expected, plan });
-  const passed = checks.filter((check) => check.passed).length;
-  const failed = checks.filter((check) => !check.passed).map((check) => check.label);
 
-  return createFixedScore({
-    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join(", ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * passed) / checks.length,
-  });
+  return scoreCheckShare(checks);
 };

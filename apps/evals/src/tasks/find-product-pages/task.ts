@@ -1,4 +1,4 @@
-import { createFixedScore } from "@/lib/score";
+import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
   type FindProductPagesParams,
@@ -16,7 +16,6 @@ type PageField = Exclude<keyof ProductPages, "makerUrls">;
 export type FindProductPagesExpected = Partial<Record<PageField | "tried", string[] | null>>;
 
 const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
 
 function isOnSite({ sites, url }: { sites: string[]; url: string }): boolean {
   if (!URL.canParse(url)) {
@@ -45,18 +44,13 @@ const scorePages: TaskScorer<FindProductPagesExpected> = ({ output, testCase }) 
     const present = urls.filter((url): url is string => url !== null);
 
     return {
-      field,
+      label: field,
       passed:
         sites === null ? present.length === 0 : present.some((url) => isOnSite({ sites, url })),
     };
   });
 
-  const failed = checks.filter((check) => !check.passed).map((check) => check.field);
-
-  return createFixedScore({
-    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join(", ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * (checks.length - failed.length)) / checks.length,
-  });
+  return scoreCheckShare(checks);
 };
 
 export const findProductPagesTask: Task<

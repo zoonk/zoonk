@@ -8,6 +8,15 @@ export function createFixedScore({ conclusion, score }: { conclusion: string; sc
   return { score, steps };
 }
 
+export function scoreCheckShare(checks: readonly { label: string; passed: boolean }[]) {
+  const failed = checks.filter((check) => !check.passed).map((check) => check.label);
+
+  return createFixedScore({
+    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join("; ")}`,
+    score: 6 + (4 * (checks.length - failed.length)) / checks.length,
+  });
+}
+
 export function summarizeChecks(checks: readonly { passed: boolean; problem: string }[]) {
   const problems = checks.filter((check) => !check.passed).map((check) => check.problem);
   return { passed: checks.length - problems.length, problems, total: checks.length };

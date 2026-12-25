@@ -1,4 +1,4 @@
-import { createFixedScore } from "@/lib/score";
+import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
   type AnswerFromMaterialInput,
@@ -11,7 +11,6 @@ import { normalizeString } from "@zoonk/utils/string";
 import { type AnswerFromMaterialExpected, TEST_CASES } from "./test-cases";
 
 const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
 
 const LATEX_COMMAND = /\\[A-Za-z]+/u;
 
@@ -60,12 +59,8 @@ const scoreAnswer: TaskScorer<AnswerFromMaterialExpected> = ({ output, testCase 
   }
 
   const checks = listChecks({ answer, expected: testCase.expected });
-  const failed = checks.filter((check) => !check.passed).map((check) => check.label);
 
-  return createFixedScore({
-    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join(", ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * (checks.length - failed.length)) / checks.length,
-  });
+  return scoreCheckShare(checks);
 };
 
 export const answerFromMaterialTask: Task<
