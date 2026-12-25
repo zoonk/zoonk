@@ -111,6 +111,18 @@ function listEvents({
     .flatMap(({ date, events }) => events.map((title) => ({ day: date, title })));
 }
 
+/** For one who's in no class yet. */
+const NOTHING = {
+  awayOn: [],
+  classId: null,
+  doneBefore: [],
+  events: [],
+  isYearOpen: false,
+  languages: [],
+  subjects: [],
+  work: [],
+};
+
 type Tried = Parameters<typeof isWorkDone>[0][number] & {
   assignment: { classId: string; lessonId: string | null };
 };
@@ -176,18 +188,7 @@ export const listMyWork = defineSchoolList({
     );
 
     if (!main) {
-      return {
-        awayOn: [],
-        classId: null,
-        doneBefore: [],
-        events: [],
-        isYearOpen: false,
-        languages: [],
-        now: now.toISOString(),
-        subjects: [],
-        today: toIsoDay(today),
-        work: [],
-      };
+      return { ...NOTHING, now: now.toISOString(), today: toIsoDay(today) };
     }
 
     const rules = yearRulesSchema.parse(main.schoolClass.year.rules);

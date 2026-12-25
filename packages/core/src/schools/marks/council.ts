@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { nameTeachers } from "../classes/name-teachers";
 import { shownNameSchema } from "../day/see-class";
 import { getFullName } from "../day/shown-name";
 import { getAttendanceShare } from "../places/attendance";
@@ -102,15 +103,15 @@ async function readTeachers({ classId, db, now }: { classId: string; db: Schools
     with: { person: true },
   });
 
-  const nameOf = (role: (typeof roles)[number]) => getFullName(role.person);
-  const ofClassId = roles.find((role) => role.reach === "schoolClass" && role.role === "teacher");
+  const forAll = roles.filter(({ reach }) => reach === "schoolClass");
 
   return {
-    ofSubject: (id: string) => {
-      const role = roles.find(({ classSubjectId }) => classSubjectId === id) ?? ofClassId;
-      return role ? nameOf(role) : null;
-    },
-    people: [...new Set(roles.map((role) => nameOf(role)))],
+    ofSubject: (id: string) =>
+      nameTeachers({
+        ofClass: forAll,
+        ofSubject: roles.filter(({ classSubjectId }) => classSubjectId === id),
+      }),
+    people: [...new Set(roles.map(({ person }) => getFullName(person)))],
   };
 }
 

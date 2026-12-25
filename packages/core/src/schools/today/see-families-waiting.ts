@@ -43,12 +43,12 @@ export const seeFamiliesWaiting = defineSchoolRead({
       orderBy: { message: { createdAt: "asc" } },
       where: {
         message: {
+          // What goes to the whole office waits until one of them opens it.
+          NOT: { deliveries: { openedAt: { isNotNull: true } } },
           createdAt: {
             gte: new Date(now.getTime() - DAYS_BACK * MS_PER_DAY),
             lt: toInstant({ day: today, time: "00:00", timeZone }),
           },
-          // What goes to the whole office waits until one of them opens it.
-          NOT: { deliveries: { openedAt: { isNotNull: true } } },
           fromFamily: true,
         },
         openedAt: { isNull: true },
