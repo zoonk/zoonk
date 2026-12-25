@@ -19,6 +19,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.data.Written
@@ -53,7 +54,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.map
 import org.robolectric.Shadows.shadowOf
 import java.io.File
 import java.util.UUID
@@ -65,7 +65,6 @@ internal fun ComponentActivity.refuseMicrophone(asksAgain: Boolean) {
     activity.receiveResult(activity.nextStartedActivityForResult.intent, Activity.RESULT_CANCELED, null)
 }
 
-/** A conversation screen on fake API reads, a fake call client and fake peers, with the microphone allowed. */
 internal class ConversationHarness {
     val id: UUID = UUID.fromString("00000000-0000-4000-8000-0000000000c1")
     val api = FakeConversationApi(conversation(id))
@@ -95,7 +94,7 @@ internal class ConversationHarness {
     /** The buddy's button, which its own feature draws: here its look for a learner without a buddy face. */
     var ask: @Composable (TutorScope.Call) -> Unit = { AskStandIn() }
     private val models = mutableMapOf<UUID, ConversationViewModel>()
-    private val prep = MemoryPrepTimes()
+    private val prep = PrepTimes(DraftStore(File(context.cacheDir, "drafts"), scope), session)
 
     init {
         shadowOf(context).grantPermissions(Manifest.permission.RECORD_AUDIO)
@@ -128,13 +127,7 @@ internal class ConversationHarness {
         expected: LanguageConversationIntro? = null,
     ) = ConversationContent(model(conversationId), speech, exits, ask, startWith, expected = expected)
 
-    fun show(
-        compose: ComposeContentTestRule,
-        dark: Boolean = false,
-        contrast: Boolean = false,
-    ) {
-        compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = contrast) { Conversation() } }
-    }
+    fun show(compose: ComposeContentTestRule) = compose.setContent { ZoonkTheme { Conversation() } }
 
     fun goLive(compose: ComposeTestRule) {
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
@@ -219,7 +212,6 @@ internal class FakeConversationApi(
     var checkpointReads = 0
     val starts = mutableListOf<CallRequest>()
 
-    /** The API's refusal of the next start, as `ApiException`. */
     var startRefusal: ApiException? = null
 
     /** Holds the next starts until it completes. */
@@ -301,22 +293,8 @@ private fun checkpointIntro(): LanguageCheckpointCall =
 
 internal fun checkpointStatus(json: String): LanguageCheckpointCall = ApiJson.decodeFromString(json)
 
-private class MemoryPrepTimes : PrepTimes {
-    private val starts = kotlinx.coroutines.flow.MutableStateFlow<Map<UUID, Long>>(emptyMap())
-
-    override fun startedAt(card: UUID) = starts.map { it[card] }
-
-    override suspend fun start(
-        card: UUID,
-        at: Long,
-    ) {
-        starts.value += card to at
-    }
-}
-
 private val EXAM_GOAL: UUID = UUID.fromString("00000000-0000-4000-8000-0000000000e1")
 
-/** An exam task's conversation, with [result] once graded. */
 internal fun examConversation(
     id: UUID,
     result: String,

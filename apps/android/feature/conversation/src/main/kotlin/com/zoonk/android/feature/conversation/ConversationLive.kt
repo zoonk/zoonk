@@ -75,6 +75,7 @@ import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.livecall.EndingReason
 import com.zoonk.android.feature.livecall.LiveCallPhase
 import com.zoonk.android.feature.livecall.LiveCallState
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ICON_BUTTON_SHAPE
 import com.zoonk.android.ui.components.LearnerBubble
@@ -93,14 +94,12 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
-import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationObjectivesInner
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
-import com.zoonk.api.models.SpeakingTask
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -138,7 +137,6 @@ internal fun ConversationLive(
     ended: EndedCall? = null,
 ) {
     val listState = rememberLazyListState()
-    TrackBarEdge(listState)
     val examTask = conversation.examTask
     val objectives = conversation.objectives
     var phrasesOpen by rememberSaveable { mutableStateOf(false) }
@@ -185,7 +183,7 @@ internal fun ConversationLive(
 
     val transcript = Modifier.nestedScroll(scrolled)
     CallFrame(
-        title = { CallTitle(conversation.title) },
+        title = { LessonTitle(conversation.title) },
         onClose = ended?.onClose ?: actions.onEnd,
         listState = listState,
         exitConfirmation = endFirst,
@@ -384,7 +382,7 @@ private fun Phrases(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        SectionTitle(stringResource(if (conversation.hints.size == 1) R.string.conversation_phrase else R.string.conversation_phrases))
+        SectionHeader(stringResource(if (conversation.hints.size == 1) R.string.conversation_phrase else R.string.conversation_phrases))
         conversation.hints.forEachIndexed { index, hint ->
             if (index > 0) HorizontalDivider()
             Row(
@@ -562,9 +560,8 @@ private fun yourTurnDetail(
 private fun wrapUpLine(
     call: LiveCallState,
     name: String,
-): String? {
-    if (call.sayingGoodbye) return null
-    return when (call.ending) {
+): String? =
+    when (call.ending) {
         EndingReason.Time -> {
             stringResource(R.string.conversation_wrap_up_time, name)
         }
@@ -577,7 +574,6 @@ private fun wrapUpLine(
             null
         }
     }
-}
 
 /** The turn row's mark: the character's avatar with its talking ring, the learner's microphone, or the phone while it calls. */
 @Composable

@@ -193,27 +193,18 @@ val LanguageConversation.callTask: LiveCallTask?
 /** The whole call's talk time; a connection after a drop gets what's left of it. */
 internal val LanguageConversation.talkSeconds get() = minutes * 60
 
-/** The preparation clock's start per card, kept on the device for the signed-in learner (main keeps it in device storage). */
-interface PrepTimes {
-    fun startedAt(card: UUID): Flow<Long?>
-
-    suspend fun start(
-        card: UUID,
-        at: Long,
-    )
-}
-
 /** A start older than this is a past attempt, not this one's preparation. */
 private const val PREP_STALE_MS = 6 * 60 * 60 * 1000L
 
-class DraftPrepTimes(
+/** The preparation clock's start per card, kept on the device for the signed-in learner (main keeps it in device storage). */
+class PrepTimes(
     private val drafts: DraftStore,
     private val sessions: SessionSource,
-) : PrepTimes {
-    override fun startedAt(card: UUID): Flow<Long?> =
+) {
+    fun startedAt(card: UUID): Flow<Long?> =
         handle(card)?.value?.map { at -> at?.takeIf { System.currentTimeMillis() - it < PREP_STALE_MS } } ?: flowOf(null)
 
-    override suspend fun start(
+    suspend fun start(
         card: UUID,
         at: Long,
     ) {
