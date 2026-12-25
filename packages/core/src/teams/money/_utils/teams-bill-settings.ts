@@ -1,17 +1,9 @@
 import "server-only";
-import {
-  type BrandPeriod,
-  type Filter,
-  type TransactionClient,
-  asc,
-  matching,
-  sql,
-  tables,
-} from "@zoonk/db";
+import { type BrandPeriod, type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { type Changes } from "../../access/open-door";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
-import { CAN_ACT, OWNS_NOW } from "../../people/_utils/owners";
+import { findOwners, findWhoCanAct } from "../../people/_utils/owners";
 
 /** Nothing else of the company, and nobody in it. */
 export function listTeamsBillSettings(db: TransactionClient, organizationIds: readonly string[]) {
@@ -83,24 +75,23 @@ export async function listStays(
   });
 }
 
-async function listIds(
+export async function listOwnerIds(
   tx: TransactionClient,
-  { organizationId, where }: { organizationId: string; where: Filter<"teamsPeople"> },
+  organizationId: string,
 ): Promise<string[]> {
-  const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
-    columns: { id: true },
-    where,
+  return (await findOwners(tx, [organizationId])).map(({ id }) => id);
+}
+
+export async function listRunnerIds(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<string[]> {
+  const people = await findWhoCanAct(tx, {
+    organizationIds: [organizationId],
+    roles: ["owns", "runs"],
   });
 
   return people.map(({ id }) => id);
-}
-
-export function listOwnerIds(tx: TransactionClient, organizationId: string): Promise<string[]> {
-  return listIds(tx, { organizationId, where: OWNS_NOW });
-}
-
-export function listRunnerIds(tx: TransactionClient, organizationId: string): Promise<string[]> {
-  return listIds(tx, { organizationId, where: { ...CAN_ACT, role: { in: ["owns", "runs"] } } });
 }
 
 export function countPeople(tx: TransactionClient, organizationId: string): Promise<number> {
@@ -128,11 +119,6 @@ export async function findOwnerName(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<string | null> {
-  const owner = await systemDb(tx, organizationId).query.teamsPeople.findFirst({
-    columns: { name: true },
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: OWNS_NOW,
-  });
-
+  const [owner] = await findOwners(tx, [organizationId]);
   return owner?.name ?? null;
 }

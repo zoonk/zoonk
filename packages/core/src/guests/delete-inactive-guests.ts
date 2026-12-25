@@ -1,7 +1,7 @@
 import "server-only";
 import { prepareUserBlobDeletion } from "@zoonk/auth/user-blobs";
 import { type Filter, db, matching, sql, tables } from "@zoonk/db";
-import { anonymizeLearnerRecords, forgetCompanyPeople } from "@zoonk/db/anonymous-records";
+import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { lockLearnerPlans } from "@zoonk/db/learner-writes";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
@@ -83,7 +83,6 @@ export async function deleteInactiveGuests(): Promise<{ deleted: number }> {
       await deleteFiles?.(transaction, userIds);
 
       await anonymizeLearnerRecords({ emails: [], transaction, userIds });
-      await forgetCompanyPeople(transaction, userIds);
 
       const deleted = await transaction
         .delete(tables.users)

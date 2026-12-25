@@ -339,7 +339,10 @@ export async function endStays(
 
   const ids = people.map(({ id }) => id);
 
-  if (people.some(({ role }) => role === "owns") && !(await hasOtherOwner(db, ids))) {
+  if (
+    people.some(({ role }) => role === "owns") &&
+    !(await hasOtherOwner(tx, { organizationId, personIds: ids }))
+  ) {
     return "lastOwner";
   }
 

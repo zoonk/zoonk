@@ -7,7 +7,7 @@ import { inTurn } from "../../_utils/in-turn";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
-import { listOwnerless } from "../../teams/people/_utils/owners";
+import { listGone, listOwnerless } from "../../teams/people/_utils/owners";
 import { keepOwned } from "../../teams/people/keep-owned";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
 import { cancelNow, isCustomerGone } from "./_utils/ask-stripe-once";
@@ -326,10 +326,13 @@ async function syncWithStripe(organizationId: string): Promise<void> {
 
 /** Before what it owes is looked at: with nobody to own it, it closes, which ends its plan. */
 async function keepCompanyOwned(organizationId: string): Promise<void> {
-  const ownerless = await listOwnerless(db, [organizationId]);
+  const [ownerless, gone] = await Promise.all([
+    listOwnerless(db, [organizationId]),
+    listGone(db, organizationId),
+  ]);
 
-  if (ownerless.length > 0) {
-    await db.transaction((tx) => keepOwned(tx, { now: new Date(), organizationId }));
+  if (ownerless.length > 0 || gone.length > 0) {
+    await keepOwned(organizationId);
   }
 }
 

@@ -1,4 +1,3 @@
-import { registerCompanyLeaver } from "@zoonk/auth/company-leaver";
 import { describe, expect, it } from "vitest";
 import {
   type OwnerCase,
@@ -8,10 +7,9 @@ import {
 } from "../_test-utils/owner-cases";
 import { OwnerModel } from "../_test-utils/owner-model";
 import { type OwnerWorld, makeOwnerWorld } from "../_test-utils/owner-world";
-import { leaveCompanies } from "./leave-with-account";
 
 /** A prime, so it falls on another value of each column every time. */
-const STEP = 53;
+const STEP = 101;
 
 /** `OWNERS=2/8` walks the second of eight parts of all of them. */
 const [part, parts] = (process.env.OWNERS ?? "").split("/").map(Number);
@@ -27,14 +25,14 @@ const inOrder = ({ first, second, when }: OwnerCase) =>
 
 /** Everything it can end as: two at once are one after the other, and either can be the first. */
 function listEnds(one: OwnerCase) {
-  const { job, team, when, write } = one;
+  const { deletion, job, team, when } = one;
 
   return inOrder(one).map((acts) => {
     const model = new OwnerModel(team);
     const isBetween = when === "after" && job === "on time";
 
     for (const act of acts) {
-      model.act(act, write);
+      model.act(act, deletion);
 
       if (isBetween) {
         model.keepOwned();
@@ -74,15 +72,7 @@ async function walk({ first, job, second, when }: OwnerCase, world: OwnerWorld) 
 
 describe("who owns a company, whatever two people do about it", () => {
   it.each(cases.map((one) => [nameOwnerCase(one), one] as const))("%s", async (_, one) => {
-    registerCompanyLeaver(async (tx, userId) => {
-      await leaveCompanies(tx, userId);
-
-      if (one.write === "fails half way") {
-        throw new Error("The company couldn't be handed over");
-      }
-    });
-
-    const world = await makeOwnerWorld(one.team);
+    const world = await makeOwnerWorld(one);
     const end = await walk(one, world);
 
     expect(listEnds(one)).toContainEqual(end);

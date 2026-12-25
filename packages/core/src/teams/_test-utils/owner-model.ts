@@ -11,10 +11,16 @@ export const PEOPLE: Record<Name, { came: string; role: Role; roleSince: string 
   Mo: { came: "2026-01-06", role: "learns", roleSince: null },
 };
 
-type Person = { hasAccount: boolean; isThere: boolean; leaves: boolean; role: Role };
+type Person = {
+  /** Deleted, or banned for good. */
+  account: "banned" | "gone" | "works";
+  isThere: boolean;
+  leaves: boolean;
+  role: Role;
+};
 
-const mayPress = ({ hasAccount, isThere, role }: Person) =>
-  hasAccount && isThere && role !== "learns";
+const mayPress = ({ account, isThere, role }: Person) =>
+  account === "works" && isThere && role !== "learns";
 
 /** Who owns a company after what each did, by the simplest rules, without asking our code anything. */
 export class OwnerModel {
@@ -25,14 +31,14 @@ export class OwnerModel {
     this.people = new Map(
       [...listTeam(team), "Mo" as const].map((name) => [
         name,
-        { hasAccount: true, isThere: true, leaves: false, role: PEOPLE[name].role },
+        { account: "works", isThere: true, leaves: false, role: PEOPLE[name].role },
       ]),
     );
   }
 
   listOwners(): Name[] {
     return [...this.people]
-      .filter(([, { hasAccount, isThere, role }]) => hasAccount && isThere && role === "owns")
+      .filter(([, person]) => mayPress(person) && person.role === "owns")
       .map(([name]) => name)
       .toSorted();
   }
@@ -41,7 +47,7 @@ export class OwnerModel {
     return this.people.get(name)?.role === "owns" && this.listOwners().every((one) => one === name);
   }
 
-  act({ what, who }: Act, write: OwnerCase["write"]): void {
+  act({ what, who }: Act, deletion: OwnerCase["deletion"]): void {
     const person = this.people.get(who);
 
     if (!person) {
@@ -49,16 +55,23 @@ export class OwnerModel {
     }
 
     if (what === "deletes") {
-      person.hasAccount = false;
-      person.role = person.role === "owns" ? "learns" : person.role;
-
-      if (write === "works") {
-        this.keepOwned();
-      }
+      this.delete(person, deletion);
+    } else if (what === "is banned for good") {
+      person.account = person.account === "works" ? "banned" : person.account;
     } else if (what === "is taken out") {
       this.leave(who);
     } else if (mayPress(person)) {
       this.press({ what, who }, person);
+    }
+  }
+
+  private delete(person: Person, deletion: OwnerCase["deletion"]): void {
+    if (deletion !== "fails") {
+      person.account = "gone";
+    }
+
+    if (deletion !== "loses what comes after it") {
+      this.keepOwned();
     }
   }
 
@@ -98,15 +111,19 @@ export class OwnerModel {
     }
   }
 
-  /** Whoever has run it for the longest, or it closes. */
+  /** Whoever's account is gone owns nothing. Then who has run it for the longest does, or it closes. */
   keepOwned(): void {
+    for (const person of this.people.values()) {
+      person.role = person.account === "gone" && person.role === "owns" ? "learns" : person.role;
+    }
+
     if (this.listOwners().length > 0) {
       return;
     }
 
     const next = (["Jo", "Kai"] as const).find((name) => {
       const person = this.people.get(name);
-      return person?.hasAccount && person.isThere && person.role === "runs";
+      return person && mayPress(person) && person.role === "runs";
     });
 
     const person = next && this.people.get(next);

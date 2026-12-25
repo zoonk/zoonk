@@ -1,5 +1,6 @@
 import "server-only";
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { randomUUID } from "node:crypto";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { endContractsOnClosing } from "../../contracts/end-contracts-on-closing";
 import { lockPlanDays } from "../../contracts/held-plans";
@@ -9,7 +10,7 @@ import { oweMessages } from "../messages/owe-message";
 import { addClosing } from "../money/_utils/teams-bill-settings";
 import { giveRole } from "./_utils/give-role";
 import { lockCompany } from "./_utils/lock-company";
-import { CAN_ACT, listOwnerless } from "./_utils/owners";
+import { findWhoCanAct, listGone, listOwnerless } from "./_utils/owners";
 
 type Company = { now: Date; organizationId: string };
 
@@ -18,11 +19,7 @@ async function findNextOwner(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<string | null> {
-  const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
-    columns: { id: true, roleSince: true },
-    where: { ...CAN_ACT, role: "runs" },
-    with: { stays: { columns: { fromDay: true }, where: { toDay: { isNull: true } } } },
-  });
+  const people = await findWhoCanAct(tx, { organizationIds: [organizationId], roles: ["runs"] });
 
   const [first] = people
     .flatMap(({ id, roleSince, stays: [stay] }) =>
@@ -38,6 +35,41 @@ async function findNextOwner(
     );
 
   return first?.id ?? null;
+}
+
+/**
+ * Whoever deleted their account stays on the list until somebody takes them out, with no account behind the name and
+ * owning nothing. The free course and practice they used stay used.
+ */
+async function forgetGone(tx: TransactionClient, organizationId: string): Promise<void> {
+  const gone = await listGone(tx, organizationId);
+  const userId = { in: gone.map((person) => person.userId) };
+
+  if (gone.length === 0) {
+    return;
+  }
+
+  const client = systemDb(tx, organizationId);
+
+  await client
+    .update(tables.teamsPeople)
+    .set({ role: "learns", roleSince: null })
+    .where(matching.teamsPeople({ role: "owns", userId }));
+
+  await client
+    .update(tables.teamsPeople)
+    .set({ userId: null })
+    .where(matching.teamsPeople({ userId }));
+
+  await client
+    .update(tables.teamsCompanies)
+    .set({ freeCourseById: randomUUID() })
+    .where(matching.teamsCompanies({ freeCourseById: userId }));
+
+  await client
+    .update(tables.teamsCompanies)
+    .set({ freePracticeById: randomUUID() })
+    .where(matching.teamsCompanies({ freePracticeById: userId }));
 }
 
 async function handOverTo(
@@ -75,16 +107,9 @@ async function closeOwnerless(
   }
 }
 
-/**
- * No company is left without an owner: who has run it for the longest owns it from now, and with nobody to run it, it
- * closes, since nobody could stop what it pays. Whoever deletes their account calls it in that write, and our hourly
- * job calls it for any that ended up without one some other way.
- */
-export async function keepOwned(
-  tx: TransactionClient,
-  { now, organizationId }: Company,
-): Promise<void> {
+async function passOn(tx: TransactionClient, { now, organizationId }: Company): Promise<void> {
   await lockCompany(tx, organizationId);
+  await forgetGone(tx, organizationId);
 
   // Read after the lock, so somebody who left a moment ago isn't who gets it.
   if ((await listOwnerless(tx, [organizationId])).length === 0) {
@@ -97,3 +122,11 @@ export async function keepOwned(
     ? handOverTo(tx, { now, organizationId, personId })
     : closeOwnerless(tx, { now, organizationId }));
 }
+
+/**
+ * No company is left without an owner: who has run it for the longest owns it from now, and with nobody to run it, it
+ * closes, since nobody could stop what it pays. It runs once somebody's account is gone, and our hourly job runs it
+ * for any company that ended up without an owner some other way.
+ */
+export const keepOwned = (organizationId: string): Promise<void> =>
+  db.transaction((tx) => passOn(tx, { now: new Date(), organizationId }));

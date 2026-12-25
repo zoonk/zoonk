@@ -136,28 +136,3 @@ export async function anonymizeLearnerRecords({
       }),
     );
 }
-
-/**
- * Whoever works at a company stays on its list until somebody takes them out, with no account behind the name and
- * owning nothing. The free course and practice they used stay used. Last in a deletion, once each company of theirs
- * was left in order: it holds their row, which somebody changing the company may be waiting for.
- */
-export async function forgetCompanyPeople(
-  transaction: TransactionClient,
-  userIds: readonly string[],
-): Promise<void> {
-  const users = sql`${sql.param([...userIds])}::uuid[]`;
-
-  await transaction.execute(sql`
-    UPDATE teams_people
-    SET user_id = NULL, role = CASE WHEN role = 'owns' THEN 'learns' ELSE role END
-    WHERE user_id = ANY(${users})`);
-
-  await transaction.execute(sql`
-    UPDATE teams_companies SET free_course_by_id = gen_random_uuid()
-    WHERE free_course_by_id = ANY(${users})`);
-
-  await transaction.execute(sql`
-    UPDATE teams_companies SET free_practice_by_id = gen_random_uuid()
-    WHERE free_practice_by_id = ANY(${users})`);
-}

@@ -1,16 +1,19 @@
-import { db, foundRow, tables } from "@zoonk/db";
-import { forgetCompanyPeople } from "@zoonk/db/anonymous-records";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
+import { holdLock } from "../../_test-utils/learner-lock";
 import { reconcileCompanyBill } from "../../brands/billing/handle-company-event";
 import { listBilledCompanies } from "../../brands/billing/list-billed-companies";
 import { readContracts } from "../../contracts/read-contracts";
-import { actWhileHeld } from "../_test-utils/act-while";
+import { actWhileDeciding } from "../_test-utils/act-while";
+import { deleteAccount } from "../_test-utils/delete-account";
 import { makeCompany } from "../_test-utils/teams-world";
 import { everyCompanyDb } from "../access/system-db";
 import { giveRole } from "./_utils/give-role";
-import { leaveCompanies } from "./leave-with-account";
+import { lockCompany } from "./_utils/lock-company";
+import { keepOwned } from "./keep-owned";
+import { leaveTeams } from "./leave-with-account";
 
 type Person = {
   fromDay: string;
@@ -71,16 +74,10 @@ async function makeTeam(people: readonly Person[]) {
     };
   };
 
-  const leave = (name: string) =>
-    db.transaction((tx) => leaveCompanies(tx, accounts.get(name) ?? ""));
+  const getAccount = (name: string) => accounts.get(name) ?? "";
+  const leave = (name: string) => deleteAccount(getAccount(name));
 
-  /** The second one starts once the first left and before that's saved. */
-  const leaveAtOnce = (first: string, second: string) =>
-    actWhileHeld(() => leave(second), {
-      lock: (tx) => leaveCompanies(tx, accounts.get(first) ?? ""),
-    });
-
-  return { accounts, client, leave, leaveAtOnce, organizationId, read };
+  return { client, getAccount, leave, organizationId, read };
 }
 
 const ADA = { fromDay: "2026-01-01", name: "Ada", role: "owns" } as const;
@@ -137,19 +134,118 @@ describe("a company whose owner deletes their account", () => {
     await expect(read()).resolves.toMatchObject({ isClosed: false, owners: ["Kai"], said: [] });
   });
 
+  it("keeps whoever left on its list, with no account behind the name", async () => {
+    const { client, getAccount, leave, organizationId } = await makeTeam([
+      ADA,
+      { fromDay: "2026-01-02", name: "Mo", role: "learns" },
+    ]);
+
+    const userId = getAccount("Mo");
+    await client.update(tables.teamsCompanies).set({ freeCourseById: userId });
+
+    await db
+      .insert(tables.practiceRuns)
+      .values({ channel: "chat", organizationId, page: {}, userId });
+
+    await leave("Mo");
+
+    const [people, { freeCourseById }, runs] = await Promise.all([
+      client.query.teamsPeople.findMany({
+        columns: { name: true, userId: true },
+        orderBy: { name: "asc" },
+      }),
+      client.query.teamsCompanies.findFirst().then(foundRow),
+      db.$count(tables.practiceRuns, eq(tables.practiceRuns.organizationId, organizationId)),
+    ]);
+
+    expect(people).toStrictEqual([
+      { name: "Ada", userId: getAccount("Ada") },
+      { name: "Mo", userId: null },
+    ]);
+
+    // Its one free course stays used, by nobody anybody can name.
+    expect(freeCourseById).not.toBeNull();
+    expect(freeCourseById).not.toBe(userId);
+    expect(runs).toBe(0);
+  });
+
   it("closes when who'd get it deletes their account at that moment", async () => {
-    const { leaveAtOnce, read } = await makeTeam([
+    const { leave, read } = await makeTeam([
       ADA,
       { fromDay: "2026-02-01", name: "Kai", role: "runs" },
     ]);
 
-    await leaveAtOnce("Ada", "Kai");
+    await Promise.all([leave("Ada"), leave("Kai")]);
 
-    await expect(read()).resolves.toMatchObject({
-      isClosed: true,
-      owners: [],
-      said: ["handOver", "closeOwnerless"],
+    await expect(read()).resolves.toMatchObject({ isClosed: true, owners: [] });
+  });
+
+  it("isn't handed to somebody who's losing the role at that moment", async () => {
+    const { getAccount, organizationId, read } = await makeTeam([
+      ADA,
+      { fromDay: "2026-02-01", name: "Kai", role: "runs" },
+    ]);
+
+    await deleteAccount(getAccount("Ada"), "loses what comes after it");
+
+    await actWhileDeciding({
+      act: () => keepOwned(organizationId),
+      decide: ({ db: client }) =>
+        client
+          .update(tables.teamsPeople)
+          .set({ role: "learns" })
+          .where(eq(tables.teamsPeople.name, "Kai")),
+      organizationId,
     });
+
+    await expect(read()).resolves.toMatchObject({ isClosed: true, said: ["closeOwnerless"] });
+  });
+
+  it("never holds up the deletion, whoever is changing the company", async () => {
+    const { getAccount, organizationId } = await makeTeam([ADA]);
+    const holding = holdLock({ lock: (tx) => lockCompany(tx, organizationId) });
+    await holding.pid;
+
+    await expect(
+      db.transaction((tx) => leaveTeams(tx, getAccount("Ada"))),
+    ).resolves.toBeUndefined();
+
+    holding.release();
+    await holding.done;
+  });
+
+  it("changes nothing when the account stays after all", async () => {
+    const { getAccount, read } = await makeTeam([
+      ADA,
+      { fromDay: "2026-02-01", name: "Kai", role: "runs" },
+    ]);
+
+    await deleteAccount(getAccount("Ada"), "fails");
+
+    await expect(read()).resolves.toMatchObject({ isClosed: false, owners: ["Ada"], said: [] });
+  });
+
+  it("stays with an owner who's banned until a day, and not with one banned for good", async () => {
+    const { getAccount, organizationId, read } = await makeTeam([
+      ADA,
+      { fromDay: "2026-02-01", name: "Kai", role: "runs" },
+    ]);
+
+    const ban = (banExpires: Date | null) =>
+      db
+        .update(tables.users)
+        .set({ banExpires, banned: true })
+        .where(eq(tables.users.id, getAccount("Ada")));
+
+    await ban(new Date("2999-01-01"));
+    await reconcileCompanyBill(organizationId);
+
+    await expect(read()).resolves.toMatchObject({ owners: ["Ada"], said: [] });
+
+    await ban(null);
+    await reconcileCompanyBill(organizationId);
+
+    await expect(read()).resolves.toMatchObject({ owners: ["Ada", "Kai"], said: ["handOver"] });
   });
 
   it("is mended by our hourly job, whatever left it without one, also with no plan", async () => {
@@ -166,15 +262,17 @@ describe("a company whose owner deletes their account", () => {
     await expect(listBilledCompanies()).resolves.not.toContain(organizationId);
   });
 
-  it("closes within the hour when its only person left and nothing could be handed over", async () => {
-    const { accounts, organizationId, read } = await makeTeam([ADA]);
-    await db.transaction((tx) => forgetCompanyPeople(tx, [...accounts.values()]));
+  it("closes within the hour when what comes after the deletion was lost", async () => {
+    const { getAccount, organizationId, read } = await makeTeam([ADA]);
+    await deleteAccount(getAccount("Ada"), "loses what comes after it");
 
-    await expect(read()).resolves.toMatchObject({ isClosed: false, owners: [] });
+    await expect(read()).resolves.toMatchObject({ isClosed: false });
+    await expect(listBilledCompanies()).resolves.toContain(organizationId);
 
     await reconcileCompanyBill(organizationId);
 
     await expect(read()).resolves.toMatchObject({ isClosed: true, said: ["closeOwnerless"] });
+    await expect(listBilledCompanies()).resolves.not.toContain(organizationId);
   });
 
   it("passes over who was only just given the role, however long they've been there", async () => {

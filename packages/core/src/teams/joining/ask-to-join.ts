@@ -12,6 +12,7 @@ import { oweMessages } from "../messages/owe-message";
 import { openClosed } from "../money/_utils/teams-bill-settings";
 import { giveRole } from "../people/_utils/give-role";
 import { lockCompany } from "../people/_utils/lock-company";
+import { findWhoCanAct } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { type OpenedStay, openStay } from "../people/stays";
 import { countEarlier } from "../work/count-earlier";
@@ -243,14 +244,7 @@ async function isAbandoned(
   const door = systemDb(tx, organizationId);
 
   const [whoRuns, takenOut] = await Promise.all([
-    door.$count(
-      tables.teamsPeople,
-      matching.teamsPeople({
-        leftOn: { isNull: true },
-        role: { in: ["runs", "owns"] },
-        userId: { isNotNull: true },
-      }),
-    ),
+    findWhoCanAct(tx, { organizationIds: [organizationId], roles: ["owns", "runs"] }),
     door.$count(
       tables.teamsPeople,
       matching.teamsPeople({
@@ -260,7 +254,7 @@ async function isAbandoned(
     ),
   ]);
 
-  return whoRuns === 0 && takenOut === 0;
+  return whoRuns.length === 0 && takenOut === 0;
 }
 
 /**

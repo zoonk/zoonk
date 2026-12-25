@@ -19,7 +19,7 @@ export const changeLastDay = defineTeamsChange({
   needs: "runs",
   output: z.object({ personId: uuidSchema() }),
   reach: "people",
-  run: async ({ actor, db, now }, { day, personId }) => {
+  run: async ({ actor, db, now, tx }, { day, personId }) => {
     const person = await findToChange(db, { actor, personId });
 
     const { today } = await readToday(db, now);
@@ -29,7 +29,11 @@ export const changeLastDay = defineTeamsChange({
       return refuse("passed");
     }
 
-    if (leavesOn && person.role === "owns" && !(await hasOtherOwner(db, [personId]))) {
+    if (
+      leavesOn &&
+      person.role === "owns" &&
+      !(await hasOtherOwner(tx, { organizationId: actor.organizationId, personIds: [personId] }))
+    ) {
       return refuse("lastOwner");
     }
 

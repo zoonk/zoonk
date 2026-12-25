@@ -1,10 +1,14 @@
 const ACTS = [
   "deletes",
+  "is banned for good",
   "is taken out",
   "leaves tomorrow",
   "makes Mo an owner",
   "steps down",
 ] as const;
+
+/** What comes of a deletion. When it fails the account stays, and what waited for the response still runs. */
+const DELETIONS = ["works", "loses what comes after it", "fails"] as const;
 
 const TEAMS = {
   "one owner": ["Ada"],
@@ -19,13 +23,12 @@ export type Name = "Ada" | "Bo" | "Jo" | "Kai" | "Mo";
 export type Act = { what: (typeof ACTS)[number]; who: Name };
 
 export type OwnerCase = {
+  deletion: (typeof DELETIONS)[number];
   first: Act;
   job: "late" | "on time";
   second: Act;
   team: keyof typeof TEAMS;
   when: "after" | "at once";
-  /** What a deletion does about companies is undone, and only the account goes. */
-  write: "fails half way" | "works";
 };
 
 export const listTeam = (team: OwnerCase["team"]): readonly Name[] => TEAMS[team];
@@ -57,16 +60,15 @@ export function listOwnerCases(): OwnerCase[] {
           const hasDeletion = first.what === "deletes" || second.what === "deletes";
 
           return (["after", "at once"] as const).flatMap((when) =>
-            (hasDeletion ? (["works", "fails half way"] as const) : (["works"] as const)).flatMap(
-              (write) =>
-                (["on time", "late"] as const).map((job): OwnerCase => ({
-                  first,
-                  job,
-                  second,
-                  team,
-                  when,
-                  write,
-                })),
+            (hasDeletion ? DELETIONS : ([DELETIONS[0]] as const)).flatMap((deletion) =>
+              (["on time", "late"] as const).map((job): OwnerCase => ({
+                deletion,
+                first,
+                job,
+                second,
+                team,
+                when,
+              })),
             ),
           );
         }),
@@ -76,5 +78,5 @@ export function listOwnerCases(): OwnerCase[] {
 
 const nameAct = ({ what, who }: Act) => `${who} ${what}`;
 
-export const nameOwnerCase = ({ first, job, second, team, when, write }: OwnerCase) =>
-  `${team}: ${nameAct(first)}, ${when} ${nameAct(second)}, the write ${write}, job ${job}`;
+export const nameOwnerCase = ({ deletion, first, job, second, team, when }: OwnerCase) =>
+  `${team}: ${nameAct(first)}, ${when} ${nameAct(second)}, a deletion ${deletion}, job ${job}`;

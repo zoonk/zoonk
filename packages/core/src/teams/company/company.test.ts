@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { deleteAccount } from "../_test-utils/delete-account";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { askTeams, changeTeams } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { joinByDomain } from "../joining/ask-to-join";
-import { leaveCompanies } from "../people/leave-with-account";
 import { changeCompanySettings, readCompanySettings } from "./change-company";
 import { getCompanyStart } from "./company-start";
 import { seeDayOne } from "./day-one";
@@ -153,12 +153,15 @@ describe("opening a company", () => {
       signedInAs(userId, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));
 
     // An account stopped for a while is still its owner's.
-    await db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, owner.id));
+    await db
+      .update(tables.users)
+      .set({ banExpires: new Date("2999-01-01"), banned: true })
+      .where(eq(tables.users.id, owner.id));
 
     await expect(ask(colleague.id)).resolves.toStrictEqual({ status: "waits" });
 
     // Closed, since nobody else ran it.
-    await db.transaction((tx) => leaveCompanies(tx, owner.id));
+    await deleteAccount(owner.id);
 
     await expect(ask(former.id)).resolves.toStrictEqual({ status: "ended" });
     await expect(startAs(colleague.id)).resolves.toMatchObject({ opened: [{ address }] });

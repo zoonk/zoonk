@@ -40,7 +40,7 @@ export const undoPeopleList = defineTeamsChange({
         tables.teamsPeople,
         matching.teamsPeople({ id: { in: [...touched] }, leftOn: { isNull: true }, role: "owns" }),
       ),
-      hasOtherOwner(db, touched),
+      hasOtherOwner(tx, { organizationId: actor.organizationId, personIds: touched }),
     ]);
 
     if (owners > 0 && actor.role !== "owns") {

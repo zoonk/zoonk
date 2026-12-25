@@ -19,14 +19,18 @@ export const changeRole = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema(), role: roleSchema }),
   reach: "people",
-  run: async ({ actor, db, now }, { personId, role }) => {
+  run: async ({ actor, db, now, tx }, { personId, role }) => {
     const person = await findToChange(db, { actor, personId });
 
     if (role === "owns" && actor.role !== "owns") {
       return refuse("ownersOnly");
     }
 
-    if (person.role === "owns" && role !== "owns" && !(await hasOtherOwner(db, [personId]))) {
+    if (
+      person.role === "owns" &&
+      role !== "owns" &&
+      !(await hasOtherOwner(tx, { organizationId: actor.organizationId, personIds: [personId] }))
+    ) {
       return refuse("lastOwner");
     }
 
