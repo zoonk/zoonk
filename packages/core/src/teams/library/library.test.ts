@@ -60,6 +60,11 @@ describe("zoonk's courses, for a company", () => {
       { chapter: `${subject} basics`, chapters: 2, id: ours.courseId, lessons: 3 },
     ]);
 
+    const search = (words: string) => get(world, { capability: searchLibrary, sent: { words } });
+
+    await expect(search(`the malt in ${subject}`)).resolves.toMatchObject([{ id: ours.courseId }]);
+    await expect(search(`${subject} for everyday spreadsheets`)).resolves.toStrictEqual([]);
+
     const see = (chapterId?: string) =>
       ask(world, { capability: seeLibraryCourse, sent: { chapterId } });
 

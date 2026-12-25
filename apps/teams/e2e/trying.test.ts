@@ -280,3 +280,27 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
 
   await expect(writer.getByRole("button", { name: "Give it" })).toBeHidden();
 });
+
+test("a subject on our shelf opens as if they had typed it, and one we don't have says so", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const email = await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
+  const { address } = await openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
+
+  await page.goto(`/c/${address}/courses`);
+  await page.getByRole("link", { name: "Excel for everyday work" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "New course" })).toBeVisible();
+
+  await expect(page.getByRole("textbox", { name: "Our team needs" })).toHaveValue(
+    "Excel for everyday work",
+  );
+
+  await page.goto(`/c/${address}/courses/library`);
+  await page.getByRole("searchbox").fill("everyday zymurgy at work");
+
+  await expect(page.getByRole("link", { name: "Write a course of your own" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /chapter/u })).toHaveCount(0);
+});

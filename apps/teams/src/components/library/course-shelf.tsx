@@ -1,11 +1,11 @@
-import { CourseArt, useFirstShelf } from "@/components/shelves";
+import { useFirstShelf } from "@/components/shelves";
 import { getCompanyPath } from "@/lib/company-paths";
-import { LIBRARY_PATH, getShelfCoursePath } from "@/lib/library-paths";
+import { LIBRARY_PATH } from "@/lib/library-paths";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PageSectionLink } from "@zoonk/learn/_components/page-section-link";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { useExtracted } from "next-intl";
-import { SHELF_GRID_CLASS, SHELF_NAME_CLASS, SHELF_TILE_CLASS } from "./shelf-tile";
+import { ShelfLink } from "./shelf-link";
+import { SHELF_GRID_CLASS } from "./shelf-tile";
 
 export function CourseShelf({ company }: { company: string }) {
   const t = useExtracted();
@@ -28,15 +28,8 @@ export function CourseShelf({ company }: { company: string }) {
         </PageSectionLink>
       </PageSectionHeader>
       <div className={SHELF_GRID_CLASS}>
-        {courses.map(({ art, name }) => (
-          <LearnLink
-            className={SHELF_TILE_CLASS}
-            href={getShelfCoursePath({ company, name })}
-            key={name}
-          >
-            <span className={SHELF_NAME_CLASS}>{name}</span>
-            <CourseArt art={art} />
-          </LearnLink>
+        {courses.map((course) => (
+          <ShelfLink company={company} course={course} key={course.name} />
         ))}
       </div>
     </PageSection>

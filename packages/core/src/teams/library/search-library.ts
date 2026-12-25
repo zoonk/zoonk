@@ -6,7 +6,7 @@ import { searchCatalog } from "../../catalog/search-catalog";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import {
   type LibraryChapter,
-  findLibraryChapters,
+  findChaptersAbout,
   loadLibraryChapters,
   measureLibraryCourses,
 } from "../trainings/find-library-chapters";
@@ -34,8 +34,7 @@ function onePerCourse(chapters: readonly LibraryChapter[]): LibraryChapter[] {
 }
 
 /**
- * First what zoonk.com's own search finds, then the courses with the chapters that share the most words with
- * what was typed.
+ * First what zoonk.com's own search finds, then the courses with a chapter that has every word typed.
  * Nothing is written or paid for by looking.
  */
 export const searchLibrary = defineTeamsRead({
@@ -66,7 +65,7 @@ export const searchLibrary = defineTeamsRead({
 
         return { inside, named };
       }),
-      findLibraryChapters({ language, words }),
+      findChaptersAbout({ language, words }),
     ]);
 
     const named = new Set(listed.named.map(({ course }) => course.id));
