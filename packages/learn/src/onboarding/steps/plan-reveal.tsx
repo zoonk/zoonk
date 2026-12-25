@@ -177,9 +177,7 @@ export function PlanReveal({
       goalKind={goal.kind}
       guide={guide}
       lessonHref={lessonHref}
-      notice={
-        plan && { document: plan.examDocument, lastNotice: plan.examDate?.earlierNotice ?? false }
-      }
+      notice={plan && { lastNotice: plan.examDate?.earlierNotice ?? false }}
       onSeePlan={async () => {
         // See plan is the press that counts "See your plan": its mission plays before the plan.
         const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goal.id));

@@ -367,16 +367,16 @@ export function goBack(state: FlowState): FlowState {
   };
 }
 
-const STEP_SCREENS = new Set<string>([
+export const QUESTION_STEPS = [
   "contentCountry",
   "reason",
   "target",
   "targetDate",
   "examChoice",
   "level",
-  "buddy",
-  "placement",
-]);
+] as const;
+
+const STEP_SCREENS = new Set<string>([...QUESTION_STEPS, "buddy", "placement"]);
 
 function isStepScreen(step: unknown): step is PathOnboardingStep {
   return typeof step === "string" && STEP_SCREENS.has(step);

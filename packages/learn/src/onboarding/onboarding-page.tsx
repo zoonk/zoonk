@@ -8,7 +8,6 @@ import { PageWithAside } from "../shell/learn-shell";
 import { OnboardingBarRow, OnboardingPageBar } from "./onboarding-bar";
 import { useOnboardingScreen } from "./onboarding-host";
 
-/** From 72rem, beside the column. */
 const RAIL_CLASS = "hidden min-[72rem]:flex";
 
 /** A screen inside another page, such as Today: that page's header over the screen, its rail beside. */
