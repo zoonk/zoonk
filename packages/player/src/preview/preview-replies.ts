@@ -97,12 +97,7 @@ export function replyTurn({
 
   const [exercise] = serializeExerciseSteps({
     languages,
-    resources: {
-      distractorWords: [],
-      lessonSentences: [sentence],
-      lessonWords: [],
-      sentenceWords: words,
-    },
+    resources: { distractorWords: [], lessonSentences: [sentence], lessonWords: words },
     steps: [
       {
         content: {
