@@ -1,5 +1,5 @@
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -89,10 +89,10 @@ describe(updateMemorySettings, () => {
 
     const writer = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.userLearningProfile.update({
-          data: { soundsEnabled: false },
-          where: { userId: user.id },
-        }),
+        tx
+          .update(tables.userLearningProfiles)
+          .set({ soundsEnabled: false })
+          .where(eq(tables.userLearningProfiles.userId, user.id)),
       userId: user.id,
     });
 
@@ -109,7 +109,7 @@ describe(updateMemorySettings, () => {
     await expect(memory).resolves.toStrictEqual({ enabled: false, status: "updated" });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ memoryEnabled: false, soundsEnabled: false });
   });
 
@@ -147,7 +147,10 @@ describe(updateMemoryFact, () => {
 
     const writer = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.memoryFact.update({ data: { status: "deleted" }, where: { id: fact.id } }),
+        tx
+          .update(tables.memoryFacts)
+          .set({ status: "deleted" })
+          .where(eq(tables.memoryFacts.id, fact.id)),
       userId: user.id,
     });
 
@@ -164,7 +167,7 @@ describe(updateMemoryFact, () => {
     await expect(memory).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
     ).resolves.toMatchObject({ statement: "Original", status: "deleted" });
 
     expect(revalidateTag).not.toHaveBeenCalled();
@@ -198,7 +201,9 @@ describe(updateMemoryFact, () => {
       status: "updated",
     });
 
-    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.memoryFacts, eq(tables.memoryFacts.userId, user.id)),
+    ).resolves.toBe(1);
 
     await updateMemoryFact({ factId: fact.id, input: { category: "preferences" } });
 
@@ -238,7 +243,7 @@ describe(updateMemoryFact, () => {
       candidate: { category: "background", evidence: "Has diabetes", statement: "Has diabetes" },
     });
 
-    const flagged = await prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } });
+    const flagged = foundRow(await db.query.memoryFacts.findFirst({ where: { id: fact.id } }));
 
     expect(flagged).toMatchObject({ sensitive: true, statement: "Has diabetes" });
   });
@@ -255,7 +260,7 @@ describe(updateMemoryFact, () => {
       updateMemoryFact({ factId: "not-a-uuid", input: { statement: "Changed" } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    const unchanged = await prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } });
+    const unchanged = foundRow(await db.query.memoryFacts.findFirst({ where: { id: fact.id } }));
 
     expect(unchanged.statement).toBe("Owner's fact");
   });
@@ -324,15 +329,17 @@ describe("memory and answer transaction lock order", () => {
       }
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
+        db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
       ).resolves.toMatchObject({ inputVersion: 20 });
 
-      await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(20);
+      await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(
+        20,
+      );
 
       await expect(
-        prisma.learnerSkill.findUniqueOrThrow({
-          where: { userSkill: { skillId: skill.id, userId: user.id } },
-        }),
+        db.query.learnerSkills
+          .findFirst({ where: { skillId: skill.id, userId: user.id } })
+          .then(foundRow),
       ).resolves.toMatchObject({ reps: 21 });
     },
   );
@@ -357,7 +364,7 @@ describe(deleteMemoryFact, () => {
       status: "deleted",
     });
 
-    const deleted = await prisma.memoryFact.findMany({
+    const deleted = await db.query.memoryFacts.findMany({
       orderBy: { statement: "asc" },
       where: { id: { in: [current.id, replaced.id] } },
     });
@@ -373,7 +380,7 @@ describe(deleteMemoryFact, () => {
       status: "undone",
     });
 
-    const restored = await prisma.memoryFact.findMany({
+    const restored = await db.query.memoryFacts.findMany({
       orderBy: { statement: "asc" },
       where: { id: { in: [current.id, replaced.id] } },
     });
@@ -409,13 +416,13 @@ describe(deleteMemoryFact, () => {
     await deleteMemoryFact(current.id);
 
     await expect(
-      prisma.$transaction((transaction) =>
+      db.transaction((transaction) =>
         restoreRemovedMemoryFact({ factId: history.id, transaction, userId: user.id }),
       ),
     ).resolves.toBeNull();
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: history.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: history.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "deleted", supersededById: current.id });
   });
 });
@@ -430,10 +437,10 @@ describe(undoMemoryChanges, () => {
       memoryFactFixture({ category: "preferences", statement: "Likes football", userId: user.id }),
     ]);
 
-    await prisma.memoryFact.update({
-      data: { status: "superseded", supersededById: replacement.id },
-      where: { id: previous.id },
-    });
+    await db
+      .update(tables.memoryFacts)
+      .set({ status: "superseded", supersededById: replacement.id })
+      .where(eq(tables.memoryFacts.id, previous.id));
 
     const result = await undoMemoryChanges({
       changes: [
@@ -470,7 +477,7 @@ describe(undoMemoryChanges, () => {
       }),
     ).resolves.toStrictEqual({ status: "conflict" });
 
-    const untouched = await prisma.memoryFact.findUniqueOrThrow({ where: { id: added.id } });
+    const untouched = foundRow(await db.query.memoryFacts.findFirst({ where: { id: added.id } }));
 
     expect(untouched.status).toBe("active");
     expect(revalidateTag).not.toHaveBeenCalled();
@@ -484,7 +491,7 @@ describe(undoMemoryChanges, () => {
       undoMemoryChanges({ changes: [{ factId: theirs.id, previousFactId: null }] }),
     ).resolves.toStrictEqual({ status: "conflict" });
 
-    const untouched = await prisma.memoryFact.findUniqueOrThrow({ where: { id: theirs.id } });
+    const untouched = foundRow(await db.query.memoryFacts.findFirst({ where: { id: theirs.id } }));
 
     expect(untouched.status).toBe("active");
     expect(revalidateTag).not.toHaveBeenCalled();

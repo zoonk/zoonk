@@ -1,4 +1,4 @@
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, db, jsonAt, matching, tables } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type UsageDecision } from "../entitlements/contract";
@@ -131,14 +131,15 @@ async function readRun({
   run: LearningEvent;
 }): Promise<LibraryLessonRun | null> {
   const { organizationId, userId } = learner;
-  const goalIds = await findCountedGoals(prisma, learner);
+  const goalIds = await findCountedGoals(db, learner);
 
   const [progress, replay, saved] = await Promise.all([
     loadRunProgress({ learner, lessonId, run }),
-    hasFinishedLessonBefore(prisma, { lessonId, organizationId, runId: run.id, userId }),
-    prisma.savedLesson.count({
-      where: { lessonId, userId, ...(goalIds && { goalId: { in: goalIds } }) },
-    }),
+    hasFinishedLessonBefore(db, { lessonId, organizationId, runId: run.id, userId }),
+    db.$count(
+      tables.savedLessons,
+      matching.savedLessons({ lessonId, userId, ...(goalIds && { goalId: { in: [...goalIds] } }) }),
+    ),
   ]);
 
   return progress
@@ -172,20 +173,20 @@ async function findStartGoal({
   userId: string;
 }) {
   const siteGoalId = organizationId
-    ? await findActiveGoalId(userId, undefined, prisma, organizationId)
+    ? await findActiveGoalId(userId, undefined, db, organizationId)
     : null;
 
   if (
     organizationId &&
     (!siteGoalId ||
       (input.goalId &&
-        !(await prisma.goal.findFirst({
-          select: { id: true },
+        !(await db.query.goals.findFirst({
+          columns: { id: true },
           where: { id: input.goalId, organizationId, userId },
         }))) ||
       (input.studySessionId &&
-        !(await prisma.studySession.findFirst({
-          select: { id: true },
+        !(await db.query.studySessions.findFirst({
+          columns: { id: true },
           where: { goal: { organizationId }, id: input.studySessionId, userId },
         }))))
   ) {
@@ -258,13 +259,13 @@ export async function startLibraryLesson({
 
   const askedRedo =
     studySessionId &&
-    (await prisma.studySessionBlock.findFirst({
+    (await db.query.studySessionBlocks.findFirst({
+      columns: { id: true },
       orderBy: { startedAt: "desc" },
-      select: { id: true },
       where: {
+        RAW: (row) => jsonAt(row.payload, ["returning"]).eq("asked"),
         kind: "learn",
         lessonId,
-        payload: { equals: "asked", path: ["returning"] },
         session: { id: studySessionId, userId },
         status: "active",
       },
@@ -291,7 +292,7 @@ export async function startLibraryLesson({
       isGuest: session.user.isAnonymous === true,
       lessonId: lesson.id,
       run,
-      stepCount: lesson._count.steps,
+      stepCount: lesson.steps.length,
     });
   }
 

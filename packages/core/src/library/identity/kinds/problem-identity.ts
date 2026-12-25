@@ -1,6 +1,6 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { LISTED_COURSE } from "../../../brands/academy/listed-course";
 import { type IdentityKindSearch, type ProblemIdentityRequest } from "../_utils/identity-requests";
@@ -30,15 +30,9 @@ async function findExactProblem({
   organizationId,
   title,
 }: ProblemIdentityRequest): Promise<string | null> {
-  const problem = await prisma.brandProblem.findUnique({
-    select: { id: true },
-    where: {
-      organizationLanguageIdentity: {
-        identityKey: getProblemIdentityKey(title),
-        language,
-        organizationId,
-      },
-    },
+  const problem = await db.query.brandProblems.findFirst({
+    columns: { id: true },
+    where: { identityKey: getProblemIdentityKey(title), language, organizationId },
   });
 
   return problem?.id ?? null;
@@ -52,8 +46,8 @@ async function findCourseIds({
   request: ProblemIdentityRequest;
   search: TextSearch;
 }): Promise<string[]> {
-  const listed = await prisma.academyCourse.findMany({
-    select: { courseId: true },
+  const listed = await db.query.academyCourses.findMany({
+    columns: { courseId: true },
     where: { AND: [LISTED_COURSE, { course: { organizationId }, language }] },
   });
 
@@ -61,7 +55,7 @@ async function findCourseIds({
     ? []
     : findRankedIds({
         document: COURSE_DOCUMENT,
-        filters: sql`c.id = ANY(${listed.map(({ courseId }) => courseId)}::uuid[])`,
+        filters: sql`c.id = ANY(${sql.param(listed.map(({ courseId }) => courseId))}::uuid[])`,
         search,
       });
 }
@@ -85,13 +79,14 @@ export async function loadProblemCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
   const [problems, courses] = await Promise.all([
-    prisma.brandProblem.findMany({
-      select: { id: true, summary: true, title: true },
+    db.query.brandProblems.findMany({
+      columns: { id: true, summary: true, title: true },
       where: { id: { in: [...ids] } },
     }),
-    prisma.course.findMany({
-      select: { academyCourse: { select: { line: true } }, id: true, title: true },
-      where: { academyCourse: { isNot: null }, id: { in: [...ids] } },
+    db.query.courses.findMany({
+      columns: { id: true, title: true },
+      where: { academyCourse: true, id: { in: [...ids] } },
+      with: { academyCourse: { columns: { line: true } } },
     }),
   ]);
 

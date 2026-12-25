@@ -1,4 +1,4 @@
-import { type ExamBlueprint, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type ExamBlueprint, type TransactionClient, db, sql } from "@zoonk/db";
 import "server-only";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../library/exams/blueprint-contract";
@@ -86,9 +86,10 @@ async function readLegacySkills(planIds: string[], tx: TransactionClient) {
     return new Map<string, Set<string>>();
   }
 
-  const plans = await tx.plan.findMany({
-    select: { goal: { select: { examBlueprint: true, language: true } }, graph: true, id: true },
-    where: { id: { in: planIds } },
+  const plans = await tx.query.plans.findMany({
+    columns: { graph: true, id: true },
+    where: { id: { in: [...planIds] } },
+    with: { goal: { columns: { language: true }, with: { examBlueprint: true } } },
   });
 
   const entries = await Promise.all(
@@ -124,8 +125,8 @@ async function resolveWritingSkills(facts: WritingFact[], tx: TransactionClient)
   return new Set([...ids, ...[...ids].map((id) => survivorOf(id))]);
 }
 
-export async function loadGoalWritingFact(goalId: string, tx: TransactionClient = prisma) {
-  const rows = await tx.$queryRaw<WritingFact[]>(sql`
+export async function loadGoalWritingFact(goalId: string, tx: TransactionClient = db) {
+  const { rows } = await tx.execute<WritingFact>(sql`
     SELECT g.exam_blueprint_id AS "examBlueprintId", p.id AS "planId",
            p.settings -> 'writtenSkillIds' AS "skillIds"
     FROM goals g
@@ -139,7 +140,7 @@ export async function loadGoalWritingFact(goalId: string, tx: TransactionClient 
   };
 }
 
-export async function loadWritingSkillIds(goalId: string, tx: TransactionClient = prisma) {
+export async function loadWritingSkillIds(goalId: string, tx: TransactionClient = db) {
   const fact = await loadGoalWritingFact(goalId, tx);
   return fact.skillIds;
 }
@@ -157,7 +158,7 @@ export async function loadExamWritingSkillIdsForLearner({
     return new Set();
   }
 
-  const rows = await tx.$queryRaw<WritingFact[]>(sql`
+  const { rows } = await tx.execute<WritingFact>(sql`
     SELECT g.exam_blueprint_id AS "examBlueprintId", p.id AS "planId",
            p.settings -> 'writtenSkillIds' AS "skillIds"
     FROM goals g
@@ -178,9 +179,10 @@ export async function refreshBlueprintWritingSkills({
   blueprint: ExamBlueprint;
   tx: TransactionClient;
 }) {
-  const plans = await tx.plan.findMany({
-    select: { goal: { select: { language: true } }, graph: true, id: true, settings: true },
+  const plans = await tx.query.plans.findMany({
+    columns: { graph: true, id: true, settings: true },
     where: { goal: { examBlueprintId: blueprint.id, kind: "exam" } },
+    with: { goal: { columns: { language: true } } },
   });
 
   const languages = [...new Set(plans.map(({ goal }) => goal.language))];
@@ -210,11 +212,11 @@ export async function refreshBlueprintWritingSkills({
   });
 
   if (changed.length > 0) {
-    await tx.$executeRaw`
+    await tx.execute(sql`
       UPDATE plans p
       SET settings = jsonb_set(p.settings, '{writtenSkillIds}', next.skill_ids)
       FROM jsonb_to_recordset(${JSON.stringify(changed)}::jsonb) AS next(id uuid, skill_ids jsonb)
       WHERE p.id = next.id
-    `;
+    `);
   }
 }

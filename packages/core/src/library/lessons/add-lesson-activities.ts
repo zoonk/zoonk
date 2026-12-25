@@ -4,7 +4,7 @@ import {
   type planLessonActivities,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { type ScreenList } from "../../content-fixes/handlers/lesson-screens/schema";
 import {
   type LanguageDraftState,
@@ -107,7 +107,7 @@ export type LessonActivitiesDraftState = { costUsd: number } & (
 
 export type FinishedLessonActivitiesDraft = Extract<LessonActivitiesDraftState, { stage: "done" }>;
 
-async function findSkipReason(lessonId: string, lesson: StoredLesson | null) {
+async function findSkipReason(lessonId: string, lesson: StoredLesson | undefined) {
   if (!lesson || lesson.ownerId || lesson.visibility === "private") {
     return "Not a Library lesson.";
   }
@@ -183,12 +183,12 @@ export async function readLessonActivitiesSource(
     return readLessonActivitiesKey(lessonId, kind);
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      steps: { select: { version: true }, take: 1, where: CURRENT_STEPS },
-      targetLanguage: true,
-    },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { targetLanguage: true },
     where: { id: lessonId },
+    with: {
+      steps: { columns: { version: true }, limit: 1, orderBy: { id: "asc" }, where: CURRENT_STEPS },
+    },
   });
 
   const base = lesson
@@ -216,9 +216,9 @@ async function start(
     return done({ costUsd: 0, key: null, lessonId, outcome: skipped(lessonId, path.skip) });
   }
 
-  const saved = await prisma.lessonActivityDraft.findUnique({
-    select: { draft: true },
-    where: { source: { base: path.key, lessonId } },
+  const saved = await db.query.lessonActivityDrafts.findFirst({
+    columns: { draft: true },
+    where: { base: path.key, lessonId },
   });
 
   const draft = saved?.draft;
@@ -301,11 +301,13 @@ export async function saveLessonActivitiesDraft(
     return skipped(lessonId, "It changed while it was drafted. Draft it again.");
   }
 
-  await prisma.lessonActivityDraft.upsert({
-    create: { base: key, draft: outcome, lessonId },
-    update: { draft: outcome },
-    where: { source: { base: key, lessonId } },
-  });
+  await db
+    .insert(tables.lessonActivityDrafts)
+    .values({ base: key, draft: outcome, lessonId })
+    .onConflictDoUpdate({
+      set: { draft: outcome },
+      target: [tables.lessonActivityDrafts.lessonId, tables.lessonActivityDrafts.base],
+    });
 
   return outcome;
 }

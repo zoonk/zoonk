@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { toDocumentParts } from "@zoonk/ai/tasks/research/research-documents";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
@@ -139,10 +139,10 @@ describe("public PDF readings", () => {
     const source = await storeWebSource(input);
     const contentHash = createHash("sha256").update("Biology notes\f\fCell division").digest("hex");
 
-    await prisma.source.update({
-      data: { contentHash, readVersion: 2, structure: { images: 0, pages: 3, topic: input.topic } },
-      where: { id: source.id },
-    });
+    await db
+      .update(tables.sources)
+      .set({ contentHash, readVersion: 2, structure: { images: 0, pages: 3, topic: input.topic } })
+      .where(eq(tables.sources.id, source.id));
 
     const upgraded = await storeWebSource(input);
 
@@ -222,7 +222,9 @@ describe("public PDF readings", () => {
 
     expect(documents[0]?.file?.data).toStrictEqual(new Uint8Array(bytes));
 
-    const { edition } = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } });
+    const { edition } = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: exam.id } }),
+    );
 
     expect(documents[0]?.contentHash).not.toBe(contentHash);
 
@@ -252,7 +254,7 @@ describe("public PDF readings", () => {
 
     expect(readScan).not.toHaveBeenCalled();
 
-    const kept = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+    const kept = foundRow(await db.query.sources.findFirst({ where: { id: source.id } }));
 
     expect(kept).toMatchObject({ extractedText, readVersion: 2 });
   });
@@ -299,9 +301,9 @@ describe("public PDF readings", () => {
 
     expect(linked?.bytes).toStrictEqual(new Uint8Array(bytes));
 
-    await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { input: { sourceId: result.source.id }, kind: "readUpload" },
-    ]);
+    await expect(
+      db.query.followUps.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([{ input: { sourceId: result.source.id }, kind: "readUpload" }]);
   });
 
   it("never shares a legacy upload on the strength of matching typed pages alone", async () => {

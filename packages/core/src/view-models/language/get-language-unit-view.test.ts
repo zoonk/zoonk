@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -69,11 +69,14 @@ describe("a language unit's page", () => {
 
     await Promise.all([
       chapterLessonFixture({ chapterId: renting.id, lessonId: lessons[0]?.id ?? "" }),
-      prisma.planItem.updateMany({
-        data: { completedAt: new Date(), status: "done" },
-        where: { id: { in: [items[2]?.id ?? "", items[3]?.id ?? ""] } },
-      }),
-      prisma.planItem.update({ data: { skillId: skills[2]?.id }, where: { id: items[0]?.id } }),
+      db
+        .update(tables.planItems)
+        .set({ completedAt: new Date(), status: "done" })
+        .where(matching.planItems({ id: { in: [items[2]?.id ?? "", items[3]?.id ?? ""] } })),
+      db
+        .update(tables.planItems)
+        .set({ skillId: skills[2]?.id })
+        .where(eq(tables.planItems.id, foundRow(items[0]).id)),
     ]);
 
     await expect(getLanguageUnitView({ chapterId: renting.id })).resolves.toMatchObject({
@@ -95,22 +98,22 @@ describe("a language unit's page", () => {
     const next = lessons[3];
 
     await Promise.all([
-      prisma.lesson.update({
-        data: {
+      db
+        .update(tables.lessons)
+        .set({
           contentStatus: "completed",
           estimatedMinutes: 6,
           summary: { ideas: [{ text: "Rent é o aluguel." }] },
-        },
-        where: { id: done?.id },
-      }),
-      prisma.lesson.update({
-        data: { estimatedMinutes: 4, summary: { ideas: [{ text: "Not read yet." }] } },
-        where: { id: next?.id },
-      }),
-      prisma.planItem.update({
-        data: { completedAt: new Date(), status: "done" },
-        where: { id: items[2]?.id },
-      }),
+        })
+        .where(eq(tables.lessons.id, foundRow(done).id)),
+      db
+        .update(tables.lessons)
+        .set({ estimatedMinutes: 4, summary: { ideas: [{ text: "Not read yet." }] } })
+        .where(eq(tables.lessons.id, foundRow(next).id)),
+      db
+        .update(tables.planItems)
+        .set({ completedAt: new Date(), status: "done" })
+        .where(eq(tables.planItems.id, foundRow(items[2]).id)),
     ]);
 
     const result = await getLanguageUnitView({ chapterId: renting.id });
@@ -166,11 +169,14 @@ describe("a language unit's page", () => {
     mockSession(user.id);
 
     await Promise.all([
-      prisma.goal.update({ data: { updatedAt: new Date() }, where: { id: other.goal.id } }),
-      prisma.planItem.update({
-        data: { completedAt: new Date(), status: "done" },
-        where: { id: items[2]?.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ updatedAt: new Date() })
+        .where(eq(tables.goals.id, other.goal.id)),
+      db
+        .update(tables.planItems)
+        .set({ completedAt: new Date(), status: "done" })
+        .where(eq(tables.planItems.id, foundRow(items[2]).id)),
       learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     ]);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getBaseLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
 import { getStoredScript } from "@zoonk/utils/reading-script";
@@ -59,9 +59,9 @@ async function readsScript({
     return false;
   }
 
-  const reading = await prisma.languageSkillLevel.findUnique({
-    select: { score: true },
-    where: { userLanguageSkill: { language, skill: "reading", userId } },
+  const reading = await db.query.languageSkillLevels.findFirst({
+    columns: { score: true },
+    where: { language, skill: "reading", userId },
   });
 
   return (reading?.score ?? 0) >= READS_SCRIPT_SCORE;
@@ -89,11 +89,9 @@ export async function loadAlphabetIntro({
     return null;
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { canDo: true, contentStatus: true, id: true, title: true },
-    where: {
-      languageIdentity: { identityKey: getAlphabetIdentityKey(target), language: goal.language },
-    },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { canDo: true, contentStatus: true, id: true, title: true },
+    where: { identityKey: getAlphabetIdentityKey(target), language: goal.language },
   });
 
   if (!lesson || lesson.contentStatus !== "completed") {

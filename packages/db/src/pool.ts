@@ -1,8 +1,9 @@
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
-import { Pool } from "pg";
+import { logWarning } from "@zoonk/utils/logger";
+import { Pool, defaults, types } from "pg";
 
-export const CONNECTION_TIMEOUT_MS = 10_000;
+const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
 /**
@@ -16,6 +17,24 @@ const IDLE_TIMEOUT_MS = 2000;
  * first queries can overflow Postgres's accept queue and fail the build.
  */
 const BUILD_MAX_CONNECTIONS = 2;
+
+/** Our timestamps are UTC with no zone. pg writes a Date in the machine's zone unless told. */
+defaults.parseInputDatesAsUTC = true;
+
+const { DATE, INT8, TIMESTAMP } = types.builtins;
+
+const readers = new Map<number, (value: string) => unknown>([
+  [DATE, (value) => new Date(value)],
+  [INT8, BigInt],
+  [TIMESTAMP, (value) => new Date(`${value.replace(" ", "T")}Z`)],
+]);
+
+/** How `db.execute` reads raw SQL. Drizzle's own queries read each column by its schema. */
+const rawTypes = {
+  getTypeParser: (id: number, format?: "binary" | "text"): ((value: string) => unknown) =>
+    // oxlint-disable-next-line typescript/no-unsafe-return, typescript/no-unsafe-enum-assignment -- pg types a type's id as its own list, and what a reader returns as `any`.
+    (format !== "binary" && readers.get(id)) || types.getTypeParser(id, format),
+};
 
 type Run = (...args: unknown[]) => unknown;
 
@@ -57,7 +76,7 @@ function logQueries(pool: Pool, file: string) {
           `${JSON.stringify({ at, ms: performance.now() - started, rows: rowCountOf(value), sql })}\n`,
         );
 
-      // The pool's own `query()` (Prisma's reads) hands the client a callback; transactions await.
+      // The pool's own `query()` hands the client a callback; transactions await.
       const callback = args.at(-1);
 
       if (typeof callback === "function") {
@@ -92,6 +111,13 @@ export function createDatabasePool(connectionString: string | undefined) {
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
     idleTimeoutMillis: IDLE_TIMEOUT_MS,
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
+    types: rawTypes,
+  });
+
+  // A connection the server dropped while idle. pg has already let go of it, and without a listener the
+  // error would end the process.
+  pool.on("error", (error) => {
+    logWarning("An idle database connection was dropped", error);
   });
 
   if (process.env.ZOONK_QUERY_LOG && !building) {

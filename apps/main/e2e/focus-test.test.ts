@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -162,8 +162,8 @@ const question = testQuestion;
 
 async function loadSaved({ goalId, userId }: { goalId: string; userId: string }) {
   const [attempts, goal] = await Promise.all([
-    prisma.attempt.findMany({ select: { itemId: true }, where: { userId } }),
-    prisma.goal.findUniqueOrThrow({ select: { details: true }, where: { id: goalId } }),
+    db.query.attempts.findMany({ columns: { itemId: true }, where: { userId } }),
+    db.query.goals.findFirst({ columns: { details: true }, where: { id: goalId } }).then(foundRow),
   ]);
 
   return { attempts, details: goal.details };

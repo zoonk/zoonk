@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -134,7 +134,10 @@ describe("second takes across skill merges", () => {
     await mergeSkills({ duplicateId: duplicate.id, survivorId: survivor.id });
 
     await expect(
-      prisma.lessonSkill.findMany({ select: { skillId: true }, where: { lessonId: lesson.id } }),
+      db.query.lessonSkills.findMany({
+        columns: { skillId: true },
+        where: { lessonId: lesson.id },
+      }),
     ).resolves.toStrictEqual([{ skillId: survivor.id }]);
 
     await expect(ensureSecondTake({ skillId: survivor.id, userId: user.id })).resolves.toBeNull();
@@ -151,11 +154,11 @@ describe("second takes across skill merges", () => {
     await mergeSkills({ duplicateId: duplicate.id, survivorId: survivor.id });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: discarded.id } }),
+      db.query.lessons.findFirst({ where: { id: discarded.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: expect.any(Date) });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: kept.id } }),
+      db.query.lessons.findFirst({ where: { id: kept.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: null });
   });
 
@@ -178,11 +181,14 @@ describe("second takes across skill merges", () => {
       await mergeSkills({ duplicateId: duplicate.id, survivorId: survivor.id });
 
       await expect(
-        prisma.lessonSkill.findMany({ select: { skillId: true }, where: { lessonId: written.id } }),
+        db.query.lessonSkills.findMany({
+          columns: { skillId: true },
+          where: { lessonId: written.id },
+        }),
       ).resolves.toStrictEqual([{ skillId: survivor.id }]);
 
       await expect(
-        prisma.lesson.findUniqueOrThrow({ where: { id: dropped.id } }),
+        db.query.lessons.findFirst({ where: { id: dropped.id } }).then(foundRow),
       ).resolves.toMatchObject({ setAsideAt: expect.any(Date) });
     },
   );
@@ -199,14 +205,17 @@ describe(ensureSecondTake, () => {
 
     const lesson = await firstLesson({ homeChapterId: home.id, skillId: skill.id });
 
-    await prisma.lesson.update({ data: { organizationId: brand.id }, where: { id: lesson.id } });
+    await db
+      .update(tables.lessons)
+      .set({ organizationId: brand.id })
+      .where(eq(tables.lessons.id, lesson.id));
 
     await expect(ensureSecondTake({ skillId: skill.id, userId: user.id })).resolves.toBeNull();
 
     const takeId = await ensureSecondTake({ contentOwner, skillId: skill.id, userId: user.id });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: takeId! } }),
+      db.query.lessons.findFirst({ where: { id: takeId! } }).then(foundRow),
     ).resolves.toMatchObject({
       identityKey: getSecondTakeIdentityKey({ contentOwner, ownerId: null, skillId: skill.id }),
       organizationId: brand.id,
@@ -230,15 +239,15 @@ describe(ensureSecondTake, () => {
       requestLessonGenerationFor({ lessonId: lessonId ?? "", userId: first.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    const row = await prisma.lesson.findUniqueOrThrow({
-      include: { chapters: true, skills: true },
-      where: {
-        languageIdentity: {
+    const row = foundRow(
+      await db.query.lessons.findFirst({
+        where: {
           identityKey: getSecondTakeIdentityKey({ ownerId: null, skillId: skill.id }),
           language: skill.language,
         },
-      },
-    });
+        with: { chapters: true, skills: true },
+      }),
+    );
 
     expect(row).toMatchObject({
       chapters: [],
@@ -282,10 +291,10 @@ describe(ensureSecondTake, () => {
     await expect(completeLessonContent({ lessonId: row.id, workflowRunId })).resolves.toBe(true);
 
     await expect(
-      prisma.step.findFirstOrThrow({ where: { lessonId: row.id } }),
+      db.query.steps.findFirst({ where: { lessonId: row.id } }).then(foundRow),
     ).resolves.toMatchObject({ itemId: null, kind: "check", skillId: skill.id });
 
-    await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.items, eq(tables.items.skillId, skill.id))).resolves.toBe(0);
 
     await expect(ensureSecondTake({ skillId: skill.id, userId: other.id })).resolves.toBeNull();
   });
@@ -300,7 +309,7 @@ describe(ensureSecondTake, () => {
     const lessonId = await ensureSecondTake({ skillId: skill.id, userId: owner.id });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId ?? "" } }),
+      db.query.lessons.findFirst({ where: { id: lessonId ?? "" } }).then(foundRow),
     ).resolves.toMatchObject({
       identityKey: getSecondTakeIdentityKey({ ownerId: owner.id, skillId: skill.id }),
       ownerId: owner.id,
@@ -311,10 +320,10 @@ describe(ensureSecondTake, () => {
 
     await libraryStepFixture({ lessonId: lessonId ?? "", skillId: skill.id });
 
-    await prisma.lesson.update({
-      data: { contentStatus: "completed" },
-      where: { id: lessonId ?? "" },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, lessonId ?? ""));
 
     await expect(ensureSecondTake({ skillId: skill.id, userId: owner.id })).resolves.toBeNull();
   });
@@ -332,15 +341,13 @@ describe(ensureSecondTake, () => {
     await expect(ensureSecondTake({ skillId: skill.id, userId: user.id })).resolves.toBeNull();
 
     await expect(
-      prisma.lesson.findUnique({
+      db.query.lessons.findFirst({
         where: {
-          languageIdentity: {
-            identityKey: getSecondTakeIdentityKey({ ownerId: null, skillId: skill.id }),
-            language: skill.language,
-          },
+          identityKey: getSecondTakeIdentityKey({ ownerId: null, skillId: skill.id }),
+          language: skill.language,
         },
       }),
-    ).resolves.toBeNull();
+    ).resolves.toBeUndefined();
   });
 
   it("keeps shared spec inputs on Library content, with check and item distractors", async () => {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as createGuest } from "./route";
@@ -56,10 +56,12 @@ async function guestOf(extra: Record<string, string>) {
   const response = await createGuest(createGuestRequest(phoneHeaders(extra)));
   const { token } = await response.json();
 
-  const session = await prisma.session.findUniqueOrThrow({
-    include: { user: { select: { analyticsDisabled: true } } },
-    where: { token },
-  });
+  const session = foundRow(
+    await db.query.sessions.findFirst({
+      where: { token },
+      with: { user: { columns: { analyticsDisabled: true } } },
+    }),
+  );
 
   return session.user;
 }

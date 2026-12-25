@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { loadGoalDateKind } from "../../../exams/_utils/goal-date-estimate";
@@ -66,7 +66,7 @@ export async function toSummaryGoals({
 
   const blueprints =
     blueprintIds.length > 0
-      ? await prisma.examBlueprint.findMany({ where: { id: { in: blueprintIds } } })
+      ? await db.query.examBlueprints.findMany({ where: { id: { in: [...blueprintIds] } } })
       : [];
 
   const byId = new Map(blueprints.map((blueprint) => [blueprint.id, blueprint]));

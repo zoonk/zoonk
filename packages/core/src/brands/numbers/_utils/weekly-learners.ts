@@ -1,4 +1,4 @@
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isCustomerSql, lessonEventsSeenBySql } from "../../_utils/team-only";
@@ -38,7 +38,8 @@ export async function countWeeklyFinishers({
   seesTeam = true,
   ...clock
 }: Counting & { seesTeam?: boolean }): Promise<LearningWeek[]> {
-  const rows = await prisma.$queryRaw<{ people: number; weeksAgo: number }[]>`
+  const rows = (
+    await db.execute<{ people: number; weeksAgo: number }>(sql`
     SELECT
       greatest(0, ${getDayBefore(clock, 0)}::date - event.local_date) / ${DAYS_PER_WEEK}::int AS "weeksAgo",
       count(DISTINCT event.user_id)::int AS people
@@ -47,7 +48,8 @@ export async function countWeeklyFinishers({
       AND event.ended_at IS NOT NULL
       ${lessonEventsSeenBySql({ seesTeam })}
     GROUP BY 1
-  `;
+  `)
+  ).rows;
 
   const byAge = new Map(rows.map(({ people, weeksAgo }) => [weeksAgo, people]));
 
@@ -69,14 +71,16 @@ export async function hasOtherFinishers({
   userId,
   ...counting
 }: Counting & { userId: string }): Promise<boolean> {
-  const rows = await prisma.$queryRaw<unknown[]>`
+  const rows = (
+    await db.execute<Record<string, unknown>>(sql`
     SELECT 1
     ${companyEvents({ ...counting, weeks: WEEKS })}
       AND event.kind = 'lesson'
       AND event.ended_at IS NOT NULL
       AND event.user_id <> ${userId}::uuid
     LIMIT 1
-  `;
+  `)
+  ).rows;
 
   return rows.length > 0;
 }
@@ -88,11 +92,13 @@ export async function hasOtherFinishers({
 export async function countRecentLearners(counting: Counting): Promise<number> {
   const { organizationId } = counting;
 
-  const [row] = await prisma.$queryRaw<{ people: number }[]>`
+  const [row] = (
+    await db.execute<{ people: number }>(sql`
     SELECT count(DISTINCT event.user_id)::int AS people
     ${companyEvents({ ...counting, weeks: 1 })}
       AND ${isCustomerSql({ organizationId, userId: sql`event.user_id` })}
-  `;
+  `)
+  ).rows;
 
   return row?.people ?? 0;
 }

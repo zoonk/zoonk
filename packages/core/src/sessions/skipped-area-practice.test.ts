@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -17,8 +17,9 @@ async function speakingTakenOut() {
   const [reading, speaking] = skills;
 
   await Promise.all([
-    prisma.plan.update({
-      data: {
+    db
+      .update(tables.plans)
+      .set({
         graph: {
           skills: [
             {
@@ -40,23 +41,22 @@ async function speakingTakenOut() {
           ],
         },
         settings: { skippedAreas: ["Speaking"] },
-      },
-      where: { id: plan.id },
-    }),
-    prisma.planItem.update({
-      data: { skillId: reading?.id ?? null },
-      where: { id: planItems[0]?.id },
-    }),
-    prisma.planItem.update({
-      data: {
+      })
+      .where(eq(tables.plans.id, plan.id)),
+    db
+      .update(tables.planItems)
+      .set({ skillId: reading?.id ?? null })
+      .where(eq(tables.planItems.id, foundRow(planItems[0]).id)),
+    db
+      .update(tables.planItems)
+      .set({
         completedAt: SESSION_NOW,
         lessonId: null,
         lessons: 3,
         skillId: speaking?.id ?? null,
         status: "testedOut",
-      },
-      where: { id: planItems[1]?.id },
-    }),
+      })
+      .where(eq(tables.planItems.id, foundRow(planItems[1]).id)),
     ...skills.map((skill) => dueSkillFixture({ skillId: skill.id, userId: user.id })),
   ]);
 
@@ -81,8 +81,8 @@ describe("a subject the learner took out of their plan", () => {
     await restorePathLessons({ goalId: goal.id, now: SESSION_NOW, skillIds: [speaking?.id ?? ""] });
 
     const [item, changes] = await Promise.all([
-      prisma.planItem.findUniqueOrThrow({ where: { id: speakingItem?.id } }),
-      prisma.planChange.findMany({ where: { kind: "relearn", planId: plan.id } }),
+      db.query.planItems.findFirst({ where: { id: foundRow(speakingItem).id } }).then(foundRow),
+      db.query.planChanges.findMany({ where: { kind: "relearn", planId: plan.id } }),
     ]);
 
     expect(item.status).toBe("testedOut");

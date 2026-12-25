@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getAllowance } from "../entitlements/get-allowance";
@@ -24,9 +24,9 @@ async function reachedUnitCall({ plus = false } = {}) {
   await settleItems({ ids: items.slice(0, 2).map(({ id }) => id) });
 
   if (plus) {
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
   }
 
   return { ...fixture, call: pick(items, 2) };
@@ -64,9 +64,9 @@ describe("a language unit's call, opened by its plan item", () => {
       ]),
     });
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("starts for a learner with Plus", async () => {

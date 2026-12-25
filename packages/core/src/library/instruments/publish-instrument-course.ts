@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
@@ -22,12 +22,14 @@ type CourseTarget = InstrumentCourseKey & { content: InstrumentCourseContent };
 
 async function findCurrentCourse(
   { content, instrument, language }: CourseTarget,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<{ id: string } | null> {
-  return db.course.findUnique({
-    select: { id: true },
-    where: { instrumentLanguage: { instrument, language }, promptVersion: content.version },
-  });
+  return client.query.courses
+    .findFirst({
+      columns: { id: true },
+      where: { instrument, language, promptVersion: content.version },
+    })
+    .then((row) => row ?? null);
 }
 
 /** Plans that already teach these rows change with them; a first publish has none. */
@@ -39,9 +41,9 @@ async function markReadingPlans(
     chapter.lessons.map(({ key }) => instrumentIdentityKey({ instrument, key })),
   );
 
-  const rows = { select: { id: true }, where: { identityKey: { in: keys }, language } };
-  const lessons = await tx.lesson.findMany(rows);
-  const skills = await tx.skill.findMany(rows);
+  const rows = { columns: { id: true }, where: { identityKey: { in: keys }, language } } as const;
+  const lessons = await tx.query.lessons.findMany(rows);
+  const skills = await tx.query.skills.findMany(rows);
 
   if (lessons.length === 0) {
     return;
@@ -54,11 +56,11 @@ async function markReadingPlans(
 }
 
 async function writeCourse(target: CourseTarget): Promise<string> {
-  const organization = await prisma.organization.findUniqueOrThrow({
-    where: { slug: AI_ORG_SLUG },
-  });
+  const organization = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
+  );
 
-  const saved = await prisma.$transaction(async (tx) => {
+  const saved = await db.transaction(async (tx) => {
     await markReadingPlans(tx, target);
     await lockCourseHome({ homeId: organization.id, transaction: tx });
     const current = await findCurrentCourse(target, tx);
@@ -110,9 +112,9 @@ export async function publishInstrumentCourse({
 
 /** Internal, for the daily sweep: a corrected method reaches the learners already on a course. */
 export async function updateInstrumentCourses(): Promise<number> {
-  const courses = await prisma.course.findMany({
-    select: { instrument: true, language: true, promptVersion: true },
-    where: { instrument: { not: null } },
+  const courses = await db.query.courses.findMany({
+    columns: { instrument: true, language: true, promptVersion: true },
+    where: { instrument: { isNotNull: true } },
   });
 
   const outcomes = [];

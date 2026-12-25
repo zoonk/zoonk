@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { readBrandUnderstanding } from "../../../brands/problems/_utils/read-understanding";
 import { parseStoredUnderstanding } from "./onboarding-draft";
 
@@ -19,9 +19,8 @@ export async function findResumeDraft(
   userId: string,
   organizationId?: string,
 ): Promise<ResumeDraft | null> {
-  const drafts = await prisma.$queryRaw<
-    { id: string; prompt: string; status: string; understanding: unknown }[]
-  >`
+  const drafts = (
+    await db.execute<{ id: string; prompt: string; status: string; understanding: unknown }>(sql`
     SELECT d.id, d.prompt, d.status, d.understanding
     FROM onboarding_drafts d
     WHERE d.user_id = ${userId}::uuid
@@ -32,7 +31,8 @@ export async function findResumeDraft(
           AND (g.created_at >= d.created_at OR g.details->>'onboardingId' = d.id::text)
       )
     ORDER BY d.created_at DESC
-    LIMIT ${RECENT_DRAFTS}`;
+    LIMIT ${RECENT_DRAFTS}`)
+  ).rows;
 
   // An understood draft routed elsewhere, such as to an explanation, already has its answer.
   const open = drafts.find((draft) => {

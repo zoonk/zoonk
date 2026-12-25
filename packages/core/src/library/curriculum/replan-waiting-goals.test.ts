@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import * as logger from "@zoonk/utils/logger";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +24,7 @@ function markPlanAfterRead({ goalId, planId }: { goalId: string; planId: string 
     const context = await load(id, options);
 
     if (id === goalId) {
-      await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
+      await db.transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
     }
 
     return context;
@@ -101,8 +101,8 @@ describe(replanGoalsWaitingOnSkills, () => {
     ]);
 
     const [askedAt] = await Promise.all([
-      markLessonsAsked(prisma, { goalId: asked.goal.id, now: new Date() }),
-      markLessonsAsked(prisma, {
+      markLessonsAsked(db, { goalId: asked.goal.id, now: new Date() }),
+      markLessonsAsked(db, {
         goalId: stale.goal.id,
         now: new Date(WAITING_START.getTime() - 15 * 60_000 - 1),
       }),
@@ -128,10 +128,10 @@ describe(replanGoalsWaitingOnSkills, () => {
     const skill = await skillFixture();
     const { goal, plan } = await waitingGoal(skill);
 
-    await prisma.goal.update({
-      data: { details: { answered: ["purpose"] } },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { answered: ["purpose"] } })
+      .where(eq(tables.goals.id, goal.id));
 
     const lessons = await outlineSkill(skill);
     await replanWaitingGoal(goal.id);

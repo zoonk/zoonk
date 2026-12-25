@@ -1,5 +1,5 @@
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -61,7 +61,7 @@ describe("sensitivity of a corrected fact", () => {
     await checkSensitive?.();
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
     ).resolves.toMatchObject({ sensitive: false, statement: "Likes chess" });
   });
 
@@ -73,7 +73,7 @@ describe("sensitivity of a corrected fact", () => {
     await Promise.all(checks.map((check) => check()));
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
     ).resolves.toMatchObject({ sensitive: false, statement: "Likes chess" });
   });
 
@@ -84,7 +84,10 @@ describe("sensitivity of a corrected fact", () => {
     await updateMemoryFact({ factId: fact.id, input: { statement: SENSITIVE } });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: fact.userId } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "assist", userId: fact.userId }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -104,7 +107,7 @@ describe("sensitivity of a corrected fact", () => {
     ).resolves.toMatchObject({ fact: { statement: SENSITIVE }, status: "updated" });
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
     ).resolves.toMatchObject({ sensitive: true, statement: SENSITIVE });
 
     await expect(owedChecks(fact.userId)).resolves.toStrictEqual([]);
@@ -120,7 +123,7 @@ describe("sensitivity of a corrected fact", () => {
     await expect(check?.()).rejects.toThrow("Gateway down");
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
     ).resolves.toMatchObject({ sensitive: true, statement: SENSITIVE });
   });
 });

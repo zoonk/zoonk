@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { LEARNING_DAY_WHERE } from "../../progress/progress-metrics";
 import { DEFAULT_REMINDER_TIME, type StudyReminderView } from "../study-reminder-contract";
@@ -9,9 +9,9 @@ import { isReminderQuiet } from "./reminder-quiet";
 type ReminderUser = { email: string; id: string; isAnonymous?: boolean | null };
 
 export async function findLastStudyDate(userId: string): Promise<Date | null> {
-  const day = await prisma.dailyProgress.findFirst({
+  const day = await db.query.dailyProgress.findFirst({
+    columns: { date: true },
     orderBy: { date: "desc" },
-    select: { date: true },
     where: { ...LEARNING_DAY_WHERE, userId },
   });
 
@@ -26,9 +26,9 @@ export async function findStudyReminderView({
   user: ReminderUser;
 }): Promise<StudyReminderView> {
   const [reminder, timeZone, lastStudyDate] = await Promise.all([
-    prisma.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
+    db.query.studyReminders.findFirst({
       where: { userId: user.id },
+      with: { pushSession: { columns: { expiresAt: true } } },
     }),
     getLearnerTimeZone({ userId: user.id }),
     findLastStudyDate(user.id),

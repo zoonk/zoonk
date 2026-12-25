@@ -1,6 +1,6 @@
 import "server-only";
 import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
-import { type StepKind, prisma } from "@zoonk/db";
+import { type StepKind, db } from "@zoonk/db";
 import { describeActivityTemplates, listPlannerTemplates } from "../../activities/writer-templates";
 import { recordPracticeLosses } from "../../quality/lesson-quality-decision";
 import {
@@ -23,20 +23,22 @@ type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
 type Plan = Extract<LessonActivitiesDraftState, { stage: "write" }>["plan"];
 
 export async function findLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    select: {
+  return db.query.lessons.findFirst({
+    columns: {
       contentStatus: true,
       ownerId: true,
-      steps: {
-        orderBy: { position: "asc" },
-        select: { content: true, id: true, kind: true, marks: true, skillId: true, version: true },
-        where: CURRENT_STEPS,
-      },
       summary: true,
       targetLanguage: true,
       visibility: true,
     },
     where: { id: lessonId },
+    with: {
+      steps: {
+        columns: { content: true, id: true, kind: true, marks: true, skillId: true, version: true },
+        orderBy: { position: "asc" },
+        where: CURRENT_STEPS,
+      },
+    },
   });
 }
 

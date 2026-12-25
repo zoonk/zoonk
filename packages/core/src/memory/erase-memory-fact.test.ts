@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -21,8 +21,9 @@ async function writeExampleLine(userId: string) {
   const lesson = await libraryLessonFixture();
   const step = await libraryStepFixture({ lessonId: lesson.id });
 
-  return prisma.stepExampleLine.create({
-    data: {
+  return db
+    .insert(tables.stepExampleLines)
+    .values({
       contextKey: "memory-erasure-test",
       model: "test-model",
       promptVersion: "test",
@@ -30,8 +31,9 @@ async function writeExampleLine(userId: string) {
       stepId: step.id,
       text: "An example written from the learner's memory",
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 describe(eraseMemoryFactForSupport, () => {
@@ -58,12 +60,14 @@ describe(eraseMemoryFactForSupport, () => {
       withApproval(key, (approval) => eraseMemoryFactForSupport({ approval, factId: fact.id })),
     ).resolves.toStrictEqual({ erased: 2, status: "erased" });
 
-    const remaining = await prisma.memoryFact.findMany({ where: { userId: learner.id } });
+    const remaining = await db.query.memoryFacts.findMany({ where: { userId: learner.id } });
 
     expect(remaining.map((row) => row.id)).toStrictEqual([otherFact.id]);
     expect(revalidateTag).toHaveBeenCalledWith(getMemoryCacheTag(learner.id), { expire: 0 });
 
-    await expect(prisma.stepExampleLine.findUnique({ where: { id: line.id } })).resolves.toBeNull();
+    await expect(
+      db.query.stepExampleLines.findFirst({ where: { id: line.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("erases a fact the learner already deleted, with the history deleted with it", async () => {
@@ -89,7 +93,9 @@ describe(eraseMemoryFactForSupport, () => {
       withApproval(key, (approval) => eraseMemoryFactForSupport({ approval, factId: deleted.id })),
     ).resolves.toStrictEqual({ erased: 2, status: "erased" });
 
-    await expect(prisma.memoryFact.count({ where: { userId: learner.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.memoryFacts, eq(tables.memoryFacts.userId, learner.id)),
+    ).resolves.toBe(0);
   });
 
   it.each([
@@ -118,11 +124,13 @@ describe(eraseMemoryFactForSupport, () => {
       const writer = holdLearnerLock({
         beforeCommit: (tx) =>
           kind === "erase"
-            ? tx.memoryFact.deleteMany({ where: { id: { in: [fact.id, history.id] } } })
-            : tx.memoryFact.updateMany({
-                data: { deletedAt: new Date(), status: "deleted" },
-                where: { id: { in: [fact.id, history.id] } },
-              }),
+            ? tx
+                .delete(tables.memoryFacts)
+                .where(matching.memoryFacts({ id: { in: [fact.id, history.id] } }))
+            : tx
+                .update(tables.memoryFacts)
+                .set({ deletedAt: new Date(), status: "deleted" })
+                .where(matching.memoryFacts({ id: { in: [fact.id, history.id] } })),
         userId: learner.id,
       });
 
@@ -138,16 +146,16 @@ describe(eraseMemoryFactForSupport, () => {
 
       await expect(erase).resolves.toStrictEqual(result);
 
-      await expect(prisma.stepExampleLine.count({ where: { id: line.id } })).resolves.toBe(
-        lineCount,
-      );
+      await expect(
+        db.$count(tables.stepExampleLines, eq(tables.stepExampleLines.id, line.id)),
+      ).resolves.toBe(lineCount);
 
       const tags = kind === "erase" ? [] : [[getMemoryCacheTag(learner.id), { expire: 0 }]];
 
       expect(vi.mocked(revalidateTag).mock.calls).toStrictEqual(tags);
 
       await expect(
-        prisma.memoryFact.count({ where: { id: { in: [fact.id, history.id] } } }),
+        db.$count(tables.memoryFacts, matching.memoryFacts({ id: { in: [fact.id, history.id] } })),
       ).resolves.toBe(0);
     },
   );
@@ -184,6 +192,8 @@ describe(eraseMemoryFactForSupport, () => {
       ),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(prisma.memoryFact.count({ where: { id: fact.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.memoryFacts, eq(tables.memoryFacts.id, fact.id))).resolves.toBe(
+      1,
+    );
   });
 });

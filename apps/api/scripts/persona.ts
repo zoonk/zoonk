@@ -2,8 +2,8 @@
 import { parseArgs } from "node:util";
 import { finishSeededLessonWriting } from "@zoonk/core/seed/finish-seeded-lesson-writing";
 import { SCENARIO_STATES } from "@zoonk/core/seed/seed";
-import { prisma } from "@zoonk/db";
-import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
+import { closeDatabase, db, foundRow } from "@zoonk/db";
+import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/seed/_utils/localize";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
@@ -166,16 +166,15 @@ async function describePersona({
   goalId,
   opening,
 }: Pick<Awaited<ReturnType<typeof createPersona>>, "email" | "goalId" | "opening">) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    include: { user: true },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({ where: { id: goalId }, with: { user: true } }),
+  );
 
   const [plus, lastStudy] = await Promise.all([
     hasPlus(goal.userId),
-    prisma.learningEvent.findFirst({
+    db.query.learningEvents.findFirst({
       orderBy: { endedAt: "desc" },
-      where: { endedAt: { not: null }, userId: goal.userId },
+      where: { endedAt: { isNotNull: true }, userId: goal.userId },
     }),
   ]);
 
@@ -273,5 +272,5 @@ try {
   reportFailure("Persona copy failed", { details: error instanceof Error ? error.message : error });
   process.exitCode = 1;
 } finally {
-  await prisma.$disconnect();
+  await closeDatabase();
 }

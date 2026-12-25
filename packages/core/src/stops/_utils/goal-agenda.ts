@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getExamCalendar, getGoalDateKind } from "../../exams/_utils/exam-calendar";
 import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
@@ -295,7 +295,7 @@ export async function buildGoalNext(context: NextContext): Promise<GoalNext> {
  * while its plan is built. It writes nothing.
  */
 export async function loadGoalNext({
-  client = prisma,
+  client = db,
   goal,
   now,
   readBlueprint,

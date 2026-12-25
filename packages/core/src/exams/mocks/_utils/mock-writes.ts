@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getSkillArea } from "../../../plans/path/graph-areas";
 import { type PlanGraph } from "../../../plans/path/plan-state";
 import { loadListeningExam } from "../../listening/listening-exam";
@@ -30,8 +30,8 @@ export async function loadMockWriteSkills({
     listening.has(skill.skillId) ? [] : [{ area: getSkillArea(skill), id: skill.skillId }],
   );
 
-  const rows = await prisma.skill.findMany({
-    select: { id: true, isQuantitative: true },
+  const rows = await db.query.skills.findMany({
+    columns: { id: true, isQuantitative: true },
     where: { id: { in: asked.map((skill) => skill.id) } },
   });
 

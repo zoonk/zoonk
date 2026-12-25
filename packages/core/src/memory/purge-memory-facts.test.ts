@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -47,8 +47,8 @@ describe(purgeMemoryFacts, () => {
 
     expect(purged).toBeGreaterThanOrEqual(2);
 
-    const remaining = await prisma.memoryFact.findMany({
-      select: { id: true },
+    const remaining = await db.query.memoryFacts.findMany({
+      columns: { id: true },
       where: { userId: user.id },
     });
 

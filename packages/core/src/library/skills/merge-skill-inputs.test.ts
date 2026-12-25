@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, sql } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -44,7 +44,8 @@ describe("a merge's inputs while it waits", () => {
     );
 
     const gate = holdLock({
-      lock: (tx) => tx.$queryRaw`SELECT id FROM skills WHERE id = ${incoming.id}::uuid FOR UPDATE`,
+      lock: (tx) =>
+        tx.execute(sql`SELECT id FROM skills WHERE id = ${incoming.id}::uuid FOR UPDATE`),
     });
 
     const pid = await gate.pid;
@@ -78,18 +79,18 @@ describe("a merge's inputs while it waits", () => {
 
     await Promise.all(
       [incomingPlan, duplicatePlan, survivorPlan, masteryPlan].map(({ plan }, index) =>
-        expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-          inputVersion: index === 2 ? 1 : 2,
-        }),
+        expect(
+          db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+        ).resolves.toMatchObject({ inputVersion: index === 2 ? 1 : 2 }),
       ),
     );
 
     await expect(
-      prisma.learnerSkill.findFirstOrThrow({ where: { userId: masteryPlan.user.id } }),
+      db.query.learnerSkills.findFirst({ where: { userId: masteryPlan.user.id } }).then(foundRow),
     ).resolves.toMatchObject({ skillId: survivor.id });
 
     await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: incoming.id } }),
+      db.query.skills.findFirst({ where: { id: incoming.id } }).then(foundRow),
     ).resolves.toMatchObject({ mergedIntoId: survivor.id });
   });
 });

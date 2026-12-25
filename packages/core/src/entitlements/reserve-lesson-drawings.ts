@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { claimUsageInTransaction } from "./_utils/claim-usage-in-transaction";
 import { type EntitlementViewer } from "./_utils/entitlement-viewer";
 import { claimGuestSpend, findGuestHome } from "./_utils/guest-spend-budget";
@@ -24,8 +24,14 @@ export async function reserveLessonDrawings({
   const kind = "lessonStart";
   const now = new Date();
   const costMicros = getEstimatedCostMicros({ generated: true, kind });
-  const where = { userUsageTarget: { kind: "lessonStart" as const, targetId: lessonId, userId } };
-  const start = await tx.usageRecord.findUnique({ where });
+
+  const where = {
+    kind: "lessonStart",
+    targetId: lessonId,
+    userId,
+  } satisfies Filter<"usageRecords">;
+
+  const start = await tx.query.usageRecords.findFirst({ where });
 
   if (!start && preparing) {
     const { decision } = await claimUsageInTransaction({
@@ -68,19 +74,25 @@ export async function reserveLessonDrawings({
   }
 
   if (!start.generated) {
-    await tx.usageRecord.update({ data: { generated: true }, where });
+    foundRow(
+      await tx
+        .update(tables.usageRecords)
+        .set({ generated: true })
+        .where(matching.usageRecords(where))
+        .returning({ id: tables.usageRecords.id }),
+    );
   }
 
-  await tx.usageRecord.create({
-    data: {
+  await tx
+    .insert(tables.usageRecords)
+    .values({
       costMicros,
       guestSpendMicros: viewer.isGuest ? costMicros : 0,
       kind,
       releasedAt: now,
       targetId,
       userId,
-    },
-  });
+    });
 
   return true;
 }

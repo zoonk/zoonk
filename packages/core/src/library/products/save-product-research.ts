@@ -4,17 +4,16 @@ import {
   type Product,
   type ProductRelease,
   type TransactionClient,
-  prisma,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
-import { lockNames } from "../../brands/pages/address";
-import {
-  type LibraryProvenance,
-  createOrFindByIdentity,
-  toProvenanceData,
-} from "../_utils/library-rows";
+import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { currentProduct, isManaged, lockBrandProducts } from "./brand-lock";
-import { pickOrganizationSlug } from "./organization-slug";
 import { toNameKey, whereProductNamed } from "./product-keys";
 import {
   type ReleaseRow,
@@ -23,12 +22,11 @@ import {
   toReleaseRows,
   toStatedFields,
 } from "./release-rows";
+import { type ResearchedBrand, saveBrand } from "./save-brand";
 
 export class ClaimedBrandError extends Error {
   override name = "ClaimedBrandError";
 }
-
-type ResearchedBrand = { description: string; domain: string; name: string; website: string };
 
 type ResearchedProduct = {
   aliases: readonly string[];
@@ -54,29 +52,6 @@ export type ProductResearch = ReleasesReading & {
 
 type SavedReleases = { product: Product; releases: ProductRelease[] };
 
-async function saveBrand(brand: ResearchedBrand): Promise<Organization> {
-  const { row } = await createOrFindByIdentity({
-    create: () =>
-      prisma.$transaction(async (tx) => {
-        await lockNames(tx);
-
-        return tx.organization.create({
-          data: {
-            description: brand.description,
-            domain: brand.domain,
-            kind: "brand",
-            name: brand.name,
-            slug: await pickOrganizationSlug(tx, brand),
-            website: brand.website,
-          },
-        });
-      }),
-    findExisting: () => prisma.organization.findUnique({ where: { domain: brand.domain } }),
-  });
-
-  return row;
-}
-
 function toAliasKeys({ aliases, nameKey }: { aliases: readonly string[]; nameKey: string }) {
   return [...new Set(aliases.map((alias) => toNameKey(alias)))].filter(
     (alias) => alias !== "" && alias !== nameKey,
@@ -99,10 +74,15 @@ async function createProduct({
   tx: TransactionClient;
 }): Promise<Product> {
   const { product } = research;
-  const taken = await tx.product.findMany({ select: { slug: true }, where: { organizationId } });
 
-  return tx.product.create({
-    data: {
+  const taken = await tx.query.products.findMany({
+    columns: { slug: true },
+    where: { organizationId },
+  });
+
+  return tx
+    .insert(tables.products)
+    .values({
       ...toProvenanceData(research.provenance),
       aliases: toAliasKeys({ aliases: product.aliases, nameKey: normalizedName }),
       description: product.description,
@@ -113,8 +93,9 @@ async function createProduct({
       slug: pickSlug({ name: product.name, taken: taken.map((row) => row.slug) }),
       website: product.website,
       websiteSourceId: product.websiteSourceId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /** A later reading adds aliases and fills in what the first left out; it never renames. */
@@ -129,9 +110,7 @@ async function saveProduct({
 }): Promise<Product> {
   const normalizedName = toNameKey(research.product.name);
 
-  const existing = await tx.product.findUnique({
-    where: { organizationName: { normalizedName, organizationId } },
-  });
+  const existing = await tx.query.products.findFirst({ where: { normalizedName, organizationId } });
 
   if (!existing) {
     return createProduct({ normalizedName, organizationId, research, tx });
@@ -139,14 +118,16 @@ async function saveProduct({
 
   const aliases = toAliasKeys({ aliases: research.product.aliases, nameKey: normalizedName });
 
-  return tx.product.update({
-    data: {
+  return tx
+    .update(tables.products)
+    .set({
       aliases: [...new Set([...existing.aliases, ...aliases])],
       docsSourceId: existing.docsSourceId ?? research.product.docsSourceId,
       websiteSourceId: existing.websiteSourceId ?? research.product.websiteSourceId,
-    },
-    where: { id: existing.id },
-  });
+    })
+    .where(eq(tables.products.id, existing.id))
+    .returning()
+    .then(foundRow);
 }
 
 function assignSlugs({
@@ -181,10 +162,10 @@ async function updateStatedReleases({
 
     if (stored) {
       // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
-      await tx.productRelease.updateMany({
-        data: toStatedFields({ release, stored }),
-        where: { normalizedName: release.normalizedName, productId },
-      });
+      await tx
+        .update(tables.productReleases)
+        .set(toStatedFields({ release, stored }))
+        .where(matching.productReleases({ normalizedName: release.normalizedName, productId }));
     }
   }
 }
@@ -200,8 +181,8 @@ async function saveReleases({
 }): Promise<void> {
   const releases = toReleaseRows(reading.releases);
 
-  const existing = await tx.productRelease.findMany({
-    select: { normalizedName: true, releasedAt: true, releasedMonthOnly: true, slug: true },
+  const existing = await tx.query.productReleases.findMany({
+    columns: { normalizedName: true, releasedAt: true, releasedMonthOnly: true, slug: true },
     where: { productId },
   });
 
@@ -214,20 +195,26 @@ async function saveReleases({
 
   await updateStatedReleases({ known, productId, releases, tx });
 
-  await tx.productRelease.createMany({
-    data: fresh.map((release) => ({
-      ...toProvenanceData(reading.provenance),
-      name: release.name,
-      normalizedName: release.normalizedName,
-      productId,
-      releasedAt: release.releasedAt,
-      releasedMonthOnly: release.releasedMonthOnly,
-      slug: release.slug,
-      sourceId: release.sourceId,
-      supportEndsAt: release.supportEndsAt,
-      version: release.version,
-    })),
-  });
+  if (fresh.length === 0) {
+    return;
+  }
+
+  await tx
+    .insert(tables.productReleases)
+    .values(
+      fresh.map((release) => ({
+        ...toProvenanceData(reading.provenance),
+        name: release.name,
+        normalizedName: release.normalizedName,
+        productId,
+        releasedAt: release.releasedAt,
+        releasedMonthOnly: release.releasedMonthOnly,
+        slug: release.slug,
+        sourceId: release.sourceId,
+        supportEndsAt: release.supportEndsAt,
+        version: release.version,
+      })),
+    );
 }
 
 /** A product keeps the first releases page it was given; the hash moves only with that page. */
@@ -246,16 +233,16 @@ async function saveReleasesPage({
     return;
   }
 
-  await tx.product.updateMany({
-    data: { releasesSourceId },
-    where: { id: productId, releasesSourceId: null },
-  });
+  await tx
+    .update(tables.products)
+    .set({ releasesSourceId })
+    .where(matching.products({ id: productId, releasesSourceId: { isNull: true } }));
 
   if (releasesHash) {
-    await tx.product.updateMany({
-      data: { releasesHash },
-      where: { id: productId, releasesSourceId },
-    });
+    await tx
+      .update(tables.products)
+      .set({ releasesHash })
+      .where(matching.products({ id: productId, releasesSourceId }));
   }
 }
 
@@ -269,7 +256,7 @@ async function finishReleases({
   reading: ReleasesReading;
   tx: TransactionClient;
 }): Promise<SavedReleases> {
-  await tx.$queryRaw`SELECT id FROM products WHERE id = ${productId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(sql`SELECT id FROM products WHERE id = ${productId}::uuid FOR NO KEY UPDATE`);
   await saveReleases({ productId, reading, tx });
   await saveReleasesPage({ productId, reading, tx });
   return currentProduct(tx, productId);
@@ -286,13 +273,13 @@ export async function saveProductResearch(
 ): Promise<SavedReleases & { organization: Organization }> {
   const organization = await saveBrand(research.brand);
 
-  const saved = await prisma.$transaction(async (tx) => {
+  const saved = await db.transaction(async (tx) => {
     await lockBrandProducts(tx, organization.id);
 
     if (await isManaged(tx, organization.id)) {
-      const product = await tx.product.findFirst({
+      const product = await tx.query.products.findFirst({
         where: {
-          archivedAt: null,
+          archivedAt: { isNull: true },
           organizationId: organization.id,
           ...whereProductNamed(toNameKey(research.product.name)),
         },
@@ -320,15 +307,19 @@ export async function saveProductReleases({
   productId: string;
   reading: ReleasesReading;
 }): Promise<SavedReleases> {
-  const { organizationId } = await prisma.product.findUniqueOrThrow({
-    select: { organizationId: true },
-    where: { id: productId },
-  });
+  const { organizationId } = foundRow(
+    await db.query.products.findFirst({
+      columns: { organizationId: true },
+      where: { id: productId },
+    }),
+  );
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    const { archivedAt } = await tx.product.findUniqueOrThrow({ where: { id: productId } });
+    const { archivedAt } = foundRow(
+      await tx.query.products.findFirst({ where: { id: productId } }),
+    );
 
     // A company edits its products, never which releases came out, so those are still read for it.
     return archivedAt ? currentProduct(tx, productId) : finishReleases({ productId, reading, tx });

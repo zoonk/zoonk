@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -49,10 +49,10 @@ describe(findWhatsNewChapter, () => {
 
     await expect(findWhatsNewChapter({ courseId: course.id, releaseId })).resolves.toBe(false);
 
-    await prisma.chapter.update({
-      data: { outlineStatus: "completed" },
-      where: { id: chapter.id },
-    });
+    await db
+      .update(tables.chapters)
+      .set({ outlineStatus: "completed" })
+      .where(eq(tables.chapters.id, chapter.id));
 
     await expect(findWhatsNewChapter({ courseId: course.id, releaseId })).resolves.toBe(true);
   });
@@ -101,7 +101,10 @@ describe(saveWhatsNewChapter, () => {
       workflowRunId: crypto.randomUUID(),
     });
 
-    await prisma.course.update({ data: { productReleaseId: releaseId }, where: { id: course.id } });
+    await db
+      .update(tables.courses)
+      .set({ productReleaseId: releaseId })
+      .where(eq(tables.courses.id, course.id));
 
     await expect(
       loadLearnerReleases({ goal: { primaryCourseId: course.id }, graph: { skills: [] } }),
@@ -109,9 +112,9 @@ describe(saveWhatsNewChapter, () => {
       { chapters: [{ chapterId: saved.chapterId, title: whatsNew.title }] },
     ]);
 
-    const titles = await prisma.lesson.findMany({
-      select: { title: true },
-      where: { id: { in: saved.lessonIds } },
+    const titles = await db.query.lessons.findMany({
+      columns: { title: true },
+      where: { id: { in: [...saved.lessonIds] } },
     });
 
     expect(titles.map(({ title }) => title)).toStrictEqual(

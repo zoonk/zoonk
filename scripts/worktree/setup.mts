@@ -4,7 +4,6 @@ import { realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { syncCachedApiClient } from "../../apps/apple/scripts/api-client.mts";
 import { startLoadRecorder } from "../dev/load-record.mts";
-import { generatePrismaClient } from "../dev/prisma-generate.mts";
 import { getPnpmCommand } from "../dev/process.mts";
 import { configureAndroidDebugSigning } from "./android-debug-signing.mts";
 import { writeAndroidSdkLocation } from "./android-sdk.mts";
@@ -148,12 +147,9 @@ async function setupDatabases({ isolated, source }: { isolated: boolean; source:
     prepareDatabases({ isolated, source, urls: checkoutDatabaseUrls(worktree), worktree }),
   ]);
 
-  log("Generating Prisma and applying migrations…");
+  log("Applying migrations…");
 
-  await together([
-    generatePrismaClient(worktree),
-    ...databases.map((database) => migrateDatabase({ database, worktree })),
-  ]);
+  await together(databases.map((database) => migrateDatabase({ database, worktree })));
 
   const seeded = databases.filter((database) => database.seed || database.mode === "dev");
 
@@ -225,7 +221,6 @@ async function main(): Promise<void> {
     );
 
     await installDependencies();
-    await generatePrismaClient(worktree);
   }
 
   if (!process.env.CI) {

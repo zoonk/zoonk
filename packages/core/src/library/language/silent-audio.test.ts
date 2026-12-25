@@ -1,5 +1,5 @@
 import { del } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
@@ -79,7 +79,7 @@ describe(saveSilentAudio, () => {
 
     await saveSilentAudio({ candidate: candidate(), row });
 
-    const saved = await prisma.sentence.findUniqueOrThrow({ where: { id: sentence.id } });
+    const saved = foundRow(await db.query.sentences.findFirst({ where: { id: sentence.id } }));
 
     expect(saved.audioUrl).toBe("https://blob.test/clip.mp3");
     expect(saved.audioRunId).toBe("speech-run");
@@ -99,16 +99,16 @@ describe(saveSilentAudio, () => {
 
     expect(del).not.toHaveBeenCalled();
 
-    await prisma.word.update({
-      data: { audioUrl: null, word: `${word.word}-new` },
-      where: { id: word.id },
-    });
+    await db
+      .update(tables.words)
+      .set({ audioUrl: null, word: `${word.word}-new` })
+      .where(eq(tables.words.id, word.id));
 
     await saveSilentAudio({ candidate: candidate("https://blob.test/stale.mp3"), row });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: null,
-    });
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject({ audioUrl: null });
 
     expect(del).toHaveBeenCalledExactlyOnceWith("https://blob.test/stale.mp3");
   });
@@ -127,8 +127,8 @@ describe(recordUnvoiceableAudio, () => {
     await recordUnvoiceableAudio(row);
     await recordUnvoiceableAudio(row);
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioFailures: 1,
-    });
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject({ audioFailures: 1 });
   });
 });

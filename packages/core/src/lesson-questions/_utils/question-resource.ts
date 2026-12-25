@@ -1,5 +1,12 @@
 import "server-only";
-import { type LessonQuestionGetPayload, type LessonQuestionThreadGetPayload } from "@zoonk/db";
+import {
+  type Goal,
+  type LessonQuestion,
+  type LessonQuestionThread,
+  type PlanChange,
+  type TeachingChange,
+  type TutorFigure,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { getAllowance } from "../../entitlements/get-allowance";
@@ -19,31 +26,26 @@ import { type TutorToolOffer, tutorToolOfferSchema } from "../tutor-tool-offer-c
 import { findAboutCheckedAnswer } from "./about-checked-answer";
 import { getStartGoalAccess } from "./start-goal-access";
 
-export const lessonQuestionResourceOmit = { contextSnapshot: true } as const;
+export const lessonQuestionResourceColumns = { contextSnapshot: false } as const;
 
 export const lessonQuestionResourceQuery = {
-  include: {
+  columns: lessonQuestionResourceColumns,
+  with: {
     planChange: {
-      include: { plan: { select: { goal: { select: changeGoalSelect }, version: true } } },
+      with: { plan: { columns: { version: true }, with: { goal: changeGoalSelect } } },
     },
-    teachingChange: { include: { figure: true } },
+    teachingChange: { with: { figure: true } },
   },
-  omit: lessonQuestionResourceOmit,
 } as const;
 
-export type LessonQuestionResourceSource = LessonQuestionGetPayload<{
-  omit: typeof lessonQuestionResourceOmit;
-}> &
-  Partial<
-    Pick<
-      LessonQuestionGetPayload<typeof lessonQuestionResourceQuery>,
-      "planChange" | "teachingChange"
-    >
-  >;
+export type LessonQuestionResourceSource = Omit<LessonQuestion, "contextSnapshot"> & {
+  planChange?:
+    | (PlanChange & { plan: { goal: Pick<Goal, "kind" | "targetLanguage">; version: number } })
+    | null;
+  teachingChange?: (TeachingChange & { figure: TutorFigure | null }) | null;
+};
 
-type ThreadWithQuestions = LessonQuestionThreadGetPayload<{
-  include: { questions: typeof lessonQuestionResourceQuery };
-}>;
+type ThreadWithQuestions = LessonQuestionThread & { questions: LessonQuestionResourceSource[] };
 
 function getContextSummary(question: LessonQuestionResourceSource): LessonQuestionContextSummary {
   const kind = question.contextKind;

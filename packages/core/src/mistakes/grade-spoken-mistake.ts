@@ -1,5 +1,5 @@
 import "server-only";
-import { type Mistake, prisma } from "@zoonk/db";
+import { type Mistake, db } from "@zoonk/db";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
@@ -57,7 +57,7 @@ export async function gradeSpokenMistake({
 
   const { userId } = learner;
 
-  const mistake = await prisma.mistake.findFirst({
+  const mistake = await db.query.mistakes.findFirst({
     where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: fields.mistakeId },
   });
 

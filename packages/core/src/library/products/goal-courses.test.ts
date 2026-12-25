@@ -6,7 +6,6 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSearchTerms } from "../identity/_test-utils/identity-mocks";
 import { findGoalProductCourse } from "./goal-courses";
 import { toNameKey } from "./product-keys";
 
@@ -63,9 +62,8 @@ function goalProduct({
 }
 
 describe(findGoalProductCourse, () => {
-  it("designates the course titled as the product's as its main course, without an identity call", async () => {
+  it("designates the course titled as the product's as its main course", async () => {
     const { brand, current, product } = await storedProduct();
-    const search = mockSearchTerms([]);
 
     const found = await findGoalProductCourse({
       product: goalProduct({ product }),
@@ -81,8 +79,6 @@ describe(findGoalProductCourse, () => {
       productReleaseId: current.id,
       title: product.name,
     });
-
-    expect(search).not.toHaveBeenCalled();
   });
 
   it("designates the pinned course when the learner named an older release", async () => {

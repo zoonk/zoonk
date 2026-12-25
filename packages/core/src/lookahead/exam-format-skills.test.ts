@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -74,8 +74,9 @@ async function splitIntoSubjects({
   subjects: string[];
 }) {
   await Promise.all([
-    prisma.examBlueprint.update({
-      data: {
+    db
+      .update(tables.examBlueprints)
+      .set({
         structure: {
           formats,
           mock: null,
@@ -88,11 +89,11 @@ async function splitIntoSubjects({
             weight: null,
           })),
         },
-      },
-      where: { id: blueprint.id },
-    }),
-    prisma.plan.update({
-      data: {
+      })
+      .where(eq(tables.examBlueprints.id, blueprint.id)),
+    db
+      .update(tables.plans)
+      .set({
         graph: {
           skills: skills.map(({ area, round, skill, weight }) => ({
             area,
@@ -103,9 +104,8 @@ async function splitIntoSubjects({
             weight,
           })),
         },
-      },
-      where: { goalId: goal.id },
-    }),
+      })
+      .where(eq(tables.plans.goalId, goal.id)),
   ]);
 }
 
@@ -246,7 +246,10 @@ describe(pickExamFormatSkills, () => {
     const [first, second, third, fourth] = skills;
 
     await Promise.all([
-      prisma.skill.update({ data: { isQuantitative: false }, where: { id: second?.id } }),
+      db
+        .update(tables.skills)
+        .set({ isQuantitative: false })
+        .where(eq(tables.skills.id, foundRow(second).id)),
       itemFixture({ content: MATH_CONTENT, format: "numeric", skillId: first?.id ?? "" }),
       itemFixture({
         content: { ...MATH_CONTENT, entry: INTEGER },

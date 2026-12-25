@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 
 export async function endLessonsAsk({
   askedAt,
@@ -10,14 +10,18 @@ export async function endLessonsAsk({
   goalId: string;
   startedCourseIds: readonly string[];
 }): Promise<void> {
-  const outstanding = await prisma.course.count({
-    where: { id: { in: [...startedCourseIds] }, outlineStatus: { notIn: ["completed", "failed"] } },
-  });
+  const outstanding = await db.$count(
+    tables.courses,
+    matching.courses({
+      id: { in: [...startedCourseIds] },
+      outlineStatus: { notIn: ["completed", "failed"] },
+    }),
+  );
 
   if (outstanding === 0) {
-    await prisma.plan.updateMany({
-      data: { lessonsAskedAt: null },
-      where: { goalId, lessonsAskedAt: new Date(askedAt) },
-    });
+    await db
+      .update(tables.plans)
+      .set({ lessonsAskedAt: null })
+      .where(matching.plans({ goalId, lessonsAskedAt: { eq: new Date(askedAt) } }));
   }
 }

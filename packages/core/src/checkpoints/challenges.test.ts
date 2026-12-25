@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,15 +17,22 @@ async function bossSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
   const fixture = await sessionGoalFixture({ itemsPerSkill, lessons: 3, userId: user.id });
   const [first, second, third] = fixture.planItems;
 
-  await prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } });
+  await db
+    .update(tables.planItems)
+    .set({ position: 5, stage: 2 })
+    .where(eq(tables.planItems.id, foundRow(third).id));
 
-  await prisma.planItem.updateMany({
-    data: { status: "done" },
-    where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-  });
+  await db
+    .update(tables.planItems)
+    .set({ status: "done" })
+    .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } }));
 
   const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
-  await prisma.plan.update({ data: { inputsKey: "stages:test" }, where: { id: fixture.plan.id } });
+
+  await db
+    .update(tables.plans)
+    .set({ inputsKey: "stages:test" })
+    .where(eq(tables.plans.id, fixture.plan.id));
 
   mockSession(user.id);
 
@@ -81,9 +88,9 @@ describe("a stage's fight", () => {
       throw new Error(`Expected the challenge to start, got ${started.status}`);
     }
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: started.destination.blockId },
-    });
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: started.destination.blockId } }),
+    );
 
     expect(block).toMatchObject({ estimatedMinutes: 9, status: "active" });
     expect(getBlockItemIds(readBlockPayload(block))).toHaveLength(6);

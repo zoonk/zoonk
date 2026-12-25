@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, sql } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -54,8 +54,10 @@ describe(examNoticePlansWorkflow, () => {
     ]);
 
     // A constraint on one fixture gives the real Workflow runtime a persistent write failure.
-    await prisma.$executeRawUnsafe(
-      `ALTER TABLE plans ADD CONSTRAINT blocked_notice_repair CHECK (id <> '${blocked.id}' OR input_version <= ${blocked.inputVersion}) NOT VALID`,
+    await db.execute(
+      sql.raw(
+        `ALTER TABLE plans ADD CONSTRAINT blocked_notice_repair CHECK (id <> '${blocked.id}' OR input_version <= ${blocked.inputVersion}) NOT VALID`,
+      ),
     );
 
     const reports = vi.spyOn(logger, "reportFailure");
@@ -66,11 +68,11 @@ describe(examNoticePlansWorkflow, () => {
       await expect(run.returnValue).resolves.toBeUndefined();
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: blocked.id } }),
+        db.query.plans.findFirst({ where: { id: blocked.id } }).then(foundRow),
       ).resolves.toMatchObject({ graph });
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: later.id } }),
+        db.query.plans.findFirst({ where: { id: later.id } }).then(foundRow),
       ).resolves.toMatchObject({ graph: { skills: [kept] } });
 
       expect(reports).toHaveBeenCalledWith(
@@ -95,7 +97,7 @@ describe(examNoticePlansWorkflow, () => {
       );
     } finally {
       reports.mockRestore();
-      await prisma.$executeRaw`ALTER TABLE plans DROP CONSTRAINT blocked_notice_repair`;
+      await db.execute(sql`ALTER TABLE plans DROP CONSTRAINT blocked_notice_repair`);
     }
   });
 
@@ -144,8 +146,8 @@ describe(examNoticePlansWorkflow, () => {
 
     await expect(run.returnValue).resolves.toBeUndefined();
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      graph: { skills: [kept] },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ graph: { skills: [kept] } });
   });
 });

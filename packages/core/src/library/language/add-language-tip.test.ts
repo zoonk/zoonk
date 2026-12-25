@@ -1,6 +1,6 @@
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { generateLanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson-tip";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -104,14 +104,16 @@ async function draft(lessonId: string) {
 async function recordJob(state: Extract<LessonActivitiesDraftState, { stage: "done" }>) {
   const user = await signInProposer();
 
-  const job = await prisma.staffJob.create({
-    data: {
-      endedAt: new Date(),
-      items: { create: { position: 0, targetId: state.lessonId } },
-      key: `tip:${state.lessonId}`,
-      proposerId: user.id,
-    },
-  });
+  const job = foundRow(
+    await db
+      .insert(tables.staffJobs)
+      .values({ endedAt: new Date(), key: `tip:${state.lessonId}`, proposerId: user.id })
+      .returning(),
+  );
+
+  await db
+    .insert(tables.staffJobItems)
+    .values({ jobId: job.id, position: 0, targetId: state.lessonId });
 
   await finishLessonActivity({ jobId: job.id, state });
   return job.id;
@@ -121,9 +123,9 @@ describe("drafting a tip for a published lesson", () => {
   it("rewrites the tip screen in place and replays only the same draft kind and source", async () => {
     const { lesson, screen, sentence, skill, source, steps } = await legacyLesson();
 
-    const before = await prisma.step.findMany({
+    const before = await db.query.steps.findMany({
+      columns: { id: true, version: true },
       orderBy: { position: "asc" },
-      select: { id: true, version: true },
       where: { lessonId: lesson.id, ...CURRENT_STEPS },
     });
 
@@ -133,13 +135,13 @@ describe("drafting a tip for a published lesson", () => {
       throw new Error("Expected an activity draft key for this language lesson.");
     }
 
-    await prisma.lessonActivityDraft.create({
-      data: {
+    await db
+      .insert(tables.lessonActivityDrafts)
+      .values({
         base: activitiesKey,
         draft: { lessonId: lesson.id, reason: "Prior activity draft.", status: "skipped" },
         lessonId: lesson.id,
-      },
-    });
+      });
 
     vi.mocked(generateLanguageLessonTip).mockResolvedValueOnce(modelResult({ tip: TIP }));
     vi.mocked(checkLanguageLesson).mockResolvedValueOnce(modelResult({ issues: [] }));
@@ -221,7 +223,7 @@ describe("drafting a tip for a published lesson", () => {
       fix: { status: "applied" },
     });
 
-    const live = await prisma.step.findMany({
+    const live = await db.query.steps.findMany({
       orderBy: { position: "asc" },
       where: { lessonId: lesson.id, ...CURRENT_STEPS },
     });
@@ -269,10 +271,10 @@ describe("drafting a tip for a published lesson", () => {
     const completed = await draft(lesson.id);
     const jobId = await recordJob(completed);
 
-    await prisma.lessonSentence.updateMany({
-      data: { translation: "Quanto custa o aluguel?" },
-      where: { lessonId: lesson.id, sentenceId: sentence.id },
-    });
+    await db
+      .update(tables.lessonSentences)
+      .set({ translation: "Quanto custa o aluguel?" })
+      .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
 
     await expect(readLessonActivitiesProposal({ jobId, page: 1 })).resolves.toMatchObject({
       proposal: { fixes: [] },
@@ -313,7 +315,7 @@ describe("drafting a tip for a published lesson", () => {
       ],
     });
 
-    await expect(prisma.step.findUnique({ where: { id: screen.id } })).resolves.toMatchObject({
+    await expect(db.query.steps.findFirst({ where: { id: screen.id } })).resolves.toMatchObject({
       content: PREVIOUS,
       retiredAt: null,
     });
@@ -433,7 +435,7 @@ describe("fixing an explanation with steps", () => {
       fix: { status: "applied" },
     });
 
-    await expect(prisma.step.findUnique({ where: { id: screen.id } })).resolves.toMatchObject({
+    await expect(db.query.steps.findFirst({ where: { id: screen.id } })).resolves.toMatchObject({
       content: { text: grammarTipText(changedTip), tip: changedTip },
     });
   });

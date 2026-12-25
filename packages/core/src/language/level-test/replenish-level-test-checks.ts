@@ -1,7 +1,7 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { generateLevelTestConfirmations } from "@zoonk/ai/tasks/language/level-test-confirmations";
-import { type LanguageLevelTest, prisma } from "@zoonk/db";
+import { type LanguageLevelTest, db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { cleanLevelTestQuestions } from "./_utils/clean-level-test-questions";
@@ -22,8 +22,8 @@ export async function readLevelTestCheckShortage({
   userId,
 }: Replenishment & { userId: string }) {
   const [goal, row] = await Promise.all([
-    prisma.goal.findFirst({
-      select: { details: true },
+    db.query.goals.findFirst({
+      columns: { details: true },
       where: {
         id: goalId,
         kind: "language",
@@ -87,11 +87,13 @@ export function appendLevelTestChecks({
   confirmations: Omit<LevelTestConfirmation, "id">[];
   batchId: string;
 }): Promise<string[]> {
-  return prisma.$transaction(async (tx) => {
-    const [row] = await tx.$queryRaw<Pick<LanguageLevelTest, "content">[]>`
+  return db.transaction(async (tx) => {
+    const [row] = (
+      await tx.execute<Pick<LanguageLevelTest, "content">>(sql`
       SELECT content FROM language_level_tests
       WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage}
-      FOR UPDATE`;
+      FOR UPDATE`)
+    ).rows;
 
     const saved = readBank(row ?? null)?.confirmations;
 
@@ -124,14 +126,17 @@ export function appendLevelTestChecks({
       throw new Error("The level check writer did not return two new questions in each skill.");
     }
 
-    await tx.languageLevelTest.update({
-      data: {
-        audioFailures: 0,
-        audioOwedAt: new Date(),
-        content: { ...row.content, confirmations: [...saved, ...fresh], voicing: true },
-      },
-      where: { languagePair: pair },
-    });
+    foundRow(
+      await tx
+        .update(tables.languageLevelTests)
+        .set({
+          audioFailures: 0,
+          audioOwedAt: new Date(),
+          content: { ...row.content, confirmations: [...saved, ...fresh], voicing: true },
+        })
+        .where(matching.languageLevelTests({ ...pair }))
+        .returning({ id: tables.languageLevelTests.id }),
+    );
 
     return fresh.filter(({ skill }) => skill === "listening").map(({ passage }) => passage);
   });

@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
+import { type CourseLevel, type TransactionClient, db } from "@zoonk/db";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { findMissingLanguageBands } from "./language-bands";
 
@@ -8,14 +8,14 @@ import { findMissingLanguageBands } from "./language-bands";
  * step adds situations to a band, so an aim in an empty one plans hours nothing writes.
  */
 export async function loadMissingGraphBands({
-  db = prisma,
+  db: client = db,
   graph,
 }: {
   db?: TransactionClient;
   graph: unknown;
 }): Promise<CourseLevel[]> {
-  const skills = await db.skill.findMany({
-    select: { level: true },
+  const skills = await client.query.skills.findMany({
+    columns: { level: true },
     where: { id: { in: parsePlanGraph(graph).skills.map((skill) => skill.skillId) } },
   });
 

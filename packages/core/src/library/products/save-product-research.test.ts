@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, sql, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -80,16 +80,16 @@ describe(saveProductResearch, () => {
     const { organization, product, releases } = await saveProductResearch(input);
     const organizationId = organization.id;
 
-    await prisma.brandSite.create({
-      data: {
+    await db
+      .insert(tables.brandSites)
+      .values({
         claimProof: "dns",
         claimedAt: new Date(),
         languages: ["en"],
         organizationId,
         previewKey: randomUUID(),
         state: "ready",
-      },
-    });
+      });
 
     await expect(
       saveProductResearch({
@@ -102,7 +102,9 @@ describe(saveProductResearch, () => {
       saveProductResearch({ ...input, product: { ...input.product, name: "Other" } }),
     ).rejects.toThrow("manages its own products");
 
-    await expect(prisma.product.count({ where: { organizationId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.products, eq(tables.products.organizationId, organizationId)),
+    ).resolves.toBe(1);
   });
 
   it("stores the brand by its domain, the product under it, its releases and its pages", async () => {
@@ -191,7 +193,7 @@ describe(saveProductResearch, () => {
     expect(second.product.id).toBe(first.product.id);
 
     await expect(
-      prisma.productRelease.count({ where: { productId: first.product.id } }),
+      db.$count(tables.productReleases, eq(tables.productReleases.productId, first.product.id)),
     ).resolves.toBe(2);
   });
 
@@ -305,7 +307,10 @@ describe(saveProductResearch, () => {
     ).rejects.toThrow();
 
     await expect(
-      prisma.product.count({ where: { organization: { domain: input.brand.domain } } }),
+      db.$count(
+        tables.products,
+        matching.products({ organization: { domain: input.brand.domain } }),
+      ),
     ).resolves.toBe(0);
   });
 });
@@ -318,7 +323,9 @@ describe(saveProductReleases, () => {
 
     const approval = holdProductLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM product_releases WHERE id = ANY(${releaseIds}::uuid[]) FOR NO KEY UPDATE`,
+        tx.execute(
+          sql`SELECT id FROM product_releases WHERE id = ANY(${sql.param(releaseIds)}::uuid[]) FOR NO KEY UPDATE`,
+        ),
       productId: saved.product.id,
     });
 

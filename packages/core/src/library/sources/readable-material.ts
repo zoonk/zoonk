@@ -3,15 +3,17 @@ import { type MaterialSource } from "./material-pages";
 import { getSourceReadStatus, sourceReadStatusFields } from "./source-read-status";
 
 export const materialSourceFields = {
-  contentHash: true,
-  extractedText: true,
-  id: true,
-  mimeType: true,
-  ...sourceReadStatusFields,
-  title: true,
+  columns: {
+    contentHash: true,
+    extractedText: true,
+    id: true,
+    mimeType: true,
+    ...sourceReadStatusFields.columns,
+    title: true,
+  },
 } as const;
 
-type MaterialRow = Pick<Source, keyof typeof materialSourceFields>;
+type MaterialRow = Pick<Source, keyof (typeof materialSourceFields)["columns"]>;
 
 export function toReadableMaterial(sources: readonly MaterialRow[]): MaterialSource[] {
   return sources.flatMap(({ extractedText, hasReadableText, readState, ...source }) =>

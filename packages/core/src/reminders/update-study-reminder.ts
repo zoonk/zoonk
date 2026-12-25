@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudyReminder } from "@zoonk/db";
+import { type StudyReminder, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getStudyReminderCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -21,7 +21,7 @@ function turnsChannelOn({
   current,
   input,
 }: {
-  current: StudyReminder | null;
+  current: StudyReminder | undefined;
   input: StudyReminderUpdateInput;
 }): boolean {
   return Boolean((input.emailOn && !current?.emailOn) || (input.pushOn && !current?.pushOn));
@@ -32,7 +32,7 @@ function getReminderData({
   input,
   now,
 }: {
-  current: StudyReminder | null;
+  current: StudyReminder | undefined;
   input: StudyReminderUpdateInput;
   now: Date;
 }) {
@@ -72,9 +72,9 @@ export async function updateStudyReminder(
   const now = new Date();
 
   const outcome = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
+    const current = await tx.query.studyReminders.findFirst({
       where: { userId },
+      with: { pushSession: { columns: { expiresAt: true } } },
     });
 
     if (input.pushOn && !getReminderPhone({ now, reminder: current })) {
@@ -87,11 +87,10 @@ export async function updateStudyReminder(
 
     const data = getReminderData({ current, input, now });
 
-    await tx.studyReminder.upsert({
-      create: { time: DEFAULT_REMINDER_TIME, ...data, userId },
-      update: data,
-      where: { userId },
-    });
+    await tx
+      .insert(tables.studyReminders)
+      .values({ time: DEFAULT_REMINDER_TIME, ...data, userId })
+      .onConflictDoUpdate({ set: data, target: tables.studyReminders.userId });
 
     return "updated" as const;
   });

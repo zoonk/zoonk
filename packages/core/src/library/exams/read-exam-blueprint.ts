@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { cacheTag } from "next/cache";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
@@ -23,10 +23,10 @@ export async function readLearnerExamBlueprint({
   const code = getBaseLanguage(language);
 
   const [version, words] = await Promise.all([
-    prisma.examBlueprint.findUnique({ select: { updatedAt: true }, where: { id: blueprintId } }),
-    prisma.examBlueprintWords.findUnique({
-      select: { updatedAt: true },
-      where: { blueprintLanguage: { examBlueprintId: blueprintId, language: code } },
+    db.query.examBlueprints.findFirst({ columns: { updatedAt: true }, where: { id: blueprintId } }),
+    db.query.examBlueprintWords.findFirst({
+      columns: { updatedAt: true },
+      where: { examBlueprintId: blueprintId, language: code },
     }),
   ]);
 

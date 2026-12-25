@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, asc, db, desc, matching, tables } from "@zoonk/db";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { getStaffSessionUser } from "../staff/_utils/staff-session";
 import {
@@ -25,7 +25,10 @@ type AdminTakeResult<T> =
   | (T & { status: "ready" })
   | { status: "forbidden" | "notFound" | "unauthorized" };
 
-const LABEL_STATES = { labeled: { label: { not: null } }, unlabeled: { label: null } } as const;
+const LABEL_STATES = {
+  labeled: { label: { isNotNull: true } },
+  unlabeled: { label: { isNull: true } },
+} as const;
 
 /**
  * Disputed takes with a kept recording for the signed-in staff session: unlabeled ones oldest
@@ -50,19 +53,19 @@ export async function listDisputedTakesForAdmin(
     ...listenableTakesWhere(await getRequestInstant()),
     ...(labelState && LABEL_STATES[labelState]),
     ...(language && { language }),
-  };
+  } satisfies Filter<"spokenTakes">;
 
   const [takes, total] = await Promise.all([
-    prisma.spokenTake.findMany({
-      orderBy:
+    db.query.spokenTakes.findMany({
+      limit: DISPUTED_TAKES_PAGE_SIZE,
+      offset: (page - 1) * DISPUTED_TAKES_PAGE_SIZE,
+      orderBy: (row) =>
         labelState === "unlabeled"
-          ? [{ disputedAt: "asc" }, { id: "asc" }]
-          : [{ disputedAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * DISPUTED_TAKES_PAGE_SIZE,
-      take: DISPUTED_TAKES_PAGE_SIZE,
+          ? [asc(row.disputedAt), asc(row.id)]
+          : [desc(row.disputedAt), desc(row.id)],
       where,
     }),
-    prisma.spokenTake.count({ where }),
+    db.$count(tables.spokenTakes, matching.spokenTakes(where)),
   ]);
 
   return { status: "ready", takes: takes.map((take) => toDisputedTakeRow(take)), total };
@@ -150,10 +153,13 @@ export async function labelDisputedTakeForAdmin(
   }
 
   // The learner may delete their account, or retention may end, while staff decide.
-  const { count } = await prisma.spokenTake.updateMany({
-    data: { flaggedWords, label, labeledAt: now, labeledById: staff.userId, unscoredWords },
-    where: { ...listenableTakesWhere(now), id: take.id },
-  });
+  const count =
+    (
+      await db
+        .update(tables.spokenTakes)
+        .set({ flaggedWords, label, labeledAt: now, labeledById: staff.userId, unscoredWords })
+        .where(matching.spokenTakes({ ...listenableTakesWhere(now), id: take.id }))
+    ).rowCount ?? 0;
 
   const labeled = count > 0 ? await findListenableTake(take.id, now) : null;
 

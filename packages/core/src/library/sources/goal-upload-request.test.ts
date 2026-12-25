@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -72,14 +72,15 @@ async function uploadPhoto(userId: string, readState: "read" | "owed") {
 }
 
 function readAnsweredIds(goalId: string) {
-  return prisma.goalSource
-    .findMany({ select: { sourceId: true }, where: { answeredAt: { not: null }, goalId } })
+  return db.query.goalSources
+    .findMany({ columns: { sourceId: true }, where: { answeredAt: { isNotNull: true }, goalId } })
     .then((links) => links.map((link) => link.sourceId).toSorted());
 }
 
 function readReason(goalId: string) {
-  return prisma.goal
-    .findUniqueOrThrow({ select: { researchUploadReason: true }, where: { id: goalId } })
+  return db.query.goals
+    .findFirst({ columns: { researchUploadReason: true }, where: { id: goalId } })
+    .then(foundRow)
     .then((goal) => goal.researchUploadReason);
 }
 
@@ -194,7 +195,10 @@ describe(answerGoalUploadRequest, () => {
 
     expect(pending.claimedSourceIds).toStrictEqual([photo.id]);
 
-    await prisma.source.update({ data: { readState: "read" }, where: { id: photo.id } });
+    await db
+      .update(tables.sources)
+      .set({ readState: "read" })
+      .where(eq(tables.sources.id, photo.id));
 
     await expect(getReadableResearchUploadIds(pending)).resolves.toStrictEqual([]);
 
@@ -204,10 +208,10 @@ describe(answerGoalUploadRequest, () => {
       answerGoalUploadRequest({ goalId: goal.id, sourceIds: [photo.id] }),
     ).resolves.toStrictEqual({ status: "unreadable" });
 
-    await prisma.source.update({
-      data: { extractedText: "New material" },
-      where: { id: photo.id },
-    });
+    await db
+      .update(tables.sources)
+      .set({ extractedText: "New material" })
+      .where(eq(tables.sources.id, photo.id));
 
     await expect(getReadableResearchUploadIds(pending)).resolves.toStrictEqual([
       first.id,
@@ -267,7 +271,10 @@ describe(answerGoalUploadRequest, () => {
     await expect(readReason(goal.id)).resolves.toBe("noOfficialSource");
 
     await expect(
-      prisma.learnerSource.count({ where: { sourceId: othersUpload.id, userId: user.id } }),
+      db.$count(
+        tables.learnerSources,
+        matching.learnerSources({ sourceId: othersUpload.id, userId: user.id }),
+      ),
     ).resolves.toBe(0);
   });
 

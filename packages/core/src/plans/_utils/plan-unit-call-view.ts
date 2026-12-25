@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getScenarioRegion } from "../../language/conversations/_utils/unit-scenario";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
@@ -33,15 +33,15 @@ export async function readPlanUnitCalls({
   const level = await getSpeakingLevel({ goal, targetLanguage, userId });
 
   const [scenarios, blocks] = await Promise.all([
-    prisma.conversationScenario.findMany({
-      select: { chapterId: true, content: true },
+    db.query.conversationScenarios.findMany({
+      columns: { chapterId: true, content: true },
       where: {
         chapterId: { in: closers.map(({ chapterId }) => chapterId) },
         level,
         targetRegion: getScenarioRegion(goal),
       },
     }),
-    prisma.studySessionBlock.findMany({
+    db.query.studySessionBlocks.findMany({
       orderBy: { createdAt: "asc" },
       where: { kind: "checkpoint", session: { goalId: goal.id }, status: "active" },
     }),

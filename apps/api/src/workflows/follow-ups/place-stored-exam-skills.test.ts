@@ -3,7 +3,7 @@ import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-word
 import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { EGE_PHYSICS } from "@zoonk/core/seed/ege-physics-exam";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
@@ -112,12 +112,10 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
   const id = (name: string) => byName.get(name)!.id;
 
   if (edges) {
-    await prisma.skillPrerequisite.createMany({
-      data: [
-        { prerequisiteId: id("Use vectors and trigonometry"), skillId: id("Describe motion") },
-        { prerequisiteId: id("Work with graphs and units"), skillId: id("Describe motion") },
-      ],
-    });
+    await db.insert(tables.skillPrerequisites).values([
+      { prerequisiteId: id("Use vectors and trigonometry"), skillId: id("Describe motion") },
+      { prerequisiteId: id("Work with graphs and units"), skillId: id("Describe motion") },
+    ]);
   }
 
   const plan = await planFixture({
@@ -226,8 +224,8 @@ describe("placing pre-existing exam plans after their first wording", () => {
     const [clean, dirty] = plans;
 
     const owed = () =>
-      prisma.followUp.findMany({
-        select: { key: true, revision: true },
+      db.query.followUps.findMany({
+        columns: { key: true, revision: true },
         where: { kind: "placeExamSkills", userId: user.id },
       });
 
@@ -254,7 +252,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
     await expect(owed()).resolves.toStrictEqual([]);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: dirty?.id } }),
+      db.query.plans.findFirst({ where: { id: foundRow(dirty).id } }).then(foundRow),
     ).resolves.toMatchObject({
       graph: { skills: [{ area: "Mechanics", name: "Experimental Methods" }] },
       // The Undo of the change before keeps the leftover group, so the repair retires it.
@@ -262,7 +260,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
     });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: clean?.id } }),
+      db.query.plans.findFirst({ where: { id: foundRow(clean).id } }).then(foundRow),
     ).resolves.toMatchObject({ version: clean?.version });
 
     expect(checkCoverage).toHaveBeenCalledOnce();
@@ -293,27 +291,30 @@ describe("placing pre-existing exam plans after their first wording", () => {
     await ensureGoalExamWords({ examBlueprintId: exam.id, language: "en" });
 
     await expect(
-      prisma.followUp.count({
-        where: { key: plan.id, kind: "placeExamSkills", userId: goal.userId },
-      }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ key: plan.id, kind: "placeExamSkills", userId: goal.userId }),
+      ),
     ).resolves.toBe(1);
 
     await followUpsWorkflow({ userId: goal.userId });
 
     await expect(
-      prisma.followUp.count({
-        where: { key: plan.id, kind: "placeExamSkills", userId: goal.userId },
-      }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ key: plan.id, kind: "placeExamSkills", userId: goal.userId }),
+      ),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.planItem.count({
-        where: {
+      db.$count(
+        tables.planItems,
+        matching.planItems({
           planId: plan.id,
           skill: { name: "Estimate measurement uncertainty" },
           status: "todo",
-        },
-      }),
+        }),
+      ),
     ).resolves.toBe(0);
 
     const after = await readPlan(goal.id);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import {
   getGoalsCacheTag,
@@ -18,13 +18,13 @@ export async function readLessonGoalIds(userId: string): Promise<string[]> {
     getUserProgressCacheTag(userId),
   );
 
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
+  const { rows } = await db.execute<{ id: string }>(sql`
    SELECT g.id FROM goals g
    WHERE g.user_id = ${userId}::uuid AND g.status <> 'archived'
      AND (
        EXISTS (${completedLessonRuns({ goalId: sql`g.id`, userId: sql`g.user_id` })})
        OR EXISTS (${savedLessonsForGoal({ goalId: sql`g.id`, userId: sql`g.user_id` })})
-     )`;
+     )`);
 
   return rows.map(({ id }) => id);
 }

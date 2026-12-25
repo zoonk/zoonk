@@ -1,5 +1,5 @@
 import "server-only";
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, db } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER } from "../_utils/content-organization";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { createLibraryLesson } from "../lessons/create-library-lesson";
@@ -22,9 +22,9 @@ export async function ensureSecondTake({
   skillId: string;
   userId: string;
 }) {
-  const skill = await prisma.skill.findFirst({
-    select: { language: true, ownerId: true, targetLanguage: true },
-    where: { ...libraryRowsVisibleTo(userId), id: skillId, mergedIntoId: null },
+  const skill = await db.query.skills.findFirst({
+    columns: { language: true, ownerId: true, targetLanguage: true },
+    where: { ...libraryRowsVisibleTo(userId), id: skillId, mergedIntoId: { isNull: true } },
   });
 
   if (!skill || (skill.ownerId && skill.ownerId !== userId)) {
@@ -34,9 +34,9 @@ export async function ensureSecondTake({
   const { ownerId } = skill;
   const identityKey = getSecondTakeIdentityKey({ contentOwner, ownerId, skillId });
 
-  const existing = await prisma.lesson.findUnique({
-    select: { contentStatus: true, id: true, setAsideAt: true },
-    where: { languageIdentity: { identityKey, language: skill.language } },
+  const existing = await db.query.lessons.findFirst({
+    columns: { contentStatus: true, id: true, setAsideAt: true },
+    where: { identityKey, language: skill.language },
   });
 
   if (existing) {

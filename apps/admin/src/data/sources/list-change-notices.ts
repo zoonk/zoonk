@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 const MAX_CHANGE_NOTICES = 50;
 
@@ -10,11 +10,11 @@ async function cachedListChangeNotices(owner: ChangeNoticeOwner, id: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  return prisma.sourceChangeNotice.findMany({
-    include: { examBlueprint: { select: { id: true, name: true } } },
+  return db.query.sourceChangeNotices.findMany({
+    limit: MAX_CHANGE_NOTICES,
     orderBy: { createdAt: "desc" },
-    take: MAX_CHANGE_NOTICES,
     where: owner === "exam" ? { examBlueprintId: id } : { sourceId: id },
+    with: { examBlueprint: { columns: { id: true, name: true } } },
   });
 }
 

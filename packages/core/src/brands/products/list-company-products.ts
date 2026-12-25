@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { getProductLines } from "../directory/_utils/page-line";
 
 /**
@@ -14,14 +14,14 @@ export async function listCompanyProducts({
   organizationId: string;
 }) {
   const [products, page] = await Promise.all([
-    prisma.product.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { description: true, id: true, imageUrl: true, name: true, slug: true },
-      where: { archivedAt: null, organizationId },
+    db.query.products.findMany({
+      columns: { description: true, id: true, imageUrl: true, name: true, slug: true },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { archivedAt: { isNull: true }, organizationId },
     }),
-    prisma.brandPage.findUnique({
-      select: { productLines: true },
-      where: { organizationLanguage: { language, organizationId } },
+    db.query.brandPages.findFirst({
+      columns: { productLines: true },
+      where: { language, organizationId },
     }),
   ]);
 

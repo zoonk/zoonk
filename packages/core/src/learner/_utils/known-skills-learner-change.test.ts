@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -22,7 +22,7 @@ async function setup() {
 }
 
 async function versions(fixture: Awaited<ReturnType<typeof setup>>) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: fixture.plan.id } }));
   return { inputVersion: plan.inputVersion, version: plan.version };
 }
 
@@ -60,9 +60,11 @@ describe("known skill writes", () => {
     const before = await versions(fixture);
     await markKnown(fixture);
 
-    const saved = await prisma.learnerSkill.findUniqueOrThrow({
-      where: { userSkill: { skillId: fixture.skill.id, userId: fixture.user.id } },
-    });
+    const saved = foundRow(
+      await db.query.learnerSkills.findFirst({
+        where: { skillId: fixture.skill.id, userId: fixture.user.id },
+      }),
+    );
 
     expect(saved.reps).toBe(1);
 
@@ -82,7 +84,7 @@ describe("known skill writes", () => {
     await expect(versions(fixture)).resolves.toStrictEqual(changed);
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({ where: { id: saved.id } }),
+      db.query.learnerSkills.findFirst({ where: { id: saved.id } }).then(foundRow),
     ).resolves.toStrictEqual(saved);
   });
 
@@ -110,7 +112,7 @@ describe("known skill writes", () => {
     });
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({ where: { id: memory.id } }),
+      db.query.learnerSkills.findFirst({ where: { id: memory.id } }).then(foundRow),
     ).resolves.toStrictEqual(memory);
   });
 
@@ -126,7 +128,7 @@ describe("known skill writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM learner_skills WHERE id = ${memory.id}::uuid FOR UPDATE`,
+        tx.execute(sql`SELECT id FROM learner_skills WHERE id = ${memory.id}::uuid FOR UPDATE`),
       userId: fixture.user.id,
     });
 
@@ -156,7 +158,7 @@ describe("tested-out plan item writes", () => {
     await testOut({ fixture, items });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
+      db.query.planItems.findFirst({ where: { id: item.id } }).then(foundRow),
     ).resolves.toMatchObject({ completedAt: KNOWN_AT, status: "testedOut" });
 
     const changed = { ...before, inputVersion: before.inputVersion + 1 };
@@ -176,7 +178,7 @@ describe("tested-out plan item writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM plan_items WHERE id = ${item.id}::uuid FOR UPDATE`,
+        tx.execute(sql`SELECT id FROM plan_items WHERE id = ${item.id}::uuid FOR UPDATE`),
       userId: fixture.user.id,
     });
 
@@ -206,7 +208,7 @@ describe("tested-out stand-in writes", () => {
     expect(result.planItemIds).toHaveLength(1);
 
     await expect(
-      prisma.planItem.findMany({ where: { planId: fixture.plan.id } }),
+      db.query.planItems.findMany({ where: { planId: fixture.plan.id } }),
     ).resolves.toMatchObject([
       { completedAt: KNOWN_AT, skillId: fixture.skill.id, status: "testedOut" },
     ]);
@@ -220,7 +222,7 @@ describe("tested-out stand-in writes", () => {
 
   it("does not mark a missing plan", async () => {
     const fixture = await setup();
-    await prisma.plan.delete({ where: { id: fixture.plan.id } });
+    await db.delete(tables.plans).where(eq(tables.plans.id, fixture.plan.id));
 
     await expect(testOut({ fixture, standIn: true })).resolves.toMatchObject({ planItemIds: [] });
   });
@@ -240,7 +242,7 @@ describe("tested-out stand-in writes", () => {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } }),
+        db.query.plans.findFirst({ where: { id: fixture.plan.id } }).then(foundRow),
       ).resolves.toMatchObject({ version: before.version });
     } finally {
       holder.release();
@@ -253,7 +255,10 @@ describe("tested-out stand-in writes", () => {
     });
 
     await expect(
-      prisma.planItem.count({ where: { planId: fixture.plan.id, skillId: fixture.skill.id } }),
+      db.$count(
+        tables.planItems,
+        matching.planItems({ planId: fixture.plan.id, skillId: fixture.skill.id }),
+      ),
     ).resolves.toBe(1);
   });
 });

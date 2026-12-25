@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -64,9 +64,11 @@ describe("checkpoint stored correction evidence", () => {
       answerStudyQuestion({ blockId: block.id, input, sessionId: session.id }),
     ).resolves.toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
 
-    const attempt = await prisma.attempt.findFirstOrThrow({
-      where: { itemId: item.id, studySessionId: session.id, userId: user.id },
-    });
+    const attempt = foundRow(
+      await db.query.attempts.findFirst({
+        where: { itemId: item.id, studySessionId: session.id, userId: user.id },
+      }),
+    );
 
     expect(attempt.answer).toStrictEqual({
       earnedGlasses: "flipUp",
@@ -75,7 +77,7 @@ describe("checkpoint stored correction evidence", () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
     ).resolves.toMatchObject({ fixedAt: attempt.answeredAt, status: "fixed" });
 
     await expect(

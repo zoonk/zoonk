@@ -1,5 +1,5 @@
 import "server-only";
-import { type OrganizationWhereInput, prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { uploadImage } from "../../images/upload-image";
@@ -12,17 +12,17 @@ const DAYS_LOOKED_FOR = 7;
 
 /** Nobody chose its logo or took it off, so the one its own site shows is still wanted. */
 const OWED = {
-  OR: [{ brandSite: null }, { brandSite: { removedAt: null } }],
-  domain: { not: null },
+  OR: [{ brandSite: false }, { brandSite: { removedAt: { isNull: true } } }],
+  domain: { isNotNull: true },
   kind: "brand",
-  logo: null,
-  logoOwedAt: { not: null },
-} satisfies OrganizationWhereInput;
+  logo: { isNull: true },
+  logoOwedAt: { isNotNull: true },
+} satisfies Filter<"organizations">;
 
 /** Internal workflow bridge for the daily sweep. */
 export async function listOwedLogos(now = new Date()): Promise<string[]> {
-  const companies = await prisma.organization.findMany({
-    select: { id: true },
+  const companies = await db.query.organizations.findMany({
+    columns: { id: true },
     where: { ...OWED, logoOwedAt: { gt: new Date(now.getTime() - DAYS_LOOKED_FOR * MS_PER_DAY) } },
   });
 
@@ -31,15 +31,15 @@ export async function listOwedLogos(now = new Date()): Promise<string[]> {
 
 /** Research found its logo before it had a page to color. */
 const UNCOLORED = {
-  brandSite: { claimedAt: null, color: null, removedAt: null },
-  domain: { not: null },
+  brandSite: { claimedAt: { isNull: true }, color: { isNull: true }, removedAt: { isNull: true } },
+  domain: { isNotNull: true },
   kind: "brand",
-} satisfies OrganizationWhereInput;
+} satisfies Filter<"organizations">;
 
 /** Internal workflow bridge: a company's first logo and color, from its own website. */
 export async function saveBrandLogo(organizationId: string): Promise<void> {
-  const company = await prisma.organization.findFirst({
-    select: { domain: true, logo: true, website: true },
+  const company = await db.query.organizations.findFirst({
+    columns: { domain: true, logo: true, website: true },
     where: { OR: [OWED, UNCOLORED], id: organizationId },
   });
 
@@ -59,16 +59,21 @@ export async function saveBrandLogo(organizationId: string): Promise<void> {
     throw uploaded.error;
   }
 
-  await prisma.$transaction([
-    prisma.organization.updateMany({
-      data: uploaded ? { logo: uploaded.data, logoOwedAt: null } : {},
-      where: { ...OWED, id: organizationId },
-    }),
-    prisma.brandSite.updateMany({
-      data: { color: color ?? undefined },
-      where: { color: null, organizationId },
-    }),
-  ]);
+  await db.transaction(async (tx) => {
+    if (uploaded) {
+      await tx
+        .update(tables.organizations)
+        .set({ logo: uploaded.data, logoOwedAt: null })
+        .where(matching.organizations({ ...OWED, id: organizationId }));
+    }
+
+    if (color) {
+      await tx
+        .update(tables.brandSites)
+        .set({ color })
+        .where(matching.brandSites({ color: { isNull: true }, organizationId }));
+    }
+  });
 
   revalidateCourseContent(sitePageTags(organizationId));
 }

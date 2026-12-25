@@ -1,6 +1,6 @@
 import "server-only";
 import { del } from "@vercel/blob";
-import { type SpokenTake, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
+import { type Filter, type SpokenTake, asc, db, matching, min, tables } from "@zoonk/db";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { logInfo } from "@zoonk/utils/logger";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
@@ -24,12 +24,12 @@ async function countLearnerTakes({
   stale,
   userId,
 }: {
-  stale: SpokenTakeWhereInput;
+  stale: Filter<"spokenTakes">;
   userId: string;
 }): Promise<number> {
-  const replays = await prisma.spokenTake.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { context: true, id: true },
+  const replays = await db.query.spokenTakes.findMany({
+    columns: { context: true, id: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { ...stale, surface: "replay", userId },
   });
 
@@ -66,7 +66,7 @@ async function countLearnerTakes({
     (await countHeldTakes({
       platform: null,
       userId,
-      where: { ...stale, surface: { not: "replay" } },
+      where: { ...stale, surface: { ne: "replay" } },
     }))
   );
 }
@@ -83,15 +83,19 @@ export async function countAbandonedSpokenTakes(): Promise<{
 }> {
   const now = Date.now();
   const cutoff = new Date(now - MS_PER_HOUR);
-  const stale = { createdAt: { lt: cutoff }, disputedAt: null };
 
-  const learners = await prisma.spokenTake.groupBy({
-    _min: { createdAt: true },
-    by: ["userId"],
-    orderBy: { userId: "asc" },
-    take: LEARNERS_PER_BATCH + 1,
-    where: stale,
-  });
+  const stale = {
+    createdAt: { lt: cutoff },
+    disputedAt: { isNull: true },
+  } satisfies Filter<"spokenTakes">;
+
+  const learners = await db
+    .select({ oldestAt: min(tables.spokenTakes.createdAt), userId: tables.spokenTakes.userId })
+    .from(tables.spokenTakes)
+    .where(matching.spokenTakes(stale))
+    .groupBy(tables.spokenTakes.userId)
+    .orderBy(asc(tables.spokenTakes.userId))
+    .limit(LEARNERS_PER_BATCH + 1);
 
   const batch = learners.slice(0, LEARNERS_PER_BATCH);
 
@@ -104,12 +108,8 @@ export async function countAbandonedSpokenTakes(): Promise<{
     Promise.resolve(0),
   );
 
-  const oldest = batch.reduce<number | null>((min, learner) => {
-    const at = learner._min.createdAt?.getTime() ?? null;
-    return at !== null && (min === null || at < min) ? at : min;
-  }, null);
-
-  const oldestMinutes = oldest === null ? null : Math.round((now - oldest) / MS_PER_MINUTE);
+  const ages = batch.flatMap(({ oldestAt }) => (oldestAt ? [now - oldestAt.getTime()] : []));
+  const oldestMinutes = ages.length > 0 ? Math.round(Math.max(...ages) / MS_PER_MINUTE) : null;
 
   if (counts > 0) {
     logInfo(
@@ -134,13 +134,13 @@ function recordingPaths(take: Pick<SpokenTake, "recordingPath" | "recordingUrl">
 export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; remaining: boolean }> {
   const storeConfigured = isPrivateBlobStoreConfigured();
 
-  const expired = await prisma.spokenTake.findMany({
+  const expired = await db.query.spokenTakes.findMany({
+    columns: { id: true, recordingPath: true, recordingUrl: true, surface: true },
+    limit: EXPIRED_PER_BATCH + 1,
     orderBy: { disputedAt: "asc" },
-    select: { id: true, recordingPath: true, recordingUrl: true, surface: true },
-    take: EXPIRED_PER_BATCH + 1,
     where: {
       disputedAt: { lt: getRetentionStart() },
-      ...(storeConfigured ? {} : { recordingUrl: null, sharedAt: null }),
+      ...(storeConfigured ? {} : { recordingUrl: { isNull: true }, sharedAt: { isNull: true } }),
     },
   });
 
@@ -153,20 +153,27 @@ export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; rem
 
   const ids = batch.map((take) => take.id);
 
-  const [{ count }] = await prisma.$transaction([
-    prisma.spokenTake.deleteMany({ where: { id: { in: ids } } }),
-    prisma.modelGrade.deleteMany({
-      where: {
-        id: { in: batch.filter((take) => take.surface !== "review").map((take) => take.id) },
-      },
-    }),
-    prisma.modelGrade.updateMany({
-      data: { result: DISPUTED_REVIEW_GRADE },
-      where: {
-        id: { in: batch.filter((take) => take.surface === "review").map((take) => take.id) },
-      },
-    }),
-  ]);
+  const [{ rowCount }] = await db.transaction(
+    async (tx) =>
+      [
+        await tx.delete(tables.spokenTakes).where(matching.spokenTakes({ id: { in: [...ids] } })),
+        await tx
+          .delete(tables.modelGrades)
+          .where(
+            matching.modelGrades({
+              id: { in: batch.filter((take) => take.surface !== "review").map((take) => take.id) },
+            }),
+          ),
+        await tx
+          .update(tables.modelGrades)
+          .set({ result: DISPUTED_REVIEW_GRADE })
+          .where(
+            matching.modelGrades({
+              id: { in: batch.filter((take) => take.surface === "review").map((take) => take.id) },
+            }),
+          ),
+      ] as const,
+  );
 
-  return { deleted: count, remaining: expired.length > EXPIRED_PER_BATCH };
+  return { deleted: rowCount ?? 0, remaining: expired.length > EXPIRED_PER_BATCH };
 }
