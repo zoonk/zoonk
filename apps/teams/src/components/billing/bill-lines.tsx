@@ -73,14 +73,15 @@ function useDays(days: { firstDay: Date; lastDay: Date } | null): string | null 
   const t = useExtracted();
   const day = useFormatIsoDate();
 
-  return (
-    days &&
-    t({
-      description: "The first and last day of a company's month, on a list of its bills.",
-      message: "{from} – {to}",
-      values: { from: day(toIsoDay(days.firstDay)), to: day(toIsoDay(days.lastDay)) },
-    })
-  );
+  if (!days || days.firstDay.getTime() === days.lastDay.getTime()) {
+    return days && day(toIsoDay(days.firstDay));
+  }
+
+  return t({
+    description: "The first and last day of a company's month, on a list of its bills.",
+    message: "{from} – {to}",
+    values: { from: day(toIsoDay(days.firstDay)), to: day(toIsoDay(days.lastDay)) },
+  });
 }
 
 function PastBill({ month, page }: { month: BillMonth; page?: string }) {
@@ -117,9 +118,12 @@ function PastBill({ month, page }: { month: BillMonth; page?: string }) {
           </ListRowDescription>
         )}
       </ListRowContent>
-      <ListRowTrailing>
-        {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
-      </ListRowTrailing>
+      {/* What came for a plan that never started is for nobody. */}
+      {people.count > 0 && (
+        <ListRowTrailing>
+          {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
+        </ListRowTrailing>
+      )}
       {fixedCents === 0 && (
         <ListRowTrailing className="hidden min-w-28 justify-end sm:flex">
           {t({

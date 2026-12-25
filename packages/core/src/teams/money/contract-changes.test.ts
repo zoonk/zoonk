@@ -240,6 +240,48 @@ const WAYS: Way[] = [
     until: "2027-03-01",
   },
   {
+    name: "paid early, then ends early: what came is on its last bill",
+    open: [["2027-01-01", "2027-01-15"]],
+    payments: [["a", "2027-01-31", 10_000]],
+    steps: [
+      ["2027-01-01", give("a", { ...JANUARY, ...FLAT })],
+      ["2027-01-05", receive("a", "2027-01-31")],
+      ["2027-01-15", end("a", "2027-01-15")],
+    ],
+    until: "2027-03-01",
+  },
+  {
+    name: "paid early for months another contract takes the place of",
+    open: [["2027-01-01", "2027-02-28"]],
+    // $300 in three installments, of which the last came before the new one was agreed.
+    payments: [
+      ["a", "2027-01-31", 10_000],
+      ["b", "2027-02-28", 1000],
+      ["a", "2027-03-31", 10_000],
+    ],
+    steps: [
+      [
+        "2027-01-01",
+        give("a", { from: "2027-01-01", price: 30_000, to: "2027-03-31", unit: "everyone" }),
+      ],
+      ["2027-01-05", receive("a", "2027-03-31")],
+      ["2027-01-10", give("b", { from: "2027-02-01", price: 500, to: "2027-12-31" })],
+      ["2027-02-28", end("b", "2027-02-28")],
+    ],
+    until: "2027-04-01",
+  },
+  {
+    name: "paid before its first day, then never starts: what came is still among the bills",
+    open: [],
+    payments: [["a", "2027-02-28", 10_000]],
+    steps: [
+      ["2027-01-01", give("a", { from: "2027-02-01", to: "2027-02-28", ...FLAT })],
+      ["2027-01-05", receive("a", "2027-02-28")],
+      ["2027-01-10", end("a", "2027-01-10")],
+    ],
+    until: "2027-03-01",
+  },
+  {
     name: "adds AI to a payment nobody made yet, and what's received late changes nothing",
     open: [["2027-01-01", "2027-02-28"]],
     payments: [

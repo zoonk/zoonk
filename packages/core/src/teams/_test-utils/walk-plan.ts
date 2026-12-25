@@ -139,7 +139,10 @@ export async function checkWay(
     sum([...asked.card, ...asked.payments.map(({ cents }) => cents ?? 0)]),
   );
 
-  const billed = bills.flatMap(({ closedDays, firstDay, lastDay }) => {
+  // What came for a contract that never started is on a bill of its own, which is for no day.
+  const months = bills.filter(({ id }) => !asked.payments.some((payment) => payment.id === id));
+
+  const billed = months.flatMap(({ closedDays, firstDay, lastDay }) => {
     const days = listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]);
 
     const [from, to] = [closedDays?.firstDay, closedDays?.lastDay].map(

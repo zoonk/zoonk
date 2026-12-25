@@ -89,6 +89,7 @@ function leaveOut(charged: Days, closed: Days | null): { charged: Days; closed: 
  * A month and the days of it its plan is charged for. Every page, bill and payment counts from here, so each day
  * of a company is in one plan alone. A contract's first day is its own, whatever the card that paid before it did
  * that day, a day a card already paid isn't on the next one's bill, and days a failed card closed aren't on any.
+ * `isLast` is for a contract's: no other month comes after it.
  */
 export function getChargedDays({
   now,
@@ -100,7 +101,7 @@ export function getChargedDays({
   period: Period;
   plans: readonly CompanyPlan[];
   timeZone: string;
-}): { charged: Days; closed: Days | null; month: Days } {
+}): { charged: Days; closed: Days | null; isLast: boolean; month: Days } {
   const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
   const month = { from: toDay(period.startsAt), to: addDays(toDay(period.endsAt), -1) };
   const own = plans.filter(({ referenceId }) => referenceId === period.organizationId);
@@ -112,7 +113,8 @@ export function getChargedDays({
     // One taken back before its first day has none.
     const end = run ? run.endsAt : period.startsAt;
     const to = end ? earliest(month.to, addDays(toDay(end), -1)) : month.to;
-    return { charged: { from: month.from, to }, closed: null, month };
+    const isLast = end !== null && end <= period.endsAt;
+    return { charged: { from: month.from, to }, closed: null, isLast, month };
   }
 
   const end = getCardEnd(plan, toDay);
@@ -134,5 +136,10 @@ export function getChargedDays({
   );
 
   const from = latest(month.from, ...paidByCards.map((day) => addDays(day, 1)));
-  return { ...leaveOut({ from, to }, getClosedDays(period, { now, to, toDay })), month };
+
+  return {
+    ...leaveOut({ from, to }, getClosedDays(period, { now, to, toDay })),
+    isLast: false,
+    month,
+  };
 }

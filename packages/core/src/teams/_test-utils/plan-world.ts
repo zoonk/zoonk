@@ -114,10 +114,11 @@ async function readAsked({
   return {
     card: fake.rows.items.map(({ amount }) => Number(amount)),
     extra: payments.reduce((sum, { extra }) => sum + Number(extra), 0),
-    payments: payments.map(({ amount, contractId, dueOn }) => ({
+    payments: payments.map(({ amount, contractId, dueOn, id }) => ({
       cents: amount === null ? null : Number(amount),
       contract: nameOf.get(contractId),
       dueOn: toIsoDay(dueOn),
+      id,
     })),
   };
 }

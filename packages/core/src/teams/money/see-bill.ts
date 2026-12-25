@@ -13,7 +13,7 @@ import { findRunAhead } from "../../contracts/contract-runs";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { ceilingSchema, readShownCeiling } from "./_utils/read-ceiling";
-import { type TeamMonth, readTeamMonths } from "./_utils/read-team-month";
+import { type TeamMonth, readPaidBeforeStart, readTeamMonths } from "./_utils/read-team-month";
 import { countPeople, listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "./_utils/teams-plan";
 
@@ -35,7 +35,9 @@ export const monthSchema = z.object({
   closedDays: z.object({ firstDay: z.date(), lastDay: z.date() }).nullable(),
   currency: z.string(),
   firstDay: z.date(),
-  fixedCents: cents.describe("What a contract has for everybody, due in these days"),
+  fixedCents: cents.describe(
+    "What a contract has for everybody, due in these days, or received before it ended early",
+  ),
   id: z.string(),
   lastDay: z.date(),
   people: z.object({
@@ -156,11 +158,14 @@ async function readMonths({
   organizationId: string;
   subscriptionId: string | null;
 }): Promise<{ bills: TeamMonth[]; month: TeamMonth | null }> {
-  const periods = await db.query.brandPeriods.findMany({
-    limit: BILLS_SHOWN,
-    orderBy: { startsAt: "desc" },
-    where: { organizationId },
-  });
+  const [periods, paidBeforeStart] = await Promise.all([
+    db.query.brandPeriods.findMany({
+      limit: BILLS_SHOWN,
+      orderBy: { startsAt: "desc" },
+      where: { organizationId },
+    }),
+    readPaidBeforeStart(db, organizationId),
+  ]);
 
   const months = await readTeamMonths(db, { now, periods });
 
@@ -170,7 +175,9 @@ async function readMonths({
   );
 
   return {
-    bills: months.filter(({ id }) => id !== running?.id),
+    bills: [...months.filter(({ id }) => id !== running?.id), ...paidBeforeStart].toSorted(
+      (a, b) => Number(b.firstDay) - Number(a.firstDay),
+    ),
     month: months.find(({ id }) => id === running?.id) ?? null,
   };
 }
