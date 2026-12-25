@@ -116,6 +116,26 @@ function ItemSetChange({ change }: { change: Extract<StoredChange, { model: "Ite
   );
 }
 
+function DeletedGrade({
+  answer,
+  feedback,
+  isCorrect,
+}: Extract<StoredChange, { model: "SharedGrade" }>["deleted"]) {
+  return (
+    <>
+      <p className="text-sm">
+        Everyone who types “{answer}” is told it’s {isCorrect ? "right" : "wrong"}. This deletes
+        that grade, and the next person who types it is graded again.
+      </p>
+      {feedback && (
+        <blockquote className="text-muted-foreground border-l-2 pl-3 text-sm">
+          {feedback}
+        </blockquote>
+      )}
+    </>
+  );
+}
+
 // oxlint-disable-next-line complexity -- One flat case per operation, so the type check catches a missing one.
 function OperationChange({
   change,
@@ -195,14 +215,7 @@ function OperationChange({
         </>
       );
     case "forget":
-      return change.model === "SharedGrade" ? (
-        <>
-          <p className="text-sm">
-            Deletes this grade. The next person who types this answer is graded again.
-          </p>
-          {fieldChanges(change.fields)}
-        </>
-      ) : null;
+      return change.model === "SharedGrade" ? <DeletedGrade {...change.deleted} /> : null;
     // Only a company proposes these and it reviews them itself, so no fix staff can open holds one.
     case "archive":
     case "create":

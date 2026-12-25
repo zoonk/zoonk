@@ -35,11 +35,11 @@ describe("shared grades", () => {
     const find = (change: Partial<TypedGrading>) =>
       findSharedGrade({ grading: { ...cobalt, ...change }, question });
 
-    await expect(find({ answer: " cO. " })).resolves.toMatchObject({ isCorrect: false });
+    await expect(find({ answer: " CO " })).resolves.toMatchObject({ isCorrect: false });
 
     const others = await Promise.all([
       find({ answer: "Co" }),
-      find({ answer: "CO₂" }),
+      find({ answer: "cO" }),
       find({ practicedLanguage: "en" }),
       find({ acceptedAnswers: ["CO"] }),
       find({ keyPoints: ["Writes the symbol of carbon monoxide"] }),

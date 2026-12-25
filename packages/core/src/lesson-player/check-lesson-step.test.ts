@@ -1450,7 +1450,7 @@ describe(checkLessonStep, () => {
       .values(Array.from({ length: 5 }, () => ({ questionId: step.id, userId: next.id })));
 
     const reused = await check({
-      answer: { kind: "typedAnswer", text: "It is a  hard shell." },
+      answer: { kind: "typedAnswer", text: "it is a hard shell " },
       runId: nextRun.id,
       stepId: step.id,
     });

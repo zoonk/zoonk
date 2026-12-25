@@ -75,15 +75,13 @@ export const explanationsForget = defineFixHandler({
     await tx
       .delete(tables.answerExplanations)
       .where(matching.answerExplanations({ OR: place, model: { ne: COMPANY_WRITER } }));
-
-    await tx.delete(tables.sharedGrades).where(matching.sharedGrades({ OR: place }));
   },
   audience: "company",
   lockIds: () => [],
   model,
   op: "forget",
   proposal: {
-    rules: `{ model: "${model}", id: <a screen or a practice question>, forget: true }. Deletes every explanation Zoonk's AI wrote there for answers people typed (hiddenExplanations) and every grade it saved for one, and can't be undone. The next person who types one of them gets a new grade, and a new explanation if they ask why, on the company's bill.`,
+    rules: `{ model: "${model}", id: <a screen or a practice question>, forget: true }. Deletes every explanation Zoonk's AI wrote there for answers people typed (hiddenExplanations), and can't be undone. The next person who types one of them and asks why gets a new one, on the company's bill.`,
     schema: z
       .strictObject({ forget: z.literal(true), id: idSchema, model: z.literal(model) })
       .transform(({ id }) => ({ id: idSchema.parse(id) })),

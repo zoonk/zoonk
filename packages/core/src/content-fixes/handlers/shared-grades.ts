@@ -1,15 +1,21 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
-import { type FixScope } from "../_utils/fix-scope";
-import { type Resolution, refuse, toJson } from "../_utils/resolved-change";
-import { QUESTION_READERS, questionPartProblem } from "./bank-item";
-import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
-import { ON_SCREEN, screenPartProblem } from "./screen-part";
+import { readSharedGrade } from "../../learner/shared-grade-schema";
+import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
+import { PRIVATE_CONTENT, type Resolution, refuse } from "../_utils/resolved-change";
+import { QUESTION_READERS, isPrivateQuestion } from "./bank-item";
+import { defineFixHandler, idSchema } from "./fix-handler";
+import { ON_SCREEN } from "./screen-part";
 
 const model = "SharedGrade" as const;
 
 const forgetStored = z.object({
-  fields: z.array(fieldChangeSchema).min(1),
+  /** What the approver reads, since the grade is gone once it applies. */
+  deleted: z.object({
+    answer: z.string(),
+    feedback: z.string().nullable(),
+    isCorrect: z.boolean(),
+  }),
   id: idSchema,
   model: z.literal(model),
   op: z.literal("forget"),
@@ -26,28 +32,28 @@ async function resolveForget(
     with: { item: QUESTION_READERS, step: ON_SCREEN },
   });
 
-  if (!row) {
+  const grade = row && readSharedGrade(row.grade);
+
+  if (!row || !grade) {
     return refuse(`No SharedGrade with id ${id}.`);
   }
 
-  const problem = row.step
-    ? screenPartProblem(row.step, scope)
-    : row.item && questionPartProblem(scope, row.item);
+  // A replaced screen or question can still be open in someone's lesson or session, so it's allowed.
+  const isPrivate = row.step
+    ? isPrivateTo(scope, row.step.lesson)
+    : row.item && isPrivateQuestion(scope, row.item);
 
-  if (problem) {
-    return refuse(problem);
+  if (isPrivate) {
+    return refuse(PRIVATE_CONTENT);
   }
 
   const unit = row.step
     ? { id: row.step.lessonId, kind: "lesson" as const }
     : { id: foundRow(row.itemId), kind: "item" as const };
 
-  const fields = [
-    { after: null, before: row.answer, field: "answer" },
-    { after: null, before: toJson(row.grade), field: "grade" },
-  ];
+  const deleted = { answer: row.answer, feedback: grade.feedback, isCorrect: grade.isCorrect };
 
-  return { effects: [], ok: true, stored: { fields, id, model, op: "forget" }, unit };
+  return { effects: [], ok: true, stored: { deleted, id, model, op: "forget" }, unit };
 }
 
 /** Deletes one saved grade that's wrong, so a model grades that answer again. */
