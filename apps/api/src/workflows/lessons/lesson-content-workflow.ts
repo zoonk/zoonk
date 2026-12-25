@@ -2,6 +2,7 @@ import { type CallWait } from "@zoonk/ai/provider-options";
 import { type LessonSpecOutcome } from "@zoonk/core/library/curriculum/plan-lesson";
 import { LESSON_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { MAX_LESSON_DRAFTS } from "@zoonk/core/library/generation/held-back-drafts";
+import { type ImageScope } from "@zoonk/core/library/lessons/image-scope";
 import { type PlanGenerationManifest } from "@zoonk/core/lookahead/speculative-lessons";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata, sleep } from "workflow";
@@ -197,11 +198,26 @@ function writeUntilPublished({ input, workflowRunId }: LessonRun): Promise<Lesso
   });
 }
 
+/** Whichever step failed, whoever follows the run hears it at once instead of polling for it. */
+async function endFailed({ input, workflowRunId }: LessonRun): Promise<void> {
+  const { analytics, lessonId, remedial } = input;
+
+  await Promise.all([
+    failLessonContentStep({ lessonId, setAside: remedial, workflowRunId }),
+    trackGenerationFailedStep({ analytics, contentKind: "lesson", task: LESSON_TASK }),
+    lessonProgressStep(
+      {
+        entityId: lessonId,
+        reason: "aiGenerationFailed",
+        status: "error",
+        step: WORKFLOW_ERROR_STEP,
+      },
+      { last: true },
+    ),
+  ]);
+}
+
 async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {
-  const claim = { lessonId: input.lessonId, setAside: input.remedial, workflowRunId };
-
-  const failed = { analytics: input.analytics, contentKind: "lesson", task: LESSON_TASK } as const;
-
   try {
     await waitForMaterialReading({ kind: "lesson", lessonId: input.lessonId });
     const sources = { analytics: input.analytics, lessonId: input.lessonId, workflowRunId };
@@ -209,32 +225,28 @@ async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<Lesson
     const spec = await planWhenFree({ input, workflowRunId });
 
     if (spec !== "ready") {
-      await failLessonContentStep(claim);
+      await failLessonContentStep({
+        lessonId: input.lessonId,
+        setAside: input.remedial,
+        workflowRunId,
+      });
+
       return { status: "notWritten" };
     }
 
     const outcome = await writeUntilPublished({ input, workflowRunId });
 
     if (outcome.status === "heldBack") {
-      await trackGenerationFailedStep(failed);
+      await trackGenerationFailedStep({
+        analytics: input.analytics,
+        contentKind: "lesson",
+        task: LESSON_TASK,
+      });
     }
 
     return outcome;
   } catch (error) {
-    await Promise.all([
-      failLessonContentStep(claim),
-      trackGenerationFailedStep(failed),
-      lessonProgressStep(
-        {
-          entityId: input.lessonId,
-          reason: "aiGenerationFailed",
-          status: "error",
-          step: WORKFLOW_ERROR_STEP,
-        },
-        { last: true },
-      ),
-    ]);
-
+    await endFailed({ input, workflowRunId });
     throw error;
   }
 }
@@ -285,39 +297,43 @@ export async function lessonContentWorkflow(
   return payLesson(asked, (input) => writeAndPublish({ input, workflowRunId }));
 }
 
+async function openLesson({
+  imageScope,
+  input,
+  workflowRunId,
+}: LessonRun & { imageScope: ImageScope }): Promise<boolean> {
+  const { analytics, lessonId, wait } = input;
+
+  try {
+    if (imageScope) {
+      await markAndDraw({ analytics, imageScope, lessonId, wait });
+    }
+
+    return await completeLessonContentStep({ lessonId, workflowRunId });
+  } catch (error) {
+    await endFailed({ input, workflowRunId });
+    throw error;
+  }
+}
+
 async function writeAndPublish({ input, workflowRunId }: LessonRun): Promise<LessonContentResult> {
-  const { lessonId } = input;
+  const { analytics, forExam, lessonId } = input;
   const outcome = await planAndWrite({ input, workflowRunId });
 
   if (outcome.status !== "published") {
     return finish({ lessonId, status: outcome.status === "heldBack" ? "heldBack" : "missing" });
   }
 
-  try {
-    if (outcome.imageScope) {
-      await markAndDraw({
-        analytics: input.analytics,
-        imageScope: outcome.imageScope,
-        lessonId,
-        wait: input.wait,
-      });
-    }
+  const opened = await openLesson({ imageScope: outcome.imageScope, input, workflowRunId });
+  const ready = await finish({ lessonId, status: opened ? "ready" : "missing" });
 
-    const completed = await completeLessonContentStep({ lessonId, workflowRunId });
-    const ready = await finish({ lessonId, status: completed ? "ready" : "missing" });
-
-    if (outcome.isLanguage) {
-      await startLanguageLessonRuns({ analytics: input.analytics, lessonId });
-    }
-
-    if (outcome.check && (outcome.check.review || outcome.check.cite)) {
-      const check = { analytics: input.analytics, forExam: input.forExam, lessonId };
-      await start(lessonCheckWorkflow, [{ ...check, plan: outcome.check }]);
-    }
-
-    return ready;
-  } catch (error) {
-    await failLessonContentStep({ lessonId, setAside: input.remedial, workflowRunId });
-    throw error;
+  if (outcome.isLanguage) {
+    await startLanguageLessonRuns({ analytics, lessonId });
   }
+
+  if (outcome.check && (outcome.check.review || outcome.check.cite)) {
+    await start(lessonCheckWorkflow, [{ analytics, forExam, lessonId, plan: outcome.check }]);
+  }
+
+  return ready;
 }

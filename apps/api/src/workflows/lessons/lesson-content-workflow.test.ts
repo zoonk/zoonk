@@ -95,7 +95,7 @@ describe(lessonContentWorkflow, () => {
   });
 
   it.each(["pictures", "completion"] as const)(
-    "releases its lesson claim when the %s tail throws",
+    "releases its lesson claim and tells whoever waits when the %s tail throws",
     async (stage) => {
       const lesson = await outlinedLesson();
       const failure = new Error("Exhausted tail step retries");
@@ -111,6 +111,12 @@ describe(lessonContentWorkflow, () => {
         await expect(
           db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
         ).resolves.toMatchObject({ contentStatus: "failed" });
+
+        expect(getStreamedEvents().at(-1)).toMatchObject({
+          entityId: lesson.id,
+          status: "error",
+          step: "workflowError",
+        });
       } finally {
         spy.mockRestore();
       }
