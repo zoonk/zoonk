@@ -2,7 +2,7 @@ import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   goalFixture,
@@ -25,9 +25,14 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { start } from "workflow/api";
+import {
+  acceptCompany,
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
@@ -439,7 +444,36 @@ describe(sessionPreparationWorkflow, () => {
     ).resolves.toBe(3);
   });
 
-  it("leaves a claim's questions to the preparation already writing the goal's", async () => {
+  it("puts a claim's questions on the hold of the company that pays, and ends it", async () => {
+    setAiPrice();
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const { organizationId } = await payingCompany();
+    const { goal, user } = await passedOverTopic({ organizationId });
+    await acceptCompany({ goalId: goal.id, organizationId, userId: user.id });
+
+    await sessionPreparationWorkflow({
+      goalId: goal.id,
+      lessonsAskedAt: null,
+      platform: "ios",
+      userId: user.id,
+    });
+
+    const hold = await db.query.brandHolds.findFirst({ where: { organizationId } }).then(foundRow);
+
+    expect(generatePlacementItems).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        analytics: expect.objectContaining({ holdId: hold.id, platform: "ios" }),
+      }),
+    );
+
+    expect(hold.settledAt).toStrictEqual(expect.any(Date));
+  });
+
+  it("leaves a claim's questions to the preparation already writing the goal's, claiming nothing", async () => {
     const { goal, user } = await passedOverTopic();
 
     mockHookConflict(
@@ -450,5 +484,9 @@ describe(sessionPreparationWorkflow, () => {
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
     expect(generatePlacementItems).not.toHaveBeenCalled();
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
   });
 });
