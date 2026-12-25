@@ -1,5 +1,6 @@
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
+import { SectionNavSkeleton } from "../components/learn/section-nav";
 import { SectionPage } from "../components/learn/section-page";
 import { LearnerClock } from "../components/learner/learner-clock";
 import { LearnerSummarySeed } from "../components/learner/learner-summary-seed";
@@ -7,7 +8,7 @@ import { getMenu } from "../lib/menu";
 import { SettingsAccountAction } from "./settings-account-action";
 import { SettingsAside } from "./settings-aside";
 import { SettingsAsideSkeleton, SettingsAsideSlot } from "./settings-aside-slot";
-import { SettingsNavbar, SettingsNavbarSkeleton } from "./settings-navbar";
+import { SettingsNavbar } from "./settings-navbar";
 
 /** `helpAside` goes beside Help, where the app has that page. */
 export async function SettingsLayout({
@@ -23,10 +24,7 @@ export async function SettingsLayout({
     <>
       <SectionPage
         aside={
-          <SettingsAsideSlot
-            accountOn={[getMenu("settings").url, getMenu("profile").url, getMenu("support").url]}
-            extras={helpAside ? [{ content: helpAside, href: getMenu("support").url }] : []}
-          >
+          <SettingsAsideSlot helpAside={helpAside}>
             <Suspense fallback={<SettingsAsideSkeleton on={getMenu("profile").url} />}>
               <SettingsAside />
             </Suspense>
@@ -40,7 +38,7 @@ export async function SettingsLayout({
         }
         hub={{ href: getMenu("settings").url, title: t("Settings") }}
         nav={
-          <Suspense fallback={<SettingsNavbarSkeleton />}>
+          <Suspense fallback={<SectionNavSkeleton />}>
             <SettingsNavbar />
           </Suspense>
         }
