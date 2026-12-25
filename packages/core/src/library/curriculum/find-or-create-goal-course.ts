@@ -82,6 +82,24 @@ async function getCourseHome(ownerId: string | null) {
   return { homeId: organization.id, organizationId: organization.id };
 }
 
+/** An exam's course on a language is never listed on its own, not even before its page is written. */
+async function findListedAs({
+  format,
+  provenance,
+  scope: { language, ownerId, targetLanguage },
+}: {
+  format: CourseFormat;
+  provenance: LibraryProvenance;
+  scope: CourseScope;
+}): Promise<string | null> {
+  if (format !== "core" || ownerId || !targetLanguage) {
+    return null;
+  }
+
+  const { id } = await findOrCreateLanguageCourse({ language, provenance, targetLanguage });
+  return id;
+}
+
 async function createCourse({
   format,
   provenance,
@@ -94,6 +112,7 @@ async function createCourse({
   title: string;
 }): Promise<{ course: Course; created: boolean }> {
   const { homeId, organizationId } = await getCourseHome(scope.ownerId);
+  const listedAsId = await findListedAs({ format, provenance, scope });
 
   return prisma.$transaction(async (tx) => {
     await lockCourseHome({ homeId, transaction: tx });
@@ -112,6 +131,7 @@ async function createCourse({
         format,
         isPublished: false,
         language: scope.language,
+        listedAsId,
         normalizedTitle: normalizeString(title),
         organizationId,
         outlineStatus: "pending",

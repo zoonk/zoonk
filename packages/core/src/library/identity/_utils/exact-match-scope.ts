@@ -34,19 +34,24 @@ export function toSharedRowsSql({
     : sql`${row}.visibility = 'public'`;
 }
 
+const examPrep = (courseId: Sql) =>
+  sql`EXISTS (SELECT 1 FROM courses WHERE id = ${courseId} AND format IN ('core', 'exam'))`;
+
 /**
- * A language's own course takes nothing written for another course on that language, such as an
- * exam's: its drills would reach people learning to speak. Exams may use the language's lessons.
+ * People learning a language and people preparing an exam on it never share chapters or lessons:
+ * the exam's drills would reach someone learning to speak, and an exam's outline would write into
+ * the language's own chapters.
  */
-export function toLanguageCourseSql({
+export function toSameLanguageUseSql({
   courseId,
   homeCourseId,
+  targetLanguage,
 }: {
   courseId: string | null;
   homeCourseId: Sql;
+  targetLanguage: string | null;
 }): Sql {
-  return sql`(
-    NOT EXISTS (SELECT 1 FROM courses asking WHERE asking.id = ${courseId}::uuid AND asking.format = 'language')
-    OR NOT EXISTS (SELECT 1 FROM courses home WHERE home.id = ${homeCourseId} AND home.format <> 'language')
-  )`;
+  return targetLanguage
+    ? sql`${examPrep(sql`${courseId}::uuid`)} = ${examPrep(homeCourseId)}`
+    : sql`TRUE`;
 }

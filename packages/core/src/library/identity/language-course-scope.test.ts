@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -5,6 +6,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
+import { findOrCreateGoalCourse } from "../curriculum/find-or-create-goal-course";
 import { uniqueWord } from "./_test-utils/identity-mocks";
 import { toTextSearch } from "./_utils/text-search-sql";
 import { getChapterIdentitySearch } from "./kinds/chapter-identity";
@@ -14,7 +16,7 @@ import { getLessonIdentitySearch } from "./kinds/lesson-identity";
 const scope = { language: "pt", ownerId: null, targetLanguage: "es", teamId: null };
 
 describe("a language's own course", () => {
-  it("never holds or borrows what an exam's course teaches of that language", async () => {
+  it("shares nothing with an exam's course on that language, either way", async () => {
     const organization = await aiOrganizationFixture();
     const title = `Espanhol ${uniqueWord()}`;
     const search = toTextSearch({ language: "pt", terms: [title] });
@@ -93,8 +95,8 @@ describe("a language's own course", () => {
     });
 
     await expect(findIds(examAsking)).resolves.toStrictEqual({
-      chapters: new Set([ownChapter?.id, examChapter?.id]),
-      lessons: new Set([ownLesson?.id, examLesson?.id]),
+      chapters: new Set([examChapter?.id]),
+      lessons: new Set([examLesson?.id]),
     });
 
     const courseFor = (format: "core" | "language") =>
@@ -104,5 +106,27 @@ describe("a language's own course", () => {
     await expect(courseFor("core").findExact()).resolves.toBe(exam.id);
     await expect(courseFor("language").findCandidateIds(search)).resolves.not.toContain(exam.id);
     await expect(courseFor("core").findCandidateIds(search)).resolves.not.toContain(own.id);
+  });
+
+  it("lists an exam's new course on a language as the language's own from the start", async () => {
+    // A pair of its own, so the courses other tests save never show up here.
+    const pair = { language: "eu", targetLanguage: "gl" };
+
+    const { course } = await findOrCreateGoalCourse({
+      format: "core",
+      provenance: {
+        generatedAt: new Date("2026-09-01T00:00:00Z"),
+        model: "test",
+        promptVersion: "test",
+        runId: "test",
+      },
+      scope: { ...pair, ownerId: null },
+      searchTerms: [],
+      title: `Idazmena ${uniqueWord()}`,
+    });
+
+    await expect(
+      prisma.course.findMany({ select: { id: true }, where: { ...pair, format: "language" } }),
+    ).resolves.toStrictEqual([{ id: course.listedAsId }]);
   });
 });

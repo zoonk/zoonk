@@ -21,7 +21,7 @@ import { SECOND_TAKE_IDENTITY_PATTERN } from "../../second-takes/second-take-ide
 import { listChaptersCourses } from "../_utils/candidate-courses";
 import {
   isInRequestScope,
-  toLanguageCourseSql,
+  toSameLanguageUseSql,
   toSharedRowsSql,
 } from "../_utils/exact-match-scope";
 import { type IdentityKindSearch, type LessonIdentityRequest } from "../_utils/identity-requests";
@@ -136,9 +136,10 @@ function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
     AND l.identity_key !~ ${QUICK_LESSON_KEY_SQL_PATTERN}
     AND l.identity_key !~ ${SECOND_TAKE_IDENTITY_PATTERN}
     AND NOT starts_with(l.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
-    AND ${toLanguageCourseSql({
+    AND ${toSameLanguageUseSql({
       courseId: request.course?.id ?? null,
       homeCourseId: sql`(SELECT ch.home_course_id FROM library_chapters ch WHERE ch.id = l.home_chapter_id)`,
+      targetLanguage: request.targetLanguage,
     })}
     AND ${toOutsidePinnedSql(request.course?.id ?? null)}`;
 }

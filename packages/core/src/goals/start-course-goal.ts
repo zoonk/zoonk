@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findPublishedCourseEditions } from "../courses/list-published-course-editions";
+import { findListedAsId } from "../courses/listed-course";
 import { getExamCalendarDay, getPlanExamDays } from "../exams/_utils/plan-exam-days";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -49,7 +50,7 @@ function findStartableCourse({ courseId, userId }: { courseId: string; userId: s
     where: {
       OR: [
         { isPublished: true, visibility: "public" },
-        // Others are listed as it, so it can start before anyone outlined it.
+        // Before anyone outlined it (`isListingCourse`).
         { listsCourses: { some: {} }, visibility: "public" },
         { userId, visibility: "private" },
       ],
@@ -120,11 +121,9 @@ async function toListedStart({
   organizationId: string | null;
   userId: string;
 }): Promise<{ courseId: string; input: CoursePathStartInput }> {
-  const opened = isUuid(courseId)
-    ? await prisma.course.findUnique({ select: { listedAsId: true }, where: { id: courseId } })
-    : null;
+  const listedAsId = isUuid(courseId) ? await findListedAsId(courseId) : null;
 
-  if (!opened?.listedAsId) {
+  if (!listedAsId) {
     return { courseId, input };
   }
 
@@ -132,7 +131,7 @@ async function toListedStart({
 
   return goals.has(courseId)
     ? { courseId, input }
-    : { courseId: opened.listedAsId, input: { ...input, chapterId: undefined } };
+    : { courseId: listedAsId, input: { ...input, chapterId: undefined } };
 }
 
 async function toExistingResult(goalId: string): Promise<CoursePathStartResult> {
@@ -147,7 +146,7 @@ async function toExistingResult(goalId: string): Promise<CoursePathStartResult> 
   return { goal, inOnboarding: !planRevealed, status: "existing" };
 }
 
-async function findCourseStart(
+export async function findCoursePathStart(
   courseId: string,
 ): Promise<{ goalId: string; inOnboarding: boolean; isActive: boolean } | null> {
   const session = await getLearnerSession();
@@ -156,12 +155,15 @@ async function findCourseStart(
     return null;
   }
 
-  const goals = await getCourseGoalIds(prisma, {
-    organizationId: session.site?.organizationId ?? null,
-    userId: session.user.id,
-  });
+  const [goals, listedAsId] = await Promise.all([
+    getCourseGoalIds(prisma, {
+      organizationId: session.site?.organizationId ?? null,
+      userId: session.user.id,
+    }),
+    findListedAsId(courseId),
+  ]);
 
-  const goalId = goals.get(courseId);
+  const goalId = goals.get(courseId) ?? (listedAsId && goals.get(listedAsId));
 
   if (!goalId) {
     return null;
@@ -347,10 +349,6 @@ async function startCourse(asked: {
   return goal
     ? { goal: await setDefaultExamDate({ exam, goal, input, userId }), status: "created" }
     : { status: "notFound" };
-}
-
-export function findCoursePathStart(courseId: string) {
-  return findCourseStart(courseId);
 }
 
 export function startCoursePath({

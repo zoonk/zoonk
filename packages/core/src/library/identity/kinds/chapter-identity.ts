@@ -8,7 +8,7 @@ import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { listChapterCourses } from "../_utils/candidate-courses";
 import {
   isInRequestScope,
-  toLanguageCourseSql,
+  toSameLanguageUseSql,
   toSharedRowsSql,
 } from "../_utils/exact-match-scope";
 import { type ChapterIdentityRequest, type IdentityKindSearch } from "../_utils/identity-requests";
@@ -69,7 +69,11 @@ async function findChapterCandidateIds({
       AND NOT starts_with(c.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
       AND NOT starts_with(c.identity_key, ${ACADEMY_CHAPTER_PREFIX})
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
-      AND ${toLanguageCourseSql({ courseId: request.course.id, homeCourseId: sql`c.home_course_id` })}
+      AND ${toSameLanguageUseSql({
+        courseId: request.course.id,
+        homeCourseId: sql`c.home_course_id`,
+        targetLanguage: request.targetLanguage,
+      })}
       AND NOT EXISTS (
         SELECT 1 FROM course_chapters cc
         WHERE cc.chapter_id = c.id AND cc.course_id = ${request.course.id}::uuid

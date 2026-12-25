@@ -519,6 +519,11 @@ describe(startCoursePath, () => {
     });
 
     await expect(startCoursePath(request)).resolves.toMatchObject({ status: "existing" });
+
+    await expect(findCoursePathStart(school.id)).resolves.toMatchObject({
+      inOnboarding: true,
+      isActive: true,
+    });
   });
 
   it("starts a language course as a language goal", async () => {

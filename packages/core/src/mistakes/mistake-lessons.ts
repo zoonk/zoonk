@@ -3,6 +3,7 @@ import { type Lesson, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
 import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
+import { teachingLessonsFor } from "./_utils/teaching-lessons";
 import { readMistakeReplay } from "./mistake-replay";
 
 export type MistakeLesson = { id: string; title: string };
@@ -64,7 +65,7 @@ async function findNotebookTeachingLessons({
     },
     orderBy: { createdAt: "asc" },
     where: {
-      lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, setAsideAt: null },
+      lesson: { ...teachingLessonsFor(userId), setAsideAt: null },
       skillId: { in: [...skillIds] },
     },
   });
