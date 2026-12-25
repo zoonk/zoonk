@@ -6,7 +6,7 @@ import { z } from "zod";
 import { AREA_NAMES, type SchoolArea, asksSecondStep, isPrivateArea } from "../access/areas";
 import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { NAME_PARTS, toFullName } from "../keys/key-students";
+import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
@@ -64,7 +64,7 @@ async function readNames({
 
   return {
     classes: new Map(classes.map(({ id, name }) => [id, name])),
-    people: new Map(people.map((person) => [person.id, toFullName(person)])),
+    people: new Map(people.map((person) => [person.id, getFullName(person)])),
   };
 }
 

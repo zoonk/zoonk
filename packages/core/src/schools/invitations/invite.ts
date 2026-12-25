@@ -5,7 +5,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { NAME_PARTS, toFullName } from "../keys/key-students";
+import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { ROLE_CLASS, getClassName } from "../roles/role-class";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
@@ -69,7 +69,7 @@ export const seeStaffToInvite = defineSchoolRead({
     return people.map((person) => ({
       classNames: [...new Set(person.roles.flatMap((role) => getClassName(role) ?? []))],
       emails: person.contacts.map(({ address }) => address),
-      name: toFullName(person),
+      name: getFullName(person),
       personId: person.id,
       roles: [...new Set(person.roles.map(({ role }) => role))].map((role) => ({
         name: getSchoolRole({ role, school }).name,
@@ -127,7 +127,7 @@ export const inviteStaff = defineSchoolChange({
       now,
       people: people.map((person) => ({
         id: person.id,
-        name: toFullName(person),
+        name: getFullName(person),
         roleIds: person.roles.map(({ id }) => id),
       })),
     });
@@ -205,11 +205,11 @@ export const seeFamiliesToInvite = defineSchoolRead({
 
     return people.map((person) => ({
       children: person.children.map(({ child, relation }) => ({
-        name: toFullName(child),
+        name: getFullName(child),
         relation,
       })),
       goesHome: !handedOver.has(person.id),
-      name: toFullName(person),
+      name: getFullName(person),
       personId: person.id,
       until: keys.find(({ personId }) => personId === person.id)?.endsAt?.toISOString() ?? null,
     }));
@@ -241,7 +241,7 @@ export const inviteFamilies = defineSchoolChange({
       db,
       isNew,
       now,
-      people: people.map((person) => ({ id: person.id, name: toFullName(person), roleIds: [] })),
+      people: people.map((person) => ({ id: person.id, name: getFullName(person), roleIds: [] })),
     });
 
     return {
@@ -251,7 +251,7 @@ export const inviteFamilies = defineSchoolChange({
         invited: invited.map((invitation) => ({
           ...invitation,
           children: (people.find(({ id }) => id === invitation.personId)?.children ?? []).map(
-            ({ child, relation }) => ({ name: toFullName(child), relation }),
+            ({ child, relation }) => ({ name: getFullName(child), relation }),
           ),
         })),
       },

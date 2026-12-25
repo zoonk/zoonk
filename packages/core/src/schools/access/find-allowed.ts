@@ -1,5 +1,5 @@
 import "server-only";
-import { NAME_PARTS } from "../keys/key-students";
+import { NAME_PARTS } from "../day/shown-name";
 import { type SchoolAction, type SchoolArea, asksSecondStep } from "./areas";
 import { checkOpen } from "./check-open";
 import { type Asked, givesArea, reaches } from "./covers";

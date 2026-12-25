@@ -4,8 +4,8 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { digestSecret } from "../access/seal";
+import { NAME_PARTS } from "../day/shown-name";
 import { toNumberKey } from "../imports/compare-people";
-import { NAME_PARTS } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { liveRole } from "../roles/role-rules";
 

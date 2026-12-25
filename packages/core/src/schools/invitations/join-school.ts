@@ -3,8 +3,8 @@ import { type SchoolKey, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { returnTry, takeTry } from "../access/daily-tries";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
+import { NAME_PARTS, getFirstName, getFullName } from "../day/shown-name";
 import { findKeyByCode, findKeyByLink } from "../keys/find-key";
-import { NAME_PARTS, toFirstName, toFullName } from "../keys/key-students";
 import { getSchoolRole } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
 import { type HolderAnswer, checkHolder, findHolder } from "./holder-code";
@@ -170,12 +170,12 @@ export async function seeInvitation(
 
     return {
       children: person.children.map(({ child, relation }) => ({
-        name: toFirstName(child),
+        name: getFirstName(child),
         relation,
       })),
       isIn: adult?.places.some((place) => place.personId === personId) ?? false,
       isSignedIn: adult !== null,
-      person: toFullName(person),
+      person: getFullName(person),
       roles: [...new Set(person.roles.map(({ role }) => role))].map((role) => ({
         name: getSchoolRole({ role, school }).name,
         role,

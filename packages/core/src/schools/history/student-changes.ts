@@ -2,7 +2,7 @@ import "server-only";
 import { type Filter, type SchoolHistory, sql } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
-import { NAME_PARTS, toFullName } from "../keys/key-students";
+import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { type Localized } from "../places/place-schema";
 import { readName } from "../places/read-name";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
@@ -183,7 +183,7 @@ export async function readStudentChanges<One extends Row>({
       })
     : [];
 
-  const nameOf = new Map(places.map(({ id, person }) => [id, toFullName(person)]));
+  const nameOf = new Map(places.map(({ id, person }) => [id, getFullName(person)]));
 
   return (row) => {
     const { about = null, changes = [], day = null } = found.get(row) ?? {};

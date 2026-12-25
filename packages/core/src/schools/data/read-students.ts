@@ -4,7 +4,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
-import { toFullName } from "../keys/key-students";
+import { getFullName } from "../day/shown-name";
 import { numbersSchema } from "../people/person-fields";
 import { yearRulesSchema } from "../places/year-schema";
 import { readWorkText } from "../work/hand-in-task";
@@ -241,13 +241,13 @@ function toRecord({
       ? []
       : person.adults.map(({ adult, relation }) => ({
           contacts: adult.contacts.map(({ address }) => address),
-          name: toFullName(adult),
+          name: getFullName(adult),
           relation,
         })),
     birthDate: person.birthDate && toIsoDay(person.birthDate),
     homeAddress: !isForFamily && person.homeAddress ? unseal(person.homeAddress) : null,
     id: person.id,
-    name: toFullName(person),
+    name: getFullName(person),
     notes: person.notes
       .filter(({ familySees }) => familySees || !isForFamily)
       .map(({ happenedOn, kind, words }) => ({

@@ -2,8 +2,8 @@ import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
+import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { isSealed } from "../history/shown-changes";
-import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { RECORD_TABLES, type RecordTable } from "./record-tables";
 import { type RecordRow, TABLE_READERS } from "./table-readers";
 
@@ -54,7 +54,7 @@ async function readNames(db: SchoolsDb, schoolId: string): Promise<Map<string, s
     columns: { id: true, personId: true },
   });
 
-  const byId = new Map(people.map((person) => [person.id, toFullName(person)]));
+  const byId = new Map(people.map((person) => [person.id, getFullName(person)]));
 
   return new Map([
     ...byId,

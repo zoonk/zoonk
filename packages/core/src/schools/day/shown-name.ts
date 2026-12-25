@@ -1,5 +1,10 @@
 type Named = { calledName: string | null; familyName: string | null; givenName: string };
 
+/** What saying somebody's name takes. */
+export const NAME_PARTS = {
+  columns: { calledName: true, familyName: true, givenName: true },
+} as const;
+
 function firstLetter(words: string | null): string {
   return words?.trim().at(0)?.toUpperCase() ?? "";
 }

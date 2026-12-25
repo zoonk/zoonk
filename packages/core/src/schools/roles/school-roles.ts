@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type RoleAccess } from "../access/roles";
-import { NAME_PARTS, toFullName } from "../keys/key-students";
+import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { type SchoolSettings, roleAccessSchema } from "../schools/school-settings";
 import { ROLE_CLASS, getClassName } from "./role-class";
 import {
@@ -86,8 +86,8 @@ export const seeRoles = defineSchoolRead({
             hasLogin: person.logins.length > 0,
             id,
             lastDay: endsAt && toLastDay({ endsAt, timeZone: school.timeZone }),
-            name: toFullName(person),
-            studentName: student && toFullName(student),
+            name: getFullName(person),
+            studentName: student && getFullName(student),
           })),
       })),
     };

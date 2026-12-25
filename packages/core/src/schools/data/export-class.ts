@@ -7,11 +7,11 @@ import { unseal } from "../access/seal";
 import { getTaken } from "../attendance/roll-slots";
 import { readClassRules } from "../classes/class-rules";
 import { readClassDays } from "../day/read-class";
+import { getFullName } from "../day/shown-name";
 import { readTheirSubjects } from "../day/their-subjects";
 import { type DiaryDocument } from "../diary/diary-schema";
 import { readDiary } from "../diary/read-diary";
 import { WHOLE_YEAR } from "../diary/whole-year";
-import { toFullName } from "../keys/key-students";
 import { numbersSchema } from "../people/person-fields";
 import { readName } from "../places/read-name";
 
@@ -169,7 +169,7 @@ export const exportStudents = defineSchoolChange({
       const family = [...new Map(links.map((link) => [link.adult.id, link])).values()].map(
         ({ adult, relation }) =>
           [
-            `${toFullName(adult)} (${relation})`,
+            `${getFullName(adult)} (${relation})`,
             ...new Set(adult.contacts.map((contact) => contact.address)),
           ].join(" "),
       );

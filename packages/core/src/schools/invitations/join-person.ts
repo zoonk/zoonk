@@ -7,8 +7,8 @@ import { getSchoolTag } from "../access/school-tags";
 import { type FoundTarget } from "../access/targets";
 import { type SchoolCaller, getSchoolCaller } from "../access/who";
 import { workInSchool } from "../access/work-in-school";
+import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { writeSchoolHistory } from "../history/write-history";
-import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { liveRole } from "../roles/role-rules";
 import { joinRecords } from "./join-records";
@@ -130,7 +130,7 @@ export async function joinPerson({
     return "otherPerson";
   }
 
-  const actor = { name: toFullName(login.person), personId: login.personId, role: "" };
+  const actor = { name: getFullName(login.person), personId: login.personId, role: "" };
 
   const children = isSomeoneElse
     ? await joinRecords({ db, from: personId, now, to: login.personId })
@@ -235,7 +235,7 @@ export async function joinProvenPerson({
     }
 
     return login
-      ? { name: toFullName(login.person), status: "otherPerson" }
+      ? { name: getFullName(login.person), status: "otherPerson" }
       : { status: "notFound" };
   });
 
