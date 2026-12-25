@@ -17,7 +17,9 @@ struct GuideScreen<Ask: View>: View {
   @Environment(\.isWideBar) private var isWide
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @AccessibilityFocusState private var isRead: Bool
+  @Environment(\.windowHeight) private var windowHeight
   @State private var help = Help.none
+  @ScaledMetric(relativeTo: .body) private var em = 16.0
 
   let play: GuidePlay
   let step: LessonStep
@@ -37,6 +39,11 @@ struct GuideScreen<Ask: View>: View {
   /// How long the bar takes to rise to a verdict.
   private static var verdictRise: Duration { .milliseconds(250) }
 
+  /// Large words, or a phone on its side: answers and a verdict in the bar would leave the drawing a
+  /// strip, so they scroll with it. In lines of text, as main counts it.
+  private var isShort: Bool { !isWide && windowHeight > 0 && windowHeight < 26 * em }
+  private var answersInPage: Bool { isWide || isShort }
+
   private var isNudged: Bool { help != .none }
   private var showsMe: Bool { help == .show && play.isWaiting }
 
@@ -51,9 +58,15 @@ struct GuideScreen<Ask: View>: View {
           words(turn)
           scene(Array(drawn.prefix(turn.scene.count)), later: turn.laterScenes)
 
-          if isWide {
+          if answersInPage {
             if play.isAnsweredInBar {
               GuideAnswer(play: play, isNudged: isNudged)
+            }
+            if isShort, play.isJudged {
+              verdict(tone: tone, line: play.progress.line)
+                .padding(16)
+                .panel(fill: tone.tint, border: tone.line)
+                .id(GuideLit.verdict)
             }
             if showsMe { showMe }
           }
@@ -64,7 +77,7 @@ struct GuideScreen<Ask: View>: View {
               .environment(\.holdsRoom, true)
               .id(GuideLit.added)
               // As close as the drawing's own parts, where no answers sit between.
-              .padding(.top, isWide || (turn.scene.isEmpty && turn.tell == nil) ? 0 : -8)
+              .padding(.top, answersInPage || (turn.scene.isEmpty && turn.tell == nil) ? 0 : -8)
               .transition(.opacity)
           }
         }
@@ -76,7 +89,9 @@ struct GuideScreen<Ask: View>: View {
         Task {
           try? await Task.sleep(for: Self.verdictRise)
           withAnimation(reduceMotion ? nil : .default) {
-            if added.isEmpty {
+            if isShort {
+              scroll.scrollTo(GuideLit.verdict)
+            } else if added.isEmpty {
               showLit(scroll)
             } else {
               scroll.scrollTo(GuideLit.added)
@@ -93,7 +108,7 @@ struct GuideScreen<Ask: View>: View {
       }
     }
     .overlay(alignment: .bottomTrailing) {
-      if showsMe, !isWide {
+      if showsMe, !answersInPage {
         showMe.padding(.horizontal, pageMargin).padding(.bottom, 16)
       }
     }
@@ -165,22 +180,32 @@ struct GuideScreen<Ask: View>: View {
     }
   }
 
-  private var band: BarBand? {
-    guard play.isJudged else { return nil }
-    let progress = play.progress
-    let verdict = GuidePlay.verdict(progress, shown: play.done.shown)
+  private var tone: VerdictTone {
+    GuidePlay.verdict(play.progress, shown: play.done.shown).tone
+  }
 
-    return BarBand(tone: verdict.tone, arrives: !play.isPast) {
-      VerdictBar(tone: verdict.tone) {
-        VerdictBarHeader(Text(verdict.title))
-        // On a phone the answers left the bar, so what the app answered is named here. Code shows
-        // in the line it went into.
-        if !isWide, play.done.shown, let given = play.given, !given.isCode {
-          VerdictBarReason { LessonRichText(given.text).typeWeight(.semibold) }
-        }
-        if let line = progress.line {
-          VerdictBarReason { LessonRichText(line) }
-        }
+  private var band: BarBand? {
+    guard play.isJudged, !isShort else { return nil }
+    return BarBand(tone: tone, arrives: !play.isPast) {
+      verdict(tone: tone, line: play.progress.line)
+    }
+  }
+
+  /// Whether what the app answered has to be named: its answer left the bar, or it was one to type.
+  /// Code shows in the line it went into.
+  private var namesGiven: Bool {
+    guard play.done.shown, play.given?.isCode == false else { return false }
+    return if case .type = play.turn.move { true } else { !answersInPage }
+  }
+
+  private func verdict(tone: VerdictTone, line: String?) -> some View {
+    VerdictBar(tone: tone) {
+      VerdictBarHeader(Text(GuidePlay.verdict(play.progress, shown: play.done.shown).title))
+      if namesGiven, let given = play.given {
+        VerdictBarReason { LessonRichText(given.text).typeWeight(.semibold) }
+      }
+      if let line {
+        VerdictBarReason { LessonRichText(line) }
       }
     }
   }
@@ -203,7 +228,7 @@ struct GuideScreen<Ask: View>: View {
   @ViewBuilder
   private var bar: some View {
     if play.isWaiting, !isWide {
-      if play.isAnsweredInBar {
+      if play.isAnsweredInBar, !isShort {
         GuideAnswer(play: play, isNudged: isNudged)
           // As wide as any bar.
           .frame(minWidth: 0, idealWidth: 4000, maxWidth: .infinity)
@@ -263,6 +288,7 @@ enum GuideLit {
   static let id = "guide-lit"
   static let added = "guide-added"
   static let block = "guide-lit-block"
+  static let verdict = "guide-verdict"
 }
 
 extension EnvironmentValues {
