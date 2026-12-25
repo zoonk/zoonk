@@ -1,5 +1,5 @@
 import { type JSHandle, type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { getString } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
@@ -148,21 +148,24 @@ test("a real WebRTC call carries sound both ways and hears the character, and En
 }) => {
   const { goal, renting, user } = await createLanguageLearner({ withSubscription: true });
 
-  const call = await prisma.languageConversation.create({
-    data: {
-      chapterId: renting.id,
-      goalId: goal.id,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
-  });
+  const call = foundRow(
+    await db
+      .insert(tables.languageConversations)
+      .values({
+        chapterId: renting.id,
+        goalId: goal.id,
+        kind: "practice",
+        language: "pt",
+        level: "A2",
+        liveModel: "google/gemini-live-1",
+        minutes: 1,
+        scenario: RENTING_SCENARIO,
+        targetLanguage: "en",
+        titleSnapshot: RENTING_SCENARIO.title,
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   const peerContext = await browser.newContext();
   const peer = await peerContext.newPage();

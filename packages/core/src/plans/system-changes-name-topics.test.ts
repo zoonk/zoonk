@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -99,9 +99,9 @@ describe("a change the learner didn't make names the topics it moves", () => {
       timeZone: "UTC",
     });
 
-    const result = await prisma.planChange.findFirstOrThrow({
-      where: { kind: "testedOut", planId: plan.id },
-    });
+    const result = foundRow(
+      await db.query.planChanges.findFirst({ where: { kind: "testedOut", planId: plan.id } }),
+    );
 
     expect(parsePlanChangePayload(result.payload).pathEffect?.topics).toContain(
       "Matemática: fundamentos",

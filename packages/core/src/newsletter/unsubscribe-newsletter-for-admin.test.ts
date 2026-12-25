@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
@@ -13,7 +13,7 @@ describe(unsubscribeNewsletterForAdmin, () => {
     const email = `asked-out-${crypto.randomUUID()}@example.com`;
 
     await subscribeEmailToNewsletter({ email, locale: "en", source: "blog" });
-    const row = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+    const row = foundRow(await db.query.newsletterSubscribers.findFirst({ where: { email } }));
 
     mockAdminSession(admin.id);
     const key = await passkeyFixture(admin.id);
@@ -27,7 +27,7 @@ describe(unsubscribeNewsletterForAdmin, () => {
     await subscribeEmailToNewsletter({ email, locale: "en", source: "blog" });
 
     await expect(
-      prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } }),
+      db.query.newsletterSubscribers.findFirst({ where: { email } }).then(foundRow),
     ).resolves.toMatchObject({ unsubscribedAt: expect.any(Date) });
   });
 
@@ -36,7 +36,7 @@ describe(unsubscribeNewsletterForAdmin, () => {
     const email = `kept-${crypto.randomUUID()}@example.com`;
 
     await subscribeEmailToNewsletter({ email, locale: "en", source: "blog" });
-    const row = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+    const row = foundRow(await db.query.newsletterSubscribers.findFirst({ where: { email } }));
 
     mockAdminSession(admin.id);
     await passkeyFixture(admin.id);
@@ -46,7 +46,7 @@ describe(unsubscribeNewsletterForAdmin, () => {
     });
 
     await expect(
-      prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } }),
+      db.query.newsletterSubscribers.findFirst({ where: { email } }).then(foundRow),
     ).resolves.toMatchObject({ unsubscribedAt: null });
   });
 });

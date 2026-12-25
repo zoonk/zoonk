@@ -4,11 +4,8 @@ import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
 
 export const QUESTION_READERS = {
-  select: {
-    retiredAt: true,
-    skill: { select: { ownerId: true, visibility: true } },
-    teamOnly: true,
-  },
+  columns: { retiredAt: true, teamOnly: true },
+  with: { skill: { columns: { ownerId: true, visibility: true } } },
 } as const;
 
 /** Why what's written beside a practice question can't change. */
@@ -43,12 +40,12 @@ export async function loadBankItem(
     scope,
   }: { allowAskedCheck?: boolean; id: string; scope: FixScope },
 ) {
-  const item = await db.item.findUnique({
-    include: {
-      _count: { select: { steps: { where: CURRENT_STEPS } } },
-      skill: { select: { ownerId: true, visibility: true } },
-    },
+  const item = await db.query.items.findFirst({
     where: { id },
+    with: {
+      skill: { columns: { ownerId: true, visibility: true } },
+      steps: { columns: { id: true }, where: CURRENT_STEPS },
+    },
   });
 
   if (!item) {
@@ -69,13 +66,13 @@ export async function loadBankItem(
     );
   }
 
-  if (item.format === "multipleChoice" && item._count.steps > 0) {
+  if (item.format === "multipleChoice" && item.steps.length > 0) {
     return allowAskedCheck
       ? { item, ok: true as const }
       : refuse("A lesson screen supplies this question. Fix the lesson screen.");
   }
 
-  return item._count.steps > 0
+  return item.steps.length > 0
     ? refuse(
         "A current lesson screen asks this question, so it stays asked: fix it in place with Item set in the same fix as that screen's Step set.",
       )

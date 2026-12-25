@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { BrandDocumentAudience, BrandDocumentOrigin, BrandDocumentTopic } from "@zoonk/db/enums";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
@@ -28,7 +28,7 @@ export const documentSet = sharedRowHandler({
   audience: "company",
   fields: documentFields,
   load: async (db, id) => {
-    const row = await db.brandDocument.findUnique({ where: { id } });
+    const row = await db.query.brandDocuments.findFirst({ where: { id } });
 
     return (
       row && {
@@ -41,12 +41,14 @@ export const documentSet = sharedRowHandler({
   model: "BrandDocument",
   rules:
     "A document's title and what it's about. Who can read it never changes, since lessons were written for those people: archive it and add it again.",
-  table: sql`brand_documents`,
+  table: "brand_documents",
   write: (tx, id, values) =>
-    tx.brandDocument.update({
-      data: z.object(documentFields).partial().parse(values),
-      where: { id },
-    }),
+    tx
+      .update(tables.brandDocuments)
+      .set(z.object(documentFields).partial().parse(values))
+      .where(eq(tables.brandDocuments.id, id))
+      .returning()
+      .then(foundRow),
 });
 
 function oweReading({
@@ -71,9 +73,9 @@ function oweReading({
 
 export const documentArchive = archiveHandlers({
   load: async (db, id) => {
-    const row = await db.brandDocument.findUnique({
-      include: { products: { orderBy: { id: "asc" }, where: { archivedAt: null } } },
+    const row = await db.query.brandDocuments.findFirst({
       where: { id },
+      with: { products: { orderBy: { id: "asc" }, where: { archivedAt: { isNull: true } } } },
     });
 
     return (
@@ -88,22 +90,25 @@ export const documentArchive = archiveHandlers({
   rules:
     "Nothing new is written from it. Lessons already written stay. A site of the company's takes the products found on it off the page; their courses stay.",
   state: z.object({ productIds: z.array(idSchema).default([]) }),
-  table: sql`brand_documents`,
+  table: "brand_documents",
   unit: (id) => ({ id, kind: "brandDocument" }),
   write: async (tx, { archived, id, state: { productIds } }, { deciderId, now }) => {
-    const { organizationId, origin, state, url } = await tx.brandDocument.update({
-      data: { archivedAt: archived ? now : null },
-      where: { id },
-    });
+    const { organizationId, origin, state, url } = foundRow(
+      await tx
+        .update(tables.brandDocuments)
+        .set({ archivedAt: archived ? now : null })
+        .where(eq(tables.brandDocuments.id, id))
+        .returning(),
+    );
 
     // Its domain can have gone to whoever runs it meanwhile, and what it sells with it.
     const { websites } = await listOwnWebsites(organizationId, tx);
 
     if (archived || websites.some((website) => website.id === id)) {
-      await tx.product.updateMany({
-        data: { archivedAt: archived ? now : null },
-        where: { id: { in: productIds }, websiteDocumentId: id },
-      });
+      await tx
+        .update(tables.products)
+        .set({ archivedAt: archived ? now : null })
+        .where(matching.products({ id: { in: [...productIds] }, websiteDocumentId: id }));
     }
 
     // An address may have changed while nobody read it. A file is as it was, unless it was taken out
@@ -144,9 +149,9 @@ async function findProof(
   const domain = toRegistrableDomain(row.url);
 
   return row.audience === "public" && domain
-    ? tx.brandDocument.findFirst({
+    ? tx.query.brandDocuments.findFirst({
+        columns: { proof: true, provedAt: true, provedDomain: true },
         orderBy: { provedAt: "desc" },
-        select: { proof: true, provedAt: true, provedDomain: true },
         where: { organizationId, provedDomain: domain },
       })
     : null;
@@ -188,14 +193,14 @@ export const documentCreate = createHandler({
   row: newDocumentRow,
   rules:
     "create: { url, title?, topic?, audience? } adds a website, a section of one or a GitHub folder to read. A file is uploaded in the dashboard.",
-  table: sql`brand_documents`,
+  table: "brand_documents",
   toFields: ({ origin: _origin, ...fields }) => fields,
   undo: documentArchive.undoCreate,
   unit: (id) => ({ id, kind: "brandDocument" }),
   write: async (tx, { id, organizationId, row }, { deciderId }) => {
-    await tx.brandDocument.create({
-      data: { ...row, ...(await findProof(tx, { organizationId, row })), id, organizationId },
-    });
+    await tx
+      .insert(tables.brandDocuments)
+      .values({ ...row, ...(await findProof(tx, { organizationId, row })), id, organizationId });
 
     await oweReading({ deciderId, documentId: id, tx });
   },

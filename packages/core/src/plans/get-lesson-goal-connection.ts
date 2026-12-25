@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import { getLearnerSession } from "../users/get-session";
@@ -31,9 +31,9 @@ export async function getLessonGoalConnection({
     return null;
   }
 
-  const skills = await prisma.lessonSkill.findMany({
+  const skills = await db.query.lessonSkills.findMany({
+    columns: { skillId: true },
     orderBy: { createdAt: "asc" },
-    select: { skillId: true },
     where: { lessonId },
   });
 

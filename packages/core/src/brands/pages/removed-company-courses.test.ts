@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -43,15 +43,15 @@ describe("a company's courses once its page is taken down", () => {
     const title = `Harbor invoices ${randomUUID()}`;
     const company = await brandFixture();
 
-    await prisma.brandSite.create({
-      data: {
+    await db
+      .insert(tables.brandSites)
+      .values({
         claimedAt: new Date(),
         languages: ["en"],
         organizationId: company.id,
         previewKey: randomUUID(),
         state: "ready",
-      },
-    });
+      });
 
     const [{ chapters, course }, learner] = await Promise.all([
       openingCourseFixture({ language, organizationId: company.id, title }),
@@ -62,10 +62,10 @@ describe("a company's courses once its page is taken down", () => {
 
     await Promise.all([
       goalFixture({ language, primaryCourseId: course.id, userId: learner.id }),
-      prisma.chapter.update({
-        data: { language, normalizedTitle: normalizeString(title), title },
-        where: { id: placed?.chapter.id },
-      }),
+      db
+        .update(tables.chapters)
+        .set({ language, normalizedTitle: normalizeString(title), title })
+        .where(eq(tables.chapters.id, placed?.chapter.id ?? "")),
     ]);
 
     await expect(findEverywhere({ language, title })).resolves.toStrictEqual({

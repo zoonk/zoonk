@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -26,7 +26,7 @@ function structure(options: number | null) {
 }
 
 async function readStructure(id: string) {
-  const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id } });
+  const stored = foundRow(await db.query.examBlueprints.findFirst({ where: { id } }));
   return examStructureSchema.parse(stored.structure);
 }
 

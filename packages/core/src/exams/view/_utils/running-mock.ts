@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readMockAnswer } from "../../mocks/_utils/mock-answers";
 import { countFinishedMocksBefore } from "../../mocks/_utils/mock-number";
 import { getSectionDeadline, hasStoredTimeRunOutAway } from "../../mocks/_utils/owned-mock";
@@ -8,10 +8,10 @@ import { mockConditionsSchema } from "../../mocks/mock-contract";
 import { type ExamRunningMock } from "../exam-view-contract";
 
 function findActiveMocks({ goalId, userId }: { goalId: string; userId: string }) {
-  return prisma.mockExam.findMany({
-    include: { answers: { select: { answer: true } } },
+  return db.query.mockExams.findMany({
     orderBy: { startedAt: "desc" },
     where: { goalId, status: "active", userId },
+    with: { answers: { columns: { answer: true } } },
   });
 }
 

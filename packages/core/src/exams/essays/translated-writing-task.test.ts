@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -37,14 +37,14 @@ describe("a written section the notice lists no tasks for, read in another langu
       userFixture(),
     ]);
 
-    await prisma.examBlueprintWords.create({
-      data: {
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({
         examBlueprintId: blueprint.id,
         language: "en",
         wordedAt: new Date(),
         words: { [ESSAY]: "Essay", Vestibular: "Vestibular" },
-      },
-    });
+      });
 
     const [official] = listWrittenTasks({ structure: STRUCTURE });
 

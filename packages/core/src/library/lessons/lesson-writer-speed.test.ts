@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -32,7 +32,10 @@ describe(getLessonWriterSpeed, () => {
 
     await expect(getLessonWriterSpeed({ lessonId: first.id })).resolves.toBeUndefined();
 
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: firstItem.id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, firstItem.id));
 
     await expect(
       getLessonWriterSpeed({ goalId: goal.id, lessonId: later.id }),

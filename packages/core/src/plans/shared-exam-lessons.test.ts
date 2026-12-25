@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -97,8 +97,8 @@ describe("shared exams follow saved lessons", () => {
       ).resolves.toMatchObject({ status: "completed" });
 
       const [firstItem, otherItem] = await Promise.all([
-        prisma.planItem.findUniqueOrThrow({ where: { id: firstPlan.items[0]!.id } }),
-        prisma.planItem.findUniqueOrThrow({ where: { id: secondPlan.items[0]!.id } }),
+        db.query.planItems.findFirst({ where: { id: firstPlan.items[0]!.id } }).then(foundRow),
+        db.query.planItems.findFirst({ where: { id: secondPlan.items[0]!.id } }).then(foundRow),
       ]);
 
       expect(firstItem.status).toBe("done");

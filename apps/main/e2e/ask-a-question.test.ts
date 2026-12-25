@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated } from "@zoonk/e2e/hydration";
@@ -22,10 +22,12 @@ async function ask(page: Page, question: string) {
 function readGoal(page: Page) {
   const goalId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
-  return prisma.goal.findUniqueOrThrow({
-    select: { details: true, kind: true, prompt: true, title: true },
-    where: { id: goalId },
-  });
+  return db.query.goals
+    .findFirst({
+      columns: { details: true, kind: true, prompt: true, title: true },
+      where: { id: goalId },
+    })
+    .then(foundRow);
 }
 
 test.describe("Ask a question", () => {
@@ -46,11 +48,12 @@ test.describe("Ask a question", () => {
     const goalId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
     await expect(
-      prisma.goal.findUniqueOrThrow({
-        select: { _count: { select: { goalSources: true } }, kind: true },
+      db.query.goals.findFirst({
+        columns: { kind: true },
         where: { id: goalId },
+        with: { goalSources: { columns: { goalId: true } } },
       }),
-    ).resolves.toEqual({ _count: { goalSources: 1 }, kind: "explain" });
+    ).resolves.toEqual({ goalSources: [{ goalId }], kind: "explain" });
   });
 
   test("a subject typed alone is explained, not turned into a study plan", async ({ page }) => {

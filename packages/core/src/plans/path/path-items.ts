@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { readAdmittedGoal } from "../../learner/facts/owned-goal";
@@ -16,7 +16,7 @@ function toPathItems(items: SavedPlan["items"]): PathItem[] {
 }
 
 async function projectPath({
-  client = prisma,
+  client = db,
   context,
   now,
 }: {
@@ -70,7 +70,7 @@ export async function loadPlanPathData({ context, now }: { context: PlanContext;
 
 /** A goal's path in order, read fresh for writes and workflow steps; null without a plan. */
 export async function loadPathItems({
-  client = prisma,
+  client = db,
   goalId,
   saved,
 }: {
@@ -88,7 +88,7 @@ export async function loadPathItems({
     return toPathItems(plan.items);
   }
 
-  const goal = await client.goal.findUnique({ where: { id: goalId } });
+  const goal = await client.query.goals.findFirst({ where: { id: goalId } });
 
   const now = new Date();
   const context = goal ? await loadPlanContext({ goal, now, saved: plan }) : null;

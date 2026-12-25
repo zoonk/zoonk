@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -19,20 +19,21 @@ describe(listCurrentUserMilestoneWins, () => {
     ];
 
     const [wins] = await Promise.all([
-      prisma.milestone.createManyAndReturn({
-        data: keys.map((id) => ({
-          earnedAt,
-          key: `trapHunter:${id}`,
-          kind: "badge",
-          userId: owner.id,
-        })),
-      }),
-      prisma.milestone.createMany({
-        data: [
-          { earnedAt, key: "otherBadge", kind: "badge", userId: owner.id },
-          { earnedAt, key: `trapHunter:${planItemId}`, kind: "badge", userId: stranger.id },
-        ],
-      }),
+      db
+        .insert(tables.milestones)
+        .values(
+          keys.map((id) => ({
+            earnedAt,
+            key: `trapHunter:${id}`,
+            kind: "badge" as const,
+            userId: owner.id,
+          })),
+        )
+        .returning(),
+      db.insert(tables.milestones).values([
+        { earnedAt, key: "otherBadge", kind: "badge", userId: owner.id },
+        { earnedAt, key: `trapHunter:${planItemId}`, kind: "badge", userId: stranger.id },
+      ]),
       learningEventFixture({
         contentIds: { planItemId: untitledPlanItemId },
         endedAt: earnedAt,

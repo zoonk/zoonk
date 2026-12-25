@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import {
   checkpointTopics,
@@ -22,8 +22,8 @@ import { type OwnedChallenge } from "./owned-challenge";
 /** Resume with the call's original level, even if the learner's level changed. */
 async function findOpenedCall(blockId: string | null): Promise<ChallengeCall | null> {
   const opened = blockId
-    ? await prisma.languageConversation.findUnique({
-        select: {
+    ? await db.query.languageConversations.findFirst({
+        columns: {
           level: true,
           minutes: true,
           scenario: true,

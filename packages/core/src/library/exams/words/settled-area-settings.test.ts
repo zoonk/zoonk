@@ -1,5 +1,5 @@
 import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -53,7 +53,7 @@ describe("a plan whose subjects take the exam's own names", () => {
 
     await addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: { skills: [{ area: "Algebra" }, { area: "Geometry" }] },
       settings: {
         focusAreas: ["Geometry"],
@@ -94,7 +94,7 @@ describe("a plan whose subjects take the exam's own names", () => {
       userId,
     );
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: { skills: [{ area: "Algebra" }, { area: "Geometry" }] },
       settings: {
         focusAreas: ["Geometry"],
@@ -105,7 +105,7 @@ describe("a plan whose subjects take the exam's own names", () => {
     });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.planItems.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ facts: { subject: { area: "Geometry", extra: false } } });
   });
 });

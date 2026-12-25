@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import "server-only";
 import { findActiveGoalId, loadGoalViews } from "../goals/_utils/goal-view";
@@ -19,7 +19,7 @@ export type PathLinkStartResult =
 
 async function getOwnGoalView({ goalId, userId }: { goalId: string; userId: string }) {
   const [goal, activeGoalId] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
+    db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
     findActiveGoalId(userId),
   ]);
 

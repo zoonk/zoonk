@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type TestEventContext } from "../../analytics/test-event-catalog";
 import { testEventContext } from "../../analytics/test-events";
@@ -98,10 +98,9 @@ export async function undoTestOutResult({
 }): Promise<TestEventContext | null> {
   const { id: goalId } = goal;
 
-  const { details } = await tx.goal.findUniqueOrThrow({
-    select: { details: true },
-    where: { id: goalId },
-  });
+  const { details } = foundRow(
+    await tx.query.goals.findFirst({ columns: { details: true }, where: { id: goalId } }),
+  );
 
   if (!isJsonObject(details)) {
     return null;
@@ -110,7 +109,13 @@ export async function undoTestOutResult({
   const levelTest = receipt.startsWith("levelTest") ? restoreLevelTest(details, receipt) : null;
 
   if (levelTest) {
-    await tx.goal.update({ data: { details: { ...details, levelTest } }, where: { id: goalId } });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({ details: { ...details, levelTest } })
+        .where(eq(tables.goals.id, goalId))
+        .returning({ id: tables.goals.id }),
+    );
   }
 
   return testContextFromReceipt({ details, goal, receipt });

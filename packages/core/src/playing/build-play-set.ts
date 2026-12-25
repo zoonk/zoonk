@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, desc, jsonAt } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { instrumentIdentityKey } from "../library/instruments/contract";
@@ -52,15 +52,15 @@ export async function loadPlaySkills({
   skillIds: readonly string[];
 }): Promise<PlaySkill[]> {
   const [skills, attempts] = await Promise.all([
-    prisma.skill.findMany({
-      select: { id: true, identityKey: true },
+    db.query.skills.findMany({
+      columns: { id: true, identityKey: true },
       where: { id: { in: [...skillIds] }, language },
     }),
-    prisma.attempt.findMany({
-      orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
-      select: { answer: true, skillId: true },
+    db.query.attempts.findMany({
+      columns: { answer: true, skillId: true },
+      orderBy: (row) => [desc(row.answeredAt), desc(row.id)],
       where: {
-        answer: { equals: "played", path: ["kind"] },
+        RAW: (row) => jsonAt(row.answer, ["kind"]).eq("played"),
         skillId: { in: [...skillIds] },
         userId,
       },

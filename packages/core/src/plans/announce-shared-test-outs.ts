@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { announceTestedOutItems } from "./announce-tested-out-items";
 import { unlessPlanConflict } from "./plan-conflict";
@@ -16,14 +16,14 @@ export async function announceSharedTestOuts({
   testedOutAt: Date;
   userId: string;
 }): Promise<void> {
-  const testedOut = { completedAt: testedOutAt, status: "testedOut" as const };
+  const testedOut = {
+    completedAt: { eq: testedOutAt },
+    status: "testedOut",
+  } satisfies Filter<"planItems">;
 
-  const plans = await prisma.plan.findMany({
-    include: { goal: true, items: { select: { id: true }, where: testedOut } },
-    where: {
-      goal: { id: { not: goalId }, status: { not: "archived" }, userId },
-      items: { some: testedOut },
-    },
+  const plans = await db.query.plans.findMany({
+    where: { goal: { id: { ne: goalId }, status: { ne: "archived" }, userId }, items: testedOut },
+    with: { goal: true, items: { columns: { id: true }, where: testedOut } },
   });
 
   await Promise.all(

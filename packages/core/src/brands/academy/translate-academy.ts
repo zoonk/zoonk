@@ -3,7 +3,7 @@ import {
   type AcademyLine,
   translateAcademy as translateLines,
 } from "@zoonk/ai/tasks/brands/translate-academy";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, asc, db, foundRow, matching, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -22,32 +22,35 @@ async function loadUntranslated({
   productIds,
 }: AcademyWork & { organizationId: string }) {
   const [offered, originals, shelves, pages, site] = await Promise.all([
-    prisma.product.findMany({
-      select: { id: true },
-      where: { archivedAt: null, id: { in: productIds } },
+    db.query.products.findMany({
+      columns: { id: true },
+      where: { archivedAt: { isNull: true }, id: { in: [...productIds] } },
     }),
-    prisma.academyCourse.findMany({
-      include: { course: { select: { title: true } } },
-      orderBy: [{ shelfId: "asc" }, { kind: "asc" }, { position: "asc" }],
+    db.query.academyCourses.findMany({
+      orderBy: (row) => [asc(row.shelfId), asc(row.kind), asc(row.position)],
       where: {
-        course: { archivedAt: null, organizationId },
+        NOT: { translations: { language } },
+        course: { archivedAt: { isNull: true }, organizationId },
         // The company may have written one in this very language.
-        language: { not: language },
-        originalId: null,
-        productId: { in: productIds },
-        translations: { none: { language } },
+        language: { ne: language },
+        originalId: { isNull: true },
+        productId: { in: [...productIds] },
       },
+      with: { course: { columns: { title: true } } },
     }),
-    prisma.academyShelf.findMany({
-      include: { titles: true },
+    db.query.academyShelves.findMany({
       orderBy: { position: "asc" },
-      where: { organizationId, titles: { none: { language } } },
+      where: { NOT: { titles: { language } }, organizationId },
+      with: { titles: true },
     }),
-    prisma.brandPage.findMany({ where: { organizationId } }),
-    prisma.brandSite.findUniqueOrThrow({
-      select: { languages: true, organization: { select: { name: true } } },
-      where: { organizationId },
-    }),
+    db.query.brandPages.findMany({ where: { organizationId } }),
+    db.query.brandSites
+      .findFirst({
+        columns: { languages: true },
+        where: { organizationId },
+        with: { organization: { columns: { name: true } } },
+      })
+      .then(foundRow),
   ]);
 
   const [main] = site.languages;
@@ -179,29 +182,33 @@ async function addTranslation(
 ): Promise<void> {
   const home = { organizationId };
 
-  const existing = await tx.academyCourse.findUnique({
-    where: { originalId_language: { language, originalId } },
-  });
+  const existing = await tx.query.academyCourses.findFirst({ where: { language, originalId } });
 
   if (existing) {
     return;
   }
 
-  await tx.course.create({
-    data: {
-      ...home,
-      ...toProvenanceData(provenance),
-      academyCourse: { create: { language, line, originalId, plan } },
-      description: line,
-      isPublished: false,
-      language,
-      normalizedTitle: normalizeString(title),
-      outlineStatus: "pending",
-      slug: await getAvailableCourseSlug(tx, { home, language, title }),
-      title,
-      visibility: "public",
-    },
-  });
+  const course = foundRow(
+    await tx
+      .insert(tables.courses)
+      .values({
+        ...home,
+        ...toProvenanceData(provenance),
+        description: line,
+        isPublished: false,
+        language,
+        normalizedTitle: normalizeString(title),
+        outlineStatus: "pending",
+        slug: await getAvailableCourseSlug(tx, { home, language, title }),
+        title,
+        visibility: "public",
+      })
+      .returning({ id: tables.courses.id }),
+  );
+
+  await tx
+    .insert(tables.academyCourses)
+    .values({ courseId: course.id, language, line, originalId, plan });
 }
 
 /** Internal workflow bridge. Its courses keep the main language's place and picture. */
@@ -210,19 +217,21 @@ export async function saveTranslatedAcademy({
   organizationId,
   translated: { courses, page, provenance, shelves },
 }: Place & { translated: TranslatedAcademy }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
 
-    await tx.academyShelfTitle.createMany({
-      data: shelves.map(({ id, title }) => ({ language, shelfId: id, title })),
-      skipDuplicates: true,
-    });
+    if (shelves.length > 0) {
+      await tx
+        .insert(tables.academyShelfTitles)
+        .values(shelves.map(({ id, title }) => ({ language, shelfId: id, title })))
+        .onConflictDoNothing();
+    }
 
     if (page) {
-      await tx.brandPage.updateMany({
-        data: page,
-        where: { editedAt: null, language, organizationId },
-      });
+      await tx
+        .update(tables.brandPages)
+        .set(page)
+        .where(matching.brandPages({ editedAt: { isNull: true }, language, organizationId }));
     }
 
     for (const course of courses) {

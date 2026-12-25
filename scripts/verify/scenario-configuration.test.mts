@@ -32,7 +32,7 @@ const PROOF_SOURCE_FILES = new Map([
   ],
   [
     "placement.level-check.match",
-    "packages/db/src/prisma/seed/library/stock-market/stock-market-placement-items.ts",
+    "packages/db/src/seed/library/stock-market/stock-market-placement-items.ts",
   ],
   ["settings.conditions.end", "packages/core/src/profile/questions/profile-options.ts"],
 ]);

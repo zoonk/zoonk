@@ -10,7 +10,7 @@ import {
   loadLearnerBlueprint,
   loadLearnerExamCaptionReader,
 } from "@zoonk/core/library/exams/words/learner-exam";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -97,7 +97,7 @@ describe("the sweep names written parts that share their paper's name", () => {
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: goal.userId }),
     ).resolves.toMatchObject({ status: "prepared" });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: plan.graph,
       version: plan.version,
     });
@@ -113,9 +113,9 @@ describe("the sweep names written parts that share their paper's name", () => {
 
     const key = { examBlueprintId, language: "en" };
 
-    await prisma.examBlueprintWords.create({
-      data: { ...key, wordedAt: new Date(), words: PAPER_WORDS },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ ...key, wordedAt: new Date(), words: PAPER_WORDS });
 
     const { plan } = await learnerOf({ ...key, area: "Exam Paper" });
 
@@ -141,7 +141,7 @@ describe("the sweep names written parts that share their paper's name", () => {
         .mock.calls.flatMap(([{ lines }]) => lines.map(({ text }) => text)),
     ).toStrictEqual([WRITTEN_PART]);
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: { skills: [{ area: OWN_NAME }] },
     });
 
@@ -174,7 +174,7 @@ describe("the sweep names written parts that share their paper's name", () => {
       },
     });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: { skills: [{ area: "Prova Discursiva" }] },
     });
 

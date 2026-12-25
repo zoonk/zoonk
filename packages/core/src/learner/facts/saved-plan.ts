@@ -1,18 +1,20 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 
-export function loadSavedPlan(goalId: string, client: TransactionClient = prisma) {
-  return client.plan.findUnique({
-    include: {
-      items: {
-        omit: { createdAt: true, planId: true, updatedAt: true },
-        orderBy: { position: "asc" },
+export function loadSavedPlan(goalId: string, client: TransactionClient = db) {
+  return client.query.plans
+    .findFirst({
+      where: { goalId },
+      with: {
+        items: {
+          columns: { createdAt: false, planId: false, updatedAt: false },
+          orderBy: { position: "asc" },
+        },
       },
-    },
-    where: { goalId },
-  });
+    })
+    .then((row) => row ?? null);
 }
 
 export type SavedPlan = NonNullable<Awaited<ReturnType<typeof loadSavedPlan>>>;
@@ -31,6 +33,6 @@ async function readPlanRow(userId: string, goalId: string) {
 export async function readSavedPlan(userId: string, goalId: string): Promise<SavedPlan | null> {
   const plan = await readPlanRow(userId, goalId);
 
-  // oxlint-disable-next-line typescript/no-unsafe-assignment -- Only readPlanRow encodes this JsonValue. Validating the graph here would repeat the readers' work.
+  // Only readPlanRow encodes this value. Validating the graph here would repeat the readers' work.
   return plan ? { ...plan, graph: JSON.parse(plan.graph) } : null;
 }

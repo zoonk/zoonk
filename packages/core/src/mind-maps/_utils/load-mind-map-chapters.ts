@@ -1,5 +1,5 @@
 import "server-only";
-import { type GenerationStatus, type Goal, prisma, sql } from "@zoonk/db";
+import { type GenerationStatus, type Goal, db, sql } from "@zoonk/db";
 import { chapterLessonStats } from "./chapter-lesson-stats";
 import { drawableChapter } from "./drawable-chapter";
 import { resolveChapterRun } from "./drawing-run";
@@ -71,9 +71,12 @@ function readChapterRows({
   chapterIds?: readonly string[];
   goalId: string;
 }) {
-  const only = chapterIds ? sql`WHERE m."chapterId" = ANY(${[...chapterIds]}::uuid[])` : sql``;
+  const only = chapterIds
+    ? sql`WHERE m."chapterId" = ANY(${sql.param([...chapterIds])}::uuid[])`
+    : sql``;
 
-  return prisma.$queryRaw<MindMapChapterRow[]>`
+  return db
+    .execute<MindMapChapterRow>(sql`
     SELECT * FROM (
       SELECT
         pc.chapter_id AS "chapterId",
@@ -114,7 +117,8 @@ function readChapterRows({
       LEFT JOIN chapter_mind_maps mm ON mm.chapter_id = pc.chapter_id
     ) m
     ${only}
-    ORDER BY m.position`;
+    ORDER BY m.position`)
+    .then(({ rows }) => rows);
 }
 
 export async function loadMindMapChapters({

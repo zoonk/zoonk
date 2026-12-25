@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { readAiPrice } from "../brands/billing/_utils/ai-price";
@@ -20,14 +20,16 @@ async function saveCall(
   tx: TransactionClient,
   { holdId, row }: { holdId: string; row: AiCallRow },
 ): Promise<void> {
-  const hold = await tx.brandHold.findUniqueOrThrow({ where: { id: holdId } });
+  const hold = foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
   const [linked] = await withLinkedIds([row], tx);
 
   if (row.failed !== null) {
-    await tx.aiCall.deleteMany({ where: { id: row.runId, runId: row.runId } });
+    await tx.delete(tables.aiCalls).where(matching.aiCalls({ id: row.runId, runId: row.runId }));
   }
 
-  await tx.aiCall.create({ data: { ...row, ...linked, payerOrganizationId: hold.organizationId } });
+  await tx
+    .insert(tables.aiCalls)
+    .values({ ...row, ...linked, payerOrganizationId: hold.organizationId });
 
   if (row.failed !== false) {
     return;
@@ -58,7 +60,7 @@ async function saveCall(
  * the hold alone. A failed save throws, so its caller fails instead of the charge going missing.
  */
 export async function savePaidCall(input: { holdId: string; row: AiCallRow }): Promise<void> {
-  const { error } = await safeAsync(() => prisma.$transaction((tx) => saveCall(tx, input)));
+  const { error } = await safeAsync(() => db.transaction((tx) => saveCall(tx, input)));
 
   if (error) {
     reportFailure("A company's AI call wasn't saved", {

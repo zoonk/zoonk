@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
@@ -43,12 +43,11 @@ async function setup() {
 
 async function readPlan({ changeId, goal, plan }: Awaited<ReturnType<typeof setup>>) {
   const [savedPlan, savedGoal, snapshots] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({
-      include: { items: { orderBy: { position: "asc" } } },
-      where: { id: plan.id },
-    }),
-    prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-    prisma.planChangeSnapshot.findMany({ where: { changeId } }),
+    db.query.plans
+      .findFirst({ where: { id: plan.id }, with: { items: { orderBy: { position: "asc" } } } })
+      .then(foundRow),
+    db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    db.query.planChangeSnapshots.findMany({ where: { changeId } }),
   ]);
 
   return { goal: savedGoal, plan: savedPlan, snapshots };
@@ -70,7 +69,12 @@ describe("plan decisions preserve the first committed answer", () => {
 
     const held = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.planChange.update({ data: { status: "declined" }, where: { id: fixture.changeId } }),
+        tx
+          .update(tables.planChanges)
+          .set({ status: "declined" })
+          .where(eq(tables.planChanges.id, fixture.changeId))
+          .returning()
+          .then(foundRow),
       userId: fixture.user.id,
     });
 
@@ -97,7 +101,7 @@ describe("plan decisions preserve the first committed answer", () => {
     await expect(readPlan(fixture)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } }),
+      db.query.planChanges.findFirst({ where: { id: fixture.changeId } }).then(foundRow),
     ).resolves.toMatchObject({ status: "declined" });
   });
 

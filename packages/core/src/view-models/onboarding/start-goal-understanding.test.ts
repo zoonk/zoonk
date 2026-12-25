@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { understandGoal as runUnderstandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -25,7 +25,7 @@ function uniqueGoal(text: string) {
 }
 
 function countAssists(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "assist", userId } });
+  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId }));
 }
 
 async function uploadFixture({
@@ -56,7 +56,7 @@ const CACHED_READING = {
 };
 
 function countDrafts(userId: string) {
-  return prisma.onboardingDraft.count({ where: { userId } });
+  return db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.userId, userId));
 }
 
 describe(startGoalUnderstanding, () => {
@@ -98,7 +98,7 @@ describe(startGoalUnderstanding, () => {
     await expect(countAssists(user.id)).resolves.toBe(1);
 
     await expect(
-      prisma.onboardingDraft.findMany({ where: { userId: user.id } }),
+      db.query.onboardingDrafts.findMany({ where: { userId: user.id } }),
     ).resolves.toMatchObject([
       {
         clarifications: [{ ...pending, answer: "Cells" }],
@@ -193,7 +193,7 @@ describe(startGoalUnderstanding, () => {
 
     expect(created.status).toBe("created");
 
-    const goal = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+    const goal = foundRow(await db.query.goals.findFirst({ where: { userId: user.id } }));
 
     expect(goal).toMatchObject({ details, onboardingDraftId: result.draft.id, prompt });
     await expect(findGoalClarifications(goal)).resolves.toStrictEqual(turns);
@@ -216,7 +216,9 @@ describe(startGoalUnderstanding, () => {
 
     await expect(startGoalUnderstanding(request)).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
 
-    await prisma.usageRecord.deleteMany({ where: { kind: "assist", userId: guest.id } });
+    await db
+      .delete(tables.usageRecords)
+      .where(matching.usageRecords({ kind: "assist", userId: guest.id }));
 
     await expect(startGoalUnderstanding(request)).resolves.toMatchObject({
       draft: { clarifications: [{ ...pending, answer: "Nurse" }] },
@@ -241,12 +243,12 @@ describe(startGoalUnderstanding, () => {
       replacing: { draftId: draft.id, goalIds: [goal.id] },
     };
 
-    const saved = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = () => db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow);
 
     await expect(startGoalUnderstanding(input)).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
     await expect(saved()).resolves.toMatchObject({ status: "active" });
 
-    await prisma.usageRecord.deleteMany({ where: { kind: "assist", userId } });
+    await db.delete(tables.usageRecords).where(matching.usageRecords({ kind: "assist", userId }));
 
     await expect(startGoalUnderstanding(input)).resolves.toMatchObject({ status: "understanding" });
     await expect(saved()).resolves.toMatchObject({ status: "archived" });
@@ -278,7 +280,7 @@ describe(startGoalUnderstanding, () => {
 
     await expect(startGoalUnderstanding(request)).resolves.toStrictEqual({ status: "conflict" });
 
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ status: "archived" }).where(eq(tables.goals.id, goal.id));
 
     await expect(startGoalUnderstanding(request)).resolves.toMatchObject({
       draft: { clarifications: [{ ...turn, answer: "New job" }] },
@@ -401,7 +403,7 @@ describe(startGoalUnderstanding, () => {
     });
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft?.id } }),
+      db.query.onboardingDrafts.findFirst({ where: { id: foundRow(draft).id } }).then(foundRow),
     ).resolves.toMatchObject({
       language: "en",
       status: "understood",
@@ -603,7 +605,7 @@ describe(startGoalUnderstanding, () => {
     const draftId = result.status === "understanding" ? result.draft.id : "";
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draftId } }),
+      db.query.onboardingDrafts.findFirst({ where: { id: draftId } }).then(foundRow),
     ).resolves.toMatchObject({ language: "pt", runId: null });
   });
 
@@ -644,7 +646,10 @@ describe(startGoalUnderstanding, () => {
     ).resolves.toStrictEqual(refused);
 
     await expect(countAssists(guest.id)).resolves.toBe(0);
-    await expect(prisma.onboardingDraft.count({ where: { userId: guest.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.userId, guest.id)),
+    ).resolves.toBe(0);
   });
 
   it("still reads an account's new goal while another one is active", async () => {
@@ -689,7 +694,7 @@ describe(startGoalUnderstanding, () => {
     });
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft?.id } }),
+      db.query.onboardingDrafts.findFirst({ where: { id: foundRow(draft).id } }).then(foundRow),
     ).resolves.toMatchObject({ materialIntent: "exam", sourceIds: [notes.id, slides.id] });
 
     await expect(countAssists(user.id)).resolves.toBe(1);
@@ -715,7 +720,10 @@ describe(startGoalUnderstanding, () => {
     ).resolves.toStrictEqual({ sourceIds: [theirs.id, unknown], status: "materialUnavailable" });
 
     await expect(countAssists(user.id)).resolves.toBe(0);
-    await expect(prisma.onboardingDraft.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("keeps an upload merged into a shared copy before the learner sent it", async () => {
@@ -816,7 +824,9 @@ describe(startGoalUnderstanding, () => {
       startGoalUnderstanding({ goal: uniqueGoal("learn welding"), language: "en" }),
     ).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
 
-    await expect(prisma.onboardingDraft.count({ where: { userId: guest.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.userId, guest.id)),
+    ).resolves.toBe(0);
 
     await expect(startGoalUnderstanding({ goal: known, language: "en" })).resolves.toMatchObject({
       status: "understood",
@@ -923,10 +933,10 @@ describe(startGoalUnderstanding, () => {
 
       await startGoalUnderstanding({ goal, language: "en" });
 
-      await prisma.onboardingDraft.updateMany({
-        data: { status: "failed" },
-        where: { userId: user.id },
-      });
+      await db
+        .update(tables.onboardingDrafts)
+        .set({ status: "failed" })
+        .where(eq(tables.onboardingDrafts.userId, user.id));
 
       const retried = await startGoalUnderstanding({ goal, language: "en" });
       const inPortuguese = await startGoalUnderstanding({ goal, language: "pt" });

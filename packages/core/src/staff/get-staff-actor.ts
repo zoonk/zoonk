@@ -4,7 +4,7 @@ import {
   STAFF_READ_SCOPE,
   type STAFF_REPAIR_SCOPE,
 } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { headers } from "next/headers";
 import { readBearerToken } from "../auth/bearer-token";
 import { isStaffAccount } from "./staff-account";
@@ -37,7 +37,7 @@ export async function getStaffActor(
     return { status: "unauthorized" };
   }
 
-  const user = await prisma.user.findUnique({ where: { id: access.userId } });
+  const user = await db.query.users.findFirst({ where: { id: access.userId } });
 
   if (!user) {
     return { status: "unauthorized" };

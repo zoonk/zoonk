@@ -1,5 +1,12 @@
 import { parsePlanGraph } from "../../../packages/core/src/plans/path/plan-state.ts";
-import { type ItemFormat, prisma } from "../../../packages/db/src/index.ts";
+import {
+  type ItemFormat,
+  db,
+  eq,
+  foundRow,
+  jsonAt,
+  tables,
+} from "../../../packages/db/src/index.ts";
 import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills.ts";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { COURSE_MATCH_PROOF } from "./placement.mts";
@@ -14,16 +21,18 @@ function findBankQuestion({
   language: string;
   question: string;
 }) {
-  return prisma.item.findFirstOrThrow({
-    orderBy: { id: "asc" },
-    where: {
-      content: { equals: question, path: ["question"] },
-      examBlueprintId: null,
-      format,
-      language,
-      retiredAt: null,
-    },
-  });
+  return db.query.items
+    .findFirst({
+      orderBy: { id: "asc" },
+      where: {
+        RAW: (row) => jsonAt(row.content, ["question"]).eq(question),
+        examBlueprintId: { isNull: true },
+        format,
+        language,
+        retiredAt: { isNull: true },
+      },
+    })
+    .then(foundRow);
 }
 
 export async function seedCourseMatch({ goal, now }: SeedContext) {
@@ -40,11 +49,18 @@ export async function seedCourseMatch({ goal, now }: SeedContext) {
     throw new Error("Expected the stock-market match question in Pedro's placement bank");
   }
 
-  const confirmation = await prisma.item.findFirstOrThrow({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    where: { format: "order", language: goal.language, retiredAt: null, skillId: item.skillId },
-  });
+  const confirmation = foundRow(
+    await db.query.items.findFirst({
+      columns: { id: true },
+      orderBy: { id: "asc" },
+      where: {
+        format: "order",
+        language: goal.language,
+        retiredAt: { isNull: true },
+        skillId: item.skillId,
+      },
+    }),
+  );
 
   const itemIds = [item.id, confirmation.id];
 
@@ -66,10 +82,12 @@ export async function seedCourseMatch({ goal, now }: SeedContext) {
     result: null,
   };
 
-  await prisma.goal.update({
-    data: { details: { ...(isJsonObject(goal.details) ? goal.details : {}), placementTest } },
-    where: { id: goal.id },
-  });
+  await db
+    .update(tables.goals)
+    .set({ details: { ...(isJsonObject(goal.details) ? goal.details : {}), placementTest } })
+    .where(eq(tables.goals.id, goal.id))
+    .returning({ id: tables.goals.id })
+    .then(foundRow);
 
   return "/today";
 }
@@ -103,13 +121,18 @@ export async function seedFocusQuestion({ goal, state }: SeedContext) {
     skillId: skill.id,
   });
 
-  await prisma.$transaction([
-    prisma.planItem.deleteMany({ where: { planId: goal.plan.id } }),
-    prisma.plan.update({
-      data: { graph: { ...graph, skills: [{ ...topic, skillId: skill.id }] } },
-      where: { id: goal.plan.id },
-    }),
-  ]);
+  const planId = goal.plan.id;
+
+  await db.transaction(async (tx) => {
+    await tx.delete(tables.planItems).where(eq(tables.planItems.planId, planId));
+
+    await tx
+      .update(tables.plans)
+      .set({ graph: { ...graph, skills: [{ ...topic, skillId: skill.id }] } })
+      .where(eq(tables.plans.id, planId))
+      .returning()
+      .then(foundRow);
+  });
 
   return "/focus-test";
 }

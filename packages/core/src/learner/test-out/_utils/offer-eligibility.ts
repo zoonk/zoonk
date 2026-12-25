@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { CAPSULE_LEDGER_KIND } from "../../../milestones/award-milestones";
@@ -42,11 +42,11 @@ export async function loadBlockedTestOutChapters({
 
   const [plan, tests] = await Promise.all([
     loadTestOutPlan(goalId, known),
-    prisma.learningEvent.findMany({
+    db.query.learningEvents.findMany({
       orderBy: { endedAt: "desc" },
       where: {
         OR: chapterIds.map((chapterId) => ({
-          contentIds: { equals: chapterId, path: ["chapterId"] },
+          RAW: (row) => jsonAt(row.contentIds, ["chapterId"]).eq(chapterId),
         })),
         endedAt: { gte: start, lte: now },
         goalId,
@@ -68,11 +68,15 @@ export async function loadBlockedTestOutChapters({
   }
 
   const [plannedLessons, chapterLessons] = await Promise.all([
-    prisma.planItem.findMany({
-      select: { chapterId: true, lessonId: true },
-      where: { chapterId: { in: [...chapterIds] }, lessonId: { not: null }, plan: { goalId } },
+    db.query.planItems.findMany({
+      columns: { chapterId: true, lessonId: true },
+      where: {
+        chapterId: { in: [...chapterIds] },
+        lessonId: { isNotNull: true },
+        plan: { goalId },
+      },
     }),
-    prisma.chapterLesson.findMany({ where: { chapterId: { in: [...chapterIds] } } }),
+    db.query.chapterLessons.findMany({ where: { chapterId: { in: [...chapterIds] } } }),
   ]);
 
   const lessons = [...plannedLessons, ...chapterLessons];
@@ -81,15 +85,17 @@ export async function loadBlockedTestOutChapters({
   const studied =
     lessonIds.length === 0
       ? []
-      : await prisma.learningEvent.findMany({
+      : await db.query.learningEvents.findMany({
           where: {
             AND: [
               {
                 OR: lessonIds.map((lessonId) => ({
-                  contentIds: { equals: lessonId, path: ["lessonId"] },
+                  RAW: (row) => jsonAt(row.contentIds, ["lessonId"]).eq(lessonId),
                 })),
               },
-              { OR: [{ lessonKind: null }, { lessonKind: { not: CAPSULE_LEDGER_KIND } }] },
+              {
+                OR: [{ lessonKind: { isNull: true } }, { lessonKind: { ne: CAPSULE_LEDGER_KIND } }],
+              },
             ],
             endedAt: { gte: start, lte: now },
             kind: { in: ["lesson", "review"] },

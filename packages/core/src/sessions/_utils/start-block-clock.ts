@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { readBlockPayload } from "../block-payload";
 import { pauseOtherStudyBlocks, pausedBlockTiming } from "./block-timing";
 
@@ -15,27 +15,35 @@ export async function startBlockClock({
   tx: TransactionClient;
 }) {
   // Filling a checkpoint may have replaced its payload since the start read.
-  const filled = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+  const filled = foundRow(await tx.query.studySessionBlocks.findFirst({ where: { id: block.id } }));
   const payload = readBlockPayload(filled);
 
   await pauseOtherStudyBlocks({ blockId: block.id, lockedIds, now, tx });
 
-  const started = await tx.studySessionBlock.update({
-    data: {
-      payload: {
-        ...payload,
-        timing: {
-          ...pausedBlockTiming({ block: filled, now }),
-          activeAt: now.toISOString(),
-          clock: null,
+  const started = foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({
+        payload: {
+          ...payload,
+          timing: {
+            ...pausedBlockTiming({ block: filled, now }),
+            activeAt: now.toISOString(),
+            clock: null,
+          },
         },
-      },
-      startedAt: filled.startedAt ?? now,
-      status: "active",
-    },
-    select: { id: true, kind: true, lessonId: true, startedAt: true, status: true },
-    where: { id: block.id },
-  });
+        startedAt: filled.startedAt ?? now,
+        status: "active",
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({
+        id: tables.studySessionBlocks.id,
+        kind: tables.studySessionBlocks.kind,
+        lessonId: tables.studySessionBlocks.lessonId,
+        startedAt: tables.studySessionBlocks.startedAt,
+        status: tables.studySessionBlocks.status,
+      }),
+  );
 
   return { block: started, status: "ready" as const };
 }

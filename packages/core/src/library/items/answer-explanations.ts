@@ -1,5 +1,13 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { type AnswerExplanation, type TransactionClient, prisma, sql } from "@zoonk/db";
+import {
+  type AnswerExplanation,
+  type Filter,
+  type TransactionClient,
+  db,
+  foundRow,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 
 export type AnswerExplanationTarget = { itemId: string } | { stepId: string };
@@ -19,9 +27,11 @@ function getUniqueWhere({
   normalizedAnswer: string;
   target: AnswerExplanationTarget;
 }) {
-  return "itemId" in target
-    ? { itemAnswer: { itemId: target.itemId, language, normalizedAnswer } }
-    : { stepAnswer: { language, normalizedAnswer, stepId: target.stepId } };
+  return (
+    "itemId" in target
+      ? { itemId: target.itemId, language, normalizedAnswer }
+      : { language, normalizedAnswer, stepId: target.stepId }
+  ) satisfies Filter<"answerExplanations">;
 }
 
 export async function findAnswerExplanation({
@@ -39,9 +49,9 @@ export async function findAnswerExplanation({
     return null;
   }
 
-  return prisma.answerExplanation.findUnique({
-    where: getUniqueWhere({ language, normalizedAnswer, target }),
-  });
+  return db.query.answerExplanations
+    .findFirst({ where: getUniqueWhere({ language, normalizedAnswer, target }) })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -59,7 +69,7 @@ async function holdsContent({
 }): Promise<boolean> {
   const content = JSON.stringify(targetContent);
 
-  const rows = await tx.$queryRaw<unknown[]>(
+  const { rows } = await tx.execute<{ id: string }>(
     "itemId" in target
       ? sql`SELECT id FROM items WHERE id = ${target.itemId}::uuid AND content = ${content}::jsonb FOR SHARE`
       : sql`SELECT id FROM library_steps WHERE id = ${target.stepId}::uuid AND content = ${content}::jsonb FOR SHARE`,
@@ -93,20 +103,20 @@ export async function saveAnswerExplanation({
     throw new Error("A blank answer has no explanation to store.");
   }
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     if (!(await holdsContent({ target, targetContent, tx }))) {
       return null;
     }
 
-    await tx.answerExplanation.createMany({
-      data: [
+    await tx
+      .insert(tables.answerExplanations)
+      .values([
         { ...target, explanation, language, normalizedAnswer, ...toProvenanceData(provenance) },
-      ],
-      skipDuplicates: true,
-    });
+      ])
+      .onConflictDoNothing();
 
-    return tx.answerExplanation.findUniqueOrThrow({
-      where: getUniqueWhere({ language, normalizedAnswer, target }),
-    });
+    return tx.query.answerExplanations
+      .findFirst({ where: getUniqueWhere({ language, normalizedAnswer, target }) })
+      .then(foundRow);
   });
 }

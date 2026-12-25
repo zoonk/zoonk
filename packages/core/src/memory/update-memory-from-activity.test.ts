@@ -4,7 +4,7 @@ import {
 } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -82,15 +82,17 @@ async function newerNotes({
   goals: number;
   routines?: number;
 }) {
-  await prisma.memoryFact.createMany({
-    data: Array.from({ length: goals + routines }, (_, index) => ({
-      category: index < goals ? ("goals" as const) : ("routine" as const),
-      origin: "said" as const,
-      statement:
-        index < goals ? `Wants to learn topic ${index}` : `Studies for ENEM at ${index} pm`,
-      userId,
-    })),
-  });
+  await db
+    .insert(tables.memoryFacts)
+    .values(
+      Array.from({ length: goals + routines }, (_, index) => ({
+        category: index < goals ? ("goals" as const) : ("routine" as const),
+        origin: "said" as const,
+        statement:
+          index < goals ? `Wants to learn topic ${index}` : `Studies for ENEM at ${index} pm`,
+        userId,
+      })),
+    );
 }
 
 function replaceWhenVisible(statement: string) {
@@ -132,7 +134,7 @@ describe(updateMemoryFromActivity, () => {
       }),
     );
 
-    const stored = await prisma.memoryFact.findFirstOrThrow({ where: { userId: user.id } });
+    const stored = foundRow(await db.query.memoryFacts.findFirst({ where: { userId: user.id } }));
 
     expect(stored).toMatchObject({
       category: "goals",
@@ -203,7 +205,7 @@ describe(updateMemoryFromActivity, () => {
       fact: expect.objectContaining({ intent: "remember", statement: "Wants Law" }),
     });
 
-    const replaced = await prisma.memoryFact.findUniqueOrThrow({ where: { id: medicine.id } });
+    const replaced = foundRow(await db.query.memoryFacts.findFirst({ where: { id: medicine.id } }));
 
     expect(replaced).toMatchObject({ status: "superseded", supersededById: change?.fact?.id });
 
@@ -211,7 +213,7 @@ describe(updateMemoryFromActivity, () => {
       changes: [{ factId: change?.fact?.id ?? null, previousFactId: medicine.id }],
     });
 
-    const active = await prisma.memoryFact.findMany({
+    const active = await db.query.memoryFacts.findMany({
       where: { status: "active", userId: user.id },
     });
 
@@ -282,8 +284,8 @@ describe(updateMemoryFromActivity, () => {
 
     await expect(rememberMemoryCandidate(input)).resolves.toBeNull();
 
-    const active = await prisma.memoryFact.findMany({
-      where: { expiresAt: null, status: "active", userId },
+    const active = await db.query.memoryFacts.findMany({
+      where: { expiresAt: { isNull: true }, status: "active", userId },
     });
 
     expect(active).toMatchObject([{ statement }]);
@@ -323,7 +325,7 @@ describe(updateMemoryFromActivity, () => {
     expect(new Set(batches.flat().map((fact) => fact.statement)).size).toBe(100);
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: foreign.id } }),
+      db.query.memoryFacts.findFirst({ where: { id: foreign.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "active" });
   });
 
@@ -336,7 +338,7 @@ describe(updateMemoryFromActivity, () => {
       updateMemoryFromActivity(chat(userId)),
     ]);
 
-    await expect(prisma.memoryFact.findMany({ where: { userId } })).resolves.toMatchObject([
+    await expect(db.query.memoryFacts.findMany({ where: { userId } })).resolves.toMatchObject([
       { statement: "Wants Law" },
     ]);
   });
@@ -353,7 +355,10 @@ describe(updateMemoryFromActivity, () => {
       .mockRejectedValueOnce(new Error("model down"));
 
     await expect(updateMemoryFromActivity(chat(userId))).rejects.toThrow("model down");
-    await expect(prisma.memoryFact.count({ where: { userId } })).resolves.toBe(9);
+
+    await expect(
+      db.$count(tables.memoryFacts, eq(tables.memoryFacts.userId, userId)),
+    ).resolves.toBe(9);
   });
 
   it("removes what the learner asks to forget without asking the gate", async () => {
@@ -379,7 +384,7 @@ describe(updateMemoryFromActivity, () => {
 
     expect(gateMemoryFact).not.toHaveBeenCalled();
 
-    const removed = await prisma.memoryFact.findUniqueOrThrow({ where: { id: football.id } });
+    const removed = foundRow(await db.query.memoryFacts.findFirst({ where: { id: football.id } }));
 
     expect(removed.status).toBe("deleted");
   });
@@ -395,7 +400,10 @@ describe(updateMemoryFromActivity, () => {
     mockGate("sensitive", true);
 
     await expect(updateMemoryFromActivity(chat(user.id))).resolves.toStrictEqual([]);
-    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.memoryFacts, eq(tables.memoryFacts.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("keeps a sensitive fact the learner asked to remember, flagged as sensitive", async () => {
@@ -405,7 +413,7 @@ describe(updateMemoryFromActivity, () => {
 
     await updateMemoryFromActivity(chat(user.id, "Remember that I have ADHD"));
 
-    const stored = await prisma.memoryFact.findFirstOrThrow({ where: { userId: user.id } });
+    const stored = foundRow(await db.query.memoryFacts.findFirst({ where: { userId: user.id } }));
 
     expect(stored).toMatchObject({ sensitive: true, statement: "Has ADHD" });
   });
@@ -423,7 +431,10 @@ describe(updateMemoryFromActivity, () => {
     mockExtraction([extracted({ statement: "Wants Law" })]);
 
     await expect(updateMemoryFromActivity(chat(user.id))).resolves.toStrictEqual([]);
-    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(102);
+
+    await expect(
+      db.$count(tables.memoryFacts, eq(tables.memoryFacts.userId, user.id)),
+    ).resolves.toBe(102);
 
     mockExtraction([extracted({ category: "context", intent: "forget", statement: "Wants Law" })]);
 
@@ -465,7 +476,7 @@ describe(updateMemoryFromActivity, () => {
     mockExtraction([extracted({})]);
 
     vi.mocked(reconcileMemoryFact).mockImplementation(async () => {
-      await prisma.memoryFact.update({ data, where: { id: medicine.id } });
+      await db.update(tables.memoryFacts).set(data).where(eq(tables.memoryFacts.id, medicine.id));
 
       return { decision: { action: "replace", index: 0 } } as Awaited<
         ReturnType<typeof reconcileMemoryFact>
@@ -474,7 +485,10 @@ describe(updateMemoryFromActivity, () => {
 
     await expect(updateMemoryFromActivity(chat(user.id))).resolves.toStrictEqual([]);
 
-    const active = await prisma.memoryFact.count({ where: { status: "active", userId: user.id } });
+    const active = await db.$count(
+      tables.memoryFacts,
+      matching.memoryFacts({ status: "active", userId: user.id }),
+    );
 
     expect(active).toBe(activeCount);
   });
@@ -500,7 +514,9 @@ describe("memory as follow-up steps", () => {
       "Works nights",
     ]);
 
-    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.memoryFacts, eq(tables.memoryFacts.userId, user.id)),
+    ).resolves.toBe(0);
 
     if (!proposed || !candidate) {
       throw new Error("Onboarding proposed no facts");
@@ -522,7 +538,7 @@ describe("memory as follow-up steps", () => {
     });
 
     await expect(
-      prisma.memoryFact.findMany({ select: { statement: true }, where: { userId: user.id } }),
+      db.query.memoryFacts.findMany({ columns: { statement: true }, where: { userId: user.id } }),
     ).resolves.toStrictEqual([{ statement: "Wants Law" }]);
   });
 
@@ -542,6 +558,8 @@ describe("memory as follow-up steps", () => {
       "model down",
     );
 
-    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.memoryFacts, eq(tables.memoryFacts.userId, user.id)),
+    ).resolves.toBe(0);
   });
 });

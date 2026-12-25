@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -88,7 +88,7 @@ describe("an exam plan waiting for its notice", () => {
 
     await expect(readPlan(goal.id)).resolves.toMatchObject({ notice: null });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
     expect(plan).toMatchObject({ noticeWaitEndedAt: late, noticeWaitUntil: null });
   });

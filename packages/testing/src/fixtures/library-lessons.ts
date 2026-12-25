@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { type ChapterLesson, type Lesson, type LessonSkill, prisma } from "@zoonk/db";
+import {
+  type ChapterLesson,
+  type Lesson,
+  type LessonSkill,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 
@@ -30,16 +38,17 @@ function lessonData(attrs?: LessonAttrs) {
 
 /** Plans teach a title once, so the title is unique unless given. */
 export async function libraryLessonFixture(attrs?: LessonAttrs) {
-  return prisma.lesson.create({ data: lessonData(attrs) });
+  return db.insert(tables.lessons).values(lessonData(attrs)).returning().then(foundRow);
 }
 
 export async function libraryLessonsFixture(
   count: number,
   attrs?: Omit<LessonAttrs, "identityKey" | "normalizedTitle" | "slug" | "title">,
 ) {
-  return prisma.lesson.createManyAndReturn({
-    data: Array.from({ length: count }, () => lessonData(attrs)),
-  });
+  return db
+    .insert(tables.lessons)
+    .values(Array.from({ length: count }, () => lessonData(attrs)))
+    .returning();
 }
 
 /** Tests that place several lessons in parallel should pass positions. */
@@ -47,13 +56,18 @@ export async function chapterLessonFixture(
   attrs: Pick<ChapterLesson, "chapterId" | "lessonId"> & Partial<ChapterLesson>,
 ) {
   const position =
-    attrs.position ?? (await prisma.chapterLesson.count({ where: { chapterId: attrs.chapterId } }));
+    attrs.position ??
+    (await db.$count(tables.chapterLessons, eq(tables.chapterLessons.chapterId, attrs.chapterId)));
 
-  return prisma.chapterLesson.create({ data: { ...attrs, position } });
+  return db
+    .insert(tables.chapterLessons)
+    .values({ ...attrs, position })
+    .returning()
+    .then(foundRow);
 }
 
 export async function lessonSkillFixture(attrs: Pick<LessonSkill, "lessonId" | "skillId">) {
-  return prisma.lessonSkill.create({ data: attrs });
+  return db.insert(tables.lessonSkills).values(attrs).returning().then(foundRow);
 }
 
 export function heldBackDraftFixture(

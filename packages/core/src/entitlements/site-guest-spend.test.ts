@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -21,7 +21,7 @@ async function lessonsOn(organizationId: string | null, count: number): Promise<
   for (let guest = 0; guest < count; guest += 1) {
     answers.push(
       // oxlint-disable-next-line no-await-in-loop -- Pages compete for the shared day; a page's guests take turns.
-      await prisma.$transaction((transaction) =>
+      await db.transaction((transaction) =>
         claimGuestSpend({ costMicros: LESSON, now: new Date(), organizationId, transaction }),
       ),
     );
@@ -43,22 +43,22 @@ async function page({ claimed = false } = {}) {
 async function subscribe(organizationId: string) {
   const now = Date.now();
 
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       periodEnd: new Date(now + MS_PER_DAY),
       periodStart: new Date(now - MS_PER_DAY),
       plan: "company",
       referenceId: organizationId,
       status: "active",
-    },
-  });
+    });
 }
 
 /** Leaves the unpaid pages' day with this much to spend. */
 async function leaveUnpaidPages(micros: number) {
-  await prisma.brandGuestSharedDay.create({
-    data: { day: getUsagePeriodStarts(new Date()).day, spentMicros: 50_000_000 - micros },
-  });
+  await db
+    .insert(tables.brandGuestSharedDays)
+    .values({ day: getUsagePeriodStarts(new Date()).day, spentMicros: 50_000_000 - micros });
 }
 
 describe("what guests spend on company pages", () => {
@@ -89,8 +89,8 @@ describe("what guests spend on company pages", () => {
     );
 
     // Nothing refused stays on a page's own day.
-    const days = await prisma.brandGuestSpendDay.findMany({
-      where: { organizationId: { in: pages } },
+    const days = await db.query.brandGuestSpendDays.findMany({
+      where: { organizationId: { in: [...pages] } },
     });
 
     expect(days.reduce((sum, day) => sum + day.spentMicros, 0)).toBe(100 * LESSON);
@@ -116,23 +116,23 @@ describe("what guests spend on company pages", () => {
   it("charges the pictures of a company's lesson to its page, not to zoonk.com", async () => {
     const [organizationId, guest] = await Promise.all([page({ claimed: true }), userFixture()]);
     const lessonId = randomUUID();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
 
     await Promise.all([
       goalFixture({ organizationId, userId: guest.id }),
-      prisma.usageRecord.create({
-        data: {
+      db
+        .insert(tables.usageRecords)
+        .values({
           countedAt: new Date(),
           generated: true,
           kind: "lessonStart",
           targetId: lessonId,
           userId: guest.id,
-        },
-      }),
+        }),
     ]);
 
     await expect(
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         reserveLessonDrawings({
           lessonId,
           preparing: false,
@@ -146,7 +146,10 @@ describe("what guests spend on company pages", () => {
     await expect(readGuestSpentMicros(new Date())).resolves.toBe(0);
 
     await expect(
-      prisma.brandGuestSpendDay.count({ where: { organizationId, spentMicros: { gt: 0 } } }),
+      db.$count(
+        tables.brandGuestSpendDays,
+        matching.brandGuestSpendDays({ organizationId, spentMicros: { gt: 0 } }),
+      ),
     ).resolves.toBe(1);
   });
 });

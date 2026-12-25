@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readSiteToken } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
@@ -38,26 +38,28 @@ async function askedCompany({ subscribes = true }: { subscribes?: boolean } = {}
   const session = { createdAt: new Date(), expiresAt: new Date("2099-01-01"), id: randomUUID() };
 
   await Promise.all([
-    prisma.brandDomain.create({
-      data: {
+    db
+      .insert(tables.brandDomains)
+      .values({
         challenge: randomUUID(),
         hostname: ownDomain,
         organizationId,
         verifiedAt: new Date(),
-      },
-    }),
-    prisma.brandOpening.create({
-      data: {
+      }),
+    db
+      .insert(tables.brandOpenings)
+      .values({
         applyUrl: "https://halden.example/apply",
         organizationId,
         slug: "mechanic",
         title: "Mechanic",
-      },
-    }),
-    subscribes &&
-      prisma.subscription.create({
-        data: { plan: "brand", referenceId: organizationId, status: "active" },
       }),
+    subscribes &&
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "brand", referenceId: organizationId, status: "active" })
+        .returning()
+        .then(foundRow),
   ]);
 
   account.mockResolvedValue({ session, user });
@@ -80,8 +82,8 @@ async function askedCompany({ subscribes = true }: { subscribes?: boolean } = {}
     brandSlug,
     ownDomain,
     readConsent: () =>
-      prisma.brandPerson
-        .findUnique({ where: { organizationUser: { organizationId, userId: user.id } } })
+      db.query.brandPeople
+        .findFirst({ where: { organizationId, userId: user.id } })
         .then((person) => person?.consentedAt ?? null),
     starts: {
       job: (agreed?: boolean) =>

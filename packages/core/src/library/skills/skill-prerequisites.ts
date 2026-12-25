@@ -1,16 +1,16 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 
 export async function loadSkillPrerequisites(
   skillIds: readonly string[],
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<Map<string, string[]>> {
   if (skillIds.length === 0) {
     return new Map();
   }
 
-  const edges = await tx.skillPrerequisite.findMany({
-    select: { prerequisiteId: true, skillId: true },
+  const edges = await tx.query.skillPrerequisites.findMany({
+    columns: { prerequisiteId: true, skillId: true },
     where: { prerequisiteId: { in: [...skillIds] }, skillId: { in: [...skillIds] } },
   });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -111,7 +111,7 @@ export async function addCoursePart({
     return answer;
   }
 
-  const fix = await prisma.contentFix.findFirst({ where: { batchId: answer.batchId } });
+  const fix = await db.query.contentFixes.findFirst({ where: { batchId: answer.batchId } });
   const [change] = fix ? contentFixChangesSchema.parse(fix.changes) : [];
 
   return { ...answer, ...readAdded(change) };

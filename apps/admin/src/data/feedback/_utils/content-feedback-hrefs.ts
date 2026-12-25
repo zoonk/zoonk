@@ -1,5 +1,5 @@
 import "server-only";
-import { type FeedbackContentKind, prisma } from "@zoonk/db";
+import { type FeedbackContentKind, db } from "@zoonk/db";
 
 type ContentRef = { contentId: string; contentKind: FeedbackContentKind };
 
@@ -33,15 +33,19 @@ function toAnswerExplanationHref(explanation: {
 async function findContentParents(refs: ContentRef[]): Promise<ContentParents> {
   const [libraryLessons, steps, explanations] = await Promise.all([
     findWhenAny(readIds(refs, "lesson"), (ids) =>
-      prisma.lesson.findMany({ select: { id: true }, where: { id: { in: ids } } }),
+      db.query.lessons.findMany({ columns: { id: true }, where: { id: { in: [...ids] } } }),
     ),
     findWhenAny(readIds(refs, "step"), (ids) =>
-      prisma.step.findMany({ select: { id: true, lessonId: true }, where: { id: { in: ids } } }),
+      db.query.steps.findMany({
+        columns: { id: true, lessonId: true },
+        where: { id: { in: [...ids] } },
+      }),
     ),
     findWhenAny(readIds(refs, "answerExplanation"), (ids) =>
-      prisma.answerExplanation.findMany({
-        select: { id: true, itemId: true, step: { select: { lessonId: true } } },
-        where: { id: { in: ids } },
+      db.query.answerExplanations.findMany({
+        columns: { id: true, itemId: true },
+        where: { id: { in: [...ids] } },
+        with: { step: { columns: { lessonId: true } } },
       }),
     ),
   ]);

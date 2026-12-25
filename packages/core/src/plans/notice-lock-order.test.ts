@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -26,10 +26,10 @@ describe("notice writes that keep plan inputs, with the planner", () => {
       beforeCommit: async (tx) => {
         await markPlanWrite(tx, plan);
 
-        await tx.plan.update({
-          data: { runId: "concurrent-plan-write", version: { increment: 1 } },
-          where: { id: plan.id },
-        });
+        await tx
+          .update(tables.plans)
+          .set({ runId: "concurrent-plan-write", version: sql`${tables.plans.version} + 1` })
+          .where(eq(tables.plans.id, plan.id));
       },
       planId: plan.id,
     });
@@ -49,7 +49,9 @@ describe("notice writes that keep plan inputs, with the planner", () => {
 
     expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       inputVersion: plan.inputVersion + 1,
       noticeWaitUntil: new Date(NOW.getTime() + LANDING_MS),
       runId: "concurrent-plan-write",
@@ -58,9 +60,9 @@ describe("notice writes that keep plan inputs, with the planner", () => {
 
     await claimNoticeLanding({ goalId: goal.id, now: NOW });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion + 1,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion + 1 });
   });
 
   it("completes both writes when the notice reaches the learner lock first", async () => {
@@ -68,9 +70,13 @@ describe("notice writes that keep plan inputs, with the planner", () => {
     const held = Promise.withResolvers<number>();
     const release = Promise.withResolvers<null>();
 
-    const holder = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const holder = db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`);
+
+      const {
+        rows: [backend],
+      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
+
       held.resolve(backend?.pid ?? 0);
       await release.promise;
     });
@@ -81,13 +87,15 @@ describe("notice writes that keep plan inputs, with the planner", () => {
     try {
       await waitForBlockedStatement(holderPid, LEARNER_LOCK);
 
-      const planning = prisma.$transaction(async (tx) => {
+      const planning = db.transaction(async (tx) => {
         await markPlanWrite(tx, plan);
 
-        return tx.plan.update({
-          data: { runId: "concurrent-plan-write", version: { increment: 1 } },
-          where: { id: plan.id },
-        });
+        return tx
+          .update(tables.plans)
+          .set({ runId: "concurrent-plan-write", version: sql`${tables.plans.version} + 1` })
+          .where(eq(tables.plans.id, plan.id))
+          .returning()
+          .then(foundRow);
       });
 
       const settled = Promise.allSettled([planning, notice]);
@@ -101,7 +109,9 @@ describe("notice writes that keep plan inputs, with the planner", () => {
       await notice;
     }
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       inputVersion: plan.inputVersion + 1,
       noticeWaitUntil: new Date(NOW.getTime() + LANDING_MS),
       runId: "concurrent-plan-write",
@@ -114,8 +124,8 @@ describe("notice writes that keep plan inputs, with the planner", () => {
 
     const holder = holdPlanLock({
       beforeCommit: async (tx) => {
-        await tx.plan.delete({ where: { id: plan.id } });
-        await tx.plan.create({ data: { goalId: goal.id } });
+        await tx.delete(tables.plans).where(eq(tables.plans.id, plan.id));
+        await tx.insert(tables.plans).values({ goalId: goal.id });
       },
       planId: plan.id,
     });
@@ -135,7 +145,7 @@ describe("notice writes that keep plan inputs, with the planner", () => {
     await notice;
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputVersion: 0, noticeWaitUntil: null });
   });
 
@@ -144,8 +154,8 @@ describe("notice writes that keep plan inputs, with the planner", () => {
 
     const holder = holdPlanLock({
       beforeCommit: async (tx) => {
-        await tx.plan.delete({ where: { id: plan.id } });
-        await tx.plan.create({ data: { buildFailedAt: NOW, goalId: goal.id } });
+        await tx.delete(tables.plans).where(eq(tables.plans.id, plan.id));
+        await tx.insert(tables.plans).values({ buildFailedAt: NOW, goalId: goal.id });
       },
       planId: plan.id,
     });
@@ -166,11 +176,11 @@ describe("notice writes that keep plan inputs, with the planner", () => {
     await writing;
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ buildFailedAt: NOW, inputVersion: 0 });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      generationRunId: generationId,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ generationRunId: generationId });
   });
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type PathOperation } from "../path-plan-contract";
 import { type PlanContext } from "./plan-context";
@@ -21,8 +21,8 @@ export async function findFoundationOperations({
       .map((skill) => skill.id),
   );
 
-  const names = await prisma.skill.findMany({
-    select: { id: true, name: true },
+  const names = await db.query.skills.findMany({
+    columns: { id: true, name: true },
     where: { id: { in: plan.skills.map((skill) => skill.id) } },
   });
 

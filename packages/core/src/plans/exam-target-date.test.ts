@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, jsonAt } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,14 +36,14 @@ async function planExamGoal({
   mockSession(user.id);
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-  const planned = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+  const planned = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
   return { goalId: goal.id, targetDate: planned.targetDate?.toISOString().slice(0, 10) ?? null };
 }
 
 function findNoticeProposals(goalId: string) {
-  return prisma.planChange.findMany({
+  return db.query.planChanges.findMany({
     where: {
-      payload: { equals: "notice", path: ["source"] },
+      RAW: (row) => jsonAt(row.payload, ["source"]).eq("notice"),
       plan: { goalId },
       status: "proposed",
     },

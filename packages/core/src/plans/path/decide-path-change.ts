@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanChange, prisma } from "@zoonk/db";
+import { type PlanChange, db, matching, tables } from "@zoonk/db";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
@@ -53,10 +53,10 @@ async function acceptChange({
     await writePlanMetadata({
       context,
       write: (tx) =>
-        tx.planChange.updateMany({
-          data: { payload: toPlanChangePayload({ ...payload, pathEffect: edit.computed.effect }) },
-          where: { id: change.id, status: "proposed" },
-        }),
+        tx
+          .update(tables.planChanges)
+          .set({ payload: toPlanChangePayload({ ...payload, pathEffect: edit.computed.effect }) })
+          .where(matching.planChanges({ id: change.id, status: "proposed" })),
     });
 
     return null;
@@ -76,8 +76,9 @@ async function acceptChange({
     computed: prepared.computed,
     context,
     extraWrites: async (tx) => {
-      const { count } = await tx.planChange.updateMany({
-        data: {
+      const { rowCount } = await tx
+        .update(tables.planChanges)
+        .set({
           payload: toPlanChangePayload({
             ...payload,
             fromProposal: true,
@@ -85,9 +86,10 @@ async function acceptChange({
             versionAfter: context.plan.version + 1,
           }),
           status: "applied",
-        },
-        where: { id: change.id, status: "proposed" },
-      });
+        })
+        .where(matching.planChanges({ id: change.id, status: "proposed" }));
+
+      const count = rowCount ?? 0;
 
       if (count === 0) {
         throw new PlanConflictError();
@@ -174,10 +176,12 @@ async function answerPathChange({
     return acceptChange({ change, context, quote: decision.quote });
   }
 
-  const { count } = await prisma.planChange.updateMany({
-    data: { status: "declined" },
-    where: { id: change.id, status: "proposed" },
-  });
+  const { rowCount } = await db
+    .update(tables.planChanges)
+    .set({ status: "declined" })
+    .where(matching.planChanges({ id: change.id, status: "proposed" }));
+
+  const count = rowCount ?? 0;
 
   return count === 0 ? { status: "gone" as const } : null;
 }
@@ -201,7 +205,7 @@ async function decideOwnedChange({ changeId, decision, goalId }: Input) {
 
       const { context } = owned;
 
-      const change = await prisma.planChange.findFirst({
+      const change = await db.query.planChanges.findFirst({
         where: { id: changeId, planId: context.plan.id },
       });
 

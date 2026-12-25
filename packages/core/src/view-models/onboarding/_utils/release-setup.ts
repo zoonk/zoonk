@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { after } from "next/server";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -21,20 +21,19 @@ export async function releaseInWrite(
   { draftId, goalIds }: { draftId: string; goalIds: string[] },
   operation: "release" | "rewrite",
 ): Promise<UsageDecision | { status: "conflict" } | { status: "replayed" }> {
-  const draft = await tx.onboardingDraft.findFirst({
-    where: { id: draftId, organizationId, userId },
-  });
+  const owned = { ...(organizationId && { organizationId }), userId };
+
+  const draft = await tx.query.onboardingDrafts.findFirst({ where: { ...owned, id: draftId } });
 
   if (!draft || !isJsonObject(draft.understanding)) {
     return { status: "conflict" };
   }
 
-  const goals = await tx.goal.findMany({
+  const goals = await tx.query.goals.findMany({
     where: {
-      details: { equals: draftId, path: ["onboardingId"] },
-      organizationId,
-      status: { not: "archived" },
-      userId,
+      ...owned,
+      RAW: (row) => jsonAt(row.details, ["onboardingId"]).eq(draftId),
+      status: { ne: "archived" },
     },
   });
 
@@ -88,10 +87,13 @@ export async function releaseInWrite(
     ),
   );
 
-  await tx.onboardingDraft.update({
-    data: { understanding: { ...draft.understanding, releasedGoalIds } },
-    where: { id: draftId, organizationId, userId },
-  });
+  foundRow(
+    await tx
+      .update(tables.onboardingDrafts)
+      .set({ understanding: { ...draft.understanding, releasedGoalIds } })
+      .where(matching.onboardingDrafts({ ...owned, id: draftId }))
+      .returning({ id: tables.onboardingDrafts.id }),
+  );
 
   return decision;
 }

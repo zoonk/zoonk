@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { LANGUAGE_AIMS, toLanguageAimView } from "../language/aims/language-aims";
@@ -27,7 +27,7 @@ async function findLearnOffer({
 }: OfferInput): Promise<PathNextLevelOffer | null> {
   const [{ course, field }, started] = await Promise.all([
     planCourse ?? loadPlanCourse({ goal, items }),
-    prisma.goal.findUnique({ select: { id: true }, where: { replacesGoalId: goal.id } }),
+    db.query.goals.findFirst({ columns: { id: true }, where: { replacesGoalId: goal.id } }),
   ]);
 
   if (!course?.nextLevel) {
@@ -59,7 +59,7 @@ function getAimOffer(goal: Goal): PathNextLevelOffer | null {
 }
 
 async function loadGraph(goalId: string) {
-  const plan = await prisma.plan.findUnique({ select: { graph: true }, where: { goalId } });
+  const plan = await db.query.plans.findFirst({ columns: { graph: true }, where: { goalId } });
 
   return parsePlanGraph(plan?.graph);
 }
@@ -75,9 +75,10 @@ async function findRelatedOffer({
 
   const rows =
     related.length > 0
-      ? await prisma.course.findMany({
-          select: { id: true, organization: { select: { slug: true } }, slug: true, title: true },
-          where: { id: { in: related }, isPublished: true, visibility: "public" },
+      ? await db.query.courses.findMany({
+          columns: { id: true, slug: true, title: true },
+          where: { id: { in: [...related] }, isPublished: true, visibility: "public" },
+          with: { organization: { columns: { slug: true } } },
         })
       : [];
 
@@ -110,7 +111,7 @@ export async function getNextLevelOffer(input: OfferInput): Promise<PathNextLeve
 /** Reads the goal fresh, for the story of the activity that finished it. */
 export async function loadNextLevelOffer(goalId: string): Promise<PathNextLevelOffer | null> {
   const [goal, items] = await Promise.all([
-    prisma.goal.findUnique({ where: { id: goalId } }),
+    db.query.goals.findFirst({ where: { id: goalId } }),
     loadPathItems({ goalId }),
   ]);
 

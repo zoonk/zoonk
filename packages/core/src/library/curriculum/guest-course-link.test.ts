@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -51,18 +51,18 @@ async function holdCourseHome(homeId: string) {
   const release = Promise.withResolvers<null>();
   const ready = Promise.withResolvers<number>();
 
-  const held = prisma.$transaction(
+  const held = db.transaction(
     async (transaction) => {
       await lockCourseHome({ homeId, transaction });
 
-      const [session] = await transaction.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
+      const {
+        rows: [session],
+      } = await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
 
       ready.resolve(session?.pid ?? 0);
       await release.promise;
     },
-    { timeout: 12_000 },
+    { timeoutMs: 12_000 },
   );
 
   const pid = await ready.promise;
@@ -72,10 +72,10 @@ async function holdCourseHome(homeId: string) {
 async function waitForBlocked({ count = 1, pid }: { count?: number; pid: number }) {
   return vi.waitFor(
     async () => {
-      const waiting = await prisma.$queryRaw<{ pid: number }[]>`
+      const { rows: waiting } = await db.execute<{ pid: number }>(sql`
         SELECT pid FROM pg_stat_activity
         WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `;
+      `);
 
       const [first] = waiting;
 
@@ -105,11 +105,17 @@ describe("guest linking during private curriculum persistence", () => {
   it("preserves a private course committed while linking waits for the destination home", async () => {
     const { account, guest } = await createLinkOwners();
 
-    const existingCourse = await prisma.course.create({
-      data: { ...PRIVATE_COURSE, userId: guest.guestId },
-    });
+    const existingCourse = foundRow(
+      await db
+        .insert(tables.courses)
+        .values({ ...PRIVATE_COURSE, userId: guest.guestId })
+        .returning(),
+    );
 
-    const goal = await prisma.goal.create({ data: goalData(guest.guestId) });
+    const goal = foundRow(
+      await db.insert(tables.goals).values(goalData(guest.guestId)).returning(),
+    );
+
     const { held, pid, release } = await holdCourseHome(account.userId);
 
     const linking = Promise.allSettled([
@@ -132,20 +138,21 @@ describe("guest linking during private curriculum persistence", () => {
 
     expect(linked).toMatchObject([{ status: "fulfilled" }]);
 
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+    await expect(
+      db.query.users.findFirst({ where: { id: guest.guestId } }),
+    ).resolves.toBeUndefined();
 
-    await expect(prisma.course.findUnique({ where: { id: course.id } })).resolves.toMatchObject({
+    await expect(db.query.courses.findFirst({ where: { id: course.id } })).resolves.toMatchObject({
       userId: account.userId,
     });
 
     await expect(
-      prisma.course.findUnique({ where: { id: existingCourse.id } }),
+      db.query.courses.findFirst({ where: { id: existingCourse.id } }),
     ).resolves.toMatchObject({ userId: account.userId });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      primaryCourseId: course.id,
-      userId: account.userId,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ primaryCourseId: course.id, userId: account.userId });
   });
 
   it("includes a course committed by an in-flight writer before linking acquires the guest row", async () => {
@@ -153,27 +160,33 @@ describe("guest linking during private curriculum persistence", () => {
     const release = Promise.withResolvers<null>();
     const ready = Promise.withResolvers<number>();
 
-    const writing = prisma.$transaction(
+    const writing = db.transaction(
       async (transaction) => {
         await lockCourseHome({ homeId: guest.guestId, transaction });
 
-        const course = await transaction.course.create({
-          data: { ...PRIVATE_COURSE, userId: guest.guestId },
-        });
+        const course = foundRow(
+          await transaction
+            .insert(tables.courses)
+            .values({ ...PRIVATE_COURSE, userId: guest.guestId })
+            .returning(),
+        );
 
-        const goal = await transaction.goal.create({
-          data: { ...goalData(guest.guestId), primaryCourseId: course.id },
-        });
+        const goal = foundRow(
+          await transaction
+            .insert(tables.goals)
+            .values({ ...goalData(guest.guestId), primaryCourseId: course.id })
+            .returning(),
+        );
 
-        const [session] = await transaction.$queryRaw<
-          { pid: number }[]
-        >`SELECT pg_backend_pid() AS pid`;
+        const {
+          rows: [session],
+        } = await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
 
         ready.resolve(session?.pid ?? 0);
         await release.promise;
         return { course, goal };
       },
-      { timeout: 12_000 },
+      { timeoutMs: 12_000 },
     );
 
     const pid = await ready.promise;
@@ -193,11 +206,11 @@ describe("guest linking during private curriculum persistence", () => {
     expect(linked).toMatchObject([{ status: "fulfilled" }]);
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: saved.course.id } }),
+      db.query.courses.findFirst({ where: { id: saved.course.id } }).then(foundRow),
     ).resolves.toMatchObject({ userId: account.userId });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: saved.goal.id } }),
+      db.query.goals.findFirst({ where: { id: saved.goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ primaryCourseId: saved.course.id, userId: account.userId });
   });
 
@@ -207,20 +220,20 @@ describe("guest linking during private curriculum persistence", () => {
     const ready = Promise.withResolvers<number>();
     const identityKey = scopeIdentityKey({ key: randomUUID(), ownerId: guest.guestId });
 
-    const held = prisma.$transaction(
+    const held = db.transaction(
       async (transaction) => {
-        await transaction.$queryRaw`
+        await transaction.execute(sql`
           SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-        `;
+        `);
 
-        const [session] = await transaction.$queryRaw<
-          { pid: number }[]
-        >`SELECT pg_backend_pid() AS pid`;
+        const {
+          rows: [session],
+        } = await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
 
         ready.resolve(session?.pid ?? 0);
         await release.promise;
       },
-      { timeout: 12_000 },
+      { timeoutMs: 12_000 },
     );
 
     const pid = await ready.promise;
@@ -264,21 +277,32 @@ describe("guest linking during private curriculum persistence", () => {
     expect(linked).toMatchObject([{ status: "fulfilled" }]);
 
     expect(written).toMatchObject([
-      { reason: { code: "P2003" }, status: "rejected" },
-      { reason: { code: "P2003" }, status: "rejected" },
+      { reason: { cause: { code: "23503" } }, status: "rejected" },
+      { reason: { cause: { code: "23503" } }, status: "rejected" },
     ]);
 
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
-    await expect(prisma.chapter.count({ where: { identityKey } })).resolves.toBe(0);
-    await expect(createPrivateCourse(guest.guestId)).rejects.toMatchObject({ code: "P2003" });
+    await expect(
+      db.query.users.findFirst({ where: { id: guest.guestId } }),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      db.$count(tables.chapters, eq(tables.chapters.identityKey, identityKey)),
+    ).resolves.toBe(0);
+
+    await expect(createPrivateCourse(guest.guestId)).rejects.toMatchObject({
+      cause: { code: "23503" },
+    });
   });
 
   it("allows simultaneous and repeated links of one guest without deleting an account", async () => {
     const { account, guest } = await createLinkOwners();
 
-    const course = await prisma.course.create({
-      data: { ...PRIVATE_COURSE, userId: guest.guestId },
-    });
+    const course = foundRow(
+      await db
+        .insert(tables.courses)
+        .values({ ...PRIVATE_COURSE, userId: guest.guestId })
+        .returning(),
+    );
 
     const links = await Promise.allSettled([
       signInWithPassword({ email: account.email, headers: guest.headers }),
@@ -290,10 +314,15 @@ describe("guest linking during private curriculum persistence", () => {
     await linkGuestAccount({ account: { id: account.userId }, guestUserId: guest.guestId });
     await linkGuestAccount({ account: { id: account.userId }, guestUserId: account.userId });
 
-    await expect(prisma.user.findUnique({ where: { id: account.userId } })).resolves.not.toBeNull();
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+    await expect(
+      db.query.users.findFirst({ where: { id: account.userId } }),
+    ).resolves.toBeDefined();
 
-    await expect(prisma.course.findUnique({ where: { id: course.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.users.findFirst({ where: { id: guest.guestId } }),
+    ).resolves.toBeUndefined();
+
+    await expect(db.query.courses.findFirst({ where: { id: course.id } })).resolves.toMatchObject({
       userId: account.userId,
     });
   });
@@ -303,30 +332,31 @@ describe("guest linking during private curriculum persistence", () => {
     const ready = Promise.withResolvers<number>();
     const write = Promise.withResolvers<null>();
 
-    const writing = prisma.$transaction(
+    const writing = db.transaction(
       async (transaction) => {
-        await transaction.$executeRaw`SET LOCAL deadlock_timeout = '5s'`;
+        await transaction.execute(sql`SET LOCAL deadlock_timeout = '5s'`);
 
         /** Deliberately invert the settlement lock order to exercise the linker's retry. */
-        await transaction.$queryRaw`
+        await transaction.execute(sql`
           SELECT id FROM user_progress WHERE user_id = ${guest.guestId}::uuid FOR UPDATE
-        `;
+        `);
 
-        const progress = await transaction.userProgress.findUniqueOrThrow({
-          where: { userId: guest.guestId },
-        });
+        const progress = foundRow(
+          await transaction.query.userProgress.findFirst({ where: { userId: guest.guestId } }),
+        );
 
         const completionDate = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
 
-        const [session] = await transaction.$queryRaw<
-          { pid: number }[]
-        >`SELECT pg_backend_pid() AS pid`;
+        const {
+          rows: [session],
+        } = await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
 
         ready.resolve(session?.pid ?? 0);
         await write.promise;
 
-        await transaction.dailyProgress.create({
-          data: {
+        await transaction
+          .insert(tables.dailyProgress)
+          .values({
             brainPowerEarned: 7,
             correctAnswers: 1,
             date: completionDate,
@@ -335,12 +365,11 @@ describe("guest linking during private curriculum persistence", () => {
             lessonsCompleted: 1,
             timeSpentSeconds: 21,
             userId: guest.guestId,
-          },
-        });
+          });
 
         return completionDate;
       },
-      { timeout: 12_000 },
+      { timeoutMs: 12_000 },
     );
 
     const written = Promise.allSettled([writing]);
@@ -360,14 +389,18 @@ describe("guest linking during private curriculum persistence", () => {
 
     expect(results).toMatchObject([[{ status: "fulfilled" }], [{ status: "fulfilled" }]]);
 
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+    await expect(
+      db.query.users.findFirst({ where: { id: guest.guestId } }),
+    ).resolves.toBeUndefined();
 
     await expect(
-      prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
+      db.query.dailyProgress.findMany({ where: { userId: account.userId } }),
     ).resolves.toMatchObject([
       { brainPowerEarned: 7, correctAnswers: 1, lessonsCompleted: 1, timeSpentSeconds: 21 },
     ]);
 
-    await expect(prisma.dailyProgress.count({ where: { userId: guest.guestId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.dailyProgress, eq(tables.dailyProgress.userId, guest.guestId)),
+    ).resolves.toBe(0);
   });
 });

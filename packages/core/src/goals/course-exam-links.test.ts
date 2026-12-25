@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -26,15 +26,15 @@ describe("explicit course exam links", () => {
 
     const subject = await courseFixture({ isPublished: true, visibility: "public" });
 
-    await prisma.examSkillGraph.updateMany({
-      data: {
+    await db
+      .update(tables.examSkillGraphs)
+      .set({
         graph: {
           ...fixture.graph,
           skills: fixture.graph.skills.map((skill) => ({ ...skill, courseIds: [subject.id] })),
         },
-      },
-      where: { examBlueprintId: fixture.blueprint.id },
-    });
+      })
+      .where(eq(tables.examSkillGraphs.examBlueprintId, fixture.blueprint.id));
 
     const exam = await loadCourseExam(fixture.course.id);
 
@@ -53,8 +53,9 @@ describe("explicit course exam links", () => {
       courseId: subject.id,
     });
 
-    await prisma.examSkillGraph.updateMany({
-      data: {
+    await db
+      .update(tables.examSkillGraphs)
+      .set({
         graph: {
           ...fixture.graph,
           skills: fixture.graph.skills.map((skill, index) => ({
@@ -62,9 +63,8 @@ describe("explicit course exam links", () => {
             courseIds: [index === 0 ? subject.id : fixture.course.id],
           })),
         },
-      },
-      where: { examBlueprintId: fixture.blueprint.id },
-    });
+      })
+      .where(eq(tables.examSkillGraphs.examBlueprintId, fixture.blueprint.id));
 
     await expect(loadCourseExam(subject.id)).resolves.toBeNull();
 

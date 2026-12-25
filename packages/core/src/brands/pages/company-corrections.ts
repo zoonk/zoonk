@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toNameKey } from "../../library/products/product-keys";
 import { type CompanyCorrections } from "./corrections-contract";
@@ -9,15 +9,20 @@ async function keepLine(
   tx: TransactionClient,
   { line, organizationId }: { line: string; organizationId: string },
 ): Promise<void> {
-  const { languages } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId } });
+  const { languages } = foundRow(
+    await tx.query.brandSites.findFirst({ where: { organizationId } }),
+  );
+
   const key = { language: languages[0] ?? "en", organizationId };
   const own = { editedAt: new Date(), line };
 
-  await tx.brandPage.upsert({
-    create: { ...key, ...own, example: "" },
-    update: own,
-    where: { organizationLanguage: key },
-  });
+  await tx
+    .insert(tables.brandPages)
+    .values({ ...key, ...own, example: "" })
+    .onConflictDoUpdate({
+      set: own,
+      target: [tables.brandPages.organizationId, tables.brandPages.language],
+    });
 }
 
 /**
@@ -31,31 +36,39 @@ export async function applyCorrections(
     organizationId,
   }: { corrections: CompanyCorrections; organizationId: string },
 ): Promise<void> {
-  const company = await tx.organization.update({
-    data: { description: line, name },
-    include: { products: true },
-    where: { id: organizationId },
-  });
+  if (line !== undefined || name !== undefined) {
+    await tx
+      .update(tables.organizations)
+      .set({ description: line, name })
+      .where(eq(tables.organizations.id, organizationId));
+  }
+
+  const company = foundRow(
+    await tx.query.organizations.findFirst({
+      where: { id: organizationId },
+      with: { products: true },
+    }),
+  );
 
   if (line) {
     await keepLine(tx, { line, organizationId });
   }
 
   // Archived, so reading the website again doesn't bring it back.
-  await tx.product.updateMany({
-    data: { archivedAt: new Date() },
-    where: { id: { in: removed }, organizationId },
-  });
+  await tx
+    .update(tables.products)
+    .set({ archivedAt: new Date() })
+    .where(matching.products({ id: { in: [...removed] }, organizationId }));
 
   const names = new Map(added.map((product) => [toNameKey(product), product]));
   names.delete("");
 
   const known = company.products.filter((product) => names.has(product.normalizedName));
 
-  await tx.product.updateMany({
-    data: { archivedAt: null },
-    where: { id: { in: known.map((product) => product.id) } },
-  });
+  await tx
+    .update(tables.products)
+    .set({ archivedAt: null })
+    .where(matching.products({ id: { in: known.map((product) => product.id) } }));
 
   for (const product of known) {
     names.delete(product.normalizedName);
@@ -63,23 +76,25 @@ export async function applyCorrections(
 
   const taken = company.products.map((product) => product.slug);
 
-  await tx.product.createMany({
-    data: [...names].map(([normalizedName, product]) => {
-      const slug = pickAvailableSlug({ base: toSlug(product) || normalizedName, taken });
-      taken.push(slug);
+  const rows = [...names].map(([normalizedName, product]) => {
+    const slug = pickAvailableSlug({ base: toSlug(product) || normalizedName, taken });
+    taken.push(slug);
 
-      return {
-        description: "",
-        generatedAt: new Date(),
-        model: "company",
-        name: product,
-        normalizedName,
-        organizationId,
-        promptVersion: "corrections",
-        runId: "corrections",
-        slug,
-        website: company.website ?? `https://${company.domain}/`,
-      };
-    }),
+    return {
+      description: "",
+      generatedAt: new Date(),
+      model: "company",
+      name: product,
+      normalizedName,
+      organizationId,
+      promptVersion: "corrections",
+      runId: "corrections",
+      slug,
+      website: company.website ?? `https://${company.domain}/`,
+    };
   });
+
+  if (rows.length > 0) {
+    await tx.insert(tables.products).values(rows);
+  }
 }

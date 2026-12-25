@@ -1,3 +1,4 @@
+import { type Filter, sameAs } from "@zoonk/db";
 import {
   type ContentOwner,
   LIBRARY_OWNER,
@@ -63,26 +64,30 @@ function bySkillOwner<T extends object>(
 
 /** A question only the company's members may be asked, whoever holds it already. */
 export function itemsReadableBy(viewerId: string | null) {
-  return viewerId
-    ? { OR: [{ teamOnly: false }, teamRowsVisibleTo(viewerId)] }
-    : { teamOnly: false };
+  return (
+    viewerId ? { OR: [{ teamOnly: false }, teamRowsVisibleTo(viewerId)] } : { teamOnly: false }
+  ) satisfies Filter<"items">;
 }
 
 export function getBankFilter(bank: QuestionBank) {
   return {
     AND: [
-      bySkillOwner(bank, (organizationId) => ({ organizationId })),
+      bySkillOwner(bank, (organizationId) => ({ organizationId: sameAs(organizationId) })),
       itemsReadableBy(bank.viewerId),
     ],
-  };
+  } satisfies Filter<"items">;
 }
 
 /** `ChapterSkill` rows whose chapter teaches its skill for the bank's goal. */
 export function getBankChapterFilter(bank: QuestionBank) {
-  return bySkillOwner(bank, (organizationId) => ({ chapter: { organizationId } }));
+  return bySkillOwner(bank, (organizationId) => ({
+    chapter: { organizationId: sameAs(organizationId) },
+  }));
 }
 
 /** `LessonSkill` rows whose lesson teaches its skill for the bank's goal. */
 export function getBankLessonFilter(bank: QuestionBank) {
-  return bySkillOwner(bank, (organizationId) => ({ lesson: { organizationId } }));
+  return bySkillOwner(bank, (organizationId) => ({
+    lesson: { organizationId: sameAs(organizationId) },
+  }));
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -25,9 +25,9 @@ async function earlierPlanFixture() {
       },
       inputsKey: null,
     }),
-    prisma.lessonSkill.createMany({
-      data: [taught, withdrawn].map(({ id }) => ({ lessonId: id, skillId: skill.id })),
-    }),
+    db
+      .insert(tables.lessonSkills)
+      .values([taught, withdrawn].map(({ id }) => ({ lessonId: id, skillId: skill.id }))),
   ]);
 
   await Promise.all(

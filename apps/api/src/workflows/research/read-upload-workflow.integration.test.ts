@@ -1,5 +1,5 @@
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
@@ -85,7 +85,7 @@ describe("reading an upload", () => {
     await readUpload(upload.id);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: upload.id } }),
+      db.query.sources.findFirst({ where: { id: upload.id } }).then(foundRow),
     ).resolves.toMatchObject({ extractedText: pages.join("\f"), readState: "read" });
 
     expect(transcribe).toHaveBeenCalledTimes(pages.length);
@@ -99,7 +99,7 @@ describe("reading an upload", () => {
     await readUpload(upload.id);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: upload.id } }),
+      db.query.sources.findFirst({ where: { id: upload.id } }).then(foundRow),
     ).resolves.toMatchObject({ extractedText: "Page one\f", readState: "failed" });
 
     expect(sent).toStrictEqual([
@@ -122,7 +122,7 @@ describe("reading an upload", () => {
     await readUpload(upload.id);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: upload.id } }),
+      db.query.sources.findFirst({ where: { id: upload.id } }).then(foundRow),
     ).resolves.toMatchObject({ extractedText: "Page one", readState: "read" });
   });
 
@@ -131,13 +131,18 @@ describe("reading an upload", () => {
     const upload = await owedUpload();
 
     failSecondPage(() =>
-      prisma.source.update({ data: { updatedAt: new Date() }, where: { id: upload.id } }),
+      db
+        .update(tables.sources)
+        .set({ updatedAt: new Date() })
+        .where(eq(tables.sources.id, upload.id))
+        .returning()
+        .then(foundRow),
     );
 
     await readUpload(upload.id);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: upload.id } }),
+      db.query.sources.findFirst({ where: { id: upload.id } }).then(foundRow),
     ).resolves.toMatchObject({ readState: "owed" });
 
     expect(sent).toStrictEqual([]);

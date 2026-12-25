@@ -1,6 +1,6 @@
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import {
@@ -23,13 +23,16 @@ type User = { email: string; id: string; name: string };
 
 /** Signs `user` in on zoonk.com with a real session row, which every company read checks. */
 export async function signInAs(user: User): Promise<void> {
-  const session = await prisma.session.create({
-    data: {
-      expiresAt: new Date(Date.now() + MS_PER_DAY),
-      token: crypto.randomUUID(),
-      userId: user.id,
-    },
-  });
+  const session = foundRow(
+    await db
+      .insert(tables.sessions)
+      .values({
+        expiresAt: new Date(Date.now() + MS_PER_DAY),
+        token: crypto.randomUUID(),
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   mockAccountSession({ sessionId: session.id, user });
 }
@@ -42,7 +45,11 @@ export async function brandMemberFixture({
   role: BrandRole;
 }) {
   const user = await userFixture();
-  const member = await prisma.member.create({ data: { organizationId, role, userId: user.id } });
+
+  const member = foundRow(
+    await db.insert(tables.members).values({ organizationId, role, userId: user.id }).returning(),
+  );
+
   return { member, user };
 }
 

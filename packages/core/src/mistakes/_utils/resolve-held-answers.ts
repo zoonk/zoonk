@@ -1,5 +1,5 @@
 import "server-only";
-import { type SpokenTakeWhereInput, prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
 import { type MistakePracticeFinishInput } from "../contract";
 
@@ -17,7 +17,7 @@ export async function resolveHeldAnswers({
   sweep = false,
   userId,
 }: {
-  held?: SpokenTakeWhereInput;
+  held?: Filter<"spokenTakes">;
   heldScope?: "named" | "none";
   input: MistakePracticeFinishInput;
   sweep?: boolean;
@@ -28,12 +28,14 @@ export async function resolveHeldAnswers({
   const inBlock =
     input.blockId && heldScope !== "named" ? [{ practiceBlockId: input.blockId }] : [];
 
-  if (heldScope !== "none") {
+  const own = [...named, ...inBlock];
+
+  if (heldScope !== "none" && own.length > 0) {
     await countHeldTakes({
       keepReplayForSettlement: sweep,
       platform: sweep ? null : undefined,
       userId,
-      where: { AND: [{ OR: [...named, ...inBlock], surface: "replay" }, held] },
+      where: { AND: [{ OR: own, surface: "replay" }, held] },
     });
   }
 
@@ -42,11 +44,14 @@ export async function resolveHeldAnswers({
   }
 
   const [takes, attempts] = await Promise.all([
-    prisma.spokenTake.findMany({
-      select: { disputedAt: true, id: true, userId: true },
-      where: { id: { in: input.answerIds } },
+    db.query.spokenTakes.findMany({
+      columns: { disputedAt: true, id: true, userId: true },
+      where: { id: { in: [...input.answerIds] } },
     }),
-    prisma.attempt.findMany({ select: { id: true }, where: { id: { in: input.answerIds } } }),
+    db.query.attempts.findMany({
+      columns: { id: true },
+      where: { id: { in: [...input.answerIds] } },
+    }),
   ]);
 
   const found = new Set([...takes, ...attempts].map((row) => row.id));

@@ -1,4 +1,4 @@
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db, matching, tables } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -294,10 +294,10 @@ describe("a free learner's known topic on an older exam goal", () => {
   it("keeps confirming it in practice after seven days", async () => {
     const { goal, itemsOf, ordinary, user } = await setup(PUBLIC_EXAM);
 
-    await prisma.learnerSkill.updateMany({
-      data: { due: day(40) },
-      where: { skillId: ordinary.id, userId: user.id },
-    });
+    await db
+      .update(tables.learnerSkills)
+      .set({ due: day(40) })
+      .where(matching.learnerSkills({ skillId: ordinary.id, userId: user.id }));
 
     setClock(8);
 

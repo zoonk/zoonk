@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type BrandDocumentAudience } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,9 +18,11 @@ async function documentOf({
   const { organization } = await brandSiteFixture();
   await subscribe(organization.id);
 
-  return prisma.brandDocument.create({
-    data: { audience, organizationId: organization.id, origin: "site", title: "Help", url },
-  });
+  return db
+    .insert(tables.brandDocuments)
+    .values({ audience, organizationId: organization.id, origin: "site", title: "Help", url })
+    .returning()
+    .then(foundRow);
 }
 
 async function readAddress(address: Parameters<typeof documentOf>[0]) {
@@ -40,10 +42,9 @@ async function read(documentId: string) {
   const outcome = await readDocumentAddress({ document, documentId, runId });
   await finishDocumentReading({ documentId, outcome, runId });
 
-  return prisma.brandDocument.findUniqueOrThrow({
-    include: { sources: { include: { source: true } } },
-    where: { id: documentId },
-  });
+  return db.query.brandDocuments
+    .findFirst({ where: { id: documentId }, with: { sources: { with: { source: true } } } })
+    .then(foundRow);
 }
 
 function pagesOf(document: Awaited<ReturnType<typeof read>>) {
@@ -249,22 +250,25 @@ describe("whose pages they are", () => {
     const { organization } = await brandSiteFixture();
     const url = "https://halden.example/help";
 
-    const unpaid = await prisma.brandDocument.create({
-      data: {
-        audience: "team",
-        organizationId: organization.id,
-        origin: "site",
-        title: "Help",
-        url,
-      },
-    });
+    const unpaid = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({
+          audience: "team",
+          organizationId: organization.id,
+          origin: "site",
+          title: "Help",
+          url,
+        })
+        .returning(),
+    );
 
     const archived = await documentOf({ url });
 
-    await prisma.brandDocument.update({
-      data: { archivedAt: new Date() },
-      where: { id: archived.id },
-    });
+    await db
+      .update(tables.brandDocuments)
+      .set({ archivedAt: new Date() })
+      .where(eq(tables.brandDocuments.id, archived.id));
 
     await expect(read(unpaid.id)).resolves.toBeNull();
     await expect(read(archived.id)).resolves.toBeNull();
@@ -277,9 +281,12 @@ describe(listDueDocuments, () => {
     site.publish({ "/help/a": helpPage({ text: "Stays.", title: "Stays" }) });
     const { id, organizationId } = await documentOf({ url: `${site.origin}/help` });
 
-    const file = await prisma.brandDocument.create({
-      data: { organizationId, origin: "upload", state: "ready", title: "handbook.pdf" },
-    });
+    const file = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({ organizationId, origin: "upload", state: "ready", title: "handbook.pdf" })
+        .returning(),
+    );
 
     await read(id);
 
@@ -299,20 +306,22 @@ describe(listDueDocuments, () => {
       documentOf({ url: "https://halden.example/help" }),
     ]);
 
-    await prisma.brandDocument.createMany({
-      data: Array.from({ length: 200 }, (_, index) => ({
-        nextReadAt: new Date(0),
-        organizationId: organization.id,
-        origin: "site" as const,
-        state: "ready" as const,
-        title: `Help ${index}`,
-      })),
-    });
+    await db
+      .insert(tables.brandDocuments)
+      .values(
+        Array.from({ length: 200 }, (_, index) => ({
+          nextReadAt: new Date(0),
+          organizationId: organization.id,
+          origin: "site" as const,
+          state: "ready" as const,
+          title: `Help ${index}`,
+        })),
+      );
 
-    await prisma.brandDocument.update({
-      data: { nextReadAt: new Date(1), state: "ready" },
-      where: { id: paying.id },
-    });
+    await db
+      .update(tables.brandDocuments)
+      .set({ nextReadAt: new Date(1), state: "ready" })
+      .where(eq(tables.brandDocuments.id, paying.id));
 
     await expect(listDueDocuments()).resolves.toContain(paying.id);
   });
@@ -325,12 +334,14 @@ describe(listDueDocuments, () => {
     const file = { organizationId, origin: "upload" as const, title: "handbook.pdf" };
 
     const [waiting, unread] = await Promise.all([
-      prisma.brandDocument.create({ data: file }),
-      prisma.brandDocument.create({ data: file }),
-      prisma.brandDocument.update({
-        data: { nextReadAt: new Date(1), state: "ready" },
-        where: { id: overdue },
-      }),
+      db.insert(tables.brandDocuments).values(file).returning().then(foundRow),
+      db.insert(tables.brandDocuments).values(file).returning().then(foundRow),
+      db
+        .update(tables.brandDocuments)
+        .set({ nextReadAt: new Date(1), state: "ready" })
+        .where(eq(tables.brandDocuments.id, overdue))
+        .returning()
+        .then(foundRow),
     ]);
 
     const runId = randomUUID();

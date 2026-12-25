@@ -1,7 +1,7 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type HeldBackDraft } from "../../generation/held-back-drafts";
 import {
   type LessonAnalytics,
@@ -55,8 +55,8 @@ export async function toTaskAnalytics({
   lessonId,
   workflowRunId,
 }: CheckContext): Promise<LessonAnalytics> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { visibility: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { visibility: true },
     where: { id: lessonId },
   });
 
@@ -111,9 +111,9 @@ export async function readVersionWriterRunId({
   lessonId: string;
   version: number;
 }): Promise<string | undefined> {
-  const step = await prisma.step.findFirst({
+  const step = await db.query.steps.findFirst({
+    columns: { runId: true },
     orderBy: { position: "asc" },
-    select: { runId: true },
     where: { lessonId, version },
   });
 
@@ -127,9 +127,8 @@ export async function loadVersionSteps({
   lessonId: string;
   version: number;
 }) {
-  return prisma.step.findMany({
-    orderBy: { position: "asc" },
-    select: {
+  return db.query.steps.findMany({
+    columns: {
       content: true,
       generatedAt: true,
       kind: true,
@@ -138,9 +137,10 @@ export async function loadVersionSteps({
       promptVersion: true,
       runId: true,
       sourceId: true,
-      sources: { select: { contentHash: true, sourceId: true } },
     },
+    orderBy: { position: "asc" },
     where: { lessonId, version },
+    with: { sources: { columns: { contentHash: true, sourceId: true } } },
   });
 }
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   type ExamAnswerFormat,
@@ -115,16 +115,15 @@ export async function pickExamFormatSkills({
 
   const areas = new Map(rankedSkills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 
-  const rows = await prisma.skill.findMany({
-    select: {
-      ...ITEM_WRITING_SKILL_SELECT,
-      isQuantitative: true,
+  const rows = await db.query.skills.findMany({
+    columns: { ...ITEM_WRITING_SKILL_SELECT.columns, isQuantitative: true },
+    where: { id: { in: [...ranked] } },
+    with: {
       items: {
-        select: { content: true, examBlueprintId: true, format: true },
+        columns: { content: true, examBlueprintId: true, format: true },
         where: { format: { in: ["multipleChoice", "numeric"] }, mockOnly: false },
       },
     },
-    where: { id: { in: ranked } },
   });
 
   const skills = ranked.flatMap((id) => {

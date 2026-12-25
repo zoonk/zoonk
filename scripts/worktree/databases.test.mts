@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { requireSetUpDatabase } from "../../packages/db/src/checkout-database.ts";
+import { requireDatabase } from "../../packages/db/src/checkout-database.ts";
 import {
   type DatabaseMode,
   worktreeDatabaseName,
@@ -133,15 +133,15 @@ describe(prepareDatabases, () => {
   });
 });
 
-describe(requireSetUpDatabase, () => {
-  it("stops a worktree's Prisma command until setup has created its copy", async () => {
+describe(requireDatabase, () => {
+  it("stops a worktree's migration until setup has created its copy", async () => {
     const worktree = linkedWorktree();
     const url = databaseUrl(worktreeDatabaseName({ mode: "test", worktree }));
 
-    await expect(requireSetUpDatabase(url.href, worktree)).rejects.toThrow("pnpm worktree:setup");
+    await expect(requireDatabase(url.href, worktree)).rejects.toThrow("pnpm worktree:setup");
 
     await query({ source: SERVER, sql: `CREATE DATABASE "${databaseName(url)}"` });
 
-    await expect(requireSetUpDatabase(url.href, worktree)).resolves.toBeUndefined();
+    await expect(requireDatabase(url.href, worktree)).resolves.toBeUndefined();
   });
 });

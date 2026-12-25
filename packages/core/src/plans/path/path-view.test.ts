@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -71,7 +71,7 @@ describe(getGoalPath, () => {
       persona: "stocks",
     });
 
-    await prisma.plan.update({ data: { inputsKey: null }, where: { goalId } });
+    await db.update(tables.plans).set({ inputsKey: null }).where(eq(tables.plans.goalId, goalId));
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
 
     const before = await countDatabaseStatements(() => getGoalPath(goalId));
@@ -187,10 +187,10 @@ describe(getGoalPath, () => {
 
     await settleItems({ ids: [pick(lessons, 0).id] });
 
-    await prisma.planItem.update({
-      data: { chapterId: null, lessonId: null },
-      where: { id: unwritten.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ chapterId: null, lessonId: null })
+      .where(eq(tables.planItems.id, unwritten.id));
 
     const result = await getGoalPath(goal.id);
 

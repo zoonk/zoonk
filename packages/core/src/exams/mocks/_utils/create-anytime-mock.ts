@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
 import { USAGE_WINDOW_MS } from "../../../entitlements/limits";
@@ -61,13 +61,14 @@ export async function canReuseMockItems(
   userId: string,
   now = new Date(),
 ) {
-  const count = await client.mockExam.count({
-    where: {
-      conditions: { equals: "practice", path: ["purpose"] },
+  const count = await client.$count(
+    tables.mockExams,
+    matching.mockExams({
+      RAW: (row) => jsonAt(row.conditions, ["purpose"]).eq("practice"),
       startedAt: { gte: new Date(now.getTime() - USAGE_WINDOW_MS), lte: now },
       userId,
-    },
-  });
+    }),
+  );
 
   return count >= 10;
 }
@@ -164,17 +165,20 @@ async function openSitting({
     setup,
   });
 
-  const created = await tx.mockExam.create({
-    data: {
-      blockId,
-      conditions,
-      examBlueprintId: setup.blueprint?.id ?? null,
-      goalId: goal.id,
-      sectionStartedAt: now,
-      startedAt: now,
-      userId,
-    },
-  });
+  const created = foundRow(
+    await tx
+      .insert(tables.mockExams)
+      .values({
+        blockId,
+        conditions,
+        examBlueprintId: setup.blueprint?.id ?? null,
+        goalId: goal.id,
+        sectionStartedAt: now,
+        startedAt: now,
+        userId,
+      })
+      .returning(),
+  );
 
   if (essays.length > 0) {
     const admission = await admitWriting({
@@ -191,10 +195,12 @@ async function openSitting({
     }
   }
 
-  const current = await tx.goal.findUniqueOrThrow({
-    select: { id: true, requestedMock: true },
-    where: { id: goal.id },
-  });
+  const current = foundRow(
+    await tx.query.goals.findFirst({
+      columns: { id: true, requestedMock: true },
+      where: { id: goal.id },
+    }),
+  );
 
   await claimMockItems({ candidates, conditions, mockExamId: created.id, now, tx, userId });
   const outstanding = await clearStartedPaperRequest({ goal: current, paper: shape, tx });

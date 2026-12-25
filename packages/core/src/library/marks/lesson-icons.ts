@@ -3,7 +3,7 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { type IconRow, findIconsByName, searchIconCandidates } from "../icons/lesson-icon-library";
@@ -131,13 +131,15 @@ export async function linkLessonIcons({
   lessonId: string;
   picked: readonly { iconId: string | null; name: string }[];
 }): Promise<void> {
-  const found = await prisma.lesson.findUnique({
-    select: {
-      stagedSummary: true,
-      steps: { select: { id: true, marks: true, staged: true }, where: { retiredAt: null } },
-      summary: true,
-    },
+  const found = await db.query.lessons.findFirst({
+    columns: { stagedSummary: true, summary: true },
     where: { id: lessonId },
+    with: {
+      steps: {
+        columns: { id: true, marks: true, staged: true },
+        where: { retiredAt: { isNull: true } },
+      },
+    },
   });
 
   if (!found) {
@@ -148,36 +150,36 @@ export async function linkLessonIcons({
 
   const linked = new Map(picked.flatMap(({ iconId, name }) => (iconId ? [[name, iconId]] : [])));
 
-  const stepUpdates = lesson.steps.flatMap((step) => {
-    const saved = readSavedStepMarks(step.marks);
-
-    return saved?.iconPending
-      ? [
-          prisma.step.updateMany({
-            data: { marks: linkIcon({ linked, saved }) },
-            where: { id: step.id, marks: { equals: saved } },
-          }),
-        ]
-      : [];
+  const pendingSteps = lesson.steps.flatMap(({ id, marks }) => {
+    const saved = readSavedStepMarks(marks);
+    return saved?.iconPending ? [{ id, saved }] : [];
   });
 
   const map = readSavedLessonMap(lesson.summary);
 
-  const mapUpdate =
-    map?.ideas.some((idea) => idea.iconPending) && lesson.summary !== null
-      ? savePreparedMap({
-          lessonId,
-          map: {
-            ...map,
-            ideas: map.ideas.map((idea) =>
-              idea.iconPending ? linkIcon({ linked, saved: idea }) : idea,
-            ),
-          },
-          read: lesson.summary,
-          staged: lesson.staged,
-        })
-      : [];
+  await db.transaction(async (tx) => {
+    for (const { id, saved } of pendingSteps) {
+      // oxlint-disable-next-line no-await-in-loop -- A transaction has one connection.
+      await tx
+        .update(tables.steps)
+        .set({ marks: linkIcon({ linked, saved }) })
+        .where(matching.steps({ RAW: (row) => jsonAt(row.marks).eq(saved), id }));
+    }
 
-  await prisma.$transaction([...stepUpdates, ...mapUpdate]);
+    if (map?.ideas.some((idea) => idea.iconPending) && lesson.summary !== null) {
+      await savePreparedMap(tx, {
+        lessonId,
+        map: {
+          ...map,
+          ideas: map.ideas.map((idea) =>
+            idea.iconPending ? linkIcon({ linked, saved: idea }) : idea,
+          ),
+        },
+        read: lesson.summary,
+        staged: lesson.staged,
+      });
+    }
+  });
+
   revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
 }

@@ -1,8 +1,14 @@
 import {
-  AnyNull,
-  isPrismaTransactionConflictError,
-  isPrismaUniqueConstraintError,
-  prisma,
+  type Filter,
+  db,
+  eq,
+  foundRow,
+  isTransactionConflictError,
+  isUniqueConstraintError,
+  jsonAt,
+  matching,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { lockLearner, markPlanInputsChanged } from "@zoonk/db/learner-writes";
@@ -46,8 +52,8 @@ function isLinkRollbackError(error: unknown, reason: LinkRollbackError["reason"]
 function isRetryableTransferError(error: unknown) {
   return (
     isLinkRollbackError(error, "plansChanged") ||
-    isPrismaTransactionConflictError(error) ||
-    isPrismaUniqueConstraintError(error)
+    isTransactionConflictError(error) ||
+    isUniqueConstraintError(error)
   );
 }
 
@@ -59,9 +65,9 @@ async function markAccountChanged({ guestUserId, transaction, userId }: GuestLin
 
   await lockLearner(transaction, { userId });
 
-  const plans = await transaction.plan.findMany({
-    select: { id: true },
-    where: { goal: { userId: { in: userIds } } },
+  const plans = await transaction.query.plans.findMany({
+    columns: { id: true },
+    where: { goal: { userId: { in: [...userIds] } } },
   });
 
   if (plans.some((plan) => !markedPlanIds.has(plan.id))) {
@@ -70,55 +76,93 @@ async function markAccountChanged({ guestUserId, transaction, userId }: GuestLin
 }
 
 async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkContext) {
-  const fromGuest = { userId: guestUserId };
+  const fromGuest = { userId: guestUserId } satisfies Filter<"goals">;
   const toAccount = { userId };
-  const ownedByGuest = { ownerId: guestUserId };
+  const ownedByGuest = { ownerId: guestUserId } satisfies Filter<"skills">;
   const ownedByAccount = { ownerId: userId };
 
   await Promise.all([
     // Sign-in keeps goals already started on either side. The combined count limits the next start or resume.
-    transaction.goal.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.onboardingDraft.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.studySession.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.writingAdmission.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.attempt.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.testOut.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.followUp.updateMany({
-      data: { ...toAccount, revision: { increment: 1 } },
-      where: { ...fromGuest, kind: "settleTestOutPlans" },
-    }),
-    transaction.mistake.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.memoryFact.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.teachingChange.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.learnerSaying.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.$executeRaw`
+    transaction.update(tables.goals).set(toAccount).where(matching.goals(fromGuest)),
+    transaction
+      .update(tables.onboardingDrafts)
+      .set(toAccount)
+      .where(matching.onboardingDrafts(fromGuest)),
+    transaction
+      .update(tables.studySessions)
+      .set(toAccount)
+      .where(matching.studySessions(fromGuest)),
+    transaction
+      .update(tables.writingAdmissions)
+      .set(toAccount)
+      .where(matching.writingAdmissions(fromGuest)),
+    transaction.update(tables.attempts).set(toAccount).where(matching.attempts(fromGuest)),
+    transaction.update(tables.testOuts).set(toAccount).where(matching.testOuts(fromGuest)),
+    transaction
+      .update(tables.followUps)
+      .set({ ...toAccount, revision: sql`${tables.followUps.revision} + ${1}` })
+      .where(matching.followUps({ ...fromGuest, kind: "settleTestOutPlans" })),
+    transaction.update(tables.mistakes).set(toAccount).where(matching.mistakes(fromGuest)),
+    transaction.update(tables.memoryFacts).set(toAccount).where(matching.memoryFacts(fromGuest)),
+    transaction
+      .update(tables.teachingChanges)
+      .set(toAccount)
+      .where(matching.teachingChanges(fromGuest)),
+    transaction
+      .update(tables.learnerSayings)
+      .set(toAccount)
+      .where(matching.learnerSayings(fromGuest)),
+    transaction.execute(sql`
       UPDATE learning_events
       SET user_id = ${userId}::uuid,
           content_ids = CASE WHEN kind IN ('lesson', 'review') AND content_ids ? 'lessonId'
             THEN content_ids || jsonb_build_object('guestId', ${guestUserId}::text)
             ELSE content_ids END
       WHERE user_id = ${guestUserId}::uuid
-    `,
-    transaction.feedback.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.aiCall.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.evaluationRun.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.languageConversation.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.mistakePattern.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.spokenTake.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.modelGrade.updateMany({
-      data: toAccount,
-      where: { ...fromGuest, result: { not: AnyNull, path: ["lessonRecordingKey"] } },
-    }),
-    transaction.mockExam.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.examResult.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.sourceRedirect.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.skill.updateMany({ data: ownedByAccount, where: ownedByGuest }),
-    transaction.chapter.updateMany({ data: ownedByAccount, where: ownedByGuest }),
-    transaction.lesson.updateMany({ data: ownedByAccount, where: ownedByGuest }),
-    transaction.mediaAsset.updateMany({ data: ownedByAccount, where: ownedByGuest }),
-    transaction.mindMap.updateMany({ data: ownedByAccount, where: ownedByGuest }),
-    transaction.source.updateMany({ data: ownedByAccount, where: ownedByGuest }),
-    transaction.examBlueprint.updateMany({ data: ownedByAccount, where: ownedByGuest }),
+    `),
+    transaction.update(tables.feedback).set(toAccount).where(matching.feedback(fromGuest)),
+    transaction.update(tables.aiCalls).set(toAccount).where(matching.aiCalls(fromGuest)),
+    transaction
+      .update(tables.evaluationRuns)
+      .set(toAccount)
+      .where(matching.evaluationRuns(fromGuest)),
+    transaction
+      .update(tables.languageConversations)
+      .set(toAccount)
+      .where(matching.languageConversations(fromGuest)),
+    transaction
+      .update(tables.mistakePatterns)
+      .set(toAccount)
+      .where(matching.mistakePatterns(fromGuest)),
+    transaction.update(tables.spokenTakes).set(toAccount).where(matching.spokenTakes(fromGuest)),
+    transaction
+      .update(tables.modelGrades)
+      .set(toAccount)
+      .where(
+        matching.modelGrades({
+          ...fromGuest,
+          RAW: (row) => jsonAt(row.result, ["lessonRecordingKey"]).isNotNull(),
+        }),
+      ),
+    transaction.update(tables.mockExams).set(toAccount).where(matching.mockExams(fromGuest)),
+    transaction.update(tables.examResults).set(toAccount).where(matching.examResults(fromGuest)),
+    transaction
+      .update(tables.sourceRedirects)
+      .set(toAccount)
+      .where(matching.sourceRedirects(fromGuest)),
+    transaction.update(tables.skills).set(ownedByAccount).where(matching.skills(ownedByGuest)),
+    transaction.update(tables.chapters).set(ownedByAccount).where(matching.chapters(ownedByGuest)),
+    transaction.update(tables.lessons).set(ownedByAccount).where(matching.lessons(ownedByGuest)),
+    transaction
+      .update(tables.mediaAssets)
+      .set(ownedByAccount)
+      .where(matching.mediaAssets(ownedByGuest)),
+    transaction.update(tables.mindMaps).set(ownedByAccount).where(matching.mindMaps(ownedByGuest)),
+    transaction.update(tables.sources).set(ownedByAccount).where(matching.sources(ownedByGuest)),
+    transaction
+      .update(tables.examBlueprints)
+      .set(ownedByAccount)
+      .where(matching.examBlueprints(ownedByGuest)),
   ]);
 }
 
@@ -138,7 +182,7 @@ async function moveGuestData({
   const finishLink = await loadGuestLinkSink();
 
   const result = await safeAsync(() =>
-    prisma.$transaction(async (transaction) => {
+    db.transaction(async (transaction) => {
       const context = { guestUserId, transaction, userId };
 
       await markAccountChanged(context);
@@ -148,18 +192,20 @@ async function moveGuestData({
 
       // Locking the guest row before moving any table lets existing writers finish first; later
       // ones wait until removal and then fail their foreign key.
-      const guests = await transaction.$queryRaw<{ id: string }[]>`
+      const guests = (
+        await transaction.execute<{ id: string }>(sql`
       SELECT id FROM users
       WHERE id = ${guestUserId}::uuid AND is_anonymous
       FOR UPDATE
-    `;
+    `)
+      ).rows;
 
       if (guests.length === 0) {
         throw new LinkRollbackError("alreadyLinked");
       }
 
-      const guestGoals = await transaction.goal.findMany({
-        select: { id: true },
+      const guestGoals = await transaction.query.goals.findMany({
+        columns: { id: true },
         where: { userId: guestUserId },
       });
 
@@ -186,7 +232,12 @@ async function moveGuestData({
       });
 
       // Removed here, not in Better Auth's post-link cleanup, so no course is created for the guest in between.
-      await transaction.user.delete({ where: { id: guestUserId } });
+      foundRow(
+        await transaction
+          .delete(tables.users)
+          .where(eq(tables.users.id, guestUserId))
+          .returning({ id: tables.users.id }),
+      );
 
       return { owesWork: movedWork || linkWork };
     }),

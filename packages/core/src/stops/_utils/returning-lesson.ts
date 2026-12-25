@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, sql } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { readSkillMistakeSignals } from "../../learner/read-skill-mistake-signals";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
@@ -73,7 +73,7 @@ export async function findReturningLessonId({
   }
 
   const bank = await loadQuestionBank({ goal, graph: facts.graph });
-  const lessons = await loadSecondTakes({ bank, client: prisma, skillIds: [returning.skillId] });
+  const lessons = await loadSecondTakes({ bank, client: db, skillIds: [returning.skillId] });
   return lessons.get(returning.skillId)?.id ?? null;
 }
 
@@ -140,13 +140,15 @@ async function loadReturned({
 }: Pick<Input, "client" | "userId">): Promise<
   Pick<BlockPayload, "lessonRedoId" | "returning" | "skillIds">[]
 > {
-  return client.$queryRaw<Pick<BlockPayload, "lessonRedoId" | "returning" | "skillIds">[]>`
+  return client
+    .execute<Pick<BlockPayload, "lessonRedoId" | "returning" | "skillIds">>(sql`
     SELECT b.payload ->> 'lessonRedoId' AS "lessonRedoId", b.payload ->> 'returning' AS returning,
       ARRAY(SELECT jsonb_array_elements_text(b.payload -> 'skillIds')) AS "skillIds"
     FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
     WHERE s.user_id = ${userId}::uuid AND b.kind = 'learn' AND b.status <> 'active'
       AND (b.payload ->> 'returning' = 'anotherWay' OR b.payload ->> 'lessonRedoId' IS NOT NULL)
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 /** The oldest lesson the learner asked to redo and hasn't yet, unless the path still holds it ahead. */
@@ -164,12 +166,12 @@ async function findAskedRedo({ client, facts, userId }: Input): Promise<Returnin
   }
 
   const [lessons, returned] = await Promise.all([
-    client.lesson.findMany({
-      select: { id: true, title: true },
+    client.query.lessons.findMany({
+      columns: { id: true, title: true },
       where: {
         ...startableLessonWhere(userId),
         id: { in: pending.map((redo) => redo.lessonId) },
-        setAsideAt: null,
+        setAsideAt: { isNull: true },
       },
     }),
     loadReturned({ client, userId }),
@@ -213,9 +215,8 @@ async function loadSecondTakes({
   client,
   skillIds,
 }: Pick<Input, "client"> & { bank: QuestionBank; skillIds: readonly string[] }) {
-  const lessons = await client.lesson.findMany({
-    select: {
-      _count: { select: { steps: { where: CURRENT_STEPS } } },
+  const lessons = await client.query.lessons.findMany({
+    columns: {
       contentStatus: true,
       id: true,
       identityKey: true,
@@ -227,9 +228,10 @@ async function loadSecondTakes({
     },
     where: {
       ...libraryRowsVisibleTo(bank.viewerId),
-      AND: SECOND_TAKE_KEY_WHERE,
-      skills: { some: { skillId: { in: [...skillIds] } } },
+      AND: [SECOND_TAKE_KEY_WHERE],
+      skills: { skillId: { in: [...skillIds] } },
     },
+    with: { steps: { columns: { id: true }, where: CURRENT_STEPS } },
   });
 
   return new Map(
@@ -262,7 +264,7 @@ async function findSecondTake(input: Input): Promise<ReturningStop | null> {
 
       return lesson?.contentStatus === "completed" &&
         !lesson.setAsideAt &&
-        lesson._count.steps > 0 &&
+        lesson.steps.length > 0 &&
         !returned.some((payload) => isReturningBlock({ payload, returning }))
         ? [toStop({ facts: input.facts, lesson, returning })]
         : [];
