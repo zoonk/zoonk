@@ -13,14 +13,14 @@ env:
 
 jobs:
   lint-profile:
-    if: contains(github.event.head_commit.message, 'check-time lab')
+    if: contains(github.event.head_commit.message, 'flags lab')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        plan: [detectors]
+        plan: [objects, pages]
     env:
       GRADLE_ARGUMENTS: --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
     steps:
@@ -57,15 +57,15 @@ jobs:
           }
           today="-Xmx6g -XX:+UseParallelGC"; reserve="-Pandroid.experimental.lint.reservedMemoryPerTask=512m"; free="-Pandroid.experimental.lint.analysisPerComponent=false"
           case $PLAN in
-            detectors)
-              lint "no chain" "$today -XX:FlightRecorderOptions=stackdepth=256 -XX:StartFlightRecording=filename=/tmp/free.jfr,settings=profile" "$reserve $free"
-              ls -l /tmp/free.jfr
-              jfr print --stack-depth 256 --events jdk.ExecutionSample /tmp/free.jfr > /tmp/samples.txt; wc -l /tmp/samples.txt
-              python3 .github/lint-samples.py < /tmp/samples.txt ;;
-            jit)
+            objects)
               for turn in 1 2; do
                 lint "no chain $turn" "$today" "$reserve $free"; cat /tmp/threads.txt
-                lint "no chain, C1 only $turn" "$today -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=400m" "$reserve $free"; cat /tmp/threads.txt
+                lint "compact headers $turn" "$today -XX:+UseCompactObjectHeaders" "$reserve $free"; cat /tmp/threads.txt
+              done ;;
+            pages)
+              for turn in 1 2; do
+                lint "no chain $turn" "$today" "$reserve $free"
+                lint "huge pages $turn" "$today -XX:+UseTransparentHugePages" "$reserve $free"
               done ;;
           esac
           grep -E "went wrong|^.{9}> |rror:" /tmp/gradle.txt | cut -c1-300 | head -20
