@@ -1,14 +1,15 @@
 import { type CourseGetPayload, type TransactionClient } from "@zoonk/db";
 import { isWiderField } from "../goal-breadth";
 
-const family = { select: { courses: { select: { id: true } } } } as const;
+const edition = { id: true, listsCourses: { select: { id: true } } } as const;
+const family = { select: { courses: { select: edition } } } as const;
 
 const membership = {
   select: {
+    ...edition,
     family,
     format: true,
-    id: true,
-    listedAs: { select: { family, format: true, id: true, targetLanguage: true } },
+    listedAs: { select: { ...edition, family, format: true, targetLanguage: true } },
     productId: true,
     targetLanguage: true,
     visibility: true,
@@ -17,7 +18,7 @@ const membership = {
 
 type Membership = CourseGetPayload<typeof membership>;
 
-function listEditions(course: Pick<Membership, "family" | "id">) {
+function listEditions(course: Pick<Membership, "family" | "id" | "listsCourses">) {
   return course.family?.courses ?? [course];
 }
 
@@ -30,9 +31,9 @@ function listListedEditions({ format, listedAs, targetLanguage }: Membership) {
 
 /**
  * Each course opens the newest active goal that started from or follows any of its editions, or
- * else one on a course the catalog lists as it. An exam does not follow its subject courses, nor a
- * bounded question its wider public field. A goal started with a company is apart from the learner's
- * own, whatever course both follow.
+ * else one on a course the catalog lists as it, or on the one it's listed as. An exam does not
+ * follow its subject courses, nor a bounded question its wider public field. A goal started with a
+ * company is apart from the learner's own, whatever course both follow.
  */
 export async function getCourseGoalIds(
   db: TransactionClient,
@@ -66,6 +67,11 @@ export async function getCourseGoalIds(
   );
 
   return new Map([
+    ...followed.flatMap(({ course, goalId }) =>
+      listEditions(course).flatMap(({ listsCourses }) =>
+        listsCourses.map(({ id }) => [id, goalId] as const),
+      ),
+    ),
     ...followed.flatMap(({ course, goalId }) =>
       listListedEditions(course).map(({ id }) => [id, goalId] as const),
     ),

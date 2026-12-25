@@ -43,9 +43,7 @@ struct CourseStartScreen: View {
   }
 
   private var existingGoal: LearnerGoal? {
-    learner.summary.value?.goals.first {
-      $0.opens(for: courseId) || $0.opens(for: openedID)
-    }
+    learner.summary.value?.goals.first { $0.opens(for: courseId) }
   }
 
   /// The course opened, or the one the catalog lists in its place.

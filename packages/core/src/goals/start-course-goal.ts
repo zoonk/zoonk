@@ -129,9 +129,10 @@ async function toListedStart({
 
   const goals = await getCourseGoalIds(prisma, { organizationId, userId });
 
-  return goals.has(courseId)
-    ? { courseId, input }
-    : { courseId: listedAsId, input: { ...input, chapterId: undefined } };
+  return {
+    courseId: goals.has(courseId) ? courseId : listedAsId,
+    input: { ...input, chapterId: undefined },
+  };
 }
 
 async function toExistingResult(goalId: string): Promise<CoursePathStartResult> {
@@ -155,15 +156,12 @@ export async function findCoursePathStart(
     return null;
   }
 
-  const [goals, listedAsId] = await Promise.all([
-    getCourseGoalIds(prisma, {
-      organizationId: session.site?.organizationId ?? null,
-      userId: session.user.id,
-    }),
-    findListedAsId(courseId),
-  ]);
+  const goals = await getCourseGoalIds(prisma, {
+    organizationId: session.site?.organizationId ?? null,
+    userId: session.user.id,
+  });
 
-  const goalId = goals.get(courseId) ?? (listedAsId && goals.get(listedAsId));
+  const goalId = goals.get(courseId);
 
   if (!goalId) {
     return null;
