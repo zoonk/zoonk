@@ -138,11 +138,11 @@ private struct ChanceSimulationView: View {
           HStack {
             Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
             Spacer()
-            runAgain
+            RunAgainButton { runIndex += 1 }
           }
           VStack(alignment: .leading, spacing: 12) {
             Text(verbatim: exactChance).typeStyle(.note.monospacedDigit())
-            runAgain
+            RunAgainButton { runIndex += 1 }
           }
         }
         .opacity(isDone ? 1 : 0)
@@ -203,21 +203,6 @@ private struct ChanceSimulationView: View {
     String(
       localized: "The exact chance is \(percentText(ChanceModel.exactChance(fields.model))).",
       table: "ActivitiesCharts")
-  }
-
-  private var runAgain: some View {
-    Button {
-      runIndex += 1
-    } label: {
-      Label {
-        Text(
-          "Run again", tableName: "ActivitiesCharts")
-      } icon: {
-        Image(systemName: "play")
-      }
-    }
-    .buttonStyle(.outline)
-    .controlSize(.large)
   }
 
   private func histogram(all: [Int], shown: [Int]) -> some View {
@@ -362,8 +347,6 @@ private struct SamplingSimulationView: View {
       : ActivityNumberFormat.format(value, unit: fields.unit, digits: digits)
   }
 
-  private func marginText(_ margin: Double) -> String { fields.marginText(margin) }
-
   var body: some View {
     let domain = SamplingModel.domain(fields.population, smallest: smallest)
     let truth = SamplingModel.truth(fields.population)
@@ -467,7 +450,7 @@ private struct SamplingSimulationView: View {
         label: sizeLabel, reading: ActivityNumberFormat.format(Double(size)),
         value: Double(sizeIndex), range: 0...Double(max(fields.sampleSizes.count - 1, 1)), step: 1,
         spokenValue: Text(
-          "\(ActivityNumberFormat.format(Double(size))). 95% of samples within \(marginText(margin)).",
+          "\(ActivityNumberFormat.format(Double(size))). 95% of samples within \(fields.marginText(margin)).",
           tableName: "ActivitiesCharts", comment: "A sample size slider's spoken value"),
         isLocked: context.phase.isChecked
       ) { next in
@@ -482,11 +465,11 @@ private struct SamplingSimulationView: View {
         HStack {
           progress(shown: shown.count, isDone: isDone)
           Spacer()
-          runAgain(isDone: isDone)
+          RunAgainButton { runIndex += 1 }.disabled(!isDone)
         }
         VStack(alignment: .leading, spacing: 12) {
           progress(shown: shown.count, isDone: isDone)
-          runAgain(isDone: isDone)
+          RunAgainButton { runIndex += 1 }.disabled(!isDone)
         }
       }
     }
@@ -534,9 +517,8 @@ private struct SamplingSimulationView: View {
     .foregroundStyle(.mutedForeground)
   }
 
-  /// The margin turns soft blue once the sample is big enough: done, which is never green.
   private func marginReadout(_ margin: Double, isDone: Bool) -> some View {
-    ChartsReadout(text: marginText(margin), style: isDone ? .successText : .mutedForeground)
+    ChartsReadout(text: fields.marginText(margin), style: isDone ? .successText : .mutedForeground)
       .accessibilityHidden(true)
   }
 
@@ -571,11 +553,13 @@ private struct SamplingSimulationView: View {
     .typeStyle(.meta.monospacedDigit())
     .foregroundStyle(.mutedForeground)
   }
+}
 
-  private func runAgain(isDone: Bool) -> some View {
-    Button {
-      runIndex += 1
-    } label: {
+private struct RunAgainButton: View {
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
       Label {
         Text(
           "Run again", tableName: "ActivitiesCharts")
@@ -585,7 +569,6 @@ private struct SamplingSimulationView: View {
     }
     .buttonStyle(.outline)
     .controlSize(.large)
-    .disabled(!isDone)
   }
 }
 
@@ -619,8 +602,6 @@ extension RandomSimulationFields.Sampling {
 
 }
 
-/// Main's `RandomSimulationExplain`: the margin the math expects at each sample size, which a
-/// check no longer writes under the board.
 struct SamplingExplain: View {
   let fields: RandomSimulationFields.Sampling
 

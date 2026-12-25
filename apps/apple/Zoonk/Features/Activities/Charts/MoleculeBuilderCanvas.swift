@@ -657,16 +657,7 @@ enum MoleculeWords {
 
   static func describe(_ build: MoleculeBuild) -> String {
     let named = { (id: String) in build.atoms.first { $0.id == id }.map(name) ?? id }
-    let bonds = build.bonds.map { bondText(named($0.from), named($0.to), $0.order) }
-    let loose = build.atoms.filter { atom in
-      !build.bonds.contains { $0.from == atom.id || $0.to == atom.id }
-    }
-    .map {
-      String(
-        localized: "\(name($0)) has no bonds.", table: "ActivitiesCharts")
-    }
-
-    return (bonds + loose).joinedSentences()
+    return build.bonds.map { bondText(named($0.from), named($0.to), $0.order) }.joinedSentences()
   }
 }
 

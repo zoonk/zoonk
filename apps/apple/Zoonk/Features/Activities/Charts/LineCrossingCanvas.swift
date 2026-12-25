@@ -262,7 +262,7 @@ struct LineCrossingCanvas: View {
     .chartsAdjustable(
       label: Text(
         "Move the line \(field.label)", tableName: "ActivitiesCharts"),
-      value: [movedText(field, offset: offset), changes].joinedSentences(),
+      value: [fields.movedText(field, offset: offset), changes].joinedSentences(),
       isEnabled: !context.phase.isChecked,
       drag: { location in
         let nearest = slide.nearest { stop in
@@ -305,10 +305,6 @@ struct LineCrossingCanvas: View {
     default:
       break
     }
-  }
-
-  private func movedText(_ line: LineCrossingFields.Line, offset: Double) -> String {
-    fields.movedText(line, offset: offset)
   }
 
   /// An axis's label is a name, not a sentence's subject, so each change is its label and a value.
@@ -379,7 +375,7 @@ struct LineCrossingCanvas: View {
 
     let state =
       isMoved
-      ? fields.lines.map { movedText($0, offset: offsets[$0.id] ?? 0) } + [changes]
+      ? fields.lines.map { fields.movedText($0, offset: offsets[$0.id] ?? 0) } + [changes]
       : [
         String(
           localized: "Neither line has moved yet.", table: "ActivitiesCharts")

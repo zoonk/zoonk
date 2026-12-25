@@ -30,12 +30,9 @@ struct ChartReaderFields: Decodable, Hashable, Sendable {
     points.first { $0.x == x }?.y
   }
 
-  /// Core's `measureSpan`: the change, percent change or rate across a span; the first span when
-  /// none is named.
-  func measure(_ spanId: String?) -> Double? {
-    let span = spanId.flatMap { id in spans.first { $0.id == id } } ?? spans.first
-
-    guard let span, let start = y(at: span.from), let end = y(at: span.to) else {
+  /// Core's `measureSpan`: the change, percent change or rate across a span.
+  func measure(_ span: Span) -> Double? {
+    guard let start = y(at: span.from), let end = y(at: span.to) else {
       return nil
     }
 
@@ -244,7 +241,7 @@ struct ChartReaderCanvas: View {
   }
 
   private func measureText(_ span: ChartReaderFields.Span) -> String? {
-    guard let value = fields.measure(span.id) else {
+    guard let value = fields.measure(span) else {
       return nil
     }
 
