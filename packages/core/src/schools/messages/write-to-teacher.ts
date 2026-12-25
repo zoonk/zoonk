@@ -12,7 +12,7 @@ import { type Localized, localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { liveRole } from "../roles/role-rules";
 import { MAX_WORDS } from "./message-asks";
-import { pickLanguage } from "./read-message";
+import { readLanguageOf } from "./read-message";
 import { writeMessage } from "./write-message";
 
 const aboutChild = z.strictObject({ personId: uuidSchema() });
@@ -141,13 +141,6 @@ export const writeToTeacher = defineSchoolChange({
       return refuse("notTheirTeacher");
     }
 
-    const me = foundRow(
-      await db.query.schoolPeople.findFirst({
-        where: { id: actor.personId },
-        with: { contacts: { columns: { language: true } } },
-      }),
-    );
-
     const messageId = await writeMessage({
       db,
       dueAt: now,
@@ -156,7 +149,7 @@ export const writeToTeacher = defineSchoolChange({
         aboutId: personId,
         asks: null,
         fromFamily: true,
-        language: pickLanguage({ contacts: me.contacts, person: me, school }),
+        language: await readLanguageOf(db, { personId: actor.personId, school }),
         senderId: actor.personId,
         words,
       },

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { toJson } from "../work/to-json";
 import { isOwnStop, readTries } from "./delivery-tries";
+import { lockDelivery } from "./lock-delivery";
 
 const onDelivery = z.strictObject({ deliveryId: uuidSchema() });
 const target = ({ deliveryId }: { deliveryId: string }) => ({ delivery: deliveryId });
@@ -52,9 +53,7 @@ export const stopMessages = defineSchoolChange({
   name: "stopMessages",
   output: z.object({ stopped: z.boolean() }),
   run: async ({ actor, db, now }, { deliveryId, stops, way }) => {
-    await db.execute(
-      sql`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`,
-    );
+    await lockDelivery(db, deliveryId);
 
     const delivery = foundRow(
       await db.query.messageDeliveries.findFirst({ where: { id: deliveryId } }),

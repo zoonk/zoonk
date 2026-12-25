@@ -3,11 +3,11 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay, openOn, pickPlaceNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
 import { listNoteKinds } from "../notes/note-kinds";
+import { getClassNameNow, withClassesNow } from "../people/class-now";
 import { ASKED, HURT, WHY, WROTE } from "./ask-reasons";
 import { listHelpers } from "./helpers";
 import { findGoing, openAsks, seenNotesSchema, seenWordsSchema, whoKnows } from "./open-asks";
@@ -115,15 +115,9 @@ export const seeAsks = defineSchoolRead({
 
     const people = await db.query.schoolPeople.findMany({
       where: { id: { in: concerns.map(({ personId }) => personId) } },
-      with: {
-        enrollments: {
-          where: { AND: [openOn({ now, schools: [school] })], kind: "main" },
-          with: { schoolClass: { columns: { name: true } } },
-        },
-      },
+      with: withClassesNow({ now, school }),
     });
 
-    const day = getSchoolDay({ now, timeZone: school.timeZone });
     const asks: SeenAsk[] = [];
 
     for (const { createdAt, id, personId, seen, told, why } of concerns) {
@@ -133,7 +127,7 @@ export const seeAsks = defineSchoolRead({
       if (person) {
         asks.push({
           askedAt: createdAt.toISOString(),
-          className: pickPlaceNow(person.enrollments, day)?.schoolClass.name ?? null,
+          className: getClassNameNow(person, { now, school }),
           going: going
             ? {
                 isMe: going === actor.personId,

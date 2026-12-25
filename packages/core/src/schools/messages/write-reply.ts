@@ -1,10 +1,10 @@
 import "server-only";
-import { type MessageDelivery, type SchoolMessage, foundRow } from "@zoonk/db";
+import { type MessageDelivery, type SchoolMessage } from "@zoonk/db";
 import { listAlarmTeam } from "../absences/raise-alarm";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { toJson } from "../work/to-json";
-import { pickLanguage } from "./read-message";
+import { readLanguageOf } from "./read-message";
 import { writeMessage } from "./write-message";
 
 /** The voice a message came with, in the language it was spoken in. */
@@ -65,12 +65,8 @@ export async function writeReply({
   voice: string | null;
   words: string;
 }): Promise<void> {
-  const person = foundRow(
-    await db.query.schoolPeople.findFirst({ where: { id: adultId }, with: { contacts: true } }),
-  );
-
   const to = await listOtherSide({ db, message, now, school });
-  const language = pickLanguage({ contacts: person.contacts, person, school });
+  const language = await readLanguageOf(db, { personId: adultId, school });
 
   await writeMessage({
     db,

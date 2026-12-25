@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { readAsks } from "../messages/message-asks";
-import { pickLanguage, readMessageFor } from "../messages/read-message";
+import { readLanguageOf, readMessageFor } from "../messages/read-message";
 import { readPlacesNow } from "../people/place-now";
 
 const wordsSchema = z.object({
@@ -24,16 +24,11 @@ export const seeReportWords = defineSchoolRead({
   run: async ({ actor, db, now, school }, { personId }) => {
     const { groups, own } = await readPlacesNow(db, { now, personId, school });
 
-    const reader = await db.query.schoolPeople.findFirst({
-      where: { id: actor.personId },
-      with: { contacts: { orderBy: { createdAt: "asc" } } },
-    });
-
-    if (!own || !reader) {
+    if (!own) {
       return [];
     }
 
-    const language = pickLanguage({ contacts: reader.contacts, person: reader, school });
+    const language = await readLanguageOf(db, { personId: actor.personId, school });
 
     const messages = await db.query.schoolMessages.findMany({
       where: {

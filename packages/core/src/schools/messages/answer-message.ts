@@ -1,5 +1,5 @@
 import "server-only";
-import { type Absence, eq, foundRow, sql, tables } from "@zoonk/db";
+import { type Absence, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readCase } from "../absences/absence-story";
@@ -8,6 +8,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { seal } from "../access/seal";
 import { startSendingMessages } from "../due/start-due-work";
 import { toJson } from "../work/to-json";
+import { lockDelivery } from "./lock-delivery";
 import { mustBeTheirs } from "./may-answer";
 import {
   ABSENCE_ANSWERS,
@@ -91,9 +92,7 @@ export const answerMessage = defineSchoolChange({
     next: z.enum(["known", "looking"]),
   }),
   run: async ({ actor, db, now, school }, { choice, deliveryId, file, voice, words }) => {
-    await db.execute(
-      sql`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`,
-    );
+    await lockDelivery(db, deliveryId);
 
     const delivery = foundRow(
       await db.query.messageDeliveries.findFirst({

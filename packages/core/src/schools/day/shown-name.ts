@@ -4,17 +4,27 @@ function firstLetter(words: string | null): string {
   return words?.trim().at(0)?.toUpperCase() ?? "";
 }
 
-function getFirst({ calledName, givenName }: Named): string {
+export function getFirstName({
+  calledName,
+  givenName,
+}: Pick<Named, "calledName" | "givenName">): string {
   return calledName ?? givenName;
 }
 
+/** What each of these children is called, by id. */
+export function mapFirstNames(
+  children: readonly (Pick<Named, "calledName" | "givenName"> & { id: string })[],
+): Map<string, string> {
+  return new Map(children.map((child) => [child.id, getFirstName(child)]));
+}
+
 export function getFullName(person: Named): string {
-  return [getFirst(person), person.familyName].filter(Boolean).join(" ");
+  return [getFirstName(person), person.familyName].filter(Boolean).join(" ");
 }
 
 export function getInitials(person: Named): string {
   const [last = ""] = (person.familyName ?? "").trim().split(/\s+/u).slice(-1);
-  return `${firstLetter(getFirst(person))}${firstLetter(last)}`;
+  return `${firstLetter(getFirstName(person))}${firstLetter(last)}`;
 }
 
 type Classmate = Named & {
@@ -29,7 +39,7 @@ const join = (parts: readonly (number | string | null)[], separator: string) =>
 
 /** From the shortest up, ending with what says the most. */
 function listNames(person: Classmate) {
-  const first = getFirst(person);
+  const first = getFirstName(person);
   const letter = firstLetter(person.familyName);
   const withLetter = letter ? `${first} ${letter}.` : first;
   const full = getFullName(person);
