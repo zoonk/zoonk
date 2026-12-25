@@ -11,58 +11,28 @@ import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-h
 import { getPathname, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 
-function whole(href: string) {
-  return `${globalThis.location.origin}${href}`;
-}
-
-function publicPage(slug: string) {
-  return `/map/${slug}`;
-}
-
 function useLinks(): OwnMindMapLinks {
   const signUp = useSignUpHref();
 
   return {
     list: "/mind-maps",
-    publicPage,
-    publicUrl: (slug) => whole(publicPage(slug)),
-    sharedUrl: (code) => whole(`/m/${code}`),
+    publicPage: (slug) => `/map/${slug}`,
+    sharedPage: (code) => `/m/${code}`,
     signUp,
   };
 }
 
-/**
- * A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a
- * name like "DNA", or German, which capitalizes every noun.
- */
-function inSentence({ locale, title }: { locale: string; title: string }) {
-  const words = title.replace(/[.?!]+$/u, "");
-  const lower = locale !== "de" && /^\p{Lu}\p{Ll}/u.test(words);
-  return lower ? words.charAt(0).toLocaleLowerCase(locale) + words.slice(1) : words;
-}
-
-/** A title asked as a question can't follow a verb in a sentence, so the goal quotes it whole. */
-function isQuestion(title: string) {
-  return /[?？¿]/u.test(title);
-}
-
+/** The goal quotes the title as it's written: no rule can tell a name's capital from a sentence's. */
 function UnderstandBox({ title }: { title: string }) {
   const t = useExtracted("mindMapMaker");
   const locale = useAppLocale();
 
-  const goal = isQuestion(title)
-    ? t({
-        description:
-          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.",
-        message: "learn about “{title}”",
-        values: { title },
-      })
-    : t({
-        description:
-          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.",
-        message: "understand {title}",
-        values: { title: inSentence({ locale, title }) },
-      });
+  const goal = t({
+    description:
+      "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””.",
+    message: "learn about “{title}”",
+    values: { title },
+  });
 
   return (
     <GoalForm

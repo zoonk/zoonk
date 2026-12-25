@@ -106,7 +106,6 @@ import com.zoonk.api.models.NearMindMap
 import com.zoonk.api.models.OwnMindMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Locale
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
@@ -228,36 +227,12 @@ private fun UnderstandBox(
     navigator: AppNavigator,
 ) {
     val locale = currentLocale()
-    val understand = understandWords(title)
+    val understand = stringResource(R.string.mindmaps_learn_about, title)
     LaunchedEffect(understand) { if (words.text.isEmpty()) words.edit { replace(0, length, understand) } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalBox(state = words, onSubmit = { sender.send(it, locale.language) }, isSubmitting = sender.isSending, placeholder = title)
         GoalErrorAlert(sender.error, navigator::open)
     }
-}
-
-@Composable
-internal fun understandWords(title: String): String =
-    if (isQuestion(title)) {
-        stringResource(R.string.mindmaps_learn_about_question, title)
-    } else {
-        stringResource(R.string.mindmaps_understand_title, inSentence(title, currentLocale()))
-    }
-
-/** Main's `isQuestion`: a title asked as a question, in any script's question mark. */
-internal fun isQuestion(title: String): Boolean = title.any { it == '?' || it == '？' || it == '¿' }
-
-/**
- * A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a name like "DNA", or in
- * German, which capitalizes every noun.
- */
-internal fun inSentence(
-    title: String,
-    locale: Locale,
-): String {
-    val words = title.trimEnd('.', '?', '!')
-    val lower = locale.language != "de" && words.length > 1 && words[0].isUpperCase() && words[1].isLowerCase()
-    return if (lower) words.substring(0, 1).lowercase(locale) + words.substring(1) else words
 }
 
 internal data class OwnMapState(
