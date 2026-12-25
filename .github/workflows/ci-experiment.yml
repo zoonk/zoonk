@@ -274,6 +274,37 @@ jobs:
           esac
           grep -E "went wrong|^.{9}> |rror:" /tmp/gradle.txt | cut -c1-300 | head -20
 
+  mac-restore-lab:
+    if: contains(github.event.head_commit.message, 'mac restore lab')
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - name: Where a restore on a Mac spends its time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; which aria2c zstd gtar || true; df -h / | tail -1
+          now() { python3 -c 'import time; print(time.time())'; }
+          took() { printf '== %s: %.1fs\n' "$1" "$(echo "$(now) - $2" | bc)"; }
+          actions="repos/$GITHUB_REPOSITORY/actions"
+          t=$(now)
+          for page in 1 2 3 4 5; do
+            found=$(gh api "$actions/artifacts?per_page=100&page=$page" --jq '[.artifacts[] | select(.name | startswith("macOS-ARM64-apple-mac-build")) | select(.workflow_run.head_branch == "main")][0] | select(.) | "\(.id) \(.size_in_bytes)"')
+            [ -n "$found" ] && break
+          done
+          took "find it ($found)" $t; id=${found% *}
+          link() { curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$actions/artifacts/$id/zip"; }
+          for turn in 1 2; do
+            rm -rf /tmp/d; mkdir -p /tmp/d/one /tmp/d/stream; url=$(link)
+            t=$(now); curl -sS -o /tmp/d/build.zip "$url"; took "download over one connection, turn $turn" $t
+            if command -v aria2c > /dev/null; then rm /tmp/d/build.zip; t=$(now); aria2c -q -x 16 -s 16 -k 8M --file-allocation=none -d /tmp/d -o build.zip "$url"; took "download over sixteen, turn $turn" $t; fi
+            ls -l /tmp/d/build.zip | awk '{print "   " $5/1e6 " MB"}'
+            sudo purge; t=$(now); unzip -p /tmp/d/build.zip build.tar.zst | zstd -dc --long=31 > /dev/null; took "decompress, turn $turn" $t
+            sudo purge; t=$(now); unzip -p /tmp/d/build.zip build.tar.zst | zstd -dc --long=31 | tar -xf - -C /tmp/d/one; took "unpack, turn $turn" $t
+            t=$(now); curl -sS "$url" | tar -xOf - build.tar.zst | zstd -dc --long=31 | tar -xf - -C /tmp/d/stream; took "download and unpack in one go, turn $turn" $t
+          done
+          du -sh /tmp/d/one /tmp/d/stream; find /tmp/d/one | wc -l; diff -rq /tmp/d/one /tmp/d/stream | head -3
+
   mac-lab:
     if: contains(github.event.head_commit.message, 'mac lab')
     runs-on: xcode-27
