@@ -54,20 +54,21 @@ function openingId(tries: number) {
   return `opening-${tries}`;
 }
 
-function answerLookup(event: unknown): string[] {
+function answerLookup(event: unknown, lookup: string): string[] {
   const delegation = isJsonObject(event) ? event.delegation : null;
   const delegationId = getString(delegation, "id");
 
-  return delegationId
-    ? [append({ channel: "thinking", delegationId, text: NOTHING_TO_LOOK_UP })]
-    : [];
+  return delegationId ? [append({ channel: "thinking", delegationId, text: lookup })] : [];
 }
 
 /**
  * GPT-Live has no "turn done" event, sends the learner's words up to two seconds late, often after
  * the character already answered them, and wants its lookups answered. All of that stays in here.
  */
-export function createGptLiveWire(): LiveCallWire {
+export function createGptLiveWire({ lookup = NOTHING_TO_LOOK_UP } = {}): LiveCallWire & {
+  /** Something the character knows from now on, and says nothing about. */
+  tell: (text: string) => string;
+} {
   const heard: Record<LiveCallSpeaker, Heard | null> = { character: null, learner: null };
   /** When the exchange's latest words came, while the character's turn is on. */
   let turnAt: number | null = null;
@@ -193,7 +194,7 @@ export function createGptLiveWire(): LiveCallWire {
         case "session.output_transcript.delta":
           return { events: readWords(event, "character", at), replies: [] };
         case "session.delegation.created":
-          return { events: [], replies: answerLookup(event) };
+          return { events: [], replies: answerLookup(event, lookup) };
         case "session.commentary.appended":
           acknowledge(event, at);
           return { events: [], replies: [] };
@@ -216,6 +217,7 @@ export function createGptLiveWire(): LiveCallWire {
       dropOpening();
       return append({ channel: "commentary", text });
     },
+    tell: (text) => append({ channel: "thinking", text }),
     tick: (at) => {
       const settled = settle(at);
       const noted = sendNoteBetweenTurns();

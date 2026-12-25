@@ -90,11 +90,7 @@ export function useLineAnswers({
       // Its last words are said whatever happens. Any others go with this line, never behind the next.
       const isPast = !found.leaves && current.current !== line;
 
-      if (
-        found.goOn !== null &&
-        !isPast &&
-        session.say(found.goOn, { isForLastLine: !found.leaves })
-      ) {
+      if (found.goOn !== null && !isPast && session.goOn(found.goOn, { isLast: found.leaves })) {
         // Its turn goes on until those words were heard, so nothing ends the call before them.
         dispatch({ at: Date.now(), type: "turnStarted" });
       }
@@ -102,7 +98,7 @@ export function useLineAnswers({
       if (found.leaves) {
         leave();
       } else {
-        session.instruct(found.note);
+        session.tell(found.note);
       }
     },
     [checked, dispatch, sessionRef],

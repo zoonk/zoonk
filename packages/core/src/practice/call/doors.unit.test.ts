@@ -18,18 +18,20 @@ function play(lines: readonly HeardLine[]): boolean[] {
 }
 
 describe(opensDoor, () => {
-  it("leaves small talk to the voice and gives it what only our rules may say", () => {
+  it("leaves small talk to the voice, and has our writer go on whenever an offer is on the table", () => {
     const sorry = { ...NO_MARKS, apologized: true };
     const asks = { ...NO_MARKS, asked: true };
     const tooLate = { ...NO_MARKS, misses: "when" as const, offered: true };
     const good = { ...NO_MARKS, fits: true, offered: true };
     const answers = { ...NO_MARKS, answered: true, fits: true };
 
-    expect(play([sorry, asks, tooLate, good, answers])).toStrictEqual([
+    expect(play([sorry, asks, tooLate, sorry, good, sorry, answers])).toStrictEqual([
       false,
       true,
       true,
       false,
+      true,
+      true,
       true,
     ]);
   });

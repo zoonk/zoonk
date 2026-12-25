@@ -24,6 +24,7 @@ export function useConnectCall({
   fail,
   handleEvent,
   hear,
+  hearsLines,
   keepAudio,
   keepSession,
   onMicrophoneProblem,
@@ -38,6 +39,7 @@ export function useConnectCall({
   fail: (error: LiveCallError, limit?: CallLimit | null) => void;
   handleEvent: (session: LiveCallSession, event: LiveCallEvent, length: CallLength) => void;
   hear: (sample: SpeechSample) => void;
+  hearsLines: boolean;
   keepAudio: (audio: CallAudio) => boolean;
   keepSession: (session: LiveCallSession) => void;
   onMicrophoneProblem: (problem: MicrophoneProblem) => void;
@@ -102,6 +104,7 @@ export function useConnectCall({
 
       try {
         const created: LiveCallSession = opened.live.createLiveCallSession({
+          hearsLines,
           onEvent: (event) => handleEvent(created, event, length),
           onLost,
           sessionUrl: setup.sessionUrl,
@@ -119,6 +122,7 @@ export function useConnectCall({
       fail,
       handleEvent,
       hear,
+      hearsLines,
       keepAudio,
       keepSession,
       onMicrophoneProblem,

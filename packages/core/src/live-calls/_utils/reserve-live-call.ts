@@ -257,7 +257,10 @@ async function holdCallTime({
 
   // The owner's money was set aside with the owner, so this only says what the call may come to.
   const money = call.money
-    ? { ...call.money, costMicros: provider.getCostMicros(seconds + LIVE_CALL_WRAP_UP_SECONDS) }
+    ? {
+        ...call.money,
+        costMicros: provider.getCostMicros(seconds + LIVE_CALL_WRAP_UP_SECONDS, owner.purpose),
+      }
     : await claimMoney({ call, costMicros, id, now, reconnect, seconds, transaction, viewer });
 
   if ("refused" in money) {
