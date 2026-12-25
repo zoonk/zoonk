@@ -11,7 +11,6 @@ import { useExtracted } from "next-intl";
 
 const COURSES_SHOWN = 3;
 
-/** One group in small, its first course first. */
 function PreviewShelf({
   color,
   shelf: { courses, title },
@@ -55,7 +54,6 @@ export function PagePreview({
   /** The company's, which its mark is made from. */
   name: string;
   shelves: Academy["shelves"];
-  /** What the page is called. */
   title: string;
 }) {
   const t = useExtracted();

@@ -62,7 +62,6 @@ export function ShowCourseButton({
   );
 }
 
-/** The one next step of a course customers can't see yet. */
 export function ShowOnPageBar({ courseId }: { courseId: string }) {
   const t = useExtracted();
   const { setShown, showing } = useShowOnPage();

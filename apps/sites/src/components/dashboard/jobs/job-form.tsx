@@ -18,7 +18,6 @@ const MAX_ADDRESS = 2000;
 
 type Words = { applyUrl: string; place: string | null; team: string | null; title: string };
 
-/** An emptied line goes. */
 function clean({ applyUrl, place, team, title }: Words): Words {
   return {
     applyUrl: toWebAddress(applyUrl),
@@ -34,7 +33,6 @@ function toWords({ applyUrl, place, team, title }: CompanyJobDetail): Words {
   return { applyUrl, place, team, title };
 }
 
-/** A job someone on the team adds, or the words of one that's already there. */
 export function JobForm({ job }: { job?: CompanyJobDetail }) {
   const t = useExtracted();
   const router = useRouter();

@@ -11,7 +11,6 @@ import { useExtracted } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 
-/** Opens a team course as a learner, where only the company's own people can. */
 export function StudyCourseBar({ courseId }: { courseId: string }) {
   const t = useExtracted();
   const router = useRouter();

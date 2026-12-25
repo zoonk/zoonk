@@ -9,7 +9,6 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 
-/** How far someone is in each course they started here. */
 export function PersonLearningList({ learning }: { learning: PersonLearning[] }) {
   const t = useExtracted();
 

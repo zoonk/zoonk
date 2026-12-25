@@ -2,7 +2,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** Downloads the course's lessons as a page the company keeps. */
 export function ExportLessons({ courseId }: { courseId: string }) {
   const t = useExtracted();
 

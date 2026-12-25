@@ -1,4 +1,3 @@
-/** What's known about one record, a name and a value to a line. */
 export function FactList({ facts }: { facts: { name: string; value: React.ReactNode }[] }) {
   return (
     <dl className="flex flex-col text-sm">

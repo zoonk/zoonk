@@ -20,7 +20,6 @@ export type DashboardPage = {
   tab: boolean;
 };
 
-/** In the order the sidebar lists them. */
 export function useDashboardPages(): DashboardPage[] {
   const t = useExtracted();
 
@@ -54,7 +53,6 @@ export function useSettingsPage(): DashboardPage {
   return { href: "/dashboard/settings", icon: SettingsIcon, label: t("Settings"), tab: false };
 }
 
-/** The company's page as its visitors see it. */
 export function useYourPageLabel(): string {
   const t = useExtracted();
   return t({ description: "Opens the company's own public page.", message: "Your page" });

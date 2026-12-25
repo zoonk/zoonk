@@ -12,7 +12,6 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { ListPages } from "./list-pages";
 
-/** What people wrote, each opening who wrote it. */
 export function ProblemWordsList({
   page,
   pages,

@@ -6,7 +6,6 @@ import { CopyButton } from "./dashboard/copy-button";
 
 export type Proof = Extract<Begun, { status: "proof" }>;
 
-/** One line to copy exactly, such as a DNS record's value. */
 function CopyLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -19,7 +18,6 @@ function CopyLine({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Where the line goes, then the line itself. */
 export function ProofLines({ method, proof }: { method: WebMethod; proof: Proof }) {
   const t = useExtracted();
 

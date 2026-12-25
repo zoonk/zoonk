@@ -13,7 +13,6 @@ import {
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-/** Puts chapters or lessons in another order, by dragging or with the arrow keys. */
 export function OrderDrawer({
   items,
   onClose,

@@ -15,7 +15,6 @@ import { type PageCoursesState, usePageCourses } from "./use-page-courses";
 
 type Look = Pick<BrandAcademy, "color" | "language" | "waiting">;
 
-/** Courses that trade places with each other. */
 function CourseRows({
   color,
   firstNumber,
