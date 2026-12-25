@@ -23,5 +23,8 @@
     "next": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "catalog:"
   }
 }

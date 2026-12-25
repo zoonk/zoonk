@@ -9,10 +9,10 @@ export async function getAppLocale() {
 }
 
 /**
- * For a Server Action, where `getAppLocale` throws: it has no language in its address, but the proxy
- * names the one of the page it's sent from.
+ * For what has no language in its address, where `getAppLocale` throws: the proxy names the one of the page a
+ * Server Action is sent from, and the one asked for at an address no route has.
  */
-export async function getActionLocale() {
+export async function getRequestLocale() {
   const request = await headers();
   return getSupportedLocaleFromLanguage(request.get(LOCALE_HEADER) ?? "");
 }

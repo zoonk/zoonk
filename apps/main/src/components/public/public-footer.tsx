@@ -6,6 +6,7 @@ import {
 import { subscribeToNewsletterAction } from "@/lib/newsletter-actions";
 import { LegalLink, Link } from "@zoonk/learner-web/i18n/navigation";
 import { EmailSignupForm } from "@zoonk/ui/components/email-signup-form";
+import { SiteLegal } from "@zoonk/ui/components/site-foot";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { BLOG_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
@@ -13,9 +14,6 @@ import { lang } from "next/root-params";
 import { type ReactNode } from "react";
 import { FooterLanguages } from "./footer-languages";
 import { PageStartMark } from "./page-start";
-
-/** Read once when the server starts, so rendering never depends on the clock. */
-const COPYRIGHT_YEAR = String(new Date().getFullYear());
 
 function FooterColumn({
   id,
@@ -95,26 +93,23 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
         />
       </div>
 
-      <div className="st-legal">
-        <p>{t("© {year} Zoonk", { year: COPYRIGHT_YEAR })}</p>
-        <nav aria-label={t("Footer")}>
-          <Link href="/courses">{t("Courses")}</Link>
-          <Link href="/brands">{t("Brands")}</Link>
-          <Link href="/pricing">{t("Pricing")}</Link>
-          <a href={BLOG_URL}>{t("Blog")}</a>
-          <Link href="/support">
-            {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
-          </Link>
-          <LegalLink href="/privacy">
-            {t({
-              description: "[policy-link] A public footer link to Zoonk’s privacy policy.",
-              message: "Privacy",
-            })}
-          </LegalLink>
-          <LegalLink href="/terms">{t("Terms")}</LegalLink>
-          <FooterLanguages pathname={pathname} />
-        </nav>
-      </div>
+      <SiteLegal label={t("Footer")}>
+        <Link href="/courses">{t("Courses")}</Link>
+        <Link href="/brands">{t("Brands")}</Link>
+        <Link href="/pricing">{t("Pricing")}</Link>
+        <a href={BLOG_URL}>{t("Blog")}</a>
+        <Link href="/support">
+          {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
+        </Link>
+        <LegalLink href="/privacy">
+          {t({
+            description: "[policy-link] A public footer link to Zoonk’s privacy policy.",
+            message: "Privacy",
+          })}
+        </LegalLink>
+        <LegalLink href="/terms">{t("Terms")}</LegalLink>
+        <FooterLanguages pathname={pathname} />
+      </SiteLegal>
     </footer>
   );
 }

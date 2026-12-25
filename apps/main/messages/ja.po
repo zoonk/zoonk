@@ -6920,11 +6920,6 @@ msgid "Get updates"
 msgstr "最新情報を受け取る"
 
 #: src/components/public/public-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/public/public-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "フッター"

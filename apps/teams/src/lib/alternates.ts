@@ -1,35 +1,25 @@
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { getMarkdownAlternate } from "@zoonk/page-markdown/site";
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
+import { getPageAlternates } from "@zoonk/utils/page-alternates";
 import { TEAMS_URL } from "@zoonk/utils/url";
 import { type LawPath } from "./laws";
 import { type SitePath } from "./site-paths";
-
-type PublicPath = LawPath | SitePath;
-
-function getPageUrl({ href, locale }: { href: PublicPath; locale: SupportedLocale }) {
-  return new URL(getPathname({ href, locale }), TEAMS_URL).toString();
-}
 
 export function getAlternates({
   href,
   locale,
   locales = SUPPORTED_LOCALES,
 }: {
-  href: PublicPath;
+  href: LawPath | SitePath;
   locale: SupportedLocale;
   locales?: readonly SupportedLocale[];
 }) {
-  const canonical = getPageUrl({ href, locale });
+  const alternates = getPageAlternates({
+    at: (language) => new URL(getPathname({ href, locale: language }), TEAMS_URL).toString(),
+    locale,
+    locales,
+  });
 
-  return {
-    canonical,
-    languages: {
-      ...Object.fromEntries(
-        locales.map((language) => [language, getPageUrl({ href, locale: language })]),
-      ),
-      "x-default": getPageUrl({ href, locale: DEFAULT_LOCALE }),
-    },
-    types: getMarkdownAlternate(canonical),
-  };
+  return { ...alternates, types: getMarkdownAlternate(alternates.canonical) };
 }

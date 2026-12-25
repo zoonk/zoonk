@@ -1,8 +1,7 @@
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
-
-export const SHARE_CARD_SIZE = { height: 630, width: 1200 };
+import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 
 /**
  * A page links its share card instead of using Next's `opengraph-image` file: every page under that
