@@ -48,6 +48,7 @@ import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
 import com.zoonk.schools.data.WritingStore
+import com.zoonk.schools.data.daysAt
 import com.zoonk.schools.files.PaperFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +60,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.io.IOException
+import java.time.Instant
 import kotlin.time.Duration.Companion.seconds
 
 /** Everything that lives as long as the app, wired once. A session's end reaches each part that holds something of a person's. */
@@ -90,8 +92,8 @@ class SchoolsContainer(
             onLeft = {
                 images.forget(it)
                 papers.forget()
+                scope.launch { forgetCopies(it.accountId) }
             },
-            onSignedOut = { session -> scope.launch { forgetCopies(session.accountId) } },
         )
     val cache = AppCache(sessions, scope)
 
@@ -136,11 +138,19 @@ class SchoolsContainer(
             sessions,
             today,
             onRenewed = { day ->
-                room.keepReady(day.today.meetings.mapNotNull { one -> one.classSubjectId?.let { RoomPlace(one.classId, it) } })
+                val days = day.today.schools.daysAt(Instant.now())
+                room.keepReady(
+                    buildMap {
+                        for (meeting in day.today.meetings) {
+                            val subject = meeting.classSubjectId ?: continue
+                            put(RoomPlace(meeting.classId, subject), days[meeting.schoolId] ?: continue)
+                        }
+                    },
+                )
             },
         )
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
-    val room: RoomStore = RoomStore(api, cache, kept, waiting, roomKind, scope)
+    val room: RoomStore = RoomStore(api, cache, kept, waiting, roomKind, scope, keptDay::dayOf)
 
     val tests: TestsStore = TestsStore(api, cache, kept, waiting, sheetKind)
     val sounds = Sounds(context, isTalking = { false })

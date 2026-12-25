@@ -24,7 +24,7 @@ internal fun SaysWhatWasRefused(waiting: WaitingChanges) {
     val next = refused.firstOrNull()
     LaunchedEffect(next) {
         if (next != null) {
-            host.showSnackbar(resources.getString(next.words, next.label))
+            host.showSnackbar(resources.getString(waiting.wordsOf(next), next.label))
             waiting.acknowledge(next)
         }
     }

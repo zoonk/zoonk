@@ -88,8 +88,7 @@ class WaitingChangesTest {
                     people,
                     backgroundScope,
                     onChange = {},
-                    onLeft = {},
-                    onSignedOut = { backgroundScope.launch { kept.forgetCopiesOf(it.accountId) } },
+                    onLeft = { backgroundScope.launch { kept.forgetCopiesOf(it.accountId) } },
                     now = { now },
                 )
             val waiting = WaitingChanges(listOf(school), kept, sessions, backgroundScope, onWaiting = {}, now = { now })
@@ -247,6 +246,30 @@ class WaitingChangesTest {
                     .map { one -> one.label },
             )
         }
+
+    @Test
+    fun `what the school turned down with the app closed is said at the next opening, and once`() {
+        app {
+            it.sessions.open(GRACE)
+            school.refusal = OFFLINE
+            it.take("6A")
+        }
+        app {
+            // The phone sends it by itself, and nobody is looking.
+            school.refusal = ApiException(ApiError.NotFound, status = 404)
+            it.waiting.sendAll()
+        }
+        app {
+            val refused =
+                it.waiting.refused
+                    .first()
+                    .single()
+            assertEquals("6A", refused.label)
+            it.waiting.acknowledge(refused)
+        }
+        app { assertEquals(emptyList<RefusedChange>(), it.waiting.refused.first()) }
+        assertEquals(emptySet<String>(), files.files.keys)
+    }
 
     @Test
     fun `with the line down only one is tried`() =

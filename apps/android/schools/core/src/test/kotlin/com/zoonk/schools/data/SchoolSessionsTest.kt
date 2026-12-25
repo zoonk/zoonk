@@ -47,7 +47,6 @@ class SchoolSessionsTest {
                 backgroundScope,
                 onChange = { cache.followSession() },
                 onLeft = { left += it.bearerToken },
-                onSignedOut = {},
                 now = { now },
             )
         cache = AppCache(sessions, backgroundScope)

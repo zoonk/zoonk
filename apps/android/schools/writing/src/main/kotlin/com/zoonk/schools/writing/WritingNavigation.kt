@@ -1,5 +1,6 @@
 package com.zoonk.schools.writing
 
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -15,7 +16,9 @@ fun EntryProviderScope<NavKey>.writingEntries(
     navigator: SchoolNavigator,
     onTalk: (deliveryId: String) -> Unit,
 ) {
-    entry<NewMessagePage> { NewMessageScreen(it, app, viewModel { NewMessageViewModel(app.writing) }, navigator, onTalk) }
+    entry<NewMessagePage> {
+        NewMessageScreen(it, app, viewModel { NewMessageViewModel(app.writing, createSavedStateHandle()) }, navigator, onTalk)
+    }
     entry<SentMessagePage> { SentMessageScreen(it, app.writing, onTalk, onBack = { navigator.back() }) }
     entry<MeetingsPage> { MeetingsScreen(it, app, viewModel { MeetingsViewModel(app.writing) }, onBack = { navigator.back() }) }
 }

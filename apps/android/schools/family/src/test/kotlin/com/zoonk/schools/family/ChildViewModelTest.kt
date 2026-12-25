@@ -63,7 +63,7 @@ class ChildViewModelTest {
             val api = FakeFamily()
             val people = FakeSessionApi(mutableMapOf("mara" to who("family", "Mara", "a")))
             val sessions =
-                SchoolSessions(people, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}, onSignedOut = {}).apply { restore() }
+                SchoolSessions(people, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
             sessions.open(NewSession("mara", SessionKind.School))
             val child = UUID.randomUUID()
             val model = ChildViewModel(FamilyStore(api, AppCache(sessions, backgroundScope)), child, SavedStateHandle())

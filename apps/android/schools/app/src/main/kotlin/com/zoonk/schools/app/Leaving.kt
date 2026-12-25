@@ -12,6 +12,11 @@ import androidx.compose.runtime.setValue
 import com.zoonk.android.data.AuthenticatedSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
+
+/** On a line that carries nothing, whoever has the phone next would find the app still open. */
+private val MOST_WAIT = 3.seconds
 
 /** Logging out sends what waits first, and says what can't be, which stays here for whoever did it. */
 @Stable
@@ -28,7 +33,7 @@ internal class Leaving(
     fun sendThenLeave() {
         if (waiting().isEmpty()) return leave()
         scope.launch {
-            app.waiting.sendAll()
+            withTimeoutOrNull(MOST_WAIT) { app.waiting.sendAll() }
             unsent = waiting()
             if (unsent.isEmpty()) leave()
         }

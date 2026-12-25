@@ -6,12 +6,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import com.zoonk.api.ApiJson
-import com.zoonk.schools.api.models.ListChildrenOutputInner
-import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
-import com.zoonk.schools.api.models.ListQuestionsOutputInner
-import com.zoonk.schools.api.models.ListTodayOutput
-import com.zoonk.schools.api.models.OpenMyDayOutput
-import com.zoonk.schools.api.models.SayHowItWentInput
 import com.zoonk.schools.api.models.SeeRollOutput
 import com.zoonk.schools.api.models.TakeAttendanceInput
 import com.zoonk.schools.api.models.TakeAttendanceInputSeen
@@ -69,23 +63,6 @@ private class FakeAttendance : AttendanceApi {
     }
 }
 
-private object NoDay : TodayApi {
-    override suspend fun teacher(session: AuthenticatedSession): ListTodayOutput = error("Not asked")
-
-    override suspend fun student(session: AuthenticatedSession): OpenMyDayOutput = error("Not asked")
-
-    override suspend fun children(session: AuthenticatedSession): List<ListChildrenOutputInner> = error("Not asked")
-
-    override suspend fun questions(session: AuthenticatedSession): List<ListQuestionsOutputInner> = error("Not asked")
-
-    override suspend fun sayHowItWent(
-        session: AuthenticatedSession,
-        input: SayHowItWentInput,
-    ) = error("Not asked for")
-
-    override suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner> = error("Not asked")
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class AttendanceStoreTest {
     private val api = FakeAttendance()
@@ -118,7 +95,6 @@ class AttendanceStoreTest {
                     backgroundScope,
                     onChange = {},
                     onLeft = {},
-                    onSignedOut = {},
                 )
             val cache = AppCache(sessions, backgroundScope)
             val kind = RollKind(api) { input, saved -> store.settle(input, saved) }

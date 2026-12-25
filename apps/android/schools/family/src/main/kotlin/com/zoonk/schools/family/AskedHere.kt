@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.LoadState
@@ -41,6 +42,7 @@ import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.FamilyMessages
+import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.showSchoolDay
 import com.zoonk.schools.ui.showSchoolTime
 import com.zoonk.schools.ui.writtenIn
@@ -150,7 +152,8 @@ fun QuestionCard(
 
 private class TogetherViewModel(
     private val messages: FamilyMessages,
-) : ChangeViewModel() {
+    handle: SavedStateHandle,
+) : ChangeViewModel(handle) {
     fun book(picks: List<ListMeetingsTogetherOutputInner>) {
         val first = picks.first()
         val meetings =
@@ -171,7 +174,7 @@ fun MeetingsTogether(
 ) {
     val ordered = picks.sortedBy { it.startsAt }
     val first = ordered.firstOrNull() ?: return
-    val model = viewModel(key = "together-${first.schoolId}") { TogetherViewModel(app.familyMessages) }
+    val model = viewModel(key = "together-${first.schoolId}") { TogetherViewModel(app.familyMessages, createSavedStateHandle()) }
 
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp)) {

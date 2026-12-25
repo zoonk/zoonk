@@ -21,6 +21,7 @@ import com.zoonk.schools.api.models.AnswerMessageOutput
 import com.zoonk.schools.api.models.SendAnswerFileOutput
 import com.zoonk.schools.data.FamilyFile
 import com.zoonk.schools.data.FamilyMessages
+import com.zoonk.schools.data.SavedKey
 import com.zoonk.schools.data.refusal
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -44,7 +45,6 @@ class AnswerViewModel(
     private val deliveryId: UUID,
     handle: SavedStateHandle,
     recorder: (ViewModel) -> VoiceRecorder?,
-    private val newKey: () -> UUID = UUID::randomUUID,
 ) : ViewModel() {
     /** Null on a device with no microphone. */
     val recorder: VoiceRecorder? = recorder(this)
@@ -64,8 +64,7 @@ class AnswerViewModel(
     /** The school is looking for this child now, which the message's own page says. */
     val looking = visit.outcome<Unit>()
 
-    /** What's on its way with its own key: a try the phone never heard back from may have been saved. */
-    private var sent: Pair<AnswerMessageInput, UUID>? = null
+    private val sent = SavedKey(handle)
 
     fun choose(key: String) = send(key, AnswerMessageInput(choice = key, deliveryId = deliveryId, words = null))
 
@@ -105,7 +104,7 @@ class AnswerViewModel(
     /** Null gives the time they had back. */
     fun book(slotId: String?) =
         ask(slotId ?: GIVE_BACK) {
-            val result = messages.book(deliveryId, slotId?.let(UUID::fromString), newKey())
+            val result = messages.book(deliveryId, slotId?.let(UUID::fromString), UUID.randomUUID())
             if (result is MutationResult.Failed) {
                 problem = if (result.refusal == "taken") AnswerProblem.TimeTaken else AnswerProblem.NotSent
                 messages.times(deliveryId).refresh()
@@ -147,11 +146,10 @@ class AnswerViewModel(
 
     private suspend fun save(answer: AnswerMessageInput): Boolean {
         val started = visit.number
-        val key = sent?.takeIf { it.first == answer }?.second ?: newKey()
-        sent = answer to key
+        val key = sent.of(answer)
         return when (val result = messages.answer(answer, key)) {
             is MutationResult.Done -> {
-                sent = null
+                sent.forget()
                 if (result.value == AnswerMessageOutput.Next.LOOKING) looking.send(started, Unit)
                 true
             }

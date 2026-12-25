@@ -23,7 +23,7 @@ class DetailsViewModel(
     private val store: FamilyStore,
     private val childId: UUID,
     handle: SavedStateHandle,
-) : ChangeViewModel() {
+) : ChangeViewModel(handle) {
     val address = handle.saveable(key = "address", saver = TextFieldState.Saver) { TextFieldState() }
     val code = TextFieldState()
     val givenName = handle.saveable(key = "givenName", saver = TextFieldState.Saver) { TextFieldState() }

@@ -5,6 +5,7 @@ import com.zoonk.android.data.SessionKind
 import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
+import com.zoonk.schools.api.models.ListTodayInput
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
@@ -34,8 +35,9 @@ class LiveSchoolSessionApi(
 class LiveTodayApi(
     private val api: SchoolsClients,
 ) : TodayApi {
+    /** With tomorrow, so an app left open overnight has the new day before there's a signal. */
     override suspend fun teacher(session: AuthenticatedSession): ListTodayOutput =
-        api.ask(session) { teaching.listToday(NOTHING_SENT) }.data
+        api.ask(session) { teaching.listToday(ListTodayInput(bringsTomorrow = true)) }.data
 
     override suspend fun student(session: AuthenticatedSession): OpenMyDayOutput = api.ask(session) { tasks.openMyDay(NOTHING_SENT) }.data
 
