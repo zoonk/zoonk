@@ -4,9 +4,7 @@
     "%@ →" : {
       "comment" : "A variable's value before it changed"
     },
-    "%@ didn’t load. Check your connection and try again." : {
-
-    },
+    "%@ didn’t load. Check your connection and try again." : {},
     "%@, %@" : {
       "comment" : "VoiceOver: a SQL table's name, then how many rows it has",
       "localizations" : {
@@ -122,38 +120,24 @@
         }
       }
     },
-    "A query that works" : {
-
-    },
-    "Before the first line" : {
-
-    },
+    "A query that works" : {},
+    "Before the first line" : {},
     "Compiling…" : {
       "comment" : "In a code exercise's output box while the program is being compiled."
     },
     "Doesn’t match the expected output" : {
       "comment" : "VoiceOver: the program printed something else"
     },
-    "Edit line %@" : {
-
-    },
-    "Edit lines %@" : {
-
-    },
+    "Edit line %@" : {},
+    "Edit lines %@" : {},
     "Empty line" : {
       "comment" : "VoiceOver: an input line with nothing typed on it"
     },
-    "Expected" : {
-
-    },
-    "Expected result" : {
-
-    },
-    "Expected result, in this order" : {
-
-    },
+    "Expected" : {},
+    "Expected result" : {},
+    "Expected result, in this order" : {},
     "Hint" : {
-      "comment" : "Ask for a hint on this program\nAsk for a hint on this task"
+      "comment" : "Ask for a hint on this program"
     },
     "Input" : {
       "comment" : "Label over the lines a program reads"
@@ -169,9 +153,7 @@
         }
       }
     },
-    "Line %lld, yours to edit" : {
-
-    },
+    "Line %lld, yours to edit" : {},
     "Line %lld: %@" : {
       "comment" : "A program's error and the line it happened on",
       "localizations" : {
@@ -196,15 +178,9 @@
     "Matches the expected output" : {
       "comment" : "VoiceOver: the program printed what it should"
     },
-    "not set" : {
-
-    },
-    "Nothing printed" : {
-
-    },
-    "Output" : {
-
-    },
+    "not set" : {},
+    "Nothing printed" : {},
+    "Output" : {},
     "Output line %lld is `%@`, but `%@` is expected." : {
       "comment" : "Hint: the first printed line that differs from the expected one",
       "localizations" : {
@@ -310,51 +286,29 @@
         }
       }
     },
-    "Query" : {
-
-    },
+    "Query" : {},
     "Read" : {
       "comment" : "VoiceOver: the program read this line"
     },
     "Read on this step" : {
       "comment" : "VoiceOver: the trace's current line read this input line"
     },
-    "Reset input" : {
-
-    },
-    "Run" : {
-
-    },
-    "Run again" : {
-
-    },
-    "Run the code to see it" : {
-
-    },
-    "Running %@ code needs a connection." : {
-
-    },
+    "Reset input" : {},
+    "Run" : {},
+    "Run again" : {},
+    "Run the code to see it" : {},
+    "Running %@ code needs a connection." : {},
     "Running…" : {
       "comment" : "In a code exercise's output box while the program runs."
     },
-    "Select fewer columns or give them shorter names." : {
-
-    },
-    "Show working code" : {
-
-    },
-    "Show your code" : {
-
-    },
+    "Select fewer columns or give them shorter names." : {},
+    "Show working code" : {},
+    "Show your code" : {},
     "Solution" : {
       "comment" : "Reveal the working code\nWorked solution to a practice"
     },
-    "SQL words, tables and columns" : {
-
-    },
-    "Start over" : {
-
-    },
+    "SQL words, tables and columns" : {},
+    "Start over" : {},
     "Starting…" : {
       "comment" : "In a code exercise's output box while the program is being started."
     },
@@ -379,12 +333,8 @@
         }
       }
     },
-    "Step back" : {
-
-    },
-    "Step forward" : {
-
-    },
+    "Step back" : {},
+    "Step forward" : {},
     "Stopped after %lld seconds. Is there a loop that never ends?" : {
       "comment" : "A program ran out of time",
       "localizations" : {
@@ -408,21 +358,11 @@
         }
       }
     },
-    "Stopped because it printed too much. Is there a loop that never ends?" : {
-
-    },
-    "Stopped because it took too long. Is there a loop that never ends?" : {
-
-    },
-    "Table %@" : {
-
-    },
-    "The query ran but didn’t return a table. Use SELECT to get rows." : {
-
-    },
-    "The query returned too many rows. Is a join missing its condition?" : {
-
-    },
+    "Stopped because it printed too much. Is there a loop that never ends?" : {},
+    "Stopped because it took too long. Is there a loop that never ends?" : {},
+    "Table %@" : {},
+    "The query ran but didn’t return a table. Use SELECT to get rows." : {},
+    "The query returned too many rows. Is a join missing its condition?" : {},
     "The query took more than %lld seconds and was stopped." : {
       "comment" : "A SQL query ran out of time",
       "localizations" : {
@@ -446,36 +386,18 @@
         }
       }
     },
-    "This output is for your input. Reset the input to check your answer." : {
-
-    },
-    "This program is too long to run. Shorten it and try again." : {
-
-    },
-    "Try again" : {
-
-    },
-    "Variables" : {
-
-    },
+    "This output is for your input. Reset the input to check your answer." : {},
+    "This program is too long to run. Shorten it and try again." : {},
+    "Try again" : {},
+    "Variables" : {},
     "We couldn’t get a hint. Try again in a moment." : {
       "comment" : "The hint request failed or was already sent"
     },
-    "We couldn’t run your code." : {
-
-    },
-    "You changed the code. Run it again to see the new output." : {
-
-    },
-    "You changed the input. Run it again to see the new output." : {
-
-    },
-    "You changed the query. Run it again to see the new result." : {
-
-    },
-    "You said %@, and it was." : {
-
-    },
+    "We couldn’t run your code." : {},
+    "You changed the code. Run it again to see the new output." : {},
+    "You changed the input. Run it again to see the new output." : {},
+    "You changed the query. Run it again to see the new result." : {},
+    "You said %@, and it was." : {},
     "You said %@; it was %@." : {
       "localizations" : {
         "en" : {
@@ -500,9 +422,7 @@
         }
       }
     },
-    "Your result" : {
-
-    },
+    "Your result" : {},
     "Your result has no rows" : {
       "comment" : "A query returned no rows"
     },

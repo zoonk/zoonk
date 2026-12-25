@@ -9,7 +9,7 @@ extension ActivityRenderer {
     canvas: { context, fields in
       SketchCanvas(
         fields: fields, pictures: context.optionPictures, pending: context.imagePending,
-        preview: context.preview, result: context.result != nil,
+        result: context.result != nil,
         answer: context.result?.sketch ?? context.answer,
         edit: context.setAnswer)
     })
@@ -19,7 +19,6 @@ struct SketchCanvas: View {
   let fields: SketchFields
   let pictures: [String: LessonStepImage]
   let pending: Bool
-  var preview = false
   var result = false
   let answer: ActivityAnswer?
   let edit: (ActivityAnswer?) -> Void
@@ -53,13 +52,11 @@ struct SketchCanvas: View {
 
     } else {
       VStack(spacing: 12) {
-        picture("reference", fields.reference, preview ? 160 : 128)
-        if !preview {
-          if case .string(let path) = answer?.value["pathname"] {
-            SketchPhotoPreview(path: path).frame(width: 240, height: 240)
-          } else {
-            SketchPad(strokes: strokes, edit: edit)
-          }
+        picture("reference", fields.reference, 128)
+        if case .string(let path) = answer?.value["pathname"] {
+          SketchPhotoPreview(path: path).frame(width: 240, height: 240)
+        } else {
+          SketchPad(strokes: strokes, edit: edit)
         }
       }.frame(maxWidth: .infinity)
     }
@@ -156,7 +153,6 @@ struct ReopenSketch: View {
   let review: () -> Void
   @State private var answer: ActivityAnswer?
   @State private var attemptId = UUID().uuidString
-  @State private var hint = 0
   @State private var retry = false
   @State private var opened = false
   @State private var slow = false
@@ -192,15 +188,6 @@ struct ReopenSketch: View {
             .muted, in: .rect(cornerRadius: Radius.lg))
           if result {
             Text(verbatim: content.check.explanation ?? "")
-          } else if let hints = step.practice?.hints {
-            if hint > 0 { Text(verbatim: hints[hint - 1].text) }
-            if hint < hints.count {
-              Button {
-                hint += 1
-              } label: {
-                Text("Hint", tableName: "Player")
-              }
-            }
           }
         }
       }
@@ -242,7 +229,7 @@ struct ReopenSketch: View {
           Text("See result", tableName: "Player")
         }
       }.keyboardShortcut(.defaultAction).buttonStyle(.mainAction).barMainAction().disabled(
-        opened && !result && fields.distance(answer) > 0)
+        opened && !result && answer.map(fields.complete) != true)
       LessonAskButton(store: store, canOffer: false)
     }.lonePage().onAppear { store.isSpread = false }
   }
@@ -266,7 +253,7 @@ struct ReopenSketch: View {
     busy = true
     Task {
       let response = await store.submitPractice(
-        nil, stepId: step.id, reopened: runId, usedHelp: hint > 0, sketch: answer,
+        nil, stepId: step.id, reopened: runId, sketch: answer,
         attemptId: attemptId, retrySketch: retry)
       if let drawing = response?.sketch {
         self.answer = drawing

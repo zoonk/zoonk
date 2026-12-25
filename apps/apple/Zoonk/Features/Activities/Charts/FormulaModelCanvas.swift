@@ -117,7 +117,7 @@ struct FormulaModelCanvas: View {
             .toggleStyle(.switch)
             .tint(Color(.primary))
             .frame(minHeight: 44)
-            .disabled(isChecked || context.preview)
+            .disabled(isChecked)
           }
         }
         .accessibilityElement(children: .contain)
@@ -149,7 +149,7 @@ struct FormulaModelCanvas: View {
             question: entry.label, value: context.answer?.positions?[entry.name],
             expected: expected,
             tolerance: tolerance, unit: entry.unit, rule: nil, checkedText: nil, isRight: nil,
-            isLocked: isChecked || context.preview
+            isLocked: isChecked
           ) { value in
             var inputs = sliders.merging(events) { $1 }
             inputs[entry.name] = value
@@ -454,7 +454,7 @@ struct FormulaModelCanvas: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: variable.label))
-        .disabled(isChecked || context.preview)
+        .disabled(isChecked)
       }
     } else if variable.control == .stepper {
       AccessibilityStack(alignment: .center, spacing: 12, stackedSpacing: 4) {
@@ -464,7 +464,7 @@ struct FormulaModelCanvas: View {
           label: variable.label, value: ActivityNumberFormat.format(value, unit: variable.unit),
           decrease: value <= variable.min ? nil : { change(variable, to: value - variable.step) },
           increase: value >= variable.max ? nil : { change(variable, to: value + variable.step) }
-        ).disabled(isChecked || context.preview)
+        ).disabled(isChecked)
       }
     } else {
       slider(variable, view: view)
@@ -501,7 +501,7 @@ struct FormulaModelCanvas: View {
           "\(reading). \(view.charted.label): \(output)",
           tableName: "ActivitiesCharts",
           comment: "A model slider's spoken value with the output it drives"),
-      isLocked: isChecked || context.preview, plotStart: isPlotted ? axisStart : nil
+      isLocked: isChecked, plotStart: isPlotted ? axisStart : nil
     ) { next in
       update(sliders.merging([variable.name: next]) { $1 }, events)
     } scale: {

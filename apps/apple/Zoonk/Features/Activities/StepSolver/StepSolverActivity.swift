@@ -14,11 +14,7 @@ extension ActivityRenderer {
     numeric: { value, work in StepSolver.numeric(value, picks: work.value("picks")) },
     expected: { $0.expected },
     canvas: { (context: ActivityCanvasContext, fields: StepSolverFields) in
-      if context.preview {
-        LessonRichText(fields.problem)
-      } else {
-        StepSolverCanvas(fields: fields, context: context)
-      }
+      StepSolverCanvas(fields: fields, context: context)
     })
 }
 
@@ -148,9 +144,6 @@ private struct StepSolverCanvas: View {
     VStack(alignment: .leading, spacing: 16) {
       LessonRichText(fields.problem)
         .typeWeight(.medium)
-        .practiceProgress(
-          current,
-          failed: current < fields.steps.count && !(picks[fields.steps[current].id] ?? []).isEmpty)
 
       ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
         stepView(step, index: index, current: current, maxValue: maxValue)

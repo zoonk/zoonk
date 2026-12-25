@@ -46,23 +46,11 @@ struct PatternTesterCanvas: View {
   }
 
   var body: some View {
-    if context.preview {
-      ChartsCanvas { examples(formulaResults: nil, regexResults: nil) }
-    } else {
-      exercise
-    }
-  }
-
-  private var exercise: some View {
     let reading = formula.map { PatternFormula.readFormula(pattern, names: $0.names) }
     let results =
       reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
     let status = reading.map { isEmpty ? .empty : formulaFeedback($0, results: results) }
     let regexResults = pattern.isEmpty ? nil : regexOutcome?.results
-    let checks =
-      results?.map(\.passes) ?? regexResults.map {
-        ($0.shouldMatch + $0.shouldNotMatch).map(\.passes)
-      } ?? []
     let regexSummary = regexResults.map {
       let all = $0.shouldMatch + $0.shouldNotMatch
       return Feedback.passing(all.filter(\.passes).count, of: all.count).line
@@ -97,12 +85,11 @@ struct PatternTesterCanvas: View {
       }
 
       // Checked, the hints shown stay and the button stays, dimmed; every hint and a working
-      // answer are in Explain after a miss.
-      if context.phase != .explore {
+      // answer are in Explain after a miss. A practice's way out is its solution.
+      if context.phase != .explore, !context.isPractice {
         hints
       }
     }.announcesStatus(status?.line ?? regexSummary)
-      .practiceProgress(checks.filter { $0 }.count, failed: !isEmpty && checks.contains(false))
       .task(id: pattern) {
         guard case .regex(let regex) = fields else {
           return

@@ -121,22 +121,67 @@ struct RichTextBlocks: View {
   }
 }
 
-/// Main's `RichTable`: a panel with a filled header row and a rule over every other row. The columns
-/// share the width the way an HTML table's do, their cells wrapping, and the table scrolls sideways
-/// inside the panel only when a column would get narrower than a short word. Numbers in trailing or
-/// centered columns, their headers included, line up on their digits.
+/// Main's `RichTable`: a panel with a filled header row and a rule over every other row. Numbers in
+/// trailing or centered columns, their headers included, line up on their digits.
 struct RichTable: View {
   let header: [String]
   let alignments: [RichTextBlock.ColumnAlignment]
   let rows: [[String]]
   let inline: (String) -> RichInline
 
-  @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 88
-  @State private var visibleWidth: CGFloat?
-
   /// Main's `p-2`, and `ps-4`/`pe-4` at the table's edges.
   private let cellPadding: CGFloat = 8
   private let edgePadding: CGFloat = 16
+
+  var body: some View {
+    TableScroll(columns: header.count) { cells }
+      .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+      .panel()
+  }
+
+  private var cells: some View {
+    Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
+      GridRow {
+        ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
+          self.cell(cell, column: index, style: .body.weight(.semibold))
+            .gridColumnAlignment(alignments[index].horizontal)
+            .tableHeader()
+        }
+      }
+
+      ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+        Divider()
+
+        GridRow {
+          ForEach(Array(row.enumerated()), id: \.offset) { index, cell in
+            self.cell(cell, column: index, style: .body)
+          }
+        }
+      }
+    }
+    .tableHeaderBand()
+  }
+
+  private func cell(_ markup: String, column: Int, style: TypeStyle) -> some View {
+    RichInlineText(inline(markup))
+      .typeStyle(alignments[column] == .leading ? style : style.monospacedDigit())
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.vertical, cellPadding)
+      .padding(.leading, column == 0 ? edgePadding : cellPadding)
+      .padding(.trailing, column == header.count - 1 ? edgePadding : cellPadding)
+  }
+}
+
+/// A table's columns share its width, and it scrolls sideways only when one would get narrower than
+/// a short word.
+struct TableScroll<Cells: View>: View {
+  @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 88
+  @State private var visibleWidth: CGFloat?
+
+  let columns: Int
+  @ViewBuilder let cells: Cells
+
+  private static var columnGap: CGFloat { 16 }
 
   var body: some View {
     Group {
@@ -159,54 +204,30 @@ struct RichTable: View {
     } action: {
       visibleWidth = $0
     }
-    .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
-    .panel()
   }
 
-  private var cells: some View {
-    Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
-      GridRow {
-        ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
-          self.cell(cell, column: index, style: .body.weight(.semibold))
-            .gridColumnAlignment(alignments[index].horizontal)
-            .background {
-              GeometryReader {
-                Color.clear.preference(key: HeaderHeight.self, value: $0.size.height)
-              }
-            }
-        }
-      }
+  private var narrowestWidth: CGFloat {
+    CGFloat(columns) * minimumColumnWidth + CGFloat(columns + 1) * Self.columnGap
+  }
+}
 
-      ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-        Divider()
-
-        GridRow {
-          ForEach(Array(row.enumerated()), id: \.offset) { index, cell in
-            self.cell(cell, column: index, style: .body)
-          }
-        }
+extension View {
+  /// A cell of the row a table's band fills.
+  func tableHeader() -> some View {
+    background {
+      GeometryReader {
+        Color.clear.preference(key: HeaderHeight.self, value: $0.size.height)
       }
     }
-    // A row's cells are as tall as their own lines, so the header's fill spans its tallest cell.
-    .backgroundPreferenceValue(HeaderHeight.self) { height in
+  }
+
+  /// A row's cells are as tall as their own lines, so the header's fill spans its tallest cell.
+  func tableHeaderBand() -> some View {
+    backgroundPreferenceValue(HeaderHeight.self) { height in
       Color.muted
         .frame(height: height)
         .frame(maxHeight: .infinity, alignment: .top)
     }
-  }
-
-  private func cell(_ markup: String, column: Int, style: TypeStyle) -> some View {
-    RichInlineText(inline(markup))
-      .typeStyle(alignments[column] == .leading ? style : style.monospacedDigit())
-      .fixedSize(horizontal: false, vertical: true)
-      .padding(.vertical, cellPadding)
-      .padding(.leading, column == 0 ? edgePadding : cellPadding)
-      .padding(.trailing, column == header.count - 1 ? edgePadding : cellPadding)
-  }
-
-  private var narrowestWidth: CGFloat {
-    let columns = CGFloat(header.count)
-    return columns * minimumColumnWidth + (columns + 1) * 2 * cellPadding
   }
 }
 

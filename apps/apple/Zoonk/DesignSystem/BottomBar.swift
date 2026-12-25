@@ -220,8 +220,8 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
       .bottomSafeAreaBar {
         Group(subviews: actions) { buttons in
-          // A bar whose buttons all hide takes no room unless it has a note.
-          if !buttons.isEmpty || note != nil {
+          // A bar whose buttons all hide takes no room unless it has something to say.
+          if !buttons.isEmpty || note != nil || band != nil {
             VStack(spacing: 0) {
               if noteIsInBar, let note {
                 note.barNoteLines(isWide: isWide)

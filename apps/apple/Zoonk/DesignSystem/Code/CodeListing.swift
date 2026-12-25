@@ -304,9 +304,25 @@ extension CodeLineText {
         text += AttributedString(String(CodeBreaks.mark))
       }
 
-      text += CodeHighlight.styled(
+      var run = CodeHighlight.styled(
         breaks && token.kind == .plain ? CodeBreaks.inserted(into: token.text) : token.text,
         token.kind)
+      if let gap = token.gap {
+        if gap == .open {
+          // Blanks at a line's end draw no line under them, so an open gap is letters in the box's
+          // own color.
+          run = AttributedString(String(repeating: "x", count: token.text.count))
+          run.swiftUI.foregroundColor = .boxBackground
+        }
+        run.swiftUI.underlineStyle = Text.LineStyle(
+          pattern: .solid, color: gap == .wrong ? .destructive : .vizAccent)
+        switch gap {
+        case .filled: run.swiftUI.backgroundColor = .vizAccentSoft
+        case .wrong: run.swiftUI.backgroundColor = Color.destructive.opacity(0.12)
+        case .open: break
+        }
+      }
+      text += run
       previous = token.text.last
     }
 

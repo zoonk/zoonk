@@ -6,7 +6,7 @@ private typealias Drawing = Components.Schemas.SceneDrawing
 private typealias Outcome = Components.Schemas.SceneOutcome
 
 extension ActivityRenderer {
-  static let scene = ActivityRenderer(template: "scene") {
+  static let scene = ActivityRenderer(template: "scene", panel: false) {
     (context: ActivityCanvasContext, fields: Fields) in
     SceneActivity(context: context, fields: fields)
   }
@@ -54,14 +54,15 @@ private struct SceneActivity: View {
       ForEach(fields.rounds.indices, id: \.self) { index in
         SceneRound(
           fields: fields, frame: answers[index], index: index,
-          outcome: results.indices.contains(index) ? results[index] : nil
+          outcome: results.indices.contains(index) ? results[index] : nil,
+          asks: context.use == .whole
         ) { value in
           var next = answers
           next[index] = value
           context.setAnswer(try? ActivityAnswer(encoding: Submission(frames: next)))
         }
       }
-    }.disabled(context.preview || context.result != nil)
+    }.disabled(context.result != nil)
   }
 }
 
@@ -70,6 +71,8 @@ private struct SceneRound: View {
   let frame: Frame
   let index: Int
   let outcome: Outcome?
+  /// A practice's turn asks what lights up itself, so its things only carry their names.
+  let asks: Bool
   let submit: (Frame) -> Void
   private var views: [Components.Schemas.SceneView] { fields.rounds[index].views ?? [] }
   private var positions: [Int] { frame.positions.compactMap(\.wholeNumberValue) }
@@ -114,13 +117,18 @@ private struct SceneRound: View {
       selected ? .isSelected : []
     ).accessibilityValue(mark.verdict ?? Text(verbatim: ""))
   }
-  private func target(_ i: Int) -> some View {
-    let active = frame.marked.contains(i)
-    let correct = outcome?.correct.contains(i) ?? false
-    return pick(
-      fields.things[i].name, active,
-      outcome?.fair == true && active ? correct : nil
-    ) { choose(i, true) }
+  @ViewBuilder private func target(_ i: Int) -> some View {
+    if asks {
+      let active = frame.marked.contains(i)
+      let correct = outcome?.correct.contains(i) ?? false
+      pick(
+        fields.things[i].name, active,
+        outcome?.fair == true && active ? correct : nil
+      ) { choose(i, true) }
+    } else {
+      Text(verbatim: fields.things[i].name).typeStyle(.body).foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+    }
   }
   var body: some View {
     if let view = views.first(where: { $0.positions == frame.positions }),
@@ -134,7 +142,9 @@ private struct SceneRound: View {
               .frame(maxWidth: 200).frame(maxWidth: .infinity)
             Text(verbatim: fields.things[i].name).typeStyle(.body.weight(.medium))
               .multilineTextAlignment(.center).frame(maxWidth: .infinity).accessibilityHidden(true)
-            if positions[i] == 0 {
+            if !asks {
+              EmptyView()
+            } else if positions[i] == 0 {
               pick(fields.switches[i].options[1], false) { move(i, 1) }
             } else {
               HStack {
@@ -178,14 +188,16 @@ private struct SceneRound: View {
             }.clipShape(RoundedRectangle(cornerRadius: 12))
             HStack { ForEach(fields.things.indices, id: \.self) { i in target(i) } }
           }
-          pick(
-            labels[0], frame.none,
-            frame.none && outcome?.fair == true ? outcome?.correct.isEmpty : nil
-          ) {
-            var next = frame
-            next.none.toggle()
-            next.marked = []
-            submit(next)
+          if asks {
+            pick(
+              labels[0], frame.none,
+              frame.none && outcome?.fair == true ? outcome?.correct.isEmpty : nil
+            ) {
+              var next = frame
+              next.none.toggle()
+              next.marked = []
+              submit(next)
+            }
           }
           if fields.timing == .observe {
             ForEach(fields.switches.indices, id: \.self) { i in

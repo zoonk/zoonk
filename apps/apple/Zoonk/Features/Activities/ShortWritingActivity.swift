@@ -41,12 +41,10 @@ private struct ShortWritingCanvas: View {
         Text(verbatim: fields.situation)
         VStack(alignment: .leading, spacing: 16) {
           ForEach(fields.parts) { part in
-            if !context.preview || part.original != nil {
-              VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: part.label).typeStyle(.note).foregroundStyle(.mutedForeground)
-                if let original = part.original { Text(verbatim: original) }
-                if !context.preview { editor(part) }
-              }
+            VStack(alignment: .leading, spacing: 8) {
+              Text(verbatim: part.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+              if let original = part.original { Text(verbatim: original) }
+              editor(part)
             }
           }
         }

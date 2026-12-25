@@ -6,10 +6,12 @@ struct RegionPractice: View {
   let target: RegionFields.Target
   @Environment(BaseMapStore.self) private var maps: BaseMapStore?
   @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.colorScheme) private var scheme
   @Environment(\.locale) private var locale
+  /// Land against the page, clear enough in dark to tell one region from the next.
+  private var land: Color { Color(.foreground).opacity(scheme == .dark ? 0.25 : 0.15) }
   private var picked: [String] { context.answer?.ids ?? [] }
   private var checked: Bool { if case .checked = context.phase { true } else { false } }
-  private var editable: Bool { !context.preview && !checked }
 
   var body: some View {
     let labels = regionLabels(baseMapId, locale: locale)
@@ -31,14 +33,18 @@ struct RegionPractice: View {
                 if target.ids.contains(region.id) { return .success.opacity(0.4) }
                 if picked.contains(region.id) { return .destructive.opacity(0.2) }
               }
-              return picked.contains(region.id) ? .vizAccent : Color(.foreground).opacity(0.1)
+              if region.id == context.wrongPart { return .destructive.opacity(0.2) }
+              return picked.contains(region.id) ? .vizAccent : land
             }
             for region in geometry.regions {
-              let selected = picked.contains(region.id)
+              let wrong = region.id == context.wrongPart
+              let selected = picked.contains(region.id) || wrong
               let correct = target.ids.contains(region.id)
               if selected || (checked && correct) {
                 let color: Color =
-                  checked ? (correct ? .successText : .destructiveText) : .vizAccent
+                  checked
+                  ? (correct ? .successText : .destructiveText)
+                  : (wrong ? .destructiveText : .vizAccent)
                 graphics.stroke(
                   painter.path(region.path), with: .color(color),
                   style: StrokeStyle(lineWidth: 2, lineJoin: .round, dash: selected ? [] : [4, 2]))
@@ -52,15 +58,15 @@ struct RegionPractice: View {
             {
               change(target.tapping(id, picked: picked))
             }
-          }.allowsHitTesting(editable)
+          }.allowsHitTesting(!checked)
         }
         .aspectRatio(crop.width / crop.height, contentMode: .fit)
         .frame(
-          maxHeight: context.preview
+          maxHeight: context.use == .turn
             ? nil : (context.showsDebrief && target.legend != nil ? 224 : 288)
         )
         .frame(maxWidth: .infinity)
-        if !context.preview && !context.showsDebrief {
+        if context.use == .whole && !context.showsDebrief {
           pickers(labels).disabled(checked)
         }
       } else if let resource {

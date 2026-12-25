@@ -1,11 +1,23 @@
 import SwiftUI
 
+/// Who works a canvas.
+enum ActivityCanvasUse {
+  /// The screen is the activity: its canvas has every button of its own.
+  case whole
+  /// One turn of a practice draws it, and what's pressed is the turn's: it hides its own buttons.
+  case turn
+  /// A practice's last turn hands it over with nothing asked.
+  case free
+}
+
 /// The answer lives in the player's state, never in the canvas: the canvas shows `answer` and
 /// reports changes with `setAnswer`.
 struct ActivityCanvasContext {
   var optionPictures: [String: LessonStepImage] = [:]
   var imagePending = false
-  var preview = false
+  var use = ActivityCanvasUse.whole
+  /// The part the last press of a turn got wrong, by its id.
+  var wrongPart: String?
   var showsDebrief = false
   var result: LessonStepResult?
   var isPractice: Bool { payload["practice"] != nil }

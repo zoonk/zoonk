@@ -63,9 +63,11 @@ struct LineCrossingCanvas: View {
     let xChange = LineCrossingModel.change(before.x, after.x)
 
     ChartsCanvas {
-      LessonRichText(fields.change)
-        .typeStyle(.smallPassage)
-        .foregroundStyle(.mutedForeground)
+      if context.use != .turn {
+        LessonRichText(fields.change)
+          .typeStyle(.smallPassage)
+          .foregroundStyle(.mutedForeground)
+      }
 
       chart(after: after, changes: changeText(yChange: yChange, xChange: xChange))
 
@@ -197,7 +199,8 @@ struct LineCrossingCanvas: View {
           let positions = zip(fields.lines, slides).map { field, slide in
             point(slide.at(offsets[field.id] ?? 0))
           }
-          let handles = positions.map { center in
+          let isStill = context.use == .turn
+          let handles = (isStill ? [] : positions).map { center in
             let radius = LineCrossingHandle.radius + LineCrossingHandle.stroke / 2
             return CGRect(
               x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
@@ -216,11 +219,13 @@ struct LineCrossingCanvas: View {
             ],
             obstacles: handles + dots
           )
-          ForEach(Array(zip(fields.lines, slides).enumerated()), id: \.element.0.id) {
-            index, pair in
-            handle(
-              pair.0, slide: pair.1, index: index, at: positions[index], point: point,
-              changes: changes)
+          if !isStill {
+            ForEach(Array(zip(fields.lines, slides).enumerated()), id: \.element.0.id) {
+              index, pair in
+              handle(
+                pair.0, slide: pair.1, index: index, at: positions[index], point: point,
+                changes: changes)
+            }
           }
           if isMoved {
             LineCrossingDot(isBefore: true).position(point(before))

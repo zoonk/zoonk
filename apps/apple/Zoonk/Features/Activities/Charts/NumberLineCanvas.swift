@@ -45,13 +45,17 @@ struct NumberLineCanvas: View {
     return false
   }
 
+  /// Every jump is drawn once it's checked, and on a line that's only explored.
+  private var showsMoves: Bool { isChecked || context.phase == .explore }
+
   private var position: Double {
+    if context.phase == .explore { return fields.landing }
     let value = context.answer?.number ?? explored ?? fields.start
     return ChartsMath.clamp(value, fields.min, fields.max)
   }
 
   private var jumps: [(from: Double, to: Double, label: String)] {
-    guard isChecked else {
+    guard showsMoves else {
       return position == fields.start
         ? []
         : [
@@ -134,7 +138,7 @@ struct NumberLineCanvas: View {
               SpatialTapGesture(coordinateSpace: .named(ChartsPlot.space)).onEnded { tap in
                 place(proxy.value(atX: tap.location.x - plot.minX))
               },
-              isEnabled: !isChecked
+              isEnabled: !showsMoves
             )
             .simultaneousGesture(
               DragGesture(coordinateSpace: .named(ChartsPlot.space))
@@ -142,14 +146,14 @@ struct NumberLineCanvas: View {
                   guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
                   place(proxy.value(atX: drag.location.x - plot.minX))
                 },
-              isEnabled: !isChecked
+              isEnabled: !showsMoves
             )
             .accessibilityHidden(true)
 
           ForEach(Array(jumps.enumerated()), id: \.offset) { index, jump in
             NumberLineJump(
               from: x(jump.from), to: x(jump.to), baseline: baseline - 6, label: jump.label,
-              color: !isChecked || index % 2 == 1 ? .vizHighlight : .vizSecondary)
+              color: !showsMoves || index % 2 == 1 ? .vizHighlight : .vizSecondary)
           }
 
           Circle()
@@ -164,7 +168,7 @@ struct NumberLineCanvas: View {
               label: Text(
                 "Your answer on the number line", tableName: "ActivitiesCharts"),
               value: ActivityNumberFormat.format(position, unit: fields.unit),
-              isEnabled: !isChecked, drag: { place(proxy.value(atX: $0.x - plot.minX)) }
+              isEnabled: !showsMoves, drag: { place(proxy.value(atX: $0.x - plot.minX)) }
             ) { steps in
               place(position + Double(steps) * fields.step)
             }
@@ -205,7 +209,7 @@ struct NumberLineCanvas: View {
 
   private var equation: String {
     let values =
-      isChecked
+      showsMoves
       ? fields.moves.map(\.by) : (position == fields.start ? [] : [position - fields.start])
 
     guard !values.isEmpty else {
@@ -227,7 +231,7 @@ struct NumberLineCanvas: View {
         "A number line for \(fields.label) from \(ActivityNumberFormat.format(fields.min)) to \(ActivityNumberFormat.format(fields.max)). It starts at \(ActivityNumberFormat.format(fields.start, unit: fields.unit)), and your dot is at \(ActivityNumberFormat.format(position, unit: fields.unit)).",
       table: "ActivitiesCharts")
 
-    guard isChecked else {
+    guard showsMoves else {
       return line
     }
 

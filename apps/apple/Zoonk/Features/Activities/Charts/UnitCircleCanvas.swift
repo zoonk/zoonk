@@ -79,6 +79,7 @@ struct UnitCircleCanvas: View {
   let fields: UnitCircleFields
 
   @ActivityState private var degrees: Double
+  @ScaledMetric(relativeTo: .caption) private var waveHeight = 112
 
   init(context: ActivityCanvasContext, fields: UnitCircleFields) {
     self.context = context
@@ -228,7 +229,8 @@ struct UnitCircleCanvas: View {
     }
     .chartsPlotText()
     .aspectRatio(1, contentMode: .fit)
-    .frame(maxWidth: 360)
+    // The circle and its waves are read together, so both fit over a phone's bar.
+    .frame(maxWidth: 264)
     .frame(maxWidth: .infinity)
   }
 
@@ -335,17 +337,27 @@ struct UnitCircleCanvas: View {
     }
   }
 
+  private func wave(_ trig: UnitCircleFields.Trig, _ name: String, through end: Double)
+    -> some ChartContent
+  {
+    ForEach(Array(stride(from: 0.0, to: end, by: 5)) + [end], id: \.self) { x in
+      LineMark(
+        x: .value(verbatim: "angle", x),
+        y: .value(verbatim: "value", fields.value(trig, degrees: x) ?? 0),
+        series: .value(verbatim: "wave", "\(trig.rawValue) \(name)"))
+    }
+  }
+
   private var waves: some View {
     Chart {
       ForEach(fields.show.filter { $0 != .tan }, id: \.self) { trig in
-        ForEach(Array(stride(from: 0.0, through: 360, by: 5)), id: \.self) { x in
-          LineMark(
-            x: .value(verbatim: "angle", x),
-            y: .value(verbatim: "value", fields.value(trig, degrees: x) ?? 0),
-            series: .value(verbatim: "wave", trig.rawValue)
-          )
+        // The whole wave faintly, and in full what the point has drawn so far.
+        wave(trig, "whole", through: 360)
+          .foregroundStyle(Self.color(trig).opacity(0.4))
+          .lineStyle(StrokeStyle(lineWidth: 2, dash: [2, 5]))
+        wave(trig, "drawn", through: degrees)
           .foregroundStyle(Self.color(trig))
-        }
+          .lineStyle(StrokeStyle(lineWidth: 2))
 
         PointMark(
           x: .value(verbatim: "angle", degrees),
@@ -355,9 +367,6 @@ struct UnitCircleCanvas: View {
         .symbolSize(60)
       }
 
-      RuleMark(x: .value(verbatim: "angle", degrees))
-        .foregroundStyle(.mutedForeground.opacity(0.5))
-        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [2, 4]))
     }
     .chartXScale(domain: 0...360)
     .chartYScale(domain: -1...1)
@@ -379,7 +388,7 @@ struct UnitCircleCanvas: View {
         }
       }
     }
-    .frame(minHeight: 140)
+    .frame(height: waveHeight)
     .chartsMarksHidden()
     .chartsPlotText()
   }
