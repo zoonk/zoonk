@@ -2,9 +2,10 @@ import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
-import { OWN_CAPABILITIES, TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
+import { OWN_CAPABILITIES, TEAMS_CAPABILITIES, innerOwn } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { OWN_CASES } from "../_test-utils/own-cases";
+import { type Secret, hideSecrets } from "../_test-utils/secrets";
 import { signedInAs } from "../_test-utils/sign-in";
 import {
   PERSONAS,
@@ -19,6 +20,37 @@ import { type Outcome } from "./teams-answer";
 /** A refusal is an answer too: only somebody who got in hears it. */
 const GOT_IN = new Set<Outcome["status"]>(["ready", "refused"]);
 
+const secrets: Secret[] = [];
+
+/** What an answer says of somebody else that nobody promised to tell this person. */
+function listLeaks(persona: Persona, answer: Outcome): string[] {
+  const said = JSON.stringify(answer);
+
+  return secrets
+    .filter(
+      ({ hears, of, text }) => of !== persona && !hears.includes(persona) && said.includes(text),
+    )
+    .map(({ what }) => `${persona} hears ${what}`);
+}
+
+async function listHeard(
+  world: TeamsWorld,
+  { name, persona }: { name: string; persona: Persona },
+): Promise<string[]> {
+  const company = world.address;
+  const sent = { ...TEAMS_CASES, ...OWN_CASES }[name]?.input(world, persona);
+  const capability = TEAMS_CAPABILITIES.find((one) => one.name === name);
+
+  const answer = await world.as(persona, () =>
+    capability
+      ? runTeamsCapability({ capability, company, sent })
+      : runOwnCapability({ capability: innerOwn(name), company, sent }),
+  );
+
+  const said = JSON.stringify(answer);
+  return secrets.filter(({ text }) => said.includes(text)).map(({ what }) => what);
+}
+
 async function whoGetsIn(ask: (persona: Persona) => Promise<Outcome>): Promise<Persona[]> {
   const answers = await PERSONAS.reduce<Promise<[Persona, Outcome][]>>(
     async (earlier, persona) => [...(await earlier), [persona, await ask(persona)]],
@@ -26,6 +58,7 @@ async function whoGetsIn(ask: (persona: Persona) => Promise<Outcome>): Promise<P
   );
 
   expect(answers.filter(([, { status }]) => status === "invalid")).toStrictEqual([]);
+  expect(answers.flatMap(([persona, answer]) => listLeaks(persona, answer))).toStrictEqual([]);
 
   return answers.filter(([, { status }]) => GOT_IN.has(status)).map(([persona]) => persona);
 }
@@ -37,12 +70,22 @@ describe("who can do what at a company", () => {
   let world: TeamsWorld;
   let stranger: TeamsWorld;
 
+  const tell = (persona: Persona, name: string) => listHeard(world, { name, persona });
+
   beforeAll(async () => {
     [world, stranger] = await Promise.all([
       makeTeamsWorld({ hasOwnThings: true }),
       makeTeamsWorld({ hasOwnThings: true }),
     ]);
-  });
+
+    const hidden = await Promise.all([
+      hideSecrets(world, { lead: "leo", of: "nina" }),
+      hideSecrets(world, { lead: "elena", of: "carla" }),
+      hideSecrets(stranger, { lead: null, of: "nina" }),
+    ]);
+
+    secrets.push(...hidden.flat());
+  }, 60_000);
 
   beforeEach(() => {
     signUploadPlaces();
@@ -65,6 +108,30 @@ describe("who can do what at a company", () => {
     });
 
     expect(forgotten.map(({ name }) => name)).toStrictEqual([]);
+  });
+
+  // Without it, a secret that's hidden where nothing reads would keep every test below green.
+  it("tells people what they were promised, and each of them their own", async () => {
+    await expect(tell("leo", "listEverythingGiven")).resolves.toStrictEqual([
+      "nina's number",
+      "nina's task",
+    ]);
+
+    await expect(tell("leo", "readRequired")).resolves.toStrictEqual(["nina's excuse"]);
+    await expect(tell("leo", "listShownToMe")).resolves.toStrictEqual(["nina's shown"]);
+
+    await expect(tell("elena", "seeQuestionsToMe")).resolves.toStrictEqual([
+      "nina's question",
+      "carla's question",
+    ]);
+
+    await expect(tell("writer", "listNotes")).resolves.toStrictEqual([
+      "nina's wrong",
+      "carla's wrong",
+    ]);
+
+    await expect(tell("nina", "seeLesson")).resolves.toContain("nina's hour");
+    await expect(tell("nina", "listMyPractices")).resolves.toStrictEqual(["nina's own practice"]);
   });
 
   describe.each(TEAMS_CAPABILITIES.map((capability) => ({ capability, name: capability.name })))(
@@ -116,9 +183,12 @@ describe("who can do what at a company", () => {
         const answer = await ask("leo", test.elsewhere?.(world));
         const said = JSON.stringify(answer);
 
-        expect(
-          ["Carla Mendes", "Elena Petrova"].filter((other) => said.includes(other)),
-        ).toStrictEqual([]);
+        expect([
+          ...["Carla Mendes", "Elena Petrova"].filter((other) => said.includes(other)),
+          ...listLeaks("leo", answer),
+        ]).toStrictEqual([]);
+
+        expect(capability.kind === "change" && answer.status === "ready").toBe(false);
       });
     },
   );
