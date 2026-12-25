@@ -121,8 +121,7 @@ struct FamilyUITests {
     var said = try #require(data["messages"] as? [[String: Any]])
     said[0]["isMine"] = true
     said[0]["answer"] = [
-      "choice": NSNull(), "hasFile": true, "hasVoice": false, "mayOpenFile": true,
-      "words": NSNull(),
+      "choice": NSNull(), "papers": ["paper-0.pdf"], "mayOpenPapers": true,
     ]
     data["messages"] = said
     data["other"] = ["initials": "MM", "name": "Maya Moss"]
@@ -142,7 +141,7 @@ struct FamilyUITests {
     try #require(text("signed trip paper").waitForExistence(timeout: 10))
     app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "signed trip paper")).firstMatch
       .tap()
-    let theirs = app.buttons["Their file"].firstMatch
+    let theirs = app.buttons["File 1"].firstMatch
     try #require(theirs.waitForExistence(timeout: 10))
     theirs.tap()
 
