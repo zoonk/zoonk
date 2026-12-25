@@ -7,6 +7,7 @@
       "body": {
         "data": {
           "accountId": "01a2a897-0a8c-77d1-9e24-956c8f8fed8e",
+          "email": "grace.lin@example.com",
           "buddy": null,
           "kind": "adult",
           "name": "Grace Lin",

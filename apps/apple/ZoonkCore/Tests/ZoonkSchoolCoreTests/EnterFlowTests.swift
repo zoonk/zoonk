@@ -187,6 +187,7 @@ private final class FakePeople: SchoolSessionAPI {
     }
   }
 
+  func leaveEverywhere(_ session: AuthenticatedSession) async throws {}
   func leave(_ session: AuthenticatedSession) async throws { left.insert(session.bearerToken) }
 }
 

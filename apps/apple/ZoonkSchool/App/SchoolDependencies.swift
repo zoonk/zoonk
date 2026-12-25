@@ -15,7 +15,6 @@ final class SchoolDependencies {
   let sessions: SchoolSessions
   let cache: SchoolCache
   let client: SchoolsClient
-  let secondStep: SecondStep
   /// What this device holds for a room with no signal.
   let kept: KeptThings
   let waiting: WaitingChanges
@@ -38,7 +37,6 @@ final class SchoolDependencies {
     let sessions = SchoolSessions(api: LiveSchoolSessionAPI(client: client), store: people)
     self.client = client
     self.sessions = sessions
-    secondStep = client.secondStep
     cache = SchoolCache(session: sessions)
     kept = KeptThings(files: files)
     // Each part of the app adds its kind of change here.
@@ -58,8 +56,6 @@ final class SchoolDependencies {
     let maps = BaseMapStore(client: client, cache: cache)
     baseMaps = maps
     client.baseMaps.connect { await maps.load($0) }
-    // Whoever left can't prove anything anymore, and what waited for it is theirs.
-    sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
     sessions.whenLeft { _ in
       student.forget()
       schoolFiles.forgetAll()
@@ -68,10 +64,8 @@ final class SchoolDependencies {
   }
 
   static func live() -> SchoolDependencies {
-    let secondStep = SecondStep()
     let dependencies = SchoolDependencies(
-      client: .live(baseURL: apiBaseURL, secondStep: secondStep), people: KeychainPeople(),
-      files: SealedFolder.live)
+      client: .live(baseURL: apiBaseURL), people: KeychainPeople(), files: SealedFolder.live)
     let wake = SignalWake(asking: apiBaseURL)
     dependencies.waiting.whenWaiting = wake.follow
     return dependencies
