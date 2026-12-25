@@ -1016,7 +1016,7 @@
   /// The buddy's composer under an empty conversation, as the buddy's page draws it.
   private struct DebugComposer: View {
     @State private var conversation = TutorConversation(
-      scope: .plan(goalId: "debug", conversationId: "debug"), api: DebugTutorAPI(),
+      scope: .plan(goalId: "debug", conversationId: "debug"), api: UITestTutorAPI(),
       cache: AppCache(
         session: .preview(
           account: CurrentAccount(
@@ -1043,45 +1043,6 @@
       .task { await conversation.thread.load() }
       .navigationTitle(Text(verbatim: "Composer"))
       .navigationBarTitleDisplayMode(.inline)
-    }
-  }
-
-  private struct DebugTutorAPI: TutorAPIClient {
-    func thread(_ scope: TutorScope, cursor: String?, token: String) async throws
-      -> TutorThreadPage
-    {
-      TutorThreadPage(turns: [], hasMore: false, nextCursor: nil)
-    }
-
-    func ask(
-      _ scope: TutorScope, question: String, suggestion: String?, requestId: String, token: String
-    ) async throws -> TutorAskedQuestion {
-      throw TutorFailure.failed
-    }
-
-    func answer(questionId: String, token: String) -> AsyncThrowingStream<TutorAnswerEvent, Error> {
-      AsyncThrowingStream { $0.finish(throwing: TutorFailure.failed) }
-    }
-
-    func question(id: String, token: String) async throws -> TutorTurn {
-      throw APIError.notFound
-    }
-
-    func decideTeachingChange(id: String, status: TeachingDecision, token: String) async throws
-      -> Components.Schemas.TeachingChangeDecision
-    {
-      throw APIError.unavailable
-    }
-
-    func decidePlanChange(
-      goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
-      token: String
-    ) async throws -> Components.Schemas.PathPlanChange {
-      throw APIError.unavailable
-    }
-
-    func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool {
-      throw APIError.unavailable
     }
   }
 

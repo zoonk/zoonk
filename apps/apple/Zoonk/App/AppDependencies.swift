@@ -60,7 +60,6 @@ struct AppDependencies {
     imageLoader: ImageLoader,
     subscriptionStore: AppStoreSubscriptionStore,
     buddyAPI: (any BuddyAPIClient)? = nil,
-    certificatesAPI: (any CertificatesAPIClient)? = nil,
     learnerSummaryAPI: (any LearnerSummaryAPIClient)? = nil,
     progressAPI: (any ProgressAPIClient)? = nil,
     tutorAPI: (any TutorAPIClient)? = nil
@@ -77,8 +76,7 @@ struct AppDependencies {
     brandsStore = BrandsStore(
       api: BrandsAPI(clients: clients), language: currentCourseCatalogLanguage(), cache: cache)
     buddyStore = BuddyStore(api: buddyAPI ?? BuddyAPI(clients: clients), cache: cache)
-    certificatesStore = CertificatesStore(
-      api: certificatesAPI ?? CertificatesAPI(clients: clients), cache: cache)
+    certificatesStore = CertificatesStore(api: CertificatesAPI(clients: clients), cache: cache)
     codeRuns = .live(api: CodeRunAPI(clients: clients), cache: cache)
     let completedLessonsStore = CompletedLessonsStore(
       api: CompletedLessonsAPI(clients: clients), cache: cache)
