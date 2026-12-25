@@ -1,7 +1,7 @@
 "use client";
 
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
-import { type Dispatch, type RefObject, useCallback } from "react";
+import { type Dispatch, type RefObject } from "react";
 import { fromLocalGrade } from "./_utils/lesson-results";
 import {
   type UnsentAnswer,
@@ -145,140 +145,119 @@ export function useHeldAnswers({
 }) {
   const lessonId = lesson.id;
 
-  const keepInRun = useCallback(
-    async (check: HeldCheck): Promise<StartedRun | null> => {
-      const run = await ensureRun().catch(() => null);
+  const keepInRun = async (check: HeldCheck): Promise<StartedRun | null> => {
+    const run = await ensureRun().catch(() => null);
 
-      if (run && heldRef.current.has(check.attemptId)) {
-        heldRef.current.set(check.attemptId, { check, fromDevice: false, run });
-        const answer = { ...check, runId: run.runId };
-        keepUnsentAnswer({ answer, learnerId: run.learnerId, lessonId });
-      }
+    if (run && heldRef.current.has(check.attemptId)) {
+      heldRef.current.set(check.attemptId, { check, fromDevice: false, run });
+      const answer = { ...check, runId: run.runId };
+      keepUnsentAnswer({ answer, learnerId: run.learnerId, lessonId });
+    }
 
-      return run;
-    },
-    [ensureRun, heldRef, lessonId],
-  );
+    return run;
+  };
 
-  const send = useCallback(
-    async (held: HeldAnswer): Promise<boolean> => {
-      const { answer, attemptId, durationMs, stepId, usedHelp } = held.check;
-      const run = held.run ?? (await keepInRun(held.check));
+  const send = async (held: HeldAnswer): Promise<boolean> => {
+    const { answer, attemptId, durationMs, stepId, usedHelp } = held.check;
+    const run = held.run ?? (await keepInRun(held.check));
 
-      const outcome =
-        run &&
-        (await adapters
-          .checkStep({ answer, attemptId, durationMs, runId: run.runId, stepId, usedHelp })
-          .catch(() => null));
+    const outcome =
+      run &&
+      (await adapters
+        .checkStep({ answer, attemptId, durationMs, runId: run.runId, stepId, usedHelp })
+        .catch(() => null));
 
-      if (outcome?.status === "checked" || outcome?.status === "refused") {
-        const savedMistake = outcome.status === "checked" && outcome.result.savedMistake;
+    if (outcome?.status === "checked" || outcome?.status === "refused") {
+      const savedMistake = outcome.status === "checked" && outcome.result.savedMistake;
 
-        dispatch({
-          attemptId,
-          refused: outcome.status === "refused",
-          savedMistake,
-          stepId,
-          type: "checkConfirmed",
-        });
-      }
-
-      if (!run || (outcome?.status !== "checked" && outcome?.status !== "refused")) {
-        dispatch({ type: "saveFailed" });
-        return false;
-      }
-
-      heldRef.current.delete(attemptId);
-      dropUnsentAnswer({ attemptId, learnerId: run.learnerId, lessonId });
-
-      if (heldRef.current.size === 0) {
-        dispatch({ type: "allSaved" });
-      }
-
-      return true;
-    },
-    [adapters, dispatch, heldRef, keepInRun, lessonId],
-  );
-
-  const resendScreen = useCallback(
-    (stepId: string, restoredOnly: boolean): Promise<boolean> => {
-      const queue = getQueue(stepId);
-
-      // Stops at the first answer that doesn't get through, so a miss never lands after its retry.
-      const sendInOrder = async (): Promise<boolean> => {
-        const first = findNext(heldRef.current, stepId);
-        const next = restoredOnly && !first?.fromDevice ? undefined : first;
-        const saved = next ? await send(next) : true;
-
-        if (next && saved) {
-          return sendInOrder();
-        }
-
-        // In the same step as the last look at what's held, so an answer held later starts a new send.
-        queue.sending = null;
-        return saved;
-      };
-
-      if (!queue.sending) {
-        queue.sending = keepPending(queue.last.then(sendInOrder));
-        queue.last = queue.sending;
-      }
-
-      return queue.sending;
-    },
-    [getQueue, heldRef, keepPending, send],
-  );
-
-  const resendUnsaved = useCallback(
-    async (restoredOnly = false): Promise<boolean> => {
-      resendClock();
-      const stepIds = new Set([...heldRef.current.values()].map((held) => held.check.stepId));
-
-      const sent = await Promise.all(
-        [...stepIds].map((stepId) => resendScreen(stepId, restoredOnly)),
-      );
-
-      return sent.every(Boolean);
-    },
-    [heldRef, resendClock, resendScreen],
-  );
-
-  const hold = useCallback(
-    (check: HeldCheck) => {
-      heldRef.current.set(check.attemptId, { check, fromDevice: false, run: null });
-      void keepInRun(check);
-
-      void resendScreen(check.stepId, false).then((saved) => {
-        if (saved) {
-          void resendUnsaved();
-        }
+      dispatch({
+        attemptId,
+        refused: outcome.status === "refused",
+        savedMistake,
+        stepId,
+        type: "checkConfirmed",
       });
-    },
-    [heldRef, keepInRun, resendScreen, resendUnsaved],
-  );
+    }
 
-  const holdKept = useCallback(
-    (learnerId: string, guestRuns: GuestRun[] = []) =>
-      holdDeviceAnswers({ guestRuns, held: heldRef.current, learnerId, lessonId }),
-    [heldRef, lessonId],
-  );
+    if (!run || (outcome?.status !== "checked" && outcome?.status !== "refused")) {
+      dispatch({ type: "saveFailed" });
+      return false;
+    }
+
+    heldRef.current.delete(attemptId);
+    dropUnsentAnswer({ attemptId, learnerId: run.learnerId, lessonId });
+
+    if (heldRef.current.size === 0) {
+      dispatch({ type: "allSaved" });
+    }
+
+    return true;
+  };
+
+  const resendScreen = (stepId: string, restoredOnly: boolean): Promise<boolean> => {
+    const queue = getQueue(stepId);
+
+    // Stops at the first answer that doesn't get through, so a miss never lands after its retry.
+    const sendInOrder = async (): Promise<boolean> => {
+      const first = findNext(heldRef.current, stepId);
+      const next = restoredOnly && !first?.fromDevice ? undefined : first;
+      const saved = next ? await send(next) : true;
+
+      if (next && saved) {
+        return sendInOrder();
+      }
+
+      // In the same step as the last look at what's held, so an answer held later starts a new send.
+      queue.sending = null;
+      return saved;
+    };
+
+    if (!queue.sending) {
+      queue.sending = keepPending(queue.last.then(sendInOrder));
+      queue.last = queue.sending;
+    }
+
+    return queue.sending;
+  };
+
+  const resendUnsaved = async (restoredOnly = false): Promise<boolean> => {
+    resendClock();
+    const stepIds = new Set([...heldRef.current.values()].map((held) => held.check.stepId));
+
+    const sent = await Promise.all(
+      [...stepIds].map((stepId) => resendScreen(stepId, restoredOnly)),
+    );
+
+    return sent.every(Boolean);
+  };
+
+  const hold = (check: HeldCheck) => {
+    heldRef.current.set(check.attemptId, { check, fromDevice: false, run: null });
+    void keepInRun(check);
+
+    void resendScreen(check.stepId, false).then((saved) => {
+      if (saved) {
+        void resendUnsaved();
+      }
+    });
+  };
+
+  const holdKept = (learnerId: string, guestRuns: GuestRun[] = []) =>
+    holdDeviceAnswers({ guestRuns, held: heldRef.current, learnerId, lessonId });
 
   /** Holds the answers the device kept for this learner and sends them before the run starts. */
-  const reopen = useCallback(
-    (learnerId: string, guestRuns: GuestRun[] = []): LessonRunAnswers => {
-      const kept = holdKept(learnerId, guestRuns);
+  const reopen = (learnerId: string, guestRuns: GuestRun[] = []): LessonRunAnswers => {
+    const kept = holdKept(learnerId, guestRuns);
 
-      if (kept.length > 0) {
-        beforeStartRef.current = () => resendUnsaved(true);
-      }
+    if (kept.length > 0) {
+      beforeStartRef.current = () => resendUnsaved(true);
+    }
 
-      return kept.flatMap((check) => toRunAnswers({ check, lesson }));
-    },
-    [beforeStartRef, holdKept, lesson, resendUnsaved],
-  );
+    return kept.flatMap((check) => toRunAnswers({ check, lesson }));
+  };
 
   /** Before the run ends, so the server never turns away an answer another tab still holds. */
-  const resendKept = useCallback(async (): Promise<boolean> => {
+  const resendKept = async (): Promise<boolean> => {
     const run = await ensureRun().catch(() => null);
 
     if (run) {
@@ -286,7 +265,7 @@ export function useHeldAnswers({
     }
 
     return resendUnsaved();
-  }, [ensureRun, holdKept, resendUnsaved]);
+  };
 
   usePageLifecycle({
     onBack: () => {

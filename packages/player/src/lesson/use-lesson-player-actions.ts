@@ -2,7 +2,7 @@
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer, needsPrivateCheck } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
-import { type Dispatch, use, useCallback, useEffect, useEffectEvent, useMemo } from "react";
+import { type Dispatch, use, useEffect, useEffectEvent } from "react";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";
 import { type LessonPlayerActions } from "./lesson-player-context";
@@ -153,7 +153,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
 
   useCompletionSave({ ...lessonRun, adapters, dispatch, state });
 
-  const check = useCallback(() => {
+  const check = () => {
     const step = getCurrentStep(state);
     const answer = step ? state.answers[step.id] : undefined;
 
@@ -207,108 +207,85 @@ export function useLessonPlayerActions(options: ActionsInput) {
     });
 
     recordInBackground({ answer, attemptId, isCorrect: graded.isCorrect, step });
-  }, [
-    dispatch,
-    ensureRun,
-    gradeOnServer,
-    lesson.language,
-    recordInBackground,
-    state,
-    track,
-    writeExampleLines,
-  ]);
+  };
 
   const kept = use(KeptChoicesContext);
 
-  const actions = useMemo(
-    (): LessonPlayerActions => ({
-      acceptRecording: recordingHandler(state, dispatch),
-      check,
-      continue: () => {
+  const actions: LessonPlayerActions = {
+    acceptRecording: recordingHandler(state, dispatch),
+    check,
+    continue: () => {
+      void ensureRun();
+      void resendUnsaved();
+      writeExampleLines();
+      dispatch({ type: "continue" });
+    },
+    // Kept pending, so the lesson's end and the next answer reach the server after the dispute.
+    disputeSpokenAnswer: (stepId) => {
+      const dispute = state.results[stepId]?.dispute;
+      const request = adapters.spokenTakes?.dispute;
+
+      if (!dispute || !request) {
+        return;
+      }
+
+      void keepDispute(
+        disputeSpokenTake({
+          dispute,
+          request,
+          update: (next) =>
+            dispatch({ dispute: next, stepId, takeId: dispute.takeId, type: "disputeChanged" }),
+        }),
+      );
+    },
+    dontKnow: (stepId) => {
+      writeExampleLines();
+
+      void ensureRun();
+
+      if (!revealWithoutGuess({ dispatch, step: state.steps[stepId] })) {
+        dispatch({ stepId, type: "skipWriting" });
+      }
+    },
+    ...practiceActions(adapters, dispatch, ensureRun),
+    engage: () => {
+      dispatch({ type: "engaged" });
+
+      if (state.run.status === "idle") {
         void ensureRun();
-        void resendUnsaved();
-        writeExampleLines();
-        dispatch({ type: "continue" });
-      },
-      // Kept pending, so the lesson's end and the next answer reach the server after the dispute.
-      disputeSpokenAnswer: (stepId) => {
-        const dispute = state.results[stepId]?.dispute;
-        const request = adapters.spokenTakes?.dispute;
-
-        if (!dispute || !request) {
-          return;
-        }
-
-        void keepDispute(
-          disputeSpokenTake({
-            dispute,
-            request,
-            update: (next) =>
-              dispatch({ dispute: next, stepId, takeId: dispute.takeId, type: "disputeChanged" }),
-          }),
-        );
-      },
-      dontKnow: (stepId) => {
-        writeExampleLines();
-
-        void ensureRun();
-
-        if (!revealWithoutGuess({ dispatch, step: state.steps[stepId] })) {
-          dispatch({ stepId, type: "skipWriting" });
-        }
-      },
-      ...practiceActions(adapters, dispatch, ensureRun),
-      engage: () => {
-        dispatch({ type: "engaged" });
-
-        if (state.run.status === "idle") {
-          void ensureRun();
-        }
-      },
-      explainFirst: () => dispatch({ type: "explainFirst" }),
-      goBack: () => {
-        writeExampleLines();
-        dispatch({ direction: "prev", type: "navigate" });
-      },
-      knowThis: () => dispatch({ type: "knowThis" }),
-      restoreSkipped: () => {
-        const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
-        setChosenToday(choice, false, kept);
-        dispatch({ type: "skipRestored" });
-      },
-      retryCompletion: () => dispatch({ type: "completionRetried" }),
-      retryStart: () => void ensureRun(),
-      selectAnswer: (stepId, answer) => {
-        void ensureRun();
-        dispatch({ answer, stepId, type: "selectAnswer" });
-      },
-      skipSpeaking: (stepIds, { opening }) => dispatch({ opening, stepIds, type: "skipSpeaking" }),
-      skipSteps: (stepIds) => dispatch({ stepIds, type: "skipSteps" }),
-      skipWriting: () => {
-        setChosenToday(CANT_WRITE_TODAY, true, kept);
-        dispatch({ type: "skipWriting" });
-      },
-      startPractice: () => {
-        void ensureRun();
-        dispatch({ type: "practiceStarted" });
-      },
-      startRecording: () => dispatch({ type: "recordingStarted" }),
-      submitSpokenAnswer: (input) => void submitSpokenAnswer(input),
-      tryAgain: () => dispatch({ type: "tryAgain" }),
-    }),
-    [
-      adapters,
-      check,
-      dispatch,
-      ensureRun,
-      keepDispute,
-      kept,
-      resendUnsaved,
-      state,
-      submitSpokenAnswer,
-      writeExampleLines,
-    ],
-  );
+      }
+    },
+    explainFirst: () => dispatch({ type: "explainFirst" }),
+    goBack: () => {
+      writeExampleLines();
+      dispatch({ direction: "prev", type: "navigate" });
+    },
+    knowThis: () => dispatch({ type: "knowThis" }),
+    restoreSkipped: () => {
+      const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
+      setChosenToday(choice, false, kept);
+      dispatch({ type: "skipRestored" });
+    },
+    retryCompletion: () => dispatch({ type: "completionRetried" }),
+    retryStart: () => void ensureRun(),
+    selectAnswer: (stepId, answer) => {
+      void ensureRun();
+      dispatch({ answer, stepId, type: "selectAnswer" });
+    },
+    skipSpeaking: (stepIds, { opening }) => dispatch({ opening, stepIds, type: "skipSpeaking" }),
+    skipSteps: (stepIds) => dispatch({ stepIds, type: "skipSteps" }),
+    skipWriting: () => {
+      setChosenToday(CANT_WRITE_TODAY, true, kept);
+      dispatch({ type: "skipWriting" });
+    },
+    startPractice: () => {
+      void ensureRun();
+      dispatch({ type: "practiceStarted" });
+    },
+    startRecording: () => dispatch({ type: "recordingStarted" }),
+    submitSpokenAnswer: (input) => void submitSpokenAnswer(input),
+    tryAgain: () => dispatch({ type: "tryAgain" }),
+  };
 
   return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces, submitRetry };
 }

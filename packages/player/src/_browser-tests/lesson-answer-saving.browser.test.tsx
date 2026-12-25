@@ -3,8 +3,9 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { type Mock, afterEach, assert, describe, expect, it, vi } from "vitest";
-import { type Locator, page } from "vitest/browser";
+import { page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";
+import { RIGHT_OPTION, WRONG_OPTION, answer } from "../_test-utils/check-answers";
 import { TestIntl } from "../_test-utils/render";
 import {
   LEARNER_ID,
@@ -26,18 +27,9 @@ import { getPreviewEntry } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, languageStep, teachingStep } from "../preview/preview-steps";
 
-const RIGHT_OPTION = "Where the electron is most likely to be found";
-const WRONG_OPTION = "The electron's exact path";
 const NOT_SAVED = "Not saved yet";
 const EXPLANATION = "A cloud, not a little ball";
 const QUESTION = 'What does the electron "cloud" show?';
-
-async function answer(option: string, expected: string, screen: Pick<Locator, "getByRole"> = page) {
-  await screen.getByRole("radio", { name: option }).click();
-  await screen.getByRole("button", { name: /^Check/u }).click();
-
-  await expect.element(screen.getByRole("status").filter({ hasText: expected })).toBeVisible();
-}
 
 function notSaved() {
   return page.getByRole("button", { name: NOT_SAVED });

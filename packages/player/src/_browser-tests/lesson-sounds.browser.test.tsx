@@ -4,9 +4,9 @@ import { Toaster } from "@zoonk/ui/components/toast";
 import { type SoundName, vibrationPattern } from "@zoonk/ui/lib/sounds";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { answerRightAndContinue } from "../_test-utils/check-answers";
 import { render } from "../_test-utils/render";
 import {
-  answerRightAndContinue,
   buildAdapters,
   completeWithMilestone,
   renderLessonPlayer,

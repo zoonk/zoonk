@@ -2,14 +2,10 @@ import { collectMathMarkup } from "@zoonk/learn/rich-text/math-markup";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
-import { answerRightAndContinue, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { answerRightAndContinue } from "../_test-utils/check-answers";
+import { check } from "../_test-utils/lesson-steps";
+import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { teachingStep } from "../preview/preview-steps";
-
-function check(question: string) {
-  const step = teachingStep("check");
-  return { ...step, content: { ...step.content, question } };
-}
 
 describe("Markdown question stems", () => {
   it("reads structured stems on a phone and answers them through lesson completion", async () => {

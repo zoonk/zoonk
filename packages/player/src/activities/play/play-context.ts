@@ -132,14 +132,12 @@ export function createPlayContext({
 
     setMarks,
 
-    /** Clears what the last phase showed or sounded. */
     settle() {
       sound.stop();
       hush();
       set({ hint: null, hummed: 0, timeline: null, tuning: null });
     },
 
-    /** Plays what the learner is asked for. */
     show(midis: readonly number[]) {
       sound.play([{ inMs: 0, lastsMs: TARGET_MS, midis }]);
       soundUntil(now() + TARGET_MS + RING_MS);

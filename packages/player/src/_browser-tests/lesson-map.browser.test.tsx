@@ -2,6 +2,7 @@ import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";
+import { RIGHT_OPTION, WRONG_OPTION, answer, next } from "../_test-utils/check-answers";
 import {
   buildAdapters,
   renderLessonPlayer,
@@ -11,9 +12,6 @@ import {
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
-
-const RIGHT_OPTION = "Where the electron is most likely to be found";
-const WRONG_OPTION = "The electron's exact path";
 
 const NESTED: LessonMap = {
   ideas: [
@@ -33,19 +31,8 @@ function segments(): string[] {
   );
 }
 
-async function answer(option: string, verdict: string) {
-  await page.getByRole("radio", { name: option }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-
-  await expect.element(page.getByRole("status").filter({ hasText: verdict })).toBeVisible();
-}
-
 function barButton(name: string) {
   return page.getByRole("button", { exact: true, name });
-}
-
-async function next(label = /^Continue/u) {
-  await page.getByRole("button", { name: label }).click();
 }
 
 describe("the lesson map", () => {

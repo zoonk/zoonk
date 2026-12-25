@@ -3,6 +3,7 @@ import { lessonStepCheckInputSchema } from "@zoonk/core/lesson-player/contract";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { RIGHT_OPTION, answer } from "../_test-utils/check-answers";
 import {
   buildAdapters,
   renderLessonPlayer,
@@ -16,7 +17,6 @@ import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, languageStep, teachingStep } from "../preview/preview-steps";
 
 const QUESTION = 'What does the electron "cloud" show?';
-const RIGHT_OPTION = "Where the electron is most likely to be found";
 const TEN_HOURS_MS = 36_000_000;
 
 function createLesson() {
@@ -33,13 +33,6 @@ function createLesson() {
 
 function checkIds(lesson: ReturnType<typeof createLesson>) {
   return lesson.steps.filter((step) => step.kind === "check").map((step) => step.id);
-}
-
-async function answerRight() {
-  await page.getByRole("radio", { name: RIGHT_OPTION }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-
-  await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 }
 
 async function reopenSql(query?: string) {
@@ -402,12 +395,12 @@ describe("coming back to a lesson", () => {
 
     renderLessonPlayer({ adapters, lesson, resume });
 
-    await answerRight();
+    await answer(RIGHT_OPTION, "Correct!");
 
     await expect.element(page.getByText(/right in a row/u)).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await answerRight();
+    await answer(RIGHT_OPTION, "Correct!");
 
     await expect.element(page.getByText(/right in a row/u)).not.toBeInTheDocument();
 
@@ -508,7 +501,7 @@ describe("coming back to a lesson", () => {
 
     renderLessonPlayer({ adapters, lesson });
 
-    await answerRight();
+    await answer(RIGHT_OPTION, "Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -535,7 +528,7 @@ describe("coming back to a lesson", () => {
       await expect.element(page.getByText(QUESTION)).toBeVisible();
 
       vi.setSystemTime(Date.now() + TEN_HOURS_MS);
-      await answerRight();
+      await answer(RIGHT_OPTION, "Correct!");
       await page.getByRole("button", { name: /^Continue/u }).click();
 
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();

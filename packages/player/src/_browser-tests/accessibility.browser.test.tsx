@@ -10,6 +10,7 @@ import { type Locator, page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { press } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { RIGHT_OPTION, verdictLine } from "../_test-utils/check-answers";
 import { tabTo } from "../_test-utils/keyboard";
 import { MODULE_LOAD_TIMEOUT_MS } from "../_test-utils/module-load";
 import {
@@ -69,7 +70,6 @@ const FEEDBACK_ADAPTERS: ContentFeedbackAdapters = {
 };
 
 const RIGHT_TYPED = "It shows where the electron is likely to be";
-const RIGHT_OPTION = "Where the electron is most likely to be found";
 
 const LESSON_MAP = {
   ideas: playableStepContent.summary.ideas.map((idea, index) => ({
@@ -78,10 +78,6 @@ const LESSON_MAP = {
   })),
   shape: "nested" as const,
 };
-
-function verdict(text: string) {
-  return page.getByRole("status").filter({ hasText: text });
-}
 
 async function pick(key: string, option: string) {
   await press(key);
@@ -159,7 +155,7 @@ describe("lesson player accessibility", () => {
       openHostedLesson();
 
       await pick("3", "No");
-      await enterTo(verdict("Good guess!"));
+      await enterTo(verdictLine("Good guess!"));
       await enterTo(page.getByText("A cloud, not a little ball"));
 
       await expectAccessibleLayer({
@@ -178,13 +174,13 @@ describe("lesson player accessibility", () => {
       await expect.element(page.getByText("Just a guess, it doesn’t count")).toBeVisible();
 
       await pick("3", "No");
-      await enterTo(verdict("Good guess!"));
+      await enterTo(verdictLine("Good guess!"));
       await expectAccessibleScreen("a guess's reveal");
       await enterTo(page.getByText("A cloud, not a little ball"));
 
       await enterTo(page.getByRole("heading", { name: 'What does the electron "cloud" show?' }));
       await pick("1", "The electron's exact path");
-      await enterTo(verdict("Not quite"));
+      await enterTo(verdictLine("Not quite"));
       await expectAccessibleScreen("a wrong answer's feedback");
 
       const typed = page.getByRole("textbox", {
@@ -197,13 +193,13 @@ describe("lesson player accessibility", () => {
       await tabTo(page.getByRole("button", { name: /^Check/u }));
       await press("Enter");
 
-      await expect.element(verdict("Correct!")).toBeVisible();
+      await expect.element(verdictLine("Correct!")).toBeVisible();
 
       await expectAccessibleScreen("a written answer's grade");
 
       await enterTo(page.getByRole("heading", { name: 'What does the electron "cloud" show?' }));
       await pick("2", RIGHT_OPTION);
-      await enterTo(verdict("Correct!"));
+      await enterTo(verdictLine("Correct!"));
     });
   });
 

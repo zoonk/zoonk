@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { answerRightAndContinue } from "../_test-utils/check-answers";
 import { buildAdapters, renderLessonPlayer, startedRun } from "../_test-utils/render-lesson-player";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
@@ -17,9 +18,7 @@ const ROUTES = {
 };
 
 async function finishLesson() {
-  await page.getByRole("radio", { name: "Where the electron is most likely to be found" }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-  await page.getByRole("button", { name: /^Continue/u }).click();
+  await answerRightAndContinue();
 
   await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 }

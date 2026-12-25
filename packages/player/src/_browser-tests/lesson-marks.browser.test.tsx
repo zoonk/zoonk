@@ -4,7 +4,8 @@ import { type StepMarks } from "@zoonk/core/library/marks/step-marks-contract";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { answerRightAndContinue, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { answerRightAndContinue, next } from "../_test-utils/check-answers";
+import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { contentStep, teachingStep } from "../preview/preview-steps";
 
@@ -74,10 +75,6 @@ function boxOf(text: string) {
 
 function underlined() {
   return [...document.querySelectorAll('[data-slot="underline"]')].map((mark) => mark.textContent);
-}
-
-async function next() {
-  await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
 describe("lesson marks", () => {

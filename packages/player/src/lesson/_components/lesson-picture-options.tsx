@@ -8,6 +8,7 @@ import {
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { useLayoutEffect, useRef, useState } from "react";
 import { widestWord } from "../../_utils/widest-word";
 import {
@@ -94,17 +95,8 @@ function usePictureColumns(names: readonly string[]) {
     }
 
     const measure = () => setColumns(fitsTwoColumns(group, key.split("\n")) ? 2 : 1);
-    measure();
-    void document.fonts.ready.then(measure);
 
-    const observer = new ResizeObserver(measure);
-    observer.observe(group);
-
-    for (const nameBox of group.querySelectorAll("[data-picture-name-room]")) {
-      observer.observe(nameBox);
-    }
-
-    return () => observer.disconnect();
+    return watchLayout(measure, [group, ...group.querySelectorAll("[data-picture-name-room]")]);
   }, [key]);
 
   return { columns, ref };

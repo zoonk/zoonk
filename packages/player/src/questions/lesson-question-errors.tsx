@@ -1,5 +1,6 @@
 "use client";
 
+import { toHelpLimit as toCapLimit } from "@zoonk/learn/_components/comes-back-words";
 import { useGateTitle } from "@zoonk/learn/_components/gate-title";
 import {
   type HelpLimit,
@@ -30,15 +31,7 @@ export function toHelpLimit(error: LessonQuestionApiError | null): HelpLimit | n
   }
 
   if (error?.kind === "usageLimit") {
-    return error.period === "rolling30Days"
-      ? {
-          availableAt: error.availableAt ?? null,
-          period: error.period,
-          receivedAt: error.receivedAt,
-          status: "limitReached",
-          tier: error.tier,
-        }
-      : { period: error.period, status: "limitReached", tier: error.tier };
+    return toCapLimit(error);
   }
 
   return null;

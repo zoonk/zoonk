@@ -4,7 +4,7 @@ import {
   type AppliedFigure,
   type TeachingChangeAnswerView,
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { type LessonPlayerAdapters } from "../lesson-player-types";
 import { AppliedFigures, UpdateFigure } from "./applied-figures-context";
 
@@ -72,43 +72,36 @@ export function AppliedFiguresProvider({
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Renew the polling window after a long pause on any screen.
   }, [pending, read, revision, stepId]);
 
-  const update = useCallback(
-    (idOfRequest: string, { change, figure }: TeachingChangeAnswerView) => {
-      const changeId = change.id;
-      setRevision((value) => value + 1);
+  const update = (idOfRequest: string, { change, figure }: TeachingChangeAnswerView) => {
+    const changeId = change.id;
+    setRevision((value) => value + 1);
 
-      if (change.status === "undone") {
-        setPending((id) => (id === changeId ? undefined : id));
-        setFigures((saved) => saved.filter((item) => item.changeId !== changeId));
-        return;
-      }
+    if (change.status === "undone") {
+      setPending((id) => (id === changeId ? undefined : id));
+      setFigures((saved) => saved.filter((item) => item.changeId !== changeId));
+      return;
+    }
 
-      if (change.status !== "applied") {
-        return;
-      }
+    if (change.status !== "applied") {
+      return;
+    }
 
-      setPending(changeId);
+    setPending(changeId);
 
-      if (!figure?.content) {
-        setFigures([]);
-        return;
-      }
+    if (!figure?.content) {
+      setFigures([]);
+      return;
+    }
 
-      const next = {
-        changeId,
-        content: figure.content,
-        stepId: idOfRequest,
-      } satisfies AppliedFigure;
+    const next = { changeId, content: figure.content, stepId: idOfRequest } satisfies AppliedFigure;
 
-      setFigures((saved) => [
-        next,
-        ...saved.filter((item) => item.stepId === idOfRequest && item.changeId !== changeId),
-      ]);
+    setFigures((saved) => [
+      next,
+      ...saved.filter((item) => item.stepId === idOfRequest && item.changeId !== changeId),
+    ]);
 
-      setOpened({ pending: changeId, ready: true, stepId: idOfRequest });
-    },
-    [],
-  );
+    setOpened({ pending: changeId, ready: true, stepId: idOfRequest });
+  };
 
   const visible = opened.ready
     ? figures

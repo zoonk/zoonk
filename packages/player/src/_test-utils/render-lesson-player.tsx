@@ -8,7 +8,6 @@ import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type ComponentProps, type ReactNode } from "react";
 import { vi } from "vitest";
-import { page } from "vitest/browser";
 import {
   LessonPlayerProvider,
   type LessonPlayerProviderProps,
@@ -245,12 +244,4 @@ export function renderLessonPlayer(props: LessonPlayerTestProps) {
   });
 
   return { ...view, onExit };
-}
-
-/** Answers the teaching check right and goes on to the next screen. */
-export async function answerRightAndContinue() {
-  await page.getByRole("radio", { name: "Where the electron is most likely to be found" }).click();
-
-  await page.getByRole("button", { name: /^Check/u }).click();
-  await page.getByRole("button", { name: /^Continue/u }).click();
 }

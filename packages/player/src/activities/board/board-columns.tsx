@@ -1,6 +1,7 @@
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ProgressIndicator, ProgressRoot, ProgressTrack } from "@zoonk/ui/components/progress";
 import { cn } from "@zoonk/ui/lib/utils";
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -163,13 +164,8 @@ export function useBoardFit({ columns, gap, labels, headings, marked, padded }: 
     };
 
     const measure = () => setStacked(!fitsSideBySide(board, fit));
-    measure();
-    void document.fonts.ready.then(measure);
 
-    const observer = new ResizeObserver(measure);
-    observer.observe(board);
-
-    return () => observer.disconnect();
+    return watchLayout(measure, [board]);
   }, [cardText, columns, gap, headingText, marked, padded]);
 
   return { ref, stacked };

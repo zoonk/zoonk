@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { watchLayout } from "../lib/watch-layout";
 
 /** How wide the box's shown text runs, from its leftmost glyph to its rightmost, across every line. */
 function textWidth(box: HTMLElement): number {
@@ -71,21 +72,7 @@ export function useHugLines<TElement extends HTMLElement>() {
       }
     };
 
-    hug();
-
-    const observer = new ResizeObserver(hug);
-    observer.observe(room);
-
-    if (room.parentElement) {
-      observer.observe(room.parentElement);
-    }
-
-    document.fonts.addEventListener("loadingdone", hug);
-
-    return () => {
-      document.fonts.removeEventListener("loadingdone", hug);
-      observer.disconnect();
-    };
+    return watchLayout(hug, [room, room.parentElement]);
   });
 
   return ref;

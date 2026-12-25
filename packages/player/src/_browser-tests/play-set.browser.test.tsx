@@ -81,7 +81,6 @@ const press = (name: string) => page.getByRole("button", { exact: true, name }).
 describe("a set on a real instrument", () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    localStorage.clear();
   });
 
   it("says nothing is recorded until a set has listened on this device", async () => {
@@ -290,7 +289,6 @@ describe("a set on a real instrument", () => {
 describe("a practice on a real instrument", () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    localStorage.clear();
   });
 
   it("keeps the finished set while it's played again", async () => {

@@ -3,13 +3,17 @@
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DRAWING_LABEL_HALO } from "../_utils/drawing-label";
-import { type BoardMeasure, around, interiorAngles, sideSquares } from "./board-geometry";
+import {
+  type BoardMeasure,
+  type Vector,
+  around,
+  interiorAngles,
+  sideSquares,
+} from "./board-geometry";
 import { cornerWedge } from "./board-marks";
 import { type BoardReading } from "./board-measure";
 import { type BoardScale } from "./board-scale";
 import { BOARD_TONES, cornerTone, squareTone } from "./board-tones";
-
-type Vector = { x: number; y: number };
 
 const WEDGE_RADIUS = 26;
 const MIN_WEDGE_RADIUS = 12;

@@ -15,6 +15,7 @@ import { type ActivityRendererProps } from "../activity-renderer";
 import { BoardDrawing } from "./board-drawing";
 import {
   type BoardPoint,
+  type Vector,
   boardBounds,
   gridStep,
   hasMoved,
@@ -38,8 +39,6 @@ const pointsSchema = z.array(
 );
 
 type GeometryBoardProps = ActivityRendererProps<"geometryBoard">;
-type Vector = { x: number; y: number };
-
 const MAX_HEIGHT = 340;
 const PADDING = 20;
 const FIRST_LETTER = 65;

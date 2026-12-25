@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import { useEffect } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
   acceptedAnswerCheck,
@@ -110,8 +110,6 @@ async function resyncMissingAnswer({
 }
 
 describe("picture loss during a lesson", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("reads an unresolved screen once more when its next poll crosses the picture deadline", async () => {
     const getLessonPictures = vi
       .fn<NonNullable<LessonPlayerAdapters["getLessonPictures"]>>()

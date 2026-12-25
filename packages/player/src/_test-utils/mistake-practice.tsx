@@ -1,7 +1,6 @@
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
-import { LearnProvider } from "@zoonk/learn/learn-provider";
 import {
   type MistakePracticeFeedback,
   MistakePracticeRun,
@@ -11,7 +10,7 @@ import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider
 import { type ComponentProps } from "react";
 import { vi } from "vitest";
 import { LessonPracticeStep } from "../lesson/lesson-practice-step";
-import { render } from "./render";
+import { renderLearnScreen } from "./learn-screen";
 import { speechClips } from "./speech-clips";
 
 export type Actions = ComponentProps<typeof MistakePracticeRun>["actions"];
@@ -144,52 +143,25 @@ export function openPractice(
   const finish = vi.fn<Actions["finish"]>().mockResolvedValue(SUMMARY);
   const actions = { acknowledgeIdeas, again, answer, finish, ...overrides };
 
-  render(
-    <LearnProvider
-      adapters={{
-        analytics: { track: vi.fn() },
-        linkComponent: ({
-          children,
-          href,
-          lessonWritten: _lessonWritten,
-          onNavigate: _onNavigate,
-          prefetch: _prefetch,
-          scroll: _scroll,
-          ...props
-        }) => (
-          <a href={href} {...props}>
-            {children}
-          </a>
-        ),
-        loadCountries: async () => [],
-        routes: {
-          buddy: "/buddy",
-          journey: "/plan",
-          signUp: "/login",
-          today: "/today",
-          upgrade: "/plus",
-        },
-      }}
-    >
-      <DrawnMath content={practice}>
-        <SpeechPlayerProvider voice={speechClips()}>
-          <main className="flex min-h-dvh flex-col">
-            <MistakePracticeRun
-              actions={actions}
-              backHref="/mistakes"
-              dayBlock={dayBlock}
-              doneHref={doneHref}
-              lessonHref={null}
-              practice={practice}
-              progress={progress}
-              roundId={ROUND_ID}
-              renderLesson={(props) => <LessonPracticeStep {...props} />}
-              trueFalseLabels="trueFalse"
-            />
-          </main>
-        </SpeechPlayerProvider>
-      </DrawnMath>
-    </LearnProvider>,
+  renderLearnScreen(
+    <DrawnMath content={practice}>
+      <SpeechPlayerProvider voice={speechClips()}>
+        <main className="flex min-h-dvh flex-col">
+          <MistakePracticeRun
+            actions={actions}
+            backHref="/mistakes"
+            dayBlock={dayBlock}
+            doneHref={doneHref}
+            lessonHref={null}
+            practice={practice}
+            progress={progress}
+            roundId={ROUND_ID}
+            renderLesson={(props) => <LessonPracticeStep {...props} />}
+            trueFalseLabels="trueFalse"
+          />
+        </main>
+      </SpeechPlayerProvider>
+    </DrawnMath>,
   );
 
   return actions;

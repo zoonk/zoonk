@@ -8,7 +8,6 @@ import { shownFormula } from "./formula-notation";
 import { PatternHint } from "./pattern-hints";
 import { inputNames } from "./pattern-state";
 
-/** Every hint and a pattern or formula that passes, for an answer that still fails an example. */
 export function PatternTesterExplain({ content }: ActivityCheckedProps<"patternTester">) {
   const t = useExtracted();
   const { fields } = content;

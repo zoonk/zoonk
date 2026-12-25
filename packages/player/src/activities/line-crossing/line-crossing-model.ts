@@ -250,7 +250,6 @@ function handleOptions({
   return (shares.length > 0 ? shares : [HANDLE_SHARE]).map((share) => option(along(share)));
 }
 
-/** Whether a stop lies between a line's rest and its real answer, where a learner passes. */
 function isOnTheWay(offset: number, realOffset: number): boolean {
   return offset >= Math.min(0, realOffset) && offset <= Math.max(0, realOffset);
 }

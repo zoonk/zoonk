@@ -30,7 +30,7 @@ function renderPlan(
 
   const screen = render(screenFor(PATH_PLAN));
 
-  return { ...held, screen, showPlan: (plan: PlanPathView) => screen.rerender(screenFor(plan)) };
+  return { ...held, showPlan: (plan: PlanPathView) => screen.rerender(screenFor(plan)) };
 }
 
 function BasesSheetHost() {
@@ -70,7 +70,7 @@ describe("the plan editor's audience", () => {
     const held = Promise.withResolvers<boolean>();
     const retry = vi.fn(() => held.promise);
 
-    const { screen } = renderPlan(<AudienceEditor />, {
+    renderPlan(<AudienceEditor />, {
       goal: {
         ...COURSE_GOAL,
         audience: {
@@ -95,8 +95,6 @@ describe("the plan editor's audience", () => {
     await settle();
 
     expect(document.querySelector("[data-slot=toast-title]")).toBeNull();
-
-    screen.unmount();
   });
 });
 
@@ -140,8 +138,6 @@ describe("the Plan's prerequisites sheet", () => {
       await settle();
 
       expect(page.getByText("Sheet closed").query()).toBeNull();
-
-      held.screen.unmount();
     });
   });
 });
@@ -172,15 +168,13 @@ describe("the prerequisites recommendation", () => {
 
       await expect.poll(() => adviseOnBases.mock.calls.length).toBe(2);
       await expect.element(recommended("First lessons only")).not.toBeInTheDocument();
-
-      held.screen.unmount();
     });
   });
 
   it("sends no second request on a reopen while the first is still out, however long", async () => {
     await atViewport(PHONE, async () => {
       const adviseOnBases = vi.fn<PlanActions["adviseOnBases"]>(() => new Promise(() => {}));
-      const held = renderPlan(<BasesSheetHost />, { adviseOnBases });
+      renderPlan(<BasesSheetHost />, { adviseOnBases });
 
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       await page.getByRole("button", { name: "Open prerequisites" }).click();
@@ -197,8 +191,6 @@ describe("the prerequisites recommendation", () => {
       await settle();
 
       expect(adviseOnBases).toHaveBeenCalledOnce();
-
-      held.screen.unmount();
     });
   });
 });

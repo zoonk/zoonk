@@ -1,8 +1,8 @@
 import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { answerRightAndContinue } from "../_test-utils/check-answers";
 import {
-  answerRightAndContinue,
   buildAdapters,
   completeWithMilestone,
   renderLessonPlayer,
