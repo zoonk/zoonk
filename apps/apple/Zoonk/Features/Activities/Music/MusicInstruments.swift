@@ -59,10 +59,10 @@ struct NoteMark: View {
   var body: some View {
     let side = min(size, maxSize)
 
-    Text(label)
-      .typeStyle(.small.weight(.semibold).monospaced())
+    NoteName(name: label)
       .minimumScaleFactor(0.6)
       .lineLimit(1)
+      .typeStyle(.meta.weight(.semibold).monospacedDigit())
       .foregroundStyle(textColor)
       .padding(2)
       .frame(width: side, height: side)
@@ -359,6 +359,28 @@ struct GuitarFretboard: View {
       }
       .padding(.top, 4)
       .accessibilityHidden(true)
+
+      FlowLayout(spacing: 16, rowSpacing: 4) {
+        meaning(of: 0) {
+          Text("Play without pressing a fret", tableName: "ActivitiesMusic")
+        }
+        if !isMelody {
+          meaning(of: nil) { Text("Don’t play this string", tableName: "ActivitiesMusic") }
+        }
+      }
+      .typeStyle(.meta)
+      .foregroundStyle(.mutedForeground)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.top, 8)
+      // Each string says how it's played.
+      .accessibilityHidden(true)
+    }
+  }
+
+  private func meaning(of fret: Int?, @ViewBuilder words: () -> Text) -> some View {
+    HStack(spacing: 6) {
+      openOrMuted(fret).frame(width: 14, height: 14)
+      words()
     }
   }
 

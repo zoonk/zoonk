@@ -440,7 +440,7 @@ private struct TypeWeightModifier: ViewModifier {
 }
 
 extension Font.Weight {
-  fileprivate var withBoldText: Font.Weight {
+  var withBoldText: Font.Weight {
     let weights: [Font.Weight] = [
       .ultraLight, .thin, .light, .regular, .medium, .semibold, .bold, .heavy, .black,
     ]

@@ -19,7 +19,8 @@ extension ActivityRenderer {
       return AnyView(
         GuitarMirror(
           pitches: fields.expected,
-          spell: KeyboardFretboard.spelling([fields.target, fields.start]), isChecked: true,
+          spell: KeyboardFretboard.spelling([fields.target, fields.start]),
+          markOf: { _ in .correct },
           caption: Text(
             "One way to play the answer", tableName: "ActivitiesMusic")))
     },
@@ -264,7 +265,7 @@ private struct PianoBoard: View {
     if fields.showsGuitar {
       GuitarMirror(
         pitches: fields.isMelody ? Array(shown.suffix(1)) : shown, spell: spell,
-        isChecked: state.showsAnswer)
+        markOf: { marks[KeyboardFretboard.keyboardFrom + $0] ?? .new })
     }
 
     if !isTurn, !fields.isByEar, let start = fields.start,
@@ -582,7 +583,7 @@ private struct KeyboardFretboardHeader: View {
       title(readout.heading)
         .typeStyle(.stepHeading)
 
-      Text(noteLine(readout.notes))
+      NoteName(noteLine(readout.notes))
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
         .accessibilityLabel(Text(spoken(readout.notes)))
@@ -670,18 +671,17 @@ private struct KeyboardFretboardHeader: View {
       localized: "No notes yet", table: "ActivitiesMusic")
   }
 
-  private func title(_ heading: NoteTarget?) -> Text {
-    guard let heading else {
-      return Text("Your notes", tableName: "ActivitiesMusic")
-    }
-
+  @ViewBuilder
+  private func title(_ heading: NoteTarget?) -> some View {
     switch heading {
     case .chord(let root, let quality):
-      return Text(MusicLabels.chord(root: root, quality: quality))
+      NoteName(name: MusicLabels.chord(root: root, quality: quality))
     case .notes(let notes):
-      return Text(
+      Text(
         "\(notes.count) notes", tableName: "ActivitiesMusic",
         comment: "How many notes the target has, like “2 notes”")
+    case nil:
+      Text("Your notes", tableName: "ActivitiesMusic")
     }
   }
 }
@@ -700,9 +700,10 @@ private struct SoundAsText: View {
   let notes: [String]
 
   var body: some View {
-    Text(
-      "The sound plays: \(notes.map(MusicLabels.display).joined(separator: ", "))",
-      tableName: "ActivitiesMusic"
+    NoteName(
+      name: String(
+        localized: "The sound plays: \(notes.map(MusicLabels.display).joined(separator: ", "))",
+        table: "ActivitiesMusic")
     )
     .typeStyle(.body)
     .accessibilityLabel(Self.spoken(notes))
@@ -712,7 +713,8 @@ private struct SoundAsText: View {
 private struct GuitarMirror: View {
   let pitches: [Int]
   let spell: (Int) -> String
-  let isChecked: Bool
+  /// Each note keeps the mark it has on the keys.
+  let markOf: (Int) -> NoteMarkKind
   var caption: Text?
 
   var body: some View {
@@ -729,7 +731,11 @@ private struct GuitarMirror: View {
         if let voicing {
           GuitarFretboard(
             firstFret: KeyboardFretboard.fretWindowStart(voicing), voicing: voicing,
-            markOf: { _ in isChecked ? .correct : .new }, spell: spell)
+            markOf: { string in
+              voicing[string].map {
+                markOf(Guitar.noteMidi(string: string, fret: $0) % MusicNotes.octave)
+              } ?? .new
+            }, spell: spell)
         } else {
           Text(
             "These notes don’t fit in one hand shape on the guitar.", tableName: "ActivitiesMusic"

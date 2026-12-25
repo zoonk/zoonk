@@ -51,6 +51,8 @@ struct RichInlineText: View {
 
   private func sized(_ value: RichInline) -> RichInline {
     var inline = value
+    inline.text = inline.text.drawingNoteSigns(
+      points: style.pointSize(dynamicTypeSize), weight: style.weight)
     if style != .body {
       for run in inline.text.runs {
         if let script = run[LessonMath.Style.self] {
