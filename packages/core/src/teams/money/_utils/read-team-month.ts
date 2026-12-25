@@ -26,6 +26,8 @@ type AiKinds = Partial<Record<BrandChargeWork, number>>;
 export type TeamMonth = {
   /** `owedCents` is what isn't inside a contract's price. */
   ai: { cents: number; kinds: AiKinds | null; owedCents: number };
+  /** Days among them that a card that failed closed it, which nobody pays for. */
+  closedDays: { firstDay: Date; lastDay: Date } | null;
   currency: string;
   /** What was agreed for everybody and is due in these days. Zero by card, and for a price for each person. */
   fixedCents: number;
@@ -120,6 +122,7 @@ function toTeamMonth({
       kinds: people.count < LEAST_PEOPLE_FOR_KINDS ? null : splitKinds(kinds, aiCents),
       owedCents,
     },
+    closedDays: days.closed && { firstDay: days.closed.from, lastDay: days.closed.to },
     currency: period.currency ?? DEFAULT_CURRENCY,
     firstDay: days.charged.from,
     fixedCents,
@@ -144,7 +147,7 @@ function readDaysAndPeople(
   period: BrandPeriod,
 ): { days: Days; people: TeamMonth["people"] } {
   const timeZone = zones.get(period.organizationId) ?? "UTC";
-  const days = getChargedDays({ period, plans, timeZone });
+  const days = getChargedDays({ now, period, plans, timeZone });
   const today = getDateInTimeZone({ date: now, timeZone });
 
   const cents = period.closedAt

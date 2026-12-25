@@ -67,6 +67,19 @@ function change(list: Row[], id: string, data: Record<string, unknown>): Row {
 const ofCustomer = (list: Row[], customer?: string) =>
   structuredClone(list.filter((row) => !customer || row.customer === customer));
 
+const prices = { list: async () => ({ data: [COMPANY_PRICE] }) };
+
+const billingPortal = {
+  configurations: {
+    list: async () => ({ data: [{ id: "portal", metadata: { kind: "company" } }] }),
+  },
+  sessions: {
+    create: async ({ customer }: { customer: string }) => ({
+      url: `https://portal.stripe.test/${customer}`,
+    }),
+  },
+};
+
 function makeRows() {
   return {
     checkouts: [] as Row[],
@@ -103,6 +116,7 @@ export function createFakeStripe() {
   }
 
   const client = {
+    billingPortal,
     checkout: {
       sessions: {
         create: async (input: Record<string, unknown>, options?: Options) =>
@@ -146,7 +160,7 @@ export function createFakeStripe() {
         latest_charge: { amount_refunded: sumRefunds(rows.refunds, id) },
       }),
     },
-    prices: { list: async () => ({ data: [COMPANY_PRICE] }) },
+    prices,
     refunds: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.refunds, input, options),
@@ -232,20 +246,18 @@ export function createFakeStripe() {
       const now = Date.now() / 1000;
       const { cancel_at: cancelAt, ended_at: endedAt } = get(rows.subscriptions, id);
 
-      if (typeof endedAt === "number") {
+      const isCanceled = typeof cancelAt === "number" && cancelAt <= now;
+
+      if (typeof endedAt === "number" || (!isCanceled && (periodEnds.get(id) ?? 0) > now)) {
         return false;
       }
 
-      if (typeof cancelAt === "number" && cancelAt <= now) {
+      if (isCanceled) {
         change(rows.subscriptions, id, { ended_at: cancelAt, status: "canceled" });
-        return true;
+      } else {
+        renew(id);
       }
 
-      if ((periodEnds.get(id) ?? 0) > now) {
-        return false;
-      }
-
-      renew(id);
       return true;
     },
   };

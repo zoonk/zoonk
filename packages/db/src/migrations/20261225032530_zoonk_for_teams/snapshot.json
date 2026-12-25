@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "19fa3ba6-1824-4e78-8e5b-0864d29bbfe0",
+  "id": "c988de9c-3157-4983-88b3-364211d706c5",
   "prevIds": ["6c76ed5e-d160-47bf-9324-dda01ff37ee9"],
   "footprints": [
     {
@@ -757,11 +757,31 @@
     },
     {
       "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_periods", "paused_at"],
+      "writes": [
+        "s|col|public.brand_periods.paused_at",
+        "n|col|public.brand_periods.paused_at",
+        "e|col|public.brand_periods.paused_at"
+      ],
+      "reads": ["n|tbl|public.brand_periods", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
       "statementTarget": ["column", "public", "brand_periods", "person_cents"],
       "writes": [
         "s|col|public.brand_periods.person_cents",
         "n|col|public.brand_periods.person_cents",
         "e|col|public.brand_periods.person_cents"
+      ],
+      "reads": ["n|tbl|public.brand_periods", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_periods", "resumed_at"],
+      "writes": [
+        "s|col|public.brand_periods.resumed_at",
+        "n|col|public.brand_periods.resumed_at",
+        "e|col|public.brand_periods.resumed_at"
       ],
       "reads": ["n|tbl|public.brand_periods", "n|sch|public"]
     },
@@ -5233,8 +5253,40 @@
       "row": {
         "schema": "public",
         "table": "brand_periods",
+        "name": "paused_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_periods",
         "name": "person_cents",
         "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_periods",
+        "name": "resumed_at",
+        "type": "timestamp(3)",
         "typeSchema": null,
         "notNull": false,
         "dimensions": 0,

@@ -4,7 +4,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getProposal, getWritingCost } from "@/lib/my-trainings";
 import { runsCompany } from "@/lib/places";
-import { readyOrMissing } from "@/lib/ready-or-missing";
+import { missing, readyOrMissing } from "@/lib/ready-or-missing";
 import { toBillCents } from "@zoonk/company-prices/team-amounts";
 import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
@@ -15,7 +15,6 @@ import { formatPrice } from "@zoonk/utils/currency";
 import { SparklesIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/approve/[proposal]">;
@@ -84,7 +83,7 @@ async function Approve({ params }: Pick<Props, "params">) {
   ]);
 
   if (!mine) {
-    notFound();
+    return missing();
   }
 
   const proposal = readyOrMissing(await getProposal({ company, proposalId }));

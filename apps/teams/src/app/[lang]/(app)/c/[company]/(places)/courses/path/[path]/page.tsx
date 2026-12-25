@@ -10,11 +10,11 @@ import { getPath } from "@/lib/my-paths";
 import { getSituations } from "@/lib/my-practice";
 import { getTrainings } from "@/lib/my-trainings";
 import { leadsPeople } from "@/lib/places";
+import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/path/[path]">;
@@ -69,7 +69,7 @@ async function SeenPath({ params }: Pick<Props, "params">) {
   const { choices, mine, seen } = await readPath({ params });
 
   if (!mine || seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   const { address, leads, role } = mine;

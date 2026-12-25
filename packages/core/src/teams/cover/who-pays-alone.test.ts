@@ -465,8 +465,13 @@ describe("who pays for what somebody learns alone", () => {
 
     await db
       .update(tables.subscriptions)
-      .set({ periodStart: new Date(Date.now() - 8 * MS_PER_DAY), status: "past_due" })
+      .set({ status: "past_due" })
       .where(eq(tables.subscriptions.id, subscription.id));
+
+    await db
+      .update(tables.brandPeriods)
+      .set({ pausedAt: new Date(Date.now() - MS_PER_DAY) })
+      .where(eq(tables.brandPeriods.subscriptionId, subscription.id));
 
     await ask({ userId: user.id });
 

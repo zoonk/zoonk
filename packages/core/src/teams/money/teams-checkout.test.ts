@@ -97,6 +97,34 @@ describe(openTeamsCheckout, () => {
     bank.mockRestore();
   });
 
+  it("leads a company whose card failed to its card, and never to a second plan", async () => {
+    const paying = await makeCompany();
+    const { organizationId } = paying;
+    const { id } = await startPaying(paying);
+
+    await db
+      .update(tables.organizations)
+      .set({ stripeCustomerId: "cus_failed" })
+      .where(eq(tables.organizations.id, organizationId));
+
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "past_due" })
+      .where(eq(tables.subscriptions.id, id));
+
+    await db
+      .update(tables.brandPeriods)
+      .set({ pausedAt: new Date("2020-01-01") })
+      .where(eq(tables.brandPeriods.organizationId, organizationId));
+
+    await expect(ask(organizationId)).resolves.toStrictEqual({
+      returnTo: "https://portal.stripe.test/cus_failed",
+      status: "done",
+    });
+
+    expect(fake.rows.checkouts).toHaveLength(0);
+  });
+
   it("opens none beside a plan, or once the company closed", async () => {
     const paying = await makeCompany();
     await startPaying(paying);
@@ -134,6 +162,20 @@ describe(oweTeamsBillNotices, () => {
       .set({ status: "past_due" })
       .where(eq(tables.subscriptions.id, id));
 
-    await expect(read()).resolves.toMatchObject({ currency: "usd", what: "paymentFailed" });
+    const closesAt = (pausedAt: Date) =>
+      db
+        .update(tables.brandPeriods)
+        .set({ pausedAt })
+        .where(eq(tables.brandPeriods.id, period.id))
+        .returning()
+        .then(foundRow);
+
+    await closesAt(new Date("2999-01-01"));
+
+    await expect(read()).resolves.toMatchObject({ currency: "usd", isPaused: false });
+
+    await closesAt(new Date("2020-01-01"));
+
+    await expect(read()).resolves.toMatchObject({ isPaused: true, what: "paymentFailed" });
   });
 });

@@ -3,7 +3,7 @@ import {
   listLockedCertificateOwners,
 } from "@zoonk/core/certificates/issue-covered-certificates";
 import { oweNewPeopleNotes, prepareFirstDays } from "@zoonk/core/teams/path/month-messages";
-import { removeForgottenFiles } from "@zoonk/core/teams/proof/forget-proofs";
+import { removeForgottenFiles } from "@zoonk/core/teams/proof/forgotten-files";
 import {
   listTopicsToMake,
   makeCourseTopics,

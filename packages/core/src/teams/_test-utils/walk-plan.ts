@@ -13,6 +13,8 @@ export type Way = {
   name: string;
   /** The days it has a plan. Each is on one bill, and no other day is on any. */
   open: [from: string, to: string][];
+  /** Days a card that failed closed it, when its page still says what to do. */
+  paused?: [from: string, to: string][];
   /** Each payment our team asks for: the contract, its day and its cents. */
   payments?: [contract: string, dueOn: string, cents: number][];
   steps: Step[];
@@ -51,8 +53,12 @@ function listDays(ranges: Way["open"]): string[] {
   });
 }
 
+function isWithin(ranges: Way["open"], day: string): boolean {
+  return ranges.some(([from, to]) => from <= day && day <= to);
+}
+
 async function walk(
-  { closed, open, payments = [], steps, until, world: setting }: Way,
+  { closed, open, paused = [], payments = [], steps, until, world: setting }: Way,
   stripe: { client: Record<string, unknown> },
 ) {
   const world = await makePlanWorld(setting);
@@ -62,6 +68,7 @@ async function walk(
     ...steps.map(([day]) => day),
     ...payments.map(([, due]) => due),
     ...open.map(([, last]) => last),
+    ...paused.flat(),
   ];
 
   // The hourly job runs on the days something changes and the day after, and finds months that passed between.
@@ -83,13 +90,21 @@ async function walk(
     const { month, plan } = await world.readBill();
 
     const known = steps.some(([on], index) => index === 0 && on <= day);
-    const expected = known && day !== closed && open.some(([from, to]) => from <= day && day <= to);
+    const isPaused = isWithin(paused, day);
+    const expected = known && day !== closed && isWithin(open, day);
 
-    expect({ day, isOpen, month: month !== null, plan: plan.kind !== "none" }).toStrictEqual({
+    expect({
+      day,
+      isOpen,
+      isPaused: plan.kind === "card" && plan.isPaused,
+      month: isPaused || month !== null,
+      plan: plan.kind !== "none",
+    }).toStrictEqual({
       day,
       isOpen: expected,
-      month: expected,
-      plan: expected,
+      isPaused,
+      month: expected || isPaused,
+      plan: expected || isPaused,
     });
   }
 
@@ -124,9 +139,15 @@ export async function checkWay(
     sum([...asked.card, ...asked.payments.map(({ cents }) => cents ?? 0)]),
   );
 
-  const billed = bills.flatMap(({ firstDay, lastDay }) =>
-    listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]),
-  );
+  const billed = bills.flatMap(({ closedDays, firstDay, lastDay }) => {
+    const days = listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]);
+
+    const [from, to] = [closedDays?.firstDay, closedDays?.lastDay].map(
+      (day) => day && toIsoDay(day),
+    );
+
+    return days.filter((day) => !from || !to || day < from || day > to);
+  });
 
   expect(billed.toSorted()).toStrictEqual(listDays(way.open));
 

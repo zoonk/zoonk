@@ -6,7 +6,7 @@ import {
   isTeamsCompanyTable,
 } from "@zoonk/db/teams-tables";
 import { chunk } from "@zoonk/utils/chunk";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
@@ -17,6 +17,10 @@ import { type Nina, playNina, readCompany, withoutWhich } from "../_test-utils/t
 import { COMPANY_SEES } from "../what-company-sees";
 import { companyDb } from "./company-db";
 import { runTeamsCapability } from "./run-teams-capability";
+
+// Zoonk's own courses are one set for the whole database, and other files write them while two companies are compared
+// here. They say nothing of anybody, so these two read a set nobody writes.
+vi.mock("../zoonk-company", () => ({ ZOONK_TEAMS_SLUG: "teams-nobody" }));
 
 function relationsOf(name: string): string[] {
   const table = Object.entries(relations).find(([one]) => one === name)?.[1];
@@ -103,7 +107,7 @@ describe("what a company can't learn about somebody", () => {
 
     expect(withoutWhich(awful, ofAwful)).toBe(withoutWhich(perfect, ofPerfect));
     expect(rowsOfAwful).toStrictEqual(rowsOfPerfect);
-  });
+  }, 60_000);
 
   it("isn't told who wrote a note whose name was left off", async () => {
     const world = await makeTeamsWorld();

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { getProofFile } from "./_utils/proof-file";
-import { readSentFile } from "./sent-certificates";
+import { listWaitingCertificates, sentSchema } from "./_utils/sent-certificate";
 
 const inputSchema = z.strictObject({ id: uuidSchema() });
 const outputSchema = z.object({ url: z.string() });
@@ -31,12 +31,9 @@ export const seeSentFile = defineTeamsRead({
   output: outputSchema,
   reach: "people",
   run: async ({ db }, { id }) => {
-    const sent = await db.query.teamsImports.findFirst({
-      where: { appliedAt: { isNull: true }, id, kind: "proofs", undoneAt: { isNull: true } },
-    });
-
-    const url = sent && readSentFile(sent.rows);
-    return url ? { url } : notThere();
+    const [sent] = await listWaitingCertificates(db, { id });
+    const { data } = sentSchema.safeParse(sent?.rows);
+    return data ? { url: data.file } : notThere();
   },
   tool: false,
 });

@@ -6,12 +6,12 @@ import { WaitForColleague } from "@/components/practice/wait-for-colleague";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getColleaguePart, getPractice } from "@/lib/my-practice";
 import { getJoinPath } from "@/lib/practice-paths";
+import { missing } from "@/lib/ready-or-missing";
 import { getThisOrigin } from "@/lib/this-origin";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { QrCode } from "@zoonk/ui/components/qr-code";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/practice/run/[run]">;
@@ -42,7 +42,7 @@ async function ColleagueRun({
   const { code, end, partner, side, title } = practice;
 
   if (end) {
-    notFound();
+    return missing();
   }
 
   if (code && !isStarted) {
@@ -73,7 +73,7 @@ async function ColleagueRun({
   return part.status === "ready" ? (
     <ColleaguePlays company={company} part={part.data} partner={partner} runId={runId} />
   ) : (
-    notFound()
+    missing()
   );
 }
 
@@ -82,7 +82,7 @@ async function Run({ params, searchParams }: Props) {
   const found = await getPractice({ company, runId });
 
   if (found.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   if (found.data.channel === "colleague") {

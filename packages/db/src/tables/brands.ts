@@ -623,11 +623,18 @@ export const brandPeriods = pgTable(
       .primaryKey(),
     organizationId: uuid("organization_id").notNull(),
     /**
+     * When a card that failed closed the plan, a week after the month it didn't pay began. Written as it fails,
+     * so it can be still to come, and gone when it's paid in time.
+     */
+    pausedAt: timestamp("paused_at", { precision: 3 }),
+    /**
      * The price of a person that month, in its currency's cents: copied as it opens from what was agreed at
      * checkout or in the contract. Null where people aren't what's paid for.
      */
     personCents: integer("person_cents"),
     reservedMicros: bigint("reserved_micros", { mode: "bigint" }).default(0n).notNull(),
+    /** When it was paid and the plan opened again. The days between the two are charged to nobody. */
+    resumedAt: timestamp("resumed_at", { precision: 3 }),
     settledMicros: bigint("settled_micros", { mode: "bigint" }).default(0n).notNull(),
     startsAt: timestamp("starts_at", { precision: 3 }).notNull(),
     /** The plan it's a month of. Work a plan admitted is never on another plan's bill. */

@@ -5,10 +5,11 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
-import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { readBillLines } from "../../brands/billing/_utils/bill-lines";
 import { chargeHold } from "../../brands/billing/charges";
 import {
+  handleCompanyEvent,
   reconcileCompanyBill,
   syncCompanySubscription,
 } from "../../brands/billing/handle-company-event";
@@ -180,7 +181,7 @@ export async function makePlanWorld({
   await setMoney();
 
   const fake = createFakeStripe();
-  const { address, db: client, organizationId } = await makeCompany({ country, timeZone });
+  const { address, db: database, organizationId } = await makeCompany({ country, timeZone });
   const owner = await userFixture();
   const currency = CURRENCIES[country] ?? "usd";
   const customer = `cus_${organizationId}`;
@@ -192,23 +193,23 @@ export async function makePlanWorld({
     .where(eq(tables.organizations.id, organizationId));
 
   async function join(name: string, day: string, userId?: string) {
-    const known = await client.query.teamsPeople.findFirst({ where: { name } });
+    const known = await database.query.teamsPeople.findFirst({ where: { name } });
 
     const { id: personId } =
       known ??
       foundRow(
-        await client
+        await database
           .insert(tables.teamsPeople)
           .values({ approvedAt: new Date(), name, role: userId ? "owns" : "learns", userId })
           .returning(),
       );
 
-    await client
+    await database
       .update(tables.teamsPeople)
       .set({ leftOn: null })
       .where(eq(tables.teamsPeople.id, personId));
 
-    await client.insert(tables.teamsStays).values({ fromDay: toDay(day), personId });
+    await database.insert(tables.teamsStays).values({ fromDay: toDay(day), personId });
   }
 
   for (const [index, name] of people.entries()) {
@@ -218,15 +219,35 @@ export async function makePlanWorld({
 
   const listCards = () => fake.rows.subscriptions.map(({ id }) => id);
 
-  /** Stripe's clock, then what our hourly job does, twice at once as a repeated event would. */
-  async function passHour() {
+  const card = { isDeclined: false };
+  const getCardId = () => listCards().at(-1) ?? "";
+
+  /** The news of the payment that failed comes after it was paid, and twice: what counts is how it is now. */
+  async function payFailedCard() {
+    const id = getCardId();
+    card.isDeclined = false;
+    fake.set("subscriptions", id, { status: "active" });
+    await handleCompanyEvent(companyEvent("invoice", id));
+    await Promise.all([1, 2].map(() => handleCompanyEvent(companyEvent("invoice", id))));
+  }
+
+  /** What Stripe does by itself, and its news of it. */
+  async function turnClock() {
     for (const id of listCards()) {
       while (fake.turnClock(id)) {
+        if (card.isDeclined && !fake.rows.subscriptions.find((one) => one.id === id)?.ended_at) {
+          fake.set("subscriptions", id, { status: "past_due" });
+        }
+
         // oxlint-disable-next-line no-await-in-loop -- Each month closes the one before.
         await syncCompanySubscription(id);
       }
     }
+  }
 
+  /** Stripe's clock, then what our hourly job does, twice at once as a repeated event would. */
+  async function passHour() {
+    await turnClock();
     await Promise.all([reconcileCompanyBill(organizationId), reconcileCompanyBill(organizationId)]);
   }
 
@@ -276,7 +297,11 @@ export async function makePlanWorld({
     agree,
     at,
     cancelCard: () => cancelTeamsPlan(organizationId),
-    db: client,
+    db: database,
+    declineCard: () => {
+      card.isDeclined = true;
+      return Promise.resolve();
+    },
     endCard: () => endTeamsCard(organizationId),
     endContract: (name: string, lastDay: string) =>
       endTeamsPlan({
@@ -286,18 +311,19 @@ export async function makePlanWorld({
         why: "Agreed",
       }),
     fake,
-    isOpenOn: (day: string) => {
+    isOpenOn: async (day: string) => {
       at(day, NIGHT);
+      await turnClock();
       return hasLivePlan(organizationId);
     },
     join,
     leave: async (name: string, day: string) => {
-      await client
+      await database
         .update(tables.teamsStays)
         .set({ toDay: toDay(day) })
         .where(matching.teamsStays({ person: { name }, toDay: { isNull: true } }));
 
-      await client
+      await database
         .update(tables.teamsPeople)
         .set({ leftOn: toDay(day) })
         .where(eq(tables.teamsPeople.name, name));
@@ -305,6 +331,7 @@ export async function makePlanWorld({
     organizationId,
     passHour,
     payByCard,
+    payFailedCard,
     readAsked: () => readAsked({ fake, given, organizationId }),
     readBill,
     readLedger: () => readLedger(organizationId),
@@ -313,6 +340,11 @@ export async function makePlanWorld({
       return recordContractPayment({ paidOn, paymentId: id });
     },
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
+    /** It stops trying the card, and ends the plan. */
+    stopTrying: async () => {
+      await fake.client.subscriptions.cancel(getCardId());
+      await syncCompanySubscription(getCardId());
+    },
   };
 }
 

@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
-import { type TeamsProof, db, eq, foundRow, tables } from "@zoonk/db";
+import { type Filter, type TeamsProof, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { sheetOf } from "../_test-utils/files-of";
+import { certificateOf, sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay } from "../people/stays";
 import { closeLastDays } from "../today/company-day";
-import { removeForgottenFiles } from "./forget-proofs";
+import { sentSchema } from "./_utils/sent-certificate";
+import { removeForgottenFiles } from "./forgotten-files";
 
 const NOW = new Date();
 const TODAY = toUTCMidnight(NOW);
@@ -18,6 +19,7 @@ const YESTERDAY = daysAgo(1);
 const TOMORROW = daysAgo(-1);
 
 const TITLE = "Heights, long ago";
+const SAID = { doneOn: "2025-10-04", givenBy: null, title: "First aid", validUntil: null };
 
 describe("how long a proof is kept", () => {
   let world: TeamsWorld;
@@ -151,6 +153,51 @@ describe("how long a proof is kept", () => {
 
     await expect(readKept(daysAgo(-32))).resolves.toStrictEqual(new Set());
     await expect(countRuns()).resolves.toBe(0);
+  });
+
+  it("goes with its photo when they sent it and left before anybody answered", async () => {
+    const { db: client, organizationId, people, sentCertificateId, waitingCertificateId } = world;
+    const ids = [sentCertificateId, waitingCertificateId];
+    const where = { id: { in: [...ids] } } satisfies Filter<"teamsImports">;
+    const url = certificateOf({ organizationId, personId: people.nina.id });
+
+    const ninas = foundRow(
+      await client
+        .insert(tables.teamsImports)
+        .values({
+          kind: "proofs",
+          rows: { file: url, kind: "certificate", personId: people.nina.id, said: SAID },
+        })
+        .returning(),
+    );
+
+    const sent = await client.query.teamsImports.findMany({ where });
+
+    // Noah left a week ago, and may be brought back.
+    await readKept();
+    await removeForgottenFiles(organizationId);
+
+    expect(vi.mocked(del)).not.toHaveBeenCalled();
+    await expect(client.$count(tables.teamsImports, matching.teamsImports(where))).resolves.toBe(2);
+
+    await leave("noah", daysAgo(32));
+    await readKept();
+
+    await expect(client.$count(tables.teamsImports, matching.teamsImports(where))).resolves.toBe(0);
+
+    await expect(
+      client.$count(tables.teamsImports, eq(tables.teamsImports.id, ninas.id)),
+    ).resolves.toBe(1);
+
+    await removeForgottenFiles(organizationId);
+
+    const gone = vi.mocked(del).mock.calls.flatMap(([files]) => files);
+
+    expect(gone).toStrictEqual(
+      expect.arrayContaining(sent.map(({ rows }) => sentSchema.parse(rows).file)),
+    );
+
+    expect(gone).not.toContain(url);
   });
 
   it("stays with somebody who left and works there again, on the list twice", async () => {

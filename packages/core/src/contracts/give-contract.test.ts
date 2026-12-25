@@ -377,6 +377,44 @@ describe("a plan given by contract", () => {
     await expect(plansAt(family.headId, "2098-02-02T12:00:00Z")).resolves.toStrictEqual([]);
   });
 
+  it("keeps a payment for the last month of a price for each person, and none when it never starts", async () => {
+    const family = await makeFamily(0);
+    const { key } = await signInStaffWithPasskey();
+    const terms = agreed().terms;
+
+    const sent = agreed({
+      terms: { ...terms, price: terms.price && { ...terms.price, unit: "personMonth" } },
+    });
+
+    const given = await withApproval(key, (approval) => give({ approval, family, sent }));
+    const contractId = "contractId" in given ? given.contractId : "";
+
+    const endOn = (lastDay: string) =>
+      withApproval(key, (approval) =>
+        endContract({ approval, contractId, lastDay, timeZone: TIME_ZONE, why: "They asked" }),
+      );
+
+    const listDue = async () => {
+      const payments = await db.query.contractPayments.findMany({
+        orderBy: { dueOn: "asc" },
+        where: { contractId },
+      });
+
+      return payments.map(({ amount, dueOn }) => [amount, dueOn]);
+    };
+
+    await endOn("2097-03-15");
+
+    await expect(listDue()).resolves.toStrictEqual([
+      [null, new Date("2097-02-28")],
+      [null, new Date("2097-03-15")],
+    ]);
+
+    await endOn("2097-01-31");
+
+    await expect(listDue()).resolves.toStrictEqual([]);
+  });
+
   it("can end early with a reason, and never be stretched that way", async () => {
     const family = await makeFamily(0);
     const { key } = await signInStaffWithPasskey();

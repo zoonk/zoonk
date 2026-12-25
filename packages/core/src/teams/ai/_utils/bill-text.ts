@@ -11,7 +11,14 @@ import {
 
 const daySchema = z.iso.date();
 const momentSchema = z.iso.datetime();
-const monthTextSchema = monthSchema.extend({ firstDay: daySchema, lastDay: daySchema });
+const daysSchema = z.object({ firstDay: daySchema, lastDay: daySchema });
+
+const monthTextSchema = monthSchema.extend({
+  ...daysSchema.shape,
+  closedDays: daysSchema
+    .nullable()
+    .describe("Days a card that failed closed the plan, which nobody pays for"),
+});
 
 /** The bill as JSON holds it. */
 export const billTextSchema = z.object({
@@ -28,8 +35,13 @@ export const billTextSchema = z.object({
         .nullable()
         .describe("The first day of the contract that comes after it"),
       endsAt: momentSchema.nullable(),
+      isPaused: z
+        .boolean()
+        .describe("The card failed for a week, so nothing new starts until it's paid"),
       monthEndsAt: momentSchema.nullable(),
-      paidBy: momentSchema.nullable(),
+      paidBy: momentSchema
+        .nullable()
+        .describe("When it closes, or closed, unless the card is paid"),
     }),
     contractPlanSchema.extend({
       endsOn: daySchema
@@ -50,8 +62,13 @@ function toDay(day: Date | null): string | null {
   return day && toIsoDay(day);
 }
 
+function toDays({ firstDay, lastDay }: { firstDay: Date; lastDay: Date }) {
+  return { firstDay: toIsoDay(firstDay), lastDay: toIsoDay(lastDay) };
+}
+
 function toMonthText(month: z.output<typeof monthSchema>): z.output<typeof monthTextSchema> {
-  return { ...month, firstDay: toIsoDay(month.firstDay), lastDay: toIsoDay(month.lastDay) };
+  const { closedDays } = month;
+  return { ...month, ...toDays(month), closedDays: closedDays && toDays(closedDays) };
 }
 
 function toPlanText(plan: Bill["plan"]): BillText["plan"] {

@@ -2,6 +2,8 @@ import "server-only";
 import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { listWaitingCertificates, sentSchema } from "../proof/_utils/sent-certificate";
+import { forgetFiles } from "../proof/forgotten-files";
 import { readToday } from "./_utils/read-today";
 
 /** A removal can be undone for this long from when it was made, and what's theirs waits for them until then. */
@@ -45,8 +47,33 @@ export async function findWhoIsGone(
   };
 }
 
+/** One the company said yes to is a proof by now, and goes as proofs do. */
+async function forgetSentCertificates(db: SystemDb, personIds: readonly string[]): Promise<number> {
+  const waiting = await listWaitingCertificates(db);
+  const theirs = new Set(personIds);
+
+  const sent = waiting.flatMap(({ id, rows }) => {
+    const { data } = sentSchema.safeParse(rows);
+    return data && theirs.has(data.personId) ? [{ file: data.file, id }] : [];
+  });
+
+  await forgetFiles(
+    db,
+    sent.map(({ file }) => file),
+  );
+
+  const count =
+    (
+      await db
+        .delete(tables.teamsImports)
+        .where(matching.teamsImports({ id: { in: sent.map(({ id }) => id) } }))
+    ).rowCount ?? 0;
+
+  return count;
+}
+
 /**
- * What somebody answered, saved and practiced goes 30 days after they left. What the company knows of them stays:
+ * What somebody answered, saved, practiced and sent with no answer goes 30 days after they left. What the company knows of them stays:
  * their finished works, and each proof for as long as a law asks for it.
  */
 export async function forgetWhoLeft(
@@ -57,6 +84,11 @@ export async function forgetWhoLeft(
   const { gone } = await findWhoIsGone(db, now);
   const userIds = gone.flatMap(({ userId }) => userId ?? []);
 
+  const sent = await forgetSentCertificates(
+    db,
+    gone.map(({ id }) => id),
+  );
+
   const [parts, saved, runs] = await Promise.all([
     db.delete(tables.teamsOwnParts).where(matching.teamsOwnParts({ userId: { in: [...userIds] } })),
     db
@@ -65,5 +97,5 @@ export async function forgetWhoLeft(
     db.delete(tables.practiceRuns).where(matching.practiceRuns({ userId: { in: [...userIds] } })),
   ]);
 
-  return (parts.rowCount ?? 0) + (saved.rowCount ?? 0) + (runs.rowCount ?? 0);
+  return sent + (parts.rowCount ?? 0) + (saved.rowCount ?? 0) + (runs.rowCount ?? 0);
 }

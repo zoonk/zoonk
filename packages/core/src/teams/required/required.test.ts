@@ -380,6 +380,7 @@ describe("a day in the room", () => {
     await expect(
       get(world, { capability: recordTaught, sent: room(["carla", "elena"]) }),
     ).resolves.toStrictEqual({
+      began: [],
       done: 0,
       left: [world.people.carla.id, world.people.elena.id]
         .toSorted()
@@ -437,6 +438,7 @@ describe("a day in the room", () => {
     await expect(
       get(world, { capability: recordTaught, sent: room(["carla", "elena"]) }),
     ).resolves.toStrictEqual({
+      began: [],
       done: 0,
       left: [{ personId: world.people.elena.id, what: "sheet" }],
     });
@@ -627,7 +629,7 @@ describe("a company's own course taught in a room", () => {
           trainingId: refunds.trainingId,
         },
       }),
-    ).resolves.toStrictEqual({ done: 2, left: [] });
+    ).resolves.toStrictEqual({ began: [], done: 2, left: [] });
 
     const proofs = await client.query.teamsProofs.findMany({
       where: { personId: { in: [...personIds] }, trainingId: refunds.trainingId },
@@ -772,6 +774,7 @@ describe("what the company hears is left", () => {
         sent: { ...ROOM, personIds: [people.marcus.id], trainingId },
       }),
     ).resolves.toStrictEqual({
+      began: [],
       done: 0,
       left: [{ personId: people.marcus.id, what: "signature" }],
     });
@@ -803,6 +806,7 @@ describe("what the company hears is left", () => {
     await expect(
       get(world, { capability: recordTaught, sent: { ...ROOM, personIds, trainingId } }),
     ).resolves.toStrictEqual({
+      began: [],
       done: 0,
       left: personIds.toSorted().map((personId) => ({ personId, what: "lessons" })),
     });

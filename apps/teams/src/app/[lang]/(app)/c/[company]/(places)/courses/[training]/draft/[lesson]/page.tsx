@@ -4,7 +4,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getLessonEditorActions } from "@/lib/lesson-editor-actions";
 import { getEditedLesson } from "@/lib/my-lessons";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
-import { readyOrMissing } from "@/lib/ready-or-missing";
+import { missing, readyOrMissing } from "@/lib/ready-or-missing";
 import { getDraftPath } from "@/lib/training-paths";
 import { BeingWritten } from "@zoonk/editor/lesson/being-written";
 import { LessonEditor } from "@zoonk/editor/lesson/lesson-editor";
@@ -12,7 +12,6 @@ import { TryLesson } from "@zoonk/editor/preview/try-lesson";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/draft/[lesson]">;
@@ -28,7 +27,7 @@ async function readLesson({ params }: Pick<Props, "params">) {
   ]);
 
   if (answer.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   return {

@@ -405,7 +405,7 @@ describe("a class recorded again", () => {
 
     await expect(
       recordAgain(trained, { personas: ["carla", "elena", "marcus"] }),
-    ).resolves.toStrictEqual({ done: 2, left: [] });
+    ).resolves.toStrictEqual({ began: [], done: 2, left: [] });
 
     await expect(countProofs()).resolves.toBe(1);
     await expect(findOpen()).resolves.toStrictEqual([renewal]);
@@ -422,10 +422,33 @@ describe("a class recorded again", () => {
 
     await expect(
       recordAgain(trained, { day: "2024-04-02", personas: ["carla"] }),
-    ).resolves.toStrictEqual({ done: 1, left: [] });
+    ).resolves.toStrictEqual({ began: [], done: 1, left: [] });
 
     await expect(countProofs()).resolves.toBe(2);
     await expect(findOpen()).resolves.toMatchObject([{ dueOn: new Date("2028-04-07") }]);
+  });
+
+  it("from before the one they have leaves out whoever began next time's, and says who", async () => {
+    const trained = await makeTrained("carla");
+    const { countProofs, findOpen } = await renewCarla(trained);
+    const { carla } = trained.world.people;
+    const [renewal] = await findOpen();
+    const startedOn = new Date("2028-03-09");
+
+    await trained.world.db
+      .update(tables.teamsWorks)
+      .set({ startedOn })
+      .where(eq(tables.teamsWorks.id, foundRow(renewal).id));
+
+    await expect(
+      recordAgain(trained, { day: "2024-04-02", personas: ["carla", "elena"] }),
+    ).resolves.toStrictEqual({ began: [carla.id], done: 1, left: [] });
+
+    await expect(countProofs()).resolves.toBe(1);
+
+    await expect(findOpen()).resolves.toMatchObject([
+      { id: renewal?.id, startedOn, taughtOn: null },
+    ]);
   });
 });
 

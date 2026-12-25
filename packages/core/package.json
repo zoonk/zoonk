@@ -1281,7 +1281,7 @@
     "./teams/people/take-out": "./src/teams/people/take-out.ts",
     "./teams/proof/certificate-reading": "./src/teams/proof/certificate-reading.ts",
     "./teams/proof/correct-proof": "./src/teams/proof/correct-proof.ts",
-    "./teams/proof/forget-proofs": "./src/teams/proof/forget-proofs.ts",
+    "./teams/proof/forgotten-files": "./src/teams/proof/forgotten-files.ts",
     "./teams/proof/inspector": "./src/teams/proof/inspector.ts",
     "./teams/proof/open-file": "./src/teams/proof/open-file.ts",
     "./teams/proof/past-training": "./src/teams/proof/past-training.ts",

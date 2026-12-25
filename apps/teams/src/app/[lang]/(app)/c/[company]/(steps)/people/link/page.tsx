@@ -5,9 +5,9 @@ import { getOffer } from "@/lib/billing";
 import { getMyCompany } from "@/lib/my-company";
 import { getPlaces } from "@/lib/places";
 import { getGroups } from "@/lib/reads";
+import { missing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/people/link">;
@@ -21,7 +21,7 @@ async function Link({ params }: Pick<Props, "params">) {
   const company = await getMyCompany(params);
 
   if (!company) {
-    notFound();
+    return missing();
   }
 
   const [groups, offer] = await Promise.all([

@@ -17,33 +17,16 @@ import { getLastDayReached } from "../required/_utils/today";
 import { getEditionTitles } from "../trainings/get-edition";
 import { lockPeople } from "../work/_utils/lock-people";
 import { addOutsideProofs } from "./_utils/outside-proof";
+import {
+  type Sent,
+  listWaitingCertificates,
+  saidSchema,
+  sentSchema,
+} from "./_utils/sent-certificate";
 import { toOwnProofFile } from "./proof-files";
 
-const MAX_TEXT = 200;
 const MOST_WAITING = 20;
-const textSchema = z.string().trim().min(1).max(MAX_TEXT);
 const daySchema = z.iso.date();
-
-const saidSchema = z.strictObject({
-  doneOn: daySchema,
-  givenBy: textSchema.nullable(),
-  title: textSchema,
-  validUntil: daySchema.nullable(),
-});
-
-/** In the column that also holds a list. It counts for nothing until somebody says yes. */
-const sentSchema = z.object({
-  file: z.string(),
-  kind: z.literal("certificate"),
-  personId: uuidSchema(),
-  said: saidSchema,
-});
-
-type Sent = z.output<typeof sentSchema>;
-
-export function readSentFile(rows: unknown): string | null {
-  return sentSchema.safeParse(rows).data?.file ?? null;
-}
 
 function isInOrder({ doneOn, validUntil }: z.output<typeof saidSchema>): boolean {
   return validUntil === null || doneOn <= validUntil;
@@ -212,10 +195,7 @@ export const listSentCertificates = defineTeamsRead({
   ),
   reach: "people",
   run: async ({ db: client }) => {
-    const imports = await client.query.teamsImports.findMany({
-      orderBy: { createdAt: "asc" },
-      where: { appliedAt: { isNull: true }, kind: "proofs", undoneAt: { isNull: true } },
-    });
+    const imports = await listWaitingCertificates(client);
 
     const sent = imports.flatMap(({ id, rows }) => {
       const read = sentSchema.safeParse(rows);

@@ -526,6 +526,14 @@ describe("a company's invoices", () => {
 
     expect(notices.flat()).toMatchObject([{ kind: "paymentFailed" }]);
 
+    // Only a company that trains its people has days to leave out: a page's month was paid at once.
+    await expect(
+      db.$count(
+        tables.brandPeriods,
+        matching.brandPeriods({ organizationId, pausedAt: { isNotNull: true } }),
+      ),
+    ).resolves.toBe(0);
+
     await db
       .update(tables.subscriptions)
       .set({ periodStart: new Date(Date.now() - 8 * MS_PER_DAY) })

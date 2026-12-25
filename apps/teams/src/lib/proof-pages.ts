@@ -1,5 +1,5 @@
 import "server-only";
-import { type listEveryProof } from "@zoonk/core/teams/data/take-out";
+import { type listEveryProof, type listSignedWords } from "@zoonk/core/teams/data/take-out";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
@@ -7,6 +7,7 @@ import { getExtracted } from "next-intl/server";
 import { type z } from "zod";
 import { isOnlySigned } from "./record-kind";
 
+type SignedText = NonNullable<z.output<typeof listSignedWords.output>["text"]>;
 type Proof = z.output<typeof listEveryProof.output>["proofs"][number];
 
 /** Black on white, on a screen and on paper, with nothing to load: it opens years from now, without us. */
@@ -22,6 +23,7 @@ article{margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid #e4e4e7;brea
 dl{display:grid;grid-template-columns:11rem 1fr;gap:.375rem 1rem;margin:.75rem 0 0;font-size:.875rem}
 dt{color:#71717a}
 dd{margin:0;overflow-wrap:anywhere}
+.words{max-width:38rem;margin-top:.75rem;white-space:pre-line}
 svg{display:block;width:180px;height:60px}
 @media (max-width:32rem){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:.5rem}}
 @media print{main{max-width:none;padding:0}section{padding:0;break-after:page}section:last-child{break-after:auto}}
@@ -31,8 +33,42 @@ function draw(path: string): string {
   return `<svg viewBox="0 0 360 120" role="img" aria-hidden="true"><path d="${escapeHtml(path)}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
 }
 
-export async function getProofPageWords(locale: SupportedLocale) {
+async function getSignedTextWords(locale: SupportedLocale) {
   const t = await getExtracted({ locale });
+  const names = new Intl.DisplayNames([getFormattingLocale(locale)], { type: "language" });
+
+  const textName = (number: number) =>
+    t({
+      description:
+        "Over the exact words of a lesson or a policy. A record says which text somebody was shown by this number.",
+      message: "Text {number, number}",
+      values: { number },
+    });
+
+  const signedHow = {
+    drawn: t("By hand on a screen"),
+    paper: t("On paper"),
+    tap: t("With a tap"),
+    typed: t("With their typed name"),
+  };
+
+  return {
+    nameText: ({ language, number, title }: SignedText) =>
+      `${textName(number)}. ${[title, names.of(language) ?? language].filter(Boolean).join(", ")}`,
+    /** With the number of the text they signed. */
+    sayHow: ({ signed, signedText }: Proof) =>
+      signed &&
+      [signedHow[signed.how], signedText && textName(signedText)].filter(Boolean).join(". "),
+    signedWords: t({
+      description:
+        "Over the exact words of each policy a company asked its people to sign, such as a code of conduct, after the records of who signed.",
+      message: "What they were asked to sign, word for word",
+    }),
+  };
+}
+
+export async function getProofPageWords(locale: SupportedLocale) {
+  const [t, signedText] = await Promise.all([getExtracted({ locale }), getSignedTextWords(locale)]);
   const names = new Intl.DisplayNames([getFormattingLocale(locale)], { type: "language" });
 
   const day = (isoDate: string | null) =>
@@ -54,13 +90,6 @@ export async function getProofPageWords(locale: SupportedLocale) {
           description: "How somebody signed in, when nobody wrote it down.",
           message: "Not kept",
         });
-
-  const signedHow = {
-    drawn: t("By hand on a screen"),
-    paper: t("On paper"),
-    tap: t("With a tap"),
-    typed: t("With their typed name"),
-  };
 
   const from: Record<Proof["source"], string> = {
     beforeZoonk: t({
@@ -138,7 +167,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
       ],
       [
         t({ description: "Over how and when people signed a training.", message: "Signed" }),
-        signed && [day(signed.on), signedHow[signed.how]].filter(Boolean).join(". "),
+        [day(signed?.on ?? null), signedText.sayHow(proof)].filter(Boolean).join(". "),
       ],
       [
         t({
@@ -178,6 +207,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
         message: "Made on {day}",
         values: { day: day(isoDate) ?? "" },
       }),
+    ...signedText,
     shows: t({
       description: "Over records of training, for a government inspector.",
       message:
@@ -224,4 +254,14 @@ export function writePersonPage(
   return first
     ? `<section><h1>${escapeHtml(first.name)}</h1><p class="quiet">${escapeHtml([first.number, title, words.madeOn(madeOn)].filter(Boolean).join(" · "))}</p><p class="quiet">${escapeHtml(words.shows)}</p>${proofs.map((proof) => writeRecord(proof, words)).join("")}</section>`
     : "";
+}
+
+export function startSignedWords({ signedWords }: Words): string {
+  return `<section><h1>${escapeHtml(signedWords)}</h1>`;
+}
+
+export const SIGNED_WORDS_END = "</section>";
+
+export function writeSignedText(text: SignedText, { nameText }: Words): string {
+  return `<article><h2>${escapeHtml(nameText(text))}</h2><p class="words" lang="${escapeHtml(text.language)}">${escapeHtml(text.words)}</p></article>`;
 }

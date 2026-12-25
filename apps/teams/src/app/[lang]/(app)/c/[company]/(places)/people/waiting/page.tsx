@@ -3,10 +3,10 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getPlaces } from "@/lib/places";
 import { getWaitingPeople } from "@/lib/reads";
+import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/people/waiting">;
@@ -26,7 +26,7 @@ async function Waiting({ params }: Pick<Props, "params">) {
   const [t, company] = await Promise.all([getExtracted(), getMyCompany(params)]);
 
   if (!company) {
-    notFound();
+    return missing();
   }
 
   const { address } = company;

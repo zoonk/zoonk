@@ -2,6 +2,7 @@ import { ProgressNames } from "@/components/results/progress";
 import { StateTabs } from "@/components/results/state-tabs";
 import { getProgressPath, getTrainingPath } from "@/lib/lead-paths";
 import { getProgressNames } from "@/lib/lead-reads";
+import { missing } from "@/lib/ready-or-missing";
 import { WORK_STATES } from "@zoonk/core/teams/results/_utils/work-state";
 import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -10,7 +11,6 @@ import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/people">;
@@ -33,7 +33,7 @@ async function Names({ params, searchParams }: Props) {
   const seen = await getProgressNames({ about, after, company, state, trainingId });
 
   if (seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   const { next, people, title, today } = seen.data;

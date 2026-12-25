@@ -37,6 +37,18 @@ export async function addToPayments(
 ): Promise<void> {
   await lockContract(tx, contractId);
 
+  // Months are counted in order, so one from before with no amount was for an end that was taken back.
+  await tx
+    .delete(tables.contractPayments)
+    .where(
+      matching.contractPayments({
+        amount: { isNull: true },
+        contractId,
+        dueOn: { lt: day },
+        paidOn: { isNull: true },
+      }),
+    );
+
   const next = await tx.query.contractPayments.findFirst({
     orderBy: { dueOn: "asc" },
     where: { contractId, dueOn: { gte: day }, paidOn: { isNull: true } },
@@ -68,7 +80,16 @@ export async function addToPayments(
  */
 export async function endPayments(
   tx: TransactionClient,
-  { contractId, lastDay }: { contractId: string; lastDay: Date },
+  {
+    contractId,
+    hasMonths,
+    lastDay,
+  }: {
+    contractId: string;
+    /** False for one that never starts, or whose last month was just counted. */
+    hasMonths: boolean;
+    lastDay: Date;
+  },
 ): Promise<void> {
   await lockContract(tx, contractId);
 
@@ -84,5 +105,13 @@ export async function endPayments(
 
   if (owed > 0n) {
     await addToPayments(tx, { contractId, day: lastDay, owed });
+  }
+
+  // A price for each person still has its last month to count, and our team sees when that's due.
+  if (hasMonths && later.some(({ amount }) => amount === null)) {
+    await tx
+      .insert(tables.contractPayments)
+      .values([{ contractId, dueOn: lastDay }])
+      .onConflictDoNothing();
   }
 }

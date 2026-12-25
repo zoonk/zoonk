@@ -1,9 +1,9 @@
 import { PickScreen } from "@/components/practice/pick-screen";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { getWhatToShow } from "@/lib/my-practice";
+import { missing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/practice/pick/[work]">;
@@ -17,7 +17,7 @@ async function Pick({ params }: Props) {
   const { company, work: workId } = await params;
   const found = await getWhatToShow({ company, workId });
 
-  return found.status === "ready" ? <PickScreen company={company} {...found.data} /> : notFound();
+  return found.status === "ready" ? <PickScreen company={company} {...found.data} /> : missing();
 }
 
 export default function PickPage(props: Props) {

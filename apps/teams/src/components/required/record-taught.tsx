@@ -106,7 +106,7 @@ export function RecordTaught({
   const [added, setAdded] = useState<readonly Person[]>([]);
   const [here, setHere] = useState<ReadonlySet<string>>(new Set());
   const [photo, setPhoto] = useState<Photo | null>(null);
-  const [after, setAfter] = useState<Pick<AfterProps, "left" | "people"> | null>(null);
+  const [after, setAfter] = useState<Pick<AfterProps, "began" | "left" | "people"> | null>(null);
   const listed = [...people, ...added];
   // Only whoever is on the list now: somebody recorded a moment ago has left it.
   const there = listed.filter(({ id }) => here.has(id));
@@ -114,6 +114,7 @@ export function RecordTaught({
 
   /** A big class is saved in parts. Whoever is saved leaves the list, so pressing again records nobody twice. */
   const saveAll = async () => {
+    const began: string[] = [];
     const left: AfterProps["left"][number][] = [];
 
     for (const part of chunk(there, MAX_ROOM)) {
@@ -136,19 +137,20 @@ export function RecordTaught({
         return saved;
       }
 
+      began.push(...saved.data.began);
       left.push(...saved.data.left);
       setAdded((others) => others.filter(({ id }) => !ids.has(id)));
       setHere((others) => new Set([...others].filter((id) => !ids.has(id))));
     }
 
-    return { data: { left }, status: "ready" as const };
+    return { data: { began, left }, status: "ready" as const };
   };
 
   const record = () =>
     change(saveAll, {
-      onReady: ({ left }) => {
-        if (left.length > 0) {
-          setAfter({ left, people: there });
+      onReady: ({ began, left }) => {
+        if (began.length + left.length > 0) {
+          setAfter({ began, left, people: there });
         } else {
           router.push(back);
         }

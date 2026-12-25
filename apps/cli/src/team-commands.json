@@ -2,15 +2,16 @@
   {
     "arguments": [],
     "command": "courses",
-    "description": "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
-    "file": false,
     "method": "GET",
+    "path": "/courses",
+    "summary": "Your courses, and how many people started each",
+    "description": "The company's courses, newest first, with how many people started each. Read one with `zoonk team course` before changing it.",
     "options": [
       {
-        "about": "true: the archived ones",
         "fallback": false,
         "name": "archived",
-        "type": "boolean"
+        "type": "boolean",
+        "about": "true: the archived ones"
       },
       {
         "fallback": 1,
@@ -18,41 +19,41 @@
         "type": "integer"
       }
     ],
-    "path": "/courses",
-    "summary": "Your courses, and how many people started each"
+    "request": null
   },
   {
     "arguments": [
       "courseId"
     ],
     "command": "course",
-    "description": "One course's chapters and lessons, in order, with their ids.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/courses/{courseId}",
-    "summary": "One course's chapters and lessons"
+    "summary": "One course's chapters and lessons",
+    "description": "One course's chapters and lessons, in order, with their ids.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "lessonId"
     ],
     "command": "lesson",
-    "description": "Everything in one lesson, as it is now: its screens, what's behind them, and the questions asked later. Each has the id a change names. Read it before proposing a change, since a change sends whole fields.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/lessons/{lessonId}",
-    "summary": "One lesson's screens"
+    "summary": "One lesson's screens",
+    "description": "Everything in one lesson, as it is now: its screens, what's behind them, and the questions asked later. Each has the id a change names. Read it before proposing a change, since a change sends whole fields.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "lessonId"
     ],
     "command": "lesson questions",
-    "description": "What practice and review ask about one lesson, a page at a time. get_lesson has the first page; ask here for the others when its nextQuestionsPage isn't null.",
-    "file": false,
     "method": "GET",
+    "path": "/lessons/{lessonId}/questions",
+    "summary": "One lesson's practice questions",
+    "description": "What practice and review ask about one lesson, a page at a time. `zoonk team lesson` has the first page; ask here for the others when its nextQuestionsPage isn't null.",
     "options": [
       {
         "fallback": 1,
@@ -60,64 +61,64 @@
         "type": "integer"
       }
     ],
-    "path": "/lessons/{lessonId}/questions",
-    "summary": "One lesson's practice questions"
+    "request": null
   },
   {
     "arguments": [],
     "command": "changes options",
-    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
-    "file": false,
     "method": "GET",
+    "path": "/change-options",
+    "summary": "What can change, and how",
+    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before `zoonk team changes check` or `zoonk team changes propose`. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
     "options": [
       {
-        "about": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out",
         "choices": [
           "lesson"
         ],
         "name": "guide",
-        "type": "string"
+        "type": "string",
+        "about": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out"
       },
       {
-        "about": "Only these, by comma, such as Course,Lesson; all when left out",
         "name": "models",
-        "type": "string"
+        "type": "string",
+        "about": "Only these, by comma, such as Course,Lesson; all when left out"
       }
     ],
-    "path": "/change-options",
-    "summary": "What can change, and how"
+    "request": null
   },
   {
     "arguments": [],
     "command": "changes check",
-    "description": "Says what changes would do, storing nothing. Use it to fix a mistake before propose_changes, with the same input.",
-    "file": true,
     "method": "POST",
-    "options": [],
     "path": "/change-checks",
-    "summary": "What changes would do, storing nothing"
+    "summary": "What changes would do, storing nothing",
+    "description": "Says what changes would do, storing nothing. Use it to fix a mistake before `zoonk team changes propose`, with the same input.",
+    "options": [],
+    "request": "{\n  // Each is approved with the others and applied alone\n  fixes: [{\n    // Changes to one thing: a lesson with its screens, a page, a product\n    // { model, id, <operation> }, or { model, create } to add something\n    changes: [{\n      id?: uuid,\n      model: string,\n      …\n    }, …],\n    reason?: string\n  }, …],\n  // Why, in one line the approver reads\n  reason?: string,\n  // Send the same key again to get the same batch instead of a second one\n  requestKey?: string\n}"
   },
   {
     "arguments": [],
     "command": "changes propose",
-    "description": "Suggests new or changed courses, chapters, lessons and screens. A new course becomes a draft of this company's. Nothing changes until a person approves it with a passkey at approveAt: always give them that link. A new picture or recording is made only once a person asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
-    "file": true,
     "method": "POST",
-    "options": [],
     "path": "/changes",
-    "summary": "Suggest changes for an admin to approve"
+    "summary": "Suggest changes for an admin to approve",
+    "description": "Suggests new or changed courses, chapters, lessons and screens. A new course becomes a draft of this company's. Nothing changes until a person approves it with a passkey at approveAt: always give them that link. A new picture or recording is made only once a person asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+    "options": [],
+    "request": "{\n  // Each is approved with the others and applied alone\n  fixes: [{\n    // Changes to one thing: a lesson with its screens, a page, a product\n    // { model, id, <operation> }, or { model, create } to add something\n    changes: [{\n      id?: uuid,\n      model: string,\n      …\n    }, …],\n    reason?: string\n  }, …],\n  // Why, in one line the approver reads\n  reason?: string,\n  // Send the same key again to get the same batch instead of a second one\n  requestKey?: string\n}"
   },
   {
     "arguments": [],
     "command": "changes",
-    "description": "Suggested and past changes, newest first: what waits for approval, or everything that happened, and who asked for it.",
-    "file": false,
     "method": "GET",
+    "path": "/changes",
+    "summary": "Changes waiting, or everything that happened",
+    "description": "Suggested and past changes, newest first: what waits for approval, or everything that happened, and who asked for it.",
     "options": [
       {
-        "about": "The `next` of the page before",
         "name": "after",
-        "type": "string"
+        "type": "string",
+        "about": "The `next` of the page before"
       },
       {
         "choices": [
@@ -129,29 +130,29 @@
         "type": "string"
       }
     ],
-    "path": "/changes",
-    "summary": "Changes waiting, or everything that happened"
+    "request": null
   },
   {
     "arguments": [
       "batchId"
     ],
     "command": "changes status",
-    "description": "Whether suggested changes were approved. Ask when the person says they decided, not in a loop: approving can take days.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/changes/{batchId}",
-    "summary": "Whether suggested changes were approved"
+    "summary": "Whether suggested changes were approved",
+    "description": "Whether suggested changes were approved. Ask when the person says they decided, not in a loop: approving can take days.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "batchId"
     ],
     "command": "changes undo",
-    "description": "Suggests putting back what published changes replaced. It waits for approval like any change, and leaves alone anything edited since.",
-    "file": false,
     "method": "POST",
+    "path": "/changes/{batchId}/undo",
+    "summary": "Suggest putting back what changes replaced",
+    "description": "Suggests putting back what published changes replaced. It waits for approval like any change, and leaves alone anything edited since.",
     "options": [
       {
         "fallback": "",
@@ -159,152 +160,151 @@
         "type": "string"
       },
       {
-        "about": "Send the same key again to get the same batch instead of a second one",
         "name": "requestKey",
-        "type": "string"
+        "type": "string",
+        "about": "Send the same key again to get the same batch instead of a second one"
       }
     ],
-    "path": "/changes/{batchId}/undo",
-    "summary": "Suggest putting back what changes replaced"
+    "request": null
   },
   {
     "arguments": [
       "batchId"
     ],
     "command": "changes withdraw",
-    "description": "Takes back changes this person or their tools suggested that nobody approved yet. Published ones stay.",
-    "file": false,
     "method": "POST",
-    "options": [],
     "path": "/changes/{batchId}/withdraw",
-    "summary": "Take back suggestions nobody approved yet"
+    "summary": "Take back suggestions nobody approved yet",
+    "description": "Takes back changes this person or their tools suggested that nobody approved yet. Published ones stay.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "show",
-    "description": "The company this connection works for: what it does, its teams with their ids and how many people, the words it uses and avoids, and how much waits for a person's yes. Start here. Nobody's name is ever here: ask for teams, never for people.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/workplace",
-    "summary": "Your company, its teams and how many people"
+    "summary": "Your company, its teams and how many people",
+    "description": "The company this connection works for: what it does, its teams with their ids and how many people, the words it uses and avoids, and how much waits for a person's yes. Start here. Nobody's name is ever here: ask for teams, never for people.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "trainings",
-    "description": "Every course the company's people can be given, drafts included, and how much of each is still open. `courses` come from list_courses; a training is a course in each of its languages, and it's what people get.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/trainings",
-    "summary": "The courses your team can take"
+    "summary": "The courses your team can take",
+    "description": "Every course the company's people can be given, drafts included, and how much of each is still open. `courses` come from `zoonk team courses`; a training is a course in each of its languages, and it's what people get.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "trainingId"
     ],
     "command": "training",
-    "description": "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/trainings/{trainingId}",
-    "summary": "One course, and how it goes"
+    "summary": "One course, and how it goes",
+    "description": "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name: peopleAt is where the person sees who finished. What one person answered or got wrong is only theirs to see: nobody at the company can, in Zoonk either. progress.done counts who has nothing left to do: a course that comes back opens again while the last time still counts, so `zoonk team required` can say more are done.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "trainingId"
     ],
     "command": "training points",
-    "description": "Every rule a course's documents hold, in their own words and with the page, and whether a lesson teaches it. An `open` one is missing: a person adds it or leaves it out, and until then nobody can be given the course.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/trainings/{trainingId}/points",
-    "summary": "What a course's documents say, and what it leaves out"
+    "summary": "What a course's documents say, and what it leaves out",
+    "description": "Every rule a course's documents hold, in their own words and with the page, and whether a lesson teaches it. An `open` one is missing: a person adds it or leaves it out, and until then nobody can be given the course.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "documents",
-    "description": "The files, sites and folders the company's courses are written from, and which courses each one has. A course reads only the ones a person picked for it.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/work-documents",
-    "summary": "The documents your courses come from"
+    "summary": "The documents your courses come from",
+    "description": "The files, sites and folders the company's courses are written from, and which courses each one has. A course reads only the ones a person picked for it.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "situations",
-    "description": "The conversations this company's people can practice, and the ready ones it doesn't use yet.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/situations",
-    "summary": "The conversations your team practices"
+    "summary": "The conversations your team practices",
+    "description": "The conversations this company's people can practice, and the ready ones it doesn't use yet.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "required",
-    "description": "What a law or the company's own date asks people to do, and how much is done.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/required",
-    "summary": "What's required, and how much is done"
+    "summary": "What's required, and how much is done",
+    "description": "What a law or the company's own date asks people to do, and how much is done.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "results",
-    "description": "What each team knows and what's hard for it, by subject, and how many people learned something this month. Only for five people or more, so it says nothing of anybody.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/results",
-    "summary": "What each team knows and what's hard"
+    "summary": "What each team knows and what's hard",
+    "description": "What each team knows and what's hard for it, by subject, and how many people learned something this month. Only for five people or more, so it says nothing of anybody. No rows means there's nothing to say yet, never that all is well.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "bill",
-    "description": "What the company pays this month: its people and the AI it used. An owner changes the plan and the limit in Zoonk; no tool does.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/team-bill",
-    "summary": "What you pay for your team"
+    "summary": "What you pay for your team",
+    "description": "What the company pays this month: its people and the AI it used. people.count is who's there today, and people.cents counts each person's days, whoever left this month too, so it's rarely a round number of people. offerCents is what one person costs a new company today. An owner changes the plan and the limit in Zoonk; no tool does.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "ask",
-    "description": "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to write to whoever still has something to do. With batchId, the lessons propose_changes stored are read on the same page and approved with one passkey. Nobody gets anything until a person approves at approveAt: always give them that link.",
-    "file": true,
     "method": "POST",
-    "options": [],
     "path": "/requests",
-    "summary": "Ask to give something to your teams, for a person to approve"
+    "summary": "Ask to give something to your teams, for a person to approve",
+    "description": "Asks to give a course, a conversation or something to do to whole teams, to add a conversation to practice, or to remind whoever still has something to do, in words you write. With batchId, the lessons `zoonk team changes propose` stored are read on the same page and approved with one passkey, so this approveAt is the only link to give. Nobody gets anything until a person approves at approveAt: always give them that link.",
+    "options": [],
+    "request": "{\n  // What `zoonk team changes propose` answered, so its lessons and this are read and approved on one page\n  batchId?: uuid,\n  give?: {\n    // One day for everybody, or so many days after each one starts there. null: no day\n    by?: {\n      day: \"YYYY-MM-DD\",\n      kind: \"day\"\n    } | {\n      days: number 0 to 365,\n      kind: \"daysIn\"\n    } | null,\n    // Comes back after this many months. null: once. Left out: as often as its law asks, or once\n    everyMonths?: number 1 to 60 | null,\n    to: {\n      kind: \"everyone\"\n    } | {\n      // The teams' ids, from `zoonk team show`\n      groupIds: [uuid, …],\n      kind: \"teams\"\n    },\n    what: {\n      kind: \"newCourse\"\n    } | {\n      kind: \"training\",\n      trainingId: uuid\n    } | {\n      kind: \"situation\",\n      situationId: uuid\n    } | {\n      kind: \"language\",\n      language: \"en\" | \"es\" | \"pt\" | \"fr\" | \"de\" | \"it\" | \"ja\" | \"ko\" | \"tr\" | \"pl\"\n    } | {\n      kind: \"task\",\n      words: string\n    } | {\n      kind: \"meeting\",\n      words: string\n    },\n    // true: whoever joins those teams later gets it too\n    whoeverJoins?: boolean\n  },\n  // A reminder about one course or conversation. Goes to whoever in those teams still has it to do, in their working hours, so you never need to know who that is\n  message?: {\n    about: {\n      id: uuid,\n      kind: \"situation\" | \"training\"\n    },\n    to: {\n      kind: \"everyone\"\n    } | {\n      // The teams' ids, from `zoonk team show`\n      groupIds: [uuid, …],\n      kind: \"teams\"\n    },\n    words: string\n  },\n  // A new person's first month, day by day. Once approved it's saved, and a person gives it to whoever joins\n  path?: {\n    // day 1 is each person's first day of work, 2 the next one they work, and 0 the day before they start\n    things: [{\n      at?: string | null,\n      day: number 0 to 30,\n      kind: \"learn\",\n      trainingId: uuid | null\n    } | {\n      at?: string | null,\n      day: number 0 to 30,\n      kind: \"practice\",\n      situationId: uuid | null\n    } | {\n      at?: string | null,\n      day: number 0 to 30,\n      kind: \"meet\",\n      who: {\n        kind: \"buddy\"\n      } | {\n        kind: \"lead\"\n      },\n      words: string\n    } | {\n      at?: string | null,\n      day: number 0 to 30,\n      kind: \"do\",\n      who: {\n        kind: \"buddy\"\n      } | {\n        kind: \"lead\"\n      } | null,\n      words: string\n    } | {\n      at?: string | null,\n      day: number 0 to 30,\n      kind: \"say\",\n      who: {\n        kind: \"buddy\"\n      } | {\n        kind: \"lead\"\n      },\n      words: string\n    }, …],\n    title: string\n  },\n  // Why, for whoever approves it\n  reason: string,\n  // Any id of yours for this request, so a retry never asks twice\n  requestKey: string,\n  // A conversation to practice. Once approved it's a draft: a person has it tested before anybody gets it\n  situation?: {\n    channels?: [\"phone\" | \"chat\", …],\n    page: {\n      // Aim for 40 characters or fewer.\n      goals: [string, …],\n      needsAsking?: boolean,\n      offer: string,\n      opening: string,\n      person: {\n        // Aim for 40 characters or fewer.\n        about: string,\n        age: number | null,\n        gender: \"man\" | \"woman\",\n        name: string,\n        // Aim for 40 characters or fewer.\n        relation: string\n      },\n      secrets: [{\n        cues: [{\n          moment: string,\n          reply: string\n        }, …],\n        hides: string,\n        limit: string\n      }, …],\n      starts: \"listening\" | \"annoyed\",\n      story: string,\n      // Aim for 40 characters or fewer.\n      title: string,\n      wants: string,\n      worse: [string, …]\n    }\n  }\n}"
   },
   {
     "arguments": [
       "requestId"
     ],
     "command": "request",
-    "description": "Whether a person approved what was asked, and why not when they said no. Ask when the person says they decided, not in a loop.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/requests/{requestId}",
-    "summary": "Whether something you asked was approved"
+    "summary": "Whether something you asked was approved",
+    "description": "Whether a person approved what was asked, and why not when they said no. Ask when the person says they decided, not in a loop.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "requestId"
     ],
     "command": "request withdraw",
-    "description": "Takes back something this person's tools asked that nobody decided yet.",
-    "file": false,
     "method": "POST",
-    "options": [],
     "path": "/requests/{requestId}/withdraw",
-    "summary": "Take back a request nobody decided yet"
+    "summary": "Take back a request nobody decided yet",
+    "description": "Takes back something this person's tools asked that nobody decided yet.",
+    "options": [],
+    "request": null
   }
 ]

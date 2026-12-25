@@ -1,9 +1,9 @@
 import { CompanyChildPage } from "@/components/app/company-child-page";
 import { Paths } from "@/components/path/paths";
 import { getPaths } from "@/lib/my-paths";
+import { missing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/path">;
 
@@ -23,7 +23,7 @@ async function MyPaths({ params }: Pick<Props, "params">) {
   const found = await getPaths(company);
 
   if (found.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   return <Paths company={company} paths={found.data} />;

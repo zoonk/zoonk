@@ -4,11 +4,11 @@ import { RoleTitle } from "@/components/settings/role-title";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGroups, getRolePeople } from "@/lib/reads";
+import { missing } from "@/lib/ready-or-missing";
 import { type RoleRow } from "@zoonk/core/teams/settings/roles";
 import { PendingTitle } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/c/[company]/settings/roles/[role]">;
 
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function readRole(params: Props["params"]): Promise<Given> {
   const { role } = await params;
-  return GIVEN.find((given) => given === role) ?? notFound();
+  return GIVEN.find((given) => given === role) ?? (await missing());
 }
 
 async function Title({ params }: Pick<Props, "params">) {

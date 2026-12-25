@@ -7,13 +7,13 @@ import { getMyCompany } from "@/lib/my-company";
 import { getSituationPage } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
 import { leadsPeople } from "@/lib/places";
+import { missing } from "@/lib/ready-or-missing";
 import { getDraftPath } from "@/lib/training-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/practice/situation/[situation]">;
@@ -41,7 +41,7 @@ async function Situation({ params, searchParams }: Props) {
   const found = await getSituationPage({ company, situationId });
 
   if (found.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   const { channels, costs, inUse, isTested, page, today } = found.data;
