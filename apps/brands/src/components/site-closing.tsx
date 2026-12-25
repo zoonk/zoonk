@@ -3,7 +3,6 @@ import { useExtracted } from "next-intl";
 import { WEBSITE_AGAIN_ID } from "./section-ids";
 import { WebsiteBox } from "./website-box";
 
-/** Every page ends on the question again, over its box. */
 export function SiteClosing() {
   const t = useExtracted();
 
