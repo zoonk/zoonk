@@ -1,10 +1,9 @@
 "use client";
 
-import { saveMarksAction } from "@/lib/marks-actions";
+import { sendMarks } from "@/lib/send-marks";
 import { type TypedMark } from "@zoonk/core/schools/marks/typed-mark";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 
@@ -84,15 +83,13 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
       waiting.current.clear();
     }
 
-    const { data: answer } = await safeAsync(() =>
-      saveMarksAction({
-        classSubjectId,
-        marks: marks.map(({ columnId, enrollmentId, page: seen, typed, was }) => {
-          const saved = known.current.get(toMarkKey({ columnId, enrollmentId }));
-          return { columnId, enrollmentId, typed, was: saved?.page === seen ? saved.typed : was };
-        }),
+    const answer = await sendMarks({
+      classSubjectId,
+      marks: marks.map(({ columnId, enrollmentId, page: seen, typed, was }) => {
+        const saved = known.current.get(toMarkKey({ columnId, enrollmentId }));
+        return { columnId, enrollmentId, typed, was: saved?.page === seen ? saved.typed : was };
       }),
-    );
+    });
 
     isSending.current = false;
 

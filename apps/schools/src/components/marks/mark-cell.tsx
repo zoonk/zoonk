@@ -192,8 +192,13 @@ function NumberCell({ cell, isFailed, label, name, onMove, onPaste, onType, scal
             (move === "up" || move === "down" || isAtEnd(event.currentTarget, move))
           ) {
             event.preventDefault();
-            commit();
+            const field = event.currentTarget;
             onMove?.(move);
+
+            // Leaving the box already saved it, so only the last one, with nowhere to go, saves here.
+            if (field === document.activeElement) {
+              commit();
+            }
           }
         }}
         onPaste={(event) => {

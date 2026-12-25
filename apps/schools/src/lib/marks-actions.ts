@@ -19,15 +19,10 @@ import {
 import { decideYear } from "@zoonk/core/schools/marks/council";
 import { closeClassYear } from "@zoonk/core/schools/marks/papers";
 import { draftComments, saveComment, seeReports } from "@zoonk/core/schools/marks/reports";
-import { saveMarks } from "@zoonk/core/schools/marks/save-marks";
 import { shareYear, takeBackYear } from "@zoonk/core/schools/marks/share-year";
 import { addSkillColumns } from "@zoonk/core/schools/marks/skill-columns";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
-
-export async function saveMarksAction(sent: Unchecked<z.input<typeof saveMarks.input>>) {
-  return runChange(saveMarks, sent);
-}
 
 export async function addColumnAction(sent: Unchecked<z.input<typeof addMarkColumn.input>>) {
   return runChange(addMarkColumn, sent);
