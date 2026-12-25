@@ -42,6 +42,8 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formattingLocale
+import com.zoonk.android.ui.format.readTableAmount
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFillTableFields.TableViewValue
@@ -65,17 +67,6 @@ val fillTableRenderer =
                 )
             }),
     )
-private val amountPattern = Regex("-?[0-9]{1,7}([.,][0-9]{0,2})?")
-
-private fun minor(raw: String): String? {
-    if (!raw.matches(amountPattern)) return null
-    return raw
-        .replace(',', '.')
-        .toBigDecimalOrNull()
-        ?.movePointRight(2)
-        ?.toLong()
-        ?.toString()
-}
 
 @Composable
 private fun FillTableActivity(
@@ -232,7 +223,7 @@ private fun FillTableActivity(
                                     value
                                         ?.toLongOrNull()
                                         ?.let {
-                                            val formatter = NumberFormat.getNumberInstance(currentLocale())
+                                            val formatter = NumberFormat.getNumberInstance(formattingLocale(currentLocale().language))
                                             formatter.isGroupingUsed = false
                                             formatter.format(it.toBigDecimal().movePointLeft(2))
                                         }.orEmpty()
@@ -288,7 +279,11 @@ private fun Entry(
     if (unit != null) {
         val input = rememberWorkText("amount", shown)
         val raw = input.text.toString()
-        LaunchedEffect(raw) { if (!locked && minor(raw) != minor(shown)) change(minor(raw)) }
+        val locale = formattingLocale(currentLocale().language)
+        LaunchedEffect(raw) {
+            val amount = readTableAmount(raw, locale)
+            if (!locked && amount != readTableAmount(shown, locale)) change(amount)
+        }
         Row(
             box.padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

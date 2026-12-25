@@ -1,6 +1,10 @@
 "use client";
 
-import { tableAmountText, visibleTable } from "@zoonk/core/library/activities/templates/fill-table";
+import {
+  readTableAmount,
+  tableAmountText,
+  visibleTable,
+} from "@zoonk/core/library/activities/templates/fill-table";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useState } from "react";
@@ -18,18 +22,6 @@ import { Amount, Choice } from "./table-cell";
 type Props = ActivityRendererProps<"fillTable">;
 type View = NonNullable<ReturnType<typeof visibleTable>>;
 type Piece = View["facts"][number];
-
-function minor(text: string) {
-  const parts = /^(?<sign>-?)(?<whole>\d{1,7})(?:[.,](?<decimal>\d{0,2}))?$/u.exec(
-    text.trim(),
-  )?.groups;
-
-  if (!parts) {
-    return;
-  }
-
-  return String(Number(`${parts.sign}${parts.whole}${(parts.decimal ?? "").padEnd(2, "0")}`));
-}
 
 export function FillTableActivity(props: Props) {
   const locale = useAppLocale();
@@ -145,7 +137,7 @@ function useTable({
           text={checked ? tableAmountText(value, locale) : text}
           change={(next) => {
             setText(next);
-            update(id, minor(next));
+            update(id, readTableAmount(next, locale));
           }}
         />
       );
