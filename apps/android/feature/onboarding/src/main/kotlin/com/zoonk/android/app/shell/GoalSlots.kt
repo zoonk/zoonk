@@ -52,12 +52,11 @@ internal fun GoalSlots(
     goals: List<LearnerSummaryGoal>,
     waitingLabel: String,
     waitingName: String?,
-    modifier: Modifier = Modifier,
 ) {
     val yourGoals = stringResource(R.string.goal_switcher_your_goals)
     val least = SLOT_WIDTH * glyphScale()
     // Main's auto-fill grid: as many columns as fit, each widened to share the row, so the slots spread across it.
-    BoxWithConstraints(modifier.widthIn(max = SLOTS_WIDTH).semantics { contentDescription = yourGoals }) {
+    BoxWithConstraints(Modifier.widthIn(max = SLOTS_WIDTH).semantics { contentDescription = yourGoals }) {
         val columns = ((maxWidth + SLOT_GAP) / (least + SLOT_GAP)).toInt().coerceAtLeast(1)
         val cell = (maxWidth - SLOT_GAP * (columns - 1)) / columns
         FlowRow(

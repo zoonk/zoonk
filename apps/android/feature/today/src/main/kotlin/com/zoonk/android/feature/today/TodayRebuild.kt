@@ -29,17 +29,14 @@ import com.zoonk.android.ui.components.bleed
  * written, or stopped with its way on (Try again, or an account for a guest). Plan says the same in the same words.
  */
 @Composable
-internal fun TodayRebuildRow(
-    state: TodayNoticeState,
-    modifier: Modifier = Modifier,
-) {
+internal fun TodayRebuildRow(state: TodayNoticeState) {
     val viewModel = state.viewModel
     val rebuild =
         state.read.today.rebuild
             ?.shown ?: return
     val retry = viewModel.rebuildRetry(state.read)
 
-    NoticeListRow(modifier.semantics { liveRegion = LiveRegionMode.Polite }) { rowModifier ->
+    NoticeListRow(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { rowModifier ->
         ListRow(
             headline = { Text(stringResource(rebuild.title)) },
             modifier = rowModifier.bleed(LIST_ITEM_INSET),

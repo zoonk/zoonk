@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.language
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
@@ -25,7 +24,6 @@ fun LanguagePracticeNotice(
     pronunciation: LanguageTodayPronunciation?,
     layout: SuggestionLayout,
     open: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     if (pronunciation == null) {
         return
@@ -40,7 +38,6 @@ fun LanguagePracticeNotice(
         label = title,
         summary = title,
         layout = layout,
-        modifier = modifier,
         mark = SuggestionMark.Symbol(R.drawable.ic_mic),
         lineAction = { SuggestionAction(action, onOpen, secondary = true) },
     ) {

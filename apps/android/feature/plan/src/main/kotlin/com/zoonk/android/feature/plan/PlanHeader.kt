@@ -55,14 +55,13 @@ internal fun PlanHeader(
     atGoalLimit: Boolean,
     isSaving: Boolean,
     onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
-    modifier: Modifier = Modifier,
     rename: GoalRename? = null,
     report: FeedbackSheet? = null,
     onAdjust: (() -> Unit)? = null,
     /** Beside the aside the page has no More section, so the menu says "About the exam"; otherwise More's row does. */
     examInMenu: Boolean = false,
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PageTitleRow(stringResource(R.string.plan_title), verticalAlignment = Alignment.CenterVertically) {
             onAdjust?.let {
                 OutlinedButton(

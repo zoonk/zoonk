@@ -35,11 +35,10 @@ import com.zoonk.android.ui.format.spaceAfterSentence
 @Composable
 internal fun TodayPageHeader(
     title: String,
-    modifier: Modifier = Modifier,
     buddy: BuddyLook? = null,
     expression: BuddyExpression? = null,
 ) {
-    Column(modifier) {
+    Column {
         buddy?.let { TitleBuddy(it, expression ?: it.everydayExpression) }
         PageTitleRow(title)
     }

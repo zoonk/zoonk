@@ -77,14 +77,13 @@ fun MemoryUpdated(
     changes: List<MemoryChangeShown>,
     undo: MemoryUndo,
     onUndo: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val first = changes.firstOrNull() ?: return
     val style = MaterialTheme.zoonkType.compact
     val line = with(LocalDensity.current) { style.lineHeight.toDp() }
 
     Row(
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // The mark stays on the sentence's first line, however many it takes.

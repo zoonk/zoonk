@@ -77,7 +77,6 @@ internal fun ExamChoiceSuggestion(
     saving: Boolean,
     answer: SlotAnswer?,
     onChoose: (subjects: List<String>) -> Unit,
-    modifier: Modifier = Modifier,
     picks: MutableState<List<String>> = rememberExamChoicePicks(choice),
 ) {
     val title = examChoiceQuestion(choice)
@@ -86,7 +85,6 @@ internal fun ExamChoiceSuggestion(
         label = title,
         summary = answer?.text ?: title,
         layout = layout,
-        modifier = modifier,
         mark = SuggestionMark.Symbol(R.drawable.ic_signpost),
         answered = answer != null,
         failed = answer?.failed == true,

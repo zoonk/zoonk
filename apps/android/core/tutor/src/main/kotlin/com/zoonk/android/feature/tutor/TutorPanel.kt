@@ -233,9 +233,8 @@ fun TutorSuggestions(
     suggestions: List<TutorSuggestion>,
     enabled: Boolean,
     onSend: (TutorSuggestion) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         suggestions.forEach { suggestion ->
             OutlinedButton(onClick = { onSend(suggestion) }, enabled = enabled, size = ButtonSize.Large) { Text(suggestion.label) }
         }

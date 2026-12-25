@@ -49,13 +49,10 @@ internal fun RunMeter(
 
 /** A run's progress over its question, on the question's edges. */
 @Composable
-internal fun RunHeader(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+internal fun RunHeader(content: @Composable () -> Unit) {
     val alignment = if (spreadShows()) Alignment.CenterEnd else Alignment.Center
     Box(Modifier.fillMaxWidth(), contentAlignment = alignment) {
         val column = if (passageBeside()) Modifier.fillMaxWidth().padding(horizontal = pageMargin()) else Modifier.taskColumn()
-        Box(column.padding(bottom = 8.dp).then(modifier)) { content() }
+        Box(column.padding(bottom = 8.dp)) { content() }
     }
 }

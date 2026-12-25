@@ -37,10 +37,7 @@ fun rememberWaitState(pending: Boolean): WaitState {
 }
 
 @Composable
-fun OpeningWaitLine(
-    wait: WaitState,
-    modifier: Modifier = Modifier,
-) {
+fun OpeningWaitLine(wait: WaitState) {
     val text =
         when (wait) {
             WaitState.None -> return
@@ -50,7 +47,7 @@ fun OpeningWaitLine(
 
     Text(
         text = text,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )

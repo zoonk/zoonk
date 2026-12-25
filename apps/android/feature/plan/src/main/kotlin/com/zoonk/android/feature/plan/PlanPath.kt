@@ -34,10 +34,9 @@ import com.zoonk.android.ui.components.markSize
 internal fun PathSection(
     page: PlanPageState,
     links: PlanLinks,
-    modifier: Modifier = Modifier,
     alphabet: (@Composable () -> Unit)? = null,
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         alphabet?.invoke()
         PathStageList(
             page.plan.stages,

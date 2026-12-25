@@ -3,7 +3,6 @@ package com.zoonk.android.feature.plan
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ButtonIcon
@@ -24,13 +23,11 @@ fun TestedOutChangeCard(
     saving: Boolean,
     failed: Boolean,
     onUndo: () -> Unit,
-    modifier: Modifier = Modifier,
     refused: Boolean = false,
 ) {
     val restored = undone || change.status == PlanChange.Status.UNDONE
     val title = planChangeSentence(change)
     SuggestionCard(
-        modifier = modifier,
         mark = SuggestionMark.Symbol(R.drawable.ic_playlist_add),
         answered = restored,
         card = {

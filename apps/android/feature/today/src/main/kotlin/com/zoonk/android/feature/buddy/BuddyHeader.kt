@@ -71,14 +71,13 @@ internal fun BuddyStatus.look(): BuddyLook =
 internal fun BuddyHeader(
     look: BuddyLook,
     talked: Boolean,
-    modifier: Modifier = Modifier,
     face: BuddyActorState? = null,
     energy: (@Composable () -> Unit)? = null,
     nameMenu: @Composable () -> Unit,
 ) {
     if (!talked) {
         Column(
-            modifier.fillMaxWidth().padding(top = 8.dp),
+            Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             StandingBuddy(look, STANDING_HEIGHT, Modifier.padding(bottom = 8.dp))
@@ -88,7 +87,7 @@ internal fun BuddyHeader(
         return
     }
 
-    Column(modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         FlowRow(
             Modifier.fillMaxWidth().padding(bottom = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -112,13 +111,10 @@ internal fun BuddyHeader(
 
 /** The buddy's name as the page's heading, alone where nothing about the buddy can change yet. */
 @Composable
-internal fun BuddyName(
-    name: String,
-    modifier: Modifier = Modifier,
-) {
+internal fun BuddyName(name: String) {
     Text(
         name,
-        modifier.padding(horizontal = 8.dp).semantics { heading() },
+        Modifier.padding(horizontal = 8.dp).semantics { heading() },
         style = MaterialTheme.typography.titleLarge,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -130,10 +126,9 @@ internal fun BuddyName(
 internal fun BuddyNameButton(
     name: String,
     onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier
+        Modifier
             .heightIn(min = 48.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onOpen)

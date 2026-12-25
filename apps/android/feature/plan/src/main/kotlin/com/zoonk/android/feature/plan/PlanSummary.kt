@@ -44,14 +44,13 @@ internal fun PlanSummary(
     standing: Standing?,
     links: PlanLinks,
     opened: MutableState<Boolean>,
-    modifier: Modifier = Modifier,
     onAudience: (() -> Unit)? = null,
     onExamDate: (() -> Unit)? = null,
     suggestion: (@Composable () -> Unit)? = null,
 ) {
     var open by opened
 
-    Column(modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = if (standing == null) Arrangement.End else Arrangement.SpaceBetween,

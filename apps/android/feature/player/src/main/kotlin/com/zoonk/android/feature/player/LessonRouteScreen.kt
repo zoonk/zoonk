@@ -392,7 +392,6 @@ internal fun Modifier.onLessonInput(onInput: () -> Unit): Modifier {
 internal fun LessonFrame(
     title: String?,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier,
     bottomBar: (@Composable () -> Unit)? = null,
     scrolls: Boolean = true,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
@@ -400,7 +399,6 @@ internal fun LessonFrame(
 ) {
     TaskScaffold(
         onClose = onClose,
-        modifier = modifier,
         title = { title?.let { LessonTitle(it) } },
         reserveActions = true,
         actions = { TaskBlockMenu(blockSkip) },

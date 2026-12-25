@@ -209,7 +209,6 @@ fun VoiceAnswerButton(
 fun VoiceAnswerLimit(
     model: VoiceAnswerModel,
     navigator: AppNavigator,
-    modifier: Modifier = Modifier,
 ) {
     val status by model.recorder.state.collectAsStateWithLifecycle()
     val issue = model.issue.value.takeUnless { status is VoiceRecorder.Status.Recording }
@@ -220,7 +219,6 @@ fun VoiceAnswerLimit(
         LimitSubject.Help,
         onCreateAccount = { navigator.open(AppRoute.Login) },
         onSubscribe = { navigator.open(AppRoute.Subscription) },
-        modifier = modifier,
     )
 }
 

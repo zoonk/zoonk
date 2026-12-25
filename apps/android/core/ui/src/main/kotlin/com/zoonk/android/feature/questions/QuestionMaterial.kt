@@ -185,11 +185,8 @@ fun SetPlace(
 
 /** Past exam questions are only copied where their organizer allows it with the source cited. */
 @Composable
-fun QuotedSource(
-    citation: Citation,
-    modifier: Modifier = Modifier,
-) {
-    IconNote(R.drawable.ic_history_edu, stringResource(R.string.questions_quoted_source, citation.text), modifier)
+fun QuotedSource(citation: Citation) {
+    IconNote(R.drawable.ic_history_edu, stringResource(R.string.questions_quoted_source, citation.text))
 }
 
 /** Where an answer comes from, with when it was checked once someone did (main's `ItemCitationNote`). */

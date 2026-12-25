@@ -43,7 +43,6 @@ internal fun PlayStageLayout(
     name: String,
     /** Set while the part keeps time, which starts on a count. */
     timeline: PlayTimeline?,
-    modifier: Modifier = Modifier,
     isBeside: Boolean = false,
     /** Told whether the room is tight, to keep written music low. */
     strip: (@Composable (isTight: Boolean) -> Unit)? = null,
@@ -51,7 +50,7 @@ internal fun PlayStageLayout(
 ) {
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
-    BoxWithConstraints(modifier.fillMaxSize().onPageSpan { span = it }, contentAlignment = Alignment.TopCenter) {
+    BoxWithConstraints(Modifier.fillMaxSize().onPageSpan { span = it }, contentAlignment = Alignment.TopCenter) {
         val fold = spreadFold(maxWidth, span)
         val margin = pageMargin()
         val height = maxHeight - STAGE_PADDING * 2

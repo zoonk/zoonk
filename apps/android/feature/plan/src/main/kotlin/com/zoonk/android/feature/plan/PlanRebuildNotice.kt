@@ -91,9 +91,8 @@ internal fun PlanRebuildNotice(
     retrying: Boolean,
     onRetry: () -> Unit,
     onCreateAccount: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val announced = modifier.semantics { liveRegion = LiveRegionMode.Polite }
+    val announced = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     if (rebuild !is RebuildNotice.Shown) {
         Text(
             stringResource(R.string.country_rebuild_ready),

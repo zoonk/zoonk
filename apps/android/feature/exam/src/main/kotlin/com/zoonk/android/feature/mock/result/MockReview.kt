@@ -376,10 +376,9 @@ private fun entryFacts(
 internal fun UnsureFacts(
     facts: String,
     unsure: Boolean,
-    modifier: Modifier = Modifier,
 ) {
     if (!unsure) {
-        if (facts.isNotEmpty()) Text(facts, modifier)
+        if (facts.isNotEmpty()) Text(facts)
         return
     }
     val amber = MaterialTheme.zoonk.warningText
@@ -392,7 +391,6 @@ internal fun UnsureFacts(
                 append(stringResource(R.string.mock_not_sure))
             }
         },
-        modifier,
         inlineContent =
             mapOf(
                 UNSURE_MARK to

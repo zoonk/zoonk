@@ -77,7 +77,6 @@ fun PianoKeyboard(
     spokenNameOf: (Int) -> String,
     isPressed: ((Int) -> Boolean)?,
     onPress: ((Int) -> Unit)?,
-    modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
     val keys = layoutKeys()
@@ -97,7 +96,7 @@ fun PianoKeyboard(
     val colors = pianoColors(MaterialTheme.colorScheme)
 
     ProvideLayoutDirection(LayoutDirection.Ltr) {
-        BoxWithConstraints(modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
             val fitted = maxWidth / whiteCount
             val whiteWidth = if (narrowest * whiteCount <= maxWidth) fitted else max(fitted, narrowest)
             val width = whiteWidth * whiteCount

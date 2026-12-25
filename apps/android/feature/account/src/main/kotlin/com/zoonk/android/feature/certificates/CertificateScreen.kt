@@ -402,12 +402,11 @@ private fun CertificateDetails(
     certificate: OwnedCertificate,
     name: CertificateNameModel,
     actions: CertificateActions,
-    modifier: Modifier = Modifier,
 ) {
     val recipient = certificate.recipientName
     val url = certificate.url
 
-    Column(modifier) {
+    Column {
         Text(
             stringResource(R.string.certificates_details),
             Modifier.padding(bottom = 6.dp).semantics { heading() },

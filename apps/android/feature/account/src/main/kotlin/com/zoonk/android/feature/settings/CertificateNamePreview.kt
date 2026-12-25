@@ -37,16 +37,13 @@ import com.zoonk.android.ui.theme.ZoonkRadius
  * sheet is, with the name as it's typed. TalkBack hears the field's own label instead.
  */
 @Composable
-internal fun CertificateNamePreview(
-    name: String,
-    modifier: Modifier = Modifier,
-) {
+internal fun CertificateNamePreview(name: String) {
     val shown = name.trim()
     val sheet = RoundedCornerShape(ZoonkRadius.md)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     Column(
-        modifier
+        Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ZoonkRadius.xl))
             .background(MaterialTheme.colorScheme.surfaceVariant)

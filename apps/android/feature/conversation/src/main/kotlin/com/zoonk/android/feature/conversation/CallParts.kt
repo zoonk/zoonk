@@ -223,9 +223,8 @@ internal fun Checklist(
     objectives: List<LanguageConversationObjectivesInner>,
     language: String,
     met: (String) -> Boolean,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
+    Column {
         objectives.forEachIndexed { index, objective ->
             if (index > 0) HorizontalDivider()
             ChecklistRow(
@@ -242,10 +241,9 @@ internal fun Checklist(
 internal fun CallNote(
     text: String,
     @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier.semantics(mergeDescendants = true) {},
+        Modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(

@@ -149,7 +149,6 @@ internal fun CourseMark(
     imageUrl: String?,
     languageFlag: String?,
     targetLanguage: String?,
-    modifier: Modifier = Modifier,
     size: Dp = textIconSize(MARK_SIZE),
 ) {
     val flag = languageFlag?.let(::flagEmoji)
@@ -159,7 +158,7 @@ internal fun CourseMark(
         flag != null -> {
             val label = targetLanguage?.let { varietyName(it, null, currentLocale()) }.orEmpty()
 
-            Box(modifier.size(size).clearAndSetSemantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(size).clearAndSetSemantics { contentDescription = label }, contentAlignment = Alignment.Center) {
                 Text(flag, style = MaterialTheme.typography.headlineMedium)
             }
         }
@@ -170,7 +169,7 @@ internal fun CourseMark(
                 imageLoader = app.images.loader,
                 contentDescription = null,
                 modifier =
-                    modifier
+                    Modifier
                         .size(size)
                         .clip(MaterialTheme.shapes.small)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -180,7 +179,7 @@ internal fun CourseMark(
         else -> {
             Box(
                 modifier =
-                    modifier
+                    Modifier
                         .size(size)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small),
                 contentAlignment = Alignment.Center,
@@ -216,12 +215,9 @@ internal fun LineWithIcon(
 }
 
 @Composable
-internal fun PlanLine(
-    startsHere: Boolean,
-    modifier: Modifier = Modifier,
-) {
+internal fun PlanLine(startsHere: Boolean) {
     val line = stringResource(if (startsHere) R.string.catalog_plan_line_chapter else R.string.catalog_plan_line)
-    LineWithIcon(icon = R.drawable.ic_map, text = line, modifier = modifier)
+    LineWithIcon(icon = R.drawable.ic_map, text = line)
 }
 
 /**
@@ -353,19 +349,17 @@ internal fun FirstQuestion(
     lessonId: String,
     screen: CatalogFirstQuestion,
     started: Boolean,
-    modifier: Modifier = Modifier,
     secondary: Boolean = false,
 ) {
     if (started) {
         ContinueLesson(
             onContinue = { navigator.open(AppRoute.Lesson(lessonId, fromCatalog = true)) },
             secondary = secondary,
-            modifier = modifier,
         )
         return
     }
 
-    Column(modifier) {
+    Column {
         if (!secondary) {
             Eyebrow(
                 icon = if (screen.guess) R.drawable.ic_casino else R.drawable.ic_auto_awesome,
@@ -417,11 +411,10 @@ internal fun FirstQuestion(
 private fun ContinueLesson(
     onContinue: () -> Unit,
     secondary: Boolean,
-    modifier: Modifier = Modifier,
 ) {
     val label = stringResource(R.string.catalog_continue_lesson)
 
-    Column(modifier) {
+    Column {
         Text(
             stringResource(R.string.catalog_lesson_started),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -451,11 +444,8 @@ internal fun SectionTitle(
 }
 
 @Composable
-internal fun CheckLines(
-    lines: List<String>,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+internal fun CheckLines(lines: List<String>) {
+    Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         lines.forEach { line ->
             LineWithIcon(R.drawable.ic_check, line, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
         }
