@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type ExamChoice, toChosenStructure } from "../choices/exam-choices";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { planOptionMock } from "./mock-option-plan";
 import { listMockOptions } from "./mock-options";
 import { type MockCandidate } from "./mock-plan";
@@ -45,14 +46,9 @@ function enemDay(optionQuestions: number | null): ExamStructure {
 }
 
 function bank(area: string, { count, skills }: { count: number; skills: number }) {
-  return Array.from({ length: count }, (_, index): MockCandidate => ({
-    answered: false,
-    area,
-    difficulty: null,
-    itemFormat: "multipleChoice",
-    itemId: `${area}#${index}`,
-    skillId: `${area}-skill-${index % skills}`,
-  }));
+  return Array.from({ length: count }, (_, index): MockCandidate =>
+    mockCandidate({ area, itemId: `${area}#${index}`, skillId: `${area}-skill-${index % skills}` }),
+  );
 }
 
 const CANDIDATES = [

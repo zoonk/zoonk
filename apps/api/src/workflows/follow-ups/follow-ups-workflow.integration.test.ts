@@ -12,6 +12,7 @@ import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -340,22 +341,11 @@ describe(followUpsWorkflow, () => {
         .insert(tables.mockExams)
         .values({
           conditions: {
-            day: null,
-            examQuestions: null,
-            fullLength: true,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
-            scoring: "raw",
+            ...MOCK_CONDITIONS,
             sections: [
               { ...reading, routing: null },
               { ...speaking, routing: null },
             ],
-            shape: null,
-            startTime: null,
-            timeZone: null,
-            timedOutSections: [],
-            wrongPenalty: 0,
           },
           goalId: goal.id,
           sectionStartedAt: new Date(),

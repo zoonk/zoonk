@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { satBank, satStructure } from "./_test-utils/sat-structure";
 import { getSubjectShares } from "./mock-options";
 import {
@@ -45,26 +46,26 @@ const ENEM = structure({
 });
 
 function candidates(area: string, count: number, skills = 3): MockCandidate[] {
-  return Array.from({ length: count }, (_, index) => ({
-    answered: false,
-    area,
-    difficulty: (index % 3) - 1,
-    itemFormat: "multipleChoice",
-    itemId: `${area}-${index}`,
-    skillId: `${area}-skill-${index % skills}`,
-  }));
+  return Array.from({ length: count }, (_, index) =>
+    mockCandidate({
+      area,
+      difficulty: (index % 3) - 1,
+      itemId: `${area}-${index}`,
+      skillId: `${area}-skill-${index % skills}`,
+    }),
+  );
 }
 
 function textOf(id: string, areas: readonly string[]): MockCandidate[] {
-  return areas.map((area, position) => ({
-    answered: false,
-    area,
-    difficulty: 0,
-    itemFormat: "multipleChoice",
-    itemId: `${id}-${position}`,
-    set: { id, position, size: areas.length },
-    skillId: `${area}-skill-0`,
-  }));
+  return areas.map((area, position) =>
+    mockCandidate({
+      area,
+      difficulty: 0,
+      itemId: `${id}-${position}`,
+      set: { id, position, size: areas.length },
+      skillId: `${area}-skill-0`,
+    }),
+  );
 }
 
 const BANK = [
@@ -310,14 +311,13 @@ describe(planMock, () => {
   });
 
   it("never fills a section with another area's questions, or with questions of no known area", () => {
-    const unsorted = Array.from({ length: 30 }, (_, index) => ({
-      answered: false,
-      area: null,
-      difficulty: 0,
-      itemFormat: "multipleChoice" as const,
-      itemId: `unsorted-${index}`,
-      skillId: `unsorted-skill-${index % 3}`,
-    }));
+    const unsorted = Array.from({ length: 30 }, (_, index) =>
+      mockCandidate({
+        difficulty: 0,
+        itemId: `unsorted-${index}`,
+        skillId: `unsorted-skill-${index % 3}`,
+      }),
+    );
 
     const plan = planMock({
       adaptive: false,

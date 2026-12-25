@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
+import { mockCandidate } from "../mocks/_test-utils/mock-candidate";
 import { planOptionMock } from "../mocks/mock-option-plan";
 import { listMockOptions } from "../mocks/mock-options";
 import { toMockStructure } from "../mocks/mock-structure";
@@ -46,14 +47,14 @@ function countFullMockByTest({
   const areas = chosen.subjects.map((subject) => subject.name);
 
   const candidates = areas.flatMap((area) =>
-    Array.from({ length: 100 }, (_, index) => ({
-      answered: false,
-      area,
-      difficulty: null,
-      itemFormat: "trueFalse" as const,
-      itemId: `${area}#${index}`,
-      skillId: `${area}-${index % 10}`,
-    })),
+    Array.from({ length: 100 }, (_, index) =>
+      mockCandidate({
+        area,
+        itemFormat: "trueFalse",
+        itemId: `${area}#${index}`,
+        skillId: `${area}-${index % 10}`,
+      }),
+    ),
   );
 
   const full = listMockOptions({ goalAreas: areas, structure: chosen }).find(

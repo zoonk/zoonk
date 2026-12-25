@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { examStructure } from "../../library/exams/_test-utils/exam-formats";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { type MockFormat, getMockFormatMix } from "./mock-format-mix";
 import { type MockCandidate, type MockPlan } from "./mock-plan";
 import { getMockQuestionsShortfall } from "./mock-shortfall";
@@ -167,14 +168,9 @@ describe(getMockQuestionsShortfall, () => {
   });
 
   it("requests enough fresh items for both routes", () => {
-    const candidates: MockCandidate[] = Array.from({ length: 4 }, (_, index) => ({
-      answered: false,
-      area: null,
-      difficulty: index,
-      itemFormat: "trueFalse" as const,
-      itemId: String(index),
-      skillId: "skill",
-    }));
+    const candidates: MockCandidate[] = Array.from({ length: 4 }, (_, index) =>
+      mockCandidate({ difficulty: index, itemFormat: "trueFalse", itemId: String(index) }),
+    );
 
     const plan: MockPlan = {
       day: null,

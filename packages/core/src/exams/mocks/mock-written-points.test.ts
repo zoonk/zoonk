@@ -1,3 +1,4 @@
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { describe, expect, it } from "vitest";
 import {
   rowCalibrationFixture,
@@ -23,19 +24,10 @@ const ESSAYS = [
 ];
 
 const CONDITIONS: MockConditions = {
-  day: null,
-  examQuestions: null,
+  ...MOCK_CONDITIONS,
   fullLength: false,
-  partialCredit: "allOrNothing",
-  purpose: "practice",
-  reused: 0,
-  scoring: "raw",
   sections: [],
   shape: { area: null, day: null, kind: "written" },
-  startTime: null,
-  timeZone: null,
-  timedOutSections: [],
-  wrongPenalty: 0,
   ...snapshotMockWriting({ day: null, essays: ESSAYS, structure: CGU }),
 };
 

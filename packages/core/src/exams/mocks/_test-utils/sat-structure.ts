@@ -1,5 +1,6 @@
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { type MockCandidate } from "../mock-plan";
+import { mockCandidate } from "./mock-candidate";
 
 const citation = { passage: "", sourceId: "notice" };
 
@@ -45,13 +46,14 @@ export function satStructure(): ExamStructure {
 }
 
 export function satBank(area: string, key: string, count: number): MockCandidate[] {
-  return Array.from({ length: count }, (_, index) => ({
-    answered: false,
-    area,
-    difficulty: 0,
-    format: key,
-    itemFormat: key.startsWith("numeric") ? "numeric" : "multipleChoice",
-    itemId: `${area}-${key}-${index}`,
-    skillId: area,
-  }));
+  return Array.from({ length: count }, (_, index) =>
+    mockCandidate({
+      area,
+      difficulty: 0,
+      format: key,
+      itemFormat: key.startsWith("numeric") ? "numeric" : "multipleChoice",
+      itemId: `${area}-${key}-${index}`,
+      skillId: area,
+    }),
+  );
 }

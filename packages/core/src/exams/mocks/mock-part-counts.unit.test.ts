@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { getMockFormatMix } from "./mock-format-mix";
 import { planOptionMock } from "./mock-option-plan";
 import { getSubjectShares, listMockOptions } from "./mock-options";
@@ -55,14 +56,14 @@ const BY_PARTS = structureWith({
 
 const BANK: MockCandidate[] = Object.values(TESTS).flatMap((names) =>
   names.flatMap((name) =>
-    Array.from({ length: 30 }, (_, index) => ({
-      answered: false,
-      area: name,
-      difficulty: null,
-      itemFormat: "trueFalse" as const,
-      itemId: `${name}#${index}`,
-      skillId: `${name}-skill-${index % 3}`,
-    })),
+    Array.from({ length: 30 }, (_, index) =>
+      mockCandidate({
+        area: name,
+        itemFormat: "trueFalse",
+        itemId: `${name}#${index}`,
+        skillId: `${name}-skill-${index % 3}`,
+      }),
+    ),
   ),
 );
 
@@ -176,15 +177,14 @@ function seatAfterOneWrite(
   candidates.push(
     ...writes.flatMap(({ questionsPerSkill, skillIds }) =>
       skillIds.flatMap((skillId) =>
-        Array.from({ length: questionsPerSkill }, (_, index) => ({
-          answered: false,
-          area: skillId,
-          difficulty: null,
-          format: "choice",
-          itemFormat: "multipleChoice" as const,
-          itemId: `${skillId}#${index}`,
-          skillId,
-        })),
+        Array.from({ length: questionsPerSkill }, (_, index) =>
+          mockCandidate({
+            area: skillId,
+            format: "choice",
+            itemId: `${skillId}#${index}`,
+            skillId,
+          }),
+        ),
       ),
     ),
   );

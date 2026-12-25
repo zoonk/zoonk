@@ -1,5 +1,6 @@
 import { type Skill, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -98,19 +99,9 @@ async function finishedMock({
   points?: unknown;
 }) {
   const conditions = mockConditionsSchema.parse({
-    day: null,
-    examQuestions: null,
-    fullLength: true,
-    partialCredit: "allOrNothing",
-    purpose: "practice",
-    reused: 0,
-    scoring: "raw",
+    ...MOCK_CONDITIONS,
     sections: [],
-    shape: null,
-    startTime: null,
     timeZone: UTC,
-    timedOutSections: [],
-    wrongPenalty: 0,
   });
 
   const areaOf = (skill: Skill) =>

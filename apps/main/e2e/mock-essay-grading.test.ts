@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
 import { continueToStep } from "./result-steps";
@@ -47,13 +48,7 @@ async function writtenSitting({ expired }: { expired: boolean }) {
       .insert(tables.mockExams)
       .values({
         conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
+          ...MOCK_CONDITIONS,
           sections: [
             {
               essays: [],
@@ -79,9 +74,6 @@ async function writtenSitting({ expired }: { expired: boolean }) {
             },
           ],
           shape: { area: null, day: null, kind: "full" },
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
           writingAdmissionId: admission.id,
           wrongPenalty: 1,
         },

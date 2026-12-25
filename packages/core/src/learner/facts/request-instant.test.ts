@@ -1,6 +1,7 @@
 import { db, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -21,13 +22,7 @@ async function runningMockFixture() {
   const goal = await goalFixture({ kind: "exam", timezone: "UTC", userId: user.id });
 
   const conditions = mockConditionsSchema.parse({
-    day: null,
-    examQuestions: null,
-    fullLength: true,
-    partialCredit: "allOrNothing",
-    purpose: "practice",
-    reused: 0,
-    scoring: "raw",
+    ...MOCK_CONDITIONS,
     sections: [
       {
         essays: [],
@@ -39,9 +34,7 @@ async function runningMockFixture() {
       },
     ],
     shape: { area: null, day: null, kind: "full" },
-    startTime: null,
     timeZone: "UTC",
-    timedOutSections: [],
     wrongPenalty: 1,
   });
 

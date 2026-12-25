@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { type MockCandidate } from "./mock-plan";
 import { splitPartShares } from "./mock-subject-shares";
 
 function skill(area: string): MockCandidate {
-  return {
-    answered: false,
-    area,
-    difficulty: null,
-    itemFormat: "trueFalse",
-    itemId: `${area}#0`,
-    skillId: area,
-  };
+  return mockCandidate({ area, itemFormat: "trueFalse", itemId: `${area}#0`, skillId: area });
 }
 
 describe(splitPartShares, () => {

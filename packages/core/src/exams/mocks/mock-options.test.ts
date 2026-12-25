@@ -4,6 +4,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { subjectLabels } from "../_utils/subject-labels";
 import { getExamFormat } from "../view/_utils/exam-format";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { satBank, satStructure } from "./_test-utils/sat-structure";
 import { getMockFormatMix } from "./mock-format-mix";
 import { planOptionMock } from "./mock-option-plan";
@@ -90,14 +91,9 @@ const OAB_AREAS = [
 ];
 
 function candidates(area: string, count: number): MockCandidate[] {
-  return Array.from({ length: count }, (_, index) => ({
-    answered: false,
-    area,
-    difficulty: null,
-    itemFormat: "multipleChoice",
-    itemId: `${area}-${index}`,
-    skillId: `${area}-skill-${index % 3}`,
-  }));
+  return Array.from({ length: count }, (_, index) =>
+    mockCandidate({ area, itemId: `${area}-${index}`, skillId: `${area}-skill-${index % 3}` }),
+  );
 }
 
 describe(listMockOptions, () => {

@@ -7,6 +7,7 @@ import {
   playableMistakeFixture,
 } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -56,19 +57,10 @@ async function learnerWithEmptyPlan() {
   return { goal, user };
 }
 
-const MOCK_CONDITIONS: MockConditions = {
-  day: null,
-  examQuestions: null,
-  fullLength: true,
-  partialCredit: "allOrNothing",
-  purpose: "practice",
-  reused: 0,
-  scoring: "raw",
+const FULL_MOCK_CONDITIONS: MockConditions = {
+  ...MOCK_CONDITIONS,
   sections: [{ essays: [], itemIds: [], minutes: 20, name: null, questions: 10, routing: null }],
   shape: { area: null, day: null, kind: "full" },
-  startTime: null,
-  timeZone: null,
-  timedOutSections: [],
   wrongPenalty: 1,
 };
 
@@ -350,7 +342,7 @@ describe(lookUpTutorData, () => {
     });
 
     const finished = {
-      conditions: MOCK_CONDITIONS,
+      conditions: FULL_MOCK_CONDITIONS,
       finishedAt: new Date(),
       result: mockResult(),
       sectionStartedAt: new Date(),

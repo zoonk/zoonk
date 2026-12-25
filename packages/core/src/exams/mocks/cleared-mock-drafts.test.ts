@@ -1,4 +1,5 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -39,13 +40,7 @@ async function textSitting(format: "typed" | "essay") {
       .insert(tables.mockExams)
       .values({
         conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
+          ...MOCK_CONDITIONS,
           sections: [
             {
               essays: format === "essay" ? itemIds : [],
@@ -56,10 +51,6 @@ async function textSitting(format: "typed" | "essay") {
               routing: null,
             },
           ],
-          shape: null,
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
           wrongPenalty: 1,
         },
         sectionStartedAt: NOW,

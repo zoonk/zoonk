@@ -5,6 +5,7 @@ import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -127,13 +128,7 @@ function createSpeakingSitting(goal: { id: string; userId: string }) {
     .insert(tables.mockExams)
     .values({
       conditions: {
-        day: null,
-        examQuestions: null,
-        fullLength: true,
-        partialCredit: "allOrNothing",
-        purpose: "practice",
-        reused: 0,
-        scoring: "raw",
+        ...MOCK_CONDITIONS,
         sections: [
           {
             essays: [],
@@ -145,11 +140,6 @@ function createSpeakingSitting(goal: { id: string; userId: string }) {
             routing: null,
           },
         ],
-        shape: null,
-        startTime: null,
-        timeZone: null,
-        timedOutSections: [],
-        wrongPenalty: 0,
       },
       goalId: goal.id,
       sectionStartedAt: new Date(),

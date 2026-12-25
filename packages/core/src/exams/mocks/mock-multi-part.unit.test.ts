@@ -3,6 +3,7 @@ import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import cgu from "../choices/_test-utils/cgu-2026-structure.json";
 import { scoreMockPoints } from "../scoring/mock-points";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { markPlannedItems } from "./mock-marking";
 import { planOptionMock, toSubjectCandidates } from "./mock-option-plan";
 import { getSubjectShares, listMockOptions } from "./mock-options";
@@ -66,14 +67,15 @@ function multiPart(sections: Section[]): ExamStructure {
 }
 
 function bank(area: string, count: number): MockCandidate[] {
-  return Array.from({ length: count }, (_, index) => ({
-    answered: false,
-    area,
-    difficulty: index,
-    itemFormat: "trueFalse",
-    itemId: `${area}#${index}`,
-    skillId: area,
-  }));
+  return Array.from({ length: count }, (_, index) =>
+    mockCandidate({
+      area,
+      difficulty: index,
+      itemFormat: "trueFalse",
+      itemId: `${area}#${index}`,
+      skillId: area,
+    }),
+  );
 }
 
 function planAndMark(structure: ExamStructure, candidates: MockCandidate[], mockNumber = 0) {
