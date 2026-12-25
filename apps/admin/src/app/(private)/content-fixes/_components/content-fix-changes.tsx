@@ -2,7 +2,6 @@ import { AdminJson } from "@/components/admin-json";
 import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-content-fix";
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
-import { type CompanyChange, CompanyRowChange, isCompanyChange } from "./company-row-change";
 import { CollectionChange } from "./content-fix-collection";
 import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type ReviewPictures } from "./content-fix-media-item";
@@ -95,10 +94,6 @@ function ChangeBody({
     ));
   }
 
-  if (isCompanyChange(change)) {
-    return <CompanyRowChange change={change} />;
-  }
-
   return change.model === "ItemSet" ? (
     <ItemSetChange change={change} />
   ) : (
@@ -120,16 +115,14 @@ function ItemSetChange({ change }: { change: Extract<StoredChange, { model: "Ite
   );
 }
 
+// oxlint-disable-next-line complexity -- One flat case per operation, so the type check catches a missing one.
 function OperationChange({
   change,
   compact,
   names,
   pictures,
 }: {
-  change: Exclude<
-    FieldsChange,
-    CompanyChange | { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }
-  >;
+  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }>;
   compact: boolean;
   names: Names;
   pictures: ReviewPictures;
@@ -200,6 +193,19 @@ function OperationChange({
           <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
         </>
       );
+    // Only a company proposes these and it reviews them itself, so no fix staff can open holds one.
+    case "archive":
+    case "create":
+    case "forget":
+    case "hide":
+    case "leaveFindings":
+    case "moveToRelease":
+    case "putBack":
+    case "remove":
+    case "rewrite":
+    case "show":
+    case "takeFindings":
+      return null;
     default:
       return change satisfies never;
   }

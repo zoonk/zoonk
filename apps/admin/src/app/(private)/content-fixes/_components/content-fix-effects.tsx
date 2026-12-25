@@ -1,16 +1,13 @@
 import { AdminSectionEmpty } from "@/components/admin-section";
 import { screenKindLabel } from "@/components/screen-words";
 import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
+import { formatCount } from "@/lib/format";
 import { formatMinutes } from "@/lib/format-duration";
 import { type ContentFixEffect } from "@zoonk/core/content-fixes/contract";
 import { examGraphEffect, languageGraphEffect } from "@zoonk/core/content-fixes/graph-effects";
 import { TriangleAlertIcon } from "lucide-react";
 import { readMapIdeas } from "./content-fix-map";
 import { readScreenRows } from "./screen-list";
-
-function countOf({ count, many, one }: { count: number; many: string; one: string }): string {
-  return `${String(count)} ${count === 1 ? one : many}`;
-}
 
 function describeWrittenFromScreen({
   count,
@@ -23,12 +20,12 @@ function describeWrittenFromScreen({
 }): string {
   const rows =
     kind === "answerExplanationsDeleted"
-      ? countOf({
+      ? formatCount(
           count,
-          many: "saved explanations of wrong answers on",
-          one: "saved explanation of wrong answers on",
-        })
-      : countOf({ count, many: "shared tutor answers about", one: "shared tutor answer about" });
+          "saved explanation of wrong answers on",
+          "saved explanations of wrong answers on",
+        )
+      : formatCount(count, "shared tutor answer about", "shared tutor answers about");
 
   return `${rows} ${screen} ${count === 1 ? "is" : "are"} deleted. New ones are written from the fixed screen.`;
 }
@@ -122,7 +119,7 @@ function describeEffect({ effect, fix }: { effect: ContentFixEffect; fix: Effect
     case languageGraphEffect.kind:
       return languageGraphEffect.text;
     case "optionPicturesUnlinked":
-      return `${countOf({ count: effect.count, many: "pictures come", one: "picture comes" })} off the options. The files are kept, so undoing this fix can put them back.`;
+      return `${formatCount(effect.count, "picture comes", "pictures come")} off the options. The files are kept, so undoing this fix can put them back.`;
     case "itemSetReplaced":
       return "Practice from now on uses a corrected copy of the whole set. Sessions already open keep the original passage and questions.";
     case "itemSetRestored":
@@ -153,7 +150,7 @@ function describeEffect({ effect, fix }: { effect: ContentFixEffect; fix: Effect
     case "itemRestored":
       return "New practice can pick the question again.";
     case "itemExplanationsDeleted":
-      return `${countOf({ count: effect.count, many: "saved explanations", one: "saved explanation" })} of wrong answers to this question ${effect.count === 1 ? "is" : "are"} deleted. New ones are written from the fixed question.`;
+      return `${formatCount(effect.count, "saved explanation")} of wrong answers to this question ${effect.count === 1 ? "is" : "are"} deleted. New ones are written from the fixed question.`;
     case "levelTestChanged":
       return describeLevelTestChange(effect);
     case "itemReplaced":
@@ -163,19 +160,19 @@ function describeEffect({ effect, fix }: { effect: ContentFixEffect; fix: Effect
     case "voiceOwed":
       return describeVoice({ effect, fix });
     case "vocabularyMerged":
-      return `The merge moves ${countOf({ count: effect.links, many: "lesson links", one: "lesson link" })}, ${countOf({ count: effect.steps, many: "screens", one: "screen" })} and ${countOf({ count: effect.reviews, many: "pronunciation reviews", one: "pronunciation review" })} to the Cyrillic row. It also consolidates ${countOf({ count: effect.learners, many: "learned words", one: "learned word" })} and ${countOf({ count: effect.guides, many: "pronunciation guides", one: "pronunciation guide" })}.`;
+      return `The merge moves ${formatCount(effect.links, "lesson link")}, ${formatCount(effect.steps, "screen")} and ${formatCount(effect.reviews, "pronunciation review")} to the Cyrillic row. It also consolidates ${formatCount(effect.learners, "learned word")} and ${formatCount(effect.guides, "pronunciation guide")}.`;
     case "lessonsUpdated":
-      return `${countOf({ count: effect.lessonIds.length, many: "lessons show", one: "lesson shows" })} it, and learners who open them next get the fix. Learners already in one aren't marked wrong for it.`;
+      return `${formatCount(effect.lessonIds.length, "lesson shows", "lessons show")} it, and learners who open them next get the fix. Learners already in one aren't marked wrong for it.`;
     case "spokenScreensCopied":
-      return `${countOf({ count: effect.stepIds.length, many: "speaking screens take", one: "speaking screen takes" })} the new sentence too.`;
+      return `${formatCount(effect.stepIds.length, "speaking screen takes", "speaking screens take")} the new sentence too.`;
     case "sentenceOrdersOwed":
-      return `The other word orders accepted as right in ${countOf({ count: effect.lessonIds.length, many: "lessons", one: "lesson" })} are cleared and written again right after approval. Until they're written, those sentence screens wait.`;
+      return `The other word orders accepted as right in ${formatCount(effect.lessonIds.length, "lesson")} are cleared and written again right after approval. Until they're written, those sentence screens wait.`;
     case "distractorsLikeTranslations":
       return `${effect.texts.map((text) => `“${text}”`).join(", ")} ${effect.texts.length === 1 ? "is" : "are"} also how this lesson translates a word. The wrong options on a word's translation screen should be words in the language being learned: check ${effect.texts.length === 1 ? "it is one" : "they are"}.`;
     case "pronunciationsKept":
-      return `The word's text changes, but ${countOf({ count: effect.count, many: "pronunciation guides stay", one: "pronunciation guide stays" })} as they are. Check they still match.`;
+      return `The word's text changes, but ${formatCount(effect.count, "pronunciation guide stays", "pronunciation guides stay")} as they are. Check they still match.`;
     default:
-      return "";
+      return effect satisfies never;
   }
 }
 
@@ -272,9 +269,7 @@ function effectLines(fix: EffectsFix): Line[] {
     };
   });
 
-  const lines = [...stored, ...screenListLines(fix.changes), ...planLines(fix.changes)].filter(
-    (line) => line.text,
-  );
+  const lines = [...stored, ...screenListLines(fix.changes), ...planLines(fix.changes)];
 
   return [...lines.filter((line) => line.warning), ...lines.filter((line) => !line.warning)];
 }
