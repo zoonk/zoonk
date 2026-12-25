@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
-import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
+import { PHOTOSYNTHESIS_MAP, drawnMindMapFixture } from "@zoonk/testing/fixtures/mind-maps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
 import { API_URL } from "@zoonk/utils/url";
@@ -29,20 +29,10 @@ import {
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
 
-const structure: MindMapStructure = {
-  branches: ["Light", "Chlorophyll", "Sugar"].map((title) => ({
-    drawing: "a leaf",
-    explanation: `${title} in one sentence.`,
-    points: [`A point on ${title}`],
-    title,
-  })),
-  centralIdea: "Plants turn light into food.",
-  comparison: null,
-  summary: "Leaves make sugar from light, water and air.",
-  title: "Photosynthesis",
+const corrected = {
+  ...PHOTOSYNTHESIS_MAP,
+  centralIdea: "Plants turn light, water and air into sugar.",
 };
-
-const corrected = { ...structure, centralIdea: "Plants turn light, water and air into sugar." };
 
 const provenance = {
   generatedAt: "2026-12-10T12:00:00.000Z",
@@ -55,33 +45,8 @@ const provenance = {
   usage: {},
 };
 
-async function drawnMap({ ownerId }: { ownerId?: string } = {}) {
-  const title = `Photosynthesis ${randomUUID().slice(0, 8)}`;
-  const key = normalizeString(title);
-
-  return db
-    .insert(tables.mindMaps)
-    .values({
-      generatedAt: new Date(),
-      identityKey: ownerId ? `${ownerId}:${key}` : key,
-      imageCheckedAt: new Date(),
-      imageHeight: 900,
-      imageModel: "openai/gpt-image-2.5-flare",
-      imageUrl: `https://blob.test/${randomUUID()}.webp`,
-      imageWidth: 1600,
-      language: "en",
-      normalizedTitle: key,
-      ownerId: ownerId ?? null,
-      scope: `${title}, for school`,
-      slug: ownerId ? null : `photosynthesis-${randomUUID().slice(0, 8)}`,
-      status: "completed",
-      structure,
-      thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
-      title,
-      visibility: ownerId ? "private" : "public",
-    })
-    .returning()
-    .then(foundRow);
+function drawnMap({ ownerId }: { ownerId?: string } = {}) {
+  return drawnMindMapFixture({ imageModel: "openai/gpt-image-2.5-flare", ownerId });
 }
 
 async function applyFix(changes: object[]) {
@@ -290,7 +255,7 @@ describe("topic mind map fixes", () => {
       effects: [],
       image: expect.objectContaining({ height: map.imageHeight, width: map.imageWidth }),
       owed: false,
-      row: { imageUrl: map.imageUrl, redrawOwedAt: null, structure },
+      row: { imageUrl: map.imageUrl, redrawOwedAt: null, structure: PHOTOSYNTHESIS_MAP },
     });
   });
 });

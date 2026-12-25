@@ -12,27 +12,14 @@ import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboar
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { PHOTOSYNTHESIS_MAP, drawnMindMapFixture } from "@zoonk/testing/fixtures/mind-maps";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { httpStatus } from "@zoonk/utils/http-status";
-import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
 const GUEST_DAILY_HELP = getUsageRule({ kind: "assist", tier: "guest" }).day ?? 0;
-
-const STRUCTURE = {
-  branches: ["Light", "Chlorophyll", "Sugar"].map((title) => ({
-    drawing: "a leaf",
-    explanation: `${title} in one sentence.`,
-    points: [`A point on ${title}`],
-    title,
-  })),
-  centralIdea: "Plants turn light into food.",
-  comparison: null,
-  summary: "Leaves make sugar from light, water and air.",
-  title: "Photosynthesis",
-};
 
 const savedSchema = z.object({ mindMap: ownMindMapSchema });
 
@@ -40,37 +27,9 @@ const requestedSchema = savedSchema.extend({
   onboardingMissions: onboardingMissionsSchema.nullable(),
 });
 
-/** A finished map as a drawing run leaves it; its picture is never read, so no Blob store is needed. */
-function drawnMap({ ownerId, title }: { ownerId?: string; title: string }) {
-  const key = normalizeString(title);
-
-  return db
-    .insert(tables.mindMaps)
-    .values({
-      generatedAt: new Date(),
-      identityKey: ownerId ? `${ownerId}:${key}` : key,
-      imageCheckedAt: new Date(),
-      imageHeight: 900,
-      imageUrl: `https://blob.test/${randomUUID()}.webp`,
-      imageWidth: 1600,
-      language: "en",
-      normalizedTitle: key,
-      ownerId: ownerId ?? null,
-      scope: `${title}, for school`,
-      slug: ownerId ? null : `${key.replaceAll(" ", "-")}-${uniqueTag(6)}`,
-      status: "completed",
-      structure: STRUCTURE,
-      thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
-      title,
-      visibility: ownerId ? "private" : "public",
-    })
-    .returning()
-    .then(foundRow);
-}
-
 /** A private map the learner made from their own material, as their list holds it. */
 async function privateMap(userId: string) {
-  const map = await drawnMap({ ownerId: userId, title: `My notes ${uniqueTag(6)}` });
+  const map = await drawnMindMapFixture({ ownerId: userId, title: `My notes ${uniqueTag(6)}` });
 
   const row = foundRow(
     await db
@@ -100,7 +59,7 @@ test.describe("Standalone mind maps API", () => {
 
   test("opens a public map made under the very words typed, once per submit, and lists, opens and deletes it", async () => {
     const learner = await createBearerLearner({ baseURL, prefix: "mind-map-exact" });
-    const map = await drawnMap({ title: `Photosynthesis ${uniqueTag(6)}` });
+    const map = await drawnMindMapFixture({ title: `Photosynthesis ${uniqueTag(6)}` });
     const clientKey = randomUUID();
     const submit = { clientKey, language: "en", words: map.title.toUpperCase() };
 
@@ -119,7 +78,7 @@ test.describe("Standalone mind maps API", () => {
     });
 
     expect(made.mindMap).toMatchObject({
-      outline: expect.objectContaining({ centralIdea: STRUCTURE.centralIdea }),
+      outline: expect.objectContaining({ centralIdea: PHOTOSYNTHESIS_MAP.centralIdea }),
       slug: map.slug,
       status: "ready",
       title: map.title,
@@ -191,7 +150,7 @@ test.describe("Standalone mind maps API", () => {
   });
 
   test("opens a public map's page with no account and saves it to a learner's maps", async () => {
-    const map = await drawnMap({ title: `Volcanoes ${uniqueTag(6)}` });
+    const map = await drawnMindMapFixture({ title: `Volcanoes ${uniqueTag(6)}` });
     const anonymous = await request.newContext({ baseURL });
     const learner = await createBearerLearner({ baseURL, prefix: "mind-map-save" });
     const slug = map.slug ?? "";
@@ -261,7 +220,7 @@ test.describe("Standalone mind maps API", () => {
 
     expect(shared).toStrictEqual({
       image: { height: map.imageHeight, width: map.imageWidth },
-      outline: expect.objectContaining({ centralIdea: STRUCTURE.centralIdea }),
+      outline: expect.objectContaining({ centralIdea: PHOTOSYNTHESIS_MAP.centralIdea }),
       status: "ready",
       title: map.title,
     });

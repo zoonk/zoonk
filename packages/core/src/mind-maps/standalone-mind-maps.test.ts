@@ -4,9 +4,9 @@ import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { readMindMapRequest } from "@zoonk/ai/tasks/mind-maps/mind-map-request";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
-import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { PHOTOSYNTHESIS_MAP } from "@zoonk/testing/fixtures/mind-maps";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -45,19 +45,6 @@ import {
 
 /** Words only the learner typed: none may reach anything shared. */
 const SENTINEL = "Zxqvlemon";
-
-const structure: MindMapStructure = {
-  branches: ["Light", "Chlorophyll", "Sugar"].map((title) => ({
-    drawing: "a leaf",
-    explanation: `${title} in one sentence.`,
-    points: [`A point on ${title}`],
-    title,
-  })),
-  centralIdea: "Plants turn light into food.",
-  comparison: null,
-  summary: "Leaves make sugar from light, water and air.",
-  title: "Photosynthesis",
-};
 
 const provenance = {
   generatedAt: "2026-12-10T12:00:00.000Z",
@@ -203,7 +190,7 @@ describe("standalone mind maps", () => {
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
 
     vi.mocked(generateMindMapStructure).mockResolvedValue({
-      data: structure,
+      data: PHOTOSYNTHESIS_MAP,
       provenance,
       systemPrompt: "",
       usage: {} as never,
