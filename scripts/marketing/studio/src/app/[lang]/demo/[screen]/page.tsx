@@ -39,7 +39,6 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
       return (
         <DemoLesson
           answered={story.answered}
-          finished={story.finished}
           back="#"
           language={language}
           lesson={story.lesson}

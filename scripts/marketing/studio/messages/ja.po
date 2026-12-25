@@ -1162,14 +1162,6 @@ msgctxt "marketing.XsttEh"
 msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "価格が{up}上がってから{down}下がりました。最終的にどうなるでしょう？"
 
-#. [noun] The title of a review session in an example study plan on a public page.
-#: src/demo/demo-exam-lesson.ts
-#: src/demo/demo-lesson-stories.ts
-#: src/demo/demo-percent-story.ts
-msgctxt "marketing.exampleReviewTitle"
-msgid "Review"
-msgstr "復習"
-
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
 #. An output's label in an example drawing on a public page.
@@ -1668,48 +1660,6 @@ msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
 msgstr "光は進む間は波のように広がり、何かに当たると粒子のような小さなかたまりとして届きます。見方によって、どちらか一方の性質が現れます。"
 
-#. Why an answer is right, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.FH5c_f"
-msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
-msgstr "正解です。1行には1つの方程式の数を並べます。xの係数、yの係数、そして右辺の数の順です。"
-
-#. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.W8GZsz"
-msgid "That takes x from both equations. A row holds one equation."
-msgstr "それでは両方の方程式からxを取ることになります。1行には1つの方程式を並べます。"
-
-#. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.TmfdjV"
-msgid "That’s the first equation backwards. Keep x, then y, then the answer."
-msgstr "最初の方程式の順序が逆です。x、y、右辺の数の順に並べます。"
-
-#. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.bpPigB"
-msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
-msgstr "x + 2y = 5 と 3x − y = 4 です。それらの行列の1行目は何ですか？"
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.JM-vy1"
-msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
-msgstr "各行が1つの方程式、各列が1つの未知数に対応するので、最後の列には方程式の右辺の数が入ります。行基本変形では、方程式を扱うのと同じように行列の行を操作します。"
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.UGoSVn"
-msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
-msgstr "たとえば、2x + y = 7 なら、対応する行は **(2, 1, 7)** です。xの係数が2、yの係数が1、右辺が7です。"
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.uZPWM5"
-msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
-msgstr "各方程式の数だけを書き、順番を統一します。xの係数、yの係数、右辺の数の順です。"
-
 #. A chapter's title in an example science study plan, on a public page.
 #: src/demo/demo-mind-maps-story.ts
 msgctxt "marketing.Bf_90o"
@@ -1837,6 +1787,12 @@ msgctxt "marketing.AUknfs"
 msgid "A shirt costs {price} and its price goes up {rise}. What does it cost now?"
 msgstr "シャツの値段は{price}で、{rise}値上がりしました。今はいくらですか？"
 
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "復習"
+
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
 msgctxt "marketing.IM75eU"
@@ -1959,42 +1915,6 @@ msgctxt "marketing.K6MS1P"
 msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
 msgstr "20％引きで80になったジャケットは、割引前はいくらだったでしょうか？"
 
-#. The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.uVClUQ"
-msgid "2 × 4"
-msgstr "2 × 4"
-
-#. [pass-option] An answer in an example linear algebra practice exam on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.oUWADl"
-msgid "No"
-msgstr "いいえ"
-
-#. Why an answer is right, in an example linear algebra practice exam's review on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.6WpqPq"
-msgid "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2."
-msgstr "主対角線の積からもう一方の対角線の積を引きます：2 × 3 − 1 × 4 = 2。"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.ByJXAi"
-msgid "What is the determinant of the matrix with rows (2, 1) and (4, 3)?"
-msgstr "行が（2, 1）と（4, 3）の行列の行列式はいくつですか？"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.m7qetK"
-msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
-msgstr "2 × 3行列と3 × 4行列を掛けると、何行何列の行列になりますか？"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.TlaYCz"
-msgid "Can three vectors in a plane be linearly independent?"
-msgstr "平面上の3つのベクトルは一次独立になれますか？"
-
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/demo/demo-study-story.ts
 msgctxt "marketing.8Vdw1J"
@@ -2072,24 +1992,6 @@ msgstr "各行が1つの方程式だからです。2行を入れ替えても、�
 msgctxt "marketing.ubVX7O"
 msgid "Why can I swap two rows?"
 msgstr "行を2つ入れ替えてもいいのはなぜですか？"
-
-#. An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.GYu7l0"
-msgid "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book’s author** next to its title."
-msgstr "そうですね。`books` と `authors` があるとします。`JOIN authors ON authors.id = books.author_id` を使うと、各本の著者がタイトルの横に表示されます。"
-
-#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.XXaOgN"
-msgid "Because a percent change compares the change with **where it started**. The town grew by {grown} people from {start}, so {grown} ÷ {start} = {share}, which is {percent}."
-msgstr "パーセント変化は、変化した量を**最初の値**と比べるからです。町の人口は{start}人から{grown}人増えたので、{grown} ÷ {start} = {share}、つまり{percent}です。"
-
-#. An example question a learner asks the study buddy, on a public page.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.9KzKm-"
-msgid "Why do we divide by where it started?"
-msgstr "なぜ最初の値で割るのですか？"
 
 #. The study buddy's answer when a visitor types their own question beside an example lesson on a public page, where it can only answer the questions it suggests.
 #: src/demo/demo-tutor-story.ts

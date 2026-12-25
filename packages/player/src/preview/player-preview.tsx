@@ -151,7 +151,7 @@ export function PlayerPreview({
           routes={ROUTES}
           viewer={{ learnerId: PREVIEW_LEARNER_ID }}
         >
-          <PreviewAction action="check" enabled={checks && first.kind !== "hook"} />
+          <PreviewAction enabled={checks && first.kind !== "hook"} />
           <LessonPlayerShell />
         </LessonPlayerProvider>
       </SpeechPlayerProvider>

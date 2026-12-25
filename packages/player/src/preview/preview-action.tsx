@@ -3,16 +3,10 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
 
-export function PreviewAction({
-  action,
-  enabled,
-}: {
-  action: "check" | "continue";
-  enabled: boolean;
-}) {
+export function PreviewAction({ enabled }: { enabled: boolean }) {
   const { actions } = useLessonPlayer();
   const played = useRef(false);
-  const play = useEffectEvent(actions[action]);
+  const play = useEffectEvent(actions.check);
 
   useEffect(() => {
     if (enabled && !played.current) {

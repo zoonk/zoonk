@@ -1,15 +1,10 @@
-import { type MorePlansSolution, getMorePlans } from "@/components/demo/demo-plans-story";
+import { getMorePlans } from "@/components/demo/demo-plans-story";
 import "server-only";
 import { type DemoUnderstoodStory, getUnderstoodStory } from "@/components/demo/demo-study-story";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
-import completionStories from "@zoonk/core/fixtures/completion-stories.json";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
-import {
-  type CompletionStory,
-  completionStorySchema,
-} from "@zoonk/core/sessions/completion-story-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type MindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
 import { getCallStory, getSpeakingTaskStory } from "./demo-call-story";
@@ -26,12 +21,7 @@ import {
   getStoryLesson,
 } from "./demo-hands-on";
 import { getBudgetLesson, getDiscountLesson } from "./demo-lesson-practice";
-import {
-  getCustomersLesson,
-  getLightLesson,
-  getMatrixReviewLesson,
-  getSqlLesson,
-} from "./demo-lesson-stories";
+import { getCustomersLesson, getLightLesson, getSqlLesson } from "./demo-lesson-stories";
 import { getMindMapsStory } from "./demo-mind-maps-story";
 import { type DemoMockStory, getMockStory } from "./demo-mock";
 import { getPercentScreens, getReviewLesson } from "./demo-percent-story";
@@ -70,7 +60,6 @@ export type DemoStory =
   | {
       kind: "lesson";
       answered: boolean | "selected";
-      finished: CompletionStory | null;
       lesson: DemoLessonStory;
       tutor: DemoLessonTutor;
     }
@@ -89,12 +78,6 @@ export type DemoStory =
   | { kind: "writing"; writing: DemoWritingStory }
   | { kind: "writingCriterion"; grade: WritingResult };
 
-async function getMorePlanStory(slug: MorePlansSolution, index: 0 | 1): Promise<DemoStory> {
-  const plans = await getMorePlans(slug);
-  const stageEnd = slug === "language-learning" ? "call" : "trickster";
-  return { kind: "plan", today: toToday(plans[index], { stageEnd }) };
-}
-
 async function getMaterialPlanStory(): Promise<DemoStory> {
   const { goal, understood } = await getUnderstoodStory("biology");
   const plan = await getMaterialPlan(goal, understood.draft.title);
@@ -103,21 +86,9 @@ async function getMaterialPlanStory(): Promise<DemoStory> {
 
 async function lessonStory(
   lesson: DemoLessonStory,
-  {
-    answered = false,
-    finished = false,
-  }: { answered?: boolean | "selected"; finished?: boolean } = {},
+  { answered = false }: { answered?: boolean | "selected" } = {},
 ): Promise<DemoStory> {
-  return {
-    answered,
-    // A lesson in a plan ends on its stage: core's lesson that moves stage 2 on, 5 lessons from its end.
-    finished: finished
-      ? completionStorySchema.parse(completionStories["plain-lesson"].story)
-      : null,
-    kind: "lesson",
-    lesson,
-    tutor: await getLessonTutor(lesson.tutor),
-  };
+  return { answered, kind: "lesson", lesson, tutor: await getLessonTutor(lesson.tutor) };
 }
 
 async function getPercentLesson(screen: "chart" | "worked"): Promise<DemoLessonStory> {
@@ -160,7 +131,6 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-chart": async () => lessonStory(await getPercentLesson("chart")),
   "lesson-customers": async () => lessonStory(await getCustomersLesson()),
   "lesson-dialogue": async () => lessonStory(await getDialogueLesson()),
-  "lesson-done": async () => lessonStory(await getPercentLesson("chart"), { finished: true }),
   "lesson-guitar": async () => lessonStory(await getGuitarLesson()),
   "lesson-guitar-hold": async () => lessonStory(await getGuitarHoldLesson()),
   "lesson-light": async () => lessonStory(await getLightLesson()),
@@ -176,11 +146,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "mind-maps-page": async () => ({ kind: "mindMaps", mindMaps: await getMindMapsStory() }),
   mistake: async () => lessonStory(await getExamLesson(), { answered: true }),
   "mock-result": async () => ({ kind: "mock", mock: await getMockStory() }),
-  "mock-review": async () => ({ kind: "mockReview", review: await getMockReviewStory("percent") }),
-  "mock-review-school": async () => ({
-    kind: "mockReview",
-    review: await getMockReviewStory("linearAlgebra"),
-  }),
+  "mock-review": async () => ({ kind: "mockReview", review: await getMockReviewStory() }),
   notebook: async () => ({ kind: "notebook", notebook: await getNotebookStory() }),
   "plan-call": async () => ({
     kind: "plan",
@@ -190,7 +156,6 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "plan",
     today: toToday(await getSolutionPlan("career-change")),
   }),
-  "plan-career-change-2": () => getMorePlanStory("career-change", 1),
   "plan-essay": async () => ({
     kind: "plan",
     today: toToday(await getExamPlan("essay"), { end: "essay" }),
@@ -204,13 +169,10 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "plan",
     today: toToday(await getSolutionPlan("language-learning"), { stageEnd: "call" }),
   }),
-  "plan-language-learning-1": () => getMorePlanStory("language-learning", 0),
   "plan-learn-anything": async () => ({
     kind: "plan",
     today: toToday(await getSolutionPlan("learn-anything")),
   }),
-  "plan-learn-anything-1": () => getMorePlanStory("learn-anything", 0),
-  "plan-learn-anything-2": () => getMorePlanStory("learn-anything", 1),
   "plan-material": getMaterialPlanStory,
   "plan-mistakes": async () => {
     const [, plan] = await getMorePlans("grow-your-business");
@@ -229,24 +191,8 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "plan",
     today: toToday(await getSolutionPlan("school-and-college")),
   }),
-  "plan-school-and-college-2": () => getMorePlanStory("school-and-college", 1),
-  "plan-trickster": async () => ({
-    kind: "plan",
-    today: toToday(await getSolutionPlan("learn-anything"), { end: "trickster" }),
-  }),
-  reminders: async () => ({ kind: "reminders", reminder: await getReminderStory("19:00") }),
-  "reminders-anything": async () => ({
-    kind: "reminders",
-    reminder: await getReminderStory("12:15"),
-  }),
-  "reminders-language": async () => ({
-    kind: "reminders",
-    reminder: await getReminderStory("07:30"),
-  }),
-  "review-exam": async () => lessonStory(await getExamLesson("price")),
-  "review-maps": async () => lessonStory(await getExamLesson("growth")),
+  reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
   "review-question": async () => lessonStory(await getReviewLesson()),
-  "review-school": async () => lessonStory(await getMatrixReviewLesson()),
   "test-out": () => Promise.resolve({ kind: "testOut", testOut: getTestOutStory() }),
   "tutor-another": async () => ({ kind: "tutor", tutor: await getTutorStory("another") }),
   "tutor-customers": async () => ({ kind: "tutor", tutor: await getTutorStory("customers") }),
@@ -254,9 +200,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "tutor-memory": async () => ({ aboutYou: await getMemoryStory(), kind: "memory" }),
   "tutor-practice": async () => ({ kind: "tutor", tutor: await getTutorStory("practice") }),
   "tutor-school": async () => ({ kind: "tutor", tutor: await getTutorStory("rows") }),
-  "tutor-sql": async () => ({ kind: "tutor", tutor: await getTutorStory("sql") }),
   "tutor-way": async () => ({ kind: "tutor", tutor: await getTutorStory("way") }),
-  "tutor-why": async () => ({ kind: "tutor", tutor: await getTutorStory("why") }),
   "understood-biology": async () => ({
     kind: "understood",
     understood: await getUnderstoodStory("biology"),
@@ -273,7 +217,6 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "understood",
     understood: await getUnderstoodStory("school"),
   }),
-  "writing-arguments": () => getCriterionStory(["arguments"]),
   "writing-result": async () => ({ kind: "writing", writing: await getWritingStory() }),
   "writing-structure": () => getCriterionStory(["structure", "language"]),
   "writing-target": async () => ({ card: await getTargetLanguageCard(), kind: "criterion" }),

@@ -1162,14 +1162,6 @@ msgctxt "marketing.XsttEh"
 msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "El precio sube {up} y luego baja {down}. ¿Con qué precio termina?"
 
-#. [noun] The title of a review session in an example study plan on a public page.
-#: src/demo/demo-exam-lesson.ts
-#: src/demo/demo-lesson-stories.ts
-#: src/demo/demo-percent-story.ts
-msgctxt "marketing.exampleReviewTitle"
-msgid "Review"
-msgstr "Repaso"
-
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
 #. An output's label in an example drawing on a public page.
@@ -1668,48 +1660,6 @@ msgctxt "marketing.uAZ-4E"
 msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
 msgstr "La luz se propaga como una onda mientras viaja y llega en pequeños paquetes, como una partícula, cuando choca con algo. Según cómo la observes, muestra un aspecto u otro."
 
-#. Why an answer is right, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.FH5c_f"
-msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
-msgstr "Correcto: una fila contiene los números de una ecuación, primero los de x, luego los de y y, al final, la respuesta."
-
-#. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.W8GZsz"
-msgid "That takes x from both equations. A row holds one equation."
-msgstr "Eso toma x de las dos ecuaciones. Cada fila corresponde a una ecuación."
-
-#. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.TmfdjV"
-msgid "That’s the first equation backwards. Keep x, then y, then the answer."
-msgstr "Esa es la primera ecuación al revés. Conserva x, luego y y después la respuesta."
-
-#. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.bpPigB"
-msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
-msgstr "x + 2y = 5 y 3x − y = 4. ¿Cuál es la primera fila de su matriz?"
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.JM-vy1"
-msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
-msgstr "Cada fila corresponde a una ecuación y cada columna, a una incógnita, así que la última columna contiene las respuestas. La reducción por filas se aplica a las filas igual que aplicarías las operaciones a las ecuaciones."
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.UGoSVn"
-msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
-msgstr "Tomemos 2x + y = 7. Su fila es **(2, 1, 7)**: 2 para x, 1 para y y la respuesta, 7."
-
-#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/demo/demo-lesson-stories.ts
-msgctxt "marketing.uZPWM5"
-msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
-msgstr "Escribe solo los números de cada ecuación, siempre en el mismo orden: el número de x, el de y y después la respuesta."
-
 #. A chapter's title in an example science study plan, on a public page.
 #: src/demo/demo-mind-maps-story.ts
 msgctxt "marketing.Bf_90o"
@@ -1837,6 +1787,12 @@ msgctxt "marketing.AUknfs"
 msgid "A shirt costs {price} and its price goes up {rise}. What does it cost now?"
 msgstr "Una camisa cuesta {price} y su precio sube {rise}. ¿Cuánto cuesta ahora?"
 
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "Repaso"
+
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
 msgctxt "marketing.IM75eU"
@@ -1959,42 +1915,6 @@ msgctxt "marketing.K6MS1P"
 msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
 msgstr "Una chaqueta cuesta 80 después de un descuento del 20%. ¿Cuánto costaba antes?"
 
-#. The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.uVClUQ"
-msgid "2 × 4"
-msgstr "2 × 4"
-
-#. [pass-option] An answer in an example linear algebra practice exam on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.oUWADl"
-msgid "No"
-msgstr "No"
-
-#. Why an answer is right, in an example linear algebra practice exam's review on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.6WpqPq"
-msgid "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2."
-msgstr "Multiplica los elementos de la diagonal principal y réstales el producto de la otra diagonal: 2 × 3 − 1 × 4 = 2."
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.ByJXAi"
-msgid "What is the determinant of the matrix with rows (2, 1) and (4, 3)?"
-msgstr "¿Cuál es el determinante de la matriz con filas (2, 1) y (4, 3)?"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.m7qetK"
-msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
-msgstr "Una matriz de 2 × 3 multiplicada por una matriz de 3 × 4 da como resultado una matriz de qué tamaño?"
-
-#. An example question in a linear algebra class's practice exam, on a public page.
-#: src/demo/demo-practice-story.ts
-msgctxt "marketing.TlaYCz"
-msgid "Can three vectors in a plane be linearly independent?"
-msgstr "¿Tres vectores en un plano pueden ser linealmente independientes?"
-
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/demo/demo-study-story.ts
 msgctxt "marketing.8Vdw1J"
@@ -2072,24 +1992,6 @@ msgstr "Porque cada fila corresponde a una ecuación. Intercambiar dos solo camb
 msgctxt "marketing.ubVX7O"
 msgid "Why can I swap two rows?"
 msgstr "¿Por qué puedo intercambiar dos filas?"
-
-#. An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.GYu7l0"
-msgid "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book’s author** next to its title."
-msgstr "Claro. Supongamos que tienes `books` y `authors`. `JOIN authors ON authors.id = books.author_id` coloca al lado del título **el autor de cada libro**."
-
-#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.XXaOgN"
-msgid "Because a percent change compares the change with **where it started**. The town grew by {grown} people from {start}, so {grown} ÷ {start} = {share}, which is {percent}."
-msgstr "Porque un cambio porcentual compara el cambio con **el valor inicial**. El pueblo tenía {start} habitantes y ganó {grown}, así que {grown} ÷ {start} = {share}, que equivale a {percent}."
-
-#. An example question a learner asks the study buddy, on a public page.
-#: src/demo/demo-tutor-story.ts
-msgctxt "marketing.9KzKm-"
-msgid "Why do we divide by where it started?"
-msgstr "¿Por qué dividimos entre el valor inicial?"
 
 #. The study buddy's answer when a visitor types their own question beside an example lesson on a public page, where it can only answer the questions it suggests.
 #: src/demo/demo-tutor-story.ts
