@@ -24,19 +24,16 @@ class WritingRuns(
 }
 
 /** A run that writes once the test calls [write]. */
-class HeldRuns(
-    private val first: String = "writeCall",
-    private val ready: String = "callReady",
-) : GenerationSource {
+class HeldRuns : GenerationSource {
     private val written = CompletableDeferred<Unit>()
 
     fun write() = written.complete(Unit)
 
     override fun events(id: String): Flow<GenerationEvent> =
         flow {
-            emit(GenerationEvent(status = "started", step = first))
+            emit(GenerationEvent(status = "started", step = "writeCall"))
             written.await()
-            emit(GenerationEvent(status = "completed", step = ready))
+            emit(GenerationEvent(status = "completed", step = "callReady"))
         }
 
     override suspend fun status(id: String) = Generation.Status.RUNNING

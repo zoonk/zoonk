@@ -18,7 +18,6 @@ import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
 import com.zoonk.api.models.LessonGeneration
-import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonReadiness
@@ -39,25 +38,22 @@ private const val NEXT_LESSON_ID = "00000000-0000-4000-8000-0000000000cc"
 const val CHAPTER_ID = "00000000-0000-4000-8000-0000000000dd"
 private const val DONE_LESSON_ID = "00000000-0000-4000-8000-0000000000ff"
 
-fun playable(
-    steps: List<LessonStep>,
-    map: LessonMap? = null,
-) = PlayableLesson(
-    id = LESSON_ID,
-    title = "Why clouds float",
-    description = "What keeps a cloud up.",
-    language = "en",
-    targetLanguage = null,
-    chapterId = CHAPTER_ID,
-    steps = steps,
-    map = map,
-    tutorSuggestions = emptyList(),
-)
+fun playable(steps: List<LessonStep>) =
+    PlayableLesson(
+        id = LESSON_ID,
+        title = "Why clouds float",
+        description = "What keeps a cloud up.",
+        language = "en",
+        targetLanguage = null,
+        chapterId = CHAPTER_ID,
+        steps = steps,
+        map = null,
+        tutorSuggestions = emptyList(),
+    )
 
 fun checkResult(
     isCorrect: Boolean,
     feedback: String? = null,
-    keyPoints: String = "null",
     checked: Boolean = true,
     expected: ActivityExpected? = null,
     correctAnswer: String? = null,
@@ -70,7 +66,7 @@ fun checkResult(
                 it,
             )
         }},"feedback":${JsonPrimitive(feedback)},
-         "isCorrect":$isCorrect,"keyPoints":$keyPoints,"savedMistake":false,"score":null,"spelling":null}
+         "isCorrect":$isCorrect,"keyPoints":null,"savedMistake":false,"score":null,"spelling":null}
         """.trimIndent(),
     )
 

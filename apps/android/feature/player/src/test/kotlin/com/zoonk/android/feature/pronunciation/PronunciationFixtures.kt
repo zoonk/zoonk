@@ -8,7 +8,6 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationReviewSentence
 import com.zoonk.api.models.PronunciationReviews
-import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
 import com.zoonk.api.models.PronunciationSentencePiece
 import kotlinx.serialization.json.JsonArray
@@ -24,9 +23,6 @@ internal fun sentence(
     number: Int,
     word: String,
     text: String = word,
-    respelling: String? = null,
-    tip: String? = null,
-    romanization: String? = null,
 ): ReviewSentence =
     PronunciationReviewSentence(
         audioUrl = null,
@@ -40,17 +36,16 @@ internal fun sentence(
                     ->
                     listOfNotNull(PronunciationSentencePiece(true, word).takeIf { index > 0 }, PronunciationSentencePiece(false, rest))
                 }.filter { it.text.isNotEmpty() },
-        respelling = respelling,
-        romanization = romanization,
-        tip = tip,
+        respelling = null,
+        romanization = null,
+        tip = null,
         word = word,
     )
 
 internal fun reviews(
     vararg sentences: ReviewSentence,
     language: String = "es",
-    nextDay: PronunciationReviewsNextDay? = null,
-) = PronunciationReviews(UUID.fromString(GOAL_ID), language, nextDay, sentences.toList())
+) = PronunciationReviews(UUID.fromString(GOAL_ID), language, nextDay = null, sentences.toList())
 
 internal fun grade(
     isCorrect: Boolean,

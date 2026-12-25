@@ -72,7 +72,6 @@ internal fun blockDetail(questions: List<JsonObject>): StudyBlockDetail =
 internal fun studyFeedback(
     isCorrect: Boolean,
     explanation: String? = null,
-    streak: Int = 0,
 ): StudyAnswerFeedback =
     ApiJson.decodeFromString(
         StudyAnswerFeedback.serializer(),
@@ -82,7 +81,7 @@ internal fun studyFeedback(
                 JsonPrimitive(it),
             )
         } ?: "null"},
-        |"hyperdrive":{"level":1,"streak":$streak},"isCorrect":$isCorrect,"mistakeFixed":false,"reinforcementLessons":null,
+        |"hyperdrive":{"level":1,"streak":0},"isCorrect":$isCorrect,"mistakeFixed":false,"reinforcementLessons":null,
         |"savedToNotebook":${!isCorrect},"transcript":null,"trap":null,"workedSteps":[]}
         """.trimMargin(),
     )

@@ -187,16 +187,13 @@ fun lessonMapStep() =
 fun summaryStep(id: String) =
     LessonStep(id, null, StepContent.Summary(SummaryStepContent(listOf(PlayableLibraryStepSummaryContentIdeasInner("One idea.")))))
 
-fun stepResult(
-    isCorrect: Boolean,
-    attemptId: String? = null,
-) = StepResult(
-    isCorrect = isCorrect,
-    answerText = if (isCorrect) RIGHT_OPTION else WRONG_OPTION,
-    correctAnswer = if (isCorrect) null else RIGHT_OPTION,
-    feedback = "Because.",
-    attemptId = attemptId,
-)
+fun stepResult(isCorrect: Boolean) =
+    StepResult(
+        isCorrect = isCorrect,
+        answerText = if (isCorrect) RIGHT_OPTION else WRONG_OPTION,
+        correctAnswer = if (isCorrect) null else RIGHT_OPTION,
+        feedback = "Because.",
+    )
 
 /** A check only the template's own canvas can answer, so a template without a renderer can't be played. */
 const val INTERACTION_ACTIVITY_CHECK = """{"kind":"interaction","explanation":"The lines cross at x = 2."}"""

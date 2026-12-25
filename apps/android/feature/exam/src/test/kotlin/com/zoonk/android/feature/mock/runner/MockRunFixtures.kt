@@ -63,16 +63,14 @@ internal fun currentSection(
     section: Int = 0,
     questions: String = "${question(ITEM_ONE, 1, "What is 1 + 1?")},${question(ITEM_TWO, 2, "What is 1 + 2?")}",
     drafts: String = "",
-    deadline: String = "${Clock.System.now() + 1.hours}",
     kind: String = "null",
     questionTotal: Int = if (questions.isEmpty()) 0 else 2,
     resume: Int = 0,
     changesLeft: Int? = null,
     changedItemIds: List<String> = emptyList(),
-    pace: String = "null",
 ): String {
     val changed = changedItemIds.joinToString(",") { "\"$it\"" }
-    return """{"changedItemIds":[$changed],"changesLeft":$changesLeft,"deadline":"$deadline","drafts":[$drafts],"kind":$kind,"pace":$pace,"plays":[],
+    return """{"changedItemIds":[$changed],"changesLeft":$changesLeft,"deadline":"${Clock.System.now() + 1.hours}","drafts":[$drafts],"kind":$kind,"pace":null,"plays":[],
         "questionTotal":$questionTotal,"questions":[$questions],"resume":$resume,"section":$section}"""
 }
 
