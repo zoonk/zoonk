@@ -57,11 +57,7 @@ final class SchoolFiles {
   func document(_ path: String, named name: String) async -> URL? {
     guard let data = try? await data(path) else { return nil }
     let place = folder.appending(path: UUID().uuidString)
-    var file = place.appending(path: (name as NSString).lastPathComponent)
-    // A family's answer has no name of its own: it's a photo or a PDF.
-    if file.pathExtension.isEmpty {
-      file.appendPathExtension(data.starts(with: Data("%PDF".utf8)) ? "pdf" : "jpg")
-    }
+    let file = place.appending(path: (name as NSString).lastPathComponent)
 
     do {
       try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)

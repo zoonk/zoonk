@@ -8,7 +8,7 @@
       "after": "answerMessage",
       "body": {
         "data": {
-          "answer": { "choice": "no", "words": null },
+          "answer": { "choice": "no", "words": null, "papers": [] },
           "calledBy": null,
           "choices": [
             { "key": "yes", "label": "Yes" },
@@ -28,7 +28,9 @@
             "thanks": "Thanks. The school knows.",
             "waitForCall": "The school has your answer. Keep your phone near you.",
             "write": "Write here",
-            "yourChild": "Your child"
+            "yourChild": "Your child",
+            "sent": "Sent",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
@@ -68,7 +70,9 @@
             "thanks": "Thanks. The school knows.",
             "waitForCall": "The school has your answer. Keep your phone near you.",
             "write": "Write here",
-            "yourChild": "Your child"
+            "yourChild": "Your child",
+            "sent": "Sent",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },

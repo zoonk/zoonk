@@ -1,4 +1,3 @@
-import QuickLook
 import SwiftUI
 import ZoonkSchoolsAPI
 
@@ -77,7 +76,7 @@ private struct TalkView: View {
         if !said.isEmpty {
           Section {
             ForEach(said, id: \.id) { one in
-              SaidView(said: one, talkTitle: title, timeZone: talk.timeZone)
+              SaidView(said: one, timeZone: talk.timeZone)
                 .id(one.id)
                 .rowInsets(.all, 10)
                 .listRowSeparator(.hidden)
@@ -152,7 +151,6 @@ private struct SaidView: View {
   @Environment(SchoolDependencies.self) private var dependencies
 
   let said: SaidMessage
-  let talkTitle: String
   let timeZone: String
 
   @State private var isOriginal = false
@@ -176,9 +174,9 @@ private struct SaidView: View {
       if let picked {
         SaidBubble(words: picked, language: said.language, isMine: !said.isMine)
           .frame(maxWidth: .infinity, alignment: said.isMine ? .leading : .trailing)
-      } else if let answer = said.answer?.value1, answer.hasFile {
-        TheirFile(
-          deliveryID: said.deliveryId, name: talkTitle, mayOpen: answer.mayOpenFile,
+      } else if let answer = said.answer?.value1, !answer.papers.isEmpty {
+        TheirFiles(
+          deliveryID: said.deliveryId, papers: answer.papers, mayOpen: answer.mayOpenPapers,
           isMine: !said.isMine
         )
         .frame(maxWidth: .infinity, alignment: said.isMine ? .leading : .trailing)
@@ -233,65 +231,8 @@ private struct SaidBubble: View {
   }
 }
 
-/// A paper a family sent back. Whoever may not open it sees that it came.
-private struct TheirFile: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-  @State private var opening = VisitRequest<Bool>()
-  @State private var opened: URL?
-
-  let deliveryID: String
-  let name: String
-  let mayOpen: Bool
-  let isMine: Bool
-
-  var body: some View {
-    if mayOpen {
-      VStack(alignment: isMine ? .trailing : .leading, spacing: 4) {
-        Button(action: open) { label }
-          .buttonStyle(.plain)
-          .disabled(opening.isRunning)
-
-        if opening.outcome == false {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That file couldn’t be opened", table: "Messages"))
-        }
-      }
-      .quickLookPreview($opened)
-      // The copy it's shown from goes as soon as it's closed.
-      .onChange(of: opened) { shown, _ in
-        if let shown { dependencies.schoolFiles.forget(shown) }
-      }
-      .onVisitEnd { opening.leave() }
-    } else {
-      label
-    }
-  }
-
-  private var label: some View {
-    Label {
-      Text("Their file", tableName: "Messages", comment: "A paper a family sent back.")
-    } icon: {
-      ZStack {
-        Image(systemName: "paperclip").opacity(opening.isRunning ? 0 : 1)
-        if opening.isRunning { ProgressView().tint(isMine ? Color(.primaryForeground) : nil) }
-      }
-    }
-    .typeStyle(.reading)
-    .saidBubble(isMine: isMine)
-  }
-
-  private func open() {
-    let files = dependencies.schoolFiles
-    opening.run {
-      opened = await files.document("message-files/\(deliveryID)/file", named: name)
-      return opened != nil
-    }
-  }
-}
-
 extension View {
-  fileprivate func saidBubble(isMine: Bool) -> some View {
+  func saidBubble(isMine: Bool) -> some View {
     foregroundStyle(isMine ? Color(.primaryForeground) : Color(.foreground))
       .padding(.horizontal, 14)
       .padding(.vertical, 10)

@@ -74,13 +74,7 @@
           "id": "01a2a9b7-3370-7ca1-9d33-eaa5bec264a3",
           "messages": [
             {
-              "answer": {
-                "choice": "unknown",
-                "hasFile": false,
-                "hasVoice": false,
-                "mayOpenFile": false,
-                "words": null
-              },
+              "answer": { "choice": "unknown", "papers": [], "mayOpenPapers": false },
               "at": "2026-12-24T20:21:25.484Z",
               "choices": [
                 { "key": "sick", "label": "بسبب المرض" },
@@ -112,7 +106,7 @@
       "after": "answerMessage",
       "body": {
         "data": {
-          "answer": { "choice": "unknown", "words": null },
+          "answer": { "choice": "unknown", "words": null, "papers": [] },
           "calledBy": null,
           "choices": [
             { "key": "sick", "label": "بسبب المرض" },
@@ -133,7 +127,9 @@
             "thanks": "شكرًا. المدرسة على علم الآن.",
             "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
             "write": "اكتبوا هنا",
-            "yourChild": "طفلكم"
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
@@ -236,7 +232,8 @@
             "language": "ar",
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "title": "سجّلنا غياب Leo عن المدرسة اليوم.",
-            "words": "ماذا حدث؟"
+            "words": "ماذا حدث؟",
+            "answer": null
           },
           {
             "choices": [],
@@ -245,7 +242,8 @@
             "language": "en",
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "title": "متى يمكنكم التحدث مع Theo Park عن Leo؟",
-            "words": ""
+            "words": "",
+            "answer": null
           },
           {
             "choices": [],
@@ -254,7 +252,8 @@
             "language": "en",
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "title": "متى يمكنكم التحدث مع Grace Lin عن Ava؟",
-            "words": ""
+            "words": "",
+            "answer": null
           },
           {
             "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
@@ -263,7 +262,8 @@
             "language": "ar",
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "title": "بخصوص Ava",
-            "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة."
+            "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة.",
+            "answer": null
           }
         ]
       }
@@ -403,7 +403,9 @@
             "thanks": "شكرًا. المدرسة على علم الآن.",
             "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
             "write": "اكتبوا هنا",
-            "yourChild": "طفلكم"
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
@@ -532,7 +534,9 @@
             "thanks": "شكرًا. المدرسة على علم الآن.",
             "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
             "write": "اكتبوا هنا",
-            "yourChild": "طفلكم"
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
@@ -667,7 +671,9 @@
             "thanks": "شكرًا. المدرسة على علم الآن.",
             "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
             "write": "اكتبوا هنا",
-            "yourChild": "طفلكم"
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
@@ -745,7 +751,9 @@
             "thanks": "شكرًا. المدرسة على علم الآن.",
             "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
             "write": "اكتبوا هنا",
-            "yourChild": "طفلكم"
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },

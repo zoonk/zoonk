@@ -392,7 +392,8 @@
             "language": "en",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "title": "About Ava",
-            "words": "Please send a photo of the signed trip paper."
+            "words": "Please send a photo of the signed trip paper.",
+            "answer": null
           }
         ]
       }
@@ -403,7 +404,7 @@
       "after": "answerMessage",
       "body": {
         "data": {
-          "answer": { "choice": "yes", "words": null },
+          "answer": { "choice": "yes", "words": null, "papers": [] },
           "calledBy": null,
           "choices": [
             { "key": "yes", "label": "Yes" },
@@ -423,7 +424,9 @@
             "thanks": "Thanks. The school knows.",
             "waitForCall": "The school has your answer. Keep your phone near you.",
             "write": "Write here",
-            "yourChild": "Your child"
+            "yourChild": "Your child",
+            "sent": "Sent",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
@@ -450,13 +453,7 @@
           "id": "01a2a9b6-fb21-755f-bbd0-cc7e3350f1fe",
           "messages": [
             {
-              "answer": {
-                "choice": "yes",
-                "hasFile": false,
-                "hasVoice": false,
-                "mayOpenFile": true,
-                "words": null
-              },
+              "answer": { "choice": "yes", "papers": [], "mayOpenPapers": false },
               "at": "2026-12-24T20:21:11.068Z",
               "choices": [
                 { "key": "yes", "label": "Yes" },
@@ -488,7 +485,6 @@
           "accountId": null,
           "email": null,
           "buddy": null,
-          "email": null,
           "kind": "family",
           "name": "Maya Moss",
           "schools": [
@@ -530,7 +526,6 @@
             "initials": "AM",
             "languages": ["en"],
             "name": "Ava",
-            "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
           },
@@ -567,7 +562,8 @@
             "language": "en",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "title": "About Ava",
-            "words": "Please send a photo of the signed trip paper."
+            "words": "Please send a photo of the signed trip paper.",
+            "answer": null
           },
           {
             "choices": [
@@ -579,7 +575,8 @@
             "language": "en",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "title": "About Ava",
-            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
+            "answer": null
           }
         ]
       }
@@ -671,7 +668,9 @@
             "thanks": "Thanks. The school knows.",
             "waitForCall": "The school has your answer. Keep your phone near you.",
             "write": "Write here",
-            "yourChild": "Your child"
+            "yourChild": "Your child",
+            "sent": "Sent",
+            "sendPaper": "Send a photo or a file"
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
@@ -747,7 +746,9 @@
             "thanks": "Thanks. The school knows.",
             "waitForCall": "The school has your answer. Keep your phone near you.",
             "write": "Write here",
-            "yourChild": "Your child"
+            "yourChild": "Your child",
+            "sent": "Sent",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },

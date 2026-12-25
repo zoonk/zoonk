@@ -8,7 +8,7 @@
       "after": "answerMessage",
       "body": {
         "data": {
-          "answer": { "choice": "signed", "words": null },
+          "answer": { "choice": "signed", "words": null, "papers": [] },
           "calledBy": null,
           "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
           "id": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
@@ -28,7 +28,9 @@
             "thanks": "شكرًا. المدرسة على علم الآن.",
             "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
             "write": "اكتبوا هنا",
-            "yourChild": "طفلكم"
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
@@ -68,7 +70,9 @@
             "thanks": "شكرًا. المدرسة على علم الآن.",
             "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
             "write": "اكتبوا هنا",
-            "yourChild": "طفلكم"
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
           },
           "reportOf": null,
           "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },

@@ -489,7 +489,6 @@
     "Teachers’ notes" : {},
     "That didn’t get through. Try again." : {},
     "That didn’t save. Try again." : {},
-    "That file couldn’t be opened" : {},
     "The camera is off here. Turn it on to read the cards." : {},
     "The camera is off here. Turn it on to read the tests." : {},
     "The class, through this phone’s camera" : {
@@ -507,9 +506,6 @@
     "Their family can read it" : {},
     "Their family too" : {
       "comment" : "Who can read a note about a student: their teachers and their family."
-    },
-    "Their file" : {
-      "comment" : "A paper a family sent back."
     },
     "Their teachers" : {
       "comment" : "Who can read a note about a student: only the people who teach them."

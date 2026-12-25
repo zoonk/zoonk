@@ -1,4 +1,3 @@
-import QuickLook
 import SwiftUI
 import ZoonkSchoolsAPI
 
@@ -193,29 +192,17 @@ private struct AnswerCount: View {
   }
 }
 
-/// What a family wrote opens their talk, and what they sent opens the file.
+/// What a family wrote opens their talk, and each paper they sent opens by itself.
 private struct FamilyLine: View {
-  @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
-  @State private var opening = VisitRequest<Bool>()
-  @State private var opened: URL?
 
   let family: SentMessage.FamiliesPayloadPayload
   let choices: [AnswerChoice]
 
-  private var hasFile: Bool { family.answer?.value1.hasFile == true }
+  private var papers: [String] { family.answer?.value1.papers ?? [] }
 
   var body: some View {
-    if hasFile {
-      Button(action: openFile) { row }
-        .tint(.primary)
-        .quickLookPreview($opened)
-        // The copy it's shown from goes as soon as it's closed.
-        .onChange(of: opened) { shown, _ in
-          if let shown { dependencies.schoolFiles.forget(shown) }
-        }
-        .onVisitEnd { opening.leave() }
-    } else if family.hasWritten {
+    if family.hasWritten, papers.isEmpty {
       Button {
         router.open(TalkPage(deliveryID: family.deliveryId))
       } label: {
@@ -227,37 +214,15 @@ private struct FamilyLine: View {
     }
   }
 
-  private func openFile() {
-    let files = dependencies.schoolFiles
-    opening.run {
-      opened = await files.document(
-        "message-files/\(family.deliveryId)/file", named: family.children.asList)
-      return opened != nil
-    }
-  }
-
   private var row: some View {
-    let answer = family.answer?.value1
-
-    return ListRow(
+    ListRow(
       family.children.asList, description: Text(verbatim: family.name), valuePart: .declared
     ) {
       Face(initials: family.initials)
     } trailing: {
-      if opening.isRunning {
-        ProgressView()
-      } else if opening.outcome == false {
-        Text("That file couldn’t be opened", tableName: "Teacher")
-          .typeStyle(.note)
-          .foregroundStyle(.destructiveText)
-      } else if hasFile {
-        Label {
-          Text("Their file", tableName: "Teacher", comment: "A paper a family sent back.")
-        } icon: {
-          Image(systemName: "paperclip")
-        }
-        .typeStyle(.meta)
-      } else if let picked = choices.first(where: { $0.key == answer?.choice }) {
+      if !papers.isEmpty {
+        TheirFiles(deliveryID: family.deliveryId, papers: papers)
+      } else if let picked = choices.first(where: { $0.key == family.answer?.value1.choice }) {
         DayDetail(words: picked.label)
       } else if family.isOpened {
         Image(systemName: "checkmark")

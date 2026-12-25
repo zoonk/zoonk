@@ -49,8 +49,6 @@ const OWNERS: Record<string, string> = {
     "The sheet that offers times, over any pane: closing it is leaving, and the times still save.",
   "Teacher/Writing/NewMessageScreen.swift: sending":
     "Writing a message, a task with no split: a message that's on its way still leaves.",
-  "Teacher/Writing/SentMessageScreen.swift: opening":
-    "A family's row, whose only request is the file it's about to show: another tap asks again.",
   "Teacher/Writing/SentMessageScreen.swift: taking":
     "A sent message's page, with no split: taking it back still goes on.",
   "Today/HowItWentSheet.swift: change":
@@ -238,7 +236,7 @@ const OWNERS: Record<string, string> = {
     "The speaking hub owns history pagination above its PaneSplit.",
   "Messages/TalkScreen.swift: flow":
     "the talk's own page; AnswerFlow still sends the answer, and a late one opens nothing",
-  "Messages/TalkScreen.swift: opening":
+  "Messages/TheirFiles.swift: opening":
     "a paper nobody waits for anymore, which the next tap reads again",
   "Messages/TalkScreen.swift: writing":
     "the talk's own page; TalkWriting still sends what was sent",
