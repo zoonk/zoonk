@@ -8,7 +8,7 @@ import { getSchoolDay, keepYearNow, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials } from "../day/shown-name";
 import { startSendingMessages } from "../due/start-due-work";
-import { localizedSchema } from "../places/place-schema";
+import { type Localized, localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { liveRole } from "../roles/role-rules";
 import { MAX_WORDS } from "./message-asks";
@@ -17,6 +17,22 @@ import { writeMessage } from "./write-message";
 
 const aboutChild = z.strictObject({ personId: uuidSchema() });
 const target = ({ personId }: { personId: string }) => ({ person: personId });
+
+/** "Mathematics, Science", in every language that has them all. */
+function joinNames(names: readonly Localized[]): Localized | null {
+  const [first] = names;
+
+  return first
+    ? Object.fromEntries(
+        Object.keys(first)
+          .filter((language) => names.every((name) => name[language]))
+          .map((language) => [
+            language,
+            [...new Set(names.map((name) => name[language]))].join(", "),
+          ]),
+      )
+    : null;
+}
 
 /** Who teaches this child today, the class's own teacher first. */
 async function listTheirTeachers({
@@ -67,14 +83,23 @@ async function listTheirTeachers({
     (a, b) => Number(a.classSubject !== null) - Number(b.classSubject !== null),
   );
 
-  return [...new Map(ordered.map((role) => [role.person.id, role])).values()].map(
-    ({ classSubject, person }) => ({
-      id: person.id,
-      initials: getInitials(person),
-      name: getFullName(person),
-      subject: nameOf(classSubject?.subjectKey),
-    }),
-  );
+  return [...Map.groupBy(ordered, ({ person }) => person.id).values()].flatMap((theirs) => {
+    const [first] = theirs;
+    const names = theirs
+      .map(({ classSubject }) => nameOf(classSubject?.subjectKey))
+      .filter((name) => name !== null);
+
+    return first
+      ? [
+          {
+            id: first.person.id,
+            initials: getInitials(first.person),
+            name: getFullName(first.person),
+            subject: first.classSubject ? joinNames(names) : null,
+          },
+        ]
+      : [];
+  });
 }
 
 /** Whom a family can write to about their child. No phone of theirs is ever shown. */
@@ -89,6 +114,7 @@ export const seeTeachers = defineSchoolRead({
       id: z.string(),
       initials: z.string(),
       name: z.string(),
+      /** All they teach this child. Null for whoever has the whole class. */
       subject: localizedSchema.nullable(),
     }),
   ),
