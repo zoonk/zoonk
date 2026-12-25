@@ -90,23 +90,20 @@ function selectRelevantFacts({ analytics, candidates, need }: FactSearch) {
   return selectRelevantMemoryFacts({ analytics, facts: candidates, limit: FACT_LIMIT, need });
 }
 
-async function markUsed({
-  facts,
-  userId,
-}: {
-  facts: MemoryFactForTask[];
-  userId: string;
-}): Promise<MemoryFactForTask[]> {
-  await markMemoryFactsUsed({ ids: facts.map((fact) => fact.id), now: new Date(), userId });
-  return facts;
-}
-
 /**
  * Marks the returned facts used. `userId` must come from the capability or workflow a session
  * started, never from a client.
  */
 export async function getMemoryForTask(request: MemoryTaskRequest): Promise<MemoryFactForTask[]> {
-  return markUsed({ facts: await findMemoryForTask(request), userId: request.userId });
+  const facts = await findMemoryForTask(request);
+
+  await markMemoryFactsUsed({
+    ids: facts.map((fact) => fact.id),
+    now: new Date(),
+    userId: request.userId,
+  });
+
+  return facts;
 }
 
 /**
