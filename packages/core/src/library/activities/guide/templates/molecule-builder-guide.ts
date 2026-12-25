@@ -125,6 +125,6 @@ export const moleculeBuilderGuide: GuideBuilder<"moleculeBuilder"> = ({ content,
 
   return {
     opening: draw(0),
-    turns: [...turns, finish(content, draw(joined.length)), freeTool(words.free, [tool()])],
+    turns: [...turns, finish(content, draw(joined.length)), freeTool(words.free, draw(0))],
   };
 };

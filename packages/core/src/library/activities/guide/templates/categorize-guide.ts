@@ -62,7 +62,7 @@ function sorted({ groups, items }: Fields): GuideBlock[] {
         columns.map((column, place) => ({
           id: column[index]?.id ?? `${groups[place]?.id ?? place}:${index}`,
           isNumber: false,
-          state: "done",
+          state: column[index] ? "done" : "plain",
           text: column[index]?.name ?? "",
         })),
       ),

@@ -3218,6 +3218,11 @@ msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Attuale"
 
+#. A rhythm's tempo in beats per minute
+msgctxt "te9lru"
+msgid "{arg1} beats a minute"
+msgstr "{arg1} battiti al minuto"
+
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"
 msgid "{count, plural, one {{arg1} on the way. You can leave while it’s made.} other {{arg1} on the way. You can leave while they’re made.}}"
