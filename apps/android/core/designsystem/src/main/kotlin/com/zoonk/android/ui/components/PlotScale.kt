@@ -32,13 +32,7 @@ class LinearScale(
 fun niceTicks(
     domain: ClosedFloatingPointRange<Double>,
     count: Int = DEFAULT_TICK_COUNT,
-): List<Double> {
-    val step = niceStep(domain.endInclusive - domain.start, count)
-    if (!step.isFinite()) return emptyList()
-    val first = ceil(cleanFloat(domain.start / step)) * step
-    val total = floor(cleanFloat((domain.endInclusive - first) / step)).toInt()
-    return (0..total).map { cleanFloat(first + it * step) }
-}
+): List<Double> = ticksWithin(domain, niceStep(domain.endInclusive - domain.start, count))
 
 /**
  * Starts at zero by default so bars aren't exaggerated by a cropped axis; line charts of data far
@@ -47,13 +41,12 @@ fun niceTicks(
 fun niceDomain(
     values: List<Double>,
     includeZero: Boolean = true,
-    count: Int = DEFAULT_TICK_COUNT,
 ): ClosedFloatingPointRange<Double> {
     val anchors = values.filter(Double::isFinite) + if (includeZero) listOf(0.0) else emptyList()
     val low = anchors.minOrNull() ?: return 0.0..1.0
     val high = anchors.max()
     if (low == high) return if (includeZero) 0.0..1.0 else padFlat(low)
-    val step = niceStep(high - low, count)
+    val step = niceStep(high - low, DEFAULT_TICK_COUNT)
     val start = floor(cleanFloat(low / step)) * step
     val end = ceil(cleanFloat(high / step)) * step
     // Rounding out to a whole step can pass the largest number a double holds.
