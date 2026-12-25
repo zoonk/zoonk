@@ -10,73 +10,160 @@ permissions:
   contents: read
 
 jobs:
-  mac-lab:
+  mac-restore:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        case: [old-command, new-command, second-build]
+        flow: [old, new]
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      FLOW: ${{ matrix.flow }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - if: matrix.flow == 'old'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - if: matrix.flow == 'new'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           sparse-checkout: |
             /*
             !/apps/evals/*/
           sparse-checkout-cone-mode: false
       - name: Go back to the sources main's saved build has
-        if: matrix.case != 'second-build'
         run: |
           git fetch --no-tags --depth=1 origin 2eec29360b0eaa6e87ae639f18355b15798c8a42
           git checkout FETCH_HEAD -- apps/apple/ZoonkTests/UnknownValueTests.swift
+      - if: matrix.flow == 'old'
+        uses: ./.github/actions/lab-old-apple
+        with:
+          build: mac
+      - parallel:
+          - if: matrix.flow == 'new'
+            uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - if: matrix.flow == 'new'
+            uses: ./.github/actions/apple-packages
+          - if: matrix.flow == 'new'
+            uses: ./.github/actions/apple-last-build
+            with:
+              build: mac
+      - if: matrix.flow == 'new'
+        run: node apps/apple/scripts/reuse-build.mts
+      - name: Time the parts of a build with nothing to compile
+        run: |
+          sed -i '' 's/xcodebuild -quiet -skipPackagePluginValidation/xcodebuild -skipPackagePluginValidation/' apps/apple/Makefile
+          node -e '
+            const fs = require("fs"), p = "apps/apple/scripts/add-translations.mts"; let s = fs.readFileSync(p, "utf8");
+            const swap = (a, b) => { if (!s.includes(a)) throw new Error(a); s = s.replace(a, () => b); };
+            swap("const hash = inputHash();", "const LAB = (what: string) => console.log(`LAB ${process.uptime().toFixed(2)}s ${what}`);\nLAB(\"modules loaded\");\nconst hash = inputHash();\nLAB(\"inputs hashed\");");
+            swap("  reportMissing({ missing", "  LAB(\"translations generated\");\n  reportMissing({ missing");
+            swap("      await run(\"xcrun\", [", "      const began = process.uptime();\n      await run(\"xcrun\", [");
+            swap("[\"--language\", language]),\n      ]);", "[\"--language\", language]),\n      ]);\n      LAB(`${name} took ${(process.uptime() - began).toFixed(2)}s`);");
+            swap("  // The phase declares these folders", "  LAB(\"tables compiled\");\n  // The phase declares these folders");
+            swap("  writeFileSync(stamp, hash);", "  LAB(\"tables copied\");\n  writeFileSync(stamp, hash);");
+            fs.writeFileSync(p, s);'
+          build() {
+            start=$(date +%s)
+            (while true; do date +%T; ps -Aro pcpu,etime,command | grep -E "xcrun|xcstringstool|xcodebuild|add-translations|swift-|ld|tar|mds|syspolicyd|XProtect|trustd" | grep -v grep | cut -c1-150 | head -12; sleep 2; done > "$RUNNER_TEMP/ps-$1.txt") & sampler=$!
+            iostat -d -w 2 disk0 > "$RUNNER_TEMP/io-$1.txt" & io=$!
+            env $3 make -C apps/apple build-mac-tests XCODEBUILD_ARGUMENTS="-clonedSourcePackagesDirPath $RUNNER_TEMP/apple-source-packages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -showBuildTimingSummary $2 COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO" 2>&1 |
+              perl -MPOSIX -ne 'BEGIN{$|=1} print strftime("%H:%M:%S ", localtime), $_' > "$RUNNER_TEMP/$1.txt" || true
+            kill $sampler $io
+            echo "== $1: $(( $(date +%s) - start ))s"
+            perl -ne 'next unless /^(\d\d):(\d\d):(\d\d) (.*)/; $t=$1*3600+$2*60+$3; $s//=$t; if(defined $p && $t-$p>=3){printf "%4d +%3ds  %.110s\n",$p-$s,$t-$p,$l} $p=$t; $l=$4 if length $4' "$RUNNER_TEMP/$1.txt" | head -14
+            grep -E "LAB " "$RUNNER_TEMP/$1.txt" | (head -7; echo ...; tail -8)
+            echo "-- disk: transfers of KB, per second, MB/s"; awk 'NR>2 && /[0-9]/{printf "%s ",$3} END{print ""}' "$RUNNER_TEMP/io-$1.txt"
+          }
+          build first
+          echo "-- what ran while translating"; from=$(grep -m1 "PhaseScriptExecution Add" "$RUNNER_TEMP/first.txt" | cut -c1-8); to=$(grep -m1 "PhaseScriptExecution Finish" "$RUNNER_TEMP/first.txt" | cut -c1-8); awk -v a="$from" -v b="$to" '/^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$/{on=($0>=a && $0<=b)} on' "$RUNNER_TEMP/ps-first.txt" | head -90
+          find apps/apple/DerivedData/Make/Build -name inputs.sha256 -delete
+          build translate-again
+          if [ "$FLOW" = new ]; then
+            echo "== SwiftPM's caches"; du -sh ~/Library/Caches/org.swift.swiftpm/* ~/Library/org.swift.swiftpm 2>/dev/null; ls -la ~/Library/Caches/org.swift.swiftpm/manifests | head; du -sh "$RUNNER_TEMP/apple-source-packages"/*
+            build other-environment "" GITHUB_RUN_ID=1
+            build same-environment "" GITHUB_RUN_ID=1
+            mv ~/Library/Caches/org.swift.swiftpm/manifests "$RUNNER_TEMP/manifests"
+            build no-manifests "" GITHUB_RUN_ID=1
+            echo "== the saved build by folder"; du -sm apps/apple/DerivedData/Make/* apps/apple/DerivedData/Make/Build/* apps/apple/DerivedData/Make/Build/*/* 2>/dev/null | sort -rn | head -40
+          fi
+
+  mac-compiler:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - parallel:
           - uses: ./.github/actions/setup-workspace
             with:
               package: "@zoonk/i18n"
           - uses: ./.github/actions/apple-packages
-          - if: matrix.case != 'second-build'
-            uses: ./.github/actions/apple-last-build
-            with:
-              build: mac
-          - name: Restore the build the new jobs saved
-            if: matrix.case == 'second-build'
-            env:
-              GH_TOKEN: ${{ github.token }}
-            run: |
-              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17826935514/zip" > "$RUNNER_TEMP/saved.zip"
-              mkdir -p apps/apple/DerivedData/Make
-              unzip -p "$RUNNER_TEMP/saved.zip" build.tar.zst | zstd -dc --long=31 | tar -xf - -C apps/apple/DerivedData/Make
-      - run: node apps/apple/scripts/reuse-build.mts
-      - name: Build, and say why each task ran
-        env:
-          CASE: ${{ matrix.case }}
+      - name: What each module step spends its time on
         run: |
-          for domain in com.apple.dt.XCBuild org.swift.swift-build; do defaults write $domain EnableBuildBacktraceRecording -bool YES; done
           sed -i '' 's/xcodebuild -quiet -skipPackagePluginValidation/xcodebuild -skipPackagePluginValidation/' apps/apple/Makefile
-          build() {
-            touch "$RUNNER_TEMP/before-$1"; start=$(date +%s)
-            (while true; do ps -Aro pcpu,comm | sed 1d | head -8; sleep 4; done > "$RUNNER_TEMP/cpu-$1.txt") & sampler=$!
-            make -C apps/apple "$2" ONLY_TESTING=ZoonkTests/BarLinesTests XCODEBUILD_ARGUMENTS="-clonedSourcePackagesDirPath $RUNNER_TEMP/apple-source-packages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -showBuildTimingSummary COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO" 2>&1 |
-              perl -MPOSIX -ne 'BEGIN{$|=1} print strftime("%H:%M:%S ", localtime), $_' > "$RUNNER_TEMP/$1.txt" || true
-            kill $sampler
-            echo "== $1 ($2): $(( $(date +%s) - start ))s, $(wc -l < "$RUNNER_TEMP/$1.txt") lines"
-            echo "-- silences of 3 seconds or more"
-            perl -ne 'next unless /^(\d\d):(\d\d):(\d\d) (.*)/; $t=$1*3600+$2*60+$3; $s//=$t; if(defined $p && $t-$p>=3){printf "%4d +%3ds  %.150s\n",$p-$s,$t-$p,$l} $p=$t; $l=$4 if length $4' "$RUNNER_TEMP/$1.txt" | head -30
-            echo "-- timing summary"; sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/$1.txt" | cut -c10-140 | grep -v '^ *$' | head -26
-            echo "-- tasks"; grep -E "^.{9}(SwiftDriver|SwiftEmitModule|SwiftCompile|Ld |SwiftExplicit|PrecompileModule|ScanDependencies|CompileAssetCatalog|CreateBuildDescription|PhaseScript|CodeSign|ProcessSDKImports|Resolve Package)" "$RUNNER_TEMP/$1.txt" | cut -c1-165 | head -45
-            echo "-- backtraces"; grep -iA6 "backtrace" "$RUNNER_TEMP/$1.txt" | cut -c10-300 | sed -E 's#/Users/runner/work/zoonk/zoonk/apps/apple/##g' | head -90
-            echo "-- why"; grep -iE "backtrace|because|was invalidated|changed|did not exist|out of date" "$RUNNER_TEMP/$1.txt" | cut -c10-330 | sed -E 's#/Users/runner/work/zoonk/zoonk/apps/apple/##g' | sort | uniq -c | sort -rn | head -40
-            echo "-- busiest programs, in cores"; awk '{c=$1; $1=""; n=split($0,p,"/"); s[p[n]]+=c} END{for(k in s) printf "%5.2f %s\n",s[k]/100/N,k}' N="$(( $(wc -l < "$RUNNER_TEMP/cpu-$1.txt") / 8 ))" "$RUNNER_TEMP/cpu-$1.txt" | sort -rn | head -12
-            echo "-- outputs written: $(find apps/apple/DerivedData/Make/Build -newer "$RUNNER_TEMP/before-$1" -type f | wc -l)"
-            find apps/apple/DerivedData/Make/Build -newer "$RUNNER_TEMP/before-$1" \( -name '*.swiftmodule' -o -name '*.swiftdeps' -o -name '*.o' -o -name '*.priors' \) -type f | sed -E 's#.*(Intermediates.noindex|Products)/##' | head -20
-          }
-          case $CASE in
-            old-command) build first test-mac; build switched build-mac-tests ;;
-            new-command) build first build-mac-tests; build again build-mac-tests ;;
-            second-build)
-              build first build-mac-tests
-              file=apps/apple/Zoonk/Features/Plan/PlanStore.swift; echo "// A changed file" >> $file
-              build one-file build-mac-tests ;;
-          esac
+          mkdir -p "$RUNNER_TEMP/stats"; start=$(date +%s)
+          make -C apps/apple build-mac-tests XCODEBUILD_ARGUMENTS="-clonedSourcePackagesDirPath $RUNNER_TEMP/apple-source-packages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -showBuildTimingSummary COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO OTHER_SWIFT_FLAGS='\$(inherited) -Xcc -Wno-error=deprecated-declarations -stats-output-dir $RUNNER_TEMP/stats -Xfrontend -debug-time-function-bodies -Xfrontend -debug-time-expression-type-checking'" > "$RUNNER_TEMP/compile.txt" 2>&1 || { echo FAILED; grep -E "error:" "$RUNNER_TEMP/compile.txt" | head; tail -20 "$RUNNER_TEMP/compile.txt" | cut -c1-300; }
+          echo "== $(( $(date +%s) - start ))s"; sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/compile.txt" | grep -v '^ *$' | head -20
+          python3 - "$RUNNER_TEMP/compile.txt" "$RUNNER_TEMP/stats" <<'PY'
+          import re,sys,collections,glob,json,os
+          rows=collections.defaultdict(list); cur=None
+          for l in open(sys.argv[1],errors="replace"):
+              m=re.match(r"(SwiftEmitModule|SwiftCompile|SwiftDriver)\b.*\(in target '([^']+)'",l)
+              if m: cur=(m[1],m[2]); continue
+              m=re.match(r"\s*([\d.]+)ms\t(\S+?):(\d+):(\d+)(?:\t(.*))?$",l)
+              if m and float(m[1])>=1: rows[cur].append((float(m[1]),m[2].split("/apps/apple/")[-1].split("/")[-1],int(m[3]),int(m[4]),(m[5] or "expression").strip()[:90]))
+          for k,v in sorted(rows.items(),key=lambda kv:-sum(r[0] for r in kv[1]))[:8]:
+              print("==",k,"entries",len(v),"bodies %.1fs"%(sum(r[0] for r in v if r[4]!="expression")/1000),"expressions %.1fs"%(sum(r[0] for r in v if r[4]=="expression")/1000))
+          for k in (("SwiftEmitModule","Zoonk"),("SwiftEmitModule","ZoonkAPI"),("SwiftCompile","Zoonk")):
+              v=rows.get(k,[]); print("== slowest in",k)
+              seen=set(); n=0
+              for r in sorted(v,key=lambda r:-r[0]):
+                  if (r[1],r[2],r[3],r[4]) in seen: continue
+                  seen.add((r[1],r[2],r[3],r[4])); n+=1; print("  %8.0fms %s:%d:%d %s"%r)
+                  if n>=45: break
+              files=collections.Counter()
+              for r in v:
+                  if r[4]!="expression": files[r[1]]+=r[0]
+              print("  by file:", ", ".join(f"{f} {t/1000:.1f}s" for f,t in files.most_common(25)))
+          def timers(f):
+              d=json.load(open(f)); return {k:v for k,v in d.items() if k.startswith("time.") and k.endswith(".wall")}
+          fs=glob.glob(sys.argv[2]+"/*.json"); print("== stats files",len(fs))
+          best=[]
+          for f in fs:
+              try: t=timers(f)
+              except Exception: continue
+              best.append((max(t.values(),default=0),f,t))
+          best.sort(key=lambda x:-x[0])
+          for total,f,t in best[:14]:
+              print("--",os.path.basename(f)[:150],"%.1fs"%total); print("   ",", ".join(f"{k[5:-5].split('.')[-1]} {v:.1f}" for k,v in sorted(t.items(),key=lambda kv:-kv[1])[:14]))
+          PY
+
+  linux-build:
+    name: build main ${{ matrix.turn }}
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        turn: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+      - uses: ./.github/actions/setup-workspace
+      - uses: ./.github/actions/wait-for-postgres
+      - run: pnpm --filter @zoonk/db db:setup:e2e
+      - name: How fast this machine is
+        run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|BogoMIPS"
+          loop='const s=performance.now();let x=0;for(let i=0;i<1.2e9;i++)x=(x*31+i)|0;console.log(((performance.now()-s)/1000).toFixed(2),x&1)'
+          echo "one at a time: $(node -e "$loop")"; for i in 1 2 3 4; do node -e "$loop" & done; wait
+      - name: Build Main
+        run: |
+          start=$(date +%s)
+          /usr/bin/time -f "wall %e s, processor %P, %U user %S system, memory %M KB, major faults %F" pnpm turbo run build:e2e --filter main --env-mode=loose --cache=local:rw --force --log-order=stream --log-prefix=none > "$RUNNER_TEMP/build.txt" 2>&1 || tail -40 "$RUNNER_TEMP/build.txt"
+          tail -8 "$RUNNER_TEMP/build.txt"; echo "BUILD $(( $(date +%s) - start ))s"
