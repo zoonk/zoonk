@@ -1571,6 +1571,24 @@ msgctxt "RZQsiO"
 msgid "Update card"
 msgstr "カードを更新"
 
+#. On a company's bill: what it agreed on for after its plan. {day} is a day, such as January 20, 2027.
+#: src/components/billing/plan-notice.tsx
+msgctxt "ZLEMRv"
+msgid "Free from {day}"
+msgstr "{day}から無料"
+
+#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5.
+#: src/components/billing/plan-notice.tsx
+msgctxt "CsfJB2"
+msgid "From {day}, {price} for each person, each month"
+msgstr "{day}から1人あたり月額{price}"
+
+#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5,000.
+#: src/components/billing/plan-notice.tsx
+msgctxt "pZTpEE"
+msgid "From {day}, {price} for everybody"
+msgstr "{day}から全員分で{price}"
+
 #: src/components/billing/plan-notice.tsx
 msgctxt "pJEzFF"
 msgid "{price} for each person, each month"
@@ -1595,12 +1613,6 @@ msgstr "AI込み、月{price}まで"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "{day}まで"
-
-#. On the bill of a company that pays by card and agreed on a contract with us. {day} is a day, such as January 8, 2027.
-#: src/components/billing/plan-notice.tsx
-msgctxt "ii7q5T"
-msgid "Your contract starts on {day}."
-msgstr "ご契約は{day}に始まります。"
 
 #: src/components/billing/plan-notice.tsx
 msgctxt "AEFCf3"

@@ -1571,6 +1571,24 @@ msgctxt "RZQsiO"
 msgid "Update card"
 msgstr "Zaktualizuj kartę"
 
+#. On a company's bill: what it agreed on for after its plan. {day} is a day, such as January 20, 2027.
+#: src/components/billing/plan-notice.tsx
+msgctxt "ZLEMRv"
+msgid "Free from {day}"
+msgstr "Bezpłatnie od {day}"
+
+#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5.
+#: src/components/billing/plan-notice.tsx
+msgctxt "CsfJB2"
+msgid "From {day}, {price} for each person, each month"
+msgstr "Od {day}: {price} za osobę miesięcznie"
+
+#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5,000.
+#: src/components/billing/plan-notice.tsx
+msgctxt "pZTpEE"
+msgid "From {day}, {price} for everybody"
+msgstr "Od {day}: {price} za wszystkich"
+
 #: src/components/billing/plan-notice.tsx
 msgctxt "pJEzFF"
 msgid "{price} for each person, each month"
@@ -1595,12 +1613,6 @@ msgstr "AI w cenie, do {price} miesięcznie"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "Do {day}"
-
-#. On the bill of a company that pays by card and agreed on a contract with us. {day} is a day, such as January 8, 2027.
-#: src/components/billing/plan-notice.tsx
-msgctxt "ii7q5T"
-msgid "Your contract starts on {day}."
-msgstr "Twoja umowa obowiązuje od {day}."
 
 #: src/components/billing/plan-notice.tsx
 msgctxt "AEFCf3"
