@@ -1,4 +1,4 @@
-import { accessError, createErrorResponse, httpStatus } from "@/lib/api-errors";
+import { accessError, httpStatus, materialUnavailableError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { answerAhead, readBrandRequest } from "@/lib/brand-requests";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
@@ -33,12 +33,7 @@ async function createBrandRequest(
     case "unauthorized":
       return accessError(result.status);
     case "materialUnavailable":
-      return createErrorResponse({
-        code: "MATERIAL_UNAVAILABLE",
-        details: { sourceIds: result.sourceIds },
-        message: "Material in sourceIds names none of the learner's uploads",
-        status: httpStatus.unprocessableEntity,
-      });
+      return materialUnavailableError(result.sourceIds);
     case "limitReached":
     case "signUpRequired":
     case "slowDown":

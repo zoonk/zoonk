@@ -1,4 +1,4 @@
-import { accessError, createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
+import { accessError, errors, httpStatus, materialUnavailableError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import {
   getUnderstandingLocation,
@@ -37,12 +37,7 @@ async function createGoalUnderstanding(request: NextRequest) {
   }
 
   if (result.status === "materialUnavailable") {
-    return createErrorResponse({
-      code: "MATERIAL_UNAVAILABLE",
-      details: { sourceIds: result.sourceIds },
-      message: "Material in sourceIds names none of the learner's uploads",
-      status: httpStatus.unprocessableEntity,
-    });
+    return materialUnavailableError(result.sourceIds);
   }
 
   const headers = { Location: getUnderstandingLocation(result.draft.id) };
