@@ -8,7 +8,6 @@ enum TutorPlace: Hashable, Sendable {
   case course(courseId: String, title: String)
   case chapterTest(chapterId: String)
   case chooseFocus(goalId: String)
-  case call(conversationId: String)
   case mockChooser
   case subject(subjectKey: String)
   case mistakes
@@ -65,28 +64,16 @@ struct TutorToolOfferCard: View {
       if isGated, let gate = content.gate {
         SubscribeGate(title: gate)
       } else if let action = content.action {
-        switch action {
-        case .open(let label, let place):
-          Button {
-            if content.gate != nil {
-              isGated = true
-            } else {
-              places.open(place)
-            }
-          } label: {
-            label
+        Button {
+          if content.gate != nil {
+            isGated = true
+          } else {
+            places.open(action.place)
           }
-          .buttonStyle(primaryAction?.toolStyle ?? standaloneStyle)
-        case .practiceCall(let label):
-          Button {
-            if case .TutorToolOfferConversationCall(let call) = offer {
-              places.open(.practiceCall(call))
-            }
-          } label: {
-            label
-          }
-          .buttonStyle(primaryAction?.toolStyle ?? .outline)
+        } label: {
+          action.label
         }
+        .buttonStyle(primaryAction?.toolStyle ?? standaloneStyle)
       }
 
       if let course = content.course {
@@ -100,9 +87,9 @@ struct TutorToolOfferCard: View {
     return .outline
   }
 
-  private enum Action {
-    case open(Text, TutorPlace)
-    case practiceCall(Text)
+  private struct Action {
+    let label: Text
+    let place: TutorPlace
   }
 
   /// Main's offer tile: a symbol, a kind's dot or a flag beside the title.
@@ -174,11 +161,11 @@ struct TutorToolOfferCard: View {
           : Text(
             "New goal", tableName: "Navigation",
             comment: "Goal switcher option that starts another goal"),
-        action: .open(
-          Text(
+        action: Action(
+          label: Text(
             "Build my plan", tableName: "Onboarding",
             comment: "Sends the typed goal to start building a plan"),
-          .sendGoal(start.goal)),
+          place: .sendGoal(start.goal)),
         gate: start.access == .plusRequired
           ? Text(
             "Starting another goal needs a subscription", tableName: "Tutor"
@@ -196,9 +183,9 @@ struct TutorToolOfferCard: View {
         description: Text(
           "Pass it to skip up to \(test.lessonsLeft) lessons you already know.", tableName: "Tutor",
           comment: "What passing a chapter's test does"),
-        action: .open(
-          Text("Take the test", tableName: "Tutor"),
-          .chapterTest(chapterId: test.chapterId)))
+        action: Action(
+          label: Text("Take the test", tableName: "Tutor"),
+          place: .chapterTest(chapterId: test.chapterId)))
     case .TutorToolOfferChooseFocus(let focus):
       return Content(
         tile: .symbol("scope"),
@@ -206,10 +193,10 @@ struct TutorToolOfferCard: View {
           "Choose where to focus", tableName: "Tutor"),
         description: Text(
           "Find which subjects should get more of your study time.", tableName: "Tutor"),
-        action: .open(
-          Text(
+        action: Action(
+          label: Text(
             "Open", tableName: "Tutor", comment: "[open-action] Opens choosing the plan's focus"),
-          .chooseFocus(goalId: focus.goalId)))
+          place: .chooseFocus(goalId: focus.goalId)))
     case .TutorToolOfferConversationCall(let call) where call.call.paused:
       return Content(
         tile: .kind(.conversation),
@@ -227,15 +214,17 @@ struct TutorToolOfferCard: View {
         }
           ?? Text(
             "A short call out loud, at your level.", tableName: "Tutor"),
-        action: .practiceCall(
-          Text("Practice", tableName: "Tutor", comment: "[action] Opens a unit's practice call")))
+        action: Action(
+          label: Text(
+            "Practice", tableName: "Tutor", comment: "[action] Opens a unit's practice call"),
+          place: .practiceCall(call)))
     case .TutorToolOfferMockExam(let mock):
       return Content(
         tile: .kind(.mock),
         title: Text(
           "Take a mock exam", tableName: "Tutor"),
-        action: .open(
-          Text("Choose", tableName: "Tutor"), .mockChooser),
+        action: Action(
+          label: Text("Choose", tableName: "Tutor"), place: .mockChooser),
         gate: mock.access == .plusRequired
           ? Text(
             "Mock exams need a subscription", tableName: "Tutor") : nil)
@@ -244,14 +233,14 @@ struct TutorToolOfferCard: View {
         tile: .kind(.essay),
         title: Text(essay.subject),
         description: essayCadence(lessonsBetween: essay.lessonsBetween),
-        action: .open(open, .subject(subjectKey: essay.subjectKey)))
+        action: Action(label: open, place: .subject(subjectKey: essay.subjectKey)))
     case .TutorToolOfferMistakes:
       return Content(
         tile: .kind(.mistakes),
         title: Text(
           "Mistakes notebook", tableName: "Tutor"
         ),
-        action: .open(open, .mistakes))
+        action: Action(label: open, place: .mistakes))
     case .TutorToolOfferPronunciation(let pronunciation):
       return Content(
         tile: .symbol("mic", tint: .warning),
@@ -259,9 +248,10 @@ struct TutorToolOfferCard: View {
           "Say \(pronunciation.count) words again", tableName: "Tutor",
           comment: "The buddy offers pronunciation practice"),
         description: Text(pronunciation.words.formatted(.list(type: .and))),
-        action: .open(
-          Text("Practice", tableName: "Tutor", comment: "[action] Opens pronunciation practice"),
-          .pronunciation(goalId: pronunciation.goalId)))
+        action: Action(
+          label: Text(
+            "Practice", tableName: "Tutor", comment: "[action] Opens pronunciation practice"),
+          place: .pronunciation(goalId: pronunciation.goalId)))
     case .TutorToolOfferVariety(let variety):
       let name = Locale.current.varietyNameInSentence(
         language: variety.targetLanguage, region: variety.targetRegion)
@@ -313,14 +303,14 @@ struct TutorToolOfferCard: View {
         title: Text("Statistics", tableName: "Tutor"),
         description: Text(
           "Energy, belt, right answers and when you study best.", tableName: "Tutor"),
-        action: .open(open, .statistics))
+        action: Action(label: open, place: .statistics))
     case .TutorToolOfferMemory:
       return Content(
         tile: .symbol("brain"),
         title: Text("About you", tableName: "AboutYou"),
         description: Text(
           "See, correct or delete what your buddy remembers about you.", tableName: "Tutor"),
-        action: .open(open, .memory))
+        action: Action(label: open, place: .memory))
     case .TutorToolOfferPlus(let plus):
       return Content(
         tile: .symbol("sparkles"),
@@ -331,11 +321,11 @@ struct TutorToolOfferCard: View {
             "Your plan and its billing.", tableName: "Tutor")
           : Text(
             "What it includes and its price.", tableName: "Tutor"),
-        action: .open(
-          plus.subscribed
+        action: Action(
+          label: plus.subscribed
             ? Text("Manage", tableName: "Tutor")
             : Text("Subscribe", tableName: "Tutor"),
-          .subscription))
+          place: .subscription))
     }
   }
 
