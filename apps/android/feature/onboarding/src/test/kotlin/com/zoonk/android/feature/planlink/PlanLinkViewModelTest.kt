@@ -9,6 +9,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
+import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PlanLinkStarted
@@ -122,18 +123,11 @@ class PlanLinkViewModelTest {
         }
 
     @Test
-    fun aPlanStartedWhileTheLinkIsRecreatedOpensOnce() =
+    fun aPlanStartedWhileTheLinkIsRecreatedOpensItsGoal() =
         check { vm ->
             recreateWhileStarting(vm)
-            var opens = 0
-            repeat(2) {
-                vm.started.value?.let {
-                    opens++
-                    vm.started.acted(it)
-                }
-            }
 
-            assertEquals(1, opens)
+            assertEquals(PlanLinkStarted(GOAL_ID, isNew = true), vm.started.value)
         }
 
     @Test

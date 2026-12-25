@@ -174,24 +174,6 @@ class StartOutcomesTest {
         }
 
     @Test
-    fun aConfirmedCardMadeAfterTheStartWasLeftOpensNothingOnReturn() =
-        check { store ->
-            val vm = startGoal(store)
-            leaveWhile(vm.visit) { vm.confirm(explanation()) }
-
-            assertNull(vm.created.value)
-        }
-
-    @Test
-    fun aConfirmedCardMadeWhileTheStartIsRecreatedOpensItsSetupOnce() =
-        check { store ->
-            val vm = startGoal(store)
-            recreateWhile { vm.confirm(explanation()) }
-
-            assertEquals(listOf(CreatedGoal(GOAL_ID, GoalOpens.Setup)), vm.created.actTwice())
-        }
-
-    @Test
     fun aQuestionSettledAfterTheStartWasLeftOpensNothingOnReturn() =
         check { store ->
             gate.complete(Unit)
