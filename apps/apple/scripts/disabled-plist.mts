@@ -11,7 +11,6 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { isJsonObject } from "../../../packages/utils/src/json.ts";
 
 const PLIST_FILE_MODE = 0o644;
 const STORE_DIR_MODE = 0o700;
@@ -52,22 +51,6 @@ export function encodeDisabledPlist(entries: PlistEntries): string {
   );
 }
 
-function parseBooleanRecord(value: unknown): PlistEntries | undefined {
-  if (!isJsonObject(value)) {
-    return undefined;
-  }
-
-  const entries: PlistEntries = {};
-
-  for (const [key, entry] of Object.entries(value)) {
-    if (typeof entry === "boolean") {
-      entries[key] = entry;
-    }
-  }
-
-  return entries;
-}
-
 function parseXmlDisabledPlist(xml: string): PlistEntries | undefined {
   const dictMatch = /<dict>(?<body>[\s\S]*?)<\/dict>/u.exec(xml);
 
@@ -90,7 +73,7 @@ function parseXmlDisabledPlist(xml: string): PlistEntries | undefined {
   return entries;
 }
 
-/** Reads a launchd_sim disabled.plist, parsing XML directly and using plutil for binary plists. */
+/** Reads a launchd_sim disabled.plist, converting a binary one to XML with plutil. */
 export function readDisabledPlistFile(plistPath: string): PlistEntries | undefined {
   if (!existsSync(plistPath)) {
     return {};
@@ -108,19 +91,11 @@ export function readDisabledPlistFile(plistPath: string): PlistEntries | undefin
     return undefined;
   }
 
-  const result = spawnSync("plutil", ["-convert", "json", "-o", "-", plistPath], {
+  const result = spawnSync("plutil", ["-convert", "xml1", "-o", "-", plistPath], {
     encoding: "utf8",
   });
 
-  if (result.status !== 0) {
-    return undefined;
-  }
-
-  try {
-    return parseBooleanRecord(JSON.parse(result.stdout));
-  } catch {
-    return undefined;
-  }
+  return result.status === 0 ? parseXmlDisabledPlist(result.stdout) : undefined;
 }
 
 export function writeDisabledPlistFile({

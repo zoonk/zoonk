@@ -7,7 +7,6 @@ import { SLIM_DISABLED_LABELS } from "./slim-simulator-labels.mts";
 import {
   countSlimmedLabels,
   disabledPlistPath,
-  isSlimmingEnabled,
   readDisabledPlist,
   restoreSimulator,
   slimSimulator,
@@ -120,11 +119,5 @@ describe("simulator daemon slimming", () => {
         skipped: "unreadable-backup",
       });
     });
-  });
-
-  it("respects ZOONK_SLIM_SIMULATOR=0", () => {
-    expect(isSlimmingEnabled({})).toBe(true);
-    expect(isSlimmingEnabled({ ZOONK_SLIM_SIMULATOR: "1" })).toBe(true);
-    expect(isSlimmingEnabled({ ZOONK_SLIM_SIMULATOR: "0" })).toBe(false);
   });
 });

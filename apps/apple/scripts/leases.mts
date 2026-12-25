@@ -37,10 +37,6 @@ type Reservation = {
 
 export type Lease = Reservation & { reportsBefore: Set<string>; shutDownAfter: boolean };
 
-function getMaxBootedSimulators() {
-  return MAX_BOOTED_SIMULATORS;
-}
-
 export function getBootedSimulators(): Simulator[] {
   return Object.values(listSimulators().devices)
     .flat()
@@ -139,7 +135,7 @@ function waitDetails({
     ? `\n  ${DEVICE_CLAIM_HELP}`
     : "";
 
-  return `${booted.length}/${getMaxBootedSimulators()} simulators booted${owners.length > 0 ? `\n  ${owners.join("\n  ")}` : ""}.${help}`;
+  return `${booted.length}/${MAX_BOOTED_SIMULATORS} simulators booted${owners.length > 0 ? `\n  ${owners.join("\n  ")}` : ""}.${help}`;
 }
 
 function reserveDevice({
@@ -190,7 +186,7 @@ function reserve({
     const { devices, create } = getCandidates();
     const booted = getBootedSimulators();
     const claims = deviceClaims();
-    const bootLimit = getMaxBootedSimulators();
+    const bootLimit = MAX_BOOTED_SIMULATORS;
     const canBoot = booted.length < bootLimit;
 
     for (const device of devices.filter(({ udid }) => !claims.has(udid))) {
@@ -244,7 +240,7 @@ function startLease(reservation: Reservation, options: LeaseOptions): Lease | un
     if (
       deviceClaims().has(device.udid) ||
       (isBooted && !reservation.wasBooted && options.automatic) ||
-      (!isBooted && booted.length >= getMaxBootedSimulators())
+      (!isBooted && booted.length >= MAX_BOOTED_SIMULATORS)
     ) {
       return;
     }
