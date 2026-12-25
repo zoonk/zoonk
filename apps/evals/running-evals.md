@@ -136,7 +136,7 @@ A saved output's cost is every text call its run made, including drafts it set a
 
 ## Auditing Model Choices
 
-`eval:audit` reads every task's production chain (`defaultModel`, `defaultReasoning` and `fallbackModels` or `defaultFallbackModels` in the AI task its eval calls, or for a task that decides with a decision model, `EVALUATION_MODEL` or `DECISION_MODEL`, else Jev, and its fallback) against the saved runs and comparisons, without calling a model. An output people read counts as a run without a score. It lists, per task, a text chain whose models all come from one provider, the chain models never run on that task, run only before its cases or expectations changed, or run only at another reasoning level, the families (OpenAI, Anthropic, Google) with no current run, and, for code-checked tasks, any rival run at least twice per case that [the rule](AGENTS.md#choosing-a-model) would take: the maker's newer model when it's at most slightly worse, or any model that's more right (by more than a slight margin when it costs more and quality doesn't come first), or as right and cheaper or faster. Then it lists every production file that names a model with a newer one from its maker, for about the same price or less, that has no comparison and has run on fewer than ten cases there (or fewer than the older model has). It reads the file's text, so a chain counts whatever its constant is called and wherever it lives. It ends with the defaults that have a case with fewer than two runs and the AI tasks no eval calls. Each line is a lead for a [model check](../../.agents/skills/zoonk-model-check/SKILL.md), not a verdict. It finds a chain through the AI task modules an eval's `task.ts` or `generate.ts` imports, and skips a module whose task has an eval of its own.
+`eval:audit` reads every task's production chain (the main model, reasoning and fallbacks in the AI task its eval calls, or for a task that decides with a decision model, that model, else Jev, and its fallback) against the saved runs and comparisons, without calling a model. An output people read counts as a run without a score. It lists, per task, a text chain whose models all come from one provider, the chain models never run on that task, run only before its cases or expectations changed, or run only at another reasoning level, the families (OpenAI, Anthropic, Google) with no current run, and, for code-checked tasks, any rival run at least twice per case that [the rule](AGENTS.md#choosing-a-model) would take: the maker's newer model when it's at most slightly worse, or any model that's more right (by more than a slight margin when it costs more and quality doesn't come first), or as right and cheaper or faster. Then it lists every production file that names a model with a newer one from its maker, for about the same price or less, that has no comparison and has run on fewer than ten cases there (or fewer than the older model has). It reads the file's text, so a chain counts whatever its constant is called and wherever it lives. It ends with the defaults that have a case with fewer than two runs, the evals whose models it couldn't read, which it says nothing else about, and the AI tasks no eval calls. Each line is a lead for a [model check](../../.agents/skills/zoonk-model-check/SKILL.md), not a verdict. It finds a chain through the AI task modules an eval's `task.ts` or `generate.ts` imports, following a constant to the module that declares it (`src/lib/model-chains.ts`), and skips a module whose task has an eval of its own.
 
 ```bash
 pnpm --filter evals eval:audit
@@ -192,14 +192,14 @@ Run the same command with the same `--task` and `--id` to continue. A comparison
 
 ### Export and import a packet
 
-A packet can be read outside the command, by a person or an agent:
+A packet can be exported to look at outside the command. Only the owner's own reading can be imported:
 
 ```bash
 pnpm --filter evals eval:compare --task lesson-spec --id gpt-6-2-sol --packet <id> --export packet.json
-pnpm --filter evals eval:compare --task lesson-spec --id gpt-6-2-sol --packet <id> --import response.json --cost-usd 0.01
+pnpm --filter evals eval:compare --task lesson-spec --id gpt-6-2-sol --packet <owner packet id> --import response.json
 ```
 
-Run either without `--packet` to list the packets you can choose. The export holds the packet, the reader instructions, the response schema and any images. An import must match that schema; `--cost-usd` records what a model's read cost. The owner's packet (one pair per case, no controls) can be exported and imported the same way.
+Run either without `--packet` to list the packets you can choose. The export holds the packet, the reader instructions, the response schema and any images. An import must match that schema and answer one of the owner's packets (one pair per case, no controls). A model's reading is never imported: `eval:compare` runs each reader itself and records what it cost.
 
 ### Reading a comparison
 
