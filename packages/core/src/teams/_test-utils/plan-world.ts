@@ -24,7 +24,7 @@ import { runTeamsCapability } from "../access/run-teams-capability";
 import { hasLivePlan } from "../has-live-plan";
 import { holdForCompany } from "../money/hold-for-company";
 import { seeBill } from "../money/see-bill";
-import { cancelTeamsPlan, endTeamsCard } from "../money/teams-checkout";
+import { cancelTeamsPlan, endTeamsCard, resumeTeamsPlan } from "../money/teams-checkout";
 import { endTeamsPlan, giveTeamsPlan } from "../staff/give-teams-plan";
 import { setMoney } from "./paying-team";
 import { signedInAs } from "./sign-in";
@@ -32,8 +32,8 @@ import { makeCompany } from "./teams-world";
 
 const MORNING = 10;
 const NIGHT = 21;
-const CARD_CENTS = 500;
-const CONTRACT_CENTS = 400;
+export const CARD_CENTS = 500;
+export const CONTRACT_CENTS = 400;
 
 const CURRENCIES: Partial<Record<string, string>> = { BR: "brl", DE: "eur" };
 
@@ -163,6 +163,21 @@ async function chargeAi(organizationId: string, micros: number) {
   });
 }
 
+async function leave(
+  database: Awaited<ReturnType<typeof makeCompany>>["db"],
+  { day, name }: { day: string; name: string },
+): Promise<void> {
+  await database
+    .update(tables.teamsStays)
+    .set({ toDay: toDay(day) })
+    .where(matching.teamsStays({ person: { name }, toDay: { isNull: true } }));
+
+  await database
+    .update(tables.teamsPeople)
+    .set({ leftOn: toDay(day) })
+    .where(eq(tables.teamsPeople.name, name));
+}
+
 /**
  * One company, its card and its contracts, moved through days that a test names. Everything is ours but Stripe and
  * the staff's passkey, which the test file mocks. Each of its days starts at ten in the morning where it is.
@@ -271,6 +286,7 @@ export async function makePlanWorld({
   }
 
   async function payByCard() {
+    card.isDeclined = false;
     const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
 
     fake.set("subscriptions", id, {
@@ -299,9 +315,8 @@ export async function makePlanWorld({
     at,
     cancelCard: () => cancelTeamsPlan(organizationId),
     db: database,
-    declineCard: () => {
+    declineCard: async () => {
       card.isDeclined = true;
-      return Promise.resolve();
     },
     endCard: () => endTeamsCard(organizationId),
     endContract: (name: string, lastDay: string) =>
@@ -318,17 +333,8 @@ export async function makePlanWorld({
       return hasLivePlan(organizationId);
     },
     join,
-    leave: async (name: string, day: string) => {
-      await database
-        .update(tables.teamsStays)
-        .set({ toDay: toDay(day) })
-        .where(matching.teamsStays({ person: { name }, toDay: { isNull: true } }));
-
-      await database
-        .update(tables.teamsPeople)
-        .set({ leftOn: toDay(day) })
-        .where(eq(tables.teamsPeople.name, name));
-    },
+    keepCard: () => resumeTeamsPlan(organizationId),
+    leave: (name: string, day: string) => leave(database, { day, name }),
     organizationId,
     passHour,
     payByCard,
