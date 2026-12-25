@@ -98,10 +98,6 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
       .where(matching.writingAdmissions(fromGuest)),
     transaction.update(tables.attempts).set(toAccount).where(matching.attempts(fromGuest)),
     transaction.update(tables.testOuts).set(toAccount).where(matching.testOuts(fromGuest)),
-    transaction
-      .update(tables.followUps)
-      .set({ ...toAccount, revision: sql`${tables.followUps.revision} + ${1}` })
-      .where(matching.followUps({ ...fromGuest, kind: "settleTestOutPlans" })),
     transaction.update(tables.mistakes).set(toAccount).where(matching.mistakes(fromGuest)),
     transaction.update(tables.memoryFacts).set(toAccount).where(matching.memoryFacts(fromGuest)),
     transaction
