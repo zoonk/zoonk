@@ -44,7 +44,7 @@ type CreateOrigin = {
 
 export type GoalRefusal = { decision: RefusedUsage; index: number };
 
-export type PathGoalCreateResult =
+type GoalCreateResult =
   | {
       firstLesson: OnboardingFirstLesson | null;
       goals: GoalView[];
@@ -153,7 +153,7 @@ function readCardPlace({
   return { draftId: onboardingId, place: isCardPlace(onboardingPlace) ? onboardingPlace : index };
 }
 
-type CourseGoalCreateResult = PathGoalCreateResult | { goalId: string; status: "existing" };
+type CourseGoalCreateResult = GoalCreateResult | { goalId: string; status: "existing" };
 
 type CreatedGoals = {
   created: string[];
@@ -165,11 +165,11 @@ type CreatedGoals = {
   refused: GoalRefusal[];
 };
 
-export function createPathGoals(requested: GoalCreateInput): Promise<PathGoalCreateResult>;
+export function createPathGoals(requested: GoalCreateInput): Promise<GoalCreateResult>;
 export function createPathGoals(
   requested: GoalCreateInput,
   origin: { courseStart: CourseGoalOrigin } | { keptReading: GoalReading; sourcePlanId: string },
-): Promise<PathGoalCreateResult | { goalId: string; status: "existing" }>;
+): Promise<CourseGoalCreateResult>;
 export async function createPathGoals(requested: GoalCreateInput, origin: CreateOrigin = {}) {
   const viewer = await getEntitlementViewer();
 
@@ -183,9 +183,7 @@ export async function createPathGoals(requested: GoalCreateInput, origin: Create
     return { status: "invalidReference" as const };
   }
 
-  const saved = await saveGoals({ input: readNewGoalDates(parsed.data), origin, viewer });
-
-  return saved;
+  return saveGoals({ input: readNewGoalDates(parsed.data), origin, viewer });
 }
 
 type StartedDraft = { courseStart?: CourseGoalOrigin; draft: GoalDraft };

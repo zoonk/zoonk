@@ -11,21 +11,11 @@ import {
 } from "../../_test-utils/connect-test-call";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { taskResult } from "../../_test-utils/task-result";
 import { EXAM_TASK_PARTS, liveCallFixture } from "./_test-utils/live-call-fixture";
 import { claimConversationReview } from "./claim-conversation-review";
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { startLanguageConversation } from "./start-language-conversation";
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
 
 const FEEDBACK = {
   communication: "Você perguntou se o apartamento estava livre.",
@@ -54,16 +44,6 @@ const TURNS = [
   { speaker: "character" as const, text: "Yes! Do you want to see it?" },
   { speaker: "learner" as const, text: "Yes, I can go Saturday." },
 ];
-
-function modelAnswer<T>(data: T) {
-  return {
-    data,
-    provenance: PROVENANCE,
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  };
-}
 
 async function connectedCall() {
   const { renting, user } = await languageGoalFixture();
@@ -139,7 +119,7 @@ describe("a completed call's review", () => {
   beforeEach(async () => {
     vi.mocked(writeConversationFeedback)
       .mockClear()
-      .mockResolvedValue(modelAnswer({ ...REVIEW, understood: 1 }));
+      .mockResolvedValue(taskResult({ ...REVIEW, understood: 1 }));
   });
 
   afterEach(cleanupTestCalls);

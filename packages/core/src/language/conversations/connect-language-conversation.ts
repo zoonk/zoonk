@@ -37,15 +37,11 @@ export type ConnectLanguageConversationResult =
   | { setup: LanguageConversationSetup; status: "ready" };
 
 async function startCheckpointBlock(
-  studyBlockId: string | null,
+  studyBlockId: string,
 ): Promise<Exclude<
   StartStudyBlockResult,
   { status: "needsChoice" | "preparing" | "ready" }
 > | null> {
-  if (!studyBlockId) {
-    return null;
-  }
-
   const block = await db.query.studySessionBlocks.findFirst({ where: { id: studyBlockId } });
 
   if (!block) {

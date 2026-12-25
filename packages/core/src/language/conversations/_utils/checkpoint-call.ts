@@ -26,33 +26,6 @@ type StartedCheckpointCall =
   | { conversationId: string; sessionId: string; status: "ready" }
   | { status: "notFound" | "notLanguage" | "plusRequired" | "unauthorized" };
 
-async function loadAccessibleCheckpoint({ blockId, userId }: { blockId: string; userId: string }) {
-  const checkpoint = await findLanguageCheckpointBlock({ blockId, userId });
-
-  if (checkpoint.status !== "ready") {
-    return checkpoint;
-  }
-
-  const { targetLanguage } = checkpoint.goal;
-
-  if (!targetLanguage) {
-    return { status: "notLanguage" as const };
-  }
-
-  const { block, ...found } = checkpoint;
-
-  if (await isCallLocked({ block, goalKind: found.goal.kind, userId })) {
-    return { status: "plusRequired" as const };
-  }
-
-  return { ...found, status: "ready" as const, targetLanguage };
-}
-
-type CheckpointBlock = Extract<
-  Awaited<ReturnType<typeof loadAccessibleCheckpoint>>,
-  { status: "ready" }
->;
-
 export async function findCheckpointBlock({
   blockId,
   userId,
@@ -60,23 +33,30 @@ export async function findCheckpointBlock({
   blockId: string;
   userId: string;
 }) {
-  const checkpoint = await loadAccessibleCheckpoint({ blockId, userId });
+  const checkpoint = await findLanguageCheckpointBlock({ blockId, userId });
 
   if (checkpoint.status !== "ready") {
     return checkpoint;
   }
 
-  const session = await db.query.studySessions.findFirst({
-    where: { blocks: { id: blockId }, userId },
-    with: { blocks: true },
-  });
+  const { block, goal, unit } = checkpoint;
+  const { targetLanguage } = goal;
 
-  const block = session?.blocks.find((candidate) => candidate.id === blockId);
+  if (!targetLanguage) {
+    return { status: "notLanguage" as const };
+  }
 
-  return session && block
-    ? { block, checkpoint, session, status: "ready" as const }
-    : { status: "notFound" as const };
+  if (await isCallLocked({ block, goalKind: goal.kind, userId })) {
+    return { status: "plusRequired" as const };
+  }
+
+  return { block, checkpoint: { goal, targetLanguage, unit }, status: "ready" as const };
 }
+
+type Checkpoint = Extract<
+  Awaited<ReturnType<typeof findCheckpointBlock>>,
+  { status: "ready" }
+>["checkpoint"];
 
 export function findBlockConversation(blockId: string) {
   return db.query.languageConversations
@@ -92,7 +72,7 @@ async function createCheckpointConversation({
   userId,
 }: {
   block: Parameters<typeof readBlockPayload>[0] & { id: string };
-  checkpoint: CheckpointBlock;
+  checkpoint: Checkpoint;
   level: CefrLevel;
   scenario: ConversationScenario;
   userId: string;
@@ -107,7 +87,6 @@ async function createCheckpointConversation({
       kind: details?.unitCall ? "practice" : "checkpoint",
       language: goal.language,
       level,
-      markChanged: true,
       minutes: details?.unitCall?.minutes ?? getCheckpointMinutes(level),
       scenario,
       studyBlockId: block.id,
@@ -129,20 +108,6 @@ async function createCheckpointConversation({
   }
 }
 
-/** What starting the block would refuse, read without starting it. */
-async function findCheckpointRefusal({
-  block,
-}: Extract<
-  Awaited<ReturnType<typeof findCheckpointBlock>>,
-  { status: "ready" }
->): Promise<CheckpointRefusal | null> {
-  if (block.status === "completed" || block.status === "skipped") {
-    return { status: "blockFinished" };
-  }
-
-  return null;
-}
-
 /** The scenario comes first, so a call still being written never starts the block's clock. */
 export async function startCheckpointCall({
   blockId,
@@ -158,7 +123,7 @@ export async function startCheckpointCall({
   }
 
   const { checkpoint } = found;
-  const sessionId = found.session.id;
+  const sessionId = found.block.sessionId;
   const existing = await findBlockConversation(blockId);
 
   if (existing && existing.userId !== userId) {
@@ -194,14 +159,16 @@ export async function startCheckpointCall({
   });
 
   if (!scenario) {
+    if (found.block.status === "completed" || found.block.status === "skipped") {
+      return { status: "blockFinished" };
+    }
+
     const scenarioUnit = toScenarioUnit(toCheckpointScenarioUnit({ goal, targetLanguage, unit }));
 
-    return (
-      (await findCheckpointRefusal(found)) ?? {
-        status: "preparing",
-        writing: { kind: "unitScenario", level, targetRegion, unit: scenarioUnit, userId },
-      }
-    );
+    return {
+      status: "preparing",
+      writing: { kind: "unitScenario", level, targetRegion, unit: scenarioUnit, userId },
+    };
   }
 
   const started = await startBlock();

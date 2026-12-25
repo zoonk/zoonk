@@ -18,6 +18,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { taskResult } from "../../_test-utils/task-result";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import {
   LIVE_CALL_WRAP_UP_SECONDS,
@@ -128,22 +129,7 @@ function usage({ connectionId, userId }: { connectionId: string; userId: string 
 }
 
 function noGoodbye() {
-  vi.mocked(checkCallGoodbye).mockResolvedValueOnce({
-    data: { goodbye: false },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "v-test",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      runId: "run-test",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkCallGoodbye).mockResolvedValueOnce(taskResult({ goodbye: false }));
 }
 
 function hangUp({ connectionId }: LanguageConversationSetup, conversationId: string) {

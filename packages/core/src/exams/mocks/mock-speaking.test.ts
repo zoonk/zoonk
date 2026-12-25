@@ -8,6 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
+import { taskResult } from "../../_test-utils/task-result";
 import { writeTestCall } from "../../language/conversations/_test-utils/write-test-call";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
@@ -15,17 +16,6 @@ import { mockConditionsSchema } from "./mock-contract";
 import { startAnytimeMock } from "./start-anytime-mock";
 import { startMockSpeaking } from "./start-mock-speaking";
 import { submitMockSection } from "./submit-mock-section";
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
 
 const SPEAKING = "Expresión e interacción orales";
 const READING_QUESTIONS = 6;
@@ -129,8 +119,8 @@ async function readSpeakingSectionId(mockId: string) {
 
 describe(startMockSpeaking, () => {
   beforeEach(() => {
-    vi.mocked(generateExamSpeakingCard).mockResolvedValue({
-      data: {
+    vi.mocked(generateExamSpeakingCard).mockResolvedValue(
+      taskResult({
         character: { name: "Lucía", place: "Sala de examen", role: "examinadora" },
         characterBrief: "Give the instruction, listen, then ask a question.",
         hints: ["Desde mi punto de vista…"],
@@ -141,12 +131,8 @@ describe(startMockSpeaking, () => {
         summary: "Fale sobre o tema.",
         table: null,
         text: null,
-      },
-      provenance: PROVENANCE,
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
+      }),
+    );
   });
 
   it("owes the speaking paper in the transaction that starts a sitting with a speaking part", async () => {

@@ -61,6 +61,31 @@ async function settlementFixture() {
   return { block, currentItem, currentSession, oldItem, row, user };
 }
 
+function settle({
+  row,
+  spokenSeconds,
+  userId,
+}: {
+  row: Awaited<ReturnType<typeof settlementFixture>>["row"];
+  spokenSeconds: number;
+  userId: string;
+}) {
+  return settleConversation({
+    checkpointKind: "boss",
+    feedback: null,
+    objectivesMet: [],
+    reviewRunId: REVIEW_RUN_ID,
+    row,
+    speakingEvidence: null,
+    spoke: true,
+    spokenSeconds,
+    testParts: null,
+    timeZone: "UTC",
+    unitEvidence: true,
+    userId,
+  });
+}
+
 describe("conversation settlement during queue changes", () => {
   it("freezes a running call's focused clock while never recording more than it spoke", async () => {
     freezeClock();
@@ -79,20 +104,7 @@ describe("conversation settlement during queue changes", () => {
       })
       .where(eq(tables.studySessionBlocks.id, block.id));
 
-    await settleConversation({
-      checkpointKind: "boss",
-      feedback: null,
-      objectivesMet: [],
-      reviewRunId: REVIEW_RUN_ID,
-      row,
-      speakingEvidence: null,
-      spoke: true,
-      spokenSeconds: 5,
-      testParts: null,
-      timeZone: "UTC",
-      unitEvidence: true,
-      userId: user.id,
-    });
+    await settle({ row, spokenSeconds: 5, userId: user.id });
 
     const [event, finished] = await Promise.all([
       db.query.learningEvents.findFirst({ where: { userId: user.id } }).then(foundRow),
@@ -132,22 +144,7 @@ describe("conversation settlement during queue changes", () => {
       status: "active",
     });
 
-    await expect(
-      settleConversation({
-        checkpointKind: "boss",
-        feedback: null,
-        objectivesMet: [],
-        reviewRunId: REVIEW_RUN_ID,
-        row,
-        speakingEvidence: null,
-        spoke: true,
-        spokenSeconds: 20,
-        testParts: null,
-        timeZone: "UTC",
-        unitEvidence: true,
-        userId: user.id,
-      }),
-    ).resolves.not.toBeNull();
+    await expect(settle({ row, spokenSeconds: 20, userId: user.id })).resolves.not.toBeNull();
 
     const [event, daily, savedCall, finished, unchanged] = await Promise.all([
       db.query.learningEvents.findFirst({ where: { userId: user.id } }).then(foundRow),
@@ -192,20 +189,7 @@ describe("conversation settlement during queue changes", () => {
 
       const pid = await locked.promise;
 
-      const settlement = settleConversation({
-        checkpointKind: "boss",
-        feedback: null,
-        objectivesMet: [],
-        reviewRunId: REVIEW_RUN_ID,
-        row,
-        speakingEvidence: null,
-        spoke: true,
-        spokenSeconds: 20,
-        testParts: null,
-        timeZone: "UTC",
-        unitEvidence: true,
-        userId: user.id,
-      });
+      const settlement = settle({ row, spokenSeconds: 20, userId: user.id });
 
       try {
         await vi.waitFor(

@@ -262,7 +262,8 @@ describe(getGoalNext, () => {
     });
 
     vi.stubGlobal("zoonkOutlineRunReader", async () => false);
-    await oweGoalLessons({ goalId: goal.id, userId: goal.userId });
+
+    await db.transaction((tx) => oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId }));
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
       next: { status: "preparing", writing: true },

@@ -1,3 +1,4 @@
+import { toBand } from "@zoonk/ai/tasks/language/speaking-bands";
 import {
   type SpeakingCriterionFormat,
   type SpeakingFormat,
@@ -16,13 +17,10 @@ export type SpeakingTaskGrade = {
 
 export type SpeakingSectionEstimate = {
   complete: boolean;
-  criteria: (BandRange & { criterion: string; task: string | null })[];
   high: number | null;
   low: number | null;
   total: number;
 };
-
-const HALF = 0.5;
 
 function pointsAt({ band, row }: { band: number; row: SpeakingScoreRow }): number {
   const below = Math.floor(band);
@@ -30,11 +28,6 @@ function pointsAt({ band, row }: { band: number; row: SpeakingScoreRow }): numbe
   const high = row.points[below + 1] ?? low;
 
   return low + (high - low) * (band - below);
-}
-
-function toStep({ criterion, value }: { criterion: SpeakingCriterionFormat; value: number }) {
-  const step = criterion.halfBands ? HALF : 1;
-  return Math.min(criterion.maxBand, Math.max(0, Math.round(value / step) * step));
 }
 
 function findGrade({ criterion, grade }: { criterion: string; grade: SpeakingTaskGrade }) {
@@ -63,8 +56,8 @@ function combineTestCriterion({
     rated.reduce((sum, item) => sum + weight(item) * (item.found?.[side] ?? 0), 0) / total;
 
   return {
-    bandHigh: toStep({ criterion, value: mean("bandHigh") }),
-    bandLow: toStep({ criterion, value: mean("bandLow") }),
+    bandHigh: toBand({ scale: criterion, value: mean("bandHigh") }),
+    bandLow: toBand({ scale: criterion, value: mean("bandLow") }),
   };
 }
 
@@ -101,10 +94,6 @@ export function estimateSpeakingSection({
   const lines = format.rows.map((row) => ({ bands: rowBands({ format, grades, row }), row }));
   const complete = lines.every((line) => line.bands !== null);
 
-  const criteria = lines.flatMap(({ bands, row }) =>
-    bands ? [{ ...bands, criterion: row.criterion, task: row.task }] : [],
-  );
-
   const sum = (side: keyof BandRange) =>
     lines.reduce(
       (total, { bands, row }) => total + (bands ? pointsAt({ band: bands[side], row }) : 0),
@@ -113,7 +102,6 @@ export function estimateSpeakingSection({
 
   return {
     complete,
-    criteria,
     high: complete ? sum("bandHigh") : null,
     low: complete ? sum("bandLow") : null,
     total: format.total,

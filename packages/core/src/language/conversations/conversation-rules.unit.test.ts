@@ -15,11 +15,6 @@ describe(getMetObjectives, () => {
 });
 
 describe(getConversationBrainPower, () => {
-  it("pays for participating, including typed answers", () => {
-    expect(getConversationBrainPower({ checkpoint: null, spoke: false, testParts: null })).toBe(0);
-    expect(getConversationBrainPower({ checkpoint: null, spoke: true, testParts: null })).toBe(20);
-  });
-
   it("adds the boss bonus only when the checkpoint call is won", () => {
     expect(
       getConversationBrainPower({

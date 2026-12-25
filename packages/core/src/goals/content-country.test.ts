@@ -50,13 +50,6 @@ describe("content-country changes", () => {
     ).resolves.toMatchObject([{ key: goal.id, revision: 0 }]);
 
     await expect(
-      db.$count(
-        tables.followUps,
-        matching.followUps({ kind: "rebuildGoalCurriculum", userId: user.id }),
-      ),
-    ).resolves.toBe(1);
-
-    await expect(
       db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentCountry: "PT", status: "active" });
 

@@ -49,7 +49,7 @@ export async function waitForBlockedStatement(
   }
 }
 
-function holdLock({
+export function holdLock({
   beforeCommit,
   lock,
 }: {

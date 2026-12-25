@@ -5,7 +5,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
-import { getCutoffTarget } from "../exams/cutoffs/cutoff-target";
+import { getCutoffTarget, readText } from "../exams/cutoffs/cutoff-target";
 import { formatExamName } from "../exams/exam-name";
 import { oweAskedLessons } from "../follow-ups/owe-asked-lessons";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
@@ -25,10 +25,6 @@ export type CourseWeightsLookup = {
   subjects: string[];
   year: number;
 };
-
-function readText(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
 
 function isLookedUp({
   course,

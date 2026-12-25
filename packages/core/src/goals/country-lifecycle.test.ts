@@ -136,17 +136,8 @@ describe("country onboarding lifecycle", () => {
     await saveAnswerInputs({ goal: current, input: { country: null, question: "contentCountry" } });
 
     await expect(
-      db.$count(
-        tables.followUps,
-        matching.followUps({ key: current.id, kind: "rebuildGoalCurriculum" }),
-      ),
-    ).resolves.toBe(1);
-
-    await expect(
-      db.query.followUps
-        .findFirst({ where: { key: current.id, kind: "rebuildGoalCurriculum" } })
-        .then(foundRow),
-    ).resolves.toMatchObject({ revision: 0 });
+      db.query.followUps.findMany({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+    ).resolves.toMatchObject([{ revision: 0 }]);
   });
 
   it("a general goal refuses a forged country answer after reveal without writing", async () => {

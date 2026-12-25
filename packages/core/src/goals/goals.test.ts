@@ -71,9 +71,6 @@ describe(createPathGoals, () => {
     });
 
     const goalId = result.status === "created" ? foundRow(result.goals).id : "";
-    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
-
-    expect(plan.settings).not.toHaveProperty("weekdayMinutes");
 
     const profile = foundRow(
       await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),

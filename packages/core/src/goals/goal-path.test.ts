@@ -8,7 +8,7 @@ import { listCurrentUserGoalPaths } from "./list-current-user-goals";
 import { updatePathGoal } from "./update-path-goal";
 
 describe("goal entry points for a path", () => {
-  it("creates a goal using database defaults and reads it without study time or a non-exam date", async () => {
+  it("creates a goal using database defaults and reads it without a non-exam date", async () => {
     const user = await userFixture();
 
     session.getSession.mockResolvedValue({ user: { id: user.id } });
@@ -32,7 +32,6 @@ describe("goal entry points for a path", () => {
     const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: id } }));
 
     expect(plan.settings).toStrictEqual({});
-    expect(result.goals[0]).not.toHaveProperty("dailyMinutes");
 
     await db
       .update(tables.goals)
@@ -41,7 +40,6 @@ describe("goal entry points for a path", () => {
 
     const list = await listCurrentUserGoalPaths();
 
-    expect(list).not.toHaveProperty("dailyMinutes");
     expect(list?.goals).toContainEqual(expect.objectContaining({ examDate: null, id }));
   });
 
