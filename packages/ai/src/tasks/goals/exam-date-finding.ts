@@ -55,7 +55,7 @@ export function toExamDateFinding({
   const dates = cleanDates({ dates: raw.dates, today });
   const url = raw.sourceUrl?.trim();
 
-  if (dates.length === 0 || !url || !URL.canParse(url) || !isSearched(url)) {
+  if (dates.length === 0 || !url || !isSearched(url)) {
     return UNKNOWN;
   }
 
