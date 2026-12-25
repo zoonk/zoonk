@@ -1,7 +1,7 @@
 import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { payingCompany, setAiPrice } from "../_test-utils/company-learner";
 import { saveConsent } from "../brands/sites/_utils/save-consent";
@@ -48,8 +48,6 @@ describe("a company's plan someone started as a guest", () => {
   });
 
   beforeEach(() => setAiPrice());
-
-  afterEach(() => vi.unstubAllEnvs());
 
   it.each(["agrees first", "signs up first"])(
     "takes none of their own places when someone %s, and never does later",

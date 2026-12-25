@@ -3,7 +3,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   NUMBERS_NOW,
   estimateNumbersFixture,
@@ -15,8 +15,6 @@ describe("explicit course exam links", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NUMBERS_NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("resolves an explicitly linked whole exam despite a shared ambiguous question bank", async () => {
     const fixture = await estimateNumbersFixture();

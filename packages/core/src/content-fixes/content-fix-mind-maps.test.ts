@@ -4,9 +4,10 @@ import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { db, foundRow } from "@zoonk/db";
 import { PHOTOSYNTHESIS_MAP, drawnMindMapFixture } from "@zoonk/testing/fixtures/mind-maps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
 import { API_URL } from "@zoonk/utils/url";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
@@ -34,16 +35,7 @@ const corrected = {
   centralIdea: "Plants turn light, water and air into sugar.",
 };
 
-const provenance = {
-  generatedAt: "2026-12-10T12:00:00.000Z",
-  latencyMs: 1000,
-  model: "openai/gpt-image-2.5-flare",
-  promptVersion: "test",
-  provider: "openai",
-  requestedModel: "openai/gpt-image-2.5-flare",
-  runId: "test-run",
-  usage: {},
-};
+const { provenance } = taskResult(null, { model: "openai/gpt-image-2.5-flare" });
 
 function drawnMap({ ownerId }: { ownerId?: string } = {}) {
   return drawnMindMapFixture({ imageModel: "openai/gpt-image-2.5-flare", ownerId });
@@ -79,11 +71,6 @@ describe("topic mind map fixes", () => {
 
     storeBlobUploads();
     serveStoredFile({ data: image, mediaType: "image/webp" });
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
   });
 
   it("applies a public map's new title and outline at once and owes one redraw of its picture", async () => {

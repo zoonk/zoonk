@@ -9,7 +9,7 @@ import {
   Status,
   Type,
 } from "@apple/app-store-server-library";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAppleSubscriptionFromNotification } from "./apple-store";
 import type * as AppleStoreConfig from "./apple-store-config";
 
@@ -35,11 +35,6 @@ describe(getAppleSubscriptionFromNotification, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(OUTER_SIGNED_DATE);
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-    vi.useRealTimers();
   });
 
   it("prefers the current App Store status while retaining notification ordering", async () => {

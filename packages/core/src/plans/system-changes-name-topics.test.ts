@@ -1,7 +1,7 @@
 import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
@@ -71,10 +71,6 @@ describe("a change the learner didn't make names the topics it moves", () => {
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("names the topics the learner tested out of", async () => {

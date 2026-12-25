@@ -3,7 +3,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
 import { loadLibraryPractice } from "./_test-utils/library-practice";
@@ -19,10 +19,6 @@ describe("today's practice", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("never asks again what was answered in the last day, unless it closes a set whose other questions leave room", async () => {

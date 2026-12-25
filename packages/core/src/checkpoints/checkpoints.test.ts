@@ -3,7 +3,7 @@ import { layOutPlanFixture, planItemFixture } from "@zoonk/testing/fixtures/goal
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { loadMilestoneCounts } from "../milestones/award-milestones";
@@ -84,10 +84,6 @@ describe("a stage's fight", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("is a duel without hints that, when won, completes its stage and earns the Star glasses", async () => {

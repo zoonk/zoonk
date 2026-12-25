@@ -8,7 +8,7 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getWeeklyRecap } from "./get-weekly-recap";
 
@@ -33,8 +33,6 @@ function at(day: number, time: string) {
 }
 
 describe(getWeeklyRecap, () => {
-  afterEach(() => vi.useRealTimers());
-
   it("counts the challenges won by the week's end, never a later win, for the week's medal", async () => {
     const user = await signInLearner();
 

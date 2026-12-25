@@ -14,7 +14,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { EMPTY_BLUEPRINT_CONTENT } from "../library/exams/empty-blueprint-content";
@@ -181,10 +181,6 @@ describe("plan changes the buddy proposes", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     mockSkillNames((topic) => topic);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("adds a topic asked for with personal details as a shared skill named without them", async () => {

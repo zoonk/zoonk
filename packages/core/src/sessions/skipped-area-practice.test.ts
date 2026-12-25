@@ -1,6 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
 import { SESSION_NOW, sessionGoalFixture } from "./_test-utils/session-goal";
 
@@ -65,10 +65,6 @@ describe("a subject the learner took out of their plan", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("keeps its lessons out after a miss on it", async () => {

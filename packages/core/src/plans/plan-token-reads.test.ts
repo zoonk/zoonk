@@ -2,7 +2,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import {
   WAITING_START,
@@ -40,16 +40,10 @@ function landAfterGoalRead(write: () => Promise<void>) {
 
 describe("a plan worked out while the learner changes what it's planned from", () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(WAITING_START);
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("plans a new goal again when the learner's level changes while it's worked out", async () => {

@@ -111,7 +111,6 @@ async function askedScreen(result: Awaited<ReturnType<typeof ask>>) {
 describe("asking the buddy about a session's or practice's question", () => {
   beforeEach(() => {
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
-    mockSession(null);
   });
 
   it.each([true, false])(

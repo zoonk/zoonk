@@ -99,7 +99,6 @@ describe(getActiveSubscription, () => {
     } finally {
       request.resolve(null);
       boundary.mockRestore();
-      vi.useRealTimers();
     }
   });
 

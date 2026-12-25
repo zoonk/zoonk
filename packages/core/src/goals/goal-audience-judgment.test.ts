@@ -4,6 +4,7 @@ import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { signInLearner } from "../_test-utils/sign-in-learner";
@@ -18,22 +19,7 @@ import { startGoalAudienceBuild } from "./goal-audience-build";
 import { judgeGoalAudience, saveGoalAudienceVerdict } from "./goal-audience-judgment";
 
 function result(practitioner: boolean): Awaited<ReturnType<typeof judgePractitionerAudience>> {
-  return {
-    data: { practitioner },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      provider: "test",
-      requestedModel: "openai/gpt-6-luna",
-      runId: crypto.randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
+  return taskResult({ practitioner });
 }
 
 function replyWithJob(job: string | null) {
@@ -315,32 +301,28 @@ describe("judging the current evidence", () => {
   it("recovers an expired claim from a stopped workflow without charging again", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    try {
-      const { goal, user } = await setupDoctorGoal();
+    const { goal, user } = await setupDoctorGoal();
 
-      await memoryFactFixture({
-        category: "background",
-        statement: "Works as a family doctor",
-        userId: user.id,
-      });
+    await memoryFactFixture({
+      category: "background",
+      statement: "Works as a family doctor",
+      userId: user.id,
+    });
 
-      vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
+    vi.mocked(judgePractitionerAudience).mockResolvedValue(result(true));
 
-      const abandoned = await judgeGoalAudience({ goalId: goal.id });
+    const abandoned = await judgeGoalAudience({ goalId: goal.id });
 
-      expect(abandoned).not.toBeNull();
+    expect(abandoned).not.toBeNull();
 
-      vi.setSystemTime(Date.now() + 20 * 60_000);
-      await finishJudging(goal.id);
+    vi.setSystemTime(Date.now() + 20 * 60_000);
+    await finishJudging(goal.id);
 
-      await expect(startGoalAudienceBuild(goal.id)).resolves.toBe("practitioner");
+    await expect(startGoalAudienceBuild(goal.id)).resolves.toBe("practitioner");
 
-      await expect(
-        db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
-      ).resolves.toBe(1);
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
+    ).resolves.toBe(1);
   });
 
   it("clears the verdict when the learner withdraws its only supporting fact", async () => {

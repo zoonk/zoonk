@@ -148,7 +148,6 @@ function getWeek(story: CompletionStory | undefined) {
 describe("the week's rings in a story", () => {
   beforeEach(() => {
     freezeClock(EVENING);
-    vi.mocked(headers).mockResolvedValue(new Headers());
   });
 
   it("plays its goal's days once a day, for the first activity in any goal, and again on its replay", async () => {
@@ -308,7 +307,6 @@ describe("the week's rings in a story", () => {
 describe("the reminder ask in a lesson's story", () => {
   beforeEach(() => {
     freezeClock(EVENING);
-    vi.mocked(headers).mockResolvedValue(new Headers());
   });
 
   it("asks at the finish time of the first lesson of a plan of theirs, on a day already studied too", async () => {

@@ -2,7 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { mockClipVoice } from "../audio/_test-utils/clip-voice";
@@ -547,56 +547,50 @@ describe("resources reviewed with a screen list", () => {
     const check = mockImageChecks([true]);
     serveStoredFile({ data: image, mediaType: "image/webp" });
 
-    try {
-      const scene = await planFixPicture({ findings: [], need });
-      const drawn = await drawFixPicture({ findings: [], fixId: fix.id, need, scene });
+    const scene = await planFixPicture({ findings: [], need });
+    const drawn = await drawFixPicture({ findings: [], fixId: fix.id, need, scene });
 
-      await expect(checkFixPicture({ drawn, need, scene })).resolves.toMatchObject({
-        usable: true,
+    await expect(checkFixPicture({ drawn, need, scene })).resolves.toMatchObject({ usable: true });
+
+    const result = await storeFixPicture({ drawn, fixId: fix.id, need, scene });
+    await recordFixMedia({ fixId: fix.id, key: need.key, result });
+
+    const { key } = await applyFix(fix.id);
+
+    const linked = () =>
+      db.query.steps.findFirst({
+        where: { lessonId: lesson.id, mediaAssetId: result.mediaAssetId, ...CURRENT_STEPS },
       });
 
-      const result = await storeFixPicture({ drawn, fixId: fix.id, need, scene });
-      await recordFixMedia({ fixId: fix.id, key: need.key, result });
+    await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
 
-      const { key } = await applyFix(fix.id);
+    const inverse = proposedFix(
+      await revertInAdmin({ fixId: fix.id, reason: "Restore the original screens" }),
+    );
 
-      const linked = () =>
-        db.query.steps.findFirst({
-          where: { lessonId: lesson.id, mediaAssetId: result.mediaAssetId, ...CURRENT_STEPS },
-        });
+    expect(inverse.media).toStrictEqual([]);
 
-      await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
 
-      const inverse = proposedFix(
-        await revertInAdmin({ fixId: fix.id, reason: "Restore the original screens" }),
-      );
+    await expect(linked()).resolves.toBeUndefined();
 
-      expect(inverse.media).toStrictEqual([]);
+    const restore = proposedFix(
+      await revertInAdmin({ fixId: inverse.id, reason: "Restore the illustration" }),
+    );
 
-      await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
-        fix: { status: "applied" },
-      });
+    expect(restore.media).toStrictEqual([]);
 
-      await expect(linked()).resolves.toBeUndefined();
+    await expect(approve({ fixId: restore.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
 
-      const restore = proposedFix(
-        await revertInAdmin({ fixId: inverse.id, reason: "Restore the illustration" }),
-      );
+    await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
 
-      expect(restore.media).toStrictEqual([]);
+    expect(plan).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ textAllowed: true }));
 
-      await expect(approve({ fixId: restore.id, key })).resolves.toMatchObject({
-        fix: { status: "applied" },
-      });
-
-      await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
-
-      expect(plan).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ textAllowed: true }));
-
-      expect(check).toHaveBeenCalledOnce();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(check).toHaveBeenCalledOnce();
   });
 
   it("records a new alphabet card and sentence in the lesson's target language", async () => {

@@ -57,32 +57,28 @@ describe(deleteInactiveGuests, () => {
   it("keeps a guest whose page reads keep its session going", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    try {
-      const start = Date.now() - 40 * MS_PER_DAY;
-      vi.setSystemTime(start);
+    const start = Date.now() - 40 * MS_PER_DAY;
+    vi.setSystemTime(start);
 
-      const guest = await signInGuest();
+    const guest = await signInGuest();
 
-      for (const day of [20, 38]) {
-        vi.setSystemTime(start + day * MS_PER_DAY);
+    for (const day of [20, 38]) {
+      vi.setSystemTime(start + day * MS_PER_DAY);
 
-        // oxlint-disable-next-line no-await-in-loop -- The visits happen one day after another.
-        await auth.handler(
-          new Request("http://localhost:9000/api/auth/get-session", {
-            headers: { cookie: guest.cookie },
-          }),
-        );
-      }
-
-      vi.useRealTimers();
-      await deleteInactiveGuests();
-
-      await expect(
-        db.query.users.findFirst({ columns: { id: true }, where: { id: guest.id } }),
-      ).resolves.toStrictEqual({ id: guest.id });
-    } finally {
-      vi.useRealTimers();
+      // oxlint-disable-next-line no-await-in-loop -- The visits happen one day after another.
+      await auth.handler(
+        new Request("http://localhost:9000/api/auth/get-session", {
+          headers: { cookie: guest.cookie },
+        }),
+      );
     }
+
+    vi.useRealTimers();
+    await deleteInactiveGuests();
+
+    await expect(
+      db.query.users.findFirst({ columns: { id: true }, where: { id: guest.id } }),
+    ).resolves.toStrictEqual({ id: guest.id });
   });
 
   it("deletes guests with no activity for 30 days and keeps everyone else", async () => {
@@ -193,8 +189,6 @@ describe(deleteInactiveGuests, () => {
     );
 
     await expect(db.query.users.findFirst({ where: { id: guest.id } })).resolves.toBeUndefined();
-
-    vi.unstubAllEnvs();
   });
 
   it("deletes the files of an inactive guest whose only one is a sent recording or an upload", async () => {
@@ -260,8 +254,6 @@ describe(deleteInactiveGuests, () => {
     await expect(
       db.$count(tables.users, matching.users({ id: { in: [speaker.id, uploader.id] } })),
     ).resolves.toBe(0);
-
-    vi.unstubAllEnvs();
   });
 
   it("deletes the mind map of an inactive guest's private chapter, and keeps a shared chapter's", async () => {
@@ -322,7 +314,5 @@ describe(deleteInactiveGuests, () => {
     await expect(
       db.query.chapterMindMaps.findFirst({ where: { id: sharedMap.id } }),
     ).resolves.toBeDefined();
-
-    vi.unstubAllEnvs();
   });
 });

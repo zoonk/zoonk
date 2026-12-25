@@ -12,6 +12,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -436,13 +437,7 @@ describe("answering a say-it", () => {
         })),
     });
 
-    vi.mocked(explainSpokenAnswer).mockResolvedValue({
-      data: { explanation: "Say rent." },
-      provenance: transcribed("").provenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(explainSpokenAnswer).mockResolvedValue(taskResult({ explanation: "Say rent." }));
 
     const input = takeOf({ block, screen, session });
 

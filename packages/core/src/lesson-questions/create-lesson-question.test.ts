@@ -3,7 +3,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
@@ -35,10 +35,6 @@ function explanationSteps(count: number) {
 }
 
 describe(createLessonQuestion, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it.each([true, false])(
     "preserves the full content of a long lesson (explicit step IDs: %s)",
     async (withStepIds) => {
@@ -259,10 +255,6 @@ describe(createLessonQuestion, () => {
 });
 
 describe(getLessonQuestionThread, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("does not expose another learner's thread", async () => {
     const [{ lesson, user }, otherUser] = await Promise.all([createLesson(), userFixture()]);
     mockSession(user.id);

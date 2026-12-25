@@ -8,7 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
 import {
@@ -102,8 +102,6 @@ describe("a Trickster prize with open fights on two days", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("only pays the win prize once", async () => {
     const prize = BRAIN_POWER_BONUS.stageFight;

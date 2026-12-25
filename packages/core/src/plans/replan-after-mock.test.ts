@@ -5,7 +5,7 @@ import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockConditionsSchema, mockResultSchema } from "../exams/mocks/mock-contract";
 import { PLAN_SHOWN } from "../learner/_test-utils/exam-test-goal";
@@ -29,10 +29,6 @@ type Outcome = "blank" | "right" | "wrong";
 async function setup() {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
   vi.setSystemTime(START);
-
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
 
   const [user, blueprint, library] = await Promise.all([
     userFixture(),

@@ -509,72 +509,61 @@ describe(disputeSpokenTake, () => {
   it("defers a disputed pronunciation review until the next local day without counting it", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-05T01:00:00.000Z"), toFake: ["Date"] });
 
-    try {
-      const { goal, review, user } = await learnerWithReview({ stage: 2 });
-      const roundId = crypto.randomUUID();
-      const lastReviewedAt = new Date("2026-11-28T03:00:00.000Z");
+    const { goal, review, user } = await learnerWithReview({ stage: 2 });
+    const roundId = crypto.randomUUID();
+    const lastReviewedAt = new Date("2026-11-28T03:00:00.000Z");
 
-      await Promise.all([
-        db.update(tables.goals).set({ timezone: TIME_ZONE }).where(eq(tables.goals.id, goal.id)),
-        db
-          .update(tables.pronunciationReviews)
-          .set({ lastReviewedAt })
-          .where(eq(tables.pronunciationReviews.id, review.id)),
-      ]);
+    await Promise.all([
+      db.update(tables.goals).set({ timezone: TIME_ZONE }).where(eq(tables.goals.id, goal.id)),
+      db
+        .update(tables.pronunciationReviews)
+        .set({ lastReviewedAt })
+        .where(eq(tables.pronunciationReviews.id, review.id)),
+    ]);
 
-      const held = await sayReview({
-        goalId: goal.id,
-        heard: "hent",
-        reviewId: review.id,
-        roundId,
-      });
+    const held = await sayReview({ goalId: goal.id, heard: "hent", reviewId: review.id, roundId });
 
-      expect(held).toMatchObject({ disputeId: held.attemptId, isCorrect: false });
+    expect(held).toMatchObject({ disputeId: held.attemptId, isCorrect: false });
 
-      const dispute = () => disputeSpokenTake({ takeId: held.attemptId });
-      const loadReviews = () => getPronunciationReviews({ goalId: goal.id });
+    const dispute = () => disputeSpokenTake({ takeId: held.attemptId });
+    const loadReviews = () => getPronunciationReviews({ goalId: goal.id });
 
-      const loadReview = () =>
-        db.query.pronunciationReviews.findFirst({ where: { id: review.id } }).then(foundRow);
+    const loadReview = () =>
+      db.query.pronunciationReviews.findFirst({ where: { id: review.id } }).then(foundRow);
 
-      await expect(dispute()).resolves.toMatchObject({ status: "disputed" });
+    await expect(dispute()).resolves.toMatchObject({ status: "disputed" });
 
-      const tomorrow = new Date("2026-12-05T03:00:00.000Z");
+    const tomorrow = new Date("2026-12-05T03:00:00.000Z");
 
-      await expect(loadReview()).resolves.toMatchObject({
-        dueAt: tomorrow,
-        lastReviewedAt,
-        stage: 2,
-      });
+    await expect(loadReview()).resolves.toMatchObject({
+      dueAt: tomorrow,
+      lastReviewedAt,
+      stage: 2,
+    });
 
-      await expect(loadReviews()).resolves.toMatchObject({
-        reviews: { nextDay: { count: 1, day: "2026-12-05" }, sentences: [] },
-      });
+    await expect(loadReviews()).resolves.toMatchObject({
+      reviews: { nextDay: { count: 1, day: "2026-12-05" }, sentences: [] },
+    });
 
-      await expect(
-        finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
-      ).resolves.toStrictEqual({ status: "invalid" });
+    await expect(
+      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
+    ).resolves.toStrictEqual({ status: "invalid" });
 
-      await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(
-        0,
-      );
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(0);
 
-      vi.setSystemTime(tomorrow);
+    vi.setSystemTime(tomorrow);
 
-      await expect(dispute()).resolves.toMatchObject({ status: "disputed" });
+    await expect(dispute()).resolves.toMatchObject({ status: "disputed" });
 
-      await expect(loadReview()).resolves.toMatchObject({
-        dueAt: tomorrow,
-        lastReviewedAt,
-        stage: 2,
-      });
+    await expect(loadReview()).resolves.toMatchObject({
+      dueAt: tomorrow,
+      lastReviewedAt,
+      stage: 2,
+    });
 
-      await expect(loadReviews()).resolves.toMatchObject({
-        reviews: { sentences: [{ id: review.id }] },
-      });
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(loadReviews()).resolves.toMatchObject({
+      reviews: { sentences: [{ id: review.id }] },
+    });
   });
 
   it.each([new Date("2099-01-01T00:00:00.000Z"), null])(

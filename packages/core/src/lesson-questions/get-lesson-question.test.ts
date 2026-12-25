@@ -1,7 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { askQuestion } from "./_test-utils/ask-question";
@@ -9,10 +9,6 @@ import { createLessonQuestionFixture } from "./_test-utils/create-question";
 import { getLessonQuestion } from "./get-lesson-question";
 
 describe(getLessonQuestion, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("returns the compact owned question resource", async () => {
     const { question } = await createLessonQuestionFixture();
 

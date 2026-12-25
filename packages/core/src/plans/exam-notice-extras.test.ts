@@ -1,7 +1,7 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { examEdition } from "./_test-utils/exam-edition";
@@ -91,8 +91,6 @@ describe("exam strategy after a notice lands", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(EXAM_FIXTURE_DATE);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("keeps accepted extra lessons at the next notice landing", async () => {
     const { operations, plan, reading, strategy } = await createExam();

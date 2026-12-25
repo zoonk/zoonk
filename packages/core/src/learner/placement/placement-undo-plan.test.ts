@@ -1,6 +1,6 @@
 import { db, foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { keepRequestReads } from "../../_test-utils/keep-request-reads";
 import { mockSession } from "../../_test-utils/mock-session";
 import * as planContext from "../../plans/_utils/plan-context";
@@ -73,10 +73,6 @@ async function finishPart({ goalId, skillIds }: { goalId: string; skillIds: stri
 }
 
 describe("placement Undo restores the plan", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("keeps Undo on the Plan when the follow-up commits during the render", async () => {
     const user = await userFixture();
 

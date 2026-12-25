@@ -168,7 +168,6 @@ async function readWhereItStarts(company: Awaited<ReturnType<typeof hiringCompan
 
 describe(startOpeningPlan, () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     mockJobPath();
   });
 
@@ -365,8 +364,6 @@ describe(startOpeningPlan, () => {
     await expect(
       db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, paying.organizationId)),
     ).resolves.toBeGreaterThan(0);
-
-    vi.unstubAllEnvs();
   });
 
   it("starts nothing for a closed job, and keeps the plan someone has when it changes or closes", async () => {

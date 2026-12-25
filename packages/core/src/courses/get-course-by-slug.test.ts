@@ -5,7 +5,7 @@ import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/co
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-cache";
 import { mockAdminSession } from "../_test-utils/mock-session";
@@ -182,11 +182,6 @@ describe(getCourse, () => {
 });
 
 describe("the complete course route cache", () => {
-  afterEach(() => {
-    vi.mocked(cacheTag).mockReset();
-    vi.mocked(revalidateTag).mockReset();
-  });
-
   it.each(["legacy slug % value", "x".repeat(300)])(
     "expires a legacy route's cached address on rename: %s",
     async (legacySlug) => {

@@ -1,7 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { blockPracticeFixture, dailyReviewFixture } from "./_test-utils/block-questions";
 import {
@@ -59,10 +59,6 @@ describe("practice set in the learner's field", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("asks the field's questions first, then general ones, and never another field's", async () => {

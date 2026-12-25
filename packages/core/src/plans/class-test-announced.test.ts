@@ -5,7 +5,7 @@ import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
@@ -121,10 +121,6 @@ describe("a class test whose material announces its questions", () => {
     vi.setSystemTime(now);
 
     mockProgressDay(now);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("keeps the lesson on his miss the teacher announced an essay on, before what he knows", async () => {

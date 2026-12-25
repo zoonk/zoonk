@@ -5,7 +5,7 @@ import { sendEmail } from "@zoonk/mailer";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { processAppleSubscriptionNotification } from "./process-apple-subscription-notification";
 import { endWebPlusBesideStore } from "./settle-store-plus";
 
@@ -111,10 +111,6 @@ function makeNotification({
 }
 
 describe(processAppleSubscriptionNotification, () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("preserves the current entitlement and period end when a refund references an older renewal", async () => {
     vi.stubEnv("APPLE_IAP_ALLOW_XCODE_TRANSACTIONS", "true");
 
@@ -296,12 +292,7 @@ function appStoreSubscribed({
 
 describe("an App Store purchase beside other Plus", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.stubEnv("APPLE_IAP_ALLOW_XCODE_TRANSACTIONS", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("owes ending a website checkout beside it, which ends it with a full refund once", async () => {

@@ -349,64 +349,60 @@ describe(getPronunciationReviews, () => {
   it("names the learner's next day words come back, and how many fall on it, counting only sentences that still hold their word", async () => {
     vi.useFakeTimers({ now: new Date("2026-03-10T12:00:00.000Z"), toFake: ["Date"] });
 
-    try {
-      const { goal, user, word } = await learnerWithWord();
+    const { goal, user, word } = await learnerWithWord();
 
-      await db
-        .update(tables.goals)
-        .set({ timezone: "America/Sao_Paulo" })
-        .where(eq(tables.goals.id, goal.id));
+    await db
+      .update(tables.goals)
+      .set({ timezone: "America/Sao_Paulo" })
+      .where(eq(tables.goals.id, goal.id));
 
-      const [evening, nextDay, dormant, edited, fixedSentence] = await Promise.all([
-        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
-        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
-        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
-        wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
-        sentenceFixture({ organizationId: word.organizationId }),
-      ]);
+    const [evening, nextDay, dormant, edited, fixedSentence] = await Promise.all([
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
+      sentenceFixture({ organizationId: word.organizationId }),
+    ]);
 
-      await Promise.all([
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-11T13:00:00.000Z"),
-          userId: user.id,
-          wordId: word.id,
-        }),
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-12T02:00:00.000Z"),
-          userId: user.id,
-          wordId: evening.id,
-        }),
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-12T04:00:00.000Z"),
-          userId: user.id,
-          wordId: nextDay.id,
-        }),
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-11T14:00:00.000Z"),
-          sentenceId: null,
-          userId: user.id,
-          wordId: dormant.id,
-        }),
-        pronunciationReviewFixture({
-          dueAt: new Date("2026-03-10T20:00:00.000Z"),
-          sentenceId: fixedSentence.id,
-          userId: user.id,
-          wordId: edited.id,
-        }),
-      ]);
+    await Promise.all([
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-11T13:00:00.000Z"),
+        userId: user.id,
+        wordId: word.id,
+      }),
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-12T02:00:00.000Z"),
+        userId: user.id,
+        wordId: evening.id,
+      }),
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-12T04:00:00.000Z"),
+        userId: user.id,
+        wordId: nextDay.id,
+      }),
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-11T14:00:00.000Z"),
+        sentenceId: null,
+        userId: user.id,
+        wordId: dormant.id,
+      }),
+      pronunciationReviewFixture({
+        dueAt: new Date("2026-03-10T20:00:00.000Z"),
+        sentenceId: fixedSentence.id,
+        userId: user.id,
+        wordId: edited.id,
+      }),
+    ]);
 
-      await expect(getPronunciationReviews({ goalId: goal.id })).resolves.toStrictEqual({
-        reviews: {
-          goalId: goal.id,
-          language: "en",
-          nextDay: { count: 2, day: "2026-03-11" },
-          sentences: [],
-        },
-        status: "ready",
-      });
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(getPronunciationReviews({ goalId: goal.id })).resolves.toStrictEqual({
+      reviews: {
+        goalId: goal.id,
+        language: "en",
+        nextDay: { count: 2, day: "2026-03-11" },
+        sentences: [],
+      },
+      status: "ready",
+    });
   });
 });
 

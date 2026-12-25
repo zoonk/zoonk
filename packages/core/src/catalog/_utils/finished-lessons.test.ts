@@ -4,14 +4,12 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getCatalogCourseProgress } from "../progress";
 import { listFinishedLessonIds, loadViewerFinishedLessons } from "./finished-lessons";
 
 describe("bounded catalog completion ledger", () => {
-  beforeEach(() => mockSession(null));
-
   it("returns only the requested course's completions despite unrelated lifetime history", async () => {
     const [learner, other, catalog, unrelated] = await Promise.all([
       userFixture(),

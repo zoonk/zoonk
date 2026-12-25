@@ -4,7 +4,7 @@ import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningGoalFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture, itemSetFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { mistakeListInputSchema } from "./contract";
@@ -12,8 +12,6 @@ import { getMistakePractice } from "./get-mistake-practice";
 import { listCurrentUserMistakes } from "./list-current-user-mistakes";
 
 describe("mistake notebook and practice availability", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("keeps an older mistake visible without offering practice when its skill has no questions", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));

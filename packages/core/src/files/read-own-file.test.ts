@@ -6,7 +6,7 @@ import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { SPOKEN_TAKE_RETENTION_DAYS } from "../spoken-takes/spoken-take-contract";
 import { readOwnFile, toOwnFileResponse } from "./read-own-file";
@@ -48,10 +48,6 @@ function unchangedFile(pathname: string) {
 describe(readOwnFile, () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("asks a visitor without a session to sign in", async () => {

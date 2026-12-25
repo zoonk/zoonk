@@ -2,7 +2,7 @@ import { db, eq, matching, tables } from "@zoonk/db";
 import { unplannedCheckpointFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { getGoalPath } from "../plans/get-goal-plan";
@@ -42,8 +42,6 @@ describe("Buddy reads selected items that the next POST has not saved yet", () =
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2020-09-28T12:00:00Z"));
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("never fabricates a challenge link", async () => {
     const fixture = await selectedCheckpointFixture();

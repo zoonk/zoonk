@@ -1,5 +1,5 @@
 import { db } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { enemBiologyGoal, setClock } from "./_test-utils/enem-biology";
 import * as quickBases from "./_utils/quick-bases";
@@ -33,11 +33,6 @@ describe("a base's quick lesson, created when the learner picks it", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("places one quick lesson when another run creates it at the same moment", async () => {

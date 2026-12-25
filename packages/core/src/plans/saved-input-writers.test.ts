@@ -3,7 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInPlacement } from "../_test-utils/shown-choice";
 import { findCourseWeightsLookup, recordCourseWeights } from "../goals/course-weights-research";
@@ -53,11 +53,6 @@ describe("saved input writers", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
   });
 
   it("saves course-weight reconciliation before research returns", async () => {

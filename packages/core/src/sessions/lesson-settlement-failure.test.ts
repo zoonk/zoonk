@@ -4,7 +4,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   setupPlayableLesson,
   stepOfKind,
@@ -77,10 +77,6 @@ async function failSettlingLessonFromPlan() {
 describe("a lesson whose story fails to settle after it finished", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("still shows its block and plan item done on Today without a retry", async () => {

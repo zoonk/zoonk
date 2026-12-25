@@ -1,6 +1,5 @@
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { beforeEach, describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { studiedDayFixture } from "./_test-utils/studied-day";
@@ -11,8 +10,6 @@ const CURRENT_DATE = new Date("2026-07-27T00:00:00.000Z");
 
 describe(getCurrentUserProgress, () => {
   beforeEach(() => {
-    mockSession(null);
-
     mockProgressDay(CURRENT_DATE);
   });
 

@@ -196,10 +196,6 @@ describe(listFollowUps, () => {
 
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-
     vi.setSystemTime(new Date("2026-10-30T12:00:00Z"));
     await oweFollowUps({ followUps: [writeLesson()], userId: user.id });
     vi.setSystemTime(new Date("2026-10-30T12:01:00Z"));

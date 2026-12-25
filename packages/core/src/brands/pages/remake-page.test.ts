@@ -4,10 +4,10 @@ import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyAcademy } from "../../_test-utils/company-academy";
-import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getAcademy } from "../academy/get-academy";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { listCompanyProducts } from "../products/list-company-products";
@@ -30,8 +30,8 @@ function mockSite(domain: string, kind = "business") {
     status: "read",
   });
 
-  vi.mocked(findOnBrandSite).mockResolvedValue({
-    data: {
+  vi.mocked(findOnBrandSite).mockResolvedValue(
+    taskResult({
       company: "Papertrail",
       customersGet: "Invoices that get paid.",
       products: [
@@ -42,12 +42,8 @@ function mockSite(domain: string, kind = "business") {
           quote: "Papertrail sends your invoices and reminds your customers.",
         },
       ],
-    },
-    provenance: generatedProvenance({ generatedAt: new Date() }),
-    systemPrompt: "",
-    usage: {},
-    userPrompt: "",
-  } as unknown as Awaited<ReturnType<typeof findOnBrandSite>>);
+    }),
+  );
 }
 
 /** A page whose products are the features an older reading took for products, and one of its own. */

@@ -4,7 +4,7 @@ import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import {
@@ -296,10 +296,6 @@ async function oweRebuildFor(goal: { id: string; userId: string }) {
 }
 
 describe("a guest's rebuild before and after the plan is revealed", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("builds an answer from onboarding once without the guest's day, and asks for an account for another", async () => {
     const { goal, user } = await guestGoal();
     const costMicros = getEstimatedCostMicros({ generated: true, kind: "goal" });

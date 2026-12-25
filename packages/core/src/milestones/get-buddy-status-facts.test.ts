@@ -5,7 +5,7 @@ import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
@@ -19,11 +19,6 @@ const NO_MISSIONS = { picks: [], version: 1 };
 describe("Buddy request facts", () => {
   beforeEach(() => {
     freezeClock(NOW);
-    mockSession(null);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it("keeps visitors query-free and propagates session failures", async () => {

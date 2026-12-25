@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { AutoRenewStatus, NotificationTypeV2, Status, Type } from "@apple/app-store-server-library";
 import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   getAppleSubscriptionFromNotification,
   getAppleSubscriptionFromTransaction,
@@ -40,10 +40,6 @@ function allowXcodeTransactions() {
 }
 
 describe(getAppleSubscriptionFromTransaction, () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("provides an explicit non-production boundary for Xcode StoreKit transactions", async () => {
     allowXcodeTransactions();
 
@@ -74,10 +70,6 @@ describe(getAppleSubscriptionFromTransaction, () => {
 });
 
 describe(getAppleSubscriptionFromNotification, () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("acknowledges CONSUMPTION_REQUEST without treating its transaction as an entitlement change", async () => {
     allowXcodeTransactions();
 

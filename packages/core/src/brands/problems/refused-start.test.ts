@@ -2,7 +2,7 @@ import { type Filter, type User, db, eq, foundRow, matching, tables } from "@zoo
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { after } from "next/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
 import { MICROS_PER_DOLLAR, SUBSCRIPTION_MICROS } from "../billing/_utils/bill-amounts";
 import { academyCompany, academyCourseFixture } from "./_test-utils/academy-course";
@@ -120,10 +120,7 @@ async function expectOneStarted(place: Place, users: readonly User[], refused: s
 describe("a start nobody can pay for", () => {
   beforeEach(() => {
     setAiPrice();
-    vi.mocked(after).mockClear();
   });
-
-  afterEach(() => vi.unstubAllEnvs());
 
   it.each([
     [

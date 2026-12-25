@@ -3,7 +3,7 @@ import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { examSkillGraphFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
 import { examEdition } from "./_test-utils/exam-edition";
@@ -60,8 +60,6 @@ describe("an exam course one exam owns and another names", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("starts the course as the owning exam's goal, with its date", async () => {
     const [{ exams, shared }, user] = await Promise.all([primaryAndNamedCourse(), userFixture()]);

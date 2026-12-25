@@ -4,7 +4,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockAccountSession, mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import { claimStudyReminderOffer } from "./claim-study-reminder-offer";
@@ -42,10 +42,6 @@ function phone(label = "Ana's iPhone") {
 }
 
 describe("study reminder settings", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("reads defaults in the active goal's zone without saving anything", async () => {
     const user = await accountLearner();
 

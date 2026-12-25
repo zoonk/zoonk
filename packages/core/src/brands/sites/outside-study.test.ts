@@ -16,8 +16,7 @@ import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { headers } from "next/headers";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { readOwnFile } from "../../files/read-own-file";
 import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
@@ -153,10 +152,6 @@ async function readAccount() {
 }
 
 describe("A company's site and what someone does outside it", () => {
-  beforeEach(() => {
-    vi.mocked(headers).mockResolvedValue(new Headers());
-  });
-
   it("never lists, opens, asks about or takes a file they attached on zoonk.com", async () => {
     const { organizationId, slug, user } = await learnerOfBoth();
     const payslip = await payslipOf(user.id);

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -42,8 +42,6 @@ function startUse({
 }
 
 describe("rolling allowances", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("reports a later rolling money cap when today's call time is also full", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);

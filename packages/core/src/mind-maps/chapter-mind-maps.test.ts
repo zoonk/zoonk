@@ -13,6 +13,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
@@ -75,16 +76,7 @@ const structure: MindMapStructure = {
   title: "The very small world",
 };
 
-const provenance = {
-  generatedAt: "2026-10-07T12:00:00.000Z",
-  latencyMs: 1000,
-  model: "anthropic/claude-haiku-5.5",
-  promptVersion: "test",
-  provider: "anthropic",
-  requestedModel: "anthropic/claude-haiku-5.5",
-  runId: "test-run",
-  usage: {},
-};
+const { provenance } = taskResult(null, { model: "anthropic/claude-haiku-5.5" });
 
 const passed = {
   data: { missing: [], passed: true, problems: [], transcript: [], unknown: [] },
@@ -177,13 +169,9 @@ describe("chapter mind maps", () => {
   beforeEach(async () => {
     const image = new Uint8Array(await drawTestImage());
 
-    vi.mocked(generateMindMapStructure).mockResolvedValue({
-      data: structure,
-      provenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateMindMapStructure).mockResolvedValue(
+      taskResult(structure, { model: "anthropic/claude-haiku-5.5" }),
+    );
 
     vi.mocked(generateMindMapImage).mockResolvedValue({
       data: { image, mediaType: "image/webp" },

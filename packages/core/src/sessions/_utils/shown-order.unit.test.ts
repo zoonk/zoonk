@@ -1,5 +1,5 @@
 import { seededShuffle } from "@zoonk/utils/seeded-random";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getShownOrder } from "./shown-order";
 
 const ITEMS = 500;
@@ -23,10 +23,6 @@ function countSameOrders(count: number, other: (seed: string) => number[]): numb
 }
 
 describe(getShownOrder, () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("never shows entries in their stored order", () => {
     const stored = [0, 1, 2, 3, 4].join(",");
 

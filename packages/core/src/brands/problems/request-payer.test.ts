@@ -1,6 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   companyLearner,
   getBillPeriod,
@@ -39,8 +39,6 @@ async function ask({
 
 describe("who pays for a request", () => {
   beforeEach(() => setAiPrice());
-
-  afterEach(() => vi.unstubAllEnvs());
 
   it.each([
     { onSite: true, place: "the company's site" },

@@ -5,7 +5,7 @@ import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
@@ -97,8 +97,6 @@ describe("exams sharing a primary course", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it.each([true, false])(
     "keeps several public exam links ambiguous regardless of graph write order (primary: %s)",

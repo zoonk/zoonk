@@ -46,22 +46,18 @@ describe(getGoalPath, () => {
     sessionBoundary.getSession.mockResolvedValue({ user: { id: user.id } });
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    try {
-      vi.setSystemTime(new Date("2030-11-04T04:59:59Z"));
+    vi.setSystemTime(new Date("2030-11-04T04:59:59Z"));
 
-      await expect(getGoalPath(goal.id)).resolves.toMatchObject({
-        plan: { examDate: { date: "2030-10-27", over: false, overAt: "2030-11-04T05:00:00.000Z" } },
-        status: "ready",
-      });
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
+      plan: { examDate: { date: "2030-10-27", over: false, overAt: "2030-11-04T05:00:00.000Z" } },
+      status: "ready",
+    });
 
-      vi.setSystemTime(new Date("2030-11-04T05:00:00Z"));
-      const after = await countDatabaseStatements(() => getGoalPath(goal.id));
+    vi.setSystemTime(new Date("2030-11-04T05:00:00Z"));
+    const after = await countDatabaseStatements(() => getGoalPath(goal.id));
 
-      expect(after.writes).toBe(0);
-      expect(after.result).toMatchObject({ plan: { examDate: { over: true } }, status: "ready" });
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(after.writes).toBe(0);
+    expect(after.result).toMatchObject({ plan: { examDate: { over: true } }, status: "ready" });
   });
 
   it("reads the same path lesson totals before and after saving the path of an earlier release's plan", async () => {

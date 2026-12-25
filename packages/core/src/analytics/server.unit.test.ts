@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trackServerEvent } from "./server";
 import { buildSharedEventProperties } from "./shared-properties";
 
@@ -21,10 +21,6 @@ describe(trackServerEvent, () => {
   beforeEach(() => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://posthog.test");
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "project-token");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("never fails the caller and still closes the client when PostHog throws", async () => {

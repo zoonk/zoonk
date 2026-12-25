@@ -13,6 +13,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
@@ -279,13 +280,9 @@ describe("Original notebook questions", () => {
     const heard = "How much rent?";
     vi.mocked(transcribeSpeech).mockResolvedValue(transcribed(heard));
 
-    vi.mocked(explainSpokenAnswer).mockResolvedValue({
-      data: { explanation: "Ask the whole question." },
-      provenance: transcribed(TARGET_TEXT).provenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(explainSpokenAnswer).mockResolvedValue(
+      taskResult({ explanation: "Ask the whole question." }),
+    );
 
     vi.mocked(assessPronunciation).mockImplementation(async ({ expectedText, language }) => {
       const { words } = matchSpokenAnswer({ expected: expectedText, heard, language });

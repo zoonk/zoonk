@@ -1,5 +1,5 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { day, enemBiologyGoal, setClock } from "./_test-utils/enem-biology";
@@ -11,10 +11,6 @@ describe(getPathBasesAdvice, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("recommends for the learner's own plan only", async () => {

@@ -11,7 +11,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
 import { type MockConditions, type MockResult } from "../exams/mocks/mock-contract";
@@ -94,10 +94,6 @@ function mockResult(): MockResult {
 }
 
 describe(lookUpTutorData, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("leaves a removed subject's mistakes out of its progress and the mistakes the buddy finds", async () => {
     const { goal, library, user } = await plannedLearner();
     const biology = library.skills[1]?.id ?? "";

@@ -11,7 +11,7 @@ import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { judgeHears } from "../../_test-utils/pronunciation-judge";
 import { startLanguageConversation } from "../../language/conversations/start-language-conversation";
@@ -90,10 +90,6 @@ function answerWord({
 describe("an activity done from Today before the learner starts the day", () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: SESSION_NOW, toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("credits a question to the buddy to the day Today showed", async () => {

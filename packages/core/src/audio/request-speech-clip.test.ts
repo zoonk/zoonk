@@ -5,7 +5,8 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { taskResult } from "@zoonk/testing/task-result";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { companyLearner, payingCompany, setAiPrice } from "../_test-utils/company-learner";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../_test-utils/guest-out-of-help";
@@ -18,16 +19,10 @@ const VOICED = {
   audio: new Uint8Array([1, 2, 3]),
   durationMs: 2400,
   format: "mp3" as const,
-  provenance: {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 900,
+  provenance: taskResult(null, {
     model: "google/gemini-3.8-flash-tts",
     promptVersion: "test-voice",
-    provider: "vertex",
-    requestedModel: "google/gemini-3.8-flash-tts",
-    runId: randomUUID(),
-    usage: { audioSeconds: 2.4 },
-  },
+  }).provenance,
 };
 
 function uniqueSentence() {
@@ -199,7 +194,6 @@ describe(requestSpeechClip, () => {
 
   it("owes the check on the money of the company that paid for the clip", async () => {
     setAiPrice();
-    onTestFinished(() => void vi.unstubAllEnvs());
     const { organizationId } = await payingCompany();
     const { user } = await companyLearner({ lessonIds: [], organizationId });
     mockSiteSession({ organizationId, userId: user.id });
@@ -292,8 +286,6 @@ describe(requestSpeechClip, () => {
       addRandomSuffix: true,
       storeId: "store_private",
     });
-
-    vi.unstubAllEnvs();
   });
 
   it("never stores a learner's own words in the public store when the private one is missing", async () => {
@@ -317,8 +309,6 @@ describe(requestSpeechClip, () => {
         ),
       ),
     ).resolves.toBe(0);
-
-    vi.unstubAllEnvs();
   });
 
   it("ends concurrent requests for the same new words with one clip and one model call", async () => {

@@ -116,7 +116,6 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
   beforeEach(() => {
     vi.mocked(findMemoryForTask).mockResolvedValue([]);
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
-    mockSession(null);
   });
 
   it.each(["a condition", "a saying"] as const)(

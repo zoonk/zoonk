@@ -2,17 +2,13 @@ import { randomUUID } from "node:crypto";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getOwnedGoal } from "../get-owned-goal";
 import { readOwnedGoal } from "./owned-goal";
 
 describe("owned goal request facts", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("keys the complete goal by both the derived actor and resource", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
     const goal = await goalFixture({ userId: owner.id });
