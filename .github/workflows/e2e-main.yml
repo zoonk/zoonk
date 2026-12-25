@@ -160,9 +160,8 @@ jobs:
 
       - name: Save the API's build cache
         if: always() && steps.build.outcome == 'success' && steps.api-cache.outputs.publish == 'true'
-        uses: ./.github/actions/last-build
+        uses: ./.github/actions/save-build
         with:
-          save: "true"
           retention-days: 7
           path: apps/api/.next-e2e/cache
           name: ${{ steps.api-cache.outputs.name }}

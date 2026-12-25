@@ -13,7 +13,7 @@ on:
       - .github/actions/apple-last-build/**
       - .github/actions/apple-packages/**
       - .github/actions/last-build/**
-      - .github/actions/native-changes/**
+      - .github/actions/save-build/**
       - .github/actions/setup-workspace/**
   pull_request:
     branches: [main]
@@ -196,9 +196,8 @@ jobs:
 
       - name: Save ZoonkCore's build
         if: steps.core.outputs.publish == 'true'
-        uses: ./.github/actions/last-build
+        uses: ./.github/actions/save-build
         with:
-          save: "true"
           path: apps/apple/ZoonkCore/.build
           name: ${{ steps.core.outputs.name }}
           fingerprint: ${{ steps.core.outputs.fingerprint }}
@@ -214,25 +213,22 @@ jobs:
 
       - name: Save Swift packages
         if: steps.packages.outputs.save-packages == 'true'
-        uses: ./.github/actions/last-build
+        uses: ./.github/actions/save-build
         with:
-          save: "true"
           path: ${{ runner.temp }}/apple-source-packages
           name: ${{ steps.packages.outputs.packages-key }}
 
       - name: Save OpenAPI generator binaries
         if: steps.packages.outputs.save-api-client-tool == 'true'
-        uses: ./.github/actions/last-build
+        uses: ./.github/actions/save-build
         with:
-          save: "true"
           path: ~/.cache/zoonk/api-client-tool
           name: ${{ steps.packages.outputs.api-client-tool-key }}
 
       - name: Save generated ZoonkAPI sources
         if: steps.packages.outputs.save-api-client == 'true'
-        uses: ./.github/actions/last-build
+        uses: ./.github/actions/save-build
         with:
-          save: "true"
           path: ~/.cache/zoonk/api-client
           name: ${{ steps.packages.outputs.api-client-key }}
 
@@ -242,9 +238,8 @@ jobs:
           - &save
             name: Save this build
             if: steps.last.outputs.save-build == 'true'
-            uses: ./.github/actions/last-build
+            uses: ./.github/actions/save-build
             with:
-              save: "true"
               retention-days: 7
               path: apps/apple/DerivedData/Make
               exclude: Logs Index.noindex Build/ProfileData
