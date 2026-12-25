@@ -3,11 +3,11 @@ import { TEAM_PRICES, estimateTeamMonth } from "./team-amounts";
 
 describe(estimateTeamMonth, () => {
   it.each([
-    { currency: "usd", people: 10, total: 5800 },
-    { currency: "usd", people: 50, total: 29_200 },
-    { currency: "usd", people: 150, total: 87_500 },
-    { currency: "usd", people: 200, total: 116_600 },
-    { currency: "brl", people: 50, total: 120_200 },
+    { currency: "usd", people: 10, total: 5700 },
+    { currency: "usd", people: 50, total: 28_600 },
+    { currency: "usd", people: 150, total: 85_700 },
+    { currency: "usd", people: 200, total: 114_200 },
+    { currency: "brl", people: 50, total: 116_600 },
   ] as const)(
     "quotes $people people $total cents a month in $currency",
     ({ currency, people, total }) => {
@@ -31,7 +31,7 @@ describe(estimateTeamMonth, () => {
       team: 10 * person,
     });
 
-    expect(total).toBe(5800);
+    expect(total).toBe(5700);
   });
 
   it("takes the calls off the month of a team that turns them off", () => {
