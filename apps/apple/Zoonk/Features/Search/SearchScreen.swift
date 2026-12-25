@@ -158,7 +158,9 @@ struct SearchScreen: View {
     if let results = catalogResults {
       Section {
         ForEach(results.courses) { course in
-          RowLink(value: CourseDestination.course(CourseReference(course))) {
+          RowLink(
+            value: CourseDestination.course(CourseReference(id: course.id, title: course.title))
+          ) {
             Label(course.title, systemImage: "book.closed")
           }
         }

@@ -267,8 +267,8 @@ private struct ChapterLessonsSection: View {
         RowLink(
           value: CourseDestination.lesson(
             LessonReference(
-              chapter: chapter, chapterNumber: number, id: lesson.id, lessonCount: lessons.count,
-              number: offset + 1, title: lesson.displayTitle()))
+              chapter: chapter, chapterNumber: number, id: lesson.id,
+              title: lesson.displayTitle()))
         ) {
           ListRow(Text(lesson.displayTitle())) {
             Text(offset + 1, format: .number)
