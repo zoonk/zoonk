@@ -1,26 +1,21 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
+import { type AdminActionState } from "@/lib/use-admin-action-state";
 import { FeedbackStatus, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";
 
-export type UpdateMessageStatusState = {
-  error: string | null;
-  status: "idle" | "error" | "success";
-  submissionId: number;
-};
-
 function parseStatus(value: string | null): FeedbackStatus | undefined {
   return Object.values(FeedbackStatus).find((status) => status === value);
 }
 
 export async function updateMessageStatusAction(
-  _previousState: UpdateMessageStatusState,
+  _previousState: AdminActionState,
   formData: FormData,
-): Promise<UpdateMessageStatusState> {
+): Promise<AdminActionState> {
   await assertAdmin();
 
   const submissionId = Date.now();
@@ -28,7 +23,7 @@ export async function updateMessageStatusAction(
   const status = parseStatus(parseFormField(formData, "status"));
 
   if (!isUuid(messageId) || !status) {
-    return { error: "Invalid message or status.", status: "error", submissionId };
+    return { error: "Invalid message or status.", submissionId };
   }
 
   const { error } = await safeAsync(() =>
@@ -36,15 +31,11 @@ export async function updateMessageStatusAction(
   );
 
   if (error) {
-    return {
-      error: "Could not update the message. Please try again.",
-      status: "error",
-      submissionId,
-    };
+    return { error: "Could not update the message. Please try again.", submissionId };
   }
 
   revalidatePath("/feedback/messages");
   revalidatePath(`/feedback/messages/${messageId}`);
 
-  return { error: null, status: "success", submissionId };
+  return { error: null, submissionId };
 }
