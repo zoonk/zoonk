@@ -40,14 +40,6 @@ function ScreenLinks({ step }: { step: LibraryLessonStep }) {
   );
 }
 
-function ScreenJson({ step }: { step: LibraryLessonStep }) {
-  return (
-    <div className="flex flex-col">
-      <AdminJson open value={step.content} />
-    </div>
-  );
-}
-
 export function LessonScreen({
   answers,
   json,
@@ -86,7 +78,7 @@ export function LessonScreen({
 
         <ScreenLinks step={step} />
 
-        {json ? <ScreenJson step={step} /> : null}
+        {json ? <AdminJson open value={step.content} /> : null}
       </div>
     </li>
   );

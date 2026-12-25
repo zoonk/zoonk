@@ -2,7 +2,7 @@ import { AdminSection } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
 import { StateMark } from "@/components/state-mark";
-import { getSkill } from "@/data/skills/get-skill";
+import { type AdminSkill } from "@/data/skills/get-skill";
 import { MAX_SKILL_USAGE_ROWS, getSkillUsage } from "@/data/skills/get-skill-usage";
 import { toWords } from "@/lib/format";
 import { ITEM_FORMAT_LABELS, getItemLabel } from "@/lib/item-label";
@@ -30,9 +30,9 @@ function getUsageDescription(total: number): string | undefined {
   return total > MAX_SKILL_USAGE_ROWS ? `Showing the first ${MAX_SKILL_USAGE_ROWS}.` : undefined;
 }
 
-export async function SkillUsage({ skillId }: { skillId: string }) {
-  const [skill, usage] = await Promise.all([getSkill(skillId), getSkillUsage(skillId)]);
-  const counts = skill?._count ?? { chapters: 0, items: 0, lessons: 0 };
+export async function SkillUsage({ skill }: { skill: AdminSkill }) {
+  const usage = await getSkillUsage(skill.id);
+  const counts = skill._count;
 
   return (
     <div className="flex flex-col gap-8">

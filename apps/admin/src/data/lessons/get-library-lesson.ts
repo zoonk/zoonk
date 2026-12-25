@@ -62,35 +62,6 @@ async function countStepAnswers(stepIds: string[]) {
   }, new Map<string, { correct: number; total: number }>());
 }
 
-type StepCountRow = { _count: { id: number }; stepId: string | null };
-
-function countsByStep(rows: readonly StepCountRow[]): Map<string | null, number> {
-  return new Map(rows.map((row) => [row.stepId, row._count.id]));
-}
-
-/** A relation `_count` would count every screen's rows, not only this lesson's. */
-async function countStepRows(stepIds: string[]) {
-  const where = { stepId: { in: stepIds } };
-
-  const [answerExplanations, exampleLines, mistakes] = await Promise.all([
-    prisma.answerExplanation.groupBy({ _count: { id: true }, by: ["stepId"], where }),
-    prisma.stepExampleLine.groupBy({ _count: { id: true }, by: ["stepId"], where }),
-    prisma.mistake.groupBy({ _count: { id: true }, by: ["stepId"], where }),
-  ]);
-
-  const counts = {
-    answerExplanations: countsByStep(answerExplanations),
-    exampleLines: countsByStep(exampleLines),
-    mistakes: countsByStep(mistakes),
-  };
-
-  return (stepId: string) => ({
-    answerExplanations: counts.answerExplanations.get(stepId) ?? 0,
-    exampleLines: counts.exampleLines.get(stepId) ?? 0,
-    mistakes: counts.mistakes.get(stepId) ?? 0,
-  });
-}
-
 export async function getLibraryLesson(lessonId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
@@ -106,18 +77,7 @@ export async function getLibraryLesson(lessonId: string) {
 
   const stepIds = lesson.steps.map((step) => step.id);
 
-  const [answers, stepCounts] = await Promise.all([
-    countStepAnswers(stepIds),
-    countStepRows(stepIds),
-  ]);
-
-  return {
-    answers,
-    lesson: {
-      ...lesson,
-      steps: lesson.steps.map((step) => ({ ...step, _count: stepCounts(step.id) })),
-    },
-  };
+  return { answers: await countStepAnswers(stepIds), lesson };
 }
 
 export type LibraryLessonDetail = NonNullable<Awaited<ReturnType<typeof getLibraryLesson>>>;
