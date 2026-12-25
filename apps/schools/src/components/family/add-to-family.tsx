@@ -6,6 +6,7 @@ import { useRelationName } from "@/components/people/role-name";
 import { askForAdultAction, askNewContactAction, passNewContactAction } from "@/lib/family-actions";
 import { useChange } from "@/lib/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -13,7 +14,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { CodeBoxes } from "./family-code";
+import { CodeBoxes, useCodeProblems } from "./family-code";
 
 const RELATIONS = [
   "mother",
@@ -33,15 +34,22 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
   const [address, setAddress] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [problem, setProblem] = useState<"failed" | "gone" | "wrong" | null>(null);
-  const [isSending, startSending] = useTransition();
+  const [isAsking, startAsking] = useTransition();
+  // Its own, so the boxes open ready for typing while the ask that opened them ends.
+  const [isPassing, startPassing] = useTransition();
+  const problems = useCodeProblems();
   const to = { address, personId };
+  // Six digits go by themselves, so nothing there asks to be pressed.
+  const isTypingCode = sentTo !== null && problem !== "gone";
+  const askWords = sentTo ? t("Send a new code") : t("Send me a code");
 
   const ask = () =>
-    startSending(async () => {
+    startAsking(async () => {
       const { data } = await safeAsync(() => askNewContactAction(to));
 
       if (data?.status === "sent") {
         setSentTo(data.sentTo);
+        setProblem(null);
         return;
       }
 
@@ -55,7 +63,7 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
     });
 
   const pass = (code: string) =>
-    startSending(async () => {
+    startPassing(async () => {
       const { data } = await safeAsync(() => passNewContactAction({ ...to, code }));
 
       if (data?.status === "ready") {
@@ -68,8 +76,8 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
 
   return (
     <FormSheet
-      action={sentTo ? t("Send a new code") : t("Send me a code")}
-      busy={isSending}
+      action={isTypingCode ? null : askWords}
+      busy={isAsking || isPassing}
       canSave={address.trim() !== ""}
       onClose={onClose}
       onSubmit={ask}
@@ -79,9 +87,27 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
           : t("Add a way to reach you")
       }
     >
-      {sentTo ? (
-        <CodeBoxes busy={isSending} onTyped={pass} problem={problem} />
-      ) : (
+      {isTypingCode && (
+        <>
+          <CodeBoxes busy={isPassing} onTyped={pass} problem={problem} />
+          <Button
+            busy={isAsking}
+            className="self-start"
+            edge="start"
+            onClick={ask}
+            type="button"
+            variant="ghost"
+          >
+            {t("Send a new code")}
+          </Button>
+        </>
+      )}
+      {sentTo && problem === "gone" && (
+        <p className="text-destructive-text text-base" role="status">
+          {problems.gone}
+        </p>
+      )}
+      {!sentTo && (
         <Field>
           <FieldLabel htmlFor={field}>{t("Email or phone")}</FieldLabel>
           <Input

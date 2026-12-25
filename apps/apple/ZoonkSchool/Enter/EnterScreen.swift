@@ -59,29 +59,47 @@ private struct EnterStepView: View {
 
 /// The boxes for a code, what was wrong with the last one and how to get another.
 struct CodeEntry: View {
+  @Binding var code: String
   let label: LocalizedStringResource
   var kind = CodeBoxes.Kind.digits
-  var wrongWords: LocalizedStringResource?
-  var sendsAgain = false
-  @Bindable var flow: EnterFlow
+  let problem: EnterProblem?
+  var problemWords: LocalizedStringResource?
+  let isBusy: Bool
+  let onFull: (String) -> Void
+  var sendAgain: (() -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      if flow.problem?.takesAnother != false {
+      if problem?.takesAnother != false {
         CodeBoxes(
-          code: $flow.code, label: Text(label), kind: kind, isWrong: flow.problem == .wrong,
-          isBusy: flow.isBusy, onFull: flow.check)
+          code: $code, label: Text(label), kind: kind, isWrong: problem == .wrong,
+          isBusy: isBusy, onFull: onFull)
       }
 
-      ProblemLine(problem: flow.problem, words: flow.problem == .wrong ? wrongWords : nil)
+      ProblemLine(problem: problem, words: problemWords)
 
-      if sendsAgain, flow.problem != .tooMany {
-        Button(action: flow.sendAgain) { Text("Send a new code", tableName: "Enter") }
+      if let sendAgain, problem != .tooMany {
+        Button(action: sendAgain) { Text("Send a new code", tableName: "Enter") }
           .buttonStyle(.outline)
-          .disabled(flow.isBusy)
+          .disabled(isBusy)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+extension CodeEntry {
+  @MainActor
+  init(
+    label: LocalizedStringResource, kind: CodeBoxes.Kind = .digits,
+    wrongWords: LocalizedStringResource? = nil, sendsAgain: Bool = false, flow: EnterFlow
+  ) {
+    let sendAgain: (() -> Void)? = sendsAgain ? { flow.sendAgain() } : nil
+
+    self.init(
+      code: Bindable(flow).code, label: label, kind: kind, problem: flow.problem,
+      problemWords: flow.problem == .wrong ? wrongWords : nil, isBusy: flow.isBusy,
+      onFull: { flow.check($0) }, sendAgain: sendAgain)
   }
 }
 

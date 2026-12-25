@@ -52,7 +52,7 @@ export function CodeBoxes({
         aria-describedby={problemId}
         aria-label={t("Your code")}
         autoFocus
-        disabled={busy}
+        containerClassName={busy ? "opacity-50" : undefined}
         invalid={shown === "wrong"}
         onChange={(next) => {
           setCode(next);
@@ -63,6 +63,8 @@ export function CodeBoxes({
           setIsTyping(false);
           onTyped(typed);
         }}
+        // Never disabled: that takes the cursor away, and a wrong code is typed again at once.
+        readOnly={busy}
         value={code.slice(0, CODE_LENGTH)}
       />
       <p className="text-destructive-text min-h-5 text-sm" id={problemId} role="status">

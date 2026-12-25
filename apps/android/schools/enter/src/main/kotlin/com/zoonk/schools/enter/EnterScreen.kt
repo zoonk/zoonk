@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -29,12 +28,10 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -63,8 +60,9 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.FindClassOutput
 import com.zoonk.schools.data.FamilyProof
-import com.zoonk.schools.ui.CodeBoxes
+import com.zoonk.schools.ui.CodeEntry
 import com.zoonk.schools.ui.CodeKind
+import com.zoonk.schools.ui.ProblemLine
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.StepPage
 import com.zoonk.schools.ui.cursorHere
@@ -578,23 +576,7 @@ private fun CodeOf(
     label: String,
     problem: String?,
     onFull: (String) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CodeBoxes(model.code, kind, label, onFull, problem = problem, busy = model.isBusy)
-        // Its room is there before it is, so nothing under it moves.
-        Box(Modifier.heightIn(min = 20.dp)) { problem?.let { ProblemLine(it) } }
-    }
-}
-
-@Composable
-private fun ProblemLine(words: String) {
-    Text(
-        words,
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
+) = CodeEntry(model.code, kind, label, problem, model.isBusy, onFull)
 
 @Composable
 private fun Ways(rows: @Composable () -> Unit) {
