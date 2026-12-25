@@ -65,7 +65,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
@@ -933,8 +932,6 @@ private const val TOO_MANY_REQUESTS = 429
 private inline fun <reified T> JsonElement.decode(): T? =
     try {
         ApiJson.decodeFromJsonElement<T>(jsonObject)
-    } catch (e: SerializationException) {
-        null
     } catch (e: IllegalArgumentException) {
         null
     }
