@@ -93,7 +93,7 @@ export async function evaluateTypedAnswerKeyPoints(
     language: input.practicedLanguage ?? input.language,
   });
 
-  const isSlip = match.kind === "typo" || match.kind === "close";
+  const isSlip = ["typo", "slip", "close"].includes(match.kind);
   const spelling = isSlip ? match.acceptedAnswer : null;
   const isSettled = match.kind === "typo" || match.kind === "rounded";
 

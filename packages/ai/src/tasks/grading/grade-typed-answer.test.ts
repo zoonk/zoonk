@@ -69,19 +69,24 @@ describe(gradeTypedAnswer, () => {
     });
   });
 
-  it("accepts a spelling slip in code when spelling isn't being practiced", async () => {
-    const result = await gradeTypedAnswer({ ...shortAnswerParams, answer: "mitocondria" });
+  it("accepts a missing accent in code when spelling isn't being practiced", async () => {
+    const result = await gradeTypedAnswer({
+      ...shortAnswerParams,
+      acceptedAnswers: ["Mitocôndria"],
+      answer: "mitocondria",
+    });
 
     expect(generateText).not.toHaveBeenCalled();
     expect(result.data.method).toBe("typo");
     expect(result.data.isCorrect).toBe(true);
-    expect(result.data.spelling).toBe("Mitochondria");
+    expect(result.data.spelling).toBe("Mitocôndria");
     expect(result.data.keyPoints).toBeNull();
     expect(result.data.score).toBe(1);
   });
 
   it.each([
     { accepted: "Hypertension", answer: "hypotension", isCorrect: false, spelling: null },
+    { accepted: "Immortality", answer: "immorality", isCorrect: false, spelling: null },
     { accepted: "Receive", answer: "recieve", isCorrect: true, spelling: "Receive" },
   ])(
     "lets the model judge $answer for $accepted and names the right spelling of a slip",

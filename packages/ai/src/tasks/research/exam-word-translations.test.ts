@@ -260,6 +260,18 @@ describe(findExamWordingProblems, () => {
     ]);
   });
 
+  it("reads each side's numbers the way its language writes them", () => {
+    const line = {
+      kind: "rule",
+      text: "De 0,250 a 1,250 ponto.",
+      translation: "From 0.250 to 1250 points.",
+    };
+
+    expect(
+      findExamWordingProblems({ language: "en", lines: [line], noticeLanguage: "pt-BR" }),
+    ).toStrictEqual(["Line 1 loses a number", "Line 1 adds a number"]);
+  });
+
   it("keeps the tested language's official word beside its translation on a certificate", () => {
     const certificate = [
       { kind: "award", text: "Сдано", translation: 'Pass ("Сдано")' },

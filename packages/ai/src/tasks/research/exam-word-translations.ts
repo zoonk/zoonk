@@ -68,20 +68,23 @@ function compareWrittenNumbers({
 /**
  * What a translation lost of a line's numbers, and what it added: each must be empty. A thousands
  * mark can come, go or change ("1600", "1.600", "1,600"), so each side is also read without its
- * own; the notice's language isn't known here, so its mark can be either.
+ * own. Without the notice's language, its mark can be either.
  */
 function compareNumbers({
   language,
   line,
+  noticeLanguage,
   translation,
 }: {
   language: string;
   line: string;
+  noticeLanguage: string | null;
   translation: string;
 }): NumberChanges {
   const asWritten = compareWrittenNumbers({ line, translation });
 
-  const lines = [line, ...[",", "."].map((mark) => joinDigitGroups({ mark, text: line }))];
+  const marks = noticeLanguage ? [groupingMark(noticeLanguage)] : [",", "."];
+  const lines = [line, ...marks.map((mark) => joinDigitGroups({ mark, text: line }))];
 
   const translations = [
     translation,
@@ -149,10 +152,12 @@ type WordedLine = ExamWordLine & { number: number; translation: string };
 function findWordedLineProblems({
   language,
   lines,
+  noticeLanguage,
   testedLanguage,
 }: {
   language: string;
   lines: readonly WordedLine[];
+  noticeLanguage: string | null;
   testedLanguage: string | null;
 }): string[] {
   const scripts = [...listScripts(language), ...listScripts(testedLanguage)];
@@ -165,7 +170,7 @@ function findWordedLineProblems({
   return [
     ...lines.flatMap(({ kind, number, text, translation }) => {
       const { added, lost } = NUMBER_KINDS.has(kind)
-        ? compareNumbers({ language, line: text, translation })
+        ? compareNumbers({ language, line: text, noticeLanguage, translation })
         : { added: [], lost: [] };
 
       return [
@@ -190,10 +195,13 @@ function findWordedLineProblems({
 export function findExamWordingProblems({
   language,
   lines,
+  noticeLanguage = null,
   testedLanguage = null,
 }: {
   /** The app language the wording is for. */
   language: string;
+  /** The language and country the notice is written for, which say how it groups thousands. */
+  noticeLanguage?: string | null;
   lines: readonly (ExamWordLine & { translation: string })[];
   /** The language a language certificate tests; null for any other exam. */
   testedLanguage?: string | null;
@@ -201,6 +209,7 @@ export function findExamWordingProblems({
   return findWordedLineProblems({
     language,
     lines: lines.map((line, index) => ({ ...line, number: index + 1 })),
+    noticeLanguage,
     testedLanguage,
   });
 }
@@ -262,11 +271,13 @@ function findSharedNames(read: readonly ReadLine[]): string[] {
 export function readExamWordTranslations({
   language,
   lines,
+  noticeLanguage = null,
   output,
   testedLanguage = null,
 }: {
   language: string;
   lines: readonly ExamWordLine[];
+  noticeLanguage?: string | null;
   output: ExamWordOutput;
   testedLanguage?: string | null;
 }): { problems: string[]; words: Record<string, string> } {
@@ -290,7 +301,7 @@ export function readExamWordTranslations({
   return {
     problems: [
       ...read.flatMap(({ problem }) => problem ?? []),
-      ...findWordedLineProblems({ language, lines: worded, testedLanguage }),
+      ...findWordedLineProblems({ language, lines: worded, noticeLanguage, testedLanguage }),
       ...unknown.map((id) => `Translation ${id} matches no line`),
       ...findSharedNames(read),
     ],

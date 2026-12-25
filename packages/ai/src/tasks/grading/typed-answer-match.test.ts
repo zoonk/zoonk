@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchTypedAnswer, normalizeTypedAnswer } from "./typed-answer-match";
+import { matchTypedAnswer, normalizeTypedAnswer, toTypedAnswerKey } from "./typed-answer-match";
 
 describe(normalizeTypedAnswer, () => {
   it("ignores case, spacing, quotes and sentence punctuation", () => {
@@ -24,6 +24,28 @@ describe(normalizeTypedAnswer, () => {
 function match(answer: string, accepted = "11,88%", language = "en") {
   return matchTypedAnswer({ acceptedAnswers: [accepted], answer, language });
 }
+
+describe(toTypedAnswerKey, () => {
+  it("gives a saved key the same key again", () => {
+    const keys = [
+      "n!",
+      "C#",
+      "!done",
+      "(n + 1)!",
+      "n % 2",
+      "− 3",
+      "5 - 3",
+      "(1,200)",
+      "x >= 3",
+      "a -> b",
+      "1,5",
+      "(Paris)",
+    ].map((answer) => toTypedAnswerKey(answer));
+
+    expect(keys.map((key) => toTypedAnswerKey(key))).toStrictEqual(keys);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});
 
 describe(matchTypedAnswer, () => {
   it("matches the same answer written differently without a model", () => {
@@ -110,14 +132,14 @@ describe(matchTypedAnswer, () => {
     expect(
       [
         match("1000", "1,000"),
-        match("1.000", "1,000"),
         match("12500", "12,500"),
         match("12500 km", "12,500 km"),
         match("1000", "1.000", "pt"),
         match("1000", "1,000", "es"),
         match("12 500", "12500", "fr"),
         match("1.234,5", "1,234.5"),
-        match("3,142", "3.142"),
+        match("10", "10.000"),
+        match("1,5", "1,500", "pt"),
       ].map(({ kind }) => kind),
     ).toStrictEqual(Array.from({ length: 9 }, () => "exact"));
 
@@ -127,10 +149,13 @@ describe(matchTypedAnswer, () => {
         match("12.5", "12,500"),
         match("13", "12,500"),
         match("1", "1.000", "pt"),
-        match("1", "1,000", "pt"),
+        match("12.500", "12,500"),
+        match("1,500", "1.500", "pt"),
         match("125", "0.125"),
+        match("1200", "(1,200)"),
+        match("[1200]", "[1,200]"),
       ].map(({ kind }) => kind),
-    ).toStrictEqual(Array.from({ length: 6 }, () => "none"));
+    ).toStrictEqual(Array.from({ length: 9 }, () => "none"));
   });
 
   it.each([
@@ -144,6 +169,9 @@ describe(matchTypedAnswer, () => {
     ["[2, 5]", "(2, 5]"],
     ["2 + 3 * 4", "(2 + 3) * 4"],
     ["a < b", "a > b"],
+    ["3", "− 3"],
+    ["n - 2", "n % 2"],
+    ["5 3", "5 - 3"],
   ])("never matches %j to %j, which says something else", (answer, accepted) => {
     expect(match(answer, accepted).kind).toBe("none");
   });
@@ -158,6 +186,10 @@ describe(matchTypedAnswer, () => {
     ["2, 3", "(2, 3)"],
     ["3.14", "≈ 3.14"],
     ["Paris!", "Paris"],
+    ["-3", "− 3"],
+    ["n-2", "n − 2"],
+    ["(1, 200)", "(1,200)"],
+    ["a dog a cat", "a dog - a cat"],
   ])("matches %j to %j, which only look different", (answer, accepted) => {
     expect(match(answer, accepted).kind).toBe("exact");
   });
@@ -182,7 +214,7 @@ describe(matchTypedAnswer, () => {
     expect(match(answer, accepted)).toStrictEqual({ acceptedAnswer: accepted, kind: "close" });
   });
 
-  it("flags missing accents and plain slips in long words as typos", () => {
+  it("tells a missing accent from a slip in a long word", () => {
     expect(
       matchTypedAnswer({ acceptedAnswers: ["São Paulo"], answer: "Sao Paulo", language: "en" })
         .kind,
@@ -194,9 +226,9 @@ describe(matchTypedAnswer, () => {
         answer: "photosyntesis",
         language: "en",
       }),
-    ).toStrictEqual({ acceptedAnswer: "photosynthesis", kind: "typo" });
+    ).toStrictEqual({ acceptedAnswer: "photosynthesis", kind: "slip" });
 
-    expect(match("the mitochondira", "The mitochondria").kind).toBe("typo");
+    expect(match("the mitochondira", "The mitochondria").kind).toBe("slip");
   });
 
   it("allows no slip in short words, where one letter makes another word", () => {

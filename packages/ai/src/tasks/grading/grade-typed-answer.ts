@@ -144,7 +144,9 @@ function getSlipFix({ answer, spelling }: { answer: string; spelling?: string | 
 
 /** The model called an answer right that is spelled almost like the accepted one, so it was a slip. */
 function getCloseSpelling({ isCorrect, match }: { isCorrect: boolean; match: TypedAnswerMatch }) {
-  return isCorrect && match.kind === "close" ? match.acceptedAnswer : null;
+  return isCorrect && (match.kind === "slip" || match.kind === "close")
+    ? match.acceptedAnswer
+    : null;
 }
 
 function getFormCorrections({
@@ -228,7 +230,9 @@ function getCodeMethod({
     return "exact";
   }
 
-  return match.kind === "none" || match.kind === "close" || practicedLanguage ? null : match.kind;
+  return (match.kind === "typo" || match.kind === "rounded") && !practicedLanguage
+    ? match.kind
+    : null;
 }
 
 /**

@@ -65,7 +65,7 @@ function gradeTypedByCode({
     language: lesson.targetLanguage ?? lesson.language,
   });
 
-  const isTypo = match.kind === "typo";
+  const isTypo = match.kind === "typo" || match.kind === "slip";
   const isClose = isTypo || match.kind === "rounded";
   const isCorrect = match.kind === "exact" || (isClose && !lesson.targetLanguage);
 
