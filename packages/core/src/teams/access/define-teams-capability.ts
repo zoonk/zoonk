@@ -1,5 +1,6 @@
 import { type TransactionClient } from "@zoonk/db";
-import { type JsonValue } from "@zoonk/utils/json";
+import { type JsonValue, mapJsonStrings } from "@zoonk/utils/json";
+import { dropNullCharacters } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type CompanyDb, type PeopleDb } from "./company-db";
 import { type OwnDb } from "./own-db";
@@ -107,7 +108,7 @@ function prepareWith<Input extends z.ZodObject, Run>(
   toRun: (parsed: z.output<Input>) => Run,
 ) {
   return (sent: unknown): Prepared<Run> => {
-    const parsed = input.safeParse(sent);
+    const parsed = input.safeParse(mapJsonStrings(sent, dropNullCharacters));
 
     return parsed.success
       ? { run: toRun(parsed.data), status: "ready" }

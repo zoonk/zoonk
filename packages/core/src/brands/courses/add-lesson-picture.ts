@@ -2,6 +2,7 @@ import "server-only";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -17,6 +18,7 @@ import {
   deleteUploadedBlob,
   readUploadedBlob,
 } from "../../library/sources/upload-blob";
+import { repairNullCharacters } from "../../library/steps/contract/normalize-step-content";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFile } from "../documents/_utils/company-file";
 
@@ -87,7 +89,7 @@ export async function addLessonPicture({
   }
 
   const { organizationId } = editor;
-  const parsed = pictureSchema.safeParse(input);
+  const parsed = pictureSchema.safeParse(mapJsonStrings(input, repairNullCharacters));
 
   if (!parsed.success || !isCompanyFile({ organizationId, pathname: parsed.data.pathname })) {
     return { status: "invalid" };

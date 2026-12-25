@@ -1,9 +1,11 @@
 import "server-only";
 import { db, getAddressWhere } from "@zoonk/db";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getCompanyPageUrl } from "../../companies/company-page-url";
 import { type CompanyProduct, getToolEditor } from "../../companies/get-company-editor";
+import { repairNullCharacters } from "../../library/steps/contract/normalize-step-content";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { type BrandCapability, type CapabilityRefusal } from "./define-capability";
 
@@ -66,7 +68,7 @@ export async function runBrandCapability({
     return { billingUrl: getCompanyPageUrl(actor, "bill"), product, status: "subscriptionNeeded" };
   }
 
-  const result = await run(actor, input);
+  const result = await run(actor, mapJsonStrings(input, repairNullCharacters));
 
   logInfo(
     JSON.stringify({

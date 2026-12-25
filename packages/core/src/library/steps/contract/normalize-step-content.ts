@@ -1,18 +1,13 @@
 import { mapJsonStrings } from "@zoonk/utils/json";
-import { replaceEmDashes } from "@zoonk/utils/string";
+import { dropNullCharacters, replaceEmDashes } from "@zoonk/utils/string";
 
 const malformedJsonBackslashEscape = "\u00005c";
-const postgresUnsupportedNullCharacter = "\u0000";
 
-/** PostgreSQL JSONB cannot store U+0000 in text values. */
-function normalizeStepContentString(value: string): string {
-  return replaceEmDashes(
-    value
-      .replaceAll(malformedJsonBackslashEscape, "\\")
-      .replaceAll(postgresUnsupportedNullCharacter, ""),
-  );
+/** A model that means "\\" can write U+0000 and "5c". Any other U+0000 says nothing. */
+export function repairNullCharacters(text: string): string {
+  return dropNullCharacters(text.replaceAll(malformedJsonBackslashEscape, "\\"));
 }
 
 export function normalizeStepContentValue(value: unknown): unknown {
-  return mapJsonStrings(value, normalizeStepContentString);
+  return mapJsonStrings(value, (text) => replaceEmDashes(repairNullCharacters(text)));
 }

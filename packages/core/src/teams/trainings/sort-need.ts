@@ -1,7 +1,9 @@
 import "server-only";
 import { type SortedNeed, sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
 import { db, sql } from "@zoonk/db";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
+import { dropNullCharacters } from "@zoonk/utils/string";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
 import { listCompanyLaws } from "../../requirements/company-laws";
@@ -83,7 +85,7 @@ export async function sortNeed({
     return { status: "forbidden" };
   }
 
-  const parsed = inputSchema.safeParse(input);
+  const parsed = inputSchema.safeParse(mapJsonStrings(input, dropNullCharacters));
 
   if (!parsed.success) {
     return { message: z.prettifyError(parsed.error), status: "invalid" };

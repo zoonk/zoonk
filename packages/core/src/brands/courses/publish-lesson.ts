@@ -1,9 +1,11 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { db } from "@zoonk/db";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { getCompanyEditor } from "../../companies/get-company-editor";
 import { toJson } from "../../content-fixes/_utils/resolved-change";
 import { checkScreenContentChange } from "../../content-fixes/screen-content-rules";
+import { repairNullCharacters } from "../../library/steps/contract/normalize-step-content";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges, publishPreparedChanges } from "../changes/publish-brand-changes";
 import { type EditedLesson, readEditedLesson } from "./_utils/edited-lesson";
@@ -253,7 +255,7 @@ export async function publishLesson({
     return editor;
   }
 
-  const parsed = lessonDraftSchema.safeParse(input);
+  const parsed = lessonDraftSchema.safeParse(mapJsonStrings(input, repairNullCharacters));
 
   if (!parsed.success) {
     return { status: "invalid" };

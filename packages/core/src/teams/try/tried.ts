@@ -1,5 +1,6 @@
 import { parseJsonOrNull } from "@zoonk/utils/json";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { dropNullCharacters } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -47,7 +48,7 @@ export function readVisit(sent: string | undefined): Visit | null {
 }
 
 export function toNeed(typed: string): string {
-  return typed.replaceAll(/\s+/gu, " ").trim().slice(0, MAX_NEED).trim();
+  return dropNullCharacters(typed).replaceAll(/\s+/gu, " ").trim().slice(0, MAX_NEED).trim();
 }
 
 /** "to calm angry customers" ends "Our team needs", and as a title it's "Calm angry customers". */

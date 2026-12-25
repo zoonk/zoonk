@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { dropNullCharacters } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
@@ -122,7 +123,7 @@ async function join(
     return { status: "ended" };
   }
 
-  const given = name.trim().slice(0, MAX_NAME);
+  const given = dropNullCharacters(name).trim().slice(0, MAX_NAME);
 
   if (!given) {
     return { status: "nameNeeded" };
