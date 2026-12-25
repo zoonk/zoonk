@@ -1222,6 +1222,7 @@
     "./schools/marks/draft-comment": "./src/schools/marks/draft-comment.ts",
     "./schools/marks/get-marks": "./src/schools/marks/get-marks.ts",
     "./schools/marks/kind-scale": "./src/schools/marks/kind-scale.ts",
+    "./schools/marks/pack-grades": "./src/schools/marks/pack-grades.ts",
     "./schools/marks/paper-facts": "./src/schools/marks/paper-facts.ts",
     "./schools/marks/papers": "./src/schools/marks/papers.ts",
     "./schools/marks/papers-to-print": "./src/schools/marks/papers-to-print.ts",

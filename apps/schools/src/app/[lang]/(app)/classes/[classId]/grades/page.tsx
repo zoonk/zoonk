@@ -84,8 +84,8 @@ async function Grades({ params, searchParams }: Props) {
       {words && sheet.students.length > 0 ? (
         <GradeSheet
           firstTerm={typeof query.term === "string" ? query.term : undefined}
-          grades={sheet}
           key={subject.id}
+          packed={sheet}
           skills={skills}
           words={words}
         />

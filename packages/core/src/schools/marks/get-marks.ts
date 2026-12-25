@@ -1,8 +1,10 @@
 import "server-only";
 import { type z } from "zod";
 import { askSchool } from "../access/run-school-capability";
+import { type SchoolAnswer } from "../access/school-answer";
 import { seeCalmTime } from "./calm-time";
 import { seeCouncil } from "./council";
+import { type PackedGrades, packGrades } from "./pack-grades";
 import { seePapers } from "./papers";
 import { seeReports } from "./reports";
 import { seeGrades } from "./see-grades";
@@ -10,10 +12,15 @@ import { seeOwnTest } from "./see-own-test";
 import { seeSharedMarks } from "./shared-marks";
 import { seeSkillsToGrade } from "./skill-columns";
 
-export async function getGrades({ classSubjectId }: { classSubjectId: string }) {
+export async function getGrades({
+  classSubjectId,
+}: {
+  classSubjectId: string;
+}): Promise<SchoolAnswer<PackedGrades>> {
   "use cache: private";
 
-  return askSchool(seeGrades, { classSubjectId });
+  const answer = await askSchool(seeGrades, { classSubjectId });
+  return answer.status === "ready" ? { ...answer, data: packGrades(answer.data) } : answer;
 }
 
 export async function getReports(asked: { classSubjectId: string; termKey: string | null }) {

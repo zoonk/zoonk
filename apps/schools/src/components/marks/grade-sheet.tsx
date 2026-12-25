@@ -2,12 +2,12 @@
 
 import { WHOLE_YEAR } from "@zoonk/core/schools/diary/whole-year";
 import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
-import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
+import { type PackedGrades, unpackGrades } from "@zoonk/core/schools/marks/pack-grades";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { GradesBar } from "./grades-bar";
 import { applyMine, findFirstMissing } from "./sheet-view";
 import { TermSheets } from "./term-sheets";
@@ -28,20 +28,21 @@ function rememberTerm(termKey: string): void {
  */
 export function GradeSheet({
   firstTerm,
-  grades,
+  packed,
   skills,
   words,
 }: {
   firstTerm: string | undefined;
-  grades: SeenGrades;
+  packed: PackedGrades;
   /** The official ones a term can be reported on, where reports go by skill. */
   skills: readonly SkillToGrade[];
   words: Words;
 }) {
   const locale = useAppLocale();
   const table = useRef<HTMLDivElement>(null);
+  const grades = useMemo(() => unpackGrades(packed), [packed]);
   const { classSubjectId, languages, terms } = grades;
-  const saver = useMarkSaver({ classSubjectId, page: grades });
+  const saver = useMarkSaver({ classSubjectId, page: packed });
   const [termKey, setTermKey] = useState(firstTerm ?? grades.shownTerm);
   const [sheet, setSheet] = useState<OpenedSheet | null>(null);
   const students = applyMine({ grades, mine: saver.mine });
