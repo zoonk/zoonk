@@ -60,7 +60,8 @@ function toRow(subscription: Stripe.Subscription) {
 const READ_STRIPE = { timeoutMs: 30_000 };
 
 export type SavedSubscription = {
-  card: Card;
+  /** Null until its first payment goes through, which our days start with. */
+  card: Card | null;
   /** False for one we first hear of when its days are over: nobody ever got in with it. */
   isKept: boolean;
   organizationId: string;
@@ -201,12 +202,14 @@ async function saveRead(
         .then(foundRow));
 
   const { cards } = await readPlans(plans);
-  const card = foundRow(cards.find(({ id }) => id === subscriptionId));
+  const card = cards.find(({ id }) => id === subscriptionId) ?? null;
   const unpaid = isUnpaid(subscription);
 
-  await (isTeams
-    ? followTeamsMonths(tx, { card, now, subscription })
-    : card.isOver || openPeriod(tx, { now, organizationId }));
+  if (card && isTeams) {
+    await followTeamsMonths(tx, { card, now, subscription });
+  } else if (card && !card.isOver) {
+    await openPeriod(tx, { now, organizationId });
+  }
 
   if (unpaid) {
     await noteFailure(tx, { startsAt: row.periodStart, subscriptionId });

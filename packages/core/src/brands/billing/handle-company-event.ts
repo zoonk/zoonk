@@ -62,7 +62,7 @@ async function billEndedPeriods({
  * was paid and whether it still runs. True when it canceled one now.
  */
 async function endTaken({ card, isKept, subscription }: SavedSubscription): Promise<boolean> {
-  if (!card.isOver || !card.isTaken) {
+  if (!card?.isOver || !card.isTaken) {
     return false;
   }
 
@@ -105,7 +105,10 @@ async function syncOne(subscriptionId: string): Promise<void> {
   }
 
   const lostAt = await findLostAt(found.organizationId);
-  const changed = lostAt ? await endPlan(found.subscription) : await endTaken(found);
+
+  // What a card that never had a day cost goes back whether or not they still have their page.
+  const changed =
+    (await endTaken(found)) || (lostAt !== null && (await endPlan(found.subscription)));
 
   if (!found.isKept) {
     return;

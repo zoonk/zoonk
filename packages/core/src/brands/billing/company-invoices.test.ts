@@ -513,6 +513,53 @@ describe("a company's invoices", () => {
     },
   );
 
+  it("gives back a plan paid beside a contract after the page was taken down", async () => {
+    const { customer, organizationId } = await contractedBrand();
+
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: new Date(Date.now() - MS_PER_MINUTE) })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
+    const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    await handleCompanyEvent(companyEvent("checkout.session", id));
+    await handleCompanyEvent(companyEvent("checkout.session", id));
+
+    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+  });
+
+  it("starts a plan once the bank confirms its first payment, and asks nothing before", async () => {
+    const { organization } = await brandSiteFixture();
+    const customer = `cus_${organization.id}`;
+
+    await db
+      .update(tables.organizations)
+      .set({ stripeCustomerId: customer })
+      .where(eq(tables.organizations.id, organization.id));
+
+    const { id } = fake.addSubscription({
+      customer,
+      organizationId: organization.id,
+      startsAt: new Date(),
+    });
+
+    fake.set("subscriptions", id, { status: "incomplete" });
+    await handleCompanyEvent(companyEvent("subscription", id));
+    await reconcileCompanyBill(organization.id);
+
+    await expect(findPlan(id)).resolves.toMatchObject({ status: "incomplete" });
+
+    await expect(
+      db.$count(tables.brandPeriods, eq(tables.brandPeriods.organizationId, organization.id)),
+    ).resolves.toBe(0);
+
+    fake.set("subscriptions", id, { status: "active" });
+    await handleCompanyEvent(companyEvent("subscription", id));
+
+    await expect(getBillPeriod(organization.id)).resolves.toMatchObject({ closedAt: null });
+  });
+
   it("gives back what's paid once we canceled a plan beside a contract", async () => {
     const { customer, organizationId } = await contractedBrand();
 
