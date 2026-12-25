@@ -4,20 +4,25 @@
     "Classes" : {
       "comment" : "The groups of students a school teaches."
     },
-    "Messages" : {},
-    "Subjects" : {},
-    "Today" : {},
     "Coordinator" : {},
     "Counselor" : {},
     "Education office" : {},
     "Finance" : {},
     "Log out" : {},
+    "Messages" : {},
+    "Not everything is sent yet" : {},
     "Office" : {},
     "Open another school" : {},
     "Parent or guardian" : {},
     "Principal" : {},
+    "Stay" : {},
+    "Subjects" : {},
     "Substitute" : {},
     "Teacher" : {},
+    "Today" : {},
+    "What you did with %@ is only on this phone. Log in here again within two days and it’s sent." : {
+      "comment" : "The variable is one class or more, such as 3A and 4B."
+    },
     "Your account, %@" : {
       "comment" : "The menu with who is signed in"
     }

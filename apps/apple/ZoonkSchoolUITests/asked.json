@@ -154,6 +154,7 @@
         "data": {
           "accountId": null,
           "buddy": null,
+          "email": null,
           "kind": "family",
           "name": "Maya Moss",
           "schools": [

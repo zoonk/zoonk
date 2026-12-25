@@ -55,7 +55,7 @@ final class SchoolDependencies {
     waysIn = LiveWaysIn(client: client)
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
     self.clock = clock
-    today = TodayStore(client: client, cache: cache, kept: kept)
+    today = TodayStore(client: client, cache: cache, kept: kept, clock: clock)
     teacher = TeacherStores(
       client: client, cache: cache, kept: kept, waiting: waiting, today: today,
       kinds: teacherKinds, clock: clock)

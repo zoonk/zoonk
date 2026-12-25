@@ -240,6 +240,8 @@ const OWNERS: Record<string, string> = {
     "The speaking hub owns history pagination above its PaneSplit.",
   "Messages/TalkScreen.swift: flow":
     "the talk's own page; AnswerFlow still sends the answer, and a late one opens nothing",
+  "Messages/TalkScreen.swift: opening":
+    "a paper nobody waits for anymore, which the next tap reads again",
   "Messages/TalkScreen.swift: writing":
     "the talk's own page; TalkWriting still sends what was sent",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",

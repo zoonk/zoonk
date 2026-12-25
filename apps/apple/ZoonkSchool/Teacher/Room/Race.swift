@@ -122,7 +122,6 @@ struct TableHands: View {
           )
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
-          .lineLimit(2)
           .frame(maxWidth: .infinity, alignment: .leading)
 
           CountButton(
@@ -162,6 +161,8 @@ struct RaceTrack: View {
               TableBuddy(table: table, height: height, isHappy: isOver)
               Image(systemName: "flag.checkered")
                 .typeStyle(.section)
+                // The buddies don't grow with the text, and neither does what they race for.
+                .dynamicTypeSize(.large)
                 .frame(width: Self.flag)
                 .opacity(isOver && places[table] == furthest && furthest > 0 ? 1 : 0)
             }

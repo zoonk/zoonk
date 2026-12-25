@@ -55,6 +55,8 @@
     let door: AuthenticatedSession.Door?
     /// When the answers were recorded, which the app's day stands still at.
     private let now: Date?
+    /// What it is once the app was left and opened again, such as the next morning.
+    private let later: Date?
     /// The lesson that's open as the app starts.
     private let lesson: Lesson?
     /// The address that opened the app, such as a message's.
@@ -89,9 +91,19 @@
         )
       }
 
+      let clock = SchoolClock(stoppedAt: now)
+
+      if let later {
+        Task {
+          let left = NotificationCenter.default.notifications(
+            named: UIApplication.didEnterBackgroundNotification)
+          for await _ in left { clock.now = later }
+        }
+      }
+
       return SchoolDependencies(
         client: client, people: people,
-        files: keeps ? SealedFolder.live : SealedFolder.empty(), clock: SchoolClock(stoppedAt: now),
+        files: keeps ? SealedFolder.live : SealedFolder.empty(), clock: clock,
         fetch: { _ in throw URLError(.notConnectedToInternet) })
     }
 

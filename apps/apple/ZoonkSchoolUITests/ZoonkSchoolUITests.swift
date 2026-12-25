@@ -276,8 +276,11 @@ struct ZoonkSchoolUITests {
 
     try start(as: "teacher", with: [who] + answers(of: "family").dropFirst())
     defer { app.terminate() }
-    // Their own children come under their day.
-    try #require(app.staticTexts["Ava"].waitForExistence(timeout: 30))
+    // Their own children come under their day, and under what their school asks.
+    try #require(app.staticTexts["About Ava"].firstMatch.waitForExistence(timeout: 30))
+    let child = app.staticTexts["Ava"]
+    for _ in 0..<3 where !child.exists { app.swipeUp() }
+    #expect(child.exists)
 
     app.buttons["Riverbend School"].firstMatch.tap()
     let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Oakfield Primary"))

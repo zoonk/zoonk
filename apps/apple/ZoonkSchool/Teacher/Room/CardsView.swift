@@ -53,6 +53,7 @@ struct CardsView: View {
           .buttonStyle(.ghost.icon)
         }
         .listRowEdges()
+        .pageColumnFrame()
 
         if !run.isTest {
           let bars = asked.bars(run.question)
@@ -67,6 +68,7 @@ struct CardsView: View {
             }
           }
           .listRowEdges()
+          .pageColumnFrame()
         }
 
         stillToAnswer(here.filter { asked.answers[$0.id] == nil })
@@ -124,6 +126,7 @@ struct CardsView: View {
       .listRowEdges()
     }
     .scrollIndicators(.hidden)
+    .pageColumnFrame()
     // The camera over it keeps its height once everybody answered.
     .frame(minHeight: minimumRowHeight)
     .accessibilityElement(children: .contain)

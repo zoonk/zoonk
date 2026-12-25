@@ -1,7 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Getting ready…" : {},
     "%@ joins %@" : {
       "localizations" : {
         "en" : {
@@ -36,18 +35,32 @@
     "All done" : {},
     "At school" : {},
     "Attendance not taken, %@" : {},
+    "Attendance, %@" : {},
     "Came in late" : {},
+    "For next class" : {},
     "From your teacher" : {},
+    "Getting ready…" : {},
+    "How did it go?" : {},
     "Later today" : {},
     "Next lessons" : {},
+    "No class today" : {},
     "No classes coming up" : {},
     "No classes today" : {},
+    "No internet" : {},
     "Not at school" : {},
     "Not known yet" : {},
     "Nothing to do today" : {},
+    "Open the class" : {
+      "comment" : "Opens the class's own page."
+    },
     "Same time as another class" : {},
+    "Save" : {},
     "Students’ work to read" : {},
+    "Take attendance" : {},
     "Tests" : {},
+    "That didn’t save. Try again." : {
+      "comment" : "A change couldn't be saved"
+    },
     "This page didn’t load" : {},
     "To check" : {},
     "To do" : {},
@@ -63,6 +76,10 @@
         }
       }
     },
+    "We didn’t finish" : {
+      "comment" : "The class happened and there's more of its topic to teach."
+    },
+    "We had class" : {},
     "While you were away" : {},
     "With your teacher" : {},
     "You’re not in a school yet" : {}

@@ -138,8 +138,9 @@ private struct PileReading: View {
         if store.onDevice(pile.assignmentID).contains(where: \.wasTried) { SavedOnDevice() }
       }
       .padding(.vertical, 20)
-      .listRowEdges()
       .frame(maxWidth: .infinity, alignment: .leading)
+      .listRowEdges()
+      .pageColumnFrame()
     }
     .scrollBounceBehavior(.basedOnSize)
   }

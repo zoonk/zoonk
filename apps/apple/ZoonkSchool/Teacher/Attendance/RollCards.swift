@@ -28,6 +28,7 @@ struct RollCards: View {
           .announcesStatus(count)
           .padding(.vertical, 16)
           .listRowEdges()
+          .pageColumnFrame()
       }
       .taskTitle(Text(verbatim: roll.className))
       .taskClose { CloseButton { dismiss() } }
