@@ -184,7 +184,8 @@ function splitMonths(
   const bills = months.filter(({ id }) => id !== month?.id);
 
   return {
-    bills: bills.slice(0, BILLS_SHOWN),
+    // However old, one that isn't paid is still theirs to pay.
+    bills: bills.filter(({ isUnpaid }, index) => isUnpaid || index < BILLS_SHOWN),
     month,
     received: listReceived(contracts, new Set(bills.flatMap(({ fixedIds }) => fixedIds))),
   };

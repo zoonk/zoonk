@@ -1,3 +1,4 @@
+import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Card, findCard, hasDay } from "../../contracts/card";
@@ -134,21 +135,28 @@ export function toTeamsCustomer({
   const plan = toPlan(plans);
   const card = findCard(plans.cards);
 
+  const failedSince = card && isUnpaid(card) ? card.periodStart : null;
   const ofContracts = listContractNeeds({ ...plans, people, today });
-  const isKnown = card?.status === "past_due" || ofContracts.some(({ kind }) => kind === "late");
+
+  // What the card of a plan that goes on just failed to pay is said once, as that.
+  const billDays =
+    unpaidSince && !(failedSince && unpaidSince >= failedSince)
+      ? [daysSince(unpaidSince, now)]
+      : [];
+
+  const late = [
+    ...ofContracts.flatMap((need) => (need.kind === "late" ? [need.days] : [])),
+    ...billDays,
+  ];
 
   const needs: TeamsNeed[] = [
-    ...ofContracts,
-    ...(unpaidSince && !isKnown
-      ? [{ days: daysSince(unpaidSince, now), kind: "late" as const }]
-      : []),
+    ...ofContracts.filter(({ kind }) => kind !== "late"),
+    ...(late.length > 0 ? [{ days: Math.max(...late), kind: "late" as const }] : []),
     ...(ceiling ? [CEILING_NEEDS[ceiling]] : []),
     ...(isOwnerless
       ? [{ kind: isClosed ? ("closedOwnerless" as const) : ("ownerless" as const) }]
       : []),
-    ...(card?.status === "past_due"
-      ? [{ days: daysSince(card.periodStart, now), kind: "cardFailed" as const }]
-      : []),
+    ...(failedSince ? [{ days: daysSince(failedSince, now), kind: "cardFailed" as const }] : []),
     ...(plan.stage === "none" && people <= 1 && trainings > 0 ? [{ kind: "alone" as const }] : []),
   ];
 

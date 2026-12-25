@@ -1,3 +1,4 @@
+import { db, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ownInvoiceEvent } from "../../_test-utils/fake-stripe";
 import { STRIPE_DOWN } from "../../_test-utils/fake-stripe-failures";
@@ -204,6 +205,63 @@ describe("the last bill of a card's plan, when the card is refused", () => {
     await reconcileCompanyBill(organizationId);
 
     await expect(read()).resolves.toStrictEqual({ late: [10], unpaid: [true] });
+  });
+
+  it("is the oldest debt our team sees, though a new card failed since", async () => {
+    const { hear, read, world } = await refusedCompany();
+    await hear({ attempt_count: 5, status: "open" });
+    world.at("2027-02-05");
+    await world.payByCard();
+    world.at("2027-03-05");
+    await world.declineCard();
+    await world.passHour();
+    world.at("2027-03-08");
+
+    await expect(read()).resolves.toMatchObject({ late: [34], unpaid: [false, true] });
+  });
+
+  it("stays on its owner's page to be paid, however many bills came since", async () => {
+    const { hear, organizationId, world } = await refusedCompany();
+    await hear({ attempt_count: 5, status: "open" });
+
+    const { subscriptionId } = foundRow(
+      await db.query.brandPeriods.findFirst({ where: { organizationId } }),
+    );
+
+    await db
+      .insert(tables.brandPeriods)
+      .values(
+        Array.from({ length: 30 }, (_, month) => ({
+          billedAt: new Date(),
+          closedAt: new Date(),
+          endsAt: new Date(Date.UTC(2028, month + 1, 1, 12)),
+          organizationId,
+          personCents: 500,
+          startsAt: new Date(Date.UTC(2028, month, 1, 12)),
+          subscriptionId,
+        })),
+      );
+
+    const periods = await db.query.brandPeriods.findMany({
+      where: { organizationId, startsAt: { gte: new Date("2028-01-01") } },
+    });
+
+    await db
+      .insert(tables.brandCharges)
+      .values(
+        periods.map(({ id }) => ({
+          amountMicros: 10_000_000n,
+          kind: "people" as const,
+          occurredAt: new Date(),
+          organizationId,
+          periodId: id,
+          sourceKey: id,
+        })),
+      );
+
+    const { bills } = await world.readBill();
+
+    expect(bills.filter(({ isUnpaid }) => isUnpaid)).toMatchObject([{ totalCents: 1000 }]);
   });
 
   it("is owed when our team wrote it off, whether or not we heard of it before", async () => {
