@@ -83,6 +83,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.everyLessonDone
 import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -291,8 +292,7 @@ internal fun UnitPage(
             item(key = "objectives") {
                 UnitObjectives(
                     unit.unit.objectives,
-                    finished =
-                        lessons.isNotEmpty() && lessons.all { it.done },
+                    finished = lessons.everyLessonDone(),
                 )
             }
         }
