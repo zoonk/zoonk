@@ -2,12 +2,16 @@ import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, tables } from "@zoonk/db";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { getPublicCertificate } from "../../certificates/get-public-certificate";
 import { ANA, BO, makeTestSchool } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { deleteAboutChild } from "../data/forget-child";
 import { changePerson } from "../people/change-person";
+import { moveStudent } from "../people/enrollments";
+import { seeNextLesson } from "../work/see-lesson";
+import { listMyWork } from "./list-my-work";
 import { seeCertificates, takeCertificate } from "./own-certificates";
 
 /** A class in the middle of a course of two lessons, each written. */
@@ -124,6 +128,42 @@ describe("a student's certificate", () => {
     });
 
     expect(JSON.stringify(shown)).not.toMatch(/Ana|Sol/u);
+  });
+
+  it("counts the lessons done in the class they left that year, and goes on from there", async () => {
+    const { course, finish, lessonIds, school, take } = await makeClassWithCourse();
+    const personId = school.personId(ANA);
+    const [firstId, secondId] = lessonIds;
+    await finish(firstId);
+
+    await school.within((client) =>
+      client
+        .update(tables.classSubjects)
+        .set({ grades: [{ course: course.id, grade: "6" }] })
+        .where(eq(tables.classSubjects.id, school.subjectId("6B", "math"))),
+    );
+
+    const from = toIsoDay(new Date());
+
+    await changeSchool(moveStudent, { classId: school.classId("6B"), from, personId });
+
+    const next = { classSubjectId: school.subjectId("6B", "math"), courseId: course.id };
+
+    await expect(
+      school.asStudent(ANA, () => askSchool(seeNextLesson, next)),
+    ).resolves.toMatchObject({ data: { lesson: { id: secondId } } });
+
+    await expect(school.asStudent(ANA, () => askSchool(listMyWork, {}))).resolves.toMatchObject({
+      data: { doneBefore: [firstId] },
+    });
+
+    await finish(secondId);
+
+    await expect(take()).resolves.toMatchObject({ status: "notFound" });
+
+    await expect(
+      school.asStudent(ANA, () => changeSchool(takeCertificate, next)),
+    ).resolves.toMatchObject({ status: "ready" });
   });
 
   it("is of the day the course was first finished, whatever was done again since", async () => {

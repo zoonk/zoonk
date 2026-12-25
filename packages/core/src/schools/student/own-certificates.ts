@@ -9,7 +9,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { getSchoolDay } from "../access/school-day";
 import { getFullName, getInitials } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
-import { findClassCourse } from "../work/class-course";
+import { findClassCourse, inYearOf } from "../work/class-course";
 import { findStudentInClass } from "../work/student-in-class";
 
 /** Every certificate of a course a student finished. A teacher's own training is another kind of row. */
@@ -60,7 +60,8 @@ export const takeCertificate = defineSchoolChange({
     const works = await db.query.works.findMany({
       columns: { finishedAt: true },
       where: {
-        assignment: { classSubjectId, lessonId: { in: lessonIds } },
+        ...inYearOf(classSubjectId),
+        assignment: { lessonId: { in: lessonIds } },
         personId: { in: await listPersonIds(db, personId) },
         state: { ne: "started" },
       },

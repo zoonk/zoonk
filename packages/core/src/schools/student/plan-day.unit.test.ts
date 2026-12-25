@@ -80,6 +80,7 @@ function plan(over: Partial<MyWork>) {
     mine: {
       awayOn: [],
       classId: null,
+      doneBefore: [],
       events: [],
       isYearOpen: true,
       languages: ["en"],
@@ -273,6 +274,7 @@ describe(openCourse, () => {
     const mine: MyWork = {
       awayOn: [],
       classId: null,
+      doneBefore: [],
       events: [],
       isYearOpen: true,
       languages: ["en"],

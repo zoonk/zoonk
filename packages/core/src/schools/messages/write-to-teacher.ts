@@ -85,6 +85,7 @@ async function listTheirTeachers({
 
   return [...Map.groupBy(ordered, ({ person }) => person.id).values()].flatMap((theirs) => {
     const [first] = theirs;
+
     const names = theirs
       .map(({ classSubject }) => nameOf(classSubject?.subjectKey))
       .filter((name) => name !== null);
