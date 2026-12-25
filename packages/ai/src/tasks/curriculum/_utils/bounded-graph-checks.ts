@@ -16,17 +16,3 @@ export function findOrphanSupport(skills: readonly CheckedGraphSkill[]): SkillGr
       : [],
   );
 }
-
-/**
- * A bounded goal's first round answers what it asks in a simple case, never only its prerequisites.
- * A plan short on time keeps that skill whole, so the problem names its absence.
- */
-export function findLateOutcome(
-  skills: readonly { outcome?: boolean; phase: number }[],
-): string | null {
-  const first = Math.min(...skills.map((skill) => skill.phase));
-
-  return skills.length === 0 || skills.some((skill) => skill.outcome && skill.phase === first)
-    ? null
-    : "No skill in the first round puts the parts together to answer the goal.";
-}
