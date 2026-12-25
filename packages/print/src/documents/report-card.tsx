@@ -1,4 +1,5 @@
 import { CodeKey, type Codes } from "../code-key";
+import { type Fact, Facts } from "../facts";
 import { type DocumentProps, PrintDocument } from "../print-document";
 import { type School, SchoolHeader } from "../school-header";
 
@@ -8,7 +9,7 @@ type ReportCardProps = DocumentProps & {
   comments: { from: string; text: string }[];
   details: string[];
   /** What isn't a subject's, such as attendance or the mark to pass. */
-  facts: { label: string; value: string }[];
+  facts: Fact[];
   /** One sentence the place asks for, such as how to talk about the report. */
   note?: string | null;
   rows: { label: string; values: string[] }[];
@@ -110,15 +111,7 @@ export function ReportCard({
       )}
       {skills.length > 0 && <Skills columns={skillColumns} groups={skills} />}
       <CodeKey codes={skillKey} />
-      {facts.length > 0 && (
-        <ul data-slot="facts">
-          {facts.map(({ label, value }) => (
-            <li key={label}>
-              <span>{label}</span> <strong>{value}</strong>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Facts facts={facts} />
       {comments.map(({ from, text }) => (
         <section key={from}>
           <h2>{from}</h2>

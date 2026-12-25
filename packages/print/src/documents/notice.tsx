@@ -1,10 +1,11 @@
+import { type Fact, Facts } from "../facts";
 import { type DocumentProps, PrintDocument } from "../print-document";
 import { type School, SchoolHeader } from "../school-header";
 
 type NoticeProps = DocumentProps & {
   /** Such as the student's class and the day. */
   details: string[];
-  facts: { label: string; value: string }[];
+  facts: Fact[];
   law: string;
   school: School;
   sections: { lines: string[]; title: string }[];
@@ -36,13 +37,7 @@ export function Notice({
         <strong>{student}</strong>
         {details.length > 0 && ` · ${details.join(" · ")}`}
       </p>
-      <ul data-slot="facts">
-        {facts.map(({ label, value }) => (
-          <li key={label}>
-            <span>{label}</span> <strong>{value}</strong>
-          </li>
-        ))}
-      </ul>
+      <Facts facts={facts} />
       {sections
         .filter(({ lines }) => lines.length > 0)
         .map(({ lines, title: heading }) => (
