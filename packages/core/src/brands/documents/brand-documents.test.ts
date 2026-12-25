@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { del } from "@vercel/blob";
+import { del, setTtl } from "@vercel/blob";
 import { type BrandSite, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
@@ -140,6 +140,15 @@ describe("a company setting up its academy", () => {
         title: "Old.pdf",
       })),
     });
+
+    const bothKept = Promise.withResolvers<[]>();
+
+    vi.mocked(setTtl)
+      .mockReturnValueOnce(bothKept.promise)
+      .mockImplementationOnce(async () => {
+        bothKept.resolve([]);
+        return [];
+      });
 
     // One place is left, and two files are sent for it at once.
     const last = await Promise.all([addFile(pathnames[1]), addFile(pathnames[2])]);
