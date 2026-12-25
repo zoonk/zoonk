@@ -1,7 +1,6 @@
 import "server-only";
-import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
-import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
+import { type PrivateFile, readPrivateFile } from "../files/read-private-file";
 import {
   findPublicMindMapByKey,
   getMindMapIdentityKey,
@@ -104,11 +103,6 @@ export async function getSharedMindMap(code: string): Promise<SharedMindMapResul
   };
 }
 
-export type SharedMindMapImage =
-  | { status: "notFound" }
-  | { etag: string; status: "notModified" }
-  | { contentType: string; etag: string; status: "ready"; stream: ReadableStream<Uint8Array> };
-
 /**
  * The picture of a shared private map, full size or small, read through its share code each time,
  * so a link stops showing it, its thumbnail and its download as soon as sharing stops.
@@ -121,7 +115,7 @@ export async function readSharedMindMapImage({
   code: string;
   ifNoneMatch: string | null;
   size: "full" | "thumbnail";
-}): Promise<SharedMindMapImage> {
+}): Promise<PrivateFile> {
   const map = await findSharedMap(code);
   const image = map && toCheckedImage(map);
 
@@ -129,24 +123,8 @@ export async function readSharedMindMapImage({
     return { status: "notFound" };
   }
 
-  const result = await get(size === "thumbnail" ? image.thumbnailUrl : image.url, {
-    access: "private",
-    ifNoneMatch: ifNoneMatch ?? undefined,
-    ...getPrivateBlobStore(),
+  return readPrivateFile({
+    file: size === "thumbnail" ? image.thumbnailUrl : image.url,
+    ifNoneMatch,
   });
-
-  if (!result) {
-    return { status: "notFound" };
-  }
-
-  if (result.stream === null) {
-    return { etag: result.blob.etag, status: "notModified" };
-  }
-
-  return {
-    contentType: result.blob.contentType,
-    etag: result.blob.etag,
-    status: "ready",
-    stream: result.stream,
-  };
 }
