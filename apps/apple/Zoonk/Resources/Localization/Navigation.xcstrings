@@ -27,9 +27,6 @@
     "Build my plan" : {
       "comment" : "Opens Today, where someone without an account starts a goal"
     },
-    "Certificates" : {
-      "comment" : "Study place listing the learner's certificates"
-    },
     "Chapter" : {
       "comment" : "Title shown instead of a chapter of the plan until it can open"
     },

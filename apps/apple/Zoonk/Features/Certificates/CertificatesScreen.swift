@@ -63,18 +63,6 @@ struct CertificatesScreen: View {
   }
 }
 
-/// The sidebar's Certificates on iPad, where a certificate opens on the tab's own stack rather than
-/// the account sheet's.
-struct CertificatesTabScreen: View {
-  @Environment(AppRouter.self) private var router
-
-  var body: some View {
-    CertificatesScreen { code in
-      router.open(.certificate(code: code))
-    }
-  }
-}
-
 private struct CertificatesHeader: View {
   var body: some View {
     Section {

@@ -7,7 +7,6 @@ enum AppTab: Hashable {
   case search
   case mistakes
   case lessons
-  case certificates
   case exam
   case mockExam
   case speaking
@@ -38,7 +37,6 @@ enum AppTab: Hashable {
       case .speaking: places?.speaking == true
       case .mindMaps: places?.mindMaps ?? true
       case .lessons: places?.lessons == true || selected == .lessons
-      case .certificates: places?.certificates == true
       default: true
       }
     }
@@ -48,7 +46,6 @@ enum AppTab: Hashable {
     switch self {
     case .mistakes: .mistakes
     case .lessons: .lessons()
-    case .certificates: .certificates
     case .exam: .exam()
     case .mockExam: .mockChooser
     case .speaking: .speaking
@@ -80,10 +77,6 @@ enum AppTab: Hashable {
       LocalizedStringResource(
         "Your lessons", table: "Navigation",
         comment: "Study place listing the lessons the learner finished or saved, to do them again")
-    case .certificates:
-      LocalizedStringResource(
-        "Certificates", table: "Navigation",
-        comment: "Study place listing the learner's certificates")
     case .exam:
       LocalizedStringResource(
         "Your exam", table: "Navigation",
@@ -119,7 +112,6 @@ enum AppTab: Hashable {
     case .search: "magnifyingglass"
     case .mistakes: "square.and.pencil"
     case .lessons: "clock.arrow.circlepath"
-    case .certificates: "rosette"
     case .exam: "graduationcap"
     case .speaking: "mic"
     case .mindMaps: ActionIcon.mindMap.rawValue

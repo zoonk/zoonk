@@ -218,8 +218,7 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
       level: nil,
       nextChangeAt: nextChanges.removeFirst(),
       places: LearnerPlaces(
-        certificates: false, exam: false, lessons: false, mindMaps: false,
-        mistakes: false, speaking: false),
+        exam: false, lessons: false, mindMaps: false, mistakes: false, speaking: false),
       readAt: .now,
       tier: .free,
       timeZone: "America/Sao_Paulo")
