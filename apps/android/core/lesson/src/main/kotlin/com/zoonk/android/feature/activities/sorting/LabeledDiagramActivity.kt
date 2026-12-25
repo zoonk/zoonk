@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -384,37 +383,35 @@ private fun CheckedSlot(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        run {
-            SpotNumber(slot.number, if (right) SpotState.Right else SpotState.Wrong)
-            if (right) {
-                Text(slot.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
-                Icon(
-                    painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = colors.tertiary,
-                )
-            } else {
-                FlowRow(
-                    Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    name?.let {
-                        WholeWordsText(
-                            it,
-                            MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
-                            Modifier.onPlaced { placed -> lines.struck = placed.boundsInParent() },
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
+        SpotNumber(slot.number, if (right) SpotState.Right else SpotState.Wrong)
+        if (right) {
+            Text(slot.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+            Icon(
+                painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = colors.tertiary,
+            )
+        } else {
+            FlowRow(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                name?.let {
                     WholeWordsText(
-                        slot.label,
-                        MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        Modifier.onPlaced { placed -> lines.right = placed.boundsInParent() },
-                        color = colors.onTertiaryContainer,
+                        it,
+                        MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
+                        Modifier.onPlaced { placed -> lines.struck = placed.boundsInParent() },
+                        color = colors.onSurfaceVariant,
                     )
                 }
+                WholeWordsText(
+                    slot.label,
+                    MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    Modifier.onPlaced { placed -> lines.right = placed.boundsInParent() },
+                    color = colors.onTertiaryContainer,
+                )
             }
         }
     }

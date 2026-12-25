@@ -28,7 +28,6 @@ import kotlin.math.min
 
 internal data class MapLabelsLayout(
     val texts: List<Pair<BaseMapLabel, TextLayoutResult>>,
-    val labels: List<MapLabelSpot>,
     val spots: List<MapLabelPlacement?>,
 )
 
@@ -95,7 +94,7 @@ internal fun mapLabelLayout(
             layout.height,
             streets = streetPaths,
         )
-    return MapLabelsLayout(labels, geometry, spots)
+    return MapLabelsLayout(labels, spots)
 }
 
 @Composable
