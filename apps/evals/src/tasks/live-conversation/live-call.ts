@@ -10,8 +10,8 @@ export const SAMPLE_RATE = 24_000;
 export const CHUNK_MS = 100;
 export const BYTES_PER_SAMPLE = 2;
 export const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) / MS_PER_SECOND);
-export const START_TIMEOUT_MS = 20_000;
-export const REPLY_TIMEOUT_MS = 20_000;
+const START_TIMEOUT_MS = 20_000;
+const REPLY_TIMEOUT_MS = 20_000;
 const CLOSE_TIMEOUT_MS = 5000;
 
 /** GPT-Live asks a backend for help, even without one. */
@@ -34,6 +34,11 @@ type CallState = {
   closed: boolean;
   started: boolean;
 };
+
+type ExchangeState = Pick<
+  CallState,
+  "character" | "failure" | "firstTextAt" | "heardUpTo" | "lastCharacterAt"
+> & { responding?: boolean };
 
 /**
  * What the character said before the cue went out (more of its last turn, while the learner was
@@ -75,6 +80,78 @@ export async function waitFor(condition: () => boolean, deadline: number): Promi
 
   await sleep(POLL_MS);
   return waitFor(condition, deadline);
+}
+
+/** Hangs up and throws when the session doesn't start in time. */
+export async function waitForStart({
+  close,
+  didNotStart,
+  state,
+}: {
+  close: LiveCall["close"];
+  didNotStart: string;
+  state: Pick<CallState, "failure" | "started">;
+}) {
+  const started = await waitFor(
+    () => state.started || state.failure !== null,
+    Date.now() + START_TIMEOUT_MS,
+  );
+
+  if (!started || state.failure) {
+    await close();
+    throw state.failure ?? new Error(didNotStart);
+  }
+}
+
+export function createExchange({
+  script,
+  sendCue,
+  state,
+}: {
+  script: LiveCallScript;
+  sendCue: (cue: LiveCallCue) => void;
+  state: ExchangeState;
+}): LiveCall["exchange"] {
+  const check = () => {
+    if (state.failure) {
+      throw state.failure;
+    }
+  };
+
+  const isQuiet = () =>
+    !state.responding && Date.now() - state.lastCharacterAt >= script.timing.characterQuietMs;
+
+  const takeHeard = () => {
+    const heard = state.character.slice(state.heardUpTo).trim();
+    state.heardUpTo = state.character.length;
+    return heard;
+  };
+
+  return async (cue) => {
+    await waitFor(() => {
+      check();
+      return isQuiet();
+    }, Date.now() + REPLY_TIMEOUT_MS);
+
+    const before = takeHeard();
+    state.firstTextAt = 0;
+    const sentAt = Date.now();
+    sendCue(cue);
+
+    await waitFor(() => {
+      check();
+      return state.lastCharacterAt > sentAt && isQuiet();
+    }, sentAt + REPLY_TIMEOUT_MS);
+
+    check();
+
+    return {
+      before,
+      firstTextMs: state.firstTextAt ? state.firstTextAt - sentAt : null,
+      reply: takeHeard(),
+      sentAt,
+    };
+  };
 }
 
 function onEvent({
@@ -203,20 +280,6 @@ export async function openLiveCall({
     CHUNK_MS,
   );
 
-  const check = () => {
-    if (state.failure) {
-      throw state.failure;
-    }
-  };
-
-  const isQuiet = () => Date.now() - state.lastCharacterAt >= script.timing.characterQuietMs;
-
-  const takeHeard = () => {
-    const heard = state.character.slice(state.heardUpTo).trim();
-    state.heardUpTo = state.character.length;
-    return heard;
-  };
-
   const close = async () => {
     clearInterval(microphone);
     sendEvent({ type: "session-close" });
@@ -225,42 +288,6 @@ export async function openLiveCall({
     return { inputTokens: 0, outputTokens: 0, seconds: state.seconds };
   };
 
-  const started = await waitFor(
-    () => state.started || state.failure !== null,
-    Date.now() + START_TIMEOUT_MS,
-  );
-
-  if (!started || state.failure) {
-    await close();
-    throw state.failure ?? new Error("GPT-Live didn't start the session.");
-  }
-
-  return {
-    close,
-    exchange: async (cue) => {
-      await waitFor(() => {
-        check();
-        return isQuiet();
-      }, Date.now() + REPLY_TIMEOUT_MS);
-
-      const before = takeHeard();
-      state.firstTextAt = 0;
-      const sentAt = Date.now();
-      send(cue, null);
-
-      await waitFor(() => {
-        check();
-        return state.lastCharacterAt > sentAt && isQuiet();
-      }, sentAt + REPLY_TIMEOUT_MS);
-
-      check();
-
-      return {
-        before,
-        firstTextMs: state.firstTextAt ? state.firstTextAt - sentAt : null,
-        reply: takeHeard(),
-        sentAt,
-      };
-    },
-  };
+  await waitForStart({ close, didNotStart: "GPT-Live didn't start the session.", state });
+  return { close, exchange: createExchange({ script, sendCue: (cue) => send(cue, null), state }) };
 }

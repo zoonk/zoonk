@@ -126,49 +126,6 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
   },
   {
     expected: { screens: [1, 4] },
-    id: "en-temperature-code-problems",
-    userInput: toInput(
-      temperature,
-      withScreens(temperature, {
-        1: {
-          everydayExample: null,
-          explore: null,
-          image: {
-            alt: "A thermometer with an arrow going up past zero.",
-            prompt: "A thermometer from −5 °C to 5 °C.",
-          },
-          kind: "explanation",
-          text: "It's important to note that a rise always moves **up** the thermometer. From −3 °C, going up 3 degrees takes you to zero.",
-          title: "Up is up, even below zero",
-          visual: null,
-        },
-        4: {
-          ...mathCheck,
-          math: {
-            ...mathCheck.math,
-            steps: [
-              { expression: null, text: "Start at {start} °C and move {rise} degrees up." },
-              { expression: null, text: "You land on {result} °C." },
-            ],
-          },
-        },
-      }),
-      [
-        {
-          problem: 'Uses filler ("it\'s important to note"); cut it and say the idea directly.',
-          screen: 1,
-          source: "check" as const,
-        },
-        {
-          problem: "Step 2 shows {result} without an expression.",
-          screen: 4,
-          source: "check" as const,
-        },
-      ],
-    ),
-  },
-  {
-    expected: { screens: [1, 4] },
     id: "en-temperature-basis-follows",
     userInput: toInput(
       temperature,

@@ -1,10 +1,6 @@
 import { type TestCase } from "@/lib/types";
-import { type ConversationTurn } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { type SpeakingScoreExpected } from "./scorer";
-import { type SpeakingScoreInput, mockInput } from "./test-inputs";
-
-const examiner = (text: string): ConversationTurn => ({ speaker: "character", text });
-const candidate = (text: string): ConversationTurn => ({ speaker: "learner", text });
+import { type SpeakingScoreInput, candidate, examiner, mockInput } from "./test-inputs";
 
 export const IELTS_TEST_CASES: TestCase<SpeakingScoreExpected, SpeakingScoreInput>[] = [
   {

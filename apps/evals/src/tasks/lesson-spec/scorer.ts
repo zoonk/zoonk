@@ -1,5 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
-import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import {
   type LessonScreen,
   type LessonScreenKind,
@@ -276,13 +276,8 @@ function checkExpected({
   return { count: results.length, problems: results.filter((result) => result !== null) };
 }
 
-function checkLessonSpecs({
-  expected,
-  output,
-}: {
-  expected: LessonSpecExpected | undefined;
-  output: string;
-}): CodeCheckResult {
+export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ output, testCase }) => {
+  const { expected } = testCase;
   const lessons = parseLessons(output);
 
   const { anchorTitle, secondTake } = expected ?? {};
@@ -331,7 +326,4 @@ function checkLessonSpecs({
         : [...results.flatMap((result) => result.problems), ...expectedChecks.problems],
     total: Math.max(lessons.length, 1) + expectedChecks.count,
   };
-}
-
-export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ output, testCase }) =>
-  checkLessonSpecs({ expected: testCase.expected, output });
+};

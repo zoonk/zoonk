@@ -24,7 +24,6 @@
     ],
     "language": "de",
     "lessonTitle": "Die Fotosynthese",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": false,
@@ -108,7 +107,6 @@
     ],
     "language": "en",
     "lessonTitle": "The chambers of the heart",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": true,
@@ -151,7 +149,6 @@
     ],
     "language": "en",
     "lessonTitle": "Particle in a box",
-    "level": "advanced",
     "screens": [
       {
         "hasVisual": true,
@@ -223,7 +220,6 @@
     ],
     "language": "en",
     "lessonTitle": "Percent change",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": true,
@@ -289,7 +285,6 @@
     ],
     "language": "en",
     "lessonTitle": "Count with range() in Python",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": true,
@@ -336,7 +331,6 @@
     ],
     "language": "es",
     "lessonTitle": "Qué es la inflación",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": false,
@@ -424,7 +418,6 @@
     ],
     "language": "ja",
     "lessonTitle": "てこのはたらき",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": true,
@@ -525,7 +518,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Ativo e passivo",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": false,
@@ -614,7 +606,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Fases do ciclo celular",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": false,
@@ -705,7 +696,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Comprimento de onda a partir da energia do fóton",
-    "level": "overview",
     "screens": [
       {
         "hasVisual": true,
@@ -802,7 +792,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Por que o elétron não cai no núcleo?",
-    "level": "overview",
     "screens": [
       {
         "hasVisual": true,
@@ -891,7 +880,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Átomos e elétrons de valência",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": true,
@@ -990,7 +978,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Finalidades da OAB",
-    "level": "intermediate",
     "screens": [
       {
         "hasVisual": false,
@@ -1067,7 +1054,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Juros sobre juros",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": false,
@@ -1147,7 +1133,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Receitas e despesas",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": false,
@@ -1216,7 +1201,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Regra de três simples e composta",
-    "level": "intermediate",
     "screens": [
       {
         "hasVisual": true,
@@ -1295,7 +1279,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Renda bruta e renda líquida",
-    "level": "beginner",
     "screens": [
       {
         "hasVisual": false,
@@ -1378,7 +1361,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Classes, construtores e membros estáticos",
-    "level": "intermediate",
     "screens": [
       {
         "hasVisual": true,
@@ -1467,7 +1449,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Herança, interfaces e composição",
-    "level": "intermediate",
     "screens": [
       {
         "hasVisual": false,
@@ -1552,7 +1533,6 @@
     ],
     "language": "pt",
     "lessonTitle": "Fluxo assíncrono com async/await",
-    "level": "intermediate",
     "screens": [
       {
         "hasVisual": true,

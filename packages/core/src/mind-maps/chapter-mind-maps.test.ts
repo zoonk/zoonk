@@ -184,6 +184,7 @@ describe("chapter mind maps", () => {
       data: structure,
       provenance,
       systemPrompt: "",
+      usage: {} as never,
       userPrompt: "",
     });
 

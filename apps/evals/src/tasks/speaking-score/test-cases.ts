@@ -1,12 +1,8 @@
 import { type TestCase } from "@/lib/types";
-import { type ConversationTurn } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { IELTS_TEST_CASES } from "./ielts-test-cases";
 import { type SpeakingScoreExpected } from "./scorer";
-import { type SpeakingScoreInput, examTask } from "./test-inputs";
+import { type SpeakingScoreInput, candidate, examTask, examiner } from "./test-inputs";
 import { TOEFL_TEST_CASES } from "./toefl-test-cases";
-
-const examiner = (text: string): ConversationTurn => ({ speaker: "character", text });
-const candidate = (text: string): ConversationTurn => ({ speaker: "learner", text });
 
 const PAPER_TEST_CASES: TestCase<SpeakingScoreExpected, SpeakingScoreInput>[] = [
   {

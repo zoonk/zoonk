@@ -22,14 +22,6 @@ function describe(issues: readonly LessonQualityIssue[]): string {
         .join(" ");
 }
 
-function scoreClean(blocking: readonly LessonQualityIssue[]): number {
-  if (blocking.length === 0) {
-    return 10;
-  }
-
-  return 6;
-}
-
 function scorePlanted({
   blocking,
   expected,
@@ -76,8 +68,9 @@ export const scoreLessonQualityCheck: TaskScorer<LessonQualityCheckExpected> = (
   const predicted = blocking.length > 0 ? "fail" : "pass";
   const classification = { expected: expected.verdict, predicted };
 
-  const score =
-    expected.verdict === "pass" ? scoreClean(blocking) : scorePlanted({ blocking, expected });
+  const cleanScore = blocking.length === 0 ? 10 : 6;
+
+  const score = expected.verdict === "pass" ? cleanScore : scorePlanted({ blocking, expected });
 
   return { ...createFixedScore({ conclusion: describe(blocking), score }), classification };
 };

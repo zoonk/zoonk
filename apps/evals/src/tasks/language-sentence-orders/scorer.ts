@@ -5,6 +5,7 @@ import {
   keepSentenceOrders,
 } from "@zoonk/core/library/language/sentence-orders";
 import { normalizeArrangeWord } from "@zoonk/core/player/contracts/arrange-words-answers";
+import { parseJsonOrNull } from "@zoonk/utils/json";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { type SentenceOrdersExpected, type SentenceOrdersInput } from "./test-cases";
 
@@ -20,14 +21,6 @@ const SIDES = [
   { expected: "orders", side: "otherOrders" },
   { expected: "translationOrders", side: "otherTranslationOrders" },
 ] as const;
-
-function parseOutput(output: string): CheckedSentenceOrders | null {
-  try {
-    return JSON.parse(output) as CheckedSentenceOrders;
-  } catch {
-    return null;
-  }
-}
 
 /** A kept order has a space between its tiles, so its words are its tiles. */
 function toOrderKey(kept: string): string {
@@ -103,16 +96,13 @@ function checkSide({
 }
 
 /** Real errors among the kept orders, and the valid orders a teacher expects that were missed. */
-function checkOrders({
-  expected,
-  input,
+export const checkLanguageSentenceOrders: TaskCodeChecks<SentenceOrdersExpected> = ({
   output,
-}: {
-  expected: SentenceOrdersExpected;
-  input: SentenceOrdersInput;
-  output: string;
-}): CodeCheckResult {
-  const parsed = parseOutput(output);
+  testCase,
+}) => {
+  const expected = testCase.expected ?? { sentences: [] };
+  const input = testCase.userInput as SentenceOrdersInput;
+  const parsed = parseJsonOrNull(output) as CheckedSentenceOrders | null;
 
   if (!parsed) {
     return { passed: 0, problems: ["The output isn't a list of orders."], total: 1 };
@@ -163,14 +153,4 @@ function checkOrders({
     problems: checks.flatMap((check) => check.problems),
     total: checks.reduce((sum, check) => sum + check.total, 0),
   };
-}
-
-export const checkLanguageSentenceOrders: TaskCodeChecks<SentenceOrdersExpected> = ({
-  output,
-  testCase,
-}) =>
-  checkOrders({
-    expected: testCase.expected ?? { sentences: [] },
-    input: testCase.userInput as SentenceOrdersInput,
-    output,
-  });
+};

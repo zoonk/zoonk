@@ -4,6 +4,14 @@ import { type SecondTakeInput } from "@zoonk/ai/tasks/lesson-spec/second-take-ru
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { type LessonSpecExpected } from "./visual-test-cases";
 
+export const OAB_EXAMS = [
+  {
+    name: "OAB Exame de Ordem Unificado, 1ª fase",
+    style:
+      "multipleChoice (4 options): Questões de múltipla escolha com 4 opções (A, B, C e D) e uma única resposta correta.",
+  },
+];
+
 const SECOND_TAKE_EXPECTATIONS = `
   - Exactly one lesson, never split, whose only skill is the one given with its name kept, at the given level: a second explanation for learners who studied the lesson in FIRST_LESSON_MAP and still miss the skill in the ways WRONG_ANSWERS lists
   - Code checks the count of 6 to 10 screens, that the guess is the second screen, that \`opensOn\` names a given wrong answer, that no explanation or worked example follows the last check and that no brief copies a sentence of the map; don't grade those again
@@ -294,13 +302,7 @@ export const SECOND_TAKE_TEST_CASES: SecondTakeCase[] = [
   secondTakeCase({
     chapterTitle: "Excludentes de ilicitude",
     courseTitle: "Direito Penal",
-    exams: [
-      {
-        name: "OAB Exame de Ordem Unificado, 1ª fase",
-        style:
-          "multipleChoice (4 options): Questões de múltipla escolha com 4 opções (A, B, C e D) e uma única resposta correta.",
-      },
-    ],
+    exams: OAB_EXAMS,
     expectations: `
       - MUST be in Brazilian Portuguese, for candidates of the exam in EXAMS, who studied law; no screen names the exam
       - The rule must stay true in plain words: legítima defesa needs an unjust aggression that is current or imminent, against one's own or another's right, repelled with the necessary means used moderately (art. 25 do Código Penal). Simplifying it to "anyone attacked can react" or dropping "atual ou iminente" or the moderation would make it false, and the plan keeps every requirement

@@ -20,21 +20,6 @@ type SkillTags = { levels: SkillLevel[]; modes: SkillMode[] };
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
 
-function parseTags(
-  output: string,
-): { levels: Map<string, string>; modes: Map<string, string> } | null {
-  try {
-    const parsed = JSON.parse(output) as Partial<SkillTags>;
-
-    return {
-      levels: new Map((parsed.levels ?? []).map((skill) => [skill.id, skill.level])),
-      modes: new Map((parsed.modes ?? []).map((skill) => [skill.id, skill.mode])),
-    };
-  } catch {
-    return null;
-  }
-}
-
 function checkLabels({
   expected,
   given,
@@ -59,15 +44,25 @@ function checkLabels({
 }
 
 const scoreSkillLevels: TaskScorer<SkillLevelsExpected> = ({ output, testCase }) => {
-  const tags = parseTags(output);
+  // Outputs saved before the task named modes have none.
+  const tags = JSON.parse(output) as Pick<SkillTags, "levels"> & Partial<SkillTags>;
   const expected = testCase.expected;
 
-  if (!tags || !expected || Object.keys(expected.levels).length === 0) {
+  if (!expected || Object.keys(expected.levels).length === 0) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 
-  const levels = checkLabels({ expected: expected.levels, given: tags.levels, name: "Levels" });
-  const modes = checkLabels({ expected: expected.modes, given: tags.modes, name: "Modes" });
+  const levels = checkLabels({
+    expected: expected.levels,
+    given: new Map(tags.levels.map((skill) => [skill.id, skill.level])),
+    name: "Levels",
+  });
+
+  const modes = checkLabels({
+    expected: expected.modes,
+    given: new Map((tags.modes ?? []).map((skill) => [skill.id, skill.mode])),
+    name: "Modes",
+  });
 
   return createFixedScore({
     conclusion: `${levels.summary}. ${modes.summary}`,

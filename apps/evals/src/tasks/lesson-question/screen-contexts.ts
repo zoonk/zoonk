@@ -632,6 +632,18 @@ export const MOBILITY_GUESS_SCREEN = {
   version: 1,
 } satisfies LessonScopeContext;
 
+const CLINICAL_PREGNANCY_STEP = {
+  answerable: false,
+  content: {
+    text: "O teste de Mariana detectou hCG, o hormônio da gravidez. Depois, o laudo do ultrassom descreve um embrião, e agora a gestação foi vista. Uma gravidez confirmada assim, por imagem ou outra prova definitiva, se chama **gravidez clínica**.",
+    title: "Ver a gestação confirma",
+  },
+  kind: "explanation",
+  sentence: null,
+  stepNumber: 2,
+  word: null,
+} satisfies LessonQuestionStepContext;
+
 /** A production teaching screen from the Library, where a learner asked to go deeper. */
 export const CLINICAL_PREGNANCY_SCREEN = {
   answer: null,
@@ -666,17 +678,7 @@ export const CLINICAL_PREGNANCY_SCREEN = {
       stepNumber: 1,
       word: null,
     },
-    {
-      answerable: false,
-      content: {
-        text: "O teste de Mariana detectou hCG, o hormônio da gravidez. Depois, o laudo do ultrassom descreve um embrião, e agora a gestação foi vista. Uma gravidez confirmada assim, por imagem ou outra prova definitiva, se chama **gravidez clínica**.",
-        title: "Ver a gestação confirma",
-      },
-      kind: "explanation",
-      sentence: null,
-      stepNumber: 2,
-      word: null,
-    },
+    CLINICAL_PREGNANCY_STEP,
     {
       answerable: false,
       content: {
@@ -731,17 +733,7 @@ export const CLINICAL_PREGNANCY_SCREEN = {
     },
   ],
   scope: { kind: "step" },
-  step: {
-    answerable: false,
-    content: {
-      text: "O teste de Mariana detectou hCG, o hormônio da gravidez. Depois, o laudo do ultrassom descreve um embrião, e agora a gestação foi vista. Uma gravidez confirmada assim, por imagem ou outra prova definitiva, se chama **gravidez clínica**.",
-      title: "Ver a gestação confirma",
-    },
-    kind: "explanation",
-    sentence: null,
-    stepNumber: 2,
-    word: null,
-  },
+  step: CLINICAL_PREGNANCY_STEP,
   version: 1,
 } satisfies LessonScopeContext;
 

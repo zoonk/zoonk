@@ -1,4 +1,4 @@
-import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import {
   type SpeakingCriterion,
   type SpeakingGrade,
@@ -67,15 +67,18 @@ function getCriterionProblem({
     : `${criterion.key} is ${grade.bandLow} to ${grade.bandHigh}, outside ${window.bandLow} to ${window.bandHigh} (plus or minus ${WINDOW_TOLERANCE}).`;
 }
 
-function checkGrade({
-  criteria,
-  expected,
+export const checkSpeakingOutput: TaskCodeChecks<SpeakingScoreExpected> = ({
   output,
-}: {
-  criteria: readonly SpeakingCriterion[];
-  expected: SpeakingScoreExpected;
-  output: string;
-}): CodeCheckResult {
+  testCase,
+}) => {
+  const { expected } = testCase;
+  const input = testCase.userInput as SpeakingScoreInput;
+  const criteria = listRatedCriteria(input);
+
+  if (!expected) {
+    throw new Error(`Test case ${testCase.id} needs an expected band window.`);
+  }
+
   const grade = JSON.parse(output) as SpeakingGrade;
 
   const problems = [
@@ -93,19 +96,4 @@ function checkGrade({
   const total = criteria.length + (expected.brief === undefined ? 1 : 2);
 
   return { criteria: ["evidence"], passed: total - problems.length, problems, total };
-}
-
-export const checkSpeakingOutput: TaskCodeChecks<SpeakingScoreExpected> = ({
-  output,
-  testCase,
-}) => {
-  const { expected } = testCase;
-  const input = testCase.userInput as SpeakingScoreInput;
-  const criteria = listRatedCriteria(input);
-
-  if (!expected) {
-    throw new Error(`Test case ${testCase.id} needs an expected band window.`);
-  }
-
-  return checkGrade({ criteria, expected, output });
 };

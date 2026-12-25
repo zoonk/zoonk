@@ -10,11 +10,11 @@ import {
   type LiveCallScript,
   type LiveCallUsage,
   NodeWebSocket,
-  REPLY_TIMEOUT_MS,
   SAMPLE_RATE,
   SILENCE,
-  START_TIMEOUT_MS,
+  createExchange,
   waitFor,
+  waitForStart,
 } from "./live-call";
 
 /**
@@ -192,21 +192,6 @@ export async function openGatewayRealtimeCall({
 
   const microphone: { timer?: ReturnType<typeof setInterval> } = {};
 
-  const check = () => {
-    if (state.failure) {
-      throw state.failure;
-    }
-  };
-
-  const isQuiet = () =>
-    !state.responding && Date.now() - state.lastCharacterAt >= script.timing.characterQuietMs;
-
-  const takeHeard = () => {
-    const heard = state.character.slice(state.heardUpTo).trim();
-    state.heardUpTo = state.character.length;
-    return heard;
-  };
-
   const close = async (): Promise<LiveCallUsage> => {
     clearInterval(microphone.timer);
     socket.close();
@@ -219,47 +204,12 @@ export async function openGatewayRealtimeCall({
     };
   };
 
-  const started = await waitFor(
-    () => state.started || state.failure !== null,
-    Date.now() + START_TIMEOUT_MS,
-  );
-
-  if (!started || state.failure) {
-    await close();
-    throw state.failure ?? new Error("The realtime session didn't start.");
-  }
+  await waitForStart({ close, didNotStart: "The realtime session didn't start.", state });
 
   microphone.timer = setInterval(
     () => sendEvent({ audio: SILENCE.toString("base64"), type: "input-audio-append" }),
     CHUNK_MS,
   );
 
-  return {
-    close,
-    exchange: async (cue) => {
-      await waitFor(() => {
-        check();
-        return isQuiet();
-      }, Date.now() + REPLY_TIMEOUT_MS);
-
-      const before = takeHeard();
-      state.firstTextAt = 0;
-      const sentAt = Date.now();
-      sendCue(cue);
-
-      await waitFor(() => {
-        check();
-        return state.lastCharacterAt > sentAt && isQuiet();
-      }, sentAt + REPLY_TIMEOUT_MS);
-
-      check();
-
-      return {
-        before,
-        firstTextMs: state.firstTextAt ? state.firstTextAt - sentAt : null,
-        reply: takeHeard(),
-        sentAt,
-      };
-    },
-  };
+  return { close, exchange: createExchange({ script, sendCue, state }) };
 }

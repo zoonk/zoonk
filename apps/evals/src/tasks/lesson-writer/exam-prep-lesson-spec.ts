@@ -1,5 +1,6 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { OAB_EXAMS } from "../lesson-spec/second-take-test-cases";
 
 export const EXAM_PREP_LESSON: Pick<
   WriteLessonDraftParams,
@@ -8,13 +9,7 @@ export const EXAM_PREP_LESSON: Pick<
   chapterTitle: "Estrutura e competências da OAB",
   courseTitle:
     "Estatuto da Advocacia e da OAB, Regulamento Geral e Código de Ética e Disciplina da OAB",
-  exams: [
-    {
-      name: "OAB Exame de Ordem Unificado, 1ª fase",
-      style:
-        "multipleChoice (4 options): Questões de múltipla escolha com 4 opções (A, B, C e D) e uma única resposta correta.",
-    },
-  ],
+  exams: OAB_EXAMS,
   language: "pt",
   level: "beginner",
   spec: {

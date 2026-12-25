@@ -3,6 +3,7 @@ import { type LanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { cleanLanguageTip } from "@zoonk/core/library/language/_utils/clean-language-lesson";
 import { toMarkedParts } from "@zoonk/core/library/language/_utils/grammar-tip";
+import { parseJsonOrNull } from "@zoonk/utils/json";
 import { type LanguageLessonTipInput } from "./test-cases";
 
 export const LANGUAGE_LESSON_TIP_CRITERIA: Criterion[] = [
@@ -23,17 +24,9 @@ export const LANGUAGE_LESSON_TIP_CRITERIA: Criterion[] = [
   },
 ];
 
-function parseTip(output: string): LanguageLessonTip | null {
-  try {
-    return JSON.parse(output) as LanguageLessonTip;
-  } catch {
-    return null;
-  }
-}
-
 export const checkLanguageLessonTip: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as LanguageLessonTipInput;
-  const written = parseTip(output);
+  const written = parseJsonOrNull(output) as LanguageLessonTip | null;
 
   if (!written) {
     const problems = ["The output isn't a tip."];

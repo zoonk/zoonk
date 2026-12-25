@@ -47,27 +47,17 @@ import {
   cacd2025H42,
   cacd2025H43,
 } from "./cebraspe-answers";
-import { CEBRASPE_TECHNICAL_CASES } from "./cebraspe-technical";
+import { CEBRASPE_TECHNICAL_CASES, SOURCES } from "./cebraspe-technical";
 import {
   type GradeWritingExpected,
   type GradeWritingInput,
-  type Grading,
   type WritingCase,
+  cacdZeroing,
   publishedCase,
   publishedQuestion,
 } from "./shared";
 
-const GUIDE = {
-  2024: "https://guiasirbr.wordpress.com/wp-content/uploads/2025/06/guia_da_sarue_malabarista.pdf",
-  2025: "https://drive.google.com/file/d/1iyvblAfecpqH2SSnKNP1NzOc2vntNiWK/view",
-};
-
-const NOTICE = {
-  2024: "https://cdn.cebraspe.org.br/concursos/IRBR_24_DIPLOMACIA/arquivos/ED_1_IRBR_CACD_24_ABERTURA_ATUALIZADO_RET_2.PDF",
-  2025: "https://cdn.cebraspe.org.br/concursos/IRBR_25_DIPLOMACIA/arquivos/Ed_1_IRBr_CACD_25_abertura_atualizado_ret_6_convertido.html",
-};
-
-type Year = keyof typeof GUIDE;
+type Year = keyof typeof SOURCES;
 type Grid = [name: string, ...steps: string[]];
 type Sections = Parameters<typeof publishedQuestion>[0]["sections"];
 
@@ -78,19 +68,6 @@ type Question = {
   question: string;
   sections: Sections;
 };
-
-const zeroing = (year: Year, section: number): Grading["zeroing"] =>
-  (
-    [
-      ["blank", "Ausência de texto"],
-      ["offTopic", "Fuga ao tema"],
-      ["identification", "Marca identificadora na resposta"],
-    ] as const
-  ).map(([kind, text]) => ({
-    citation: { passage: text, sourceId: `cacd-${year}-notice-6.8.${section}.1` },
-    kinds: [kind],
-    text,
-  }));
 
 function questionInput({
   year,
@@ -118,17 +95,19 @@ function questionInput({
   });
 
   input.context = question.context ?? null;
-  input.basis.grading.zeroing = zeroing(year, noticeSection);
+  input.basis.grading.zeroing = cacdZeroing(`cacd-${year}-notice-6.8.${noticeSection}.1`);
   return input;
 }
 
 function source(year: Year) {
+  const { guide, notice } = SOURCES[year];
+
   return {
     author: "Published candidate guide",
     board: "Cebraspe",
-    notice: NOTICE[year],
-    reference: GUIDE[year],
-    scoreReference: GUIDE[year],
+    notice,
+    reference: guide,
+    scoreReference: guide,
   };
 }
 

@@ -39,7 +39,6 @@ export const SITE_CASES: TestCase<MindMapCheckExpected, MindMapCheckInput>[] = O
   return {
     expected: { errors },
     id: `site-${map}`,
-    language,
     origin: "production" as const,
     userInput: { imageFile: `site-${map}.webp`, language, structure: outlines[map as SiteMap] },
   };

@@ -1,6 +1,5 @@
-import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/_test-utils/scoring-sheets";
 import { ENEM_ANSWERS, ENEM_RESEARCH_ANSWERS, ENEM_RESEARCH_DATASET } from "./enem-answers";
-import { type WritingCase, basis, publishedCase } from "./shared";
+import { type WritingCase, enemBasis, publishedCase } from "./shared";
 
 const INEP_2020 =
   "https://download.inep.gov.br/publicacoes/institucionais/avaliacoes_e_exames_da_educacao_basica/a_redacao_do_enem_2020_-_cartilha_do_participante.pdf";
@@ -16,44 +15,8 @@ Texto II (C. F. Gutfreind): para Edgar Morin, o cinema registra e restitui a exi
 Texto III (Meio & Mensagem, infográfico): nos últimos cinco anos, a penetração do cinema cresceu 43% entre os brasileiros. 17% da população frequentou o cinema nos últimos 30 dias. 88% dos telespectadores veem filmes na TV regularmente. 19% dos telespectadores de filmes na TV vão ao cinema; 95% dos que foram ao cinema assistem a filmes na TV.
 Texto IV (Ancine): em 1975, o Brasil tinha quase 3 300 salas, 80% no interior, e uma sala para cada 30 mil habitantes. Urbanização acelerada, pouco investimento, baixa capitalização e mudanças tecnológicas alteraram a distribuição. Em 1997 restavam pouco mais de mil salas. Com os shopping centers, o total voltou a 2 200, concentrado nas áreas mais ricas das grandes cidades. Norte, Nordeste, periferias e cidades pequenas e médias ficaram excluídos ou mal atendidos.`;
 
-const CINEMA_BASIS = basis({
-  aspects: [
-    {
-      criterionId: "c2",
-      description: `Discute o tema exato (${THEME}), e não só o assunto amplo`,
-      points: null,
-    },
-    {
-      criterionId: "c2",
-      description: "Usa repertório legítimo, pertinente e articulado à argumentação",
-      points: null,
-    },
-    {
-      criterionId: "c3",
-      description: "Defende um ponto de vista com argumentos desenvolvidos e relacionados",
-      points: null,
-    },
-    {
-      criterionId: "c5",
-      description:
-        "Propõe intervenção com agente, ação, meio, efeito e detalhamento, respeitando os direitos humanos",
-      points: null,
-    },
-  ],
-  criteria: [
-    { id: "c1", name: "Domínio da modalidade escrita formal", points: 200 },
-    { id: "c2", name: "Compreensão da proposta e repertório", points: 200 },
-    { id: "c3", name: "Seleção e organização de argumentos", points: 200 },
-    { id: "c4", name: "Mecanismos linguísticos de coesão", points: 200 },
-    { id: "c5", name: "Proposta de intervenção", points: 200 },
-  ],
-  grading: SCORING_SHEET_EXAMPLES.enem.grading,
-  // The original sheets met the handwritten line limit. Typed transcriptions omit those line breaks.
-  lines: null,
-  taskKey: "enem-redacao",
-  title: "Acesso ao cinema no Brasil",
-  total: 1000,
-});
+// The original sheets met the handwritten line limit. Typed transcriptions omit those line breaks.
+const CINEMA_BASIS = enemBasis(THEME, "Acesso ao cinema no Brasil");
 
 function cinemaInput(text: string) {
   return {
