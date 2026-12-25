@@ -1275,6 +1275,7 @@
     "./schools/people/family": "./src/schools/people/family.ts",
     "./schools/people/get-people": "./src/schools/people/get-people.ts",
     "./schools/people/health-notes": "./src/schools/people/health-notes.ts",
+    "./schools/people/home-address": "./src/schools/people/home-address.ts",
     "./schools/people/join-people": "./src/schools/people/join-people.ts",
     "./schools/people/list-people": "./src/schools/people/list-people.ts",
     "./schools/people/see-person": "./src/schools/people/see-person.ts",

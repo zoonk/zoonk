@@ -26,7 +26,12 @@ export async function OfficeParts({ areas, person }: { areas: SchoolAreas; perso
   return (
     <>
       <PersonClasses classes={classes.status === "ready" ? classes.data : []} person={person} />
-      <PersonFacts isStudent person={person} />
+      <PersonFacts
+        canChangeAddress={areas.contacts === "change" && person.keepsRecords}
+        homeAddress={contacts.status === "ready" ? contacts.data.homeAddress : null}
+        isStudent
+        person={person}
+      />
       {person.keepsRecords && contacts.status === "ready" && (
         <PersonFamily
           adults={contacts.data.adults}

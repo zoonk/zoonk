@@ -24,6 +24,7 @@ import {
   seeHealth,
   settleAskedAlert,
 } from "@zoonk/core/schools/people/health-notes";
+import { saveHomeAddress } from "@zoonk/core/schools/people/home-address";
 import { joinPeople, splitPeople } from "@zoonk/core/schools/people/join-people";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -36,6 +37,12 @@ const INVALID = { status: "invalid" } as const;
 export async function addStudentAction(input: Unchecked<z.input<typeof addStudent.input>>) {
   const parsed = addStudent.input.safeParse(input);
   return parsed.success ? changeSchool(addStudent, parsed.data) : INVALID;
+}
+
+export async function saveHomeAddressAction(
+  input: Unchecked<z.input<typeof saveHomeAddress.input>>,
+) {
+  return runChange(saveHomeAddress, input);
 }
 
 export async function changePersonAction(input: Unchecked<z.input<typeof changePerson.input>>) {

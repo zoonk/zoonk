@@ -22,6 +22,7 @@ One question judges every change here: can one school's child ever show up anywh
 - **Who asked for a person** (the `asks` area) is seen only by the people the school named in `settings.helpers`, through a role nobody can be given. No other role has the area, a student's own ask writes no history, and no message names the student. Never show, count or log that it happened anywhere else ([asks.ts](safety/asks.ts)).
 - **What everyone with a child must know** (`PersonNote.isAlert`) is read with their name in `people`, by any of the staff who have them, with no second step ([read-alerts.ts](day/read-alerts.ts)), and by their family. Everything else about a child's health opens only in its own area ([health-notes.ts](people/health-notes.ts)).
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
+- **Where a student lives** is sealed, read and changed with the family's contacts ([home-address.ts](people/home-address.ts)), and never in what a phone app reads or a family's own copy, since one adult may not know where the other lives.
 - **`fromQueue`** keeps what a phone sends after its person left, for the office to keep or throw away within 30 days ([late-changes.ts](late/late-changes.ts)). A new one needs its kind in [held-changes.ts](late/held-changes.ts), or nobody ever sees it.
 
 - **`complete` adds what's everyone's,** such as a course's title or a skill's name, after the transaction: `run` leaves its place empty. A name a page adds by itself never reaches a phone.

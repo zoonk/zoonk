@@ -122,6 +122,7 @@ export function writeStudentPage(student: StudentRecord, writer: Writer): string
 
   const facts = [
     student.birthDate && `${words.birthDate}: ${toDay(student.birthDate, locale)}`,
+    student.homeAddress && `${words.homeAddress}: ${student.homeAddress}`,
     ...student.numbers.map(({ value }) => `${words.number}: ${value}`),
     ...student.adults.map(
       ({ contacts, name, relation }) =>

@@ -2,6 +2,7 @@
 export type HeadingPerson = "father" | "guardian" | "mother" | "person" | "teacher";
 
 export type HeadingMeaning =
+  | "address"
   | "birthDate"
   | "calledName"
   | "class"
@@ -26,6 +27,8 @@ type Filler = "filler";
 
 /** As people write them at the top of a column, with no accents, in the app's languages. */
 const WORDS: Record<Filler | HeadingMeaning | HeadingPerson, string> = {
+  address:
+    "endereco, endereco completo, logradouro, rua, avenida, bairro, cep, cidade, municipio, complemento, uf, residencia, address, street, street address, home address, postal address, mailing address, address line, house number, town, city, zip, zip code, postcode, post code, postal code, apt, apartment, direccion, domicilio, calle, colonia, barrio, ciudad, localidad, codigo postal, cp, adresse, adresse postale, rue, ville, code postal, anschrift, wohnanschrift, strasse, straße, hausnummer, plz, postleitzahl, ort, wohnort, indirizzo, via, citta, cap, comune, provincia, adres, ulica, kod pocztowy, miasto, miejscowosc, adresi, ev adresi, mahalle, ilce, sehir, posta kodu, 住所, 郵便番号, 주소, 우편번호",
   birthDate:
     "nascimento, data nasc, dt nasc, nasc, dn, birth, birthday, birthdate, dob, d o b, nacimiento, nac, fec nac, f nac, naissance, ne le, nee le, geburtsdatum, geburtstag, geb, geb dat, nascita, urodzenia, dogum, 生年月日, 誕生日, 생년월일, 생일",
   calledName:
@@ -33,7 +36,7 @@ const WORDS: Record<Filler | HeadingMeaning | HeadingPerson, string> = {
   class:
     "turma, turmas, class, classes, klassen, clases, grupos, groups, classi, klasy, sinif, siniflar, class name, class, classe, klasse, clase, grupo, group, reg, reg group, reg form, registration group, tutor group, form, homeroom, section, seccion, secao, paralelo, division, klasa, oddzial, sube, クラス, 組, 학급, 반",
   email:
-    "email, e mail, mail, email address, e mail address, correo, correo electronico, courriel, adresse mail, eposta, e posta, メール, メールアドレス, 이메일",
+    "email, e mail, mail, email address, e mail address, correo, correo electronico, courriel, adresse mail, endereco eletronico, endereco de email, endereco de e mail, direccion de correo, direccion de correo electronico, adresse email, adresse e mail, email adresse, e mail adresse, adresse electronique, indirizzo email, indirizzo e mail, adres email, adres e mail, eposta, e posta, eposta adresi, e posta adresi, メール, メールアドレス, 이메일",
   familyName:
     "sobrenome, ultimo nome, surname, last name, family name, apellidos, apellido, apellido paterno, apellido materno, primer apellido, segundo apellido, paterno, materno, nom de famille, nachname, familienname, zuname, cognome, nazwisko, soyad, soyadi, 姓, 성",
   father: "pai, father, dad, padre, papa, pere, vater, vaters, ojciec, ojca, baba, 父, 아버지",

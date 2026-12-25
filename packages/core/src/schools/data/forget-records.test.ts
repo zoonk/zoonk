@@ -67,7 +67,7 @@ async function writeLife(
 
     await database
       .update(tables.schoolPeople)
-      .set({ buddyKind: "otto", buddyName: BUDDY, wantsSigning: true })
+      .set({ buddyKind: "otto", buddyName: BUDDY, homeAddress: seal(word), wantsSigning: true })
       .where(eq(tables.schoolPeople.id, personId));
 
     await database

@@ -1,6 +1,7 @@
 import "server-only";
-import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { type SchoolPerson, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { unseal } from "../access/seal";
 import { toNameFields, toNumberFields } from "../people/person-fields";
 import { type OfficialNumber, openNumbers } from "./existing-people";
 import { type Filled } from "./import-content";
@@ -109,28 +110,43 @@ function toNumberText(numbers: readonly OfficialNumber[]): string {
   return JSON.stringify(numbers.map(({ label, value }) => [label, value]));
 }
 
-/** Each answer the list gave goes only while it's still the very one the list wrote. */
+function isSameAddress(sealed: string | null | undefined, address: string | undefined): boolean {
+  return Boolean(sealed && address && unseal(sealed) === address);
+}
+
+/** Which answers the list gave are still the very ones it wrote. */
+function findStillThere(row: SchoolPerson, { birthDate, homeAddress, name, numbers }: Filled) {
+  return {
+    address: isSameAddress(row.homeAddress, homeAddress),
+    birth: birthDate !== undefined && row.birthDate?.toISOString().startsWith(birthDate) === true,
+    name:
+      name !== undefined && row.givenName === name.givenName && row.familyName === name.familyName,
+    numbers:
+      numbers !== undefined &&
+      toNumberText(openNumbers(row.officialNumbers)) === toNumberText(numbers),
+  };
+}
+
+/** Only those go. What somebody put right since stays. */
 async function takeBackFilled(db: SchoolsDb, filled: Filled[]): Promise<void> {
-  for (const { birthDate, id, name, numbers } of filled) {
+  for (const said of filled) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    const row = await db.query.schoolPeople.findFirst({ where: { id } });
-    const hasBirth = birthDate && row?.birthDate?.toISOString().startsWith(birthDate);
+    const row = await db.query.schoolPeople.findFirst({ where: { id: said.id } });
+    const still = row && findStillThere(row, said);
 
-    const hasName = name && row?.givenName === name.givenName && row.familyName === name.familyName;
-
-    const hasNumbers =
-      numbers && toNumberText(openNumbers(row?.officialNumbers ?? null)) === toNumberText(numbers);
-
-    if (row && (hasBirth || hasName || hasNumbers)) {
+    if (still && Object.values(still).includes(true)) {
       // oxlint-disable-next-line no-await-in-loop -- The same connection.
       await db
         .update(tables.schoolPeople)
         .set({
-          ...(hasBirth && { birthDate: null }),
-          ...(hasNumbers && toNumberFields([])),
-          ...(hasName && toNameFields({ ...row, familyName: null, givenName: name.wasGivenName })),
+          ...(still.address && { homeAddress: null }),
+          ...(still.birth && { birthDate: null }),
+          ...(still.numbers && toNumberFields([])),
+          ...(still.name &&
+            said.name &&
+            toNameFields({ ...row, familyName: null, givenName: said.name.wasGivenName })),
         })
-        .where(eq(tables.schoolPeople.id, id))
+        .where(eq(tables.schoolPeople.id, said.id))
         .returning({ id: tables.schoolPeople.id })
         .then(foundRow);
     }

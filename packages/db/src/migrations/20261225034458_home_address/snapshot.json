@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a09097be-21c3-407b-8002-cfb80ca08bda",
+  "prevIds": [
+    "230f3579-f747-418f-9666-8d8476d2f523"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "school_people",
+        "home_address"
+      ],
+      "writes": [
+        "s|col|public.school_people.home_address",
+        "n|col|public.school_people.home_address",
+        "e|col|public.school_people.home_address"
+      ],
+      "reads": [
+        "n|tbl|public.school_people",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "school_people",
+        "name": "home_address",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

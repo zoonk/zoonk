@@ -1,7 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import { changePersonAction } from "@/lib/people-actions";
+import { changePersonAction, saveHomeAddressAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import {
@@ -22,17 +22,18 @@ import { useId, useState } from "react";
 import { NameFields } from "./name-fields";
 import { usePersonReasons } from "./use-person-reasons";
 
+const MAX_ADDRESS = 300;
+
+type Address = { canChangeAddress: boolean; homeAddress: string | null };
+
 function FactsForm({
+  canChangeAddress,
+  homeAddress,
   isStudent,
   onClose,
   open,
   person,
-}: {
-  isStudent: boolean;
-  onClose: () => void;
-  open: boolean;
-  person: SeenPerson;
-}) {
+}: Address & { isStudent: boolean; onClose: () => void; open: boolean; person: SeenPerson }) {
   const t = useExtracted();
   const id = useId();
   const { change, pending } = useChange(usePersonReasons());
@@ -40,30 +41,39 @@ function FactsForm({
   const [familyName, setFamilyName] = useState(person.familyName ?? "");
   const [calledName, setCalledName] = useState(person.calledName ?? "");
   const [birthDate, setBirthDate] = useState(person.birthDate ?? "");
+  const [address, setAddress] = useState(homeAddress ?? "");
   const [numbers, setNumbers] = useState(person.numbers);
+
+  // It's kept with the family's contacts, which not everybody who changes a name may change.
+  const saveAddress = async () =>
+    address.trim() === (homeAddress ?? "")
+      ? null
+      : saveHomeAddressAction({ address: address.trim() || null, personId: person.id });
+
+  const save = async () => {
+    const saved = await saveAddress();
+
+    return saved && saved.status !== "ready"
+      ? saved
+      : changePersonAction({
+          facts: {
+            birthDate: birthDate || null,
+            calledName: calledName.trim() || null,
+            familyName: familyName.trim() || null,
+            givenName,
+            languages: person.languages,
+            numbers: numbers.filter(({ value }) => value.trim()),
+          },
+          personId: person.id,
+        });
+  };
 
   return (
     <FormSheet
       busy={pending}
       canSave={givenName.trim() !== ""}
       onClose={onClose}
-      onSubmit={() =>
-        change(
-          () =>
-            changePersonAction({
-              facts: {
-                birthDate: birthDate || null,
-                calledName: calledName.trim() || null,
-                familyName: familyName.trim() || null,
-                givenName,
-                languages: person.languages,
-                numbers: numbers.filter(({ value }) => value.trim()),
-              },
-              personId: person.id,
-            }),
-          { onDone: onClose },
-        )
-      }
+      onSubmit={() => change(save, { onDone: onClose })}
       open={open}
       title={person.name}
     >
@@ -93,6 +103,18 @@ function FactsForm({
           />
         </Field>
       )}
+      {canChangeAddress && (
+        <Field>
+          <FieldLabel htmlFor={`${id}-address`}>{t("Home address")}</FieldLabel>
+          <Input
+            autoComplete="off"
+            id={`${id}-address`}
+            maxLength={MAX_ADDRESS}
+            onChange={(event) => setAddress(event.target.value)}
+            value={address}
+          />
+        </Field>
+      )}
       {numbers.map(({ label, value }, index) => (
         <Field key={label}>
           <FieldLabel htmlFor={`${id}-number-${index}`}>{label}</FieldLabel>
@@ -115,7 +137,12 @@ function FactsForm({
 }
 
 /** Names, birth date, numbers and languages, as the office keeps them. */
-export function PersonFacts({ isStudent, person }: { isStudent: boolean; person: SeenPerson }) {
+export function PersonFacts({
+  canChangeAddress = false,
+  homeAddress = null,
+  isStudent,
+  person,
+}: Partial<Address> & { isStudent: boolean; person: SeenPerson }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const formatDate = useFormatIsoDate();
@@ -131,6 +158,7 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
       name: t("Born"),
       value: formatDate(person.birthDate, "row", { year: "always" }),
     },
+    homeAddress && { name: t("Home address"), value: homeAddress },
     ...person.numbers.map(({ label, value }) => ({ name: label, value })),
     person.languages.length > 0 && {
       name: t("Speaks"),
@@ -173,6 +201,8 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
         ))}
       </ListGroup>
       <FactsForm
+        canChangeAddress={canChangeAddress}
+        homeAddress={homeAddress}
         isStudent={isStudent}
         key={String(isOpen)}
         onClose={() => setIsOpen(false)}

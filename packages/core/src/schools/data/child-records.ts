@@ -158,7 +158,13 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
     forget: async (db, { goneIds, ids }) => {
       await db
         .update(tables.schoolPeople)
-        .set({ buddyKind: null, buddyName: null, photoUrl: null, wantsSigning: false })
+        .set({
+          buddyKind: null,
+          buddyName: null,
+          homeAddress: null,
+          photoUrl: null,
+          wantsSigning: false,
+        })
         .where(matching.schoolPeople({ id: { in: ids } }));
 
       return db.delete(tables.schoolPeople).where(matching.schoolPeople({ id: { in: goneIds } }));

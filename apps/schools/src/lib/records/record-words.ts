@@ -92,6 +92,7 @@ export async function getRecordWords(locale: SupportedLocale) {
     findName: t({ description: "In a box that finds a student by name.", message: "Find a name" }),
     grade: t({ description: "Over a column of the grades a student got.", message: "Result" }),
     grades: t({ description: "Over all of a student's marks.", message: "Grades" }),
+    homeAddress: t("Home address"),
     meanings,
     noteKind: (kind: string) => noteKinds[kind] ?? kind,
     notes: t("Teachers’ notes"),

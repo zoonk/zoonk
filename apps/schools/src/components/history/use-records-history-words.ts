@@ -24,6 +24,7 @@ export function useRecordsHistoryWords(): Partial<Record<string, string>> {
     keepLateChange: t("Kept what came late"),
     removeHealthNote: t("Health note removed"),
     saveHealthNote: t("Health note"),
+    saveHomeAddress: t("Home address"),
     seeHealth: t("Health notes"),
     settleAskedAlert: t("Family’s health request answered"),
     startImport: bringing,

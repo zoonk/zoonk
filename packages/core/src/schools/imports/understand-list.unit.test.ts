@@ -15,7 +15,7 @@ function understand({
   read,
   ...rest
 }: { answers?: Partial<ListAnswers>; code: string; read: ReadList } & Partial<
-  Pick<Parameters<typeof understandList>[0], "existing">
+  Pick<Parameters<typeof understandList>[0], "chosen" | "existing">
 >) {
   if (read.status !== "read") {
     throw new Error(`The list is ${read.status}`);
@@ -58,6 +58,26 @@ function showDoubts({ doubts }: Understood) {
 }
 
 describe("lists as school systems export them", () => {
+  it("reads where a child lives, and never where a parent or the staff do", () => {
+    const { leftOut, students } = understand({
+      chosen: { "Onde mora": { nth: 1, of: "person", what: "address" } },
+      code: "BR",
+      read: readListText(
+        "Nome,Turma,Onde mora,Endereço da mãe\nAna Lima,6A,Rua das Flores 12,Rua do Sol 9",
+      ),
+    });
+
+    expect(students).toMatchObject([{ homeAddress: "Rua das Flores 12", rollNumber: null }]);
+    expect(leftOut).toStrictEqual(["Endereço da mãe"]);
+
+    const staff = understand({
+      code: "BR",
+      read: readListText("Nome,Cargo,Endereço\nRita Nunes,Secretária,Rua do Sol 9"),
+    });
+
+    expect(staff.leftOut).toStrictEqual(["Endereço"]);
+  });
+
   it("reads one from the United States", async () => {
     const list = understand({ code: "US-OR", read: await readList(UNITED_STATES) });
     const priya = "mother Priya Singh +15035550123";
