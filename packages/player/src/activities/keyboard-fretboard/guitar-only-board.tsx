@@ -6,6 +6,7 @@ import {
   noteToMidi,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { Button } from "@zoonk/ui/components/button";
+import { isSameList } from "@zoonk/utils/same-list";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
@@ -29,7 +30,6 @@ import {
   keyboardHeading,
   melodySound,
   pitchSpelling,
-  samePitches,
   targetPitches,
   targetSound,
   voicingFor,
@@ -159,7 +159,7 @@ export function GuitarOnlyBoard(props: ActivityRendererProps<"keyboardFretboard"
       return;
     }
 
-    if (phase === "explore" && samePitches(played, expectedSet)) {
+    if (phase === "explore" && isSameList(played, expectedSet)) {
       playTarget();
       return;
     }

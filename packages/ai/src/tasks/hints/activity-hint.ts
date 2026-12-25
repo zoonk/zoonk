@@ -1,6 +1,7 @@
 import "server-only";
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { normalizeProgramOutput } from "@zoonk/utils/program-output";
+import { isSameList } from "@zoonk/utils/same-list";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -140,10 +141,6 @@ function formatRun(work: ActivityHintWork): string {
   return `${work.run.output || "(printed nothing)"}${work.run.error ? `\nerror: ${work.run.error}` : ""}${read}`;
 }
 
-function sameLines(first: readonly string[], second: readonly string[]): boolean {
-  return first.length === second.length && first.every((line, index) => line === second[index]);
-}
-
 const EARLY_STOPS = {
   error: "stopped with an error",
   timeout: "stopped because it ran too long, so it can't match yet",
@@ -163,7 +160,7 @@ function runCheck(work: ActivityHintWork, reference: ActivityHintReference): str
     return "not run since the last edit";
   }
 
-  if (!sameLines(work.input, reference.input)) {
+  if (!isSameList(work.input, reference.input)) {
     return "ran on the learner's own input lines, not the program's";
   }
 

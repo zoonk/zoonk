@@ -1,10 +1,7 @@
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
+import { isSameList } from "@zoonk/utils/same-list";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
 import { settleNoticeAreas } from "./settle-notice-areas";
-
-function sameSkills<T>(before: readonly T[], after: readonly T[]) {
-  return before.length === after.length && before.every((skill, index) => skill === after[index]);
-}
 
 export function settleGraph<Graph extends PlannedSkillGraph>({
   before,
@@ -23,7 +20,7 @@ export function settleGraph<Graph extends PlannedSkillGraph>({
     skills: graph.extraSkills ?? [],
   });
 
-  if (sameSkills(graph.skills, skills) && sameSkills(graph.extraSkills ?? [], extra)) {
+  if (isSameList(graph.skills, skills) && isSameList(graph.extraSkills ?? [], extra)) {
     return graph;
   }
 

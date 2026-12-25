@@ -3,8 +3,8 @@
 import {
   MAX_INPUT_LINES,
   MAX_INPUT_LINE_LENGTH,
-  sameInput,
 } from "@zoonk/core/library/activities/programs/program-input";
+import { isSameList } from "@zoonk/utils/same-list";
 import { z } from "zod";
 import { usePracticeState } from "../_utils/use-practice-state";
 
@@ -30,7 +30,7 @@ function inputLines(text: string, activityInput: readonly string[]): readonly st
     .slice(0, MAX_INPUT_LINES)
     .map((line) => line.slice(0, MAX_INPUT_LINE_LENGTH));
 
-  const isActivityInput = sameInput(
+  const isActivityInput = isSameList(
     withoutTrailingBlanks(lines),
     withoutTrailingBlanks(activityInput),
   );
@@ -66,7 +66,7 @@ export function useProgramInput({
   return {
     activityInput,
     edit,
-    isEdited: !sameInput(lines, activityInput),
+    isEdited: !isSameList(lines, activityInput),
     lines,
     reset,
     text: showsSolution ? activityInput.join("\n") : text,

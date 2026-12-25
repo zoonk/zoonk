@@ -1,3 +1,4 @@
+import { isSameList } from "@zoonk/utils/same-list";
 import {
   type FillBlankStepContent,
   type MatchColumnsStepContent,
@@ -77,13 +78,7 @@ function hasSameMatchPairCounts({
   correctPairs: { left: string; right: string }[];
   userPairs: { left: string; right: string }[];
 }): boolean {
-  const correctKeys = getSortedMatchPairKeys(correctPairs);
-  const userKeys = getSortedMatchPairKeys(userPairs);
-
-  return (
-    correctKeys.length === userKeys.length &&
-    correctKeys.every((key, index) => key === userKeys[index])
-  );
+  return isSameList(getSortedMatchPairKeys(correctPairs), getSortedMatchPairKeys(userPairs));
 }
 
 export function checkMatchColumnsAnswer(
