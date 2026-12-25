@@ -15,11 +15,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import { workflowWriteMock } from "../../../mocks/workflow";
 import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
-import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { explainQuestionWorkflow } from "./explain-question-workflow";
@@ -258,7 +258,7 @@ describe(explainQuestionWorkflow, () => {
     const courseSearch = Promise.withResolvers<null>();
     const releaseCourse = Promise.withResolvers<null>();
 
-    getWorkflowWriteMock().mockImplementation(async () => {
+    workflowWriteMock.mockImplementation(async () => {
       const event = getStreamedEvents().at(-1);
 
       if (event?.step === "writeExplanation" && event.status === "completed") {

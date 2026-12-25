@@ -315,6 +315,33 @@ function createGoalTutorGeneration({
   } as unknown as ReturnType<typeof streamGoalTutorAnswer>;
 }
 
+const BUDDY_CLAIM = {
+  analytics: { distinctId: USER_ID, goalId: GOAL_ID },
+  contextSnapshot: { language: "en", scope: { kind: "plan" } },
+};
+
+function claimAnswer(claim: {
+  analytics?: object;
+  contextSnapshot?: object;
+  practitioner?: boolean;
+  question: string;
+  revision: number;
+  shareAnswer?: boolean;
+}) {
+  vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
+    claim: {
+      analytics: { distinctId: USER_ID },
+      contextSnapshot: LESSON_SNAPSHOT,
+      learnerMemory: [],
+      priorTurns: [],
+      questionId: QUESTION_ID,
+      shareAnswer: false,
+      ...claim,
+    },
+    status: "ready",
+  } as never);
+}
+
 async function createAnswerResponse() {
   return postAnswer(new Request(`http://localhost/v1/questions/${QUESTION_ID}/answers`), {
     params: Promise.resolve({ questionId: QUESTION_ID }),
@@ -330,19 +357,7 @@ describe("lesson question answer route", () => {
       afterTasks.push(Promise.resolve(typeof task === "function" ? task() : task));
     });
 
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID },
-        contextSnapshot: LESSON_SNAPSHOT,
-        learnerMemory: [],
-        priorTurns: [],
-        question: "Can you explain this?",
-        questionId: QUESTION_ID,
-        revision: 1,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({ question: "Can you explain this?", revision: 1 });
 
     vi.mocked(streamLessonQuestionAnswer).mockImplementation(() => createTestGeneration());
 
@@ -382,19 +397,7 @@ describe("lesson question answer route", () => {
   });
 
   it("writes a shared answer without the learner's memory and saves it for everyone", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID },
-        contextSnapshot: LESSON_SNAPSHOT,
-        learnerMemory: [],
-        priorTurns: [],
-        question: "Explain this more simply",
-        questionId: QUESTION_ID,
-        revision: 1,
-        shareAnswer: true,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({ question: "Explain this more simply", revision: 1, shareAnswer: true });
 
     const response = await createAnswerResponse();
     await response.text();
@@ -415,20 +418,7 @@ describe("lesson question answer route", () => {
   });
 
   it("writes for a practitioner when the claim says so", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID },
-        contextSnapshot: LESSON_SNAPSHOT,
-        learnerMemory: [],
-        practitioner: true,
-        priorTurns: [],
-        question: "I want to go deeper",
-        questionId: QUESTION_ID,
-        revision: 1,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({ practitioner: true, question: "I want to go deeper", revision: 1 });
 
     const response = await createAnswerResponse();
     await response.text();
@@ -636,19 +626,12 @@ describe("lesson question answer route", () => {
   );
 
   it("streams the plan change the buddy proposed beside a feature's card and saves the words of both steps", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "No studying on Saturdays",
-        questionId: QUESTION_ID,
-        revision: 2,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      contextSnapshot: { scope: { kind: "plan" } },
+      question: "No studying on Saturdays",
+      revision: 2,
+    });
 
     vi.mocked(proposeTutorPlanChange).mockResolvedValue({
       cautions: [],
@@ -727,19 +710,12 @@ describe("lesson question answer route", () => {
   });
 
   it("sends only the chunk types v2.13.0 of the apps was built to read, in its order", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "No studying on Saturdays",
-        questionId: QUESTION_ID,
-        revision: 2,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      contextSnapshot: { scope: { kind: "plan" } },
+      question: "No studying on Saturdays",
+      revision: 2,
+    });
 
     vi.mocked(proposeTutorPlanChange).mockResolvedValue({
       cautions: [],
@@ -798,19 +774,11 @@ describe("lesson question answer route", () => {
   });
 
   it("shows the plan change beside a feature the model offered first", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { language: "en", scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "I want a mock exam, and no studying on Saturdays",
-        questionId: QUESTION_ID,
-        revision: 6,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      question: "I want a mock exam, and no studying on Saturdays",
+      revision: 6,
+    });
 
     vi.mocked(proposeTutorPlanChange).mockResolvedValue({
       cautions: [],
@@ -840,19 +808,7 @@ describe("lesson question answer route", () => {
   });
 
   it("saves a buddy answer with only the links it was given, and sends it as saved before it finishes", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { language: "en", scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "Where do I turn sounds off?",
-        questionId: QUESTION_ID,
-        revision: 3,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({ ...BUDDY_CLAIM, question: "Where do I turn sounds off?", revision: 3 });
 
     const written =
       "Open [Settings](/settings), not [this site](https://example.com) or [a challenge](/challenge/0199a8f2-6a1e-7c3d-9b0a-1d2e3f4a5b6c).";
@@ -899,19 +855,11 @@ describe("lesson question answer route", () => {
   });
 
   it("confirms in words what a buddy that only acted put under its answer, and saves it", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { language: "en", scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "No studying on Saturdays, and is my English too basic?",
-        questionId: QUESTION_ID,
-        revision: 3,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      question: "No studying on Saturdays, and is my English too basic?",
+      revision: 3,
+    });
 
     vi.mocked(proposeTutorPlanChange).mockResolvedValue({
       cautions: [],
@@ -973,19 +921,7 @@ describe("lesson question answer route", () => {
       sent: false,
     },
   ])("offers a mock exam $plan", async ({ core, read, sent }) => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { language: "en", scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "I want to practice with a mock exam",
-        questionId: QUESTION_ID,
-        revision: 4,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({ ...BUDDY_CLAIM, question: "I want to practice with a mock exam", revision: 4 });
 
     vi.mocked(offerTutorTool).mockResolvedValue(core);
     const modelRead: unknown[] = [];
@@ -1023,19 +959,11 @@ describe("lesson question answer route", () => {
   });
 
   it("starts a new goal with the learner's words and keeps one card per message", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { language: "en", scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "I also want to learn the guitar. Is Yousician good?",
-        questionId: QUESTION_ID,
-        revision: 5,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      question: "I also want to learn the guitar. Is Yousician good?",
+      revision: 5,
+    });
 
     vi.mocked(offerTutorTool).mockResolvedValue({
       offer: { access: "open", course: null, goal: "Learn to play the guitar", kind: "startGoal" },
@@ -1093,19 +1021,12 @@ describe("lesson question answer route", () => {
     const chapter = { chapter: { title: "Research methods" }, scope: { kind: "chapter" } };
     const snapshot = { language: "pt", scope: { kind: "plan" }, screen: chapter };
 
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: snapshot,
-        learnerMemory: [],
-        priorTurns: [],
-        question: "Dá para começar o estudo de caso já?",
-        questionId: QUESTION_ID,
-        revision: 1,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      contextSnapshot: snapshot,
+      question: "Dá para começar o estudo de caso já?",
+      revision: 1,
+    });
 
     vi.mocked(streamGoalTutorAnswer).mockImplementation((input) =>
       createGoalTutorGeneration({ ...input, calls: [] }),
@@ -1128,19 +1049,13 @@ describe("lesson question answer route", () => {
   it("writes a lesson screen's shared answer from the screen alone, never the learner's plan", async () => {
     const snapshot = { language: "pt", scope: { kind: "plan" }, screen: LESSON_SNAPSHOT };
 
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: snapshot,
-        learnerMemory: [],
-        priorTurns: [],
-        question: "Explain this more simply",
-        questionId: QUESTION_ID,
-        revision: 1,
-        shareAnswer: true,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      contextSnapshot: snapshot,
+      question: "Explain this more simply",
+      revision: 1,
+      shareAnswer: true,
+    });
 
     const response = await createAnswerResponse();
     await response.text();
@@ -1157,19 +1072,12 @@ describe("lesson question answer route", () => {
   });
 
   it("keeps what the buddy looked up on the server and tells the model what it found", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { language: "pt", scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "como estou em constitucional?",
-        questionId: QUESTION_ID,
-        revision: 3,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      contextSnapshot: { language: "pt", scope: { kind: "plan" } },
+      question: "como estou em constitucional?",
+      revision: 3,
+    });
 
     const found = {
       status: "found" as const,
@@ -1237,19 +1145,12 @@ describe("lesson question answer route", () => {
   it("tells the model a lookup failed and still answers, without showing the error", async () => {
     const sent = recordFailureReports();
 
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      claim: {
-        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
-        contextSnapshot: { language: "pt", scope: { kind: "plan" } },
-        learnerMemory: [],
-        priorTurns: [],
-        question: "o que o edital cobra?",
-        questionId: QUESTION_ID,
-        revision: 4,
-        shareAnswer: false,
-      },
-      status: "ready",
-    } as never);
+    claimAnswer({
+      ...BUDDY_CLAIM,
+      contextSnapshot: { language: "pt", scope: { kind: "plan" } },
+      question: "o que o edital cobra?",
+      revision: 4,
+    });
 
     vi.mocked(lookUpTutorData).mockRejectedValue(new Error("connection reset private-detail"));
     const modelRead: unknown[] = [];
