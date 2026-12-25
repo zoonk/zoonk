@@ -125,7 +125,7 @@ describe(oweTeamsBillNotices, () => {
     ]);
 
     const read = () =>
-      readTeamsBillFacts({ now: new Date(), organizationId, what: "paymentFailed" });
+      readTeamsBillFacts(prisma, { now: new Date(), organizationId, what: "paymentFailed" });
 
     await expect(read()).resolves.toBeNull();
 
