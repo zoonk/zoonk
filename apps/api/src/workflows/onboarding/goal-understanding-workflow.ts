@@ -11,7 +11,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
-import { ensureExamWords } from "../research/exam-words";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import {
   classifyGoalIntentStep,

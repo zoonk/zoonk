@@ -1,6 +1,4 @@
-import { type ChangingFactsParams } from "@zoonk/ai/tasks/research/changing-facts";
-
-export type ResearchAnalytics = NonNullable<ChangingFactsParams["analytics"]>;
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 
 export function toResearchAnalytics({
   goal,

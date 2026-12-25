@@ -94,7 +94,6 @@ export async function saveBlueprintStep({
     }
 
     return {
-      created: saved.created,
       examBlueprintId: saved.blueprint.id,
       movesExamDays: saved.movesExamDays,
       noticeId: saved.noticeId,

@@ -24,8 +24,8 @@ import {
 } from "../../../../../packages/core/src/library/exams/words/_test-utils/shared-paper";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
-import { ensureExamWords } from "./exam-words";
 import { publishWithExamWords } from "./publish-exam-words";
+import { ensureExamWords } from "./steps/exam-words-steps";
 
 const JOINT_PAPER = "Prova Objetiva e Prova Discursiva";
 

@@ -39,11 +39,11 @@ import {
   examNoticePlansWorkflow,
   getExamGraphFixPlansToken,
 } from "../research/exam-notice-plans-workflow";
-import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { backgroundTaskWorkflow } from "./background-task-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
-vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
+vi.mock("../research/steps/exam-words-steps", () => ({ ensureExamWords: vi.fn() }));
 vi.mock("@zoonk/core/exams/mocks/grade-mock-essays", () => ({ gradeOwedMockEssay: vi.fn() }));
 vi.mock("@zoonk/core/exams/mocks/settle-mock", () => ({ settleMock: vi.fn() }));
 
@@ -433,8 +433,8 @@ describe(followUpsWorkflow, () => {
       "Grading failed",
     );
 
-    expect(ensureGoalExamWordsStep).toHaveBeenCalledWith(input.goalId, userId);
-    expect(ensureGoalExamWordsStep).toHaveBeenCalledBefore(vi.mocked(gradeOwedMockEssay));
+    expect(ensureExamWords).toHaveBeenCalledWith({ goalId: input.goalId, userId });
+    expect(ensureExamWords).toHaveBeenCalledBefore(vi.mocked(gradeOwedMockEssay));
     expect(gradeOwedMockEssay).toHaveBeenCalledTimes(2);
     await expect(prisma.followUp.findUnique({ where: { id } })).resolves.toBeNull();
   });

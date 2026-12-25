@@ -5,9 +5,10 @@ import {
   type FreshnessTarget,
   type SourceChange,
 } from "@zoonk/core/library/exams/check-freshness";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { getWorkflowMetadata } from "workflow";
 import { readProductReleases } from "../products/product-releases";
-import { type ResearchAnalytics, toResearchAnalytics } from "../research/_utils/research-analytics";
+import { toResearchAnalytics } from "../research/_utils/research-analytics";
 import { lookUpExamDays } from "../research/exam-days";
 import { lookUpSource } from "../research/look-up-source";
 import { readExamBlueprint } from "../research/read-exam-blueprint";

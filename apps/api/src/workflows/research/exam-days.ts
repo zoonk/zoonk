@@ -1,6 +1,6 @@
 import { type ExamDaysChange } from "@zoonk/core/library/exams/record-exam-days";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { proposeNoticeChangeStep } from "../goals/steps/notice-steps";
-import { type ResearchAnalytics } from "./_utils/research-analytics";
 import { forEachNoticeGoal } from "./notice-goals";
 import { publishWithExamWords } from "./publish-exam-words";
 import {

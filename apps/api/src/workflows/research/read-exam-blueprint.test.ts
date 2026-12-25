@@ -23,25 +23,20 @@ import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { prisma } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { readNoticeAgainWorkflow } from "../freshness/read-notice-again-workflow";
-import { ensureExamWords } from "./exam-words";
+import { ensureExamWords } from "./steps/exam-words-steps";
 
-const PROVENANCE = {
-  costUsd: 0,
-  generatedAt: "2026-11-01T12:00:00.000Z",
-  latencyMs: 1,
-  model: "google/gemini-3.8-flash",
-  promptVersion: "v1",
-  provider: "google",
-  requestedModel: "google/gemini-3.8-flash",
-  runId: "r1",
-  usage: {},
-};
+function mockCleanReading() {
+  vi.mocked(extractQuestionFormats).mockResolvedValue(taskResult([]));
 
-const TASK = { provenance: PROVENANCE, systemPrompt: "", usage: {} as never, userPrompt: "" };
+  vi.mocked(checkExamReading).mockResolvedValue(
+    taskResult({ missingSubjects: [], statedCounts: [] }),
+  );
 
-function answerFormatsWithNone() {
-  vi.mocked(extractQuestionFormats).mockResolvedValue({ ...TASK, data: [] });
+  vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) =>
+    taskResult({ supportedIds: facts.map((fact) => fact.id) }),
+  );
 }
 
 const TOTAL_LINE = "The FE exam has 110 questions and lasts 5 hours and 20 minutes.";
@@ -198,7 +193,7 @@ async function storedExam({ extraction = reading("Discipline"), notice = NOTICE 
       edition: { ...content.edition, check: { checkedAt: new Date().toISOString(), problems: [] } },
     },
     identity,
-    provenance: PROVENANCE,
+    provenance: taskResult(null).provenance,
     sourceId: source.id,
   });
 
@@ -222,24 +217,12 @@ const WHOLE = {
 } as const;
 
 describe("a reading whose subjects each hold the whole exam", () => {
-  beforeEach(() => {
-    answerFormatsWithNone();
-
-    vi.mocked(checkExamReading).mockResolvedValue({
-      ...TASK,
-      data: { missingSubjects: [], statedCounts: [] },
-    });
-
-    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
-      ...TASK,
-      data: { supportedIds: facts.map((fact) => fact.id) },
-    }));
-  });
+  beforeEach(mockCleanReading);
 
   it("is read once more, told which subjects, and set aside when it still has them", async () => {
     const { blueprint, identity, source } = await storedExam();
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: reading(null) });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(reading(null)));
 
     await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).resolves.toStrictEqual(
       { status: "read" },
@@ -278,8 +261,8 @@ describe("a reading whose subjects each hold the whole exam", () => {
     const { blueprint } = await storedExam();
 
     vi.mocked(extractExamBlueprint)
-      .mockResolvedValueOnce({ ...TASK, data: reading(null) })
-      .mockResolvedValueOnce({ ...TASK, data: reading("Discipline") });
+      .mockResolvedValueOnce(taskResult(reading(null)))
+      .mockResolvedValueOnce(taskResult(reading("Discipline")));
 
     await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
 
@@ -303,14 +286,7 @@ function withChemical(choiceGroup: string | null): BlueprintExtraction {
 }
 
 describe("a re-read of the same notice", () => {
-  beforeEach(() => {
-    answerFormatsWithNone();
-
-    vi.mocked(checkExamReading).mockResolvedValue({
-      ...TASK,
-      data: { missingSubjects: [], statedCounts: [] },
-    });
-  });
+  beforeEach(mockCleanReading);
 
   it("keeps the options and counts it stored when the check refuses them, and checks what it reads anew", async () => {
     const { blueprint } = await storedExam();
@@ -322,18 +298,16 @@ describe("a re-read of the same notice", () => {
       name: "FE Chemical",
     });
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({
-      ...TASK,
-      data: { ...stored, subjects: [...stored.subjects, chemical] },
-    });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(
+      taskResult({ ...stored, subjects: [...stored.subjects, chemical] }),
+    );
 
     // The check refuses every claim on the two options the stored reading doesn't name first.
-    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
-      ...TASK,
-      data: {
+    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) =>
+      taskResult({
         supportedIds: facts.map((fact) => fact.id).filter((id) => !/^subjects\.[12]\b/u.test(id)),
-      },
-    }));
+      }),
+    );
 
     await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
 
@@ -353,26 +327,14 @@ describe("a re-read of the same notice", () => {
 });
 
 describe("a reading whose counts outnumber the exam's", () => {
-  beforeEach(() => {
-    answerFormatsWithNone();
-
-    vi.mocked(checkExamReading).mockResolvedValue({
-      ...TASK,
-      data: { missingSubjects: [], statedCounts: [] },
-    });
-
-    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
-      ...TASK,
-      data: { supportedIds: facts.map((fact) => fact.id) },
-    }));
-  });
+  beforeEach(mockCleanReading);
 
   it("is read once more, told the counts, when a choice's option was read as compulsory", async () => {
     const { blueprint } = await storedExam();
 
     vi.mocked(extractExamBlueprint)
-      .mockResolvedValueOnce({ ...TASK, data: withChemical(null) })
-      .mockResolvedValueOnce({ ...TASK, data: withChemical("Discipline") });
+      .mockResolvedValueOnce(taskResult(withChemical(null)))
+      .mockResolvedValueOnce(taskResult(withChemical("Discipline")));
 
     await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
 
@@ -393,36 +355,25 @@ describe("a reading whose counts outnumber the exam's", () => {
 });
 
 describe("a reading whose subjects have headings", () => {
-  beforeEach(() => {
-    answerFormatsWithNone();
-
-    vi.mocked(checkExamReading).mockResolvedValue({
-      ...TASK,
-      data: { missingSubjects: [], statedCounts: [] },
-    });
-
-    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
-      ...TASK,
-      data: { supportedIds: facts.map((fact) => fact.id) },
-    }));
-  });
+  beforeEach(mockCleanReading);
 
   it("saves each heading's official share of its subject, with the passage that states it", async () => {
     const { blueprint } = await storedExam({ extraction: satReading(), notice: SAT_NOTICE });
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: satReading() });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(satReading()));
 
-    vi.mocked(findDomainShares).mockResolvedValue({
-      ...TASK,
-      data: SAT_DOMAINS.map((domain) => ({
-        basis: "questions" as const,
-        document: 1,
-        heading: domain.heading,
-        passage: domainLine(domain),
-        percent: { max: domain.percent, min: domain.percent },
-        questions: null,
-        subject: 1,
-      })),
-    });
+    vi.mocked(findDomainShares).mockResolvedValue(
+      taskResult(
+        SAT_DOMAINS.map((domain) => ({
+          basis: "questions" as const,
+          document: 1,
+          heading: domain.heading,
+          passage: domainLine(domain),
+          percent: { max: domain.percent, min: domain.percent },
+          questions: null,
+          subject: 1,
+        })),
+      ),
+    );
 
     await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
 
@@ -470,20 +421,18 @@ describe("a reading whose subjects have headings", () => {
 
       expect(structure.subjects[0]?.topics).toStrictEqual([]);
 
-      return {
-        ...TASK,
-        data: { words: Object.fromEntries(lines.map(({ text }) => [text, `Traduzido: ${text}`])) },
-      };
+      return taskResult({
+        words: Object.fromEntries(lines.map(({ text }) => [text, `Traduzido: ${text}`])),
+      });
     });
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: draft });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(draft));
 
-    vi.mocked(findDomainShares).mockResolvedValue({ ...TASK, data: [] });
+    vi.mocked(findDomainShares).mockResolvedValue(taskResult([]));
 
-    vi.mocked(readSubjectTopics).mockResolvedValue({
-      ...TASK,
-      data: { matrix: [], topicHeadings: math.topicHeadings, topics: math.topics },
-    });
+    vi.mocked(readSubjectTopics).mockResolvedValue(
+      taskResult({ matrix: [], topicHeadings: math.topicHeadings, topics: math.topics }),
+    );
 
     await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
 
@@ -522,10 +471,9 @@ describe("a reading whose subjects have headings", () => {
     const { blueprint } = await storedExam({ extraction: read, notice: SAT_NOTICE });
     const before = await readStored(blueprint.id);
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({
-      ...TASK,
-      data: { ...read, subjects: [{ ...math, topicHeadings: [], topics: [] }] },
-    });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(
+      taskResult({ ...read, subjects: [{ ...math, topicHeadings: [], topics: [] }] }),
+    );
 
     vi.mocked(readSubjectTopics).mockRejectedValueOnce(new Error("The provider is down"));
 
@@ -573,19 +521,7 @@ function twoPaperReading(): BlueprintExtraction {
 }
 
 describe("a reading whose subjects sit in two parts that count", () => {
-  beforeEach(() => {
-    answerFormatsWithNone();
-
-    vi.mocked(checkExamReading).mockResolvedValue({
-      ...TASK,
-      data: { missingSubjects: [], statedCounts: [] },
-    });
-
-    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
-      ...TASK,
-      data: { supportedIds: facts.map((fact) => fact.id) },
-    }));
-  });
+  beforeEach(mockCleanReading);
 
   it("saves each subject's numbers in the other part, with the passage that states them", async () => {
     const { blueprint } = await storedExam({
@@ -593,11 +529,10 @@ describe("a reading whose subjects sit in two parts that count", () => {
       notice: PAPERS_NOTICE,
     });
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: twoPaperReading() });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(twoPaperReading()));
 
-    vi.mocked(findPartNumbers).mockResolvedValue({
-      ...TASK,
-      data: [
+    vi.mocked(findPartNumbers).mockResolvedValue(
+      taskResult([
         {
           maxPoints: null,
           pair: 2,
@@ -608,8 +543,8 @@ describe("a reading whose subjects sit in two parts that count", () => {
             value: 14,
           },
         },
-      ],
-    });
+      ]),
+    );
 
     await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
 
@@ -645,7 +580,7 @@ describe("a reading whose subjects sit in two parts that count", () => {
       notice: PAPERS_NOTICE,
     });
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: twoPaperReading() });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(twoPaperReading()));
     vi.mocked(findPartNumbers).mockRejectedValue(new Error("gateway down"));
 
     await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
