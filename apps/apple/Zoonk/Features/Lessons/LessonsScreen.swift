@@ -47,7 +47,6 @@ struct LessonsScreen: View {
   }
 }
 
-/// The page's title and its two tabs, first in either tab's list.
 struct LessonsHeader: View {
   let tab: Binding<LessonsTab>?
 

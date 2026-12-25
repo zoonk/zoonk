@@ -260,7 +260,6 @@ private struct PublicMapSaveButton: View {
 }
 
 extension LoadState {
-  /// The same state with its value made into another.
   func map<Other: Equatable & Sendable>(_ transform: (Value) -> Other) -> LoadState<Other> {
     switch self {
     case .idle: .idle

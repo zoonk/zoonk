@@ -134,7 +134,6 @@ struct FocusTestSummary: Decodable, Equatable, Sendable {
 
 }
 
-/// The learner's answer to the test's suggestion: dismissing it.
 struct FocusTestControls: Encodable, Sendable {
   enum Suggestion: String, Encodable, Sendable {
     case dismissed

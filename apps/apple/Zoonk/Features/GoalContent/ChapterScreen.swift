@@ -316,7 +316,6 @@ extension GoalChapter.Skill.State {
   }
 }
 
-/// The finished lessons' summary cards, as rows of a disclosure.
 struct LessonSummaries: View {
   let summaries: [GoalChapter.Summary]
 
