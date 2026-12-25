@@ -12,6 +12,109 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
 
 jobs:
+  pack-lab:
+    if: contains(github.event.head_commit.message, 'pack lab')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [release, checks, tests-1]
+    steps:
+      - name: Where a restore and a save spend their time
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: android-build-${{ matrix.build }}
+        run: |
+          lscpu | grep "Model name"; df -h / /dev/shm | tail -2; ls ~/.gradle ~/.m2 2>/dev/null | head
+          now() { date +%s.%N; }
+          took() { printf '== %s: %.1fs\n' "$1" "$(echo "$(now) - $2" | bc)"; }
+          cold() { sync; echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null; }
+          t=$(now)
+          for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&per_page=20" --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id'); do
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" --jq '[.artifacts[] | select(.expired | not)][0].id // empty')
+            [ -n "$artifact" ] && break
+          done
+          link() { curl --fail --silent --output /dev/null --write-out '%{redirect_url}' --header "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip"; }
+          link > /dev/null; took "find the build" $t
+          for turn in 1 2; do
+            for to in "$RUNNER_TEMP" /dev/shm; do
+              rm -f /dev/shm/b.zip "$RUNNER_TEMP/b.zip" /tmp/out -r; cold; url=$(link); t=$(now)
+              aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none --dir="$to" --out=b.zip "$url"
+              took "download to $to, turn $turn" $t; ls -l $to/b.zip | awk '{print "   " $5/1e6 " MB"}'
+              mkdir -p /tmp/out; t=$(now)
+              unzip -p $to/b.zip project.tar.zst | zstd -dc | tar -xf - -C /tmp/out & p=$!
+              unzip -p $to/b.zip home.tar.zst | zstd -dc | tar -xf - -C /tmp/out; wait $p
+              took "unpack from $to, turn $turn" $t
+            done
+          done
+          t=$(now); unzip -p /dev/shm/b.zip home.tar.zst | zstd -dc > /dev/null; took "only decompress home" $t
+          cd /tmp/out; rm /dev/shm/b.zip
+          echo "== what home holds (MB)"; du -m --max-depth=1 .gradle/caches .gradle/wrapper .gradle/caches/[0-9]* .m2 2>/dev/null | sort -rn | awk '$1>=10' | head -30
+          echo "== files by kind (MB, count)"; find .gradle .m2 -type f -printf '%s %f\n' 2>/dev/null | awk '{n=split($2,a,"."); k=n>1?a[n]:"-"; s[k]+=$1; c[k]++} END{for(k in s) if(s[k]>2e7) printf "%6d %6d %s\n", s[k]/1e6, c[k], k}' | sort -rn | head -20
+          echo "== the same bytes more than once"
+          find .gradle .m2 -type f -size +64k -print0 2>/dev/null | xargs -0 -P4 -n200 sha1sum | sort > /tmp/sums.txt
+          awk '{print $1, $2}' /tmp/sums.txt | while read -r h f; do echo "$h $(stat -c %s "$f") $f"; done > /tmp/sized.txt
+          awk '{t+=$2; if($1==last){d+=$2; n++} last=$1} END{printf "%d MB in files over 64 KB, %d MB of it in %d repeats\n", t/1e6, d/1e6, n}' /tmp/sized.txt
+          awk '$1==last{split($3,a,"/"); k=$3; sub(/[0-9a-f]{32}/,"#",k); sub(/.*\//,"",k); s[k]+=$2; n[k]++} {last=$1} END{for(k in s) printf "%6d MB %4d %s\n", s[k]/1e6, n[k], k}' /tmp/sized.txt | sort -rn | head -12
+          pack() { t=$(now); tar -cf - .gradle/caches .gradle/wrapper $(ls -d .m2/repository/org/robolectri* 2>/dev/null) | zstd -T0 "$@" -q -f -o /dev/shm/h.zst; took "pack with $*" $t; ls -l /dev/shm/h.zst | awk '{print "   " $5/1e6 " MB"}'; }
+          pack -3; pack -3; pack -3 --long=31; t=$(now); zstd -dc --long=31 /dev/shm/h.zst > /dev/null; took "decompress it" $t
+          pack -1 --long=31; pack -6 --long=31
+
+  shrink-lab:
+    if: contains(github.event.head_commit.message, 'shrink lab')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        plan: [times, flags]
+    env:
+      GRADLE_ARGUMENTS: --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - parallel:
+          - uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+            with:
+              distribution: temurin
+              java-version: 25
+          - uses: ./.github/actions/android-last-build
+            with:
+              build: release
+      - name: Where shrinking's time goes
+        env:
+          PLAN: ${{ matrix.plan }}
+        run: |
+          lscpu | grep -E "Model name"; free -m | head -2
+          jar=$(find ~/.gradle/caches/modules-2 -name "gradle-9*.jar" -path "*com.android.tools.build/gradle/*" | head -1)
+          [ $PLAN = times ] && for c in BooleanOption OptionalBooleanOption IntegerOption StringOption; do echo "-- $c"; unzip -p "$jar" com/android/build/gradle/options/$c.class | strings | grep -E "android\." | grep -iE "r8|shrink|thread|worker|parallel|dex|lint|minif" | tr '\n' ' '; echo; done
+          # usage: shrink <name> <tasks> <jvm arguments>
+          shrink() {
+            rm -f /tmp/gc.txt; start=$(date +%s)
+            (while :; do sleep 5; pid=$(pgrep -f GradleDaemon | head -1); [ -n "$pid" ] && ps -L -p "$pid" -o cputimes=,comm= 2>/dev/null | awk '{t=$1; $1=""; sub(/[ #]*[0-9]+$/,""); s[$0]+=t; n+=t} END{if(n>30) for(k in s) if(s[k]>=3) printf "   %6d s %s\n", s[k], k}' | sort -rn > /tmp/threads.new; [ -s /tmp/threads.new ] && mv /tmp/threads.new /tmp/threads.txt; done) & watch=$!
+            make -C apps/android build BUILD_TASKS="$2" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"-Dfile.encoding=UTF-8 -Xlog:gc:file=/tmp/gc.txt $3\" -x lintVitalRelease" 2>&1 |
+              while IFS= read -r line; do printf '%(%T)T %s\n' -1 "$line"; done > /tmp/gradle.txt || true
+            kill $watch
+            echo "== $1: $(( $(date +%s) - start ))s"; grep -E "BUILD|actionable|went wrong" /tmp/gradle.txt; cat /tmp/threads.txt
+            awk '/Pause/{n++; sub(/ms$/,"",$NF); s+=$NF; if(/Full/) f++} END{printf "   %d collections (%d full), %.1fs paused\n", n, f, s/1000}' /tmp/gc.txt; grep -E "Pause Full" /tmp/gc.txt | tail -2
+          }
+          today="-Xmx8g -XX:+UseParallelGC"; only=":app:minifyReleaseWithR8 --rerun"
+          shrink "the whole release build" ":app:assembleRelease" "$today"
+          case $PLAN in
+            times)
+              shrink "with R8's own times" "$only" "$today -Dcom.android.tools.r8.printtimes=1"; grep -vE "> Task|^.{9}$" /tmp/gradle.txt | cut -c10-150 | head -150
+              shrink "compact headers" "$only" "$today -XX:+UseCompactObjectHeaders"
+              shrink "today again" "$only" "$today" ;;
+            flags)
+              shrink "huge pages" "$only" "$today -XX:+UseTransparentHugePages"
+              shrink "today" "$only" "$today"
+              shrink "a larger young generation" "$only" "-Xms8g -Xmx8g -Xmn5g -XX:+UseParallelGC"
+              shrink "both" "$only" "$today -XX:+UseCompactObjectHeaders -XX:+UseTransparentHugePages" ;;
+          esac
+
   lint-profile:
     if: contains(github.event.head_commit.message, 'flags lab')
     runs-on: ${{ matrix.os }}
