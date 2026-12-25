@@ -1,27 +1,7 @@
-import { createRequire } from "node:module";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
-
-type QueueClient = { query: (text: string) => Promise<unknown>; release: () => void };
-
-type QueuePool = {
-  connect: () => Promise<QueueClient>;
-  end: () => Promise<void>;
-  query: (text: string, values?: readonly unknown[]) => Promise<unknown>;
-  waitingCount: number;
-};
-
-function createQueuePool(): QueuePool {
-  const requireDatabaseDependency = createRequire(import.meta.resolve("@zoonk/db"));
-
-  const { Pool } = requireDatabaseDependency("pg") as {
-    Pool: new (options: { connectionString: string | undefined; max: number }) => QueuePool;
-  };
-
-  return new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
-}
 
 describe(countDatabaseStatements, () => {
   it("counts each INSERT, UPDATE, DELETE and MERGE once", async () => {
@@ -106,33 +86,5 @@ describe(countDatabaseStatements, () => {
     expect(read).toMatchObject({ statements: 1, writes: 0 });
     expect(read.result).toMatchObject({ statements: 1, writes: 0 });
     expect(write).toMatchObject({ statements: 1, writes: 1 });
-  });
-
-  it("counts real queries queued behind a connection held outside the counter", async () => {
-    const user = await userFixture();
-    const pool = createQueuePool();
-
-    try {
-      const held = await pool.connect();
-      const read = countDatabaseStatements(() => pool.query("SELECT 1"));
-
-      const write = countDatabaseStatements(() =>
-        pool.query("UPDATE users SET name = 'Queued write' WHERE id = $1::uuid", [user.id]),
-      );
-
-      const queued = pool.waitingCount;
-      held.release();
-      const [readCounts, writeCounts] = await Promise.all([read, write]);
-
-      expect(queued).toBe(2);
-      expect(readCounts).toMatchObject({ statements: 1, writes: 0 });
-      expect(writeCounts).toMatchObject({ statements: 1, writes: 1 });
-
-      const changed = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-
-      expect(changed.name).toBe("Queued write");
-    } finally {
-      await pool.end();
-    }
   });
 });

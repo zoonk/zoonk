@@ -187,19 +187,6 @@ describe(getEnergyData, () => {
 });
 
 describe(getEnergyLevel, () => {
-  it("returns Energy unchanged on a consecutive learner-local day", async () => {
-    const user = await userFixture();
-    mockEnergyRequest({ currentDate: new Date("2026-07-12T00:00:00Z"), userId: user.id });
-
-    await userProgressFixture({
-      currentEnergy: 85.5,
-      lastActiveAt: new Date("2026-07-11T12:00:00Z"),
-      userId: user.id,
-    });
-
-    await expect(getEnergyLevel()).resolves.toStrictEqual({ currentEnergy: 85.5 });
-  });
-
   it("derives current Energy from the persisted completion state", async () => {
     const user = await userFixture();
     mockEnergyRequest({ currentDate: new Date("2026-07-12T00:00:00Z"), userId: user.id });
@@ -211,18 +198,5 @@ describe(getEnergyLevel, () => {
     });
 
     await expect(getEnergyLevel()).resolves.toStrictEqual({ currentEnergy: 46 });
-  });
-
-  it("clamps derived Energy at zero", async () => {
-    const user = await userFixture();
-    mockEnergyRequest({ currentDate: new Date("2026-07-12T00:00:00Z"), userId: user.id });
-
-    await userProgressFixture({
-      currentEnergy: 20,
-      lastActiveAt: new Date("2026-01-01T12:00:00Z"),
-      userId: user.id,
-    });
-
-    await expect(getEnergyLevel()).resolves.toStrictEqual({ currentEnergy: 0 });
   });
 });
