@@ -1242,19 +1242,19 @@ msgstr "今週、{name}さんと話しましょう"
 #: src/lib/teams/now-owns-words.ts
 msgctxt "2-0sJf"
 msgid "See the plan and bills"
-msgstr ""
+msgstr "プランと請求書を見る"
 
 #. Email to somebody who ran a company's training and is its owner from now. {company} is a company's name.
 #: src/lib/teams/now-owns-words.ts
 msgctxt "KlYdKr"
 msgid "The last owner of {company} left, and you’ve run it the longest. You can change the plan, add another owner or close the company."
-msgstr ""
+msgstr "{company}の最後のオーナーが退会したため、管理者を最も長く務めてきた方にオーナーを引き継ぎました。プランの変更、オーナーの追加、企業アカウントの閉鎖ができます。"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/now-owns-words.ts
 msgctxt "pfQLeW"
 msgid "You’re the owner of {company} now"
-msgstr ""
+msgstr "{company}のオーナーになりました"
 
 #. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
 #. [reply-button] Button in an email: opens the page where somebody answers a colleague.

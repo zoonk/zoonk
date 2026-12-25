@@ -1450,7 +1450,7 @@ msgstr "Z wyjątkiem dni: {days}"
 #: src/components/billing/bill-lines.tsx
 msgctxt "qhM4-p"
 msgid "Not paid"
-msgstr ""
+msgstr "Nieopłacony"
 
 #. On a list of past bills. {fixed} is the price that was agreed, and {price} is what AI added to it.
 #: src/components/billing/bill-lines.tsx
@@ -1467,13 +1467,13 @@ msgstr "{price} za AI"
 #: src/components/billing/bill-lines.tsx
 msgctxt "uWF-at"
 msgid "Pay the bill of {dates}"
-msgstr ""
+msgstr "Zapłać rachunek: {dates}"
 
 #. A button on a company's bill whose card was refused. It opens Stripe's page.
 #: src/components/billing/bill-lines.tsx
 msgctxt "lD3-8a"
 msgid "Pay"
-msgstr ""
+msgstr "Zapłać"
 
 #: src/components/billing/bill-lines.tsx
 msgctxt "04JGdW"
@@ -10261,7 +10261,7 @@ msgstr "Dziś nic od firmy {company}"
 #: src/components/today/now-owns-row.tsx
 msgctxt "ZOtfWN"
 msgid "You’re the owner now"
-msgstr ""
+msgstr "Teraz ty jesteś właścicielem"
 
 #. A row on somebody's Today. {name} asked them to show one practice, which they pick.
 #: src/components/today/practice-rows.tsx
@@ -10754,7 +10754,7 @@ msgstr "prosi właściciela o dodanie karty"
 #: src/lib/history/money-words.ts
 msgctxt "history.rWXTne"
 msgid "closed the account, which had no owner anymore"
-msgstr ""
+msgstr "zamknął konto, które nie miało już właściciela"
 
 #: src/lib/history/money-words.ts
 msgctxt "history.uiCoRs"
@@ -10765,7 +10765,7 @@ msgstr "uruchamia pakiet"
 #: src/lib/history/money-words.ts
 msgctxt "history.HM5Qw_"
 msgid "made {name} the owner, since the last one left"
-msgstr ""
+msgstr "wyznaczył nowego właściciela (poprzedni odszedł): {name}"
 
 #: src/lib/history/money-words.ts
 msgctxt "history.wTV777"

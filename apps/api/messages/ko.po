@@ -1242,19 +1242,19 @@ msgstr "이번 주에 {name}님을 만나 보세요"
 #: src/lib/teams/now-owns-words.ts
 msgctxt "2-0sJf"
 msgid "See the plan and bills"
-msgstr ""
+msgstr "요금제 및 청구서 보기"
 
 #. Email to somebody who ran a company's training and is its owner from now. {company} is a company's name.
 #: src/lib/teams/now-owns-words.ts
 msgctxt "KlYdKr"
 msgid "The last owner of {company} left, and you’ve run it the longest. You can change the plan, add another owner or close the company."
-msgstr ""
+msgstr "{company}의 마지막 소유자가 나갔고, 남은 관리자 중 가장 오래 관리해 온 분이라 소유자로 지정되었어요. 요금제를 변경하거나, 다른 소유자를 추가하거나, 기업을 폐쇄할 수 있어요."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/now-owns-words.ts
 msgctxt "pfQLeW"
 msgid "You’re the owner of {company} now"
-msgstr ""
+msgstr "이제 {company}의 소유자예요"
 
 #. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
 #. [reply-button] Button in an email: opens the page where somebody answers a colleague.
