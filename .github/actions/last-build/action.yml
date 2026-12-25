@@ -36,7 +36,7 @@ outputs:
     value: ${{ steps.restore.outputs.hit }}
   publish:
     description: Whether this push to main needs to save a new build.
-    value: ${{ steps.restore.outputs.hit != 'true' }}
+    value: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.restore.outputs.hit != 'true' }}
 
 runs:
   using: composite
