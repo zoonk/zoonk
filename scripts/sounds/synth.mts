@@ -434,30 +434,8 @@ function peak(samples: Float64Array): number {
   return samples.reduce((loudest, sample) => Math.max(loudest, Math.abs(sample)), 0);
 }
 
-/** Today's right-answer chime, as main's oscillators played it: the loudness every sound is set against. */
-function referenceChime(): Float64Array {
-  const notes = [659.25, 880];
-  const noteSeconds = 0.12;
-  const out = new Float64Array(Math.ceil((noteSeconds * (notes.length + 1) + 0.01) * SAMPLE_RATE));
-
-  notes.forEach((hz, which) => {
-    const start = Math.round(which * noteSeconds * SAMPLE_RATE);
-
-    for (let index = 0; index < noteSeconds * 2 * SAMPLE_RATE; index += 1) {
-      const time = index / SAMPLE_RATE;
-
-      const gain =
-        time < 0.03
-          ? 0.0001 * Math.exp(Math.log(0.12 / 0.0001) * (time / 0.03))
-          : 0.12 * Math.exp(Math.log(0.0001 / 0.12) * ((time - 0.03) / (noteSeconds * 2 - 0.03)));
-
-      out[start + index] = (out[start + index] ?? 0) + gain * Math.sin(2 * Math.PI * hz * time);
-    }
-  });
-
-  return out;
-}
-
+/** `loudness` of the right-answer chime every sound's level is set against. */
+const REFERENCE_LOUDNESS = 0.048079130358769186;
 const CEILING = 10 ** (-6 / 20);
 const SILENCE = 10 ** (-66 / 20);
 
@@ -495,7 +473,7 @@ export function renderSound(name: SoundName): Float64Array {
   }
 
   const shaped = blockDc(lowpass(room(dry, sound.room), 9000));
-  const target = loudness(referenceChime()) * 10 ** (sound.level / 20);
+  const target = REFERENCE_LOUDNESS * 10 ** (sound.level / 20);
   const gain = Math.min(target / loudness(shaped), CEILING / peak(shaped));
 
   return trim(shaped.map((sample) => sample * gain));
