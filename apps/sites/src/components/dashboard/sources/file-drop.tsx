@@ -1,15 +1,12 @@
 "use client";
 
-import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type Material } from "./send-document";
-import { useReadableFiles } from "./use-readable-files";
-
-const ACCEPTED = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
+import { ACCEPTED, useReadableFiles } from "./use-readable-files";
 
 /** A file dropped or chosen. */
 export function FileDrop({ onPick }: { onPick: (material: Material) => void }) {

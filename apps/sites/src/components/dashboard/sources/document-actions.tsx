@@ -14,8 +14,9 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
 import { ConfirmDialog } from "../confirm-dialog";
 import { usePublish } from "../use-publish";
-import { isReadableFile, sendDocument } from "./send-document";
+import { sendDocument } from "./send-document";
 import { useDailyLimitWords } from "./use-daily-limit-words";
+import { useReadableFiles } from "./use-readable-files";
 
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
 function UpdateDocument({ document }: { document: DocumentSummary }) {
@@ -23,6 +24,7 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
   const [pending, startTransition] = useTransition();
   const failed = t("That didn’t go through. Try again.");
   const limited = useDailyLimitWords();
+  const readFiles = useReadableFiles();
 
   function readAgain() {
     startTransition(async () => {
@@ -35,22 +37,15 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
   }
 
   function replace(file: File | undefined) {
-    if (!file) {
-      return;
-    }
+    const [material] = readFiles(file ? [file] : []);
 
-    if (!isReadableFile(file)) {
-      showErrorToast(t("Use a PDF, Word, PowerPoint, text or image file up to 20 MB."));
+    if (!material) {
       return;
     }
 
     startTransition(async () => {
       const { data } = await safeAsync(() =>
-        sendDocument({
-          documentId: document.id,
-          material: { file, kind: "file" },
-          use: document.use,
-        }),
+        sendDocument({ documentId: document.id, material, use: document.use }),
       );
 
       if (data?.status !== "added") {

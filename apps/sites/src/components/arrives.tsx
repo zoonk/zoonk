@@ -11,14 +11,9 @@ export function noteWait(): void {
   waited = true;
 }
 
-/** Whether this visit watched that wait. */
-function useHasWaited(): boolean {
-  return useFirstValue(() => waited);
-}
-
 /** What takes the wait's place. For anyone who didn't wait, it's simply there. */
 export function Arrives({ className, ...props }: ComponentProps<"div">) {
-  const arrives = useHasWaited();
+  const arrives = useFirstValue(() => waited);
 
   return (
     <div
