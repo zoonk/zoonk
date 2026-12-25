@@ -70,6 +70,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.ReadyAlternative
 import kotlinx.coroutines.delay
@@ -248,7 +249,7 @@ private fun LessonStage(
             StageObject {
                 StopTile(StopKind.Lesson, failed = failed, label = kindName(LearnKind.Lesson), writing = writing)
             }
-            StageTitle(outline.title, readOnShow = false)
+            StageTitle(outline.title, Modifier.pageTitle(), readOnShow = false)
             StageUnderTitle {
                 when {
                     failed -> {
