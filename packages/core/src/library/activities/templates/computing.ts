@@ -94,7 +94,6 @@ export const codeRunnerTemplate = defineActivityTemplate({
     ...solutionIssues(fields),
     ...inputIssues(fields.input),
   ],
-  writtenFields: codeRunnerFields.extend({ language: z.enum(PROGRAM_LANGUAGE_IDS) }),
 });
 
 const traceValueSchema = z.union([

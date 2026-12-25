@@ -61,7 +61,6 @@ export const namedValueSchema = z
   .strictObject({ name: identifierSchema, value: z.number() })
   .meta({ id: "ActivityNamedValue" });
 
-/** The confirmed table and cells an activity's values were drawn from, in the template's order. */
 const activityDrawnFromSchema = z
   .object({ observations: z.array(z.string()), sourceHash: z.string(), table: z.string() })
   .strict()

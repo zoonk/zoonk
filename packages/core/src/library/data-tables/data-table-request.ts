@@ -2,19 +2,6 @@ import { type DataTableSearchRequest } from "@zoonk/ai/tasks/data-tables/find-da
 import { normalizeString } from "@zoonk/utils/string";
 import { toRegistrableDomain } from "../products/registrable-domain";
 
-type KeyFields = Pick<
-  DataTableSearchRequest,
-  | "country"
-  | "geography"
-  | "language"
-  | "measure"
-  | "officialDomains"
-  | "period"
-  | "population"
-  | "publication"
-  | "publisher"
->;
-
 function normalizePart(part: string | null): string {
   return normalizeString(part ?? "")
     .replaceAll(/[^\p{L}\p{N}<=>≤≥+−%-]+/gu, " ")
@@ -34,7 +21,7 @@ function toPublisherDomains(domains: readonly string[]): string[] {
  * Requests written apart (case, accents, punctuation) for the same data share one key. The trusted
  * domains are part of it, so a request naming other sites never fills the publisher's row.
  */
-export function toDataTableKey(request: KeyFields): string {
+export function toDataTableKey(request: DataTableSearchRequest): string {
   const parts = [
     request.country.toUpperCase(),
     request.language.toLowerCase(),
@@ -49,14 +36,14 @@ export function toDataTableKey(request: KeyFields): string {
   return [...parts, toPublisherDomains(request.officialDomains).join(",")].join("|");
 }
 
-function withPublisherDomains<Request extends KeyFields>(request: Request): Request {
+function withPublisherDomains(request: DataTableSearchRequest): DataTableSearchRequest {
   return {
     ...request,
     officialDomains: request.officialDomains.filter((domain) => toRegistrableDomain(domain)),
   };
 }
 
-function getDataTableLookupToken(request: KeyFields): string {
+function getDataTableLookupToken(request: DataTableSearchRequest): string {
   return `data-table:${toDataTableKey(request)}`;
 }
 
