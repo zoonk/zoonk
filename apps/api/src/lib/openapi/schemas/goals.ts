@@ -5,7 +5,7 @@ import { onboardingFirstLessonSchema } from "@zoonk/core/view-models/onboarding/
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-export { pathGoalCreateInputSchema as goalCreateRequestSchema } from "@zoonk/core/goals/goal-path-contract";
+export { goalCreateInputSchema as goalCreateRequestSchema } from "@zoonk/core/goals/goal-contract";
 const goalResponseSchema = pathGoalSchema;
 
 export const goalListResponseSchema = z

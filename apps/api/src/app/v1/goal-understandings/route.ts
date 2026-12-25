@@ -9,7 +9,7 @@ import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { readBody } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import { goalUnderstandingInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { startPathGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
+import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
@@ -26,7 +26,7 @@ async function runDraft(draft: Parameters<typeof runSavedDraft>[0]) {
 async function createGoalUnderstanding(request: NextRequest) {
   const parsed = await readBody(request, goalUnderstandingInputSchema);
 
-  const result = await startPathGoalUnderstanding(parsed);
+  const result = await startGoalUnderstanding(parsed);
 
   if (result.status === "unauthorized" || isRefusedUsage(result)) {
     return usageDecisionError(result);

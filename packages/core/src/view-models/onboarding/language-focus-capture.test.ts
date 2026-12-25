@@ -4,11 +4,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { createPathGoals } from "../../goals/create-goals";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { updatePathGoal } from "../../goals/update-path-goal";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
-import { createPathOnboardingGoals } from "./create-onboarding-goals";
-import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
+import { reviseOnboardingDraft } from "./revise-onboarding-draft";
 
 const TITLE = "Speak Spanish";
 const SCHEDULE = { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null };
@@ -45,7 +45,7 @@ async function cardFixture({
 }
 
 async function confirmCard(cardId: string, details: GoalDraft["details"] = {}): Promise<Goal> {
-  const created = await createPathOnboardingGoals({
+  const created = await createPathGoals({
     goals: [spanishDraft({ ...details, onboardingId: cardId })],
     timeZone: "UTC",
   });
@@ -102,7 +102,7 @@ describe("a language goal's focus from onboarding", () => {
     const user = await startUser();
     const card = await cardFixture({ languageFocus: "balanced", userId: user.id });
 
-    const revised = await revisePathOnboardingDraft({
+    const revised = await reviseOnboardingDraft({
       draftId: card.id,
       edit: { field: "languageFocus", goal: 0, value: "conversation" },
     });
@@ -122,7 +122,7 @@ describe("a language goal's focus from onboarding", () => {
     const card = await cardFixture({ languageFocus: "conversation", userId: user.id });
 
     await expect(
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: card.id,
         edit: { field: "reason", goal: 0, value: "Pass the DELE B2" },
       }),
@@ -136,7 +136,7 @@ describe("a language goal's focus from onboarding", () => {
     });
 
     await expect(
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: card.id,
         edit: { field: "languageFocus", goal: 0, value: "conversation" },
       }),

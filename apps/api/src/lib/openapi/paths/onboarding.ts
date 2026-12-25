@@ -5,8 +5,8 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import {
+  onboardingDraftViewSchema,
   onboardingResumeSchema,
-  pathOnboardingDraftViewSchema,
   startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import {
@@ -49,12 +49,12 @@ export const onboardingPaths = {
       requestBody: jsonBody(goalUnderstandingInputSchema),
       responses: {
         "201": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
+          content: { "application/json": { schema: onboardingDraftViewSchema } },
           description: "Understood at once",
           headers: location,
         },
         "202": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
+          content: { "application/json": { schema: onboardingDraftViewSchema } },
           description: "Saved; a run is reading it",
           headers: location,
         },
@@ -77,7 +77,7 @@ export const onboardingPaths = {
       operationId: "getGoalUnderstanding",
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": jsonResponse(pathOnboardingDraftViewSchema, "The typed goal"),
+        "200": jsonResponse(onboardingDraftViewSchema, "The typed goal"),
         ...authenticatedResourceErrors,
       },
       summary: "Get a goal understanding",
@@ -89,7 +89,7 @@ export const onboardingPaths = {
       requestBody: jsonBody(pathOnboardingDraftEditSchema),
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": jsonResponse(pathOnboardingDraftViewSchema, "The card with the fix"),
+        "200": jsonResponse(onboardingDraftViewSchema, "The card with the fix"),
         ...authenticatedResourceErrors,
         "409": conflictResponse,
         "422": errorResponse(
@@ -106,8 +106,8 @@ export const onboardingPaths = {
       operationId: "createGoalUnderstandingGeneration",
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": jsonResponse(pathOnboardingDraftViewSchema, "Already understood"),
-        "202": jsonResponse(pathOnboardingDraftViewSchema, "A run is reading it"),
+        "200": jsonResponse(onboardingDraftViewSchema, "Already understood"),
+        "202": jsonResponse(onboardingDraftViewSchema, "A run is reading it"),
         ...authenticatedErrors,
         "402": errorResponse("The free plan's small AI calls are used up for now"),
         "403": guestRefusalResponse,

@@ -1,6 +1,5 @@
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
-import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
-import { z } from "zod";
+import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
 import {
   goalCreateRequestSchema,
   goalCreateResponseSchema,
@@ -19,10 +18,6 @@ import {
   tooManyRequestsResponse,
   unauthorizedResponse,
 } from "../schemas/responses";
-
-const goalUpdateRequestSchema = z
-  .strictObject(pathGoalUpdateInputSchema.shape)
-  .meta({ id: "GoalUpdateInput", override: { minProperties: 1 } });
 
 export const goalPaths = {
   "/goals": {
@@ -57,7 +52,7 @@ export const goalPaths = {
       description:
         "Updates a goal’s name, status or settings. TargetDate applies to exam goals. Resuming counts against the account’s active-goal limit. Archiving the current goal switches to another active goal when available.",
       operationId: "updateGoal",
-      requestBody: jsonBody(goalUpdateRequestSchema),
+      requestBody: jsonBody(goalUpdateInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...authenticatedResourceErrors,

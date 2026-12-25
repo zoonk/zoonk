@@ -1,5 +1,5 @@
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { type PathGoalCreateInput } from "@zoonk/core/goals/goal-path-contract";
+import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
 import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
 import { type FocusTestView } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlacementAnswerInput } from "@zoonk/core/learner/placement/placement-contract";
@@ -219,7 +219,7 @@ export type OnboardingActions = {
     tailor: boolean;
   }) => Promise<AnswerOutcome>;
   attach: GoalAttachActions;
-  createGoals: (input: PathGoalCreateInput) => Promise<CreateGoalsOutcome>;
+  createGoals: (input: GoalCreateInput) => Promise<CreateGoalsOutcome>;
   /** `fromScratch`: the learner starts with a first lesson instead of a test. */
   finishPlacement: (input: { fromScratch: boolean; goalId: string }) => Promise<boolean>;
   focusTest: (goalId: string) => FocusTestActions;

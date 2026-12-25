@@ -17,7 +17,7 @@ import {
   recordUnderstandingRun,
 } from "./goal-understanding-run";
 import { prepareGoalUnderstandingRun } from "./prepare-goal-understanding-run";
-import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
+import { reviseOnboardingDraft } from "./revise-onboarding-draft";
 import { startGoalUnderstanding } from "./start-goal-understanding";
 
 async function setup() {
@@ -63,7 +63,7 @@ describe("onboarding writes", () => {
               understanding: { route: "unsafe" },
             });
           case "revise":
-            return revisePathOnboardingDraft({
+            return reviseOnboardingDraft({
               draftId: draft.id,
               edit: { field: "displayName", goal: 0, value: "Physics" },
             });
@@ -117,11 +117,11 @@ describe("onboarding writes", () => {
     const pid = await holder.pid;
 
     const edits = Promise.all([
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "displayName", goal: 0, value: "Physics" },
       }),
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "title", goal: 0, value: "Physics at work" },
       }),

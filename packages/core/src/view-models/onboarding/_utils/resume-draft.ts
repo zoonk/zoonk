@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { readBrandUnderstanding } from "../../../brands/problems/_utils/read-understanding";
-import { parseStoredUnderstanding } from "./onboarding-draft";
+import { parseStoredUnderstanding } from "./stored-understanding";
 
 export type ResumeDraft = { draftId: string; prompt: string };
 

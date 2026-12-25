@@ -18,14 +18,13 @@ import { readGoalPathView } from "./_utils/goal-path-view";
 import { refuseOverLimit } from "./_utils/goal-status";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { trackGoalReached } from "./_utils/track-goal-reached";
-import { type GoalPathView } from "./goal-contract";
-import { type PathGoalUpdateInput, pathGoalUpdateInputSchema } from "./goal-path-contract";
+import { type GoalUpdateInput, type GoalView, goalUpdateInputSchema } from "./goal-contract";
 
 export type PathGoalUpdateResult =
   | { error: "notExam"; status: "invalid" }
   | { limit: AllowanceLimit; status: "limitReached" }
   | { status: "countryNotOffered" | "notFound" | "regionNotOffered" | "unauthorized" }
-  | { goal: GoalPathView; status: "updated" };
+  | { goal: GoalView; status: "updated" };
 
 async function savePathGoalMetadata({
   goal,
@@ -33,7 +32,7 @@ async function savePathGoalMetadata({
   planInputs,
 }: {
   goal: Goal;
-  input: PathGoalUpdateInput;
+  input: GoalUpdateInput;
   planInputs: boolean;
 }) {
   return writeLearnerChange({ planInputs, userId: goal.userId }, async (tx) => {
@@ -72,7 +71,7 @@ export async function updatePathGoal({
   input,
 }: {
   goalId: string;
-  input: PathGoalUpdateInput;
+  input: GoalUpdateInput;
 }): Promise<PathGoalUpdateResult> {
   const owned = await findOwnedGoal(goalId);
 
@@ -81,7 +80,7 @@ export async function updatePathGoal({
   }
 
   const { goal, userId } = owned;
-  const parsed = pathGoalUpdateInputSchema.safeParse(input);
+  const parsed = goalUpdateInputSchema.safeParse(input);
 
   if (!parsed.success || (input.targetDate !== undefined && goal.kind !== "exam")) {
     return { error: "notExam", status: "invalid" };

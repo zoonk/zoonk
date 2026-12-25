@@ -1,6 +1,6 @@
 "use server";
 
-import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
@@ -52,7 +52,7 @@ const completionSchema = placementCompletionInputSchema.extend(goalSchema.shape)
 const generationSchema = z.object({ generationId: z.string() });
 
 export async function createOnboardingGoalsAction(input: unknown): Promise<CreateGoalsOutcome> {
-  const parsed = pathGoalCreateInputSchema.safeParse(input);
+  const parsed = goalCreateInputSchema.safeParse(input);
 
   if (!parsed.success) {
     await logRefusedInput("createOnboardingGoalsAction", parsed.error);

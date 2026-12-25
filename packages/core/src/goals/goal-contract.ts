@@ -19,7 +19,7 @@ import {
   MAX_SAVED_GOAL_TITLE_LENGTH,
 } from "./goal-input-limits";
 
-export const MAX_GOALS_AT_ONCE = 3;
+const MAX_GOALS_AT_ONCE = 3;
 const MAX_LANGUAGE_LENGTH = 10;
 
 const languageTagSchema = z
@@ -46,14 +46,7 @@ const timeZoneSchema = z
   .refine(isValidTimeZone, { error: "Invalid timezone" })
   .meta({ description: "The learner's IANA timezone" });
 
-/**
- * Only core writes these: onboarding's reading of the exam's name, which names an exam's shared
- * content until a notice is linked, research the notice's question formats, which shared questions read,
- * the level test its progress and result, which set the learner's skill levels, an exam goal's
- * Focus test its sitting and summary, onboarding's reading of how much a learn goal asks for,
- * whether a learner's background covers a goal they know nothing of yet, and
- * a language goal's focus, which the card, the reason answer and plan changes set.
- */
+/** Only core writes these, since some reach content other learners share. */
 const CORE_DETAILS_KEYS: ReadonlySet<string> = new Set([
   "backgroundPlacement",
   "breadth",
@@ -95,7 +88,7 @@ const detailsSchema = z
 /** A request's details: what only core writes is dropped, while a card read back keeps it. */
 const requestDetailsSchema = detailsSchema.overwrite((details) => withoutCoreDetails(details));
 
-export function withoutDraftsCoreDetails<Draft extends { details?: Record<string, unknown> }>(
+function withoutDraftsCoreDetails<Draft extends { details?: Record<string, unknown> }>(
   drafts: Draft[],
 ): Draft[] {
   return drafts.map((draft) =>
@@ -103,7 +96,12 @@ export function withoutDraftsCoreDetails<Draft extends { details?: Record<string
   );
 }
 
-export const goalDraftFields = z
+const examDateSchema = z.iso
+  .date()
+  .optional()
+  .meta({ description: "The day the exam takes place" });
+
+const goalDraftFields = z
   .object({
     contentCountry: countryCodeSchema
       .nullable()
@@ -136,13 +134,7 @@ export const goalDraftFields = z
         description:
           "The script a language goal's learner reads the language in, one of the language's `scriptChoices`. A tag naming one (`sr-Latn`) is stored as the language (`sr`) with that `readingScript`. Creating the goal saves it as the learner's script for the language (`PUT /me/reading-scripts/{language}`); left out, the learner's script stays as it was. A script the language isn't read in, or one that contradicts the tag, is refused as invalid",
       }),
-    targetDate: z.iso
-      .date()
-      .optional()
-      .meta({
-        description:
-          "The exam date: from tomorrow through calendar day 3,650 after the learner's today, inclusive. A date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE before any goal is created, except on a goal from an onboarding card (`details.onboardingId`): a card's date can stop being ahead after the card was read, so that goal starts without it and its setup asks for one.",
-      }),
+    targetDate: examDateSchema,
     targetLanguage: languageTagSchema
       .optional()
       .meta({
@@ -189,7 +181,7 @@ export const goalDraftSchema = goalDraftFields
     path: ["readingScript"],
   })
   .overwrite((goal) => withTargetRegion(goal))
-  .meta({ id: "GoalDraft" });
+  .meta({ id: "PathGoalDraft" });
 
 export const goalCreateInputSchema = z
   .object({
@@ -222,7 +214,7 @@ export const goalCreateInputSchema = z
     timeZone: timeZoneSchema.optional(),
   })
   .strict()
-  .meta({ id: "GoalCreateInput" });
+  .meta({ id: "PathGoalCreateInput" });
 
 export type GoalCreateInput = z.infer<typeof goalCreateInputSchema>;
 export type GoalDraft = z.infer<typeof goalDraftSchema>;
@@ -242,14 +234,7 @@ export const goalUpdateInputSchema = z
       .enum(["active", "paused", "archived", "completed"])
       .optional()
       .meta({ description: "Pause, resume, archive or complete the goal" }),
-    targetDate: z.iso
-      .date()
-      .nullable()
-      .optional()
-      .meta({
-        description:
-          "An exam goal's new exam date: after the learner's today (an earlier one is refused with 422 PLAN_CHANGE_INVALID `pastDate`) and at most 3,650 days after it (a later one with 422 TARGET_DATE_OUT_OF_RANGE). The goal's current date, even a passed one, can be sent again",
-      }),
+    targetDate: examDateSchema,
     targetRegion: targetRegionSchema
       .nullable()
       .optional()
@@ -301,5 +286,3 @@ export type GoalView = GoalCountryFields &
     timezone: string | null;
     title: string;
   };
-
-export type GoalPathView = GoalView;

@@ -15,7 +15,8 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { isUnsafePrompt } from "../../library/identity/unsafe-prompt";
 import { loadDraftMaterial } from "./_utils/draft-material";
 import { type ExamLookup, type FoundExam, listExamLookups } from "./_utils/exam-facts";
-import { completeDraft, parseStoredUnderstanding } from "./_utils/onboarding-draft";
+import { completeDraft } from "./_utils/onboarding-draft";
+import { parseStoredUnderstanding } from "./_utils/stored-understanding";
 import {
   findCachedUnderstanding,
   readingKey,

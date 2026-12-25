@@ -11,7 +11,7 @@ import {
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
-import { createPathOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
+import { createPathGoals } from "../../goals/create-goals";
 import { loadGoalMaterial } from "./goal-material";
 import {
   answerGoalUploadRequest,
@@ -84,7 +84,7 @@ describe("source writes", () => {
         userId: user.id,
       });
 
-      const created = await createPathOnboardingGoals({
+      const created = await createPathGoals({
         goals: [{ kind: "learn", language: "en", prompt: "Physics", title: "Physics" }],
         sourceIds: [source.id],
       });

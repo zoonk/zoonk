@@ -26,11 +26,10 @@ import {
   completeDraft,
   findOwnedDraft,
   loadDraftView,
-  parseStoredUnderstanding,
   toDraftView,
 } from "./_utils/onboarding-draft";
-import { toPathDraftView } from "./_utils/path-draft-view";
 import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup";
+import { parseStoredUnderstanding } from "./_utils/stored-understanding";
 import { findCompletableUnderstanding, readingKey } from "./_utils/understanding-cache";
 import { type GoalUnderstandingInput, type OnboardingDraftView } from "./onboarding-contract";
 
@@ -327,11 +326,4 @@ export async function startGoalUnderstanding(
   });
 
   return { draft: await toDraftView({ draft: understood, goalId: null }), status: "understood" };
-}
-
-export async function startPathGoalUnderstanding(
-  input: Parameters<typeof startGoalUnderstanding>[0],
-) {
-  const result = await startGoalUnderstanding(input);
-  return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
 }

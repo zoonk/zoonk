@@ -9,7 +9,7 @@ import { type BeltColor } from "@zoonk/utils/belt-level";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { type GoalAudience } from "../../goals/audience-contract";
 import { type GoalCountryFields, type GoalRebuild } from "../../goals/country-contract";
-import { type PathGoalCreateInput } from "../../goals/goal-path-contract";
+import { type GoalCreateInput } from "../../goals/goal-contract";
 import { type ReaderScriptView } from "../../language/reading-script/reading-script-contract";
 import { type GoalStop } from "../../stops/goal-next-contract";
 
@@ -78,7 +78,7 @@ export type LearnerSummaryWaitingGoal = {
   displayName: string;
   id: string;
   /** The POST /goals body that starts it. */
-  input: PathGoalCreateInput;
+  input: GoalCreateInput;
   /** As a goal's: the flag it will show once started. */
   languageFlag: string | null;
   locked: boolean;

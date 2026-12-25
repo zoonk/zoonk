@@ -4,9 +4,8 @@ import { prepareGoals } from "@/lib/goal-content";
 import { goalCreateRequestSchema } from "@/lib/openapi/schemas/goals";
 import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody } from "@/lib/request-input";
-import { type GoalRefusal } from "@zoonk/core/goals/create-goals";
+import { type GoalRefusal, createPathGoals } from "@zoonk/core/goals/create-goals";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
-import { createPathOnboardingGoals } from "@zoonk/core/view-models/onboarding/create-onboarding-goals";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
@@ -33,7 +32,7 @@ async function listGoals() {
 
 async function createGoal(request: NextRequest) {
   const body = await readBody(request, goalCreateRequestSchema);
-  const result = await createPathOnboardingGoals(body);
+  const result = await createPathGoals(body);
 
   if (result.status === "unauthorized") {
     return errors.unauthorized();

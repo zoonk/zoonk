@@ -21,16 +21,14 @@ import { getCourseGoalIds } from "./_utils/find-course-goal";
 import { type CoursePathStartInput, coursePathStartInputSchema } from "./course-start-contract";
 import { type CourseStart } from "./course-start-details";
 import { type GoalRefusal } from "./create-goals";
-import { type GoalDraft, type GoalPathView, type GoalView } from "./goal-contract";
+import { type GoalDraft, type GoalView } from "./goal-contract";
 import { resolveCourseStartLanguage } from "./resolve-course-start-language";
 
-type CourseGoalStartResult<View = GoalView> =
-  | { goal: View; status: "created" }
-  | { goal: View; inOnboarding: boolean; status: "existing" }
+export type CoursePathStartResult =
+  | { goal: GoalView; status: "created" }
+  | { goal: GoalView; inOnboarding: boolean; status: "existing" }
   | { refusals: GoalRefusal[]; status: "refused" }
-  | { status: "notFound" | "unauthorized" };
-
-export type CoursePathStartResult = CourseGoalStartResult<GoalPathView> | { status: "notExam" };
+  | { status: "notExam" | "notFound" | "unauthorized" };
 
 function findStartableCourse({ courseId, userId }: { courseId: string; userId: string }) {
   return prisma.course.findFirst({
@@ -226,10 +224,10 @@ async function setDefaultExamDate({
   userId,
 }: {
   exam: Awaited<ReturnType<typeof loadCourseExam>>;
-  goal: GoalPathView;
+  goal: GoalView;
   input: CoursePathStartInput;
   userId: string;
-}): Promise<GoalPathView> {
+}): Promise<GoalView> {
   const day =
     goal.examBlueprintId && input.targetDate === undefined ? findDefaultExamDay(exam) : null;
 

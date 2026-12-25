@@ -8,7 +8,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import { revisePathOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
+import { reviseOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -164,7 +164,7 @@ export async function reviseUnderstandingAction(
   }
 
   const { data: result, error } = await safeAsync(() =>
-    revisePathOnboardingDraft({ draftId, edit: parsed.data }),
+    reviseOnboardingDraft({ draftId, edit: parsed.data }),
   );
 
   if (error) {

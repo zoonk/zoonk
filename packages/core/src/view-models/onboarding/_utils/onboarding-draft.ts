@@ -2,8 +2,6 @@ import "server-only";
 import { type GoalUnderstanding } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
-import { readGoalPurpose } from "@zoonk/utils/goal-purpose";
-import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
@@ -13,25 +11,23 @@ import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../../cache/tags";
 import { countActiveGoalsLeft } from "../../../entitlements/_utils/active-goals-left";
 import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
-import { assignSittings } from "../../../exams/_utils/exam-sittings";
 import { toContentCountryView } from "../../../goals/_utils/content-country-view";
 import {
   getCountrySuggestions,
   loadRecentCountries,
 } from "../../../goals/_utils/country-suggestions";
-import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { readClarifications } from "../../../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { withPlannableDate } from "../../../plans/target-date-range";
 import { type GoalUnderstandingView, type OnboardingDraftView } from "../onboarding-contract";
-import { goalUnderstandingViewSchema } from "../onboarding-view-schemas";
 import { getClassifiedKind } from "./classified-kind";
 import { readDraftSources } from "./draft-material";
 import { readDraftOpening } from "./draft-opening";
 import { type FoundExam } from "./exam-facts";
 import { getMaterialIntent } from "./material-intent";
+import { parseStoredUnderstanding } from "./stored-understanding";
 import { getLearnerToday, getUnderstoodAim, toUnderstandingView } from "./understanding-view";
 
 /** The learner's own draft; another learner's, or at zoonk.com one from a company's site, is missing. */
@@ -67,69 +63,6 @@ export async function findDraftGoalId(
   });
 
   return goal?.id ?? null;
-}
-
-function isDated(date: unknown): date is { date: string } {
-  return isJsonObject(date) && typeof date.date === "string";
-}
-
-/** A card stored before dates carried their sitting groups them as it did then: close dates together. */
-function readStoredDates(dates: unknown): unknown {
-  return Array.isArray(dates) &&
-    dates.every((date) => isDated(date)) &&
-    dates.some((date) => !("sitting" in date))
-    ? assignSittings({ days: dates, sittingDays: 1 })
-    : dates;
-}
-
-function readStoredGoal(goal: unknown): unknown {
-  if (!isJsonObject(goal) || !isJsonObject(goal.draft)) {
-    return goal;
-  }
-
-  const { dailyMinutes: _dailyMinutes, targetDate, ...fields } = goal.draft;
-
-  if (isJsonObject(fields.details)) {
-    const { followUps: _questions, purpose, ...details } = fields.details;
-    const kept = readGoalPurpose(purpose);
-    fields.details = kept ? { ...details, purpose: kept } : details;
-  }
-
-  return {
-    ...goal,
-    draft: { ...fields, ...(fields.kind === "exam" && { targetDate }) },
-    examDates: readStoredDates(goal.examDates),
-  };
-}
-
-function readStoredShape(value: unknown): unknown {
-  if (isJsonObject(value) && value.status === "goals" && Array.isArray(value.goals)) {
-    return { ...value, goals: value.goals.map(readStoredGoal) };
-  }
-
-  return isJsonObject(value) && value.status === "unclear" && !value.question
-    ? { choices: [], question: "", status: "unclear" }
-    : value;
-}
-
-/** A stored understanding is read back through its contract, so an old shape can't leak out. */
-export function parseStoredUnderstanding(value: unknown): GoalUnderstandingView | null {
-  const parsed = goalUnderstandingViewSchema.safeParse(readStoredShape(value)).data;
-
-  if (!parsed || parsed.status !== "goals") {
-    return parsed ?? null;
-  }
-
-  return {
-    ...parsed,
-    goals: parsed.goals.map((goal) => ({
-      ...goal,
-      draft: {
-        ...goal.draft,
-        displayName: goal.draft.displayName ?? defaultDisplayName(goal.draft),
-      },
-    })),
-  };
 }
 
 /** On read, not when the card is saved: a card's date can become today overnight, and its aim's choices follow the level. */

@@ -1,4 +1,4 @@
-import { type PathGoalCreateInput } from "@zoonk/core/goals/goal-path-contract";
+import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -89,7 +89,7 @@ export function getExplanationGoalInput({
   draft: OnboardingDraftView;
   language: string;
   question: string;
-}): PathGoalCreateInput {
+}): GoalCreateInput {
   return {
     goals: [
       {

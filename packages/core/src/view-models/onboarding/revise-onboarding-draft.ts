@@ -6,21 +6,13 @@ import { type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { assertTargetDates } from "../../plans/target-date-range";
 import { getLearnerSession } from "../../users/get-session";
-import {
-  findDraftGoalId,
-  findOwnedDraft,
-  parseStoredUnderstanding,
-  toDraftView,
-} from "./_utils/onboarding-draft";
-import { toPathDraftView } from "./_utils/path-draft-view";
+import { findDraftGoalId, findOwnedDraft, toDraftView } from "./_utils/onboarding-draft";
 import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup";
 import { reviseUnderstanding } from "./_utils/revise-understanding";
+import { parseStoredUnderstanding } from "./_utils/stored-understanding";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { type OnboardingDraftView } from "./onboarding-contract";
-import {
-  type OnboardingDraftEdit,
-  type PathOnboardingDraftEdit,
-} from "./onboarding-draft-edit-contract";
+import { type OnboardingDraftEdit } from "./onboarding-draft-edit-contract";
 
 export type ReviseOnboardingDraftResult =
   | { draft: OnboardingDraftView; status: "revised" }
@@ -92,21 +84,7 @@ async function applyEdit({
       },
     });
 
-    if (count > 0) {
-      return true;
-    }
-
-    const same = await tx.onboardingDraft.findFirst({
-      where: {
-        id: draft.id,
-        status: "understood",
-        understanding: { equals: revised },
-        updatedAt: draft.updatedAt,
-        userId,
-      },
-    });
-
-    return unchanged(Boolean(same));
+    return count > 0 || unchanged(true);
   });
 
   const current = await prisma.onboardingDraft.findFirst({ where: { id: draft.id, userId } });
@@ -128,7 +106,7 @@ async function applyEdit({
  * Requires ownership; returns conflict during generation or after goal creation, and invalid for an
  * inapplicable edit. Expires no cache tag: rerendering /start would remount the card being fixed.
  */
-async function reviseDraft({
+export async function reviseOnboardingDraft({
   draftId,
   edit,
 }: {
@@ -150,14 +128,6 @@ async function reviseDraft({
   });
 
   return draft ? applyEdit({ draft, edit, userId }) : { status: "notFound" };
-}
-
-export async function revisePathOnboardingDraft(input: {
-  draftId: string;
-  edit: PathOnboardingDraftEdit;
-}) {
-  const result = await reviseDraft({ ...input });
-  return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
 }
 
 /** Replacing a confirmed card frees active places, never past usage. Keep the whole setup when a replacement cannot start. */

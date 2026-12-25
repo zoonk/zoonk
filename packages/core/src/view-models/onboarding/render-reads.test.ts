@@ -8,14 +8,14 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getLessonFit } from "./get-lesson-fit";
 import { getPathOnboarding } from "./get-onboarding";
-import { getOnboardingDraft, getPathOnboardingDraft } from "./get-onboarding-draft";
+import { getOnboardingDraft } from "./get-onboarding-draft";
 import { getOnboardingResume } from "./get-onboarding-resume";
-import { pathOnboardingDraftViewSchema } from "./onboarding-view-schemas";
+import { onboardingDraftViewSchema } from "./onboarding-view-schemas";
 import {
   pathOnboardingAnswerInputSchema,
   pathOnboardingViewSchema,
 } from "./path-onboarding-contract";
-import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
+import { reviseOnboardingDraft } from "./revise-onboarding-draft";
 
 describe("onboarding supporting reads", () => {
   it("reads a saved draft without writing", async () => {
@@ -59,7 +59,7 @@ describe("onboarding supporting reads", () => {
     mockSession(user.id);
 
     const { result, writes } = await countDatabaseStatements(() =>
-      getPathOnboardingDraft({ draftId: draft.id }),
+      getOnboardingDraft({ draftId: draft.id }),
     );
 
     expect(writes).toBe(0);
@@ -69,7 +69,7 @@ describe("onboarding supporting reads", () => {
       throw new Error("Expected a path draft with two goals");
     }
 
-    expect(pathOnboardingDraftViewSchema.safeParse(result.draft).success).toBe(true);
+    expect(onboardingDraftViewSchema.safeParse(result.draft).success).toBe(true);
     expect(result.draft.understanding).not.toHaveProperty("schedule");
     expect(result.draft.understanding.goals[0]?.draft).not.toHaveProperty("dailyMinutes");
     expect(result.draft.understanding.goals[0]?.draft).not.toHaveProperty("targetDate");
@@ -82,7 +82,7 @@ describe("onboarding supporting reads", () => {
     expect(result.draft.understanding.goals[1]?.draft.targetDate).toBe(common.targetDate);
 
     await expect(
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "targetDate", goal: 0, value: common.targetDate },
       }),
