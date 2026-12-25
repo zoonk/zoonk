@@ -149,7 +149,6 @@ export function SpeakingMockResult({
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
-  /** What the call earned, one screen each after its result. */
   earned: readonly StoryBeat[];
   exitHref: string;
   feedback: SpeakingMockFeedback | null;

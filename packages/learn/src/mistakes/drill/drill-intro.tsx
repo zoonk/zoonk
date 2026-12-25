@@ -81,7 +81,6 @@ export function DrillLessonLink({
 
 const MOST_MARKS = 5;
 
-/** The questions this idea brings back, one mark each while they fit on a line, and their count. */
 function RedoCount({ count }: { count: number }) {
   const t = useExtracted();
   const format = useFormatter();
@@ -111,12 +110,6 @@ function RedoCount({ count }: { count: number }) {
   );
 }
 
-/**
- * A content gap's idea on a screen of its own before its questions: how many it brings back, the
- * lesson's title, then the idea in large text (a list when the lesson has several), and a rule's
- * forms side by side. Its host pins
- * `DrillLessonLink` and `DrillStartButton`.
- */
 export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
   const lesson = drill.kind === "reteach" ? drill.lesson : null;
 

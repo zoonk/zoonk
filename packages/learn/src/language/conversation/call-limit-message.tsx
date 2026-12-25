@@ -12,7 +12,6 @@ import { GateWords, SignUpMainAction, SubscribeMainAction } from "../../_compone
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
 
-/** What ran out, or once its day has come, that the call time is back. */
 export function useCallLimitTitle(limit: CallLimit): string {
   const t = useExtracted();
   const opened = useLiveLimit(limit) === null;
@@ -32,7 +31,6 @@ export function useCallLimitTitle(limit: CallLimit): string {
     : titles[limit.period];
 }
 
-/** The call cap's words alone, for a place that draws its way on where its action was. */
 function CallLimitWords({ limit }: { limit: CallLimit }) {
   return <GateWords title={useCallLimitTitle(limit)} {...useCallLimitLine(limit)} />;
 }

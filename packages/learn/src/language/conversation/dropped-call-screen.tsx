@@ -17,7 +17,6 @@ import { type CallAudio, openTypedCallAudio } from "./use-call-microphone";
 
 const REACHED: CallLimit = { period: "day", tier: "plus" };
 
-/** Titled by what stopped the call: only a lost connection "dropped". */
 function useDroppedTitle({
   kind,
   limit,

@@ -53,7 +53,6 @@ export type {
 
 type Run = ReturnType<typeof useMistakePractice>;
 
-/** The run asks nothing more: its finish is out, failed or done. */
 function isOver(kind: Run["state"]["phase"]["kind"]): boolean {
   return kind === "ending" || kind === "finishFailed" || kind === "ended";
 }
