@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.TextButton
@@ -31,7 +30,6 @@ fun GateWords(
     title: String?,
     line: String?,
     modifier: Modifier = Modifier,
-    said: String? = null,
 ) {
     val align = barNoteTextAlign()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = barNoteAlignment()) {
@@ -39,10 +37,8 @@ fun GateWords(
         line?.let {
             Text(
                 it,
-                modifier = Modifier.saidAs(said),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                // A wait that counts down keeps its width as its digits change.
-                style = MaterialTheme.typography.bodyMedium.let { if (said == null) it else it.copy(fontFeatureSettings = "tnum") },
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = align,
             )
         }
@@ -128,7 +124,7 @@ private fun GateLayout(
     title: String?,
     line: String?,
     modifier: Modifier = Modifier,
-    buttons: (@Composable () -> Unit)?,
+    buttons: @Composable () -> Unit,
 ) {
     Column(
         modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -136,8 +132,6 @@ private fun GateLayout(
         horizontalAlignment = Alignment.Start,
     ) {
         GateWords(title, line)
-        buttons?.let {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { it() }
-        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { buttons() }
     }
 }

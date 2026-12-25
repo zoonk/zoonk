@@ -372,7 +372,6 @@ private fun LevelProgression(
                 belt = belt,
                 level = level.level.toInt(),
                 modifier = Modifier.widthIn(max = LEVEL_BELT_WIDTH).fillMaxWidth().align(Alignment.CenterHorizontally),
-                marked = true,
                 share = if (level.isMaxLevel) null else level.progressInLevel.toFloat() / level.bpPerLevel.coerceAtLeast(1),
             )
         }

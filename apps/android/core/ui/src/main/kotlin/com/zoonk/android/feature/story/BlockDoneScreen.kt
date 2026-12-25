@@ -101,7 +101,6 @@ internal fun ColumnScope.PathStageComplete(
     stage.next?.let { NextPathStageCard(it, Modifier.padding(top = if (stageIsShort()) 16.dp else 32.dp)) }
 }
 
-/** The stage that comes next: its number, its first chapter and how long it is. */
 @Composable
 private fun NextPathStageCard(
     next: NextPathStage,

@@ -251,9 +251,6 @@ private fun ReminderSettings(
     if (picking) {
         TimeOfDayDialog(
             initial = LocalTime.parse(reminder.time),
-            title = stringResource(R.string.reminders_time_title),
-            confirmLabel = stringResource(R.string.reminders_save),
-            dismissLabel = stringResource(R.string.reminders_cancel),
             onPick = viewModel::setTime,
             onDismiss = { picking = false },
         )
