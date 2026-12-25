@@ -65,7 +65,7 @@ export function WritingSteps({
 
   return (
     <div className="flex flex-col items-center" data-slot="writing-steps">
-      <WaitStep className="text-sm lg:text-base" done={done}>
+      <WaitStep className="text-center text-sm lg:text-base" done={done}>
         {step}
       </WaitStep>
       <GenerationTimelineStatus>{step}</GenerationTimelineStatus>
