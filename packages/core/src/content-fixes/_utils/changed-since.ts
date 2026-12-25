@@ -1,15 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { type FixScope } from "./fix-scope";
-import { targetsOf } from "./prepare-content-fix";
-
-function keysOf(changes: readonly StoredChange[]): Set<string> {
-  return new Set(
-    changes.flatMap((change) =>
-      targetsOf(change).map(({ id, model, part }) => `${model}:${id}:${part}`),
-    ),
-  );
-}
+import { targetsOf, writtenKeys } from "./prepare-content-fix";
 
 type LaterFix = { id: string; revertsId: string | null };
 
@@ -79,7 +71,7 @@ export async function changedSince(
     unitId: string;
   },
 ): Promise<boolean> {
-  const targets = keysOf(stored);
+  const targets = writtenKeys(stored);
 
   const later = await tx.contentFix.findMany({
     select: { changes: true, decidedAt: true, id: true, revertsId: true },
@@ -99,6 +91,6 @@ export async function changedSince(
   ];
 
   return [...withoutTakenBack(known), ...newer].some((fix) =>
-    [...keysOf(contentFixChangesSchema.parse(fix.changes))].some((key) => targets.has(key)),
+    [...writtenKeys(contentFixChangesSchema.parse(fix.changes))].some((key) => targets.has(key)),
   );
 }

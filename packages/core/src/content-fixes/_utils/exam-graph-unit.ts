@@ -49,6 +49,8 @@ export async function oweExamGraphPlanRepair(
     where: { id: graphId },
   });
 
+  const { userId } = await findFixApprover(tx, context.fixId);
+
   await oweFollowUps({
     db: tx,
     followUps: [
@@ -61,6 +63,6 @@ export async function oweExamGraphPlanRepair(
         kind: "repairExamGraphPlans",
       },
     ],
-    userId: await findFixApprover(tx, context.fixId),
+    userId,
   });
 }

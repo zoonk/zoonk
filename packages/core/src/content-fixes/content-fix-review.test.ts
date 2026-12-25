@@ -13,20 +13,15 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { assert, describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { loadGoalPlannerLessons } from "../plans/_utils/planner-lessons";
-import {
-  approve,
-  proposeFix,
-  revertFix,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { approve, proposeFix, revertFix, signInProposer } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
 
 async function apply(changes: object[]) {
   await signInProposer();
   const fix = await proposeFix({ changes, reason: "Probe." });
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
   const decided = await approve({ fixId: fix.id, key });
   return { decided, fix };
 }
@@ -188,7 +183,7 @@ describe("content fix regressions", () => {
     });
 
     assert(inverse.status === "proposed");
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: inverse.fix.id, key });
 
     const repairs = await prisma.followUp.findMany({

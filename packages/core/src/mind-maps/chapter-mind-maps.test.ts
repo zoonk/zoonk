@@ -16,11 +16,11 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   approve,
   proposeFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "../content-fixes/_test-utils/content-fix-steps";
 import { listFollowUps } from "../follow-ups/follow-up-rows";
@@ -165,7 +165,7 @@ async function applyTitleFix(mapId: string) {
   await signInProposer();
   const fix = await proposeFix(titleFix(mapId));
 
-  const approver = await signInApprover();
+  const approver = await signInStaffWithPasskey();
   await approve({ fixId: fix.id, key: approver.key });
   return fix;
 }
@@ -621,7 +621,7 @@ describe("chapter mind maps", () => {
       reason: "Fix the map title.",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
     const decided = await approve({ fixId: fix.id, key: approver.key });
 
     mockSession(user.id);
@@ -770,7 +770,7 @@ describe("chapter mind maps", () => {
       reason: "Fix the map title again.",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key: approver.key });
 
     expect({
@@ -835,7 +835,7 @@ describe("chapter mind maps", () => {
       throw new Error(`Expected a revert, got ${revert.status}`);
     }
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
     const decided = await approve({ fixId: revert.fix.id, key: approver.key });
 
     expect({

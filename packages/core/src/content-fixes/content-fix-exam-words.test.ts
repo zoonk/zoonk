@@ -4,14 +4,10 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { EGE_ROW, EGE_WORDS } from "../library/exams/words/_test-utils/ege-exam";
 import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
-import {
-  approve,
-  proposeFix,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { approve, proposeFix, signInProposer } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
 
 async function wordedExam() {
@@ -153,7 +149,7 @@ describe("fixing an exam's words", () => {
       reason: "The subject covers analysis too",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -230,7 +226,7 @@ describe("fixing an exam's words", () => {
       reason: "Use the name in the notice",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },

@@ -3,6 +3,7 @@ import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixture
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { loadLessonDataTables } from "../library/data-tables/load-data-tables";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { regionLiteracyChart } from "../library/quality/_test-utils/data-tables";
@@ -12,7 +13,6 @@ import {
   approve,
   proposeFix,
   publishedLesson,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 
@@ -57,7 +57,7 @@ type ChartLesson = Awaited<ReturnType<typeof chartLesson>>;
 async function publish(changes: object[]) {
   await signInProposer();
   const fix = await proposeFix({ changes, reason: "Draw the chart from the newer table" });
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
 
   await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
     fix: { status: "applied" },

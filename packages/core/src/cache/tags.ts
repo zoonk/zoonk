@@ -28,10 +28,6 @@ export function getLibraryLessonCacheTag(lessonId: string): string {
   return `library-lesson:${lessonId}`;
 }
 
-export function getSkillCacheTag(skillId: string): string {
-  return `skill:${skillId}`;
-}
-
 export function getMediaAssetCacheTag(assetId: string): string {
   return `media-asset:${assetId}`;
 }

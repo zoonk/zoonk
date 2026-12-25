@@ -7,12 +7,12 @@ import {
   signApproval,
 } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   fixedQuestion,
   publishedLesson,
   question,
   rename,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import {
@@ -146,7 +146,7 @@ describe("approving a batch", () => {
       throw new Error("Expected three fixes");
     }
 
-    const { key, user } = await signInApprover();
+    const { key, user } = await signInStaffWithPasskey();
 
     await expect(rejectContentFix(third.id)).resolves.toMatchObject({
       fixes: [{ id: third.id, status: "rejected" }],
@@ -204,7 +204,7 @@ describe("approving a batch", () => {
     await signInProposer();
     const batch = await proposeRenames(lessons.map((lesson) => lesson.id));
     const fixIds = batch.fixes.map((fix) => fix.id);
-    await signInApprover();
+    await signInStaffWithPasskey();
 
     await rejectContentFix(fixIds[0] ?? "");
 
@@ -224,7 +224,7 @@ describe("approving a batch", () => {
     await signInProposer();
     const batch = await proposeRenames(lessons.map((lesson) => lesson.id));
     const [first, second, waiting] = batch.fixes.map((fix) => fix.id);
-    const { user } = await signInApprover();
+    const { user } = await signInStaffWithPasskey();
 
     await prisma.contentFix.updateMany({
       data: { deciderId: user.id, status: "approved" },
@@ -263,7 +263,7 @@ describe("reverting a batch", () => {
     await signInProposer();
     const batch = await proposeRenames(lessons.map((lesson) => lesson.id));
     const [first, second, third] = batch.fixes.map((fix) => fix.id);
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await rejectContentFix(third ?? "");
     await approveSelected({ batchId: batch.batchId, fixIds: [first ?? "", second ?? ""], key });
@@ -290,7 +290,7 @@ describe("reverting a batch", () => {
     await signInProposer();
     const batch = await proposeRenames(lessons.map((lesson) => lesson.id));
     const [first, second, third] = batch.fixes.map((fix) => fix.id);
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await approveSelected({
       batchId: batch.batchId,
@@ -310,7 +310,7 @@ describe("reverting a batch", () => {
       throw new Error("Expected both reverts to be proposed");
     }
 
-    await signInApprover();
+    await signInStaffWithPasskey();
 
     await approveSelected({
       batchId: undoFirst.batchId,
@@ -348,7 +348,7 @@ describe("reverting a batch", () => {
 
     expect(result).toMatchObject({ fixes: [{ unitId: lesson.id }, { unitId: lesson.id }] });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     const batchId = result.status === "proposed" ? result.batchId : "";
     const fixIds = result.status === "proposed" ? result.fixes.map((fix) => fix.id) : [];
 

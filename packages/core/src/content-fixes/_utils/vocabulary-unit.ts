@@ -300,12 +300,14 @@ export async function applyVocabularyUnit(
   await copySentences(tx, copying);
   const orders = await oweSentenceOrders(tx, { changes, context });
 
+  const { userId } = await findFixApprover(tx, context.fixId);
+
   await oweFollowUps({
     db: tx,
     followUps: [
       ...orders,
       { input: { id: unit.id, kind: unit.kind }, kind: "updateLessonsShowing" },
     ],
-    userId: await findFixApprover(tx, context.fixId),
+    userId,
   });
 }

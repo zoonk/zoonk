@@ -3,14 +3,9 @@ import { prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { describe, expect, it, vi } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
-import {
-  approve,
-  proposeFix,
-  question,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { approve, proposeFix, question, signInProposer } from "./_test-utils/content-fix-steps";
 import {
   failFixMedia,
   listPendingFixMedia,
@@ -80,7 +75,7 @@ async function prepareMarks(fixId: string) {
 }
 
 async function approveFix(fixId: string) {
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
 
   await expect(approve({ fixId, key })).resolves.toMatchObject({ fix: { status: "applied" } });
 }

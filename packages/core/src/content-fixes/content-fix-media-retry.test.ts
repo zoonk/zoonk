@@ -4,13 +4,9 @@ import { prisma } from "@zoonk/db";
 import { languageLessonFixture, lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
-import { drawnIcon } from "../library/icons/_test-utils/icon-images";
-import {
-  proposeFix,
-  rejectFix,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { drawnIcon, drawnImage } from "../library/icons/_test-utils/icon-images";
+import { proposeFix, rejectFix, signInProposer } from "./_test-utils/content-fix-steps";
 import { produceFixIdeaIcon } from "./prepare-content-fix-media";
 import { retryContentFixMedia } from "./retry-content-fix-media";
 
@@ -61,7 +57,7 @@ describe("retrying a fix's failed media", () => {
     });
 
     const rejected = await fixWithFailedIcon(need);
-    await signInApprover();
+    await signInStaffWithPasskey();
 
     await expect(retryContentFixMedia(rejected.fix.id)).resolves.toStrictEqual({
       retried: 1,
@@ -77,16 +73,9 @@ describe("retrying a fix's failed media", () => {
     const { fix, media } = await fixWithFailedIcon(need);
     storeBlobUploads();
 
-    vi.mocked(generateLessonIconImage).mockResolvedValueOnce({
-      data: { image: { mediaType: "image/png", uint8Array: new Uint8Array(await drawnIcon()) } },
-      prompt: "test",
-      provenance: {
-        generatedAt: "2026-12-07T12:00:00.000Z",
-        model: "openai/gpt-image-2.5-flare",
-        promptVersion: "icon-style-test",
-        runId: "retried-icon-test",
-      },
-    } as never);
+    vi.mocked(generateLessonIconImage).mockResolvedValueOnce(
+      drawnImage(await drawnIcon()) as never,
+    );
 
     await expect(produceFixIdeaIcon({ fixId: fix.id, media })).resolves.toMatchObject({
       iconId: icon.id,

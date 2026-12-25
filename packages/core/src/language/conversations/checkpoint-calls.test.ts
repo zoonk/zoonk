@@ -179,7 +179,7 @@ describe("language checkpoint calls", () => {
       startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
     ).resolves.toMatchObject({ conversationId: call.conversationId, status: "ready" });
 
-    await expect(getChallenge({ input: {}, planItemId: boss.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: boss.id })).resolves.toMatchObject({
       challenge: { locked: false },
       status: "ready",
     });
@@ -429,7 +429,7 @@ async function upcomingCallFixture({ speaking }: { speaking: number }) {
 }
 
 async function introOf(planItemId: string) {
-  const result = await getChallenge({ input: {}, planItemId });
+  const result = await getChallenge({ planItemId });
 
   if (result.status !== "ready") {
     throw new Error(`Expected the challenge, got ${result.status}`);

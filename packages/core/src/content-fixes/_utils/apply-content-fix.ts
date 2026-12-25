@@ -10,7 +10,6 @@ import {
   getLibraryChapterCacheTag,
   getLibraryLessonCacheTag,
   getMediaAssetCacheTag,
-  getSkillCacheTag,
   getSourceCacheTag,
   siteTag,
 } from "../../cache/tags";
@@ -267,14 +266,6 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
     return companyOf(company, unit.id);
   }
 
-  if (
-    unit.kind === "examSkillGraph" ||
-    unit.kind === "languageSkillGraph" ||
-    unit.kind === "mindMap"
-  ) {
-    return [];
-  }
-
   if (unit.kind === "source") {
     const [steps, lessons, blueprints] = await Promise.all([
       prisma.step.findMany({
@@ -298,10 +289,6 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
         ...blueprints.map((row) => getExamBlueprintCacheTag(row.id)),
       ]),
     ];
-  }
-
-  if (unit.kind === "skill") {
-    return [getSkillCacheTag(unit.id)];
   }
 
   if (unit.kind === "mediaAsset") {

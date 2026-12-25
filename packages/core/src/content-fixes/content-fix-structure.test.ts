@@ -14,13 +14,14 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import * as editionFamily from "../courses/_utils/course-edition-family";
 import { linkResolvedCourseEdition } from "../library/curriculum/link-resolved-course-edition";
 import {
   approve,
   proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -28,7 +29,7 @@ import { proposeContentFix } from "./propose-content-fix";
 async function apply(changes: object[]) {
   await signInProposer();
   const fix = await proposeFix({ changes, reason: "Correct the shared curriculum." });
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
 
   await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
     fix: { status: "applied" },
@@ -99,18 +100,13 @@ describe("staff curriculum collections", () => {
 
     await signInProposer();
 
-    const inverse = await revertFix({
-      fixId: fix.id,
-      reason: "These courses cover different topics.",
-    });
+    const inverse = proposedFix(
+      await revertFix({ fixId: fix.id, reason: "These courses cover different topics." }),
+    );
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
+    const { key } = await signInStaffWithPasskey();
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
@@ -197,15 +193,14 @@ describe("staff curriculum collections", () => {
     ).resolves.toMatchObject({ homeChapterId: chapter.id, slug: first.slug });
 
     await signInProposer();
-    const inverse = await revertFix({ fixId: fix.id, reason: "Restore the original curriculum." });
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
+    const inverse = proposedFix(
+      await revertFix({ fixId: fix.id, reason: "Restore the original curriculum." }),
+    );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
@@ -399,15 +394,11 @@ describe("shared plan graphs", () => {
       ),
     ).resolves.toMatchObject(invalidGraphs.map(() => ({ status: "invalid" })));
 
-    const inverse = await revertFix({ fixId: fix.id, reason: "Restore graph." });
+    const inverse = proposedFix(await revertFix({ fixId: fix.id, reason: "Restore graph." }));
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
+    const { key } = await signInStaffWithPasskey();
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
   });
@@ -429,7 +420,7 @@ describe("shared plan graphs", () => {
       proposeContentFix({ changes, reason: "Link the new edition." }),
     ).resolves.toMatchObject({ status: "invalid" });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: pending.id, key })).resolves.toMatchObject({
       fix: { status: "stale" },

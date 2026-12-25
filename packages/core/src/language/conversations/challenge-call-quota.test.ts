@@ -127,7 +127,7 @@ describe("Plus challenge call quota", () => {
       status: "ready",
     });
 
-    await expect(getChallenge({ input: {}, planItemId: item.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: item.id })).resolves.toMatchObject({
       challenge: { locked: false, status: "done" },
       status: "ready",
     });

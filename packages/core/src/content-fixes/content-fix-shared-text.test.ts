@@ -10,11 +10,12 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   approve,
   proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -254,7 +255,7 @@ describe.each(models)("shared %s fixes", (model) => {
       reason: "Correct shared content",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -262,23 +263,18 @@ describe.each(models)("shared %s fixes", (model) => {
     });
 
     await signInProposer();
-    const reverted = await revertFix({ fixId: fix.id, reason: "Restore original" });
+    const reverted = proposedFix(await revertFix({ fixId: fix.id, reason: "Restore original" }));
 
-    expect(reverted.status).toBe("proposed");
+    const nextApprover = await signInStaffWithPasskey();
 
-    if (reverted.status !== "proposed") {
-      throw new Error("Expected revert");
-    }
-
-    const nextApprover = await signInApprover();
-
-    await expect(approve({ fixId: reverted.fix.id, key: nextApprover.key })).resolves.toMatchObject(
-      { fix: { status: "applied" }, status: "decided" },
-    );
+    await expect(approve({ fixId: reverted.id, key: nextApprover.key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+      status: "decided",
+    });
 
     const originals = fix.changes.flatMap((change) => ("fields" in change ? change.fields : []));
 
-    expect(reverted.fix.changes).toMatchObject([
+    expect(reverted.changes).toMatchObject([
       {
         fields: originals.map((field) => ({
           after: field.before,

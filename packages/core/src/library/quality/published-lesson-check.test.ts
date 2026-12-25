@@ -17,11 +17,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import {
   approve,
   proposeFix,
-  signInApprover,
   signInProposer,
 } from "../../content-fixes/_test-utils/content-fix-steps";
 import * as refresh from "../../plans/refresh-goal-path";
@@ -720,7 +720,7 @@ describe("published repair input changes", () => {
         reason: "Clarify the plan.",
       });
 
-      const { key } = await signInApprover();
+      const { key } = await signInStaffWithPasskey();
 
       await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
         fix: { status: "applied" },
@@ -907,7 +907,7 @@ describe(setAsidePublishedLesson, () => {
       reason: "Clarify the plan.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(

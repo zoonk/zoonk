@@ -9,6 +9,7 @@ import { API_URL } from "@zoonk/utils/url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { runDeferredWork } from "../_test-utils/deferred-work";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
 import { getPublicMindMap } from "../mind-maps/public-mind-maps";
 import {
@@ -22,8 +23,8 @@ import {
 import {
   approve,
   proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -84,7 +85,7 @@ async function drawnMap({ ownerId }: { ownerId?: string } = {}) {
 async function applyFix(changes: object[]) {
   await signInProposer();
   const fix = await proposeFix({ changes, reason: "Correct the topic map." });
-  const approver = await signInApprover();
+  const approver = await signInStaffWithPasskey();
   const decided = await approve({ fixId: fix.id, key: approver.key });
   return { decided: "fix" in decided ? decided.fix?.status : decided.status, fix };
 }
@@ -267,14 +268,10 @@ describe("topic mind map fixes", () => {
     ]);
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
+    const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
 
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
-
-    const approver = await signInApprover();
-    await approve({ fixId: revert.fix.id, key: approver.key });
+    const approver = await signInStaffWithPasskey();
+    await approve({ fixId: revert.id, key: approver.key });
 
     const [row, page, owed] = await Promise.all([
       prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
@@ -283,7 +280,7 @@ describe("topic mind map fixes", () => {
     ]);
 
     expect({
-      effects: revert.fix.effects,
+      effects: revert.effects,
       image: page.status === "ready" ? page.mindMap.image : null,
       owed: owed.includes(map.id),
       row: { imageUrl: row.imageUrl, redrawOwedAt: row.redrawOwedAt, structure: row.structure },
