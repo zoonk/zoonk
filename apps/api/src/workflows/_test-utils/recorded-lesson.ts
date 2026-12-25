@@ -1,6 +1,6 @@
 import { type generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { recordedOutput } from "./recorded-outputs";
@@ -28,9 +28,11 @@ export async function recordedLessonFixture(attrs?: Parameters<typeof libraryLes
     visibility: lesson.visibility,
   });
 
-  await prisma.lessonSkill.createMany({
-    data: skills.map((skill) => ({ lessonId: lesson.id, skillId: skill.id })),
-  });
+  if (skills.length > 0) {
+    await db
+      .insert(tables.lessonSkills)
+      .values(skills.map((skill) => ({ lessonId: lesson.id, skillId: skill.id })));
+  }
 
   return lesson;
 }

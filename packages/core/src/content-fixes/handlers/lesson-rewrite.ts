@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { oweRewrites } from "../_utils/owe-rewrites";
@@ -32,9 +32,9 @@ type Stored = z.infer<typeof storedSchema>;
 
 /** The company's last change to the lesson, unless it was written again since. */
 async function findCompanyEdit(db: TransactionClient, id: string): Promise<string | null> {
-  const last = await db.contentFix.findFirst({
+  const last = await db.query.contentFixes.findFirst({
     orderBy: { decidedAt: "desc" },
-    where: { organizationId: { not: null }, status: "applied", unit: "lesson", unitId: id },
+    where: { organizationId: { isNotNull: true }, status: "applied", unit: "lesson", unitId: id },
   });
 
   const ops = z.array(z.object({ op: z.string() })).parse(last?.changes ?? []);
@@ -48,15 +48,13 @@ export async function resolveLessonRewrite(
 ): Promise<Resolution<Stored>> {
   const lesson =
     scope.kind === "company"
-      ? await db.lesson.findFirst({
+      ? await db.query.lessons.findFirst({
           where: {
-            chapters: {
-              some: { chapter: { courses: { some: { course: { archivedAt: null } } } } },
-            },
+            chapters: { chapter: { courses: { course: { archivedAt: { isNull: true } } } } },
             contentStatus: "completed",
             id: rewrite.id,
             organizationId: scope.organizationId,
-            setAsideAt: null,
+            setAsideAt: { isNull: true },
           },
         })
       : null;
@@ -92,7 +90,7 @@ export const lessonRewrite = defineFixHandler({
   resolve: resolveLessonRewrite,
   revert: async () => refuse("The lesson was written again. Edit it to change it."),
   stored: storedSchema,
-  table: sql`library_lessons`,
+  table: "library_lessons",
   targets: ({ id }) => [{ id, model: "Lesson", part: "screens" }],
   toProposed: ({ id, source, why }) => ({ id, source, why }),
 });

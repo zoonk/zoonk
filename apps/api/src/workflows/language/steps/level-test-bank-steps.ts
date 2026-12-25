@@ -35,7 +35,7 @@ type BankAnalytics = { analytics?: ContentAnalytics; workflowRunId: string };
 export const levelTestBankProgressStep = progressStep<LevelTestBankStreamStep>;
 
 function toBankAnalytics({ analytics, workflowRunId }: BankAnalytics) {
-  return { distinctId: analytics?.distinctId, goalId: analytics?.goalId, traceId: workflowRunId };
+  return { ...analytics, traceId: workflowRunId };
 }
 
 export async function claimLevelTestBankStep(

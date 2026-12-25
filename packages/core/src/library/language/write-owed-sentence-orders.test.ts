@@ -1,5 +1,5 @@
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonsFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -16,10 +16,10 @@ import {
 const PAY = { sentenceText: "I pay the rent", sentenceTranslation: "Eu pago o aluguel" };
 
 async function oweOrders({ lessonId, sentenceId }: { lessonId: string; sentenceId: string }) {
-  await prisma.lessonSentence.update({
-    data: { ordersOwedAt: new Date() },
-    where: { lessonId_sentenceId: { lessonId, sentenceId } },
-  });
+  await db
+    .update(tables.lessonSentences)
+    .set({ ordersOwedAt: new Date() })
+    .where(matching.lessonSentences({ lessonId, sentenceId }));
 }
 
 function approveAll(sentenceKeep: boolean[], translationKeep: boolean[]) {
@@ -88,7 +88,7 @@ async function missListening({
     stepId,
   });
 
-  return prisma.mistake.findFirstOrThrow({ where: { stepId, userId } });
+  return db.query.mistakes.findFirst({ where: { stepId, userId } }).then(foundRow);
 }
 
 describe(writeCheckedSentenceOrders, () => {
@@ -128,11 +128,11 @@ describe(writeCheckedSentenceOrders, () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: accepted.id } }),
+      db.query.mistakes.findFirst({ where: { id: accepted.id } }).then(foundRow),
     ).resolves.toMatchObject({ fixedAt: expect.any(Date), status: "fixed", stepId });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: missed.id } }),
+      db.query.mistakes.findFirst({ where: { id: missed.id } }).then(foundRow),
     ).resolves.toMatchObject({
       fixedAt: null,
       snapshot: { answer: "pago o renda" },
@@ -164,10 +164,10 @@ describe(writeCheckedSentenceOrders, () => {
       userId: wrong.id,
     });
 
-    await prisma.lessonSentence.update({
-      data: { translation: "Pago o aluguel" },
-      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-    });
+    await db
+      .update(tables.lessonSentences)
+      .set({ translation: "Pago o aluguel" })
+      .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
 
     await oweOrders({ lessonId: lesson.id, sentenceId: sentence.id });
 
@@ -180,22 +180,26 @@ describe(writeCheckedSentenceOrders, () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: accepted.id } }),
+      db.query.mistakes.findFirst({ where: { id: accepted.id } }).then(foundRow),
     ).resolves.toMatchObject({ fixedAt: expect.any(Date), status: "fixed" });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: missed.id } }),
+      db.query.mistakes.findFirst({ where: { id: missed.id } }).then(foundRow),
     ).resolves.toMatchObject({ snapshot: missed.snapshot, status: "open" });
   });
 
   it("keeps a right answer an earlier run found when a new run misses it", async () => {
     const { lesson, sentence } = await languageLessonFixture(PAY);
-    const where = { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } };
 
-    await prisma.lessonSentence.update({
-      data: { otherTranslationOrders: ["o aluguel Eu pago"] },
-      where,
-    });
+    const where = {
+      lessonId: lesson.id,
+      sentenceId: sentence.id,
+    } satisfies Filter<"lessonSentences">;
+
+    await db
+      .update(tables.lessonSentences)
+      .set({ otherTranslationOrders: ["o aluguel Eu pago"] })
+      .where(matching.lessonSentences(where));
 
     await oweOrders({ lessonId: lesson.id, sentenceId: sentence.id });
     approveAll([], [true]);
@@ -207,9 +211,9 @@ describe(writeCheckedSentenceOrders, () => {
       sentenceId: sentence.id,
     });
 
-    await expect(prisma.lessonSentence.findUniqueOrThrow({ where })).resolves.toMatchObject({
-      otherTranslationOrders: ["Pago o aluguel", "o aluguel Eu pago"],
-    });
+    await expect(
+      db.query.lessonSentences.findFirst({ where }).then(foundRow),
+    ).resolves.toMatchObject({ otherTranslationOrders: ["Pago o aluguel", "o aluguel Eu pago"] });
   });
 });
 
@@ -217,19 +221,22 @@ describe(generateSentenceOrderCandidates, () => {
   it("does not schedule or spend attempts on an owed lesson without a target language", async () => {
     const { lesson, sentence } = await languageLessonFixture();
 
-    await prisma.lessonSentence.update({
-      data: { ordersOwedAt: new Date() },
-      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-    });
+    await db
+      .update(tables.lessonSentences)
+      .set({ ordersOwedAt: new Date() })
+      .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
 
-    await prisma.lesson.update({ data: { targetLanguage: null }, where: { id: lesson.id } });
+    await db
+      .update(tables.lessons)
+      .set({ targetLanguage: null })
+      .where(eq(tables.lessons.id, lesson.id));
 
     await expect(generateSentenceOrderCandidates({ lessonId: lesson.id })).resolves.toStrictEqual({
       status: "skipped",
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ sentenceOrdersAttempts: 0 });
 
     await expect(listOwedSentenceOrders()).resolves.not.toContain(lesson.id);
@@ -246,23 +253,27 @@ describe(listOwedSentenceOrders, () => {
     const lessonIds = lessons.map((lesson) => lesson.id);
 
     try {
-      await prisma.lessonSentence.createMany({
-        data: lessons.map((lesson) => ({
-          explanation: "Test sentence",
-          lessonId: lesson.id,
-          model: "test",
-          ordersOwedAt: new Date("1900-01-01"),
-          position: 0,
-          promptVersion: "test",
-          runId: "test",
-          sentenceId: sentence.id,
-          translation: "Quanto é o aluguel?",
-        })),
-      });
+      if (lessons.length > 0) {
+        await db
+          .insert(tables.lessonSentences)
+          .values(
+            lessons.map((lesson) => ({
+              explanation: "Test sentence",
+              lessonId: lesson.id,
+              model: "test",
+              ordersOwedAt: new Date("1900-01-01"),
+              position: 0,
+              promptVersion: "test",
+              runId: "test",
+              sentenceId: sentence.id,
+              translation: "Quanto é o aluguel?",
+            })),
+          );
+      }
 
       await expect(listOwedSentenceOrders()).resolves.toHaveLength(1000);
     } finally {
-      await prisma.lesson.deleteMany({ where: { id: { in: lessonIds } } });
+      await db.delete(tables.lessons).where(matching.lessons({ id: { in: [...lessonIds] } }));
     }
   });
 });

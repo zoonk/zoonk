@@ -1,6 +1,6 @@
 import "server-only";
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -37,9 +37,10 @@ export const WEEKLY_INTERVAL_DAYS = 1;
 
 /** Learners booking their own day get nothing from the organizer's timetable. */
 async function hasOrganizerDayGoals(examBlueprintId: string): Promise<boolean> {
-  const goals = await prisma.goal.findMany({
-    select: { details: true },
-    take: GOALS_CHECKED,
+  const goals = await db.query.goals.findMany({
+    columns: { details: true },
+    limit: GOALS_CHECKED,
+    orderBy: { id: "asc" },
     where: { examBlueprintId, kind: "exam", status: "active" },
   });
 
@@ -61,7 +62,7 @@ async function claimExamDaysLookup({
   const interval = weekly ? WEEKLY_INTERVAL_DAYS : RESEARCH_INTERVAL_DAYS;
   const claimedBefore = new Date(now.getTime() - interval * MS_PER_DAY);
 
-  const claimed = await prisma.$executeRaw`
+  const { rowCount } = await db.execute<never>(sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(
       COALESCE(edition, '{}'::jsonb),
@@ -74,11 +75,11 @@ async function claimExamDaysLookup({
     WHERE id = ${examBlueprintId}::uuid
       AND (
         edition->'expectedFrom'->>'claimedAt' IS NULL
-        OR (edition->'expectedFrom'->>'claimedAt')::timestamptz <= ${claimedBefore}
+        OR (edition->'expectedFrom'->>'claimedAt')::timestamptz <= ${claimedBefore.toISOString()}::timestamptz
       )
-  `;
+  `);
 
-  return claimed === 1;
+  return rowCount === 1;
 }
 
 /** Why a lookup wouldn't run whatever the claim says, read the same way by the workflow and staff. */
@@ -115,7 +116,7 @@ export async function findExamDaysLookup({
   examBlueprintId: string;
   weekly?: boolean;
 }): Promise<ExamDaysLookup | null> {
-  const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
 
   if (!blueprint) {
     return null;
@@ -264,20 +265,21 @@ async function readOfficialText({
   sourceId: string;
 }): Promise<{ contentHash: string; text: string | null } | null> {
   const [source, blueprint] = await Promise.all([
-    prisma.source.findUnique({
-      select: { contentHash: true, extractedText: true, url: true },
+    db.query.sources.findFirst({
+      columns: { contentHash: true, extractedText: true, url: true },
       where: { id: sourceId },
     }),
-    prisma.examBlueprint.findUnique({
-      select: { edition: true, source: { select: { url: true } } },
+    db.query.examBlueprints.findFirst({
+      columns: { edition: true },
       where: { id: examBlueprintId },
+      with: { source: { columns: { url: true } } },
     }),
   ]);
 
   const edition = examEditionSchema.safeParse(blueprint?.edition).data;
 
-  const read = await prisma.source.findMany({
-    select: { url: true },
+  const read = await db.query.sources.findMany({
+    columns: { url: true },
     where: { id: { in: edition?.sourceIds ?? [] } },
   });
 
@@ -316,9 +318,9 @@ export async function recordExamDays({
 
   const text = official?.text ?? null;
 
-  const change = await prisma.$transaction(async (tx) => {
+  const change = await db.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
-    const blueprint = await tx.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+    const blueprint = await tx.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
 
     if (!blueprint) {
       return null;
@@ -339,13 +341,16 @@ export async function recordExamDays({
       stated,
     });
 
-    await tx.examBlueprint.update({
-      data: {
-        edition: applied.edition,
-        ...(applied.change === "days" ? toDateColumns({ edition: applied.edition }) : {}),
-      },
-      where: { id: examBlueprintId },
-    });
+    foundRow(
+      await tx
+        .update(tables.examBlueprints)
+        .set({
+          edition: applied.edition,
+          ...(applied.change === "days" ? toDateColumns({ edition: applied.edition }) : {}),
+        })
+        .where(eq(tables.examBlueprints.id, examBlueprintId))
+        .returning({ id: tables.examBlueprints.id }),
+    );
 
     if (applied.change) {
       await requireExamWording(tx, examBlueprintId, { deferred, published: true });

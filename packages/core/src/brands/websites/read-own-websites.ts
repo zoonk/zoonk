@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { sourceKey } from "../pages/generation";
 import { type OwnWebsite, listOwnWebsites } from "./own-websites";
 
@@ -12,10 +12,10 @@ function toPages(sources: readonly { extractedText: string | null; id: string }[
 }
 
 async function readPages(website: OwnWebsite): Promise<WebsitePage[]> {
-  const sources = await prisma.source.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { extractedText: true, id: true },
-    where: { brandDocuments: { some: { documentId: website.id } }, extractedText: { not: null } },
+  const sources = await db.query.sources.findMany({
+    columns: { extractedText: true, id: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { brandDocuments: { documentId: website.id }, extractedText: { isNotNull: true } },
   });
 
   return toPages(sources);
@@ -23,8 +23,8 @@ async function readPages(website: OwnWebsite): Promise<WebsitePage[]> {
 
 /** Until the company pays, its first website's text is the one its page was made from. */
 async function readFirstText(organizationId: string): Promise<WebsitePage[]> {
-  const source = await prisma.source.findFirst({
-    select: { extractedText: true, id: true },
+  const source = await db.query.sources.findFirst({
+    columns: { extractedText: true, id: true },
     where: { identityKey: sourceKey(organizationId) },
   });
 
@@ -40,10 +40,10 @@ async function readWebsite({
 }) {
   const [pages, products] = await Promise.all([
     readPages(website),
-    prisma.product.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { description: true, id: true, name: true },
-      where: { archivedAt: null, organizationId, websiteDocumentId: website.id },
+    db.query.products.findMany({
+      columns: { description: true, id: true, name: true },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { archivedAt: { isNull: true }, organizationId, websiteDocumentId: website.id },
     }),
   ]);
 

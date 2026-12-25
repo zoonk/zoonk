@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, db, foundRow } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type RefusedUsage } from "../../entitlements/contract";
@@ -48,7 +48,10 @@ async function getOwnGoalId({ goalId, userId }: { goalId?: string | null; userId
     return null;
   }
 
-  const goal = await prisma.goal.findFirst({ select: { id: true }, where: { id: goalId, userId } });
+  const goal = await db.query.goals.findFirst({
+    columns: { id: true },
+    where: { id: goalId, userId },
+  });
 
   return goal?.id ?? null;
 }
@@ -113,10 +116,12 @@ async function storeUpload({
 
   const current =
     source.readState === "failed" || adopt
-      ? await prisma.source.findUniqueOrThrow({
-          omit: { extractedText: true },
-          where: { id: source.id },
-        })
+      ? foundRow(
+          await db.query.sources.findFirst({
+            columns: { extractedText: false },
+            where: { id: source.id },
+          }),
+        )
       : source;
 
   await (adopted && adopt
@@ -145,9 +150,9 @@ async function answerSentUpload({
 }): Promise<StoredUpload | null> {
   const { userId } = learner;
 
-  const upload = await prisma.sourceUpload.findFirst({
-    include: { source: { omit: { extractedText: true } } },
+  const upload = await db.query.sourceUploads.findFirst({
     where: { id: uploadId, userId },
+    with: { source: { columns: { extractedText: false } } },
   });
 
   if (!upload) {

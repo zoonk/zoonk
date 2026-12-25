@@ -10,19 +10,23 @@ async function stillReviewed(
     case "marks":
       return true;
     case "picture": {
-      const rows = await tx.$queryRaw<{ id: string }[]>(sql`
+      const rows = (
+        await tx.execute<{ id: string }>(sql`
         SELECT id FROM media_assets
         WHERE id = ${media.mediaAssetId}::uuid AND url = ${media.url}
           AND check_owed_at IS NULL AND kind = 'image' AND owner_id IS NULL
-        FOR SHARE`);
+        FOR SHARE`)
+      ).rows;
 
       return rows.length > 0;
     }
     case "ideaIcon": {
-      const rows = await tx.$queryRaw<{ id: string }[]>(sql`
+      const rows = (
+        await tx.execute<{ id: string }>(sql`
         SELECT id FROM lesson_icons
         WHERE id = ${media.iconId}::uuid AND url = ${media.url} AND status = 'completed'
-        FOR SHARE`);
+        FOR SHARE`)
+      ).rows;
 
       return rows.length > 0;
     }

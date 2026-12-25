@@ -1,28 +1,30 @@
 import { randomUUID } from "node:crypto";
-import { type UsageRecord, prisma } from "@zoonk/db";
+import { type Filter, type UsageRecord, db, matching, tables } from "@zoonk/db";
 
 export async function usageRecordsFixture({
   count,
   ...attrs
 }: Partial<Omit<UsageRecord, "targetId">> & Pick<UsageRecord, "userId"> & { count: number }) {
-  await prisma.usageRecord.createMany({
-    data: Array.from({ length: count }, () => ({
-      countedAt:
-        !attrs.kind || attrs.kind === "lessonStart" ? (attrs.createdAt ?? new Date()) : null,
-      kind: "lessonStart" as const,
-      ...attrs,
-      targetId: randomUUID(),
-    })),
-  });
+  await db
+    .insert(tables.usageRecords)
+    .values(
+      Array.from({ length: count }, () => ({
+        countedAt:
+          !attrs.kind || attrs.kind === "lessonStart" ? (attrs.createdAt ?? new Date()) : null,
+        kind: "lessonStart" as const,
+        ...attrs,
+        targetId: randomUUID(),
+      })),
+    );
 }
 
 const FIRST_TEST_ONLY_YEAR = 2100;
 const FIRST_TEST_ONLY_DAY = new Date(Date.UTC(FIRST_TEST_ONLY_YEAR, 0, 1));
 
 export async function resetGuestSpend() {
-  const where = { day: { lt: FIRST_TEST_ONLY_DAY } };
-  await prisma.guestSpendDay.deleteMany({ where });
-  await prisma.brandGuestSharedDay.deleteMany({ where });
+  const where = { day: { lt: FIRST_TEST_ONLY_DAY } } satisfies Filter<"guestSpendDays">;
+  await db.delete(tables.guestSpendDays).where(matching.guestSpendDays(where));
+  await db.delete(tables.brandGuestSharedDays).where(matching.brandGuestSharedDays(where));
 }
 
 /**
@@ -30,5 +32,7 @@ export async function resetGuestSpend() {
  * next call waits on it, and its clock keeps counting toward their monthly budget.
  */
 export async function clearLeftOpenLiveCalls() {
-  await prisma.liveCallConnection.deleteMany({ where: { state: { not: "ended" } } });
+  await db
+    .delete(tables.liveCallConnections)
+    .where(matching.liveCallConnections({ state: { ne: "ended" } }));
 }

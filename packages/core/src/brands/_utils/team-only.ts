@@ -1,28 +1,28 @@
-import { type Sql, sql } from "@zoonk/db";
+import { type Filter, type SQL, sql } from "@zoonk/db";
 import { type BrandActor } from "./brand-actor";
 
 type Viewer = Pick<BrandActor, "seesTeam">;
 
 /** The courses, chapters or lessons this person or tool may see, on top of whose they are. */
 export function contentSeenBy({ seesTeam }: Viewer) {
-  return seesTeam ? {} : { visibility: "public" as const };
+  return (seesTeam ? {} : { visibility: "public" }) satisfies Filter<"chapters">;
 }
 
 export function documentsSeenBy({ seesTeam }: Viewer) {
   return seesTeam ? {} : { audience: "public" as const };
 }
 
-const TEAM_COURSE = { userId: null, visibility: "private" as const };
+const TEAM_COURSE = { userId: { isNull: true }, visibility: "private" } satisfies Filter<"courses">;
 
 /** What someone learns, without a course of the team's for a viewer who mayn't see it. */
 export function goalsSeenBy({ seesTeam }: Viewer) {
-  return seesTeam
-    ? {}
-    : { NOT: { OR: [{ primaryCourse: TEAM_COURSE }, { sourceCourse: TEAM_COURSE }] } };
+  return (
+    seesTeam ? {} : { NOT: { OR: [{ primaryCourse: TEAM_COURSE }, { sourceCourse: TEAM_COURSE }] } }
+  ) satisfies Filter<"goals">;
 }
 
 /** The same for the lesson of a learning event `event`. */
-export function lessonEventsSeenBySql({ seesTeam }: Viewer): Sql {
+export function lessonEventsSeenBySql({ seesTeam }: Viewer): SQL {
   return seesTeam
     ? sql``
     : sql`AND NOT EXISTS (
@@ -41,8 +41,8 @@ export function isCustomerSql({
   userId,
 }: {
   organizationId: string;
-  userId: Sql;
-}): Sql {
+  userId: SQL;
+}): SQL {
   return sql`NOT EXISTS (
     SELECT 1 FROM members teammate
     WHERE teammate.organization_id = ${organizationId}::uuid AND teammate.user_id = ${userId}

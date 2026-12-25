@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { inWaves } from "@zoonk/utils/waves";
@@ -19,13 +19,13 @@ export async function listGoalsWaitingOnSkills({
     return [];
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true },
+  const goals = await db.query.goals.findMany({
+    columns: { id: true },
     where: {
       OR: [
         {
           plan: {
-            items: { some: { lessonId: null, skillId: { in: [...skillIds] }, status: "todo" } },
+            items: { lessonId: { isNull: true }, skillId: { in: [...skillIds] }, status: "todo" },
           },
         },
         { id: { in: [...goalIds] } },
@@ -44,8 +44,8 @@ export async function listGoalsWaitingOnSkills({
  * Returns the ask this re-plan served, so a later workflow step can end it without ending a newer one.
  */
 export async function replanWaitingGoal(goalId: string): Promise<number | null> {
-  const plan = await prisma.plan.findUnique({
-    select: { lessonsAskedAt: true },
+  const plan = await db.query.plans.findFirst({
+    columns: { lessonsAskedAt: true },
     where: { goalId },
   });
 

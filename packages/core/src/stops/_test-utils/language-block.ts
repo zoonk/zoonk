@@ -1,5 +1,5 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { languageLessonDraft } from "../../library/language/_test-utils/language-lesson-draft";
@@ -57,12 +57,19 @@ async function teachLanguage({
     ),
     Promise.all(
       content.sentences.map(({ romanization, sentence }) =>
-        prisma.sentence.create({
-          data: { organizationId, romanization, sentence, targetLanguage: "en" },
-        }),
+        db
+          .insert(tables.sentences)
+          .values({ organizationId, romanization, sentence, targetLanguage: "en" })
+          .returning()
+          .then(foundRow),
       ),
     ),
-    prisma.lesson.update({ data: { language, targetLanguage: "en" }, where: { id: lessonId } }),
+    db
+      .update(tables.lessons)
+      .set({ language, targetLanguage: "en" })
+      .where(eq(tables.lessons.id, lessonId))
+      .returning()
+      .then(foundRow),
   ]);
 
   const steps = buildLanguageLessonSteps({
@@ -74,37 +81,38 @@ async function teachLanguage({
   });
 
   await Promise.all([
-    prisma.lessonWord.createMany({
-      data: content.words.map(({ distractors, note, translation }, position) => ({
-        distractors,
-        lessonId,
-        note,
-        position,
-        translation,
-        wordId: words[position]?.id ?? "",
-        ...PROVENANCE,
-      })),
-    }),
-    prisma.lessonSentence.createMany({
-      data: content.sentences.map((sentence, position) => ({
-        distractors: sentence.distractors,
-        explanation: sentence.explanation,
-        lessonId,
-        position,
-        sentenceId: sentences[position]?.id ?? "",
-        translation: sentence.translation,
-        translationDistractors: sentence.translationDistractors,
-        ...PROVENANCE,
-      })),
-    }),
-    prisma.step.createMany({
-      data: steps.map((step, index) => ({
-        ...step,
-        lessonId,
-        position: index + 10,
-        ...PROVENANCE,
-      })),
-    }),
+    db
+      .insert(tables.lessonWords)
+      .values(
+        content.words.map(({ distractors, note, translation }, position) => ({
+          distractors,
+          lessonId,
+          note,
+          position,
+          translation,
+          wordId: words[position]?.id ?? "",
+          ...PROVENANCE,
+        })),
+      ),
+    db
+      .insert(tables.lessonSentences)
+      .values(
+        content.sentences.map((sentence, position) => ({
+          distractors: sentence.distractors,
+          explanation: sentence.explanation,
+          lessonId,
+          position,
+          sentenceId: sentences[position]?.id ?? "",
+          translation: sentence.translation,
+          translationDistractors: sentence.translationDistractors,
+          ...PROVENANCE,
+        })),
+      ),
+    db
+      .insert(tables.steps)
+      .values(
+        steps.map((step, index) => ({ ...step, lessonId, position: index + 10, ...PROVENANCE })),
+      ),
   ]);
 }
 

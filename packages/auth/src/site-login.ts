@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { isAPIError } from "better-auth/api";
@@ -77,8 +77,9 @@ export async function authorizeSite({
   const { auth } = await import("@zoonk/auth");
   const { clientId, clientSecret, redirect } = credentials(site);
 
-  await prisma.oauthClient.upsert({
-    create: {
+  await db
+    .insert(tables.oauthClients)
+    .values({
       applicationType: "web",
       clientId,
       clientSecret: await symmetricEncrypt({ data: clientSecret, key: secret() }),
@@ -90,10 +91,8 @@ export async function authorizeSite({
       scopes: [SITE_SCOPE],
       skipConsent: true,
       tokenEndpointAuthMethod: "client_secret_post",
-    },
-    update: {},
-    where: { clientId },
-  });
+    })
+    .onConflictDoNothing({ target: tables.oauthClients.clientId });
 
   const request = new Headers(headers);
   request.set("accept", "application/json");
@@ -162,26 +161,20 @@ export async function readSiteToken({ site, token }: { site: SiteClient; token: 
   const { clientId } = credentials(site);
   const now = new Date();
 
-  const access = await prisma.oauthAccessToken.findFirst({
-    select: {
-      createdAt: true,
-      expiresAt: true,
-      id: true,
-      sessionId: true,
-      user: { select: { email: true, id: true, isAnonymous: true, name: true } },
-      userId: true,
-    },
+  const access = await db.query.oauthAccessTokens.findFirst({
+    columns: { createdAt: true, expiresAt: true, id: true, sessionId: true, userId: true },
     where: {
       client: { disabled: false },
       clientId,
-      confirmation: null,
+      confirmation: { isNull: true },
       expiresAt: { gt: now },
-      revoked: null,
-      scopes: { equals: [SITE_SCOPE] },
+      revoked: { isNull: true },
+      scopes: { eq: [SITE_SCOPE] },
       session: { expiresAt: { gt: now } },
       token: digest(token),
       user: { NOT: { banned: true } },
     },
+    with: { user: { columns: { email: true, id: true, isAnonymous: true, name: true } } },
   });
 
   if (!access?.user || !access.sessionId) {
@@ -195,9 +188,11 @@ export async function readSiteToken({ site, token }: { site: SiteClient; token: 
 }
 
 export async function revokeSiteToken({ site, token }: { site: SiteClient; token: string }) {
-  await prisma.oauthAccessToken.deleteMany({
-    where: { clientId: credentials(site).clientId, token: digest(token) },
-  });
+  await db
+    .delete(tables.oauthAccessTokens)
+    .where(
+      matching.oauthAccessTokens({ clientId: credentials(site).clientId, token: digest(token) }),
+    );
 }
 
 /** Logs one person out of a company's own address, on every device. */
@@ -205,9 +200,14 @@ export async function endSiteLogins(
   tx: TransactionClient,
   { hostname, userId }: { hostname: string; userId: string },
 ): Promise<void> {
-  await tx.oauthAccessToken.deleteMany({
-    where: { client: { clientId: { startsWith: SITE_CLIENT_PREFIX }, name: hostname }, userId },
-  });
+  await tx
+    .delete(tables.oauthAccessTokens)
+    .where(
+      matching.oauthAccessTokens({
+        client: { clientId: { like: `${SITE_CLIENT_PREFIX}%` }, name: hostname },
+        userId,
+      }),
+    );
 }
 
 /** A custom host never gets even an anonymous Better Auth credential. */

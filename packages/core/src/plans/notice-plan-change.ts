@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, desc, jsonAt, matching, tables } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -9,7 +9,7 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { prepareNoticeGraphRepair } from "../library/curriculum/exam-graph-repair";
 import { loadLearnerExamCaptionReader } from "../library/exams/words/learner-exam";
-import { noticeGraphPayload } from "./_utils/notice-graph-proposal";
+import { PROPOSES_NOTICE_GRAPH } from "./_utils/notice-graph-proposal";
 import { type PlanContext } from "./_utils/plan-context";
 import { endPlanSetupTask, endPlanSetupTaskWith } from "./_utils/plan-setup-tasks";
 import { loadPlanAtToken } from "./_utils/plan-token";
@@ -21,8 +21,6 @@ import { parsePlanSettings, planGraphSchema } from "./path/plan-state";
 import { NOTICE_SOURCE } from "./plan-change-contract";
 import { withPlanRetry } from "./plan-conflict";
 import { type NoticeDay } from "./plan-view-contract";
-
-const NOTICE_GOALS_PAGE = 50;
 
 /** Stored in `reason` when the app words the change itself from its source and operations. */
 const APP_SAID_REASON = "";
@@ -73,9 +71,10 @@ async function loadNoticeMessage({
     return APP_SAID_REASON;
   }
 
-  const notice = await prisma.sourceChangeNotice.findUnique({
-    select: { examBlueprint: { select: { id: true, language: true } }, message: true },
+  const notice = await db.query.sourceChangeNotices.findFirst({
+    columns: { message: true },
     where: { id: noticeId },
+    with: { examBlueprint: { columns: { id: true, language: true } } },
   });
 
   if (!notice?.examBlueprint) {
@@ -104,29 +103,33 @@ async function replaceNoticeProposals({
   context: PlanContext;
   graphOnly: boolean;
 }): Promise<void> {
-  const waiting = await prisma.planChange.findMany({
-    select: { id: true },
+  const waiting = await db.query.planChanges.findMany({
+    columns: { id: true },
     where: {
-      AND: graphOnly ? { payload: noticeGraphPayload } : undefined,
-      payload: { equals: NOTICE_SOURCE, path: ["source"] },
+      ...(graphOnly && { AND: [PROPOSES_NOTICE_GRAPH] }),
+      RAW: (row) => jsonAt(row.payload, ["source"]).eq(NOTICE_SOURCE),
       planId: context.plan.id,
       status: "proposed",
     },
   });
 
-  const ids = waiting.map((change) => change.id);
-
-  if (ids.length === 0) {
+  if (waiting.length === 0) {
     return;
   }
 
   await writeLearnerChange({ userId: context.goal.userId }, async (tx) => {
-    const updated = await tx.planChange.updateMany({
-      data: { status: "replaced" },
-      where: { id: { in: ids }, planId: context.plan.id, status: "proposed" },
-    });
+    const updated = await tx
+      .update(tables.planChanges)
+      .set({ status: "replaced" })
+      .where(
+        matching.planChanges({
+          id: { in: waiting.map(({ id }) => id) },
+          planId: context.plan.id,
+          status: "proposed",
+        }),
+      );
 
-    if (updated.count === 0) {
+    if (!updated.rowCount) {
       return unchanged(null);
     }
   });
@@ -179,15 +182,16 @@ async function proposeForGoal({
 }
 
 async function loadWaitingNoticeGraph(goalId: string) {
-  const waiting = await prisma.planChange.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { payload: true, plan: { select: { goal: { select: { examBlueprintId: true } } } } },
+  const waiting = await db.query.planChanges.findFirst({
+    columns: { payload: true },
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: {
-      AND: { payload: noticeGraphPayload },
-      payload: { equals: NOTICE_SOURCE, path: ["source"] },
+      AND: [PROPOSES_NOTICE_GRAPH],
+      RAW: (row) => jsonAt(row.payload, ["source"]).eq(NOTICE_SOURCE),
       plan: { goalId },
       status: "proposed",
     },
+    with: { plan: { columns: {}, with: { goal: { columns: { examBlueprintId: true } } } } },
   });
 
   if (!waiting) {
@@ -223,22 +227,22 @@ export async function proposeNoticeChange(
  */
 async function isNoticeDayOwed(goalId: string): Promise<boolean> {
   const [goal, waiting] = await Promise.all([
-    prisma.goal.findUnique({
-      select: {
+    db.query.goals.findFirst({
+      columns: {
         details: true,
         examBlueprintId: true,
         id: true,
         kind: true,
-        plan: { select: { settings: true } },
         targetDate: true,
         timezone: true,
       },
       where: { id: goalId },
+      with: { plan: { columns: { settings: true } } },
     }),
-    prisma.planChange.findFirst({
-      select: { id: true },
+    db.query.planChanges.findFirst({
+      columns: { id: true },
       where: {
-        payload: { equals: NOTICE_SOURCE, path: ["source"] },
+        RAW: (row) => jsonAt(row.payload, ["source"]).eq(NOTICE_SOURCE),
         plan: { goalId },
         status: "proposed",
       },
@@ -279,7 +283,10 @@ export async function repairNoticePlan({
       ? waiting.graph
       : undefined;
 
-  const goal = await prisma.goal.findUnique({ select: { language: true }, where: { id: goalId } });
+  const goal = await db.query.goals.findFirst({
+    columns: { language: true },
+    where: { id: goalId },
+  });
 
   // Read per plan, so a step retried after another fix changed the shared graph starts from it.
   const notice =
@@ -313,53 +320,4 @@ export async function askAboutNoticeDay(goalId: string): Promise<void> {
   if (outcome === "none") {
     await endPlanSetupTask(task);
   }
-}
-
-/** Workflow bridge for the workflows that read notices. */
-export async function listNoticeGoals({
-  after,
-  examBlueprintId,
-  exceptGoalId,
-}: {
-  after: string | null;
-  examBlueprintId: string;
-  exceptGoalId: string | null;
-}): Promise<{ goalIds: string[]; next: string | null }> {
-  const goals = await prisma.goal.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    take: NOTICE_GOALS_PAGE,
-    where: {
-      examBlueprintId,
-      kind: "exam",
-      plan: { isNot: null },
-      status: "active",
-      ...(after || exceptGoalId
-        ? {
-            id: { ...(after ? { gt: after } : {}), ...(exceptGoalId ? { not: exceptGoalId } : {}) },
-          }
-        : {}),
-    },
-  });
-
-  const goalIds = goals.map((goal) => goal.id);
-
-  return { goalIds, next: goalIds.length === NOTICE_GOALS_PAGE ? (goalIds.at(-1) ?? null) : null };
-}
-
-export async function listNoticeRepairBlueprints(after: string | null): Promise<string[]> {
-  const rows = await prisma.examBlueprint.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    take: NOTICE_GOALS_PAGE,
-    where: {
-      ...(after && { id: { gt: after } }),
-      OR: [
-        { skillGraphs: { some: {} } },
-        { goals: { some: { kind: "exam", plan: { isNot: null }, status: "active" } } },
-      ],
-    },
-  });
-
-  return rows.map((row) => row.id);
 }

@@ -1,6 +1,6 @@
 import { type BrowserContext, type Page, request as apiRequest } from "@playwright/test";
 import { ONE_TIME_TOKEN_LOGIN_STATE_COOKIE } from "@zoonk/core/auth/ott-state";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { type E2EUser, createE2EUser, generateOneTimeToken } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -21,13 +21,13 @@ async function createGoalLearner() {
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
 
-  const { name } = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const { name } = foundRow(await db.query.users.findFirst({ where: { id: user.id } }));
 
   return { name, user };
 }
 
 async function getUserName(user: E2EUser): Promise<string> {
-  const { name } = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const { name } = foundRow(await db.query.users.findFirst({ where: { id: user.id } }));
   return name;
 }
 

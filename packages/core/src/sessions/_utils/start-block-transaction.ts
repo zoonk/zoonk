@@ -1,5 +1,12 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type StudySessionBlock,
+  type TransactionClient,
+  eq,
+  foundRow,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { fillCheckpointQuestions } from "../../checkpoints/_utils/fill-checkpoint-questions";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
@@ -52,9 +59,10 @@ async function admitLessonBlock({
     return false;
   }
 
-  const lesson = await tx.lesson.findFirst({
-    select: { id: true, planItems: ownExplanationItems(userId) },
+  const lesson = await tx.query.lessons.findFirst({
+    columns: { id: true },
     where: { ...startableLessonWhere(userId), id: block.lessonId },
+    with: { planItems: ownExplanationItems(userId) },
   });
 
   if (!lesson || isOwnExplanation(lesson)) {
@@ -95,7 +103,7 @@ async function loadStartableBlock({
   timeZone: string;
   tx: TransactionClient;
 }) {
-  const saved = await tx.studySessionBlock.findUnique({ where: { id: blockId } });
+  const saved = await tx.query.studySessionBlocks.findFirst({ where: { id: blockId } });
 
   if (!saved || saved.sessionId !== session.id) {
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
@@ -112,16 +120,21 @@ async function loadStartableBlock({
   const current = await withoutReviewedSkills({ block: saved, now, session, timeZone, tx });
 
   if (current !== saved) {
-    await tx.studySessionBlock.update({
-      data: {
-        payload: {
-          ...readBlockPayload(current),
-          ...(current.status === "skipped" && { timing: pausedBlockTiming({ block: saved, now }) }),
-        },
-        status: current.status,
-      },
-      where: { id: blockId },
-    });
+    foundRow(
+      await tx
+        .update(tables.studySessionBlocks)
+        .set({
+          payload: {
+            ...readBlockPayload(current),
+            ...(current.status === "skipped" && {
+              timing: pausedBlockTiming({ block: saved, now }),
+            }),
+          },
+          status: current.status,
+        })
+        .where(eq(tables.studySessionBlocks.id, blockId))
+        .returning({ id: tables.studySessionBlocks.id }),
+    );
   }
 
   return { block: current, changed: current !== saved };
@@ -136,13 +149,12 @@ async function lockStartableSession({
   tx: TransactionClient;
   userId: string;
 }) {
-  await tx.$queryRaw`
+  await tx.execute(sql`
       SELECT id FROM study_sessions WHERE id = ${sessionId}::uuid FOR NO KEY UPDATE
-    `;
+    `);
 
-  // Relations load one at a time: a transaction's connection runs one query at once.
-  const locked = await tx.studySession.findFirst({
-    include: { blocks: STUDY_SESSION_INCLUDE.blocks },
+  const locked = await tx.query.studySessions.findFirst({
+    ...STUDY_SESSION_INCLUDE,
     where: { id: sessionId, userId },
   });
 
@@ -150,9 +162,7 @@ async function lockStartableSession({
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
   }
 
-  const goal = locked.goalId ? await tx.goal.findUnique({ where: { id: locked.goalId } }) : null;
-
-  return { ...locked, goal };
+  return locked;
 }
 
 export async function startBlockInTransaction({

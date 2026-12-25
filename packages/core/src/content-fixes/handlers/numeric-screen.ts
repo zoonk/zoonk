@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { ZodError } from "zod";
 import { asStoredJson } from "../../_utils/stored-json";
@@ -30,10 +30,12 @@ export function findAskingScreen(
   db: TransactionClient,
   itemId: string,
 ): Promise<AskingScreen | null> {
-  return db.step.findFirst({
-    select: { id: true, lessonId: true },
-    where: { item: { format: "numeric" }, itemId, ...CURRENT_STEPS },
-  });
+  return db.query.steps
+    .findFirst({
+      columns: { id: true, lessonId: true },
+      where: { item: { format: "numeric" }, itemId, ...CURRENT_STEPS },
+    })
+    .then((row) => row ?? null);
 }
 
 function classifyPath(path: string): "answerKey" | "prose" | "question" {
@@ -52,10 +54,12 @@ export async function resolveScreenItemSet(
   db: TransactionClient,
   { id, scope, screen, sent }: { id: string; scope: FixScope; screen: AskingScreen; sent: Json },
 ): Promise<Resolution<SetStored>> {
-  const item = await db.item.findUniqueOrThrow({
-    include: { skill: { select: { ownerId: true, visibility: true } } },
-    where: { id },
-  });
+  const item = foundRow(
+    await db.query.items.findFirst({
+      where: { id },
+      with: { skill: { columns: { ownerId: true, visibility: true } } },
+    }),
+  );
 
   if (isPrivateTo(scope, item.skill)) {
     return refuse(PRIVATE_CONTENT);
@@ -82,7 +86,10 @@ export async function resolveScreenItemSet(
     );
   }
 
-  const explanations = await db.answerExplanation.count({ where: { itemId: id } });
+  const explanations = await db.$count(
+    tables.answerExplanations,
+    eq(tables.answerExplanations.itemId, id),
+  );
 
   const effects: ContentFixEffect[] = [
     ...(classes.has("answerKey")
@@ -192,17 +199,16 @@ export async function numericScreenProblem(
     return null;
   }
 
-  const steps = await db.step.findMany({
-    select: {
-      content: true,
-      id: true,
-      item: { select: { content: true, id: true } },
-      lesson: { select: { language: true } },
-    },
+  const steps = await db.query.steps.findMany({
+    columns: { content: true, id: true },
     where: {
       OR: [{ id: { in: [...screens.keys()] } }, { itemId: { in: [...items.keys()] } }],
       item: { format: "numeric" },
       ...CURRENT_STEPS,
+    },
+    with: {
+      item: { columns: { content: true, id: true } },
+      lesson: { columns: { language: true } },
     },
   });
 

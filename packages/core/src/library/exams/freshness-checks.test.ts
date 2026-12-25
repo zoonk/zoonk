@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import {
   examBlueprintFixture,
   sourceFixture,
@@ -46,12 +46,16 @@ describe(listDueFreshnessTargets, () => {
       expect(targets).not.toContainEqual({ kind: "source", sourceId: unscheduledSource.id });
     } finally {
       await Promise.all([
-        prisma.examBlueprint.deleteMany({
-          where: { id: { in: [overdueExam.id, laterTodayExam.id, tomorrowExam.id] } },
-        }),
-        prisma.source.deleteMany({
-          where: { id: { in: [overdueSource.id, unscheduledSource.id] } },
-        }),
+        db
+          .delete(tables.examBlueprints)
+          .where(
+            matching.examBlueprints({
+              id: { in: [overdueExam.id, laterTodayExam.id, tomorrowExam.id] },
+            }),
+          ),
+        db
+          .delete(tables.sources)
+          .where(matching.sources({ id: { in: [overdueSource.id, unscheduledSource.id] } })),
       ]);
     }
   });
@@ -80,7 +84,7 @@ describe(listDueFreshnessTargets, () => {
       expect(targets).not.toContainEqual({ kind: "source", sourceId: stopped.id });
       expect(targets).not.toContainEqual({ kind: "source", sourceId: exhausted.id });
     } finally {
-      await prisma.source.deleteMany({ where: { id: { in: ids } } });
+      await db.delete(tables.sources).where(matching.sources({ id: { in: [...ids] } }));
     }
   });
 });
@@ -106,8 +110,8 @@ describe(scheduleFreshnessChecks, () => {
     });
 
     const [storedExam, storedSources] = await Promise.all([
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
-      prisma.source.findMany({ where: { id: { in: [source.id, scheduledSource.id] } } }),
+      db.query.examBlueprints.findFirst({ where: { id: exam.id } }).then(foundRow),
+      db.query.sources.findMany({ where: { id: { in: [source.id, scheduledSource.id] } } }),
     ]);
 
     expect(storedExam.nextCheckAt).toStrictEqual(now);
@@ -138,7 +142,7 @@ describe(stopFreshnessChecks, () => {
     });
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: exam.id } }).then(foundRow),
     ).resolves.toMatchObject({ nextCheckAt });
 
     mockAdminSession(admin.id);
@@ -149,7 +153,7 @@ describe(stopFreshnessChecks, () => {
     });
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: exam.id } }).then(foundRow),
     ).resolves.toMatchObject({ nextCheckAt });
 
     await expect(
@@ -161,8 +165,8 @@ describe(stopFreshnessChecks, () => {
     ).resolves.toStrictEqual([{ status: "ready" }, { status: "ready" }]);
 
     const [storedExam, storedSource] = await Promise.all([
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: exam.id } }).then(foundRow),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ]);
 
     expect(storedExam.nextCheckAt).toBeNull();

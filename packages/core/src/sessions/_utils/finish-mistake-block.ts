@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
 import { settleMistakePracticeBlock } from "../../mistakes/_utils/settle-practice-run";
@@ -50,7 +50,9 @@ async function completeMistakeBlock({
   }
 
   const completed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const current = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const current = foundRow(
+      await tx.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+    );
 
     if (current.status === "completed") {
       return unchanged(readBlockPayload(current));
@@ -82,8 +84,8 @@ export async function finishMistakeBlock(
 
   const { block, session, timeZone, userId } = input;
 
-  const progress = await prisma.userProgress.findUnique({
-    select: { totalBrainPower: true },
+  const progress = await db.query.userProgress.findFirst({
+    columns: { totalBrainPower: true },
     where: { userId },
   });
 

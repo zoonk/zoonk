@@ -1,5 +1,5 @@
 import "server-only";
-import { type Item, type TransactionClient } from "@zoonk/db";
+import { type Item, type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { type z } from "zod";
 import { readEssayContent } from "../exams/essays/_utils/essay-content";
 import { type writtenAnswerSchema } from "../exams/essays/writing-contract";
@@ -153,10 +153,12 @@ export async function creditWrittenSkills({
     return;
   }
 
-  const attempt = await tx.attempt.findUniqueOrThrow({
-    select: { answeredAt: true, userId: true },
-    where: { id: attemptId },
-  });
+  const attempt = foundRow(
+    await tx.query.attempts.findFirst({
+      columns: { answeredAt: true, userId: true },
+      where: { id: attemptId },
+    }),
+  );
 
   const evidence = await loadResolvedEvidence({
     examBlueprintId: item.examBlueprintId,
@@ -180,11 +182,13 @@ export async function creditWrittenSkills({
       const data = { lastReviewedAt: attempt.answeredAt, state } as const;
 
       return [
-        tx.learnerSkill.upsert({
-          create: { ...data, skillId: entry.skillId, userId: attempt.userId },
-          update: data,
-          where: { userSkill: { skillId: entry.skillId, userId: attempt.userId } },
-        }),
+        tx
+          .insert(tables.learnerSkills)
+          .values({ ...data, skillId: entry.skillId, userId: attempt.userId })
+          .onConflictDoUpdate({
+            set: data,
+            target: [tables.learnerSkills.userId, tables.learnerSkills.skillId],
+          }),
       ];
     }),
   );

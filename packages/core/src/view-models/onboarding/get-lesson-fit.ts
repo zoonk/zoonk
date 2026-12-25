@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import {
@@ -29,15 +29,15 @@ async function findHomeCourse({
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
   const [course, first, placed] = await Promise.all([
-    prisma.course.findFirst({
-      select: { id: true, title: true },
+    db.query.courses.findFirst({
+      columns: { id: true, title: true },
       where: { id: courseId, isPublished: true, visibility: "public" },
     }),
-    prisma.courseChapter.findFirst({
-      orderBy: [{ level: "asc" }, { position: "asc" }],
+    db.query.courseChapters.findFirst({
+      orderBy: (row) => [asc(row.level), asc(row.position)],
       where: { courseId },
     }),
-    prisma.courseChapter.count({ where: { chapterId, courseId } }),
+    db.$count(tables.courseChapters, matching.courseChapters({ chapterId, courseId })),
   ]);
 
   const startsAtChapter = placed > 0 && first?.chapterId !== chapterId;
@@ -58,18 +58,15 @@ export async function getLessonFit({ lessonId }: { lessonId: string }): Promise<
 
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  const lesson = await prisma.lesson.findFirst({
-    select: {
+  const lesson = await db.query.lessons.findFirst({
+    columns: {},
+    where: { id: lessonId, visibility: "public" },
+    with: {
       homeChapter: {
-        select: {
-          homeCourseId: true,
-          id: true,
-          lessons: { orderBy: { position: "asc" }, select: { lessonId: true } },
-          title: true,
-        },
+        columns: { homeCourseId: true, id: true, title: true },
+        with: { lessons: { columns: { lessonId: true }, orderBy: { position: "asc" } } },
       },
     },
-    where: { id: lessonId, visibility: "public" },
   });
 
   const chapter = lesson?.homeChapter;

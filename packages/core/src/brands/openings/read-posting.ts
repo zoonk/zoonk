@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { readHtmlText } from "../../library/products/page-tags";
@@ -32,11 +32,15 @@ function saveSource(
   const contentHash = hash(text);
   const read = { contentHash, extractedText: text, fetchedAt: new Date(), readState, title };
 
-  return tx.source.upsert({
-    create: { ...read, identityKey, kind: "official", language, url },
-    update: read,
-    where: { languageIdentity: { identityKey, language } },
-  });
+  return tx
+    .insert(tables.sources)
+    .values({ ...read, identityKey, kind: "official", language, url })
+    .onConflictDoUpdate({
+      set: read,
+      target: [tables.sources.language, tables.sources.identityKey],
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /**
@@ -47,16 +51,26 @@ async function savePage(page: Omit<Page, "readState">): Promise<"unchanged" | "u
   const { language, organizationId, text, url } = page;
   const identityKey = getPostingKey({ organizationId, url });
 
-  const { count } = await prisma.source.updateMany({
-    data: { fetchedAt: new Date() },
-    where: { contentHash: hash(text), identityKey, language, readState: { not: null } },
-  });
+  const count =
+    (
+      await db
+        .update(tables.sources)
+        .set({ fetchedAt: new Date() })
+        .where(
+          matching.sources({
+            contentHash: hash(text),
+            identityKey,
+            language,
+            readState: { isNotNull: true },
+          }),
+        )
+    ).rowCount ?? 0;
 
   if (count > 0) {
     return "unchanged";
   }
 
-  await saveSource(prisma, { ...page, readState: "owed" });
+  await saveSource(db, { ...page, readState: "owed" });
   return "unread";
 }
 
@@ -68,10 +82,12 @@ async function savePage(page: Omit<Page, "readState">): Promise<"unchanged" | "u
 async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchanged"> {
   const { organizationId, posting, url } = input;
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    const opening = await tx.brandOpening.findFirst({ where: { organizationId, postingUrl: url } });
+    const opening = await tx.query.brandOpenings.findFirst({
+      where: { organizationId, postingUrl: url },
+    });
 
     if (posting.isExpired) {
       await withdrawPostings(tx, { organizationId, url });
@@ -93,10 +109,13 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
     const sourceHash = hash(posting.text);
     const isSame = opening.sourceHash === sourceHash;
 
-    await tx.brandOpening.update({
-      data: { sourceHash, sourceId: source.id, ...(!isSame && { asks: [] }) },
-      where: { id: opening.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.brandOpenings)
+        .set({ sourceHash, sourceId: source.id, ...(!isSame && { asks: [] }) })
+        .where(eq(tables.brandOpenings.id, opening.id))
+        .returning({ id: tables.brandOpenings.id }),
+    );
 
     await writeUneditedOpening(tx, {
       data: { place: posting.place, status: "open", title: posting.title },
@@ -120,9 +139,9 @@ export async function readPosting({
   organizationId: string;
   url: string;
 }): Promise<PostingReading> {
-  const site = await prisma.brandSite.findFirst({
-    include: { organization: { select: { domain: true } } },
-    where: { claimedAt: { not: null }, organizationId, removedAt: null },
+  const site = await db.query.brandSites.findFirst({
+    where: { claimedAt: { isNotNull: true }, organizationId, removedAt: { isNull: true } },
+    with: { organization: { columns: { domain: true } } },
   });
 
   const domain = site?.organization.domain;
@@ -144,7 +163,7 @@ export async function readPosting({
 
   // A list's feed or its Markdown copy names real jobs, so read as a page it'd list one twice.
   if (document?.contentType !== "text/html") {
-    const count = await prisma.$transaction((tx) => withdrawPostings(tx, { organizationId, url }));
+    const count = await db.transaction((tx) => withdrawPostings(tx, { organizationId, url }));
 
     if (count > 0) {
       revalidateCourseContent(sitePageTags(organizationId));

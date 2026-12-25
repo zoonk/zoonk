@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
+import { db, eq, foundRow, isUniqueConstraintError, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -41,9 +41,10 @@ export async function renameCourseForAdmin({
   }
 
   const course = isUuid(courseId)
-    ? await prisma.course.findUnique({
-        select: { organization: { select: { slug: true } }, slug: true },
+    ? await db.query.courses.findFirst({
+        columns: { slug: true },
         where: { id: courseId },
+        with: { organization: { columns: { slug: true } } },
       })
     : null;
 
@@ -58,13 +59,15 @@ export async function renameCourseForAdmin({
   }
 
   const { error } = await safeAsync(() =>
-    prisma.course.update({
-      data: { normalizedTitle: normalizeString(title), slug, title },
-      where: { id: courseId },
-    }),
+    db
+      .update(tables.courses)
+      .set({ normalizedTitle: normalizeString(title), slug, title })
+      .where(eq(tables.courses.id, courseId))
+      .returning()
+      .then(foundRow),
   );
 
-  if (isPrismaUniqueConstraintError(error)) {
+  if (isUniqueConstraintError(error)) {
     return { status: "slugTaken" };
   }
 

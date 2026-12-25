@@ -5,17 +5,32 @@ import path from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { getLocalDatabaseUrl } from "@zoonk/db/local-database";
 import z from "zod";
+import { anonymize, getNamePatterns } from "./_utils/anonymize";
 
 const DEFAULT_OUTPUT = "datasets/production-inputs.json";
 const DEFAULT_LIMIT = 50;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
-const MIN_PHONE_DIGITS = 9;
-const MIN_NAME_PART_LENGTH = 3;
 const ID_LENGTH = 12;
 
-const EMAIL_PATTERN = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu;
-const URL_PATTERN = /\bhttps?:\/\/\S+/giu;
-const PHONE_PATTERN = /\+?\d[\d\s().-]{7,}\d/gu;
+/** Written by the product, never by a learner: a user called Luna must not blank a model's name. */
+const LABEL_COLUMNS = new Set([
+  "contextKind",
+  "language",
+  "model",
+  "promptVersion",
+  "questionModel",
+  "questionPromptVersion",
+  "recordedAnswers",
+  "recordedCorrect",
+  "recordedKind",
+  "recordedRoute",
+  "recordedScore",
+  "requestedModel",
+  "targetLanguage",
+  "task",
+]);
+
+const JSON_COLUMNS = new Set(["input", "recordedAnswers", "recordedResult"]);
 
 const runFile = promisify(execFile);
 
@@ -68,43 +83,32 @@ async function queryRows({ databaseUrl, sql }: { databaseUrl: string; sql: strin
   return rowsSchema.parse(JSON.parse(stdout));
 }
 
-function escapeRegExp(value: string): string {
-  return value.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
-}
-
-function getNamePatterns(users: Row[]): RegExp[] {
-  const names = users.flatMap((user) => (user.name ? [user.name.trim()] : []));
-
-  const fullNames = names
-    .filter((name) => name.includes(" "))
-    .map((name) => new RegExp(String.raw`\b${escapeRegExp(name)}\b`, "giu"));
-
-  const nameParts = [...new Set(names.flatMap((name) => name.split(/\s+/u)))]
-    .filter((part) => part.length >= MIN_NAME_PART_LENGTH && /^\p{Lu}/u.test(part))
-    .map((part) => new RegExp(String.raw`\b${escapeRegExp(part)}\b`, "gu"));
-
-  return [...fullNames, ...nameParts];
-}
-
-function anonymize({ namePatterns, text }: { namePatterns: RegExp[]; text: string }): string {
-  const withoutContacts = text
-    .replaceAll(EMAIL_PATTERN, "[email]")
-    .replaceAll(URL_PATTERN, "[link]")
-    .replaceAll(PHONE_PATTERN, (match) =>
-      match.replaceAll(/\D/gu, "").length >= MIN_PHONE_DIGITS ? "[phone]" : match,
-    );
-
-  return namePatterns.reduce(
-    (result, pattern) => result.replaceAll(pattern, "[name]"),
-    withoutContacts,
-  );
-}
-
 function toDatasetId(prefix: string, id: string | null): string {
   return `${prefix}-${createHash("sha256")
     .update(id ?? "")
     .digest("hex")
     .slice(0, ID_LENGTH)}`;
+}
+
+function anonymizeColumn({
+  column,
+  namePatterns,
+  value,
+}: {
+  column: string;
+  namePatterns: RegExp[];
+  value: string;
+}): unknown {
+  const replaceNames = (text: string) =>
+    LABEL_COLUMNS.has(column) ? text : anonymize({ namePatterns, text });
+
+  if (!JSON_COLUMNS.has(column)) {
+    return replaceNames(value);
+  }
+
+  return JSON.parse(value, (_key, field: unknown) =>
+    typeof field === "string" ? replaceNames(field) : field,
+  );
 }
 
 function anonymizeRow({
@@ -115,12 +119,12 @@ function anonymizeRow({
   namePatterns: RegExp[];
   prefix: string;
   row: Row;
-}): Row {
+}): Record<string, unknown> {
   const fields = Object.entries(row)
     .filter(([key]) => key !== "id")
-    .map(([key, value]): [string, string | null] => [
-      key,
-      value === null ? null : anonymize({ namePatterns, text: value }),
+    .map(([column, value]): [string, unknown] => [
+      column,
+      value === null ? null : anonymizeColumn({ column, namePatterns, value }),
     ]);
 
   return { id: toDatasetId(prefix, row.id ?? null), ...Object.fromEntries(fields) };
@@ -219,22 +223,6 @@ async function tableExists({ databaseUrl, table }: { databaseUrl: string; table:
   return rows[0]?.present === "true";
 }
 
-function parseJsonFields(row: Row): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(row).map(([key, value]) => {
-      if (!value?.startsWith("{") && !value?.startsWith("[")) {
-        return [key, value];
-      }
-
-      try {
-        return [key, JSON.parse(value) as unknown];
-      } catch {
-        return [key, value];
-      }
-    }),
-  );
-}
-
 async function sampleSection({
   databaseUrl,
   limit,
@@ -252,15 +240,17 @@ async function sampleSection({
 
   const rows = await queryRows({ databaseUrl, sql: stratifiedSql({ limit, section }) });
 
-  return rows.map((row) =>
-    parseJsonFields(anonymizeRow({ namePatterns, prefix: section.prefix, row })),
-  );
+  return rows.map((row) => anonymizeRow({ namePatterns, prefix: section.prefix, row }));
 }
 
 async function main() {
   const { databaseUrl, limit, out } = parseCliArgs();
-  const users = await queryRows({ databaseUrl, sql: "select name from users" });
-  const namePatterns = getNamePatterns(users);
+  const users = await queryRows({ databaseUrl, sql: "select name, username from users" });
+
+  const namePatterns = getNamePatterns({
+    names: users.flatMap((user) => user.name ?? []),
+    usernames: users.flatMap((user) => user.username ?? []),
+  });
 
   const sampled = await Promise.all(
     SECTIONS.map(async (section) => ({

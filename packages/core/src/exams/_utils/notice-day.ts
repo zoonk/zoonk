@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Goal, db, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { examEditionSchema } from "../../library/exams/blueprint-contract";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
@@ -178,10 +178,10 @@ function getNextSitting({
 }
 
 async function loadKeptNoticeDays(goalId: string): Promise<string[]> {
-  const declined = await prisma.planChange.findMany({
-    select: { payload: true },
+  const declined = await db.query.planChanges.findMany({
+    columns: { payload: true },
     where: {
-      payload: { equals: NOTICE_SOURCE, path: ["source"] },
+      RAW: (row) => jsonAt(row.payload, ["source"]).eq(NOTICE_SOURCE),
       plan: { goalId },
       status: "declined",
     },
@@ -216,15 +216,17 @@ export async function loadNoticeDates({
     return NO_NOTICE_DATES;
   }
 
-  const [blueprint, kept] = await Promise.all([
+  const [found, kept] = await Promise.all([
     knownBlueprint === undefined
-      ? prisma.examBlueprint.findUnique({
-          select: { edition: true, ownerId: true, structure: true },
+      ? db.query.examBlueprints.findFirst({
+          columns: { edition: true, ownerId: true, structure: true },
           where: { id: goal.examBlueprintId },
         })
       : knownBlueprint,
     loadKeptNoticeDays(goal.id),
   ]);
+
+  const blueprint = found ?? null;
 
   return {
     day: getNoticeDay({ blueprint, details, goalDate, kept, noticeDate, today }),

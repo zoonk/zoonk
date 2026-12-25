@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandDocument, type TransactionClient, prisma } from "@zoonk/db";
+import { type BrandDocument, type TransactionClient, asc, db, desc, foundRow } from "@zoonk/db";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { readPathUnder, toPath } from "../../library/products/site-addresses";
 import { DOCUMENT_USES } from "../documents/contract";
@@ -23,19 +23,21 @@ export type OwnWebsite = {
 /** The websites a company connected and showed are its own, the one its page was made from first. */
 export async function listOwnWebsites(
   organizationId: string,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<{ domain: string | null; websites: OwnWebsite[] }> {
-  const { brandDocuments, domain } = await db.organization.findUniqueOrThrow({
-    select: {
-      brandDocuments: {
-        orderBy: [{ isMain: "desc" }, { createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, isMain: true, provedDomain: true, title: true, url: true },
-        where: { ...DOCUMENT_USES.product, archivedAt: null, origin: "site" },
+  const { brandDocuments, domain } = foundRow(
+    await client.query.organizations.findFirst({
+      columns: { domain: true },
+      where: { id: organizationId },
+      with: {
+        brandDocuments: {
+          columns: { id: true, isMain: true, provedDomain: true, title: true, url: true },
+          orderBy: (row) => [desc(row.isMain), asc(row.createdAt), asc(row.id)],
+          where: { ...DOCUMENT_USES.product, archivedAt: { isNull: true }, origin: "site" },
+        },
       },
-      domain: true,
-    },
-    where: { id: organizationId },
-  });
+    }),
+  );
 
   return {
     domain,

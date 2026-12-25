@@ -4,7 +4,7 @@ import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-t
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 export async function getAccuracyRateTrend(
@@ -24,7 +24,7 @@ export async function getAccuracyRateTrend(
     timeZone,
   });
 
-  const results = await prisma.$queryRaw<RateTrendRow[]>`
+  const { rows: results } = await db.execute<RateTrendRow>(sql`
       SELECT
         ${dateBucketSql} AS date,
         SUM(answers.correct) AS numerator,
@@ -32,7 +32,7 @@ export async function getAccuracyRateTrend(
       FROM (${getAnswersSql(range)}) answers
       GROUP BY 1
       ORDER BY 1 ASC
-    `;
+    `);
 
   return toRateTrendPoints(results);
 }

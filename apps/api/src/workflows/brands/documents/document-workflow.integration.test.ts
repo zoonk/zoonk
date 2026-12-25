@@ -1,5 +1,5 @@
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type BrandDocumentAudience } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
@@ -21,29 +21,35 @@ const WORDS = "Count the links on the old chain, then set the new one beside it.
 async function addressOf(audience: BrandDocumentAudience) {
   const { organization } = await brandSiteFixture();
 
-  await prisma.subscription.create({
-    data: { plan: "brand", referenceId: organization.id, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "brand", referenceId: organization.id, status: "active" });
 
-  return prisma.brandDocument.create({
-    data: {
+  return db
+    .insert(tables.brandDocuments)
+    .values({
       audience,
       organizationId: organization.id,
       origin: "site",
       title: "halden.example/help",
       url: "https://halden.example/help",
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function read(documentId: string) {
   const runId = await startDocumentReading({ id: documentId, input: { documentId }, revision: 0 });
   await getRun(runId).returnValue;
 
-  return prisma.brandDocument.findUniqueOrThrow({
-    include: { _count: { select: { sources: true } } },
-    where: { id: documentId },
-  });
+  const { sources, ...document } = foundRow(
+    await db.query.brandDocuments.findFirst({
+      where: { id: documentId },
+      with: { sources: { columns: { sourceId: true } } },
+    }),
+  );
+
+  return { ...document, _count: { sources: sources.length } };
 }
 
 describe("reading a company's document", () => {
@@ -78,7 +84,11 @@ describe("reading a company's document", () => {
     const domain = `halden-${organization.id}.example`;
     const host = `shop.${domain}`;
     const url = `https://${host}`;
-    await prisma.organization.update({ data: { domain }, where: { id: organization.id } });
+
+    await db
+      .update(tables.organizations)
+      .set({ domain })
+      .where(eq(tables.organizations.id, organization.id));
 
     vi.mocked(fetch).mockImplementation(async (input) =>
       [url, `${url}/`].includes(input as string)
@@ -110,9 +120,12 @@ describe("reading a company's document", () => {
       }),
     );
 
-    const { id } = await prisma.brandDocument.create({
-      data: { organizationId: organization.id, origin: "site", title: host, url },
-    });
+    const { id } = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({ organizationId: organization.id, origin: "site", title: host, url })
+        .returning(),
+    );
 
     // It left with this website once, so finding it again is the only way back.
     await productFixture({
@@ -140,10 +153,15 @@ describe("reading a company's document", () => {
     const url = `https://halden-${organization.id}.zendesk.com`;
     const pages = Array.from({ length: 7 }, (_, index) => `${url}/hc/page-${index}`);
 
-    await prisma.organization.update({
-      data: { brandSite: { update: { linkedSites: [url] } }, domain },
-      where: { id: organization.id },
-    });
+    await db
+      .update(tables.organizations)
+      .set({ domain })
+      .where(eq(tables.organizations.id, organization.id));
+
+    await db
+      .update(tables.brandSites)
+      .set({ linkedSites: [url] })
+      .where(eq(tables.brandSites.organizationId, organization.id));
 
     vi.mocked(fetch).mockImplementation(async (input) => {
       const isFront = [url, `${url}/`].includes(input as string);
@@ -163,9 +181,12 @@ describe("reading a company's document", () => {
       taskResult({ company: null, customersGet: "", products: [] }),
     );
 
-    const { id } = await prisma.brandDocument.create({
-      data: { organizationId: organization.id, origin: "site", title: "Help", url },
-    });
+    const { id } = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({ organizationId: organization.id, origin: "site", title: "Help", url })
+        .returning(),
+    );
 
     await expect(read(id)).resolves.toMatchObject({
       _count: { sources: pages.length + 1 },
@@ -179,14 +200,17 @@ describe("reading a company's document", () => {
     async (state) => {
       const { organization } = await brandSiteFixture({ site: { state } });
 
-      const { id } = await prisma.brandDocument.create({
-        data: {
-          organizationId: organization.id,
-          origin: "site",
-          title: "velocino.example",
-          url: "https://velocino.example",
-        },
-      });
+      const { id } = foundRow(
+        await db
+          .insert(tables.brandDocuments)
+          .values({
+            organizationId: organization.id,
+            origin: "site",
+            title: "velocino.example",
+            url: "https://velocino.example",
+          })
+          .returning(),
+      );
 
       vi.mocked(fetch).mockImplementation(
         async () =>

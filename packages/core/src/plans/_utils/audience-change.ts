@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { setGoalRebuildAudience } from "../../goals/goal-rebuild-follow-up";
 
 export type LessonAudience = "general" | "practitioner";
@@ -25,7 +25,13 @@ export async function writeAudienceChoice({
   tx: TransactionClient;
 }): Promise<boolean> {
   if (goal.audienceChoice !== audience) {
-    await tx.goal.update({ data: { audienceChoice: audience }, where: { id: goal.id } });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({ audienceChoice: audience })
+        .where(eq(tables.goals.id, goal.id))
+        .returning({ id: tables.goals.id }),
+    );
   }
 
   return setGoalRebuildAudience({

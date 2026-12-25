@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type ReusePolicy } from "./source-contract";
 
 export async function recordReusePolicy({
@@ -9,8 +9,8 @@ export async function recordReusePolicy({
   policy: ReusePolicy;
   sourceId: string;
 }): Promise<boolean> {
-  const source = await prisma.source.findUnique({
-    select: { reusePolicy: true, url: true },
+  const source = await db.query.sources.findFirst({
+    columns: { reusePolicy: true, url: true },
     where: { id: sourceId },
   });
 
@@ -18,10 +18,13 @@ export async function recordReusePolicy({
     return false;
   }
 
-  await prisma.source.update({
-    data: { reusePolicy: { ...policy, termsUrl: policy.termsUrl ?? source.url } },
-    where: { id: sourceId },
-  });
+  foundRow(
+    await db
+      .update(tables.sources)
+      .set({ reusePolicy: { ...policy, termsUrl: policy.termsUrl ?? source.url } })
+      .where(eq(tables.sources.id, sourceId))
+      .returning({ id: tables.sources.id }),
+  );
 
   return true;
 }

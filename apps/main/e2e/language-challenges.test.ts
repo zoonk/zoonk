@@ -1,5 +1,5 @@
 import { type Page, type Request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { expect, test } from "./fixtures";
 import { createLanguageChallenge } from "./language-challenge-fixtures";
@@ -14,14 +14,24 @@ test("a finished unit call reopens its result after the subscription ends", asyn
   await page.goto(`/checkpoint/${block.id}`);
 
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
-  await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(0);
-  await expect(prisma.aiCall.count({ where: { userId: user.id } })).resolves.toBe(0);
-  await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+  await expect(
+    db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+  ).resolves.toBe(0);
+
+  await expect(db.$count(tables.aiCalls, eq(tables.aiCalls.userId, user.id))).resolves.toBe(0);
+
+  await expect(
+    db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+  ).resolves.toBe(0);
 
   await page.reload();
 
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
-  await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+  await expect(
+    db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+  ).resolves.toBe(0);
 
   await page.getByRole("button", { name: "Call Linda" }).click();
 
@@ -29,7 +39,9 @@ test("a finished unit call reopens its result after the subscription ends", asyn
     page.getByRole("log", { name: "Conversation" }).getByText(RENTING_SCENARIO.openingLine),
   ).toBeVisible();
 
-  await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(1);
+  await expect(
+    db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+  ).resolves.toBe(1);
 
   await page.getByRole("button", { exact: true, name: "End" }).click();
 
@@ -37,17 +49,17 @@ test("a finished unit call reopens its result after the subscription ends", asyn
   await expect(page.getByText(RENTING_SCENARIO.title, { exact: true })).toBeVisible();
 
   await expect(
-    prisma.languageConversation.findUniqueOrThrow({ where: { studyBlockId: block.id } }),
+    db.query.languageConversations.findFirst({ where: { studyBlockId: block.id } }).then(foundRow),
   ).resolves.toMatchObject({ kind: "checkpoint", status: "completed" });
 
   await expect(
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+    db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
   ).resolves.toMatchObject({ status: "completed" });
 
-  await prisma.subscription.updateMany({
-    data: { status: "canceled" },
-    where: { referenceId: user.id },
-  });
+  await db
+    .update(tables.subscriptions)
+    .set({ status: "canceled" })
+    .where(eq(tables.subscriptions.referenceId, user.id));
 
   await page.goto(`/checkpoint/${block.id}`);
 
@@ -130,7 +142,9 @@ test("leaving cancels a checkpoint Start resolved after returning", async ({ bro
       { active: true, tracks: ["ended"] },
     ]);
 
-    await expect(prisma.liveCallConnection.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.liveCallConnections, eq(tables.liveCallConnections.userId, user.id)),
+    ).resolves.toBe(0);
 
     await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
 

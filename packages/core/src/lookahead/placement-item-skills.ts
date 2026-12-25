@@ -1,6 +1,6 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Goal, type ItemFormat, prisma } from "@zoonk/db";
+import { type Filter, type Goal, type ItemFormat, db } from "@zoonk/db";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
 import {
@@ -191,10 +191,10 @@ function getUnansweredFilter({
   goal: Pick<Goal, "details" | "userId"> | null;
 }) {
   if (goal && (exceptAnswered || (forPlacement && readPlacementAttempt(goal).attempt))) {
-    return { attempts: { none: { userId: goal.userId } } };
+    return { NOT: { attempts: { userId: goal.userId } } } satisfies Filter<"items">;
   }
 
-  return {};
+  return {} satisfies Filter<"items">;
 }
 
 async function loadPlacementPicks({
@@ -206,23 +206,22 @@ async function loadPlacementPicks({
   goalId: string;
   skillIds?: string[];
 }) {
-  const stored = await prisma.goal.findUnique({
-    select: {
+  const stored = await db.query.goals.findFirst({
+    columns: {
       details: true,
-      examBlueprint: true,
       examBlueprintId: true,
       id: true,
       kind: true,
       language: true,
-      plan: { select: { graph: true, settings: true } },
       primaryCourseId: true,
       targetLanguage: true,
       userId: true,
     },
     where: { id: goalId },
+    with: { examBlueprint: true, plan: { columns: { graph: true, settings: true } } },
   });
 
-  const goal = stored && (await toLearnerExamGoal(stored, prisma, "store"));
+  const goal = stored ? await toLearnerExamGoal(stored, db, "store") : null;
   const nonObjectiveSkillIds = getNonObjectiveSkillIds(goal);
 
   const course = goal?.kind === "learn" && forPlacement;
@@ -302,18 +301,18 @@ export async function pickPlacementItemSkills({
 
   const coversTap = (item: SkillItem) => isLowGuessTap(item) && fitsAudience(item);
 
-  const skills = await prisma.skill.findMany({
-    select: {
-      ...ITEM_WRITING_SKILL_SELECT,
+  const skills = await db.query.skills.findMany({
+    columns: ITEM_WRITING_SKILL_SELECT.columns,
+    where: { id: { in: [...picked] } },
+    with: {
       items: {
-        select: { content: true, examBlueprintId: true, format: true },
+        columns: { content: true, examBlueprintId: true, format: true },
         where: {
           ...getItemAudienceFilter({ bank, examBlueprintId: blueprint?.id ?? null }),
           ...getUnansweredFilter({ exceptAnswered, forPlacement, goal }),
         },
       },
     },
-    where: { id: { in: picked } },
   });
 
   const rules = { bank, coversQuick, coversTap, exam, writesQuick, writesTaps };
@@ -338,13 +337,13 @@ export async function pickPlacementItemSkills({
 }
 
 export async function readPlacementPlanRunId(goalId: string): Promise<string | null> {
-  const plan = await prisma.plan.findUnique({ select: { runId: true }, where: { goalId } });
+  const plan = await db.query.plans.findFirst({ columns: { runId: true }, where: { goalId } });
   return plan?.runId ?? null;
 }
 
 export async function isPlacementPrepared(goalId: string): Promise<boolean> {
-  const plan = await prisma.plan.findUnique({
-    select: { placementPreparedAt: true },
+  const plan = await db.query.plans.findFirst({
+    columns: { placementPreparedAt: true },
     where: { goalId },
   });
 

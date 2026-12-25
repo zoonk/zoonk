@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "../limits";
 import { getUsagePeriodStarts } from "./usage-periods";
 
@@ -37,14 +37,14 @@ export async function readSharedDayLeft({
   pool,
 }: Pick<SharedSpend, "now" | "pool">): Promise<number> {
   const query = {
-    select: { spentMicros: true },
-    where: { day: getUsagePeriodStarts(now).day },
+    columns: { spentMicros: true },
+    where: { day: { eq: getUsagePeriodStarts(now).day } },
   } as const;
 
   const today =
     pool === "zoonk"
-      ? await prisma.guestSpendDay.findUnique(query)
-      : await prisma.brandGuestSharedDay.findUnique(query);
+      ? await db.query.guestSpendDays.findFirst(query)
+      : await db.query.brandGuestSharedDays.findFirst(query);
 
   return Math.max(0, POOLS[pool].budget - (today?.spentMicros ?? 0));
 }
@@ -62,14 +62,16 @@ export async function claimSharedDay({
   }
 
   // One statement, so two guests can't both take the last of the day.
-  const [spent] = await transaction.$queryRaw<{ spentMicros: number }[]>(sql`
+  const [spent] = (
+    await transaction.execute<{ spentMicros: number }>(sql`
     INSERT INTO ${table} (day, spent_micros)
     VALUES (${getUsagePeriodStarts(now).day}::date, ${costMicros})
     ON CONFLICT (day) DO UPDATE
       SET spent_micros = ${table}.spent_micros + EXCLUDED.spent_micros
       WHERE ${table}.spent_micros + EXCLUDED.spent_micros <= ${budget}
     RETURNING spent_micros AS "spentMicros"
-  `);
+  `)
+  ).rows;
 
   if (!spent) {
     return false;
@@ -95,7 +97,7 @@ export async function refundSharedDay({
   pool,
   transaction,
 }: SharedSpend): Promise<void> {
-  await transaction.$executeRaw(sql`
+  await transaction.execute(sql`
     UPDATE ${POOLS[pool].table}
     SET spent_micros = GREATEST(0, spent_micros - ${costMicros})
     WHERE day = ${getUsagePeriodStarts(now).day}::date

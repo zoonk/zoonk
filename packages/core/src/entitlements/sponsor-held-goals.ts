@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { canPay } from "./_utils/find-sponsor";
 
 /**
@@ -8,16 +8,16 @@ import { canPay } from "./_utils/find-sponsor";
  * Runs in the write that saves that yes and in the one that links a guest, since either comes first.
  */
 export async function sponsorHeldGoals(tx: TransactionClient, userId: string): Promise<void> {
-  const own = await tx.usageRecord.findMany({
-    select: { targetId: true },
-    where: { kind: "goal", sponsorOrganizationId: null, userId },
+  const own = await tx.query.usageRecords.findMany({
+    columns: { targetId: true },
+    where: { kind: "goal", sponsorOrganizationId: { isNull: true }, userId },
   });
 
-  const goals = await tx.goal.findMany({
-    select: { brandOpeningId: true, id: true, organizationId: true },
+  const goals = await tx.query.goals.findMany({
+    columns: { brandOpeningId: true, id: true, organizationId: true },
     where: {
       id: { in: own.map(({ targetId }) => targetId) },
-      organizationId: { not: null },
+      organizationId: { isNotNull: true },
       userId,
     },
   });
@@ -27,11 +27,14 @@ export async function sponsorHeldGoals(tx: TransactionClient, userId: string): P
   for (const { brandOpeningId: openingId, id, organizationId } of goals) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction runs its queries in turn.
     if (organizationId && (await canPay(tx, { now, openingId, organizationId, userId }))) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction runs its queries in turn.
-      await tx.usageRecord.update({
-        data: { sponsorOrganizationId: organizationId },
-        where: { userUsageTarget: { kind: "goal", targetId: id, userId } },
-      });
+      foundRow(
+        // oxlint-disable-next-line no-await-in-loop -- One transaction runs its queries in turn.
+        await tx
+          .update(tables.usageRecords)
+          .set({ sponsorOrganizationId: organizationId })
+          .where(matching.usageRecords({ kind: "goal", targetId: id, userId }))
+          .returning({ id: tables.usageRecords.id }),
+      );
     }
   }
 }

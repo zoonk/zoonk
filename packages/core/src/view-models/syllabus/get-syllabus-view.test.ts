@@ -1,4 +1,4 @@
-import { DbNull, prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
@@ -249,10 +249,10 @@ describe(getPathSyllabusView, () => {
 
     await expect(subjects()).resolves.toStrictEqual([[group, "Geografia"]]);
 
-    await prisma.plan.update({
-      data: { settings: { examChoices: [{ group: choiceGroup, subjects: ["Língua Espanhola"] }] } },
-      where: { id: plan.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ settings: { examChoices: [{ group: choiceGroup, subjects: ["Língua Espanhola"] }] } })
+      .where(eq(tables.plans.id, plan.id));
 
     await expect(subjects()).resolves.toStrictEqual([
       [group, "Geografia"],
@@ -308,8 +308,9 @@ describe(getPathSyllabusView, () => {
       skillFixture({ name: "Solve equations" }),
     ]);
 
-    await prisma.examBlueprintWords.create({
-      data: {
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({
         examBlueprintId: blueprint.id,
         language: "en",
         wordedAt: new Date(),
@@ -318,8 +319,7 @@ describe(getPathSyllabusView, () => {
           "Основной период 2026": "Main period 2026",
           "Разбор экзамена": "Exam review",
         },
-      },
-    });
+      });
 
     const goal = await goalFixture({
       details: {
@@ -606,8 +606,9 @@ describe(getPathSyllabusView, () => {
     const { goal } = await signedInExamLearner({ topics: false });
     const source = { title: "Os assuntos que mais caem", url: "https://example.com/ranking" };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await db
+      .update(tables.examBlueprints)
+      .set({
         structure: {
           ...noticeStructure(),
           pastTopicFrequency: {
@@ -643,9 +644,8 @@ describe(getPathSyllabusView, () => {
             topic: "Ortografia",
           },
         ],
-      },
-      where: { id: goal.examBlueprintId ?? "" },
-    });
+      })
+      .where(eq(tables.examBlueprints.id, goal.examBlueprintId ?? ""));
 
     const result = await getPathSyllabusView();
     const subjects = result.status === "ready" ? result.syllabus.subjects : [];
@@ -670,13 +670,15 @@ describe(getPathSyllabusView, () => {
 
   it("says a topic is known only after its own quick answer and three low-guess taps", async () => {
     const { goal, lawChapter, user } = await signedInExamLearner({ topics: true });
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
     const skillId =
       parsePlanGraph(plan.graph).skills.find((entry) => entry.name === "Aplicar os princípios")
         ?.skillId ?? "";
 
-    await prisma.planItem.deleteMany({ where: { chapterId: lawChapter.id, planId: plan.id } });
+    await db
+      .delete(tables.planItems)
+      .where(matching.planItems({ chapterId: lawChapter.id, planId: plan.id }));
 
     const trueFalse = await Promise.all(
       Array.from({ length: 3 }, () => itemFixture({ format: "trueFalse", skillId })),
@@ -874,9 +876,9 @@ describe(getPathSyllabusView, () => {
         state: "learning",
         userId: user.id,
       }),
-      prisma.planItem.deleteMany({
-        where: { chapterId: lawChapter.id, plan: { goalId: goal.id } },
-      }),
+      db
+        .delete(tables.planItems)
+        .where(matching.planItems({ chapterId: lawChapter.id, plan: { goalId: goal.id } })),
     ]);
 
     const read = async () => {
@@ -900,10 +902,10 @@ describe(getPathSyllabusView, () => {
     expect(portuguese?.preparation).toBeGreaterThan(value ?? 1);
     expect(value).toBeGreaterThanOrEqual(0);
 
-    await prisma.plan.update({
-      data: { settings: { skippedAreas: ["Direito Constitucional"] } },
-      where: { goalId: goal.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ settings: { skippedAreas: ["Direito Constitucional"] } })
+      .where(eq(tables.plans.goalId, goal.id));
 
     const skipped = await read();
 
@@ -950,7 +952,10 @@ describe(getPathSyllabusView, () => {
     expect(syllabus?.subjects.map((subject) => subject.preparation)).toStrictEqual([null, null]);
     expect(syllabus?.lessons).toStrictEqual({ done: 2, known: 1, total: 3 });
 
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: ahead.id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, ahead.id));
 
     const finished = await getPathSyllabusView();
 
@@ -979,15 +984,17 @@ describe(getPathSyllabusView, () => {
 
       await createGoalPath({ goalId: goal.id, graph });
 
-      await prisma.planItem.updateMany({
-        data: { completedAt: new Date(), status: "done" },
-        where: { lessonId: lessons[0]?.id ?? "" },
-      });
+      await db
+        .update(tables.planItems)
+        .set({ completedAt: new Date(), status: "done" })
+        .where(eq(tables.planItems.lessonId, lessons[0]?.id ?? ""));
 
-      await prisma.planItem.updateMany({
-        data: { completedAt: new Date(), status: "testedOut" },
-        where: { lessonId: { in: lessons.slice(1, 3).map((lesson) => lesson.id) } },
-      });
+      await db
+        .update(tables.planItems)
+        .set({ completedAt: new Date(), status: "testedOut" })
+        .where(
+          matching.planItems({ lessonId: { in: lessons.slice(1, 3).map((lesson) => lesson.id) } }),
+        );
 
       const check = async () => {
         mockSession(user.id);
@@ -1012,10 +1019,10 @@ describe(getPathSyllabusView, () => {
       };
 
       if (target === "across") {
-        await prisma.planItem.updateMany({
-          data: { facts: DbNull },
-          where: { lessonId: lessons[0]?.id ?? "" },
-        });
+        await db
+          .update(tables.planItems)
+          .set({ facts: null })
+          .where(eq(tables.planItems.lessonId, lessons[0]?.id ?? ""));
       }
 
       await check();
@@ -1046,7 +1053,7 @@ describe(getPathSyllabusView, () => {
 
       await check();
 
-      await prisma.lesson.delete({ where: { id: lessons[0]?.id ?? "" } });
+      await db.delete(tables.lessons).where(eq(tables.lessons.id, lessons[0]?.id ?? ""));
       await check();
     },
   );

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import {
   getTaughtRegion,
@@ -196,7 +196,7 @@ export async function offerCountry({
 
   const profile =
     kind === "homeCountry"
-      ? await prisma.userLearningProfile.findUnique({ where: { userId: goal.userId } })
+      ? await db.query.userLearningProfiles.findFirst({ where: { userId: goal.userId } })
       : null;
 
   const ownCountry = getLanguageCountry(goal.language);

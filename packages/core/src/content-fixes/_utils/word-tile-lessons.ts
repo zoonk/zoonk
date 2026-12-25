@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   listTargetBankWords,
@@ -39,25 +39,21 @@ export async function findLessonsWithWordTiles(
   db: TransactionClient,
   word: TileWord,
 ): Promise<{ lessonId: string }[]> {
-  const lesson = { targetLanguage: word.targetLanguage };
+  const lesson = { targetLanguage: word.targetLanguage } satisfies Filter<"lessons">;
 
   const [steps, sentenceLinks, wordLinks] = await Promise.all([
-    db.step.findMany({
-      select: { content: true, kind: true, lessonId: true, sentenceId: true },
+    db.query.steps.findMany({
+      columns: { content: true, kind: true, lessonId: true, sentenceId: true },
       where: { ...CURRENT_STEPS, kind: { in: ["fillBlank", "reading", "reply"] }, lesson },
     }),
-    db.lessonSentence.findMany({
-      select: {
-        distractors: true,
-        lessonId: true,
-        sentence: { select: { sentence: true } },
-        sentenceId: true,
-      },
+    db.query.lessonSentences.findMany({
+      columns: { distractors: true, lessonId: true, sentenceId: true },
       where: { lesson },
+      with: { sentence: { columns: { sentence: true } } },
     }),
-    db.lessonWord.findMany({
-      select: { distractors: true, lessonId: true },
-      where: { distractors: { isEmpty: false }, lesson },
+    db.query.lessonWords.findMany({
+      columns: { distractors: true, lessonId: true },
+      where: { RAW: (row, { sql }) => sql`cardinality(${row.distractors}) > 0`, lesson },
     }),
   ]);
 

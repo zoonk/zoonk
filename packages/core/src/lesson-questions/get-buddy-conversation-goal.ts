@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getBuddyConversationsCacheTag } from "../cache/tags";
@@ -17,13 +17,13 @@ export async function getBuddyConversationGoalId(conversationId: string): Promis
 
   const userId = session.user.id;
 
-  const thread = await prisma.lessonQuestionThread.findFirst({
-    select: { goalId: true },
+  const thread = await db.query.lessonQuestionThreads.findFirst({
+    columns: { goalId: true },
     where: {
-      goal: { organizationId: session.site?.organizationId, userId },
+      goal: { ...(session.site && { organizationId: session.site.organizationId }), userId },
       id: conversationId,
       kind: "plan",
-      questions: { some: {} },
+      questions: true,
       userId,
     },
   });

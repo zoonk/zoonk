@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
@@ -54,14 +54,14 @@ export async function scheduledMockSetup(
     userId: user.id,
   });
 
-  await prisma.item.updateMany({
-    data: { examBlueprintId: blueprint.id, mockOnly: true },
-    where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
-  });
+  await db
+    .update(tables.items)
+    .set({ examBlueprintId: blueprint.id, mockOnly: true })
+    .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
-  await prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
 
   // An older plan's mock block names a plan item that no longer exists.
   const planItemId = randomUUID();

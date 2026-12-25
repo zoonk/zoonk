@@ -3,7 +3,7 @@ import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
 import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { type FailureReport } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -64,9 +64,7 @@ function audioSettled(pair: ReturnType<typeof uniquePair>, audioFailures: number
   return expect
     .poll(
       async () => {
-        const bank = await prisma.languageLevelTest.findUniqueOrThrow({
-          where: { languagePair: pair },
-        });
+        const bank = foundRow(await db.query.languageLevelTests.findFirst({ where: { ...pair } }));
 
         return audioFailures === 0 ? bank.audioOwedAt : bank.audioFailures;
       },
@@ -175,10 +173,10 @@ describe(levelTestBankWorkflow, () => {
       [`${passage} C2`]: 1,
     });
 
-    const clips = await prisma.mediaAsset.findMany({
+    const clips = await db.query.mediaAssets.findMany({
+      columns: { prompt: true },
       orderBy: { prompt: "asc" },
-      select: { prompt: true },
-      where: { prompt: { startsWith: passage } },
+      where: { prompt: { like: `${passage}%` } },
     });
 
     expect(clips.map((clip) => clip.prompt)).toStrictEqual([
@@ -194,16 +192,16 @@ describe(levelTestBankWorkflow, () => {
     const pair = uniquePair();
     const sent = recordReports();
 
-    await prisma.languageLevelTest.create({
-      data: {
+    await db
+      .insert(tables.languageLevelTests)
+      .values({
         ...pair,
         content: {},
         generatedAt: new Date(),
         model: "",
         promptVersion: "",
         runId: "other",
-      },
-    });
+      });
 
     const token = getLevelTestBankToken(pair);
     const runId = await startOnce(levelTestBankWorkflow, [{ pair }], token);

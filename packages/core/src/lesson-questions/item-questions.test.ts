@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
@@ -71,10 +71,10 @@ function askedId(result: Awaited<ReturnType<typeof ask>>) {
 async function askAnswered({ answer, ...asked }: Parameters<typeof ask>[0] & { answer: string }) {
   const questionId = askedId(await ask(asked));
 
-  await prisma.lessonQuestion.update({
-    data: { answer, status: "completed" },
-    where: { id: questionId },
-  });
+  await db
+    .update(tables.lessonQuestions)
+    .set({ answer, status: "completed" })
+    .where(eq(tables.lessonQuestions.id, questionId));
 
   return questionId;
 }
@@ -103,7 +103,10 @@ async function missQuestion({
 }
 
 async function askedScreen(result: Awaited<ReturnType<typeof ask>>) {
-  const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: askedId(result) } });
+  const stored = foundRow(
+    await db.query.lessonQuestions.findFirst({ where: { id: askedId(result) } }),
+  );
+
   const snapshot = parseLessonQuestionContextSnapshot(stored.contextSnapshot);
 
   return "screen" in snapshot ? snapshot.screen : null;
@@ -128,10 +131,10 @@ describe("asking the buddy about a session's or practice's question", () => {
       }
 
       await Promise.all([
-        prisma.goal.update({
-          data: { audienceChoice: "practitioner", primaryCourseId: field.id },
-          where: { id: goal.id },
-        }),
+        db
+          .update(tables.goals)
+          .set({ audienceChoice: "practitioner", primaryCourseId: field.id })
+          .where(eq(tables.goals.id, goal.id)),
         chapterSkillFixture({ chapterId: chapter.id, skillId: item.skillId }),
         inField ? courseChapterFixture({ chapterId: chapter.id, courseId: field.id }) : null,
       ]);
@@ -177,10 +180,10 @@ describe("asking the buddy about a session's or practice's question", () => {
       }),
     );
 
-    await prisma.lessonQuestion.updateMany({
-      data: { answer: "Even numbers end in 0, 2, 4, 6 or 8.", status: "completed" },
-      where: { thread: { userId: user.id } },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Even numbers end in 0, 2, 4, 6 or 8.", status: "completed" })
+      .where(matching.lessonQuestions({ thread: { userId: user.id } }));
 
     await attemptFixture({
       answer: { selectedIndex: 1 },
@@ -200,7 +203,7 @@ describe("asking the buddy about a session's or practice's question", () => {
     ).resolves.toMatchObject({ status: "ready", thread: { questions: [{}, {}] } });
 
     await expect(
-      prisma.lessonQuestionThread.findMany({ where: { userId: user.id } }),
+      db.query.lessonQuestionThreads.findMany({ where: { userId: user.id } }),
     ).resolves.toMatchObject([{ itemId: item.id, kind: "item" }]);
   });
 
@@ -234,10 +237,10 @@ describe("asking the buddy about a session's or practice's question", () => {
       { answer: "Even numbers end in 0, 2, 4, 6 or 8.", question: "Can you give me a hint?" },
     ]);
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "Look at the last digit.", status: "completed" },
-      where: { id: hint },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Look at the last digit.", status: "completed" })
+      .where(eq(tables.lessonQuestions.id, hint));
 
     const afterRetry = askedId(
       await ask({
@@ -301,10 +304,10 @@ describe("asking the buddy about a session's or practice's question", () => {
       answer: { correctAnswer: solved, isCorrect: true, learnerAnswer: solved },
     });
 
-    await prisma.lessonQuestion.updateMany({
-      data: { answer: "Each letter goes with its own side.", status: "completed" },
-      where: { thread: { userId: user.id } },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Each letter goes with its own side.", status: "completed" })
+      .where(matching.lessonQuestions({ thread: { userId: user.id } }));
 
     await expect(
       askedScreen(await ask({ context: { answered: true, kind: "item" }, itemId: item.id })),
@@ -338,10 +341,10 @@ describe("asking the buddy about a session's or practice's question", () => {
       status: "notFound",
     });
 
-    await prisma.studySessionBlock.update({
-      data: { completedAt: new Date(), finishedOn: session.localDate, status: "completed" },
-      where: { id: boss.id },
-    });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ completedAt: new Date(), finishedOn: session.localDate, status: "completed" })
+      .where(eq(tables.studySessionBlocks.id, boss.id));
 
     await expect(ask({ context: inBoss, itemId: item.id })).resolves.toMatchObject({
       status: "created",

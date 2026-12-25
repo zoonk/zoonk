@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { planFixture } from "@zoonk/testing/fixtures/goals";
 import { SITE_URL } from "@zoonk/utils/url";
 import { siteAccount } from "./site-account";
@@ -19,12 +19,12 @@ async function applicant({
   const { organizationId } = account.site;
 
   await Promise.all([
-    prisma.brandSite.update({
-      data: { monthlyLimitMicros: isFull ? FULL_LIMIT_MICROS : null, paysJobPrep },
-      where: { organizationId },
-    }),
-    prisma.brandOpening.createMany({
-      data: [
+    db
+      .update(tables.brandSites)
+      .set({ monthlyLimitMicros: isFull ? FULL_LIMIT_MICROS : null, paysJobPrep })
+      .where(eq(tables.brandSites.organizationId, organizationId)),
+    db.insert(tables.brandOpenings).values(
+      [
         { asks: { en: ["Repair brakes"] }, slug: "mechanic", title: "Workshop Mechanic" },
         { slug: "buyer", status: "closed" as const, title: "Parts Buyer" },
       ].map((opening) => ({
@@ -32,14 +32,17 @@ async function applicant({
         applyUrl: "https://halden.example/apply",
         organizationId,
       })),
-    }),
+    ),
   ]);
 
   return { ...account, organizationId };
 }
 
 function countPlans(organizationId: string) {
-  return prisma.goal.count({ where: { brandOpening: { slug: "mechanic" }, organizationId } });
+  return db.$count(
+    tables.goals,
+    matching.goals({ brandOpening: { slug: "mechanic" }, organizationId }),
+  );
 }
 
 test("a company that pays gives anyone the plan for its open job, on its own site", async ({
@@ -83,12 +86,14 @@ test("a job's finished plan can be started from the Plan tab, not only from Toda
   await page.getByRole("button", { name: "Prepare for it" }).click();
   await page.waitForURL(`${origin}/today`);
 
-  const goal = await prisma.goal.findFirstOrThrow({
-    where: { brandOpening: { slug: "mechanic" }, organizationId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({
+      where: { brandOpening: { slug: "mechanic" }, organizationId },
+    }),
+  );
 
   // The written plan stands in for the one its run would fill.
-  await prisma.plan.delete({ where: { goalId: goal.id } });
+  await db.delete(tables.plans).where(eq(tables.plans.goalId, goal.id));
 
   await planFixture({
     generatedAt: new Date(),
@@ -122,7 +127,11 @@ test("once the company's month is full, someone with three goals reads what make
 
   expect(await countPlans(organizationId)).toBe(0);
 
-  await prisma.goal.updateMany({ data: { status: "paused" }, where: { id: { in: outside } } });
+  await db
+    .update(tables.goals)
+    .set({ status: "paused" })
+    .where(matching.goals({ id: { in: [...outside] } }));
+
   await page.getByRole("button", { name: "Prepare for it" }).click();
   await page.waitForURL(`${origin}/today`);
 

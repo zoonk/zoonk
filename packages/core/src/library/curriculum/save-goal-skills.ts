@@ -1,7 +1,7 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db, sameAs } from "@zoonk/db";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { contentIdentityKey, getContentCountryScope } from "../content-country";
 import { isPrivateScope } from "../private-to";
@@ -31,15 +31,15 @@ async function findReusedIds({
     return new Set();
   }
 
-  const rows = await prisma.skill.findMany({
-    select: { id: true },
+  const rows = await db.query.skills.findMany({
+    columns: { id: true },
     where: {
-      audience: scope.audience ?? null,
-      country: getContentCountryScope(scope),
-      id: { in: libraryIds },
+      audience: sameAs(scope.audience ?? null),
+      country: sameAs(getContentCountryScope(scope)),
+      id: { in: [...libraryIds] },
       language: scope.language,
-      mergedIntoId: null,
-      targetLanguage: scope.targetLanguage,
+      mergedIntoId: { isNull: true },
+      targetLanguage: sameAs(scope.targetLanguage),
       visibility: "public",
     },
   });
@@ -131,8 +131,8 @@ export async function planGoalSkills({
 async function listNewLinks(
   listed: ReadonlyMap<string, readonly string[]>,
 ): Promise<Map<string, string[]>> {
-  const existing = await prisma.skillPrerequisite.findMany({
-    select: { prerequisiteId: true, skillId: true },
+  const existing = await db.query.skillPrerequisites.findMany({
+    columns: { prerequisiteId: true, skillId: true },
     where: { skillId: { in: [...listed.keys()] } },
   });
 
@@ -172,8 +172,8 @@ export async function linkGoalSkillPrerequisites({
 export async function readSkillLevels(
   skillIds: readonly string[],
 ): Promise<Record<string, CourseLevel>> {
-  const rows = await prisma.skill.findMany({
-    select: { id: true, level: true },
+  const rows = await db.query.skills.findMany({
+    columns: { id: true, level: true },
     where: { id: { in: [...skillIds] } },
   });
 

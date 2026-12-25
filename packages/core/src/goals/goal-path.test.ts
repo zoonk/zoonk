@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -29,12 +29,15 @@ describe("goal entry points for a path", () => {
     }
 
     const { id } = result.goals[0];
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: id } }));
 
     expect(plan.settings).toStrictEqual({});
     expect(result.goals[0]).not.toHaveProperty("dailyMinutes");
 
-    await prisma.goal.update({ data: { targetDate: new Date("2030-11-10") }, where: { id } });
+    await db
+      .update(tables.goals)
+      .set({ targetDate: new Date("2030-11-10") })
+      .where(eq(tables.goals.id, id));
 
     const list = await listCurrentUserGoalPaths();
 
@@ -66,7 +69,7 @@ describe("goal entry points for a path", () => {
       status: "invalid",
     });
 
-    const row = await prisma.goal.findUniqueOrThrow({ where: { id: learning.id } });
+    const row = foundRow(await db.query.goals.findFirst({ where: { id: learning.id } }));
 
     expect(row.targetDate).toStrictEqual(new Date("2030-05-10"));
   });

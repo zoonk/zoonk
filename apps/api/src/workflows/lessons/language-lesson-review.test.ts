@@ -6,7 +6,7 @@ import {
 } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -119,10 +119,12 @@ async function writeLanguageLesson(
 }
 
 function readLesson(lessonId: string) {
-  return prisma.lesson.findUniqueOrThrow({
-    include: { words: { include: { word: true }, orderBy: { position: "asc" } } },
-    where: { id: lessonId },
-  });
+  return db.query.lessons
+    .findFirst({
+      where: { id: lessonId },
+      with: { words: { orderBy: { position: "asc" }, with: { word: true } } },
+    })
+    .then(foundRow);
 }
 
 describe("a language lesson's review", () => {
@@ -138,7 +140,7 @@ describe("a language lesson's review", () => {
     expect(result).toStrictEqual({ lessonId, status: "ready" });
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ orderBy: { id: "asc" }, where: { lessonId } }),
+      db.query.lessonQualityDecisions.findMany({ orderBy: { id: "asc" }, where: { lessonId } }),
     ).resolves.toMatchObject([
       { outcome: "passed", phase: "codeCheck" },
       { outcome: "passed", phase: "firstReview", reviewerRunId: expect.any(String) },
@@ -170,10 +172,12 @@ describe("a language lesson's review", () => {
     expect(generateLessonSpec).not.toHaveBeenCalled();
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({
-        select: { canDo: true, estimatedMinutes: true, spec: true, specStatus: true },
-        where: { id: lessonId },
-      }),
+      db.query.lessons
+        .findFirst({
+          columns: { canDo: true, estimatedMinutes: true, spec: true, specStatus: true },
+          where: { id: lessonId },
+        })
+        .then(foundRow),
     ).resolves.toStrictEqual({
       canDo: OUTLINE_CAN_DO,
       estimatedMinutes: OUTLINE_MINUTES,
@@ -192,9 +196,9 @@ describe("a language lesson's review", () => {
       ),
     ]);
 
-    const activities = await prisma.step.findMany({
+    const activities = await db.query.steps.findMany({
+      columns: { clipsOwedAt: true, content: true },
       orderBy: { position: "asc" },
-      select: { clipsOwedAt: true, content: true },
       where: { kind: { in: ["activity", "reply"] }, lessonId },
     });
 
@@ -204,10 +208,10 @@ describe("a language lesson's review", () => {
       { clipsOwedAt: expect.any(Date), content: { cue: "Diga que vai ficar com o apartamento." } },
     ]);
 
-    const links = await prisma.lessonSentence.findMany({
-      include: { sentence: true },
+    const links = await db.query.lessonSentences.findMany({
       orderBy: { position: "asc" },
       where: { lessonId },
+      with: { sentence: true },
     });
 
     expect(links.map(({ sentence }) => sentence.sentence)).toStrictEqual([
@@ -246,10 +250,13 @@ describe("a language lesson's review", () => {
     ]);
 
     expect(result).toStrictEqual({ lessonId, status: "ready" });
-    await expect(prisma.step.count({ where: { kind: "reply", lessonId } })).resolves.toBe(0);
 
     await expect(
-      prisma.lessonQualityDecision.findFirst({ where: { lessonId, phase: "codeCheck" } }),
+      db.$count(tables.steps, matching.steps({ kind: "reply", lessonId })),
+    ).resolves.toBe(0);
+
+    await expect(
+      db.query.lessonQualityDecisions.findFirst({ where: { lessonId, phase: "codeCheck" } }),
     ).resolves.toMatchObject({
       minor: [expect.objectContaining({ code: "droppedActivity", screen: null })],
       outcome: "passed",
@@ -332,8 +339,8 @@ describe("a language lesson's review", () => {
     );
 
     await expect(
-      prisma.sentence.findFirst({ where: { sentence: "The deposit is five hundred dollars" } }),
-    ).resolves.not.toBeNull();
+      db.query.sentences.findFirst({ where: { sentence: "The deposit is five hundred dollars" } }),
+    ).resolves.toBeDefined();
   });
 
   it("publishes a fix that rewrites the screen but keeps its number in digits", async () => {
@@ -386,7 +393,7 @@ describe("a language lesson's review", () => {
     const held = await readLesson(lessonId);
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ orderBy: { id: "asc" }, where: { lessonId } }),
+      db.query.lessonQualityDecisions.findMany({ orderBy: { id: "asc" }, where: { lessonId } }),
     ).resolves.toMatchObject([
       { outcome: "passed", phase: "codeCheck" },
       { outcome: "needsFix", phase: "firstReview" },
@@ -466,7 +473,7 @@ describe("a language lesson's review", () => {
     expect(result.status).toBe("ready");
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
+      db.query.lessonQualityDecisions.findMany({
         orderBy: { id: "asc" },
         where: { lessonId, phase: "firstReview" },
       }),

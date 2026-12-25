@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanChange, prisma } from "@zoonk/db";
+import { type PlanChange, db, matching, tables } from "@zoonk/db";
 import { type TestEventContext } from "../../analytics/test-event-catalog";
 import { testEventContext, trackTestEvents } from "../../analytics/test-events";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
@@ -74,7 +74,7 @@ async function restoreTestedOutItems({
   const finished = await findLessonFinishes({
     lessonIds: skipped.flatMap((item) => item.lessonId ?? []),
     planId: context.plan.id,
-    tx: prisma,
+    tx: db,
   });
 
   for (const item of skipped) {
@@ -180,16 +180,19 @@ export async function undoPathChange({
         ? await toUndone({ change, tx })
         : { status: "undone" as const };
 
-      const { count } = await tx.planChange.updateMany({
-        data:
+      const { rowCount } = await tx
+        .update(tables.planChanges)
+        .set(
           undone.status === "undone"
             ? {
                 ...undone,
                 payload: toPlanChangePayload({ ...payload, undoneAt: new Date().toISOString() }),
               }
             : undone,
-        where: { id: change.id, status: "applied" },
-      });
+        )
+        .where(matching.planChanges({ id: change.id, status: "applied" }));
+
+      const count = rowCount ?? 0;
 
       if (count === 0) {
         throw new PlanConflictError();

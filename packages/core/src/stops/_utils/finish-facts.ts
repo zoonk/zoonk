@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { NOT_A_CAPSULE, lessonRunsWhere } from "../../lesson-player/_utils/lesson-runs";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
@@ -58,13 +58,13 @@ async function findOpeningBrainPower({
   );
 
   const run = opening?.lessonId
-    ? await tx.learningEvent.findFirst({
+    ? await tx.query.learningEvents.findFirst({
+        columns: { brainPower: true },
         orderBy: { endedAt: "asc" },
-        select: { brainPower: true },
         where: {
           ...lessonRunsWhere({ lessonId: opening.lessonId, userId: goal.userId }),
           ...NOT_A_CAPSULE,
-          endedAt: { not: null },
+          endedAt: { isNotNull: true },
         },
       })
     : null;
@@ -83,13 +83,13 @@ async function sumBrainPower({
 }): Promise<number> {
   const ids = items.flatMap((item) => item.id ?? []);
 
-  const rows = await tx.$queryRaw<{ id: string; total: number }[]>`
+  const { rows } = await tx.execute<{ id: string; total: number }>(sql`
     SELECT b.payload ->> 'planItemId' AS id, COALESCE(sum(b.brain_power), 0)::int AS total
     FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
     WHERE s.goal_id = ${goal.id}::uuid AND b.status = 'completed'
-      AND b.payload ->> 'planItemId' = ANY(${ids}::text[])
+      AND b.payload ->> 'planItemId' = ANY(${sql.param(ids)}::text[])
     GROUP BY 1
-  `;
+  `);
 
   const counted = new Set(rows.map((row) => row.id));
   const opening = await findOpeningBrainPower({ counted, goal, items, tx });
@@ -269,7 +269,14 @@ async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promis
     return false;
   }
 
-  await tx.planItem.update({ data: { status: "skipped" }, where: { id: closer.id } });
+  foundRow(
+    await tx
+      .update(tables.planItems)
+      .set({ status: "skipped" })
+      .where(eq(tables.planItems.id, closer.id))
+      .returning({ id: tables.planItems.id }),
+  );
+
   return true;
 }
 
@@ -277,9 +284,10 @@ async function loadEnded(
   tx: TransactionClient,
   { itemId, now }: Pick<FinishedStop, "itemId" | "now">,
 ): Promise<Ended | null> {
-  const saved = await tx.planItem.findUnique({
-    select: { plan: { select: { goal: true } } },
+  const saved = await tx.query.planItems.findFirst({
+    columns: {},
     where: { id: itemId },
+    with: { plan: { columns: {}, with: { goal: true } } },
   });
 
   const goal = saved?.plan.goal;

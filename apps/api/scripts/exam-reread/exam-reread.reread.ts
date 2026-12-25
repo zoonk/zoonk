@@ -4,7 +4,7 @@ import { writeFile } from "node:fs/promises";
 import { type get as getBlob } from "@vercel/blob";
 import { type toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { readBlueprintContent } from "@zoonk/core/library/exams/save-exam-blueprint";
-import { type ExamBlueprint, type Source, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Source, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
@@ -12,7 +12,7 @@ import { readNoticeAgainWorkflow } from "../../src/workflows/freshness/read-noti
 import { compareGraphs, copyGraphs, readProductionGraphs } from "./graph-copy";
 import { compareReading } from "./reading-changes";
 
-type BlueprintWords = Awaited<ReturnType<typeof prisma.examBlueprintWords.findFirstOrThrow>>;
+type BlueprintWords = typeof tables.examBlueprintWords.$inferSelect;
 
 const spend = vi.hoisted(() => ({ usd: 0 }));
 
@@ -173,19 +173,30 @@ type Production = ReturnType<typeof readProduction>;
 
 /** A re-read can refresh its sources, so each one starts from production's copies too. */
 async function copySources(production: Production) {
-  await prisma.examBlueprint.deleteMany({ where: { id: production.blueprint.id } });
-  await prisma.source.deleteMany({ where: { id: { in: production.sources.map(({ id }) => id) } } });
+  await db
+    .delete(tables.examBlueprints)
+    .where(eq(tables.examBlueprints.id, production.blueprint.id));
 
-  await prisma.source.createMany({
-    // The database computes whether a source has readable text.
-    data: production.sources.map(({ hasReadableText: _computed, ...source }) => ({
-      ...source,
-      replacedById: null,
-      reusePolicy: source.reusePolicy ?? undefined,
-      structure: source.structure ?? undefined,
-    })),
-    skipDuplicates: true,
-  });
+  await db
+    .delete(tables.sources)
+    .where(matching.sources({ id: { in: production.sources.map(({ id }) => id) } }));
+
+  if (production.sources.length === 0) {
+    return;
+  }
+
+  await db
+    .insert(tables.sources)
+    .values(
+      // The database computes whether a source has readable text.
+      production.sources.map(({ hasReadableText: _computed, ...source }) => ({
+        ...source,
+        replacedById: null,
+        reusePolicy: source.reusePolicy ?? undefined,
+        structure: source.structure ?? undefined,
+      })),
+    )
+    .onConflictDoNothing();
 }
 
 /** Each re-read starts from what production stores, as one there would. */
@@ -193,18 +204,20 @@ async function resetBlueprint(production: Production) {
   const { blueprint, words } = production;
   await copySources(production);
 
-  await prisma.examBlueprint.create({
-    data: {
+  await db
+    .insert(tables.examBlueprints)
+    .values({
       ...blueprint,
       edition: blueprint.edition ?? undefined,
       structure: blueprint.structure ?? {},
       topicFrequency: blueprint.topicFrequency ?? undefined,
-    },
-  });
+    });
 
-  await prisma.examBlueprintWords.createMany({
-    data: words.map((row) => ({ ...row, words: row.words ?? {} })),
-  });
+  if (words.length > 0) {
+    await db
+      .insert(tables.examBlueprintWords)
+      .values(words.map((row) => ({ ...row, words: row.words ?? {} })));
+  }
 
   await copyGraphs(production.graphs);
 }
@@ -215,7 +228,11 @@ async function readAgain(production: Production) {
   const before = spend.usd;
   const run = await start(readNoticeAgainWorkflow, [{ examBlueprintId }]);
   const { status } = await run.returnValue;
-  const saved = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } });
+
+  const saved = foundRow(
+    await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+  );
+
   const content = readBlueprintContent(saved);
 
   return {

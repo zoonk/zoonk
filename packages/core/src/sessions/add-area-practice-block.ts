@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { listRemovedSkillIds, unique } from "../learner/_utils/goal-plan-projection";
 import { loadAreaTitles } from "../learner/_utils/goal-skill-graph";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
@@ -39,7 +39,7 @@ async function loadPracticeArea(goalId: string, areaId: string) {
 
   const titles = await loadAreaTitles({
     entries,
-    from: prisma,
+    from: db,
     graph: parsePlanGraph(plan.graph),
     items: plan.items,
   });

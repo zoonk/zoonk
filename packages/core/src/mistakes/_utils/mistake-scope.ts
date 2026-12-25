@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Mistake } from "@zoonk/db";
+import { type Filter, type Goal, type Mistake } from "@zoonk/db";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { readNotebookSkillIds } from "../../learner/facts/notebook-skills";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
@@ -39,8 +39,9 @@ export function scopedMistakes({
     goal && skillIds ? notebookOf(goal, skillIds) : mistakesOf(goal ?? learner);
 
   const topic = topicId ? [{ OR: [{ skillId: topicId }, { conversationId: topicId }] }] : [];
+  const conditions = [...AND, ...topic];
 
-  return { AND: [...AND, ...topic], userId };
+  return { ...(conditions.length > 0 && { AND: conditions }), userId } satisfies Filter<"mistakes">;
 }
 
 export async function readMistakeStructure(goal: Goal | null) {

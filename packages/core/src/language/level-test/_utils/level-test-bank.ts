@@ -8,8 +8,12 @@ import {
 import {
   type LanguageLevelTest,
   type TransactionClient,
-  isPrismaUniqueConstraintError,
-  prisma,
+  db,
+  foundRow,
+  isUniqueConstraintError,
+  matching,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -42,8 +46,10 @@ export function readBank(row: Pick<LanguageLevelTest, "content"> | null): LevelT
   return bank.success && bank.data.questions.length > 0 ? bank.data : null;
 }
 
-export function findBankRow(pair: LanguagePair, db: TransactionClient = prisma) {
-  return db.languageLevelTest.findUnique({ where: { languagePair: pair } });
+export function findBankRow(pair: LanguagePair, client: TransactionClient = db) {
+  return client.query.languageLevelTests
+    .findFirst({ where: { ...pair } })
+    .then((row) => row ?? null);
 }
 
 /**
@@ -58,11 +64,13 @@ export async function keepBankQuestions({
   keep: (question: LevelTestQuestion) => boolean;
   pair: LanguagePair;
 }): Promise<{ removed: number }> {
-  return prisma.$transaction(async (tx) => {
-    const [row] = await tx.$queryRaw<Pick<LanguageLevelTest, "content">[]>`
+  return db.transaction(async (tx) => {
+    const [row] = (
+      await tx.execute<Pick<LanguageLevelTest, "content">>(sql`
       SELECT content FROM language_level_tests
       WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage}
-      FOR UPDATE`;
+      FOR UPDATE`)
+    ).rows;
 
     const bank = readBank(row ?? null);
     const questions = bank?.questions.filter((question) => keep(question)) ?? [];
@@ -79,10 +87,13 @@ export async function keepBankQuestions({
       return { removed: 0 };
     }
 
-    await tx.languageLevelTest.update({
-      data: { content: { ...(isJsonObject(row?.content) && row.content), questions } },
-      where: { languagePair: pair },
-    });
+    foundRow(
+      await tx
+        .update(tables.languageLevelTests)
+        .set({ content: { ...(isJsonObject(row?.content) && row.content), questions } })
+        .where(matching.languageLevelTests({ ...pair }))
+        .returning({ id: tables.languageLevelTests.id }),
+    );
 
     return { removed: bank.questions.length - questions.length };
   });
@@ -114,17 +125,19 @@ function withQuestionIds<T extends Pick<LevelTestQuestion, "level" | "skill">>({
 
 async function lockClaimedBank({
   claimId,
-  db,
+  db: client,
   pair,
 }: {
   claimId: string;
   db: TransactionClient;
   pair: LanguagePair;
 }) {
-  const [row] = await db.$queryRaw<Pick<LanguageLevelTest, "content">[]>`
+  const [row] = (
+    await client.execute<Pick<LanguageLevelTest, "content">>(sql`
     SELECT content FROM language_level_tests
     WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage} AND run_id = ${claimId}
-    FOR UPDATE`;
+    FOR UPDATE`)
+  ).rows;
 
   return row ?? null;
 }
@@ -139,8 +152,8 @@ export async function storeBank({
   levels: readonly LevelTestBankLevel[];
   pair: LanguagePair;
 }): Promise<boolean> {
-  return prisma.$transaction(async (db) => {
-    const row = await lockClaimedBank({ claimId, db, pair });
+  return db.transaction(async (client) => {
+    const row = await lockClaimedBank({ claimId, db: client, pair });
 
     if (!row) {
       return false;
@@ -167,31 +180,34 @@ export async function storeBank({
 
     const provenance = combineTaskProvenance(levels.map((level) => level.provenance));
 
-    const { count } = await db.languageLevelTest.updateMany({
-      data: {
-        audioFailures: 0,
-        audioOwedAt: new Date(),
-        checkedAt: new Date(),
-        content: {
-          ...(levels.some((level) => level.confirmations !== undefined) && { confirmations }),
-          questions: [...(current?.questions ?? []), ...questions],
-          speaking,
-          voicing: true,
-        },
-        ...toProvenanceData(provenance),
-      },
-      where: { ...pair, runId: claimId },
-    });
+    const count =
+      (
+        await client
+          .update(tables.languageLevelTests)
+          .set({
+            audioFailures: 0,
+            audioOwedAt: new Date(),
+            checkedAt: new Date(),
+            content: {
+              ...(levels.some((level) => level.confirmations !== undefined) && { confirmations }),
+              questions: [...(current?.questions ?? []), ...questions],
+              speaking,
+              voicing: true,
+            },
+            ...toProvenanceData(provenance),
+          })
+          .where(matching.languageLevelTests({ ...pair, runId: claimId }))
+      ).rowCount ?? 0;
 
     return count > 0;
   });
 }
 
 export async function releaseClaim({ claimId, pair }: { claimId: string; pair: LanguagePair }) {
-  await prisma.languageLevelTest.updateMany({
-    data: { generatedAt: new Date(0) },
-    where: { ...pair, runId: claimId },
-  });
+  await db
+    .update(tables.languageLevelTests)
+    .set({ generatedAt: new Date(0) })
+    .where(matching.languageLevelTests({ ...pair, runId: claimId }));
 }
 
 function isUpgrading(content: unknown): boolean {
@@ -215,31 +231,34 @@ export async function claimBank({
     const canClaim = upgrade && !isUpgrading(row.content);
     const stale = new Date(startedAt.getTime() - STALE_CLAIM_MS);
 
-    const count = await prisma.$executeRaw`
+    const count =
+      (
+        await db.execute<never>(sql`
       UPDATE language_level_tests
       SET run_id = ${claimId}, generated_at = ${startedAt},
           content = CASE WHEN ${upgrade} THEN content || '{"upgrading":true}'::jsonb ELSE content END
       WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage}
-        AND run_id = ${row.runId} AND (${canClaim} OR generated_at < ${stale})`;
+        AND run_id = ${row.runId} AND (${canClaim} OR generated_at < ${stale})`)
+      ).rowCount ?? 0;
 
     return count > 0 ? { claimId, startedAt } : null;
   }
 
   try {
-    await prisma.languageLevelTest.create({
-      data: {
+    await db
+      .insert(tables.languageLevelTests)
+      .values({
         ...pair,
         content: {},
         generatedAt: startedAt,
         model: "",
         promptVersion: "",
         runId: claimId,
-      },
-    });
+      });
 
     return { claimId, startedAt };
   } catch (error) {
-    if (isPrismaUniqueConstraintError(error)) {
+    if (isUniqueConstraintError(error)) {
       return null;
     }
 

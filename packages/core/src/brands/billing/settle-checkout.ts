@@ -1,15 +1,17 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { reconcileCompanyBill } from "./handle-company-event";
 
 type Checkout = Awaited<ReturnType<typeof stripeClient.checkout.sessions.list>>["data"][number];
 
 export async function readLastCheckout(organizationId: string): Promise<Checkout | null> {
-  const { stripeCustomerId: customer } = await prisma.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: organizationId },
-  });
+  const { stripeCustomerId: customer } = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { stripeCustomerId: true },
+      where: { id: organizationId },
+    }),
+  );
 
   if (!customer) {
     return null;
@@ -26,7 +28,10 @@ async function isUnsaved(checkout: Checkout | null): Promise<boolean> {
 
   return (
     stripeSubscriptionId !== undefined &&
-    (await prisma.subscription.count({ where: { provider: "stripe", stripeSubscriptionId } })) === 0
+    (await db.$count(
+      tables.subscriptions,
+      matching.subscriptions({ provider: "stripe", stripeSubscriptionId }),
+    )) === 0
   );
 }
 

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext, request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -304,10 +304,12 @@ test.describe("Catalog resource API", () => {
         position: 0,
       }),
       libraryStepFixture({ content: guessHook, kind: "hook", lessonId: guessed!.id, position: 0 }),
-      prisma.lesson.update({
-        data: { summary: { ideas: [{ text: "The electron is a cloud." }] } },
-        where: { id: guessed!.id },
-      }),
+      db
+        .update(tables.lessons)
+        .set({ summary: { ideas: [{ text: "The electron is a cloud." }] } })
+        .where(eq(tables.lessons.id, guessed!.id))
+        .returning()
+        .then(foundRow),
     ]);
 
     const apiContext = await newApiContext();

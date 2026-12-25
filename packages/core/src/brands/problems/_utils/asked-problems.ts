@@ -1,4 +1,4 @@
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type SQL, db, sql } from "@zoonk/db";
 import { isCustomerSql } from "../../_utils/team-only";
 import { problemRoots } from "./merged-problems";
 
@@ -23,7 +23,7 @@ export type ProblemSummary = Omit<AskedProblem, "hasLesson" | "isWriting">;
  * such as a suggestion nobody picked, isn't there. Problems merged into another count under it, each
  * person once. `since` counts only the people who asked from then on.
  */
-export function askedProblems(organizationId: string, since?: Date): Sql {
+export function askedProblems(organizationId: string, since?: Date): SQL {
   const asked = sql`organization_id = ${organizationId}::uuid ${since ? sql`AND created_at >= ${since}` : sql``}`;
 
   return sql`
@@ -64,12 +64,14 @@ export function askedProblems(organizationId: string, since?: Date): Sql {
 
 /** The one most people have that no lesson answers, now or soon. */
 export async function findTopProblem(organizationId: string): Promise<AskedProblem | null> {
-  const [top] = await prisma.$queryRaw<AskedProblem[]>`
+  const [top] = (
+    await db.execute<AskedProblem>(sql`
     SELECT * FROM (${askedProblems(organizationId)}) asked
     WHERE NOT "hasLesson" AND NOT "isWriting"
     ORDER BY people + tickets DESC, id
     LIMIT 1
-  `;
+  `)
+  ).rows;
 
   return top ?? null;
 }

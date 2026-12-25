@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -19,10 +19,6 @@ test.describe("Memory API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication for every memory resource", async () => {
@@ -79,7 +75,9 @@ test.describe("Memory API", () => {
 
     expect([readFact.status(), oldCorrection.status()]).toStrictEqual([405, 405]);
 
-    const untouched = await prisma.memoryFact.findUniqueOrThrow({ where: { id: football.id } });
+    const untouched = foundRow(
+      await db.query.memoryFacts.findFirst({ where: { id: football.id } }),
+    );
 
     expect(untouched.statement).toBe(football.statement);
 
