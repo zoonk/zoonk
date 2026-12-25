@@ -182,9 +182,11 @@ describe(getLessonPictures, () => {
       stepId,
     }));
 
+    const poll = () => getLessonPictures({ lessonId: lesson.id, stepIds: [stepId] });
+
     await db.insert(tables.stepOptionPictures).values(foundRow(first));
 
-    await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([]);
+    await expect(poll()).resolves.toStrictEqual([]);
 
     const replayed = await getPlayableLibraryLesson({ lessonId: lesson.id });
 
@@ -194,7 +196,7 @@ describe(getLessonPictures, () => {
 
     await db.insert(tables.stepOptionPictures).values(rest);
 
-    await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual(drawn);
+    await expect(poll()).resolves.toStrictEqual(drawn);
   });
 
   it("leaves out a question about a numbered picture that never came, and a diagram's key", async () => {
