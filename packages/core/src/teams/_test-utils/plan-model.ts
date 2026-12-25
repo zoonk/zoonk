@@ -288,6 +288,14 @@ export class PlanModel {
   hear(): void {
     const { card } = this;
 
+    // A month that turned before a contract took the card's place is still asked for, for the days it had.
+    for (const one of this.cards) {
+      if (one.end && one.knownFrom) {
+        const last = this.findCardMonth(one, before(one.end)).from;
+        one.knownFrom = last > one.knownFrom ? last : one.knownFrom;
+      }
+    }
+
     if (!card) {
       return;
     }
