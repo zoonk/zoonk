@@ -78,6 +78,17 @@ public struct Roll: Codable, Hashable, Sendable {
     }
   }
 
+  /// What a family said of a student who isn't in class, or comes later.
+  public struct Told: Codable, Hashable, Sendable {
+    public let comesLater: Bool
+    public let words: String?
+
+    public init(comesLater: Bool, words: String?) {
+      self.comesLater = comesLater
+      self.words = words
+    }
+  }
+
   public struct Student: Codable, Hashable, Identifiable, Sendable {
     /// Their enrollment.
     public let id: String
@@ -91,14 +102,11 @@ public struct Roll: Codable, Hashable, Sendable {
     /// Somebody looked for them and found them.
     public let isFound: Bool
     public let foundWords: String?
-    /// Their family told the school.
-    public let isTold: Bool
-    public let toldWords: String?
+    public let told: Told?
 
     public init(
       id: String, personID: String, name: ShownName, number: Int? = nil, code: String? = nil,
-      alerts: [String] = [], isFound: Bool = false, foundWords: String? = nil, isTold: Bool = false,
-      toldWords: String? = nil
+      alerts: [String] = [], isFound: Bool = false, foundWords: String? = nil, told: Told? = nil
     ) {
       self.id = id
       self.personID = personID
@@ -108,8 +116,7 @@ public struct Roll: Codable, Hashable, Sendable {
       self.alerts = alerts
       self.isFound = isFound
       self.foundWords = foundWords
-      self.isTold = isTold
-      self.toldWords = toldWords
+      self.told = told
     }
   }
 

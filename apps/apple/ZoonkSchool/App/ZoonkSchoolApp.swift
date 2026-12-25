@@ -23,7 +23,7 @@ struct ZoonkSchoolApp: App {
         .zoonkStyles()
     }
     .backgroundTask(.urlSession(SignalWake.identifier)) {
-      await dependencies.waiting.sendAll()
+      await dependencies.sendBeforeStopping()
     }
   }
 }
@@ -78,6 +78,7 @@ private struct SchoolWindow: View {
       if scenePhase == .active { await dependencies.sendWhileOpen() }
     }
     .task(id: sessions.authenticatedSession) { await dependencies.today.restore() }
+    .task { await dependencies.student.lessons.load() }
     .onReconnect { Task { await dependencies.reconnect() } }
     .task(id: scenePhase) { if scenePhase == .active { await dependencies.clock.run() } }
     .onOpenURL(perform: open)

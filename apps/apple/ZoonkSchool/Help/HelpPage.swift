@@ -43,10 +43,11 @@ private struct AccountRows: View {
   let person: PersonHere
 
   @State private var asksToLeave = false
+  @State private var isSending = false
 
   var body: some View {
     Section {
-      BusyButton(isBusy: leaving.isRunning, isRow: true) {
+      BusyButton(isBusy: isSending || leaving.isRunning, isRow: true) {
         asksToLeave = true
       } label: {
         ListRow(Text("Log out everywhere", tableName: "Places")) {
@@ -61,12 +62,15 @@ private struct AccountRows: View {
         } label: {
           Text("Cancel", tableName: "Places")
         }
-        Button(action: leave) {
+        Button {
+          isSending = true
+        } label: {
           Text("Log out", tableName: "Places")
         }
       } message: {
         Text("On every phone and computer, this one too.", tableName: "Places")
       }
+      .sendsFirst(of: person, isAsked: $isSending, thenLeaves: leave)
 
       if leaving.outcome == .notLeft {
         FailureLine(

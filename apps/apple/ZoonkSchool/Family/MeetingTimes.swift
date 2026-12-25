@@ -31,7 +31,7 @@ struct MeetingTimes: View {
             }
           }
         }
-      case .failed: DidNotLoad(resource: times)
+      case .failed: PartNotRead(read: times)
       case .empty, .idle, .loading:
         ProgressView()
           .frame(maxWidth: .infinity, minHeight: 160)
@@ -183,26 +183,5 @@ private struct TimePicking: View {
       .controlSize(.extraLarge)
       .disabled(current == nil && !isBusy)
     }
-  }
-}
-
-/// A part of a page that didn't come, in line with the parts that did.
-struct DidNotLoad: View {
-  let resource: any CachedResource
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text("This page didn’t load", tableName: "Family")
-        .typeStyle(.rowTitle)
-
-      Button {
-        Task { await resource.refresh() }
-      } label: {
-        Text("Try again", tableName: "Family")
-      }
-      .buttonStyle(.outline)
-      .controlSize(.large)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

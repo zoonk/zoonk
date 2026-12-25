@@ -39,15 +39,7 @@ private struct ReportCardScreen: View {
           .accessibilityLabel(Text(verbatim: name))
           .bottomBar { actions(card) }
       } else if reading.outcome == false {
-        PageLoadFailure {
-          Label {
-            Text("This page didn’t load", tableName: "Family")
-          } icon: {
-            Image(systemName: "wifi.slash")
-          }
-        } retry: {
-          read()
-        }
+        PageNotRead(error: .unavailable) { read() }
       } else {
         PageLoading()
       }

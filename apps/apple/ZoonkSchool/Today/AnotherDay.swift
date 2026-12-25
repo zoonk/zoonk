@@ -8,7 +8,7 @@ struct AnotherDay: View {
   var body: some View {
     Group {
       if family.lastReadFailed {
-        PageDidNotLoad(resource: family)
+        PageNotRead(family)
       } else {
         PageLoading()
       }
@@ -37,7 +37,7 @@ struct FamilyUnderDay: View {
       Section {
         VStack(alignment: .leading) {
           if family.lastReadFailed {
-            DidNotLoad(resource: family)
+            PartNotRead(read: family)
           } else {
             ProgressView().frame(maxWidth: .infinity, minHeight: 120)
           }

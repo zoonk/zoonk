@@ -58,6 +58,7 @@ private struct PlaceRoot: View {
 
   @Environment(\.horizontalSizeClass) private var sizeClass
   @State private var barWidth: CGFloat = 0
+  @State private var isTitleInBar = false
 
   let place: SchoolPlace
   let person: PersonHere
@@ -70,7 +71,8 @@ private struct PlaceRoot: View {
     NavigationStack(path: router.path(of: place)) {
       place.root(for: person.who)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
-        .toolbar { PersonBar(person: person, nameWidth: nameWidth) }
+        .onPreferenceChange(BarTitleShownKey.self) { isTitleInBar = $0 }
+        .toolbar { PersonBar(person: person, nameWidth: nameWidth, hasTitle: isTitleInBar) }
         .failureScreen(place.failureScreen)
         .navigationDestination(for: AnySchoolPage.self) { $0.screen }
     }

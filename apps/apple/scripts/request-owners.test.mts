@@ -19,7 +19,7 @@ const OWNERS: Record<string, string> = {
   "Family/Answers.swift: recorder":
     "a voice nobody stopped is thrown away with the message it answered; one that's on its way goes on",
   "Family/ChildScreen.swift: takingBack": "the page's own; OneChange still saves what was sent",
-  "Family/ChildSheets.swift: telling":
+  "Family/ChildSheets.swift: change":
     "a sheet the router presents, above anything a layout change can redraw; OneChange still saves what was sent",
   "Family/ChildSheets.swift: writing":
     "a sheet the router presents; TalkWriting still sends what was sent",

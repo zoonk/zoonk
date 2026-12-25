@@ -168,7 +168,7 @@ extension Roll {
         Student(
           id: $0.enrollmentId, personID: $0.personId, name: ShownName($0.name), number: $0.number,
           code: $0.code, alerts: $0.alerts, isFound: $0.found != nil, foundWords: $0.found?.words,
-          isTold: $0.told != nil, toldWords: $0.told?.words)
+          told: $0.told.map { .init(comesLater: $0.comesLater, words: $0.words) })
       })
   }
 }

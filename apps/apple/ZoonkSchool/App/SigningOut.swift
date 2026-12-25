@@ -1,20 +1,27 @@
 import SwiftUI
 
 extension View {
-  /// Signs `person` out once what they did is sent, and asks first when it can't be.
-  func signsOut(_ person: PersonHere, isAsked: Binding<Bool>) -> some View {
-    modifier(SigningOut(person: person, isAsked: isAsked))
+  /// Calls `leave` once what `person` did is sent, and asks them first when it can't be. `isAsked`
+  /// is over as it asks or leaves.
+  func sendsFirst(
+    of person: PersonHere, isAsked: Binding<Bool>, thenLeaves leave: @escaping () -> Void
+  ) -> some View {
+    modifier(SendsFirst(person: person, isAsked: isAsked, leave: leave))
   }
 
   /// Says, once each, what the school turned down of what waited here.
   func saysWhatWasRefused() -> some View { modifier(SaysWhatWasRefused()) }
 }
 
-private struct SigningOut: ViewModifier {
+private struct SendsFirst: ViewModifier {
+  /// On a line that carries nothing, whoever has the device next would find the app still open.
+  private static let mostWait = Duration.seconds(3)
+
   @Environment(SchoolDependencies.self) private var dependencies
 
   let person: PersonHere
   @Binding var isAsked: Bool
+  let leave: () -> Void
 
   /// The classes whose work is only on this device, while somebody is being asked.
   @State private var unsent: [String] = []
@@ -23,10 +30,11 @@ private struct SigningOut: ViewModifier {
     content
       .task(id: isAsked) {
         guard isAsked else { return }
-        if !labels.isEmpty { await dependencies.waiting.sendAll() }
+        if !labels.isEmpty { await send() }
         guard !Task.isCancelled else { return }
         unsent = labels
-        if unsent.isEmpty { dependencies.sessions.signOut(person) } else { isAsked = false }
+        isAsked = false
+        if unsent.isEmpty { leave() }
       }
       .alert(
         Text("Not everything is sent yet", tableName: "Places"),
@@ -36,9 +44,7 @@ private struct SigningOut: ViewModifier {
           if !$0 { unsent = [] }
         }
       ) {
-        Button {
-          dependencies.sessions.signOut(person)
-        } label: {
+        Button(action: leave) {
           Text("Log out", tableName: "Places")
         }
         Button(role: .cancel) {
@@ -50,6 +56,22 @@ private struct SigningOut: ViewModifier {
           "What you did with \(unsent.formatted(.list(type: .and).locale(.appLanguage))) is only on this phone. Log in here again within two days and it’s sent.",
           tableName: "Places", comment: "The variable is one class or more, such as 3A and 4B.")
       }
+  }
+
+  private func send() async {
+    let waiting = dependencies.waiting
+    let isOver = AsyncStream<Void> { over in
+      Task {
+        await waiting.sendAll()
+        over.finish()
+      }
+      Task {
+        try? await Task.sleep(for: Self.mostWait)
+        over.finish()
+      }
+    }
+
+    for await _ in isOver {}
   }
 
   private var labels: [String] {

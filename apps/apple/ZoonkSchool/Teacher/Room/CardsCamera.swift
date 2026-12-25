@@ -70,10 +70,13 @@ struct CardsCamera: View {
     let corners = card.corners.map(onView.point)
     let (left, right) = (corners.map(\.x).min() ?? 0, corners.map(\.x).max() ?? 0)
     guard right - left >= 36 else { return }
+    // Under the card's own edge: the mark is what's read of it, and white paper goes on around it.
+    let (top, lowest) = (corners.map(\.y).min() ?? 0, corners.map(\.y).max() ?? 0)
+    let bottom = (top + lowest) / 2 + (lowest - top) / 2 / cardMarkShare
     var words = context
     words.addFilter(.shadow(color: .black, radius: 4))
     words.draw(
       Text(verbatim: holder.name).font(.system(size: 15, weight: .medium)).foregroundStyle(.white),
-      at: CGPoint(x: (left + right) / 2, y: (corners.map(\.y).max() ?? 0) + 4), anchor: .top)
+      at: CGPoint(x: (left + right) / 2, y: bottom + 4), anchor: .top)
   }
 }

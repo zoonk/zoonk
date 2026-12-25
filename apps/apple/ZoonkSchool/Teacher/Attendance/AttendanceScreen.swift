@@ -48,6 +48,7 @@ private struct AttendanceScreen: View {
 private struct RollView: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.stacksContent) private var isStacked
   @State private var isPickingDay = false
   @State private var isSayingWhy = false
   @State private var isReadingCards = false
@@ -205,14 +206,16 @@ private struct RollView: View {
   }
 
   /// Late, or a reason, for whoever was tapped last. Its room is always there, so the button under it
-  /// never moves.
+  /// never moves, but for the largest words, which would leave the students none.
   private var said: some View {
     ZStack(alignment: .leading) {
-      SaidRow(
-        name: roll.students.first?.name.short ?? "", quick: roll.quickCodes, reason: nil, code: nil,
-        languages: roll.languages, hasReasons: true, pick: { _ in }, why: {}
-      )
-      .hidden()
+      if !isStacked {
+        SaidRow(
+          name: roll.students.first?.name.short ?? "", quick: roll.quickCodes, reason: nil,
+          code: nil, languages: roll.languages, hasReasons: true, pick: { _ in }, why: {}
+        )
+        .hidden()
+      }
 
       if let picked {
         SaidRow(
@@ -303,10 +306,12 @@ private struct WhySheet: View {
 
   var body: some View {
     DetailsSheet(title: Text(verbatim: student.name.full)) {
-      if let told = student.toldWords {
-        Text(verbatim: told)
-          .typeStyle(.body)
-          .listBlock()
+      if let told = student.told, told.comesLater || told.words != nil {
+        VStack(alignment: .leading, spacing: 4) {
+          if told.comesLater { Text(StudentFace.comingLater).typeStyle(.rowTitle) }
+          if let words = told.words { Text(verbatim: words).typeStyle(.body) }
+        }
+        .listBlock()
       }
 
       Section {
@@ -324,6 +329,9 @@ private struct WhySheet: View {
 }
 
 private struct StudentFace: View {
+  static let comingLater = LocalizedStringResource(
+    "Coming later", table: "Teacher", comment: "A family said their child comes later.")
+
   let student: Roll.Student
   let code: RollCode?
   let languages: [String]
@@ -337,7 +345,7 @@ private struct StudentFace: View {
       name: student.name, tone: isLate ? .outline : isAway ? .solid : .plain, isOn: isAway,
       note: note(isAway: isAway),
       mark: isLate
-        ? "clock" : isAway && student.isFound ? "checkmark" : student.isTold ? "bubble" : nil,
+        ? "clock" : isAway && student.isFound ? "checkmark" : student.told != nil ? "bubble" : nil,
       hasWarning: !student.alerts.isEmpty, action: action)
   }
 
@@ -345,10 +353,13 @@ private struct StudentFace: View {
     ([
       code?.name(in: languages),
       isAway && student.isFound ? String(localized: "Found", table: "Teacher") : nil,
-      student.isTold
-        ? String(
-          localized: "their family told the school", table: "Teacher",
-          comment: "Said by VoiceOver after a student's name in the attendance list.") : nil,
+      student.told.map {
+        $0.comesLater
+          ? String(localized: Self.comingLater)
+          : String(
+            localized: "their family told the school", table: "Teacher",
+            comment: "Said by VoiceOver after a student's name in the attendance list.")
+      },
     ].compactMap(\.self) + student.alerts).joined(separator: ", ")
   }
 }

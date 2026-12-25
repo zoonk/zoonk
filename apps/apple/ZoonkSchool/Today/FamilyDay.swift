@@ -79,7 +79,7 @@ struct FamilyDay: View {
             ListRow(name) {
               RowSymbol(symbol(of: coming.kind))
             } trailing: {
-              DayDetail(words: SchoolDay.coming(coming.day, today: child.today.day))
+              DayDetail(words: SchoolDay.near(coming.day, today: child.today.day))
             }
           }
         }

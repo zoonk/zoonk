@@ -75,7 +75,16 @@
     "Hurt someone" : {},
     "Left the room" : {},
     "On the phone" : {},
-    "Worked hard" : {}
+    "Worked hard" : {},
+    "Good to know" : {
+      "comment" : "A kind of note about a student: something that helps whoever teaches them."
+    },
+    "Page not found" : {},
+    "Talked with the family" : {},
+    "This page didn’t load" : {},
+    "This part didn’t load" : {},
+    "Today" : {},
+    "Try again" : {}
   },
   "version" : "1.0"
 }

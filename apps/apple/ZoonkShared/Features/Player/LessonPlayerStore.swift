@@ -128,7 +128,7 @@ final class LessonPlayerStore {
   private let choices: LessonTodayChoices
   /// The device records spoken answers.
   private let canRecord: Bool
-  private let defaults: UserDefaults
+  private let defaults: any LessonKeeping
   private var session: LessonSession?
   private(set) var openedAt = Date.now
   /// The lesson's example lines are written once, after the learner's first action.
@@ -159,7 +159,7 @@ final class LessonPlayerStore {
     lessonId: String, services: any LessonServices, lessonResource: Resource<LessonLoad>,
     firstAnswer: String? = nil, activated: Bool = false,
     choices: LessonTodayChoices = .standard, canRecord: Bool = true,
-    defaults: UserDefaults = .standard
+    defaults: any LessonKeeping = UserDefaults.standard
   ) {
     self.lessonId = lessonId
     self.services = services

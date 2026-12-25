@@ -7,12 +7,13 @@ public struct OwnDayOrder<Item> {
   public let due: [Item]
   public let nextLessons: [Item]
 
-  /// `top` is what the class has open. A test that's open closes, so it comes before catching up.
+  /// `top` is what the class has open. `hasMissed` says something from a day away is left to do: what
+  /// was only on the board waits under today's. A test that's open closes, so it comes before catching up.
   public init(
-    top: Item?, next: [Item], due: [Item], wasAway: Bool, isInClass: Bool, isTest: (Item) -> Bool
+    top: Item?, next: [Item], due: [Item], hasMissed: Bool, isInClass: Bool, isTest: (Item) -> Bool
   ) {
     let first = top ?? next.first
-    isAwayFirst = wasAway && !isInClass && !(first.map(isTest) ?? false)
+    isAwayFirst = hasMissed && !isInClass && !(first.map(isTest) ?? false)
     now = isAwayFirst ? nil : first
     self.due = isAwayFirst ? [first].compactMap(\.self) + due : due
     nextLessons = top == nil ? Array(next.dropFirst()) : next

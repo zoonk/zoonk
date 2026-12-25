@@ -4,6 +4,8 @@ import SwiftUI
 struct RoomEnd: View {
   @Environment(\.dismiss) private var dismiss
 
+  @State private var share: Double?
+
   let run: RoomRun
   let store: RoomStore
 
@@ -23,7 +25,11 @@ struct RoomEnd: View {
           .listBlock()
         }
       }
+
+      if let share, !store.isWaiting(run) { ClassGoalLine(share: share) }
     }
+    // What still waited here counts too, once it's sent.
+    .task(id: store.isWaiting(run)) { if !run.isTest { share = await store.goal(after: run) } }
     .taskTitle(Text(verbatim: run.room.className))
     .taskClose { CloseButton { leave() } }
     .bottomBar {

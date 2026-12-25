@@ -168,6 +168,18 @@ final class RoomStore {
     waiting.put(kind, place: change.place, label: run.room.className) { _ in change }
   }
 
+  /// How far the class is this week, with what `run` did for it. Nil with no signal, or no goal.
+  func goal(after run: RoomRun) async -> Double? {
+    guard let session = sessions.authenticatedSession else { return nil }
+    await waiting.sendAll()
+    guard !isWaiting(run) else { return nil }
+
+    return try? await client.ask(session) {
+      try await $0.seeClassGoal(body: .json(.init(classId: run.room.classID)))
+        .ok.body.json.data?.value1.share
+    }
+  }
+
   /// Leaves a finished run, so the next opening asks something new.
   func close() {
     guard let going else { return }

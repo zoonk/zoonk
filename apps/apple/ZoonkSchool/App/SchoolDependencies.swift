@@ -81,13 +81,14 @@ final class SchoolDependencies {
     }
     sessions.whenLeft { _ in forgetCopies() }
     forgetCopies()
-    sessions.whenSignedOut(LessonDefaults.forget)
   }
 
   static func live() -> SchoolDependencies {
     let dependencies = SchoolDependencies(
       client: .live(baseURL: apiBaseURL), people: KeychainPeople(), files: SealedFolder.live)
-    let wake = SignalWake(asking: apiBaseURL)
+    let wake = SignalWake(asking: apiBaseURL) { [weak dependencies] in
+      await dependencies?.sendBeforeStopping()
+    }
     dependencies.waiting.whenWaiting = wake.follow
     return dependencies
   }
@@ -113,8 +114,15 @@ final class SchoolDependencies {
   func finishSending() async {
     guard waiting.hasSomethingToSend else { return }
     let time = UIApplication.shared.beginBackgroundTask()
-    await waiting.sendAll()
+    await sendBeforeStopping()
     UIApplication.shared.endBackgroundTask(time)
+  }
+
+  /// The device forgets what was sent before the system stops the app, or the next opening sends it
+  /// again.
+  func sendBeforeStopping() async {
+    await waiting.sendAll()
+    await kept.settle()
   }
 
   private static var apiBaseURL: URL {

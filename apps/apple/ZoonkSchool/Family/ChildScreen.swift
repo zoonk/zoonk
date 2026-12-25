@@ -33,43 +33,14 @@ struct WithChild<Content: View>: View {
         if let child = day.children.first(where: { $0.id == id }) {
           content(child)
         } else {
-          NotHere()
+          PageNotFound()
         }
-      case .empty: NotHere()
-      case .failed: PageDidNotLoad(resource: family)
+      case .empty: PageNotFound()
+      case .failed: PageNotRead(family)
       case .idle, .loading: PageLoading()
       }
     }
     .loads(family, refreshable: false)
-  }
-}
-
-struct NotHere: View {
-  var body: some View {
-    StateMessage {
-      Label {
-        Text("Page not found", tableName: "Family")
-      } icon: {
-        Image(systemName: "questionmark.folder")
-      }
-    }
-    .lonePage()
-  }
-}
-
-struct PageDidNotLoad: View {
-  let resource: any CachedResource
-
-  var body: some View {
-    PageLoadFailure {
-      Label {
-        Text("This page didn’t load", tableName: "Family")
-      } icon: {
-        Image(systemName: "wifi.slash")
-      }
-    } retry: {
-      await resource.refresh()
-    }
   }
 }
 
@@ -81,6 +52,7 @@ private struct ChildScreen: View {
   let child: FamilyChild
 
   @State private var takingBack = OneChange()
+  @State private var telling = TellingAway()
 
   var body: some View {
     let details = dependencies.family.child(child.id)
@@ -113,7 +85,7 @@ private struct ChildScreen: View {
       switch details.state {
       case .loaded(let known): ChildDetailRows(details: known, child: child)
       case .failed:
-        Section { DidNotLoad(resource: details).listBlock() }
+        Section { PartNotRead(read: details).listBlock() }
       case .empty, .idle, .loading:
         Section {
           ProgressView()
@@ -141,21 +113,35 @@ private struct ChildScreen: View {
     }
     .loads(details)
     .barTitleAfterHero(child.name)
+    // The row says it to whoever sees the page.
     .announcesStatus(
-      child.saidAway.isEmpty ? nil : String(localized: "The school knows", table: "Family")
+      telling.said == .known ? String(localized: "The school knows", table: "Family") : nil
     )
-    .onVisitEnd { takingBack.leave() }
+    .bottomBar(
+      note: telling.said == .sent
+        ? BarNote(LocalizedStringResource("Sent", table: "Family"), tone: .status, reports: nil)
+        : nil
+    ) {}
+    .task(id: telling.said) {
+      guard telling.said != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
+      telling.said = nil
+    }
+    .onVisitEnd {
+      takingBack.leave()
+      telling.said = nil
+    }
   }
 
   private var sayAway: some View {
     Button {
       router.show(
-        sheet: SayAwayPage(childID: child.id, name: child.name, today: child.today.day))
+        sheet: SayAwayPage(
+          childID: child.id, name: child.name, today: child.today.day, telling: telling))
     } label: {
       Label {
         Text(
-          "Won’t be at school", tableName: "Family",
-          comment: "[button] A family says ahead that their child will be away from school.")
+          "Away or late", tableName: "Family",
+          comment: "[button] Says ahead that a child won't come to school, or comes later.")
       } icon: {
         Image(systemName: "calendar.badge.minus")
       }
@@ -182,7 +168,8 @@ private struct ChildScreen: View {
   }
 }
 
-/// Days a family said their child won't come, until they pass or the family takes them back.
+/// Days a family said their child won't come or comes later, until they pass or the family takes them
+/// back.
 private struct SaidAwayRow: View {
   let days: FamilyChild.SaidAwayPayloadPayload
   let today: String
@@ -193,7 +180,8 @@ private struct SaidAwayRow: View {
     HStack(spacing: 8) {
       ListRow(
         SchoolDay.span(from: days.startsOn, to: days.endsOn, today: today),
-        description: Text("The school knows", tableName: "Family")
+        description: days.comesLater
+          ? SayAwayPage.comingLater : Text("The school knows", tableName: "Family")
       ) {
         RowSymbol("checkmark").foregroundStyle(.success)
       }

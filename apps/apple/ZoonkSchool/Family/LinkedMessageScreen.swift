@@ -68,7 +68,7 @@ struct LinkedMessageScreen: View {
         } else {
           switch read.state {
           case .loaded(let seen): OpenedMessage(message: message, seen: seen, open: open)
-          case .failed where message.link.state == .open: PageDidNotLoad(resource: read)
+          case .failed where message.link.state == .open: PageNotRead(read)
           case .empty, .failed, .idle, .loading: PageLoading()
           }
         }

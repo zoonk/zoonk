@@ -255,7 +255,10 @@ struct ZoonkSchoolUITests {
     for _ in 0..<3 where !child.exists { app.swipeUp() }
     #expect(child.exists)
 
-    app.buttons["Riverbend School"].firstMatch.tap()
+    // The school's name leaves the bar to the page's title until the top is back.
+    let school = app.buttons["Riverbend School"].firstMatch
+    for _ in 0..<5 where !school.exists { app.swipeDown() }
+    school.tap()
     let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Oakfield Primary"))
       .firstMatch
     try #require(other.waitForExistence(timeout: 10))

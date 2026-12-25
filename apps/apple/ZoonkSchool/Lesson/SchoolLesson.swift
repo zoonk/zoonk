@@ -17,7 +17,8 @@ private struct SchoolLessonTask: View {
   var body: some View {
     let read = dependencies.student.work[assignmentID]
 
-    if let work = read.value {
+    // What they answered here before goes in with the lesson.
+    if let work = read.value, dependencies.student.lessons.isLoaded {
       SchoolLessonScreen(work: work, student: dependencies.student)
         .id(work)
     } else {
