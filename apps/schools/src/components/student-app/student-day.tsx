@@ -14,6 +14,7 @@ import { PickBuddyCard } from "../buddy/pick-buddy-card";
 import { OwnBuddy, type SchoolBuddy } from "../buddy/school-buddy";
 import { ClassGoalLine } from "../goal/class-goal-line";
 import { ItemRow } from "./item-row";
+import { type SchoolEvent, SchoolEvents } from "./school-events";
 import { CatchUpCard, TopCard } from "./top-card";
 
 function Items({
@@ -44,12 +45,14 @@ function Items({
 /** A student's Today: one thing to do, what's due, and nothing about what they owe. */
 export function StudentDay({
   day: { catchUp, due, isInClass, next, replies, tests, top },
+  events,
   goal,
   languages,
   me: { buddy, personId },
   today,
 }: {
   day: Day;
+  events: readonly SchoolEvent[];
   goal: ClassGoal | null;
   languages: string[];
   me: { buddy: SchoolBuddy | null; personId: string };
@@ -96,7 +99,8 @@ export function StudentDay({
 
   // One thing to do now. Someone who was away starts there, and the class's lesson waits its turn. A test
   // that's open closes, so it comes before both.
-  const isAwayFirst = catchUp !== null && !isInClass && now?.kind !== "test";
+  const hasMissed = (catchUp ?? []).some(({ items }) => items.length > 0);
+  const isAwayFirst = hasMissed && !isInClass && now?.kind !== "test";
 
   return (
     <div className="flex flex-col gap-10">
@@ -113,6 +117,7 @@ export function StudentDay({
             days={catchUp
               .map(({ day }) => formatIsoDate({ isoDate: day, locale, role: "weekday", today }))
               .join(", ")}
+            hasToDo={hasMissed}
             isFirst={isAwayFirst}
           />
         )}
@@ -132,6 +137,7 @@ export function StudentDay({
         </p>
       )}
 
+      <SchoolEvents events={events} today={today} />
       <Items endOf={dueEnd} items={isAwayFirst && now ? [now, ...due] : due} title={t("To do")} />
       <Items
         items={replies}

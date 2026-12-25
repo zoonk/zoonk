@@ -43,11 +43,15 @@ import com.zoonk.schools.student.work.rememberItemOpener
 import com.zoonk.schools.ui.AllDone
 import com.zoonk.schools.ui.ClassGoalLine
 import com.zoonk.schools.ui.DayDetail
+import com.zoonk.schools.ui.DayRow
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.TopCard
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.showComingDay
+import com.zoonk.schools.ui.showNearDay
+import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
 
@@ -73,18 +77,22 @@ fun ColumnScope.StudentDay(
     val first = day.top ?: day.next.firstOrNull()
     val others = if (day.top == null) day.next.drop(1) else day.next
     // Someone who was away starts there, and the class's lesson waits its turn. A test that's open closes, so it comes first.
-    val isAwayFirst = catchUp != null && !day.isInClass && first?.kind != AssignmentKind.TEST
+    val hasMissed = catchUp.orEmpty().any { it.items.isNotEmpty() }
+    val isAwayFirst = hasMissed && !day.isInClass && first?.kind != AssignmentKind.TEST
 
     WithBuddy(hasCard = first != null || catchUp != null) {
         if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener)
         if (catchUp != null) {
             val days = catchUp.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
-            CatchUpCard(days, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
+            CatchUpCard(days, hasMissed, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
         }
         if (first == null && catchUp == null) AllDone(stringResource(R.string.school_today_all_done))
         if (ownBuddy() == null) PickBuddyCard(app)
     }
 
+    if (day.events.isNotEmpty()) {
+        DayRows(day.events) { DayRow(it.title, ZoonkR.drawable.ic_calendar_month, showNearDay(it.day.toJavaLocalDate(), today)) }
+    }
     val due = if (isAwayFirst) listOfNotNull(first) + day.due else day.due
     DaySection(stringResource(R.string.school_today_to_do), due) { ItemRow(it, opener, end = dueDay(it), hasLetter = it.hasWords) }
     DaySection(stringResource(R.string.school_today_from_teacher), day.replies) {
@@ -153,10 +161,11 @@ private fun ItemCard(
     }
 }
 
-/** For whoever was away: one door to all of it, in the order the class did it. */
+/** For whoever was away: one door to all of it, in the order the class did it. Without [hasToDo] there's only what was on the board. */
 @Composable
 private fun CatchUpCard(
     days: String,
+    hasToDo: Boolean,
     isFirst: Boolean,
     onOpen: () -> Unit,
 ) {
@@ -164,7 +173,9 @@ private fun CatchUpCard(
         Text(stringResource(R.string.school_today_away), style = MaterialTheme.typography.headlineSmall)
         DayDetail(days)
         val modifier = Modifier.padding(top = 8.dp).fillMaxWidth()
-        val label: @Composable () -> Unit = { Text(stringResource(R.string.school_study_start)) }
+        val label: @Composable () -> Unit = {
+            Text(stringResource(if (hasToDo) R.string.school_study_start else R.string.school_today_open_missed))
+        }
         if (isFirst) {
             Button(onClick = onOpen, modifier = modifier, size = ButtonSize.Large) { label() }
         } else {

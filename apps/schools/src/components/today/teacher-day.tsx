@@ -21,6 +21,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { formatClockTime } from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetName } from "@zoonk/utils/time-zone";
@@ -77,7 +78,7 @@ function MeetingRow({
   clashes,
   clock,
   isKept,
-  meeting: { classId, className, day, languages, roll, starts, subjectKey, subjectName },
+  meeting: { classId, className, day, languages, plans, roll, starts, subjectKey, subjectName },
   school,
 }: {
   clashes: boolean;
@@ -88,6 +89,8 @@ function MeetingRow({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const topic = plans.flatMap(({ title }) => title ?? []).join(", ");
+  const subject = subjectName && readName({ language: locale, languages, name: subjectName });
 
   return (
     <ListRowLink
@@ -100,7 +103,9 @@ function MeetingRow({
         <SubjectGlyph subject={getSchoolSubject(subjectKey)} />
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle>{className}</ListRowTitle>
+        <ListRowTitle className="line-clamp-2">
+          {topic ? <ItemLine text={topic} /> : (subject ?? className)}
+        </ListRowTitle>
       </ListRowContent>
       <ListRowTrailing className="font-sans">
         {clashes && (
@@ -111,7 +116,7 @@ function MeetingRow({
         )}
         {roll?.taken && <DoneMark />}
         {clock && <span className="font-mono">{clock}</span>}
-        {subjectName && readName({ language: locale, languages, name: subjectName })}
+        {(topic || subject) && className}
         {school && <SchoolCrest className="size-5" isNamed school={school} />}
       </ListRowTrailing>
     </ListRowLink>
@@ -235,6 +240,9 @@ export function TeacherDay({
               onSaidHowItWent={() => setSaid((earlier) => [...earlier, getMeetingKey(meeting)])}
               school={schoolOf(meeting)}
               step={getStep({ meeting, now })}
+              takesPhotos={today.schools.some(
+                ({ id, letsStudentsIn }) => id === meeting.schoolId && letsStudentsIn,
+              )}
             />
           ))}
         </div>

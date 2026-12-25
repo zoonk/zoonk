@@ -12,8 +12,10 @@ import com.zoonk.schools.api.models.ListTodayInput
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
+import com.zoonk.schools.api.models.SendBoardPhotoInput
 import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.api.models.WriteToZoonkInput
+import com.zoonk.schools.files.FileToSend
 import java.util.UUID
 
 class LiveSchoolSessionApi(
@@ -81,6 +83,14 @@ class LiveTodayApi(
         input: SayHowItWentInput,
     ) {
         api.ask(session) { teaching.sayHowItWent(input) }
+    }
+
+    override suspend fun sendBoardPhoto(
+        session: AuthenticatedSession,
+        input: SendBoardPhotoInput,
+        photo: FileToSend,
+    ) {
+        api.askSlowly(session) { tasks.sendBoardPhoto(photo.part(), input) }
     }
 
     override suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner> =

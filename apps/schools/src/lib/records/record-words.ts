@@ -11,10 +11,15 @@ async function getNoteKinds(locale: SupportedLocale): Promise<Partial<Record<str
   const t = await getExtracted({ locale });
 
   return {
+    goodToKnow: t({
+      description: "A kind of note about a student: something that helps whoever teaches them.",
+      message: "Good to know",
+    }),
     helped: t("Helped someone"),
     hurtSomeone: t("Hurt someone"),
     leftTheRoom: t("Left the room"),
     onThePhone: t("On the phone"),
+    talkedWithFamily: t("Talked with the family"),
     workedHard: t("Worked hard"),
   };
 }

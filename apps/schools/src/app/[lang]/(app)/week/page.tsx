@@ -1,9 +1,11 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { PrintWeek } from "@/components/week/print-week";
 import { WeekScreen } from "@/components/week/week-screen";
 import { getFirstWeekday } from "@/lib/first-weekday";
 import { readDay } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getWeekPath } from "@/lib/school-paths";
+import { getAccount } from "@/lib/signed-in-person";
 import { getWeek } from "@zoonk/core/schools/teaching/get-week";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -66,11 +68,12 @@ function WeekSkeleton() {
 }
 
 async function ShownWeek({ searchParams }: Props) {
-  const [t, locale, title, { day }] = await Promise.all([
+  const [t, locale, title, { day }, account] = await Promise.all([
     getExtracted(),
     getAppLocale(),
     getTitle(),
     searchParams,
+    getAccount(),
   ]);
 
   const answer = await getWeek({
@@ -89,6 +92,7 @@ async function ShownWeek({ searchParams }: Props) {
     <PlaceChildPage
       back={{ href: "/today", label: t("Today") }}
       action={<OtherWeeks from={week.from} />}
+      actions={week.tracks.length > 0 && <PrintWeek teacher={account?.name ?? ""} week={week} />}
       title={title}
     >
       {week.tracks.length === 0 ? (

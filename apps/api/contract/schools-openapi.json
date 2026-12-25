@@ -188,6 +188,66 @@
         }
       }
     },
+    "/schools/board-photos/{sessionId}/{name}": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "operationId": "openBoardPhoto",
+        "summary": "Open a photo of what was on the board of a class",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sessionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The photo",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/message-files/{deliveryId}/{which}": {
       "get": {
         "security": [
@@ -7233,6 +7293,91 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SendAnswerFileOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/sendBoardPhoto": {
+      "post": {
+        "operationId": "sendBoardPhoto",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Send board photo",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "input": {
+                    "$ref": "#/components/schemas/SendBoardPhotoInput"
+                  }
+                },
+                "required": [
+                  "file",
+                  "input"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SendBoardPhotoOutput"
                     }
                   },
                   "required": [
@@ -18725,6 +18870,7 @@
                     "type": "string",
                     "enum": [
                       "closed",
+                      "event",
                       "test",
                       "work"
                     ]
@@ -19724,6 +19870,9 @@
                 "id": {
                   "type": "string"
                 },
+                "letsStudentsIn": {
+                  "type": "boolean"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -19735,6 +19884,7 @@
                 "color",
                 "crestUrl",
                 "id",
+                "letsStudentsIn",
                 "name",
                 "timeZone"
               ],
@@ -20251,6 +20401,34 @@
         ],
         "additionalProperties": false
       },
+      "MissedClass": {
+        "type": "object",
+        "properties": {
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/OwnSubject"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "photos",
+          "sessionId",
+          "subject",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "NumberAnswer": {
         "type": "object",
         "properties": {
@@ -20429,6 +20607,12 @@
             "items": {
               "type": "object",
               "properties": {
+                "classes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MissedClass"
+                  }
+                },
                 "day": {
                   "type": "string"
                 },
@@ -20440,6 +20624,7 @@
                 }
               },
               "required": [
+                "classes",
                 "day",
                 "items"
               ],
@@ -20481,6 +20666,27 @@
               }
             ]
           },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "day",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
           "goal": {
             "nullable": true,
             "allOf": [
@@ -20509,6 +20715,7 @@
           "replies",
           "tests",
           "top",
+          "events",
           "goal",
           "languages",
           "today"
@@ -44034,6 +44241,57 @@
         "required": [
           "pathname",
           "proof"
+        ],
+        "additionalProperties": false
+      },
+      "SendBoardPhotoInput": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "photoId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "day",
+          "slot",
+          "classSubjectId",
+          "photoId"
+        ],
+        "additionalProperties": false
+      },
+      "SendBoardPhotoOutput": {
+        "type": "object",
+        "properties": {
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "photos",
+          "sessionId"
         ],
         "additionalProperties": false
       },

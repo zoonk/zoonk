@@ -77,12 +77,12 @@ function CardHead({
 
 /** What's next for a class with nothing else to do: start what's planned, plan it, or look at the class. */
 function OpenClass({
-  isAhead = false,
+  isRead = false,
   meeting: { classId, classSubjectId, day, plans, sessionSlot },
   next,
 }: {
-  /** Not today's, so there's nothing to start yet. */
-  isAhead?: boolean;
+  /** Nothing to start: it isn't today's, or somebody already said how it went. */
+  isRead?: boolean;
   meeting: Shown & Pick<TodayMeeting, "classSubjectId" | "day" | "sessionSlot">;
   next: NextPlan | null;
 }) {
@@ -90,7 +90,7 @@ function OpenClass({
   const [plan] = plans;
 
   if (plan) {
-    return isAhead ? (
+    return isRead ? (
       <EnterLink href={getPlanPath(plan.id)} size="lg">
         {t({ description: "[button] Opens the plan of a class.", message: "Open the plan" })}
       </EnterLink>
@@ -135,6 +135,7 @@ export function ClassCard({
   onSaidHowItWent,
   school,
   step,
+  takesPhotos,
 }: {
   isKept: boolean;
   meeting: TodayMeeting;
@@ -143,6 +144,7 @@ export function ClassCard({
   onSaidHowItWent: () => void;
   school: School | null;
   step: DayStep;
+  takesPhotos: boolean;
 }) {
   const t = useExtracted();
   const { classId, day, roll } = meeting;
@@ -173,8 +175,12 @@ export function ClassCard({
           {t("Take attendance")}
         </EnterLink>
       )}
-      {step === "howItWent" && !isKept && <HowItWent meeting={meeting} onSaved={onSaidHowItWent} />}
-      {step === null && !isKept && <OpenClass meeting={meeting} next={next} />}
+      {step === "howItWent" && !isKept && (
+        <HowItWent meeting={meeting} onSaved={onSaidHowItWent} takesPhotos={takesPhotos} />
+      )}
+      {step === null && !isKept && (
+        <OpenClass isRead={meeting.state !== "planned"} meeting={meeting} next={next} />
+      )}
     </CardFrame>
   );
 }
@@ -198,7 +204,7 @@ export function NextClassCard({
           <span className="text-muted-foreground text-base">{next.title}</span>
         )}
       </CardHead>
-      <OpenClass isAhead meeting={meeting} next={next} />
+      <OpenClass isRead meeting={meeting} next={next} />
     </CardFrame>
   );
 }

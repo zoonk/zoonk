@@ -3,11 +3,13 @@
 import { showNearDay } from "@/lib/school-clock";
 import { getNewPlanPath, getPlanPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
+import { type BoardPhotos } from "@zoonk/core/schools/day/board-photos";
 import { type ListedPlan, type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import {
   ListGroup,
   ListRow,
   ListRowBody,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
@@ -20,8 +22,10 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
+import { BoardSheet } from "../board-photos/board-sheet";
 
 function RowInside({
   day,
@@ -134,12 +138,19 @@ export function ComingPlans({
   );
 }
 
+const NO_BOARDS: readonly BoardPhotos[] = [];
+
 /** The class diary: what was taught on each day, or that there was no class. */
 export function DiaryRows({
+  boards = NO_BOARDS,
   past,
   showsClass,
   today,
-}: Pick<PlanList, "past" | "today"> & { showsClass: boolean }) {
+}: Pick<PlanList, "past" | "today"> & {
+  /** What was on the board, for whoever teaches the class. */
+  boards?: readonly BoardPhotos[];
+  showsClass: boolean;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -163,12 +174,26 @@ export function DiaryRows({
           />
         );
 
+        const row =
+          plan.itemIds.length > 0 ? (
+            <ListRowLink className="min-w-0 flex-1" href={getPlanPath(plan.id)}>
+              {inside}
+            </ListRowLink>
+          ) : (
+            <ListRow className="min-w-0 flex-1">
+              {inside}
+              <ListRowChevronSpace />
+            </ListRow>
+          );
+
+        const board = boards.find(({ sessionId }) => sessionId === plan.id);
+
         return (
-          <li key={plan.id}>
-            {plan.itemIds.length > 0 ? (
-              <ListRowLink href={getPlanPath(plan.id)}>{inside}</ListRowLink>
-            ) : (
-              <ListRow>{inside}</ListRow>
+          <li className={cn(boards.length > 0 && "flex items-center gap-1")} key={plan.id}>
+            {row}
+            {board && <BoardSheet board={board} />}
+            {!board && boards.length > 0 && (
+              <span aria-hidden="true" className="size-7.5 shrink-0" />
             )}
           </li>
         );

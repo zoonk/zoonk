@@ -1,12 +1,14 @@
 import { type SchoolSettings } from "../schools/school-settings";
 
-/** What a school starts with, good things first. The screens name these in each language. */
+/** What a school starts with: what a student did, good things first, then what to know about them. The screens name these in each language. */
 const READY_NOTE_KINDS = [
   { isSerious: false, key: "helped" },
   { isSerious: false, key: "workedHard" },
   { isSerious: false, key: "onThePhone" },
   { isSerious: true, key: "hurtSomeone" },
   { isSerious: false, key: "leftTheRoom" },
+  { isSerious: false, key: "talkedWithFamily" },
+  { isSerious: false, key: "goodToKnow" },
 ] as const;
 
 export type NoteKind = {

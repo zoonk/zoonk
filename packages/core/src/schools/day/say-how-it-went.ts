@@ -12,6 +12,7 @@ const MOST_IN_A_DAY = 20;
 
 /** Writes one class in the diary: that it was taught, or that it wasn't, and what the next one should know. */
 export const sayHowItWent = defineSchoolChange({
+  alsoChanges: ["learning"],
   area: "teaching",
   input: z.strictObject({
     classSubjectId: uuidSchema(),

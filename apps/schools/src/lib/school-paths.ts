@@ -216,6 +216,10 @@ export function getSubjectPath(classSubjectId: string) {
   return `/subjects/${classSubjectId}` as const;
 }
 
+export function getBoardPhotoPath({ name, sessionId }: { name: string; sessionId: string }) {
+  return `/api/board-photos/${sessionId}/${name}` as const;
+}
+
 export function getWorkFilePath({ name, workId }: { name: string; workId: string }) {
   return `/api/work-files/${workId}/${name}` as const;
 }

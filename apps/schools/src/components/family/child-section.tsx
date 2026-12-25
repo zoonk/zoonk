@@ -16,6 +16,7 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   BookOpenIcon,
+  CalendarIcon,
   CalendarOffIcon,
   CircleDashedIcon,
   ClockIcon,
@@ -26,7 +27,12 @@ import { getExtracted } from "next-intl/server";
 import { Face } from "../class/face";
 import { SchoolLine, type ShownSchool } from "./school-line";
 
-const COMING_ICONS = { closed: CalendarOffIcon, test: ListChecksIcon, work: BookOpenIcon } as const;
+const COMING_ICONS = {
+  closed: CalendarOffIcon,
+  event: CalendarIcon,
+  test: ListChecksIcon,
+  work: BookOpenIcon,
+} as const;
 
 /** Whether they're there, as a mark and the time the class said so. */
 async function TodayMark({
@@ -77,7 +83,7 @@ export async function ChildSection({
   school: ShownSchool | undefined;
   timeZone: string;
 }) {
-  const locale = await getAppLocale();
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
   const { className, coming, id, initials, languages, name, today } = child;
 
   return (
@@ -111,7 +117,9 @@ export async function ChildSection({
                   </ListRowTitle>
                 </ListRowContent>
                 <ListRowTrailing>
-                  {showComingDay({ day, locale, today: today.day })}
+                  {day === today.day
+                    ? t("Today")
+                    : showComingDay({ day, locale, today: today.day })}
                 </ListRowTrailing>
               </ListRow>
             );

@@ -44,7 +44,7 @@ import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.readName
-import com.zoonk.schools.ui.showComingDay
+import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showSchoolTime
 import kotlinx.datetime.toJavaLocalDate
 import kotlin.time.toJavaInstant
@@ -119,11 +119,12 @@ private fun ComingRow(
     DayRow(
         name,
         when (coming.kind) {
+            ListChildrenOutputInnerComingInner.Kind.EVENT -> ZoonkR.drawable.ic_calendar_month
             ListChildrenOutputInnerComingInner.Kind.TEST -> ZoonkR.drawable.ic_checklist
             ListChildrenOutputInnerComingInner.Kind.WORK -> ZoonkR.drawable.ic_menu_book
             else -> R.drawable.ic_event_busy
         },
-        showComingDay(coming.day.toJavaLocalDate(), child.today.day.toJavaLocalDate(), locale),
+        showNearDay(coming.day.toJavaLocalDate(), child.today.day.toJavaLocalDate()),
     )
 }
 

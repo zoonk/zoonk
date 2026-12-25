@@ -74,18 +74,20 @@ export function TopCard({ item, languages }: { item: DayItem; languages: string[
 /** For whoever was away: one door to all of it, in the order the class did it. */
 export function CatchUpCard({
   days,
+  hasToDo,
   isFirst,
 }: {
   days: string;
+  /** False when there's only what was on the board. */
+  hasToDo: boolean;
   /** Nothing the class has open right now comes before it. */
   isFirst: boolean;
 }) {
   const t = useExtracted();
 
-  const start = t({
-    description: "[start-button] Begins a lesson, a practice or a task.",
-    message: "Start",
-  });
+  const start = hasToDo
+    ? t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" })
+    : t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
 
   return (
     <Card

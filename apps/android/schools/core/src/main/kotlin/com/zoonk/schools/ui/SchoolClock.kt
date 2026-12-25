@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -12,6 +13,7 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatTimeOfDay
+import com.zoonk.schools.R
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -30,6 +32,13 @@ fun showComingDay(
     today: LocalDate,
     locale: Locale,
 ): String = formatDate(day, locale, if (day <= today.plusDays(DAYS_A_NAME_IS_ENOUGH)) DateStyle.Weekday else DateStyle.WeekdayDay, today)
+
+/** The same, and "Today" for today. */
+@Composable
+fun showNearDay(
+    day: LocalDate,
+    today: LocalDate,
+): String = if (day == today) stringResource(R.string.school_place_today) else showComingDay(day, today, currentLocale())
 
 /** A school's `HH:mm` without AM or PM, as the web writes it: a timetable's hours all fall in one day. */
 @Composable

@@ -6,6 +6,7 @@ import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPlanPath, getDiaryPath } from "@/lib/school-paths";
+import { getBoardPhotos } from "@zoonk/core/schools/day/get-board-photos";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
@@ -29,7 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
 async function ClassPlans({ params }: Props) {
   const [t, { classId: asked }] = await Promise.all([getExtracted(), params]);
   const classId = readId(asked) ?? notFound();
-  const [seen, answer] = await Promise.all([getClass({ classId }), getPlanList({ classId })]);
+
+  const [seen, answer, boards] = await Promise.all([
+    getClass({ classId }),
+    getPlanList({ classId }),
+    getBoardPhotos({ classId }),
+  ]);
 
   if (seen.status === "signedOut") {
     return <SignInGate next={getClassPlanPath(classId)} />;
@@ -67,7 +73,14 @@ async function ClassPlans({ params }: Props) {
               </LearnLink>
             )}
           </PageSectionHeader>
-          {past.length > 0 && <DiaryRows past={past} showsClass={false} today={today} />}
+          {past.length > 0 && (
+            <DiaryRows
+              boards={boards.status === "ready" ? boards.data.boards : undefined}
+              past={past}
+              showsClass={false}
+              today={today}
+            />
+          )}
         </PageSection>
       )}
       {isEmpty && (

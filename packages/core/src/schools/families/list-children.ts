@@ -16,24 +16,15 @@ import { asksBack, readAsks, readTranslations } from "../messages/message-asks";
 import { getPastDay, pickLanguage } from "../messages/read-message";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
-import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { nameLessons } from "../work/name-lessons";
+import { comingSchema, listSchoolDays } from "./school-days";
 
 /** How far ahead a family plans: a test on Thursday, no school on Monday. */
 const AHEAD_DAYS = 7;
 /** A question nobody answered in a month isn't waiting anymore. */
 const ASKED_DAYS = 30;
 const MOST_COMING = 4;
-
-const comingSchema = z.object({
-  day: z.iso.date(),
-  /** `closed` is a day without classes. */
-  kind: z.enum(["closed", "test", "work"]),
-  lessonId: z.string().nullable(),
-  name: localizedSchema.nullable(),
-  title: z.string().nullable(),
-});
 
 const childSchema = z.object({
   className: z.string().nullable(),
@@ -208,19 +199,8 @@ export const listChildren = defineSchoolList({
         });
 
         const calendar = buildCalendar({ grade: gradeKey, rules });
-        const ahead = calendar.filter((one) => one.date > today && one.date <= last);
         // Before the first day and after the last one the calendar has no day at all.
         const isOff = !calendar.some((one) => one.date === today && hasClasses(one));
-
-        const closed = ahead
-          .filter((one) => !hasClasses(one) && (one.holiday ?? one.title))
-          .map((one) => ({
-            day: one.date,
-            kind: "closed" as const,
-            lessonId: null,
-            name: one.holiday,
-            title: one.title,
-          }));
 
         const work = given
           .filter(
@@ -249,7 +229,7 @@ export const listChildren = defineSchoolList({
 
         children.push({
           className: schoolClass.name,
-          coming: [...closed, ...work]
+          coming: [...listSchoolDays({ calendar, last, today }), ...work]
             .toSorted((a, b) => a.day.localeCompare(b.day))
             .slice(0, MOST_COMING),
           id: person.id,

@@ -23,6 +23,8 @@
     <string name="school_today_joins">%1$s joins %2$s</string>
     <string name="school_today_no_classes">No classes coming up</string>
     <string name="school_today_away">While you were away</string>
+    <!-- [open-action] Opens what waits for someone. -->
+    <string name="school_today_open_missed">Open</string>
     <!-- On a student's Today when nothing is left to do. -->
     <string name="school_today_all_done">All done</string>
     <string name="school_today_to_do">To do</string>
@@ -47,5 +49,6 @@
     <!-- The class happened and there's more of its topic to teach. -->
     <string name="school_today_not_finished">We didn’t finish</string>
     <string name="school_today_no_class">No class today</string>
+    <string name="school_today_photo_unusable">That photo can’t be used. Take it again.</string>
     <string name="school_today_for_next">For next class</string>
 </resources>

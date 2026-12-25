@@ -71,4 +71,7 @@
     <string name="school_note_left_room">Left the room</string>
     <string name="school_note_phone">On the phone</string>
     <string name="school_note_worked_hard">Worked hard</string>
+    <string name="school_note_talked">Talked with the family</string>
+    <!-- A kind of note about a student: something that helps whoever teaches them. -->
+    <string name="school_note_good_to_know">Good to know</string>
 </resources>
