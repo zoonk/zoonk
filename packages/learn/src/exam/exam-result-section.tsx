@@ -37,6 +37,32 @@ function useScale(): NonNullable<ExamResultInput["scale"]> {
   return exam.scoring.scale ?? (exam.scoring.method === "irt" ? "irt" : "points");
 }
 
+type ResultAnswers = { maxScore: string; passed: Passed; score: string };
+
+function toPassedValue(passed: boolean | null): Passed {
+  if (passed === null) {
+    return "unknown";
+  }
+
+  return passed ? "yes" : "no";
+}
+
+/**
+ * The saved result as the form's own answers: a save replaces the whole result, so what the learner
+ * leaves alone has to go out again. A score on another scale can't be said on this one.
+ */
+function useSavedAnswers(scale: NonNullable<ExamResultInput["scale"]>): ResultAnswers {
+  const { exam } = useExamScreen();
+  const { result } = exam;
+  const scored = result?.scale === scale ? result : null;
+
+  return {
+    maxScore: String(scored?.maxScore ?? ""),
+    passed: toPassedValue(result?.passed ?? null),
+    score: String(scored?.score ?? ""),
+  };
+}
+
 type ScoreField = { label: string; max?: number; min: number; step?: number };
 
 function useScoreField(scale: NonNullable<ExamResultInput["scale"]>): ScoreField {
@@ -86,14 +112,16 @@ export function ExamResultSection() {
   const field = useScoreField(scale);
   const scoreId = useId();
   const maxId = useId();
-  const [passed, setPassed] = useState<Passed>("unknown");
-  const [score, setScore] = useState("");
-  const [maxScore, setMaxScore] = useState("");
+  const saved = useSavedAnswers(scale);
+  const [edits, setEdits] = useState<Partial<ResultAnswers>>({});
   const [status, setStatus] = useState<"error" | "idle" | "pending" | "saved">("idle");
 
   if (exam.stage !== "afterExam" && exam.stage !== "examDay") {
     return null;
   }
+
+  const { maxScore, passed, score } = { ...saved, ...edits };
+  const edit = (next: Partial<ResultAnswers>) => setEdits((current) => ({ ...current, ...next }));
 
   const parsedScore = score.trim() === "" ? null : Number(score);
   const parsedMax = maxScore.trim() === "" ? null : Number(maxScore);
@@ -102,14 +130,14 @@ export function ExamResultSection() {
   async function submit() {
     setStatus("pending");
 
-    const saved = await actions.report({
+    const reported = await actions.report({
       maxScore: scale === "points" ? parsedMax : null,
       passed: toPassed(passed),
       scale: parsedScore === null ? null : scale,
       score: parsedScore,
     });
 
-    setStatus(saved ? "saved" : "error");
+    setStatus(reported ? "saved" : "error");
   }
 
   return (
@@ -140,7 +168,7 @@ export function ExamResultSection() {
               inputMode="decimal"
               max={field.max}
               min={field.min}
-              onChange={(event) => setScore(event.target.value)}
+              onChange={(event) => edit({ score: event.target.value })}
               step={field.step}
               type="number"
               value={score}
@@ -154,7 +182,7 @@ export function ExamResultSection() {
                   id={maxId}
                   inputMode="decimal"
                   min={0}
-                  onChange={(event) => setMaxScore(event.target.value)}
+                  onChange={(event) => edit({ maxScore: event.target.value })}
                   type="number"
                   value={maxScore}
                 />
@@ -168,7 +196,7 @@ export function ExamResultSection() {
           <RadioGroup
             className="flex flex-wrap gap-2"
             onValueChange={(value) =>
-              setPassed(PASSED_VALUES.find((option) => option === value) ?? "unknown")
+              edit({ passed: PASSED_VALUES.find((option) => option === value) ?? "unknown" })
             }
             value={passed}
           >

@@ -108,6 +108,9 @@ struct ExamView: Hashable, Decodable, Sendable {
   }
 
   struct Result: Hashable, Decodable, Sendable {
+    var maxScore: Double?
+    var passed: Bool?
+    var scale: String?
     var score: Double?
   }
 
