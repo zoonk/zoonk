@@ -69,6 +69,7 @@ async function makeTables() {
 
       return { migrating, old };
     },
+    migrate,
     pool,
     said,
   };
@@ -115,6 +116,30 @@ describe("a migration while the release before it still writes", () => {
 
     await old.query("COMMIT");
     await migrating;
+  });
+
+  it("never costs somebody their write, even one PostgreSQL would cancel at the first sign of a deadlock", async () => {
+    const { charges, countMore, holds, migrate, pool } = await makeTables();
+    const migrated = new AbortController();
+
+    async function keepWriting() {
+      const old = await pool.connect();
+      onTestFinished(() => old.release(true));
+      await old.query("SET deadlock_timeout = '1ms'");
+
+      while (!migrated.signal.aborted) {
+        // oxlint-disable-next-line no-await-in-loop -- One write after another, as a learner makes them.
+        await old.query(`BEGIN; INSERT INTO ${holds} VALUES (1)`);
+        // oxlint-disable-next-line no-await-in-loop -- The second half of the same write.
+        await old.query(`INSERT INTO ${charges} VALUES (1); COMMIT`);
+      }
+    }
+
+    const migrating = migrate().finally(() => migrated.abort());
+
+    await Promise.all([migrating, keepWriting(), keepWriting(), keepWriting()]);
+
+    await expect(countMore()).resolves.toBe(2);
   });
 
   it("fails at once for what waiting doesn't mend", async () => {
