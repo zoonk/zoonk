@@ -4,6 +4,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
+import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { toLessonWords } from "../lessons/_utils/lesson-words";
 import { proofRecordSchema, toProofRecord } from "../proof/_utils/proof-record";
@@ -59,6 +60,46 @@ export const listCourseWords = defineTeamsRead({
   tool: false,
 });
 
+/** The first the company had is 1, and none ever takes another's number, so every file it takes says the same. */
+async function numberPolicies(db: {
+  teamsText: Pick<PeopleDb["teamsText"], "findMany">;
+}): Promise<ReadonlyMap<string, number>> {
+  const texts = await db.teamsText.findMany({
+    orderBy: [{ createdAt: "asc" }, { hash: "asc" }],
+    select: { hash: true },
+    where: { kind: "policy" },
+  });
+
+  return new Map(texts.map(({ hash }, index) => [hash, index + 1]));
+}
+
+/** One at a time, since each is as long as a handbook. `after` is the number of the one before. */
+export const listSignedWords = defineTeamsRead({
+  input: z.strictObject({ after: z.int().nonnegative().default(0) }),
+  name: "listSignedWords",
+  needs: "runs",
+  output: z.object({
+    next: z.int().positive().nullable(),
+    text: z
+      .object({
+        language: z.string(),
+        number: z.int().positive(),
+        title: z.string().nullable(),
+        words: z.string(),
+      })
+      .nullable(),
+  }),
+  reach: "company",
+  run: async ({ db }, { after }) => {
+    const numbers = await numberPolicies(db);
+    const number = after + 1;
+    const hash = [...numbers.keys()][after];
+    const text = hash ? await db.teamsText.findFirst({ where: { hash } }) : null;
+    return { next: number < numbers.size ? number : null, text: text && { ...text, number } };
+  },
+  tool: false,
+});
+
 /** Corrected ones and whoever left included, since it all goes when the company does. */
 export const listEveryProof = defineTeamsRead({
   input: pageSchema,
@@ -74,15 +115,18 @@ export const listEveryProof = defineTeamsRead({
         drawing: drawingSchema.nullable(),
         isReplaced: z.boolean(),
         personId: uuidSchema(),
+        /** The number `listSignedWords` gives the words they signed. */
+        signedText: z.int().positive().nullable(),
         title: z.string(),
       }),
     ),
   }),
   reach: "people",
   run: async ({ db, now }, { after }) => {
-    const [company, { name }] = await Promise.all([
+    const [company, { name }, numbers] = await Promise.all([
       db.teamsCompany.findFirstOrThrow(),
       db.organization.read(),
+      numberPolicies(db),
     ]);
 
     const found = await db.teamsProof.findMany({
@@ -98,13 +142,18 @@ export const listEveryProof = defineTeamsRead({
       company: name,
       madeOn: toIsoDay(getCompanyDay(company, now)),
       next: found.length > PROOFS_AT_ONCE ? (proofs.at(-1)?.id ?? null) : null,
-      proofs: proofs.map((proof) => ({
-        ...toProofRecord(proof),
-        drawing: signatureSchema.safeParse(proof.signature).data?.policy?.drawing ?? null,
-        isReplaced: proof.correctedBy.length > 0,
-        personId: proof.personId,
-        title: proof.title,
-      })),
+      proofs: proofs.map((proof) => {
+        const { policy } = signatureSchema.safeParse(proof.signature).data ?? {};
+
+        return {
+          ...toProofRecord(proof),
+          drawing: policy?.drawing ?? null,
+          isReplaced: proof.correctedBy.length > 0,
+          personId: proof.personId,
+          signedText: numbers.get(policy?.textHash ?? "") ?? null,
+          title: proof.title,
+        };
+      }),
     };
   },
   tool: false,

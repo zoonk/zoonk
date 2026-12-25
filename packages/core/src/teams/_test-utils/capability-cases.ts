@@ -106,6 +106,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   listRolePeople: { can: RUN, input: () => ({ role: "leads" }) },
   listRoles: { can: RUN, input: () => ({}) },
+  listSignedWords: { can: RUN, input: () => ({}) },
   listTargets: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listToKeepRight: { can: WORK, input: () => ({}) },
   listWaitingPeople: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
