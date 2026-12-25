@@ -31,7 +31,7 @@ msgstr "Bir hedefe başla"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/components/pricing/pricing-words.ts
 #: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
+#: src/components/public/visitor-bar-links.tsx
 msgctxt "5Wwopw"
 msgid "Pricing"
 msgstr "Fiyatlar"
@@ -145,11 +145,6 @@ msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "Yeni hedef"
 
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "Derslerin"
-
 #. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "hdvDgN"
@@ -214,6 +209,11 @@ msgstr "Koleksiyon"
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "Yanlış defteri"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Derslerin"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/certificates/page.tsx
@@ -331,6 +331,13 @@ msgstr "Hatırlatmalar"
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Dil"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(app)/(settings)/_components/get-the-app.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "Uygulamayı indir"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "aSyGDk"
@@ -896,17 +903,6 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "İlk dersinden sonra görünür."
 
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "Son 12 ay"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "Son 6 ay"
-
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -918,12 +914,23 @@ msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "İstatistiklerin"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "Son 12 ay"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "Son 6 ay"
+
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "eos-eP"
 msgid "No study"
 msgstr "Çalışılmadı"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
@@ -932,34 +939,34 @@ msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {# ders}}"
 
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
+msgctxt "MnYAxL"
+msgid "Activity by day"
+msgstr "Günlere göre etkinlik"
+
 #. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.I5NMJ8"
 msgid "More"
 msgstr "Daha fazla"
 
 #. Legend of a heatmap, from the lightest to the darkest squares.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "Etkinlik düzeyi: azdan çoğa"
 
 #. [activity-legend] The light end of a heatmap's legend: less activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.mFYgAX"
 msgid "Less"
 msgstr "Daha az"
 
 #. [activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegendStudyTime"
 msgid "Study time"
 msgstr "Çalışma süresi"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "MnYAxL"
-msgid "Activity by day"
-msgstr "Günlere göre etkinlik"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
@@ -1130,26 +1137,6 @@ msgctxt "6zhrlX"
 msgid "By day"
 msgstr "Güne göre"
 
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "00_IyC"
-msgid "Night"
-msgstr "Gece"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "_kzk_m"
-msgid "Morning"
-msgstr "Sabah"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mF-J9o"
-msgid "Afternoon"
-msgstr "Öğleden sonra"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mPEpnN"
-msgid "Evening"
-msgstr "Akşam"
-
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "a8DVCO"
 msgid "Best days"
@@ -1164,6 +1151,26 @@ msgstr "Benzer puanlar"
 msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
 msgstr "En iyi sonuçları ne zaman aldığını görmek için daha çok soru cevapla."
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "00_IyC"
+msgid "Night"
+msgstr "Gece"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "_kzk_m"
+msgid "Morning"
+msgstr "Sabah"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "mF-J9o"
+msgid "Afternoon"
+msgstr "Öğleden sonra"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "mPEpnN"
+msgid "Evening"
+msgstr "Akşam"
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"
@@ -1318,7 +1325,7 @@ msgstr "Bu kursun {language} sürümü de var."
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/catalog-site/catalog-list.tsx
 #: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
+#: src/components/public/visitor-bar-links.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Kurslar"
@@ -2713,12 +2720,6 @@ msgctxt "marketing.xnCP6m"
 msgid "No. Say how much you already know, and your plan starts there."
 msgstr "Hayır. Ne kadar bildiğini söyle, planın oradan başlasın."
 
-#: src/components/catalog-site/course-questions.tsx
-#: src/components/public/start-free-note.tsx
-msgctxt "iES0bT"
-msgid "See prices"
-msgstr "Fiyatları gör"
-
 #. On an exam course's page, over what a mock exam is for. <em> marks the part on its own line.
 #. On the Exam prep page, over a mock exam's result. <em> marks the part on its own line.
 #: src/components/catalog-site/course-scenes.tsx
@@ -3308,6 +3309,119 @@ msgstr "Lineer cebir - ders notları.pdf"
 msgctxt "marketing.X5XXVF"
 msgid "Linear algebra"
 msgstr "Lineer cebir"
+
+#. The button of a phone's banner that opens Zoonk's page in the phone's store.
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.ubmFc8"
+msgid "Install"
+msgstr "Yükle"
+
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.YdeDw6"
+msgid "Get the app"
+msgstr "Uygulamayı indir"
+
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.rbrahO"
+msgid "Close"
+msgstr "Kapat"
+
+#: src/components/marketing/app-download/app-qr-code.tsx
+msgctxt "KS-1wF"
+msgid "Scan with your phone to get the app"
+msgstr "Uygulamayı edinmek için telefonunla tara"
+
+#. The download page's description for search results.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.vRic3E"
+msgid "Get the Zoonk app on the App Store or Google Play. Your study plan, short lessons and personal tutor, on your phone or tablet."
+msgstr "Zoonk uygulamasını App Store’dan veya Google Play’den edin. Çalışma planın, kısa derslerin ve kişisel öğretmenin telefonunda veya tabletinde."
+
+#: src/components/marketing/app-download/download-page.tsx
+#: src/components/marketing/marketing-questions.tsx
+msgctxt "marketing.YdeDw6"
+msgid "Get the app"
+msgstr "Uygulamayı indir"
+
+#. The download page's title in search results and the browser tab.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.MEg_aM"
+msgid "Download the Zoonk app for iPhone, iPad and Android"
+msgstr "iPhone, iPad ve Android için Zoonk uygulamasını indir"
+
+#. Under the download page's headline: what the Zoonk app does, for someone who has never heard of it.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.1hUbn_"
+msgid "Type a goal, get a study plan and learn with short lessons."
+msgstr "Bir hedef belirle, çalışma planı al ve kısa derslerle öğren."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.AlFQiL"
+msgid "A lesson about the layers of Earth in the iPhone app."
+msgstr "iPhone uygulamasında Dünya’nın katmanlarıyla ilgili bir ders."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.RRgO4I"
+msgid "A piano lesson in the Android app, just answered right."
+msgstr "Android uygulamasında doğru cevaplanmış bir piyano dersi."
+
+#. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
+#: src/components/marketing/app-download/download-page.tsx
+#: src/lib/metadata/page-opengraph-image.tsx
+msgctxt "marketing.Cq9ijb"
+msgid "Zoonk on <em>your phone.</em>"
+msgstr "Zoonk <em>telefonunda.</em>"
+
+#. On the download page: the same study plan is on the phone, the tablet and the computer. <em> marks the part on its own line.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.gmSRF5"
+msgid "One plan, <em>every screen.</em>"
+msgstr "Tek plan, <em>her ekranda.</em>"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.SUe8Yw"
+msgid "Log in and your plan is there, on your phone, your tablet and your computer."
+msgstr "Giriş yap, planın telefonunda, tabletinde ve bilgisayarında seni bekliyor."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.mxze1S"
+msgid "Today’s Spanish lessons in a study plan, the next one ready to open."
+msgstr "Çalışma planındaki bugünkü İspanyolca dersleri; sıradaki ders açılmaya hazır."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.PNfTCk"
+msgid "A practice call in Spanish on a phone."
+msgstr "Telefonda İspanyolca konuşma çalışması."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.AgVBGg"
+msgid "No. Zoonk works in your browser too, on a phone or a computer. The app can also send your study reminders as notifications."
+msgstr "Hayır. Zoonk’ı telefonunda veya bilgisayarında tarayıcıdan da kullanabilirsin. Uygulama, çalışma hatırlatmalarını bildirim olarak da gönderebilir."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.oTm7AS"
+msgid "Do I need the app?"
+msgstr "Uygulamaya ihtiyacım var mı?"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.f1LOIh"
+msgid "iPhones and iPads with iOS 26 or iPadOS 26 or newer, and phones and tablets with Android 8 or newer."
+msgstr "iOS 26 veya iPadOS 26 ve üzeri yüklü iPhone ve iPad’ler ile Android 8 ve üzeri yüklü telefon ve tabletler."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.s0ETNU"
+msgid "Which phones and tablets does it work on?"
+msgstr "Hangi telefon ve tabletlerde çalışıyor?"
+
+#: src/components/marketing/app-download/store-badges.tsx
+msgctxt "marketing.1wokJ7"
+msgid "Download on the App Store"
+msgstr "App Store’dan indir"
+
+#: src/components/marketing/app-download/store-badges.tsx
+msgctxt "marketing.08jKoU"
+msgid "Get it on Google Play"
+msgstr "Google Play’den edin"
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
@@ -5415,9 +5529,9 @@ msgid "When do reminders come?"
 msgstr "Hatırlatmalar bana ne zaman geliyor?"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.3q1sQA"
-msgid "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email."
-msgstr "Evet, iPhone için Zoonk uygulamasıyla. Android uygulaması yakında geliyor. Uygulama olmadan hatırlatmalar e-postayla gönderilir."
+msgctxt "marketing.R5047U"
+msgid "Yes, with the Zoonk app for iPhone or Android. Without the app, reminders come by email."
+msgstr "Evet, iPhone veya Android için Zoonk uygulamasıyla. Uygulama yoksa hatırlatmalar e-postayla gelir."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.D1zdso"
@@ -6646,50 +6760,42 @@ msgid "Manage Plus"
 msgstr "Plus’ı yönet"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "Lxn0Fm"
 msgid "Price shown at checkout"
 msgstr "Fiyat ödeme ekranında gösterilir"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "Rw82_V"
 msgid "per month"
 msgstr "aylık"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
-msgctxt "qxHg3H"
-msgid "per year"
-msgstr "yıllık"
-
-#: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "oLbqin"
 msgid "That’s {amount} a month."
 msgstr "Bu da ayda {amount} ediyor."
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
+msgctxt "qxHg3H"
+msgid "per year"
+msgstr "yıllık"
+
+#: src/components/pricing/plus-plan.tsx
 msgctxt "u2XWYU"
 msgid "Billing period"
 msgstr "Ödeme dönemi"
 
 #. [billing-period] Paying every month, beside “Yearly”.
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "wYsv4Z"
 msgid "Monthly"
 msgstr "Aylık"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "dqD39h"
 msgid "Yearly"
 msgstr "Yıllık"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "EMZyX7"
 msgid "save {amount}"
 msgstr "{amount} tasarruf"
@@ -6779,6 +6885,17 @@ msgctxt "iG2LNJ"
 msgid "<link>Write to us</link> and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
 msgstr "<link>Bize yaz</link>, inceleyelim. App Store veya Google Play üzerinden yapılan satın alımlarda Apple’ın ya da Google’ın iade kuralları geçerli."
 
+#: src/components/pricing/plus-questions.tsx
+msgctxt "uUjwhB"
+msgid "Common questions"
+msgstr "Sık sorulan sorular"
+
+#: src/components/pricing/plus-questions.tsx
+#: src/components/public/public-questions.tsx
+msgctxt "vtHw2p"
+msgid "Still have questions? <link>Ask us</link>."
+msgstr "Aklında hâlâ soru var mı? <link>Bize sor</link>."
+
 #. The Pricing page's headline, in two sentences. “Plus” is the name of the subscription. <em> marks the second, on its own line.
 #: src/components/pricing/pricing-headline.ts
 msgctxt "marketing.lyuKbe"
@@ -6823,16 +6940,6 @@ msgstr "Aylık sınır yok"
 msgctxt "3IoQd7"
 msgid "{feature}: {count, plural, one {# message} other {# messages}} a day, up to {month} a month"
 msgstr "{feature}: günde {count, plural, one {# mesaj} other {# tane mesaj}}, ayda en fazla {month} mesaj"
-
-#: src/components/pricing/study-buddy-allowance.ts
-msgctxt "wFekJL"
-msgid "{feature}: {count, plural, one {# message} other {# messages}} a day"
-msgstr "{feature}: günde {count, plural, one {# mesaj} other {# tane mesaj}}"
-
-#: src/components/pricing/study-buddy-allowance.ts
-msgctxt "7VoWA3"
-msgid "{feature}: up to {month, plural, one {# message} other {# messages}} a month"
-msgstr "{feature}: ayda {month, plural, one {# mesaj} other {# tane mesaj}} kadar"
 
 #: src/components/pricing/subscribe-button.tsx
 msgctxt "pricing.iB3ixY"
@@ -6935,27 +7042,21 @@ msgctxt "marketing.DGscY-"
 msgid "The Trickster <em>took this page.</em>"
 msgstr "Hilebaz <em>sayfayı kaçırdı.</em>"
 
-#: src/components/public/public-questions.tsx
-#: src/components/public/questions-heading.tsx
-msgctxt "vtHw2p"
-msgid "Still have questions? <link>Ask us</link>."
-msgstr "Aklında hâlâ soru var mı? <link>Bize sor</link>."
-
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/public/public-questions.tsx
 msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "Sorular"
 
-#: src/components/public/questions-heading.tsx
-msgctxt "uUjwhB"
-msgid "Common questions"
-msgstr "Sık sorulan sorular"
-
 #: src/components/public/start-free-note.tsx
 msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "Ücretsiz başla, hesap gerekmez."
+
+#: src/components/public/start-free-note.tsx
+msgctxt "iES0bT"
+msgid "See prices"
+msgstr "Fiyatları gör"
 
 #: src/components/public/start-lesson-button.tsx
 msgctxt "z5JvPm"

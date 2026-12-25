@@ -45,7 +45,7 @@ async function readRows(send: Send): Promise<Row[]> {
   const organizationId = records(found.records)[0]?.id;
 
   if (typeof organizationId !== "string") {
-    throw new CliError("Our mandatory courses aren't there yet: the API's daily round makes them.");
+    throw new CliError("Zoonk's own Teams company isn't there: its migration makes it.");
   }
 
   const rows: Row[] = [];
@@ -196,6 +196,9 @@ export async function runLawLessons({
   if (command.action === "check") {
     return { problems: 0 };
   }
+
+  // A law that came with today's release has no lessons to write in until the API's daily round.
+  await send({ body: {}, method: "POST", path: "/staff/law-courses" });
 
   const rows = await readRows(send);
   const batches: Awaited<ReturnType<typeof sendCourses>>[] = [];

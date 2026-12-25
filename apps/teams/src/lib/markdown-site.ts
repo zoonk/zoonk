@@ -52,6 +52,7 @@ export const MARKDOWN_SITE: MarkdownSite = {
       title: "What the law asks",
     },
     {
+      // copied-on-purpose: each site lists its own docs, by addresses only it knows.
       links: [{ title: "OpenAPI document", url: `${TEAMS_URL}/docs/openapi.json` }],
       pages: DOC_SLUGS.map((slug) => ({
         file: `/docs/${slug}.md`,

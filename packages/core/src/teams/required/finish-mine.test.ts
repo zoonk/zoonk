@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
@@ -275,8 +275,6 @@ describe("a certificate from another school", () => {
     validUntil: null,
   };
 
-  afterEach(() => vi.useRealTimers());
-
   it("may be from this morning where somebody works, though it’s still yesterday elsewhere", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-24T15:30:00Z"), toFake: ["Date"] });
     const world = await makeTeamsWorld();
@@ -342,7 +340,7 @@ describe("a certificate from another school", () => {
     const { pathname } = new URL(file);
     const other = `https://elsewhere.private.blob.vercel-storage.com${pathname}`;
 
-    const aliases = [`${file}?again`, `${file}#again`, other, file.replace("teams-", "teams%2D")];
+    const aliases = [`${file}?again=1`, `${file}#again`, other, file.replace("teams-", "teams%2D")];
     const again = await Promise.all(aliases.map((url) => send("nina", url)));
 
     expect(again).toStrictEqual(aliases.map(() => ({ reason: "alreadySent", status: "refused" })));

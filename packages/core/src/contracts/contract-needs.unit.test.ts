@@ -39,8 +39,8 @@ function listNeeds(
   { people = null, today }: { people?: number | null; today: string },
 ) {
   const contracts = describeContracts(rows, {
+    calendarOf: () => ({ closings: [], timeZone: "UTC" }),
     now: new Date(`${today}T12:00:00Z`),
-    timeZoneOf: () => "UTC",
   });
 
   return listContractNeeds({ contracts, people, today });
@@ -84,7 +84,10 @@ describe(listContractNeeds, () => {
 });
 
 function at(now: string, rows: StoredContract[]) {
-  return describeContracts(rows, { now: new Date(now), timeZoneOf: () => "America/Sao_Paulo" });
+  return describeContracts(rows, {
+    calendarOf: () => ({ closings: [], timeZone: "America/Sao_Paulo" }),
+    now: new Date(now),
+  });
 }
 
 describe(describeContracts, () => {

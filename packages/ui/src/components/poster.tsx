@@ -107,22 +107,34 @@ export function findShots(
 /**
  * A real product screen as a card on the field, dark on a dark device. `alt` says what the screen
  * shows; one that only repeats another beside it leaves it out. `cut` ends a tall one at that height,
- * counted at the screen's own 360 width.
+ * counted at the screen's own 360 width. `device` draws the phone around a whole screen, where the
+ * page is about the phone itself.
  */
 export function Shot({
   alt = "",
   cut,
+  device,
   eager,
   shots: { dark, light },
   ...placed
-}: Placed & { alt?: string; cut?: number; eager?: boolean; shots: Shots }) {
+}: Placed & {
+  alt?: string;
+  cut?: number;
+  device?: "android" | "iphone";
+  eager?: boolean;
+  shots: Shots;
+}) {
   const shown = Math.min(light.height, ((cut ?? Infinity) * light.width) / SHOT_WIDTH);
 
   return (
     <div
       className="st-piece"
+      data-device={device}
       data-no-phone={placed.phone ? undefined : true}
-      style={{ ...placeStyle(placed), aspectRatio: `${light.width} / ${shown}` }}
+      style={{
+        ...placeStyle(placed),
+        aspectRatio: device ? undefined : `${light.width} / ${shown}`,
+      }}
     >
       <picture>
         <source media="(prefers-color-scheme: dark)" srcSet={dark.src} />

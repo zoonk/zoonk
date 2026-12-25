@@ -47,7 +47,13 @@ async function Conversation({ params, searchParams }: Props) {
     return (
       <OtherPhone
         exitHref={START_PATH}
-        qr={<QrCode className="size-56" label={t("The code for the other phone")} url={url} />}
+        qr={
+          <QrCode
+            className="size-56 rounded-2xl bg-white p-2"
+            label={t("The code for the other phone")}
+            url={url}
+          />
+        }
         startHref={getTogetherPath(readyId, picked)}
         title={roles.answers.title}
         url={url}

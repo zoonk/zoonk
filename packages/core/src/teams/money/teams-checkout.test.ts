@@ -1,12 +1,14 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { failCard } from "../_test-utils/fail-card";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { makeCompany, makeTeamsWorld } from "../_test-utils/teams-world";
 import { oweTeamsBillNotices } from "./owe-bill-notices";
 import { readTeamsBillFacts } from "./read-bill-facts";
 import { openTeamsCheckout } from "./teams-checkout";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -54,6 +56,20 @@ describe(openTeamsCheckout, () => {
         subscription_data: { metadata: { kind: "company", organizationId, personCents: "1900" } },
       },
     ]);
+  });
+
+  it("has Stripe write to whoever pays now, when somebody else paid first", async () => {
+    const { organizationId } = await makeCompany();
+    await ask(organizationId);
+
+    await openTeamsCheckout({
+      email: "new@finch.example",
+      locale: "en",
+      organizationId,
+      words: "$5",
+    });
+
+    expect(fake.rows.customers).toMatchObject([{ email: "new@finch.example" }]);
   });
 
   it("comes back to the page that asked, and never to another company's or another site", async () => {
@@ -104,21 +120,13 @@ describe(openTeamsCheckout, () => {
 
     await db
       .update(tables.organizations)
-      .set({ stripeCustomerId: "cus_failed" })
+      .set({ stripeCustomerId: `cus_${organizationId}` })
       .where(eq(tables.organizations.id, organizationId));
 
-    await db
-      .update(tables.subscriptions)
-      .set({ status: "past_due" })
-      .where(eq(tables.subscriptions.id, id));
-
-    await db
-      .update(tables.brandPeriods)
-      .set({ pauses: [new Date("2020-01-01")] })
-      .where(eq(tables.brandPeriods.organizationId, organizationId));
+    await failCard({ id, organizationId, pausedAt: new Date("2020-01-01") });
 
     await expect(ask(organizationId)).resolves.toStrictEqual({
-      returnTo: "https://portal.stripe.test/cus_failed",
+      returnTo: `https://portal.stripe.test/cus_${organizationId}`,
       status: "done",
     });
 

@@ -458,16 +458,6 @@ msgctxt "companySources"
 msgid "Sources"
 msgstr "자료"
 
-#. [being-read] Our AI is reading the document or jobs page.
-#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-#: src/components/dashboard/sources/document-facts.tsx
-#: src/components/dashboard/sources/document-rows.tsx
-#: src/components/setup/material-list.tsx
-msgctxt "beingRead"
-msgid "Reading"
-msgstr "읽는 중"
-
 #. Title over the products we found on a company's other website, which its page doesn't have yet. {website} is an address such as shop.acme.com.
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
 msgctxt "8SoxaB"
@@ -565,6 +555,13 @@ msgstr "내 페이지 주소"
 msgctxt "g8lxJo"
 msgid "You can use this address"
 msgstr "이 주소를 사용할 수 있어요"
+
+#. [being-read] Our AI is reading the document or jobs page.
+#: src/components/being-read-spinner.tsx
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "beingRead"
+msgid "Reading"
+msgstr "읽는 중"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
@@ -682,19 +679,6 @@ msgstr "페이지 소유자"
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "다른 계정 사용하기"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "복사됨"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "복사"
 
 #. Where a DNS TXT record goes: its name.
 #: src/components/claim-proof.tsx
@@ -1055,6 +1039,16 @@ msgstr "취소"
 msgctxt "Hkv-rQ"
 msgid "Copy {what}"
 msgstr "{what} 복사"
+
+#: src/components/dashboard/copy-button.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "복사"
+
+#: src/components/dashboard/copy-button.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "복사됨"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"

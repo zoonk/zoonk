@@ -4,13 +4,7 @@ import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../_components/enter-button";
-import {
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-} from "../_components/list-group";
+import { ListRowIconLink } from "../_components/list-group";
 import { type MockEntryHrefs, getMockEntryTarget } from "./mock-entry-target";
 
 export { getMockEntryTarget } from "./mock-entry-target";
@@ -42,18 +36,7 @@ export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: Moc
     return null;
   }
 
-  return (
-    <ListRowLink href={target.href}>
-      <ListRowLeading>
-        <ListRowIcon>
-          <TimerIcon />
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{label(target.resume)}</ListRowTitle>
-      </ListRowContent>
-    </ListRowLink>
-  );
+  return <ListRowIconLink href={target.href} icon={<TimerIcon />} title={label(target.resume)} />;
 }
 
 /** `runningId`: a mock the plan started, which the exam page lists and the chooser's view doesn't. */

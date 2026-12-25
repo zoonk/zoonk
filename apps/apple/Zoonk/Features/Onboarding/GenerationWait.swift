@@ -1210,3 +1210,22 @@ struct FirstLessonPoll<Content: View>: View {
     lesson.map { FirstLessonStatus($0) == .writing } ?? true
   }
 }
+
+extension Resource {
+  /// A run that ended before its answer was saved reads it again a moment later.
+  func reread(until isReady: (Value) -> Bool) async -> Bool {
+    for attempt in 0..<5 {
+      await refresh()
+
+      if let value, isReady(value) {
+        return true
+      }
+
+      guard (try? await Task.sleep(for: .seconds(attempt + 1))) != nil else {
+        return true
+      }
+    }
+
+    return false
+  }
+}

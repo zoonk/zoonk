@@ -4,7 +4,6 @@ enum PracticeChange: Equatable, Sendable {
   case answered
   case notebookChanged
   case finished
-  case planChanged
 }
 
 enum PracticeDestination: Equatable, Sendable {
@@ -13,7 +12,6 @@ enum PracticeDestination: Equatable, Sendable {
   case lesson(lessonId: String)
   case mistakePractice(MistakePracticeScope)
   case mock(blockId: String, sessionId: String?)
-  case plan
   case subscription
   case today
 }

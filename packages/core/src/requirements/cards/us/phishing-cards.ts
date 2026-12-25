@@ -135,6 +135,7 @@ export const usPhishingCards: Requirement = {
     },
     {
       id: "equipment",
+      isOptional: true,
       words: {
         en: "The card readers you use, and who may repair or swap them",
         es: "Las terminales que usas, y quién puede repararlas o cambiarlas",

@@ -1,5 +1,5 @@
 import { LESSONS_BETWEEN_ESSAYS } from "../../stops/_utils/due-long-task";
-import { type PathOperation } from "../path/path-operations";
+import { type PathOperation } from "../path-plan-contract";
 
 const CADENCES = {
   biweekly: `about every ${LESSONS_BETWEEN_ESSAYS.biweekly} lessons`,

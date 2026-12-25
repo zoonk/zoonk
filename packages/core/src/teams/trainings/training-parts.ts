@@ -10,9 +10,16 @@ import { readPolicyDocument } from "./policy-document";
 export const namingSchema = z.enum(["done", "failed", "going"]);
 /**
  * `asTheyGo`: one of Zoonk's, written when somebody gets there. Whether it is by now isn't said, since that would tell
- * a small company how far its people are.
+ * a small company how far its people are. `empty`: somebody added it to write themselves, and hasn't yet.
  */
-export const writingSchema = z.enum(["asTheyGo", "failed", "notStarted", "written", "writing"]);
+export const writingSchema = z.enum([
+  "asTheyGo",
+  "empty",
+  "failed",
+  "notStarted",
+  "written",
+  "writing",
+]);
 
 export const testSchema = z
   .object({
@@ -60,10 +67,12 @@ export function toNaming({
 
 /** The same, for one of its lessons. */
 export function toWriting({
+  isByHand = false,
   isGoing: isWriting,
   isWritten,
   state,
 }: {
+  isByHand?: boolean;
   isGoing: boolean | null;
   isWritten: boolean;
   state: string | undefined;
@@ -73,7 +82,7 @@ export function toWriting({
   }
 
   if (isWriting === false) {
-    return "failed";
+    return isByHand ? "empty" : "failed";
   }
 
   if (state === "generating") {

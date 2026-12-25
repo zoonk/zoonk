@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { type Page } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, eq, matching, tables } from "../../../packages/db/src/index";
@@ -29,17 +29,29 @@ async function openCompany(page: Page): Promise<{ address: string; name: string 
   return { address: new URL(page.url()).pathname.split("/").at(-1) ?? "", name };
 }
 
+async function openPayingCompany({
+  baseURL,
+  context,
+  page,
+}: {
+  baseURL: string | undefined;
+  context: BrowserContext;
+  page: Page;
+}) {
+  await signInNewPerson({ baseURL, context, name: "Maya Torres" });
+  await page.goto("/new");
+  const opened = await openCompany(page);
+  await startPaying(opened.name);
+  return opened;
+}
+
 test("somebody opens a company, and a colleague comes in by a link", async ({
   baseURL,
   browser,
   context,
   page,
 }) => {
-  await signInNewPerson({ baseURL, context, name: "Maya Torres" });
-  await page.goto("/new");
-
-  const { address, name } = await openCompany(page);
-  await startPaying(name);
+  const { address } = await openPayingCompany({ baseURL, context, page });
 
   await page.goto(`/c/${address}/people/link`);
   await page.getByRole("button", { name: "Make the link" }).click();
@@ -104,10 +116,7 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
   context,
   page,
 }) => {
-  await signInNewPerson({ baseURL, context, name: "Maya Torres" });
-  await page.goto("/new");
-  const { address, name } = await openCompany(page);
-  await startPaying(name);
+  const { address } = await openPayingCompany({ baseURL, context, page });
 
   const email = `ivy-${uniqueTag()}@finch.example`;
   await page.goto(`/c/${address}/people/add`);

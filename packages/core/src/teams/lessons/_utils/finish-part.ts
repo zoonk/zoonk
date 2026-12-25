@@ -52,7 +52,7 @@ export function tallyPart(played: Played): PartTally | null {
 
   const optionalStepIds = isStrict ? new Set<string>() : toFinish.optionalStepIds;
 
-  const { tally } = tallyCompletion({
+  const tally = tallyCompletion({
     attempts: kept
       .filter((answer) => isMarked(answer))
       .map(({ stepId, verdict }) => ({ isCorrect: verdict === "right", stepId })),

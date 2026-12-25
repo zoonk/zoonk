@@ -14,23 +14,17 @@ extension ActivityNumberFormat {
     unit: String? = nil,
     signed: Bool = false,
     digits: Int? = nil,
-    minimumFractionDigits: Int? = nil,
     grouping: Bool = true,
     compact: Bool = false,
     rounding: FloatingPointRoundingRule = .toNearestOrEven
   ) -> String {
     format(
-      value, unit: unit, signed: signed, digits: digits,
-      minimumFractionDigits: minimumFractionDigits, grouping: grouping, compact: compact,
+      value, unit: unit, signed: signed, digits: digits, grouping: grouping, compact: compact,
       rounding: rounding, locale: .appLanguage)
   }
 
   static func unitLeads(_ unit: String) -> Bool {
     unitLeads(unit, locale: .appLanguage)
-  }
-
-  static func moneySignGap(_ sign: String) -> String? {
-    moneySignGap(sign, locale: .appLanguage)
   }
 }
 

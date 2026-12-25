@@ -29,8 +29,8 @@ export type CompanyInvoice = {
   amountCents: number;
   createdAt: string;
   id: string;
-  /** Our month it bills. Null for a first invoice, which has none of our lines. */
-  periodId: string | null;
+  /** Our months it bills. A first invoice has none of our lines. */
+  periodIds: string[];
   status: "due" | "paid" | "void";
   url: string | null;
 };

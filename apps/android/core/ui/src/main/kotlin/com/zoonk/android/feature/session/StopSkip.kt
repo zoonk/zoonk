@@ -25,7 +25,6 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -34,7 +33,6 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.MoreButton
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 enum class StopSkipSurface(
@@ -56,16 +54,13 @@ data class SkippedStop(
  * app's scope, so it stays while the learner lands on Today or the block's story, as main's toast does.
  */
 class SkipUndo(
-    private val scope: CoroutineScope,
-    private val snackbars: AppSnackbars,
-    private val plans: PlanStore,
+    private val app: AppContainer,
 ) {
-    constructor(app: AppContainer) : this(app.scope, app.snackbars, app.plans)
-
     fun offer(stop: StopRef) {
-        scope.launch {
-            if (snackbars.showForResult(R.string.today_lesson_skipped, R.string.plan_undo) != SnackbarResult.ActionPerformed) return@launch
-            if (plans.addBack(stop.goalId, stop.key) is MutationResult.Failed) snackbars.show(R.string.today_save_failed)
+        app.scope.launch {
+            val answer = app.snackbars.showForResult(R.string.today_lesson_skipped, R.string.plan_undo)
+            if (answer != SnackbarResult.ActionPerformed) return@launch
+            if (app.plans.addBack(stop.goalId, stop.key) is MutationResult.Failed) app.snackbars.show(R.string.today_save_failed)
         }
     }
 }

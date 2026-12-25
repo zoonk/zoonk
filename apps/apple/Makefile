@@ -27,8 +27,9 @@ BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNI
 # A unit test still running after 3 minutes is stuck: Xcode stops it, fails it by name and runs the
 # rest. One that needs longer sets its own `executionTimeAllowance`.
 UNIT_TEST_LIMITS := -test-timeouts-enabled YES -default-test-execution-time-allowance 180
+MAC_TEST_LIMITS = $(UNIT_TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)"
 
-.PHONY: build build-ios archive ipa api-client test test-core test-mac build-mac-tests ui-test format format-check strings-check formatting-check check
+.PHONY: build build-ios archive ipa api-client test test-core test-mac build-mac-tests run-mac-tests ui-test format format-check strings-check formatting-check check
 
 build: build-ios
 
@@ -61,19 +62,28 @@ test ui-test: api-client
 test-core:
 	$(if $(CI),,node ../../scripts/dev/queue.mts )swift test $(if $(CI),,-j "$$(node -e 'import("./scripts/xcodebuild-args.mts").then(({computeXcodeJobs})=>process.stdout.write(String(computeXcodeJobs())))')" )--package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
 
+MAC_DESTINATION := -destination "platform=macOS,variant=Mac Catalyst"
 test-mac: MAC_TEST_ACTION := test
 build-mac-tests: MAC_TEST_ACTION := build-for-testing
-test-mac build-mac-tests: ONLY_TESTING ?= ZoonkTests
+test-mac build-mac-tests run-mac-tests: ONLY_TESTING ?= ZoonkTests
 test-mac build-mac-tests: api-client
-	$(XCODEBUILD) -scheme "$(UNIT_TEST_SCHEME)" -destination "platform=macOS,variant=Mac Catalyst" \
+	$(XCODEBUILD) -scheme "$(UNIT_TEST_SCHEME)" $(MAC_DESTINATION) \
 		CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= DEVELOPMENT_TEAM= MACOSX_DEPLOYMENT_TARGET=26.0 $(WARNINGS_AS_ERRORS) \
-		$(UNIT_TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" $(MAC_TEST_ACTION)
+		$(MAC_TEST_LIMITS) $(MAC_TEST_ACTION)
+
+# Runs what `build-mac-tests` compiled from the list Xcode wrote of it. Given the project instead,
+# xcodebuild resolves every package again before the first test, half a minute on a CI runner.
+run-mac-tests:
+	xcodebuild -quiet test-without-building -xctestrun $(wildcard DerivedData/Make/Build/Products/$(UNIT_TEST_SCHEME)*.xctestrun) \
+		$(MAC_DESTINATION) $(MAC_TEST_LIMITS) $(XCODEBUILD_ARGUMENTS)
+
+SWIFT_FORMAT := xcrun swift-format
 
 format:
-	xcrun swift-format format --recursive --in-place $(SWIFT_SOURCES)
+	$(SWIFT_FORMAT) format --recursive --in-place $(SWIFT_SOURCES)
 
 format-check:
-	xcrun swift-format lint --recursive --parallel --strict $(SWIFT_SOURCES)
+	$(SWIFT_FORMAT) lint --recursive --parallel --strict $(SWIFT_SOURCES)
 
 strings-check:
 	node scripts/check-strings.mts

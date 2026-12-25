@@ -26,6 +26,7 @@ async function readCourse({ params }: Pick<Props, "params">) {
   return { cost, seen };
 }
 
+// copied-on-purpose: Next reads a page's title and first look from its own file.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [t, { seen }] = await Promise.all([getExtracted(), readCourse({ params })]);
 

@@ -125,7 +125,10 @@ export async function readOwn<Input extends z.ZodObject, Output extends z.ZodTyp
   return typed(capability, await runOwnCapability({ capability, company, sent: asked.input }));
 }
 
-/** For a page: call it from a function of your own with `"use cache: private"`. It tags itself. */
+/**
+ * For a page: call it from a function of your own with `"use cache: private"`. It tags itself.
+ * copied-on-purpose: what's theirs has a runner of its own, so no company's read can go through it by mistake.
+ */
 export async function askOwn<Input extends z.ZodObject, Output extends z.ZodType>(
   capability: OwnRead<Input, Output>,
   { company, ...asked }: { company: string; input: z.input<Input> },

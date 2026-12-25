@@ -191,11 +191,6 @@ class SessionStore(
             appleAuthorizeUrl(clientId, reflectorUrl, pending)
         }
 
-    suspend fun cancelAppleSignIn(state: String) =
-        signInMutex.withLock {
-            if (credentials.pendingApple()?.state == state) credentials.writePendingApple(null)
-        }
-
     suspend fun completeAppleSignIn(callback: AppleCallback): SignInResult =
         signInMutex.withLock {
             val pending = credentials.pendingApple() ?: return@withLock SignInResult.Obsolete

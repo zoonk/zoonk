@@ -1,8 +1,6 @@
 package com.zoonk.android.feature.activities.code
 
-import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.model.ActivityStepContent
-import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.api.ApiJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -45,17 +43,6 @@ object JavaCodeRunner {
 
     fun content(language: String): ActivityStepContent = withFields("language" to JsonPrimitive(language))
 
-    /** [program] as both starter and solution, with only line [editable] the learner's. */
-    fun content(
-        program: String,
-        editable: Int,
-    ): ActivityStepContent =
-        withFields(
-            "starterCode" to JsonPrimitive(program),
-            "solution" to JsonPrimitive(program),
-            "editableLines" to JsonArray(listOf(JsonPrimitive(editable))),
-        )
-
     /** The runner with an Input card holding [lines]. */
     fun withInput(vararg lines: String): ActivityStepContent = withFields("input" to JsonArray(lines.map(::JsonPrimitive)))
 
@@ -64,6 +51,4 @@ object JavaCodeRunner {
         val changed = JsonObject(json + ("fields" to JsonObject(fields + changes)))
         return ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), changed)
     }
-
-    fun step(id: String): LessonStep = ActivityFixtures.step(json, id)
 }

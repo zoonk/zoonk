@@ -1,4 +1,5 @@
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
+import { sumOf } from "@zoonk/utils/number";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { namesMatch } from "../_utils/name-match";
 import { type MockResult, type MockScoring } from "../mocks/mock-contract";
@@ -55,10 +56,6 @@ const OWN_WAY_METHODS = new Set(["itemResponseTheory", "other", "scaled"]);
 const PROJECTED_LEFT_OUT = new Set<MockLeftOut["part"]>(["numeric", "shortAnswer"]);
 
 const POINTS_TOLERANCE = 1e-6;
-
-function sumOf(values: readonly number[]): number {
-  return values.reduce((sum, value) => sum + value, 0);
-}
 
 function getObjectivePoints(points: NonNullable<MockResult["points"]>): number | null {
   if (points.projected !== null) {

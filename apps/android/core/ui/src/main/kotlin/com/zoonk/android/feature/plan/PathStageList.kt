@@ -65,7 +65,6 @@ import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.ChapterCloser
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathCloser
 import com.zoonk.api.models.PathStageEnd
@@ -320,7 +319,8 @@ private fun StageChapters(
                 add((chapter.state == PathChapter.State.CURRENT) to { PathChapterRow(chapter, links) })
                 val closers = chapter.closers.filter { chapter.unitCall == null || it.kind != PathCloser.Kind.CALL }
                 closers.firstOrNull()?.let { first ->
-                    add(false to { CloserRow(first.kind.closer, closersState(closers.map { it.state.closer }), indent = ROWS_INDENT) })
+                    val state = closersState(closers.map { closerState(it.state.value) })
+                    add(false to { CloserRow(closerKind(first.kind.value), state, indent = ROWS_INDENT) })
                 }
                 chapter.unitCall?.let { call -> add(false to { UnitCallRow(call, links, indent = ROWS_INDENT) }) }
             }
@@ -478,31 +478,20 @@ enum class CloserKind { Practice, Call, Trickster }
 
 enum class CloserState { Todo, Done, Skipped }
 
-val PathCloser.Kind.closer: CloserKind
-    get() =
-        when (this) {
-            PathCloser.Kind.TRICKSTER -> CloserKind.Trickster
-            PathCloser.Kind.CALL -> CloserKind.Call
-            else -> CloserKind.Practice
-        }
+/** The path's closers, a chapter's and what ends a stage each have their own generated enum with the same wire [value]s. */
+fun closerKind(value: String): CloserKind =
+    when (value) {
+        PathCloser.Kind.TRICKSTER.value -> CloserKind.Trickster
+        PathCloser.Kind.CALL.value -> CloserKind.Call
+        else -> CloserKind.Practice
+    }
 
-val PathCloser.State.closer: CloserState
-    get() =
-        when (this) {
-            PathCloser.State.DONE -> CloserState.Done
-            PathCloser.State.SKIPPED -> CloserState.Skipped
-            else -> CloserState.Todo
-        }
-
-val ChapterCloser.Kind.closer: CloserKind get() = if (this == ChapterCloser.Kind.TRICKSTER) CloserKind.Trickster else CloserKind.Practice
-
-val ChapterCloser.State.closer: CloserState
-    get() =
-        when (this) {
-            ChapterCloser.State.DONE -> CloserState.Done
-            ChapterCloser.State.SKIPPED -> CloserState.Skipped
-            else -> CloserState.Todo
-        }
+fun closerState(value: String): CloserState =
+    when (value) {
+        PathCloser.State.DONE.value -> CloserState.Done
+        PathCloser.State.SKIPPED.value -> CloserState.Skipped
+        else -> CloserState.Todo
+    }
 
 /** Done once every one is, passed over once every one is over and one was skipped. */
 fun closersState(states: List<CloserState>): CloserState =
@@ -569,22 +558,11 @@ private fun StageEndRow(
     end: PathStageEnd,
     links: PathListLinks?,
 ) {
-    val kind =
-        when (end.kind) {
-            PathStageEnd.Kind.TRICKSTER -> CloserKind.Trickster
-            PathStageEnd.Kind.CALL -> CloserKind.Call
-            else -> CloserKind.Practice
-        }
-    val state =
-        when (end.state) {
-            PathStageEnd.State.DONE -> CloserState.Done
-            PathStageEnd.State.SKIPPED -> CloserState.Skipped
-            else -> CloserState.Todo
-        }
+    val kind = closerKind(end.kind.value)
     val planItemId = end.planItemId?.toString()
     CloserRow(
         kind,
-        state,
+        closerState(end.state.value),
         indent = ROWS_INDENT,
         onClick = if (links != null && planItemId != null && kind == CloserKind.Trickster) ({ links.challenge(planItemId) }) else null,
     )

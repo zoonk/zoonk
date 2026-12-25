@@ -37,22 +37,19 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkMotion
-import com.zoonk.android.ui.theme.zoonk
 
 @Immutable
 data class LineStop(
     val kind: LearnKind,
     val state: State = State.Later,
 ) {
-    constructor(kind: LearnKind, done: Boolean) : this(kind, if (done) State.Done else State.Later)
-
     /** [Finish] is the flag at a plan's end; [Onto] the stop a finished line runs on to. */
     enum class State { Done, Known, Skipped, Later, Finish, Onto }
 
     internal val isOver: Boolean get() = state != State.Later && state != State.Onto
 }
 
-enum class NextStopState { Ready, Waiting, Failed, Locked, Later }
+enum class NextStopState { Ready, Waiting, Failed, Locked }
 
 /**
  * A path as a line of stops, the one at [next] large. [large] draws the finished ones as the screen's own subject, where they
@@ -283,42 +280,28 @@ private fun NextStopMark(
     state: NextStopState,
     size: Dp,
 ) {
-    val tone =
-        when (state) {
-            NextStopState.Ready, NextStopState.Waiting -> MaterialTheme.colorScheme.tertiary
-            NextStopState.Failed -> MaterialTheme.zoonk.warning
-            NextStopState.Locked, NextStopState.Later -> MaterialTheme.colorScheme.outline
-        }
-    val ink =
-        when (state) {
-            NextStopState.Ready, NextStopState.Waiting -> MaterialTheme.colorScheme.onTertiaryContainer
-            NextStopState.Failed -> MaterialTheme.zoonk.warningText
-            NextStopState.Locked, NextStopState.Later -> MaterialTheme.colorScheme.onSurface
-        }
-    val neutral = state == NextStopState.Locked || state == NextStopState.Later
-    val fill = if (neutral) MaterialTheme.colorScheme.surfaceContainerHigh else tone.copy(alpha = STOP_FILL_ALPHA)
-    val halo = if (neutral) MaterialTheme.colorScheme.onSurface.copy(alpha = STOP_NEUTRAL_HALO) else tone.copy(alpha = STOP_HALO_ALPHA)
+    val success = MaterialTheme.colorScheme.tertiary
+    val ink = MaterialTheme.colorScheme.onTertiaryContainer
     val icon = size * STOP_ICON_SHARE
 
     Box(
         Modifier
             .size(size + STOP_HALO * 2)
-            .drawBehind { drawCircle(halo) },
+            .drawBehind { drawCircle(success.copy(alpha = STOP_HALO_ALPHA)) },
         contentAlignment = Alignment.Center,
     ) {
         Box(
             Modifier
                 .size(size)
                 .background(MaterialTheme.colorScheme.background, CircleShape)
-                .background(fill, CircleShape)
-                .border(2.dp, if (neutral) MaterialTheme.colorScheme.outlineVariant else tone, CircleShape),
+                .background(success.copy(alpha = STOP_FILL_ALPHA), CircleShape)
+                .border(2.dp, success, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            when (state) {
-                NextStopState.Ready, NextStopState.Later -> Icon(painterResource(kind.icon), null, Modifier.size(icon), tint = ink)
-                NextStopState.Waiting -> Spinner(icon, ink)
-                NextStopState.Failed -> Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(icon), tint = ink)
-                NextStopState.Locked -> Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(icon), tint = ink)
+            if (state == NextStopState.Waiting) {
+                Spinner(icon, ink)
+            } else {
+                Icon(painterResource(kind.icon), null, Modifier.size(icon), tint = ink)
             }
         }
     }
@@ -344,7 +327,6 @@ private const val STOPS_MOST_MARKS = 7
 private const val STOP_ICON_SHARE = 0.4f
 private const val STOP_FILL_ALPHA = 0.1f
 private const val STOP_HALO_ALPHA = 0.15f
-private const val STOP_NEUTRAL_HALO = 0.05f
 private const val SKIPPED_ALPHA = 0.5f
 private const val KNOWN_ALPHA = 0.15f
 private const val SETTLE_FROM = 0.6f

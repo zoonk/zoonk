@@ -259,18 +259,26 @@ test.describe("in São Paulo at 23:00, when it's tomorrow in UTC", () => {
 
     await Promise.all([
       db.update(tables.courses).set({ title: "After" }).where(eq(tables.courses.id, courseId)),
-      db
-        .insert(tables.contentFixes)
-        .values({
+      db.insert(tables.contentFixes).values(
+        [
+          {
+            after: "After",
+            before: "Before",
+            id: courseId,
+            model: "Course",
+            unit: "course" as const,
+          },
+          {
+            after: "New lesson name",
+            before: "Old lesson name",
+            id: lessonId,
+            model: "Lesson",
+            unit: "lesson" as const,
+          },
+        ].map(({ after, before, id, model, unit }) => ({
           batchId: randomUUID(),
           changes: [
-            {
-              fields: [{ after: "After", before: "Before", field: "title" }],
-              id: courseId,
-              model: "Course",
-              op: "set",
-              roots: {},
-            },
+            { fields: [{ after, before, field: "title" }], id, model, op: "set", roots: {} },
           ],
           createdAt: at,
           decidedAt: at,
@@ -280,35 +288,11 @@ test.describe("in São Paulo at 23:00, when it's tomorrow in UTC", () => {
           proposerClientId: "dashboard",
           proposerId: owner.id,
           reason: "",
-          status: "applied",
-          unit: "course",
-          unitId: courseId,
-        }),
-      db
-        .insert(tables.contentFixes)
-        .values({
-          batchId: randomUUID(),
-          changes: [
-            {
-              fields: [{ after: "New lesson name", before: "Old lesson name", field: "title" }],
-              id: lessonId,
-              model: "Lesson",
-              op: "set",
-              roots: {},
-            },
-          ],
-          createdAt: at,
-          decidedAt: at,
-          effects: [],
-          media: [],
-          organizationId,
-          proposerClientId: "dashboard",
-          proposerId: owner.id,
-          reason: "",
-          status: "applied",
-          unit: "lesson",
-          unitId: lessonId,
-        }),
+          status: "applied" as const,
+          unit,
+          unitId: id,
+        })),
+      ),
       db
         .insert(tables.brandPeople)
         .values({ consentedAt: at, createdAt: at, organizationId, userId: owner.id }),

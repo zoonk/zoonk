@@ -1,12 +1,16 @@
 import "server-only";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { createRandomCode } from "../_utils/random-code";
 import { deleteStoredFile } from "../files/delete-stored-file";
 import { getSession } from "../users/get-session";
 import { updateMindMapListing } from "./_utils/map-listing";
 import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
-import { createShareCode } from "./_utils/share-code";
-import { type MindMapShare, type OwnMindMapView } from "./own-map-contract";
+import {
+  MIND_MAP_SHARE_CODE_LENGTH,
+  type MindMapShare,
+  type OwnMindMapView,
+} from "./own-map-contract";
 
 type Missing = { status: "notFound" | "unauthorized" };
 
@@ -100,7 +104,7 @@ export async function shareOwnMindMap(
 
   await db
     .update(tables.mindMaps)
-    .set({ shareCode: createShareCode() })
+    .set({ shareCode: createRandomCode(MIND_MAP_SHARE_CODE_LENGTH) })
     .where(matching.mindMaps({ id: map.id, shareCode: { isNull: true } }));
 
   const shared = foundRow(

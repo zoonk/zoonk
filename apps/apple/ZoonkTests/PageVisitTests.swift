@@ -23,14 +23,10 @@ struct PageVisit {
   ) async throws {
     let server = PageServer(holding: holding, accepting: accepting)
     let tabs = VisitTabs()
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!, transport: server)
-    let dependencies = AppDependencies(
-      clients: clients,
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(),
-      learnerSummaryAPI: OneGoalSummary(kind: kind, rebuildAPI: LearnerSummaryAPI(clients: clients))
-    )
+    let dependencies = AppDependencies.hosted(
+      transport: server,
+      learnerSummaryAPI: OneGoalSummary(
+        kind: kind, rebuildAPI: LearnerSummaryAPI(clients: .test(server))))
     // The app's shell reads the summary before any page, which takes its goal from it.
     await dependencies.learnerSummaryStore.summary.load()
 
@@ -99,13 +95,12 @@ private struct VisitHost<Page: View>: View {
 /// `release()` lets it.
 actor PageServer: ClientTransport {
   static let goalID = "00000000-0000-4000-8000-000000000001"
-  static let subjectKey = "biology"
 
   private(set) var writes: [String] = []
   private var completedWrites = 0
   private var holding: String?
   private let accepting: String?
-  private var held: TestContinuation<Void>?
+  let held = HeldReply()
 
   init(holding: String?, accepting: String? = nil) {
     self.holding = holding
@@ -116,19 +111,14 @@ actor PageServer: ClientTransport {
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     if let json = Self.reads[operationID] {
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(json)
-      )
+      return jsonResponse(json)
     }
 
     defer { completedWrites += 1 }
     writes.append(operationID)
     if operationID == holding {
       holding = nil
-      await withTestVoidContinuation { continuation in
-        held = continuation
-      }
+      try await held.wait()
     }
     if operationID == accepting {
       return (
@@ -141,17 +131,9 @@ actor PageServer: ClientTransport {
     throw APIError.network
   }
 
-  func waitForHeldRequest(file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await waitForTestCondition("The fixture never received its request", file: file, line: line)
-    { await self.isHeld }
-  }
-
-  private var isHeld: Bool { held != nil }
-
   func release() async throws {
     let before = completedWrites
-    held?.resume()
-    held = nil
+    held.release()
     try await waitForTestCondition("The released response never completed") {
       await self.completedWrites > before
     }
@@ -171,7 +153,7 @@ actor PageServer: ClientTransport {
 /// One goal of `kind`, the one every page shows.
 struct OneGoalSummary: LearnerSummaryAPIClient {
   let kind: LearnerGoal.Kind
-  var level: LearnerLevel? = nil
+  var status: LearnerGoal.Status = .active
   var rebuildAPI: LearnerSummaryAPI? = nil
 
   func getSummary(token: String) async throws -> LearnerSummary {
@@ -183,34 +165,30 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
       buddy: BuddyLook(), buddyName: nil,
       goals: [
         LearnerGoal(
-          id: PageServer.goalID, kind: kind, language: "en", status: .active,
+          id: PageServer.goalID, kind: kind, language: "en", status: status,
           targetDate: nil, displayName: "Biology", title: "Biology")
       ],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
-      level: level, nextChangeAt: .distantFuture,
+      identity: LearnerIdentity(isAnonymous: false, userID: "learner"),
+      level: nil, nextChangeAt: .distantFuture,
       places: LearnerPlaces(
-        certificates: false, exam: kind == .exam, lessons: false, mindMaps: false,
-        mistakes: false, speaking: true),
+        exam: kind == .exam, lessons: false, mindMaps: false, mistakes: false, speaking: true),
       readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo")
   }
 
-  func switchGoal(token: String, goalID: String) async throws {}
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
-  }
-
-  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
-    true
-  }
-  func setContentCountry(token: String, goalID: String, country: String?) async throws
-    -> ContentCountryChange
-  {
-    .notOffered
-  }
   func retryRebuild(token: String, goalID: String) async throws {
     try await rebuildAPI?.retryRebuild(token: token, goalID: goalID)
   }
+}
+
+extension LearnerSummaryAPIClient {
+  func switchGoal(token: String, goalID: String) async throws {}
+  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool { true }
+  func setContentCountry(token: String, goalID: String, country: String?) async throws
+    -> ContentCountryChange
+  { .notOffered }
+  func retryRebuild(token: String, goalID: String) async throws {}
   func setAudience(token: String, goalID: String, audience: String) async throws {}
+  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
+    -> Bool
+  { true }
 }

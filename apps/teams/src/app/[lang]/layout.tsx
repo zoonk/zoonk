@@ -65,6 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The on-screen keyboard shrinks the page instead of covering the box someone is typing in. */
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
+// copied-on-purpose: each app's root says which scripts its own head needs.
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await lang();
 

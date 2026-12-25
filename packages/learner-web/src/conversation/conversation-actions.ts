@@ -139,6 +139,6 @@ export async function completeConversationAction(
 
   // The API's write can't reach the exam, unit, allowance and progress pages the browser keeps.
   // Revalidating any path drops them all; this route's own leaves the server's other pages cached.
-  revalidatePath("/[lang]/conversation/[conversationId]", "page");
+  revalidatePath("/[lang]/(player)/conversation/[conversationId]", "page");
   return { conversation: result.data, status: "completed" };
 }

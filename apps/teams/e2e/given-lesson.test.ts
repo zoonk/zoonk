@@ -1,4 +1,4 @@
-import { type Page } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { type Filter, db, matching, tables } from "../../../packages/db/src/index";
 import { HEAVY, TURNING, giveCourse, moveAnswersBack, openShop } from "./_test-utils/shop";
@@ -40,6 +40,22 @@ async function leaveTab(page: Page, time: string): Promise<void> {
   await show("visible");
 }
 
+async function openWithCourse({
+  baseURL,
+  lead,
+  page,
+  phone,
+}: {
+  baseURL: string | undefined;
+  lead: BrowserContext;
+  page: Page;
+  phone: BrowserContext;
+}) {
+  const shop = await openShop({ baseURL, lead, worker: phone });
+  await giveCourse(page, shop);
+  return shop;
+}
+
 test("somebody takes what their lead gave them, leaves in the middle and finishes, and their lead sees only that", async ({
   baseURL,
   browser,
@@ -51,13 +67,7 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
     viewport: { height: 844, width: 390 },
   });
 
-  const { company, group, trainingId, worker } = await openShop({
-    baseURL,
-    lead: context,
-    worker: phone,
-  });
-
-  await giveCourse(page, { company, group, trainingId });
+  const { company, worker } = await openWithCourse({ baseURL, lead: context, page, phone });
 
   const lesson = await phone.newPage();
   await lesson.clock.install();
@@ -129,13 +139,7 @@ test("a question somebody missed comes back another day, and stays while they re
 }) => {
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
 
-  const { company, group, trainingId, worker } = await openShop({
-    baseURL,
-    lead: context,
-    worker: phone,
-  });
-
-  await giveCourse(page, { company, group, trainingId });
+  const { company, worker } = await openWithCourse({ baseURL, lead: context, page, phone });
 
   const lesson = await phone.newPage();
   await openQuestion(lesson, company);

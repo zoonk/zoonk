@@ -1,6 +1,6 @@
 import "server-only";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
-import { listBillPages } from "@zoonk/core/teams/money/change-plan";
+import { type BillPage, listBillPages } from "@zoonk/core/teams/money/change-plan";
 import { seeAi, seeBill } from "@zoonk/core/teams/money/see-bill";
 import { seeOffer } from "@zoonk/core/teams/money/see-offer";
 import { safeAsync } from "@zoonk/utils/error";
@@ -43,7 +43,7 @@ export async function getOffer(params: Promise<{ company: string }>) {
 }
 
 /** A page that needs Stripe draws what we know when it doesn't answer. */
-export async function getBillPages(company: string): Promise<Map<string, string>> {
+export async function getBillPages(company: string): Promise<Map<string, BillPage[]>> {
   await io();
   const { data, error } = await safeAsync(() => listBillPages(company));
 

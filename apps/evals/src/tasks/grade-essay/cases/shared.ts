@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/_test-utils/scoring-sheets";
 import { type writtenItemSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { type z } from "zod";
 
@@ -96,6 +97,62 @@ export function basis({
     taskKey,
     title,
   };
+}
+
+const ENEM_CRITERIA = [
+  { id: "c1", name: "Domínio da modalidade escrita formal", points: 200 },
+  { id: "c2", name: "Compreensão da proposta e repertório", points: 200 },
+  { id: "c3", name: "Seleção e organização de argumentos", points: 200 },
+  { id: "c4", name: "Mecanismos linguísticos de coesão", points: 200 },
+  { id: "c5", name: "Proposta de intervenção", points: 200 },
+];
+
+export function enemBasis(theme: string, title: string): Basis {
+  return basis({
+    aspects: [
+      {
+        criterionId: "c2",
+        description: `Discute o tema exato (${theme}), e não só o assunto amplo`,
+        points: null,
+      },
+      {
+        criterionId: "c2",
+        description: "Usa repertório legítimo, pertinente e articulado à argumentação",
+        points: null,
+      },
+      {
+        criterionId: "c3",
+        description: "Defende um ponto de vista com argumentos desenvolvidos e relacionados",
+        points: null,
+      },
+      {
+        criterionId: "c5",
+        description:
+          "Propõe intervenção com agente, ação, meio, efeito e detalhamento, respeitando os direitos humanos",
+        points: null,
+      },
+    ],
+    criteria: ENEM_CRITERIA,
+    grading: SCORING_SHEET_EXAMPLES.enem.grading,
+    lines: null,
+    taskKey: "enem-redacao",
+    title,
+    total: 1000,
+  });
+}
+
+export function cacdZeroing(sourceId: string): Grading["zeroing"] {
+  const rules = [
+    ["blank", "Ausência de texto"],
+    ["offTopic", "Fuga ao tema"],
+    ["identification", "Marca identificadora na resposta"],
+  ] as const;
+
+  return rules.map(([kind, text]) => ({
+    citation: { passage: text, sourceId },
+    kinds: [kind],
+    text,
+  }));
 }
 
 export function publishedCase({

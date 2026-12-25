@@ -4,7 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addIsoDays, getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { logAiCall } from "../../ai-calls/ai-call-log";
 import {
@@ -12,25 +12,29 @@ import {
   reconcileCompanyBill,
 } from "../../brands/billing/handle-company-event";
 import { listBilledCompanies } from "../../brands/billing/list-billed-companies";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { asStaff } from "../_test-utils/as-staff";
+import { payByCard } from "../_test-utils/pay-by-card";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { makePlanWorld } from "../_test-utils/plan-world";
 import { makeCompany } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { holdForCompany } from "../money/hold-for-company";
+import { findOurCompany } from "../our-company";
 import { getTeamsCustomer } from "./get-teams-customer";
 import { giveTeamsPlan } from "./give-teams-plan";
 import { liftAiCeiling } from "./lift-ai-ceiling";
 import { countTeamsToDo, listTeamsCustomers } from "./list-teams-customers";
 import { openTeamsCompany } from "./open-teams-company";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
 
 vi.mock("../../staff/staff-write-approval", () => ({
@@ -122,12 +126,8 @@ describe("a company our team looks after", () => {
     fake = createFakeStripe();
     stripe.client = fake.client;
 
-    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
-      ReturnType<typeof getStaffSessionUser>
-    >);
+    asStaff(STAFF);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("is opened for somebody with no account, given a plan and never asked for a card", async () => {
     const opened = await openTeamsCompany({
@@ -149,16 +149,20 @@ describe("a company our team looks after", () => {
     const { organizationId } = opened;
     const database = systemDb(db, organizationId);
 
+    await expect(database.query.teamsMessages.findMany()).resolves.toMatchObject([
+      { kind: "invite" },
+    ]);
+
+    // Its owner came, and asked somebody in.
+    const { id: userId } = await userFixture();
+    await database.update(tables.teamsPeople).set({ userId });
+
     const waiting = foundRow(
       await database
         .insert(tables.teamsPeople)
         .values({ approvedAt: new Date(), name: "Ana" })
         .returning(),
     );
-
-    await expect(database.query.teamsMessages.findMany()).resolves.toMatchObject([
-      { kind: "invite" },
-    ]);
 
     await expect(giveTeamsPlan({ organizationId, sent: contract() })).resolves.toMatchObject({
       status: "given",
@@ -202,20 +206,7 @@ describe("a company our team looks after", () => {
   it("pays by card until its contract starts, agreed in one press, even while Stripe doesn't answer", async () => {
     const company = await makeCompany();
     const { organizationId } = company;
-    const customer = `cus_${organizationId}`;
-
-    await db
-      .update(tables.organizations)
-      .set({ stripeCustomerId: customer })
-      .where(eq(tables.organizations.id, organizationId));
-
-    const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
-
-    fake.set("subscriptions", id, {
-      currency: "usd",
-      metadata: { kind: "company", organizationId, personCents: "500" },
-    });
-
+    const id = await payByCard(fake, { organizationId });
     await handleCompanyEvent(companyEvent("subscription", id));
     const startsOn = addIsoDays({ day: today, days: 20 });
 
@@ -330,6 +321,14 @@ describe("a company our team looks after", () => {
       ],
       total: 2,
     });
+  });
+
+  it("is never our own, which nobody pays for or runs", async () => {
+    const ours = await findOurCompany();
+    const list = await listTeamsCustomers({ limit: 100, offset: 0, search: "zoonk", view: "all" });
+
+    expect(ours).not.toBeNull();
+    expect(JSON.stringify(list)).not.toContain(String(ours));
   });
 
   it("still asks for what an earlier contract owes, and can take the next one back", async () => {

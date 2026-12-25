@@ -166,7 +166,6 @@ function stopNewMap({
     : toAllowanceStop({ decision: { status: "signUpRequired" }, now: ledger.now });
 }
 
-/** What "Create all chapter maps" would start now, and what stops a new map now. */
 export function offerChapterMaps({
   chapters,
   guestSpent,

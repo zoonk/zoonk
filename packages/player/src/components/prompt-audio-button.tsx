@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { ShortcutKbd, TooltipKbd } from "@zoonk/ui/components/kbd";
+import { TooltipKbd } from "@zoonk/ui/components/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
 import { CircleAlertIcon, PauseIcon, SnailIcon, Volume2Icon } from "lucide-react";
@@ -13,7 +13,7 @@ export function PromptAudioButton({
   variant,
 }: {
   audio: PromptAudio;
-  variant: "icon" | "inline" | "labeled";
+  variant: "icon" | "inline";
 }) {
   const t = useExtracted();
   const isPlaying = audio.playing === "normal";
@@ -27,17 +27,6 @@ export function PromptAudioButton({
     onClick: audio.toggle,
     type: "button",
   } as const;
-
-  if (variant === "labeled") {
-    return (
-      <Button {...shared} className="w-fit" size="lg" variant="outline">
-        {isPlaying
-          ? t("Pause")
-          : t({ description: "[play-audio] Button that plays a recording.", message: "Play" })}
-        <ShortcutKbd shortcut="audio" />
-      </Button>
-    );
-  }
 
   const inline = variant === "inline";
 

@@ -172,7 +172,12 @@ export function NewCourse({
           {...found}
         />
       ) : (
-        <StartFrom company={company} documents={documents} material={material} />
+        <StartFrom
+          canWrite={cost.kind !== "noPlan"}
+          company={company}
+          documents={documents}
+          material={material}
+        />
       )}
     </>
   );

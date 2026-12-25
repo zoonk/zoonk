@@ -1,0 +1,131 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ceeaa750-8144-4f68-ab93-80ec7688e8f0",
+  "prevIds": ["62e9d849-7d86-48fc-9045-df196ec24f15", "b5e24b67-86ce-48b8-b1bc-49b10eacd69f"],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "organizations",
+        "organizations_stripe_customer_id_key"
+      ],
+      "writes": [
+        "s|idx|public.organizations_stripe_customer_id_key",
+        "n|idx|public.organizations_stripe_customer_id_key",
+        "e|idx|public.organizations_stripe_customer_id_key",
+        "n|rel|public.organizations_stripe_customer_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.organizations.stripe_customer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "subscriptions",
+        "subscriptions_stripe_subscription_id_key"
+      ],
+      "writes": [
+        "s|idx|public.subscriptions_stripe_subscription_id_key",
+        "n|idx|public.subscriptions_stripe_subscription_id_key",
+        "e|idx|public.subscriptions_stripe_subscription_id_key",
+        "n|rel|public.subscriptions_stripe_subscription_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.subscriptions",
+        "n|sch|public",
+        "n|col|public.subscriptions.stripe_subscription_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "users", "users_stripe_customer_id_key"],
+      "writes": [
+        "s|idx|public.users_stripe_customer_id_key",
+        "n|idx|public.users_stripe_customer_id_key",
+        "e|idx|public.users_stripe_customer_id_key",
+        "n|rel|public.users_stripe_customer_id_key"
+      ],
+      "reads": ["n|tbl|public.users", "n|sch|public", "n|col|public.users.stripe_customer_id"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organizations",
+        "name": "organizations_stripe_customer_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "stripe_customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscriptions",
+        "name": "subscriptions_stripe_subscription_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "stripe_subscription_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_stripe_customer_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "stripe_customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import { teamRowsVisibleTo } from "../library/_utils/content-organization";
 import { opensHere } from "../library/_utils/opens-here";
 import { givenTo } from "../library/sources/own-sources";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
-import { type PrivateFile, readPrivateFile } from "./private-file";
+import { type PrivateFile, readPrivateFile } from "./read-private-file";
 
 export type OwnFile = PrivateFile | { status: "unauthorized" };
 
@@ -163,5 +163,5 @@ export async function readOwnFile({
     return { status: "notFound" };
   }
 
-  return readPrivateFile({ ifNoneMatch, pathname });
+  return readPrivateFile({ file: pathname, ifNoneMatch });
 }

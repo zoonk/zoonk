@@ -93,3 +93,30 @@ extension StudyDestination {
     }
   }
 }
+
+/// How a stop's start, tapped away from Today, ended for the visit that asked.
+enum StopOpening: Equatable {
+  case opened(StudyDestination)
+  case failed
+}
+
+extension VisitRequest<StopOpening> {
+  func open(_ stop: StopPlace, today: TodayStore, router: AppRouter) {
+    run {
+      switch await today.start(stop) {
+      case .done(let destination): .opened(destination)
+      case .failed: .failed
+      case .obsolete: nil
+      }
+    } then: { outcome in
+      guard case .opened(let destination) = outcome else { return }
+
+      // What changed since the page was read shows on Today, as a tap there would.
+      if case .changed = destination {
+        router.showRoot(of: .today)
+      } else {
+        router.openStudy(destination)
+      }
+    }
+  }
+}

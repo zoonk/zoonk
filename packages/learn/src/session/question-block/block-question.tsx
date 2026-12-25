@@ -71,10 +71,6 @@ export function useBlockDrill({ detail, index }: { detail: StudyBlockDetail; ind
 
 type BlockDrill = ReturnType<typeof useBlockDrill>;
 
-function showsDrillNote({ drill, first }: Pick<BlockDrill, "drill" | "first">): boolean {
-  return drill !== null && !isIdeaFirst(drill) && first;
-}
-
 export function BlockDrillNotes({
   blockDrill,
   feedback,
@@ -142,10 +138,6 @@ function BlockRecording({
   );
 }
 
-function hasTextStimulus(question: StudyQuestion): boolean {
-  return Boolean(question.set) && !question.set?.listening;
-}
-
 function QuestionMaterial({
   continued,
   question,
@@ -153,7 +145,7 @@ function QuestionMaterial({
   continued: boolean;
   question: StudyQuestion;
 }) {
-  if (!question.set || !hasTextStimulus(question)) {
+  if (!question.set || question.set.listening) {
     return null;
   }
 
@@ -195,7 +187,7 @@ export function BlockQuestion({
 }) {
   const spoken = useSpokenText();
   const { phase } = run.state;
-  const { drill, stage } = blockDrill;
+  const { drill, first, stage } = blockDrill;
 
   if (drill && stage === "idea") {
     return <DrillIdeas count={blockDrill.count} drill={drill} />;
@@ -203,7 +195,7 @@ export function BlockQuestion({
 
   return (
     <>
-      {showsDrillNote(blockDrill) && drill && <DrillNote drill={drill} lessonHref={lessonHref} />}
+      {drill && first && !isIdeaFirst(drill) && <DrillNote drill={drill} lessonHref={lessonHref} />}
 
       <BlockRecording detail={detail} phase={phase} question={question} />
 

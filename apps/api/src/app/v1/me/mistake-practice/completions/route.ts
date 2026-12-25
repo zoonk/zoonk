@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError, errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { mistakePracticeFinishInputSchema } from "@zoonk/core/mistakes/contract";
@@ -10,12 +10,8 @@ async function createMistakePracticeCompletion(request: NextRequest) {
 
   const result = await finishMistakePractice(body);
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound();
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status);
   }
 
   if (result.status === "invalid") {

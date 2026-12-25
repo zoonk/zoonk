@@ -23,24 +23,3 @@ export function sumPlannedLessons(items: readonly EstimatedItem[]): number | nul
 
   return sizes.reduce((sum: number, size) => sum + Math.max(1, size ?? 1), 0);
 }
-
-/**
- * The far row's topic to open: its first one no chapter teaches yet, whose outline it can write
- * early, else its first taught one, whose outline lists the chapters that now teach it.
- */
-export function getFarTopicSkill({
-  far,
-  skillIds,
-  taughtSkillIds,
-}: {
-  far: boolean;
-  skillIds: readonly (string | null)[];
-  taughtSkillIds: ReadonlySet<string>;
-}): string | null {
-  if (!far) {
-    return null;
-  }
-
-  const topics = skillIds.filter((id) => id !== null);
-  return topics.find((id) => !taughtSkillIds.has(id)) ?? topics[0] ?? null;
-}

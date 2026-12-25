@@ -8,7 +8,7 @@ import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { getLearnerSession } from "../users/get-session";
 import { advanceLessonPlace } from "./_utils/advance-lesson-place";
 import { findSittingVersion } from "./_utils/lesson-rows";
-import { findLessonRun, loadProgressRuns } from "./_utils/lesson-runs";
+import { loadProgressRuns } from "./_utils/lesson-runs";
 import { practiceAnswers } from "./_utils/practice-answers";
 import { readPlaces } from "./_utils/saved-place";
 import { type LessonPlaceInput, lessonPlaceInputSchema } from "./lesson-place-contract";
@@ -38,19 +38,6 @@ export async function updateLessonPlace({
   const userId = session.user.id;
 
   const outcome = await writeLearnerChange<LessonPlaceOutcome>({ userId }, async (tx) => {
-    if (
-      session.site &&
-      !(await findLessonRun({
-        client: tx,
-        lessonId,
-        organizationId: session.site.organizationId,
-        runId,
-        userId,
-      }))
-    ) {
-      return unchanged({ status: "notFound" });
-    }
-
     const runs = await loadProgressRuns({
       client: tx,
       lessonId,

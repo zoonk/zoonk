@@ -4,6 +4,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Shot, findShots } from "@zoonk/ui/components/poster";
 import { type ComponentProps } from "react";
 
+// copied-on-purpose: each site has pictures of its own, and `PieceName` is only theirs.
 export function Piece({
   name,
   ...props

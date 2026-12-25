@@ -35,7 +35,6 @@ async function writeRequestedPaper(goalId: string, userId: string) {
 
   const writes = vi
     .mocked(prepareSkillExamFormatItems)
-    .mockClear()
     .mockImplementation(async ({ count = 0, pick }) => {
       await Promise.all(
         Array.from({ length: count }, () =>

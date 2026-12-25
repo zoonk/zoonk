@@ -56,7 +56,7 @@ export function SendToChat({
           description:
             "Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.",
           message:
-            "{count, plural, one {# person} other {# people}}, with you: {price} a month, plus new lessons and practice.",
+            "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice.",
           values: { count: people, price: money(people * offer.personCents) },
         });
 
@@ -123,7 +123,7 @@ export function SendToChat({
             {t({
               description:
                 "Label of a number: how many people a small company's group chat has, whoever types it included.",
-              message: "How many are you, with you?",
+              message: "How many people, counting you?",
             })}
           </FieldLabel>
           <Input

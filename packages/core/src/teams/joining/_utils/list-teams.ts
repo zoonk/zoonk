@@ -57,6 +57,18 @@ function keyOf({ groupId, personId }: Pick<Member, "groupId" | "personId">): str
   return `${groupId}:${personId}`;
 }
 
+async function join(
+  db: SystemDb,
+  { joined, today }: { joined: readonly Member[]; today: Date },
+): Promise<void> {
+  if (joined.length > 0) {
+    await db
+      .insert(tables.teamsGroupPeople)
+      .values(joined.map((member) => ({ ...member, joinedOn: today })))
+      .onConflictDoNothing();
+  }
+}
+
 export async function addToTeams(
   db: SystemDb,
   { people, today }: { people: readonly InTeams[]; today: Date },
@@ -77,12 +89,7 @@ export async function addToTeams(
   const had = new Set(already.map((member) => keyOf(member)));
   const joined = members.filter((member) => !had.has(keyOf(member)));
 
-  if (joined.length > 0) {
-    await db
-      .insert(tables.teamsGroupPeople)
-      .values(joined.map((member) => ({ ...member, joinedOn: today })))
-      .onConflictDoNothing();
-  }
+  await join(db, { joined, today });
 
   return { groups: made, joined };
 }
@@ -128,12 +135,7 @@ export async function addLeads(
 
   const promoted = [...wanted.values()].filter((member) => had.get(keyOf(member))?.leads === false);
 
-  if (joined.length > 0) {
-    await db
-      .insert(tables.teamsGroupPeople)
-      .values(joined.map((member) => ({ ...member, joinedOn: today })))
-      .onConflictDoNothing();
-  }
+  await join(db, { joined, today });
 
   await setLeads(db, { leads: true, members: promoted });
   return { joined, promoted };

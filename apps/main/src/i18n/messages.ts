@@ -5,8 +5,11 @@ import { readCatalog } from "@zoonk/utils/message-catalog";
 
 type Messages = Record<string, unknown>;
 
-async function appMessages(locale: string) {
-  return readCatalog(await import(`../../messages/${locale}.po`), `app messages for "${locale}"`);
+async function appMessages(locale: string): Promise<Messages> {
+  return readCatalog(
+    await import(`../../messages/${locale}.po`),
+    `app messages for locale "${locale}"`,
+  );
 }
 
 async function loadAllMessages(locale: string): Promise<Messages> {

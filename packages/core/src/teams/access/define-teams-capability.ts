@@ -77,7 +77,7 @@ type ChangeSpec<
   };
 
 type Invalid = Extract<Outcome, { status: "invalid" }>;
-type Prepared<Run> = Invalid | { run: Run; status: "ready" };
+export type Prepared<Run> = Invalid | { run: Run; status: "ready" };
 
 type Declared<Input extends z.ZodObject, Output extends z.ZodType> = Shape<Input, Output> &
   Offered & { needs: TeamsNeed; reach: Access["reach"] };
@@ -154,6 +154,7 @@ export function defineTeamsChange<
 >(spec: ChangeSpec<Reach, Input, Output>): TeamsChange<Input, Output> {
   const { changesPeople = false, input, name, needs, output, reach, run, tool } = spec;
 
+  // copied-on-purpose: each kind's `run` has a type of its own, which one builder for both would have to cast.
   return {
     changesPeople,
     input,

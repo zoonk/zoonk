@@ -13,6 +13,7 @@ import {
 import { removeStoredFiles } from "../../files/delete-stored-files";
 import { listFollowUps } from "../../follow-ups/follow-up-rows";
 import { sheetOf } from "../_test-utils/files-of";
+import { payByCard } from "../_test-utils/pay-by-card";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runTeamsCapability } from "../access/run-teams-capability";
@@ -22,6 +23,7 @@ import { closeCompany, openAgain } from "./close-company";
 import { deleteCompany } from "./delete-company";
 import { listCourseWords, listEveryProof } from "./take-out";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -37,22 +39,10 @@ let fake: ReturnType<typeof createFakeStripe>;
 async function makePayingWorld() {
   const world = await makeTeamsWorld({ isPaid: false });
   const { organizationId } = world;
-  const customer = `cus_${organizationId}`;
 
-  await db
-    .update(tables.organizations)
-    .set({ stripeCustomerId: customer })
-    .where(eq(tables.organizations.id, organizationId));
-
-  const { id } = fake.addSubscription({
-    customer,
+  const id = await payByCard(fake, {
     organizationId,
     startsAt: new Date(Date.now() - 10 * MS_PER_DAY),
-  });
-
-  fake.set("subscriptions", id, {
-    currency: "usd",
-    metadata: { kind: "company", organizationId, personCents: "500" },
   });
 
   await handleCompanyEvent(companyEvent("subscription", id));

@@ -38,6 +38,10 @@ export type WrittenFeedback = {
   provenance: ReturnType<typeof toProvenanceData>;
 };
 
+function hasLearnerTurn(turns: ConversationTurn[]): boolean {
+  return turns.some((turn) => turn.speaker === "learner");
+}
+
 async function writeMockFeedback({
   exam,
   input,
@@ -94,7 +98,11 @@ async function writeExamTaskFeedback({
   return { feedback: { ...data, kind: "examSpeaking" }, provenance: toProvenanceData(provenance) };
 }
 
-async function writeCallFeedback(input: ReviewInput): Promise<WrittenFeedback> {
+export async function writeCallReviewFeedback(input: ReviewInput): Promise<WrittenFeedback | null> {
+  if (!hasLearnerTurn(input.turns)) {
+    return null;
+  }
+
   const profile = await db.query.userLearningProfiles.findFirst({
     columns: { addressForm: true },
     where: { userId: input.userId },
@@ -130,20 +138,6 @@ async function writeCallFeedback(input: ReviewInput): Promise<WrittenFeedback> {
   };
 }
 
-async function writeFeedback({
-  turns,
-  write,
-}: {
-  turns: ConversationTurn[];
-  write: () => Promise<WrittenFeedback>;
-}): Promise<WrittenFeedback | null> {
-  if (!turns.some((turn) => turn.speaker === "learner")) {
-    return null;
-  }
-
-  return write();
-}
-
 /** The parts of a call that ended: a mock's by its script, an exam task's once they spoke. */
 export function getFinishedParts({
   objectivesMet,
@@ -159,36 +153,28 @@ export function getFinishedParts({
     return getMetObjectives({ labels: [...objectivesMet, ...finished], objectives });
   }
 
-  const spoke = turns.some((turn) => turn.speaker === "learner");
-  return spoke ? objectives.map((objective) => objective.label) : [];
+  return hasLearnerTurn(turns) ? objectives.map((objective) => objective.label) : [];
 }
 
 export type ExamScore = { exam: false } | { exam: true; feedback: WrittenFeedback | null };
 
 export async function scoreReviewedExam(input: ReviewInput): Promise<ExamScore> {
   const { examTask, mock } = input.scenario;
+  const spoke = hasLearnerTurn(input.turns);
 
   if (examTask) {
-    const feedback = await writeFeedback({
-      turns: input.turns,
-      write: () => writeExamTaskFeedback({ examTask, input }),
-    });
-
-    return { exam: true, feedback };
+    return {
+      exam: true,
+      feedback: spoke ? await writeExamTaskFeedback({ examTask, input }) : null,
+    };
   }
 
   if (mock) {
-    const feedback = await writeFeedback({
-      turns: input.turns,
-      write: () => writeMockFeedback({ exam: mock.exam, input }),
-    });
-
-    return { exam: true, feedback };
+    return {
+      exam: true,
+      feedback: spoke ? await writeMockFeedback({ exam: mock.exam, input }) : null,
+    };
   }
 
   return { exam: false };
-}
-
-export function writeCallReviewFeedback(input: ReviewInput): Promise<WrittenFeedback | null> {
-  return writeFeedback({ turns: input.turns, write: () => writeCallFeedback(input) });
 }

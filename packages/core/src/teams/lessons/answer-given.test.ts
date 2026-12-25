@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { setAiPrice } from "../../_test-utils/company-learner";
 import { innerOwn } from "../_test-utils/capabilities";
 import { playAs, writeCourse } from "../_test-utils/given-course";
 import { startPaying } from "../_test-utils/paying-team";
@@ -49,6 +50,8 @@ describe("an answer only a reader could judge", () => {
     world = await makeTeamsWorld();
     await startPaying(world);
   });
+
+  beforeEach(() => setAiPrice());
 
   it("is never read by a model in a check", async () => {
     const { start } = await answerInWords(world);

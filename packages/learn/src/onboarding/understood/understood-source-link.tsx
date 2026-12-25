@@ -2,17 +2,14 @@
 
 import { ArrowUpRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { getSourceHost } from "../../_utils/source-host";
 import { type UnderstoodRow as Row } from "./use-understood-rows";
 
 const MAX_SOURCE_TITLE_LENGTH = 40;
 
 function getSourceName(source: NonNullable<Row["source"]>): string {
-  const host = URL.canParse(source.url)
-    ? new URL(source.url).hostname.replace(/^www\./u, "")
-    : null;
-
   const title = source.title?.trim();
-  return title && title.length <= MAX_SOURCE_TITLE_LENGTH ? title : (host ?? source.url);
+  return title && title.length <= MAX_SOURCE_TITLE_LENGTH ? title : getSourceHost(source.url);
 }
 
 export function SourceLink({ source }: { source: NonNullable<Row["source"]> }) {

@@ -122,7 +122,6 @@ export async function checkName({
 
   if (
     slug.startsWith("xn--") ||
-    !siteAddress(`${slug}.zoonk.app`)?.slug ||
     slug !== siteAddress(`${slug}.zoonk.app`)?.slug ||
     !siteAddress(`${key}.zoonk.app`)?.slug ||
     ((key.includes("zoonk") || RESERVED_LOOKS.has(key)) && domain !== OWN_DOMAIN)

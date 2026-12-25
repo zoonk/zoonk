@@ -6,29 +6,15 @@ import { findLivePlan } from "../../companies/money/find-live-plan";
 import { OWN_DOMAIN } from "../pages/address";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
+import { findCardToChange } from "../sites/subscription";
 import { changeTeam } from "../team/lock-team";
 import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
-import { COMPANY_PLAN } from "./_utils/company-plan";
 import { getCompanyPriceId } from "./_utils/company-price";
+import { toCheckout } from "./_utils/to-checkout";
 import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 import { syncCompanySubscription } from "./handle-company-event";
 import { readLastCheckout, settleUnsavedCheckout } from "./settle-checkout";
-
-function findLiveSubscription(organizationId: string): Promise<Subscription | null> {
-  return db.query.subscriptions
-    .findFirst({
-      orderBy: { id: "desc" },
-      where: {
-        endedAt: { isNull: true },
-        plan: COMPANY_PLAN.name,
-        provider: "stripe",
-        referenceId: organizationId,
-        status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
-      },
-    })
-    .then((row) => row ?? null);
-}
 
 /** Our team agreed on the plan, so there's nothing to pay here. */
 async function hasContract(organizationId: string): Promise<boolean> {
@@ -105,11 +91,7 @@ async function openCheckout(
     { idempotencyKey: `company-checkout-${customer}-${latest?.id ?? "first"}` },
   );
 
-  if (!session.url) {
-    throw new Error(`Checkout ${session.id} has no page to open`);
-  }
-
-  return { returnTo: session.url, status: "done" };
+  return toCheckout(session);
 }
 
 /** Opens Stripe's page to pay. For the API, which alone needs Stripe for a company. */
@@ -120,7 +102,7 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
   const latest = await readLastCheckout(organizationId);
   // Paid already, and nobody told us. One that a contract left no day for is canceled there, and stops nobody after it.
   await settleUnsavedCheckout(organizationId, latest);
-  const live = await findLiveSubscription(organizationId);
+  const live = await findCardToChange(organizationId);
 
   if (live) {
     return { problem: isEnding(live) ? "gone" : "alreadySubscribed", status: "refused" };
@@ -137,9 +119,8 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
   return openCheckout(person, latest);
 }
 
-/** Turns the plan back on for a company that canceled and whose paid month still runs. */
 export async function resumeSubscription(organizationId: string): Promise<BillingPressAnswer> {
-  const live = await findLiveSubscription(organizationId);
+  const live = await findCardToChange(organizationId);
 
   if (
     !live?.stripeSubscriptionId ||
@@ -159,9 +140,8 @@ export async function resumeSubscription(organizationId: string): Promise<Billin
   return { status: "done" };
 }
 
-/** Keeps the month that's paid. */
 export async function endSubscription(organizationId: string): Promise<BillingPressAnswer> {
-  const live = await findLiveSubscription(organizationId);
+  const live = await findCardToChange(organizationId);
 
   if (!live?.stripeSubscriptionId || isEnding(live)) {
     return { problem: "gone", status: "refused" };

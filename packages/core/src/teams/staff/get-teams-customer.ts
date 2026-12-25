@@ -149,7 +149,7 @@ export async function getTeamsCustomer(id: string) {
     })),
     firstStart: toIsoDay(findFirstStart(held, today)),
     learned: counts.learned.get(id) ?? 0,
-    months: months.slice(0, MONTHS_SHOWN),
+    months: months.filter(({ isUnpaid }, index) => isUnpaid || index < MONTHS_SHOWN),
     names: Object.fromEntries(names.map((one) => [one.id, one.name])),
     people: counts.people.get(id) ?? 0,
     plans: held.map((plan) => ({ ...plan, signer: organization.name })),

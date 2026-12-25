@@ -1,6 +1,5 @@
 "use client";
 
-import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
@@ -16,6 +15,7 @@ import {
 import { useOffersSubscription } from "../learn-context";
 import { useGateTitle } from "./gate-title";
 import {
+  type CallLimit,
   type FreeLessonsUsed,
   type HelpLimit,
   type LessonLimit,
@@ -301,16 +301,8 @@ export function useMapLessonsWords(limit: MindMapLimit): LimitWords | null {
   };
 }
 
-export type RefusedCap = {
-  availableAt?: string | null;
-  period: "day" | "rolling30Days" | "total";
-  /** When this device received the refusal, for one that answers a request just made. */
-  receivedAt?: number;
-  tier: EntitlementTier;
-};
-
 /** A cap's words kept as the refusal brought them: with `cap`, the line is said when it shows. */
-export type CapWords = LimitWords & { cap?: RefusedCap };
+export type CapWords = LimitWords & { cap?: CallLimit };
 
 /** A message that stays on screen: plain words, or a cap's, whose line follows the clock. */
 export type LimitText = string | CapWords;
@@ -320,13 +312,13 @@ export function toHelpLimit({
   period,
   receivedAt,
   tier,
-}: RefusedCap): HelpLimit {
+}: CallLimit): HelpLimit {
   return period === "rolling30Days"
     ? { availableAt, period, receivedAt, status: "limitReached", tier }
     : { period, status: "limitReached", tier };
 }
 
-export function toCapWords(cap: RefusedCap, titles: { day: string; rolling: string }): CapWords {
+export function toCapWords(cap: CallLimit, titles: { day: string; rolling: string }): CapWords {
   return { cap, title: cap.period === "rolling30Days" ? titles.rolling : titles.day };
 }
 

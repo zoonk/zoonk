@@ -12,7 +12,7 @@ declare module "vitest/browser" {
 const PROBE_ANSWERED = 204;
 
 async function isHeld(path: string): Promise<boolean> {
-  const response = await fetch(`${path}?probe`, { cache: "no-store" });
+  const response = await fetch(`${path}?probe=1`, { cache: "no-store" });
   return response.status === PROBE_ANSWERED;
 }
 

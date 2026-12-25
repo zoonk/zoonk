@@ -1,11 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./mark-practice-line.prompt.md";
 import {
   PRACTICE_DANGERS,
@@ -74,31 +72,18 @@ export async function markPracticeLine(params: MarkPracticeLineParams) {
 
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("mark-practice-line"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
     systemPrompt,
     task: "mark-practice-line",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   const { danger, ...marks } = result.output;
 

@@ -6,6 +6,7 @@ import { markBehind } from "../languages/language-pair";
 import { isMainLanguage } from "../writing/course-work";
 import { dropWaitingLessons, readWaitedLessonId } from "../writing/waiting-lessons";
 import { changeBrief, dateLessons, forgetLost, isGoing } from "./brief";
+import { BY_HAND } from "./find-teachable-course";
 import { EDITIONS_IN_ORDER } from "./in-order";
 import { lockTraining } from "./lock-training";
 import { reopenUntaughtPoints } from "./points/place-points";
@@ -145,6 +146,19 @@ async function noteOtherChange(tx: TransactionClient, { edition, ...changed }: C
   });
 }
 
+/** Whoever writes a lesson themselves read it. One with nothing in it yet isn't read by anybody. */
+async function listTheirOwn(
+  tx: TransactionClient,
+  lessonIds: readonly string[],
+): Promise<string[]> {
+  const written = await tx.query.lessons.findMany({
+    columns: { id: true },
+    where: { contentStatus: "completed", id: { in: [...lessonIds] }, promptVersion: BY_HAND },
+  });
+
+  return written.map(({ id }) => id);
+}
+
 /** In the write that applies it: whatever an AI changed has to be read again. */
 export async function noteCourseChange(
   tx: TransactionClient,
@@ -179,14 +193,18 @@ export async function noteCourseChange(
     await note(tx, { edition, lessonIds, now });
   }, Promise.resolve());
 
-  if (!byHand) {
-    await Promise.all(
-      editions.map(({ id, readLessonIds }) =>
-        db
-          .update(tables.teamsEditions)
-          .set({ readLessonIds: readLessonIds.filter((read) => !lessonIds.includes(read)) })
-          .where(eq(tables.teamsEditions.id, id)),
-      ),
-    );
-  }
+  const theirs = byHand ? await listTheirOwn(tx, lessonIds) : [];
+
+  await Promise.all(
+    editions.map(({ id, readLessonIds }) =>
+      db
+        .update(tables.teamsEditions)
+        .set({
+          readLessonIds: byHand
+            ? [...new Set([...readLessonIds, ...theirs])]
+            : readLessonIds.filter((read) => !lessonIds.includes(read)),
+        })
+        .where(eq(tables.teamsEditions.id, id)),
+    ),
+  );
 }

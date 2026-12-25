@@ -25,19 +25,11 @@ export type FindTargetCutoffExpected =
       maxScore: number;
     };
 
-function parseOutput(output: string): TargetCutoffFinding | null {
-  try {
-    return JSON.parse(output) as TargetCutoffFinding;
-  } catch {
-    return null;
-  }
-}
-
 const scoreTargetCutoff: TaskScorer<FindTargetCutoffExpected> = ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as TargetCutoffFinding;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 
@@ -45,10 +37,6 @@ const scoreTargetCutoff: TaskScorer<FindTargetCutoffExpected> = ({ output, testC
     return expected.status === "published"
       ? createFixedScore({ conclusion: "Missed the published cut-off", score: 8 })
       : createFixedScore({ conclusion: "No verified final cut-off", score: 10 });
-  }
-
-  if (found.status !== "found" || !found.source?.url || !Number.isFinite(found.score)) {
-    return createFixedScore({ conclusion: "Invalid finding", score: 6 });
   }
 
   if (expected.status === "none") {

@@ -25,6 +25,7 @@ Whatever is composed (headlines, scenes, cards, the room around them) is sized i
 
 - **A real screen.** Capture a reachable product state in the [local studio](../../../../scripts/marketing/studio/): one capture per screen, at a phone's width and three times its pixels, in every language, light and dark (`pieces.ts`). The page ships no product JavaScript.
 - **It agrees with the page.** A picture's subject, course, language and exam are those of the words beside it, and it appears once on a page.
+- **A phone only where the page is about the phone.** The download page draws one around whole screens (`Piece`'s `device`); everywhere else a screen is a card.
 - **Clean edges.** A capture ends on a whole line (`through`, `part` or `cut` in `pieces.ts`), never on half a row or an orphan divider.
 - **One command.** `pnpm --filter studio marketing:stills --base http://127.0.0.1:5199`, against `pnpm --filter studio studio`, regenerates every piece, the lesson tools and the cast with no model call, and `marketing:site-stills --site <brands|teams>` the companies' sites' pictures and share cards; `--piece` and `--locale` narrow it. Set `ZOONK_STILLS_ROOT` to an empty external directory to compare a fresh capture with the checked-in set. A new picture is an entry in `pieces.ts` and a run.
 
@@ -35,5 +36,7 @@ The message marks one line in `<em>`: the second, or the first in a language tha
 ## Shared parts
 
 - One header and footer on every public page; the footer offers every language by its own name. No email address on a public page: "Ask us" and "Write to us" open Help's form.
+- The way to the apps is `/download`: the stores' own badges (`StoreBadges`), never redrawn or tilted, Apple's first, only the phone's own store on a phone, and a code to scan on a computer. Everything else that offers the app (the footer, the account menu, Settings, search) reads "Get the app" and opens it.
+- On a phone, `AppBanner` sits over public pages and the app's own, never over a task: Apple's tag draws it in Safari, and we draw it for Android and the iPhone's other browsers. It gives way to the usage question, and one press on either of its buttons ends it on that phone.
 - A choice a visitor makes to see the product respond (Pricing's billing period) is a `VariantSwitch`: native radios and CSS, every variant in the HTML, no client code.
 - Pricing states the free plan from core's limits and makes the case for subscribing with one picture: a month of study, the free lessons against Plus. No pricing page says how many minutes of calls come with a plan.

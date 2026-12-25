@@ -6,7 +6,6 @@ import {
   type WritingSupplyInput,
   loadWritingSupply,
 } from "@zoonk/core/library/items/writing-prompt-pool";
-import { sha256 } from "@zoonk/utils/sha256";
 import { getWorkflowMetadata } from "workflow";
 import { getRun } from "workflow/api";
 import { claimRunToken, startOnce, waitForRun, waitForRunToken } from "../_shared/run-token";
@@ -101,21 +100,12 @@ export async function ensureWritingPrompts(
 
   const { poolToken } = supply;
 
-  const runToken = writingToken("writing-prompt", [
-    input.userId,
-    input.goalId,
-    String(input.count),
-    poolToken,
-  ]);
+  const runToken = `writing-prompt:${input.userId}:${input.goalId}:${input.count}:${poolToken}`;
 
   const runId = await startOnce(writingPromptWorkflow, [{ input, poolToken }], runToken);
 
   const current = await loadWritingSupply(input);
   return !current || current.missing === 0 ? { status: "ready" } : { runId, status: "writing" };
-}
-
-function writingToken(prefix: string, parts: string[]): string {
-  return `${prefix}:${sha256(JSON.stringify(parts))}`;
 }
 
 async function readWritingResultStep(runId: string) {

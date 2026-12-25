@@ -43,6 +43,13 @@ async function nextQuestionId(goalId: string): Promise<string> {
   return view.test.next.question.id;
 }
 
+function answerFirstOption({ goalId, questionId }: { goalId: string; questionId: string }) {
+  return answerLanguageLevelTest({
+    goalId,
+    input: { answerIndex: tapInLevelTest({ answerIndex: 0, goalId, questionId }), questionId },
+  });
+}
+
 /** Moves the question's right option from the first to the second, as an approved fix would. */
 async function moveAnswerKey({
   bankId,
@@ -96,28 +103,17 @@ describe("level test answers to a question fixed during the test", () => {
     const { bankId, goalId } = await learnerWithBank();
     const first = await nextQuestionId(goalId);
 
-    await answerLanguageLevelTest({
-      goalId,
-      input: {
-        answerIndex: tapInLevelTest({ answerIndex: 0, goalId, questionId: first }),
-        questionId: first,
-      },
-    });
+    await answerFirstOption({ goalId, questionId: first });
 
     await expect(lastAnswer(goalId)).resolves.toMatchObject({ startedAt: expect.any(String) });
 
     const fixed = await nextQuestionId(goalId);
     await moveAnswerKey({ bankId, questionId: fixed });
 
-    await expect(
-      answerLanguageLevelTest({
-        goalId,
-        input: {
-          answerIndex: tapInLevelTest({ answerIndex: 0, goalId, questionId: fixed }),
-          questionId: fixed,
-        },
-      }),
-    ).resolves.toMatchObject({ status: "ready", test: { lastCorrect: null } });
+    await expect(answerFirstOption({ goalId, questionId: fixed })).resolves.toMatchObject({
+      status: "ready",
+      test: { lastCorrect: null },
+    });
 
     await expect(lastAnswer(goalId)).resolves.toMatchObject({
       answer: { answerIndex: null, id: fixed, skipped: true },
@@ -134,13 +130,7 @@ describe("level test answers to a question fixed during the test", () => {
       questionId: first,
     });
 
-    await answerLanguageLevelTest({
-      goalId,
-      input: {
-        answerIndex: tapInLevelTest({ answerIndex: 0, goalId, questionId: first }),
-        questionId: first,
-      },
-    });
+    await answerFirstOption({ goalId, questionId: first });
 
     await expect(lastAnswer(goalId)).resolves.toMatchObject({
       answer: { answerIndex: null, skipped: true },
@@ -157,15 +147,10 @@ describe("level test answers to a question fixed during the test", () => {
       questionId: first,
     });
 
-    await expect(
-      answerLanguageLevelTest({
-        goalId,
-        input: {
-          answerIndex: tapInLevelTest({ answerIndex: 0, goalId, questionId: first }),
-          questionId: first,
-        },
-      }),
-    ).resolves.toMatchObject({ status: "ready", test: { lastCorrect: false } });
+    await expect(answerFirstOption({ goalId, questionId: first })).resolves.toMatchObject({
+      status: "ready",
+      test: { lastCorrect: false },
+    });
 
     const { answer } = await lastAnswer(goalId);
 
@@ -194,13 +179,7 @@ describe("level test answers to a question fixed during the test", () => {
       questionId: first,
     });
 
-    await answerLanguageLevelTest({
-      goalId,
-      input: {
-        answerIndex: tapInLevelTest({ answerIndex: 0, goalId, questionId: first }),
-        questionId: first,
-      },
-    });
+    await answerFirstOption({ goalId, questionId: first });
 
     await expect(lastAnswer(goalId)).resolves.toMatchObject({
       answer: { answerIndex: null, skipped: true },
@@ -213,13 +192,7 @@ describe("level test answers saved before a fix", () => {
     const { bankId, goalId } = await learnerWithBank();
     const answered = await nextQuestionId(goalId);
 
-    await answerLanguageLevelTest({
-      goalId,
-      input: {
-        answerIndex: tapInLevelTest({ answerIndex: 0, goalId, questionId: answered }),
-        questionId: answered,
-      },
-    });
+    await answerFirstOption({ goalId, questionId: answered });
 
     const before = await getLanguageLevelTest(goalId);
     await moveAnswerKey({ bankId, questionId: answered });
@@ -236,13 +209,7 @@ describe("level test answers saved before a fix", () => {
     const { goalId } = await learnerWithBank();
     const answered = await nextQuestionId(goalId);
 
-    await answerLanguageLevelTest({
-      goalId,
-      input: {
-        answerIndex: tapInLevelTest({ answerIndex: 0, goalId, questionId: answered }),
-        questionId: answered,
-      },
-    });
+    await answerFirstOption({ goalId, questionId: answered });
 
     const before = await getLanguageLevelTest(goalId);
     const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));

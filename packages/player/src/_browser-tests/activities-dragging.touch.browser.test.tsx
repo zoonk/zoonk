@@ -22,13 +22,12 @@ import {
 
 const SWIPE_PX = 200;
 
-/** A busy machine can deliver the flick after the hold that starts a drag; paused, the page's hold timer can't run out mid-swipe. */
-async function flick(swipe: () => Promise<void>) {
+/** A busy machine can deliver a gesture's end after the hold that starts a drag; paused, the page's hold timer can't run out mid-gesture. */
+async function withPausedTimers(gesture: () => Promise<void>) {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 
   try {
-    await swipe();
-    vi.runOnlyPendingTimers();
+    await gesture();
   } finally {
     vi.useRealTimers();
   }
@@ -126,9 +125,10 @@ describe("dragging activity items with a finger", () => {
       scroller.addEventListener("scrollend", resolve, { once: true });
     });
 
-    await flick(() =>
-      swipeUpFrom(page.getByRole("button", { name: "Put Aorta on spot 1" }), SWIPE_PX),
-    );
+    await withPausedTimers(async () => {
+      await swipeUpFrom(page.getByRole("button", { name: "Put Aorta on spot 1" }), SWIPE_PX);
+      vi.runOnlyPendingTimers();
+    });
 
     await expect.element(lastSpot).toBeInViewport();
     await expect.element(page.getByRole("button", { name: "Put Aorta on spot 1" })).toBeVisible();
@@ -140,14 +140,7 @@ describe("dragging activity items with a finger", () => {
   it("labeled diagram: tapping a name still puts it on the highlighted spot", async () => {
     openActivity({ template: "labeledDiagram" });
 
-    // A busy machine can deliver the tap's end after the hold that starts a drag; paused, the page's hold timer can't run out mid-tap.
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-
-    try {
-      await tap(page.getByRole("button", { name: "Put Aorta on spot 1" }));
-    } finally {
-      vi.useRealTimers();
-    }
+    await withPausedTimers(() => tap(page.getByRole("button", { name: "Put Aorta on spot 1" })));
 
     await expect.element(page.getByRole("button", { name: "Spot 1: Aorta" })).toBeVisible();
   });

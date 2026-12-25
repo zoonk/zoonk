@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { organizationFixture } from "../../../packages/testing/src/fixtures/orgs";
 import { signInNewPerson } from "./account";
@@ -12,22 +13,8 @@ const OURS = "teams-zoonk";
 
 test.use({ viewport: PHONE });
 
-/** Its courses come from a daily run of the API's. */
-async function keepOurCompany(): Promise<string> {
-  await db
-    .insert(tables.organizations)
-    .values({ kind: "teams", name: "Zoonk", slug: OURS })
-    .onConflictDoNothing();
-
+async function findOurCompany(): Promise<string> {
   const { id } = foundRow(await db.query.organizations.findFirst({ where: { slug: OURS } }));
-
-  await db
-    .insert(tables.teamsCompanies)
-    .values([
-      { address: OURS, country: "US", languages: ["en"], organizationId: id, timeZone: "UTC" },
-    ])
-    .onConflictDoNothing();
-
   return id;
 }
 
@@ -56,17 +43,31 @@ async function joinBy({
   context: BrowserContext;
   link: string;
   name: string;
-}): Promise<void> {
+}): Promise<Page> {
   await signInNewPerson({ baseURL, context, name });
   const page = await context.newPage();
   await page.goto(new URL(link).pathname);
   await page.getByRole("button", { name: "Ask to join" }).click();
 
   await expect(page).toHaveURL(/\/waiting/u);
+
+  return page;
+}
+
+/** Paula runs a company with two teams. */
+async function openTheirs({
+  baseURL,
+  context,
+}: {
+  baseURL: string | undefined;
+  context: BrowserContext;
+}) {
+  const email = await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
+  return openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
 }
 
 test("a bot that opens every address and presses nothing spends nothing", async ({ request }) => {
-  const before = await countSpent(await keepOurCompany());
+  const before = await countSpent(await findOurCompany());
   const sitemap = await request.get("/sitemap.xml");
   const map = await sitemap.text();
 
@@ -87,7 +88,7 @@ test("a bot that opens every address and presses nothing spends nothing", async 
 
   expect(paths.length).toBeGreaterThan(20);
   expect(answers.filter((answer) => answer.status() >= 500)).toStrictEqual([]);
-  await expect(countSpent(await keepOurCompany())).resolves.toStrictEqual(before);
+  await expect(countSpent(await findOurCompany())).resolves.toStrictEqual(before);
 });
 
 test("a visitor with a sentence nobody can read by its words still sees a course", async ({
@@ -105,7 +106,6 @@ test("an owner answers a customer first, then has it in their group chat and see
   context,
   page,
 }) => {
-  await keepOurCompany();
   await typeInBox(page, "to calm angry customers");
 
   await expect(page.getByRole("heading", { level: 1, name: "Calm angry customers" })).toBeVisible();
@@ -139,9 +139,9 @@ test("an owner answers a customer first, then has it in their group chat and see
     page.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
   ).toBeVisible();
 
-  await page.getByRole("textbox", { name: "How many are you, with you?" }).fill("3");
+  await page.getByRole("textbox", { name: "How many people, counting you?" }).fill("3");
 
-  await expect(page.getByText("3 people, with you: $15 a month")).toBeVisible();
+  await expect(page.getByText("3 people, counting you: $15 a month")).toBeVisible();
 
   await page.getByRole("button", { name: "Bring your team in" }).click();
   const price = page.getByRole("dialog", { name: "Bring your team in" });
@@ -161,14 +161,24 @@ test("an owner answers a customer first, then has it in their group chat and see
     browser.newContext({ viewport: PHONE }),
   ]);
 
-  await joinBy({ baseURL, context: phones[0], link, name: "Beto Lima" });
+  await page.getByRole("link", { name: "Done" }).click();
+
+  await expect(page.getByText("Whoever opens your link shows up here")).toBeVisible();
+
+  const beto = await joinBy({ baseURL, context: phones[0], link, name: "Beto Lima" });
   await joinBy({ baseURL, context: phones[1], link, name: "Lia Torres" });
 
-  const address = new URL(page.url()).pathname.split("/")[2] ?? "";
-  await page.goto(`/c/${address}/people/waiting`);
+  // Neither page is loaded again: whoever asks shows up, and whoever is let in gets in.
+  await page.getByRole("link", { name: "Beto Lima and Lia Torres want to join" }).click();
   await page.getByRole("button", { name: "Let both in" }).click();
 
   await expect(page.getByText("Nobody is waiting")).toBeVisible();
+  await expect(beto.getByRole("heading", { name: "The sofa arrived torn" })).toBeVisible();
+
+  const address = new URL(page.url()).pathname.split("/")[2] ?? "";
+  await page.goto(`/c/${address}/results`);
+
+  await expect(page.getByRole("link", { name: /The sofa arrived torn/u })).toContainText("0 of 2");
 
   const { organizationId } = foundRow(
     await db.query.teamsCompanies.findFirst({ where: { address } }),
@@ -183,6 +193,45 @@ test("an owner answers a customer first, then has it in their group chat and see
     "Beto Lima",
     "Lia Torres",
   ]);
+});
+
+test("a visitor past the day's chats is told so, and has the same one with a colleague's phone", async ({
+  page,
+}) => {
+  await typeInBox(page, "to calm angry customers");
+  await page.getByRole("button", { name: "Answer Diane" }).click();
+
+  await expect(page.getByRole("log")).toBeVisible();
+
+  const { id } = foundRow(
+    await db.query.users.findFirst({
+      orderBy: { createdAt: "desc" },
+      where: { isAnonymous: true },
+    }),
+  );
+
+  // One nobody answered is opened again and counts once, so it goes before the day's other four.
+  await db.delete(tables.practiceRuns).where(eq(tables.practiceRuns.userId, id));
+
+  await db
+    .insert(tables.verifications)
+    .values(
+      Array.from({ length: 4 }, () => ({
+        expiresAt: new Date(Date.now() + MS_PER_DAY),
+        identifier: `teams-visits:${id}`,
+        value: randomUUID(),
+      })),
+    );
+
+  await page.goto("/start?need=to%20calm%20angry%20customers");
+  await page.getByRole("button", { name: "Answer Diane" }).click();
+
+  await expect(page.getByText("No more chats today. More tomorrow.")).toBeVisible();
+
+  await page.getByRole("link", { name: "With a colleague" }).click();
+  await page.getByRole("button", { name: "Yourself" }).click();
+
+  await expect(page.getByRole("heading", { name: "Your colleague scans this" })).toBeVisible();
 });
 
 async function openTwoTeams(people: { email: string; name: string; role: "owns" | "writes" }[]) {
@@ -254,7 +303,6 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   context,
   page,
 }) => {
-  await keepOurCompany();
   const writing = await browser.newContext({ viewport: PHONE });
 
   const [ownerEmail, writerEmail] = await Promise.all([
@@ -295,4 +343,70 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   ).toBeVisible();
 
   await expect(writer.getByRole("button", { name: "Give it" })).toBeHidden();
+});
+
+test("a subject on our shelf opens as if they had typed it, and one we don't have says so", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { address } = await openTheirs({ baseURL, context });
+
+  await page.goto(`/c/${address}/courses`);
+  await page.getByRole("link", { name: "Excel for everyday work" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "New course" })).toBeVisible();
+
+  await expect(page.getByRole("textbox", { name: "Our team needs" })).toHaveValue(
+    "Excel for everyday work",
+  );
+
+  await page.goto(`/c/${address}/courses/library`);
+  await page.getByRole("searchbox").fill("everyday zymurgy at work");
+
+  await expect(page.getByRole("link", { name: "Write a course of your own" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /chapter/u })).toHaveCount(0);
+});
+
+test("somebody with their own words writes a course by hand, and gives it", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { address } = await openTheirs({ baseURL, context });
+
+  await page.goto(`/c/${address}/courses/new`);
+  await page.getByRole("button", { name: "A blank one" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Close the shop");
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "A lesson" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Lock up");
+  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Explain something" }).click();
+  await page.getByRole("button", { name: "Say it in a few short sentences" }).click();
+  await page.keyboard.type("Lock the back door first. Then the front one.");
+  await page.getByRole("button", { name: "Add a screen" }).click();
+  await page.getByRole("button", { name: "Ask a question" }).click();
+  const question = page.getByRole("article").nth(1);
+
+  const write = async (button: string, words: string) => {
+    await question.getByRole("button", { exact: true, name: button }).first().click();
+    await page.keyboard.type(words);
+  };
+
+  await question.getByRole("textbox", { name: "Question" }).fill("Which door do you lock first?");
+  await write("Answer", "The back one");
+  await write("Why it’s right", "Nobody sees it from the street.");
+  await write("Answer", "The front one");
+  await write("Why it’s wrong", "Then nobody looks at the back one.");
+  await write("Answer", "Neither");
+  await write("Why it’s wrong", "A shop is never left open.");
+  await page.getByRole("button", { name: "Publish" }).click();
+
+  await expect(page.getByText("The lesson is updated")).toBeVisible();
+
+  await page.getByRole("link", { name: "Back to Close the shop" }).click();
+  await page.getByRole("button", { name: "Give it to…" }).click();
+
+  await expect(page.getByRole("dialog", { name: "Close the shop" })).toContainText("Beto Lima");
 });

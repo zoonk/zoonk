@@ -77,10 +77,13 @@ function geminiIsDown() {
   vi.mocked(createGeminiLiveSession).mockRejectedValue(new Error("Google refused the call (503)"));
 }
 
+function readCallUse(userId: string) {
+  return db.query.usageRecords.findMany({ where: { kind: "conversation", userId } });
+}
+
 describe("a live call's fallback", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(new Date("2031-01-02T12:00:00Z"));
+    freezeClock(new Date("2031-01-02T12:00:00Z"));
   });
 
   it("follows the order of the models list, so swapping two lines changes the default", () => {
@@ -139,9 +142,9 @@ describe("a live call's fallback", () => {
     vi.mocked(hangUpGptLiveSession).mockResolvedValue("hungUp");
     await endLiveCall({ connectionId, reason: "learner" });
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ costMicros: getGptLiveCostMicros(60), seconds: 60 }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([
+      { costMicros: getGptLiveCostMicros(60), seconds: 60 },
+    ]);
   });
 
   it("reserves enough for whichever model takes the call", async () => {
@@ -191,9 +194,9 @@ describe("a live call's fallback", () => {
       expect.objectContaining({ seconds: 28 }),
     );
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ costMicros: getLiveCallReservationMicros(120) }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([
+      { costMicros: getLiveCallReservationMicros(120) },
+    ]);
   });
 
   it("fails the start once, free for the learner, when no model can take it", async () => {
@@ -204,9 +207,7 @@ describe("a live call's fallback", () => {
     await expect(offer()).resolves.toMatchObject({ status: "retryable" });
     await expect(connection(connectionId)).resolves.toMatchObject({ state: "ended" });
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ seconds: 0 }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([{ seconds: 0 }]);
   });
 
   it.each([
@@ -349,9 +350,9 @@ describe("a live call's fallback", () => {
     vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
     await endLiveCall({ connectionId, reason: "deadline" });
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ costMicros: getGptLiveCostMicros(90), seconds: 0 }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([
+      { costMicros: getGptLiveCostMicros(90), seconds: 0 },
+    ]);
   });
 
   it("ends a call nobody is on, at the cost up to when somebody last was, and never for a check that failed", async () => {
@@ -384,9 +385,9 @@ describe("a live call's fallback", () => {
     await expect(watchAt(60, seenAt)).resolves.toMatchObject({ isOver: true });
     await expect(connection(connectionId)).resolves.toMatchObject({ state: "ended" });
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ costMicros: getGptLiveCostMicros(30), seconds: 0 }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([
+      { costMicros: getGptLiveCostMicros(30), seconds: 0 },
+    ]);
   });
 
   it("asks Google about a call only once its app had time to join, and takes no talk time for asking", async () => {

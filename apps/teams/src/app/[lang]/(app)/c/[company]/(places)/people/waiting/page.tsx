@@ -22,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// copied-on-purpose: Next reads a page's title and first look from its own file.
 async function Waiting({ params }: Pick<Props, "params">) {
   const [t, company] = await Promise.all([getExtracted(), getMyCompany(params)]);
 

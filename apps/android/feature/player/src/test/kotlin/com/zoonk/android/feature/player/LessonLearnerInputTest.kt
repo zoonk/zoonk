@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.language.matchColumns
 import com.zoonk.android.feature.player.language.reading
@@ -32,6 +33,7 @@ class LessonLearnerInputTest {
 
     @get:Rule val folder = TemporaryFolder()
 
+    private val speech by lazy { AppContainer.preview(rule.activity).speech }
     private val harness by lazy { LessonPlayerHarness(rule) { folder.newFolder() } }
 
     private val shown get() =
@@ -55,7 +57,7 @@ class LessonLearnerInputTest {
     }
 
     @Test fun aFirstMatchPickKeepsItsScreen() {
-        harness.play(listOf(matchColumns(STEP), summaryStep(END)), withSpeech = true) { holdsStart(STEP) }
+        harness.play(listOf(matchColumns(STEP), summaryStep(END)), speech = speech) { holdsStart(STEP) }
 
         harness.tap("hola")
         runLands()
@@ -64,7 +66,7 @@ class LessonLearnerInputTest {
     }
 
     @Test fun aFirstSentenceTileKeepsItsScreen() {
-        harness.play(listOf(reading(STEP), summaryStep(END)), withSpeech = true) { holdsStart(STEP) }
+        harness.play(listOf(reading(STEP), summaryStep(END)), speech = speech) { holdsStart(STEP) }
 
         harness.tap("Yo")
         runLands()
@@ -73,7 +75,7 @@ class LessonLearnerInputTest {
     }
 
     @Test fun aRecordingStartedBeforeTheRunKeepsItsScreen() {
-        harness.play(listOf(spokenStep(STEP), summaryStep(END)), withSpeech = true) { holdsStart(STEP) }
+        harness.play(listOf(spokenStep(STEP), summaryStep(END)), speech = speech) { holdsStart(STEP) }
 
         harness.tap(appString(R.string.audio_record))
         runLands()
@@ -87,7 +89,7 @@ class LessonLearnerInputTest {
         manager.setEnabled(true)
         manager.setTouchExplorationEnabled(true)
         manager.setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
-        harness.play(listOf(matchColumns(STEP), summaryStep(END)), withSpeech = true) { holdsStart(STEP) }
+        harness.play(listOf(matchColumns(STEP), summaryStep(END)), speech = speech) { holdsStart(STEP) }
 
         val node = rule.onNodeWithText("hola").fetchSemanticsNode()
         val content = rule.activity.findViewById<ViewGroup>(android.R.id.content)
@@ -99,7 +101,7 @@ class LessonLearnerInputTest {
     }
 
     @Test fun aLearnerWhoOnlyScrolledIsResumed() {
-        harness.play(listOf(matchColumns(STEP), summaryStep(END)), withSpeech = true) { holdsStart(STEP) }
+        harness.play(listOf(matchColumns(STEP), summaryStep(END)), speech = speech) { holdsStart(STEP) }
 
         rule.onRoot().performTouchInput { swipeUp() }
         runLands()
@@ -110,7 +112,7 @@ class LessonLearnerInputTest {
     /** Android closed the app in the background: the sentence's tiles come back on their own, so the learner is resumed. */
     @Test fun restoredTilesAreNotTheLearnersInput() {
         val restoration = StateRestorationTester(rule)
-        harness.play(listOf(reading(STEP), summaryStep(END)), restoration = restoration, withSpeech = true)
+        harness.play(listOf(reading(STEP), summaryStep(END)), restoration = restoration, speech = speech)
         listOf("Yo", "veo", "un", "gato.").forEach(harness::tap)
 
         harness.api.holdsStart(STEP)

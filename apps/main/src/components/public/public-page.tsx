@@ -1,3 +1,4 @@
+import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
 import { Field, type Tone } from "@zoonk/ui/components/poster-field";
 import { SiteFrame } from "@zoonk/ui/components/site-frame";
@@ -11,6 +12,7 @@ import { PublicStartBar } from "./public-start-bar";
 import { VisitorOnly } from "./visitor-only";
 
 export function PublicPage({
+  appBanner = true,
   children,
   className,
   closing,
@@ -22,6 +24,8 @@ export function PublicPage({
   rootClassName,
   tone,
 }: {
+  /** Off on the page that has the stores' badges itself. */
+  appBanner?: boolean;
   children: ReactNode;
   className?: string;
   /** The closing goal box on its own field (`SiteClosing`), for a page that sells. */
@@ -41,6 +45,7 @@ export function PublicPage({
 }) {
   return (
     <SiteFrame className={rootClassName}>
+      {appBanner && <AppBanner className={PUBLIC_CONTAINER_CLASS} />}
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
       <PublicHeader
         hideStart={hideStart}
@@ -64,6 +69,7 @@ export function PublicPage({
 export function PublicPageSkeleton() {
   return (
     <div aria-hidden="true" className="st flex min-h-dvh flex-col" data-slot="public-page-skeleton">
+      <AppBanner className={PUBLIC_CONTAINER_CLASS} />
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
       <Field className="flex-1" tone="sky">
         <div className="st-wrap flex h-(--st-header) items-center justify-between">

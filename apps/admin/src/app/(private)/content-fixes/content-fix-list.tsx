@@ -54,7 +54,6 @@ export async function ContentFixViews({ searchParams }: { searchParams: SearchPa
   );
 }
 
-/** What the fix says is wrong, over where it is. */
 function FixCell({ fix }: { fix: ContentFixListItem }) {
   return (
     <AdminNameCell

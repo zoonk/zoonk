@@ -1,5 +1,7 @@
-import { type AppleProfile, apple } from "better-auth/social-providers";
+import { type AppleProfile } from "better-auth/social-providers";
 import { SignJWT, importPKCS8 } from "jose";
+
+export const APPLE_ISSUER = "https://appleid.apple.com";
 
 const cachedClientSecrets = new Map<string, { token: string; exp: number }>();
 
@@ -70,7 +72,7 @@ export async function getAppleClientSecret({
     .setProtectedHeader({ alg: "ES256", kid: configuration.keyId })
     .setIssuer(configuration.teamId)
     .setSubject(clientIdentifier)
-    .setAudience("https://appleid.apple.com")
+    .setAudience(APPLE_ISSUER)
     .setIssuedAt(now)
     .setExpirationTime(now + ttlSec)
     .sign(key);
@@ -99,12 +101,6 @@ export const appleProvider = appleSigningConfiguration
       },
     }
   : {};
-
-const configuredAppleProvider = appleProvider.apple ? apple(appleProvider.apple) : null;
-
-export function getAppleIdentityTokenIssuer() {
-  return configuredAppleProvider?.idToken.issuer;
-}
 
 /** Accepts both audiences (the iOS bundle id and the Android Services ID); runs only after Zoonk verified the token's client and raw nonce. */
 export function getNativeAppleProvider() {

@@ -1,4 +1,4 @@
-import { getFarTopicSkill, sumPlannedLessons } from "../../../plans/_utils/stand-in-lessons";
+import { sumPlannedLessons } from "../../../plans/_utils/stand-in-lessons";
 import { isWritingItem } from "../../../plans/path/plan-item-rules";
 import { type SyllabusChapter } from "../syllabus-contract";
 import { getSubjectProgress, uniquePlanItems } from "./subject-progress";
@@ -34,13 +34,11 @@ function buildChapters({
   items,
   nextKey,
   skillNames,
-  taughtSkillIds,
 }: {
   chapterTitles: ReadonlyMap<string, string>;
   items: readonly SyllabusItem[];
   nextKey: string | null;
   skillNames: ReadonlyMap<string, string>;
-  taughtSkillIds: ReadonlySet<string>;
 }): KeyedChapter[] {
   const keys = [...new Set(items.map((item) => chapterKeyOf(item)))];
 
@@ -70,7 +68,7 @@ function buildChapters({
         ...(lessonsKnown > 0 && { lessonsKnown }),
         lessonsTotal,
         plannedLessons: writing ? sumPlannedLessons(inChapter) : null,
-        skillId: getFarTopicSkill({ far, skillIds: [first.skillId], taughtSkillIds }),
+        skillId: far ? first.skillId : null,
         state: getChapterState({ done, key, nextKey }),
         title: written?.chapterId
           ? chapterTitles.get(written.chapterId) || written.titleSnapshot

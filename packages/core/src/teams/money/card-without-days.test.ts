@@ -1,11 +1,12 @@
 import { db, eq, matching, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { answerBilling } from "../../brands/billing/answer-billing";
 import { billingAskSchema } from "../../brands/billing/billing-ask";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { asStaff } from "../_test-utils/as-staff";
 import { type PlanWorld, makePlanWorld } from "../_test-utils/plan-world";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -16,6 +17,7 @@ vi.mock("../../follow-ups/ask-api", () => ({
   askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
 }));
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
 
 vi.mock("../../staff/staff-write-approval", () => ({
@@ -57,13 +59,7 @@ const countMonths = ({ organizationId }: PlanWorld) =>
 const readCard = ({ fake }: PlanWorld) => fake.rows.subscriptions.map(({ status }) => status);
 
 describe("a card that has no day, or not all of them", () => {
-  beforeEach(() => {
-    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
-      ReturnType<typeof getStaffSessionUser>
-    >);
-  });
-
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => asStaff(STAFF));
 
   it("opens nothing and asks for nothing when its first payment never went through", async () => {
     const world = await makeWorld();
@@ -192,9 +188,13 @@ describe("a card that has no day, or not all of them", () => {
     world.at(NEXT_DAY);
     await world.passHour();
 
-    const [month] = await db.query.brandPeriods.findMany({ where: { organizationId } });
+    await expect(
+      db.$count(
+        tables.brandUnpaidInvoices,
+        matching.brandUnpaidInvoices({ period: { organizationId } }),
+      ),
+    ).resolves.toBe(1);
 
-    expect(month?.unpaidSince).not.toBeNull();
     expect(fake.rows.items).toHaveLength(0);
   });
 

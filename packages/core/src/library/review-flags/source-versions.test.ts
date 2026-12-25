@@ -3,7 +3,12 @@ import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { type Source, db, eq, foundRow, sql, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -13,10 +18,12 @@ import {
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { assert, describe, expect, it, vi } from "vitest";
-import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
-import { writeLessonContent } from "../../_test-utils/write-lesson-content";
+import { publishLessonContent, writeLessonContent } from "../../_test-utils/write-lesson-content";
 import {
   loadStatuteDrillTargets,
   writeStatuteDrills,
@@ -37,12 +44,7 @@ import { PDF_CONTENT_TYPE } from "../sources/source-limits";
 import { prepareFlaggedContent } from "./flagged-content";
 import { replaceFlaggedDrills } from "./rewrite-flagged-drills";
 
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  model: "test/model",
-  promptVersion: "v1",
-  runId: "r1",
-};
+const PROVENANCE = generatedProvenance({ model: "test/model", promptVersion: "v1", runId: "r1" });
 
 const FORECAST = "A forecast rise adds to the temperature, even below zero";
 
@@ -85,22 +87,12 @@ async function changeSource(source: Pick<Source, "id" | "language">, text: strin
   return notice;
 }
 
-function modelOutput<T>(data: T) {
-  return {
-    data,
-    provenance: { ...PROVENANCE, generatedAt: new Date().toISOString(), runId: randomUUID() },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
-}
-
 function mockDraft(during?: () => Promise<unknown>) {
-  vi.mocked(checkLessonQuality).mockResolvedValue(modelOutput({ issues: [] }) as never);
+  vi.mocked(checkLessonQuality).mockResolvedValue(taskResult({ issues: [] }));
 
   vi.mocked(writeLessonDraft).mockImplementationOnce(async () => {
     await during?.();
-    return modelOutput(writtenTemperatureLesson()) as never;
+    return taskResult(writtenTemperatureLesson());
   });
 }
 
@@ -168,11 +160,7 @@ async function lawGoal() {
   await Promise.all([
     planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [
-          { area: "Law", lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: 3 },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, area: "Law", weight: 3 }]) },
     }),
     learnerSourceFixture({
       goalId: goal.id,
@@ -334,17 +322,11 @@ describe("content written while its source changes", () => {
     const { guidance, lesson, workflowRunId } = await sharedLessonWithSource();
 
     mockDraft();
-    const written = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-    if (written.status !== "published") {
-      throw new Error(`The test lesson wasn't published: ${written.status}`);
-    }
-
-    await completeLessonContent({ lessonId: lesson.id, workflowRunId });
+    const written = await publishLessonContent({ lessonId: lesson.id, workflowRunId });
     await changeSource(guidance, forecastText("from −3 °C, a rise of 5 degrees reads 3 °C."));
 
     vi.mocked(checkLessonQuality).mockResolvedValueOnce(
-      modelOutput({
+      taskResult({
         issues: [
           {
             fix: "Say that a rise moves up the thermometer.",
@@ -352,11 +334,11 @@ describe("content written while its source changes", () => {
             screen: 4,
           },
         ],
-      }) as never,
+      }),
     );
 
     vi.mocked(fixLessonDraft).mockResolvedValueOnce(
-      modelOutput({
+      taskResult({
         changedScreens: [4],
         lesson: {
           ...writtenTemperatureLesson(),
@@ -366,10 +348,10 @@ describe("content written while its source changes", () => {
               : screen,
           ),
         },
-      }) as never,
+      }),
     );
 
-    vi.mocked(checkLessonQuality).mockResolvedValueOnce(modelOutput({ issues: [] }) as never);
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues: [] }));
 
     await expect(
       settlePublishedDraft(
@@ -411,58 +393,46 @@ describe("content written while its source changes", () => {
       summary: { ideas: [], shape: "hub" },
     });
 
-    const held = Promise.withResolvers<number>();
-    const released = Promise.withResolvers<null>();
-
-    const noticing = db.transaction(async (tx) => {
-      await tx.execute(
-        sql`SELECT id FROM sources WHERE id = ${guidance.id}::uuid FOR NO KEY UPDATE`,
-      );
-
-      const {
-        rows: [backend],
-      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-      held.resolve(backend?.pid ?? 0);
-      await released.promise;
-
-      const { contentHash } = foundRow(
-        await tx
+    const noticing = holdLock({
+      beforeCommit: async (tx) => {
+        const { contentHash } = await tx
           .update(tables.sources)
           .set({ contentHash: `hash-${randomUUID()}` })
           .where(eq(tables.sources.id, guidance.id))
-          .returning(),
-      );
+          .returning()
+          .then(foundRow);
 
-      return createSourceChangeNotice({
-        data: {
-          contentHash,
-          examBlueprintId: null,
-          fields: ["text"],
-          generatedAt: new Date(),
-          language: "en",
-          message: "The source changed.",
-          model: "test/model",
-          previousHash: guidance.contentHash,
-          promptVersion: "v1",
-          runId: "r1",
-          sourceId: guidance.id,
-        },
-        tx,
-      });
+        await createSourceChangeNotice({
+          data: {
+            contentHash,
+            examBlueprintId: null,
+            fields: ["text"],
+            generatedAt: new Date(),
+            language: "en",
+            message: "The source changed.",
+            model: "test/model",
+            previousHash: guidance.contentHash,
+            promptVersion: "v1",
+            runId: "r1",
+            sourceId: guidance.id,
+          },
+          tx,
+        });
+      },
+      lock: (tx) =>
+        tx.execute(sql`SELECT id FROM sources WHERE id = ${guidance.id}::uuid FOR NO KEY UPDATE`),
     });
 
-    noticing.catch((error: unknown) => held.reject(error));
-    const pid = await held.promise;
+    const pid = await noticing.pid;
     const publishing = publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
 
     try {
       await waitForBlockedStatement(pid, /FOR SHARE/u);
     } finally {
-      released.resolve(null);
+      noticing.release();
     }
 
-    const settled = await Promise.allSettled([noticing, publishing]);
+    const settled = await Promise.allSettled([noticing.done, publishing]);
 
     expect(settled.map((result) => result.status)).toStrictEqual(["fulfilled", "fulfilled"]);
     await expect(listOpenFlags({ lessonId: lesson.id })).resolves.toHaveLength(1);

@@ -113,7 +113,6 @@ msgid "Brands to follow"
 msgstr "Brands to follow"
 
 #: src/brands/following-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
 msgstr "Brands"
@@ -767,7 +766,6 @@ msgid "What you’d do"
 msgstr "What you’d do"
 
 #: src/company/job-plan.tsx
-#: src/company/request-client.tsx
 #: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
@@ -1007,6 +1005,12 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Settings"
 
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "Get the app"
+
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx
 #: src/settings/settings-links.tsx
@@ -1064,14 +1068,14 @@ msgid "Page not found"
 msgstr "Page not found"
 
 #: src/components/errors/page-error-message.tsx
-msgctxt "shell.xUnZ3u"
-msgid "Check your connection and try again."
-msgstr "Check your connection and try again."
-
-#: src/components/errors/page-error-message.tsx
 msgctxt "shell.moTYVb"
 msgid "This page didn’t load"
 msgstr "This page didn’t load"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "Check your connection and try again."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.FazwRl"
@@ -1082,17 +1086,6 @@ msgstr "Try again"
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Loading"
-
-#: src/components/learn/journey-page-bar.tsx
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
 
 #: src/components/learn/not-found-words.tsx
 msgctxt "EdX_cR"
@@ -1566,6 +1559,16 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "A unit of your language plan, with its lessons and how far you are."
 
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
 #: src/plan/plan-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
@@ -1596,7 +1599,6 @@ msgctxt "40quiV"
 msgid "Your answers shape your examples and your buddy. Everything is optional."
 msgstr "Your answers shape your examples and your buddy. Everything is optional."
 
-#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
 #. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
 #: src/settings/appearance-page.tsx
 #: src/settings/settings-links.tsx

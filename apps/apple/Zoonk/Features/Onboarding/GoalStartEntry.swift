@@ -384,10 +384,6 @@ struct GoalEntrySections: View {
   }
 
   private func submit() {
-    submit(words)
-  }
-
-  private func submit(_ words: String) {
     router.submitGoal(
       words, composer: composer, learner: learner, onboarding: onboarding, send: onSubmit)
   }

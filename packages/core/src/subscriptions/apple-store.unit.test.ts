@@ -1,18 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { AutoRenewStatus, NotificationTypeV2, Status, Type } from "@apple/app-store-server-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
+import { describe, expect, it, vi } from "vitest";
 import {
   getAppleSubscriptionFromNotification,
   getAppleSubscriptionFromTransaction,
 } from "./apple-store";
-
-function encode(value: unknown) {
-  return Buffer.from(JSON.stringify(value)).toString("base64url");
-}
-
-function makeUnsignedXcodePayload(payload: unknown) {
-  return `${encode({ alg: "none" })}.${encode(payload)}.`;
-}
 
 function makeUnsignedXcodeTransaction({
   bundleId = "com.zoonk.dev",
@@ -36,7 +29,7 @@ function makeUnsignedXcodeTransaction({
     type: "Auto-Renewable Subscription",
   };
 
-  return makeUnsignedXcodePayload(payload);
+  return unsignedJwt(payload);
 }
 
 function allowXcodeTransactions() {
@@ -47,10 +40,6 @@ function allowXcodeTransactions() {
 }
 
 describe(getAppleSubscriptionFromTransaction, () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("provides an explicit non-production boundary for Xcode StoreKit transactions", async () => {
     allowXcodeTransactions();
 
@@ -81,85 +70,74 @@ describe(getAppleSubscriptionFromTransaction, () => {
 });
 
 describe(getAppleSubscriptionFromNotification, () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
+  it("acknowledges CONSUMPTION_REQUEST without treating its transaction as an entitlement change", async () => {
+    allowXcodeTransactions();
 
-  it.each([NotificationTypeV2.CONSUMPTION_REQUEST])(
-    "acknowledges %s without treating its transaction as an entitlement change",
-    async (notificationType) => {
-      allowXcodeTransactions();
-
-      const signedPayload = makeUnsignedXcodePayload({
-        data: {
-          bundleId: "com.zoonk.dev",
-          environment: "Xcode",
-          signedTransactionInfo: "not-an-entitlement-snapshot",
-        },
-        notificationType,
-        notificationUUID: randomUUID(),
-        signedDate: Date.now(),
-        version: "2.0",
-      });
-
-      await expect(getAppleSubscriptionFromNotification({ signedPayload })).resolves.toBeNull();
-    },
-  );
-
-  it.each([NotificationTypeV2.REFUND, NotificationTypeV2.REFUND_REVERSED])(
-    "keeps an active current renewal when %s carries an older transaction",
-    async (notificationType) => {
-      allowXcodeTransactions();
-
-      const now = Date.now();
-      const accountToken = randomUUID();
-      const originalTransactionId = randomUUID();
-      const currentRenewalDate = now + 86_400_000;
-
-      const signedTransactionInfo = makeUnsignedXcodePayload({
-        appAccountToken: accountToken,
+    const signedPayload = unsignedJwt({
+      data: {
         bundleId: "com.zoonk.dev",
         environment: "Xcode",
-        expiresDate: now - 86_400_000,
-        originalTransactionId,
-        productId: "com.zoonk.plus.monthly",
-        purchaseDate: now - 2 * 86_400_000,
-        ...(notificationType === NotificationTypeV2.REFUND && { revocationDate: now }),
-        signedDate: now,
-        transactionId: randomUUID(),
-        type: Type.AUTO_RENEWABLE_SUBSCRIPTION,
-      });
+        signedTransactionInfo: "not-an-entitlement-snapshot",
+      },
+      notificationType: NotificationTypeV2.CONSUMPTION_REQUEST,
+      notificationUUID: randomUUID(),
+      signedDate: Date.now(),
+      version: "2.0",
+    });
 
-      const signedRenewalInfo = makeUnsignedXcodePayload({
-        appAccountToken: accountToken,
-        autoRenewStatus: AutoRenewStatus.ON,
+    await expect(getAppleSubscriptionFromNotification({ signedPayload })).resolves.toBeNull();
+  });
+
+  it("keeps an active current renewal when REFUND_REVERSED carries an older transaction", async () => {
+    allowXcodeTransactions();
+
+    const now = Date.now();
+    const accountToken = randomUUID();
+    const originalTransactionId = randomUUID();
+    const currentRenewalDate = now + 86_400_000;
+
+    const signedTransactionInfo = unsignedJwt({
+      appAccountToken: accountToken,
+      bundleId: "com.zoonk.dev",
+      environment: "Xcode",
+      expiresDate: now - 86_400_000,
+      originalTransactionId,
+      productId: "com.zoonk.plus.monthly",
+      purchaseDate: now - 2 * 86_400_000,
+      signedDate: now,
+      transactionId: randomUUID(),
+      type: Type.AUTO_RENEWABLE_SUBSCRIPTION,
+    });
+
+    const signedRenewalInfo = unsignedJwt({
+      appAccountToken: accountToken,
+      autoRenewStatus: AutoRenewStatus.ON,
+      environment: "Xcode",
+      originalTransactionId,
+      productId: "com.zoonk.plus.yearly",
+      renewalDate: currentRenewalDate,
+      signedDate: now,
+    });
+
+    const signedPayload = unsignedJwt({
+      data: {
+        bundleId: "com.zoonk.dev",
         environment: "Xcode",
-        originalTransactionId,
-        productId: "com.zoonk.plus.yearly",
-        renewalDate: currentRenewalDate,
-        signedDate: now,
-      });
+        signedRenewalInfo,
+        signedTransactionInfo,
+        status: Status.ACTIVE,
+      },
+      notificationType: NotificationTypeV2.REFUND_REVERSED,
+      notificationUUID: randomUUID(),
+      signedDate: now + 1,
+      version: "2.0",
+    });
 
-      const signedPayload = makeUnsignedXcodePayload({
-        data: {
-          bundleId: "com.zoonk.dev",
-          environment: "Xcode",
-          signedRenewalInfo,
-          signedTransactionInfo,
-          status: Status.ACTIVE,
-        },
-        notificationType,
-        notificationUUID: randomUUID(),
-        signedDate: now + 1,
-        version: "2.0",
-      });
-
-      await expect(getAppleSubscriptionFromNotification({ signedPayload })).resolves.toMatchObject({
-        expirationDate: new Date(currentRenewalDate),
-        isActive: true,
-        productId: "com.zoonk.plus.yearly",
-        revocationDate: null,
-      });
-    },
-  );
+    await expect(getAppleSubscriptionFromNotification({ signedPayload })).resolves.toMatchObject({
+      expirationDate: new Date(currentRenewalDate),
+      isActive: true,
+      productId: "com.zoonk.plus.yearly",
+      revocationDate: null,
+    });
+  });
 });

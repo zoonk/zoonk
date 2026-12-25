@@ -5,7 +5,7 @@ type BoardFields = ActivityContentFor<"geometryBoard">["fields"];
 export type BoardPoint = BoardFields["points"][number];
 export type BoardMeasure = BoardFields["measure"];
 export type BoardBounds = { maxX: number; maxY: number; minX: number; minY: number };
-type Vector = { x: number; y: number };
+export type Vector = { x: number; y: number };
 
 const HALF_TURN = 180;
 /* oxlint-disable-next-line no-magic-numbers -- Round grid steps, largest first. */
@@ -32,7 +32,7 @@ function toDegrees(radians: number): number {
   return (radians * HALF_TURN) / Math.PI;
 }
 
-function around<T>(items: readonly T[], index: number): T {
+export function around<T>(items: readonly T[], index: number): T {
   const item = items[(index + items.length) % items.length];
 
   if (item === undefined) {

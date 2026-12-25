@@ -8,7 +8,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
-import { lockCompany } from "../people/_utils/lock-company";
+import { settle } from "../people/keep-owned";
 import { openStay } from "../people/stays";
 import { countEarlier } from "../work/count-earlier";
 import { findInviter } from "./_utils/find-inviter";
@@ -166,9 +166,11 @@ export async function acceptInvitation(
   const { company, id: personId, organizationId } = invited;
 
   const used = await db.transaction(async (tx): Promise<UsedInvitation> => {
-    const now = new Date();
-    await lockCompany(tx, organizationId);
+    if (await settle(tx, organizationId)) {
+      return { status: "ended" };
+    }
 
+    const now = new Date();
     const client = systemDb(tx, organizationId);
 
     const mine = await client.query.teamsPeople.findFirst({

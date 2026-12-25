@@ -4,10 +4,10 @@ import { getErrorCode } from "../error-code";
 
 /**
  * The release still running writes while its database migrates. When two transactions wait for each other,
- * PostgreSQL cancels the one that has waited for `deadlock_timeout`, a second: the migration, or somebody's write.
+ * PostgreSQL cancels one: the migration, or somebody's write.
  *
- * So a migration first takes every table it changes, in one statement that lasts a tenth of that, and then waits
- * for nobody. When it can't have them all it lets go of everything and tries again.
+ * So a migration first takes every table it changes, and waits only for the first one, while it holds nothing
+ * anybody could wait for. When another is in use it lets go of everything and tries again, starting with that one.
  */
 type Mode = "ACCESS EXCLUSIVE" | "EXCLUSIVE" | "SHARE ROW EXCLUSIVE";
 
@@ -29,19 +29,10 @@ const CHANGES = (
 const PATIENCE_MS = 300_000;
 const PAUSE_MS = 500;
 
-const CANCELED = "57014";
-const DEADLOCK = "40P01";
+/** Whoever comes after waits as long, and a write gives up after 5 s. Past 1 s PostgreSQL stops an autovacuum. */
+const FIRST_WAIT = "2s";
+
 const LOCK_TIMEOUT = "55P03";
-
-class TableBusyError extends Error {
-  override name = "TableBusyError";
-  readonly table: string | null;
-
-  constructor(table: string | null, options: ErrorOptions) {
-    super(`somebody is using ${table ?? "a table"}`, options);
-    this.table = table;
-  }
-}
 
 /** The tables there are, by their name and by each of their indexes'. */
 async function readTables(client: ClientBase): Promise<ReadonlyMap<string, string>> {
@@ -76,36 +67,24 @@ export async function lockChangedTables(
 ): Promise<void> {
   const locks = findLocks(sql, await readTables(client));
 
-  const statements = [...new Set([...first, ...locks.keys()])].flatMap((table) => {
-    const mode = locks.get(table);
-    return mode ? [`LOCK TABLE "${table}" IN ${mode} MODE;`] : [];
-  });
+  const statements = [...new Set([...first, ...locks.keys()])]
+    .flatMap((table) => {
+      const mode = locks.get(table);
+      return mode ? [`LOCK TABLE "${table}" IN ${mode} MODE`] : [];
+    })
+    .map((lock, index) => (index === 0 ? `${lock};` : `${lock} NOWAIT;`));
 
-  // `lock_timeout` stays on, for a table the text doesn't name, such as one whose rows go with another's.
-  await client.query(`
-    SELECT set_config(timeout, (setting::int / 10)::text, true)
-    FROM pg_settings settings, (VALUES ('lock_timeout'), ('statement_timeout')) timeouts (timeout)
-    WHERE settings.name = 'deadlock_timeout'`);
-
-  try {
-    await client.query(`DO $$ BEGIN ${statements.join(" ")} END $$`);
-  } catch (error) {
-    if (![CANCELED, LOCK_TIMEOUT].includes(getErrorCode(error) ?? "")) {
-      throw error;
-    }
-
-    const where = error instanceof Error && "where" in error ? String(error.where) : "";
-    const table = /LOCK TABLE "(?<table>\w+)"/u.exec(where)?.groups?.table ?? null;
-    throw new TableBusyError(table, { cause: error });
-  }
-
-  await client.query("SET LOCAL statement_timeout TO DEFAULT");
+  // The last limit stays on, for a table the text doesn't name, such as one whose rows go with another's.
+  await client.query(`DO $$ BEGIN
+    PERFORM set_config('lock_timeout', '${FIRST_WAIT}', true);
+    ${statements.join("\n    ")}
+    PERFORM set_config('lock_timeout', '1ms', true);
+  END $$`);
 }
 
-function isBusy(error: unknown): boolean {
-  return (
-    error instanceof TableBusyError || [DEADLOCK, LOCK_TIMEOUT].includes(getErrorCode(error) ?? "")
-  );
+function readBusyTable(error: unknown): string | undefined {
+  const where = error instanceof Error && "where" in error ? String(error.where) : "";
+  return /LOCK TABLE "(?<table>\w+)"/u.exec(where)?.groups?.table;
 }
 
 /**
@@ -124,16 +103,18 @@ export async function retryWhileBusy(
       await migrate(first);
       return;
     } catch (error) {
-      if (!isBusy(error) || performance.now() > until) {
+      if (getErrorCode(error) !== LOCK_TIMEOUT || performance.now() > until) {
         throw error;
       }
 
-      if (error instanceof TableBusyError && error.table) {
-        first = [error.table, ...first.filter((table) => table !== error.table)];
+      const busy = readBusyTable(error);
+
+      if (busy) {
+        first = [busy, ...first.filter((table) => table !== busy)];
       }
 
       process.stdout.write(
-        `The migration let go of its tables and tries again: ${error instanceof Error ? error.message : String(error)}\n`,
+        `The migration let go of its tables and tries again: somebody is using ${busy ?? "a table"}\n`,
       );
 
       // oxlint-disable-next-line no-await-in-loop -- Whoever waited for it goes first.

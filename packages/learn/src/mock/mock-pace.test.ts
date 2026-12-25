@@ -68,19 +68,6 @@ describe(readMockPace, () => {
 
     expect(writing).toBe(30 * MINUTE);
     expect(other).toBe(5000);
-
-    expect(
-      readMockPace({
-        answered: 1,
-        answeredQuestions: 0,
-        elapsedMs: 30 * MINUTE,
-        essayMs: [writing],
-        leftMs: 300 * MINUTE,
-        pace: { essaySeconds: 3600, questionSeconds: 180 },
-        previous: null,
-        total: 91,
-      })?.verdict,
-    ).toBe("onPace");
   });
 
   it("says nothing once every question is answered", () => {

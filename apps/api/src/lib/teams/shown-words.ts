@@ -1,5 +1,5 @@
 import { getExtracted } from "next-intl/server";
-import { type MessageWords, type Written, writeOpen } from "./message-parts";
+import { type MessageWords, type Written, openAt } from "./message-parts";
 
 /** Only that it's there: what was said is for them alone, on its page. */
 export async function writeShown({
@@ -10,7 +10,7 @@ export async function writeShown({
   const t = await getExtracted({ locale });
 
   return {
-    action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+    action: await openAt({ company, locale, path }),
     lines: [
       t({
         description: "Email. Somebody showed the reader one practice conversation they had.",

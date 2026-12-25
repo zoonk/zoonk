@@ -1,8 +1,8 @@
-import { errors } from "@/lib/api-errors";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { ownFilePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { toPrivateFileResponse } from "@zoonk/core/files/private-file";
+import { toPrivateFileResponse } from "@zoonk/core/files/private-file-response";
 import { readOwnFile } from "@zoonk/core/files/read-own-file";
 import { type NextRequest } from "next/server";
 
@@ -19,12 +19,8 @@ async function getOwnFileRoute(
     pathname: `${folder}/${ownerId}/${name}`,
   });
 
-  if (file.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (file.status === "notFound") {
-    return errors.notFound("File not found");
+  if (file.status === "unauthorized" || file.status === "notFound") {
+    return accessError(file.status, "File not found");
   }
 
   return toPrivateFileResponse({ file, range: request.headers.get("range") });

@@ -1,5 +1,5 @@
 import { acceptedGeneration } from "@/lib/accepted-generation";
-import { errors } from "@/lib/api-errors";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonSetAsideError, usageDecisionError } from "@/lib/lesson-player-errors";
 import { startLessonWriting } from "@/lib/lesson-writing";
@@ -15,12 +15,8 @@ async function createLessonGeneration(
 
   const result = await startLessonWriting(path.lessonId);
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound();
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status);
   }
 
   if (result.status === "refused") {

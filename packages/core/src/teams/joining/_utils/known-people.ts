@@ -3,6 +3,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor } from "../../access/teams-actor";
+import { notThere, refuse } from "../../access/teams-answer";
 import { type KnownPerson } from "../list/plan-list";
 import { listedSchema } from "./list-contract";
 
@@ -29,7 +30,7 @@ async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Prom
   }));
 }
 
-export async function readWhatsThere(db: PeopleDb, actor: Pick<TeamsActor, "role">) {
+async function readWhatsThere(db: PeopleDb, actor: Pick<TeamsActor, "role">) {
   const [known, groups] = await Promise.all([
     readKnown(db, actor),
     db.query.teamsGroups.findMany({
@@ -41,8 +42,20 @@ export async function readWhatsThere(db: PeopleDb, actor: Pick<TeamsActor, "role
   return { known, teams: groups.map(({ name }) => name) };
 }
 
-export async function findOpenList(db: PeopleDb, listId: string) {
+/** One nobody has added yet, beside who's there already. */
+export async function readListToAdd(
+  db: PeopleDb,
+  { actor, listId }: { actor: Pick<TeamsActor, "role">; listId: string },
+) {
   const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "people" } });
+
+  if (list?.appliedAt) {
+    return refuse("alreadyAdded");
+  }
+
   const listed = z.array(listedSchema).safeParse(list?.rows);
-  return list && listed.success ? { list, listed: listed.data } : null;
+
+  return list && listed.success
+    ? { list, listed: listed.data, there: await readWhatsThere(db, actor) }
+    : notThere();
 }

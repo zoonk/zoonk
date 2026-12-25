@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
+import { BeingReadSpinner } from "../being-read-spinner";
 import { ORIGIN_ICONS, usePageCount } from "../dashboard/sources/document-words";
 import { useAddDocument } from "../dashboard/sources/use-add-document";
 import { type Company } from "../dashboard/sources/website-mark";
@@ -88,15 +89,7 @@ function SourceMark({ source }: { source: AcademySource }) {
   const t = useExtracted();
 
   if (source.reading) {
-    return (
-      <Spinner
-        aria-label={t({
-          description: "[being-read] Our AI is reading the document or jobs page.",
-          id: "beingRead",
-          message: "Reading",
-        })}
-      />
-    );
+    return <BeingReadSpinner />;
   }
 
   return source.problem || needsProof(source) ? (

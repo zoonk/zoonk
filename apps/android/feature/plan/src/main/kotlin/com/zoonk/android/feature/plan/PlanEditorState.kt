@@ -16,7 +16,6 @@ import com.zoonk.api.models.ScriptChoice
 internal data class PlanEditorState(
     val plan: Plan,
     val kind: LearnerSummaryGoal.Kind,
-    val isPaused: Boolean,
     val language: String,
     val variety: Variety?,
     val contentCountry: GoalContentCountry?,
@@ -31,7 +30,6 @@ internal data class PlanEditorState(
     val inactiveGoalName: String? = null,
 ) {
     val isExam get() = kind == LearnerSummaryGoal.Kind.EXAM
-    val subjectsTakenOut get() = plan.areas.any { it.skipped }
     val editableCountry get() = contentCountry?.takeIf { it.editable && it.kind == GoalContentCountry.Kind.CONTENT }
 }
 
@@ -41,7 +39,6 @@ internal fun LearnerSummaryGoal.editorState(plan: Plan) =
     PlanEditorState(
         plan,
         kind,
-        status == LearnerSummaryGoal.Status.PAUSED,
         language,
         variety(targetLanguage, targetRegion, regionChoices),
         contentCountry,
@@ -59,7 +56,6 @@ internal fun PathGoal.editorState(plan: Plan) =
     PlanEditorState(
         plan,
         LearnerSummaryGoal.Kind.entries.firstOrNull { it.value == kind.value } ?: LearnerSummaryGoal.Kind.UNKNOWN_DEFAULT_OPEN_API,
-        status == PathGoal.Status.PAUSED,
         language,
         variety(targetLanguage, targetRegion, regionChoices),
         contentCountry,

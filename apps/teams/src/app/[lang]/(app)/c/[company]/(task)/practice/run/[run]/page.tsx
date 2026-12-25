@@ -54,8 +54,14 @@ async function ColleagueRun({
         <OtherPhone
           code={code}
           exitHref={getCompanyPath(company, "/practice")}
-          qr={<QrCode className="size-56" label={t("The code for the other phone")} url={url} />}
-          startHref={getCompanyPath(company, `/practice/run/${runId}?started`)}
+          qr={
+            <QrCode
+              className="size-56 rounded-2xl bg-white p-2"
+              label={t("The code for the other phone")}
+              url={url}
+            />
+          }
+          startHref={getCompanyPath(company, `/practice/run/${runId}?started=1`)}
           title={title}
           url={url}
         />

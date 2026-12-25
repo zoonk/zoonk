@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { beforeEach, describe, it, vi } from "vitest";
 import { answerBilling } from "../../brands/billing/answer-billing";
 import { billingAskSchema } from "../../brands/billing/billing-ask";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { asStaff } from "../_test-utils/as-staff";
 import { type PlanWorld } from "../_test-utils/plan-world";
 import { type Way, card, checkWay, end, give, refuseToGive, spend } from "../_test-utils/walk-plan";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -15,6 +16,7 @@ vi.mock("../../follow-ups/ask-api", () => ({
   askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
 }));
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
 
 vi.mock("../../staff/staff-write-approval", () => ({
@@ -84,6 +86,7 @@ const WAYS: Way[] = [
     card: [710],
     free: ["2027-02-01"],
     name: "is paused twice inside one month, and pays for neither",
+    // copied-on-purpose: every case is written out whole, so its days read beside its name.
     open: [
       ["2027-01-01", "2027-01-04"],
       ["2027-01-08", "2027-01-17"],
@@ -351,6 +354,30 @@ const WAYS: Way[] = [
     until: "2027-04-05",
   },
   {
+    // A whole January, and 22 of February's 28 days: neither the ones its card closed nor the ones we paused.
+    card: [1000, 786],
+    free: ["2027-03-01"],
+    name: "has a card that failed and was paid, and our team pauses it in the same month",
+    open: [
+      ["2027-01-01", "2027-02-07"],
+      ["2027-02-11", "2027-02-14"],
+      ["2027-02-18", "2027-03-01"],
+    ],
+    paused: [
+      ["2027-02-08", "2027-02-10"],
+      ["2027-02-15", "2027-02-17"],
+    ],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-31", decline],
+      ["2027-02-11", pay],
+      ["2027-02-15", ({ pauseCard }) => pauseCard()],
+      ["2027-02-18", ({ resumeCard }) => resumeCard("unchanged")],
+      ["2027-02-20", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-04-05",
+  },
+  {
     card: [1000, 1000],
     free: ["2027-03-01"],
     name: "pays on the last day before it closes, as if it never failed",
@@ -406,15 +433,7 @@ const WAYS: Way[] = [
 ];
 
 describe("every way a card's plan changes", () => {
-  beforeEach(() => {
-    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
-      ReturnType<typeof getStaffSessionUser>
-    >);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  beforeEach(() => asStaff(STAFF));
 
   // oxlint-disable-next-line vitest/expect-expect -- `checkWay` expects.
   it.each(WAYS)("$name", (way) => checkWay(way, stripe), WALK_MS);

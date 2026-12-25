@@ -11,34 +11,20 @@ type MockSection = { correct: number; name: string; questions: number };
 type ExamExample = {
   /** Written to follow the goal box's "I want to", with no date or duration. */
   goal: string;
-  /** How people there say they want it, such as "Passar no concurso": the example plan's name. */
-  headline: string;
   label: string;
   lessons: ExampleLessons;
   mock?: { sections: readonly MockSection[]; wrongPenalty: number };
   more: readonly [string, string];
-  /** A dozen or more of the exam's real topics, the first ones most often met, for a heap of everything at once. */
-  topics: readonly string[];
 };
 
-type CareerTopic = { lessons: number; title: string };
-
-/** A career change people there make, as a plan that skipped its first topic and starts the next one today. */
 type CareerExample = {
   /** Written to follow the goal box's "I want to". */
   goal: string;
-  name: string;
-  skipped: string;
-  topics: readonly [CareerTopic, CareerTopic, CareerTopic, CareerTopic, CareerTopic];
+  /** The topic the example plan opens on and the one after it. */
+  topics: readonly [string, string];
 };
 
-type TopicExample = {
-  chapters: readonly [string, string, string, string, string];
-  laterChapters: number;
-  name: string;
-  /** This subject and two more like it, opening the section's lead: "Física quântica, história da arte, como funciona a bolsa de valores". */
-  subjects: string;
-};
+type TopicExample = { chapters: readonly [string, string, string, string, string]; name: string };
 
 /**
  * Home's examples beside the exam's (`exam.goal`) and the career change's (`career.goal`), one for

@@ -1,15 +1,14 @@
 import "server-only";
 import { getReadingScripts } from "@zoonk/utils/reading-script";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import regionalFormsPrompt from "../_utils/regional-forms.prompt.md";
+import { runObjectTask } from "../_utils/run-object-task";
 import languagePracticePrompt from "./grade-typed-answer-language-practice.prompt.md";
 import basePrompt from "./grade-typed-answer.prompt.md";
 import {
@@ -258,28 +257,17 @@ export async function gradeTypedAnswer(params: GradeTypedAnswerParams) {
     return { data, provenance: null, systemPrompt, usage: null, userPrompt };
   }
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask<ModelGrade>({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema: params.practicedLanguage ? languagePracticeSchema : schema,
     serviceTier: taskServiceTier("grade-typed-answer"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object<ModelGrade>({
-          schema: params.practicedLanguage ? languagePracticeSchema : schema,
-        }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "grade-typed-answer",
+    useFallback,
+    userPrompt,
   });
 
   if (!gradesEveryKeyPoint({ graded: result.output.keyPoints, keyPointCount: keyPoints.length })) {

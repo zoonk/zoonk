@@ -34,8 +34,20 @@ export function writeDay(day: Date, locale: string): string {
   }).format(day);
 }
 
-export async function writeOpen(locale: string): Promise<string> {
+/** The button of an email, to a page of the company. */
+export async function openAt({
+  company: { address },
+  locale,
+  path = "",
+}: {
+  company: { address: string };
+  locale: string;
+  path?: string;
+}): Promise<{ label: string; path: string }> {
   const t = await getExtracted({ locale });
 
-  return t({ description: "Button in an email: opens the company's page.", message: "Open it" });
+  return {
+    label: t({ description: "Button in an email: opens the company's page.", message: "Open it" }),
+    path: `/c/${address}${path}`,
+  };
 }

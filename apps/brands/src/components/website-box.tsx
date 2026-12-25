@@ -13,7 +13,6 @@ import { ReadingWebsite } from "./reading-website";
 
 type Answer = "failed" | "invalid" | null;
 
-/** The page's one action: a company's website, sent to be read, which its own setup then opens. */
 export function WebsiteBox({ id }: { id: string }) {
   const t = useExtracted("websiteBox");
   const locale = useAppLocale();

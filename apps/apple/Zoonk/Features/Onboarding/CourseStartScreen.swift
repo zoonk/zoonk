@@ -156,8 +156,8 @@ struct CourseStartScreen: View {
       ) { level = $0 }
     }
 
-    if let error {
-      GoalErrorSection(error: error, replacesStart: true)
+    if let error, error.limit?.isPlusLimit != true {
+      GoalErrorSection(error: error)
     }
 
     if session.state.isSignedOut {

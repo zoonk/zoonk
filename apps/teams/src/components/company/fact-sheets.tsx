@@ -14,7 +14,7 @@ import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FactSheet } from "./fact-sheet";
-import { useWorkWords } from "./work-words";
+import { useWorkQuestion, useWorkWords } from "./work-words";
 
 export type FactId = "color" | "languages" | "name" | "place" | "size" | "work";
 
@@ -200,6 +200,7 @@ function Picks<Value extends string>({
 
 function WorkSheet({ facts, onSave, ...sheet }: SheetProps) {
   const t = useExtracted();
+  const question = useWorkQuestion();
   const words = useWorkWords();
   const [work, setWork] = useState(facts.work);
 
@@ -209,7 +210,7 @@ function WorkSheet({ facts, onSave, ...sheet }: SheetProps) {
       disabled={work.length === 0}
       done={t("Save")}
       onDone={() => onSave({ work })}
-      title={t("What does your company have?")}
+      title={question}
     >
       <Picks
         labels={words}

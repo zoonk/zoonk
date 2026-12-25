@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   TEST_AI_PRICE,
   companyLesson,
@@ -13,12 +14,13 @@ import { LESSON_HOLD_MICROS } from "../../brands/billing/_utils/bill-amounts";
 import { chargeHold } from "../../brands/billing/charges";
 import { holdLessonWriting } from "../../brands/billing/hold-lesson-writing";
 import { settleHold } from "../../brands/billing/holds";
+import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
 import { claimUsageFor } from "../../entitlements/claim-usage";
 import { holdHelp } from "../../entitlements/hold-help";
-import { anotherLiveConversation } from "../../language/conversations/_test-utils/live-call-fixture";
+import { goalCallFixture } from "../../language/conversations/_test-utils/live-call-fixture";
 import { getLanguageCallOwner } from "../../language/conversations/_utils/language-call-owner";
 import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
 import { reserveLiveCall } from "../../live-calls/_utils/reserve-live-call";
@@ -90,14 +92,6 @@ const FREE_GOALS = 3;
 const FREE_MESSAGES = 10;
 const LONG_CALL = 600;
 
-function subscribe(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-    .returning()
-    .then(foundRow);
-}
-
 async function fillMonth(organizationId: string) {
   const { id } = await readMonth(organizationId);
 
@@ -116,15 +110,30 @@ function helpIn({ lessonId, userId }: { lessonId: string; userId: string }) {
 }
 
 function claimCall({ seconds, userId }: { seconds: number; userId: string }) {
-  return claimUsageFor({ kind: "conversation", seconds, targetId: randomUUID(), userId });
+  return db.transaction(async (transaction) => {
+    await lockUsageForViewer({ transaction, userId });
+    const viewer = await getEntitlementViewerFor(userId, transaction);
+
+    if (!viewer) {
+      throw new Error("The learner is gone.");
+    }
+
+    const { decision } = await claimUsageInTransaction({
+      generated: false,
+      kind: "conversation",
+      now: new Date(),
+      seconds,
+      targetId: randomUUID(),
+      transaction,
+      viewer,
+    });
+
+    return decision;
+  });
 }
 
 describe("who pays for what somebody learns alone", () => {
   beforeEach(() => setAiPrice());
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
 
   it("the company they work for, apart from their own free plan, until they leave", async () => {
     const { db: client, organizationId, personId, user } = await coveredLearner();
@@ -159,7 +168,7 @@ describe("who pays for what somebody learns alone", () => {
   it("nobody but them, when they pay for their own", async () => {
     const { organizationId, user } = await coveredLearner();
 
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     await expect(ask({ userId: user.id })).resolves.toStrictEqual({ status: "allowed" });
     await expect(findOwnHolds(user.id)).resolves.toStrictEqual([]);
@@ -275,7 +284,7 @@ describe("who pays for what somebody learns alone", () => {
       user,
     } = await coveredLearner({ company: await payingTeam({ limit: 1 }) });
 
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
     await client.update(tables.teamsCompanies).set({ callsOn: false, helpOn: false });
     await fillMonth(organizationId);
     await usageRecordsFixture({ count: FREE_MESSAGES, kind: "tutorMessage", userId: user.id });
@@ -421,12 +430,7 @@ describe("who pays for what somebody learns alone", () => {
   it("a call on the phone, on one line when it ends, that takes none of their own minutes", async () => {
     const { organizationId, user } = await coveredLearner();
     const { spanish } = await ownGoals(user.id);
-    const call = await anotherLiveConversation({ minutes: 5, userId: user.id });
-
-    await db
-      .update(tables.languageConversations)
-      .set({ goalId: spanish.id, targetLanguage: "es" })
-      .where(eq(tables.languageConversations.id, call.id));
+    const call = await goalCallFixture({ goalId: spanish.id, minutes: 5, userId: user.id });
 
     const viewer = { isGuest: false, tier: "free", userId: user.id } as const;
 

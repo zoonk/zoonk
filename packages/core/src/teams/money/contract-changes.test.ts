@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, it, vi } from "vitest";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { beforeEach, describe, it, vi } from "vitest";
+import { asStaff } from "../_test-utils/as-staff";
 import {
   type Way,
   checkWay,
@@ -12,12 +12,14 @@ import {
   spend,
 } from "../_test-utils/walk-plan";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
 
 vi.mock("../../staff/staff-write-approval", () => ({
@@ -244,6 +246,7 @@ const WAYS: Way[] = [
   },
   {
     name: "pays every three months: two payments in six months",
+    // copied-on-purpose: every case is written out whole, so its days read beside its name.
     open: [["2027-01-01", "2027-06-30"]],
     payments: [
       ["a", "2027-03-31", 2400],
@@ -270,6 +273,7 @@ const WAYS: Way[] = [
   },
   {
     name: "pays for each person at once, when everybody's days are known",
+    // copied-on-purpose: every case is written out whole, so its days read beside its name.
     open: [["2027-01-01", "2027-03-31"]],
     payments: [["a", "2027-03-31", 2400]],
     steps: [
@@ -459,15 +463,7 @@ const WAYS: Way[] = [
 ];
 
 describe("every way a contract changes", () => {
-  beforeEach(() => {
-    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
-      ReturnType<typeof getStaffSessionUser>
-    >);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  beforeEach(() => asStaff(STAFF));
 
   // oxlint-disable-next-line vitest/expect-expect -- `checkWay` expects.
   it.each(WAYS)("$name", (way) => checkWay(way, stripe), WALK_MS);

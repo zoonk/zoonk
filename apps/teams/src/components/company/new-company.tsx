@@ -43,11 +43,13 @@ function findPlace(domain: string | null, here: Place): Place {
 type Step = { found: Found; name: "check" } | { name: "email" } | { name: "opened" };
 
 export function NewCompany({
+  backHref,
   language,
   need,
   place,
   start,
 }: {
+  backHref: string;
   language: SupportedLocale;
   need: string | null;
   place: Place;
@@ -103,6 +105,7 @@ export function NewCompany({
   if (step.name === "email") {
     return (
       <WorkEmail
+        backHref={backHref}
         domain={start.workDomain}
         onFound={(site) => setStep({ found: toFound({ site }), name: "check" })}
         onPage={({ id, ...look }) =>

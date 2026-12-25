@@ -33,6 +33,7 @@ async function HoursOfCompany({ params }: Pick<Props, "params">) {
   return <Hours company={address} groups={groups} hours={hours} />;
 }
 
+// copied-on-purpose: Next reads a page's title and first look from its own file.
 export default async function HoursPage({ params }: Props) {
   const t = await getExtracted();
 

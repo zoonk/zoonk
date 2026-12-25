@@ -1,13 +1,20 @@
 import { gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
@@ -61,18 +68,7 @@ async function setup(structure = CGU) {
     userId: user.id,
   });
 
-  const graph = {
-    skills: [
-      {
-        area: "Writing",
-        lessons: 1,
-        name: writing.name,
-        round: 0,
-        skillId: writing.id,
-        weight: null,
-      },
-    ],
-  };
+  const graph = { skills: plannedSkills([{ ...writing, area: "Writing" }]) };
 
   const plan = await planFixture({ goalId: goal.id, graph, settings: { startDate: "2026-09-30" } });
   await planItemFixture({ kind: "lesson", planId: plan.id, skillId: writing.id, status: "done" });
@@ -109,43 +105,34 @@ const EVIDENCE = {
 };
 
 function useModelFixtures(skillId: string) {
-  vi.mocked(writeWritingPrompt, { partial: true }).mockResolvedValue({
-    data: {
-      aspects: [
-        {
-          criterionId: "case",
-          description: "Supports the recommendation",
-          kind: "definitePoint",
-          points: 1,
-          steps: null,
-        },
-      ],
-      assessedSkillIds: [skillId],
-      context: null,
-      criteria: [{ id: "case", name: "Application", points: 1 }],
-      keyPoints: ["Identify the failed control"],
-      question: "Explain how an audit report supports a recommendation.",
-      sampleOutline: "State the recommendation, the finding and the evidence.",
-      title: "Audit recommendations",
-    },
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "fixture",
-      promptVersion: "fixture",
-      provider: "fixture",
-      requestedModel: "fixture",
-      runId: "fixture",
-      usage: {},
-    },
-  });
+  vi.mocked(writeWritingPrompt, { partial: true }).mockResolvedValue(
+    taskResult(
+      {
+        aspects: [
+          {
+            criterionId: "case",
+            description: "Supports the recommendation",
+            kind: "definitePoint",
+            points: 1,
+            steps: null,
+          },
+        ],
+        assessedSkillIds: [skillId],
+        context: null,
+        criteria: [{ id: "case", name: "Application", points: 1 }],
+        keyPoints: ["Identify the failed control"],
+        question: "Explain how an audit report supports a recommendation.",
+        sampleOutline: "State the recommendation, the finding and the evidence.",
+        title: "Audit recommendations",
+      },
+      { generatedAt: NOW.toISOString() },
+    ),
+  );
 
   vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValue({ data: EVIDENCE });
 }
 
 describe("CGU written exam preparation", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("keeps the next 30-line answer at its share of the exam after a five-second draft", async () => {
     const { goal, writing } = await setup();
     useModelFixtures(writing.id);
@@ -230,14 +217,6 @@ describe("CGU written exam preparation", () => {
 
     const shortTask = { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 };
 
-    async function expectDraftFlag(hasWritingDraft: boolean) {
-      const essay = await getEssay({ blockId: block.id });
-
-      expect(essay.status === "ready" && Boolean(essay.essay.draft?.text.trim())).toBe(
-        hasWritingDraft,
-      );
-    }
-
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: {
         admissionId: started.admissionId,
@@ -248,8 +227,6 @@ describe("CGU written exam preparation", () => {
       status: "ready",
     });
 
-    await expectDraftFlag(false);
-
     await expect(
       saveWritingDraft({
         blockId: block.id,
@@ -257,16 +234,12 @@ describe("CGU written exam preparation", () => {
       }),
     ).resolves.toMatchObject({ draft: { revision: 1, text: "" }, status: "ready" });
 
-    await expectDraftFlag(false);
-
     await expect(
       saveWritingDraft({
         blockId: block.id,
         input: { admissionId: started.admissionId, revision: 1, text: TEXT },
       }),
     ).resolves.toMatchObject({ draft: { revision: 2, text: TEXT }, status: "ready" });
-
-    await expectDraftFlag(true);
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: {
@@ -371,8 +344,6 @@ describe("CGU written exam preparation", () => {
     expect(first.score).toBeNull();
     expect(first.answer).toMatchObject({ conditions: { estimatedLines: 22 } });
 
-    await expectDraftFlag(false);
-
     const currentTask = { ...shortTask, lines: 1, points: 12 };
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
@@ -472,7 +443,9 @@ describe("CGU written exam preparation", () => {
       }),
     ).resolves.toMatchObject({ draft: { revision: 1 }, status: "ready" });
 
-    await expectDraftFlag(true);
+    await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
+      essay: { draft: { revision: 1, text: rewritten.text } },
+    });
 
     vi.mocked(gradeWritingEvidence).mockRejectedValueOnce(
       new Error("Grading is temporarily unavailable"),
@@ -517,8 +490,6 @@ describe("CGU written exam preparation", () => {
     });
 
     expect(concurrent).toStrictEqual(result);
-
-    await expectDraftFlag(false);
 
     await expect(
       submitEssay({ blockId: block.id, input: { ...rewritten, text: "A stale duplicate." } }),
@@ -577,6 +548,7 @@ describe("CGU written exam preparation", () => {
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: {
         admissionId: rewrite.admissionId,
+        draft: null,
         drafts: [{ attemptId: latestId }, { attemptId: first.id }],
       },
     });
@@ -596,8 +568,7 @@ describe("CGU written exam preparation", () => {
 
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(4);
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
   });

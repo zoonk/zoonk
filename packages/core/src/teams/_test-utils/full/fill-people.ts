@@ -1,6 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
-import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { startedListOutput } from "../../joining/_utils/dropped-list";
 import { makeJoinLink } from "../../joining/join-links";
 import { startPeopleList } from "../../joining/people-list";
@@ -86,7 +87,7 @@ async function fillProofs(world: TeamsWorld): Promise<void> {
     whose.flatMap((person) => [
       {
         ...person,
-        code: createCertificateCode(),
+        code: createRandomCode(CERTIFICATE_CODE_LENGTH),
         doneOn: DONE,
         fileUrl: sheetOf(organizationId),
         language: "en",
@@ -119,7 +120,7 @@ async function fillProofs(world: TeamsWorld): Promise<void> {
       },
       {
         ...person,
-        code: createCertificateCode(),
+        code: createRandomCode(CERTIFICATE_CODE_LENGTH),
         confirmedBy: "Maya Torres",
         doneOn: new Date("2025-04-08"),
         fileName: "2025.csv",
@@ -130,7 +131,7 @@ async function fillProofs(world: TeamsWorld): Promise<void> {
       },
       {
         ...person,
-        code: createCertificateCode(),
+        code: createRandomCode(CERTIFICATE_CODE_LENGTH),
         doneOn: DONE,
         signature: { sheet: { cameOn: "2026-04-09", fileUrl: sheetOf(organizationId) } },
         source: "inPerson" as const,

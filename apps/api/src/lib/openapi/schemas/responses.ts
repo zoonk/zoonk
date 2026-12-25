@@ -19,8 +19,25 @@ const generationLocationHeader = z.object({
     .meta({ description: "The run's status URL: GET /generations/{generationId}" }),
 });
 
+const optionalGenerationLocationHeader = z.object({
+  Location: z
+    .string()
+    .optional()
+    .meta({
+      description: "The run's status URL, once it has one: GET /generations/{generationId}",
+    }),
+});
+
 export function acceptedResponse<TSchema extends z.ZodType>(schema: TSchema, description: string) {
   return { ...jsonResponse(schema, description), headers: generationLocationHeader };
+}
+
+/** For a request that can be accepted before its run has a status URL. */
+export function acceptedBeforeRunResponse<TSchema extends z.ZodType>(
+  schema: TSchema,
+  description: string,
+) {
+  return { ...jsonResponse(schema, description), headers: optionalGenerationLocationHeader };
 }
 
 export const validationErrorResponse = errorResponse("Validation error");

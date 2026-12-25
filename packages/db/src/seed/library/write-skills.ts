@@ -21,10 +21,6 @@ function privateOwnerOf({ company }: Pick<CourseLanguage, "company">): string | 
 
 export type SkillIds = ReadonlyMap<string, string>;
 
-function targetLanguageOf(course: SeedCourse): string | null {
-  return course.targetLanguage ?? null;
-}
-
 function identityKeyOf(
   { company, course, language }: Omit<CourseLanguage, "prisma">,
   skill: SeedSkill,
@@ -32,7 +28,7 @@ function identityKeyOf(
   return scopeCompanyKey({
     key: buildSkillIdentityKey({
       name: skill.name.in(language),
-      targetLanguage: targetLanguageOf(course),
+      targetLanguage: course.targetLanguage ?? null,
     }),
     organizationId: privateOwnerOf({ company }),
     teamOnly: true,
@@ -80,7 +76,7 @@ async function upsertSkill(context: CourseLanguage, skill: SeedSkill) {
   const { course, language, db } = context;
   const id = libraryIds.skill(course.key, skill.key, language);
   const name = skill.name.in(language);
-  const targetLanguage = targetLanguageOf(course);
+  const targetLanguage = course.targetLanguage ?? null;
 
   const data = {
     description: skill.description.in(language),

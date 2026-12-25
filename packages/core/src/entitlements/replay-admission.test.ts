@@ -3,21 +3,20 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimUsage } from "./claim-usage";
 
 const NOW = new Date("2026-11-13T12:00:00Z");
 const STARTED = new Date("2026-11-10T10:00:00Z");
 
 async function atLimit() {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
   const targetId = randomUUID();
 
   const claim = foundRow(
@@ -43,8 +42,6 @@ describe("admission of a replay with a missing count stamp", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("repairs the first recorded start at the limit and keeps repeated requests free", async () => {
     const { claim, targetId, user } = await atLimit();

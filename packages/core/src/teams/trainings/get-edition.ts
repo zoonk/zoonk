@@ -3,8 +3,8 @@ import { type TeamsEdition, type TransactionClient, asc, db } from "@zoonk/db";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { findOurCompany } from "../our-company";
 import { type PlacedCompany, readPlacedCompany, toRequirementFacts } from "../required/law-facts";
-import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { type TeachableCourse, findTeachableCourses } from "./find-teachable-course";
 
 export type Edition = Pick<TeamsEdition, "chapterIds" | "courseId" | "id" | "language"> & {
@@ -32,19 +32,13 @@ async function listEditions(client: SystemDb, trainingIds: string[]) {
 }
 
 async function findOurs(tx: TransactionClient, cardIds: string[]): Promise<Map<string, Holder>> {
-  const ours =
-    cardIds.length > 0
-      ? await tx.query.organizations.findFirst({
-          columns: { id: true },
-          where: { slug: ZOONK_TEAMS_SLUG },
-        })
-      : null;
+  const organizationId = cardIds.length > 0 ? await findOurCompany(tx) : null;
 
-  if (!ours) {
+  if (!organizationId) {
     return new Map();
   }
 
-  const client = systemDb(tx, ours.id);
+  const client = systemDb(tx, organizationId);
 
   const written = await client.query.teamsTrainings.findMany({
     where: { cardId: { in: [...cardIds] }, state: "ready" },
@@ -57,7 +51,7 @@ async function findOurs(tx: TransactionClient, cardIds: string[]): Promise<Map<s
 
   return new Map(
     written.flatMap(({ cardId, id }) =>
-      cardId ? [[cardId, { editions: editions.get(id) ?? NONE, organizationId: ours.id }]] : [],
+      cardId ? [[cardId, { editions: editions.get(id) ?? NONE, organizationId }]] : [],
     ),
   );
 }

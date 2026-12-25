@@ -6,7 +6,6 @@ const questionSchema = z.strictObject({
   organizationId: uuidSchema(),
 });
 
-/** What an owner pressed on Billing. */
 const pressSchema = z.strictObject({
   ask: z.enum(["cancel", "openPortal", "resume", "subscribe"]),
   organizationId: uuidSchema(),
@@ -45,7 +44,7 @@ export const billingAnswerSchema = z.object({
         amountCents: z.number(),
         createdAt: z.string(),
         id: z.string(),
-        periodId: z.string().nullable().default(null),
+        periodIds: z.array(z.string()).default([]),
         status: z.enum(["due", "paid", "void"]),
         url: z.string().nullable(),
       }),

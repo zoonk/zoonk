@@ -12,8 +12,9 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import { PATH_NOW, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
@@ -132,15 +133,6 @@ describe("claiming a study reminder", () => {
     await expect(
       withOneFreeConnection(() => claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id })),
     ).resolves.toStrictEqual({ ...CLAIM, status: "claimed" });
-  });
-
-  it("lets one of two concurrent claims win", async () => {
-    const { user } = await learnerWithReminder();
-    const claim = () => claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id });
-
-    const results = await Promise.all([claim(), claim()]);
-
-    expect(results.map((result) => result.status).toSorted()).toStrictEqual(["claimed", "notDue"]);
   });
 
   it("lets one of two concurrent claims win when every write carries the same timestamp", async () => {
@@ -345,7 +337,6 @@ describe("reading a study reminder's delivery", () => {
         goalId: goal.id,
         goalTitle: "Italian",
         next: { kind: "lesson", title: "What shares are 1" },
-        otherGoals: 0,
         situation: "next",
       },
     });
@@ -373,8 +364,7 @@ describe("reading a study reminder's delivery", () => {
     const startedAt = new Date(AT_SEVEN_TEN.getTime() - 40 * MS_PER_MINUTE);
 
     if (kind === "lesson") {
-      freezeClock();
-      vi.setSystemTime(startedAt);
+      freezeClock(startedAt);
 
       const started = await startStop({
         goalId: goal.id,
@@ -387,9 +377,7 @@ describe("reading a study reminder's delivery", () => {
       }
     } else {
       await Promise.all([
-        db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+        subscriptionFixture({ referenceId: user.id }),
         studiedLessonsFixture({ completedAt: PATH_NOW, count: 15, goalId: goal.id }),
       ]);
     }
@@ -401,9 +389,7 @@ describe("reading a study reminder's delivery", () => {
         now: AT_SEVEN_TEN,
         userId: user.id,
       }),
-    ).resolves.toMatchObject({
-      message: { goalId: goal.id, next: { kind }, otherGoals: 1, situation },
-    });
+    ).resolves.toMatchObject({ message: { goalId: goal.id, next: { kind }, situation } });
   });
 
   it("reads the selected phone for push, and nothing once the learner studied after the claim", async () => {

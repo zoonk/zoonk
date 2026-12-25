@@ -1,7 +1,7 @@
 "use client";
 
 import { useJoin } from "@/components/join/use-join";
-import { NameField } from "@/components/steps/name-field";
+import { KnownName } from "@/components/steps/known-name";
 import { StepPage } from "@/components/steps/step-page";
 import { joinByDomainAction } from "@/lib/actions/start-actions";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
@@ -80,7 +80,7 @@ export function AlreadyOpen({
           value={address}
         />
       )}
-      <NameField onChange={setName} value={name} />
+      <KnownName accountName={personName} onChange={setName} value={name} />
     </StepPage>
   );
 }

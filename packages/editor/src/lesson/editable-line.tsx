@@ -203,14 +203,12 @@ function OpenLine({
  * one says what goes there.
  */
 export function EditableLine({
-  id,
   isChanged,
   isMissing,
   theirs,
   was,
   ...edit
 }: LineProps & {
-  id?: string;
   isChanged: boolean;
   /** It kept the lesson from being published. */
   isMissing: boolean;
@@ -227,7 +225,7 @@ export function EditableLine({
   const isLong = isTooLong(line.text, was);
 
   return (
-    <div data-line="" data-missing={isMissing || undefined} id={id}>
+    <div data-line="" data-missing={isMissing || undefined}>
       {before === null ? (
         <div className="relative">
           <button

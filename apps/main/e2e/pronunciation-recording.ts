@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { PRONUNCIATION_RECORDING } from "../../../packages/e2e/src/pronunciation-grader";
+import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 
 export async function allowPronunciationRecording(page: Page) {
   await page.addInitScript(
@@ -40,6 +40,6 @@ export async function allowPronunciationRecording(page: Page) {
         value: async () => ({ getAudioTracks: () => [track], getTracks: () => [track] }),
       });
     },
-    [...PRONUNCIATION_RECORDING],
+    [...ONE_SECOND_RECORDING],
   );
 }

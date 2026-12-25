@@ -1,3 +1,4 @@
+import { MS_PER_DAY, toUTCMidnight } from "./date";
 import { getFormattingLocale } from "./locale";
 
 export const DEFAULT_PROGRESS_LOOKBACK_DAYS = 90;
@@ -5,28 +6,14 @@ export const DEFAULT_PROGRESS_LOOKBACK_DAYS = 90;
 const APP_LAUNCH_YEAR = 2025;
 const DECEMBER_INDEX = 11;
 const LAST_DAY_OF_DECEMBER = 31;
-const END_OF_DAY_HOURS = 23;
-const END_OF_DAY_MINUTES = 59;
-const END_OF_DAY_SECONDS = 59;
-const END_OF_DAY_MS = 999;
 
 export type HistoryPeriod = "all" | "month" | "year";
 
 type DateRange = { start: Date; end: Date };
 type DateRanges = { current: DateRange; previous: DateRange };
 
-function endOfDay(date: Date): Date {
-  return new Date(
-    Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate(),
-      END_OF_DAY_HOURS,
-      END_OF_DAY_MINUTES,
-      END_OF_DAY_SECONDS,
-      END_OF_DAY_MS,
-    ),
-  );
+export function endOfDay(date: Date): Date {
+  return new Date(toUTCMidnight(date).getTime() + MS_PER_DAY - 1);
 }
 
 function getMonthDateRanges(now: Date, offset: number): DateRanges {
@@ -78,14 +65,6 @@ function getAllDateRanges(now: Date): DateRanges {
   };
 }
 
-function getRangesForPeriod(period: HistoryPeriod, now: Date, offset: number): DateRanges {
-  if (period === "month") {
-    return getMonthDateRanges(now, offset);
-  }
-
-  return getYearDateRanges(now, offset);
-}
-
 function clampPreviousEnd(ranges: DateRanges, now: Date): DateRanges {
   const today = endOfDay(now);
   const elapsedMs = today.getTime() - ranges.current.start.getTime();
@@ -98,22 +77,6 @@ function clampPreviousEnd(ranges: DateRanges, now: Date): DateRanges {
       start: ranges.previous.start,
     },
   };
-}
-
-function getFullPeriodDateRanges({
-  now,
-  offset,
-  period,
-}: {
-  now: Date;
-  offset: number;
-  period: HistoryPeriod;
-}): DateRanges {
-  if (period === "all") {
-    return getAllDateRanges(now);
-  }
-
-  return getRangesForPeriod(period, now, offset);
 }
 
 /**
@@ -130,13 +93,14 @@ export function calculateDateRanges({
   period: HistoryPeriod;
   today: Date;
 }): DateRanges {
-  const ranges = getFullPeriodDateRanges({ now: today, offset, period });
-
-  if (period === "all" || offset !== 0) {
-    return ranges;
+  if (period === "all") {
+    return getAllDateRanges(today);
   }
 
-  return clampPreviousEnd(ranges, today);
+  const ranges =
+    period === "month" ? getMonthDateRanges(today, offset) : getYearDateRanges(today, offset);
+
+  return offset === 0 ? clampPreviousEnd(ranges, today) : ranges;
 }
 
 export function formatPeriodLabel(

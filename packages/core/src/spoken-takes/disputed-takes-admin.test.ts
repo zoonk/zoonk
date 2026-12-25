@@ -6,6 +6,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logInfo } from "@zoonk/utils/logger";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { sayInLesson, spokenLesson } from "./_test-utils/spoken-takes";
 import {
   getDisputedTakeForAdmin,
@@ -50,13 +51,11 @@ async function signInStaff() {
 describe("disputed takes in Admin", () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
-    vi.mocked(logInfo).mockClear();
   });
 
   it("is only for staff", async () => {
     const take = await sentTake();
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(listDisputedTakesForAdmin({})).resolves.toStrictEqual({ status: "forbidden" });
     await expect(getDisputedTakeForAdmin(take.id)).resolves.toStrictEqual({ status: "forbidden" });

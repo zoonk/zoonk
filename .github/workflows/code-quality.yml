@@ -2,11 +2,6 @@ name: Code Quality
 
 on:
   workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -25,7 +20,7 @@ env:
 
 jobs:
   code-quality:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04-arm
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test
@@ -36,22 +31,10 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 2
 
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Run every static check
         run: pnpm check
@@ -65,7 +48,7 @@ jobs:
   # The apps no browser suite builds, so one that can't be built never waits for a release to say so.
   # Turbo's shared cache answers for an app nothing changed.
   builds:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     env:
       # Made up. Without one, a page that asks who is signed in stops there, and nothing after it is checked.
@@ -80,17 +63,8 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Build Admin and the blog
         run: pnpm turbo run build --filter admin --filter blog --log-order=stream

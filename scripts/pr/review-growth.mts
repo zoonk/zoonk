@@ -1,18 +1,6 @@
-import { execFile } from "node:child_process";
-import { resolve } from "node:path";
-import { promisify } from "node:util";
+import { REPOSITORY, git } from "./prove-shell.mts";
 
 export type ReviewGrowth = { atReady: number; now: number };
-
-const execFileAsync = promisify(execFile);
-
-const ROOT = resolve(import.meta.dirname, "../..");
-
-async function git(args: string[]): Promise<string> {
-  const { stdout } = await execFileAsync("git", args, { cwd: ROOT, encoding: "utf8" });
-
-  return stdout.trim();
-}
 
 /** Lines `git diff --numstat` reports; binary files show `-` and count nothing. */
 function numstatLines(numstat: string): number {
@@ -26,10 +14,10 @@ function numstatLines(numstat: string): number {
 
 /** What the PR's diff would change at `sha`, leaving out what `.gitattributes` marks generated (eval results, lockfiles, catalogs). */
 async function changedLines(base: string, sha: string): Promise<number> {
-  const mergeBase = await git(["merge-base", base, sha]);
+  const mergeBase = await git(REPOSITORY, ["merge-base", base, sha]);
 
   return numstatLines(
-    await git([
+    await git(REPOSITORY, [
       "diff",
       "--numstat",
       mergeBase,
@@ -63,7 +51,7 @@ export async function readReviewGrowth(input: {
       "--jq",
       ".workflow_runs[0].head_sha // empty",
     ]),
-    git([
+    git(REPOSITORY, [
       "fetch",
       "--quiet",
       "--no-write-fetch-head",

@@ -5,30 +5,18 @@ import {
   type DataRef,
   DndContext,
   type DragEndEvent,
-  KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
   closestCenter,
   useDroppable,
-  useSensor,
-  useSensors,
 } from "@dnd-kit/core";
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@zoonk/ui/lib/utils";
 import { GripVerticalIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { ListGroup } from "./list-group";
+import { useDragSensors } from "./use-drag-sensors";
 import { useDragWords } from "./use-drag-words";
-
-const POINTER_DISTANCE = 5;
-const TOUCH_DELAY_MS = 200;
 
 const PART = "part:";
 
@@ -64,13 +52,7 @@ export function MovableRows({
   const announcements = useAnnouncements();
   const { instructions } = useDragWords();
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: TOUCH_DELAY_MS, tolerance: POINTER_DISTANCE },
-    }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const sensors = useDragSensors();
 
   const drop = ({ active, over }: DragEndEvent) => {
     const overId = over && String(over.id);

@@ -3,9 +3,9 @@ import { db, eq, tables } from "@zoonk/db";
 import { listeningContent } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import {
   generatedMultipleChoice,
-  generatedProvenance,
   generatedTypedItem,
   writtenItemSet,
 } from "./_test-utils/generated-items";
@@ -59,7 +59,7 @@ describe(checkItemSetKeys, () => {
       }),
     );
 
-    const { set: stored } = await createItemSet(checked);
+    const stored = await createItemSet(checked);
 
     expect(stored?.items.map((item) => [item.setPosition, item.skillId])).toStrictEqual([
       [0, reading.id],
@@ -74,7 +74,7 @@ describe(checkItemSetKeys, () => {
     const checked = await checkItemSetKeys({ set });
 
     expect(checked.items).toHaveLength(1);
-    await expect(createItemSet(checked)).resolves.toMatchObject({ set: null });
+    await expect(createItemSet(checked)).resolves.toBeNull();
 
     await expect(
       db.$count(tables.itemSets, eq(tables.itemSets.runId, set.provenance.runId)),

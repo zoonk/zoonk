@@ -2,7 +2,8 @@ import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { createCertificateCode } from "../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
@@ -376,10 +377,11 @@ describe("a day in the room", () => {
     trainingId,
   });
 
+  const teach = (personas: readonly Persona[]) =>
+    get(world, { capability: recordTaught, sent: room(personas) });
+
   it("counts for whoever was there once their signed sheet is, given before or not", async () => {
-    await expect(
-      get(world, { capability: recordTaught, sent: room(["carla", "elena"]) }),
-    ).resolves.toStrictEqual({
+    await expect(teach(["carla", "elena"])).resolves.toStrictEqual({
       began: [],
       done: 0,
       left: [world.people.carla.id, world.people.elena.id]
@@ -411,7 +413,7 @@ describe("a day in the room", () => {
     await expect(
       get(world, {
         capability: addSignedSheet,
-        sent: { sheet: `${sheet}?again`, workIds: [workId] },
+        sent: { sheet: `${sheet}?again=1`, workIds: [workId] },
       }),
     ).resolves.toStrictEqual({ done: 1, open: 0 });
 
@@ -435,9 +437,7 @@ describe("a day in the room", () => {
   });
 
   it("is one class when it’s sent again, as after an answer that got lost", async () => {
-    await expect(
-      get(world, { capability: recordTaught, sent: room(["carla", "elena"]) }),
-    ).resolves.toStrictEqual({
+    await expect(teach(["carla", "elena"])).resolves.toStrictEqual({
       began: [],
       done: 0,
       left: [{ personId: world.people.elena.id, what: "sheet" }],
@@ -947,7 +947,7 @@ describe("a year later", () => {
           ["priya", 13],
         ] as const
       ).map(([persona, monthsAgo]) => ({
-        code: createCertificateCode(),
+        code: createRandomCode(CERTIFICATE_CODE_LENGTH),
         doneOn: addMonths(today, -monthsAgo),
         personId: people[persona].id,
         personName: persona,
@@ -988,7 +988,7 @@ describe("a year later", () => {
       .insert(tables.teamsProofs)
       .values(
         Object.entries(workOf).map(([personId, persona]) => ({
-          code: createCertificateCode(),
+          code: createRandomCode(CERTIFICATE_CODE_LENGTH),
           doneOn,
           personId,
           personName: persona,

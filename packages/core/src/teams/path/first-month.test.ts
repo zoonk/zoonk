@@ -1,6 +1,6 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -143,8 +143,6 @@ const listDays = async (world: TeamsWorld, personId: string) => {
 
 describe("somebody's first month", () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date("2026-05-25T14:00:00Z"), toFake: ["Date"] }));
-
-  afterEach(() => vi.useRealTimers());
 
   it("runs by itself for somebody who starts on a Wednesday, is ill on Friday and changes teams a week later", async () => {
     const world = await makeTeamsWorld();

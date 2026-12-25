@@ -3,7 +3,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 
-const MAX_NAME = 80;
+export const MAX_NAME = 80;
 
 export function NameField({
   children,

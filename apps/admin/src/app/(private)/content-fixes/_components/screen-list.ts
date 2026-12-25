@@ -28,7 +28,6 @@ export type ScreenRow =
 
 export type ScreenQuotes = { example: string | null; underline: string | null };
 
-/** The saved example box and underline a screen shows. */
 export function quotesOf(screen: SnapshotScreen): ScreenQuotes {
   const { marks } = screen;
 
@@ -188,18 +187,6 @@ function baseScreenChanged({
   );
 }
 
-function changesAnswerKey({
-  before,
-  after,
-}: {
-  before: Pick<SnapshotScreen, "content">;
-  after: Pick<SnapshotScreen, "content">;
-}): boolean {
-  return listContentValueChanges({ after: after.content, before: before.content }).some(
-    (value) => value.isAnswerKey,
-  );
-}
-
 function keptRow({
   anchored,
   before,
@@ -228,7 +215,9 @@ function keptRow({
 
   if (baseChanged || quotes) {
     return {
-      answerKey: changesAnswerKey({ after: screen, before }),
+      answerKey: listContentValueChanges({ after: screen.content, before: before.content }).some(
+        (value) => value.isAnswerKey,
+      ),
       baseChanged,
       before,
       position,

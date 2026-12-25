@@ -1,12 +1,9 @@
 import { type MadeLink, MessageReady } from "@/components/people/message-ready";
+import { LINK_PEOPLE_PATH } from "@/lib/send-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 import { type Sending } from "./sending";
-
-function getProgressPath({ what }: Sending): string {
-  return what.kind === "training" ? `/courses/${what.trainingId}` : "/practice";
-}
 
 function useMessage({ lessons, title }: Sending, url: string): string {
   const t = useExtracted();
@@ -56,7 +53,7 @@ export function LinkSent({
 
   return (
     <MessageReady
-      backTo={getProgressPath(sending)}
+      backTo={LINK_PEOPLE_PATH}
       company={company}
       send={t({
         description:

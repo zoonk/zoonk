@@ -6,6 +6,7 @@ import { addLanguage, updateLanguage } from "@zoonk/core/teams/languages/add-lan
 import { approveEdition } from "@zoonk/core/teams/languages/approve-edition";
 import { askColleague } from "@zoonk/core/teams/notes/ask-colleague";
 import { findColleagues } from "@zoonk/core/teams/people/find-colleagues";
+import { addLesson } from "@zoonk/core/teams/trainings/add-lesson";
 import { answerCourseQuestion } from "@zoonk/core/teams/trainings/answer-question";
 import {
   approveTraining,
@@ -65,6 +66,13 @@ export async function startBlankAction(
   input: Unchecked<Input<typeof startBlankCourse>>,
 ) {
   return changeFor(startBlankCourse, company, input);
+}
+
+export async function addLessonAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof addLesson>>,
+) {
+  return changeFor(addLesson, company, input);
 }
 
 export async function takeLibraryAction(

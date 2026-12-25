@@ -4,6 +4,7 @@ import { type StepMarks } from "@zoonk/core/library/marks/step-marks-contract";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { answerRightAndContinue, next } from "../_test-utils/check-answers";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { contentStep, teachingStep } from "../preview/preview-steps";
@@ -14,7 +15,6 @@ function inlineIcon(letter: string): LessonIcon {
   return { smallUrl: url, url };
 }
 
-const RIGHT_OPTION = "Where the electron is most likely to be found";
 const SCENE = "You toss a ball and can always say where it is. An electron isn't like that.";
 
 const MAP: LessonMap = {
@@ -73,18 +73,8 @@ function boxOf(text: string) {
   return page.getByRole("main").getByText(text, { exact: true }).element().getBoundingClientRect();
 }
 
-async function answerCheck() {
-  await page.getByRole("radio", { name: RIGHT_OPTION }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-  await page.getByRole("button", { name: /^Continue/u }).click();
-}
-
 function underlined() {
   return [...document.querySelectorAll('[data-slot="underline"]')].map((mark) => mark.textContent);
-}
-
-async function next() {
-  await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
 describe("lesson marks", () => {
@@ -210,7 +200,7 @@ describe("lesson marks", () => {
     expect(underlined()).toStrictEqual([]);
 
     await next();
-    await answerCheck();
+    await answerRightAndContinue();
 
     await expect
       .element(page.getByRole("main").getByRole("heading", { name: "Lesson map" }))

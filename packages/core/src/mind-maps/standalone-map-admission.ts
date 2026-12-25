@@ -28,7 +28,6 @@ import { updateMindMapListing } from "./_utils/map-listing";
 import { isDrawnOrDrawing, releaseEndedDrawing } from "./_utils/standalone-map-run";
 import { type MindMapRequestFacts } from "./standalone-map-requests";
 
-/** A public map's page address from its title, numbered when another map has it. */
 export async function pickSlug({
   title,
   transaction,

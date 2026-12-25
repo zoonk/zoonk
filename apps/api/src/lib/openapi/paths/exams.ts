@@ -17,12 +17,10 @@ import {
   jsonBody,
   jsonResponse,
 } from "../schemas/responses";
-import { writingGradePaths } from "./writing-grades";
 
 const TAGS = ["Exams"];
 
 export const examPaths = {
-  ...writingGradePaths,
   "/essays/{blockId}": {
     get: {
       description:

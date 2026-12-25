@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguageName } from "@/components/given/given-title";
-import { CourseArt, type ShelfCourse, useShelves } from "@/components/shelves";
+import { type ShelfCourse, useShelves } from "@/components/shelves";
 import { type FoundCourse, searchLibraryAction } from "@/lib/actions/library-actions";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -12,7 +12,8 @@ import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { FoundCourses, FoundLanguage } from "./found-courses";
-import { SHELF_GRID_CLASS, SHELF_NAME_CLASS, SHELF_TILE_CLASS } from "./shelf-tile";
+import { ShelfLink } from "./shelf-link";
+import { SHELF_GRID_CLASS } from "./shelf-tile";
 
 const PAUSE_MS = 350;
 const LEAST_LETTERS = 2;
@@ -70,15 +71,6 @@ function useLibrarySearch(company: string) {
   };
 }
 
-function ShelfTile({ course, onPick }: { course: ShelfCourse; onPick: () => void }) {
-  return (
-    <button className={SHELF_TILE_CLASS} onClick={onPick} type="button">
-      <span className={SHELF_NAME_CLASS}>{course.name}</span>
-      <CourseArt art={course.art} />
-    </button>
-  );
-}
-
 export function LibrarySearch({
   company,
   mayGive,
@@ -98,7 +90,7 @@ export function LibrarySearch({
   const typedLanguage = useTypedLanguage(words);
   const language = taken ?? typedLanguage;
 
-  const pick = ({ art, name }: ShelfCourse) => {
+  const pickLanguage = ({ art, name }: ShelfCourse) => {
     setTaken("flag" in art && isValidLocale(art.flag) ? art.flag : null);
     search(name, 0);
     globalThis.scrollTo({ top: 0 });
@@ -112,7 +104,7 @@ export function LibrarySearch({
 
     if (course && !isPicked.current) {
       isPicked.current = true;
-      pick(course);
+      pickLanguage(course);
     }
   });
 
@@ -154,7 +146,12 @@ export function LibrarySearch({
             <PageSectionTitle>{name}</PageSectionTitle>
             <div className={SHELF_GRID_CLASS}>
               {courses.map((course) => (
-                <ShelfTile course={course} key={course.name} onPick={() => pick(course)} />
+                <ShelfLink
+                  company={company}
+                  course={course}
+                  key={course.name}
+                  onPickLanguage={() => pickLanguage(course)}
+                />
               ))}
             </div>
           </PageSection>

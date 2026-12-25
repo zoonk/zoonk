@@ -134,6 +134,13 @@ export async function findTeamSite(hostname: string, request?: Headers) {
   return forTeam(await activeSite(hostname, await lookup(hostname)), request);
 }
 
+/** A team signs in before its company goes live too. What they see after it checks who they are. */
+export async function getSignInSite() {
+  const request = await headers();
+  const host = requestSiteHost(request);
+  return host ? findTeamSite(host, request) : null;
+}
+
 async function readSite(hostname: string) {
   "use cache";
   cacheLife("catalog");

@@ -96,7 +96,7 @@ export function FactRows({
       <FactRow isMissing={work.length === 0} mark={icon(StoreIcon)} onEdit={() => onEdit("work")}>
         {work.length > 0
           ? format.list(work.map((kind, index) => (index === 0 ? words : later)[kind]))
-          : t("What does your company have?")}
+          : t("Do you have shops, an office, forklifts…?")}
       </FactRow>
       <FactRow mark={icon(LanguagesIcon)} onEdit={() => onEdit("languages")}>
         {languages.map((language) => LOCALE_LABELS[language]).join(", ")}

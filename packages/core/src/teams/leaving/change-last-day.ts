@@ -3,8 +3,8 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
-import { findToChange } from "../people/_utils/find-to-change";
+import { refuse } from "../access/teams-answer";
+import { findStillHere, findToChange } from "../people/_utils/find-to-change";
 import { hasOtherOwner } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 
@@ -15,6 +15,7 @@ import { readToday } from "../people/_utils/read-today";
 export const changeLastDay = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({ day: z.iso.date().nullable(), personId: uuidSchema() }),
+  // copied-on-purpose: each says for itself who may ask, what it takes and what it answers.
   name: "changeLastDay",
   needs: "runs",
   output: z.object({ personId: uuidSchema() }),
@@ -63,17 +64,13 @@ export const seePlace = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db }, { personId }) => {
-    const person = await db.query.teamsPeople.findFirst({
-      where: { id: personId, leftOn: { isNull: true } },
-    });
+    const person = await findStillHere(db, personId);
 
-    return person
-      ? {
-          hasCome: person.userId !== null,
-          hasEmail: person.email !== null,
-          lastDay: person.leavesOn && toIsoDay(person.leavesOn),
-        }
-      : notThere();
+    return {
+      hasCome: person.userId !== null,
+      hasEmail: person.email !== null,
+      lastDay: person.leavesOn && toIsoDay(person.leavesOn),
+    };
   },
   tool: false,
 });

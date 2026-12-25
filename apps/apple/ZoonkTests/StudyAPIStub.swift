@@ -34,14 +34,7 @@ enum StudyFixtures {
 
 @MainActor
 func signedInCache() -> AppCache {
-  AppCache(
-    session: .preview(
-      account: CurrentAccount(
-        account: AccountAccess(
-          deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-        user: AccountUser(
-          email: "learner@zoonk.test", id: "study-test-user",
-          image: nil, name: "Learner", username: "learner"))))
+  AppCache(session: .preview(account: .planTestAccount))
 }
 
 /// Answers in the order given; a held call waits for `releaseHeldCall()`.
@@ -50,8 +43,8 @@ actor StudyAPIStub: StudyAPIClient {
   private var starts: [Result<StopStart, APIError>]
   private let skips: StopSkip?
   private let prepared: GoalNext?
-  private let blockStory: CompletionStory?
-  private let readiness: Components.Schemas.LessonReadiness
+  private let readiness = Components.Schemas.LessonReadiness(
+    alternative: nil, generationId: nil, setAside: false, status: .ready)
   private let holdsStarts: Bool
   private var heldCalls: [TestContinuation<Void>] = []
   private var answered = 0
@@ -59,27 +52,20 @@ actor StudyAPIStub: StudyAPIClient {
   private(set) var startedAfterWriting: [Bool] = []
   private(set) var skipped: [StopPlace] = []
   private(set) var preparedGoals: [String] = []
-  private(set) var blockStoryReads: [StudyBlockPlace] = []
   private(set) var todayReads = 0
   private var holdsNextTodayRead = false
   private(set) var todayChecks = 0
   private var failsTodayReads = false
-  private var heldTodayRead: TestContinuation<Void>?
-  private var todayReadWaiter: TestContinuation<Void>?
+  let heldTodayRead = HeldReply()
 
   init(
     today: TodayContent = .goalNotActive, starts: [Result<StopStart, APIError>] = [],
-    skips: StopSkip? = nil, prepared: GoalNext? = nil, blockStory: CompletionStory? = nil,
-    readiness: Components.Schemas.LessonReadiness = .init(
-      alternative: nil, generationId: nil, setAside: false, status: .ready),
-    holdsStarts: Bool = false
+    skips: StopSkip? = nil, prepared: GoalNext? = nil, holdsStarts: Bool = false
   ) {
     self.today = today
     self.starts = starts
     self.skips = skips
     self.prepared = prepared
-    self.blockStory = blockStory
-    self.readiness = readiness
     self.holdsStarts = holdsStarts
   }
 
@@ -149,19 +135,6 @@ actor StudyAPIStub: StudyAPIClient {
     holdsNextTodayRead = true
   }
 
-  func waitForHeldTodayRead(file: StaticString = #filePath, line: UInt = #line) async {
-    guard heldTodayRead == nil else {
-      return
-    }
-
-    await withTestVoidContinuation(file: file, line: line) { todayReadWaiter = $0 }
-  }
-
-  func releaseTodayRead() {
-    heldTodayRead?.resume()
-    heldTodayRead = nil
-  }
-
   func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool {
     todayChecks += 1
     if failsTodayReads { throw APIError.network }
@@ -179,20 +152,14 @@ actor StudyAPIStub: StudyAPIClient {
 
     if holdsNextTodayRead {
       holdsNextTodayRead = false
-
-      await withTestVoidContinuation { continuation in
-        heldTodayRead = continuation
-        todayReadWaiter?.resume()
-        todayReadWaiter = nil
-      }
+      try await heldTodayRead.wait()
     }
 
     return served
   }
 
   func getBlockStory(token: String, block: StudyBlockPlace) async throws -> CompletionStory? {
-    blockStoryReads.append(block)
-    return blockStory
+    nil
   }
 
   func lessonReadiness(token: String, lessonID: String) async throws

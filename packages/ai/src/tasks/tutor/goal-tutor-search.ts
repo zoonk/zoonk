@@ -110,7 +110,6 @@ export const goalTutorNewGoalClassifier = {
   toInput: toFirstStepInput,
 };
 
-/** What the buddy's first step does: search first, offer a new goal first, both, or neither. */
 export type FirstStep = { newGoal: boolean; search: boolean };
 
 const UNDECIDED: FirstStep = { newGoal: false, search: false };

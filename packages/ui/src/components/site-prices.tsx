@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { Field, Headline } from "./poster-field";
 
 /** `isLong` for an amount that leaves no room beside it: it's set smaller, and `per` goes under it. */
 export function SitePrice({
@@ -15,6 +16,32 @@ export function SitePrice({
       <span className="st-price-amount">{children}</span>
       {per && <span className="st-price-per">{per}</span>}
     </p>
+  );
+}
+
+/** `first` is the prices page's own first screen. */
+export function SitePricesField({
+  children,
+  first,
+  headline,
+}: {
+  children: ReactNode;
+  first: boolean;
+  headline: ReactNode;
+}) {
+  return (
+    <Field first={first} tone="peach">
+      <div className="st-wrap st-room">
+        <Headline
+          as={first ? "h1" : "h2"}
+          className="text-center"
+          size={first ? "wide" : "section"}
+        >
+          {headline}
+        </Headline>
+        {children}
+      </div>
+    </Field>
   );
 }
 

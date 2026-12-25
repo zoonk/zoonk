@@ -61,10 +61,13 @@ function BlankCourse({ company, onClose }: { company: string; onClose: () => voi
 }
 
 export function StartFrom({
+  canWrite,
   company,
   documents,
   material,
 }: {
+  /** Without a plan nobody can put anything in a blank one. */
+  canWrite: boolean;
   company: string;
   documents: readonly Picked[];
   material: CourseMaterial;
@@ -95,16 +98,18 @@ export function StartFrom({
             <ListRowTitle>{t("Your own AI")}</ListRowTitle>
           </ListRowContent>
         </ListRowLink>
-        <ListRowButton onClick={() => setOpened("blank")}>
-          <ListRowIcon>
-            <PlusIcon />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>
-              {t({ description: "A course with nothing in it yet.", message: "A blank one" })}
-            </ListRowTitle>
-          </ListRowContent>
-        </ListRowButton>
+        {canWrite && (
+          <ListRowButton onClick={() => setOpened("blank")}>
+            <ListRowIcon>
+              <PlusIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({ description: "A course with nothing in it yet.", message: "A blank one" })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowButton>
+        )}
       </ListGroup>
 
       {opened === "documents" && (

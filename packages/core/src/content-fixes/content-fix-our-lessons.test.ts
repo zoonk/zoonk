@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signApproval } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { requirements } from "../requirements/requirements";
 import { courseOf } from "../teams/_test-utils/course-of";
 import { makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { systemDb } from "../teams/access/system-db";
 import { keepOurTrainings } from "../teams/required/keep-our-trainings";
 import { ZOONK_TEAMS_SLUG } from "../teams/zoonk-company";
-import { signInApprover, signInProposer } from "./_test-utils/content-fix-steps";
+import { signInProposer } from "./_test-utils/content-fix-steps";
 import { PRIVATE_CONTENT } from "./_utils/resolved-change";
 import { approveContentFixes, getContentFixApprovalOptions } from "./decide-content-fix";
 import { proposeContentFix } from "./propose-content-fix";
@@ -82,7 +83,7 @@ async function sendAndApprove(fixes: readonly object[]) {
     throw new Error(`Expected a proposal, got ${JSON.stringify(sent)}`);
   }
 
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
 
   const options = await getContentFixApprovalOptions({
     batchId: sent.batchId,

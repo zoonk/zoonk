@@ -57,7 +57,7 @@ async function readWhere(
 
   const organizationIds = [...new Set(rows.flatMap((row) => row.organizationId ?? []))];
   const calendarOf = await readCalendars(client, { organizationIds, product });
-  return describeContracts(rows, { now, timeZoneOf: (id) => calendarOf(id).timeZone });
+  return describeContracts(rows, { calendarOf, now });
 }
 
 /**

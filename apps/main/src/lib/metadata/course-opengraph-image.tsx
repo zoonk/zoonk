@@ -4,7 +4,7 @@ import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCategoryNames } from "@/lib/categories/category";
 import { getCourse } from "@zoonk/core/courses/get-course-by-slug";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
-import { getSubject } from "@zoonk/learn/_components/subject-label";
+import { type Subject, getSubject } from "@zoonk/learn/_components/subject-label";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage, isValidLocale } from "@zoonk/utils/locale";
@@ -22,12 +22,12 @@ type Course = NonNullable<Awaited<ReturnType<typeof getCourse>>>;
 async function getSubjectName({
   course,
   locale,
+  subject,
 }: {
   course: Course;
   locale: string;
+  subject: Subject;
 }): Promise<string | null> {
-  const subject = getSubject(course.categories);
-
   if (!isValidCategory(subject)) {
     return null;
   }
@@ -51,14 +51,15 @@ async function getCourseCard(route: CourseRoute) {
   }
 
   const locale = getSupportedLocaleFromLanguage(course.language);
+  const subject = getSubject(course.categories);
 
   const image = await createCatalogOpenGraphImage({
-    fallbackImagePath: getDefaultChapterImage({ categories: course.categories }),
+    fallbackImagePath: getDefaultChapterImage(subject),
     imageUrl: course.imageUrl,
     language: course.language,
-    subject: await getSubjectName({ course, locale }),
+    subject: await getSubjectName({ course, locale, subject }),
     title: course.title,
-    tone: getCourseTone({ subject: getSubject(course.categories), title: course.title }),
+    tone: getCourseTone({ subject, title: course.title }),
   });
 
   return readShareCard(image);

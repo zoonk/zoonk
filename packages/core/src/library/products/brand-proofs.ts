@@ -11,7 +11,7 @@ import {
 import { toNameKey } from "./product-keys";
 import { type Need, type ProductSites } from "./product-proofs";
 import { toRegistrableDomain } from "./registrable-domain";
-import { isDomainHome, isSamePage } from "./site-addresses";
+import { isDomainHome, isSamePage, toHost } from "./site-addresses";
 
 /** Brand pages one link from its homepage read for the product: a catalog, its page about it. */
 const MAX_REACHED_PAGES = 6;
@@ -70,7 +70,7 @@ function toPathWords(url: string): string[] {
 
 /** A maker page's words: its path's and its host's ("about" for about.google/products). */
 function toMakerWords(url: string): string[] {
-  const host = new URL(url).hostname.toLowerCase().replace(/^www\./u, "");
+  const host = toHost(url);
   return [...toPathWords(url), ...(host.match(PATH_WORD) ?? [])];
 }
 

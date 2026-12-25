@@ -6,6 +6,7 @@ import { revalidateTag } from "next/cache";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { BRAND_LIST_CACHE_TAG } from "../../cache/tags";
 import { getSitePage } from "../sites/get-site";
 import { type PageToPublish, assessPage, beginPage, publishPage } from "./generation";
@@ -48,7 +49,7 @@ async function page(): Promise<PageToPublish> {
     products: [
       { customersKnow: "They have a microphone.", line: "Grave seu podcast.", name: "Fern Studio" },
     ],
-    provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId },
+    provenance: generatedProvenance({ generatedAt: new Date(), runId }),
     runId,
     site: { domain, linked: [], pages: "business", siteName: null, url: `https://${domain}/` },
   };

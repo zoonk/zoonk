@@ -5,12 +5,9 @@ import {
   LEVEL_TEST_PASSAGE_WORDS,
   LEVEL_TEST_SKILLS,
 } from "@zoonk/ai/tasks/language/level-test-levels";
+import { countWords } from "@zoonk/utils/string";
 
 const PER_SKILL = 2;
-
-function countWords(text: string): number {
-  return text.split(/\s+/u).filter(Boolean).length;
-}
 
 /** The writer already drops a question that can't confirm a level, so a missing one is a failure. */
 function getProblems(confirmation: LevelTestConfirmation): string[] {

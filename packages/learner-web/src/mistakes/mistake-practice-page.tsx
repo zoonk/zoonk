@@ -3,6 +3,7 @@ import { mistakePracticeInputSchema } from "@zoonk/core/mistakes/contract";
 import { getMistakePractice } from "@zoonk/core/mistakes/get-mistake-practice";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
+import { firstValue } from "@zoonk/utils/query-param";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -23,25 +24,16 @@ export async function getMistakePracticeMetadata(): Promise<Metadata> {
 
 type Props = RouteProps;
 
-function PracticeMain({ children }: { children: React.ReactNode }) {
-  return <main className="bg-background flex min-h-dvh flex-col">{children}</main>;
-}
-
-function readParam(query: Awaited<Props["searchParams"]>, name: string): string | undefined {
-  const value = query[name];
-  return Array.isArray(value) ? value[0] : value;
-}
-
 /** One scope at a time: a day's block, a finished mock, a skill, or the whole notebook. */
 function readScope(query: Awaited<Props["searchParams"]>) {
   const parsed = mistakePracticeInputSchema.safeParse({
-    blockId: readParam(query, "blockId"),
-    mockId: readParam(query, "mockId"),
-    skillId: readParam(query, "skill"),
+    blockId: firstValue(query.blockId),
+    mockId: firstValue(query.mockId),
+    skillId: firstValue(query.skill),
   });
 
   // A mock's result page names itself (`mockPage`), since a plan's mock's address isn't its id.
-  const mockPage = uuidSchema().safeParse(readParam(query, "mockPage")).data;
+  const mockPage = uuidSchema().safeParse(firstValue(query.mockPage)).data;
 
   return parsed.success
     ? {
@@ -106,7 +98,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   return (
-    <PracticeMain>
+    <main className="bg-background flex min-h-dvh flex-col">
       <DrawnMath content={result.practice}>
         <StoryHostView>
           <MistakePracticeClient
@@ -122,7 +114,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
           />
         </StoryHostView>
       </DrawnMath>
-    </PracticeMain>
+    </main>
   );
 }
 

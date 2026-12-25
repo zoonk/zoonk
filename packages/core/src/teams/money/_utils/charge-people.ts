@@ -6,8 +6,18 @@ import { countPersonDays, toPeopleCents } from "./people-days";
 import { getChargedDays } from "./plan-days";
 import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
 
+/** The company's own, of whoever came while this plan was on. */
+export const listPlanStays = (
+  stays: readonly MonthStay[],
+  { closedAt, organizationId }: { closedAt: Date | null; organizationId: string },
+): MonthStay[] =>
+  stays.filter(
+    (stay) =>
+      stay.organizationId === organizationId && (closedAt === null || stay.createdAt < closedAt),
+  );
+
 export function toMonthPeople({
-  days: { charged, closed, month },
+  days: { charged, closed, closedAt, month },
   period: { organizationId, personCents },
   stays,
 }: {
@@ -22,9 +32,10 @@ export function toMonthPeople({
   const personDays = countPersonDays({
     closed,
     days: charged,
-    stays: stays
-      .filter((stay) => stay.organizationId === organizationId)
-      .map(({ fromDay, toDay }) => ({ from: fromDay, to: toDay })),
+    stays: listPlanStays(stays, { closedAt, organizationId }).map(({ fromDay, toDay }) => ({
+      from: fromDay,
+      to: toDay,
+    })),
   });
 
   return toPeopleCents({ month, personCents, personDays });
@@ -47,7 +58,13 @@ export async function chargePeople(tx: TransactionClient, period: BrandPeriod): 
     listTeamsBillSettings(tx, [period.organizationId]),
   ]);
 
-  const days = getChargedDays({ now, period, plans, timeZone: company?.timeZone ?? "UTC" });
+  const days = getChargedDays({
+    closings: company?.closings ?? [],
+    now,
+    period,
+    plans,
+    timeZone: company?.timeZone ?? "UTC",
+  });
 
   const cents = toMonthPeople({ days, period, stays });
 

@@ -1,4 +1,5 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { screen } from "./plan-screen";
 
 type SourcedLesson = {
   chapterTitle: string;
@@ -37,51 +38,36 @@ export const SOURCED_LESSONS: Record<"en-tax-deadlines" | "pt-estabilidade", Sou
         "When a federal tax return is due, and what an extension does and doesn't delay.",
       estimatedMinutes: 3,
       screens: [
-        {
-          activityTemplate: null,
+        screen({
           brief:
             "Guess that doesn't count: if you get an extension to file your federal return, do you also get more time to pay?",
           kind: "hook",
           skills: [],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "The federal return for a year's income is due the following April: the 2025 return is due April 15, 2026.",
           kind: "explanation",
           skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "An extension (Form 4868, filed by the due date) gives 6 more months to file, to October 15, 2026, but the tax owed is still due April 15.",
           kind: "explanation",
           skills: [1],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "Someone got an extension: by when must they pay? Tempting wrong answer: October 15, 2026.",
           kind: "check",
           skills: [1],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "A freelancer in Denver needs more time to gather receipts in early April: what should they do, and by when?",
           kind: "application",
           skills: [0, 1],
-          visual: null,
-          visualKind: "none",
-        },
+        }),
       ],
       skills: [
         {
@@ -116,51 +102,36 @@ export const SOURCED_LESSONS: Record<"en-tax-deadlines" | "pt-estabilidade", Sou
         "Quando o servidor concursado adquire estabilidade e em que casos o servidor estável perde o cargo.",
       estimatedMinutes: 3,
       screens: [
-        {
-          activityTemplate: null,
+        screen({
           brief:
             "Palpite sem valer ponto: Ana passou num concurso e tomou posse. Depois de quanto tempo de exercício ela pode ficar estável? 2, 3 ou 5 anos.",
           kind: "hook",
           skills: [],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "O servidor nomeado por concurso para cargo efetivo fica estável após três anos de efetivo exercício, e só se for aprovado na avaliação especial de desempenho feita por uma comissão.",
           kind: "explanation",
           skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "Pedro completou três anos no cargo, mas a comissão ainda não fez a avaliação especial: ele já é estável? Pegadinha: achar que o tempo basta.",
           kind: "check",
           skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "Estável não quer dizer que nunca perde o cargo: por falta ou mau desempenho, perde por sentença judicial transitada em julgado, processo administrativo com ampla defesa ou avaliação periódica de desempenho.",
           kind: "explanation",
           skills: [1],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
+        }),
+        screen({
           brief:
             "Uma servidora estável da prefeitura de Recife é acusada de uma falta grave: o chefe pode demiti-la no mesmo dia, sem processo? Pegadinha: achar que o chefe decide sozinho.",
           kind: "application",
           skills: [1],
-          visual: null,
-          visualKind: "none",
-        },
+        }),
       ],
       skills: [
         {

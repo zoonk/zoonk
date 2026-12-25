@@ -4,6 +4,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { describe, expect, it } from "vitest";
 import { answerScreen } from "../_test-utils/answer-screen";
 import { placeAt, playAs, writeCourse } from "../_test-utils/given-course";
+import { takeAlone } from "../_test-utils/take-alone";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "./_utils/given-content";
@@ -178,23 +179,10 @@ describe("the end of a lesson", () => {
 describe("a course they took alone before somebody gave it", () => {
   it("counts when they say so, and not once a lesson of it changed", async () => {
     const world = await makeTeamsWorld();
-    const { db: client, people, refunds } = world;
+    const { db: client, refunds } = world;
     const [first] = refunds.lessons;
 
-    const parts = refunds.lessons.map(({ id }, position) => ({
-      doneAt: new Date(),
-      isCheck: position === LAST,
-      language: "en",
-      lessonId: id,
-      lessonVersion: 1,
-      position,
-      trainingId: refunds.trainingId,
-      userId: people.nina.userId,
-    }));
-
-    if (parts.length > 0) {
-      await client.insert(tables.teamsOwnParts).values(parts);
-    }
+    await takeAlone(world);
 
     const count = () =>
       world.as("nina", () =>

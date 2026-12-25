@@ -1,4 +1,5 @@
 import { CourseClosing } from "@/components/catalog-site/course-bar";
+import { SafariBannerTag } from "@/components/marketing/app-download/app-banner";
 import { Cast } from "@/components/marketing/poster-art";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PageStartPassed } from "@/components/public/page-start";
@@ -147,7 +148,6 @@ function CertificateBody({ read }: { read: CertificateRead }) {
   );
 }
 
-/** Zu, proud, and the Trickster it took beating, on either side of the sheet. */
 function CertificateFigures() {
   return (
     <Scene className="st-certificate-cast" height={640} phone={330} width={1440}>
@@ -231,6 +231,7 @@ async function CertificateDocument({ params }: Props) {
 export default function CertificatePage(props: Props) {
   return (
     <ClientMessagesProvider scope="learn">
+      <SafariBannerTag />
       <Suspense
         fallback={
           <PublicPage className="flex flex-col" ownStart tone="sky">

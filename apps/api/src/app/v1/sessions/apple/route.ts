@@ -1,3 +1,4 @@
+import { respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { signInWithNativeApple } from "@zoonk/auth/native-apple";
@@ -18,13 +19,7 @@ async function createAppleSession(request: NextRequest) {
   );
 
   if (error) {
-    const errorResponse = getAppleSessionErrorResponse(error);
-
-    if (errorResponse) {
-      return errorResponse;
-    }
-
-    throw error;
+    return respondOrThrow(error, getAppleSessionErrorResponse(error));
   }
 
   return NextResponse.json({ token: session.token });

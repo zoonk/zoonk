@@ -183,7 +183,6 @@ extension CertificateFacts {
     }
   }
 
-  /// "October 28, 2026".
   var completedOnLong: String {
     completedOnText(.sentence)
   }

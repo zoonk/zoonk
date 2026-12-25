@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { guestAuth, signUp } from "../guests/_test-utils/guest-auth";
 import { createCertificate } from "../guests/_test-utils/learner-data";
 import pt from "../translations/pt.json";
+import { postStripeWebhook, stripeSubscription } from "./_test-utils/stripe-webhook";
 import { endWebPlusBesideStorePlus } from "./settle-web-plus";
 import type Stripe from "stripe";
 
@@ -14,7 +16,8 @@ vi.hoisted(() => {
   process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
 });
 
-const CUSTOMER = "cus_plus";
+/** Stripe's customer of the last learner made, since nobody shares one. */
+let learnerCustomer: string;
 
 const stripe = vi.hoisted(() => ({
   cancel: vi.fn(),
@@ -62,31 +65,12 @@ function fakeStripe() {
 
   const read = (id: string) => {
     const { customer, status } = subscriptions.get(id) ?? {
-      customer: CUSTOMER,
+      customer: learnerCustomer,
       status: "canceled",
     };
 
     return {
-      cancel_at: null,
-      cancel_at_period_end: false,
-      canceled_at: status === "canceled" ? now : null,
-      customer,
-      ended_at: status === "canceled" ? now : null,
-      id,
-      items: {
-        data: [
-          {
-            current_period_end: now + 30 * 86_400,
-            current_period_start: now,
-            id: `si_${id}`,
-            price: {
-              id: "price_plus",
-              lookup_key: "plus_monthly",
-              recurring: { interval: "month" },
-            },
-          },
-        ],
-      },
+      ...stripeSubscription({ customer, id, metadata: { locale: "pt" }, status }),
       latest_invoice: {
         amount_paid: status === "past_due" ? 0 : 999,
         currency: "eur",
@@ -94,9 +78,7 @@ function fakeStripe() {
         payments: { data: [{ payment: { payment_intent: `pi_${id}` }, status: "paid" }] },
         status: status === "past_due" ? "open" : "paid",
       },
-      metadata: { locale: "pt" },
       start_date: now,
-      status,
     } as unknown as Stripe.Subscription;
   };
 
@@ -140,7 +122,7 @@ function fakeStripe() {
   });
 
   return {
-    add(status: Stripe.Subscription.Status, customer = CUSTOMER) {
+    add(status: Stripe.Subscription.Status, customer = learnerCustomer) {
       const id = `sub_${randomUUID()}`;
       subscriptions.set(id, { customer, refunded: 0, status });
       return id;
@@ -152,9 +134,11 @@ function fakeStripe() {
 async function learner() {
   const { headers, userId } = await signUp({ email: `plus-${randomUUID()}@example.test` });
 
+  learnerCustomer = `cus_${userId}`;
+
   await db
     .update(tables.users)
-    .set({ stripeCustomerId: CUSTOMER })
+    .set({ stripeCustomerId: learnerCustomer })
     .where(eq(tables.users.id, userId));
 
   return { headers, userId };
@@ -169,45 +153,34 @@ function addStorePlus({
   provider?: "apple" | "google";
   userId: string;
 }) {
-  return db
-    .insert(tables.subscriptions)
-    .values({
-      periodEnd,
-      plan: "plus",
-      provider,
-      providerSubscriptionId: randomUUID(),
-      referenceId: userId,
-      status: "active",
-      userId,
-    })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    periodEnd,
+    provider,
+    providerSubscriptionId: randomUUID(),
+    referenceId: userId,
+    userId,
+  });
 }
 
 /** Better Auth saves this row when a checkout starts, while the learner is free. */
 function addCheckoutRow(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", referenceId: userId, status: "incomplete", stripeCustomerId: CUSTOMER })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    provider: "stripe",
+    referenceId: userId,
+    status: "incomplete",
+    stripeCustomerId: learnerCustomer,
+  });
 }
 
 function deliverStripeEvent(event: { created?: number; data: { object: unknown }; type: string }) {
   stripe.constructEvent.mockResolvedValue({ created: Math.floor(Date.now() / 1000), ...event });
 
-  return guestAuth.handler(
-    new Request("http://localhost:3000/api/auth/stripe/webhook", {
-      body: "{}",
-      headers: { "stripe-signature": "signed" },
-      method: "POST",
-    }),
-  );
+  return postStripeWebhook();
 }
 
 /** Stripe delivers the event that Checkout completed, as it may more than once. */
 function deliverCheckoutCompleted({
-  customer = CUSTOMER,
+  customer = learnerCustomer,
   rowId,
   subscriptionId,
   userId,
@@ -245,10 +218,6 @@ function sentSubjects() {
 }
 
 describe("one Plus per learner on the website", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it("refunds and ends a checkout that completes after a store purchase, once across deliveries", async () => {
     const stripeFake = fakeStripe();
     const { userId } = await learner();
@@ -379,18 +348,12 @@ describe("one Plus per learner on the website", () => {
     const subscriptionId = stripeFake.add("active");
     const active = stripeFake.read(subscriptionId);
 
-    const row = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          referenceId: userId,
-          status: "active",
-          stripeCustomerId: CUSTOMER,
-          stripeSubscriptionId: subscriptionId,
-        })
-        .returning(),
-    );
+    const row = await subscriptionFixture({
+      provider: "stripe",
+      referenceId: userId,
+      stripeCustomerId: learnerCustomer,
+      stripeSubscriptionId: subscriptionId,
+    });
 
     await addStorePlus({ userId });
     await endWebPlusBesideStorePlus({ userId });
@@ -460,17 +423,11 @@ describe("one Plus per learner on the website", () => {
     const { userId } = await learner();
     const subscriptionId = stripeFake.add("canceled");
 
-    const row = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          referenceId: userId,
-          status: "active",
-          stripeSubscriptionId: subscriptionId,
-        })
-        .returning(),
-    );
+    const row = await subscriptionFixture({
+      provider: "stripe",
+      referenceId: userId,
+      stripeSubscriptionId: subscriptionId,
+    });
 
     const deleted = {
       data: { object: stripeFake.read(subscriptionId) },
@@ -528,7 +485,7 @@ describe("one Plus per learner on the website", () => {
     const lapsed = await addStorePlus({ periodEnd: new Date(Date.now() - MS_PER_DAY), userId });
 
     stripe.searchCustomers.mockResolvedValue({ data: [] });
-    stripe.createCustomer.mockResolvedValue({ id: CUSTOMER });
+    stripe.createCustomer.mockResolvedValue({ id: learnerCustomer });
     stripe.listPrices.mockResolvedValue({ data: [{ id: "price_plus", recurring: {} }] });
     stripe.checkout.mockResolvedValue({ id: "cs_plus", url: "https://checkout.stripe.com/c/plus" });
 
@@ -557,39 +514,6 @@ function readIssuedAt(userId: string) {
 }
 
 describe("certificates on a website purchase", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("issues them on a paid checkout, even when a refund already ended our copy", async () => {
-    const stripeFake = fakeStripe();
-    const { userId } = await learner();
-    const [row] = await Promise.all([addCheckoutRow(userId), createCertificate({ userId })]);
-    const subscriptionId = stripeFake.add("canceled");
-
-    const delivered = await deliverStripeEvent({
-      data: {
-        object: {
-          client_reference_id: userId,
-          customer: CUSTOMER,
-          metadata: { referenceId: userId, subscriptionId: row.id, userId },
-          mode: "subscription",
-          payment_status: "paid",
-          subscription: subscriptionId,
-        },
-      },
-      type: "checkout.session.completed",
-    });
-
-    expect(delivered.status).toBe(200);
-
-    await expect(
-      db.query.subscriptions.findFirst({ where: { id: row.id } }).then(foundRow),
-    ).resolves.toMatchObject({ status: "canceled" });
-
-    await expect(readIssuedAt(userId)).resolves.toStrictEqual([{ issuedAt: expect.any(Date) }]);
-  });
-
   it("issues one earned within the second Stripe dates the grant, after a refund ended our copy", async () => {
     const stripeFake = fakeStripe();
     const { userId } = await learner();
@@ -610,7 +534,7 @@ describe("certificates on a website purchase", () => {
       data: {
         object: {
           client_reference_id: userId,
-          customer: CUSTOMER,
+          customer: learnerCustomer,
           metadata: { referenceId: userId, subscriptionId: row.id, userId },
           mode: "subscription",
           payment_status: "paid",
@@ -631,15 +555,13 @@ describe("certificates on a website purchase", () => {
 
     await Promise.all([
       createCertificate({ userId }),
-      db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          referenceId: userId,
-          status: "past_due",
-          stripeCustomerId: CUSTOMER,
-          stripeSubscriptionId: subscriptionId,
-        }),
+      subscriptionFixture({
+        provider: "stripe",
+        referenceId: userId,
+        status: "past_due",
+        stripeCustomerId: learnerCustomer,
+        stripeSubscriptionId: subscriptionId,
+      }),
     ]);
 
     const delivered = await deliverStripeEvent({
@@ -653,7 +575,8 @@ describe("certificates on a website purchase", () => {
 
   it("issues them as the learner lands back from checkout, and never from someone else's", async () => {
     const stripeFake = fakeStripe();
-    const [buyer, other] = await Promise.all([learner(), learner()]);
+    const other = await learner();
+    const buyer = await learner();
     const subscriptionId = stripeFake.add("active");
 
     const [row] = await Promise.all([

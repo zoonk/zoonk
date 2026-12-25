@@ -140,7 +140,7 @@ final class PronunciationRound {
 
     outcomes[index] = nil
     markedTakes[index] = nil
-    leaveTake()
+    dispute?.release()
     step = .sentence(index: index, state: .ready(nil))
   }
 
@@ -153,7 +153,7 @@ final class PronunciationRound {
       outcomes[index] = .skipped
     }
 
-    leaveTake()
+    dispute?.release()
 
     if index + 1 < sentences.count {
       step = .sentence(index: index + 1, state: .ready(nil))
@@ -207,11 +207,6 @@ extension PronunciationRound {
     }
     disputes.append(dispute)
     self.dispute = dispute
-  }
-
-  /// The take's bar goes, and its audio with it.
-  private func leaveTake() {
-    dispute?.release()
   }
 }
 

@@ -6,19 +6,17 @@ export async function uploadAudio({
   fileName,
   audio,
   access = "public",
-  addRandomSuffix = true,
 }: {
   fileName: string;
   audio: Uint8Array;
   access?: "private" | "public";
-  addRandomSuffix?: boolean;
 }): Promise<SafeReturn<string>> {
   const buffer = Buffer.from(audio);
 
   const { data: blob, error } = await safeAsync(() =>
     put(fileName, buffer, {
       access,
-      addRandomSuffix,
+      addRandomSuffix: true,
       ...(access === "private" ? getPrivateBlobStore() : {}),
     }),
   );

@@ -2,14 +2,10 @@ import { collectMathMarkup } from "@zoonk/learn/rich-text/math-markup";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { answerRightAndContinue } from "../_test-utils/check-answers";
+import { check } from "../_test-utils/lesson-steps";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { teachingStep } from "../preview/preview-steps";
-
-function check(question: string) {
-  const step = teachingStep("check");
-  return { ...step, content: { ...step.content, question } };
-}
 
 describe("Markdown question stems", () => {
   it("reads structured stems on a phone and answers them through lesson completion", async () => {
@@ -38,12 +34,7 @@ Which sensor has more readings?`),
         .element(page.getByRole("listitem").filter({ hasText: "A cloud describes probability." }))
         .toBeVisible();
 
-      await page
-        .getByRole("radio", { name: "Where the electron is most likely to be found" })
-        .click();
-
-      await page.getByRole("button", { name: /^Check/u }).click();
-      await page.getByRole("button", { name: /^Continue/u }).click();
+      await answerRightAndContinue();
 
       const table = page.getByRole("table");
 
@@ -57,12 +48,7 @@ Which sensor has more readings?`),
         .element(page.getByRole("heading", { name: "Which sensor has more readings?" }))
         .toBeVisible();
 
-      await page
-        .getByRole("radio", { name: "Where the electron is most likely to be found" })
-        .click();
-
-      await page.getByRole("button", { name: /^Check/u }).click();
-      await page.getByRole("button", { name: /^Continue/u }).click();
+      await answerRightAndContinue();
 
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     });
@@ -79,12 +65,7 @@ Which sensor has more readings?`),
     const keys = Object.keys(collectMathMarkup(lesson));
     renderLessonPlayer({ lesson, mathMarkup: Object.fromEntries(keys.map((key) => [key, drawn])) });
 
-    await page
-      .getByRole("radio", { name: "Where the electron is most likely to be found" })
-      .click();
-
-    await page.getByRole("button", { name: /^Check/u }).click();
-    await page.getByRole("button", { name: /^Continue/u }).click();
+    await answerRightAndContinue();
 
     await expect.element(page.getByRole("heading", { name: /At what speed/u })).toBeVisible();
     expect(document.querySelectorAll('math[data-drawn="server"]')).toHaveLength(1);

@@ -2,9 +2,8 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { getWebPlusSubscription } from "@zoonk/core/subscriptions/get-web-plus-subscription";
 import { cancelWebPlus, keepWebPlus } from "@zoonk/core/subscriptions/web-plus-cancellation";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { NextResponse } from "next/server";
-
-const NO_CONTENT = 204;
 
 async function getStripeSubscriptionCancellation() {
   const subscription = await getWebPlusSubscription();
@@ -56,7 +55,7 @@ async function resumeStripeSubscription() {
     return errors.conflict("Plus isn't set to end with its paid period");
   }
 
-  return new NextResponse(null, { status: NO_CONTENT });
+  return new NextResponse(null, { status: httpStatus.noContent });
 }
 
 export const GET = withApiErrorBoundary(

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type LanguageConversation, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { fixtureProvenance } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 import { courseFixture } from "./courses";
 import {
   goalFixture,
@@ -24,6 +24,27 @@ export const RENTING_SCENARIO = {
   situation: "Você liga para a proprietária de um apartamento.",
   title: "Ligar para marcar uma visita",
 };
+
+/** A Portuguese speaker's A2 practice call about renting a flat, in English. */
+export function languageConversationFixture(
+  attrs: FixtureAttrs<LanguageConversation, "feedback" | "scenario"> &
+    Pick<LanguageConversation, "userId">,
+) {
+  return db
+    .insert(tables.languageConversations)
+    .values({
+      kind: "practice",
+      language: "pt",
+      level: "A2",
+      minutes: 2,
+      scenario: RENTING_SCENARIO,
+      targetLanguage: "en",
+      titleSnapshot: RENTING_SCENARIO.title,
+      ...attrs,
+    })
+    .returning()
+    .then(foundRow);
+}
 
 const TEST_DTLS_FINGERPRINT =
   "sha-256 6B:8B:F0:65:5F:78:E2:51:3B:AC:6F:F3:3F:46:1B:35:DC:B8:5F:64:1A:24:C2:43:F0:A1:58:D0:A1:2C:19:08";
@@ -173,11 +194,8 @@ export async function languageGoalFixture({ userId }: { userId?: string } = {}) 
 export async function reachLanguageCheckpointFixture({
   checkpoints,
   goal,
-  nextLessonTodo = false,
   plan,
-}: Pick<Awaited<ReturnType<typeof languageGoalFixture>>, "checkpoints" | "goal" | "plan"> & {
-  nextLessonTodo?: boolean;
-}) {
+}: Pick<Awaited<ReturnType<typeof languageGoalFixture>>, "checkpoints" | "goal" | "plan">) {
   const checkpoint = checkpoints[1];
 
   if (!checkpoint) {
@@ -210,7 +228,7 @@ export async function reachLanguageCheckpointFixture({
     position: 11,
     skillId: skill.id,
     stage: 3,
-    status: nextLessonTodo ? "todo" : "done",
+    status: "done",
     titleSnapshot: next.lesson.title,
   });
 
@@ -218,42 +236,17 @@ export async function reachLanguageCheckpointFixture({
   return { checkpoint, nextItem, nextLesson: next.lesson };
 }
 
-const FIRST_LETTERS: Record<
-  "ja" | "ko" | "ru",
-  { letters: [symbol: string, readingAid: string][]; script: string }
-> = {
-  ja: {
-    letters: [
-      ["あ", "a"],
-      ["か", "ka"],
-    ],
-    script: "hiragana",
-  },
-  ko: {
-    letters: [
-      ["ㅏ", "a"],
-      ["ㄴ", "n"],
-    ],
-    script: "hangul",
-  },
-  ru: {
-    letters: [
-      ["Д", "d"],
-      ["Ж", "zh"],
-    ],
-    script: "cirílico",
-  },
-};
+const CYRILLIC = {
+  letters: [
+    ["Д", "d"],
+    ["Ж", "zh"],
+  ],
+  script: "cirílico",
+} as const;
 
 /** Pass core's `getAlphabetIdentityKey` for the script; concurrent calls get one lesson. */
-export async function alphabetLessonFixture({
-  identityKey,
-  targetLanguage,
-}: {
-  identityKey: string;
-  targetLanguage: keyof typeof FIRST_LETTERS;
-}) {
-  const { letters, script } = FIRST_LETTERS[targetLanguage];
+export async function alphabetLessonFixture({ identityKey }: { identityKey: string }) {
+  const { letters, script } = CYRILLIC;
   const title = `Seu primeiro ${script}`;
 
   await db
@@ -267,8 +260,8 @@ export async function alphabetLessonFixture({
       language: "pt",
       level: "beginner",
       normalizedTitle: normalizeString(title),
-      slug: `alphabet-${targetLanguage}-${randomUUID()}`,
-      targetLanguage,
+      slug: `alphabet-ru-${randomUUID()}`,
+      targetLanguage: "ru",
       title,
       ...fixtureProvenance(),
     })
@@ -286,8 +279,7 @@ export async function alphabetLessonFixture({
     ...letters.map(([symbol, readingAid], index) => ({
       content: {
         audioText: symbol,
-        audioUrl:
-          index === 0 ? `https://audio.zoonk.test/${targetLanguage}-${readingAid}.mp3` : null,
+        audioUrl: index === 0 ? `https://audio.zoonk.test/ru-${readingAid}.mp3` : null,
         forms: [],
         pronunciation: `Como o ${readingAid} de casa.`,
         readingAid,

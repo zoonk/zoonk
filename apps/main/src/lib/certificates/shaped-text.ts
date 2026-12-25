@@ -1,5 +1,7 @@
 import "server-only";
 import { loadBundledFonts } from "@zoonk/core/images/text-fonts";
+import { escapeHtml } from "@zoonk/utils/escape-html";
+import { toGraphemes } from "@zoonk/utils/graphemes";
 import sharp from "sharp";
 
 loadBundledFonts();
@@ -49,25 +51,13 @@ export type ShapedText = {
   width: number;
 };
 
-const PANGO_ESCAPES: Record<string, string> = {
-  '"': "&quot;",
-  "&": "&amp;",
-  "'": "&apos;",
-  "<": "&lt;",
-  ">": "&gt;",
-};
-
-function escapeMarkup(text: string): string {
-  return text.replaceAll(/["&'<>]/gu, (char) => PANGO_ESCAPES[char] ?? char);
-}
-
 function toPangoUnits(points: number): number {
   return Math.round(points * 1024);
 }
 
 function getMarkup({ box, runs, size }: { box: TextBox; runs: readonly TextRun[]; size: number }) {
   const text = runs
-    .map((run) => `<span foreground="${run.color}">${escapeMarkup(run.text)}</span>`)
+    .map((run) => `<span foreground="${run.color}">${escapeHtml(run.text)}</span>`)
     .join("");
 
   return [
@@ -118,15 +108,8 @@ async function drawText({
   };
 }
 
-function getGraphemes(text: string): string[] {
-  return Array.from(
-    new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text),
-    ({ segment }) => segment,
-  );
-}
-
 function capText(text: string): string {
-  const graphemes = getGraphemes(text);
+  const graphemes = toGraphemes(text);
 
   return graphemes.length > MAX_GRAPHEMES
     ? `${graphemes.slice(0, MAX_GRAPHEMES).join("").trimEnd()}${ELLIPSIS}`
@@ -306,7 +289,7 @@ export async function shapeClampedText({
   const [first] = runs;
   const run = { color: first?.color ?? "", text: runs.map((part) => part.text).join("") };
   const [normalized = run] = normalizeRuns([run]);
-  const graphemes = getGraphemes(normalized.text);
+  const graphemes = toGraphemes(normalized.text);
   const ellipsis = await drawText({ box, runs: [{ ...run, text: ELLIPSIS }], size: shaped.size });
 
   return searchTruncation({

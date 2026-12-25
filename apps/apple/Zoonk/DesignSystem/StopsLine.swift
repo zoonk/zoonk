@@ -255,8 +255,6 @@ private struct NextStopMark: View {
   let state: StopsLine.NextState
   let size: CGFloat
 
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
   var body: some View {
     mark
       .font(.system(size: size * 0.375, weight: .medium))

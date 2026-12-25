@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -89,7 +89,7 @@ function useRevealedPlan({
   return { plan, poll, revealed };
 }
 
-type PlanRevealGoal = Pick<GoalPathView, "displayName" | "id" | "kind">;
+type PlanRevealGoal = Pick<GoalView, "displayName" | "id" | "kind">;
 
 export function PlanReveal({
   actions,
@@ -177,9 +177,7 @@ export function PlanReveal({
       goalKind={goal.kind}
       guide={guide}
       lessonHref={lessonHref}
-      notice={
-        plan && { document: plan.examDocument, lastNotice: plan.examDate?.earlierNotice ?? false }
-      }
+      notice={plan && { lastNotice: plan.examDate?.earlierNotice ?? false }}
       onSeePlan={async () => {
         // See plan is the press that counts "See your plan": its mission plays before the plan.
         const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goal.id));

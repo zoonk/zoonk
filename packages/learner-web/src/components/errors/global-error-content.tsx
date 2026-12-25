@@ -30,8 +30,12 @@ function getVisitorLocale(): SupportedLocale {
 }
 
 async function loadCatalog(locale: SupportedLocale): Promise<Catalog> {
-  const file: unknown = await import(`../../../messages/${locale}.po`);
-  return { locale, messages: readCatalog(file, `the error page's messages for "${locale}"`) };
+  const messages = readCatalog(
+    await import(`../../../messages/${locale}.po`),
+    `the error page's messages for locale "${locale}"`,
+  );
+
+  return { locale, messages };
 }
 
 function useErrorCatalog(): Catalog | "failed" | null {

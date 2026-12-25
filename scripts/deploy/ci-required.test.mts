@@ -9,7 +9,6 @@ const outputFile = join(directory, "output");
 describe("Release CI reuse", () => {
   beforeEach(async () => {
     vi.resetModules();
-    vi.stubEnv("GITHUB_REF", "refs/tags/v1.0.0");
     vi.stubEnv("GITHUB_SHA", "release-sha");
     vi.stubEnv("GITHUB_REPOSITORY", "zoonk/zoonk");
     vi.stubEnv("GITHUB_OUTPUT", outputFile);

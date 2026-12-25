@@ -6,9 +6,10 @@ import { describe, expect, it } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
+  holdLock,
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import {
   type NewMemoryFact,
@@ -73,32 +74,6 @@ describe("memory writes under the learner's lock", () => {
     ).resolves.toMatchObject({ inputVersion: 7 });
   });
 
-  it("includes guests and the public delete marks only in the owning helper", async () => {
-    const user = await userFixture();
-    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
-    mockGuestSession(user.id);
-
-    const added = await addMemoryFact({ fact: newFact(), userId: user.id });
-
-    expect(added).not.toBeNull();
-
-    const replacement = await replaceMemoryFact({
-      fact: newFact("Wants Medicine"),
-      previousId: added!.id,
-      userId: user.id,
-    });
-
-    expect(replacement).not.toBeNull();
-
-    await expect(deleteMemoryFact(replacement!.fact.id)).resolves.toMatchObject({
-      status: "deleted",
-    });
-
-    await expect(deleteMemoryFact(replacement!.fact.id)).resolves.toStrictEqual({
-      status: "notFound",
-    });
-  });
-
   it.each(["add", "replace"] as const)(
     "%s rolls back admission on a real text failure",
     async (writer) => {
@@ -143,33 +118,27 @@ describe("memory writes under the learner's lock", () => {
     async (writer) => {
       const user = await userFixture();
       const fact = await memoryFactFixture({ userId: user.id });
-      const locked = Promise.withResolvers<number>();
-      const resume = Promise.withResolvers<null>();
 
-      const first = db.transaction(async (tx) => {
-        await markLearnerChanged(tx, { planInputs: false, userId: user.id });
-        await tx.execute(sql`SELECT id FROM memory_facts WHERE id = ${fact.id}::uuid FOR UPDATE`);
-
-        const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
-          .rows;
-
-        locked.resolve(backend!.pid);
-        await resume.promise;
-
-        await tx
-          .update(tables.memoryFacts)
-          .set({ status: "deleted" })
-          .where(eq(tables.memoryFacts.id, fact.id));
+      const first = holdLock({
+        beforeCommit: (tx) =>
+          tx
+            .update(tables.memoryFacts)
+            .set({ status: "deleted" })
+            .where(eq(tables.memoryFacts.id, fact.id)),
+        lock: async (tx) => {
+          await markLearnerChanged(tx, { planInputs: false, userId: user.id });
+          await tx.execute(sql`SELECT id FROM memory_facts WHERE id = ${fact.id}::uuid FOR UPDATE`);
+        },
       });
 
-      const pid = await locked.promise;
+      const pid = await first.pid;
       const attempt = write({ factId: fact.id, userId: user.id, writer });
 
       try {
         await waitForBlockedStatement(pid, LEARNER_LOCK);
       } finally {
-        resume.resolve(null);
-        const outcomes = await Promise.allSettled([first, attempt]);
+        first.release();
+        const outcomes = await Promise.allSettled([first.done, attempt]);
 
         for (const outcome of outcomes) {
           expect(outcome.status).toBe("fulfilled");

@@ -20,7 +20,6 @@ export function VisitorPractice({
   need,
   place,
   practice,
-  readyId,
   runId,
 }: {
   /** Null: the account starts here. */
@@ -29,7 +28,6 @@ export function VisitorPractice({
   /** Names a visitor's practice to our server, in place of a company's address. */
   place: string;
   practice: SeenPractice;
-  readyId: string;
   runId: string;
 }) {
   const t = useExtracted();
@@ -69,7 +67,7 @@ export function VisitorPractice({
           {moment !== undefined && (
             <Button
               busy={back.isBusy}
-              onClick={() => back.run(() => goBackTryAction({ position: moment, readyId, runId }))}
+              onClick={() => back.run(() => goBackTryAction({ position: moment, runId }))}
               variant="outline"
             >
               {t("Go back to it")}

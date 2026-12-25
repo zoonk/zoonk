@@ -119,18 +119,21 @@ describe("a company's money for AI", () => {
         await db.query.brandHolds.findFirst({ where: { id: await holdId(asked) } }),
       );
 
+      const holdMore = (length: number) =>
+        db
+          .insert(tables.brandHolds)
+          .values(
+            Array.from({ length }, () => ({
+              heldMicros: 0,
+              organizationId,
+              periodId: first.periodId,
+              userId,
+              workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
+            })),
+          );
+
       // The first, and as many more as leave room for one.
-      await db
-        .insert(tables.brandHolds)
-        .values(
-          Array.from({ length: PERSON_DAY[what] - 2 }, () => ({
-            heldMicros: 0,
-            organizationId,
-            periodId: first.periodId,
-            userId,
-            workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
-          })),
-        );
+      await holdMore(PERSON_DAY[what] - 2);
 
       const both = await Promise.all([hold(asked), hold(asked)]);
 
@@ -139,17 +142,7 @@ describe("a company's money for AI", () => {
       // What a law or a date asks for still starts, and not all day.
       await expect(hold({ ...asked, mustStart: true })).resolves.toMatchObject({ status: "held" });
 
-      await db
-        .insert(tables.brandHolds)
-        .values(
-          Array.from({ length: PERSON_DAY[what] * (DATED_TIMES - 1) }, () => ({
-            heldMicros: 0,
-            organizationId,
-            periodId: first.periodId,
-            userId,
-            workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
-          })),
-        );
+      await holdMore(PERSON_DAY[what] * (DATED_TIMES - 1));
 
       await expect(hold({ ...asked, mustStart: true })).resolves.toStrictEqual({
         status: "personFull",

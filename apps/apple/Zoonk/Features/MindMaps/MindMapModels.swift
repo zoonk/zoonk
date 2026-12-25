@@ -99,7 +99,6 @@ enum SavedMindMapKind: String, Codable, Hashable, Sendable {
   case chapter, lesson
 }
 
-/// Which map: a chapter's, or a lesson's.
 struct MindMapKey: Hashable, Sendable {
   let kind: SavedMindMapKind
   let targetId: String

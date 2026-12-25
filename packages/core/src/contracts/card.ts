@@ -40,7 +40,8 @@ export type Card = StoredCard & {
   stopsOn: Date | null;
 };
 
-type Days = { startsOn: Date; stopsOn: Date | null };
+/** A contract's. One that closing ended has nothing left of its last day since `closedAt`. */
+type Days = { closedAt: Date | null; startsOn: Date; stopsOn: Date | null };
 type ToDay = (moment: Date) => Date;
 
 const JUST_BEFORE_MS = 1;
@@ -80,8 +81,12 @@ function findLastDay(card: StoredCard, closedAt: Date | null, toDay: ToDay): Dat
   return end && toDay(new Date(end.getTime() - JUST_BEFORE_MS));
 }
 
-/** One bought after another ended, on a day that one still has, has the days after it. */
-function findFirstDay({ startedAt }: StoredCard, earlier: readonly Card[], toDay: ToDay) {
+/** One bought after another plan ended, on a day that one still has, has the days after it. */
+function findFirstDay(
+  { startedAt }: StoredCard,
+  earlier: readonly Pick<Card, "stopsOn">[],
+  toDay: ToDay,
+) {
   const day = startedAt && toDay(startedAt);
 
   const had = earlier.flatMap(({ stopsOn }) =>
@@ -136,6 +141,10 @@ function findTaken(startsOn: Date | null, contracts: readonly Days[]): Date | nu
   return later.length > 0 ? addDays(earliest(...later), -1) : null;
 }
 
+/** Closing ended that contract before this card was bought. */
+const isBefore = ({ closedAt }: Days, startedAt: Date | null): boolean =>
+  closedAt !== null && startedAt !== null && closedAt <= startedAt;
+
 function describeCard(
   card: StoredCard,
   {
@@ -163,8 +172,10 @@ function describeCard(
   const closing = closings.find((one) => !startedAt || startedAt < one.closedAt);
   const closedAt = closing?.closedAt ?? null;
 
+  const over = contracts.filter((contract) => isBefore(contract, startedAt));
+  const others = contracts.filter((contract) => !over.includes(contract));
   const lastDay = findLastDay(card, closedAt, toDay);
-  const taken = hasNone ? addDays(bought ?? toDay(now), -1) : findTaken(bought, contracts);
+  const taken = hasNone ? addDays(bought ?? toDay(now), -1) : findTaken(bought, others);
   const stopsOn = findEarliest(lastDay, taken);
 
   return {
@@ -173,7 +184,7 @@ function describeCard(
     isOver: (stopsOn !== null && stopsOn < toDay(now)) || (closedAt !== null && closedAt <= now),
     isTaken: stopsOn !== null && (ownDay === null || stopsOn < ownDay),
     lastDay,
-    startsOn: findFirstDay(card, earlier, toDay),
+    startsOn: findFirstDay(card, [...earlier, ...over], toDay),
     stopsOn,
   };
 }
@@ -203,7 +214,7 @@ export function describeCards(
 
     const own = contracts.flatMap(({ organizationId, state, ...contract }) =>
       organizationId === referenceId && state === "agreed" && contract.startsOn
-        ? [{ startsOn: contract.startsOn, stopsOn: contract.stopsOn }]
+        ? [{ closedAt: contract.closedAt, startsOn: contract.startsOn, stopsOn: contract.stopsOn }]
         : [],
     );
 

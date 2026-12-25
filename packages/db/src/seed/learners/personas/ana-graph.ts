@@ -1,124 +1,12 @@
 import { type Localized, t } from "../../_utils/localize";
+import { ENEM_TOPICS } from "../../library/enem/enem-blueprint";
 import { ENEM_AREAS } from "../../library/enem/enem-chapters";
 import { type SeedGraphSkill } from "../types";
 
 const STRATEGY = t("Exam strategy", "Estratégia de prova");
 
-function foreignLanguageTopics([en, pt]: [string, string]): Localized[] {
-  return [
-    t(
-      `Words and expressions in ${en} texts and their theme`,
-      `Vocábulos e expressões de textos em ${pt} e seu tema`,
-    ),
-    t(
-      `${en} as a way to reach information, technologies and cultures`,
-      `O ${pt} como meio de acesso a informações, tecnologias e culturas`,
-    ),
-    t(
-      `Texts in ${en}: linguistic structures, their function and social use`,
-      `Textos em ${pt}: estruturas linguísticas, sua função e seu uso social`,
-    ),
-    t(
-      `Cultural production in ${en} and linguistic and cultural diversity`,
-      `Produção cultural em ${pt} como representação da diversidade cultural e linguística`,
-    ),
-  ];
-}
-
-const TOPICS = [
-  t("Basic and fundamental knowledge", "Conhecimentos básicos e fundamentais"),
-  t(
-    "Motion, equilibrium and the discovery of physical laws",
-    "O movimento, o equilíbrio e a descoberta de leis físicas",
-  ),
-  t("Electric and magnetic phenomena", "Fenômenos Elétricos e Magnéticos"),
-  t("Oscillations, waves, optics and radiation", "Oscilações, ondas, óptica e radiação"),
-  t("Heat and thermal phenomena", "O calor e os fenômenos térmicos"),
-  t("Materials, their properties and uses", "Materiais, suas propriedades e usos"),
-  t("Chemical transformations", "Transformações Químicas"),
-  t("Representing chemical transformations", "Representação das transformações químicas"),
-  t("Molecules, cells and tissues", "Moléculas, células e tecidos"),
-  t("Identity of living beings", "Identidade dos seres vivos"),
-  t("Ecology and environmental science", "Ecologia e ciências ambientais"),
-  t("Numbers", "Conhecimentos numéricos"),
-  t("Statistics and probability", "Conhecimentos de estatística e probabilidade"),
-  t("Geometry", "Conhecimentos geométricos"),
-  t("Algebra", "Conhecimentos algébricos"),
-  t(
-    "Text study: discourse sequences and text genres in communication and information",
-    "Estudo do texto: as sequências discursivas e os gêneros textuais no sistema de comunicação e informação",
-  ),
-  t(
-    "Linguistic features of different texts: expressive resources, how texts are built and received",
-    "Estudo dos aspectos linguísticos em diferentes textos: recursos expressivos da língua, procedimentos de construção e recepção de textos",
-  ),
-  t(
-    "Portuguese in use: the standard norm and linguistic variation",
-    "Estudo dos aspectos linguísticos da língua portuguesa: usos da língua: norma culta e variação linguística",
-  ),
-  t(
-    "Cultural diversity, conflicts and life in society",
-    "Diversidade cultural, conflitos e vida em sociedade",
-  ),
-  t(
-    "Forms of social organization, social movements, political thought and the State",
-    "Formas de organização social, movimentos sociais, pensamento político e ação do Estado",
-  ),
-  t(
-    "Productive structures and how they change",
-    "Características e transformações das estruturas produtivas",
-  ),
-  t(
-    "Natural domains and how people relate to the environment",
-    "Os domínios naturais e a relação do ser humano com o ambiente",
-  ),
-  t("Spatial representation", "Representação espacial"),
-  t("Energy, work and power", "Energia, trabalho e potência"),
-  t("Mechanics and how the Universe works", "A Mecânica e o funcionamento do Universo"),
-  t("Water", "Água"),
-  t("Chemical transformations and energy", "Transformações Químicas e Energia"),
-  t("Dynamics of chemical transformations", "Dinâmica das Transformações Químicas"),
-  t("Carbon compounds", "Compostos de Carbono"),
-  t("Chemical transformation and equilibrium", "Transformação Química e Equilíbrio"),
-  t("Heredity and the diversity of life", "Hereditariedade e diversidade da vida"),
-  t(
-    "Argumentative texts, their genres and linguistic resources",
-    "Estudo do texto argumentativo, seus gêneros e recursos linguísticos: argumentação: tipo, gêneros e usos em língua portuguesa",
-  ),
-  t(
-    "Producing and receiving artistic texts: interpreting and representing the world for identity and citizenship",
-    "Produção e recepção de textos artísticos: interpretação e representação do mundo para o fortalecimento dos processos de identidade e cidadania",
-  ),
-  t(
-    "An argumentative essay on a problem situation",
-    "Texto dissertativo-argumentativo a partir de uma situação-problema",
-  ),
-  t(
-    "Chemistry, technology, society and the environment",
-    "Relações da Química com as Tecnologias, a Sociedade e o Meio Ambiente",
-  ),
-  t("Chemical energy in everyday life", "Energias Químicas no Cotidiano"),
-  t("Origin and evolution of life", "Origem e evolução da vida"),
-  t("Quality of life of human populations", "Qualidade de vida das populações humanas"),
-  t("Algebra and geometry", "Conhecimentos algébricos/geométricos"),
-  t(
-    "Literary texts: literature and society, artistic conceptions, how texts are built and received",
-    "Estudo do texto literário: relações entre produção literária e processo social, concepções artísticas, procedimentos de construção e recepção de textos",
-  ),
-  t(
-    "Body practices: body language as social integration and identity",
-    "Estudo das práticas corporais: a linguagem corporal como integradora social e formadora de identidade",
-  ),
-  t(
-    "Digital genres: communication and information technology, its impact and social role",
-    "Estudo dos gêneros digitais: tecnologia da comunicação e informação: impacto e função social",
-  ),
-  ...foreignLanguageTopics(["English", "inglês"]),
-  ...foreignLanguageTopics(["Spanish", "espanhol"]),
-];
-
 function topic(notice: string): Localized {
-  const found = TOPICS.find((entry) => entry.in("pt") === notice);
+  const found = ENEM_TOPICS.find((entry) => entry.in("pt") === notice);
 
   if (!found) {
     throw new Error(`The ENEM notice has no content "${notice}"`);

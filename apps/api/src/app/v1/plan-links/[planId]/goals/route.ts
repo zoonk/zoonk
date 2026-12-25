@@ -9,8 +9,6 @@ import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { startGoalFromPathLink } from "@zoonk/core/plans/start-goal-from-plan-link";
 import { type NextRequest, NextResponse } from "next/server";
 
-const CREATED = 201;
-
 async function startFromLink(
   request: NextRequest,
   context: RouteContext<"/v1/plan-links/[planId]/goals">,
@@ -25,7 +23,7 @@ async function startFromLink(
   switch (result.status) {
     case "created":
       await prepareGoals([result.goal]);
-      return NextResponse.json(toGoalStart(result), { status: CREATED });
+      return NextResponse.json(toGoalStart(result), { status: httpStatus.created });
     case "existing":
       await prepareGoals([result.goal]);
       return NextResponse.json(toGoalStart(result));

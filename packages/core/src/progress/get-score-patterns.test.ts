@@ -1,18 +1,11 @@
 import { db, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "./get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getScorePatterns } from "./get-score-patterns";
-
-function mockScoreDate(now: Date = new Date(), timeZone = "UTC") {
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: now,
-    currentInstant: now,
-    timeZone,
-  });
-}
 
 function ledgerRow({
   correctAnswers,
@@ -37,10 +30,10 @@ function ledgerRow({
 }
 
 describe(getScorePatterns, () => {
-  it("returns every observed group with counts and strongest score-volume rankings", async () => {
+  it("returns every group with counts and strongest score-volume rankings", async () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     mockSession(user.id);
-    mockScoreDate(new Date("2026-01-31T23:59:59.999Z"));
+    mockProgressDay(new Date("2026-01-31T23:59:59.999Z"));
 
     const userId = user.id;
 
@@ -124,12 +117,17 @@ describe(getScorePatterns, () => {
       { correctAnswers: 1, dayOfWeek: 0, incorrectAnswers: 1, score: 50, totalAnswers: 2 },
       { correctAnswers: 9, dayOfWeek: 1, incorrectAnswers: 3, score: 75, totalAnswers: 12 },
       { correctAnswers: 1, dayOfWeek: 2, incorrectAnswers: 0, score: 100, totalAnswers: 1 },
+      { correctAnswers: 0, dayOfWeek: 3, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 4, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 5, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 6, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
     ]);
 
     expect(result?.times).toStrictEqual([
       { correctAnswers: 1, incorrectAnswers: 0, period: 0, score: 100, totalAnswers: 1 },
       { correctAnswers: 9, incorrectAnswers: 3, period: 1, score: 75, totalAnswers: 12 },
       { correctAnswers: 1, incorrectAnswers: 1, period: 2, score: 50, totalAnswers: 2 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 3, score: 0, totalAnswers: 0 },
     ]);
 
     expect(result?.strongestWeekday).toStrictEqual(result?.weekdays[1]);
@@ -142,9 +140,8 @@ describe(getScorePatterns, () => {
   it("uses the learner-local date range west of UTC", async () => {
     const now = new Date("2026-03-15T02:30:00.000Z");
     const timeZone = "America/Los_Angeles";
-    const user = await userFixture();
-    mockSession(user.id);
-    mockScoreDate(now, timeZone);
+    const user = await signInLearner();
+    mockProgressDay(now, timeZone);
 
     const userId = user.id;
 
@@ -209,12 +206,19 @@ describe(getScorePatterns, () => {
     const result = await getScorePatterns();
 
     expect(result?.weekdays).toStrictEqual([
+      { correctAnswers: 0, dayOfWeek: 0, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
       { correctAnswers: 2, dayOfWeek: 1, incorrectAnswers: 0, score: 100, totalAnswers: 2 },
+      { correctAnswers: 0, dayOfWeek: 2, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 3, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 4, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 5, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
       { correctAnswers: 3, dayOfWeek: 6, incorrectAnswers: 0, score: 100, totalAnswers: 3 },
     ]);
 
     expect(result?.times).toStrictEqual([
       { correctAnswers: 1, incorrectAnswers: 1, period: 0, score: 50, totalAnswers: 2 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 1, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 2, score: 0, totalAnswers: 0 },
       { correctAnswers: 3, incorrectAnswers: 0, period: 3, score: 100, totalAnswers: 3 },
     ]);
 
@@ -223,9 +227,8 @@ describe(getScorePatterns, () => {
   });
 
   it("counts a session's answers once, from its lessons and blocks", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-    mockScoreDate(new Date("2026-01-31T23:59:59.999Z"));
+    const user = await signInLearner();
+    mockProgressDay(new Date("2026-01-31T23:59:59.999Z"));
 
     const endedAt = new Date("2026-01-15T09:30:00.000Z");
     const answers = { correctAnswers: 3, endedAt, incorrectAnswers: 1, userId: user.id };
@@ -244,7 +247,10 @@ describe(getScorePatterns, () => {
     const result = await getScorePatterns();
 
     expect(result?.times).toStrictEqual([
+      { correctAnswers: 0, incorrectAnswers: 0, period: 0, score: 0, totalAnswers: 0 },
       { correctAnswers: 3, incorrectAnswers: 1, period: 1, score: 75, totalAnswers: 4 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 2, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 3, score: 0, totalAnswers: 0 },
     ]);
   });
 });

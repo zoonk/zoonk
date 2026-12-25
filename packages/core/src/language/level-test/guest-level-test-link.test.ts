@@ -1,11 +1,17 @@
-import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
+import {
+  holdProgress,
+  waitForBlocked,
+} from "../../../../auth/src/guests/_test-utils/blocked-sessions";
 import {
   createExistingAccount,
   signInAsGuest,
   signInWithPassword,
 } from "../../../../auth/src/guests/_test-utils/guest-auth";
+import { LEARNER_LOCK, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import * as levelState from "./_utils/level-test-state";
@@ -22,19 +28,7 @@ async function createAnsweredTest(targetLanguage = "fr") {
   const levels = CEFR_LEVELS.slice(0, 5);
 
   const bank: LevelTestBank = {
-    questions: levels.flatMap((level) =>
-      (["reading", "listening"] as const).flatMap((skill) =>
-        [0, 1].map((index) => ({
-          answerIndex: 1,
-          id: `${skill}-${level}-${index}`,
-          level,
-          options: ["a", "b", "c", "d"],
-          passage: `${skill} passage ${level}`,
-          question: "What does this say?",
-          skill,
-        })),
-      ),
-    ),
+    questions: levelTestQuestions(levels, { answerIndex: 1 }),
     speaking: levels.map((level) => ({ level, sentence: `Say ${level}`, translation: "Say it" })),
   };
 
@@ -86,26 +80,6 @@ async function createAnsweredTest(targetLanguage = "fr") {
   return { account, goal, guest };
 }
 
-async function waitForBlocked(pid: number) {
-  return vi.waitFor(
-    async () => {
-      const [waiting] = (
-        await db.execute<{ pid: number }>(sql`
-        SELECT pid FROM pg_stat_activity
-        WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `)
-      ).rows;
-
-      if (!waiting) {
-        throw new Error(`Expected a writer blocked by database session ${pid}.`);
-      }
-
-      return waiting.pid;
-    },
-    { interval: 10, timeout: 4000 },
-  );
-}
-
 async function finishWhileLinking({
   account,
   goal,
@@ -113,8 +87,6 @@ async function finishWhileLinking({
 }: Awaited<ReturnType<typeof createAnsweredTest>>) {
   const seen = Promise.withResolvers<null>();
   const permit = Promise.withResolvers<null>();
-  const ready = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
   const loadContext = levelState.loadLevelTestContext;
 
   const observed = vi.spyOn(levelState, "loadLevelTestContext").mockImplementation(async (id) => {
@@ -127,48 +99,19 @@ async function finishWhileLinking({
   const finished = Promise.allSettled([finishLanguageLevelTest(goal.id)]);
   await seen.promise;
 
-  const held = db.transaction(
-    async (transaction) => {
-      await transaction.execute(sql`
-        SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-      `);
-
-      const [session] = (
-        await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
-      ).rows;
-
-      ready.resolve(session?.pid ?? 0);
-      await release.promise;
-    },
-    { timeoutMs: 12_000 },
-  );
+  const { blocker, held, release } = await holdProgress(account.userId);
 
   const linking = Promise.allSettled([
     signInWithPassword({ email: account.email, headers: guest.headers }),
   ]);
 
   try {
-    const linkPid = await waitForBlocked(await ready.promise);
+    await waitForBlocked({ blocker, count: 1 });
     permit.resolve(null);
-
-    await vi.waitFor(
-      async () => {
-        const waiting = (
-          await db.execute<{ pid: number }>(sql`
-          SELECT pid FROM pg_stat_activity
-          WHERE datname = current_database()
-            AND ${linkPid} = ANY(pg_blocking_pids(pid))
-            AND query LIKE '%FROM users WHERE id = %FOR NO KEY UPDATE%'
-        `)
-        ).rows;
-
-        expect(waiting).toHaveLength(1);
-      },
-      { interval: 10, timeout: 4000 },
-    );
+    await waitForBlockedStatement(blocker, LEARNER_LOCK);
   } finally {
     permit.resolve(null);
-    release.resolve(null);
+    release();
     await held;
     observed.mockRestore();
   }

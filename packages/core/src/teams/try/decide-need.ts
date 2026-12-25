@@ -5,10 +5,10 @@ import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { logWarning } from "@zoonk/utils/logger";
 import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
+import { findOurCompany } from "../our-company";
 import { findLibraryChapters } from "../trainings/find-library-chapters";
 import { type VisitorPlace, listLawsIn, matchNeed } from "./match-need";
 import { type Tried, toNeed, toTitle } from "./tried";
-import { findVisitorPlace } from "./visitor";
 import { claimVisit } from "./visitor-budget";
 
 type Asked = { locale: SupportedLocale; need: string; place: VisitorPlace };
@@ -83,7 +83,7 @@ async function decideWithModel(asked: Asked): Promise<Tried> {
 }
 
 async function mayAskModel(): Promise<boolean> {
-  const organizationId = await findVisitorPlace();
+  const organizationId = await findOurCompany();
 
   return (
     organizationId !== null &&

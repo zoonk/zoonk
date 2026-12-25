@@ -1,12 +1,16 @@
 import { PayrollRows } from "@/components/hours/payroll-rows";
+import { Covered } from "@/components/required/covered";
+import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
 import { getRequiredPath } from "@/lib/required-paths";
+import { getThingPath } from "@/lib/send-paths";
 import { type seeResults } from "@zoonk/core/teams/results/see-results";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
   ListRowIcon,
+  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -15,7 +19,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ClockIcon, type LucideIcon, UsersIcon } from "lucide-react";
+import { ClockIcon, type LucideIcon, MessagesSquareIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
@@ -144,8 +148,13 @@ function TeamsKnow({
 
 type Counted = Pick<SeenResults, "learned" | "minutes" | "toGo">;
 
-export function isEmpty({ learned, minutes, rows, toGo }: Omit<SeenResults, "teams">): boolean {
+/** Nobody did anything that's counted yet. */
+function isUncounted({ learned, minutes, rows, toGo }: SeenResults): boolean {
   return learned === 0 && minutes === 0 && toGo === 0 && rows.length === 0;
+}
+
+export function isEmpty(seen: SeenResults): boolean {
+  return isUncounted(seen) && seen.practices.length === 0;
 }
 
 function useMinutes(): (minutes: number) => string {
@@ -258,12 +267,59 @@ function Counts({
   );
 }
 
+function GivenPractices({
+  company,
+  practices,
+}: { company: string } & Pick<SeenResults, "practices">) {
+  const t = useExtracted();
+
+  return (
+    <PageSection>
+      <PageSectionTitle>
+        {t({
+          description: "Over conversations a company gave its people to practice.",
+          message: "Practice you gave",
+        })}
+      </PageSectionTitle>
+      <ListGroup>
+        {practices.map(({ done, people, situationId, title }) => (
+          <ListRowLink
+            href={getCompanyPath(company, getThingPath({ kind: "situation", situationId }))}
+            key={situationId}
+          >
+            <ListRowIcon>
+              <MessagesSquareIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{title}</ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>
+              {people === 0 ? (
+                t({ description: "A course nobody was given.", message: "Nobody has it yet" })
+              ) : (
+                <Covered all={people} done={done} />
+              )}
+            </ListRowTrailing>
+          </ListRowLink>
+        ))}
+      </ListGroup>
+    </PageSection>
+  );
+}
+
 /** Never a person's name. */
-export function Results({ company, rows, teams, ...counted }: { company: string } & SeenResults) {
+export function Results({ company, ...seen }: { company: string } & SeenResults) {
+  const { practices, rows, teams, ...counted } = seen;
+
   return (
     <>
-      <Lead company={company} {...counted} />
-      <Counts company={company} {...counted} />
+      {!isUncounted(seen) && (
+        <>
+          <Lead company={company} {...counted} />
+          <Counts company={company} {...counted} />
+        </>
+      )}
+      {practices.length > 0 && <GivenPractices company={company} practices={practices} />}
       {rows.length > 0 && <TeamsKnow company={company} rows={rows} teams={teams} />}
     </>
   );

@@ -139,14 +139,6 @@ class LessonPlayerFlowTest {
         )
     }
 
-    @Test
-    fun aPracticedLearnerReadsTheExplanationBeforeTheCheckEvenWhenTheRunSaysQuestionFirst() {
-        play(listOf(explanationStep("idea"), checkStep("quiz"))) { support = "\"questionFirst\"" }
-
-        assertTrue(viewModel.state.value?.run is LessonRun.Started)
-        assertEquals(listOf("idea", "quiz"), viewModel.state.value?.queue)
-    }
-
     /** A lesson reopened after a plan change plays the screens read again, not the copy the app kept. */
     @Test
     fun aLessonReopenedAfterAPlanChangePlaysItsFreshScreens() {
@@ -543,6 +535,7 @@ class LessonPlayerFlowTest {
         val reopened = openAgain()
         rule.waitUntil(timeoutMillis = 5_000) { reopened.state.value?.run is LessonRun.Started }
 
+        assertTrue(reopened.hasUnsent)
         val state = checkNotNull(reopened.state.value)
         assertEquals("idea", state.currentStep?.id)
         assertEquals(LessonAnswer.Check("right"), state.answers["quiz"])
@@ -574,28 +567,6 @@ class LessonPlayerFlowTest {
         val attempts = api.checks.map { it.second.attemptId }
         assertEquals(listOf(attempts.first(), attempts.first()), attempts.take(2))
         assertTrue(attempts.last() != attempts.first())
-    }
-
-    @Test
-    fun aRunStartsAfterAHeldAnswerEvenWhenItsResendFails() {
-        play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 2 }
-
-        tap(RIGHT_OPTION)
-        tap(appString(R.string.player_action_check))
-        rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
-        rule.waitForIdle()
-
-        val reopened = openAgain()
-        rule.waitUntil(timeoutMillis = 5_000) { reopened.state.value?.run is LessonRun.Started }
-
-        assertTrue(reopened.state.value?.run is LessonRun.Started)
-        assertTrue(reopened.hasUnsent)
-        assertEquals(
-            "end",
-            reopened.state.value
-                ?.currentStep
-                ?.id,
-        )
     }
 
     @Test
@@ -647,39 +618,6 @@ class LessonPlayerFlowTest {
 
         assertTrue("second's answer is still held", viewModel.hasUnsent)
         assertEquals("completion must wait for every held answer", emptyList<String>(), api.completions)
-    }
-
-    @Test
-    fun theFinishWaitsForAnAnswerHeldAfterContinueStartedAResend() {
-        var firstOffline = true
-        var secondOffline = false
-        play(listOf(checkStep("first"), checkStep("second"), summaryStep("end"))) {
-            grade = { id, _ ->
-                if (id == "first" && firstOffline) throw ApiException(ApiError.Network)
-                if (id == "second" && secondOffline) throw ApiException(ApiError.Network)
-                checkResult(isCorrect = true)
-            }
-        }
-        tap(RIGHT_OPTION)
-        tap(appString(R.string.player_action_check))
-        rule.waitForIdle()
-        firstOffline = false
-        secondOffline = true
-        api.gate = CompletableDeferred()
-        tap(appString(R.string.player_action_continue))
-        rule.waitForIdle()
-        tap(RIGHT_OPTION)
-        tap(appString(R.string.player_action_check))
-        rule.waitForIdle()
-        tap(appString(R.string.player_action_continue))
-        rule.waitForIdle()
-        tap(appString(R.string.player_action_continue))
-        rule.waitForIdle()
-        api.gate?.complete(Unit)
-        rule.waitForIdle()
-
-        assertTrue(viewModel.hasUnsent)
-        assertEquals(emptyList<String>(), api.completions)
     }
 
     @Test

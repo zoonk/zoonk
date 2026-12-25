@@ -1,3 +1,4 @@
+import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { HeroGoal } from "@/components/marketing/hero-goal";
 import { PlaySection } from "@/components/marketing/home-play";
 import {
@@ -80,6 +81,7 @@ export default async function HomePage() {
       <JsonLd items={HOME_JSON_LD} />
       <PublicViewTracker page="home" />
       <VisitorSummarySeed />
+      <AppBanner className={PUBLIC_CONTAINER_CLASS} />
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
       <PublicTopBar
         actions={

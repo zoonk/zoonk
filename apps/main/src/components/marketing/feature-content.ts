@@ -52,7 +52,7 @@ export async function getFeaturePageMetadata(slug: FeatureSlug): Promise<Metadat
   return {
     alternates: getLocalizedAlternates({ href, language }),
     description,
-    openGraph: getPageShareCardImage({ alt: heroes[slug].promise, href, locale: language }),
+    openGraph: getPageShareCardImage({ alt: heroes[slug], href, locale: language }),
     title: { absolute: title },
   };
 }

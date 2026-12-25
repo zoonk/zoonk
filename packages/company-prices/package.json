@@ -12,9 +12,8 @@
     "./team-amounts": "./src/team-amounts.ts"
   },
   "scripts": {
-    "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
-    "i18n": "translate-aligned --prepare i18n:extract",
+    "i18n": "translate-aligned",
     "test": "vitest run",
     "typecheck": "tsrs --noEmit"
   },

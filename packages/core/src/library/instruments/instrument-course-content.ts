@@ -2,14 +2,12 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { sha256 } from "@zoonk/utils/sha256";
 import { validateActivity } from "../activities/validate-activity";
 import { parseStepContent } from "../steps/contract/step-contract";
-import { type LessonWords, type MethodLesson, type MethodWords } from "./contract";
+import { type LessonWords, type MethodLesson, type MethodPart, type MethodWords } from "./contract";
 import { findInstrument } from "./find-instrument";
 import { type InstrumentPicture, findInstrumentPicture } from "./instrument-pictures";
 import { methodOf } from "./method/method-of";
 import { type InstrumentId, type PlayFields } from "./play-contract";
 import { methodWords } from "./words/method-words";
-
-export type MethodPart = MethodLesson["play"][number];
 
 type LessonStep = {
   content: object;

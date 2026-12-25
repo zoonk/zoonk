@@ -70,7 +70,7 @@ export function LawFactChips({
                 "A button. After what a company said it has, such as shops and forklifts: adds more.",
               message: "What else?",
             })
-          : t("What does your company have?")}
+          : t("Do you have shops, an office, forklifts…?")}
       </FactChip>
       {editing && (
         <ChangeFact

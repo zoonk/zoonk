@@ -4,7 +4,7 @@ import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRunToken } from "../_shared/run-token";
 import { reportFromWorkflow, settle, settleEach } from "../_shared/workflow-report";
 import { endFollowUpStep } from "../follow-ups/steps/follow-up-steps";
-import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { writeMockWritingPrompts } from "../sessions/writing-prompt-workflow";
 import { openMockPaperProgress } from "./mock-paper-progress";
 import { prepareMockRecordings, writeMockQuestions } from "./mock-question-writes";
@@ -144,7 +144,7 @@ async function writePaper({
   const asked = countQuestions(supply);
 
   // A writer that never shortens the paper would be paid again on every daily pass.
-  if (questions.data?.written && left && asked > 0 && countQuestions(left) >= asked) {
+  if (questions.data && left && asked > 0 && countQuestions(left) >= asked) {
     await reportFromWorkflow("A mock paper is as short after its questions were written", {
       details: { paper: supply.key },
     });
@@ -245,7 +245,7 @@ async function prepareGoalSupply({
   workflowRunId: string;
 }) {
   try {
-    await ensureGoalExamWordsStep(goalId);
+    await ensureExamWords({ goalId });
     await preparePapers({ input: { goalId, priority: paper }, workflowRunId });
   } finally {
     await checkMockSupplyStep(goalId, { priority: paper });

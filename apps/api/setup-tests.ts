@@ -10,8 +10,6 @@ import { resetWorkflowApiMock } from "./mocks/workflow-api";
 import { resetWorkflowRuntimeMock } from "./mocks/workflow-runtime";
 import { type earlyChapterWorkflow as earlyWorkflow } from "./src/workflows/courses/steps/save-early-chapter";
 
-vi.mock("server-only");
-
 vi.mock("./src/workflows/courses/steps/save-early-chapter", async (original) => {
   const { earlyChapterWorkflow } = await original<{ earlyChapterWorkflow: typeof earlyWorkflow }>();
   return { earlyChapterWorkflow, saveEarlyChapter: earlyChapterWorkflow };

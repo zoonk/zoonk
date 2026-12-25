@@ -1,6 +1,6 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
@@ -15,14 +15,9 @@ import {
 import { playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { skipStop } from "./skip-stop";
 
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
-
 describe(skipStop, () => {
   it("takes a lesson out of the plan for good, through a rebuild too", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, items, lessons } = await pathGoalFixture();
     const result = await skippedStop({ goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}` });
 
@@ -45,7 +40,7 @@ describe(skipStop, () => {
   });
 
   it("ends a block skipped whole with no practice to ask and no story to tell", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons, plan } = await pathGoalFixture();
 
     for (const lesson of lessons.slice(0, 3)) {
@@ -75,7 +70,7 @@ describe(skipStop, () => {
   });
 
   it("keeps the next unit's practice when a whole language unit is skipped", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { chapters, goal, lessons } = await pathGoalFixture({
       chapters: [
@@ -119,7 +114,7 @@ describe(skipStop, () => {
   });
 
   it("names the next exam block by the subject it teaches once a whole subject is skipped", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({
       chapters: ["History", "Law", "Ethics"].map((title) => ({ area: title, lessons: 3, title })),
@@ -137,7 +132,7 @@ describe(skipStop, () => {
   });
 
   it("owes a skipped stage's fight again once its lessons are studied from the Library", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { chapters, goal, items } = await pathGoalFixture({
       chapters: ["Shares", "Bonds", "Funds", "Taxes", "Pensions"].map((title) => ({
@@ -184,7 +179,7 @@ describe(skipStop, () => {
   });
 
   it("keeps a plan's only lesson, which its stop doesn't offer to skip", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({ chapters: [{ lessons: 1, title: "One" }] });
     const stopKey = `lesson:${pick(lessons, 0).id}`;
@@ -198,7 +193,7 @@ describe(skipStop, () => {
   });
 
   it("passes over a practice, whose block then says what was studied in it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, items, lessons } = await pathGoalFixture();
 
     await settleItems({ ids: items.slice(0, 3).map(({ id }) => id) });
@@ -216,7 +211,7 @@ describe(skipStop, () => {
   });
 
   it("passes over a lesson that's under way with its stop, once however often it's sent", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons } = await pathGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
     const { opening } = await startedStop({ goalId: goal.id, stopKey });
@@ -238,7 +233,7 @@ describe(skipStop, () => {
   });
 
   it("finishes a goal whose last stop it passes over, with the fight still open to win", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({ chapters: [{ lessons: 1, title: "One" }] });
     const fight = pick(items, 1);

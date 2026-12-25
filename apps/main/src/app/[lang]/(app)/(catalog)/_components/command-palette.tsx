@@ -3,14 +3,17 @@
 import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
-import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
 import { PaletteDialog } from "@zoonk/learn/shell/palette";
+import { useGoalSwitchTransition } from "@zoonk/learn/shell/use-goal-switch";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { logout } from "@zoonk/learner-web/lib/logout";
 import { useOpenStop } from "@zoonk/learner-web/lib/session/use-stop-taps";
 import { CommandList } from "@zoonk/ui/components/command";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
+import {
+  MIN_QUERY_LENGTH,
+  useCommandPaletteSearch,
+} from "@zoonk/ui/hooks/use-command-palette-search";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
@@ -29,7 +32,6 @@ import {
   searchCatalogAction,
 } from "./search-courses-action";
 
-const MIN_QUERY_LENGTH = 2;
 const NO_CATALOG_RESULTS: CatalogSearchResults = { chapters: [], courses: [] };
 
 const EMPTY_SEARCH_RESULTS: PaletteSearchResults = {
@@ -149,10 +151,9 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
     [locale],
   );
 
-  const { closePalette, isOpen, onSelectItem, query, results, returnFocusRef, setQuery } =
+  const { closePalette, isOpen, query, results, returnFocusRef, setQuery } =
     useCommandPaletteSearch<CatalogSearchResults>({
       emptyResults: NO_CATALOG_RESULTS,
-      minQueryLength: MIN_QUERY_LENGTH,
       onSearch: handleSearch,
     });
 
@@ -217,7 +218,7 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
   }
 
   function handlePaletteItemSelect(item: PaletteItem) {
-    onSelectItem();
+    closePalette();
     runPaletteItem(item);
   }
 

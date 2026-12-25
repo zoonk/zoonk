@@ -4,10 +4,9 @@ import { type BrandPeriod, db, eq, foundRow, matching, tables } from "@zoonk/db"
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { inTurn } from "../../_utils/in-turn";
-import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { listGone, listOwnerless } from "../../teams/people/_utils/owners";
+import { endLastDays } from "../../teams/people/end-last-days";
 import { keepOwned } from "../../teams/people/keep-owned";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
 import { cancelNow, isCustomerGone } from "./_utils/ask-stripe-once";
@@ -18,6 +17,7 @@ import { lockBill } from "./_utils/lock-bill";
 import { openContractMonths } from "./_utils/period";
 import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { refundMonth } from "./_utils/refund-month";
+import { hearPauses, isAboutPause, settlePauses } from "./_utils/settle-pauses";
 import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
@@ -60,9 +60,16 @@ async function closeUnbilled(periods: readonly BrandPeriod[]): Promise<void> {
       await closePeriod(tx, period);
       const owes = (await readBillLines(tx, period)).length > 0;
 
+      if (owes) {
+        await tx
+          .insert(tables.brandUnpaidInvoices)
+          .values({ periodId: period.id, since: now })
+          .onConflictDoNothing();
+      }
+
       await tx
         .update(tables.brandPeriods)
-        .set({ billedAt: now, unpaidSince: owes ? now : null })
+        .set({ billedAt: now })
         .where(eq(tables.brandPeriods.id, period.id));
     });
   });
@@ -78,6 +85,13 @@ async function closeUnbilled(periods: readonly BrandPeriod[]): Promise<void> {
  */
 async function billEndedPeriods(organizationId: string): Promise<void> {
   const periods = await listPeriodsToBill(organizationId);
+
+  if (periods.length === 0) {
+    return;
+  }
+
+  await endLastDays({ now: new Date(), organizationId });
+  const { product } = await readBillTerms(db, organizationId);
   const plans = Map.groupBy(periods, ({ subscriptionId }) => subscriptionId);
 
   const rows = await db.query.subscriptions.findMany({
@@ -86,21 +100,32 @@ async function billEndedPeriods(organizationId: string): Promise<void> {
   });
 
   await inTurn(rows, async ({ id, stripeSubscriptionId }) => {
-    const payer = await readPayer(
-      await stripeClient.subscriptions.retrieve(foundRow(stripeSubscriptionId)),
-    );
+    const [first, ...later] = plans.get(id) ?? [];
 
-    if (await isCustomerGone(payer.customerId)) {
-      await closeUnbilled(plans.get(id) ?? []);
+    if (!first) {
       return;
     }
 
-    const [first, ...later] = plans.get(id) ?? [];
+    const subscription = await stripeClient.subscriptions.retrieve(foundRow(stripeSubscriptionId));
 
-    if (first) {
-      await billPeriod({ ...payer, period: first });
-      await Promise.all(later.map((period) => billPeriod({ ...payer, period })));
+    if (product === "teams") {
+      await settlePauses({
+        organizationId,
+        since: first.startsAt,
+        subscription,
+        subscriptionId: id,
+      });
     }
+
+    const payer = await readPayer(subscription);
+
+    if (await isCustomerGone(payer.customerId)) {
+      await closeUnbilled([first, ...later]);
+      return;
+    }
+
+    await billPeriod({ ...payer, period: first });
+    await Promise.all(later.map((period) => billPeriod({ ...payer, period })));
   });
 }
 
@@ -194,10 +219,14 @@ async function syncOne(subscriptionId: string): Promise<void> {
   }
 }
 
+const SUBSCRIPTIONS_READ = 1000;
+
 /** Theirs that still run or have a month to bill, and the newest one, the oldest first. */
 async function listOwn(customer: string): Promise<Stripe.Subscription[]> {
-  const [{ data }, unbilled] = await Promise.all([
-    stripeClient.subscriptions.list({ customer, status: "all" }),
+  const [all, unbilled] = await Promise.all([
+    stripeClient.subscriptions
+      .list({ customer, status: "all" })
+      .autoPagingToArray({ limit: SUBSCRIPTIONS_READ }),
     db.query.subscriptions.findMany({
       columns: { stripeSubscriptionId: true },
       where: { brandPeriods: { billedAt: { isNull: true } }, stripeCustomerId: customer },
@@ -206,7 +235,7 @@ async function listOwn(customer: string): Promise<Stripe.Subscription[]> {
 
   const waiting = new Set(unbilled.map(({ stripeSubscriptionId }) => stripeSubscriptionId));
 
-  const own = data
+  const own = all
     .filter((subscription) => readCompanyId(subscription) !== null)
     .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
 
@@ -296,15 +325,15 @@ export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
 
   if (id) {
     await syncCompanySubscription(id);
+
+    if (isAboutPause(event)) {
+      await hearPauses(id);
+    }
   }
 
   // The last bill of a plan that ended is on an invoice that names no plan.
   if (event.data.object.object === "invoice" && event.data.object.id) {
-    const organizationId = await noteInvoice(event.data.object.id);
-
-    if (organizationId) {
-      revalidateCourseContent([getTeamsTag(organizationId)]);
-    }
+    await noteInvoice(event.data.object.id);
   }
 }
 
@@ -320,7 +349,7 @@ async function syncWithStripe(organizationId: string): Promise<void> {
     await syncAll(customer);
     // One of a customer it had before is still theirs.
     await billEndedPeriods(organizationId);
-    await checkUnpaid({ customer, organizationId });
+    await checkUnpaid(organizationId);
   }
 }
 

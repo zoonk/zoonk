@@ -16,7 +16,7 @@ import {
   NO_TODAY_HOST_NOTICES,
   type TodayActions,
   type TodayHostNotices,
-  TodayScreenProvider,
+  TodayScreenContext,
   useTodayScreen,
 } from "./today-context";
 import { TodayFinished } from "./today-finished";
@@ -190,7 +190,7 @@ export function TodayScreen({
   const preparing = useNextLessonsPreparing({ actions, next: today.next, readAt });
 
   return (
-    <TodayScreenProvider value={{ actions, buddy, notices, preparing, today }}>
+    <TodayScreenContext value={{ actions, buddy, notices, preparing, today }}>
       <TodayPage
         aside={
           <>
@@ -215,6 +215,6 @@ export function TodayScreen({
         banner={banner}
         news={news}
       />
-    </TodayScreenProvider>
+    </TodayScreenContext>
   );
 }

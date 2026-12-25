@@ -96,7 +96,9 @@ function draw(data) {
   const gap = parseFloat(getComputedStyle(card.querySelector(".bar")).columnGap) || 0;
   const track = card.querySelector(".bars").clientWidth - parseFloat(widest(values, 0)) - gap;
   for (const fill of card.querySelectorAll(".fill")) {
-    fill.style.width = `${(Number(fill.dataset.value) / max) * track}px`;
+    const amount = Number(fill.dataset.value);
+    // A tiny value still shows a mark, so only a real zero has no bar.
+    fill.style.width = `${Math.max((amount / max) * track, amount > 0 ? 2 : 0)}px`;
   }
 }
 

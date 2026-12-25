@@ -1,8 +1,9 @@
 import { type Goal, type User, db, eq, foundRow, tables } from "@zoonk/db";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { setAiPrice } from "../_test-utils/company-learner";
 import { mockAccountSession } from "../_test-utils/mock-session";
 import { getActiveSubscription } from "../auth/subscription";
@@ -18,7 +19,7 @@ import { scheduledMockSetup } from "../exams/mocks/_test-utils/scheduled-mock";
 import { getAnytimeMockAccess } from "../exams/mocks/_utils/anytime-mock-access";
 import { listDueMockGoals } from "../exams/mocks/prepare-mock-questions";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
-import { anotherLiveConversation } from "../language/conversations/_test-utils/live-call-fixture";
+import { goalCallFixture } from "../language/conversations/_test-utils/live-call-fixture";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
 import { getLearnerSummary } from "../learner/summary/get-learner-summary";
 import { refreshLiveCallViewer } from "../live-calls/_utils/live-call-viewer";
@@ -104,20 +105,15 @@ const EXAM_PLACES: Record<string, (learner: Learner) => Promise<boolean>> = {
     return facts?.subscribed ?? false;
   },
   "what readiness counts": async ({ exam, user }) => {
-    const { test } = await loadPreparationFacts({ goalId: exam.id, userId: user.id });
-    return test.kind === "mockExams";
+    const { testKind } = await loadPreparationFacts({ goalId: exam.id, userId: user.id });
+    return testKind === "mockExams";
   },
 };
 
 /** The ones that only a language has. */
 const LANGUAGE_PLACES: Record<string, (learner: Learner) => Promise<boolean>> = {
   "a long call": async ({ spanish, user }) => {
-    const call = await anotherLiveConversation({ minutes: 10, userId: user.id });
-
-    await db
-      .update(tables.languageConversations)
-      .set({ goalId: spanish.id, targetLanguage: "es" })
-      .where(eq(tables.languageConversations.id, call.id));
+    const call = await goalCallFixture({ goalId: spanish.id, minutes: 10, userId: user.id });
 
     const result = await getLanguageConversation(call.id);
     return result.status === "ready" && !result.conversation.locked;
@@ -134,14 +130,6 @@ async function makeLearner(): Promise<Learner> {
 
   mockAccountSession({ user });
   return { exam, spanish, user };
-}
-
-function subscribe(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-    .returning()
-    .then(foundRow);
 }
 
 async function readPlaces(learner: Learner) {
@@ -205,17 +193,13 @@ async function listShown({ user }: Learner) {
 describe("who has Plus, in every place that asks", () => {
   beforeEach(() => setAiPrice());
 
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("nobody without one", async () => {
     await expect(readPlaces(await makeLearner())).resolves.toStrictEqual(everywhere(() => false));
   });
 
   it("whoever pays for it", async () => {
     const learner = await makeLearner();
-    await subscribe(learner.user.id);
+    await subscriptionFixture({ referenceId: learner.user.id });
 
     await expect(readPlaces(learner)).resolves.toStrictEqual(everywhere(() => true));
   });

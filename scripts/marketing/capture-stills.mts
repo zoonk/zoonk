@@ -14,7 +14,7 @@ import { chromium } from "@playwright/test";
 import { z } from "zod";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type Shots, captureScenePieces, captureTools, screenJobs } from "./capture-pieces.mts";
-import { STILLS_ROOT } from "./still-capture.mts";
+import { STILLS_ROOT, runJobs, sorted } from "./still-capture.mts";
 
 const MARKETING = join(STILLS_ROOT, "public/marketing");
 const MANIFEST = join(STILLS_ROOT, "src/lib/public/pieces.json");
@@ -41,10 +41,6 @@ const { values } = parseArgs({
     piece: { multiple: true, type: "string" },
   },
 });
-
-function sorted<Value>(record: Record<string, Value>): Record<string, Value> {
-  return Object.fromEntries(Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b)));
-}
 
 async function readManifest(): Promise<Manifest> {
   return manifestSchema.parse(JSON.parse(await readFile(MANIFEST, "utf8")));
@@ -111,14 +107,7 @@ async function main() {
       }),
   ];
 
-  await Promise.all(
-    Array.from({ length: AT_ONCE }, async () => {
-      for (let job = jobs.shift(); job; job = jobs.shift()) {
-        // oxlint-disable-next-line no-await-in-loop -- A fixed number of browser pages at once.
-        await job();
-      }
-    }),
-  );
+  await runJobs({ atOnce: AT_ONCE, jobs, run: (job) => job() });
 
   await browser.close();
 

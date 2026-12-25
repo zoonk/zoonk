@@ -1,5 +1,5 @@
 import { getExtracted } from "next-intl/server";
-import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
+import { type MessageWords, type Written, openAt, present, writeDay } from "./message-parts";
 
 export async function writeQuestion({
   company,
@@ -51,7 +51,7 @@ export async function writeAnswer({
   const t = await getExtracted({ locale });
 
   return {
-    action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+    action: await openAt({ company, locale }),
     lines: [
       t({
         description: "Email. Shows back the question somebody asked about a course.",

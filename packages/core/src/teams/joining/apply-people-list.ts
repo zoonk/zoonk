@@ -2,8 +2,7 @@ import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
-import { findOpenList, readWhatsThere } from "./_utils/known-people";
+import { readListToAdd } from "./_utils/known-people";
 import { type Agreed, MAX_ROWS, NOTHING_MADE } from "./_utils/list-contract";
 import { oweListMove } from "./_utils/owe-list-move";
 import { planList } from "./list/plan-list";
@@ -29,28 +28,8 @@ export const applyPeopleList = defineTeamsChange({
   }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { answers, left, listId }) => {
-    const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "people" } });
-
-    if (!list) {
-      return notThere();
-    }
-
-    if (list.appliedAt) {
-      return refuse("alreadyAdded");
-    }
-
-    const [open, there] = await Promise.all([findOpenList(db, listId), readWhatsThere(db, actor)]);
-
-    if (!open) {
-      return notThere();
-    }
-
-    const plan = planList({
-      ...there,
-      answers,
-      isFile: list.fileName !== null,
-      listed: open.listed,
-    });
+    const { list, listed, there } = await readListToAdd(db, { actor, listId });
+    const plan = planList({ ...there, answers, isFile: list.fileName !== null, listed });
 
     const missing = new Set(plan.missing.map(({ id }) => id));
 

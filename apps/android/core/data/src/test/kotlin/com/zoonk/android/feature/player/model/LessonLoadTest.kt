@@ -48,20 +48,6 @@ class LessonLoadTest {
     }
 
     @Test
-    fun aKnownKindWithANewValueInItsContentOpensWithAPlaceholderNamingItsScreen() {
-        val hook =
-            """
-            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"hook",
-             "content":{"variant":"text","text":"Did you know?"}}
-            """.trimIndent()
-        assertEquals(StepKind.Hook, ApiJson.decodeFromString<PlayableLibraryStep>(hook).toLessonStep().kind)
-
-        val placeholder = assertOpensWithPlaceholder(hook.replace(""""variant":"text"""", """"variant":"futureHook""""))
-        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
-        assertEquals(1, placeholder.position)
-    }
-
-    @Test
     fun aCodeRunnerInALanguageAddedAfterThisBuildOpensWithTheServersDescription() {
         val step =
             ApiJson

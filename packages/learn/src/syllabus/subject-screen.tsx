@@ -1,5 +1,6 @@
 "use client";
 
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
@@ -29,7 +30,7 @@ import {
   type WrittenSubject,
   findWrittenSubject,
 } from "./subject-written-score";
-import { type SyllabusSubject, type SyllabusView } from "./syllabus-types";
+import { type SyllabusSubject } from "./syllabus-types";
 import { useExtraLabel } from "./use-extra-label";
 import { useKnownLine } from "./use-subject-progress";
 

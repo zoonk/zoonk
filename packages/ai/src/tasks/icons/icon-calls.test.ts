@@ -3,7 +3,6 @@ import { runUnderPromptTrainingRule } from "../../data-protection";
 import { matchLessonIcons } from "./icon-match";
 import { generateLessonIconImage } from "./lesson-icon-image";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./icon-match.prompt.md", () => ({ default: "Reuse or draw." }));
 vi.mock("./lesson-icon-style.prompt.md", () => ({ default: "Draw {{SUBJECT}}." }));
 

@@ -3,6 +3,7 @@ import { type TransactionClient, asc, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
@@ -136,6 +137,11 @@ async function readNames(db: SystemDb, to: PathTo): Promise<string[]> {
   return found.toSorted(byName).map(({ name }) => name);
 }
 
+async function findPath(people: PeopleDb, id: string) {
+  const path = await people.query.teamsPaths.findFirst({ where: { id } });
+  return path ?? notThere();
+}
+
 export const givePath = defineTeamsChange({
   input: z.strictObject({ pathId: uuidSchema(), to: pathToSchema }),
   name: "givePath",
@@ -144,11 +150,7 @@ export const givePath = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db: people, now, tx }, { pathId, to: asked }) => {
     const { organizationId, personId: givenById } = actor;
-    const path = await people.query.teamsPaths.findFirst({ where: { id: pathId } });
-
-    if (!path) {
-      return notThere();
-    }
+    const path = await findPath(people, pathId);
 
     await checkTargets({ actor, db: people }, toTargets(asked));
     await checkPlan({ db: people, organizationId, tx });
@@ -231,11 +233,7 @@ export const stopPath = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db: people, now, tx }, { from, pathId }) => {
     const { organizationId } = actor;
-    const path = await people.query.teamsPaths.findFirst({ where: { id: pathId } });
-
-    if (!path) {
-      return notThere();
-    }
+    const path = await findPath(people, pathId);
 
     await checkTargets(
       { actor, db: people },

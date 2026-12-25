@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
@@ -27,6 +28,27 @@ async function leaveTeams(db: SystemDb, joined: readonly Member[]): Promise<void
   );
 }
 
+/** A month that's over and not billed yet: whoever was there is on it, so their record has to stay until then. */
+async function hasMonthToBill(
+  tx: TransactionClient,
+  { now, organizationId }: Omit<Lot, "made">,
+): Promise<boolean> {
+  const plan = await findLivePlan(tx, { now, organizationId, product: "teams" });
+
+  const count = await tx.$count(
+    tables.brandPeriods,
+    matching.brandPeriods({
+      billedAt: { isNull: true },
+      organizationId,
+      ...(plan && {
+        NOT: { startsAt: { eq: getPlanMonth(plan, now).startsAt }, subscriptionId: plan.id },
+      }),
+    }),
+  );
+
+  return count > 0;
+}
+
 /** Whoever came in keeps their record as somebody who left, and whoever never did leaves none. */
 async function removePeople(
   tx: TransactionClient,
@@ -41,6 +63,8 @@ async function removePeople(
     made.joined.filter(({ personId }) => gone.has(personId)),
   );
 
+  const isOwed = await hasMonthToBill(tx, { now, organizationId });
+
   const kept = await db.query.teamsProofs.findMany({
     columns: { personId: true },
     where: { personId: { in: [...lot] } },
@@ -53,6 +77,7 @@ async function removePeople(
         id: { in: [...lot], notIn: kept.flatMap(({ personId }) => (personId ? [personId] : [])) },
         userId: { isNull: true },
         works: false,
+        ...(isOwed && { NOT: { stays: true } }),
       }),
     );
 

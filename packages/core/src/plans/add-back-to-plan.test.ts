@@ -1,6 +1,6 @@
 import { db, foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { PATH_NOW, pathGoalFixture, pick, settleItems } from "../stops/_test-utils/path-goal";
@@ -28,8 +28,7 @@ function readStatuses(goalId: string) {
 
 describe(addBackToPlan, () => {
   it("undoes a skipped lesson in its place, once however often it's sent, through a rebuild", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { goal, lessons } = await pathGoalFixture();
     const key = `lesson:${pick(lessons, 0).id}`;
     const before = await readNext(goal.id);
@@ -62,8 +61,7 @@ describe(addBackToPlan, () => {
   });
 
   it("brings a chapter back whole, or one lesson of it, with what closes it", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { goal, items, lessons } = await pathGoalFixture({
       chapters: [
@@ -110,8 +108,7 @@ describe(addBackToPlan, () => {
   });
 
   it("brings a subject back as it was left out, through a rebuild", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({
       chapters: [
