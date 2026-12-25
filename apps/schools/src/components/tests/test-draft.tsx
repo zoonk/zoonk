@@ -196,7 +196,12 @@ export function TestDraft({
         </BottomBar>
       }
       action={
-        <Button onClick={() => setIsAdding(true)} size="lg" variant="outline">
+        <Button
+          className="whitespace-nowrap"
+          onClick={() => setIsAdding(true)}
+          size="lg"
+          variant="outline"
+        >
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
           {t({
             description: "[test-question] Puts one more question in a test.",
