@@ -7,7 +7,8 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
-import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { getLearnerToday } from "./_utils/understanding-view";
@@ -63,8 +64,7 @@ describe(getOnboardingDraft, () => {
   });
 
   it("says how many more goals a free learner's plan follows now, counting only goals they follow", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const draft = await onboardingDraftFixture({ userId: user.id });
 
     await Promise.all([
@@ -97,8 +97,7 @@ describe(getOnboardingDraft, () => {
   });
 
   it("leaves a guest one goal until they follow it", async () => {
-    const user = await userFixture();
-    mockGuestSession(user.id);
+    const user = await signInLearner({ guest: true });
     const draft = await onboardingDraftFixture({ userId: user.id });
 
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(1);
@@ -109,8 +108,7 @@ describe(getOnboardingDraft, () => {
   });
 
   it("shows the card once understood, and the goal confirmed from it", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const draft = await onboardingDraftFixture({ userId: user.id });
 
     const [archived, goal] = await Promise.all([
@@ -128,8 +126,7 @@ describe(getOnboardingDraft, () => {
   });
 
   it("guides a first goal: a written lesson 1 or its wait, the questions to personalize, or nothing for several goals", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const { chapters, course } = await openingCourseFixture({ title: `Comets ${randomUUID()}` });
 
@@ -177,8 +174,7 @@ describe(getOnboardingDraft, () => {
 
   it("shows a card date a new goal can't have as no date", async () => {
     const timeZone = "Pacific/Kiritimati";
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const today = getLearnerToday(timeZone);
     const { max, min: tomorrow } = getTargetDateBounds(today);
@@ -226,8 +222,7 @@ describe(getOnboardingDraft, () => {
   });
 
   it("reads again a card this version can't read, like a failed one", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const draft = await onboardingDraftFixture({
       understanding: { goals: [], status: "goals" },
@@ -245,8 +240,7 @@ describe(getOnboardingDraft, () => {
 
 describe(releaseConfirmedSetup, () => {
   it("keeps the original setup when a guest cannot start another goal", async () => {
-    const user = await userFixture();
-    mockGuestSession(user.id);
+    const user = await signInLearner({ guest: true });
     const { id: draftId } = await onboardingDraftFixture({ userId: user.id });
 
     const goal = await goalFixture({
@@ -268,8 +262,7 @@ describe(releaseConfirmedSetup, () => {
   });
 
   it("sets aside exactly the goals confirmed together, only while all are still in setup", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const { id: draftId } = await onboardingDraftFixture({ userId: user.id });
     const input = { details: { onboardingId: draftId }, planRevealedAt: null, userId: user.id };
     const first = await goalFixture(input);

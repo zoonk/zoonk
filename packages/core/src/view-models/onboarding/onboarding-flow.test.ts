@@ -11,7 +11,6 @@ import {
   learnerSourceFixture,
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
-import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
@@ -19,6 +18,7 @@ import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { examTestGoalFixture } from "../../learner/_test-utils/exam-test-goal";
@@ -72,17 +72,6 @@ function draft(attrs: Partial<GoalDraft> = {}): GoalDraft {
   };
 }
 
-async function useLearner({ plus = false } = {}) {
-  const user = await userFixture();
-
-  if (plus) {
-    await subscriptionFixture({ referenceId: user.id });
-  }
-
-  mockSession(user.id);
-  return user;
-}
-
 async function createGoal(goals: GoalDraft[] = [draft()]) {
   const result = await confirmCardGoals({ goals });
 
@@ -102,7 +91,7 @@ const GOAL_QUESTIONS = ONBOARDING_QUESTIONS;
 
 describe("onboarding a new goal", () => {
   it("does not owe placement from the first level answer while the graph is still empty", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: ["purpose"], onboardingId: crypto.randomUUID(), purpose: "overview" },
@@ -125,7 +114,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("owes new placement items when the exam level changes after preparation", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const goal = await goalFixture({ kind: "exam", planRevealedAt: null, userId: user.id });
 
     const skill = await skillFixture();
@@ -164,7 +153,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("owes learning who the learner is once the plan is revealed", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     mockWorkFact("Works as a data analyst");
 
     const [goal] = await createGoal([
@@ -215,7 +204,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("links the material attached to the goal, so research and the curriculum read it", async () => {
-    const [user, other] = await Promise.all([useLearner(), userFixture()]);
+    const [user, other] = await Promise.all([signInLearner(), userFixture()]);
     const [notes, theirs] = await Promise.all([sourceFixture(), sourceFixture()]);
 
     await Promise.all([
@@ -236,7 +225,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("lists only what's still missing, then the profile and the plan while placement is cold", async () => {
-    await useLearner();
+    await signInLearner();
     const [goal] = await createGoal();
     const result = await getPathOnboarding({ goalId: goal?.id ?? "" });
 
@@ -252,7 +241,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("offers the course test while its questions are still being written", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: GOAL_QUESTIONS, level: "basic" },
@@ -292,7 +281,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("offers the longest course test while the plan is still being built", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: GOAL_QUESTIONS, level: "basic" },
@@ -314,7 +303,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("offers no course test when the course is too short for one or its plan failed", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const short = await goalFixture({
       details: { answered: GOAL_QUESTIONS, level: "basic" },
@@ -371,7 +360,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("offers the level test before its language's questions exist, without starting their writer", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const language = "pt";
     const targetLanguage = `en-x-${randomUUID().slice(0, 5)}`;
 
@@ -422,7 +411,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("lists an exam's knowledge subjects from its stored notice, not its written tests", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const citation = { passage: "notice", sourceId: randomUUID() };
 
     const blueprint = foundRow(
@@ -497,7 +486,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("keeps the level when setup resumes", async () => {
-    await useLearner();
+    await signInLearner();
     const [goal] = await createGoal();
     const goalId = goal?.id ?? "";
 
@@ -516,7 +505,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("saves the buddy on the profile and asks it only once", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const [goal] = await createGoal();
     const goalId = goal?.id ?? "";
 
@@ -534,7 +523,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("saves the exam's subjects the learner knows well with their level", async () => {
-    await useLearner();
+    await signInLearner();
     const [goal] = await createGoal([draft({ kind: "exam", title: "Passar na Câmara" })]);
     const goalId = goal?.id ?? "";
 
@@ -550,7 +539,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("saves known subjects picked before the exam's first words under the names the exam now uses", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const blueprint = await examBlueprintFixture({ language: "en" });
 
     await db
@@ -580,7 +569,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("replaces the subjects the learner knows when they go back and answer again", async () => {
-    await useLearner();
+    await signInLearner();
     const [goal] = await createGoal([draft({ kind: "exam", title: "Pass IELTS" })]);
     const goalId = goal?.id ?? "";
 
@@ -600,7 +589,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("replaces the level the learner gave when they go back and ask for the quick test", async () => {
-    await useLearner();
+    await signInLearner();
     const [goal] = await createGoal();
     const goalId = goal?.id ?? "";
 
@@ -617,7 +606,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("saves a civil service exam's target as its position, which research and the plan read", async () => {
-    await useLearner();
+    await signInLearner();
 
     const [goal] = await createGoal([
       draft({ details: { examTarget: "position" }, kind: "exam", title: "Passar na PF" }),
@@ -633,7 +622,7 @@ describe("onboarding a new goal", () => {
   });
 
   it("asks a learner's second goal no mode or buddy", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
     await goalFixture({ userId: user.id });
 
     const [goal] = await createGoal([
@@ -651,7 +640,7 @@ describe("onboarding a new goal", () => {
   it("keeps other learners' goals private", async () => {
     const owner = await userFixture();
     const goal = await goalFixture({ userId: owner.id });
-    await useLearner();
+    await signInLearner();
 
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

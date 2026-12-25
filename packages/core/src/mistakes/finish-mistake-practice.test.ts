@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { finishMistakePractice } from "./finish-mistake-practice";
 
@@ -341,9 +342,7 @@ describe(finishMistakePractice, () => {
   it("won't count another learner's answers", async () => {
     const { mistake, original } = await setup();
     const answerId = await answer({ itemId: original.id, mistakeId: mistake.id });
-    const stranger = await userFixture();
-
-    mockSession(stranger.id);
+    const stranger = await signInLearner();
 
     await expect(
       finishMistakePractice({ answerIds: [answerId], timeZone: "UTC" }),

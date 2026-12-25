@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getLearningActivity } from "./get-learning-activity";
 
 const CURRENT_DATE = new Date("2025-01-10T00:00:00Z");
@@ -99,8 +100,7 @@ describe("authenticated users", () => {
   });
 
   it("uses the learner-local completion date near the server day boundary", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     mockProgressDay(NEXT_DATE);
 
     await dailyProgressFixtureMany([

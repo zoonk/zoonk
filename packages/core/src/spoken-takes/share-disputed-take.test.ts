@@ -7,6 +7,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads, storedAt } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { exportCurrentUserData } from "../users/export-current-user-data";
 import {
   AUDIO,
@@ -112,8 +113,7 @@ describe(shareDisputedTake, () => {
     });
 
     const { takeId } = await learnerTake();
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
       status: "notFound",

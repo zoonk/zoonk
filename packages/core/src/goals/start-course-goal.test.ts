@@ -19,6 +19,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { parsePlanGraph } from "../plans/path/plan-state";
@@ -716,8 +717,7 @@ describe(startCoursePath, () => {
 
     await startCourseWithPlan({ courseId: course.id, input: {} });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
     const translated = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
 
     expect(translated).toMatchObject({
@@ -857,8 +857,7 @@ describe(startCoursePath, () => {
 });
 
 async function startFamily() {
-  const user = await userFixture();
-  mockSession(user.id);
+  await signInLearner();
   const brand = await organizationFixture({ kind: "brand" });
   const family = foundRow(await db.insert(tables.courseFamilies).values({}).returning());
   const data = { familyId: family.id, isPublished: true, organizationId: brand.id };

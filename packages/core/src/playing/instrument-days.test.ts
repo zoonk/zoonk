@@ -1,10 +1,9 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { listPathLessons, startInstrumentGoal } from "../goals/_test-utils/instrument-goal";
 import { startTestOut } from "../learner/test-out/start-test-out";
@@ -39,8 +38,7 @@ async function startLearner() {
 async function startFromLink() {
   const friend = await startLearner();
   const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: friend.goalId } }));
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
 
   const start = () => startGoalFromPathLink({ input: { timeZone: "UTC" }, planId: plan.id });
   const started = await start();
@@ -457,8 +455,7 @@ describe("what a device says it heard", () => {
     await playLessons({ goalId, heard: [1, 1, 1, 1] });
     const practice = await startNextSet({ goalId, kind: "practice" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(
       finishSet({ ...practice, played: playedAll(practice.fields) }),

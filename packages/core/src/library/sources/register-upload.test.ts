@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockUploadedFile } from "../../_test-utils/blob-uploads";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { createSourceUploadToken } from "./create-upload-token";
 import { answerGoalUploadRequest, recordGoalResearchOutcome } from "./goal-upload-request";
@@ -121,8 +122,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("stores a new file as a private source of its owner, titled by its name, keeps the file and asks for a visibility check", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const text = uniqueText();
     const { pathname, url } = uploadNotice({ text, userId: user.id });
 
@@ -153,8 +153,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("checks visibility without reading an otherwise typed PDF's blank page", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const fixture = await readFile(new URL("_test-fixtures/typed-with-blank.pdf", import.meta.url));
     // Other files store public sources that read "Biology notes", and an upload reuses a public copy.
     // A heading of the same length keeps the PDF's byte offsets valid.
@@ -185,8 +184,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("keeps a mixed PDF private with its scanned transcript even when its text layer matches a publisher copy", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const bytes = await readFile(new URL("_test-fixtures/typed-with-scan.pdf", import.meta.url));
     const pathname = `sources/${user.id}/${randomUUID()}-mixed.pdf`;
     mockUploadedFile({ bytes, contentType: "application/pdf", pathname });
@@ -244,8 +242,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("adopts the learner's pre-reading photo when they upload it again", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const pathname = `sources/${user.id}/${randomUUID()}-notes.png`;
     const contentHash = hashDocument({ bytes: PNG, text: null });
@@ -279,8 +276,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("keeps the adopted file when the same new photo of a pre-reading copy is registered twice at once", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const contentHash = hashDocument({ bytes: PNG, text: null });
 
@@ -312,8 +308,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("creates a private reading source when the learner's legacy mixed PDF has a text hash", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const bytes = await readFile(new URL("_test-fixtures/typed-with-scan.pdf", import.meta.url));
     const text = "Biology notes\f\fCell division";
     const contentHash = hashDocument({ bytes, text });
@@ -369,8 +364,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("owes one read when the same scan arrives at once in two languages", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const bytes = await readFile(new URL("_test-fixtures/tiled-scan.pdf", import.meta.url));
     const firstPath = `sources/${user.id}/${randomUUID()}-notes.pdf`;
     const secondPath = `sources/${user.id}/${randomUUID()}-notes.pdf`;
@@ -396,8 +390,7 @@ describe(registerSourceUpload, () => {
   it.each(["failed", "read"] as const)(
     "re-adding an empty scan after a %s read",
     async (readState) => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
       const bytes = await readFile(new URL("_test-fixtures/tiled-scan.pdf", import.meta.url));
       const initialPath = `sources/${user.id}/${randomUUID()}-notes.pdf`;
       mockUploadedFile({ bytes, contentType: "application/pdf", pathname: initialPath });
@@ -435,8 +428,7 @@ describe(registerSourceUpload, () => {
   );
 
   it("counts a re-upload of a scan whose reading failed, since the scan is read again", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const bytes = await readFile(new URL("_test-fixtures/tiled-scan.pdf", import.meta.url));
 
     async function sendScan() {
@@ -477,8 +469,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("stores no source while its file would still expire, so trying again stores it", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const { pathname, url } = uploadNotice({ text: uniqueText(), userId: user.id });
     vi.mocked(setTtl).mockRejectedValueOnce(new Error("Blob storage is unavailable"));
 
@@ -591,8 +582,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("asks for one visibility check when the same file is registered twice at once", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
     await createSourceUploadToken({ pathname });
     holdUntilBothRead();
@@ -623,8 +613,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("keeps the file when the same registration is retried", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
 
     const first = await registerSourceUpload({ kind: "file", language: "pt", pathname });
@@ -723,8 +712,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("records both concurrent downloads of the same link but only uses one upload", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const page = `<p>${uniqueText()}</p>`;
     const bothFetching = Promise.withResolvers<null>();
 
@@ -755,8 +743,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("answers a link it already stored without downloading or charging it again", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     serveLinkedPage();
     const link = { kind: "link", language: "pt", url: "https://www.example.com/edital" } as const;
 
@@ -906,8 +893,7 @@ describe(registerSourceUpload, () => {
 
   it("rechecks the cap before reading a file registered after its token expired", async () => {
     freezeClock(new Date("2026-10-15T12:00:00Z"));
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
 
     await expect(createSourceUploadToken({ pathname })).resolves.toMatchObject({ status: "ready" });
@@ -999,8 +985,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("returns an unreadable file's reserved upload and charges only the first successful copy", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const text = uniqueText();
     const { pathname } = uploadNotice({ text, userId: user.id });
     await createSourceUploadToken({ pathname });
@@ -1053,9 +1038,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("refuses a guest's two-page PDF whole, keeps nothing, and accepts their photo", async () => {
-    const guest = await userFixture();
-    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
 
     const pdfPath = `sources/${guest.id}/${randomUUID()}.pdf`;
     const pdf = await readFile(new URL("_test-fixtures/two-pages.pdf", import.meta.url));
@@ -1084,9 +1067,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("refuses a guest's pasted text past 12,000 characters instead of cutting it", async () => {
-    const guest = await userFixture();
-    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
 
     await expect(
       registerSourceUpload({ kind: "text", language: "pt", text: "a ".repeat(6001) }),
@@ -1120,8 +1101,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("refuses pasted text past its limit whole instead of keeping a cut copy", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await expect(
       registerSourceUpload({ kind: "text", language: "pt", text: "a".repeat(200_001) }),

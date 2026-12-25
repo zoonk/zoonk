@@ -6,6 +6,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { resolveNewGoalCountry } from "../../goals/_utils/goal-content-country";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { updatePathGoal } from "../../goals/update-path-goal";
@@ -14,8 +15,7 @@ import { getPathOnboarding } from "./get-onboarding";
 
 describe("content country question", () => {
   it("refuses skipping an exam's country, which says which exam it is", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: [], countryDependent: true },
@@ -32,8 +32,7 @@ describe("content country question", () => {
   it.each(["learn"] as const)(
     "restores only the learner's latest explicit %s country",
     async (kind) => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       const goal = await goalFixture({
         details: { answered: [], countryDependent: true },

@@ -16,10 +16,10 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { changeChapterLessons } from "../../plans/change-chapter-lessons";
 import { signedInCourseGoal } from "../_test-utils/course-goal";
@@ -46,8 +46,7 @@ describe(getChapterView, () => {
 
     await expect(getChapterView({ chapterId })).resolves.toStrictEqual({ status: "unauthorized" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getChapterView({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",
@@ -149,8 +148,7 @@ describe(getChapterView, () => {
     });
 
     const input = { ...target, quote: view?.lessonChange?.quote ?? "" };
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(changeChapterLessons(input)).resolves.toMatchObject({ status: "notFound" });
 

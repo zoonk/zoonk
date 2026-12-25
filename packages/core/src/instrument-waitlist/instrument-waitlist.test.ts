@@ -2,7 +2,8 @@ import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it } from "vitest";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getInstrumentWaitlistCacheTag } from "../cache/tags";
 import { joinInstrumentWaitlist } from "./join-instrument-waitlist";
 import { leaveInstrumentWaitlist } from "./leave-instrument-waitlist";
@@ -19,8 +20,7 @@ describe("instrument waitlist", () => {
         joinInstrumentWaitlist({ instrument: "guitar", language: "en" }),
       ).resolves.toStrictEqual({ status: "unauthorized" });
 
-      const guest = await userFixture();
-      mockGuestSession(guest.id);
+      const guest = await signInLearner({ guest: true });
 
       await expect(
         joinInstrumentWaitlist({ instrument: "guitar", language: "en" }),
@@ -35,8 +35,7 @@ describe("instrument waitlist", () => {
     });
 
     it("keeps one entry per instrument however it's written", async () => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       const first = await joinInstrumentWaitlist({ instrument: " Violão ", language: "pt" });
       const again = await joinInstrumentWaitlist({ instrument: "violao", language: "pt" });

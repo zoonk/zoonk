@@ -16,6 +16,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   approve,
@@ -274,8 +275,7 @@ describe("chapter mind maps", () => {
       status: "ready",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(
       getChapterMindMap({ chapterId: finished, goalId: goal.id }),

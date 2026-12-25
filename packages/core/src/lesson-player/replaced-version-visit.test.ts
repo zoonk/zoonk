@@ -1,9 +1,9 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { republishLesson } from "../_test-utils/publish-lesson-version";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { lessonPlace } from "./_test-utils/lesson-place";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { startRun } from "./_test-utils/start-run";
@@ -110,8 +110,7 @@ describe("a lesson replaced by its background fix while the learner plays it", (
 
       await expect(playedStepIds(lessonId)).resolves.toStrictEqual(firstVersion);
 
-      const other = await userFixture();
-      mockSession(other.id);
+      await signInLearner();
 
       const fixed = await db.query.steps.findMany({
         columns: { id: true },

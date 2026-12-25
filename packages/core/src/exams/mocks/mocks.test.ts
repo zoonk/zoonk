@@ -1,10 +1,10 @@
 import { count, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../../analytics/server";
 import { registerFollowUpStarter } from "../../follow-ups/follow-up-starter";
 import { awardMilestones } from "../../milestones/award-milestones";
@@ -223,9 +223,7 @@ describe("mock exams", () => {
 
   it("is not found for another learner", async () => {
     const { blockId } = await scheduledMockSetup();
-    const other = await userFixture();
-
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getMock(blockId)).resolves.toStrictEqual({ status: "notFound" });
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "notFound" });
@@ -290,8 +288,7 @@ describe(finishMock, () => {
     await startMock({ blockId, input: {} });
     await answerRight({ blockId, count: 9 });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "notFound" });
 

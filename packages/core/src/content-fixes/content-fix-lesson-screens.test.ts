@@ -11,11 +11,11 @@ import {
 } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { mockClipVoice } from "../audio/_test-utils/clip-voice";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
@@ -963,8 +963,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     await db.delete(tables.lessonSentences).where(eq(tables.lessonSentences.lessonId, lesson.id));
 
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
     if (start.status !== "started") {
@@ -1007,8 +1006,7 @@ describe("publishing one reviewed lesson screen version", () => {
       throw new Error("missing translation");
     }
 
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
     if (start.status !== "started") {

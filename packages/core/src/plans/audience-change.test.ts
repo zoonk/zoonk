@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { listCurrentUserGoalPaths } from "../goals/list-current-user-goals";
 import { updatePathGoal } from "../goals/update-path-goal";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -162,8 +163,7 @@ describe("audience changes", () => {
     const { goal } = await setup();
     const input = { audience: "practitioner", timeZone: TIME_ZONE } as const;
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(changeOwnLevel({ goalId: goal.id, input })).resolves.toStrictEqual({
       status: "notFound",

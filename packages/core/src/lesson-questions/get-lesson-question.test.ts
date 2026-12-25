@@ -4,6 +4,7 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
 import { createLessonQuestion } from "./create-lesson-question";
 import { getLessonQuestion } from "./get-lesson-question";
@@ -24,9 +25,7 @@ describe(getLessonQuestion, () => {
 
   it("does not expose another learner's question", async () => {
     const { question } = await createLessonQuestionFixture();
-    const otherUser = await userFixture();
-
-    mockSession(otherUser.id);
+    await signInLearner();
 
     await expect(getLessonQuestion({ questionId: question.id })).resolves.toStrictEqual({
       status: "notFound",

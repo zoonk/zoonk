@@ -19,6 +19,7 @@ import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { askPlacement } from "../_test-utils/exam-test-goal";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
@@ -161,8 +162,7 @@ describe(getGoalPlacement, () => {
 
   it("hides another learner's goal", async () => {
     const { goal } = await setup();
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getGoalPlacement({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

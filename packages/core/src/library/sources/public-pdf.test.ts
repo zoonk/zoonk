@@ -7,7 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
 import { assert, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { loadSourceDocuments } from "./load-source-documents";
 import { refreshOlderExamPdfs } from "./refresh-older-exam-pdfs";
 import { registerSourceUpload } from "./register-upload";
@@ -283,8 +283,7 @@ describe("public PDF readings", () => {
 
   it("keeps the exact scan behind a learner's octet-stream link for the private reading", async () => {
     keepPrivateBlobsInMemory();
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const bytes = await pdf();
     serve(bytes, "application/octet-stream");
     const result = await registerSourceUpload({ kind: "link", language: "en", url: notice().url });

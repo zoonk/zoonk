@@ -7,6 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { answerMaterialQuestion } from "./answer-material-question";
 import { PAGE_BREAK } from "./source-contract";
 import { PPTX_CONTENT_TYPE } from "./source-limits";
@@ -146,8 +147,7 @@ describe(answerMaterialQuestion, () => {
 
   it("never answers from another learner's material", async () => {
     const { slides } = await learnerWithSlides();
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(
       answerMaterialQuestion({ language: "pt", question: "O que é ATP?", sourceIds: [slides.id] }),

@@ -1,8 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { searchCourses } from "../courses/search-courses";
 import {
   publishInstrumentCourse,
@@ -113,8 +112,7 @@ describe("a goal to play an instrument", () => {
   });
 
   it("still starts later for a learner who plays already when other writes keep beating the new plan's placement", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await createPathGoals({ goals: [instrumentDraft("guitar")], timeZone: "UTC" });
     const { id: goalId } = foundRow(await db.query.goals.findFirst({ where: { userId: user.id } }));
@@ -152,8 +150,7 @@ describe("a goal to play an instrument", () => {
   });
 
   it("starts the instrument's course from a card whose app sends back only the details", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const { instrument, ...known } = instrumentDraft("guitar");
 
     const created = await createPathGoals({
@@ -229,8 +226,7 @@ describe("a goal to play an instrument", () => {
 
   it("starts another language's course in the learner's own, written there and then", async () => {
     const english = await publishInstrumentCourse({ instrument: "flute", language: "en" });
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
     const started = await startCoursePath({
       courseId: english?.courseId ?? "",

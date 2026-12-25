@@ -7,7 +7,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../../../_test-utils/isolated-budget-day";
-import { mockGuestSession, mockSession } from "../../../_test-utils/mock-session";
+import { mockGuestSession } from "../../../_test-utils/mock-session";
+import { signInLearner } from "../../../_test-utils/sign-in-learner";
 import { readGuestSpentMicros } from "../../../entitlements/_utils/guest-spend-budget";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../../../entitlements/limits";
 import { scriptedSandbox } from "./_test-utils/scripted-sandbox";
@@ -32,8 +33,7 @@ async function finish(admission: Awaited<ReturnType<typeof runLearnerProgram>>) 
 
 describe("learner code run admission", () => {
   it("admits one run across languages and replays a request without calling the driver again", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const first = program();
     const second = program("java");
     const admissions = await Promise.all([runLearnerProgram(first), runLearnerProgram(second)]);
@@ -76,8 +76,7 @@ describe("learner code run admission", () => {
 
   it("reuses the latest finished sandbox for the same language and forks when reuse fails", async () => {
     const sent = recordFailureReports();
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
     vi.mocked(sandboxDriver.fork).mockResolvedValue(scriptedSandbox());
 
     vi.mocked(sandboxDriver.reuse)
@@ -100,8 +99,7 @@ describe("learner code run admission", () => {
 
   it("charges nothing and reports once when no sandbox ever ran the program", async () => {
     const sent = recordFailureReports();
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     vi.mocked(sandboxDriver.fork).mockResolvedValueOnce(scriptedSandbox());
     await finish(await runLearnerProgram(program()));
 
@@ -140,8 +138,7 @@ describe("learner code run admission", () => {
   });
 
   it("keeps the charge for a program that started and runs it only once", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     vi.mocked(sandboxDriver.fork).mockResolvedValueOnce(scriptedSandbox());
     await finish(await runLearnerProgram(program()));
 
@@ -166,8 +163,7 @@ describe("learner code run admission", () => {
   });
 
   it("forks fresh after a run that timed out", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
     vi.mocked(sandboxDriver.fork)
       .mockResolvedValueOnce(scriptedSandbox({ run: { exitCode: 137 } }))
@@ -186,8 +182,7 @@ describe("learner code run admission", () => {
   });
 
   it("finishes the run when its delivery fails", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const admission = await runLearnerProgram(program());
 
     if (admission.status !== "start") {
@@ -212,8 +207,7 @@ describe("learner code run admission", () => {
 
     try {
       await useIsolatedBudgetDay();
-      const user = await userFixture();
-      mockGuestSession(user.id);
+      const user = await signInLearner({ guest: true });
       const claimedAt = new Date();
       const started = program();
       const unavailable = program("java");
@@ -313,8 +307,7 @@ describe("learner code run admission", () => {
   });
 
   it("lets a lost run expire and replays its request as unavailable", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const lost = program();
     const id = randomUUID();
 
@@ -339,8 +332,7 @@ describe("learner code run admission", () => {
   });
 
   it("refuses a capped learner before writing a run or calling the driver", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await usageRecordsFixture({
       count: getUsageRule({ kind: "codeRun", tier: "free" }).day ?? 0,
@@ -362,8 +354,7 @@ describe("learner code run admission", () => {
 
     try {
       await useIsolatedBudgetDay();
-      const user = await userFixture();
-      mockGuestSession(user.id);
+      const user = await signInLearner({ guest: true });
       const now = new Date();
 
       await db

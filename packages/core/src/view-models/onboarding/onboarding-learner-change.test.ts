@@ -2,14 +2,13 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import {
   completeUnderstandingDraft,
   failUnderstandingDraft,
@@ -20,8 +19,7 @@ import { reviseOnboardingDraft } from "./revise-onboarding-draft";
 import { startGoalUnderstanding } from "./start-goal-understanding";
 
 async function setup() {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
   return { user };
 }
 

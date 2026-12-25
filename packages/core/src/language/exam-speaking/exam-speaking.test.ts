@@ -21,6 +21,7 @@ import {
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { mockConditionsSchema } from "../../exams/mocks/mock-contract";
 import { listSpeakingPaperTasks, saveSpeakingPaper } from "../../exams/mocks/mock-speaking-paper";
 import { listCurrentUserMilestones } from "../../milestones/list-milestones";
@@ -606,8 +607,7 @@ describe("exam speaking tasks", () => {
   it("keeps another learner's section from them", async () => {
     const { goal } = await deleLearner();
     const { section } = await sitSpeakingPaper(goal);
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getSpeakingSection(section.id)).resolves.toStrictEqual({ status: "notFound" });
   });

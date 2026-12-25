@@ -11,6 +11,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { getPathProgressView } from "./get-progress-view";
 
@@ -61,8 +62,7 @@ describe(getPathProgressView, () => {
 
     await expect(getPathProgressView()).resolves.toStrictEqual({ status: "unauthorized" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getPathProgressView({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

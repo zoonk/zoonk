@@ -7,12 +7,12 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanupTestCalls, connectTestCall } from "../../_test-utils/connect-test-call";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getChallenge } from "../../checkpoints/get-challenge";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
@@ -383,8 +383,7 @@ describe("language checkpoint calls", () => {
 
   it("keeps another learner's checkpoint closed", async () => {
     const { block } = await reachedCheckpointFixture({ speaking: 1 });
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
       status: "notFound",

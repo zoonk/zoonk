@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimUsage } from "./claim-usage";
 import { getAllowance } from "./get-allowance";
 
@@ -18,12 +17,6 @@ const CUTOFF = new Date(NOW.getTime() - WINDOW_MS);
 
 function start(targetId = randomUUID()) {
   return claimUsage({ kind: "lessonStart", targetId });
-}
-
-async function learner() {
-  const user = await userFixture();
-  mockSession(user.id);
-  return user;
 }
 
 async function lessonAllowance() {
@@ -40,7 +33,7 @@ describe("rolling lesson admission", () => {
   afterEach(() => vi.useRealTimers());
 
   it("counts claims a second inside the window, excludes its boundary and older claims, and admits only the twentieth start", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     await Promise.all([
       usageRecordsFixture({
@@ -92,7 +85,7 @@ describe("rolling lesson admission", () => {
   });
 
   it("returns the twentieth-newest claim's expiry when existing usage exceeds twenty", async () => {
-    const user = await learner();
+    const user = await signInLearner();
 
     await Promise.all([
       usageRecordsFixture({
@@ -130,7 +123,7 @@ describe("rolling lesson admission", () => {
   });
 
   it("admits one concurrent new start at nineteen and replays a charged target whatever its age", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     const oldTarget = randomUUID();
 
     await db
@@ -168,7 +161,7 @@ describe("rolling lesson admission", () => {
   });
 
   it("counts a predecessor's claim after waiting for the learner lock", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 19, createdAt: NOW, userId: user.id });
 
     const held = holdLearnerLock({

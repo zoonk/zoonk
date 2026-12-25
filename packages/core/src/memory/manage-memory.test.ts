@@ -17,6 +17,7 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getMemoryCacheTag } from "../cache/tags";
 import { recordLearnerAnswer } from "../learner/_test-utils/record-answer";
 import { restoreRemovedMemoryFact } from "./_utils/memory-writes";
@@ -31,12 +32,6 @@ const TOTAL_PAIRS = 20;
 /** Eight transactions leave room in the ten-connection pool for post-commit queries. */
 const CONCURRENT_PAIRS = 4;
 
-async function useLearner() {
-  const user = await userFixture();
-  mockSession(user.id);
-  return user;
-}
-
 describe(getCurrentUserMemory, () => {
   beforeEach(() => {
     mockSession(null);
@@ -47,7 +42,7 @@ describe(getCurrentUserMemory, () => {
   });
 
   it("lists active, unexpired facts newest first with where each came from", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const older = await memoryFactFixture({
       createdAt: new Date(Date.now() - MS_PER_DAY),
@@ -84,7 +79,7 @@ describe(getCurrentUserMemory, () => {
 
 describe(updateMemorySettings, () => {
   it("takes the learner's lock before an existing profile, beside a user-first writer", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     await learningProfileFixture({ memoryEnabled: true, userId: user.id });
 
     const writer = holdLearnerLock({
@@ -114,7 +109,7 @@ describe(updateMemorySettings, () => {
   });
 
   it("turns memory off and on without touching the facts", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     await memoryFactFixture({ userId: user.id });
 
     await expect(updateMemorySettings({ enabled: false })).resolves.toStrictEqual({
@@ -142,7 +137,7 @@ describe(updateMemorySettings, () => {
 
 describe(updateMemoryFact, () => {
   it("rolls back its marks when the fact is deactivated while the learner lock waits", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const fact = await memoryFactFixture({ statement: "Original", userId: user.id });
 
     const writer = holdLearnerLock({
@@ -175,7 +170,7 @@ describe(updateMemoryFact, () => {
   });
 
   it("corrects a fact in place and makes it something the learner said", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const fact = await memoryFactFixture({
       category: "routine",
@@ -219,7 +214,7 @@ describe(updateMemoryFact, () => {
   });
 
   it("flags a correction that reveals something sensitive, through the check it owes", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const fact = await memoryFactFixture({ category: "background", userId: user.id });
 
     vi.mocked(gateMemoryFact).mockResolvedValue({ decision: "keep", sensitive: true } as Awaited<
@@ -249,7 +244,7 @@ describe(updateMemoryFact, () => {
   });
 
   it("never reveals or changes another learner's fact", async () => {
-    const [owner] = await Promise.all([userFixture(), useLearner()]);
+    const [owner] = await Promise.all([userFixture(), signInLearner()]);
     const fact = await memoryFactFixture({ statement: "Owner's fact", userId: owner.id });
 
     await expect(
@@ -270,7 +265,7 @@ describe("memory and answer transaction lock order", () => {
   it.each(["settings", "fact"] as const)(
     "serializes 20 %s saves with 20 real answer transactions",
     async (kind) => {
-      const user = await useLearner();
+      const user = await signInLearner();
       const skill = await skillFixture();
       const goal = await goalFixture({ userId: user.id });
       const plan = await planFixture({ goalId: goal.id });
@@ -347,7 +342,7 @@ describe("memory and answer transaction lock order", () => {
 
 describe(deleteMemoryFact, () => {
   it("deletes a fact with the facts it replaced, and undo brings them all back", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const current = await memoryFactFixture({ statement: "Wants Law", userId: user.id });
 
     const replaced = await memoryFactFixture({
@@ -392,7 +387,7 @@ describe(deleteMemoryFact, () => {
   });
 
   it("can't delete another learner's fact or one that is already deleted", async () => {
-    const [owner, learner] = await Promise.all([userFixture(), useLearner()]);
+    const [owner, learner] = await Promise.all([userFixture(), signInLearner()]);
 
     const [theirs, deleted] = await Promise.all([
       memoryFactFixture({ userId: owner.id }),
@@ -404,7 +399,7 @@ describe(deleteMemoryFact, () => {
   });
 
   it("limits standalone restoration to the root of deleted history", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const current = await memoryFactFixture({ userId: user.id });
 
     const history = await memoryFactFixture({
@@ -429,7 +424,7 @@ describe(deleteMemoryFact, () => {
 
 describe(undoMemoryChanges, () => {
   it("takes back an added fact and puts a replaced fact back in its place", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const previous = await memoryFactFixture({ statement: "Wants Medicine", userId: user.id });
 
     const [replacement, added] = await Promise.all([
@@ -461,7 +456,7 @@ describe(undoMemoryChanges, () => {
   });
 
   it("undoes nothing when one change can't be undone anymore", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const [added, alreadyDeleted] = await Promise.all([
       memoryFactFixture({ statement: "Likes chess", userId: user.id }),
@@ -484,7 +479,7 @@ describe(undoMemoryChanges, () => {
   });
 
   it("never touches another learner's facts", async () => {
-    const [owner] = await Promise.all([userFixture(), useLearner()]);
+    const [owner] = await Promise.all([userFixture(), signInLearner()]);
     const theirs = await memoryFactFixture({ userId: owner.id });
 
     await expect(

@@ -13,6 +13,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
@@ -575,8 +576,7 @@ describe("CGU written exam preparation", () => {
 
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(4);
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
   });

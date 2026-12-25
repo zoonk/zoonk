@@ -6,15 +6,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getLearningProfileCacheTag } from "../cache/tags";
 import { getLearningProfile } from "./get-learning-profile";
 import { updateLearningProfile } from "./update-learning-profile";
-
-async function useLearner() {
-  const user = await userFixture();
-  mockSession(user.id);
-  return user;
-}
 
 async function planInputs(userId: string) {
   const plans = await db.query.plans.findMany({
@@ -140,7 +135,7 @@ describe(updateLearningProfile, () => {
   });
 
   it("starts with Zu without saving a buddy choice", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     await expect(getLearningProfile()).resolves.toStrictEqual({
       activeGoalId: null,
@@ -175,7 +170,7 @@ describe(updateLearningProfile, () => {
   });
 
   it("saves the buddy and the active goal the tabs show", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const goal = await goalFixture({ userId: user.id });
 
     const result = await updateLearningProfile({
@@ -213,7 +208,7 @@ describe(updateLearningProfile, () => {
   });
 
   it("allows glasses the learner earned and refuses the others", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     await milestoneFixture({ key: "star", kind: "glasses", userId: user.id });
 
     await expect(
@@ -233,7 +228,7 @@ describe(updateLearningProfile, () => {
   });
 
   it("wears earned glasses without overwriting a newer buddy choice", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     await milestoneFixture({ key: "star", kind: "glasses", userId: user.id });
     await updateLearningProfile({ buddy: { kind: "otto", name: "Otis" } });
 
@@ -247,7 +242,7 @@ describe(updateLearningProfile, () => {
   });
 
   it("only switches to the learner's own goals that aren't archived", async () => {
-    const [user, stranger] = await Promise.all([useLearner(), userFixture()]);
+    const [user, stranger] = await Promise.all([signInLearner(), userFixture()]);
 
     const [otherGoal, archivedGoal] = await Promise.all([
       goalFixture({ userId: stranger.id }),
@@ -285,7 +280,7 @@ describe("home country", () => {
   });
 
   it("rejects an unknown country before creating a profile", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     await expect(updateLearningProfile({ homeCountry: "XX" })).resolves.toMatchObject({
       status: "invalidCountry",

@@ -4,7 +4,6 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import {
@@ -13,6 +12,7 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { readBlockPayload } from "../sessions/block-payload";
 import { startStudyBlock } from "../sessions/start-study-block";
 import { setupPlayableLesson } from "./_test-utils/playable-lesson-setup";
@@ -459,8 +459,7 @@ describe(updateLessonClock, () => {
       }),
     ).resolves.toStrictEqual({ status: "ignored" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(transition("paused", 1)).resolves.toStrictEqual({ status: "notFound" });
 

@@ -10,6 +10,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { finishPronunciationRound } from "../language/pronunciation/finish-pronunciation-round";
 import { getPronunciationReviews } from "../language/pronunciation/get-pronunciation-reviews";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
@@ -72,8 +73,7 @@ describe(disputeSpokenTake, () => {
     const { steps } = await spokenLesson();
     const right = await sayInLesson({ heard: SENTENCE, stepId: steps[0]!.id });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     for (const id of [crypto.randomUUID(), "not-a-take", takeId]) {
       // oxlint-disable-next-line no-await-in-loop -- Each refusal is checked on its own.

@@ -1,10 +1,10 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import { getPlanChangedSince } from "../plans/get-plan-changed-since";
@@ -397,9 +397,7 @@ describe(getGoalNext, () => {
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {
     freezeClock(PATH_NOW);
     const { goal, plan } = await pathGoalFixture();
-    const other = await userFixture();
-
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({ status: "notFound" });
 

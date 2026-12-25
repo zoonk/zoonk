@@ -21,6 +21,7 @@ import { runDeferredWork } from "../_test-utils/deferred-work";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { republishLesson } from "../_test-utils/publish-lesson-version";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../analytics/server";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
@@ -1417,8 +1418,7 @@ describe(completeLibraryLesson, () => {
       status: "notFound",
     });
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toStrictEqual({
       status: "notFound",

@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
@@ -8,6 +7,7 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import {
   liveCallFixture,
   liveCallHistoryFixture,
@@ -124,8 +124,7 @@ describe("rolling allowances", () => {
   it.each(["mindMap", "conversation"] as const)("uses strict 30-day edges for %s", async (kind) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const edge = new Date(NOW.getTime() - 30 * 24 * 60 * 60 * 1000);
     await usageRecordsFixture({ count: 1, createdAt: edge, kind, seconds: 100, userId: user.id });
 
@@ -148,8 +147,7 @@ describe("rolling allowances", () => {
   it("waits for the right weighted seconds claim, and permits a start at its exact aging instant", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await usageRecordsFixture({
       count: 1,
@@ -190,8 +188,7 @@ describe("rolling allowances", () => {
     async (kind) => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(NOW);
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       await usageRecordsFixture({
         count: kind === "conversation" ? 1 : 9,
@@ -270,8 +267,7 @@ describe("rolling allowances", () => {
     async (kind) => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(NOW);
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       await usageRecordsFixture({
         count: kind === "conversation" ? 1 : 7,

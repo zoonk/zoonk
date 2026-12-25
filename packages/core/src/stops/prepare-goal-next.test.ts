@@ -1,9 +1,8 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick } from "./_test-utils/path-goal";
 import { prepareGoalNext } from "./prepare-goal-next";
 
@@ -38,9 +37,7 @@ describe(prepareGoalNext, () => {
       db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
     ).resolves.toMatchObject({ lessonsAskedAt: PATH_NOW });
 
-    const other = await userFixture();
-
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(prepareGoalNext(input)).resolves.toStrictEqual({ status: "notFound" });
   });

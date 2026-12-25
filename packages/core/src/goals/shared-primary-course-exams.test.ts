@@ -7,6 +7,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
 import { getStartedCourseScope } from "../library/curriculum/course-start-graph";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
@@ -115,8 +116,7 @@ describe("exams sharing a primary course", () => {
   it("starts a shared exam course as an undated exam goal of no single exam", async () => {
     const { course } = await sharedCourse({ attrs: { format: "exam" } });
 
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
       goal: { examBlueprintId: null, examDate: null, kind: "exam" },

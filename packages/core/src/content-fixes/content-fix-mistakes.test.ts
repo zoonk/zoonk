@@ -7,6 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { asStoredJson } from "../_utils/stored-json";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
@@ -47,8 +48,7 @@ async function missedCheck() {
     .set({ content: { ...question, context: inlineProgram } })
     .where(eq(tables.steps.id, check.id));
 
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
   const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
   if (start.status !== "started") {
@@ -328,8 +328,7 @@ describe("an open mistake after staff correct its question", () => {
       position: 2,
     });
 
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
     if (start.status !== "started") {

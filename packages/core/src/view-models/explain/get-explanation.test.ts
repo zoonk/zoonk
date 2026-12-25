@@ -6,6 +6,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getEstimatedCostMicros } from "../../entitlements/limits";
 import { createPathGoals } from "../../goals/create-goals";
 import { recordGoalGeneration } from "../../goals/record-goal-generation";
@@ -34,8 +35,7 @@ async function explainGoalFixture({
 
 describe(getExplanation, () => {
   it("says the explanation is being written until its lesson is ready", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const goal = await explainGoalFixture({ userId: user.id });
     await planFixture({ goalId: goal.id });
     await recordGoalGeneration({ generationId: "run-writing-it", goalId: goal.id });
@@ -60,8 +60,7 @@ describe(getExplanation, () => {
   });
 
   it("says a question too harmful to explain was declined, once its run said so", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const goal = await explainGoalFixture({ userId: user.id });
 
     await declineExplanation(goal.id);
@@ -73,8 +72,7 @@ describe(getExplanation, () => {
   });
 
   it("plays the story and its check, and keeps the summary for the recap", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const organization = await organizationFixture();
 
@@ -127,8 +125,7 @@ describe(getExplanation, () => {
   });
 
   it("says whether the learner has a plan to go back to after the explanation", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const goal = await explainGoalFixture({ userId: user.id });
 
     const only = await getExplanation({ goalId: goal.id });
@@ -176,8 +173,7 @@ describe(getExplanation, () => {
 
 describe("asking a quick question", () => {
   it("uses the explanations allowance and leaves the goal the learner follows active", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const followed = await createPathGoals({
       goals: [{ kind: "learn", language: "en", prompt: "physics", title: "Physics" }],

@@ -11,6 +11,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getPathGoalPreparation } from "./get-goal-preparation";
 
@@ -112,8 +113,7 @@ describe(getPathGoalPreparation, () => {
       status: "unauthorized",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getPathGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });

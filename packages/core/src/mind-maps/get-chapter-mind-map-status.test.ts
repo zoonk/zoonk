@@ -5,6 +5,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { MAP_STRUCTURE } from "../_test-utils/map-structure";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import { getChapterMindMap } from "./get-chapter-mind-map";
 import { getChapterMindMapStatus } from "./get-chapter-mind-map-status";
@@ -162,8 +163,7 @@ describe(getChapterMindMapStatus, () => {
       getChapterMindMapStatus({ chapterId: unrelated.id, goalId: goal.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getChapterMindMapStatus({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

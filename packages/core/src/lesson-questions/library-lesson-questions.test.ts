@@ -15,6 +15,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { republishLesson } from "../_test-utils/publish-lesson-version";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimUsage } from "../entitlements/claim-usage";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import {
@@ -170,8 +171,7 @@ describe("questions about a Library lesson", () => {
       step: { content: { fields: activityContentFixtures.fillTable.fields } },
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    const other = await signInLearner();
 
     await lessonRunFixture({ lessonId: lesson.id, startedAt: run.startedAt, userId: other.id });
 
@@ -734,8 +734,7 @@ describe("questions about a Library lesson", () => {
 
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(rememberLessonQuestionAnswer({ questionId: question.id })).resolves.toStrictEqual(
       [],

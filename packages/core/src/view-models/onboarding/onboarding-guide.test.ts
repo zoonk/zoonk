@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { confirmCardGoals } from "../../_test-utils/card-goals";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getPathOnboarding } from "./get-onboarding";
 
@@ -42,8 +41,7 @@ async function readOnboarding(goalId: string) {
 
 describe("the onboarding guide", () => {
   it("guides a first goal from the buddy through its questions, and a later goal without it", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
     const goal = await createGoal();
     const first = await readOnboarding(goal.id);
 
@@ -72,8 +70,7 @@ describe("the onboarding guide", () => {
   });
 
   it("goes to lesson 1 first, from creation or the overview, until a question is answered", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const created = await createGoal({ questionsLater: true });
     const later = await readOnboarding(created.id);
 
@@ -119,8 +116,7 @@ describe("the onboarding guide", () => {
   });
 
   it("keeps an exam's required country ahead, with no skip, then names it on the goal", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const exam = await goalFixture({
       details: { answered: [], countryDependent: true, onboardingId: randomUUID() },

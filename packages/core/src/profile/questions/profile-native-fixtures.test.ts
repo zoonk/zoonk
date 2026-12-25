@@ -1,7 +1,6 @@
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { getProfileQuestions } from "./get-profile-questions";
 import { profileAnswerInputSchema } from "./profile-question-contract";
@@ -83,8 +82,7 @@ describe("profile answers as native clients read them back", () => {
 
     for (const input of ANSWERS) {
       // oxlint-disable-next-line no-await-in-loop -- one learner at a time: the session is global.
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       if ("suggestedTools" in input) {
         // oxlint-disable-next-line no-await-in-loop -- one learner at a time: the session is global.

@@ -24,6 +24,7 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { expectJudgedWith, judgeHears } from "../../_test-utils/pronunciation-judge";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { gradingTranscriptions } from "../../_test-utils/transcriptions";
 import { trackServerEvent } from "../../analytics/server";
 import { appliedFixFixture } from "../../content-fixes/_test-utils/applied-fix";
@@ -732,8 +733,7 @@ describe(gradeSpokenAnswer, () => {
     const rent = { issue: null, status: "different" as const, text: "rent?" };
 
     async function take(verdict: typeof agreed, explanation?: string) {
-      const user = await userFixture();
-      mockSession(user.id);
+      await signInLearner();
       mockTranscript(transcript);
       judgeHears({ transcript, words: verdict });
 

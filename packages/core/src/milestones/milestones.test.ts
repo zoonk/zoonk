@@ -14,6 +14,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { awardMilestones } from "./award-milestones";
 import { getBuddyStatus } from "./get-buddy-status";
 import { getWeeklyRecap } from "./get-weekly-recap";
@@ -67,8 +68,7 @@ describe(awardMilestones, () => {
 
 describe(listCurrentUserMilestones, () => {
   it("lets a signed-in learner preview Diamond until a goal opens the buddy tutor", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const withoutGoal = await listCurrentUserMilestones();
 

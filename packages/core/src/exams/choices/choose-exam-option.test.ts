@@ -9,6 +9,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { replanWaitingGoal } from "../../library/curriculum/replan-waiting-goals";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import * as planChanges from "../../plans/_utils/read-plan-changes";
@@ -276,8 +277,7 @@ describe("exam option choices", () => {
 
   it("never changes another learner's plan", async () => {
     const { goal } = await setup();
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(choosePathExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
       status: "notFound",

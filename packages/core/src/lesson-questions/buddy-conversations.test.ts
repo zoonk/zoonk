@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
 import { deleteBuddyConversation } from "./delete-buddy-conversation";
@@ -227,8 +228,7 @@ describe("Buddy conversations", () => {
       currentId: null,
     });
 
-    const otherUser = await userFixture();
-    mockSession(otherUser.id);
+    await signInLearner();
 
     await expect(getBuddyConversationGoalId(latestId)).resolves.toBeNull();
   });

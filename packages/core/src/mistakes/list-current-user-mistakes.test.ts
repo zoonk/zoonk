@@ -11,6 +11,7 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { mistakeListInputSchema } from "./contract";
 import { countGoalMistakes } from "./count-goal-mistakes";
@@ -20,8 +21,7 @@ const query = (input: object = {}) => mistakeListInputSchema.parse(input);
 
 describe(listCurrentUserMistakes, () => {
   it("offers one round of ten when more mistakes wait", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await Promise.all(
       Array.from({ length: 11 }, () => playableMistakeFixture({ userId: user.id })),
@@ -125,8 +125,7 @@ describe(listCurrentUserMistakes, () => {
   });
 
   it("filters by cause and status and counts every chip", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await Promise.all([
       playableMistakeFixture({ cause: "trap", userId: user.id }),

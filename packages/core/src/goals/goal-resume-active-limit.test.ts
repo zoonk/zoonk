@@ -1,10 +1,9 @@
 import { type Goal, db, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { createPathGoals } from "./create-goals";
@@ -27,8 +26,7 @@ async function goalFor({ ready, userId }: { ready: boolean; userId: string }): P
 
 /** A Free learner with two other active goals, so one of the three slots is free. */
 async function pausedGoals({ count, ready }: { count: number; ready: boolean }) {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
 
   const goals = await Promise.all(
     Array.from({ length: count }, () => goalFor({ ready, userId: user.id })),

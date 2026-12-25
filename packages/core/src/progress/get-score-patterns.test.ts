@@ -4,6 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getScorePatterns } from "./get-score-patterns";
 
 function ledgerRow({
@@ -139,8 +140,7 @@ describe(getScorePatterns, () => {
   it("uses the learner-local date range west of UTC", async () => {
     const now = new Date("2026-03-15T02:30:00.000Z");
     const timeZone = "America/Los_Angeles";
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     mockProgressDay(now, timeZone);
 
     const userId = user.id;
@@ -227,8 +227,7 @@ describe(getScorePatterns, () => {
   });
 
   it("counts a session's answers once, from its lessons and blocks", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     mockProgressDay(new Date("2026-01-31T23:59:59.999Z"));
 
     const endedAt = new Date("2026-01-15T09:30:00.000Z");

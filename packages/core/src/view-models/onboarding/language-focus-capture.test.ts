@@ -1,9 +1,8 @@
 import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { createPathGoals } from "../../goals/create-goals";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { updatePathGoal } from "../../goals/update-path-goal";
@@ -64,15 +63,9 @@ async function answerReason(goalId: string, reason: "talk" | "travel" | "certifi
     .then((saved) => saved.details);
 }
 
-async function startUser() {
-  const user = await userFixture();
-  mockSession(user.id);
-  return user;
-}
-
 describe("a language goal's focus from onboarding", () => {
   it("starts the goal with the card's focus, never one the client sends on create or update", async () => {
-    const user = await startUser();
+    const user = await signInLearner();
     const card = await cardFixture({ languageFocus: "conversation", userId: user.id });
     const fromCard = await confirmCard(card.id, { languageFocus: "balanced" });
 
@@ -103,7 +96,7 @@ describe("a language goal's focus from onboarding", () => {
   });
 
   it("lets the learner correct the focus on the card, and the goal starts with their pick", async () => {
-    const user = await startUser();
+    const user = await signInLearner();
     const card = await cardFixture({ languageFocus: "balanced", userId: user.id });
 
     const revised = await reviseOnboardingDraft({
@@ -122,7 +115,7 @@ describe("a language goal's focus from onboarding", () => {
   });
 
   it("drops the focus when the card's reason becomes a certificate, and refuses an edit to it", async () => {
-    const user = await startUser();
+    const user = await signInLearner();
     const card = await cardFixture({ languageFocus: "conversation", userId: user.id });
 
     await expect(
@@ -148,7 +141,7 @@ describe("a language goal's focus from onboarding", () => {
   });
 
   it("takes talking as the reason as a conversation focus, and recomputes it on a new answer", async () => {
-    const user = await startUser();
+    const user = await signInLearner();
     const card = await cardFixture({ userId: user.id });
     const goal = await confirmCard(card.id);
 
@@ -164,7 +157,7 @@ describe("a language goal's focus from onboarding", () => {
   });
 
   it("keeps the card's conversation focus whatever reason follows", async () => {
-    const user = await startUser();
+    const user = await signInLearner();
     const card = await cardFixture({ languageFocus: "conversation", userId: user.id });
     const goal = await confirmCard(card.id);
 
@@ -174,7 +167,7 @@ describe("a language goal's focus from onboarding", () => {
   });
 
   it("leaves the focus alone once the plan is revealed, where only a plan change sets it", async () => {
-    const user = await startUser();
+    const user = await signInLearner();
     const card = await cardFixture({ userId: user.id });
     const goal = await confirmCard(card.id);
 

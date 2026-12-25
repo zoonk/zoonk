@@ -1,9 +1,9 @@
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getAllowance } from "./get-allowance";
 
 const NOW = new Date("2026-09-15T12:00:00Z");
@@ -90,11 +90,7 @@ describe(getAllowance, () => {
   });
 
   it("shows Plus as fair use with no remaining count", async () => {
-    const user = await userFixture();
-
-    await subscriptionFixture({ referenceId: user.id });
-
-    mockSession(user.id);
+    await signInLearner({ plus: true });
     const allowance = await getAllowance();
 
     expect(allowance).toMatchObject({ examPrep: { includesMockExams: true }, tier: "plus" });

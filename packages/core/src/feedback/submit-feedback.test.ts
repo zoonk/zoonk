@@ -5,7 +5,8 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mockAccountSession, mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockAccountSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { feedbackMessageInputSchema } from "./contract";
 import { submitFeedback } from "./submit-feedback";
 
@@ -68,9 +69,7 @@ describe(submitFeedback, () => {
   });
 
   it("stores a guest's save report without an email and emails it without a reply address", async () => {
-    const user = await userFixture();
-    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
-    mockGuestSession(user.id);
+    const user = await signInLearner({ guest: true });
 
     const feedback = await submitFeedback(
       feedbackMessageInputSchema.parse({

@@ -27,6 +27,7 @@ import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { LEARNER_LOCK, holdLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
@@ -1348,8 +1349,7 @@ describe(checkLessonStep, () => {
     expect(otherLessonRun).toStrictEqual({ status: "notFound" });
     expect(finishedRun).toStrictEqual({ status: "runEnded" });
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(check({ answer, runId: run.id, stepId })).resolves.toStrictEqual({
       status: "notFound",
@@ -1512,8 +1512,7 @@ describe(checkLessonStep, () => {
       }),
     ).resolves.toStrictEqual({ status: "unauthorized" });
 
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(
       check({ answer: { kind: "check", optionId: "a" }, runId: randomUUID(), stepId: "nope" }),

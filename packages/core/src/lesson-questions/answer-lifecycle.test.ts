@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
 import {
@@ -542,8 +542,7 @@ describe("lesson question answer lifecycle", () => {
 
   it("never lets another learner claim or finish the question", async () => {
     const { question } = await createLessonQuestionFixture();
-    const otherUser = await userFixture();
-    mockSession(otherUser.id);
+    await signInLearner();
 
     await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toStrictEqual({
       status: "notFound",

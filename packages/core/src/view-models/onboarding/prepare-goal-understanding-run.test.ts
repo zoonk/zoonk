@@ -7,7 +7,8 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
-import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { prepareGoalUnderstandingRun } from "./prepare-goal-understanding-run";
 
 function countAssists(userId: string) {
@@ -16,8 +17,7 @@ function countAssists(userId: string) {
 
 describe(prepareGoalUnderstandingRun, () => {
   it("starts a new draft's first run without counting it again", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const draft = await onboardingDraftFixture({
       prompt: `learn welding ${randomUUID()}`,
@@ -32,8 +32,7 @@ describe(prepareGoalUnderstandingRun, () => {
   });
 
   it("reads a failed draft again, counted against the learner's AI usage", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const draft = await onboardingDraftFixture({
       prompt: `learn welding ${randomUUID()}`,
@@ -53,8 +52,7 @@ describe(prepareGoalUnderstandingRun, () => {
   });
 
   it("counts a retry sent twice at once once, and the next retry after its run again", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const draft = await onboardingDraftFixture({
       prompt: `learn welding ${randomUUID()}`,
@@ -101,8 +99,7 @@ describe(prepareGoalUnderstandingRun, () => {
   });
 
   it("reads nothing for a guest whose one goal is taken", async () => {
-    const guest = await userFixture();
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
     await usageRecordsFixture({ count: 1, createdAt: new Date(), kind: "goal", userId: guest.id });
 
     const draft = await onboardingDraftFixture({
@@ -118,8 +115,7 @@ describe(prepareGoalUnderstandingRun, () => {
   });
 
   it("needs no run when the same words were understood today, or the draft already is", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const prompt = `play the bagpipes ${randomUUID()}`;
 
     await goalUnderstandingFixture({
@@ -148,8 +144,7 @@ describe(prepareGoalUnderstandingRun, () => {
   });
 
   it("leaves words read today that name an exam to a run, counting only a retry", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const prompt = `pass the TOEFL ${randomUUID()}`;
 
     await goalUnderstandingFixture({

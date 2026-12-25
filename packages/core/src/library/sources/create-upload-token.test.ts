@@ -6,6 +6,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
@@ -58,8 +59,7 @@ describe(createSourceUploadToken, () => {
   });
 
   it("signs one upload to the learner's folder in the private store, for the supported types and size, that expires unless it's registered", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const pathname = `sources/${user.id}/edital.pdf`;
 
     await expect(createSourceUploadToken({ pathname })).resolves.toStrictEqual({
@@ -88,8 +88,7 @@ describe(createSourceUploadToken, () => {
       status: "invalidPathname",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    const other = await signInLearner();
 
     await expect(
       createSourceUploadToken({
@@ -191,8 +190,7 @@ describe(createSourceUploadToken, () => {
   });
 
   it("holds each signed file against the cap without showing it as a completed upload", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const firstPathname = uploadPathname(user.id);
     const pathnames = [firstPathname, uploadPathname(user.id), uploadPathname(user.id)];
 
@@ -227,8 +225,7 @@ describe(createSourceUploadToken, () => {
   });
 
   it("returns the last upload if signing fails, but keeps an earlier sign of the same path", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
     const pathname = uploadPathname(user.id);
     const sign = () => createSourceUploadToken({ pathname });
@@ -249,8 +246,7 @@ describe(createSourceUploadToken, () => {
   });
 
   it("keeps a reissued token when the first signing of that path fails late", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
     const pathname = uploadPathname(user.id);
     const signing = Promise.withResolvers<null>();
@@ -279,8 +275,7 @@ describe(createSourceUploadToken, () => {
 
   it("makes a guest's abandoned uploads available again once their tokens expire", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    const guest = await userFixture();
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
     const sign = () => createSourceUploadToken({ pathname: uploadPathname(guest.id) });
     await Promise.all([sign(), sign()]);
 
@@ -311,8 +306,7 @@ describe(createSourceUploadToken, () => {
   });
 
   it("refuses a path that isn't ASCII before counting it, since Blob can't sign it", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await expect(
       createSourceUploadToken({ pathname: `sources/${user.id}/${randomUUID()}-한국사 프린트.pdf` }),
@@ -380,9 +374,7 @@ describe(createSourceUploadToken, () => {
   });
 
   it("gives a guest two small uploads, so a blurry photo can be taken again", async () => {
-    const guest = await userFixture();
-    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
 
     const sign = () => createSourceUploadToken({ pathname: uploadPathname(guest.id) });
 

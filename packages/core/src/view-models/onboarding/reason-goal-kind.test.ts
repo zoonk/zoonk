@@ -1,16 +1,14 @@
 import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 
 describe("language-only reason answers", () => {
   it.each(["exam"] as const)(
     "refuses a forged reason on a %s goal and preserves its target",
     async (kind) => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       const goal = await goalFixture({
         details: {

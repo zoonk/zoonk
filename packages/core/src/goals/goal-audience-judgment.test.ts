@@ -4,10 +4,9 @@ import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { updateMemoryFact } from "../memory/update-memory-fact";
 import { updateMemorySettings } from "../memory/update-memory-settings";
@@ -45,8 +44,7 @@ function replyWithJob(job: string | null) {
 }
 
 async function setupDoctorGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}) {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
 
   const goal = await goalFixture({
     planRevealedAt: null,

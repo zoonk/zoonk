@@ -1,16 +1,14 @@
 import { db, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getScore } from "./get-score";
 import { getScoreHistory } from "./get-score-history";
 
 describe(getScoreHistory, () => {
   it("uses weighted totals for the rolling score and each weekly trend point", async () => {
     const now = new Date("2026-07-23T12:00:00.000Z");
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     mockProgressDay(now);
 
     await db.insert(tables.dailyProgress).values([
@@ -74,8 +72,7 @@ describe(getScoreHistory, () => {
   it("keeps the headline and history on the same 90 local dates ahead of UTC", async () => {
     const now = new Date("2026-07-23T12:30:00.000Z");
     const timeZone = "Pacific/Kiritimati";
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     mockProgressDay(now, timeZone);
 
     await db.insert(tables.dailyProgress).values([

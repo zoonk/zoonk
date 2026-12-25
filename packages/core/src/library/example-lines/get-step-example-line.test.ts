@@ -7,10 +7,10 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { lineResult, mockLines } from "./_test-utils/example-line-results";
 import { getStepExampleLine, requestStepExampleLine } from "./get-step-example-line";
 
@@ -47,19 +47,13 @@ async function createTwoSlotLesson() {
   return { check, discount, interest, lesson, plain };
 }
 
-async function createLearner() {
-  const learner = await userFixture();
-  mockSession(learner.id);
-  return learner;
-}
-
 function shareFact(userId: string, statement = "Works at a pharmacy") {
   return memoryFactFixture({ category: "background", statement, userId });
 }
 
 describe(getStepExampleLine, () => {
   it("returns an empty example attempt, then charges the saved line only once", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     const step = await createExplanation();
     await shareFact(learner.id);
     const request = () => requestStepExampleLine({ stepId: step.id });
@@ -85,7 +79,7 @@ describe(getStepExampleLine, () => {
   });
 
   it("excludes support notes on GET and POST while keeping ordinary learning facts", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     const step = await createExplanation();
 
     const note = await memoryFactFixture({
@@ -125,7 +119,7 @@ describe(getStepExampleLine, () => {
   });
 
   it("keeps relevance within the eligible snapshot and marks only the selected facts", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     const step = await createExplanation();
 
     const ordinary = await memoryFactFixture({
@@ -203,7 +197,7 @@ describe(getStepExampleLine, () => {
   });
 
   it("keeps a line saved before where the learner lives was asked, then writes it again once they say", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     const step = await createExplanation();
     const fact = await shareFact(learner.id);
 
@@ -246,7 +240,7 @@ describe(getStepExampleLine, () => {
   it.each(["delete", "memoryOff", "reword"] as const)(
     "discards generated lines and usage marks after %s during generation",
     async (change) => {
-      const learner = await createLearner();
+      const learner = await signInLearner();
       const step = await createExplanation();
       const fact = await shareFact(learner.id);
       const started = Promise.withResolvers<boolean>();
@@ -300,7 +294,7 @@ describe(getStepExampleLine, () => {
   );
 
   it("rolls lines and usage marks back together when a line cannot be stored", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     const { discount } = await createTwoSlotLesson();
     const fact = await shareFact(learner.id);
     mockLines(["A valid line.", "Invalid\0text"]);
@@ -323,7 +317,7 @@ describe(getStepExampleLine, () => {
       status: "unauthorized",
     });
 
-    await createLearner();
+    await signInLearner();
     const lesson = await libraryLessonFixture();
     const check = await libraryStepFixture({ kind: "check", lessonId: lesson.id });
 
@@ -333,7 +327,7 @@ describe(getStepExampleLine, () => {
   });
 
   it("has no line, and runs no model, without a slot or anything the learner shared", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
 
     const [noSlot, withSlot] = await Promise.all([
       createExplanation({ text: "A plain idea." }),
@@ -348,8 +342,7 @@ describe(getStepExampleLine, () => {
       status: "ready",
     });
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(getStepExampleLine({ stepId: withSlot.id })).resolves.toStrictEqual({
       canRequest: false,
@@ -385,7 +378,7 @@ describe(getStepExampleLine, () => {
   });
 
   it("writes the line from every kind of fact the learner shared and their goal, then reuses it", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     const step = await createExplanation();
 
     const [used] = await Promise.all([
@@ -457,7 +450,7 @@ describe(getStepExampleLine, () => {
   });
 
   it("writes every slot of a lesson in one call, even when its screens are asked at once", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     const { check, discount, interest, plain } = await createTwoSlotLesson();
     await shareFact(learner.id);
 
@@ -505,7 +498,7 @@ describe(getStepExampleLine, () => {
   });
 
   it("writes the lesson's lines again when what the learner shared changes", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     const { discount, interest } = await createTwoSlotLesson();
     await shareFact(learner.id);
 
@@ -560,7 +553,7 @@ describe(getStepExampleLine, () => {
   });
 
   it("hands the model this lesson's lines first, then the learner's latest from other lessons", async () => {
-    const learner = await createLearner();
+    const learner = await signInLearner();
     await shareFact(learner.id);
 
     const [older, newer] = await Promise.all([createExplanation(), createExplanation()]);

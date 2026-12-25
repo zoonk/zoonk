@@ -2,7 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mockGuestSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { copyLinkedPlan } from "../plans/copy-linked-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -49,9 +49,7 @@ async function guestCreatesExample({
   title: string;
   words: string;
 }) {
-  const guest = await userFixture();
-  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-  mockGuestSession(guest.id);
+  await signInLearner({ guest: true });
 
   vi.mocked(headers).mockResolvedValue(
     new Headers(fromTestLab ? { "zoonk-automated-test": "firebase-test-lab" } : {}),

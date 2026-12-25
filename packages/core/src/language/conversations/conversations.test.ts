@@ -10,7 +10,6 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -25,6 +24,7 @@ import { freezeClock } from "../../_test-utils/frozen-clock";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getUsageCounts, loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../../entitlements/limits";
 import { answerMistakePractice } from "../../mistakes/answer-mistake-practice";
@@ -659,8 +659,7 @@ describe("language conversations", () => {
     mockSession(user.id);
     const conversationId = await startPractice(renting.id);
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(getLanguageConversation(conversationId)).resolves.toStrictEqual({
       status: "notFound",
@@ -786,8 +785,7 @@ describe("language conversations", () => {
       checkGoals({ connectionId: call.connectionId, conversationId: notConnected }, TURNS),
     ).resolves.toStrictEqual({ status: "invalid" });
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(checkGoals(call, TURNS)).resolves.toStrictEqual({ status: "notFound" });
 
@@ -1049,8 +1047,7 @@ describe("language conversations", () => {
   });
 
   it("says a checkpoint of another goal kind isn't a call", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const session = await studySessionFixture({ userId: user.id });
     const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: session.id });
 

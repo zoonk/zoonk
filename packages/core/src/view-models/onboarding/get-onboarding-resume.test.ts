@@ -2,9 +2,9 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { getOnboardingResume } from "./get-onboarding-resume";
 
@@ -13,12 +13,6 @@ const FINISHED_DETAILS = {
   level: "none",
   purpose: "overview",
 };
-
-async function signedInGuest() {
-  const user = await userFixture();
-  mockGuestSession(user.id);
-  return user;
-}
 
 const past = () => new Date(Date.now() - 60_000);
 
@@ -32,7 +26,7 @@ describe(getOnboardingResume, () => {
   it.each(["understanding", "understood"] as const)(
     "continues a typed goal that's %s and not confirmed yet",
     async (status) => {
-      const user = await signedInGuest();
+      const user = await signInLearner({ guest: true });
 
       const draft = await onboardingDraftFixture({
         prompt: "pass the SAT",
@@ -48,7 +42,7 @@ describe(getOnboardingResume, () => {
   );
 
   it("doesn't bring back a declined goal", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
 
     await onboardingDraftFixture({ understanding: { status: "unsafe" }, userId: user.id });
 
@@ -56,7 +50,7 @@ describe(getOnboardingResume, () => {
   });
 
   it("continues a confirmed goal's onboarding, not the draft it came from", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
     const draft = await onboardingDraftFixture({ userId: user.id });
 
     const goal = await goalFixture({
@@ -73,7 +67,7 @@ describe(getOnboardingResume, () => {
   });
 
   it("sends a learner who saw their plan to their day, whatever setup questions they left", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
     await goalFixture({ details: {}, userId: user.id });
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
@@ -83,7 +77,7 @@ describe(getOnboardingResume, () => {
   });
 
   it("brings back a plan the learner hasn't seen until they press its action, and only theirs", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
 
     const goal = await goalFixture({
       details: FINISHED_DETAILS,
@@ -98,7 +92,7 @@ describe(getOnboardingResume, () => {
       status: "ready",
     });
 
-    await signedInGuest();
+    await signInLearner({ guest: true });
 
     await expect(markPlanRevealed(goal.id)).resolves.toStrictEqual({ status: "notFound" });
 
@@ -127,7 +121,7 @@ describe(getOnboardingResume, () => {
   });
 
   it("leaves a draft set aside for a newer goal, and continues one typed after it", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
     await onboardingDraftFixture({ createdAt: past(), userId: user.id });
 
     const goal = await goalFixture({ details: FINISHED_DETAILS, userId: user.id });
@@ -147,7 +141,7 @@ describe(getOnboardingResume, () => {
   });
 
   it("continues the draft a changed answer made, even when the one it replaced finishes reading later", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
 
     const replaced = await onboardingDraftFixture({
       createdAt: past(),
@@ -173,7 +167,7 @@ describe(getOnboardingResume, () => {
   });
 
   it("doesn't bring back a draft whose goals were archived when the learner started over", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
     const draft = await onboardingDraftFixture({ userId: user.id });
 
     await goalFixture({ details: { onboardingId: draft.id }, status: "archived", userId: user.id });

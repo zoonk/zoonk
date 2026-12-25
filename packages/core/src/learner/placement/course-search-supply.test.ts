@@ -7,6 +7,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { LEARNER_LOCK, holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { recordPlacementPrepared } from "../../lookahead/placement-item-skills";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { lowGuessTapItems } from "../_test-utils/placement-tap-items";
@@ -82,8 +83,7 @@ describe("preparing course placement", () => {
   });
 
   it("waits for a plan that's still being built, then asks from it", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: ["level"], level: "basic" },
@@ -107,8 +107,7 @@ describe("preparing course placement", () => {
   });
 
   it("ends a test opened before its plan when the plan is too short for one", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: ["level"], level: "basic" },

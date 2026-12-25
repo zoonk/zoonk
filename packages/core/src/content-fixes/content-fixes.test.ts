@@ -19,6 +19,7 @@ import {
   signApproval,
 } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { listRemovedPictures } from "../library/media/removed-pictures";
 import { getSession } from "../users/get-session";
@@ -527,9 +528,7 @@ describe(approveContentFixes, () => {
     const { check } = await publishedLesson();
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
-    const learner = await userFixture();
-
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "forbidden" });
 
@@ -803,8 +802,7 @@ describe(proposeContentFixRevertInAdmin, () => {
       db.query.steps.findFirst({ where: { id: check.id } }).then(foundRow),
     ).resolves.toMatchObject({ content: { question: "What is 2 plus 2?" } });
 
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(revertInAdmin({ fixId: fix.id, reason: "Undo it." })).resolves.toStrictEqual({
       status: "forbidden",

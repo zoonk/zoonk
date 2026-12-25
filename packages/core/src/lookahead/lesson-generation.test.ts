@@ -16,6 +16,7 @@ import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getAllowance } from "../entitlements/get-allowance";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { holdBackLessonDraft } from "../library/generation/hold-back-lesson";
@@ -87,8 +88,7 @@ describe(requestLessonGeneration, () => {
       status: "unauthorized",
     });
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toStrictEqual({
       status: "notFound",

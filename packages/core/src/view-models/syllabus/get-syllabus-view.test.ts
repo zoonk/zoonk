@@ -19,6 +19,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mergeSkills } from "../../_test-utils/merge-skills";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { CGU } from "../../exams/mocks/_test-utils/cgu-written";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { placementItemBank } from "../../learner/_test-utils/placement-tap-items";
@@ -357,8 +358,7 @@ describe(getPathSyllabusView, () => {
 
     await expect(getPathSyllabusView()).resolves.toStrictEqual({ status: "unauthorized" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    const other = await signInLearner();
 
     await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

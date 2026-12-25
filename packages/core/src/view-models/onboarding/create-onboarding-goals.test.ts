@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { moveLanguageGoalToExam } from "../../exams/move-language-goal";
 import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { createPathGoals } from "../../goals/create-goals";
@@ -621,8 +622,7 @@ describe(createPathGoals, () => {
   });
 
   it("keeps an exam goal from another country's exam, as research does", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
     const [american, international] = await Promise.all([
       examBlueprintFixture({ country: "US", name: "Private Pilot Certificate" }),
@@ -643,8 +643,7 @@ describe(createPathGoals, () => {
   });
 
   it("saves the first lesson the goal can start now, which a level answer moves until it's opened", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const { chapters, course } = await openingCourseFixture({
       chapters: [{}, { level: "advanced" }],
@@ -692,8 +691,7 @@ describe(createPathGoals, () => {
   });
 
   it("refuses a date no card gave", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
     const refusal = await createPathGoals({
       goals: [{ ...learnGoal({}), kind: "exam" }],
