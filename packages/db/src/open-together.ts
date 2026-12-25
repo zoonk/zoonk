@@ -92,8 +92,11 @@ export function addOpenTogether(pool: Pool): void {
       }
 
       if (opened && !says(asked, "rollback")) {
+        const answer = send(...args);
         // Whatever kept the schools from being named is the error, not that its transaction was over.
-        const [, answer] = await Promise.all([opened, send(...args)]);
+        // oxlint-disable-next-line zoonk/no-silent-catch -- Whoever asked gets it below.
+        answer.catch(() => null);
+        await opened;
         return answer;
       }
 
