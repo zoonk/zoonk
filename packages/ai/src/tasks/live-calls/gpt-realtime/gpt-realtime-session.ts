@@ -70,7 +70,8 @@ export async function createGptRealtimeSession({
 
   const body = new FormData();
   body.set("sdp", sdp);
-  body.set("session", new Blob([JSON.stringify(session)], { type: "application/json" }));
+  // A Blob would go as a file, and OpenAI reads only a plain field: it says the model is missing.
+  body.set("session", JSON.stringify(session));
 
   const response = await callOpenAi(API_URL, { body, signal });
   const sessionId = response.headers.get("Location")?.split("/").at(-1);
