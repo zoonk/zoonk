@@ -8,7 +8,6 @@ import { formatDateTime } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
 
-/** The card learners review: its front, and the example on its back. */
 export function SkillCard({ skill }: { skill: AdminSkill }) {
   return (
     <AdminSection title="What the learner sees">

@@ -204,7 +204,6 @@ async function PlanChanges({ goals }: { goals: UserGoal[] }) {
   );
 }
 
-/** The Plan tab: each goal's plan drawn as on the Overview, with what the plan itself is, then every change made to it, newest first. */
 async function PlanFacts({ goal }: { goal: UserGoal }) {
   const timeZone = await getAdminTimeZone();
 

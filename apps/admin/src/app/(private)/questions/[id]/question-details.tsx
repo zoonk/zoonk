@@ -12,7 +12,6 @@ import { LINK_CLASS } from "@/lib/link-class";
 
 type LessonQuestionDetail = NonNullable<Awaited<ReturnType<typeof getLessonQuestion>>>;
 
-/** Where the learner was when they asked. */
 export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }) {
   const place = getAdminQuestionPlace(question);
 
@@ -55,7 +54,6 @@ export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }
   );
 }
 
-/** Which model answered and what the answer cost. */
 export async function QuestionWrittenBy({ question }: { question: LessonQuestionDetail }) {
   const timeZone = await getAdminTimeZone();
   const usage = question.runId ? await getRunAiUsage(question.runId) : null;
