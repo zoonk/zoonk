@@ -58,31 +58,6 @@ async function loadReviewAudience(day: ReviewDay): Promise<ReviewAudience> {
   };
 }
 
-/** The most-forgotten skills due by the end of today, grouped into capsules. */
-function loadDueCapsules({
-  audience,
-  reserved,
-  skillIds,
-  timeZone,
-  today,
-}: Pick<ReviewDay["facts"], "timeZone" | "today"> & {
-  audience: ReviewAudience;
-  reserved: ReadonlySet<string>;
-  skillIds: readonly string[];
-}) {
-  return loadReviewCapsules({
-    ...audience,
-    cap: QUESTION_CAP,
-    horizon: getReviewHorizon({ localDate: today, timeZone }),
-    reserved,
-    skillIds,
-  });
-}
-
-function countQuestions(groups: readonly { itemIds: readonly string[] }[]): number {
-  return groups.reduce((sum, group) => sum + group.itemIds.length, 0);
-}
-
 type ReviewSources = ReviewDay & {
   readClaims?: () => Promise<string[]>;
   readPlan?: () => Promise<GoalPlan>;
@@ -123,9 +98,10 @@ async function chooseReview(
 
   const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
 
-  const due = await loadDueCapsules({
-    ...day.facts,
-    audience,
+  const due = await loadReviewCapsules({
+    ...audience,
+    cap: QUESTION_CAP,
+    horizon: getReviewHorizon({ localDate: day.facts.today, timeZone: day.facts.timeZone }),
     reserved: new Set(claims.flatMap((capsule) => capsule.itemIds)),
     skillIds: kept.filter((id) => !claimed.has(id)),
   });
@@ -146,7 +122,7 @@ async function chooseReview(
     });
   }
 
-  const questions = countQuestions(capsules);
+  const questions = capsules.reduce((sum, capsule) => sum + capsule.itemIds.length, 0);
 
   return questions > 0 ? { capsules, questions, ...(wordBoard && { wordBoard }) } : null;
 }

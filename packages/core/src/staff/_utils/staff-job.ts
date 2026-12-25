@@ -96,28 +96,3 @@ export function admitStaffJob({
     return { jobId: job.id, status: "started" };
   });
 }
-
-export async function readStaffJob(jobId: string, db: TransactionClient = prisma) {
-  const job = await db.staffJob.findUnique({
-    select: { createdAt: true, endedAt: true, id: true, key: true },
-    where: { id: jobId },
-  });
-
-  if (!job) {
-    return null;
-  }
-
-  const groups = await db.staffJobItem.groupBy({
-    _count: true,
-    _sum: { costUsd: true },
-    by: ["status"],
-    where: { jobId },
-  });
-
-  return {
-    costUsd: groups.reduce((sum, group) => sum + (group._sum.costUsd ?? 0), 0),
-    groups,
-    job,
-    targets: groups.reduce((sum, group) => sum + group._count, 0),
-  };
-}

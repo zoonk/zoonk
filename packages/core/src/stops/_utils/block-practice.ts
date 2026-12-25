@@ -23,7 +23,6 @@ import { type PathFacts, type ReadBlueprint } from "./path-facts";
 
 const BLOCK_PRACTICE_QUESTIONS = 6;
 
-/** A block's practice asks about six questions, and as many as a practice holds with more practice. */
 export function getBlockPracticeQuestions(facts: Pick<PathFacts, "settings" | "today">): number {
   return readPracticeAmount(facts) === "more" ? QUESTION_CAP : BLOCK_PRACTICE_QUESTIONS;
 }

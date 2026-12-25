@@ -55,43 +55,25 @@ export const blockScreenSchema = z.enum([
 
 export type BlockScreen = z.infer<typeof blockScreenSchema>;
 
-/** Unknown readiness must go through the learner's action before navigating to a player. */
-function getScreen(
-  block: Pick<BlockScreenWork, "kind" | "lessonId" | "mistakesPractice">,
-  { lessonReady }: { lessonReady: boolean | null },
-): BlockScreen {
-  if (block.mistakesPractice) {
+/** `unknown` for a lesson: its state must go through the learner's action before navigating to a player. */
+export function getBlockScreen({
+  kind,
+  lessonId,
+  mistakesPractice,
+}: Pick<BlockScreenWork, "kind" | "lessonId" | "mistakesPractice">): BlockScreen {
+  if (mistakesPractice) {
     return "mistakesPractice";
   }
 
-  if (block.kind === "learn") {
-    if (lessonReady === null) {
-      return "unknown";
-    }
-
-    return lessonReady && block.lessonId ? "lesson" : "session";
+  if (kind === "learn") {
+    return lessonId ? "unknown" : "session";
   }
 
-  if (block.kind === "checkpoint") {
+  if (kind === "checkpoint") {
     return "challenge";
   }
 
-  return block.kind === "produce" ? "essay" : "session";
-}
-
-/**
- * Where a block plays as far as a read knows its lesson: by the lesson's state when the read has it
- * (`lessonStates`), `unknown` for a lesson it didn't read, and on the session screen for a step
- * whose lesson the plan hasn't picked yet.
- */
-export function getBlockScreen(
-  block: Pick<BlockScreenWork, "kind" | "lessonId" | "mistakesPractice">,
-  lessonStates?: ReadonlyMap<string, { status: string }>,
-): BlockScreen {
-  const state = block.lessonId ? lessonStates?.get(block.lessonId) : undefined;
-  const lessonReady = block.lessonId && !state ? null : state?.status === "ready";
-
-  return getScreen(block, { lessonReady });
+  return kind === "produce" ? "essay" : "session";
 }
 
 export function isOutsidePlanLesson({

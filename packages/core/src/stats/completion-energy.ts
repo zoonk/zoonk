@@ -1,6 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { getActivityDay } from "../learner/_utils/activity-day";
 import { projectPersistedEnergy } from "../progress/energy";
+import { type ProgressLock } from "./credit-activity";
 
 /**
  * Call before other learner-row locks: owner then progress matches guest linking; capture completion
@@ -16,12 +17,7 @@ export async function getCompletionEnergyContext({
   timeZone: string;
   transaction: TransactionClient;
   userId: string;
-}): Promise<{
-  completedAt: Date;
-  completionDate: Date;
-  currentEnergy: number;
-  lastActiveAt: Date | null;
-}> {
+}): Promise<ProgressLock> {
   await transaction.$queryRaw`
     SELECT "id"
     FROM "users"
