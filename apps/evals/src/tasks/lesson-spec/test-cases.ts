@@ -3,6 +3,7 @@ import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { LEI_12813_ARTICLES, WRONG_PARAGRAPH_PLAN } from "../lesson-fix/wrong-paragraph-plan";
 import { BUDGET_LESSON_SPECS } from "../lesson-writer/budget-lesson-specs";
+import { ACCOUNTING_EQUATION_CHAPTER_LESSONS } from "../lesson-writer/chapter-lesson-specs";
 import { MOBILITY_LESSON } from "../lesson-writer/mobility-lesson-spec";
 import { SOURCED_LESSONS } from "../lesson-writer/sourced-lesson-specs";
 import { BROAD_SAMPLE_CASES } from "./broad-sample-cases";
@@ -1376,23 +1377,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     id: "pt-equacao-patrimonial-cold-start",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
-      chapterLessons: [
-        {
-          canDo: "Identificar bens e direitos controlados por uma entidade",
-          order: "before",
-          title: "Bens, direitos e ativos",
-        },
-        {
-          canDo: "Identificar obrigações presentes de uma entidade",
-          order: "before",
-          title: "Obrigações e passivos",
-        },
-        {
-          canDo: "Calcular a participação residual dos proprietários",
-          order: "before",
-          title: "Patrimônio líquido",
-        },
-      ],
+      chapterLessons: ACCOUNTING_EQUATION_CHAPTER_LESSONS,
       chapterTitle: "Patrimônio e equação patrimonial",
       courseTitle: "Contabilidade geral",
       language: "pt",
