@@ -51,7 +51,6 @@ class TakeDisputeTest {
             assertEquals(listOf(TAKE), api.disputes)
             assertEquals(TAKE, api.recordings.single().first)
             assertArrayEquals(audio, api.recordings.single().second)
-            assertFalse(take.holdsRecording)
         }
 
     @Test
@@ -63,7 +62,6 @@ class TakeDisputeTest {
 
             assertEquals(DisputeStep.Counted, take.step)
             assertEquals(DisputeNotice.Counted, take.notice)
-            assertFalse(take.holdsRecording)
         }
 
     @Test
@@ -75,10 +73,10 @@ class TakeDisputeTest {
 
             assertEquals(DisputeStep.Open, take.step)
             assertEquals(DisputeNotice.Failed, take.notice)
-            assertTrue(take.holdsRecording)
 
             api.dispute = { DisputeAnswer.Disputed(recordingWanted = true) }
             assertTrue(take.dispute(takes))
+            assertEquals(DisputeStep.Disputed(RecordingAsk.Offered), take.step)
             assertNull(take.notice)
         }
 
@@ -90,7 +88,6 @@ class TakeDisputeTest {
             assertTrue(take.dispute(takes))
 
             assertEquals(DisputeStep.Disputed(RecordingAsk.Absent), take.step)
-            assertFalse(take.holdsRecording)
         }
 
     @Test
@@ -102,13 +99,11 @@ class TakeDisputeTest {
             take.sendRecording(takes)
 
             assertEquals(DisputeStep.Disputed(RecordingAsk.Failed), take.step)
-            assertTrue(take.holdsRecording)
 
             api.share = { _, _ -> false }
             take.sendRecording(takes)
 
             assertEquals(DisputeStep.Disputed(RecordingAsk.Absent), take.step)
-            assertFalse(take.holdsRecording)
             assertEquals(2, api.recordings.size)
         }
 

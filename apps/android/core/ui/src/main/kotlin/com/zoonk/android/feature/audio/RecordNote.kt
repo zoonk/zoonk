@@ -28,18 +28,15 @@ import kotlinx.coroutines.delay
 
 /**
  * Main's `RecordNote` for [model]'s take, the bar's note right over its Record. This is where the take's screen composes it, so it
- * also stands for the take's visit there. A limit shows here with its way on when [navigator] is given; without it, the screen's
- * column shows it ([VoiceAnswerLimit]). A microphone the learner turned off says how to turn it on, and Record stays to try again.
+ * also stands for the take's visit there. A limit shows in the screen's column instead
+ * ([VoiceAnswerLimit]). A microphone the learner turned off says how to turn it on, and Record stays to try again.
  */
 @Composable
-fun recordNote(
-    model: VoiceAnswerModel,
-    navigator: AppNavigator? = null,
-): (@Composable () -> Unit)? {
+fun recordNote(model: VoiceAnswerModel): (@Composable () -> Unit)? {
     VisitOf(model.visit)
     val status by model.recorder.state.collectAsStateWithLifecycle()
     if (model.microphoneOff) return { MicrophoneOffNote(stringResource(R.string.audio_microphone_blocked)) }
-    return recordNote(status, model.checking, model.issue.value, navigator)
+    return recordNote(status, model.checking, model.issue.value)
 }
 
 @Composable
