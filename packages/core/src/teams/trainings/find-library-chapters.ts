@@ -34,18 +34,16 @@ const GIVEN = {
   visibility: "public",
 } satisfies Filter<"chapters">;
 
-function whereGiven({ language, term }: { language: string; term: string }): Filter<"chapters"> {
+function hasTerm(term: string): Filter<"chapters"> {
   const contains = { ilike: `%${escapeLike(term)}%` };
 
   return {
-    ...GIVEN,
     OR: [
       { title: contains },
       { description: contains },
       { homeCourse: { title: contains } },
       { lessons: { lesson: { title: contains } } },
     ],
-    language,
   };
 }
 
@@ -68,7 +66,7 @@ function findMatches(where: Filter<"chapters">) {
     ...CHAPTER_SELECT,
     limit: MATCHES_PER_TERM,
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where,
+    where: { ...GIVEN, ...where },
   });
 }
 
@@ -179,6 +177,25 @@ export async function loadLibraryChapters({
   });
 }
 
+/** For somebody who looks for a course: one that only shares “work” with what they typed isn't about it. */
+export async function findChaptersAbout({
+  language,
+  words,
+}: {
+  language: string;
+  words: string;
+}): Promise<LibraryChapter[]> {
+  const terms = [...toTerms(words)].slice(0, MAX_TERMS);
+
+  const found =
+    terms.length > 0
+      ? await findMatches({ AND: terms.map((term) => hasTerm(term)), language })
+      : [];
+
+  return found.flatMap((chapter) => toChapter(chapter));
+}
+
+/** The nearest there are, for whoever reads them all and picks what fits. */
 export async function findLibraryChapters({
   language,
   words,
@@ -189,7 +206,7 @@ export async function findLibraryChapters({
   const terms = [...toTerms(words)].slice(0, MAX_TERMS);
 
   const matches = await Promise.all(
-    terms.map((term) => findMatches(whereGiven({ language, term }))),
+    terms.map((term) => findMatches({ ...hasTerm(term), language })),
   );
 
   const found = matches.flat();

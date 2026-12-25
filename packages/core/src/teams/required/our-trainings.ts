@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
-import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
+import { findOurCompany } from "../our-company";
 
 export type OurTraining = { languages: readonly string[]; mark: number | null; version: number };
 
@@ -10,13 +10,10 @@ export async function findOurTrainings(
   tx: TransactionClient = db,
   cardIds?: readonly string[],
 ): Promise<ReadonlyMap<string, OurTraining>> {
-  const ours = await tx.query.organizations.findFirst({
-    columns: { id: true },
-    where: { slug: ZOONK_TEAMS_SLUG },
-  });
+  const organizationId = await findOurCompany(tx);
 
-  const trainings = ours
-    ? await systemDb(tx, ours.id).query.teamsTrainings.findMany({
+  const trainings = organizationId
+    ? await systemDb(tx, organizationId).query.teamsTrainings.findMany({
         where: {
           cardId: cardIds ? { in: [...cardIds] } : { isNotNull: true },
           editions: { readyAt: { isNotNull: true } },

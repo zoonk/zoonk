@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { organizationFixture } from "../../../packages/testing/src/fixtures/orgs";
 import { signInNewPerson } from "./account";
@@ -12,22 +13,8 @@ const OURS = "teams-zoonk";
 
 test.use({ viewport: PHONE });
 
-/** Its courses come from a daily run of the API's. */
-async function keepOurCompany(): Promise<string> {
-  await db
-    .insert(tables.organizations)
-    .values({ kind: "teams", name: "Zoonk", slug: OURS })
-    .onConflictDoNothing();
-
+async function findOurCompany(): Promise<string> {
   const { id } = foundRow(await db.query.organizations.findFirst({ where: { slug: OURS } }));
-
-  await db
-    .insert(tables.teamsCompanies)
-    .values([
-      { address: OURS, country: "US", languages: ["en"], organizationId: id, timeZone: "UTC" },
-    ])
-    .onConflictDoNothing();
-
   return id;
 }
 
@@ -66,7 +53,7 @@ async function joinBy({
 }
 
 test("a bot that opens every address and presses nothing spends nothing", async ({ request }) => {
-  const before = await countSpent(await keepOurCompany());
+  const before = await countSpent(await findOurCompany());
   const sitemap = await request.get("/sitemap.xml");
   const map = await sitemap.text();
 
@@ -87,7 +74,7 @@ test("a bot that opens every address and presses nothing spends nothing", async 
 
   expect(paths.length).toBeGreaterThan(20);
   expect(answers.filter((answer) => answer.status() >= 500)).toStrictEqual([]);
-  await expect(countSpent(await keepOurCompany())).resolves.toStrictEqual(before);
+  await expect(countSpent(await findOurCompany())).resolves.toStrictEqual(before);
 });
 
 test("a visitor with a sentence nobody can read by its words still sees a course", async ({
@@ -105,7 +92,6 @@ test("an owner answers a customer first, then has it in their group chat and see
   context,
   page,
 }) => {
-  await keepOurCompany();
   await typeInBox(page, "to calm angry customers");
 
   await expect(page.getByRole("heading", { level: 1, name: "Calm angry customers" })).toBeVisible();
@@ -185,6 +171,45 @@ test("an owner answers a customer first, then has it in their group chat and see
   ]);
 });
 
+test("a visitor past the day's chats is told so, and has the same one with a colleague's phone", async ({
+  page,
+}) => {
+  await typeInBox(page, "to calm angry customers");
+  await page.getByRole("button", { name: "Answer Diane" }).click();
+
+  await expect(page.getByRole("log")).toBeVisible();
+
+  const { id } = foundRow(
+    await db.query.users.findFirst({
+      orderBy: { createdAt: "desc" },
+      where: { isAnonymous: true },
+    }),
+  );
+
+  // One nobody answered is opened again and counts once, so it goes before the day's other four.
+  await db.delete(tables.practiceRuns).where(eq(tables.practiceRuns.userId, id));
+
+  await db
+    .insert(tables.verifications)
+    .values(
+      Array.from({ length: 4 }, () => ({
+        expiresAt: new Date(Date.now() + MS_PER_DAY),
+        identifier: `teams-visits:${id}`,
+        value: randomUUID(),
+      })),
+    );
+
+  await page.goto("/start?need=to%20calm%20angry%20customers");
+  await page.getByRole("button", { name: "Answer Diane" }).click();
+
+  await expect(page.getByText("No more chats today. More tomorrow.")).toBeVisible();
+
+  await page.getByRole("link", { name: "With a colleague" }).click();
+  await page.getByRole("button", { name: "Yourself" }).click();
+
+  await expect(page.getByRole("heading", { name: "Your colleague scans this" })).toBeVisible();
+});
+
 async function openTwoTeams(people: { email: string; name: string; role: "owns" | "writes" }[]) {
   const address = `finch-${uniqueTag()}`;
   const joined = new Date("2026-03-02");
@@ -254,7 +279,6 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   context,
   page,
 }) => {
-  await keepOurCompany();
   const writing = await browser.newContext({ viewport: PHONE });
 
   const [ownerEmail, writerEmail] = await Promise.all([
@@ -295,4 +319,28 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   ).toBeVisible();
 
   await expect(writer.getByRole("button", { name: "Give it" })).toBeHidden();
+});
+
+test("a subject on our shelf opens as if they had typed it, and one we don't have says so", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const email = await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
+  const { address } = await openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
+
+  await page.goto(`/c/${address}/courses`);
+  await page.getByRole("link", { name: "Excel for everyday work" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "New course" })).toBeVisible();
+
+  await expect(page.getByRole("textbox", { name: "Our team needs" })).toHaveValue(
+    "Excel for everyday work",
+  );
+
+  await page.goto(`/c/${address}/courses/library`);
+  await page.getByRole("searchbox").fill("everyday zymurgy at work");
+
+  await expect(page.getByRole("link", { name: "Write a course of your own" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /chapter/u })).toHaveCount(0);
 });

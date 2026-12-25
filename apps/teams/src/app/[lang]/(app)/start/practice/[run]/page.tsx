@@ -3,7 +3,7 @@ import { VisitorPractice } from "@/components/try/visitor-practice";
 import { findGivingCompany } from "@/lib/giving-company";
 import { getRequestPlace } from "@/lib/request-place";
 import { getVisit } from "@/lib/visit";
-import { findReadyId, seeVisitorPractice } from "@zoonk/core/teams/try/practice-with-visitor";
+import { seeVisitorPractice } from "@zoonk/core/teams/try/practice-with-visitor";
 import { VISITOR_PLACE } from "@zoonk/core/teams/try/visitor";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -44,7 +44,6 @@ async function Run({ params }: Pick<Props, "params">) {
       need={visit?.need ?? ""}
       place={VISITOR_PLACE}
       practice={practice}
-      readyId={findReadyId(practice.title) ?? ""}
       runId={runId}
     />
   );

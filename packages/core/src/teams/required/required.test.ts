@@ -411,7 +411,7 @@ describe("a day in the room", () => {
     await expect(
       get(world, {
         capability: addSignedSheet,
-        sent: { sheet: `${sheet}?again`, workIds: [workId] },
+        sent: { sheet: `${sheet}?again=1`, workIds: [workId] },
       }),
     ).resolves.toStrictEqual({ done: 1, open: 0 });
 

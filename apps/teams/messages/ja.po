@@ -800,6 +800,7 @@ msgstr "レッスン"
 
 #: src/app/[lang]/(app)/c/[company]/(task)/practice/[situation]/colleague/page.tsx
 #: src/components/practice/situation-screen.tsx
+#: src/components/try/tried-practice.tsx
 msgctxt "SvNXRN"
 msgid "With a colleague"
 msgstr "同僚と練習"
@@ -7676,6 +7677,7 @@ msgid "Practice with an AI is paused at your company for now."
 msgstr "現在、お勤め先ではAIとの練習が一時停止されています。"
 
 #: src/components/practice/use-practice-action.ts
+#: src/components/try/tried-practice.tsx
 msgctxt "3NaeV0"
 msgid "No more chats today. More tomorrow."
 msgstr "今日のチャットはここまでです。また明日できます。"

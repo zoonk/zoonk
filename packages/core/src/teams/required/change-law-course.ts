@@ -9,9 +9,9 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
+import { findOurCompany } from "../our-company";
 import { type CopiedCourse, copyCourse } from "../trainings/copy-course";
 import { lockKeptTraining } from "../trainings/lock-training";
-import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { listLawLessons, readWords, toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
@@ -20,13 +20,10 @@ async function listOurCourses(
   tx: TransactionClient,
   { cardId, languages }: { cardId: string; languages: readonly string[] },
 ): Promise<string[]> {
-  const ours = await tx.query.organizations.findFirst({
-    columns: { id: true },
-    where: { slug: ZOONK_TEAMS_SLUG },
-  });
+  const organizationId = await findOurCompany(tx);
 
-  const editions = ours
-    ? await systemDb(tx, ours.id).query.teamsEditions.findMany({
+  const editions = organizationId
+    ? await systemDb(tx, organizationId).query.teamsEditions.findMany({
         orderBy: { createdAt: "asc" },
         where: { readyAt: { isNotNull: true }, training: { cardId, state: "ready" } },
       })

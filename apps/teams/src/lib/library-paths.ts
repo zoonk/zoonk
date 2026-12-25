@@ -14,7 +14,7 @@ export function getLibraryCoursePath({
   return getCompanyPath(company, `${LIBRARY_PATH}/${chapterId}`);
 }
 
-export function getShelfCoursePath({ company, name }: { company: string; name: string }): string {
+export function getShelfLanguagePath({ company, name }: { company: string; name: string }): string {
   const query = new URLSearchParams({ subject: name }).toString();
   return `${getCompanyPath(company, LIBRARY_PATH)}?${query}`;
 }

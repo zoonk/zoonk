@@ -342,7 +342,7 @@ describe("a certificate from another school", () => {
     const { pathname } = new URL(file);
     const other = `https://elsewhere.private.blob.vercel-storage.com${pathname}`;
 
-    const aliases = [`${file}?again`, `${file}#again`, other, file.replace("teams-", "teams%2D")];
+    const aliases = [`${file}?again=1`, `${file}#again`, other, file.replace("teams-", "teams%2D")];
     const again = await Promise.all(aliases.map((url) => send("nina", url)));
 
     expect(again).toStrictEqual(aliases.map(() => ({ reason: "alreadySent", status: "refused" })));

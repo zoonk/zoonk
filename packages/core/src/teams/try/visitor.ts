@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { API_URL } from "@zoonk/utils/url";
 import { cookies, headers } from "next/headers";
-import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
+import { findOurCompany } from "../our-company";
 
 /**
  * Stands for Zoonk's own company in place of an address. No address starts like this, so it's never
@@ -22,15 +22,6 @@ const FORWARDED = ["user-agent", "x-forwarded-for", "x-real-ip"] as const;
 
 type Visitor = { organizationId: string; userId: string };
 
-export async function findVisitorPlace(): Promise<string | null> {
-  const ours = await db.query.organizations.findFirst({
-    columns: { id: true },
-    where: { slug: ZOONK_TEAMS_SLUG },
-  });
-
-  return ours?.id ?? null;
-}
-
 export async function readVisitor(): Promise<Visitor | null> {
   const sent = await cookies();
   const token = sent.get(COOKIE)?.value;
@@ -41,7 +32,7 @@ export async function readVisitor(): Promise<Visitor | null> {
 
   const [session, organizationId] = await Promise.all([
     db.query.sessions.findFirst({ where: { token }, with: { user: true } }),
-    findVisitorPlace(),
+    findOurCompany(),
   ]);
 
   return session && organizationId && session.expiresAt > new Date() && session.user.isAnonymous
@@ -82,7 +73,7 @@ export async function startVisitor(): Promise<Visitor | null> {
 
   const [session, organizationId] = await Promise.all([
     db.query.sessions.findFirst({ where: { token } }),
-    findVisitorPlace(),
+    findOurCompany(),
   ]);
 
   return session && organizationId ? { organizationId, userId: session.userId } : null;

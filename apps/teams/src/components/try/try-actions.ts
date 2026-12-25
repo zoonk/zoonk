@@ -1,9 +1,10 @@
 "use server";
 
+import { type PracticeAnswer } from "@/components/practice/use-practice-action";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getSendPath, getThingPath } from "@/lib/send-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
-import { getTogetherPath, getTryRunPath } from "@/lib/try-paths";
+import { getTryRunPath } from "@/lib/try-paths";
 import { findVisit } from "@/lib/visit";
 import { type PreviewAnswer } from "@zoonk/core/brands/courses/lesson-preview";
 import { showChange } from "@zoonk/core/cache/show-change";
@@ -25,7 +26,7 @@ import { z } from "zod";
 const FAILED = { isFailed: true } as const;
 
 const answerSchema = z.object({ locale: z.enum(SUPPORTED_LOCALES), readyId: z.string() });
-const lineSchema = z.object({ position: z.int(), readyId: z.string(), runId: z.string() });
+const lineSchema = z.object({ position: z.int(), runId: z.string() });
 
 const givingSchema = z.object({
   company: z.string().min(1),
@@ -33,15 +34,22 @@ const givingSchema = z.object({
   need: z.string().nullable(),
 });
 
-export async function answerThemAction(sent: Unchecked<z.input<typeof answerSchema>>) {
+function toRun(started: Awaited<ReturnType<typeof startVisitorPractice>>): PracticeAnswer {
+  return started.status === "started"
+    ? { href: getTryRunPath(started.runId) }
+    : { ...FAILED, ...(started.status === "usedUp" && { reason: "tooMany" }) };
+}
+
+export async function answerThemAction(
+  sent: Unchecked<z.input<typeof answerSchema>>,
+): Promise<PracticeAnswer> {
   const { data } = answerSchema.safeParse(sent);
 
   if (!data) {
     return FAILED;
   }
 
-  const started = await startVisitorPractice(data);
-  return { href: started ? getTryRunPath(started.runId) : getTogetherPath(data.readyId) };
+  return toRun(await startVisitorPractice(data));
 }
 
 export async function endTryAction(runId: Unchecked<string>) {
@@ -64,9 +72,7 @@ export async function goBackTryAction(sent: Unchecked<z.input<typeof lineSchema>
     return FAILED;
   }
 
-  const { position, readyId, runId } = data;
-  const opened = await goBackAsVisitor({ position, runId });
-  return { href: opened ? getTryRunPath(opened.runId) : getTogetherPath(readyId) };
+  return toRun(await goBackAsVisitor(data));
 }
 
 export async function checkTriedAnswerAction(input: Unchecked<PreviewAnswer>) {

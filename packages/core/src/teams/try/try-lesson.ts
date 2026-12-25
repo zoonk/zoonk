@@ -10,13 +10,13 @@ import {
 } from "../../brands/courses/lesson-preview";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
 import { systemDb } from "../access/system-db";
-import { findVisitorPlace } from "./visitor";
+import { findOurCompany } from "../our-company";
 
 /** Everybody's choices come in one order, since nothing of a visitor is kept. */
 const READER = "visitor";
 
 async function listOurCourseIds(): Promise<string[]> {
-  const organizationId = await findVisitorPlace();
+  const organizationId = await findOurCompany();
 
   const editions = organizationId
     ? await systemDb(db, organizationId).query.teamsEditions.findMany({

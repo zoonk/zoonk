@@ -2,10 +2,11 @@ import "server-only";
 import { type TransactionClient, db, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { everyCompanyDb } from "../access/system-db";
+import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
 const LEARNED_DAYS = 30;
 
-/** Its settings and how many people, never who. */
+/** Its settings and how many people, never who. Our own is nobody's customer. */
 export function readCompanies(client: TransactionClient) {
   return everyCompanyDb(client).query.teamsCompanies.findMany({
     columns: {
@@ -19,6 +20,7 @@ export function readCompanies(client: TransactionClient) {
       size: true,
       timeZone: true,
     },
+    where: { address: { ne: ZOONK_TEAMS_SLUG } },
   });
 }
 
