@@ -3,40 +3,24 @@
   "version": "10",
   "dialect": "postgres",
   "id": "6a662a0d-6bd8-4e3e-9afc-634c10936d08",
-  "prevIds": [
-    "46306856-646b-4d35-b83f-da4c90a36601"
-  ],
+  "prevIds": ["46306856-646b-4d35-b83f-da4c90a36601"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "ContractPaymentKind"
-      ],
+      "statementTarget": ["enum", "public", "ContractPaymentKind"],
       "writes": [
         "s|enum|public.ContractPaymentKind",
         "n|enum|public.ContractPaymentKind",
         "e|enum|public.ContractPaymentKind",
         "n|type|public.ContractPaymentKind"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "alter_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "ContractState"
-      ],
-      "writes": [
-        "s|enum|public.ContractState"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "statementTarget": ["enum", "public", "ContractState"],
+      "writes": ["s|enum|public.ContractState"],
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_index",
@@ -58,18 +42,11 @@
         "e|col|public.contract_payments.contract_id",
         "e|col|public.contract_payments.due_on"
       ],
-      "sharedWrites": [
-        "e|uniqueness|public.contract_payments.contract_id.due_on"
-      ]
+      "sharedWrites": ["e|uniqueness|public.contract_payments.contract_id.due_on"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "contract_payments",
-        "kind"
-      ],
+      "statementTarget": ["column", "public", "contract_payments", "kind"],
       "writes": [
         "s|col|public.contract_payments.kind",
         "n|col|public.contract_payments.kind",
@@ -83,69 +60,38 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "organization_contracts",
-        "ended_on"
-      ],
+      "statementTarget": ["column", "public", "organization_contracts", "ended_on"],
       "writes": [
         "s|col|public.organization_contracts.ended_on",
         "n|col|public.organization_contracts.ended_on",
         "e|col|public.organization_contracts.ended_on"
       ],
-      "reads": [
-        "n|tbl|public.organization_contracts",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.organization_contracts", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "organization_contracts",
-        "replaces_ids"
-      ],
+      "statementTarget": ["column", "public", "organization_contracts", "replaces_ids"],
       "writes": [
         "s|col|public.organization_contracts.replaces_ids",
         "n|col|public.organization_contracts.replaces_ids",
         "e|col|public.organization_contracts.replaces_ids"
       ],
-      "reads": [
-        "n|tbl|public.organization_contracts",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.organization_contracts", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "contract_payments",
-        "extra"
-      ],
+      "statementTarget": ["column", "public", "contract_payments", "extra"],
       "writes": [
         "s|col|public.contract_payments.extra",
         "n|col|public.contract_payments.extra",
         "e|col|public.contract_payments.extra"
       ],
-      "reads": [
-        "n|tbl|public.contract_payments",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.contract_payments", "n|sch|public"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "contract_payments",
-        "amount"
-      ],
-      "writes": [
-        "s|colprop|public.contract_payments.amount.notNull"
-      ],
+      "statementTarget": ["column", "public", "contract_payments", "amount"],
+      "writes": ["s|colprop|public.contract_payments.amount.notNull"],
       "reads": [
         "n|tbl|public.contract_payments",
         "n|sch|public",
@@ -182,10 +128,7 @@
       "row": {
         "schema": "public",
         "name": "ContractPaymentKind",
-        "values": [
-          "agreed",
-          "used"
-        ],
+        "values": ["agreed", "used"],
         "entityType": "enums"
       }
     },
@@ -274,10 +217,7 @@
         "entityType": "indexes"
       }
     },
-    {
-      "op": "drop",
-      "key": "columns\u0000[\"public\",\"contract_payments\",\"extra\"]"
-    },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"contract_payments\",\"extra\"]" },
     {
       "op": "drop",
       "key": "indexes\u0000[\"public\",\"contract_payments_contract_id_due_on_key\"]"
@@ -285,21 +225,12 @@
     {
       "op": "alter",
       "key": "enums\u0000[\"public\",\"ContractState\"]",
-      "set": {
-        "values": [
-          "asked",
-          "agreed",
-          "declined",
-          "takenBack"
-        ]
-      }
+      "set": { "values": ["asked", "agreed", "declined", "takenBack"] }
     },
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"contract_payments\",\"amount\"]",
-      "set": {
-        "notNull": true
-      }
+      "set": { "notNull": true }
     }
   ]
 }

@@ -797,7 +797,11 @@
       "rules": { "zoonk/teams-doors": "off" }
     },
     {
-      "files": ["packages/core/src/contracts/**", "packages/core/src/teams/seed/**", "packages/db/src/**"],
+      "files": [
+        "packages/core/src/contracts/**",
+        "packages/core/src/teams/seed/**",
+        "packages/db/src/**"
+      ],
       "rules": { "zoonk/contract-rows": "off" }
     },
     {
