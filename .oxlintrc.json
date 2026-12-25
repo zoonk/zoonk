@@ -951,7 +951,6 @@
     ".claude/skills",
     "dist",
     "build",
-    "**/generated/**",
     "**/messages/*.po",
     ".turbo",
     "pnpm-lock.yaml",

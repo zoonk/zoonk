@@ -281,12 +281,16 @@ function sourceLine({ file, to }: { file: string; to: string }) {
 }
 
 /**
- * `next typegen` loads the config as a build does but compiles no CSS, and lint runs it beside a
- * running `next dev`, whose list has to stay. An unchanged list keeps its file, so `next dev`
- * doesn't compile its CSS again.
+ * `next typegen` and Knip load the config as a build does but compile no CSS, and the checks run them
+ * beside a running `next dev`, whose list has to stay.
  */
+function compilesNoCss() {
+  return process.argv.some((arg) => arg === "typegen" || arg.endsWith("/knip.js"));
+}
+
+/** An unchanged list keeps its file, so `next dev` doesn't compile its CSS again. */
 function writeList({ text, to }: { text: string; to: string }) {
-  if (!process.argv.includes("typegen") && readText(to) !== text) {
+  if (!compilesNoCss() && readText(to) !== text) {
     writeFileSync(to, text);
   }
 }

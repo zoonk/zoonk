@@ -1442,6 +1442,7 @@
     "./workflows/steps": "./src/workflows/steps.ts"
   },
   "scripts": {
+    "check:types": "node ../../scripts/check/package-types.mts",
     "law-lessons": "NEXT_PUBLIC_APP_DOMAIN=localhost:3000 tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/law-lessons.ts",
     "requirements:links": "tsx scripts/check-requirement-links.ts",
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",
