@@ -1,4 +1,5 @@
 import "server-only";
+import { type Absence } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
@@ -70,15 +71,32 @@ export async function listAlarmTeam({
   return { away: toList(away), first: toList(first), others: toList(others) };
 }
 
-/** Writes down who hears now, before anything is sent, and when to look again. Ids alone come out. */
-export async function planAlarmToTell({
-  rowId,
-  schoolId,
-}: Pick<TakenWork, "rowId" | "schoolId">): Promise<{ personId: string; schoolId: string }[]> {
+type Told = { personId: string; schoolId: string };
+type AboutAbsence = Pick<TakenWork, "rowId" | "schoolId">;
+
+/** Picks who hears about an absence while it's held. Ids alone come out. */
+async function pickWhoHears(
+  { rowId, schoolId }: AboutAbsence,
+  pick: (held: {
+    absence: Absence | null;
+    db: SchoolsDb;
+    now: Date;
+    school: SchoolFacts;
+  }) => Promise<string[]>,
+): Promise<Told[]> {
   const told = await workInSchool(schoolId, async ({ db, school }) => {
     const now = new Date();
-    const absence = await holdAbsence(db, rowId);
+    return pick({ absence: await holdAbsence(db, rowId), db, now, school });
+  });
 
+  return (told ?? []).map((personId) => ({ personId, schoolId }));
+}
+
+/** Writes down who hears now, before anything is sent, and when to look again. */
+export function planAlarmToTell(work: AboutAbsence): Promise<Told[]> {
+  const { rowId } = work;
+
+  return pickWhoHears(work, async ({ absence, db, now, school }) => {
     if (absence?.state !== "alarm" || readCase(absence).isForgotten) {
       await finishSchoolWork(db, { kind: ALARM_WORK, rowId });
       return [];
@@ -102,21 +120,16 @@ export async function planAlarmToTell({
     await delaySchoolWork(db, { dueAt: nextAt, kind: ALARM_WORK, rowId });
     return tell;
   });
-
-  return (told ?? []).map((personId) => ({ personId, schoolId }));
 }
 
 /**
  * A family said something without a tap, which may be "she's ill" or "I don't know where she is". The first who
- * answer for the school hear once that there's something to read, and nothing rings. Ids alone come out.
+ * answer for the school hear once that there's something to read, and nothing rings.
  */
-export async function planWordsToTell({
-  rowId,
-  schoolId,
-}: Pick<TakenWork, "rowId" | "schoolId">): Promise<{ personId: string; schoolId: string }[]> {
-  const told = await workInSchool(schoolId, async ({ db, school }) => {
-    const now = new Date();
-    const absence = await holdAbsence(db, rowId);
+export function planWordsToTell(work: AboutAbsence): Promise<Told[]> {
+  const { rowId } = work;
+
+  return pickWhoHears(work, async ({ absence, db, now, school }) => {
     const isOwed = await finishSchoolWork(db, { kind: WORDS_WORK, rowId });
 
     // Settled meanwhile, or an alarm by now, which tells them itself.
@@ -125,13 +138,11 @@ export async function planWordsToTell({
     }
 
     const { first, others } = await listAlarmTeam({ db, now, school });
-    const tell = first.length > 0 ? first : others;
-    const steps = tell.map(({ id }) => ({ at: now, personId: id, step: "told" as const }));
+    const tell = (first.length > 0 ? first : others).map(({ id }) => id);
+    const steps = tell.map((personId) => ({ at: now, personId, step: "told" as const }));
 
     await addToCase(db, { absence, steps });
 
     return tell;
   });
-
-  return (told ?? []).map(({ id }) => ({ personId: id, schoolId }));
 }
