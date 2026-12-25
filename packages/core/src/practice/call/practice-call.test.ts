@@ -18,6 +18,7 @@ import { freezeClock } from "../../_test-utils/frozen-clock";
 import { askApi } from "../../follow-ups/ask-api";
 import { endLiveCall } from "../../live-calls/end-live-call";
 import { getGptLiveCostMicros } from "../../live-calls/live-call-limits";
+import { watchLiveCall } from "../../live-calls/watch-live-call";
 import { startPaying } from "../../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../../teams/_test-utils/teams-world";
 import { runOwn } from "../_utils/run-own";
@@ -300,6 +301,28 @@ describe("a practice call", () => {
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: silent.connectionId } }),
     ).resolves.toMatchObject({ costMicros: getGptLiveCostMicros(300, "practice") });
+  });
+
+  it("ends a call whose phone lost its signal, and charges the company to when somebody was last on it", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date().setUTCHours(12));
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    await nina.hear({ connectionId, runId }, ASK);
+
+    vi.setSystemTime(Date.now() + 45_000);
+    vi.mocked(isGptLiveSessionOn).mockResolvedValueOnce(true);
+    const { seenAt } = await watchLiveCall({ connectionId, seenAt: null });
+
+    vi.setSystemTime(Date.now() + 15_000);
+    vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
+
+    await expect(watchLiveCall({ connectionId, seenAt })).resolves.toMatchObject({ isOver: true });
+
+    await expect(
+      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connectionId } }),
+    ).resolves.toMatchObject({ costMicros: getGptLiveCostMicros(45, "practice"), state: "ended" });
   });
 
   it("doesn't start a call whose end couldn't be arranged", async () => {

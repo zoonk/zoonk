@@ -888,6 +888,7 @@
     "./live-calls/live-call-limits": "./src/live-calls/live-call-limits.ts",
     "./live-calls/live-call-script-contract": "./src/live-calls/live-call-script-contract.ts",
     "./live-calls/live-call-setup-contract": "./src/live-calls/live-call-setup-contract.ts",
+    "./live-calls/watch-live-call": "./src/live-calls/watch-live-call.ts",
     "./lookahead/claim-questions": "./src/lookahead/claim-questions.ts",
     "./lookahead/exam-format-skills": "./src/lookahead/exam-format-skills.ts",
     "./lookahead/focus-test-asking": "./src/lookahead/focus-test-asking.ts",

@@ -33,6 +33,7 @@ She answers at once, and our rules hold the doors. Waiting for the marks took 3.
 - **Known weakness:** our writer's words come about 1.5 s after she stops. Neither the order of our messages nor their length changes it (24 December 2026).
 - **What our writer hands her goes with one line.** Once the person has gone on it's dropped, never said over them or behind their next line. Only a goodbye or a yes waits and is always said.
 - **What the browser sends about a call is a claim.** The person's line is marked like a typed one, and hers is only kept as words. A door is opened again on our server, for the live connection, and paid for once.
+- **A call nobody is on ends by itself** in under a minute, for any call of ours ([watch-live-call.ts](../live-calls/watch-live-call.ts)), and is paid to when somebody was last on it. OpenAI bills a phone that vanished for about 29 seconds more, so the company does pay for those.
 - **A call goes on from our own saved lines** after a drop, never from what the browser remembers.
 - **Its money is the practice's.** What was set aside when it started pays for every connection, so nothing the company turns off cuts it, and the hold ends with the practice.
 - **A call is charged and billed by the second,** so a changed browser can't make it cost more, and it sends only the messages our server lists when the call starts. There's no monthly limit of ours at OpenAI on purpose: once reached, it would stop every company's calls.
