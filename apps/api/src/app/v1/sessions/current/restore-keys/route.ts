@@ -1,3 +1,4 @@
+import { respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { restoreKeyRequestBodySchema } from "@/lib/openapi/schemas/sessions";
 import { readBody } from "@/lib/request-input";
@@ -18,13 +19,7 @@ async function createRestoreKeyRoute(request: NextRequest) {
   );
 
   if (error) {
-    const errorResponse = getRestoreKeyErrorResponse(error);
-
-    if (errorResponse) {
-      return errorResponse;
-    }
-
-    throw error;
+    return respondOrThrow(error, getRestoreKeyErrorResponse(error));
   }
 
   return new Response(null, { status: 204 });

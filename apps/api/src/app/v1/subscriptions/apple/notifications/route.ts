@@ -1,3 +1,4 @@
+import { respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { appleSubscriptionNotificationSchema } from "@zoonk/core/subscriptions/apple-contract";
@@ -12,13 +13,7 @@ async function createAppleSubscriptionNotification(request: NextRequest) {
   const { error } = await safeAsync(() => processAppleSubscriptionNotification(parsed));
 
   if (error) {
-    const response = getAppleNotificationErrorResponse(error);
-
-    if (response) {
-      return response;
-    }
-
-    throw error;
+    return respondOrThrow(error, getAppleNotificationErrorResponse(error));
   }
 
   return new Response(null, { status: 204 });

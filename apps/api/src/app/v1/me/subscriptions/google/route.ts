@@ -1,5 +1,5 @@
 import { getMeResponseData } from "@/app/v1/me/_utils/get-me-response";
-import { errors } from "@/lib/api-errors";
+import { errors, respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { scheduleGooglePlayRenewalCheck } from "@/lib/google-play-renewal";
 import { readBody } from "@/lib/request-input";
@@ -20,13 +20,7 @@ async function createGooglePlaySubscription(request: NextRequest) {
   );
 
   if (error) {
-    const response = getGooglePlaySubscriptionErrorResponse(error);
-
-    if (response) {
-      return response;
-    }
-
-    throw error;
+    return respondOrThrow(error, getGooglePlaySubscriptionErrorResponse(error));
   }
 
   const currentAccount = await getMeResponseData();

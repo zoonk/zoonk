@@ -1,3 +1,4 @@
+import { respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { scheduleGooglePlayRenewalCheck } from "@/lib/google-play-renewal";
 import { readBody } from "@/lib/request-input";
@@ -24,13 +25,7 @@ async function createGooglePlayNotification(request: NextRequest) {
   );
 
   if (error) {
-    const response = getGooglePlayNotificationErrorResponse(error);
-
-    if (response) {
-      return response;
-    }
-
-    throw error;
+    return respondOrThrow(error, getGooglePlayNotificationErrorResponse(error));
   }
 
   return new Response(null, { status: 204 });

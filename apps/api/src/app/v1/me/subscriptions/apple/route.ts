@@ -1,5 +1,5 @@
 import { getMeResponseData } from "@/app/v1/me/_utils/get-me-response";
-import { errors } from "@/lib/api-errors";
+import { errors, respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { appleSubscriptionRequestSchema } from "@zoonk/core/subscriptions/apple-contract";
@@ -14,13 +14,7 @@ async function createAppleSubscription(request: NextRequest) {
   const { data: result, error } = await safeAsync(() => syncCurrentUserAppleSubscription(parsed));
 
   if (error) {
-    const response = getAppleSubscriptionErrorResponse(error);
-
-    if (response) {
-      return response;
-    }
-
-    throw error;
+    return respondOrThrow(error, getAppleSubscriptionErrorResponse(error));
   }
 
   const currentAccount = await getMeResponseData();
