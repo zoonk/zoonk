@@ -27,11 +27,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -59,6 +61,7 @@ import com.zoonk.android.ui.scaffold.ShellSnackbarHost
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.schools.navigation.Place
 import com.zoonk.schools.navigation.SchoolNavigator
+import kotlin.math.roundToInt
 
 /** Where somebody can go, and what's open. With one place there's no bar, and a task takes the whole window. */
 @Composable
@@ -83,7 +86,17 @@ internal fun SchoolShell(
         Surface(Modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(navigationSuite = { Places(navigator, places, type) }, navigationSuiteType = type) {
                 var contentBottom by remember { mutableFloatStateOf(0f) }
-                Box(Modifier.consumeWindowInsets(type.insets()).onGloballyPositioned { contentBottom = it.boundsInRoot().bottom }) {
+                var below by remember { mutableIntStateOf(0) }
+                Box(
+                    Modifier
+                        .consumeWindowInsets(type.insets())
+                        // The keyboard covers the places too, so a page rises only by what's left of it.
+                        .consumeWindowInsets(WindowInsets(bottom = below))
+                        .onGloballyPositioned {
+                            contentBottom = it.boundsInRoot().bottom
+                            below = it.findRootCoordinates().size.height - contentBottom.roundToInt()
+                        },
+                ) {
                     NavDisplay(
                         entries = entries,
                         transitionSpec = { if (navigator.isSwitchingPlaces) STILL else defaultTransitionSpec<NavKey>()(this) },
