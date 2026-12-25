@@ -268,10 +268,13 @@ private fun ChoiceButton(
         if (look == ChoiceLook.Right) {
             Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.tertiary)
         }
+        // A line through a sign or a letter hides it, so a cross says it's wrong instead.
+        val isCrossed = look == ChoiceLook.Struck && choice.text.length <= CROSSED_LENGTH
+        if (isCrossed) Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp), tint = ink)
         ChoiceWords(
             choice.text,
             isCode,
-            style.copy(color = ink, textDecoration = TextDecoration.LineThrough.takeIf { look == ChoiceLook.Struck }),
+            style.copy(color = ink, textDecoration = TextDecoration.LineThrough.takeIf { look == ChoiceLook.Struck && !isCrossed }),
         )
     }
 }
@@ -283,6 +286,7 @@ private fun ChoiceWords(
     style: TextStyle,
 ) = if (isCode) Text(text, style = style) else RichInlineText(text, style = style)
 
+private const val CROSSED_LENGTH = 3
 private val CHOICE_HEIGHT = 52.dp
 private val CHOICE_PADDING = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
 private const val STRUCK_LINE = 0.5f
