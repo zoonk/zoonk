@@ -5,6 +5,7 @@ import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { readAnswerStatus } from "@zoonk/core/lesson-questions/answer-status";
 import { type Filter, db, desc, matching, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
+import { normalizeString } from "@zoonk/utils/string";
 import { lessonQuestionReviewInclude } from "./_utils/lesson-question-review-include";
 
 async function cachedListLessonQuestions(
@@ -64,6 +65,7 @@ function getLessonQuestionSearchWhere({ search }: { search?: string }) {
   }
 
   const containsSearch = { ilike: `%${escapeLike(search)}%` };
+  const titleContainsSearch = { like: `%${escapeLike(normalizeString(search))}%` };
 
   return {
     OR: [
@@ -72,13 +74,13 @@ function getLessonQuestionSearchWhere({ search }: { search?: string }) {
       { thread: { user: { name: containsSearch } } },
       { thread: { user: { email: containsSearch } } },
       { thread: { user: { username: containsSearch } } },
-      { thread: { libraryLesson: { normalizedTitle: containsSearch } } },
-      { thread: { chapter: { normalizedTitle: containsSearch } } },
+      { thread: { libraryLesson: { normalizedTitle: titleContainsSearch } } },
+      { thread: { chapter: { normalizedTitle: titleContainsSearch } } },
       { goal: { title: containsSearch } },
-      { thread: { libraryLesson: { homeChapter: { normalizedTitle: containsSearch } } } },
+      { thread: { libraryLesson: { homeChapter: { normalizedTitle: titleContainsSearch } } } },
       {
         thread: {
-          libraryLesson: { homeChapter: { homeCourse: { normalizedTitle: containsSearch } } },
+          libraryLesson: { homeChapter: { homeCourse: { normalizedTitle: titleContainsSearch } } },
         },
       },
     ],
