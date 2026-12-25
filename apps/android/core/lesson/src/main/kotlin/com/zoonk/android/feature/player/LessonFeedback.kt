@@ -431,7 +431,7 @@ fun LessonVerdict(
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
     val feedback = shown.barReason(language)
-    val reason = feedback?.reason
+    val reason = feedback.reason
     val revealed = shown.step.kind == StepKind.Hook && answer is BarAnswer.Text && reason?.reveals(answer.text) == true
     val count = shown.verdictCount()
     val save = next?.save.takeUnless { shown.fixing }
