@@ -246,56 +246,42 @@ test.describe("in São Paulo at 23:00, when it's tomorrow in UTC", () => {
 
     await Promise.all([
       prisma.course.update({ data: { title: "After" }, where: { id: courseId } }),
-      prisma.contentFix.create({
-        data: {
-          batchId: randomUUID(),
-          changes: [
-            {
-              fields: [{ after: "After", before: "Before", field: "title" }],
-              id: courseId,
-              model: "Course",
-              op: "set",
-              roots: {},
-            },
-          ],
-          createdAt: at,
-          decidedAt: at,
-          effects: [],
-          media: [],
-          organizationId,
-          proposerClientId: "dashboard",
-          proposerId: owner.id,
-          reason: "",
-          status: "applied",
-          unit: "course",
-          unitId: courseId,
+      ...[
+        {
+          after: "After",
+          before: "Before",
+          id: courseId,
+          model: "Course",
+          unit: "course" as const,
         },
-      }),
-      prisma.contentFix.create({
-        data: {
-          batchId: randomUUID(),
-          changes: [
-            {
-              fields: [{ after: "New lesson name", before: "Old lesson name", field: "title" }],
-              id: lessonId,
-              model: "Lesson",
-              op: "set",
-              roots: {},
-            },
-          ],
-          createdAt: at,
-          decidedAt: at,
-          effects: [],
-          media: [],
-          organizationId,
-          proposerClientId: "dashboard",
-          proposerId: owner.id,
-          reason: "",
-          status: "applied",
-          unit: "lesson",
-          unitId: lessonId,
+        {
+          after: "New lesson name",
+          before: "Old lesson name",
+          id: lessonId,
+          model: "Lesson",
+          unit: "lesson" as const,
         },
-      }),
+      ].map(({ after, before, id, model, unit }) =>
+        prisma.contentFix.create({
+          data: {
+            batchId: randomUUID(),
+            changes: [
+              { fields: [{ after, before, field: "title" }], id, model, op: "set", roots: {} },
+            ],
+            createdAt: at,
+            decidedAt: at,
+            effects: [],
+            media: [],
+            organizationId,
+            proposerClientId: "dashboard",
+            proposerId: owner.id,
+            reason: "",
+            status: "applied",
+            unit,
+            unitId: id,
+          },
+        }),
+      ),
       prisma.brandPerson.create({
         data: { consentedAt: at, createdAt: at, organizationId, userId: owner.id },
       }),

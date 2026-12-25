@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { type BrandSite, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+
+const DAYS_LEFT = 20;
 
 /** An invented company with a page, at the address its visitors open. */
 export async function visitedCompany({ name, site }: { name: string; site?: Partial<BrandSite> }) {
@@ -68,4 +71,38 @@ export function subscribeCompany(organizationId: string) {
   return prisma.subscription.create({
     data: { periodStart: new Date(), plan: "brand", referenceId: organizationId, status: "active" },
   });
+}
+
+/** A company that pays for its page and has an address of its own. */
+export async function openCompany() {
+  const company = await brandSiteFixture({ name: "Cedar School" });
+  const organizationId = company.organization.id;
+  const hostname = `class-${randomUUID()}.example`;
+  const verifiedAt = new Date();
+
+  const [domain, subscription] = await Promise.all([
+    prisma.brandDomain.create({
+      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt },
+    }),
+    prisma.subscription.create({
+      data: {
+        periodEnd: new Date(Date.now() + DAYS_LEFT * MS_PER_DAY),
+        periodStart: new Date(),
+        plan: "brand",
+        referenceId: organizationId,
+        status: "active",
+      },
+    }),
+  ]);
+
+  return {
+    ...company,
+    client: {
+      domainId: domain.id,
+      hostname,
+      organizationId,
+      subscriptionId: subscription.id,
+      verifiedAt,
+    },
+  };
 }

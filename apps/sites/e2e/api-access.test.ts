@@ -9,10 +9,10 @@ import {
   forgetElsewhere,
   listGoalIds,
   listTaughtIds,
-  openCompany,
   personaAccount,
 } from "./persona-account";
 import { expect, test } from "./test";
+import { openCompany } from "./visited-company";
 
 const REFUSED = 400;
 const SERVER_FAILURE = 500;
