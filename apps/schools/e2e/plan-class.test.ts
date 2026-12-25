@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -81,8 +81,8 @@ test("a teacher says what's wrong with a class, and our team reads it without a 
 
   await expect(page.getByText("Thanks! We got your message.")).toBeVisible();
 
-  const [report] = await prisma.feedback.findMany({
-    where: { context: { equals: `/library/${itemId}`, path: ["url"] } },
+  const [report] = await db.query.feedback.findMany({
+    where: { RAW: (row) => jsonAt(row.context, ["url"]).eq(`/library/${itemId}`) },
   });
 
   expect(report?.message).toContain("Step 2 is wrong.");

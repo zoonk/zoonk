@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -92,17 +93,19 @@ describe("a school's history", () => {
     const { schoolId } = world.home;
 
     await workInSchool(schoolId, ({ db }) =>
-      db.schoolHistory.createMany({
-        data: Array.from({ length: 70 }, (_, index) => ({
-          action: "change" as const,
-          actorName: "Rule",
-          actorRole: "",
-          area: "marks",
-          capability: "changeMark",
-          targetId: schoolId,
-          ...(index % 2 === 0 && { createdAt: new Date("2026-03-02T15:00:00Z") }),
-        })),
-      }),
+      db
+        .insert(tables.schoolHistories)
+        .values(
+          Array.from({ length: 70 }, (_, index) => ({
+            action: "change" as const,
+            actorName: "Rule",
+            actorRole: "",
+            area: "marks",
+            capability: "changeMark",
+            targetId: schoolId,
+            ...(index % 2 === 0 && { createdAt: new Date("2026-03-02T15:00:00Z") }),
+          })),
+        ),
     );
 
     const first = await read({ kind: "marks" });
@@ -119,8 +122,9 @@ describe("a school's history", () => {
 
     // 23:30 on March 9 in Chicago, which is already March 10 in Greenwich.
     await workInSchool(schoolId, ({ db }) =>
-      db.schoolHistory.create({
-        data: {
+      db
+        .insert(tables.schoolHistories)
+        .values({
           action: "see",
           actorName: "Late Reader",
           actorRole: "office",
@@ -129,8 +133,9 @@ describe("a school's history", () => {
           createdAt: new Date("2026-03-10T04:30:00Z"),
           personId,
           targetId: personId,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     const takeDay = (day: string) =>

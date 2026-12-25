@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -23,7 +23,9 @@ describe(getGoalGenerationAccess, () => {
       getGoalGenerationAccess({ goalId: goal.id, withResearch: true }),
     ).resolves.toMatchObject({ goal: { id: goal.id }, status: "ready" });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("counts reconciling a built plan with newer research as small AI help, up to the free plan's cap", async () => {
@@ -36,7 +38,7 @@ describe(getGoalGenerationAccess, () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
 
     await usageRecordsFixture({ count: 99, kind: "assist", userId: user.id });

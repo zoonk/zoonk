@@ -42,9 +42,9 @@ export const seeStudentDays = defineSchoolRead({
   run: async ({ db, now, school }, { personId }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
-    const enrollment = await db.enrollment.findFirst({
-      include: { schoolClass: { include: { year: true } } },
-      where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
+    const enrollment = await db.query.enrollments.findFirst({
+      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
+      with: { schoolClass: { with: { year: true } } },
     });
 
     if (!enrollment) {
@@ -61,13 +61,14 @@ export const seeStudentDays = defineSchoolRead({
       return { days: [], languages: rules.languages, term: null };
     }
 
-    const rolls = await db.attendanceRoll.findMany({
-      select: { day: true, marks: { select: { meaning: true }, where: { enrollmentId } } },
+    const rolls = await db.query.attendanceRolls.findMany({
+      columns: { day: true },
       where: {
         classId,
         day: { gte: parseIsoDay(term.starts), lte: parseIsoDay(term.ends) },
-        expected: { has: enrollmentId },
+        expected: { arrayContains: [enrollmentId] },
       },
+      with: { marks: { columns: { meaning: true }, where: { enrollmentId } } },
     });
 
     const marksOn = Map.groupBy(

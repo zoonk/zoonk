@@ -1,5 +1,6 @@
 import "server-only";
-import { type TransactionClient, type Work } from "@zoonk/db";
+import { type Filter, type Work, foundRow, tables } from "@zoonk/db";
+import { type ReadsOf } from "../access/in-schools";
 
 type Student = { classId: string; id: string; personId: string };
 
@@ -23,21 +24,22 @@ export async function openTry({
   variant,
 }: {
   assignmentId: string;
-  db: Pick<TransactionClient, "work">;
+  db: ReadsOf<"works">;
   now: Date;
   student: Student;
   /** Which version of the questions they get. */
   variant?: string;
 }): Promise<string> {
-  const ofStudent = { assignmentId, enrollmentId: student.id };
-  const open = findOpenTry(await db.work.findMany({ where: ofStudent }));
+  const ofStudent = { assignmentId, enrollmentId: student.id } satisfies Filter<"works">;
+  const open = findOpenTry(await db.query.works.findMany({ where: ofStudent }));
 
   if (open.latest) {
     return open.latest.id;
   }
 
-  await db.work.createMany({
-    data: [
+  await db
+    .insert(tables.works)
+    .values([
       {
         ...ofStudent,
         classId: student.classId,
@@ -46,14 +48,15 @@ export async function openTry({
         try: open.next,
         variant,
       },
-    ],
-    skipDuplicates: true,
-  });
+    ])
+    .onConflictDoNothing();
 
-  const { id } = await db.work.findUniqueOrThrow({
-    select: { id: true },
-    where: { assignmentEnrollmentTry: { ...ofStudent, try: open.next } },
-  });
+  const { id } = foundRow(
+    await db.query.works.findFirst({
+      columns: { id: true },
+      where: { ...ofStudent, try: open.next },
+    }),
+  );
 
   return id;
 }

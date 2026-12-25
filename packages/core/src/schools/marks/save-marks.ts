@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -111,26 +112,28 @@ export async function writeMarks({
   now: Date;
 }): Promise<void> {
   const places = marks.map(({ columnId, placeId }) => ({ columnId, enrollmentId: placeId }));
-  await db.mark.deleteMany({ where: { OR: places } });
+  await db.delete(tables.marks).where(matching.marks({ OR: places }));
 
-  await db.mark.createMany({
-    data: marks.flatMap(({ columnId, placeId, typed }) =>
-      typed.is === "blank"
-        ? []
-        : [
-            {
-              changedById: actorId,
-              classId,
-              columnId,
-              createdAt: now,
-              enrollmentId: placeId,
-              isExcused: typed.is === "excused",
-              level: typed.is === "mark" && typeof typed.value === "string" ? typed.value : null,
-              number: typed.is === "mark" && typeof typed.value === "number" ? typed.value : null,
-            },
-          ],
-    ),
-  });
+  const rows = marks.flatMap(({ columnId, placeId, typed }) =>
+    typed.is === "blank"
+      ? []
+      : [
+          {
+            changedById: actorId,
+            classId,
+            columnId,
+            createdAt: now,
+            enrollmentId: placeId,
+            isExcused: typed.is === "excused",
+            level: typed.is === "mark" && typeof typed.value === "string" ? typed.value : null,
+            number: typed.is === "mark" && typeof typed.value === "number" ? typed.value : null,
+          },
+        ],
+  );
+
+  if (rows.length > 0) {
+    await db.insert(tables.marks).values(rows);
+  }
 }
 
 /** One mark typed, or a whole column pasted. A mark somebody else changed meanwhile stays theirs. */
@@ -164,7 +167,7 @@ export const saveMarks = defineSchoolChange({
       return refuse("termClosed");
     }
 
-    const saved = await db.mark.findMany({
+    const saved = await db.query.marks.findMany({
       where: { columnId: { in: [...new Set(found.map(({ column }) => column.id))] } },
     });
 

@@ -27,8 +27,8 @@ export const listSchoolYears = defineSchoolRead({
     years: z.array(z.object({ id: z.string(), name: z.string(), state: stateSchema })),
   }),
   run: async ({ db, now, school }) => {
-    const years = await db.schoolYear.findMany({
-      omit: { rules: true },
+    const years = await db.query.schoolYears.findMany({
+      columns: { rules: false },
       orderBy: { startsOn: "asc" },
     });
 

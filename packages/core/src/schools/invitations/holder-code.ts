@@ -34,7 +34,7 @@ export async function listCodeWays(
   db: SchoolsDb,
   personIds: readonly string[],
 ): Promise<Map<string, Contact[]>> {
-  const contacts = await db.contact.findMany({
+  const contacts = await db.query.contacts.findMany({
     orderBy: { createdAt: "asc" },
     where: { personId: { in: [...personIds] } },
   });
@@ -53,12 +53,12 @@ function listWays(contacts: readonly Contact[]): Contact[] {
  */
 export function findHolder({ holderId, personId, schoolId }: Invited) {
   return workInSchool(schoolId, async ({ db, school }) => {
-    const person = await db.schoolPerson.findUnique({
-      include: {
-        children: { select: { id: true }, where: { maySee: true } },
+    const person = await db.query.schoolPeople.findFirst({
+      where: { id: personId },
+      with: {
+        children: { columns: { id: true }, where: { maySee: true } },
         contacts: { orderBy: { createdAt: "asc" } },
       },
-      where: { id: personId },
     });
 
     const ways = person ? listWays(person.contacts) : [];

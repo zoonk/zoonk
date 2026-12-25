@@ -1,5 +1,5 @@
 import { type Browser, type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { seededClassId } from "../../../packages/core/src/schools/seed/seeded-ids";
@@ -46,15 +46,15 @@ async function openKeys(page: Page, classId: string) {
 
 /** As if they had just typed the code we email, which only a mailbox reads. */
 async function passSecondStep(email: string) {
-  const session = await prisma.session.findFirstOrThrow({ where: { user: { email } } });
+  const session = foundRow(await db.query.sessions.findFirst({ where: { user: { email } } }));
 
-  await prisma.verification.create({
-    data: {
+  await db
+    .insert(tables.verifications)
+    .values({
       expiresAt: new Date(Date.now() + HOUR_MS),
       identifier: `school-second-step:${session.id}`,
       value: session.userId,
-    },
-  });
+    });
 }
 
 async function tapPictures(page: Page, pictures: readonly string[]) {

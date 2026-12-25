@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import {
   getCourseCacheTag,
@@ -18,8 +18,8 @@ export async function readExamChapterAreas(courseId: string) {
   cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
-  const course = await prisma.course.findFirst({
-    select: { title: true },
+  const course = await db.query.courses.findFirst({
+    columns: { title: true },
     where: { format: "exam", id: courseId, isPublished: true, visibility: "public" },
   });
 

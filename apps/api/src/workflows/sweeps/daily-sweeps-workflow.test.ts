@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { workInSchool } from "@zoonk/core/schools/access/work-in-school";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { evaluationRunFixture } from "@zoonk/testing/fixtures/evaluation-runs";
 import {
@@ -68,9 +68,11 @@ function scheduledRun() {
 }
 
 function verificationFixture(expiresAt: Date) {
-  return prisma.verification.create({
-    data: { expiresAt, identifier: `sign-in-otp-${randomUUID()}@zoonk.test`, value: "123456:0" },
-  });
+  return db
+    .insert(tables.verifications)
+    .values({ expiresAt, identifier: `sign-in-otp-${randomUUID()}@zoonk.test`, value: "123456:0" })
+    .returning()
+    .then(foundRow);
 }
 
 async function missedQuestionFixture() {
@@ -84,12 +86,14 @@ async function missedQuestionFixture() {
       itemId: item.id,
       userId: learner.id,
     }),
-    prisma.anonymousFirstAnswer.createMany({
-      data: Array.from({ length: LEARNERS_TO_RECALIBRATE - 1 }, () => ({
-        isCorrect: false,
-        itemId: item.id,
-      })),
-    }),
+    db
+      .insert(tables.anonymousFirstAnswers)
+      .values(
+        Array.from({ length: LEARNERS_TO_RECALIBRATE - 1 }, () => ({
+          isCorrect: false,
+          itemId: item.id,
+        })),
+      ),
   ]);
 
   return item;
@@ -186,10 +190,10 @@ describe(dailySweepsWorkflow, () => {
       examBlueprintFixture({ nextCheckAt: new Date(now + MS_PER_DAY - 60_000) }),
     ]);
 
-    await prisma.user.update({
-      data: { createdAt: new Date(now - 60 * MS_PER_DAY), isAnonymous: true },
-      where: { id: guest.id },
-    });
+    await db
+      .update(tables.users)
+      .set({ createdAt: new Date(now - 60 * MS_PER_DAY), isAnonymous: true })
+      .where(eq(tables.users.id, guest.id));
 
     const [oldCode, expiredCode] = await Promise.all([
       verificationFixture(new Date(now - 2 * MS_PER_DAY)),
@@ -211,17 +215,21 @@ describe(dailySweepsWorkflow, () => {
     ]);
 
     const [expiredSession, oldAccessRecord] = await Promise.all([
-      prisma.session.create({
-        data: { expiresAt: new Date(now - MS_PER_DAY), token: randomUUID(), userId: learner.id },
-      }),
-      prisma.accessRecord.create({
-        data: {
+      db
+        .insert(tables.sessions)
+        .values({ expiresAt: new Date(now - MS_PER_DAY), token: randomUUID(), userId: learner.id })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.accessRecords)
+        .values({
           createdAt: new Date(now - 200 * MS_PER_DAY),
           id: randomUUID(),
           ipAddress: "203.0.113.1",
           userId: learner.id,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
     const result = await dailySweepsWorkflow(scheduledRun());
@@ -231,12 +239,12 @@ describe(dailySweepsWorkflow, () => {
     expect(result.accessRecordsPurged).toBeGreaterThanOrEqual(1);
 
     await expect(
-      prisma.session.findUnique({ where: { id: expiredSession.id } }),
-    ).resolves.toBeNull();
+      db.query.sessions.findFirst({ where: { id: expiredSession.id } }),
+    ).resolves.toBeUndefined();
 
     await expect(
-      prisma.accessRecord.findUnique({ where: { id: oldAccessRecord.id } }),
-    ).resolves.toBeNull();
+      db.query.accessRecords.findFirst({ where: { id: oldAccessRecord.id } }),
+    ).resolves.toBeUndefined();
 
     expect(result.guestsDeleted).toBeGreaterThanOrEqual(1);
     expect(result.memoryFactsPurged).toBeGreaterThanOrEqual(1);
@@ -247,10 +255,10 @@ describe(dailySweepsWorkflow, () => {
 
     await expect(
       Promise.all([
-        prisma.verification.findUnique({ where: { id: oldCode.id } }),
-        prisma.verification.findUnique({ where: { id: expiredCode.id } }),
+        db.query.verifications.findFirst({ where: { id: oldCode.id } }),
+        db.query.verifications.findFirst({ where: { id: expiredCode.id } }),
       ]),
-    ).resolves.toStrictEqual([null, expect.objectContaining({ id: expiredCode.id })]);
+    ).resolves.toStrictEqual([undefined, expect.objectContaining({ id: expiredCode.id })]);
 
     expect(start).toHaveBeenCalledWith(
       freshnessWorkflow,
@@ -265,24 +273,29 @@ describe(dailySweepsWorkflow, () => {
     const { id } = await organizationFixture();
     const old = new Date(Date.now() - 31 * MS_PER_DAY);
 
-    await prisma.school.create({
-      data: { id, name: "Riverbend School", place: "US", timeZone: "UTC" },
-    });
+    await db
+      .insert(tables.schools)
+      .values({ id, name: "Riverbend School", place: "US", timeZone: "UTC" });
 
-    await workInSchool(id, async ({ db }) => {
-      const list = await db.schoolImport.create({
-        data: { content: "", fileName: "list.csv", savedAt: old, state: "saved" },
-      });
+    await workInSchool(id, async ({ db: client }) => {
+      const list = foundRow(
+        await client
+          .insert(tables.schoolImports)
+          .values({ content: "", fileName: "list.csv", savedAt: old, state: "saved" })
+          .returning(),
+      );
 
-      await db.schoolDue.create({ data: { dueAt: old, kind: "forgetList", rowId: list.id } });
+      await client
+        .insert(tables.schoolDues)
+        .values({ dueAt: old, kind: "forgetList", rowId: list.id });
     });
 
     await dailySweepsWorkflow(scheduledRun());
 
     await expect(
-      workInSchool(id, async ({ db }) => [
-        await db.schoolImport.count(),
-        await db.schoolDue.count(),
+      workInSchool(id, async ({ db: client }) => [
+        await client.$count(tables.schoolImports),
+        await client.$count(tables.schoolDues),
       ]),
     ).resolves.toStrictEqual([0, 0]);
   });
@@ -290,18 +303,16 @@ describe(dailySweepsWorkflow, () => {
   it("starts the follow-ups of learners whose owed work no run took", async () => {
     const [waiting, recent] = await Promise.all([userFixture(), userFixture()]);
 
-    await prisma.followUp.createMany({
-      data: [
-        {
-          input: { language: "en" },
-          key: "en",
-          kind: "findMistakePattern",
-          requestedAt: new Date(Date.now() - MS_PER_DAY),
-          userId: waiting.id,
-        },
-        { input: { language: "en" }, key: "en", kind: "findMistakePattern", userId: recent.id },
-      ],
-    });
+    await db.insert(tables.followUps).values([
+      {
+        input: { language: "en" },
+        key: "en",
+        kind: "findMistakePattern",
+        requestedAt: new Date(Date.now() - MS_PER_DAY),
+        userId: waiting.id,
+      },
+      { input: { language: "en" }, key: "en", kind: "findMistakePattern", userId: recent.id },
+    ]);
 
     const result = await dailySweepsWorkflow(scheduledRun());
     assert(result.status === "swept");
@@ -399,7 +410,7 @@ describe(dailySweepsWorkflow, () => {
 
   it("starts a token-owned check for each level test bank stored before questions were checked", async () => {
     const [owed, checked, writing] = [bankRow(null), bankRow(new Date()), bankRow(null, "")];
-    await prisma.languageLevelTest.createMany({ data: [owed, checked, writing] });
+    await db.insert(tables.languageLevelTests).values([owed, checked, writing]);
 
     const result = await dailySweepsWorkflow(scheduledRun());
     assert(result.status === "swept");
@@ -431,7 +442,7 @@ describe(dailySweepsWorkflow, () => {
       { ...bankRow(new Date()), audioFailures: 3, audioOwedAt: new Date() },
     ];
 
-    await prisma.languageLevelTest.createMany({ data: [owed, voiced, exhausted] });
+    await db.insert(tables.languageLevelTests).values([owed, voiced, exhausted]);
 
     const result = await dailySweepsWorkflow(scheduledRun());
     assert(result.status === "swept");
@@ -477,9 +488,7 @@ describe(dailySweepsWorkflow, () => {
     const result = await dailySweepsWorkflow(scheduledRun());
     assert(result.status === "swept");
 
-    const bank = await prisma.languageLevelTest.findUniqueOrThrow({
-      where: { languagePair: pair },
-    });
+    const bank = foundRow(await db.query.languageLevelTests.findFirst({ where: { ...pair } }));
 
     expect(result.levelTestQuestionsRemoved).toBeGreaterThanOrEqual(1);
     expect(JSON.stringify(bank.content)).not.toContain('"reading-B1-0"');
@@ -517,18 +526,18 @@ describe(dailySweepsWorkflow, () => {
     ]);
 
     await Promise.all([
-      prisma.lessonSentence.updateMany({
-        data: { ordersOwedAt: new Date(Date.now() - 30 * MS_PER_DAY) },
-        where: { lessonId: owed.lesson.id },
-      }),
-      prisma.lessonSentence.updateMany({
-        data: { ordersOwedAt: null },
-        where: { lessonId: written.lesson.id },
-      }),
-      prisma.lesson.update({
-        data: { sentenceOrdersAttempts: 8 },
-        where: { id: failing.lesson.id },
-      }),
+      db
+        .update(tables.lessonSentences)
+        .set({ ordersOwedAt: new Date(Date.now() - 30 * MS_PER_DAY) })
+        .where(eq(tables.lessonSentences.lessonId, owed.lesson.id)),
+      db
+        .update(tables.lessonSentences)
+        .set({ ordersOwedAt: null })
+        .where(eq(tables.lessonSentences.lessonId, written.lesson.id)),
+      db
+        .update(tables.lessons)
+        .set({ sentenceOrdersAttempts: 8 })
+        .where(eq(tables.lessons.id, failing.lesson.id)),
     ]);
 
     const result = await dailySweepsWorkflow(scheduledRun());
@@ -623,10 +632,10 @@ describe(dailySweepsWorkflow, () => {
     const now = Date.now();
 
     await Promise.all([
-      prisma.lessonSentence.updateMany({
-        data: { ordersOwedAt: new Date(now - 60 * MS_PER_DAY) },
-        where: { lessonId: unplayed.lesson.id },
-      }),
+      db
+        .update(tables.lessonSentences)
+        .set({ ordersOwedAt: new Date(now - 60 * MS_PER_DAY) })
+        .where(eq(tables.lessonSentences.lessonId, unplayed.lesson.id)),
       learningEventFixture({
         contentIds: { lessonId: recent.lesson.id },
         endedAt: new Date(now - MS_PER_DAY),
@@ -657,12 +666,12 @@ describe(dailySweepsWorkflow, () => {
   it("starts one repair for a lesson an old writer finishes after migration", async () => {
     const [first, second] = await Promise.all([languageLessonFixture(), languageLessonFixture()]);
 
-    await prisma.lessonSentence.update({
-      data: { lessonId: first.lesson.id, position: 1 },
-      where: {
-        lessonId_sentenceId: { lessonId: second.lesson.id, sentenceId: second.sentence.id },
-      },
-    });
+    await db
+      .update(tables.lessonSentences)
+      .set({ lessonId: first.lesson.id, position: 1 })
+      .where(
+        matching.lessonSentences({ lessonId: second.lesson.id, sentenceId: second.sentence.id }),
+      );
 
     await dailySweepsWorkflow(scheduledRun());
 
@@ -700,16 +709,18 @@ describe(dailySweepsWorkflow, () => {
         graph: { skills: plannedSkills([inGraph, levelOnly, tagged]) },
       }),
       planFixture({ goalId: learnGoal.id, graph: { skills: plannedSkills([learnOnly]) } }),
-      prisma.languageSkillGraph.create({
-        data: {
+      db
+        .insert(tables.languageSkillGraphs)
+        .values({
           generatedAt: new Date(),
           graph: { skills: plannedSkills([sharedOnly]) },
           model: "test",
           promptKey: randomUUID(),
           promptVersion: "test",
           runId: "test",
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
     await Promise.all(

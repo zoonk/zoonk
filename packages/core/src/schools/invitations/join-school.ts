@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolKey } from "@zoonk/db";
+import { type SchoolKey, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { returnTry, takeTry } from "../access/daily-tries";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
@@ -103,13 +103,14 @@ async function isStillTheirs({
   db: SchoolsDb;
   invitation: Invitation;
 }): Promise<boolean> {
-  const person = await db.schoolPerson.findUnique({
-    select: { mergedIntoId: true, roles: { select: { id: true }, where: liveRole(new Date()) } },
+  const person = await db.query.schoolPeople.findFirst({
+    columns: { mergedIntoId: true },
     where: { id: personId },
+    with: { roles: { columns: { id: true }, where: liveRole(new Date()) } },
   });
 
   return (
-    person !== null &&
+    person !== undefined &&
     person.mergedIntoId === null &&
     person.roles.every(({ id }) => roleIds.includes(id))
   );
@@ -155,13 +156,15 @@ export async function seeInvitation(
       return "otherPerson" as const;
     }
 
-    const person = await db.schoolPerson.findUniqueOrThrow({
-      include: {
-        children: { include: { child: { select: NAME_PARTS } }, where: { maySee: true } },
-        roles: { select: { role: true }, where: liveRole(new Date()) },
-      },
-      where: { id: personId },
-    });
+    const person = foundRow(
+      await db.query.schoolPeople.findFirst({
+        where: { id: personId },
+        with: {
+          children: { where: { maySee: true }, with: { child: NAME_PARTS } },
+          roles: { columns: { role: true }, where: liveRole(new Date()) },
+        },
+      }),
+    );
 
     return {
       children: person.children.map(({ child, relation }) => ({
@@ -203,11 +206,17 @@ async function takeInvitation({
   }
 
   // Held first, so of two people with one code only one gets in.
-  await db.$queryRaw`SELECT 1 FROM school_keys WHERE id = ${keyId}::uuid FOR UPDATE`;
+  await db.execute(sql`SELECT 1 FROM school_keys WHERE id = ${keyId}::uuid FOR UPDATE`);
 
-  const open = await db.schoolKey.count({
-    where: { endsAt: { gt: now }, id: keyId, stoppedAt: null, usedAt: null },
-  });
+  const open = await db.$count(
+    tables.schoolKeys,
+    matching.schoolKeys({
+      endsAt: { gt: now },
+      id: keyId,
+      stoppedAt: { isNull: true },
+      usedAt: { isNull: true },
+    }),
+  );
 
   if (open === 0) {
     return "used";
@@ -216,7 +225,7 @@ async function takeInvitation({
   const joined = await joinPerson({ adult, db, isProven, personId, schoolId });
 
   if (joined === "ready") {
-    await db.schoolKey.updateMany({ data: { usedAt: now }, where: { id: keyId } });
+    await db.update(tables.schoolKeys).set({ usedAt: now }).where(eq(tables.schoolKeys.id, keyId));
   }
 
   return joined;

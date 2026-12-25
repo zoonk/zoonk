@@ -103,12 +103,12 @@ async function getWritingPatternCause({
   userId: string;
   writingLanguage: string;
 }): Promise<Mistake["cause"]> {
-  const pattern = await transaction.mistakePattern.findFirst({
-    select: { id: true },
+  const pattern = await transaction.query.mistakePatterns.findFirst({
+    columns: { id: true },
     where: {
-      kind: { not: "typos" },
+      kind: { ne: "typos" },
       language: writingLanguage,
-      mistakeIds: { has: existing.id },
+      mistakeIds: { arrayContains: [existing.id] },
       userId,
     },
   });
@@ -248,5 +248,5 @@ export async function recordMistake({
     });
   }
 
-  return { cause, mistake, replayed: existing !== null };
+  return { cause, mistake, replayed: Boolean(existing) };
 }

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { changeSchool } from "../access/run-school-capability";
 import { closeTerm } from "../marks/close-term";
@@ -30,34 +31,40 @@ export async function writeColumns(
     const { rules } = await readYear(db, school.yearId);
     const startOf = new Map(rules.terms.map(({ key, starts }) => [key, starts]));
 
-    await db.markColumn.createMany({
-      data: made.map(
-        ({ className, id, isRecovery, subject, termKey, title = "Test", weight = 1 }) => ({
-          classId: school.classId(className),
-          classSubjectId: school.subjectId(className, subject),
-          createdAt: new Date(`${startOf.get(termKey)}T18:00:00Z`),
-          id,
-          isRecovery,
-          key: id,
-          termKey,
-          title,
-          weight,
-        }),
-      ),
-    });
+    if (made.length > 0) {
+      await db
+        .insert(tables.markColumns)
+        .values(
+          made.map(
+            ({ className, id, isRecovery, subject, termKey, title = "Test", weight = 1 }) => ({
+              classId: school.classId(className),
+              classSubjectId: school.subjectId(className, subject),
+              createdAt: new Date(`${startOf.get(termKey)}T18:00:00Z`),
+              id,
+              isRecovery,
+              key: id,
+              termKey,
+              title,
+              weight,
+            }),
+          ),
+        );
+    }
 
-    await db.mark.createMany({
-      data: made.flatMap(({ className, id, marks }) =>
-        marks.map(([student, mark]) => ({
-          ...(typeof mark === "number"
-            ? { level: null, number: mark }
-            : { level: mark, number: null }),
-          classId: school.classId(className),
-          columnId: id,
-          enrollmentId: school.enrollmentId(student),
-        })),
-      ),
-    });
+    const marks = made.flatMap((column) =>
+      column.marks.map(([student, mark]) => ({
+        ...(typeof mark === "number"
+          ? { level: null, number: mark }
+          : { level: mark, number: null }),
+        classId: school.classId(column.className),
+        columnId: column.id,
+        enrollmentId: school.enrollmentId(student),
+      })),
+    );
+
+    if (marks.length > 0) {
+      await db.insert(tables.marks).values(marks);
+    }
   });
 
   return made.map(({ id }) => id);
@@ -93,21 +100,25 @@ export async function writeDays({
   }));
 
   await school.within(async (db) => {
-    await db.attendanceRoll.createMany({ data: rolls });
+    if (rolls.length > 0) {
+      await db.insert(tables.attendanceRolls).values(rolls);
+    }
 
-    await db.attendanceMark.createMany({
-      data: missed.flatMap(([student, count]) =>
-        rolls
-          .slice(0, count)
-          .map((roll) => ({
-            classId,
-            code,
-            enrollmentId: school.enrollmentId(student),
-            meaning: "unexcused" as const,
-            rollId: roll.id,
-          })),
-      ),
-    });
+    const marks = missed.flatMap(([student, count]) =>
+      rolls
+        .slice(0, count)
+        .map((roll) => ({
+          classId,
+          code,
+          enrollmentId: school.enrollmentId(student),
+          meaning: "unexcused" as const,
+          rollId: roll.id,
+        })),
+    );
+
+    if (marks.length > 0) {
+      await db.insert(tables.attendanceMarks).values(marks);
+    }
   });
 }
 

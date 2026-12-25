@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, foundRow, sql, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -12,7 +12,7 @@ const EVERYONE = ["family", "staff", "student"] as const;
 const titles = z.array(z.object({ title: z.string().nullable() }));
 
 /** What this test gives, beside the lesson every class of the world already has. */
-const PRACTICE = { kind: "practice" } as const;
+const PRACTICE = { kind: "practice" } satisfies Filter<"assignments">;
 
 const listGiven = defineSchoolList({
   area: "work",
@@ -21,7 +21,7 @@ const listGiven = defineSchoolList({
   input: z.strictObject({}),
   name: "listGiven",
   output: titles,
-  run: ({ reach }) => reach.assignment.findMany({ where: PRACTICE }),
+  run: ({ reach }) => reach.assignments.findMany({ where: PRACTICE }),
 });
 
 const listWorks = defineSchoolList({
@@ -32,9 +32,9 @@ const listWorks = defineSchoolList({
   name: "listWorks",
   output: titles,
   run: async ({ reach }) => {
-    const works = await reach.work.findMany({
-      include: { assignment: true },
+    const works = await reach.works.findMany({
       where: { assignment: PRACTICE },
+      with: { assignment: true },
     });
 
     return works.map(({ assignment }) => ({ title: assignment.title }));
@@ -47,8 +47,8 @@ const seeGiven = defineSchoolRead({
   input: z.strictObject({ assignmentId: z.string() }),
   name: "seeGiven",
   output: z.object({ title: z.string().nullable() }),
-  run: ({ db }, { assignmentId }) =>
-    db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+  run: ({ db: client }, { assignmentId }) =>
+    client.query.assignments.findFirst({ where: { id: assignmentId } }).then(foundRow),
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
 
@@ -60,39 +60,41 @@ describe("what someone reaches", () => {
     world = await makeSchoolWorld();
     const { classId, classSubjectId, enrollmentId, personId, schoolId } = world.home;
 
-    const made = await workInSchool(schoolId, async ({ db }) => {
-      const science = await db.classSubject.findFirstOrThrow({
-        where: { classId, subjectKey: "science" },
-      });
+    const made = await workInSchool(schoolId, async ({ db: client }) => {
+      const science = foundRow(
+        await client.query.classSubjects.findFirst({ where: { classId, subjectKey: "science" } }),
+      );
 
-      const ben = await db.enrollment.findFirstOrThrow({
-        where: { classId, person: { givenName: "Ben" } },
-      });
+      const ben = foundRow(
+        await client.query.enrollments.findFirst({
+          where: { classId, person: { givenName: "Ben" } },
+        }),
+      );
 
-      await db.assignment.createMany({
-        data: [
-          { classId, classSubjectId, kind: "practice", title: "math for all" },
-          { classId, classSubjectId: science.id, kind: "practice", title: "science for all" },
-          {
-            classId,
-            classSubjectId,
-            enrollmentIds: [ben.id],
-            kind: "practice",
-            title: "math for Ben",
-          },
-        ],
-      });
-
-      const assignments = await db.assignment.findMany({ where: PRACTICE });
-
-      await db.work.createMany({
-        data: assignments.map(({ id, title }) => ({
-          assignmentId: id,
+      await client.insert(tables.assignments).values([
+        { classId, classSubjectId, kind: "practice", title: "math for all" },
+        { classId, classSubjectId: science.id, kind: "practice", title: "science for all" },
+        {
           classId,
-          enrollmentId: title === "math for Ben" ? ben.id : enrollmentId,
-          personId: title === "math for Ben" ? ben.personId : personId,
-        })),
-      });
+          classSubjectId,
+          enrollmentIds: [ben.id],
+          kind: "practice",
+          title: "math for Ben",
+        },
+      ]);
+
+      const assignments = await client.query.assignments.findMany({ where: PRACTICE });
+
+      await client
+        .insert(tables.works)
+        .values(
+          assignments.map(({ id, title }) => ({
+            assignmentId: id,
+            classId,
+            enrollmentId: title === "math for Ben" ? ben.id : enrollmentId,
+            personId: title === "math for Ben" ? ben.personId : personId,
+          })),
+        );
 
       return assignments;
     });
@@ -137,25 +139,25 @@ describe("what someone reaches", () => {
     const { home, stranger } = world;
     const [duplicate, survivor] = [randomUUID(), randomUUID()];
 
-    await workInSchool(home.schoolId, ({ db }) =>
-      db.mastery.createMany({
-        data: [
-          { personId: home.personId, reps: 9, skillId: duplicate },
-          { personId: home.personId, reps: 2, skillId: survivor },
-        ],
-      }),
+    await workInSchool(home.schoolId, ({ db: client }) =>
+      client.insert(tables.masteries).values([
+        { personId: home.personId, reps: 9, skillId: duplicate },
+        { personId: home.personId, reps: 2, skillId: survivor },
+      ]),
     );
 
-    await workInSchool(stranger.schoolId, ({ db }) =>
-      db.mastery.createMany({ data: { personId: stranger.personId, reps: 4, skillId: duplicate } }),
+    await workInSchool(stranger.schoolId, ({ db: client }) =>
+      client
+        .insert(tables.masteries)
+        .values({ personId: stranger.personId, reps: 4, skillId: duplicate }),
     );
 
-    await prisma.$executeRaw`SELECT move_school_skill(${duplicate}::uuid, ${survivor}::uuid)`;
+    await db.execute(sql`SELECT move_school_skill(${duplicate}::uuid, ${survivor}::uuid)`);
 
-    const known = await inSchools({ read: [home.schoolId, stranger.schoolId] }, (db) =>
-      db.mastery.findMany({
+    const known = await inSchools({ read: [home.schoolId, stranger.schoolId] }, (client) =>
+      client.query.masteries.findMany({
+        columns: { personId: true, reps: true, skillId: true },
         orderBy: { reps: "asc" },
-        select: { personId: true, reps: true, skillId: true },
         where: { skillId: { in: [duplicate, survivor] } },
       }),
     );

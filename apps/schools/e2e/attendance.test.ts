@@ -1,5 +1,5 @@
 import { type BrowserContext, type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -50,7 +50,7 @@ test("attendance taken with no signal stays on the phone and reaches the school 
   page,
 }) => {
   const { schoolId } = await signInTeacher({ baseURL, context });
-  const listMarks = () => asSchool(schoolId, (db) => db.attendanceMark.findMany());
+  const listMarks = () => asSchool(schoolId, (client) => client.query.attendanceMarks.findMany());
 
   await loseSignal({ context, page });
   await page.getByRole("link", { name: "Take attendance" }).click();
@@ -74,7 +74,7 @@ test("a teacher's taps stay when the signal comes back in the middle of them", a
   page,
 }) => {
   const { schoolId } = await signInTeacher({ baseURL, context });
-  const listMarks = () => asSchool(schoolId, (db) => db.attendanceMark.findMany());
+  const listMarks = () => asSchool(schoolId, (client) => client.query.attendanceMarks.findMany());
 
   await loseSignal({ context, page });
   await page.getByRole("link", { name: "Take attendance" }).click();
@@ -119,7 +119,7 @@ test("attendance that isn't sent outlives its teacher logging out, and goes once
   page,
 }) => {
   const { classId, email, schoolId } = await signInTeacher({ baseURL, context });
-  const listMarks = () => asSchool(schoolId, (db) => db.attendanceMark.findMany());
+  const listMarks = () => asSchool(schoolId, (client) => client.query.attendanceMarks.findMany());
 
   await page.route("**/api/attendance", (route) => route.abort());
   await page.goto(`/classes/${classId}/attendance`);
@@ -150,9 +150,9 @@ test("a class holds up its cards, and only whoever has none up is missing", asyn
   page,
 }) => {
   const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context });
-  const listMarks = () => asSchool(schoolId, (db) => db.attendanceMark.findMany());
+  const listMarks = () => asSchool(schoolId, (client) => client.query.attendanceMarks.findMany());
 
-  await prisma.school.update({ data: { place: "GB" }, where: { id: schoolId } });
+  await db.update(tables.schools).set({ place: "GB" }).where(eq(tables.schools.id, schoolId));
 
   // Any side up will do.
   await holdUpCards(page, ["C", "A"]);

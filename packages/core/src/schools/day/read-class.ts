@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type CalendarDay, buildCalendar } from "../places/calendar";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
@@ -26,10 +27,12 @@ export function makeCalendars(): (input: {
 
 /** A class with its year's own rules, for what happens on one of its days. */
 export async function readClassDays({ classId, db }: { classId: string; db: SchoolsDb }) {
-  const row = await db.schoolClass.findUniqueOrThrow({
-    include: { subjects: { orderBy: { id: "asc" } }, year: true },
-    where: { id: classId },
-  });
+  const row = foundRow(
+    await db.query.schoolClasses.findFirst({
+      where: { id: classId },
+      with: { subjects: { orderBy: { id: "asc" } }, year: true },
+    }),
+  );
 
   const rules = yearRulesSchema.parse(row.year.rules);
   const grade = getMainGrade(row);

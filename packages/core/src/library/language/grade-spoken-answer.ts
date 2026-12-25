@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -78,8 +78,8 @@ async function findOwnStudySessionId({
     return null;
   }
 
-  const session = await prisma.studySession.findFirst({
-    select: { id: true },
+  const session = await db.query.studySessions.findFirst({
+    columns: { id: true },
     where: { id: studySessionId, userId },
   });
 
@@ -276,7 +276,7 @@ async function countOrHold({
     userId,
     where: {
       createdAt: { lt: new Date(receivedAt) },
-      id: { not: grade.attemptId },
+      id: { ne: grade.attemptId },
       lessonId: step.lessonId,
       surface: "lesson",
     },

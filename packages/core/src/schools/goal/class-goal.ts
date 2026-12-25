@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, jsonAt, matching, sql, tables } from "@zoonk/db";
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -40,15 +41,17 @@ async function countAnswers({
 }): Promise<number[]> {
   const moments = starts.map((start) => start.toISOString());
 
-  const rows = await db.$queryRaw<{ count: number; week: number }[]>`
-    SELECT width_bucket(answer.answered_at, ${moments}::timestamp[]) AS week, count(*)::int AS count
+  const rows = (
+    await db.execute<{ count: number; week: number }>(sql`
+    SELECT width_bucket(answer.answered_at, ${sql.param(moments)}::timestamp[]) AS week, count(*)::int AS count
     FROM work_answers AS answer
     JOIN assignments AS given ON given.id = answer.assignment_id
     WHERE given.class_id = ${classId}::uuid
-      AND given.kind::text = ANY(${[...COUNTED]})
+      AND given.kind::text = ANY(${sql.param([...COUNTED])})
       AND answer.verdict = 'right'
       AND answer.answered_at >= ${moments[0]}::timestamp
-    GROUP BY 1`;
+    GROUP BY 1`)
+  ).rows;
 
   // PostgreSQL's first bucket is 1.
   return starts.map((_, index) => rows.find(({ week }) => week === index + 1)?.count ?? 0);
@@ -56,10 +59,10 @@ async function countAnswers({
 
 /** Hands a teacher counted, which are nobody's answers and the whole class's. */
 async function listHands({ classId, db, from }: { classId: string; db: SchoolsDb; from: Date }) {
-  const rooms = await db.assignment.findMany({
-    select: { content: true, createdAt: true, rules: true },
+  const rooms = await db.query.assignments.findMany({
+    columns: { content: true, createdAt: true, rules: true },
     where: {
-      NOT: { rules: { equals: {}, path: ["hands"] } },
+      NOT: { RAW: (row) => jsonAt(row.rules, ["hands"]).eq({}) },
       classId,
       createdAt: { gte: from },
       kind: "quickCheck",
@@ -88,16 +91,23 @@ export async function readClassGoal({
   timeZone: string;
 }): Promise<ClassGoal | null> {
   const day = getSchoolDay({ now, timeZone });
-  const students = await db.enrollment.count({ where: inClassOn({ classId, day }) });
+
+  const students = await db.$count(
+    tables.enrollments,
+    matching.enrollments(inClassOn({ classId, day })),
+  );
 
   if (students < FEWEST) {
     return null;
   }
 
-  const { year } = await db.schoolClass.findUniqueOrThrow({
-    select: { year: { select: { rules: true } } },
-    where: { id: classId },
-  });
+  const { year } = foundRow(
+    await db.query.schoolClasses.findFirst({
+      columns: {},
+      where: { id: classId },
+      with: { year: { columns: { rules: true } } },
+    }),
+  );
 
   const start = getWeekStart({ day: toIsoDay(day), week: yearRulesSchema.parse(year.rules).week });
 
@@ -125,9 +135,10 @@ export async function readClassGoal({
 
   const hasWork =
     count > 0 ||
-    (await db.assignment.count({
-      where: { classId, createdAt: { gte: thisWeek }, kind: { in: [...COUNTED] } },
-    })) > 0;
+    (await db.$count(
+      tables.assignments,
+      matching.assignments({ classId, createdAt: { gte: thisWeek }, kind: { in: [...COUNTED] } }),
+    )) > 0;
 
   return hasWork ? { share: toShare({ count, goal: pickGoal({ before, students }) }) } : null;
 }

@@ -2,12 +2,8 @@ import { prepareNoticeGraphRepairs } from "@zoonk/core/library/curriculum/exam-g
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { applyNoticeGraph } from "@zoonk/core/plans/apply-notice-graph";
-import {
-  listNoticeGoals,
-  listNoticeRepairBlueprints,
-  proposeNoticeChange,
-  repairNoticePlan,
-} from "@zoonk/core/plans/notice-plan-change";
+import { listNoticeGoals, listNoticeRepairBlueprints } from "@zoonk/core/plans/list-notice-goals";
+import { proposeNoticeChange, repairNoticePlan } from "@zoonk/core/plans/notice-plan-change";
 import { claimNoticeLanding, endNoticeWait } from "@zoonk/core/plans/notice-wait";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";

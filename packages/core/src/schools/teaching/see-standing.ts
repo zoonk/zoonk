@@ -1,4 +1,5 @@
 import "server-only";
+import { count, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -43,26 +44,28 @@ export const seeStanding = defineSchoolRead({
     const rows =
       skillIds.length === 0
         ? []
-        : await db.mastery.findMany({
-            select: { personId: true, skillId: true, state: true },
+        : await db.query.masteries.findMany({
+            columns: { personId: true, skillId: true, state: true },
             where: {
-              personId: { in: personIds },
-              skillId: { in: skillIds },
-              state: { not: "new" },
+              personId: { in: [...personIds] },
+              skillId: { in: [...skillIds] },
+              state: { ne: "new" },
             },
           });
 
-    const answers = await db.workAnswer.groupBy({
-      _count: true,
-      by: ["personId", "skillId", "verdict"],
-      where: { personId: { in: personIds }, skillId: { in: skillIds } },
-    });
+    const { personId: ofPerson, skillId: ofSkill, verdict: said } = tables.workAnswers;
+
+    const answers = await db
+      .select({ personId: ofPerson, skillId: ofSkill, total: count(), verdict: said })
+      .from(tables.workAnswers)
+      .where(matching.workAnswers({ personId: { in: personIds }, skillId: { in: [...skillIds] } }))
+      .groupBy(ofPerson, ofSkill, said);
 
     // What's remembered for good takes days, and a class that got it right last week can still build on it.
     const known = rows.flatMap(({ personId, skillId, state }) => {
       const own = answers.filter((one) => one.personId === personId && one.skillId === skillId);
-      const all = own.reduce((sum, { _count }) => sum + _count, 0);
-      const right = own.find(({ verdict }) => verdict === "right")?._count ?? 0;
+      const all = own.reduce((sum, { total }) => sum + total, 0);
+      const right = own.find(({ verdict }) => verdict === "right")?.total ?? 0;
       const isLearning = state === "learning";
 
       return isLearning && all < FEWEST_ANSWERS
@@ -70,9 +73,9 @@ export const seeStanding = defineSchoolRead({
         : [{ knows: !isLearning || right >= all * MOSTLY_RIGHT, personId, skillId }];
     });
 
-    const people = await db.schoolPerson.findMany({
-      select: { id: true, languages: true },
-      where: { id: { in: personIds } },
+    const people = await db.query.schoolPeople.findMany({
+      columns: { id: true, languages: true },
+      where: { id: { in: [...personIds] } },
     });
 
     const learning = new Set(known.flatMap(({ knows, personId }) => (knows ? [] : [personId])));

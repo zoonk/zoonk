@@ -1,6 +1,6 @@
 import "server-only";
 import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
-import { type ContentStage } from "@zoonk/db";
+import { type ContentStage, foundRow } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { type ItemPiece, type WritingKey } from "../../library/official-units/claim-writing";
 import { type CoursePlace } from "../../library/official-units/place-course";
@@ -43,16 +43,16 @@ export type WritingRun = {
 
 async function readItem(itemId: string) {
   return readSharedLibrary((db) =>
-    db.curriculumItem.findFirstOrThrow({
-      select: {
-        code: true,
-        framework: { select: { id: true, place: true } },
-        parent: { select: { parent: { select: { text: true } }, text: true } },
-        position: true,
-        text: true,
-      },
-      where: { id: itemId, schoolId: SHARED_LIBRARY },
-    }),
+    db.query.curriculumItems
+      .findFirst({
+        columns: { code: true, position: true, text: true },
+        where: { id: itemId, schoolId: SHARED_LIBRARY },
+        with: {
+          framework: { columns: { id: true, place: true } },
+          parent: { columns: { text: true }, with: { parent: { columns: { text: true } } } },
+        },
+      })
+      .then(foundRow),
   );
 }
 

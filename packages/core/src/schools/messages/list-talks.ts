@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type MessageDeliveryGetPayload, type MessageDeliveryInclude } from "@zoonk/db";
+import { type Filter, asc, desc, max, tables } from "@zoonk/db";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
@@ -16,12 +16,19 @@ const MOST_LETTERS = 30;
 /** Enough of the words to know which one it is. */
 const PREVIEW = 120;
 
-const include = {
-  message: { include: { absence: { select: { day: true } }, sender: true } },
-  person: { include: { contacts: { select: { language: true } } } },
-} satisfies MessageDeliveryInclude;
+/** What's said, the oldest first. */
+function readSaid(reach: SchoolReach, where: Filter<"messageDeliveries">) {
+  return reach.messageDeliveries.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where,
+    with: {
+      message: { with: { absence: { columns: { day: true } }, sender: true } },
+      person: { with: { contacts: { columns: { language: true } } } },
+    },
+  });
+}
 
-type Row = MessageDeliveryGetPayload<{ include: typeof include }>;
+type Row = Awaited<ReturnType<typeof readSaid>>[number];
 
 const talkSchema = z.object({
   at: z.iso.datetime(),
@@ -103,17 +110,19 @@ function toListed({
   };
 }
 
-type ListedWhere = NonNullable<Parameters<SchoolReach["messageDelivery"]["findMany"]>[0]>["where"];
-
 type Mine = { personIds: readonly string[]; reach: SchoolReach };
 
 /** What this person sent to many at once: one row each, whatever its size, by any one of its copies. */
 async function listLetters({ personIds, reach }: Mine): Promise<ListedTalk[]> {
-  const letters = await reach.schoolMessage.findMany({
-    include: { deliveries: { select: { id: true }, take: 1 } },
+  const letters = await reach.schoolMessages.findMany({
+    limit: MOST_LETTERS,
     orderBy: { createdAt: "desc" },
-    take: MOST_LETTERS,
-    where: { audience: { not: DbNull }, senderId: { in: [...personIds] }, threadId: null },
+    where: {
+      audience: { isNotNull: true },
+      senderId: { in: [...personIds] },
+      threadId: { isNull: true },
+    },
+    with: { deliveries: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
   });
 
   return letters.flatMap(({ audience, createdAt, deliveries, language, schoolId, words }) =>
@@ -135,44 +144,47 @@ async function listLetters({ personIds, reach }: Mine): Promise<ListedTalk[]> {
 /** Each talk with one family or one of the staff, by the last thing said in it. */
 async function listConversations({ personIds, reach }: Mine): Promise<Conversation[]> {
   const mine = { in: [...personIds] };
-  const got = { personId: mine, state: { not: "stopped" as const } };
+  const got = { personId: mine, state: { ne: "stopped" as const } };
 
   // A letter's copies are the letter's row, until a family writes back.
   const wrote = {
     message: {
-      OR: [{ audience: { equals: DbNull } }, { threadId: { not: null } }],
+      OR: [{ audience: { isNull: true as const } }, { threadId: { isNotNull: true as const } }],
       senderId: mine,
     },
   };
 
-  const listNewest = (where: ListedWhere) =>
-    reach.messageDelivery.groupBy({
-      _max: { createdAt: true },
-      by: ["talkId"],
-      orderBy: { _max: { createdAt: "desc" } },
-      take: MOST_TALKS,
-      where,
-    });
+  const { createdAt: saidAt, talkId: ofTalk } = tables.messageDeliveries;
 
-  const unread = await listNewest({ ...got, openedAt: null });
+  const listNewest = (where: Filter<"messageDeliveries">) =>
+    reach.messageDeliveries
+      .select({ createdAt: max(saidAt), talkId: ofTalk }, where)
+      .groupBy(ofTalk)
+      .orderBy(desc(max(saidAt)))
+      .limit(MOST_TALKS);
+
+  const unread = await listNewest({ ...got, openedAt: { isNull: true } });
   const gotLast = await listNewest(got);
   const wroteLast = await listNewest(wrote);
   const newest = [...unread, ...gotLast, ...wroteLast];
 
-  const lastAt = newest.flatMap(({ _max: { createdAt }, talkId }) =>
-    createdAt ? [{ createdAt, talkId }] : [],
+  const lastAt = newest.flatMap(({ createdAt, talkId }) =>
+    createdAt ? [{ createdAt: { eq: createdAt }, talkId }] : [],
   );
 
-  const last = await reach.messageDelivery.findMany({
-    include,
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { AND: [{ OR: lastAt }, { OR: [got, wrote] }] },
-  });
+  if (lastAt.length === 0) {
+    return [];
+  }
+
+  const last = await readSaid(reach, { AND: [{ OR: lastAt }, { OR: [got, wrote] }] });
 
   // The copy that began it, so the address stays the same as the talk grows.
-  const firsts = await reach.messageDelivery.findMany({
-    select: { id: true, talkId: true },
-    where: { message: { threadId: null }, talkId: { in: newest.map(({ talkId }) => talkId) } },
+  const firsts = await reach.messageDeliveries.findMany({
+    columns: { id: true, talkId: true },
+    where: {
+      message: { threadId: { isNull: true } },
+      talkId: { in: newest.map(({ talkId }) => talkId) },
+    },
   });
 
   const lastOf = new Map(last.map((row) => [row.talkId, row]));
@@ -201,7 +213,7 @@ export const listTalks = defineSchoolList({
   run: async ({ now, personIds, reach, schools }) => {
     const talks = await listConversations({ personIds, reach });
 
-    const children = await reach.schoolPerson.findMany({
+    const children = await reach.schoolPeople.findMany({
       where: { id: { in: [...new Set(talks.flatMap(({ row }) => row.childIds))] } },
     });
 

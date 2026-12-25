@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -89,9 +90,9 @@ export const seeToGive = defineSchoolRead({
       return null;
     }
 
-    const { subjectKey } = await db.classSubject.findUniqueOrThrow({
-      where: { id: classSubjectId },
-    });
+    const { subjectKey } = foundRow(
+      await db.query.classSubjects.findFirst({ where: { id: classSubjectId } }),
+    );
 
     const students = await listClassmates({
       db,
@@ -111,9 +112,9 @@ export const seeToGive = defineSchoolRead({
       }
     }
 
-    const tests = await db.assignment.findMany({
+    const tests = await db.query.assignments.findMany({
+      columns: { createdAt: true, givenById: true, id: true, rules: true, title: true },
       orderBy: { createdAt: "desc" },
-      select: { createdAt: true, givenById: true, id: true, rules: true, title: true },
       where: { classSubjectId, kind: "test" },
     });
 

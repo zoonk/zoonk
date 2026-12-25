@@ -1,5 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import { matching, tables } from "@zoonk/db";
 import { type SchoolFields, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -59,7 +60,9 @@ export async function holdClosedTest({ assignmentId, ...asked }: Asked): Promise
     settle: async () => ({}),
   };
 
-  const saved = await asked.db.markColumn.findFirst({ where: { assignmentId, key: assignmentId } });
+  const saved = await asked.db.query.markColumns.findFirst({
+    where: { assignmentId, key: assignmentId },
+  });
 
   if (!saved) {
     return nothing;
@@ -89,7 +92,10 @@ export async function holdClosedTest({ assignmentId, ...asked }: Asked): Promise
         return refuse("nothingLate");
       }
 
-      await asked.db.mark.deleteMany({ where: { columnId: column.id, enrollmentId: placeId } });
+      await asked.db
+        .delete(tables.marks)
+        .where(matching.marks({ columnId: column.id, enrollmentId: placeId }));
+
       const parts = listClosedParts({ book, column, subjectKey }, await read());
 
       const changes = parts.flatMap(({ live, student }) =>
@@ -122,17 +128,17 @@ async function isClosedForSomebody(
     termKey,
   }: { classId: string; classSubject: { subjectKey: string }; termKey: string },
 ): Promise<boolean> {
-  const closed = await db.termResult.findFirst({
-    select: { id: true },
+  const closed = await db.query.termResults.findFirst({
+    columns: { id: true },
     where: {
       classSubject: { subjectKey },
-      closedAt: { not: null },
-      enrollment: { person: { enrollments: { some: { classId } } } },
+      closedAt: { isNotNull: true },
+      enrollment: { person: { enrollments: { classId } } },
       termKey,
     },
   });
 
-  return closed !== null;
+  return closed !== undefined;
 }
 
 /**
@@ -143,9 +149,9 @@ async function isClosedForSomebody(
 export async function listCameAfter({ assignmentId, ...asked }: Asked): Promise<Set<string>> {
   const { db } = asked;
 
-  const saved = await db.markColumn.findFirst({
-    include: { classSubject: { select: { subjectKey: true } } },
+  const saved = await db.query.markColumns.findFirst({
     where: { assignmentId, key: assignmentId },
+    with: { classSubject: { columns: { subjectKey: true } } },
   });
 
   if (!saved || !(await isClosedForSomebody(db, saved))) {
@@ -162,8 +168,8 @@ export async function listCameAfter({ assignmentId, ...asked }: Asked): Promise<
     return new Set();
   }
 
-  const works = await db.work.findMany({ where: { assignmentId } });
-  const marks = await db.mark.findMany({ where: { columnId } });
+  const works = await db.query.works.findMany({ where: { assignmentId } });
+  const marks = await db.query.marks.findMany({ where: { columnId } });
 
   return new Set(
     parts.flatMap(({ closedAt, counted, live, student: { enrollmentId } }) => {

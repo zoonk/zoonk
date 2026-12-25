@@ -1,6 +1,6 @@
 import "server-only";
 import { sendSchoolDeleted, sendSchoolDeletionNotice } from "@zoonk/auth/school-emails";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
@@ -36,18 +36,23 @@ const NOTICE_DAYS = 14;
 const WHO_RUNS_IT = ["office", "principal", "townOffice"];
 
 async function findWhoRunsIt(schoolId: string): Promise<string[]> {
-  const personIds = await workInSchool(schoolId, async ({ db }) => {
-    const roles = await db.schoolRole.findMany({
-      select: { personId: true },
-      where: { endsAt: null, reach: { in: ["network", "school"] }, role: { in: WHO_RUNS_IT } },
+  const personIds = await workInSchool(schoolId, async ({ db: client }) => {
+    const roles = await client.query.schoolRoles.findMany({
+      columns: { personId: true },
+      where: {
+        endsAt: { isNull: true },
+        reach: { in: ["network", "school"] },
+        role: { in: WHO_RUNS_IT },
+      },
     });
 
     return roles.map(({ personId }) => personId);
   });
 
-  const logins = await prisma.schoolLogin.findMany({
-    select: { user: { select: { email: true } } },
+  const logins = await db.query.schoolLogins.findMany({
+    columns: {},
     where: { personId: { in: personIds ?? [] }, schoolId },
+    with: { user: { columns: { email: true } } },
   });
 
   return logins.map(({ user }) => user.email);
@@ -58,20 +63,21 @@ async function findWhoRunsIt(schoolId: string): Promise<string[]> {
  * sent the certificate after.
  */
 async function findWhoAnswers(schoolId: string): Promise<string[]> {
-  const agreement = await prisma.schoolAgreement.findFirst({
+  const agreement = await db.query.schoolAgreements.findFirst({
     orderBy: { acceptedAt: "desc" },
-    where: { refusedAt: null, schoolId },
+    where: { refusedAt: { isNull: true }, schoolId },
   });
 
   const [login, contract, running] = await Promise.all([
     agreement &&
-      prisma.schoolLogin.findFirst({
-        select: { user: { select: { email: true } } },
+      db.query.schoolLogins.findFirst({
+        columns: {},
         where: { personId: agreement.acceptedById, schoolId },
+        with: { user: { columns: { email: true } } },
       }),
-    prisma.organizationContract.findFirst({
+    db.query.organizationContracts.findFirst({
       orderBy: { createdAt: "desc" },
-      where: { contactEmail: { not: null }, organizationId: schoolId },
+      where: { contactEmail: { isNotNull: true }, organizationId: schoolId },
     }),
     findWhoRunsIt(schoolId),
   ]);
@@ -85,12 +91,13 @@ async function findWhoAnswers(schoolId: string): Promise<string[]> {
 
 /** The signed papers and the invoices, which aren't in the school's folder, and its crest, which is public. */
 async function deleteOtherFiles(schoolId: string): Promise<number> {
-  const contracts = await prisma.organizationContract.findMany({
-    select: { fileUrl: true, payments: { select: { fileUrl: true } } },
+  const contracts = await db.query.organizationContracts.findMany({
+    columns: { fileUrl: true },
     where: { organizationId: schoolId },
+    with: { payments: { columns: { fileUrl: true } } },
   });
 
-  const { crestUrl } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+  const { crestUrl } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
   const papers = contracts
     .flatMap(({ fileUrl, payments }) => [fileUrl, ...payments.map((payment) => payment.fileUrl)])
@@ -116,14 +123,13 @@ async function deleteFiles(schoolId: string): Promise<number> {
 
 /** Looks in every table there is and in the store, and throws while anything of the school is left. */
 async function proveGone(schoolId: string): Promise<void> {
-  const left = await deleteAsOwner(async (db) => {
+  const left = await deleteAsOwner(async (client) => {
     const found: string[] = [];
 
     for (const table of closedSchoolModels.map((model) => model.table)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const rows = await db.$queryRawUnsafe<unknown[]>(
-        `SELECT 1 FROM ${table} WHERE school_id = $1::uuid LIMIT 1`,
-        schoolId,
+      const { rows } = await client.execute<object>(
+        sql`SELECT 1 FROM ${sql.identifier(table)} WHERE school_id = ${schoolId}::uuid LIMIT 1`,
       );
 
       if (rows.length > 0) {
@@ -145,7 +151,7 @@ async function proveGone(schoolId: string): Promise<void> {
 
 /** Everything of a school, whatever its plan says. Run again after it died halfway, it ends in the same place. */
 export async function deleteAllOfSchool(schoolId: string): Promise<void> {
-  if ((await prisma.school.count({ where: { id: schoolId } })) > 0) {
+  if ((await db.$count(tables.schools, eq(tables.schools.id, schoolId))) > 0) {
     await deleteFiles(schoolId);
     await deleteSchool(schoolId);
   }
@@ -155,8 +161,10 @@ export async function deleteAllOfSchool(schoolId: string): Promise<void> {
 
 /** A held student stays with their family and their records. Everyone else goes, as they would with the school. */
 async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string): Promise<void> {
-  const kept = await workInSchool(schoolId, async ({ db }) => {
-    const adults = await db.guardian.findMany({ where: { childId: { in: heldIds } } });
+  const ofHeld = { childId: { in: heldIds } };
+
+  const kept = await workInSchool(schoolId, async ({ db: client }) => {
+    const adults = await client.query.guardians.findMany({ where: ofHeld });
     return [...heldIds, ...adults.map(({ adultId }) => adultId)];
   });
 
@@ -167,26 +175,32 @@ async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string): Prom
   await forgetWork({ endedBefore: null, personIds: null, ...rest });
   await forgetMessages({ before: now, ...rest });
 
-  await workInSchool(schoolId, async ({ db }) => {
+  await workInSchool(schoolId, async ({ db: client }) => {
     // A message to a whole class is another family's too, and their copy goes.
-    await db.messageDelivery.deleteMany({ where: { personId: { notIn: heldAndTheirs } } });
+    await client
+      .delete(tables.messageDeliveries)
+      .where(matching.messageDeliveries({ personId: { notIn: heldAndTheirs } }));
 
     // What's left are talks and meetings about them. Whoever wrote or offered one stays, by name alone.
-    const talks = await db.schoolMessage.findMany({ select: { aboutId: true, senderId: true } });
-    const meetings = await db.meetingSlot.findMany({ where: { childId: { in: heldIds } } });
+    const talks = await client.query.schoolMessages.findMany({
+      columns: { aboutId: true, senderId: true },
+    });
+
+    const meetings = await client.query.meetingSlots.findMany({ where: ofHeld });
 
     const inTheirTalks = [
       ...talks.flatMap(({ aboutId, senderId }) => [aboutId, senderId]),
       ...meetings.map(({ teacherId }) => teacherId),
     ].filter((id): id is string => id !== null && !heldAndTheirs.includes(id));
 
-    await db.contact.deleteMany({ where: { personId: { in: inTheirTalks } } });
-    await db.personNote.deleteMany({ where: { personId: { in: inTheirTalks } } });
-    await db.enrollment.deleteMany({ where: { personId: { in: inTheirTalks } } });
+    const theirs = { personId: { in: inTheirTalks } };
+    await client.delete(tables.contacts).where(matching.contacts(theirs));
+    await client.delete(tables.personNotes).where(matching.personNotes(theirs));
+    await client.delete(tables.enrollments).where(matching.enrollments(theirs));
 
     const others = { notIn: [...heldAndTheirs, ...inTheirTalks] };
-    await db.recordHold.deleteMany({ where: { personId: others } });
-    await db.schoolPerson.deleteMany({ where: { id: others } });
+    await client.delete(tables.recordHolds).where(matching.recordHolds({ personId: others }));
+    await client.delete(tables.schoolPeople).where(matching.schoolPeople({ id: others }));
   });
 
   await forgetOldHistory({ before: now, ...rest });
@@ -199,14 +213,16 @@ type Closing = { now: Date; schoolId: string };
  * or null when the school stays.
  */
 function beginDeleting({ now, schoolId }: Closing): Promise<Held | null> {
-  return prisma.$transaction(async (tx) => {
-    const { parentId, timeZone } = await tx.school.findUniqueOrThrow({ where: { id: schoolId } });
+  return db.transaction(async (tx) => {
+    const school = foundRow(await tx.query.schools.findFirst({ where: { id: schoolId } }));
+    const { parentId, timeZone } = school;
     await lockPlanDays(tx, { headId: parentId ?? schoolId, product: "schools" });
+
     await lockRecords(tx, schoolId);
 
     const holders = [{ id: schoolId, lenderId: parentId }];
     const plans = await findPlans({ db: tx, holders, now, product: "schools" });
-    const held = await actAsOwner(tx, (db) => readHeld(db, { now, schoolId }));
+    const held = await actAsOwner(tx, (client) => readHeld(client, { now, schoolId }));
 
     const { state } = toSchoolPlan({ now, plan: plans.get(schoolId), timeZone });
 
@@ -227,8 +243,8 @@ async function deleteAroundHeld({ now, schoolId }: Closing): Promise<void> {
     await deleteEveryoneBut(held, schoolId);
   }
 
-  await workInSchool(schoolId, ({ db }) =>
-    delaySchoolWork(db, { dueAt: now, kind: "deleteSchool", rowId: schoolId }),
+  await workInSchool(schoolId, ({ db: client }) =>
+    delaySchoolWork(client, { dueAt: now, kind: "deleteSchool", rowId: schoolId }),
   );
 }
 
@@ -265,16 +281,16 @@ export async function tendClosedSchool({
 
   const [school, due] = await Promise.all([
     readSchoolFacts(schoolId),
-    prisma.schoolDue.findFirst({ where: { ...work, schoolId } }),
+    db.query.schoolDues.findFirst({ where: { ...work, schoolId } }),
   ]);
 
   if (school?.plan.state !== "closed") {
-    await (due && workInSchool(schoolId, ({ db }) => finishSchoolWork(db, work)));
+    await (due && workInSchool(schoolId, ({ db: client }) => finishSchoolWork(client, work)));
     return { is: "open" };
   }
 
   // A network goes after its schools, each on its own time.
-  if ((await prisma.school.count({ where: { parentId: schoolId } })) > 0) {
+  if ((await db.$count(tables.schools, eq(tables.schools.parentId, schoolId))) > 0) {
     return { is: "waiting" };
   }
 
@@ -300,7 +316,7 @@ export async function tendClosedSchool({
       ),
     );
 
-    await workInSchool(schoolId, ({ db }) => oweSchoolWork(db, { ...work, dueAt }));
+    await workInSchool(schoolId, ({ db: client }) => oweSchoolWork(client, { ...work, dueAt }));
     return { is: "told" };
   }
 
@@ -308,7 +324,9 @@ export async function tendClosedSchool({
     return { is: "waiting" };
   }
 
-  const held = await workInSchool(schoolId, ({ db }) => readHeld(db, { now, schoolId }));
+  const held = await workInSchool(schoolId, ({ db: client }) =>
+    readHeld(client, { now, schoolId }),
+  );
 
   if (!held || held.everyone) {
     return { is: "held" };
@@ -319,7 +337,9 @@ export async function tendClosedSchool({
     return { is: "held" };
   }
 
-  const people = await workInSchool(schoolId, ({ db }) => db.schoolPerson.count());
+  const people = await workInSchool(schoolId, ({ db: client }) =>
+    client.$count(tables.schoolPeople),
+  );
 
   return {
     is: "deletable",
@@ -339,7 +359,7 @@ export async function deleteClosedSchool(
   { now = new Date() }: { now?: Date } = {},
 ): Promise<"deleted" | "stays"> {
   // Gone already: the step died after the deletion and before saying so.
-  if ((await prisma.school.count({ where: { id: schoolId } })) > 0) {
+  if ((await db.$count(tables.schools, eq(tables.schools.id, schoolId))) > 0) {
     const tended = await tendClosedSchool({ now, schoolId });
 
     if (tended.is !== "deletable") {

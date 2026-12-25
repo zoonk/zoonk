@@ -54,9 +54,9 @@ async function listOpenClassIds({
     return [];
   }
 
-  const enrollments = await db.enrollment.findMany({
-    select: { classId: true },
-    where: { AND: openOn({ now, schools: [school] }), personId: target.personId },
+  const enrollments = await db.query.enrollments.findMany({
+    columns: { classId: true },
+    where: { AND: [openOn({ now, schools: [school] })], personId: target.personId },
   });
 
   return enrollments.map(({ classId }) => classId);
@@ -132,7 +132,7 @@ export async function readActorName({
   db: SchoolsDb;
   personId: string;
 }): Promise<string> {
-  const person = await db.schoolPerson.findUnique({ select: NAME_PARTS, where: { id: personId } });
+  const person = await db.query.schoolPeople.findFirst({ ...NAME_PARTS, where: { id: personId } });
 
   return [person?.calledName ?? person?.givenName, person?.familyName].filter(Boolean).join(" ");
 }

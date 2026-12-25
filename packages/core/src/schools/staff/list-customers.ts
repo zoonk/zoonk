@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolWhereInput, prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
@@ -19,23 +19,30 @@ export type CustomerView = (typeof CUSTOMER_VIEWS)[number];
 
 const MOST_WITHOUT_PLAN = 50;
 
-const WAITING = { checkedAt: null, refusedAt: null } as const;
-const agreements = { select: { createdAt: true }, where: WAITING } as const;
+const WAITING = {
+  checkedAt: { isNull: true },
+  refusedAt: { isNull: true },
+} satisfies Filter<"schoolAgreements">;
+
+const agreements = { columns: { createdAt: true }, where: WAITING } as const;
 
 const SCHOOL_FIELDS = {
-  agreements,
-  officialSchool: { select: { town: true } },
-  schools: {
-    select: { agreements, confirmedAt: true, id: true, joinAskedAt: true, monthlyUse: true },
+  columns: { settings: false },
+  with: {
+    agreements,
+    officialSchool: { columns: { town: true } },
+    schools: {
+      columns: { confirmedAt: true, id: true, joinAskedAt: true, monthlyUse: true },
+      with: { agreements },
+    },
   },
 } as const;
 
-function findSchools(where: SchoolWhereInput) {
-  return prisma.school.findMany({
-    include: SCHOOL_FIELDS,
-    omit: { settings: true },
+function findSchools(where: Filter<"schools">) {
+  return db.query.schools.findMany({
+    ...SCHOOL_FIELDS,
+    limit: "name" in where ? MOST_WITHOUT_PLAN : undefined,
     orderBy: { id: "asc" },
-    take: "name" in where ? MOST_WITHOUT_PLAN : undefined,
     where,
   });
 }
@@ -56,24 +63,25 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
   await io();
 
   const [contracts, cards, waiting, joins] = await Promise.all([
-    prisma.organizationContract.findMany({
-      include: {
-        payments: { select: { dueOn: true, paidOn: true }, where: { paidOn: null } },
-        subscription: { select: { plan: true } },
+    db.query.organizationContracts.findMany({
+      where: { product: "schools", state: { ne: "declined" } },
+      with: {
+        payments: { columns: { dueOn: true, paidOn: true }, where: { paidOn: { isNull: true } } },
+        subscription: { columns: { plan: true } },
       },
-      where: { product: "schools", state: { not: "declined" } },
     }),
-    prisma.subscription.findMany({
-      select: { id: true, periodEnd: true, referenceId: true },
+    db.query.subscriptions.findMany({
+      columns: { id: true, periodEnd: true, referenceId: true },
       where: { plan: { in: [...CONTRACT_PLANS.schools] }, provider: "stripe" },
     }),
-    prisma.schoolAgreement.findMany({
-      select: { school: { select: { id: true, parentId: true } } },
-      where: { ...WAITING, school: { confirmedAt: null } },
+    db.query.schoolAgreements.findMany({
+      columns: {},
+      where: { ...WAITING, school: { confirmedAt: { isNull: true } } },
+      with: { school: { columns: { id: true, parentId: true } } },
     }),
-    prisma.school.findMany({
-      select: { id: true, parentId: true },
-      where: { joinAskedAt: { not: null } },
+    db.query.schools.findMany({
+      columns: { id: true, parentId: true },
+      where: { joinAskedAt: { isNotNull: true } },
     }),
   ]);
 
@@ -88,8 +96,8 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
     search
       ? findSchools({
           id: { notIn: signers },
-          name: { contains: search, mode: "insensitive" },
-          parentId: null,
+          name: { ilike: `%${search}%` },
+          parentId: { isNull: true },
         })
       : [],
   ]);

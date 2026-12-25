@@ -5,7 +5,7 @@ import { findLessonPlay } from "@zoonk/core/library/instruments/lesson-play";
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import {
   type PublicLibraryLesson,
-  getPublicLibraryLesson,
+  getPublicLibraryLessons,
 } from "@zoonk/core/library/lessons/get-public-library-lesson";
 
 type OutlineChapter = LibraryOutline["levels"][number]["chapters"][number];
@@ -47,25 +47,25 @@ export function placeLessons(chapter: OutlineChapter): Placement[] {
   return chapter.lessons.map((lesson, index) => ({ chapter, lesson, number: index + 1 }));
 }
 
-export function readShownLessons({
+export async function readShownLessons({
   params,
   placements,
 }: {
   params: { brandSlug: string; courseSlug: string };
   placements: readonly Placement[];
 }): Promise<ShownLesson[]> {
-  return Promise.all(
-    placements.map(async ({ chapter, lesson, number }, index) => ({
-      href: getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug }),
-      id: lesson.id,
-      minutes: lesson.estimatedMinutes,
-      number,
-      picture: toPicture(
-        index < PICTURED ? await getPublicLibraryLesson({ lessonId: lesson.id }) : null,
-      ),
-      title: lesson.title,
-    })),
+  const pictured = await getPublicLibraryLessons(
+    placements.slice(0, PICTURED).map(({ lesson }) => lesson.id),
   );
+
+  return placements.map(({ chapter, lesson, number }) => ({
+    href: getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug }),
+    id: lesson.id,
+    minutes: lesson.estimatedMinutes,
+    number,
+    picture: toPicture(pictured.get(lesson.id) ?? null),
+    title: lesson.title,
+  }));
 }
 
 /**

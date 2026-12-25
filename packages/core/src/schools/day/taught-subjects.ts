@@ -68,26 +68,26 @@ export async function listTaughtSubjects({
 }) {
   const mine = new Set(personIds);
   const isMe = ({ personId }: HeldRole) => mine.has(personId);
-  const held = { some: { ...heldOn(now), personId: { in: [...personIds] } } };
+  const held = { ...heldOn(now), personId: { in: [...personIds] } };
   const solo = schools.filter(({ kind }) => kind === "solo").map(({ id }) => id);
 
-  const rows = await reach.classSubject.findMany({
-    include: {
-      roles: { where: heldOn(now) },
-      schoolClass: {
-        include: {
-          roles: { where: heldOn(now) },
-          subjects: { orderBy: { id: "asc" }, select: { id: true } },
-          year: true,
-        },
-      },
-    },
+  const rows = await reach.classSubjects.findMany({
     orderBy: { id: "asc" },
     where: {
       ...(classId
         ? { classId }
         : { OR: [{ roles: held }, { schoolClass: { roles: held } }, { schoolId: { in: solo } }] }),
       schoolClass: { year: { state: "open" } },
+    },
+    with: {
+      roles: { where: heldOn(now) },
+      schoolClass: {
+        with: {
+          roles: { where: heldOn(now) },
+          subjects: { columns: { id: true }, orderBy: { id: "asc" } },
+          year: true,
+        },
+      },
     },
   });
 

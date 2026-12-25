@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type FamilyMessage } from "../../../packages/core/scripts/write-family-message";
 import { runInCore } from "./run-in-core";
 
@@ -25,15 +25,17 @@ const digestSecret = (secret: string) =>
 
 /** Makes `code` the one just sent to somebody who typed this email, which only their mailbox reads. */
 export async function setTypedCode({ code, email }: { code: string; email: string }) {
-  const { id, identifier } = await prisma.verification.findFirstOrThrow({
-    where: {
-      identifier: { endsWith: `:${digestSecret(`family-door:${email}`)}` },
-      value: { contains: ":" },
-    },
-  });
+  const { id, identifier } = foundRow(
+    await db.query.verifications.findFirst({
+      where: {
+        identifier: { like: `%:${digestSecret(`family-door:${email}`)}` },
+        value: { like: "%:%" },
+      },
+    }),
+  );
 
-  await prisma.verification.update({
-    data: { value: `0:${digestSecret(`${identifier}:${code}`)}` },
-    where: { id },
-  });
+  await db
+    .update(tables.verifications)
+    .set({ value: `0:${digestSecret(`${identifier}:${code}`)}` })
+    .where(eq(tables.verifications.id, id));
 }

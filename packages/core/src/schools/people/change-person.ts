@@ -1,4 +1,4 @@
-import { type SchoolPerson } from "@zoonk/db";
+import { type Filter, type SchoolPerson, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -82,7 +82,7 @@ export const addStudent = defineSchoolChange({
     const row = toRow(facts, { isStaff: false, keepsRecords: school.keepsRecords });
 
     if (row.officialNumberDigest) {
-      const same = await db.schoolPerson.findFirst({
+      const same = await db.query.schoolPeople.findFirst({
         where: { officialNumberDigest: row.officialNumberDigest },
       });
 
@@ -91,7 +91,7 @@ export const addStudent = defineSchoolChange({
       }
     }
 
-    const person = await db.schoolPerson.create({ data: row });
+    const person = foundRow(await db.insert(tables.schoolPeople).values(row).returning());
 
     await enroll({ classId, db, gradeKey, personId: person.id, startsOn: parseIsoDay(startsOn) });
 
@@ -107,15 +107,25 @@ export const addStudent = defineSchoolChange({
 /** A name put right is right on their certificates too: a teacher's whole, and a student's initials. */
 async function renameCertificates(db: SchoolsDb, person: SchoolPerson): Promise<void> {
   // One with no name on it is of someone the school forgot.
-  const mine = { holderId: person.id, publicName: { not: null } };
-  const students = { details: { equals: true, path: ["isStudents"] }, ...mine };
+  const mine = {
+    holderId: person.id,
+    publicName: { isNotNull: true },
+  } satisfies Filter<"certificates">;
 
-  await db.certificate.updateMany({ data: { publicName: getFullName(person) }, where: mine });
+  const students = {
+    ...mine,
+    RAW: (row) => jsonAt(row.details, ["isStudents"]).eq(true),
+  } satisfies Filter<"certificates">;
 
-  await db.certificate.updateMany({
-    data: { publicName: toPublicInitials(person) },
-    where: students,
-  });
+  await db
+    .update(tables.certificates)
+    .set({ publicName: getFullName(person) })
+    .where(matching.certificates(mine));
+
+  await db
+    .update(tables.certificates)
+    .set({ publicName: toPublicInitials(person) })
+    .where(matching.certificates(students));
 }
 
 export const changePerson = defineSchoolChange({
@@ -125,13 +135,18 @@ export const changePerson = defineSchoolChange({
   name: "changePerson",
   output: z.object({}),
   run: async ({ db, school }, { facts, personId }) => {
-    const jobs = await db.schoolRole.count({ where: { endsAt: null, personId } });
+    const jobs = await db.$count(
+      tables.schoolRoles,
+      matching.schoolRoles({ endsAt: { isNull: true }, personId }),
+    );
+
     const row = toRow(facts, { isStaff: jobs > 0, keepsRecords: school.keepsRecords });
-    const before = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
+
+    const before = foundRow(await db.query.schoolPeople.findFirst({ where: { id: personId } }));
 
     if (row.officialNumberDigest) {
-      const same = await db.schoolPerson.findFirst({
-        where: { id: { not: personId }, officialNumberDigest: row.officialNumberDigest },
+      const same = await db.query.schoolPeople.findFirst({
+        where: { id: { ne: personId }, officialNumberDigest: row.officialNumberDigest },
       });
 
       if (same) {
@@ -139,7 +154,13 @@ export const changePerson = defineSchoolChange({
       }
     }
 
-    const after = await db.schoolPerson.update({ data: row, where: { id: personId } });
+    const after = foundRow(
+      await db
+        .update(tables.schoolPeople)
+        .set(row)
+        .where(eq(tables.schoolPeople.id, personId))
+        .returning(),
+    );
 
     await renameCertificates(db, after);
 

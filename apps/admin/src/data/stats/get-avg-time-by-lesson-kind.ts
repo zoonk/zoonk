@@ -3,7 +3,7 @@ import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-f
 import { lessonRunSql, timedLessonSql } from "@/data/stats/_utils/lesson-run";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 
 /** The ledger keeps lesson-kind snapshots after their lessons are deleted. */
 export async function getAvgTimeByLessonKind(start: Date, end: Date, timeZone: string) {
@@ -12,9 +12,12 @@ export async function getAvgTimeByLessonKind(start: Date, end: Date, timeZone: s
 
   const range = getZonedRange({ end, start, timeZone });
 
-  const results = await prisma.$queryRaw<
-    { kind: string; avg_duration: number | null; completed: bigint; started: bigint }[]
-  >`
+  const { rows: results } = await db.execute<{
+    kind: string;
+    avg_duration: number | null;
+    completed: bigint;
+    started: bigint;
+  }>(sql`
     SELECT
       COALESCE(learning_events.lesson_kind, 'unknown') AS kind,
       AVG(learning_events.seconds) FILTER (WHERE ${timedLessonSql}) AS avg_duration,
@@ -29,7 +32,7 @@ export async function getAvgTimeByLessonKind(start: Date, end: Date, timeZone: s
       AND learning_events.started_at <= ${range.end}
     GROUP BY 1
     ORDER BY avg_duration DESC NULLS LAST
-  `;
+  `);
 
   return results.map((row) => ({
     avgDuration: row.avg_duration === null ? null : Math.round(row.avg_duration),

@@ -1,6 +1,6 @@
 import "server-only";
 import { put } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type UploadedBlob, readUploadedBlob } from "../library/sources/upload-blob";
@@ -50,11 +50,11 @@ export async function readContractFile(id: string): Promise<ContractFile | null>
     return null;
   }
 
-  const select = { fileName: true, fileUrl: true } as const;
+  const select = { columns: { fileName: true, fileUrl: true } } as const;
 
   const row =
-    (await prisma.organizationContract.findUnique({ select, where: { id } })) ??
-    (await prisma.contractPayment.findUnique({ select, where: { id } }));
+    (await db.query.organizationContracts.findFirst({ ...select, where: { id } })) ??
+    (await db.query.contractPayments.findFirst({ ...select, where: { id } }));
 
   const blob = row?.fileUrl ? await readUploadedBlob(row.fileUrl) : null;
   return blob && { ...blob, fileName: row?.fileName ?? "contract" };

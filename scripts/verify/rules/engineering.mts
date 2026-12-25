@@ -154,15 +154,7 @@ export const ENGINEERING_RULES: Rule[] = [
     line: /\.findMany\(/u,
     name: "List read",
     question:
-      "Is the result bounded (`take`, a page size), filtered and counted in SQL rather than in JavaScript afterward, and read once per request, not once per item in a loop?",
-    role: "engineering",
-  },
-  {
-    files: SERVER_SOURCE,
-    line: /\bdistinct:\s*[["']/u,
-    name: "In-memory distinct",
-    question:
-      "Prisma reads every matching row and keeps one per key in memory (its SQL has no DISTINCT or LIMIT). Can those rows grow with a learner's history or the catalog? Then group in SQL: `groupBy`, or `DISTINCT ON` in a `$queryRaw` template.",
+      "Is the result bounded (`limit`, a page size), filtered and counted in SQL rather than in JavaScript afterward, and read once per request, not once per item in a loop?",
     role: "engineering",
   },
   {
@@ -219,7 +211,7 @@ export const ENGINEERING_RULES: Rule[] = [
   },
   {
     files: SOURCE,
-    line: /\$transaction\(/u,
+    line: /\.transaction\(/u,
     name: "Transaction",
     question:
       "Must everything inside commit together, and is it short (no network or model calls inside)?",
@@ -258,7 +250,7 @@ export const ENGINEERING_RULES: Rule[] = [
     role: "engineering",
   },
   {
-    files: /^(?!.*generated).*\.(?:mts|tsx?|swift|kts?|prisma)$/u,
+    files: /^(?!.*generated).*\.(?:mts|tsx?|swift|kts?)$/u,
     // Tool directives (lint, type and formatter suppressions) answer to "Rule or test turned off".
     line: /^\s*(?:\/\/|\/\*|\{\/\*)(?!\s*(?:oxlint-|eslint-|@ts-|oxfmt-|prettier-|swiftlint:))|\S\s+\/\/\s/u,
     name: "Comment",

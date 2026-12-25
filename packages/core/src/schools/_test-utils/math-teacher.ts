@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { changeSchool } from "../access/run-school-capability";
 import { savePlans } from "../teaching/save-plan";
@@ -33,13 +34,15 @@ export async function makeMathTeacher() {
   const classSubjectId = school.subjectId("6A", "math");
 
   await school.within((db) =>
-    db.classSubject.update({
-      data: {
+    db
+      .update(tables.classSubjects)
+      .set({
         grades: [{ curriculum: items.curriculum, grade: "6" }],
         meets: [classAt(1), classAt(3), classAt(FRIDAY)],
-      },
-      where: { id: classSubjectId },
-    }),
+      })
+      .where(eq(tables.classSubjects.id, classSubjectId))
+      .returning()
+      .then(foundRow),
   );
 
   const signInTeacher = () => signInToSchool(teacher);

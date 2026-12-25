@@ -1,4 +1,5 @@
 import "server-only";
+import { min, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SchoolReach } from "../access/reach";
@@ -30,17 +31,17 @@ export async function listNewcomers({
     return [];
   }
 
-  const joining = await reach.enrollment.findMany({
-    include: { person: true, schoolClass: true },
+  const joining = await reach.enrollments.findMany({
     orderBy: { startsOn: "asc" },
     where: {
-      besideId: null,
+      besideId: { isNull: true },
       classId: { in: classIds },
       startsOn: {
         gte: new Date(now.getTime() - DAYS_AFTER * MS_PER_DAY),
         lte: new Date(now.getTime() + DAYS_BEFORE * MS_PER_DAY),
       },
     },
+    with: { person: true, schoolClass: true },
   });
 
   const dayOf = new Map(
@@ -57,13 +58,16 @@ export async function listNewcomers({
     return [];
   }
 
-  const began = await reach.enrollment.groupBy({
-    _min: { startsOn: true },
-    by: ["classId"],
-    where: { classId: { in: [...new Set(enrollments.map(({ classId }) => classId))] } },
-  });
+  const ofClass = tables.enrollments.classId;
 
-  const beganOn = new Map(began.map(({ _min, classId }) => [classId, _min.startsOn]));
+  const began = await reach.enrollments
+    .select(
+      { classId: ofClass, startsOn: min(tables.enrollments.startsOn) },
+      { classId: { in: [...new Set(enrollments.map(({ classId }) => classId))] } },
+    )
+    .groupBy(ofClass);
+
+  const beganOn = new Map(began.map(({ classId, startsOn }) => [classId, startsOn]));
   const byClass = Map.groupBy(enrollments, ({ classId }) => classId);
 
   return enrollments

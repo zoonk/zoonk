@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, sameAs, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { COURSE_LIST_CACHE_TAG, SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import {
@@ -45,14 +46,14 @@ async function findItems({
   const { curriculum, gradeKey, subjectKey } = asked;
   const codes = [...new Set(plans.flatMap((plan) => plan.codes))];
 
-  const items = await db.curriculumItem.findMany({
-    select: { code: true, id: true },
+  const items = await db.query.curriculumItems.findMany({
+    columns: { code: true, id: true },
     where: {
       code: { in: codes },
       framework: { publisherId: curriculum },
-      gradeKeys: { has: gradeKey },
+      gradeKeys: { arrayContains: [gradeKey] },
       schoolId: SHARED_LIBRARY,
-      subjectKeys: { has: subjectKey },
+      subjectKeys: { arrayContains: [subjectKey] },
     },
   });
 
@@ -95,11 +96,13 @@ async function linkLessons({
     const data = { checkedAt: new Date(), checkedBy, parts };
 
     // oxlint-disable-next-line no-await-in-loop -- See above.
-    await db.curriculumItemLesson.upsert({
-      create: { ...data, itemId, lessonId },
-      update: data,
-      where: { itemLesson: { itemId, lessonId } },
-    });
+    await db
+      .insert(tables.curriculumItemLessons)
+      .values({ ...data, itemId, lessonId })
+      .onConflictDoUpdate({
+        set: data,
+        target: [tables.curriculumItemLessons.itemId, tables.curriculumItemLessons.lessonId],
+      });
   }
 }
 
@@ -112,21 +115,22 @@ async function linkSkills({
   ids: ItemIds;
   written: WrittenUnit;
 }): Promise<void> {
-  await db.curriculumItemSkill.createMany({
-    data: itemSkills.flatMap(({ code, skillIds }) => {
-      const itemId = ids.get(code);
+  const rows = itemSkills.flatMap(({ code, skillIds }) => {
+    const itemId = ids.get(code);
 
-      return itemId
-        ? skillIds.map((skillId) => ({
-            itemId,
-            linkedBy: unit.model,
-            share: 1 / skillIds.length,
-            skillId,
-          }))
-        : [];
-    }),
-    skipDuplicates: true,
+    return itemId
+      ? skillIds.map((skillId) => ({
+          itemId,
+          linkedBy: unit.model,
+          share: 1 / skillIds.length,
+          skillId,
+        }))
+      : [];
   });
+
+  if (rows.length > 0) {
+    await db.insert(tables.curriculumItemSkills).values(rows).onConflictDoNothing();
+  }
 }
 
 /**
@@ -156,9 +160,15 @@ export async function storeSchoolUnit(written: WrittenUnit): Promise<{ tags: str
       const itemIds = codes.flatMap((code) => ids.get(code) ?? []);
 
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const saved = await db.teachingPlan.count({
-        where: { itemsKey: toItemsKey(itemIds), language, runId: unit.runId, stage },
-      });
+      const saved = await db.$count(
+        tables.teachingPlans,
+        matching.teachingPlans({
+          itemsKey: toItemsKey(itemIds),
+          language,
+          runId: unit.runId,
+          stage: sameAs(stage),
+        }),
+      );
 
       if (saved === 0) {
         // oxlint-disable-next-line no-await-in-loop -- See above.
@@ -182,20 +192,20 @@ export async function storeSchoolUnit(written: WrittenUnit): Promise<{ tags: str
 
 /** The newest version of a plan, whichever one somebody had open. Null when it isn't one of ours. */
 export async function findNewestPlan(db: LibraryDb, planId: string) {
-  const plan = await db.teachingPlan.findFirst({
+  const plan = await db.query.teachingPlans.findFirst({
     where: { ...IS_READY, id: planId, schoolId: SHARED_LIBRARY },
   });
 
   return (
     plan &&
-    db.teachingPlan.findFirst({
+    db.query.teachingPlans.findFirst({
       orderBy: { version: "desc" },
       where: {
         ...IS_READY,
         itemsKey: plan.itemsKey,
         language: plan.language,
         schoolId: SHARED_LIBRARY,
-        stage: plan.stage,
+        stage: sameAs(plan.stage),
       },
     })
   );

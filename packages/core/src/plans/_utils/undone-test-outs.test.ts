@@ -1,10 +1,6 @@
-import {
-  goalFixture,
-  planChangeFixture,
-  planFixture,
-  planItemFixture,
-} from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";

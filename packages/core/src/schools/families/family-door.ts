@@ -62,14 +62,12 @@ async function listPeopleAt(address: string) {
   const found = await Promise.all(
     schoolIds.map((schoolId) =>
       workInSchool(schoolId, async ({ db, school }) => {
-        const contacts = await db.contact.findMany({
-          include: {
-            person: {
-              include: { children: { select: { childId: true }, where: { maySee: true } } },
-            },
-          },
+        const contacts = await db.query.contacts.findMany({
           orderBy: { createdAt: "asc" },
-          where: { address, person: { mergedIntoId: null } },
+          where: { address, person: { mergedIntoId: { isNull: true } } },
+          with: {
+            person: { with: { children: { columns: { childId: true }, where: { maySee: true } } } },
+          },
         });
 
         const byPerson = Map.groupBy(

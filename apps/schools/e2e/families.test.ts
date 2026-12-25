@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
@@ -75,11 +76,14 @@ test("a mother says why her child is away from the message's link, and one forwa
 
   const readRow = () =>
     asSchool(schoolId, async (db) => {
-      const { openedAt } = await db.messageDelivery.findUniqueOrThrow({
-        where: { id: copy.deliveryId },
-      });
+      const { openedAt } = foundRow(
+        await db.query.messageDeliveries.findFirst({ where: { id: copy.deliveryId } }),
+      );
 
-      const absence = await db.absence.findFirstOrThrow({ select: { reason: true, state: true } });
+      const absence = foundRow(
+        await db.query.absences.findFirst({ columns: { reason: true, state: true } }),
+      );
+
       return { absence, openedAt };
     });
 
@@ -104,7 +108,10 @@ test("a mother says why her child is away from the message's link, and one forwa
 
   // Custody ends, and so does the link.
   await asSchool(schoolId, (db) =>
-    db.guardian.updateMany({ data: { getsMessages: false, maySee: false }, where: { childId } }),
+    db
+      .update(tables.guardians)
+      .set({ getsMessages: false, maySee: false })
+      .where(eq(tables.guardians.childId, childId)),
   );
 
   await page.goto("about:blank");
@@ -190,7 +197,9 @@ test("a family's page shows their child, a question of the school's, and what th
 
   await expect(page.getByText("May Ava come to the museum on Friday?")).toHaveCount(0);
 
-  const { answer } = await asSchool(schoolId, (db) => db.messageDelivery.findFirstOrThrow());
+  const { answer } = await asSchool(schoolId, (db) =>
+    db.query.messageDeliveries.findFirst().then(foundRow),
+  );
 
   expect(answer).toMatchObject({ choice: "yes" });
 });
@@ -203,7 +212,7 @@ test("a mother says ahead that her child won't come, sees which day the school h
   const { email } = await signInNewPerson({ baseURL, context, name: "Maya Moss" });
   const { childId, schoolId } = await makeFamily({ email });
   await openEveryDay(schoolId);
-  const countDays = () => asSchool(schoolId, (db) => db.absence.count());
+  const countDays = () => asSchool(schoolId, (db) => db.$count(tables.absences));
 
   await page.goto(`/children/${childId}`);
   await page.getByRole("button", { name: "Won’t be at school" }).click();
@@ -242,28 +251,29 @@ test("a mother is told her child's year is there, and reads how it ended only on
   };
 
   await asSchool(schoolId, async (db) => {
-    const { year } = await db.schoolClass.findUniqueOrThrow({
-      include: { year: true },
-      where: { id: classId },
-    });
+    const { year } = foundRow(
+      await db.query.schoolClasses.findFirst({ where: { id: classId }, with: { year: true } }),
+    );
 
-    await db.termResult.createMany({
-      data: yearRulesSchema
-        .parse(year.rules)
-        .terms.map(({ key: termKey }) => ({
-          ...shared,
-          calculated: { gradeKey: "6", parts: [], value: 50 },
-          classSubjectId,
-          termKey,
-        })),
-    });
+    await db
+      .insert(tables.termResults)
+      .values(
+        yearRulesSchema
+          .parse(year.rules)
+          .terms.map(({ key: termKey }) => ({
+            ...shared,
+            calculated: { gradeKey: "6", parts: [], value: 50 },
+            classSubjectId,
+            termKey,
+          })),
+      );
 
-    await db.termResult.create({
-      data: {
+    await db
+      .insert(tables.termResults)
+      .values({
         ...shared,
         calculated: { outcome: "failed", subjects: [{ key: "math", mark: 50, outcome: "failed" }] },
-      },
-    });
+      });
   });
 
   // No teacher wrote a word about her, and the report is there all the same.

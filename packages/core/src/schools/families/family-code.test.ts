@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,12 +25,14 @@ describe("the code that opens a family's page", () => {
   let world: SchoolWorld;
   let mail: FakeChannel;
 
-  const atHome = (run: (db: SchoolsDb) => Promise<unknown>) =>
-    workInSchool(world.home.schoolId, ({ db }) => run(db));
+  const atHome = (run: (client: SchoolsDb) => Promise<unknown>) =>
+    workInSchool(world.home.schoolId, ({ db: client }) => run(client));
 
   async function findMother() {
-    const contact = await workInSchool(world.home.schoolId, ({ db }) =>
-      db.contact.findFirst({ where: { address: world.accounts.mother.email.toLowerCase() } }),
+    const contact = await workInSchool(world.home.schoolId, ({ db: client }) =>
+      client.query.contacts.findFirst({
+        where: { address: world.accounts.mother.email.toLowerCase() },
+      }),
     );
 
     return { adultId: contact?.personId ?? "", contactId: contact?.id ?? "" };
@@ -50,11 +52,20 @@ describe("the code that opens a family's page", () => {
   beforeEach(async () => {
     const { adultId, contactId } = await findMother();
 
-    await prisma.verification.deleteMany({ where: { identifier: { endsWith: contactId } } });
+    await db
+      .delete(tables.verifications)
+      .where(matching.verifications({ identifier: { like: `%${contactId}` } }));
 
-    await atHome(async (db) => {
-      await db.contact.update({ data: { stoppedAt: null }, where: { id: contactId } });
-      await db.guardian.updateMany({ data: { maySee: true }, where: { adultId } });
+    await atHome(async (client) => {
+      await client
+        .update(tables.contacts)
+        .set({ stoppedAt: null })
+        .where(eq(tables.contacts.id, contactId));
+
+      await client
+        .update(tables.guardians)
+        .set({ maySee: true })
+        .where(eq(tables.guardians.adultId, adultId));
     });
 
     mail = makeFakeChannel("email");
@@ -80,8 +91,11 @@ describe("the code that opens a family's page", () => {
     await expect(seeChildren()).resolves.toStrictEqual([world.home.personId]);
 
     // Taken from her an hour ago, the same phone shows nothing.
-    await atHome((db) =>
-      db.guardian.updateMany({ data: { maySee: false }, where: { childId: world.home.personId } }),
+    await atHome((client) =>
+      client
+        .update(tables.guardians)
+        .set({ maySee: false })
+        .where(eq(tables.guardians.childId, world.home.personId)),
     );
 
     await expect(seeChildren()).resolves.not.toContain(world.home.personId);
@@ -103,7 +117,7 @@ describe("the code that opens a family's page", () => {
   });
 
   it("isn't sent to an address that said stop, even to whoever kept the link", async () => {
-    await atHome((db) => db.contact.updateMany({ data: { stoppedAt: new Date() } }));
+    await atHome((client) => client.update(tables.contacts).set({ stoppedAt: new Date() }));
 
     await expect(askFamilyCode(world.link)).resolves.toStrictEqual({ status: "notFound" });
 
@@ -119,18 +133,28 @@ describe("the code that opens a family's page", () => {
     // Whoever adds a phone to a principal who's also a mother doesn't become the principal with it.
     const { adultId, contactId } = await findMother();
 
-    const role = await workInSchool(world.home.schoolId, ({ db }) =>
-      db.schoolRole.create({
-        data: { personId: adultId, reach: "school", role: "principal", startsAt: new Date(0) },
-      }),
+    const role = await workInSchool(world.home.schoolId, ({ db: client }) =>
+      client
+        .insert(tables.schoolRoles)
+        .values({ personId: adultId, reach: "school", role: "principal", startsAt: new Date(0) })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(pass(code, true)).resolves.toStrictEqual({ status: "notFound" });
     await expect(seeChildren()).resolves.toStrictEqual([]);
 
-    await atHome((db) => db.schoolRole.delete({ where: { id: role?.id ?? "" } }));
+    await atHome((client) =>
+      client
+        .delete(tables.schoolRoles)
+        .where(eq(tables.schoolRoles.id, role?.id ?? ""))
+        .returning()
+        .then(foundRow),
+    );
 
-    await prisma.verification.deleteMany({ where: { identifier: { contains: contactId } } });
+    await db
+      .delete(tables.verifications)
+      .where(matching.verifications({ identifier: { like: `%${contactId}%` } }));
 
     await askFamilyCode(world.link);
 
@@ -159,8 +183,8 @@ describe("the code that opens a family's page", () => {
 
     await expect(seeChildren()).resolves.toStrictEqual([]);
 
-    const mother = await workInSchool(world.home.schoolId, ({ db }) =>
-      db.schoolPerson.findUnique({ include: { children: true }, where: { id: adultId } }),
+    const mother = await workInSchool(world.home.schoolId, ({ db: client }) =>
+      client.query.schoolPeople.findFirst({ where: { id: adultId }, with: { children: true } }),
     );
 
     expect(mother).toMatchObject({

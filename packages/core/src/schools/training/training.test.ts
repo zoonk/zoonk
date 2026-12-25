@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
@@ -30,17 +30,19 @@ async function makeCourse({ isTraining = true }: { isTraining?: boolean } = {}) 
 
   const lessonIds = lessons.flat().map(({ id }) => id);
 
-  await prisma.step.createMany({
-    data: lessonIds.flatMap((lessonId) =>
-      (["explanation", "check"] as const).map((kind, position) => ({
-        content: playableStepContent[kind],
-        kind,
-        lessonId,
-        position,
-        ...provenance,
-      })),
-    ),
-  });
+  await db
+    .insert(tables.steps)
+    .values(
+      lessonIds.flatMap((lessonId) =>
+        (["explanation", "check"] as const).map((kind, position) => ({
+          content: playableStepContent[kind],
+          kind,
+          lessonId,
+          position,
+          ...provenance,
+        })),
+      ),
+    );
 
   return { course, lessonIds };
 }
@@ -75,7 +77,7 @@ describe("a teacher's own training", () => {
 
     const { clockId, run } = started.data;
 
-    const step = await prisma.step.findFirstOrThrow({ where: { kind: "check", lessonId } });
+    const step = foundRow(await db.query.steps.findFirst({ where: { kind: "check", lessonId } }));
 
     return {
       answer: (answer: typeof RIGHT | typeof WRONG) =>
@@ -185,8 +187,10 @@ describe("a teacher's own training", () => {
       return opened;
     });
 
-    const row = { where: { id: open.run.runId } };
-    const read = () => asSchool(schoolId, (db) => db.trainingLesson.findUniqueOrThrow(row));
+    const read = () =>
+      asSchool(schoolId, (client) =>
+        client.query.trainingLessons.findFirst({ where: { id: open.run.runId } }).then(foundRow),
+      );
 
     expect(JSON.stringify(await read())).not.toContain(WRONG.optionId);
 
@@ -242,7 +246,7 @@ describe("a teacher's own training", () => {
       },
     });
 
-    const { parentId } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+    const { parentId } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
     const town = await world.as("townOffice", () => getTrainingHours({ schoolId: parentId ?? "" }));
 
@@ -281,18 +285,30 @@ describe("a teacher's own training", () => {
 
       await expect(getTrainingLesson(sent)).resolves.toStrictEqual({ status: "notFound" });
 
-      await prisma.course.update({ data: { isTraining: true }, where: { id: course.id } });
+      await db
+        .update(tables.courses)
+        .set({ isTraining: true })
+        .where(eq(tables.courses.id, course.id));
 
-      await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lessonId } });
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "pending" })
+        .where(eq(tables.lessons.id, lessonId));
 
       await expect(loadCatalogCourse(course.id)).resolves.toMatchObject({ isOffered: false });
 
-      await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, lessonId));
 
       await expect(changeSchool(startTraining, sent)).resolves.toMatchObject({ status: "ready" });
 
       // Whoever began it goes on when it's no longer offered.
-      await prisma.course.update({ data: { isTraining: false }, where: { id: course.id } });
+      await db
+        .update(tables.courses)
+        .set({ isTraining: false })
+        .where(eq(tables.courses.id, course.id));
 
       await expect(changeSchool(startTraining, sent)).resolves.toMatchObject({ status: "ready" });
     });
@@ -302,7 +318,7 @@ describe("a teacher's own training", () => {
     const { course, lessonIds } = await makeCourse();
     await world.as("coordinator", () => takeAll({ courseId: course.id, lessonIds }));
 
-    const row = await prisma.certificate.findFirstOrThrow({ where: { courseId: course.id } });
+    const row = foundRow(await db.query.certificates.findFirst({ where: { courseId: course.id } }));
 
     expect(row.publicName).toBe("Cora Bell");
 

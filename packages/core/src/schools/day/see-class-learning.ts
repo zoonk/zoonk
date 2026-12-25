@@ -1,3 +1,4 @@
+import { sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -42,14 +43,16 @@ async function listUnitSkills({
   assignmentIds: string[];
   db: SchoolsDb;
 }): Promise<string[]> {
-  const rows = await db.$queryRaw<{ first: Date; skillId: string }[]>`
+  const rows = (
+    await db.execute<{ first: Date; skillId: string }>(sql`
     SELECT skill_id AS "skillId", min(answered_at) AS first
     FROM work_answers
-    WHERE assignment_id = ANY(${assignmentIds}::uuid[]) AND skill_id IS NOT NULL
+    WHERE assignment_id = ANY(${sql.param(assignmentIds)}::uuid[]) AND skill_id IS NOT NULL
       AND verdict IN ('right', 'wrong')
     GROUP BY skill_id
     ORDER BY max(answered_at) DESC
-    LIMIT ${MOST_SKILLS}`;
+    LIMIT ${MOST_SKILLS}`)
+  ).rows;
 
   return rows
     .toSorted((a, b) => a.first.getTime() - b.first.getTime())
@@ -71,7 +74,8 @@ async function listLatestAnswers({
   since: Date;
   skillIds: string[];
 }): Promise<LatestAnswer[]> {
-  const rows = await db.$queryRaw<(Omit<LatestAnswer, "picked"> & { answer: unknown })[]>`
+  const rows = (
+    await db.execute<Omit<LatestAnswer, "picked"> & { answer: unknown }>(sql`
     SELECT person_id AS "personId", skill_id AS "skillId", assignment_id AS "assignmentId",
       question_key AS "questionKey", answered_at AS "answeredAt", verdict = 'right' AS "isRight", answer
     FROM (
@@ -79,11 +83,12 @@ async function listLatestAnswers({
         PARTITION BY person_id, skill_id ORDER BY answered_at DESC, id DESC
       ) AS place
       FROM work_answers
-      WHERE assignment_id = ANY(${assignmentIds}::uuid[]) AND answered_at > ${since}::timestamp
-        AND skill_id = ANY(${skillIds}::uuid[]) AND person_id = ANY(${personIds}::uuid[])
+      WHERE assignment_id = ANY(${sql.param(assignmentIds)}::uuid[]) AND answered_at > ${since}::timestamp
+        AND skill_id = ANY(${sql.param(skillIds)}::uuid[]) AND person_id = ANY(${sql.param(personIds)}::uuid[])
         AND verdict IN ('right', 'wrong')
     ) latest
-    WHERE place <= 2`;
+    WHERE place <= 2`)
+  ).rows;
 
   return rows.map(({ answer, ...row }) => ({
     ...row,
@@ -109,12 +114,12 @@ async function findNextGroup({
     return null;
   }
 
-  const given = await db.assignment.findMany({
-    select: { createdAt: true, enrollmentIds: true },
+  const given = await db.query.assignments.findMany({
+    columns: { createdAt: true, enrollmentIds: true },
     where: {
       classSubjectId,
       createdAt: { gt: since },
-      enrollmentIds: { isEmpty: false },
+      enrollmentIds: { ne: [] },
       kind: "practice",
     },
   });
@@ -148,15 +153,15 @@ export const seeClassLearning = defineSchoolRead({
 
     const classId = target.classId ?? "";
 
-    const enrollments = await db.enrollment.findMany({
-      select: { id: true, personId: true },
+    const enrollments = await db.query.enrollments.findMany({
+      columns: { id: true, personId: true },
       where: await readInClassNow({ classId, db, now, school }),
     });
 
-    const work = await db.assignment.findMany({
+    const work = await db.query.assignments.findMany({
+      columns: { id: true },
+      limit: UNIT_WORK,
       orderBy: { createdAt: "desc" },
-      select: { id: true },
-      take: UNIT_WORK,
       where: {
         classId: target.classId ?? "",
         classSubjectId,
@@ -172,9 +177,9 @@ export const seeClassLearning = defineSchoolRead({
       return { group: null, skills: [], students: {} };
     }
 
-    const masteries = await db.mastery.findMany({
-      select: { personId: true, skillId: true, state: true },
-      where: { personId: { in: personIds }, skillId: { in: skillIds } },
+    const masteries = await db.query.masteries.findMany({
+      columns: { personId: true, skillId: true, state: true },
+      where: { personId: { in: [...personIds] }, skillId: { in: [...skillIds] } },
     });
 
     const stateOf = new Map(

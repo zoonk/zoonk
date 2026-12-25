@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
@@ -61,26 +62,32 @@ export const offerMeetings = defineSchoolChange({
       return refuse("noTimes");
     }
 
-    const own = await db.meetingSlot.findMany({ where: { endsAt: { gt: now }, teacherId } });
+    const own = await db.query.meetingSlots.findMany({ where: { endsAt: { gt: now }, teacherId } });
 
     // One that would run into another they already offered isn't a second one at the same time.
     const free = times.filter(({ endsAt, startsAt }) =>
       own.every((slot) => endsAt <= slot.startsAt || slot.endsAt <= startsAt),
     );
 
-    const { count } = await db.meetingSlot.createMany({
-      data: free.map((slot) => ({ ...slot, ...how, teacherId })),
-      skipDuplicates: true,
-    });
+    const offered =
+      free.length > 0
+        ? await db
+            .insert(tables.meetingSlots)
+            .values(free.map((slot) => ({ ...slot, ...how, teacherId })))
+            .onConflictDoNothing()
+            .returning({ id: tables.meetingSlots.id })
+        : [];
 
     const classmates = await readClassmates({ classId, db, now, school });
     const chosen = personIds ? new Set(personIds) : null;
     const students = classmates.filter(({ personId }) => !chosen || chosen.has(personId));
 
-    const me = await db.schoolPerson.findUniqueOrThrow({
-      include: { contacts: { select: { language: true } } },
-      where: { id: teacherId },
-    });
+    const me = foundRow(
+      await db.query.schoolPeople.findFirst({
+        where: { id: teacherId },
+        with: { contacts: { columns: { language: true } } },
+      }),
+    );
 
     const language = pickLanguage({ contacts: me.contacts, person: me, school });
 
@@ -111,9 +118,9 @@ export const offerMeetings = defineSchoolChange({
     }
 
     return {
-      after: { how: how.how, students: students.length, times: count },
+      after: { how: how.how, students: students.length, times: offered.length },
       before: null,
-      output: { asked: students.length, times: count },
+      output: { asked: students.length, times: offered.length },
     };
   },
   starts: () => startSendingMessages(),
@@ -145,19 +152,19 @@ export const listMyMeetings = defineSchoolList({
   run: async ({ now, personIds, reach }) => {
     const mine = { in: [...personIds] };
 
-    const slots = await reach.meetingSlot.findMany({
-      include: { child: true },
+    const slots = await reach.meetingSlots.findMany({
       orderBy: { startsAt: "asc" },
       where: { endsAt: { gt: now }, teacherId: mine },
+      with: { child: true },
     });
 
     // Whoever took one answered this teacher's own message.
-    const copies = await reach.messageDelivery.findMany({
-      include: { person: true },
+    const copies = await reach.messageDeliveries.findMany({
       where: {
         message: { senderId: mine },
         personId: { in: slots.flatMap(({ takenById }) => takenById ?? []) },
       },
+      with: { person: true },
     });
 
     const nameOf = new Map(copies.map(({ person }) => [person.id, getFullName(person)]));
@@ -186,13 +193,17 @@ export const cancelMeeting = defineSchoolChange({
   name: "cancelMeeting",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { slotId }) => {
-    const slot = await db.meetingSlot.delete({ where: { id: slotId } });
+    const slot = foundRow(
+      await db.delete(tables.meetingSlots).where(eq(tables.meetingSlots.id, slotId)).returning(),
+    );
 
     if (slot.takenById && slot.childId) {
-      const me = await db.schoolPerson.findUniqueOrThrow({
-        include: { contacts: { select: { language: true } } },
-        where: { id: actor.personId },
-      });
+      const me = foundRow(
+        await db.query.schoolPeople.findFirst({
+          where: { id: actor.personId },
+          with: { contacts: { columns: { language: true } } },
+        }),
+      );
 
       const { recipients } = await listFamilies(db, [slot.childId]);
 

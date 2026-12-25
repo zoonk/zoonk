@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { NAME_PARTS } from "../keys/key-students";
 import { type WordsOf } from "../messages/find-phones";
@@ -37,27 +38,26 @@ function toWholeNames({ calledName, familyName, givenName }: Named): string[] {
  * half the words out of a text.
  */
 export async function listNamesAround(db: SchoolsDb, enrollmentId: string): Promise<NamesAround> {
-  const { classId, personId } = await db.enrollment.findUniqueOrThrow({
-    select: { classId: true, personId: true },
-    where: { id: enrollmentId },
-  });
+  const { classId, personId } = foundRow(
+    await db.query.enrollments.findFirst({
+      columns: { classId: true, personId: true },
+      where: { id: enrollmentId },
+    }),
+  );
 
-  const near = await db.schoolPerson.findMany({
-    select: NAME_PARTS,
+  const near = await db.query.schoolPeople.findMany({
+    ...NAME_PARTS,
     where: {
       OR: [
         { id: personId },
-        { enrollments: { some: { classId } } },
-        { children: { some: { childId: personId } } },
-        { adults: { some: { adult: { children: { some: { childId: personId } } } } } },
+        { enrollments: { classId } },
+        { children: { childId: personId } },
+        { adults: { adult: { children: { childId: personId } } } },
       ],
     },
   });
 
-  const staff = await db.schoolPerson.findMany({
-    select: NAME_PARTS,
-    where: { roles: { some: {} } },
-  });
+  const staff = await db.query.schoolPeople.findMany({ ...NAME_PARTS, where: { roles: true } });
 
   return {
     near: [

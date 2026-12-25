@@ -98,9 +98,9 @@ export async function readSharedMarks({
   personId: string;
   school: SchoolFacts;
 }) {
-  const enrollment = await db.enrollment.findFirst({
+  const enrollment = await db.query.enrollments.findFirst({
     orderBy: { startsOn: "desc" },
-    where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
+    where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
   });
 
   if (!enrollment) {

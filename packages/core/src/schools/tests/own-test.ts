@@ -102,7 +102,10 @@ export const seeTestToTake = defineSchoolRead({
 
     const { sheet, student, test } = own;
 
-    const works = await db.work.findMany({ where: { assignmentId, enrollmentId: student.id } });
+    const works = await db.query.works.findMany({
+      where: { assignmentId, enrollmentId: student.id },
+    });
+
     const { row, rules } = test;
     const state = findOwnTestState({ now, rules, test: row, works });
     const closesAt = row.dueAt;
@@ -110,7 +113,11 @@ export const seeTestToTake = defineSchoolRead({
     const going = latest && !isTryOver({ closesAt, now, work: latest }) ? latest : null;
     const variant = toVariant(sheet);
     const asked = test.content.versions[variant] ?? [];
-    const answers = going ? await db.workAnswer.findMany({ where: { workId: going.id } }) : [];
+
+    const answers = going
+      ? await db.query.workAnswers.findMany({ where: { workId: going.id } })
+      : [];
+
     const endsAt = going && moveClock({ clock: readClock(going), closesAt, now }).endsAt;
 
     return {

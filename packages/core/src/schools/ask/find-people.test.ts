@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool } from "../_test-utils/term-marks";
@@ -42,20 +43,23 @@ describe("finding somebody by what's typed", () => {
     });
 
     await school.within(async (db) => {
-      const adult = await db.schoolPerson.create({
-        data: { familyName: "Brandt", givenName: "Inga", searchName: "inga brandt" },
-      });
+      const adult = foundRow(
+        await db
+          .insert(tables.schoolPeople)
+          .values({ familyName: "Brandt", givenName: "Inga", searchName: "inga brandt" })
+          .returning(),
+      );
 
-      await db.guardian.create({
-        data: {
+      await db
+        .insert(tables.guardians)
+        .values({
           adultId: adult.id,
           childId: school.personId(["Rosemarie", "Klein"]),
           getsMessages: true,
           mayPickUp: true,
           maySee: true,
           relation: "mother",
-        },
-      });
+        });
     });
   });
 

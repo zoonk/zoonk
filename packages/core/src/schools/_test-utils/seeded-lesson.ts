@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -41,9 +41,9 @@ export async function writeSchoolCourse() {
     playableLessonFixture({ lesson: { stage: "youngTeens" }, steps: ["check"] }),
   ]);
 
-  await prisma.courseChapter.create({
-    data: { chapterId: chapter.id, courseId: course.id, level: "beginner", position: 0 },
-  });
+  await db
+    .insert(tables.courseChapters)
+    .values({ chapterId: chapter.id, courseId: course.id, level: "beginner", position: 0 });
 
   await Promise.all(
     [first, second].flatMap(({ lesson }, position) => [
@@ -69,18 +69,19 @@ export async function giveSchoolLesson(
     throw new Error("Expected the seeded lesson to play.");
   }
 
-  await workInSchool(schoolId, async ({ db }) => {
-    const { gradeKey, personId } = await db.enrollment.findUniqueOrThrow({
-      where: { id: enrollmentId },
-    });
+  await workInSchool(schoolId, async ({ db: client }) => {
+    const { gradeKey, personId } = foundRow(
+      await client.query.enrollments.findFirst({ where: { id: enrollmentId } }),
+    );
 
-    await db.classSubject.update({
-      data: { grades: [{ course: course.id, grade: gradeKey }] },
-      where: { id: classSubjectId },
-    });
+    await client
+      .update(tables.classSubjects)
+      .set({ grades: [{ course: course.id, grade: gradeKey }] })
+      .where(eq(tables.classSubjects.id, classSubjectId));
 
-    await db.assignment.create({
-      data: {
+    await client
+      .insert(tables.assignments)
+      .values({
         classId,
         classSubjectId,
         content: toJson(toLessonContent(lesson)),
@@ -88,12 +89,11 @@ export async function giveSchoolLesson(
         kind: "lesson",
         lessonId: lesson.id,
         lessonVersion: 1,
-      },
-    });
+      });
 
-    await db.work.create({
-      data: { assignmentId: ids.assignmentId, classId, enrollmentId, id: ids.workId, personId },
-    });
+    await client
+      .insert(tables.works)
+      .values({ assignmentId: ids.assignmentId, classId, enrollmentId, id: ids.workId, personId });
   });
 
   return {

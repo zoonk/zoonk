@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -15,10 +16,13 @@ type Owner = { id: string; personId: string };
 
 /** The answers follow their try, whose student is part of what they point at. */
 async function moveWork(db: SchoolsDb, workId: string, to: Owner, nth: number) {
-  await db.work.update({
-    data: { enrollmentId: to.id, personId: to.personId, try: nth },
-    where: { id: workId },
-  });
+  foundRow(
+    await db
+      .update(tables.works)
+      .set({ enrollmentId: to.id, personId: to.personId, try: nth })
+      .where(eq(tables.works.id, workId))
+      .returning({ id: tables.works.id }),
+  );
 }
 
 /**
@@ -45,13 +49,13 @@ export const swapSheets = defineSchoolChange({
     const closed = await holdClosedTest({ assignmentId, db, now, school });
 
     const [students, works] = [
-      await db.enrollment.findMany({
-        select: { id: true, personId: true },
+      await db.query.enrollments.findMany({
+        columns: { id: true, personId: true },
         where: { classId: target.classId ?? "", id: { in: [fromId, toId] } },
       }),
-      await db.work.findMany({
-        include: { answers: { select: { skillId: true, via: true } } },
+      await db.query.works.findMany({
         where: { assignmentId, enrollmentId: { in: [fromId, toId] }, try: 1 },
+        with: { answers: { columns: { skillId: true, via: true } } },
       }),
     ];
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
@@ -81,8 +81,8 @@ describe("how a student gets in", () => {
   };
 
   async function getBen() {
-    const students = await workInSchool(world.home.schoolId, ({ db }) =>
-      db.enrollment.findMany({
+    const students = await workInSchool(world.home.schoolId, ({ db: client }) =>
+      client.query.enrollments.findMany({
         orderBy: { number: "asc" },
         where: { classId: world.home.classId },
       }),
@@ -159,7 +159,10 @@ describe("how a student gets in", () => {
     });
 
     const countSessions = () =>
-      prisma.schoolSession.count({ where: { key: { kind: "card" }, personId, schoolId } });
+      db.$count(
+        tables.schoolSessions,
+        matching.schoolSessions({ key: { kind: "card" }, personId, schoolId }),
+      );
 
     await expect(countSessions()).resolves.toBe(1);
 
@@ -236,11 +239,13 @@ describe("how a student gets in", () => {
     await expect(right()).resolves.toMatchObject({ status: "ready" });
 
     // As if both were yesterday's.
-    await workInSchool(schoolId, ({ db }) =>
-      db.schoolKey.updateMany({
-        data: { triedOn: new Date(Date.now() - 2 * MS_PER_DAY) },
-        where: { enrollmentId, kind: "pictures", stoppedAt: null },
-      }),
+    await workInSchool(schoolId, ({ db: client }) =>
+      client
+        .update(tables.schoolKeys)
+        .set({ triedOn: new Date(Date.now() - 2 * MS_PER_DAY) })
+        .where(
+          matching.schoolKeys({ enrollmentId, kind: "pictures", stoppedAt: { isNull: true } }),
+        ),
     );
 
     for (let turn = 1; turn < WRONG_TRIES; turn += 1) {
@@ -261,11 +266,11 @@ describe("how a student gets in", () => {
     signOutOfSchool();
 
     const guessAfter = async (tries: number) => {
-      await workInSchool(schoolId, ({ db }) =>
-        db.schoolKey.updateMany({
-          data: { wrongTries: tries - 1 },
-          where: { classId, kind: "classCode", stoppedAt: null },
-        }),
+      await workInSchool(schoolId, ({ db: client }) =>
+        client
+          .update(tables.schoolKeys)
+          .set({ wrongTries: tries - 1 })
+          .where(matching.schoolKeys({ classId, kind: "classCode", stoppedAt: { isNull: true } })),
       );
 
       await tap(code, AVA, others(pictures));
@@ -318,11 +323,11 @@ describe("how a student gets in", () => {
     await openPictures(enrollmentId, true);
     await openCode(classId, true);
 
-    const keys = await workInSchool(schoolId, ({ db }) =>
-      db.schoolKey.findMany({
+    const keys = await workInSchool(schoolId, ({ db: client }) =>
+      client.query.schoolKeys.findMany({
+        columns: { stoppedAt: true, wrongTries: true },
+        limit: 2,
         orderBy: { createdAt: "desc" },
-        select: { stoppedAt: true, wrongTries: true },
-        take: 2,
         where: { enrollmentId, kind: "pictures" },
       }),
     );
@@ -416,9 +421,9 @@ describe("how a student gets in", () => {
     ).resolves.toStrictEqual({ reason: "practiceSpace", status: "refused" });
 
     const code = await openCode(home.classId);
-    const where = { id: home.schoolId };
-    const { settings } = await prisma.school.findUniqueOrThrow({ where });
-    await prisma.school.update({ data: { settings: {} }, where });
+    const where = { id: home.schoolId } satisfies Filter<"schools">;
+    const { settings } = foundRow(await db.query.schools.findFirst({ where }));
+    await db.update(tables.schools).set({ settings: {} }).where(matching.schools(where));
     signOutOfSchool();
 
     await expect(findSignInClass(code)).resolves.toBeNull();
@@ -427,7 +432,10 @@ describe("how a student gets in", () => {
       teach(() => changeSchool(openClassCode, { classId: home.classId, isNew: false })),
     ).resolves.toStrictEqual({ reason: "needsHelpers", status: "refused" });
 
-    await prisma.school.update({ data: { settings: settings ?? {} }, where });
+    await db
+      .update(tables.schools)
+      .set({ settings: settings ?? {} })
+      .where(matching.schools(where));
   });
 
   it("leaving who, from where and when for the law, and nothing else", async () => {
@@ -439,12 +447,12 @@ describe("how a student gets in", () => {
 
     const { personId } = world.home;
 
-    const [session] = await prisma.schoolSession.findMany({
+    const [session] = await db.query.schoolSessions.findMany({
       orderBy: { createdAt: "desc" },
       where: { personId },
     });
 
-    const record = await prisma.accessRecord.findUnique({ where: { id: session?.id ?? "" } });
+    const record = await db.query.accessRecords.findFirst({ where: { id: session?.id ?? "" } });
 
     expect(record).toStrictEqual({
       createdAt: expect.any(Date),
@@ -488,9 +496,13 @@ describe("what opened a class whose year is over", () => {
       await changeSchool(openStudentPictures, { enrollmentId, isNew: false }),
     );
 
-    await school.within(async (db) => {
-      await db.enrollment.updateMany({ data: { endsOn: lastDay, whyEnded: YEAR_ENDED } });
-      await db.schoolYear.update({ data: { endsOn: lastDay }, where: { id: school.yearId } });
+    await school.within(async (client) => {
+      await client.update(tables.enrollments).set({ endsOn: lastDay, whyEnded: YEAR_ENDED });
+
+      await client
+        .update(tables.schoolYears)
+        .set({ endsOn: lastDay })
+        .where(eq(tables.schoolYears.id, school.yearId));
     });
 
     const enter = async () => {
@@ -516,8 +528,13 @@ describe("what opened a class whose year is over", () => {
 
     await expect(enter()).resolves.toStrictEqual(["ready", "ready"]);
 
-    await within((db) =>
-      db.schoolYear.update({ data: { state: "closed" }, where: { id: yearId } }),
+    await within((client) =>
+      client
+        .update(tables.schoolYears)
+        .set({ state: "closed" })
+        .where(eq(tables.schoolYears.id, yearId))
+        .returning()
+        .then(foundRow),
     );
 
     await expect(enter()).resolves.toStrictEqual(["notFound", "notFound"]);
@@ -532,35 +549,46 @@ describe("what opened a class whose year is over", () => {
     const { enter, personId, schoolId, within, yearId } = await endYear(today);
     const token = await signInWithSchoolSession({ personId: personId(LIA), schoolId });
 
-    await within(async (db) => {
-      const { rules } = await db.schoolYear.findUniqueOrThrow({ where: { id: yearId } });
+    await within(async (client) => {
+      const { rules } = foundRow(
+        await client.query.schoolYears.findFirst({ where: { id: yearId } }),
+      );
 
-      const next = await db.schoolYear.create({
-        data: {
-          endsOn: new Date(Date.now() + MS_PER_DAY),
-          name: "Next",
-          rules: rules ?? {},
-          schoolId,
-          startsOn: daysAgo,
-          state: "open",
-        },
-      });
+      const next = foundRow(
+        await client
+          .insert(tables.schoolYears)
+          .values({
+            endsOn: new Date(Date.now() + MS_PER_DAY),
+            name: "Next",
+            rules: rules ?? {},
+            schoolId,
+            startsOn: daysAgo,
+            state: "open",
+          })
+          .returning(),
+      );
 
-      const into = await db.schoolClass.create({
-        data: { gradeKeys: ["7"], name: "7A", yearId: next.id },
-      });
+      const into = foundRow(
+        await client
+          .insert(tables.schoolClasses)
+          .values({ gradeKeys: ["7"], name: "7A", yearId: next.id })
+          .returning(),
+      );
 
-      await db.enrollment.create({
-        data: {
+      await client
+        .insert(tables.enrollments)
+        .values({
           classId: into.id,
           gradeKey: "7",
           kind: "main",
           personId: personId(LIA),
           startsOn: daysAgo,
-        },
-      });
+        });
 
-      await db.schoolYear.update({ data: { state: "closed" }, where: { id: yearId } });
+      await client
+        .update(tables.schoolYears)
+        .set({ state: "closed" })
+        .where(eq(tables.schoolYears.id, yearId));
     });
 
     signOutOfSchool();
@@ -599,10 +627,10 @@ describe("what a school opened before it left", () => {
     const token = await signInWithSchoolSession({ personId: school.personId(ava), schoolId });
 
     async function enter(daysSincePlan: number) {
-      await prisma.subscription.updateMany({
-        data: { periodEnd: new Date(Date.now() - daysSincePlan * MS_PER_DAY) },
-        where: { referenceId: schoolId },
-      });
+      await db
+        .update(tables.subscriptions)
+        .set({ periodEnd: new Date(Date.now() - daysSincePlan * MS_PER_DAY) })
+        .where(eq(tables.subscriptions.referenceId, schoolId));
 
       signOutOfSchool();
       const found = await findSignInClass(code);

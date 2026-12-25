@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -119,7 +120,7 @@ export const closeClassYear = defineSchoolChange({
       return refuse("someoneAbove");
     }
 
-    await db.$queryRaw`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
+    await db.execute(sql`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
     const book = await readMarkBook({ classId, db, now, school });
     const ends = await readYearEnds({ book, db });
     // One that's closed changes only with a reason, and never by closing the class again.

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
@@ -54,10 +54,12 @@ async function makeSchool({ students = STUDENTS as readonly (readonly [string, s
     place: "US-OR",
   });
 
-  const { user, userId } = await prisma.schoolLogin.findFirstOrThrow({
-    include: { user: true },
-    where: { schoolId: school.schoolId },
-  });
+  const { user, userId } = foundRow(
+    await db.query.schoolLogins.findFirst({
+      where: { schoolId: school.schoolId },
+      with: { user: true },
+    }),
+  );
 
   await recordSecondStep({ sessionId: await signInToSchool(user), userId });
   return school;
@@ -99,7 +101,7 @@ async function getPlan(schoolId: string) {
 
 /** A moment's day by the school's own clock. */
 async function toDay(schoolId: string, now: Date): Promise<string> {
-  const { timeZone } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+  const { timeZone } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
   return getIsoDay({ now, timeZone });
 }
 
@@ -156,28 +158,33 @@ describe("a school that pays by card", () => {
     expect(plan).toMatchObject({ isTrial: true, name: "schoolAndLessons", state: "active" });
     expect(Number(plan?.endsAt)).toBeGreaterThan(Number(daysFromNow(TRIAL_DAYS - 1)));
 
-    const official = await prisma.officialSchool.create({
-      data: {
-        authority: "Test",
-        name: "Quill",
-        number: randomUUID(),
-        place: "US-OR",
-        searchName: "quill",
-      },
-    });
+    const official = foundRow(
+      await db
+        .insert(tables.officialSchools)
+        .values({
+          authority: "Test",
+          name: "Quill",
+          number: randomUUID(),
+          place: "US-OR",
+          searchName: "quill",
+        })
+        .returning(),
+    );
 
     const again = await makeSchool();
 
     const setConfirmed = (confirmedAt: Date | null) =>
-      prisma.school.update({
-        data: { confirmedAt, officialSchoolId: official.id },
-        where: { id: schoolId },
-      });
+      db
+        .update(tables.schools)
+        .set({ confirmedAt, officialSchoolId: official.id })
+        .where(eq(tables.schools.id, schoolId))
+        .returning()
+        .then(foundRow);
 
-    await prisma.school.update({
-      data: { confirmedAt: null, officialSchoolId: official.id },
-      where: { id: again.schoolId },
-    });
+    await db
+      .update(tables.schools)
+      .set({ confirmedAt: null, officialSchoolId: official.id })
+      .where(eq(tables.schools.id, again.schoolId));
 
     await setConfirmed(daysFromNow(-1));
 
@@ -197,18 +204,25 @@ describe("a school that pays by card", () => {
     await change(one.schoolId, "trial");
     const two = await makeSchool();
 
-    const { user } = await prisma.schoolLogin.findFirstOrThrow({
-      include: { user: true },
-      where: { schoolId: two.schoolId },
-    });
+    const { user } = foundRow(
+      await db.query.schoolLogins.findFirst({
+        where: { schoolId: two.schoolId },
+        with: { user: true },
+      }),
+    );
 
-    await prisma.organizationContract.updateMany({
-      data: { contactEmail: user.email },
-      where: { organizationId: one.schoolId },
-    });
+    await db
+      .update(tables.organizationContracts)
+      .set({ contactEmail: user.email })
+      .where(eq(tables.organizationContracts.organizationId, one.schoolId));
 
     const setConfirmed = (confirmedAt: Date | null) =>
-      prisma.school.update({ data: { confirmedAt }, where: { id: one.schoolId } });
+      db
+        .update(tables.schools)
+        .set({ confirmedAt })
+        .where(eq(tables.schools.id, one.schoolId))
+        .returning()
+        .then(foundRow);
 
     await setConfirmed(null);
 
@@ -288,10 +302,10 @@ describe("a school that pays by card", () => {
     const { schoolId } = await makeSchool();
     await change(schoolId, "trial");
 
-    await prisma.subscription.updateMany({
-      data: { periodEnd: daysFromNow(1) },
-      where: { referenceId: schoolId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: daysFromNow(1) })
+      .where(eq(tables.subscriptions.referenceId, schoolId));
 
     await expect(askSchool(seeContract, { schoolId })).resolves.toMatchObject({
       data: { firstChargeOn: await toDay(schoolId, new Date()) },
@@ -357,14 +371,16 @@ describe("a school that pays by card", () => {
     ]);
 
     await expect(
-      prisma.subscription.findFirstOrThrow({ where: { stripeSubscriptionId: subscriptionId } }),
+      db.query.subscriptions
+        .findFirst({ where: { stripeSubscriptionId: subscriptionId } })
+        .then(foundRow),
     ).resolves.toMatchObject({ seats: 200 });
 
-    await school.within((db) =>
-      db.enrollment.updateMany({
-        data: { endsOn: daysFromNow(-3) },
-        where: { id: school.enrollmentId(["S0", "Quill"]) },
-      }),
+    await school.within((database) =>
+      database
+        .update(tables.enrollments)
+        .set({ endsOn: daysFromNow(-3) })
+        .where(eq(tables.enrollments.id, school.enrollmentId(["S0", "Quill"]))),
     );
 
     startYear(subscriptionId, 300);
@@ -409,7 +425,10 @@ describe("a school that pays by card", () => {
     });
 
     await expect(
-      prisma.subscription.count({ where: { endedAt: null, referenceId: schoolId } }),
+      db.$count(
+        tables.subscriptions,
+        matching.subscriptions({ endedAt: { isNull: true }, referenceId: schoolId }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -433,16 +452,16 @@ describe("a school that pays by card", () => {
     fake.set("subscriptions", subscriptionId, { cancel_at: toSeconds(end) });
     await hear(subscriptionId);
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: daysFromNow(DAYS_A_YEAR * 2),
         periodStart: end,
         plan: "school",
         provider: "zoonk",
         referenceId: schoolId,
         status: "active",
-      },
-    });
+      });
 
     await expect(change(schoolId, "renewAgain")).resolves.toStrictEqual({
       reason: "hasPlan",

@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { refundLatestPayment, stopSubscription } from "@zoonk/auth/stripe/stop-web-plus";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getSubscriptionId } from "../../brands/billing/handle-company-event";
 import { readCardPlan } from "./card-plan";
@@ -70,20 +70,22 @@ export async function handleSchoolEvent(event: Stripe.Event): Promise<void> {
 
 /** Every school that ever went to Stripe, one whose checkout we never heard of included. */
 export async function listCardSchools(): Promise<string[]> {
-  const schools = await prisma.school.findMany({
+  const schools = await db.query.schools.findMany({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
-    where: { organization: { stripeCustomerId: { not: null } } },
+    where: { organization: { stripeCustomerId: { isNotNull: true } } },
   });
 
   return schools.map(({ id }) => id);
 }
 
 export async function findCustomer(schoolId: string): Promise<string | null> {
-  const school = await prisma.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: schoolId },
-  });
+  const school = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { stripeCustomerId: true },
+      where: { id: schoolId },
+    }),
+  );
 
   return school.stripeCustomerId;
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getAiLock } from "@zoonk/ai/ai-lock";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { headers } from "next/headers";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -32,7 +32,7 @@ const everybody = defineSchoolRead({
   input: ofClass,
   name: "everybody",
   output: ids,
-  run: ({ db }) => db.schoolPerson.findMany({ select: { id: true } }),
+  run: ({ db: client }) => client.query.schoolPeople.findMany({ columns: { id: true } }),
   target: ({ classId }) => ({ class: classId }),
 });
 
@@ -44,7 +44,7 @@ const listPeople = defineSchoolList({
   name: "listPeople",
   output: ids,
   run: ({ reach }) =>
-    reach.schoolPerson.findMany({ select: { id: true }, where: { enrollments: { some: {} } } }),
+    reach.schoolPeople.findMany({ columns: { id: true }, where: { enrollments: true } }),
 });
 
 const renameStudent = defineSchoolChange({
@@ -53,13 +53,17 @@ const renameStudent = defineSchoolChange({
   input: z.strictObject({ name: z.string(), personId: uuidSchema() }),
   name: "renameStudent",
   output: z.object({ name: z.string() }),
-  run: async ({ db }, { name, personId }) => {
+  run: async ({ db: client }, { name, personId }) => {
     if (name === "") {
       refuse("empty");
     }
 
-    const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
-    await db.schoolPerson.update({ data: { calledName: name }, where: { id: personId } });
+    const person = foundRow(await client.query.schoolPeople.findFirst({ where: { id: personId } }));
+
+    await client
+      .update(tables.schoolPeople)
+      .set({ calledName: name })
+      .where(eq(tables.schoolPeople.id, personId));
 
     return {
       after: { calledName: name },
@@ -76,13 +80,16 @@ const openHealth = defineSchoolRead({
   input: ofPerson,
   name: "openHealth",
   output: z.strictObject({ count: z.number() }),
-  run: async ({ db, target }) => ({
-    count: await db.personNote.count({ where: { personId: target.personId ?? "" } }),
+  run: async ({ db: client, target }) => ({
+    count: await client.$count(
+      tables.personNotes,
+      eq(tables.personNotes.personId, target.personId ?? ""),
+    ),
   }),
   target: ({ personId }) => ({ person: personId }),
 });
 
-function peek<T>(schoolId: string, run: (db: SchoolsDb) => Promise<T>) {
+function peek<T>(schoolId: string, run: (client: SchoolsDb) => Promise<T>) {
   return inSchools({ read: [schoolId] }, run);
 }
 
@@ -94,8 +101,11 @@ describe("a school's capabilities", () => {
   });
 
   function readHistory(capability: string, personId: string) {
-    return peek(world.home.schoolId, (db) =>
-      db.schoolHistory.findMany({ orderBy: { id: "asc" }, where: { capability, personId } }),
+    return peek(world.home.schoolId, (client) =>
+      client.query.schoolHistories.findMany({
+        orderBy: { id: "asc" },
+        where: { capability, personId },
+      }),
     );
   }
 
@@ -106,8 +116,8 @@ describe("a school's capabilities", () => {
       const answer = await askSchool(everybody, { classId: world.home.classId });
       const seen = answer.status === "ready" ? answer.data.map(({ id }) => id) : [];
 
-      const outside = await peek(world.stranger.schoolId, (db) =>
-        db.schoolPerson.findMany({ select: { id: true } }),
+      const outside = await peek(world.stranger.schoolId, (client) =>
+        client.query.schoolPeople.findMany({ columns: { id: true } }),
       );
 
       expect(seen).toContain(world.home.personId);
@@ -128,8 +138,8 @@ describe("a school's capabilities", () => {
     ])("lists for %s only whom they reach", async (persona, expected) => {
       await world.signIn(persona);
 
-      const students = await peek(world.home.schoolId, (db) =>
-        db.enrollment.findMany({ include: { person: true } }),
+      const students = await peek(world.home.schoolId, (client) =>
+        client.query.enrollments.findMany({ with: { person: true } }),
       );
 
       const names = new Map(
@@ -155,7 +165,7 @@ describe("a school's capabilities", () => {
 
     it("asks nobody's session twice: an ended one is out at once", async () => {
       const sessionId = await world.signIn("principal");
-      await prisma.session.delete({ where: { id: sessionId } });
+      await db.delete(tables.sessions).where(eq(tables.sessions.id, sessionId));
 
       await expect(askSchool(everybody, { classId: world.home.classId })).resolves.toStrictEqual({
         status: "signedOut",
@@ -297,11 +307,11 @@ describe("a school's capabilities", () => {
       const late = randomUUID();
       await changeSchool(renameStudent, { name: "Before", personId }, { key });
 
-      await workInSchool(schoolId, ({ db }) =>
-        db.schoolRole.updateMany({
-          data: { endsAt: new Date() },
-          where: { personId: world.staffId("substitute") },
-        }),
+      await workInSchool(schoolId, ({ db: client }) =>
+        client
+          .update(tables.schoolRoles)
+          .set({ endsAt: new Date() })
+          .where(eq(tables.schoolRoles.personId, world.staffId("substitute"))),
       );
 
       await expect(askSchool(everybody, { classId: world.home.classId })).resolves.toStrictEqual({
@@ -317,9 +327,9 @@ describe("a school's capabilities", () => {
         changeSchool(renameStudent, { name: "After", personId }, { key: late }),
       ).resolves.toStrictEqual({ status: "held" });
 
-      const [person, held] = await peek(schoolId, async (db) => [
-        await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } }),
-        await db.schoolReceipt.findMany({ where: { outcome: "held" } }),
+      const [person, held] = await peek(schoolId, async (client) => [
+        foundRow(await client.query.schoolPeople.findFirst({ where: { id: personId } })),
+        await client.query.schoolReceipts.findMany({ where: { outcome: "held" } }),
       ]);
 
       expect(person.calledName).toBe("Before");
@@ -333,11 +343,11 @@ describe("a school's capabilities", () => {
       const ended = Promise.withResolvers<null>();
       await world.signIn("coordinator");
 
-      const end = workInSchool(schoolId, async ({ db }) => {
-        await db.schoolRole.updateMany({
-          data: { endsAt: new Date() },
-          where: { personId: world.staffId("coordinator") },
-        });
+      const end = workInSchool(schoolId, async ({ db: client }) => {
+        await client
+          .update(tables.schoolRoles)
+          .set({ endsAt: new Date() })
+          .where(eq(tables.schoolRoles.personId, world.staffId("coordinator")));
 
         ending.resolve(null);
         await ended.promise;
@@ -352,8 +362,10 @@ describe("a school's capabilities", () => {
 
       // The change is waiting on the role's row by the time the other one commits.
       await vi.waitFor(async () => {
-        const waiting = await prisma.$queryRaw<unknown[]>`
-        SELECT pid FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`;
+        const waiting = (
+          await db.execute<object>(sql`
+        SELECT pid FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`)
+        ).rows;
 
         expect(waiting).not.toHaveLength(0);
       });
@@ -374,11 +386,11 @@ describe("a school's capabilities", () => {
 
       expect(listed).toStrictEqual({ data: [{ id: homeElsewhere.personId }], status: "ready" });
 
-      await workInSchool(home.schoolId, ({ db }) =>
-        db.enrollment.updateMany({
-          data: { endsOn: new Date("2026-01-01") },
-          where: { id: homeElsewhere.enrollmentId },
-        }),
+      await workInSchool(home.schoolId, ({ db: client }) =>
+        client
+          .update(tables.enrollments)
+          .set({ endsOn: new Date("2026-01-01") })
+          .where(eq(tables.enrollments.id, homeElsewhere.enrollmentId)),
       );
 
       await expect(askSchool(listPeople, { schoolId: home.schoolId })).resolves.toStrictEqual({
@@ -392,10 +404,10 @@ describe("a school's capabilities", () => {
 
       await expect(askSchool(listPeople, { schoolId })).resolves.toMatchObject({ status: "ready" });
 
-      await prisma.school.update({
-        data: { settings: { helpers: [randomUUID()] } },
-        where: { id: schoolId },
-      });
+      await db
+        .update(tables.schools)
+        .set({ settings: { helpers: [randomUUID()] } })
+        .where(eq(tables.schools.id, schoolId));
 
       await expect(askSchool(listPeople, { schoolId })).resolves.toStrictEqual({
         status: "notFound",

@@ -201,7 +201,10 @@ export const previewGrading = defineSchoolRead({
 
 /** The rules of a year being made ready, which take what this one couldn't. */
 async function changeDraft({ asked, db }: { asked: Asked; db: SchoolsDb }): Promise<void> {
-  const draft = await db.schoolYear.findFirst({ select: { id: true }, where: { state: "draft" } });
+  const draft = await db.query.schoolYears.findFirst({
+    columns: { id: true },
+    where: { state: "draft" },
+  });
 
   if (draft) {
     const { id, rules } = await holdUnclosedYear(db, draft.id);

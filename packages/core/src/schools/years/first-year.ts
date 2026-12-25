@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolYear } from "@zoonk/db";
+import { type SchoolYear, foundRow, tables } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
@@ -62,7 +62,7 @@ async function makeFirstYear({
   const { kind, place, settings, timeZone } = school;
 
   // A school whose every year is closed makes its next one from the last, never a first one again.
-  if ((await db.schoolYear.count()) > 0) {
+  if ((await db.$count(tables.schoolYears)) > 0) {
     return refuse("yearClosed");
   }
 
@@ -75,18 +75,21 @@ async function makeFirstYear({
   const name = nameYear(rules);
   const filled = await followPlaceCurricula(db, rules);
 
-  await db.schoolYear.createMany({
-    data: {
+  await db
+    .insert(tables.schoolYears)
+    .values({
       endsOn: new Date(rules.ends),
       name,
       rules: filled,
       startsOn: new Date(rules.starts),
       state: "open",
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 
-  const { id } = await db.schoolYear.findFirstOrThrow({ select: { id: true }, where: { name } });
+  const { id } = foundRow(
+    await db.query.schoolYears.findFirst({ columns: { id: true }, where: { name } }),
+  );
+
   return id;
 }
 
@@ -100,18 +103,20 @@ export async function findOrOpenYear({
   now: Date;
   school: SchoolFacts;
 }): Promise<Omit<SchoolYear, "rules">> {
-  const years = await db.schoolYear.findMany({
-    omit: { rules: true },
-    where: { state: { not: "closed" } },
+  const years = await db.query.schoolYears.findMany({
+    columns: { rules: false },
+    where: { state: { ne: "closed" } },
   });
 
   const day = getSchoolDay({ now, timeZone: school.timeZone });
 
   return (
     pickCurrentYear({ day, years }) ??
-    db.schoolYear.findUniqueOrThrow({
-      omit: { rules: true },
-      where: { id: await makeFirstYear({ db, now, school }) },
-    })
+    db.query.schoolYears
+      .findFirst({
+        columns: { rules: false },
+        where: { id: await makeFirstYear({ db, now, school }) },
+      })
+      .then(foundRow)
   );
 }

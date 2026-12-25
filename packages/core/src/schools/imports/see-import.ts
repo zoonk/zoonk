@@ -99,7 +99,7 @@ export const seeImport = defineSchoolRead({
   name: "seeImport",
   output: importSchema.nullable(),
   run: async ({ db, now, school }, { importId: id }) => {
-    const row = await db.schoolImport.findUnique({ where: { id } });
+    const row = await db.query.schoolImports.findFirst({ where: { id } });
 
     if (!row?.content) {
       return null;
@@ -171,7 +171,7 @@ export const seeLastImport = defineSchoolRead({
   name: "seeLastImport",
   output: lastSchema.nullable(),
   run: async ({ db, now }) => {
-    const row = await db.schoolImport.findFirst({
+    const row = await db.query.schoolImports.findFirst({
       orderBy: { savedAt: "desc" },
       where: { savedAt: { gt: new Date(now.getTime() - UNDO_DAYS * MS_PER_DAY) }, state: "saved" },
     });

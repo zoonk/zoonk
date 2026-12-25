@@ -4,7 +4,7 @@ import { loadReadingTexts } from "./load-reading-texts";
 
 const readTexts = () =>
   readSharedLibrary((db) =>
-    db.readingText.findMany({ omit: { updatedAt: true }, orderBy: { key: "asc" } }),
+    db.query.readingTexts.findMany({ columns: { updatedAt: false }, orderBy: { key: "asc" } }),
   );
 
 describe(loadReadingTexts, () => {

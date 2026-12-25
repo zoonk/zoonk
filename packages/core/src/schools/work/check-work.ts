@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type WorkAnswer } from "@zoonk/db";
+import { type WorkAnswer, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -73,14 +73,18 @@ export const seeToCheck = defineSchoolRead({
   name: "seeToCheck",
   output: toCheckSchema,
   run: async ({ db, now, school, target }, { assignmentId, personId }) => {
-    const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+    const assignment = foundRow(
+      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+    );
+
     const task = await readHandInTask(db, assignmentId);
 
     const isHandIn = task !== null;
 
-    const all = await db.work.findMany({
-      include: { ...WAITING_ANSWERS, answers: { where: { verdict: "waiting" } } },
-      where: { assignmentId, personId },
+    const all = await db.query.works.findMany({
+      extras: WAITING_ANSWERS,
+      where: { assignmentId, ...(personId && { personId }) },
+      with: { answers: { where: { verdict: "waiting" } } },
     });
 
     const works = [...Map.groupBy(all, ({ enrollmentId }) => enrollmentId).values()].flatMap(
@@ -191,7 +195,7 @@ export const checkAnswer = defineSchoolChange({
   output: z.object({ verdict: z.enum(["right", "waiting", "wrong"]) }),
   run: async ({ actor, db, may, now, school }, { answerId, verdict, why, words, workId }) => {
     const held = await holdWork(db, workId);
-    const answer = await db.workAnswer.findFirst({ where: { id: answerId, workId } });
+    const answer = await db.query.workAnswers.findFirst({ where: { id: answerId, workId } });
 
     // What code marked by a key is changed by correcting the key, for everyone.
     if (!held || !answer || !isForTeacher(answer)) {
@@ -224,10 +228,12 @@ export const checkAnswer = defineSchoolChange({
       verdict,
     });
 
-    await db.work.updateMany({
-      data: { ...toReply({ now, words }), ...(isUndone && { state: "handedIn" }) },
-      where: { id: workId, state: { not: "started" } },
-    });
+    if (words || isUndone) {
+      await db
+        .update(tables.works)
+        .set({ ...toReply({ now, words }), ...(isUndone && { state: "handedIn" }) })
+        .where(matching.works({ id: workId, state: { ne: "started" } }));
+    }
 
     const settled = await closed.settle({ mayChangeClosed: may("see", "results"), why });
 
@@ -245,7 +251,11 @@ async function hasNewerTry(
   work: { assignmentId: string; enrollmentId: string; id: string },
 ) {
   const { assignmentId, enrollmentId } = work;
-  const latest = findLatestTry(await db.work.findMany({ where: { assignmentId, enrollmentId } }));
+
+  const latest = findLatestTry(
+    await db.query.works.findMany({ where: { assignmentId, enrollmentId } }),
+  );
+
   return latest?.id !== work.id;
 }
 
@@ -300,16 +310,19 @@ export const checkWork = defineSchoolChange({
 
     const isReadWhole = task !== null;
 
-    await db.work.update({
-      data: {
-        ...toReply({ now, words }),
-        ...(said.length > 0 && { reply: words || null, sentAt: now }),
-        ...(result === "unchecked" && { reply: null, sentAt: null }),
-        decision: decision ?? DbNull,
-        ...(isReadWhole && { state: decision ? "finished" : "handedIn" }),
-      },
-      where: { id: workId },
-    });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set({
+          ...toReply({ now, words }),
+          ...(said.length > 0 && { reply: words || null, sentAt: now }),
+          ...(result === "unchecked" && { reply: null, sentAt: null }),
+          decision: decision ?? null,
+          ...(isReadWhole && { state: decision ? "finished" : "handedIn" }),
+        })
+        .where(eq(tables.works.id, workId))
+        .returning({ id: tables.works.id }),
+    );
 
     return {
       after: toFields(decision, words || null),
@@ -328,12 +341,18 @@ export const letGoAhead = defineSchoolChange({
   name: "letGoAhead",
   output: z.object({ mayGoAhead: z.boolean() }),
   run: async ({ db }, { classSubjectId: id, mayGoAhead }) => {
-    const before = await db.classSubject.findUniqueOrThrow({
-      select: { mayGoAhead: true },
-      where: { id },
-    });
+    const before = foundRow(
+      await db.query.classSubjects.findFirst({ columns: { mayGoAhead: true }, where: { id } }),
+    );
 
-    await db.classSubject.update({ data: { mayGoAhead }, where: { id } });
+    foundRow(
+      await db
+        .update(tables.classSubjects)
+        .set({ mayGoAhead })
+        .where(eq(tables.classSubjects.id, id))
+        .returning({ id: tables.classSubjects.id }),
+    );
+
     return { after: { mayGoAhead }, before, output: { mayGoAhead } };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),

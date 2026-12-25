@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { type ContractFacts, type ContractPrice } from "../../contracts/contract-terms";
 import { listPayments } from "../../contracts/payment-days";
@@ -28,8 +28,9 @@ export async function writeContract({
 }): Promise<void> {
   const { endsAt, startsAt } = toMoments({ endsOn, startsOn, timeZone });
 
-  await prisma.subscription.createMany({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       id: subscriptionId,
       periodEnd: endsAt,
       periodStart: startsAt,
@@ -37,12 +38,12 @@ export async function writeContract({
       provider: "zoonk",
       referenceId: organizationId,
       status: price ? "active" : "trialing",
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 
-  const { count } = await prisma.organizationContract.createMany({
-    data: {
+  const [made] = await db
+    .insert(tables.organizationContracts)
+    .values({
       ...facts,
       currency: price?.currency,
       endsOn: parseIsoDay(endsOn),
@@ -57,24 +58,25 @@ export async function writeContract({
       startsOn: parseIsoDay(startsOn),
       state: "agreed",
       subscriptionId,
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing()
+    .returning({ id: tables.organizationContracts.id });
 
   // Its days count from today, so the same seed on another day would add every payment again.
-  if (count === 0) {
+  if (!made) {
     return;
   }
 
-  await prisma.contractPayment.createMany({
-    data: listPayments({ endsOn, people, plan, price: price ?? null, startsOn }).map(
-      ({ amount, dueOn }) => ({
-        amount,
-        contractId,
-        dueOn: parseIsoDay(dueOn),
-        paidOn: dueOn < paidUntil ? parseIsoDay(dueOn) : null,
-      }),
-    ),
-    skipDuplicates: true,
-  });
+  const payments = listPayments({ endsOn, people, plan, price: price ?? null, startsOn }).map(
+    ({ amount, dueOn }) => ({
+      amount: amount === null ? null : BigInt(amount),
+      contractId,
+      dueOn: parseIsoDay(dueOn),
+      paidOn: dueOn < paidUntil ? parseIsoDay(dueOn) : null,
+    }),
+  );
+
+  if (payments.length > 0) {
+    await db.insert(tables.contractPayments).values(payments).onConflictDoNothing();
+  }
 }

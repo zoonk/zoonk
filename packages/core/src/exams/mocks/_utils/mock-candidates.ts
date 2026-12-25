@@ -1,11 +1,14 @@
 import "server-only";
 import {
+  type Filter,
   type Goal,
   type ItemFormat,
   type Plan,
   type PlanItem,
   type TransactionClient,
-  prisma,
+  db,
+  jsonAt,
+  sameAs,
 } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { GRADABLE_ITEM_FORMATS } from "../../../learner/_utils/choice-items";
@@ -58,9 +61,9 @@ async function loadAreaLessonSkills({
     return rows.filter((row) => wanted.has(row.lessonId));
   }
 
-  return client.lessonSkill.findMany({
+  return client.query.lessonSkills.findMany({
+    columns: { lessonId: true, skillId: true },
     orderBy: { createdAt: "asc" },
-    select: { lessonId: true, skillId: true },
     where: { lessonId: { in: [...lessonIds] } },
   });
 }
@@ -68,16 +71,14 @@ async function loadAreaLessonSkills({
 export async function loadExamPlanAreas(
   goalId: string,
   known?: Pick<Plan, "graph"> & { items: Pick<PlanItem, "chapterId" | "lessonId" | "skillId">[] },
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ) {
   const plan =
     known ??
-    (await client.plan.findUnique({
-      select: {
-        graph: true,
-        items: { select: { chapterId: true, lessonId: true, skillId: true } },
-      },
+    (await client.query.plans.findFirst({
+      columns: { graph: true },
       where: { goalId },
+      with: { items: { columns: { chapterId: true, lessonId: true, skillId: true } } },
     }));
 
   const graph = parsePlanGraph(plan?.graph);
@@ -118,26 +119,24 @@ function listTypedFormats(structure: ExamStructure | null): ItemFormat[] {
   ];
 }
 
+const WITH_ANSWER_KEY = {
+  NOT: { RAW: (row) => jsonAt(row.content, ["acceptedAnswers"]).eq([]) },
+  format: "typed",
+} satisfies Filter<"items">;
+
 export function getFormatFilter(typed: readonly ItemFormat[]) {
   return {
     OR: [
       {
         format: { in: [...GRADABLE_ITEM_FORMATS, ...typed.filter((format) => format !== "typed")] },
       },
-      ...(typed.includes("typed")
-        ? [
-            {
-              NOT: { content: { equals: [], path: ["acceptedAnswers"] } },
-              format: "typed" as const,
-            },
-          ]
-        : []),
+      ...(typed.includes("typed") ? [WITH_ANSWER_KEY] : []),
     ],
-  };
+  } satisfies Filter<"items">;
 }
 
 export async function loadMockCandidates({
-  client = prisma,
+  client = db,
   goal,
   itemIds,
   plan,
@@ -166,32 +165,35 @@ export async function loadMockCandidates({
   const [items, areas] = await readDatabaseFacts(
     client,
     () =>
-      client.item.findMany({
-        orderBy: { id: "asc" },
-        select: {
+      client.query.items.findMany({
+        columns: {
           content: true,
           difficulty: true,
           format: true,
           id: true,
-          mockUses: { select: { spentAt: true }, where: { userId } },
-          set: { select: { _count: { select: { items: true } } } },
           setId: true,
           setPosition: true,
           skillId: true,
         },
+        orderBy: { id: "asc" },
         where: {
           ...getFormatFilter(typed),
-          ...(blocked && { mockUses: { none: blocked } }),
           ...(itemIds
             ? { id: { in: [...itemIds] } }
             : {
-                NOT: { set: { is: { kind: "audio" } } },
-                examBlueprintId: goal.examBlueprintId,
+                NOT: {
+                  OR: [{ set: { kind: "audio" } }, ...(blocked ? [{ mockUses: blocked }] : [])],
+                },
+                examBlueprintId: sameAs(goal.examBlueprintId),
                 mockOnly: true,
-                organizationId: null,
-                retiredAt: null,
+                organizationId: { isNull: true },
+                retiredAt: { isNull: true },
                 skillId: { in: [...skillIds] },
               }),
+        },
+        with: {
+          mockUses: { columns: { spentAt: true }, where: { userId } },
+          set: { columns: {}, with: { items: { columns: { id: true } } } },
         },
       }),
     () => (goal.id ? loadSkillAreas(goal.id, plan, client) : new Map<string, string>()),
@@ -210,7 +212,7 @@ export async function loadMockCandidates({
       skillId: item.skillId,
       ...(item.set &&
         item.setId && {
-          set: { id: item.setId, position: item.setPosition ?? 0, size: item.set._count.items },
+          set: { id: item.setId, position: item.setPosition ?? 0, size: item.set.items.length },
         }),
     }));
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
-import { type MemoryCategory, type MemoryFact, prisma } from "@zoonk/db";
+import { type Filter, type MemoryCategory, type MemoryFact, db, desc } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { markMemoryFactsUsed } from "./_utils/mark-facts-used";
@@ -42,17 +42,17 @@ type FactSearch = {
 function scopeWhere({ candidateIds, categories, includeSensitive, now, userId }: FactScope) {
   return {
     ...currentFactsWhere({ now, userId }),
-    category: { in: categories },
+    category: { in: [...categories] },
     ...(candidateIds ? { id: { in: [...candidateIds] } } : {}),
     ...(includeSensitive ? {} : { sensitive: false }),
-  };
+  } satisfies Filter<"memoryFacts">;
 }
 
 function findRecentFacts({ limit, scope }: { limit: number; scope: FactScope }) {
-  return prisma.memoryFact.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { category: true, id: true, statement: true },
-    take: limit,
+  return db.query.memoryFacts.findMany({
+    columns: { category: true, id: true, statement: true },
+    limit,
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: scopeWhere(scope),
   });
 }

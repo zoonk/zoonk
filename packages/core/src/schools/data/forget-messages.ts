@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { readAnswer } from "../messages/message-asks";
@@ -41,26 +42,29 @@ export async function listMessageFiles({
 
 /** Whole talks, once their last word is old. One a held person wrote, got or is about stays whole. */
 async function findOldTalks({ before, db, heldIds, schoolId }: Held & Old) {
-  const rows = await db.$queryRaw<{ id: string }[]>`
+  const rows = (
+    await db.execute<{ id: string }>(sql`
     SELECT COALESCE(message.thread_id, message.id) AS id FROM school_messages AS message
     WHERE message.school_id = ${schoolId}::uuid
     GROUP BY COALESCE(message.thread_id, message.id)
     HAVING max(message.created_at) < ${before}::timestamp
       AND NOT bool_or(
-        COALESCE(message.about_id = ANY(${[...heldIds]}::uuid[]), false)
-        OR COALESCE(message.sender_id = ANY(${[...heldIds]}::uuid[]), false)
+        COALESCE(message.about_id = ANY(${sql.param([...heldIds])}::uuid[]), false)
+        OR COALESCE(message.sender_id = ANY(${sql.param([...heldIds])}::uuid[]), false)
         OR EXISTS (
           SELECT 1 FROM message_deliveries AS delivery WHERE delivery.message_id = message.id
-            AND (delivery.person_id = ANY(${[...heldIds]}::uuid[]) OR delivery.child_ids && ${[...heldIds]}::uuid[])
+            AND (delivery.person_id = ANY(${sql.param([...heldIds])}::uuid[]) OR delivery.child_ids && ${sql.param([...heldIds])}::uuid[])
         )
       )
-    LIMIT ${BATCH}`;
+    LIMIT ${BATCH}`)
+  ).rows;
 
   const ids = rows.map(({ id }) => id);
 
-  return db.schoolMessage.findMany({
-    select: { deliveries: { select: { answer: true, id: true } }, id: true, voice: true },
+  return db.query.schoolMessages.findMany({
+    columns: { id: true, voice: true },
     where: { OR: [{ id: { in: ids } }, { threadId: { in: ids } }] },
+    with: { deliveries: { columns: { answer: true, id: true } } },
   });
 }
 
@@ -75,7 +79,10 @@ async function forgetOldTalks(old: Held & Old): Promise<number> {
     schoolId,
   });
 
-  await db.schoolMessage.deleteMany({ where: { id: { in: messages.map(({ id }) => id) } } });
+  await db
+    .delete(tables.schoolMessages)
+    .where(matching.schoolMessages({ id: { in: messages.map(({ id }) => id) } }));
+
   return messages.length;
 }
 
@@ -83,18 +90,20 @@ async function forgetOldTalks(old: Held & Old): Promise<number> {
 async function forgetAroundThem({ before, db, heldIds }: Held & Old): Promise<void> {
   const notHeld = { notIn: [...heldIds] };
 
-  await db.absence.updateMany({
-    data: { story: [] },
-    where: { day: { lt: before }, personId: notHeld },
-  });
+  await db
+    .update(tables.absences)
+    .set({ story: [] })
+    .where(matching.absences({ day: { lt: before }, personId: notHeld }));
 
-  await db.meetingSlot.deleteMany({
-    where: {
-      OR: [{ childId: null }, { childId: notHeld }],
-      endsAt: { lt: before },
-      teacherId: notHeld,
-    },
-  });
+  await db
+    .delete(tables.meetingSlots)
+    .where(
+      matching.meetingSlots({
+        OR: [{ childId: { isNull: true } }, { childId: notHeld }],
+        endsAt: { lt: before },
+        teacherId: notHeld,
+      }),
+    );
 }
 
 /** Messages, what families answered and what they sent, once the place's time for them is over. */

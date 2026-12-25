@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readSchoolFacts } from "../access/school-facts";
 import { deleteHeldPictures } from "../late/held-changes";
@@ -28,25 +28,34 @@ function monthsBefore(now: Date, months: number): Date {
 async function forgetReceipts(deleting: Deleting): Promise<void> {
   const daysAgo = (days: number) => new Date(deleting.now.getTime() - days * MS_PER_DAY);
 
-  await deleteBatch(deleting, ({ db }) =>
-    db.schoolJoinAsk.deleteMany({ where: { askedAt: { lt: daysAgo(RECEIPT_DAYS) } } }),
+  await deleteBatch(deleting, ({ db: client }) =>
+    client
+      .delete(tables.schoolJoinAsks)
+      .where(matching.schoolJoinAsks({ askedAt: { lt: daysAgo(RECEIPT_DAYS) } })),
   );
 
-  await deleteBatch(deleting, ({ db }) =>
-    db.schoolReceipt.deleteMany({
-      where: { createdAt: { lt: daysAgo(RECEIPT_DAYS) }, outcome: { not: "held" } },
-    }),
+  await deleteBatch(deleting, ({ db: client }) =>
+    client
+      .delete(tables.schoolReceipts)
+      .where(
+        matching.schoolReceipts({
+          createdAt: { lt: daysAgo(RECEIPT_DAYS) },
+          outcome: { ne: "held" },
+        }),
+      ),
   );
 
-  await deleteBatch(deleting, async ({ db }) => {
-    const held = await db.schoolReceipt.findMany({
+  await deleteBatch(deleting, async ({ db: client }) => {
+    const held = await client.query.schoolReceipts.findMany({
       where: { createdAt: { lt: daysAgo(HELD_DAYS) }, outcome: "held" },
     });
 
     // Files go before the rows that name them, so one that couldn't be deleted is found again.
-    await deleteHeldPictures(db, held);
+    await deleteHeldPictures(client, held);
 
-    await db.schoolReceipt.deleteMany({ where: { id: { in: held.map(({ id }) => id) } } });
+    await client
+      .delete(tables.schoolReceipts)
+      .where(matching.schoolReceipts({ id: { in: held.map(({ id }) => id) } }));
   });
 }
 
@@ -94,6 +103,10 @@ export async function forgetOldRecords({
 }
 
 export async function listSchoolsToTend(): Promise<string[]> {
-  const schools = await prisma.school.findMany({ orderBy: { id: "asc" }, select: { id: true } });
+  const schools = await db.query.schools.findMany({
+    columns: { id: true },
+    orderBy: { id: "asc" },
+  });
+
   return schools.map(({ id }) => id);
 }

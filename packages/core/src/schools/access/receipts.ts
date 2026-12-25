@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { matching, tables } from "@zoonk/db";
 import { toJson } from "../work/to-json";
 import { type SchoolsDb } from "./in-schools";
 import { ALREADY_SENT, type Outcome } from "./school-answer";
@@ -43,7 +44,7 @@ function digest({ capability, personId, sent, targetId }: Sent): string {
 /** What the first one with this key was, for one sent again. The same key for anything else is `other`. */
 async function readEarlier(db: SchoolsDb, sent: Sent): Promise<Earlier> {
   const { key, personId } = sent;
-  const earlier = await db.schoolReceipt.findUnique({ where: { personKey: { key, personId } } });
+  const earlier = await db.query.schoolReceipts.findFirst({ where: { key, personId } });
 
   if (earlier?.digest !== digest(sent)) {
     return { status: "other" };
@@ -61,10 +62,13 @@ async function readEarlier(db: SchoolsDb, sent: Sent): Promise<Earlier> {
 export async function claimReceipt({ db, sent }: { db: SchoolsDb; sent: Sent }): Promise<Earlier> {
   const { capability, key, personId } = sent;
 
-  const { count } = await db.schoolReceipt.createMany({
-    data: { capability, digest: digest(sent), key, outcome: "done", personId },
-    skipDuplicates: true,
-  });
+  const count =
+    (
+      await db
+        .insert(tables.schoolReceipts)
+        .values({ capability, digest: digest(sent), key, outcome: "done", personId })
+        .onConflictDoNothing()
+    ).rowCount ?? 0;
 
   return count === 1 ? { status: "first" } : readEarlier(db, sent);
 }
@@ -81,10 +85,10 @@ export async function fillReceipt({
   output: unknown;
   personId: string;
 }): Promise<void> {
-  await db.schoolReceipt.updateMany({
-    data: { output: toJson({ output }).output ?? undefined },
-    where: { key, personId },
-  });
+  await db
+    .update(tables.schoolReceipts)
+    .set({ output: toJson({ output }).output ?? undefined })
+    .where(matching.schoolReceipts({ key, personId }));
 }
 
 /** Keeps what someone sent after they'd left, for the office to accept or not. The same key for anything else is refused. */
@@ -97,17 +101,20 @@ export async function holdForOffice({
   sent: Sent;
   target: FoundTarget;
 }): Promise<Outcome> {
-  const { count } = await db.schoolReceipt.createMany({
-    data: {
-      asked: seal(JSON.stringify({ sent: sent.sent, targetId: target.id })),
-      capability: sent.capability,
-      digest: digest(sent),
-      key: sent.key,
-      outcome: "held",
-      personId: sent.personId,
-    },
-    skipDuplicates: true,
-  });
+  const count =
+    (
+      await db
+        .insert(tables.schoolReceipts)
+        .values({
+          asked: seal(JSON.stringify({ sent: sent.sent, targetId: target.id })),
+          capability: sent.capability,
+          digest: digest(sent),
+          key: sent.key,
+          outcome: "held",
+          personId: sent.personId,
+        })
+        .onConflictDoNothing()
+    ).rowCount ?? 0;
 
   const earlier = count === 1 ? null : await readEarlier(db, sent);
 

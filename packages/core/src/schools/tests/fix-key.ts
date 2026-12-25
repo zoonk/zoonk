@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { after } from "next/server";
 import { z } from "zod";
@@ -94,16 +95,19 @@ export async function fixTestQuestion({
   const fixed = rules.fixed.filter((one) => one.questionId !== questionId);
   const found = rules.found.filter((one) => one.questionId !== questionId);
 
-  await db.assignment.update({
-    data: {
-      rules: toJson({
-        ...rules,
-        fixed: [...fixed, { at: now.toISOString(), by, questionId }],
-        found,
-      } satisfies TestRules),
-    },
-    where: { id: assignmentId },
-  });
+  foundRow(
+    await db
+      .update(tables.assignments)
+      .set({
+        rules: toJson({
+          ...rules,
+          fixed: [...fixed, { at: now.toISOString(), by, questionId }],
+          found,
+        } satisfies TestRules),
+      })
+      .where(eq(tables.assignments.id, assignmentId))
+      .returning({ id: tables.assignments.id }),
+  );
 
   return {
     isFound: found.length < rules.found.length,

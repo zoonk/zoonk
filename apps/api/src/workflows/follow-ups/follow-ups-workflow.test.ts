@@ -4,7 +4,7 @@ import { gradeOwedMockEssay } from "@zoonk/core/exams/mocks/grade-mock-essays";
 import { settleMock } from "@zoonk/core/exams/mocks/settle-mock";
 import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { catchUpMockReplan } from "@zoonk/core/plans/replan-after-mock";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -80,14 +80,14 @@ async function owedMindMap() {
       position: 0,
       status: "done",
     }),
-    prisma.followUp.create({
-      data: {
+    db
+      .insert(tables.followUps)
+      .values({
         input: { chapterId: chapter.id, goalId: goal.id },
         key: chapter.id,
         kind: "makeChapterMindMap",
         userId: user.id,
-      },
-    }),
+      }),
   ]);
 
   return { chapter, goal, user };
@@ -107,21 +107,23 @@ describe(followUpsWorkflow, () => {
     await Promise.all([
       lessonSkillFixture({ lessonId: original.id, skillId: skill.id }),
       libraryStepFixture({ lessonId: original.id, skillId: skill.id }),
-      prisma.followUp.create({
-        data: {
+      db
+        .insert(tables.followUps)
+        .values({
           input: { skillId: skill.id, userId: user.id },
           key: skill.id,
           kind: "writeSecondTake",
           userId: user.id,
-        },
-      }),
+        }),
     ]);
 
     await followUpsWorkflow({ userId: user.id });
 
-    const secondTake = await prisma.lesson.findFirstOrThrow({
-      where: { identityKey: `retake:${skill.id}`, language: skill.language },
-    });
+    const secondTake = foundRow(
+      await db.query.lessons.findFirst({
+        where: { identityKey: `retake:${skill.id}`, language: skill.language },
+      }),
+    );
 
     expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(
       lessonContentWorkflow,
@@ -137,12 +139,15 @@ describe(followUpsWorkflow, () => {
     );
 
     await expect(
-      prisma.usageRecord.count({
-        where: { generated: true, targetId: secondTake.id, userId: user.id },
-      }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ generated: true, targetId: secondTake.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("starts no paid second-take work when the learner has used their lesson allowance", async () => {
@@ -158,22 +163,24 @@ describe(followUpsWorkflow, () => {
     await Promise.all([
       lessonSkillFixture({ lessonId: original.id, skillId: skill.id }),
       libraryStepFixture({ lessonId: original.id, skillId: skill.id }),
-      prisma.usageRecord.createMany({
-        data: Array.from({ length: FREE_LESSON_LIMIT }, () => ({
-          countedAt: new Date(),
-          kind: "lessonStart",
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      }),
-      prisma.followUp.create({
-        data: {
+      db
+        .insert(tables.usageRecords)
+        .values(
+          Array.from({ length: FREE_LESSON_LIMIT }, () => ({
+            countedAt: new Date(),
+            kind: "lessonStart" as const,
+            targetId: randomUUID(),
+            userId: user.id,
+          })),
+        ),
+      db
+        .insert(tables.followUps)
+        .values({
           input: { skillId: skill.id, userId: user.id },
           key: skill.id,
           kind: "writeSecondTake",
           userId: user.id,
-        },
-      }),
+        }),
     ]);
 
     await followUpsWorkflow({ userId: user.id });
@@ -181,7 +188,7 @@ describe(followUpsWorkflow, () => {
     expect(getStartMock()).not.toHaveBeenCalled();
 
     await expect(
-      prisma.usageRecord.count({ where: { generated: true, userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ generated: true, userId: user.id })),
     ).resolves.toBe(0);
   });
 
@@ -189,14 +196,14 @@ describe(followUpsWorkflow, () => {
     const user = await userFixture({ role: "admin" });
     const lesson = await libraryLessonFixture({ contentStatus: "completed" });
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .insert(tables.followUps)
+      .values({
         input: { lessonId: lesson.id },
         key: lesson.id,
         kind: "writeSentenceOrders",
         userId: user.id,
-      },
-    });
+      });
 
     await followUpsWorkflow({ userId: user.id });
 
@@ -206,7 +213,9 @@ describe(followUpsWorkflow, () => {
       { hook: { token: getSentenceOrdersToken(lesson.id) } },
     );
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("keeps a company's pictures owed while its limit is full, and starts them once there's room", async () => {
@@ -219,39 +228,47 @@ describe(followUpsWorkflow, () => {
     // The plan alone fills the first limit.
     const { organizationId, owner } = await payingCompany({ limit: 49 });
 
-    const fix = await prisma.contentFix.create({
-      data: {
-        batchId: randomUUID(),
-        changes: [],
-        effects: {},
-        media: [
-          {
-            need: { key: "picture", kind: "picture", language: "en", request: "A bike at rest" },
-            result: null,
-          },
-        ],
-        mediaOwedAt: new Date(),
-        organizationId,
-        proposerClientId: "dashboard",
-        proposerId: owner.id,
-        reason: "",
-        unit: "lesson",
-        unitId: randomUUID(),
-      },
-    });
+    const fix = foundRow(
+      await db
+        .insert(tables.contentFixes)
+        .values({
+          batchId: randomUUID(),
+          changes: [],
+          effects: {},
+          media: [
+            {
+              need: { key: "picture", kind: "picture", language: "en", request: "A bike at rest" },
+              result: null,
+            },
+          ],
+          mediaOwedAt: new Date(),
+          organizationId,
+          proposerClientId: "dashboard",
+          proposerId: owner.id,
+          reason: "",
+          unit: "lesson",
+          unitId: randomUUID(),
+        })
+        .returning(),
+    );
 
-    const owed = { key: fix.id, kind: "prepareContentFixMedia" as const, userId: owner.id };
-    await prisma.followUp.create({ data: { ...owed, input: { fixId: fix.id } } });
+    const owed = {
+      key: fix.id,
+      kind: "prepareContentFixMedia",
+      userId: owner.id,
+    } satisfies Filter<"followUps">;
+
+    await db.insert(tables.followUps).values({ ...owed, input: { fixId: fix.id } });
 
     await followUpsWorkflow({ userId: owner.id });
 
     expect(getStartMock()).not.toHaveBeenCalledWith(backgroundTaskWorkflow, expect.anything());
-    await expect(prisma.followUp.count({ where: owed })).resolves.toBe(1);
+    await expect(db.$count(tables.followUps, matching.followUps(owed))).resolves.toBe(1);
 
-    await prisma.brandSite.update({
-      data: { monthlyLimitMicros: 60_000_000 },
-      where: { organizationId },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ monthlyLimitMicros: 60_000_000n })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     await followUpsWorkflow({ userId: owner.id });
 
@@ -259,22 +276,25 @@ describe(followUpsWorkflow, () => {
       backgroundTaskWorkflow,
     );
 
-    await expect(prisma.followUp.count({ where: owed })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, matching.followUps(owed))).resolves.toBe(0);
   });
 
   it("starts each owed audience judgment on a run of its own, so a newer answer isn't folded into a running one", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
-    const owed = await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "judgeGoalAudience",
-        revision: 1,
-        userId: user.id,
-      },
-    });
+    const owed = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { goalId: goal.id },
+          key: goal.id,
+          kind: "judgeGoalAudience",
+          revision: 1,
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     await followUpsWorkflow({ userId: user.id });
 
@@ -290,14 +310,14 @@ describe(followUpsWorkflow, () => {
     const fixId = randomUUID();
     const removedSkillIds = [randomUUID()];
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .insert(tables.followUps)
+      .values({
         input: { examBlueprintId: blueprint.id, fixId, removedSkillIds },
         key: fixId,
         kind: "repairExamGraphPlans",
         userId: user.id,
-      },
-    });
+      });
 
     await followUpsWorkflow({ userId: user.id });
 
@@ -307,7 +327,9 @@ describe(followUpsWorkflow, () => {
       { hook: { token: getExamGraphFixPlansToken(fixId) } },
     );
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("makes an owed map through the learner's own admission, as a tap would", async () => {
@@ -328,17 +350,19 @@ describe(followUpsWorkflow, () => {
     );
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "running" });
 
     await expect(
-      prisma.usageRecord.findMany({
-        select: { kind: true, targetId: true },
+      db.query.usageRecords.findMany({
+        columns: { kind: true, targetId: true },
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ kind: "mindMap", targetId: chapter.id }]);
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("starts a map its owing write already admitted as admitted, without asking again", async () => {
@@ -351,21 +375,23 @@ describe(followUpsWorkflow, () => {
     };
 
     await Promise.all([
-      prisma.followUp.updateMany({
-        data: { input: { chapterId: chapter.id, goalId: goal.id, launch } },
-        where: { key: chapter.id, userId: user.id },
-      }),
-      prisma.chapterMindMap.create({
-        data: { chapterId: chapter.id, language: "en", status: "running" },
-      }),
-      prisma.usageRecord.createMany({
-        data: [chapter.id, randomUUID(), randomUUID()].map((targetId) => ({
-          generated: true,
-          kind: "mindMap" as const,
-          targetId,
-          userId: user.id,
-        })),
-      }),
+      db
+        .update(tables.followUps)
+        .set({ input: { chapterId: chapter.id, goalId: goal.id, launch } })
+        .where(matching.followUps({ key: chapter.id, userId: user.id })),
+      db
+        .insert(tables.chapterMindMaps)
+        .values({ chapterId: chapter.id, language: "en", status: "running" }),
+      db
+        .insert(tables.usageRecords)
+        .values(
+          [chapter.id, randomUUID(), randomUUID()].map((targetId) => ({
+            generated: true,
+            kind: "mindMap" as const,
+            targetId,
+            userId: user.id,
+          })),
+        ),
     ]);
 
     await followUpsWorkflow({ userId: user.id });
@@ -382,31 +408,40 @@ describe(followUpsWorkflow, () => {
       { hook: { token: `mind-map:${chapter.id}` } },
     );
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(3);
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(3);
+
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("ends an owed map the learner's limits refuse, without starting it", async () => {
     const { chapter, user } = await owedMindMap();
 
-    await prisma.usageRecord.createMany({
-      data: Array.from({ length: 3 }, () => ({
-        generated: true,
-        kind: "mindMap" as const,
-        targetId: randomUUID(),
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.usageRecords)
+      .values(
+        Array.from({ length: 3 }, () => ({
+          generated: true,
+          kind: "mindMap" as const,
+          targetId: randomUUID(),
+          userId: user.id,
+        })),
+      );
 
     await followUpsWorkflow({ userId: user.id });
 
     expect(getStartMock()).not.toHaveBeenCalledWith(chapterMindMapWorkflow, expect.anything());
 
-    await expect(prisma.chapterMindMap.count({ where: { chapterId: chapter.id } })).resolves.toBe(
+    await expect(
+      db.$count(tables.chapterMindMaps, eq(tables.chapterMindMaps.chapterId, chapter.id)),
+    ).resolves.toBe(0);
+
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
       0,
     );
-
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
   it("keeps grading visible through dispatch, then releases a failed essay for learner retry", async () => {
@@ -415,7 +450,7 @@ describe(followUpsWorkflow, () => {
     const itemIds = [randomUUID(), randomUUID()];
     const input = { goalId: randomUUID(), itemIds, mockId, timeZone: "UTC" };
     const task = { input, key: mockId, kind: "gradeMockEssays" as const, userId };
-    const { id, revision } = await prisma.followUp.create({ data: task });
+    const { id, revision } = foundRow(await db.insert(tables.followUps).values(task).returning());
 
     await followUpsWorkflow({ userId });
 
@@ -425,7 +460,7 @@ describe(followUpsWorkflow, () => {
       { hook: { token: `gradeMockEssays:${userId}:${mockId}` } },
     );
 
-    await expect(prisma.followUp.findUnique({ where: { id } })).resolves.toBeTruthy();
+    await expect(db.query.followUps.findFirst({ where: { id } })).resolves.toBeTruthy();
 
     vi.mocked(gradeOwedMockEssay).mockRejectedValueOnce(new Error("Grading failed"));
 
@@ -436,21 +471,24 @@ describe(followUpsWorkflow, () => {
     expect(ensureGoalExamWordsStep).toHaveBeenCalledWith(input.goalId, userId);
     expect(ensureGoalExamWordsStep).toHaveBeenCalledBefore(vi.mocked(gradeOwedMockEssay));
     expect(gradeOwedMockEssay).toHaveBeenCalledTimes(2);
-    await expect(prisma.followUp.findUnique({ where: { id } })).resolves.toBeNull();
+    await expect(db.query.followUps.findFirst({ where: { id } })).resolves.toBeUndefined();
   });
 
   it("keeps mock supply owed until the writer finishes", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
-    const owed = await prisma.followUp.create({
-      data: {
-        input: { examBlueprintId: null, goalId: goal.id, later: false },
-        key: goal.id,
-        kind: "prepareMockSupply",
-        userId: user.id,
-      },
-    });
+    const owed = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { examBlueprintId: null, goalId: goal.id, later: false },
+          key: goal.id,
+          kind: "prepareMockSupply",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     await followUpsWorkflow({ userId: user.id });
 
@@ -461,32 +499,35 @@ describe(followUpsWorkflow, () => {
       hook: { token: `mock-supply:${goal.id}:${owed.id}:${owed.revision}` },
     });
 
-    await expect(prisma.followUp.findUnique({ where: { id: owed.id } })).resolves.toBeTruthy();
+    await expect(db.query.followUps.findFirst({ where: { id: owed.id } })).resolves.toBeTruthy();
 
     mockHookConflict({ returnValue: Promise.resolve(null), runId: "other-writer" });
 
     await expect(mockSupplyWorkflow(supply)).rejects.toThrow("still writing");
-    await expect(prisma.followUp.findUnique({ where: { id: owed.id } })).resolves.toBeTruthy();
+    await expect(db.query.followUps.findFirst({ where: { id: owed.id } })).resolves.toBeTruthy();
 
     mockHookConflict(null);
     await mockSupplyWorkflow(supply);
 
-    await expect(prisma.followUp.findUnique({ where: { id: owed.id } })).resolves.toBeNull();
+    await expect(db.query.followUps.findFirst({ where: { id: owed.id } })).resolves.toBeUndefined();
   });
 
   it("starts one rebuild for a coalesced answer revision", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
-    const owed = await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        revision: 2,
-        userId: user.id,
-      },
-    });
+    const owed = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { goalId: goal.id },
+          key: goal.id,
+          kind: "rebuildGoalCurriculum",
+          revision: 2,
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     await followUpsWorkflow({ userId: user.id });
 
@@ -496,7 +537,9 @@ describe(followUpsWorkflow, () => {
       { hook: { token: `goal-rebuild:${goal.id}:${owed.id}:2` } },
     );
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      1,
+    );
   });
 
   it("starts a fresh placement run for the owed topics", async () => {
@@ -505,15 +548,18 @@ describe(followUpsWorkflow, () => {
 
     const skillIds = [randomUUID()];
 
-    const owed = await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id, skillIds, waitsForNotice: false },
-        key: goal.id,
-        kind: "preparePlacementItems",
-        revision: 2,
-        userId: user.id,
-      },
-    });
+    const owed = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { goalId: goal.id, skillIds, waitsForNotice: false },
+          key: goal.id,
+          kind: "preparePlacementItems",
+          revision: 2,
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     await followUpsWorkflow({ userId: user.id });
 
@@ -523,7 +569,9 @@ describe(followUpsWorkflow, () => {
       { hook: { token: `placement-items:${goal.id}:${owed.id}:2` } },
     );
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("runs and acknowledges the mock re-plan an opened day owes after a plan conflict", async () => {
@@ -531,9 +579,9 @@ describe(followUpsWorkflow, () => {
     const goal = await goalFixture({ kind: "exam", userId: user.id });
     const input = { goalId: goal.id, timeZone: "America/Sao_Paulo" };
 
-    await prisma.followUp.create({
-      data: { input, key: goal.id, kind: "catchUpMockReplan", userId: user.id },
-    });
+    await db
+      .insert(tables.followUps)
+      .values({ input, key: goal.id, kind: "catchUpMockReplan", userId: user.id });
 
     vi.mocked(catchUpMockReplan)
       .mockRejectedValueOnce(new PlanConflictError())
@@ -543,7 +591,10 @@ describe(followUpsWorkflow, () => {
 
     expect(catchUpMockReplan).toHaveBeenCalledTimes(2);
     expect(catchUpMockReplan).toHaveBeenLastCalledWith({ ...input, userId: user.id });
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("settles a learner's mocks one at a time, oldest hand-in first", async () => {
@@ -551,15 +602,17 @@ describe(followUpsWorkflow, () => {
     const [first, second] = [randomUUID(), randomUUID()];
     const finished: string[] = [];
 
-    await prisma.followUp.createMany({
-      data: [second, first].map((mockId) => ({
-        input: { mockId, timeZone: "UTC" },
-        key: mockId,
-        kind: "settleMock" as const,
-        requestedAt: new Date(mockId === first ? "2026-12-14T23:59:50Z" : "2026-12-15T00:00:05Z"),
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.followUps)
+      .values(
+        [second, first].map((mockId) => ({
+          input: { mockId, timeZone: "UTC" },
+          key: mockId,
+          kind: "settleMock" as const,
+          requestedAt: new Date(mockId === first ? "2026-12-14T23:59:50Z" : "2026-12-15T00:00:05Z"),
+          userId: user.id,
+        })),
+      );
 
     vi.mocked(settleMock).mockImplementation(async ({ mockId }) => {
       const started = [...finished];
@@ -574,27 +627,33 @@ describe(followUpsWorkflow, () => {
     await followUpsWorkflow({ userId: user.id });
 
     expect(finished).toStrictEqual([first, "after 0", second, "after 2"]);
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("keeps a row whose start named a run that was never created", async () => {
     const user = await userFixture();
     const mistake = await mistakeFixture({ cause: null, userId: user.id });
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .insert(tables.followUps)
+      .values({
         input: { cause: CAUSE, mistakeId: mistake.id },
         key: mistake.id,
         kind: "classifyMistakeCause",
         userId: user.id,
-      },
-    });
+      });
 
     getStartMock().mockRejectedValue(new HookConflictError("background-task", "admitted"));
 
     const failure = await followUpsWorkflow({ userId: user.id }).catch((error: unknown) => error);
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      1,
+    );
+
     expect(failure).toBeInstanceOf(Error);
   });
 });

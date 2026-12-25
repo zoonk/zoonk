@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolKind, prisma } from "@zoonk/db";
+import { type SchoolKind, db, eq, tables } from "@zoonk/db";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ContractPrice } from "../../contracts/contract-terms";
 import { addMonths } from "../../contracts/payment-days";
@@ -202,10 +202,10 @@ async function writeCustomer({ payer, schools, ...customer }: Customer): Promise
         await writeSchool({ ...shared, key, name, parentKey: customer.key });
       }
 
-      await prisma.school.update({
-        data: { monthlyUse: [0, 1, 2, 3].map((monthsAgo) => toUse(students, monthsAgo)) },
-        where: { id: seededId(key, "school") },
-      });
+      await db
+        .update(tables.schools)
+        .set({ monthlyUse: [0, 1, 2, 3].map((monthsAgo) => toUse(students, monthsAgo)) })
+        .where(eq(tables.schools.id, seededId(key, "school")));
     }),
   );
 }
@@ -234,21 +234,23 @@ async function writeOfficialSchools(): Promise<void> {
     { name: "Escola Lua Nova", town: "Porto Manso, BA" },
   ];
 
-  await prisma.officialSchool.createMany({
-    data: lines.map(({ name, town }, index) => ({
-      authority: "Seed",
-      email: "secretaria@example.test",
-      id: seededId("seed-official", name),
-      isPublic: true,
-      name,
-      number: String(42_000_000 + index),
-      phone: "+55 73 5550 0119",
-      place: "BR",
-      searchName: toSchoolSearch(name, town),
-      town,
-    })),
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.officialSchools)
+    .values(
+      lines.map(({ name, town }, index) => ({
+        authority: "Seed",
+        email: "secretaria@example.test",
+        id: seededId("seed-official", name),
+        isPublic: true,
+        name,
+        number: String(42_000_000 + index),
+        phone: "+55 73 5550 0119",
+        place: "BR",
+        searchName: toSchoolSearch(name, town),
+        town,
+      })),
+    )
+    .onConflictDoNothing();
 }
 
 /** A school whose principal says they answer for its records, and nobody called to check yet. */
@@ -268,13 +270,14 @@ async function writeWaitingSchool(): Promise<void> {
     year: Number(today.slice(0, "YYYY".length)),
   });
 
-  await prisma.school.update({
-    data: { officialSchoolId: seededId("seed-official", "Escola Lua Nova") },
-    where: { id },
-  });
+  await db
+    .update(tables.schools)
+    .set({ officialSchoolId: seededId("seed-official", "Escola Lua Nova") })
+    .where(eq(tables.schools.id, id));
 
-  await prisma.schoolAgreement.createMany({
-    data: {
+  await db
+    .insert(tables.schoolAgreements)
+    .values({
       acceptedAs: "Diretora",
       acceptedAt: new Date(`${inDays(-2)}T13:20:00Z`),
       acceptedById: seededId(key, "person"),
@@ -283,9 +286,8 @@ async function writeWaitingSchool(): Promise<void> {
       id: seededId(key, "agreement"),
       schoolId: id,
       version: "2026-12",
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 }
 
 /** What our team would find in Admin: somebody asking, somebody late, somebody ending. */
@@ -293,8 +295,9 @@ export async function seedCustomers(): Promise<void> {
   await writeOfficialSchools();
   await Promise.all([writeWaitingSchool(), ...CUSTOMERS.map((one) => writeCustomer(one))]);
 
-  await prisma.organizationContract.createMany({
-    data: {
+  await db
+    .insert(tables.organizationContracts)
+    .values({
       askedFor: "Rede Serra Alta\n14 schools, about 1,200 students",
       contactEmail: "helena.prates@example.test",
       contactName: "Helena Prates",
@@ -303,7 +306,6 @@ export async function seedCustomers(): Promise<void> {
       createdAt: new Date(`${inDays(-1)}T17:05:00Z`),
       id: seededId("seed-serra-alta", "contract"),
       product: "schools",
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 }

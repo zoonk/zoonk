@@ -3,7 +3,7 @@ import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import {
   languageLessonFixture,
@@ -42,23 +42,26 @@ function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
 }
 
 async function setHelp(help: AiHelp | null, place = "US-TX") {
-  const { settings } = await prisma.school.findUniqueOrThrow({
-    select: { settings: true },
-    where: { id: world.home.schoolId },
-  });
+  const { settings } = foundRow(
+    await db.query.schools.findFirst({
+      columns: { settings: true },
+      where: { id: world.home.schoolId },
+    }),
+  );
 
-  await prisma.school.update({
-    data: { place, settings: { ...(settings as object), ai: help ? { "6": help } : {} } },
-    where: { id: world.home.schoolId },
-  });
+  await db
+    .update(tables.schools)
+    .set({ place, settings: { ...(settings as object), ai: help ? { "6": help } : {} } })
+    .where(eq(tables.schools.id, world.home.schoolId));
 }
 
 function sayNo(change: { answer?: boolean; withdrawnAt?: Date | null } = {}) {
   const { personId } = world.home;
 
-  return inSchool(({ db }) =>
-    db.schoolConsent.upsert({
-      create: {
+  return inSchool(({ db: client }) =>
+    client
+      .insert(tables.schoolConsents)
+      .values({
         answer: false,
         answeredAt: new Date(),
         answeredBy: "Maya Moss",
@@ -66,29 +69,41 @@ function sayNo(change: { answer?: boolean; withdrawnAt?: Date | null } = {}) {
         proof: {},
         purpose: AI_CONSENT,
         ...change,
-      },
-      update: { answer: false, withdrawnAt: null, ...change },
-      where: { personPurpose: { personId, purpose: AI_CONSENT } },
-    }),
+      })
+      .onConflictDoUpdate({
+        set: { answer: false, withdrawnAt: null, ...change },
+        target: [tables.schoolConsents.personId, tables.schoolConsents.purpose],
+      })
+      .returning()
+      .then(foundRow),
   );
 }
 
 function setYear(state: "closed" | "open") {
-  return inSchool(({ db }) => db.schoolYear.updateMany({ data: { state } }));
+  return inSchool(({ db: client }) => client.update(tables.schoolYears).set({ state }));
 }
 
 function openClass(openUntil: Date | null) {
   const { classSubjectId } = world.home;
 
-  return inSchool(async ({ db }) => {
-    await db.classSession.deleteMany({ where: { classSubjectId } });
-    await db.classSession.create({ data: { classSubjectId, day: new Date(), openUntil } });
+  return inSchool(async ({ db: client }) => {
+    await client
+      .delete(tables.classSessions)
+      .where(eq(tables.classSessions.classSubjectId, classSubjectId));
+
+    await client
+      .insert(tables.classSessions)
+      .values({ classSubjectId, day: new Date(), openUntil });
   });
 }
 
 async function openLesson() {
   const { assignmentId, lessonId } = world.home.given;
-  await inSchool(({ db }) => db.work.deleteMany({ where: { assignmentId } }));
+
+  await inSchool(({ db: client }) =>
+    client.delete(tables.works).where(eq(tables.works.assignmentId, assignmentId)),
+  );
+
   await world.signIn("student");
   const started = await changeSchool(startLesson, { assignmentId, lessonId, version: 1 });
 
@@ -122,11 +137,11 @@ async function answerRight(lessonId: string) {
     throw new Error("Expected the lesson to play.");
   }
 
-  const assignment = await inSchool(({ db }) =>
+  const assignment = await inSchool(({ db: client }) =>
     openClassLesson({
       classId,
       classSubjectId,
-      db,
+      db: client,
       lesson,
       until: new Date(Date.now() + MS_PER_HOUR),
       version: 1,
@@ -283,7 +298,9 @@ describe("a model hearing about a student", () => {
     expect(sent).not.toContain(world.home.personId);
 
     await expect(
-      inSchool(({ db }) => db.workAnswer.findMany({ where: { questionKey: typedId } })),
+      inSchool(({ db: client }) =>
+        client.query.workAnswers.findMany({ where: { questionKey: typedId } }),
+      ),
     ).resolves.toMatchObject([{ markedById: null, verdict: "right" }]);
   });
 
@@ -324,8 +341,10 @@ describe("a model hearing about a student", () => {
     await answer({ stepId: typedId, workId }, { kind: "typedAnswer", text: WORDS });
 
     const read = () =>
-      inSchool(({ db }) =>
-        db.workAnswer.findFirstOrThrow({ where: { questionKey: typedId, workId } }),
+      inSchool(({ db: client }) =>
+        client.query.workAnswers
+          .findFirst({ where: { questionKey: typedId, workId } })
+          .then(foundRow),
       );
 
     const saved = await read();
@@ -333,13 +352,13 @@ describe("a model hearing about a student", () => {
     const { schoolId } = world.home;
 
     expect(saved?.verdict).toBe("right");
-    await expect(prisma.schoolDue.count({ where: { rowId } })).resolves.toBe(1);
+    await expect(db.$count(tables.schoolDues, eq(tables.schoolDues.rowId, rowId))).resolves.toBe(1);
 
     vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
     await watchWords({ rowId, schoolId, tries: 5 });
 
     await expect(read()).resolves.toMatchObject({ markedById: null, verdict: "waiting" });
-    await expect(prisma.schoolDue.count({ where: { rowId } })).resolves.toBe(0);
+    await expect(db.$count(tables.schoolDues, eq(tables.schoolDues.rowId, rowId))).resolves.toBe(0);
   });
 
   it("is asked nothing about what code can judge, even when it may be", async () => {
@@ -362,10 +381,10 @@ describe("a model hearing about a student", () => {
       languageLessonFixture(),
     ]);
 
-    await prisma.lesson.update({
-      data: { stage: "youngTeens" },
-      where: { id: lessons[1].lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ stage: "youngTeens" })
+      .where(eq(tables.lessons.id, lessons[1].lesson.id));
 
     const answered = await Promise.all(lessons.map(({ lesson }) => answerRight(lesson.id)));
 
@@ -393,7 +412,10 @@ describe("a model hearing about a student", () => {
     expect(first).toBe("The cloud is much bigger than the electron.");
     expect(second).toBe(first);
     expect(explainWrongAnswer).toHaveBeenCalledOnce();
-    await expect(prisma.answerExplanation.count({ where: { stepId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.answerExplanations, eq(tables.answerExplanations.stepId, stepId)),
+    ).resolves.toBe(0);
   });
 
   it("looks for danger in typed words the first time a model reads them, to explain a miss too", async () => {
@@ -403,8 +425,11 @@ describe("a model hearing about a student", () => {
     await answer(said, { kind: "typedAnswer", text: "nobody would notice if I left" });
 
     // Its teacher marked it before the school turned AI on.
-    await inSchool(({ db }) =>
-      db.workAnswer.updateMany({ data: { verdict: "wrong" }, where: { questionKey: typedId } }),
+    await inSchool(({ db: client }) =>
+      client
+        .update(tables.workAnswers)
+        .set({ verdict: "wrong" })
+        .where(eq(tables.workAnswers.questionKey, typedId)),
     );
 
     await setHelp("on");
@@ -422,8 +447,11 @@ describe("a model hearing about a student", () => {
     expect(checkStudentDanger).toHaveBeenCalledOnce();
 
     await expect(
-      inSchool(({ db }) =>
-        db.concern.count({ where: { personId: world.home.personId, why: "wroteSomething" } }),
+      inSchool(({ db: client }) =>
+        client.$count(
+          tables.concerns,
+          matching.concerns({ personId: world.home.personId, why: "wroteSomething" }),
+        ),
       ),
     ).resolves.toBe(1);
   });

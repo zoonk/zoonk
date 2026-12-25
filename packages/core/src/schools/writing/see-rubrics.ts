@@ -1,4 +1,5 @@
 import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
+import { foundRow } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -37,9 +38,9 @@ async function findOwn({
   personId: string;
   readyKeys: ReadonlySet<string>;
 }): Promise<Rubrics["own"]> {
-  const given = await db.assignment.findMany({
+  const given = await db.query.assignments.findMany({
+    limit: RECENT,
     orderBy: { createdAt: "desc" },
-    take: RECENT,
     where: { classSubjectId, givenById: personId, kind: "writing" },
   });
 
@@ -78,21 +79,21 @@ export const seeRubrics = defineSchoolRead({
       return { own: null, ready: [] };
     }
 
-    const { subjectKey: subject } = await db.classSubject.findUniqueOrThrow({
-      where: { id: classSubjectId },
-    });
+    const { subjectKey: subject } = foundRow(
+      await db.query.classSubjects.findFirst({ where: { id: classSubjectId } }),
+    );
 
     const kinds = WRITING_KINDS.map((kind) => ({ kind, points: listRubricPoints({ age, kind }) }));
     const publisherId = findCurriculum({ day: today, grade, place: rules, subject });
 
-    const items = await db.curriculumItem.findMany({
-      select: { code: true },
+    const items = await db.query.curriculumItems.findMany({
+      columns: { code: true },
       where: {
         code: { in: kinds.flatMap(({ points }) => points.flatMap(({ codes }) => codes)) },
         framework: { publisherId: publisherId ?? "" },
-        gradeKeys: { has: grade },
+        gradeKeys: { arrayContains: [grade] },
         schoolId: SHARED_LIBRARY,
-        subjectKeys: { has: subject },
+        subjectKeys: { arrayContains: [subject] },
       },
     });
 

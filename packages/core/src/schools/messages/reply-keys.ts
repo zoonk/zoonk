@@ -1,5 +1,5 @@
 import "server-only";
-import { type MessageDeliveryGetPayload, type MessageDeliveryInclude, prisma } from "@zoonk/db";
+import { type Filter, db, desc, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { findOpenCase } from "../absences/settle-absence";
@@ -25,7 +25,7 @@ const digestTry = (tryId: string) => digestSecret(`reply-try:${tryId}`);
  * it, one for each, written before the message leaves: one we forgot would make another look like the only one.
  */
 export async function expectReply({
-  db,
+  db: client,
   deliveryId,
   personId,
   phone,
@@ -40,21 +40,21 @@ export async function expectReply({
   /** Which of the copy's tries it is. */
   way: number;
 }): Promise<void> {
-  await db.schoolKey.createMany({
-    data: {
+  await client
+    .insert(tables.schoolKeys)
+    .values({
       digest: digestTry(tried.id),
       endsAt: new Date(tried.at.getTime() + ANSWERS_FOR_DAYS * MS_PER_DAY),
       kind: "reply",
       offers: { deliveryId, way },
       personId,
       phone: digestPhone(phone),
-    },
-  });
+    });
 }
 
 /** One that never got to the phone has no answer, and one that did may be answered from the number it really has. */
 export async function settleReply({
-  db,
+  db: client,
   outcome: { phone, result },
   tryId,
 }: {
@@ -62,18 +62,28 @@ export async function settleReply({
   outcome: { phone?: string; result: SendOutcome["result"] };
   tryId: string;
 }): Promise<void> {
-  const where = { digest: digestTry(tryId) };
+  const where = { digest: digestTry(tryId) } satisfies Filter<"schoolKeys">;
 
   if (result !== "sent" && result !== "unknown") {
-    await db.schoolKey.deleteMany({ where });
+    await client.delete(tables.schoolKeys).where(matching.schoolKeys(where));
   } else if (phone) {
-    await db.schoolKey.updateMany({ data: { phone: digestPhone(phone) }, where });
+    await client
+      .update(tables.schoolKeys)
+      .set({ phone: digestPhone(phone) })
+      .where(matching.schoolKeys(where));
   }
+}
+
+function readDeliveries(client: SchoolsDb, ids: string[]) {
+  return client.query.messageDeliveries.findMany({
+    where: { id: { in: ids } },
+    with: { message: { with: { absence: true } } },
+  });
 }
 
 /** A copy a phone got, by the try that brought it. */
 export type GotCopy = {
-  delivery: MessageDeliveryGetPayload<{ include: typeof GOT }>;
+  delivery: Awaited<ReturnType<typeof readDeliveries>>[number];
   /** Nobody can take a time anymore from the teacher it asks to meet. */
   isTooLate: boolean;
   /** When anybody last wrote in its talk, letters aside. Null where it's no talk with a person. */
@@ -86,12 +96,10 @@ export type GotCopy = {
   way: number;
 };
 
-const GOT = { message: { include: { absence: true } } } satisfies MessageDeliveryInclude;
-
 /** Every copy that may be answered from this phone, in every school that wrote to it, the newest first. */
 export async function listGot({ now, phone }: { now: Date; phone: string }): Promise<GotCopy[]> {
-  const keys = await prisma.schoolKey.findMany({
-    orderBy: [{ endsAt: "desc" }, { id: "desc" }],
+  const keys = await db.query.schoolKeys.findMany({
+    orderBy: (row) => [desc(row.endsAt), desc(row.id)],
     where: { endsAt: { gt: now }, kind: "reply", phone: digestPhone(phone) },
   });
 
@@ -99,16 +107,16 @@ export async function listGot({ now, phone }: { now: Date; phone: string }): Pro
 
   const found = await Promise.all(
     [...Map.groupBy(sent, ({ schoolId }) => schoolId)].map(([schoolId, ofSchool]) =>
-      workInSchool(schoolId, async ({ db, school }) => {
-        const deliveries = await db.messageDelivery.findMany({
-          include: GOT,
-          where: { id: { in: ofSchool.map(({ deliveryId }) => deliveryId) } },
-        });
+      workInSchool(schoolId, async ({ db: client, school }) => {
+        const deliveries = await readDeliveries(
+          client,
+          ofSchool.map(({ deliveryId }) => deliveryId),
+        );
 
-        const said = await db.messageDelivery.findMany({
-          include: { message: { select: { audience: true, createdAt: true, senderId: true } } },
+        const said = await client.query.messageDeliveries.findMany({
           orderBy: { message: { createdAt: "asc" } },
           where: { talkId: { in: deliveries.map(({ talkId }) => talkId) } },
+          with: { message: { columns: { audience: true, createdAt: true, senderId: true } } },
         });
 
         const lastWord = new Map(
@@ -117,17 +125,18 @@ export async function listGot({ now, phone }: { now: Date; phone: string }): Pro
             .map(({ message, talkId }) => [talkId, message.createdAt]),
         );
 
-        const times = await db.meetingSlot.findMany({
-          distinct: ["teacherId"],
-          select: { teacherId: true },
-          where: { startsAt: { gt: now }, takenById: null },
-        });
+        const times = await client
+          .selectDistinctOn([tables.meetingSlots.teacherId], {
+            teacherId: tables.meetingSlots.teacherId,
+          })
+          .from(tables.meetingSlots)
+          .where(matching.meetingSlots({ startsAt: { gt: now }, takenById: { isNull: true } }));
 
         const withCase = new Set<string>();
 
         for (const childId of new Set(deliveries.flatMap(({ childIds }) => childIds))) {
           // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-          if (await findOpenCase({ childId, db, now, school })) {
+          if (await findOpenCase({ childId, db: client, now, school })) {
             withCase.add(childId);
           }
         }
@@ -161,9 +170,9 @@ export async function listGot({ now, phone }: { now: Date; phone: string }): Pro
 
 /** Keys past their end find nothing already. This takes them out. */
 export async function forgetSent(now: Date): Promise<number> {
-  const { count } = await prisma.schoolKey.deleteMany({
-    where: { endsAt: { lt: now }, kind: "reply" },
-  });
+  const { rowCount } = await db
+    .delete(tables.schoolKeys)
+    .where(matching.schoolKeys({ endsAt: { lt: now }, kind: "reply" }));
 
-  return count;
+  return rowCount ?? 0;
 }

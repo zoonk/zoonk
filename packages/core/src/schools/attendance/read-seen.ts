@@ -1,5 +1,5 @@
 import "server-only";
-import { type AttendanceMeaning } from "@zoonk/db";
+import { type AttendanceMeaning, sql } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { toInstant } from "../day/school-time";
@@ -56,7 +56,8 @@ export async function readSeenDays({
   personIds: readonly string[];
   timeZone: string;
 }): Promise<Map<string, SeenDay>> {
-  const rows = await db.$queryRaw<Row[]>`
+  const rows = (
+    await db.execute<Row>(sql`
     SELECT COALESCE(person.merged_into_id, person.id) AS "personId", enrollment.kind::text AS kind, roll.slot,
       roll.taken_at AS "takenAt", COALESCE(mark.meaning::text, 'present') AS meaning
     FROM school_people person
@@ -64,9 +65,10 @@ export async function readSeenDays({
       JOIN attendance_rolls roll ON roll.class_id = enrollment.class_id AND roll.day = ${day}::date
         AND enrollment.id = ANY(roll.expected)
       LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = enrollment.id
-    WHERE (person.id = ANY(${[...personIds]}::uuid[]) OR person.merged_into_id = ANY(${[...personIds]}::uuid[]))
+    WHERE (person.id = ANY(${sql.param([...personIds])}::uuid[]) OR person.merged_into_id = ANY(${sql.param([...personIds])}::uuid[]))
       AND (${before === null} OR roll.slot < ${before?.slot ?? 0}::int
-        OR (roll.slot = ${before?.slot ?? 0}::int AND roll.class_id <> ${before?.classId ?? null}::uuid))`;
+        OR (roll.slot = ${before?.slot ?? 0}::int AND roll.class_id <> ${before?.classId ?? null}::uuid))`)
+  ).rows;
 
   const toSeenAt = ({ slot, takenAt }: Row) => {
     const time = getLessonTime(slot);

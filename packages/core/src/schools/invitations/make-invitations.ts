@@ -89,8 +89,8 @@ export async function makeInvitations({
   const personIds = people.map(({ id }) => id);
   const ways = await listCodeWays(db, personIds);
 
-  const parents = await db.guardian.findMany({
-    select: { adultId: true },
+  const parents = await db.query.guardians.findMany({
+    columns: { adultId: true },
     where: { adultId: { in: personIds }, maySee: true },
   });
 

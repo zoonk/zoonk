@@ -10,7 +10,7 @@ Each package's code imports only the ones listed before it; the one exception is
 - `brand-prices`: what a company pays for its page and the words that say it, so its bill and every screen with a price say the same. Its catalog is loaded with the app's.
 - `page-markdown`: writes the Markdown an AI agent reads of each public page, and `llms.txt`, from the HTML `next build` wrote. Main, `brands`, `schools` and `blog` each list their pages in a `markdown-site.ts`.
 - `paper-scan`: answer cards and answer sheets: their layout in millimeters, their drawing, and reading them from a camera's pixels, on the phone, with no picture kept ([README](../../packages/paper-scan/README.md)).
-- `db`: the Prisma schema, migrations, generated client and seed ([db](../../packages/db/AGENTS.md)). Its client belongs to `core`, `auth`, `admin`, `evals` and tests; other apps import only its types and enums.
+- `db`: the database tables, migrations, client and seed ([db](../../packages/db/AGENTS.md)). Its client belongs to `core`, `auth`, `admin`, `evals` and tests; other apps import only its types and enums.
 - `ai`: every model call: tasks, prompts, model choice, gateway and pricing ([ai](../../packages/ai/AGENTS.md)). It knows nothing about learners or the database.
 - `mailer`: sends email, and catches it in a local inbox in development.
 - `i18n`: the translation catalogs and the scripts that build them.

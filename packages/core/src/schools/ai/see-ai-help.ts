@@ -1,3 +1,4 @@
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -11,10 +12,9 @@ export const seeAiHelp = defineSchoolRead({
   name: "seeAiHelp",
   output: z.object({ isOn: z.boolean(), schoolId: uuidSchema() }),
   run: async ({ db, now, school }, { tool, workId }) => {
-    const { enrollmentId } = await db.work.findUniqueOrThrow({
-      select: { enrollmentId: true },
-      where: { id: workId },
-    });
+    const { enrollmentId } = foundRow(
+      await db.query.works.findFirst({ columns: { enrollmentId: true }, where: { id: workId } }),
+    );
 
     return { isOn: await mayUseAi({ db, enrollmentId, now, school, tool }), schoolId: school.id };
   },

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -73,8 +74,8 @@ describe("taking attendance", () => {
 
   const listStories = () =>
     atHome(async (db) => ({
-      absences: await db.absence.findMany(),
-      dues: await db.schoolDue.findMany(),
+      absences: await db.query.absences.findMany(),
+      dues: await db.query.schoolDues.findMany(),
     }));
 
   beforeAll(async () => {
@@ -86,9 +87,9 @@ describe("taking attendance", () => {
 
   afterEach(() =>
     atHome(async (db) => {
-      await db.absence.deleteMany();
-      await db.schoolDue.deleteMany();
-      await db.attendanceRoll.deleteMany();
+      await db.delete(tables.absences);
+      await db.delete(tables.schoolDues);
+      await db.delete(tables.attendanceRolls);
     }),
   );
 
@@ -153,13 +154,13 @@ describe("taking attendance", () => {
     await take(await see(), { [ben]: "unexcused" });
 
     await atHome(async (db) => {
-      const { id } = await db.absence.findFirstOrThrow();
+      const { id } = foundRow(await db.query.absences.findFirst());
 
-      await db.schoolMessage.create({
-        data: { absenceId: id, language: "en", words: "Is Ben coming today?" },
-      });
+      await db
+        .insert(tables.schoolMessages)
+        .values({ absenceId: id, language: "en", words: "Is Ben coming today?" });
 
-      await db.schoolDue.deleteMany();
+      await db.delete(tables.schoolDues);
     });
 
     await take(await see(), { [ben]: "tardy" });
@@ -173,16 +174,24 @@ describe("taking attendance", () => {
   it("counts nobody the teacher's screen didn't show, and asks about them by name", async () => {
     const roll = await see();
 
-    const lee = await atHome((db) =>
-      db.enrollment.create({
-        data: {
+    const lee = await atHome(async (db) => {
+      const person = await db
+        .insert(tables.schoolPeople)
+        .values({ givenName: "Lee", searchName: "lee" })
+        .returning()
+        .then(foundRow);
+
+      return db
+        .insert(tables.enrollments)
+        .values({
+          classId: world.home.classId,
           gradeKey: "6",
-          person: { create: { givenName: "Lee", searchName: "lee" } },
-          schoolClass: { connect: { id: world.home.classId } },
+          personId: person.id,
           startsOn: parseIsoDay(TODAY),
-        },
-      }),
-    );
+        })
+        .returning()
+        .then(foundRow);
+    });
 
     const enrollmentId = lee?.id ?? "";
 
@@ -194,20 +203,28 @@ describe("taking attendance", () => {
       data: { here: 2, of: 3, unseen: [] },
     });
 
-    await atHome((db) => db.schoolPerson.delete({ where: { id: lee?.personId ?? "" } }));
+    await atHome((db) =>
+      db
+        .delete(tables.schoolPeople)
+        .where(eq(tables.schoolPeople.id, lee?.personId ?? ""))
+        .returning()
+        .then(foundRow),
+    );
   });
 
   it("asks about a child whose family said they're ill, when a phone's old screen says they're here", async () => {
     const old = await see();
 
     await atHome((db) =>
-      db.absence.create({
-        data: {
+      db
+        .insert(tables.absences)
+        .values({
           day: parseIsoDay(TODAY),
           personId: world.home.personId,
           ...startCase([{ at: new Date(), choice: "sick", personId: null, step: "announced" }]),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(take(old, {})).resolves.toMatchObject({
@@ -221,13 +238,15 @@ describe("taking attendance", () => {
     const [old, ava] = [await see(), world.home.enrollmentId];
 
     await atHome((db) =>
-      db.absence.create({
-        data: {
+      db
+        .insert(tables.absences)
+        .values({
           day: parseIsoDay(TODAY),
           personId: world.home.personId,
           ...startCase([{ at: new Date(), choice: "sick", personId: null, step: "announced" }]),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(take(old, { [ava]: "unexcused" })).resolves.toMatchObject({
@@ -268,7 +287,7 @@ describe("taking attendance", () => {
 
     await expect(retake("tardy", [first])).resolves.toMatchObject({ reason: "changed" });
 
-    await atHome((db) => db.attendanceRoll.deleteMany());
+    await atHome((db) => db.delete(tables.attendanceRolls));
     await take(roll, { [ben]: "unexcused" }, { key: first });
 
     await expect(retake("tardy", [first])).resolves.toMatchObject({ data: { revision: 2 } });
@@ -306,7 +325,7 @@ describe("taking attendance", () => {
 
     expect(answer).toStrictEqual({ reason: "notInClass", status: "refused" });
 
-    await expect(atHome((db) => db.attendanceRoll.count())).resolves.toBe(0);
+    await expect(atHome((db) => db.$count(tables.attendanceRolls))).resolves.toBe(0);
   });
 
   it("never saves one teacher's taps as another's, on a phone that changed hands", async () => {
@@ -319,15 +338,17 @@ describe("taking attendance", () => {
 
   it("marks who the family already told us about, and asks them nothing", async () => {
     await atHome((db) =>
-      db.absence.create({
-        data: {
+      db
+        .insert(tables.absences)
+        .values({
           day: parseIsoDay(TODAY),
           personId: world.home.personId,
           ...startCase([
             { at: new Date(), choice: "sick", personId: null, step: "announced", words: null },
           ]),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(listCodes()).resolves.toStrictEqual({ Ava: "excused", Ben: null });
@@ -344,12 +365,15 @@ describe("taking attendance", () => {
     await take(await see(YESTERDAY), {});
 
     await atHome(async (db) => {
-      await db.enrollment.update({
-        data: { endsOn: parseIsoDay(YESTERDAY) },
-        where: { id: world.home.enrollmentId },
-      });
+      await db
+        .update(tables.enrollments)
+        .set({ endsOn: parseIsoDay(YESTERDAY) })
+        .where(eq(tables.enrollments.id, world.home.enrollmentId));
 
-      await db.enrollment.update({ data: { startsOn: parseIsoDay(TODAY) }, where: { id: ben } });
+      await db
+        .update(tables.enrollments)
+        .set({ startsOn: parseIsoDay(TODAY) })
+        .where(eq(tables.enrollments.id, ben));
     });
 
     await expect(listCodes()).resolves.toStrictEqual({ Ben: null });

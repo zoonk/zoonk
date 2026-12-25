@@ -18,9 +18,10 @@ export async function refuseClosedYear({
 }): Promise<void> {
   const row =
     classId && !inClosedYear
-      ? await db.schoolClass.findUnique({
-          select: { year: { select: { state: true } } },
+      ? await db.query.schoolClasses.findFirst({
+          columns: {},
           where: { id: classId },
+          with: { year: { columns: { state: true } } },
         })
       : null;
 

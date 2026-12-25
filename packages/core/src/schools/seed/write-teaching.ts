@@ -2,6 +2,7 @@ import "server-only";
 import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { addIsoDays, getIsoDay, getWeekday } from "@zoonk/utils/calendar-day";
 import { type z } from "zod";
 import { readSharedLibrary } from "../access/shared-library";
@@ -32,7 +33,7 @@ export async function seedCurricula(): Promise<void> {
   }
 
   const texas = await readSharedLibrary((db) =>
-    db.curriculumFramework.findFirst({ select: { id: true }, where: { place: "US-TX" } }),
+    db.query.curriculumFrameworks.findFirst({ columns: { id: true }, where: { place: "US-TX" } }),
   );
 
   if (texas) {
@@ -72,10 +73,14 @@ export async function followCourse({
   key: string;
 }): Promise<void> {
   await workInSchool(seededId(key, "school"), ({ db }) =>
-    db.classSubject.update({
-      data: { grades: [{ course: courseId, grade }] },
-      where: { id: seededSubjectId(key, { name: className, subject: "math" }) },
-    }),
+    db
+      .update(tables.classSubjects)
+      .set({ grades: [{ course: courseId, grade }] })
+      .where(
+        eq(tables.classSubjects.id, seededSubjectId(key, { name: className, subject: "math" })),
+      )
+      .returning()
+      .then(foundRow),
   );
 }
 
@@ -99,24 +104,30 @@ export async function writeTeaching({
       const id = seededSubjectId(key, { name, subject });
 
       // oxlint-disable-next-line no-await-in-loop -- See above.
-      const { schoolClass } = await db.classSubject.update({
-        data: { meets },
-        select: { schoolClass: { select: { gradeKeys: true } } },
-        where: { id },
-      });
+      const { classId } = await db
+        .update(tables.classSubjects)
+        .set({ meets })
+        .where(eq(tables.classSubjects.id, id))
+        .returning({ classId: tables.classSubjects.classId })
+        .then(foundRow);
 
-      const [grade = ""] = schoolClass.gradeKeys;
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      const { gradeKeys } = await db.query.schoolClasses
+        .findFirst({ columns: { gradeKeys: true }, where: { id: classId } })
+        .then(foundRow);
+
+      const [grade = ""] = gradeKeys;
       const publisherId = findCurriculum({ day: rules.starts, grade, place: rules, subject });
 
       // oxlint-disable-next-line no-await-in-loop -- See above.
-      const items = await db.curriculumItem.findMany({
+      const items = await db.query.curriculumItems.findMany({
+        columns: { id: true },
         orderBy: { position: "asc" },
-        select: { id: true },
         where: {
           framework: { publisherId: publisherId ?? "" },
-          gradeKeys: { has: grade },
+          gradeKeys: { arrayContains: [grade] },
           isTeachable: true,
-          subjectKeys: { has: subject },
+          subjectKeys: { arrayContains: [subject] },
         },
       });
 
@@ -127,24 +138,25 @@ export async function writeTeaching({
         addIsoDays({ day: today, days: -index - 1 }),
       ).filter((day) => day >= rules.starts && weekdays.has(getWeekday(day)));
 
-      // oxlint-disable-next-line no-await-in-loop -- See above.
-      await db.classSession.createMany({
-        data: done.flatMap((item, index) => {
-          const day = days[index];
+      const sessions = done.flatMap((item, index) => {
+        const day = days[index];
 
-          return day
-            ? [
-                {
-                  classSubjectId: id,
-                  day: new Date(day),
-                  state: "taught" as const,
-                  taughtItemIds: [item.id],
-                },
-              ]
-            : [];
-        }),
-        skipDuplicates: true,
+        return day
+          ? [
+              {
+                classSubjectId: id,
+                day: new Date(day),
+                state: "taught" as const,
+                taughtItemIds: [item.id],
+              },
+            ]
+          : [];
       });
+
+      if (sessions.length > 0) {
+        // oxlint-disable-next-line no-await-in-loop -- See above.
+        await db.insert(tables.classSessions).values(sessions).onConflictDoNothing();
+      }
     }
   });
 }

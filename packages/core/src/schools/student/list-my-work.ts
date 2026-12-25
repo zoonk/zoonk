@@ -92,9 +92,9 @@ export const listMyWork = defineSchoolList({
     const timeZone = school?.timeZone ?? "UTC";
     const today = getSchoolDay({ now, timeZone });
 
-    const enrollments = await reach.enrollment.findMany({
-      include: { schoolClass: { include: { year: true } } },
-      where: { AND: openOn({ now, schools }), personId: { in: [...personIds] } },
+    const enrollments = await reach.enrollments.findMany({
+      where: { AND: [openOn({ now, schools })], personId: { in: [...personIds] } },
+      with: { schoolClass: { with: { year: true } } },
     });
 
     const [main] = enrollments.toSorted(
@@ -117,24 +117,22 @@ export const listMyWork = defineSchoolList({
     const rules = yearRulesSchema.parse(main.schoolClass.year.rules);
     const since = new Date(today.getTime() - CATCH_UP_DAYS * MS_PER_DAY);
 
-    const subjects = await reach.classSubject.findMany({ orderBy: { id: "asc" } });
+    const subjects = await reach.classSubjects.findMany({ orderBy: { id: "asc" } });
 
-    const sessions = await reach.classSession.findMany({
-      omit: { board: true, note: true, ownPlan: true, review: true },
-      where: {
-        OR: [{ openUntil: { gt: now } }, { state: "taught", taughtItemIds: { isEmpty: false } }],
-      },
+    const sessions = await reach.classSessions.findMany({
+      columns: { board: false, note: false, ownPlan: false, review: false },
+      where: { OR: [{ openUntil: { gt: now } }, { state: "taught", taughtItemIds: { ne: [] } }] },
     });
 
-    const assignments = await reach.assignment.findMany({
-      omit: { content: true },
+    const assignments = await reach.assignments.findMany({
+      columns: { content: false },
       orderBy: { createdAt: "asc" },
       // A test the teacher is still making is nobody's yet, not even by its title.
-      where: { NOT: { givenById: null, kind: "test" } },
+      where: { NOT: { givenById: { isNull: true }, kind: "test" } },
     });
 
-    const works = await reach.work.findMany({
-      select: {
+    const works = await reach.works.findMany({
+      columns: {
         assignmentId: true,
         decision: true,
         endsAt: true,
@@ -147,9 +145,10 @@ export const listMyWork = defineSchoolList({
       },
     });
 
-    const away = await reach.attendanceMark.findMany({
-      select: { roll: { select: { day: true } } },
+    const away = await reach.attendanceMarks.findMany({
+      columns: {},
       where: { meaning: { in: [...AWAY_MEANINGS] }, roll: { day: { gte: since } } },
+      with: { roll: { columns: { day: true } } },
     });
 
     const gradeOf = new Map(enrollments.map(({ classId, gradeKey }) => [classId, gradeKey]));

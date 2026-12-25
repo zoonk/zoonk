@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { ANA, BO, DEE, makeTestSchool } from "../_test-utils/test-school";
@@ -32,26 +33,39 @@ function answer({
   const personId = school.personId(name);
 
   return school.within(async (db) => {
-    const { id: assignmentId } = await db.assignment.create({
-      data: { classId, classSubjectId: school.subjectId(className, "math"), createdAt: at, kind },
-    });
+    const { id: assignmentId } = foundRow(
+      await db
+        .insert(tables.assignments)
+        .values({
+          classId,
+          classSubjectId: school.subjectId(className, "math"),
+          createdAt: at,
+          kind,
+        })
+        .returning(),
+    );
 
-    const { id: workId } = await db.work.create({
-      data: { assignmentId, classId, enrollmentId: school.enrollmentId(name), personId },
-    });
+    const { id: workId } = foundRow(
+      await db
+        .insert(tables.works)
+        .values({ assignmentId, classId, enrollmentId: school.enrollmentId(name), personId })
+        .returning(),
+    );
 
-    await db.workAnswer.createMany({
-      data: Array.from({ length: count }, (_, index) => ({
-        answeredAt: at,
-        assignmentId,
-        personId,
-        questionKey: `${index}`,
-        submissionId: randomUUID(),
-        verdict: "right" as const,
-        via: "screen" as const,
-        workId,
-      })),
-    });
+    await db
+      .insert(tables.workAnswers)
+      .values(
+        Array.from({ length: count }, (_, index) => ({
+          answeredAt: at,
+          assignmentId,
+          personId,
+          questionKey: `${index}`,
+          submissionId: randomUUID(),
+          verdict: "right" as const,
+          via: "screen" as const,
+          workId,
+        })),
+      );
   });
 }
 

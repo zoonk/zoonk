@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeCurriculum } from "../_test-utils/followed-items";
@@ -17,9 +17,9 @@ async function askedAbout() {
   const [itemId = ""] = itemIds;
 
   const readReports = () =>
-    prisma.feedback.findMany({
-      select: { message: true },
-      where: { context: { equals: `/library/${itemId}`, path: ["url"] } },
+    db.query.feedback.findMany({
+      columns: { message: true },
+      where: { RAW: (row) => jsonAt(row.context, ["url"]).eq(`/library/${itemId}`) },
     });
 
   return { itemId, readReports, school };

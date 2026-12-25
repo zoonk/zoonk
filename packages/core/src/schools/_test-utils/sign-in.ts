@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import { type User, prisma } from "@zoonk/db";
+import { type User, db, foundRow, tables } from "@zoonk/db";
 import { headers } from "next/headers";
 import { vi } from "vitest";
 import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
@@ -13,9 +13,12 @@ const FAR = new Date("2099-01-01");
 export type Account = Pick<User, "email" | "id" | "name">;
 
 export async function addSession(account: Account): Promise<string> {
-  const session = await prisma.session.create({
-    data: { expiresAt: FAR, token: randomUUID(), userId: account.id },
-  });
+  const session = foundRow(
+    await db
+      .insert(tables.sessions)
+      .values({ expiresAt: FAR, token: randomUUID(), userId: account.id })
+      .returning(),
+  );
 
   return session.id;
 }

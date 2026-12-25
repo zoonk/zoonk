@@ -36,7 +36,9 @@ export const seeNoteSettings = defineSchoolRead({
   output: settingsSchema,
   run: async ({ db, now, school }) => {
     const [first] = await listHelpers({ db, now, school });
-    const person = first && (await db.schoolPerson.findUnique({ where: { id: first.personId } }));
+
+    const person =
+      first && (await db.query.schoolPeople.findFirst({ where: { id: first.personId } }));
 
     return { kinds: listNoteKinds(school.settings), tells: person ? getFullName(person) : null };
   },

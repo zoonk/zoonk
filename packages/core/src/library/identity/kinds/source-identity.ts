@@ -1,6 +1,6 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { buildSourceIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { READABLE_SOURCE_FILTER } from "../../sources/_utils/readable-sources";
 import { isInRequestScope } from "../_utils/exact-match-scope";
@@ -15,9 +15,9 @@ async function findExactSource({
   identityKey: string;
   request: SourceIdentityRequest;
 }): Promise<string | null> {
-  const source = await prisma.source.findUnique({
-    select: { id: true, organizationId: true, ownerId: true, visibility: true },
-    where: { languageIdentity: { identityKey, language: request.language } },
+  const source = await db.query.sources.findFirst({
+    columns: { id: true, organizationId: true, ownerId: true, visibility: true },
+    where: { identityKey, language: request.language },
   });
 
   return source && isInRequestScope({ ownerId: request.ownerId, row: source }) ? source.id : null;
@@ -43,8 +43,8 @@ async function findSourceCandidateIds({
 export async function loadSourceCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const sources = await prisma.source.findMany({
-    omit: { extractedText: true, structure: true },
+  const sources = await db.query.sources.findMany({
+    columns: { extractedText: false, structure: false },
     where: { id: { in: [...ids] } },
   });
 

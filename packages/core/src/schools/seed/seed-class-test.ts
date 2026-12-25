@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { workInSchool } from "../access/work-in-school";
@@ -46,8 +47,9 @@ export async function seedClassTest({
     const { rules } = await readYear(db, seededId(key, "year"));
     const term = findCurrentTerm({ terms: rules.terms, today: toIsoDay(takenAt) });
 
-    await db.assignment.createMany({
-      data: {
+    await db
+      .insert(tables.assignments)
+      .values({
         classId,
         classSubjectId,
         content: toJson({
@@ -63,9 +65,8 @@ export async function seedClassTest({
         kind: "test",
         resultsAt: new Date(takenAt.getTime() + MS_PER_DAY),
         title: "Ratios test",
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
     await answerPractice({
       assignmentId,
@@ -79,8 +80,9 @@ export async function seedClassTest({
 
     const inTerm = { classId, classSubjectId, termKey: term?.key ?? "" };
 
-    await db.markColumn.createMany({
-      data: [
+    await db
+      .insert(tables.markColumns)
+      .values([
         {
           ...inTerm,
           createdAt: new Date(`${term?.starts}T19:00:00Z`),
@@ -97,8 +99,7 @@ export async function seedClassTest({
           title: "Ratios test",
           weight: 2,
         },
-      ],
-      skipDuplicates: true,
-    });
+      ])
+      .onConflictDoNothing();
   });
 }

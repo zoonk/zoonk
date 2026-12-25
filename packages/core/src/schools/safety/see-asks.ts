@@ -80,12 +80,12 @@ async function readSeriousNotes({
 }): Promise<SeenAsk["notes"]> {
   const ids = seenNotesSchema.parse(seen).map(({ noteId }) => noteId);
 
-  const notes = await db.personNote.findMany({
+  const notes = await db.query.personNotes.findMany({
     orderBy: { createdAt: "asc" },
-    where: { id: { in: ids } },
+    where: { id: { in: [...ids] } },
   });
 
-  const writers = await db.schoolPerson.findMany({
+  const writers = await db.query.schoolPeople.findMany({
     where: { id: { in: notes.flatMap(({ writtenById }) => writtenById ?? []) } },
   });
 
@@ -113,14 +113,14 @@ export const seeAsks = defineSchoolRead({
     const helpers = await listHelpers({ db, now, school });
     const concerns = await openAsks(db);
 
-    const people = await db.schoolPerson.findMany({
-      include: {
+    const people = await db.query.schoolPeople.findMany({
+      where: { id: { in: concerns.map(({ personId }) => personId) } },
+      with: {
         enrollments: {
-          include: { schoolClass: { select: { name: true } } },
-          where: { AND: openOn({ now, schools: [school] }), kind: "main" },
+          where: { AND: [openOn({ now, schools: [school] })], kind: "main" },
+          with: { schoolClass: { columns: { name: true } } },
         },
       },
-      where: { id: { in: concerns.map(({ personId }) => personId) } },
     });
 
     const asks: SeenAsk[] = [];

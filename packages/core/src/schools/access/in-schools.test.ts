@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
+import { observeDatabaseQueries } from "@zoonk/testing/statement-counter";
 import { beforeAll, describe, expect, it } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { type SchoolsDb, inSchools } from "./in-schools";
@@ -17,6 +18,9 @@ async function open(schoolId: string) {
   return school;
 }
 
+/** What PostgreSQL itself said, which Drizzle keeps as the cause. */
+const saying = (words: RegExp) => ({ cause: { message: expect.stringMatching(words) } });
+
 describe("a school's records", () => {
   let world: SchoolWorld;
 
@@ -24,48 +28,49 @@ describe("a school's records", () => {
     world = await makeSchoolWorld();
   });
 
-  const DENIED = /permission denied/u;
-  const OUTSIDE = /row-level security policy/u;
+  const DENIED = saying(/permission denied/u);
+  const OUTSIDE = saying(/row-level security policy/u);
 
   describe(inSchools, () => {
     it("is the only way in: a query that forgets it is refused, however it's written", async () => {
       const { schoolId } = world.home;
 
-      await expect(prisma.schoolPerson.findMany()).rejects.toThrow(DENIED);
-      await expect(prisma.schoolPerson.count({ where: { schoolId } })).rejects.toThrow(DENIED);
-      await expect(prisma.$queryRaw`SELECT * FROM school_people`).rejects.toThrow(DENIED);
+      await expect(db.query.schoolPeople.findMany()).rejects.toMatchObject(DENIED);
 
       await expect(
-        prisma.school.findUnique({ include: { people: true }, where: { id: schoolId } }),
-      ).rejects.toThrow(DENIED);
+        db.$count(tables.schoolPeople, eq(tables.schoolPeople.schoolId, schoolId)),
+      ).rejects.toMatchObject(DENIED);
+
+      await expect(db.execute(sql`SELECT * FROM school_people`)).rejects.toMatchObject(DENIED);
 
       await expect(
-        prisma.user.findFirst({
-          where: { schoolLogins: { some: { person: { givenName: "Marina" } } } },
-        }),
-      ).rejects.toThrow(DENIED);
+        db.query.schools.findFirst({ where: { id: schoolId }, with: { people: true } }),
+      ).rejects.toMatchObject(DENIED);
 
       await expect(
-        prisma.school.update({
-          data: { people: { create: { givenName: "Eve", searchName: "eve" } } },
-          where: { id: schoolId },
-        }),
-      ).rejects.toThrow();
+        db.query.users.findFirst({ where: { schoolLogins: { person: { givenName: "Marina" } } } }),
+      ).rejects.toMatchObject(DENIED);
+
+      await expect(
+        db.insert(tables.schoolPeople).values({ givenName: "Eve", schoolId, searchName: "eve" }),
+      ).rejects.toMatchObject(DENIED);
     });
 
     it("reads the named school alone, by a filter, an include, a relation or raw SQL", async () => {
       const { home, sibling, stranger } = world;
 
-      const seen = await inSchools({ read: [home.schoolId] }, async (db) => ({
-        all: await db.schoolPerson.findMany({ select: { schoolId: true } }),
-        asked: await db.schoolPerson.findMany({
+      const seen = await inSchools({ read: [home.schoolId] }, async (client) => ({
+        all: await client.query.schoolPeople.findMany({ columns: { schoolId: true } }),
+        asked: await client.query.schoolPeople.findMany({
           where: { id: { in: [stranger.personId, sibling.personId] } },
         }),
-        injected: await db.$queryRaw<{ school_id: string }[]>`
-        SELECT DISTINCT school_id FROM school_people WHERE school_id = ${stranger.schoolId}::uuid OR true`,
-        related: await db.schoolClass.findMany({
-          include: { enrollments: { include: { person: true } } },
-          where: { enrollments: { some: { person: { givenName: "Ava" } } } },
+        injected: (
+          await client.execute<{ school_id: string }>(sql`
+        SELECT DISTINCT school_id FROM school_people WHERE school_id = ${stranger.schoolId}::uuid OR true`)
+        ).rows,
+        related: await client.query.schoolClasses.findMany({
+          where: { enrollments: { person: { givenName: "Ava" } } },
+          with: { enrollments: { with: { person: true } } },
         }),
       }));
 
@@ -78,22 +83,45 @@ describe("a school's records", () => {
       expect(seen.related.map(({ id }) => id)).toStrictEqual([home.classId]);
     });
 
+    it("names its school in the trip that opens it, so a page doesn't wait for one more", async () => {
+      const { overlaps } = await observeDatabaseQueries(() =>
+        inSchools({ read: [world.home.schoolId] }, (client) => client.$count(tables.schoolPeople)),
+      );
+
+      expect(overlaps).toStrictEqual([
+        expect.stringMatching(/^begin .+\nOVERLAPS\n\s*SELECT set_config\('app\.school_ids'/su),
+      ]);
+    });
+
     it("changes only the one school, even when another may be read", async () => {
       const { home, sibling } = world;
       const change = await open(home.schoolId);
 
-      const result = await inSchools({ change, read: [sibling.schoolId] }, async (db) => ({
-        made: await db.schoolPerson.create({ data: { givenName: "Zoe", searchName: "zoe" } }),
-        moved: await db.schoolPerson.updateMany({
-          data: { calledName: "Taken" },
-          where: { id: sibling.personId },
-        }),
-        removed: await db.enrollment.deleteMany({ where: { schoolId: sibling.schoolId } }),
-        visible: await db.schoolPerson.count({ where: { id: sibling.personId } }),
+      const result = await inSchools({ change, read: [sibling.schoolId] }, async (client) => ({
+        made: foundRow(
+          await client
+            .insert(tables.schoolPeople)
+            .values({ givenName: "Zoe", searchName: "zoe" })
+            .returning(),
+        ),
+        moved: await client
+          .update(tables.schoolPeople)
+          .set({ calledName: "Taken" })
+          .where(eq(tables.schoolPeople.id, sibling.personId)),
+        removed: await client
+          .delete(tables.enrollments)
+          .where(eq(tables.enrollments.schoolId, sibling.schoolId)),
+        visible: await client.$count(
+          tables.schoolPeople,
+          eq(tables.schoolPeople.id, sibling.personId),
+        ),
       }));
 
       expect(result.made.schoolId).toBe(home.schoolId);
-      expect([result.moved.count, result.removed.count, result.visible]).toStrictEqual([0, 0, 1]);
+
+      expect([result.moved.rowCount, result.removed.rowCount, result.visible]).toStrictEqual([
+        0, 0, 1,
+      ]);
     });
 
     it("refuses a row for another school, a row moved to one and a parent from one", async () => {
@@ -103,52 +131,54 @@ describe("a school's records", () => {
       const person = { givenName: "Eve", searchName: "eve" };
 
       await expect(
-        inSchools(reach, (db) =>
-          db.schoolPerson.create({ data: { ...person, schoolId: sibling.schoolId } }),
+        inSchools(reach, (client) =>
+          client
+            .insert(tables.schoolPeople)
+            .values({ ...person, schoolId: sibling.schoolId })
+            .returning()
+            .then(foundRow),
         ),
-      ).rejects.toThrow(OUTSIDE);
+      ).rejects.toMatchObject(OUTSIDE);
 
       await expect(
-        inSchools(reach, (db) =>
-          db.schoolPerson.updateMany({
-            data: { schoolId: sibling.schoolId },
-            where: { id: home.personId },
-          }),
+        inSchools(reach, (client) =>
+          client
+            .update(tables.schoolPeople)
+            .set({ schoolId: sibling.schoolId })
+            .where(eq(tables.schoolPeople.id, home.personId)),
         ),
-      ).rejects.toThrow(OUTSIDE);
+      ).rejects.toMatchObject(OUTSIDE);
 
       await expect(
-        inSchools(reach, (db) =>
-          db.enrollment.create({
-            data: {
+        inSchools(reach, (client) =>
+          client
+            .insert(tables.enrollments)
+            .values({
               classId: sibling.classId,
               gradeKey: "6",
               kind: "extra",
               personId: home.personId,
               startsOn: new Date("2026-09-01"),
-            },
-          }),
+            })
+            .returning()
+            .then(foundRow),
         ),
-      ).rejects.toThrow(/foreign key/iu);
+      ).rejects.toMatchObject(saying(/foreign key/iu));
 
       // The class is this school's and the child isn't.
       await expect(
-        inSchools(reach, (db) =>
-          db.schoolClass.update({
-            data: {
-              enrollments: {
-                create: {
-                  gradeKey: "6",
-                  kind: "extra",
-                  personId: sibling.personId,
-                  startsOn: new Date("2026-09-01"),
-                },
-              },
-            },
-            where: { id: home.classId },
-          }),
+        inSchools(reach, (client) =>
+          client
+            .insert(tables.enrollments)
+            .values({
+              classId: home.classId,
+              gradeKey: "6",
+              kind: "extra",
+              personId: sibling.personId,
+              startsOn: new Date("2026-09-01"),
+            }),
         ),
-      ).rejects.toThrow(/foreign key/iu);
+      ).rejects.toMatchObject(saying(/foreign key/iu));
     });
 
     it("never says itself that it's confirmed, or in a network, whose schools lend it their yes", async () => {
@@ -158,43 +188,45 @@ describe("a school's records", () => {
       await Promise.all(
         [{ confirmedAt: new Date() }, { parentId: townId }].map((data) =>
           expect(
-            inSchools({ change, read: [] }, (db) =>
-              db.school.updateMany({ data, where: { id: practice.schoolId } }),
+            inSchools({ change, read: [] }, (client) =>
+              client
+                .update(tables.schools)
+                .set(data)
+                .where(eq(tables.schools.id, practice.schoolId)),
             ),
-          ).rejects.toThrow(DENIED),
+          ).rejects.toMatchObject(DENIED),
         ),
       );
     });
 
     it("writes nothing when it was opened to read", async () => {
       await expect(
-        inSchools({ read: [world.home.schoolId] }, (db) =>
-          db.schoolPerson.updateMany({ data: { calledName: "X" }, where: {} }),
+        inSchools({ read: [world.home.schoolId] }, (client) =>
+          client.update(tables.schoolPeople).set({ calledName: "X" }),
         ),
-      ).rejects.toThrow(/read-only transaction/u);
+      ).rejects.toMatchObject(saying(/read-only transaction/u));
     });
 
     it("opens no lesson, skill or account from inside", async () => {
       await expect(
-        inSchools(
-          { read: [world.home.schoolId] },
-          (db) => db.$queryRaw`SELECT id FROM users LIMIT 1`,
+        inSchools({ read: [world.home.schoolId] }, (client) =>
+          client.execute(sql`SELECT id FROM users LIMIT 1`),
         ),
-      ).rejects.toThrow(DENIED);
+      ).rejects.toMatchObject(DENIED);
     });
 
     it("only adds to the history", async () => {
       const change = await open(world.home.schoolId);
 
       await expect(
-        inSchools({ change, read: [] }, (db) => db.schoolHistory.deleteMany()),
-      ).rejects.toThrow(DENIED);
+        inSchools({ change, read: [] }, (client) => client.delete(tables.schoolHistories)),
+      ).rejects.toMatchObject(DENIED);
 
       await expect(
-        inSchools({ change, read: [] }, (db) =>
-          db.schoolHistory.updateMany({ data: { actorName: "Nobody" } }),
+        inSchools({ change, read: [] }, (client) =>
+          client.update(tables.schoolHistories).set({ actorName: "Nobody" }),
         ),
-      ).rejects.toThrow(DENIED);
+      ).rejects.toMatchObject(DENIED);
     });
 
     it("gives the pooled connection back as it was, after a commit and after a failure", async () => {
@@ -204,8 +236,8 @@ describe("a school's records", () => {
       // Nobody waits for a read's end, so what comes next on its connection is what could go wrong.
       await Promise.allSettled(
         Array.from({ length: 30 }, (_, index) =>
-          inSchools(index % 3 === 0 ? { read } : { change, read: [] }, async (db) => {
-            await db.schoolPerson.count();
+          inSchools(index % 3 === 0 ? { read } : { change, read: [] }, async (client) => {
+            await client.$count(tables.schoolPeople);
 
             if (index % 2 === 0) {
               throw new Error("The write failed");
@@ -215,11 +247,11 @@ describe("a school's records", () => {
       );
 
       const states = await Promise.all(
-        Array.from(
-          { length: 30 },
-          () =>
-            prisma.$queryRaw<{ role: string; school: string | null }[]>`
-          SELECT current_user::text AS role, NULLIF(current_setting('app.school_ids', true), '') AS school`,
+        Array.from({ length: 30 }, () =>
+          db
+            .execute<{ role: string; school: string | null }>(sql`
+          SELECT current_user::text AS role, NULLIF(current_setting('app.school_ids', true), '') AS school`)
+            .then(({ rows }) => rows),
         ),
       );
 
@@ -227,7 +259,7 @@ describe("a school's records", () => {
         new Set(["zoonk_service null"]),
       );
 
-      await expect(prisma.schoolPerson.count()).rejects.toThrow(DENIED);
+      await expect(db.$count(tables.schoolPeople)).rejects.toMatchObject(DENIED);
     });
 
     it("never says saved when a query inside had failed and its error was caught", async () => {
@@ -235,18 +267,24 @@ describe("a school's records", () => {
       const id = randomUUID();
       const person = { givenName: "Lost", id, searchName: "lost" };
 
-      const saving = inSchools({ change, read: [] }, async (db) => {
-        await db.schoolPerson.create({ data: person });
+      const saving = inSchools({ change, read: [] }, async (client) => {
+        await client.insert(tables.schoolPeople).values(person);
 
-        await db.schoolPerson.create({ data: person }).catch(() => null);
+        await client
+          .insert(tables.schoolPeople)
+          .values(person)
+          .returning()
+          .then(foundRow)
+          .catch(() => null);
+
         return "saved";
       });
 
-      await expect(saving).rejects.toThrow(/current transaction is aborted/u);
+      await expect(saving).rejects.toMatchObject(saying(/current transaction is aborted/u));
 
       await expect(
-        inSchools({ read: [world.home.schoolId] }, (db) =>
-          db.schoolPerson.count({ where: { id } }),
+        inSchools({ read: [world.home.schoolId] }, (client) =>
+          client.$count(tables.schoolPeople, eq(tables.schoolPeople.id, id)),
         ),
       ).resolves.toBe(0);
     });
@@ -262,16 +300,20 @@ describe("a school's records", () => {
       expect(change.keepsRecords).toBe(false);
 
       await expect(
-        inSchools({ change, read: [] }, (db) =>
-          db.schoolPerson.create({ data: { givenName: "Kim", searchName: "kim", ...more } }),
+        inSchools({ change, read: [] }, (client) =>
+          client
+            .insert(tables.schoolPeople)
+            .values({ givenName: "Kim", searchName: "kim", ...more })
+            .returning()
+            .then(foundRow),
         ),
-      ).rejects.toThrow(OUTSIDE);
+      ).rejects.toMatchObject(OUTSIDE);
 
       await expect(
-        inSchools({ change, read: [] }, (db) =>
-          db.schoolPerson.updateMany({ data: more, where: { id: personId } }),
+        inSchools({ change, read: [] }, (client) =>
+          client.update(tables.schoolPeople).set(more).where(eq(tables.schoolPeople.id, personId)),
         ),
-      ).rejects.toThrow(OUTSIDE);
+      ).rejects.toMatchObject(OUTSIDE);
     });
 
     it("keeps families, health notes and a child's keys out of a practice space", async () => {
@@ -280,19 +322,34 @@ describe("a school's records", () => {
       const happenedOn = new Date("2026-09-01");
 
       const writes = [
-        (db: SchoolsDb): Promise<unknown> =>
-          db.guardian.create({ data: { adultId: personId, childId: personId, relation: "aunt" } }),
-        (db: SchoolsDb): Promise<unknown> =>
-          db.personNote.create({ data: { area: "health", happenedOn, kind: "allergy", personId } }),
-        (db: SchoolsDb): Promise<unknown> =>
-          db.schoolKey.create({ data: { digest: randomUUID(), enrollmentId, kind: "card" } }),
+        (client: SchoolsDb): Promise<unknown> =>
+          client
+            .insert(tables.guardians)
+            .values({ adultId: personId, childId: personId, relation: "aunt" })
+            .returning()
+            .then(foundRow),
+        (client: SchoolsDb): Promise<unknown> =>
+          client
+            .insert(tables.personNotes)
+            .values({ area: "health", happenedOn, kind: "allergy", personId })
+            .returning()
+            .then(foundRow),
+        (client: SchoolsDb): Promise<unknown> =>
+          client
+            .insert(tables.schoolKeys)
+            .values({ digest: randomUUID(), enrollmentId, kind: "card" })
+            .returning()
+            .then(foundRow),
       ];
 
       const outcomes = await Promise.all(
         writes.map((write) =>
           inSchools({ change, read: [] }, write).then(
             () => "saved",
-            (error: unknown) => (OUTSIDE.test(String(error)) ? "refused" : String(error)),
+            (error: unknown) =>
+              /row-level security policy/u.test(String(error instanceof Error && error.cause))
+                ? "refused"
+                : String(error),
           ),
         ),
       );
@@ -300,14 +357,21 @@ describe("a school's records", () => {
       expect(outcomes).toStrictEqual(["refused", "refused", "refused"]);
 
       await expect(
-        inSchools({ change, read: [] }, (db) =>
-          db.personNote.create({ data: { area: "notes", happenedOn, kind: "good", personId } }),
+        inSchools({ change, read: [] }, (client) =>
+          client
+            .insert(tables.personNotes)
+            .values({ area: "notes", happenedOn, kind: "good", personId })
+            .returning()
+            .then(foundRow),
         ),
       ).resolves.toMatchObject({ area: "notes" });
     });
 
     it("keeps no student records in a place whose privacy law nobody read", async () => {
-      await prisma.school.update({ data: { place: "ZZ" }, where: { id: world.sibling.schoolId } });
+      await db
+        .update(tables.schools)
+        .set({ place: "ZZ" })
+        .where(eq(tables.schools.id, world.sibling.schoolId));
 
       await expect(readSchoolFacts(world.sibling.schoolId)).resolves.toMatchObject({
         isConfirmed: true,
@@ -330,65 +394,80 @@ describe("a school's records", () => {
 
     const item = { isTeachable: true, kind: "standard", position: 1, text: "Compare fractions" };
 
+    async function writeFramework(client: Pick<SchoolsDb, "insert">) {
+      const { id, schoolId } = await client
+        .insert(tables.curriculumFrameworks)
+        .values(framework)
+        .returning()
+        .then(foundRow);
+
+      const written = await client
+        .insert(tables.curriculumItems)
+        .values({ ...item, frameworkId: id, publisherId: "6.RP.3" })
+        .returning()
+        .then(foundRow);
+
+      return { itemId: written.id, schoolId };
+    }
+
     it("shows everyone what's shared, and a school's own copy of it to that school alone", async () => {
       const change = await open(world.home.schoolId);
 
-      const shared = await changeSharedLibrary((db) =>
-        db.curriculumFramework.create({
-          data: { ...framework, items: { create: { ...item, publisherId: "6.RP.3" } } },
-          include: { items: true },
-        }),
-      );
+      const shared = await changeSharedLibrary(writeFramework);
 
       // The same publisher, name and version: a school may bring a curriculum we have too.
-      const own = await inSchools({ change, read: [] }, (db) =>
-        db.curriculumFramework.create({
-          data: { ...framework, items: { create: { ...item, publisherId: "6.RP.3" } } },
-          include: { items: true },
-        }),
-      );
+      const own = await inSchools({ change, read: [] }, writeFramework);
 
       expect([shared.schoolId, own.schoolId]).toStrictEqual([SHARED_LIBRARY, world.home.schoolId]);
 
-      const where = { framework: { name } };
-      const list = { select: { id: true }, where } as const;
+      const list = { columns: { id: true }, where: { framework: { name } } } as const;
 
-      const mine = await inSchools({ read: [world.home.schoolId] }, (db) =>
-        db.curriculumItem.findMany(list),
+      const mine = await inSchools({ read: [world.home.schoolId] }, (client) =>
+        client.query.curriculumItems.findMany(list),
       );
 
-      const theirs = await inSchools({ read: [world.stranger.schoolId] }, (db) =>
-        db.curriculumItem.findMany(list),
+      const theirs = await inSchools({ read: [world.stranger.schoolId] }, (client) =>
+        client.query.curriculumItems.findMany(list),
       );
 
-      const everyones = await readSharedLibrary((db) => db.curriculumItem.findMany(list));
+      const everyones = await readSharedLibrary((client) =>
+        client.query.curriculumItems.findMany(list),
+      );
 
       expect(mine).toHaveLength(2);
-      expect(theirs).toStrictEqual([{ id: shared.items[0]?.id }]);
+      expect(theirs).toStrictEqual([{ id: shared.itemId }]);
       expect(everyones).toStrictEqual(theirs);
     });
 
     it("isn't a school's to change, and holds nothing under a school's own curriculum", async () => {
       const change = await open(world.home.schoolId);
 
-      const own = await inSchools({ change, read: [] }, (db) =>
-        db.curriculumFramework.create({ data: { ...framework, version: "ours" } }),
+      const own = await inSchools({ change, read: [] }, (client) =>
+        client
+          .insert(tables.curriculumFrameworks)
+          .values({ ...framework, version: "ours" })
+          .returning()
+          .then(foundRow),
       );
 
       await expect(
-        inSchools({ change, read: [] }, (db) =>
-          db.curriculumFramework.updateMany({
-            data: { credit: "Changed" },
-            where: { schoolId: SHARED_LIBRARY },
-          }),
+        inSchools({ change, read: [] }, (client) =>
+          client
+            .update(tables.curriculumFrameworks)
+            .set({ credit: "Changed" })
+            .where(eq(tables.curriculumFrameworks.schoolId, SHARED_LIBRARY)),
         ),
-      ).resolves.toStrictEqual({ count: 0 });
+      ).resolves.toMatchObject({ rowCount: 0 });
 
       await expect(
-        changeSharedLibrary((db) =>
-          db.curriculumItem.create({ data: { ...item, frameworkId: own.id, publisherId: "x" } }),
+        changeSharedLibrary((client) =>
+          client
+            .insert(tables.curriculumItems)
+            .values({ ...item, frameworkId: own.id, publisherId: "x" })
+            .returning()
+            .then(foundRow),
         ),
-      ).rejects.toThrow(/foreign key/iu);
+      ).rejects.toMatchObject(saying(/foreign key/iu));
     });
   });
 });

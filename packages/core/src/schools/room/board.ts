@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -273,13 +274,21 @@ export const showOnBoard = defineSchoolChange({
     }
 
     const day = getSchoolDay({ now, timeZone: school.timeZone });
-    const place = { classSubjectId, day, gradeKey: null, slot: 1 };
 
-    await db.classSession.createMany({ data: place, skipDuplicates: true });
+    await db
+      .insert(tables.classSessions)
+      .values({ classSubjectId, day, gradeKey: null, slot: 1 })
+      .onConflictDoNothing();
 
-    const { id } = await db.classSession.findFirstOrThrow({ select: { id: true }, where: place });
-    await db.$queryRaw`SELECT id FROM class_sessions WHERE id = ${id}::uuid FOR UPDATE`;
-    const { board } = await db.classSession.findUniqueOrThrow({ where: { id } });
+    const { id } = foundRow(
+      await db.query.classSessions.findFirst({
+        columns: { id: true },
+        where: { classSubjectId, day: { eq: day }, gradeKey: { isNull: true }, slot: 1 },
+      }),
+    );
+
+    await db.execute(sql`SELECT id FROM class_sessions WHERE id = ${id}::uuid FOR UPDATE`);
+    const { board } = foundRow(await db.query.classSessions.findFirst({ where: { id } }));
 
     // A slow line can bring an older one last.
     if (turn <= (turnSchema.safeParse(board).data?.turn ?? 0)) {
@@ -291,7 +300,14 @@ export const showOnBoard = defineSchoolChange({
     const goal = await readGoal({ classId, db, now, school, shown });
 
     if (isNothing(shown, goal)) {
-      await db.classSession.update({ data: { board: toJson({ turn }) }, where: { id } });
+      foundRow(
+        await db
+          .update(tables.classSessions)
+          .set({ board: toJson({ turn }) })
+          .where(eq(tables.classSessions.id, id))
+          .returning({ id: tables.classSessions.id }),
+      );
+
       return nothing;
     }
 
@@ -311,24 +327,26 @@ export const showOnBoard = defineSchoolChange({
       return refuse("notThere");
     }
 
-    const { name } = await db.schoolClass.findUniqueOrThrow({
-      select: { name: true },
-      where: { id: classId },
-    });
+    const { name } = foundRow(
+      await db.query.schoolClasses.findFirst({ columns: { name: true }, where: { id: classId } }),
+    );
 
-    await db.classSession.update({
-      data: {
-        board: toJson({
-          ...next,
-          answered,
-          className: name,
-          of,
-          turn,
-          until: now.getTime() + SHOWN_FOR_MS,
-        } satisfies RoomBoard),
-      },
-      where: { id },
-    });
+    foundRow(
+      await db
+        .update(tables.classSessions)
+        .set({
+          board: toJson({
+            ...next,
+            answered,
+            className: name,
+            of,
+            turn,
+            until: now.getTime() + SHOWN_FOR_MS,
+          } satisfies RoomBoard),
+        })
+        .where(eq(tables.classSessions.id, id))
+        .returning({ id: tables.classSessions.id }),
+    );
 
     return nothing;
   },

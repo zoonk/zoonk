@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { PRIVATE_CONTENT, type Resolution, refuse, toJson } from "../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "./fix-handler";
@@ -33,16 +33,16 @@ const privateRow = (row: { ownerId: string | null; visibility: string } | null) 
   row && (row.ownerId || row.visibility !== "public");
 
 async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resolution<Stored>> {
-  const set = await db.itemSet.findUnique({
-    include: {
+  const set = await db.query.itemSets.findFirst({
+    where: { id: proposed.id },
+    with: {
       examBlueprint: true,
       items: {
-        include: { examBlueprint: true, mediaAsset: true, skill: true, source: true },
         orderBy: { setPosition: "asc" },
+        with: { examBlueprint: true, mediaAsset: true, skill: true, source: true },
       },
       mediaAsset: true,
     },
-    where: { id: proposed.id },
   });
 
   if (!set || set.items.length === 0) {
@@ -67,9 +67,10 @@ async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resol
     return refuse("All questions must be current and their skills unmerged.");
   }
 
-  const screens = await db.step.count({
-    where: { itemId: { in: set.items.map((item) => item.id) } },
-  });
+  const screens = await db.$count(
+    tables.steps,
+    matching.steps({ itemId: { in: set.items.map((item) => item.id) } }),
+  );
 
   if (screens) {
     return refuse("A lesson screen's question cannot be replaced as an ItemSet.");
@@ -122,44 +123,61 @@ async function restore(
   stored: Stored,
 ): Promise<Resolution<z.infer<typeof restoreSchema>>> {
   const [replacement, old, publicOriginal] = await Promise.all([
-    db.itemSet.findUnique({
-      include: { items: { orderBy: { setPosition: "asc" } } },
+    db.query.itemSets.findFirst({
       where: { id: stored.replacementId },
+      with: { items: { orderBy: { setPosition: "asc" } } },
     }),
-    db.itemSet.findUnique({
-      include: { items: { orderBy: { setPosition: "asc" } } },
+    db.query.itemSets.findFirst({
       where: { id: stored.id },
+      with: { items: { orderBy: { setPosition: "asc" } } },
     }),
-    db.itemSet.count({
-      where: {
+    db.$count(
+      tables.itemSets,
+      matching.itemSets({
         AND: [
           {
             OR: [
-              { examBlueprintId: null },
-              { examBlueprint: { ownerId: null, visibility: "public" } },
+              { examBlueprintId: { isNull: true } },
+              { examBlueprint: { ownerId: { isNull: true }, visibility: "public" } },
             ],
           },
-          { OR: [{ mediaAssetId: null }, { mediaAsset: { ownerId: null, visibility: "public" } }] },
           {
-            items: {
-              every: {
-                AND: [
-                  { OR: [{ sourceId: null }, { source: { ownerId: null, visibility: "public" } }] },
-                  {
-                    OR: [
-                      { mediaAssetId: null },
-                      { mediaAsset: { ownerId: null, visibility: "public" } },
-                    ],
+            OR: [
+              { mediaAssetId: { isNull: true } },
+              { mediaAsset: { ownerId: { isNull: true }, visibility: "public" } },
+            ],
+          },
+          {
+            NOT: {
+              items: {
+                NOT: {
+                  AND: [
+                    {
+                      OR: [
+                        { sourceId: { isNull: true } },
+                        { source: { ownerId: { isNull: true }, visibility: "public" } },
+                      ],
+                    },
+                    {
+                      OR: [
+                        { mediaAssetId: { isNull: true } },
+                        { mediaAsset: { ownerId: { isNull: true }, visibility: "public" } },
+                      ],
+                    },
+                  ],
+                  skill: {
+                    mergedIntoId: { isNull: true },
+                    ownerId: { isNull: true },
+                    visibility: "public",
                   },
-                ],
-                skill: { mergedIntoId: null, ownerId: null, visibility: "public" },
+                },
               },
             },
           },
         ],
         id: stored.id,
-      },
-    }),
+      }),
+    ),
   ]);
 
   if (!publicOriginal) {
@@ -205,50 +223,52 @@ const targets = (stored: Stored | z.infer<typeof restoreSchema>) => [
 ];
 export const itemSetReplace = defineFixHandler({
   apply: async (tx, stored, { now }) => {
-    const original = await tx.itemSet.findUniqueOrThrow({ where: { id: stored.id } });
+    const original = foundRow(await tx.query.itemSets.findFirst({ where: { id: stored.id } }));
 
-    await tx.itemSet.create({
-      data: {
+    await tx
+      .insert(tables.itemSets)
+      .values({
         ...original,
         content: z.record(z.string(), z.json()).parse(stored.after.content),
         createdAt: now,
         id: stored.replacementId,
         updatedAt: now,
-      },
-    });
+      });
 
-    const items = await tx.item.findMany({
+    const items = await tx.query.items.findMany({
       where: { id: { in: stored.copies.map((copy) => copy.id) } },
     });
 
-    await tx.item.createMany({
-      data: stored.copies.map((copy) => {
-        const item = items.find((row) => row.id === copy.id);
-        const question = stored.after.questions.find((row) => row.id === copy.id);
+    const rows = stored.copies.map((copy) => {
+      const item = items.find((row) => row.id === copy.id);
+      const question = stored.after.questions.find((row) => row.id === copy.id);
 
-        if (!item) {
-          throw new Error(`Missing item ${copy.id}.`);
-        }
+      if (!item) {
+        throw new Error(`Missing item ${copy.id}.`);
+      }
 
-        if (!question) {
-          throw new Error("Missing prepared question.");
-        }
+      if (!question) {
+        throw new Error("Missing prepared question.");
+      }
 
-        return {
-          ...item,
-          content: z.record(z.string(), z.json()).parse(question.content),
-          createdAt: now,
-          id: copy.replacementId,
-          setId: stored.replacementId,
-          updatedAt: now,
-        };
-      }),
+      return {
+        ...item,
+        content: z.record(z.string(), z.json()).parse(question.content),
+        createdAt: now,
+        id: copy.replacementId,
+        setId: stored.replacementId,
+        updatedAt: now,
+      };
     });
 
-    await tx.item.updateMany({
-      data: { retiredAt: now },
-      where: { id: { in: stored.copies.map((copy) => copy.id) } },
-    });
+    if (rows.length > 0) {
+      await tx.insert(tables.items).values(rows);
+    }
+
+    await tx
+      .update(tables.items)
+      .set({ retiredAt: now })
+      .where(matching.items({ id: { in: stored.copies.map((copy) => copy.id) } }));
   },
   lockIds: (stored) => stored.copies.flatMap((copy) => [copy.id, copy.replacementId]),
   model: "ItemSet",
@@ -266,7 +286,7 @@ export const itemSetReplace = defineFixHandler({
   resolve,
   revert: restore,
   stored: storedSchema,
-  table: sql`items`,
+  table: "items",
   targets,
   toProposed: (stored): Proposed => ({
     id: stored.id,
@@ -278,15 +298,15 @@ export const itemSetReplace = defineFixHandler({
 
 export const itemSetRestore = defineFixHandler({
   apply: async (tx, stored, { now }) => {
-    await tx.item.updateMany({
-      data: { retiredAt: null },
-      where: { id: { in: stored.copies.map((copy) => copy.id) } },
-    });
+    await tx
+      .update(tables.items)
+      .set({ retiredAt: null })
+      .where(matching.items({ id: { in: stored.copies.map((copy) => copy.id) } }));
 
-    await tx.item.updateMany({
-      data: { retiredAt: now },
-      where: { id: { in: stored.copies.map((copy) => copy.replacementId) } },
-    });
+    await tx
+      .update(tables.items)
+      .set({ retiredAt: now })
+      .where(matching.items({ id: { in: stored.copies.map((copy) => copy.replacementId) } }));
   },
   lockIds: (stored) => stored.copies.flatMap((copy) => [copy.id, copy.replacementId]),
   model: "ItemSet",
@@ -298,7 +318,7 @@ export const itemSetRestore = defineFixHandler({
   resolve: (db, stored: Stored) => restore(db, stored),
   revert: async () => refuse("Propose a new replacement to correct this set again."),
   stored: restoreSchema,
-  table: sql`items`,
+  table: "items",
   targets,
   toProposed: (stored): Stored => ({ ...stored, op: "replace" }),
 });

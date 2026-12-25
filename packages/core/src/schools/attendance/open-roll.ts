@@ -1,5 +1,5 @@
 import "server-only";
-import { type AttendanceRoll } from "@zoonk/db";
+import { type AttendanceRoll, type Filter, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
@@ -137,18 +137,24 @@ export async function openRoll({
   takenAt: Date;
 }): Promise<{ isNew: boolean; roll: AttendanceRoll }> {
   const { classId, day, slot } = place;
-  const key = { classDaySlot: { classId, day, slot } };
+  const key = { classId, day: { eq: day }, slot } satisfies Filter<"attendanceRolls">;
 
-  const { count } = await db.attendanceRoll.createMany({
-    data: { ...place, takenAt, takenById: personId },
-    skipDuplicates: true,
-  });
+  const count =
+    (
+      await db
+        .insert(tables.attendanceRolls)
+        .values({ ...place, takenAt, takenById: personId })
+        .onConflictDoNothing()
+    ).rowCount ?? 0;
 
-  await db.$queryRaw`
+  await db.execute(sql`
     SELECT id FROM attendance_rolls
-    WHERE class_id = ${classId}::uuid AND day = ${day}::date AND slot = ${slot} FOR UPDATE`;
+    WHERE class_id = ${classId}::uuid AND day = ${day}::date AND slot = ${slot} FOR UPDATE`);
 
-  return { isNew: count === 1, roll: await db.attendanceRoll.findUniqueOrThrow({ where: key }) };
+  return {
+    isNew: count === 1,
+    roll: foundRow(await db.query.attendanceRolls.findFirst({ where: key })),
+  };
 }
 
 /**
@@ -166,7 +172,7 @@ export async function readSeen({
   personId: string;
   seen: Seen;
 }): Promise<SeenRoll> {
-  const receipts = await db.schoolReceipt.findMany({
+  const receipts = await db.query.schoolReceipts.findMany({
     where: { capability: "takeAttendance", key: { in: [...earlier] }, outcome: "done", personId },
   });
 

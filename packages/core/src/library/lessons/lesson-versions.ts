@@ -1,23 +1,26 @@
 import "server-only";
-import { type StepWhereInput, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, eq, matching, max, sql, tables } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { lockItems } from "../items/lock-items";
 
 /** What a lesson serves next; a screen a learner acts on is found by `stepsPlayableBy` instead. */
-export const CURRENT_STEPS = { retiredAt: null, staged: false } as const;
+export const CURRENT_STEPS = {
+  retiredAt: { isNull: true },
+  staged: false,
+} satisfies Filter<"steps">;
 
 /**
  * Screens a learner may act on by id (answer, hint, ask about, report): any published version of a
  * lesson they can see. A replaced one counts, since `getPlayableLibraryLesson` keeps serving the
  * version they started until its screens are deleted.
  */
-export function stepsPlayableBy(userId: string | null): StepWhereInput {
+export function stepsPlayableBy(userId: string | null): Filter<"steps"> {
   return { lesson: libraryRowsVisibleTo(userId), staged: false };
 }
 
 /** A learner's opened version, replaced or not; null is the current one. */
-export function stepsOfVersion(version: number | null): StepWhereInput {
+export function stepsOfVersion(version: number | null): Filter<"steps"> {
   return version === null ? CURRENT_STEPS : { staged: false, version };
 }
 
@@ -29,14 +32,19 @@ export async function startLessonVersion(
   lessonId: string,
   { staged = false }: { staged?: boolean } = {},
 ): Promise<number> {
-  const latest = await tx.step.aggregate({ _max: { version: true }, where: { lessonId } });
+  const [latest] = await tx
+    .select({ version: max(tables.steps.version) })
+    .from(tables.steps)
+    .where(eq(tables.steps.lessonId, lessonId));
 
-  await tx.step.updateMany({
-    data: { retiredAt: new Date() },
-    where: { lessonId, retiredAt: null, ...(staged ? { staged } : {}) },
-  });
+  await tx
+    .update(tables.steps)
+    .set({ retiredAt: new Date() })
+    .where(
+      matching.steps({ lessonId, retiredAt: { isNull: true }, ...(staged ? { staged } : {}) }),
+    );
 
-  return (latest._max.version ?? 0) + 1;
+  return (latest?.version ?? 0) + 1;
 }
 
 /** Marks and pictures fill a staged version while it waits, else the current one. */
@@ -60,26 +68,26 @@ export function toPreparedVersion<Step extends { staged: boolean }, Summary>({
 
 export async function readStagedLessonVersion(
   lessonId: string,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<{ savedAt: number; version: number } | null> {
-  const staged = await db.step.findFirst({
-    select: { createdAt: true, version: true },
-    where: { lessonId, retiredAt: null, staged: true },
+  const staged = await client.query.steps.findFirst({
+    columns: { createdAt: true, version: true },
+    where: { lessonId, retiredAt: { isNull: true }, staged: true },
   });
 
-  return staged && { savedAt: staged.createdAt.getTime(), version: staged.version };
+  return staged ? { savedAt: staged.createdAt.getTime(), version: staged.version } : null;
 }
 
 export async function lockCurrentLessonVersion(
   tx: TransactionClient,
   lessonId: string,
 ): Promise<number | null> {
-  await tx.$queryRaw(
+  await tx.execute(
     sql`SELECT id FROM library_lessons WHERE id = ${lessonId}::uuid FOR NO KEY UPDATE`,
   );
 
-  const current = await tx.step.findFirst({
-    select: { version: true },
+  const current = await tx.query.steps.findFirst({
+    columns: { version: true },
     where: { lesson: { contentStatus: "completed" }, lessonId, ...CURRENT_STEPS },
   });
 
@@ -87,8 +95,8 @@ export async function lockCurrentLessonVersion(
 }
 
 export async function readCurrentLessonVersion(lessonId: string): Promise<number | null> {
-  const current = await prisma.step.findFirst({
-    select: { version: true },
+  const current = await db.query.steps.findFirst({
+    columns: { version: true },
     where: { lessonId, ...CURRENT_STEPS },
   });
 
@@ -101,17 +109,14 @@ export async function readCurrentLessonVersion(lessonId: string): Promise<number
  */
 export async function retireUnaskedQuestions(
   tx: TransactionClient,
-  askedBy: StepWhereInput | { itemIds: string[] },
+  askedBy: Filter<"steps"> | { itemIds: string[] },
 ): Promise<void> {
-  const unasked = await tx.item.findMany({
-    select: { id: true },
+  const unasked = await tx.query.items.findMany({
+    columns: { id: true },
     where: {
-      ...("itemIds" in askedBy && { id: { in: askedBy.itemIds } }),
-      retiredAt: null,
-      steps: {
-        none: { ...CURRENT_STEPS, lesson: { setAsideAt: null } },
-        ...("itemIds" in askedBy ? {} : { some: askedBy }),
-      },
+      ...("itemIds" in askedBy ? { id: { in: [...askedBy.itemIds] } } : { steps: askedBy }),
+      NOT: { steps: { ...CURRENT_STEPS, lesson: { setAsideAt: { isNull: true } } } },
+      retiredAt: { isNull: true },
     },
   });
 
@@ -122,7 +127,11 @@ export async function retireUnaskedQuestions(
   const ids = unasked.map(({ id }) => id);
 
   await lockItems(tx, ids);
-  await tx.item.updateMany({ data: { retiredAt: new Date() }, where: { id: { in: ids } } });
+
+  await tx
+    .update(tables.items)
+    .set({ retiredAt: new Date() })
+    .where(matching.items({ id: { in: [...ids] } }));
 }
 
 /** A pinned version stays until its pin ends, however long ago it was replaced. */
@@ -131,13 +140,15 @@ export async function deleteRetiredSteps({
 }: { now?: Date } = {}): Promise<number> {
   const before = new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS);
 
-  await prisma.$transaction((tx) => retireUnaskedQuestions(tx, { retiredAt: { lt: before } }));
-  await prisma.lessonPin.deleteMany({ where: { until: { lt: now } } });
+  await db.transaction((tx) => retireUnaskedQuestions(tx, { retiredAt: { lt: before } }));
+  await db.delete(tables.lessonPins).where(matching.lessonPins({ until: { lt: now } }));
 
-  return prisma.$executeRaw`
+  const { rowCount } = await db.execute<never>(sql`
     DELETE FROM library_steps step
-    WHERE step.retired_at < ${before} AND NOT EXISTS (
+    WHERE step.retired_at < ${before}::timestamp AND NOT EXISTS (
       SELECT 1 FROM lesson_pins pin
       WHERE pin.lesson_id = step.lesson_id AND pin.version = step.version
-    )`;
+    )`);
+
+  return rowCount ?? 0;
 }

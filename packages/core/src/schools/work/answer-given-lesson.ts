@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { type AnswerSubmission, type LessonAnswerOutcome, answerLessonTry } from "./answer-lesson";
 import { getWorkSeed, holdLessonWork } from "./hold-work";
 import { recordAnswers } from "./record-answers";
@@ -49,7 +50,13 @@ export async function answerLesson({
         return recorded?.status === "recorded";
       },
       keepSitting: async (sitting) => {
-        await db.work.update({ data: { place: toJson(toSavedPlace(sitting)) }, where: { id } });
+        foundRow(
+          await db
+            .update(tables.works)
+            .set({ place: toJson(toSavedPlace(sitting)) })
+            .where(eq(tables.works.id, id))
+            .returning({ id: tables.works.id }),
+        );
       },
       lesson: { id: assignment.lessonId, version: assignment.version },
       readsNext: "teacher",

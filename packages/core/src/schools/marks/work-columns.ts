@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { isByHand } from "./mark-columns";
 import { type TypedMark } from "./typed-mark";
@@ -7,15 +8,15 @@ type Typed = { columnId: string; student: { enrollmentId: string }; typed: Typed
 
 /** Whether somebody's closed term, in this class or in the one they moved to, was made with a column. */
 export async function isInClosedTerm(db: SchoolsDb, columnId: string): Promise<boolean> {
-  const row = await db.termResult.findFirst({
-    select: { id: true },
+  const row = await db.query.termResults.findFirst({
+    columns: { id: true },
     where: {
-      calculated: { array_contains: [{ columnId }], path: ["parts"] },
-      closedAt: { not: null },
+      RAW: ({ calculated }) => jsonAt(calculated, ["parts"]).contains([{ columnId }]),
+      closedAt: { isNotNull: true },
     },
   });
 
-  return row !== null;
+  return row !== undefined;
 }
 
 /**
@@ -26,13 +27,13 @@ export async function readWorkColumns(
   db: SchoolsDb,
   assignmentId: string,
 ): Promise<{ askedByIds: string[]; isGraded: boolean; ownIds: string[]; titles: string[] }> {
-  const columns = await db.markColumn.findMany({
-    include: { _count: { select: { marks: true } } },
+  const columns = await db.query.markColumns.findMany({
     where: { assignmentId },
+    with: { marks: { columns: { id: true }, limit: 1 } },
   });
 
   const own = columns.filter((column) => !isByHand(column));
-  let isGraded = own.some(({ _count }) => _count.marks > 0);
+  let isGraded = own.some(({ marks }) => marks.length > 0);
 
   for (const { id } of own) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection, and work fills one column.
@@ -55,12 +56,12 @@ export async function dropWorkColumns(
     ownIds,
   }: Pick<Awaited<ReturnType<typeof readWorkColumns>>, "askedByIds" | "ownIds">,
 ): Promise<void> {
-  await db.markColumn.updateMany({
-    data: { assignmentId: null },
-    where: { id: { in: askedByIds } },
-  });
+  await db
+    .update(tables.markColumns)
+    .set({ assignmentId: null })
+    .where(matching.markColumns({ id: { in: [...askedByIds] } }));
 
-  await db.markColumn.deleteMany({ where: { id: { in: ownIds } } });
+  await db.delete(tables.markColumns).where(matching.markColumns({ id: { in: [...ownIds] } }));
 }
 
 /**
@@ -82,9 +83,9 @@ export async function endAskedWork({
     ({ columnId }) => columnId,
   );
 
-  const columns = await db.markColumn.findMany({
-    include: { assignment: { include: { works: { select: { enrollmentId: true } } } } },
-    where: { assignmentId: { not: null }, id: { in: [...byColumn.keys()] } },
+  const columns = await db.query.markColumns.findMany({
+    where: { assignmentId: { isNotNull: true }, id: { in: [...byColumn.keys()] } },
+    with: { assignment: { with: { works: { columns: { enrollmentId: true } } } } },
   });
 
   for (const { assignment, id, ...column } of columns) {
@@ -96,19 +97,34 @@ export async function endAskedWork({
       const left = enrollmentIds.filter((one) => !graded.has(one) || began.has(one));
 
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.work.updateMany({
-        data: { finishedAt: now, state: "finished" },
-        where: { assignmentId: assignment.id, enrollmentId: { in: [...graded] }, state: "started" },
-      });
+      await db
+        .update(tables.works)
+        .set({ finishedAt: now, state: "finished" })
+        .where(
+          matching.works({
+            assignmentId: assignment.id,
+            enrollmentId: { in: [...graded] },
+            state: "started",
+          }),
+        );
 
       if (left.length > 0) {
         // oxlint-disable-next-line no-await-in-loop -- The same.
-        await db.assignment.update({ data: { enrollmentIds: left }, where: { id: assignment.id } });
+        await db
+          .update(tables.assignments)
+          .set({ enrollmentIds: left })
+          .where(eq(tables.assignments.id, assignment.id))
+          .returning({ id: tables.assignments.id })
+          .then(foundRow);
       } else {
         // oxlint-disable-next-line no-await-in-loop -- The same.
         await dropWorkColumns(db, { askedByIds: [id], ownIds: [] });
         // oxlint-disable-next-line no-await-in-loop -- The same.
-        await db.assignment.delete({ where: { id: assignment.id } });
+        await db
+          .delete(tables.assignments)
+          .where(eq(tables.assignments.id, assignment.id))
+          .returning({ id: tables.assignments.id })
+          .then(foundRow);
       }
     }
   }

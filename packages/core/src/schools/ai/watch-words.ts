@@ -1,5 +1,6 @@
 import "server-only";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -66,10 +67,15 @@ type Watched = {
 
 /** The work these words are in, held until the change is saved. */
 async function holdWords(db: SchoolsDb, rowId: string) {
-  const answer = await db.workAnswer.findUnique({ where: { id: rowId } });
+  const answer = await db.query.workAnswers.findFirst({ where: { id: rowId } });
   const workId = answer?.workId ?? rowId;
-  await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
-  const work = await db.work.findUnique({ include: { assignment: true }, where: { id: workId } });
+  await db.execute(sql`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`);
+
+  const work = await db.query.works.findFirst({
+    where: { id: workId },
+    with: { assignment: true },
+  });
+
   return { answer, at: answer ? null : (work?.finishedAt?.getTime() ?? null), work };
 }
 
@@ -158,7 +164,14 @@ async function leaveToTeacher({
       // With the tool off nothing was suggested, and the teacher reads all of it as always.
       if (work?.state === "handedIn" && (work.firstRead || !isOff)) {
         const firstRead = toJson(toUnsureRead(null));
-        await db.work.update({ data: { firstRead }, where: { id: rowId } });
+
+        foundRow(
+          await db
+            .update(tables.works)
+            .set({ firstRead })
+            .where(eq(tables.works.id, rowId))
+            .returning({ id: tables.works.id }),
+        );
       }
 
       return;
@@ -177,10 +190,10 @@ async function leaveToTeacher({
       verdict: "waiting",
     });
 
-    await db.work.updateMany({
-      data: { state: "handedIn" },
-      where: { id: answer.workId, state: { not: "started" } },
-    });
+    await db
+      .update(tables.works)
+      .set({ state: "handedIn" })
+      .where(matching.works({ id: answer.workId, state: { ne: "started" } }));
   });
 }
 

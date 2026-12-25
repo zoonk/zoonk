@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -104,10 +105,10 @@ export const setYearCurriculum = defineSchoolChange({
   run: async ({ db, school }, { curriculum, grades, subject, yearId }) => {
     const isKnown =
       curriculum === null ||
-      (await db.curriculumFramework.findFirst({
-        select: { id: true },
+      (await db.query.curriculumFrameworks.findFirst({
+        columns: { id: true },
         where: { publisherId: curriculum },
-      })) !== null;
+      })) !== undefined;
 
     if (!isKnown) {
       return refuse("notFound");
@@ -218,8 +219,8 @@ export const bringCurriculum = defineSchoolChange({
       return refuse(teachable.length === 0 ? "empty" : "noSubject");
     }
 
-    const taken = await db.curriculumFramework.findFirst({
-      select: { id: true },
+    const taken = await db.query.curriculumFrameworks.findFirst({
+      columns: { id: true },
       where: { name, schoolId: school.id },
     });
 
@@ -229,17 +230,19 @@ export const bringCurriculum = defineSchoolChange({
 
     const publisherId = randomUUIDv7();
 
-    const { id: frameworkId } = await db.curriculumFramework.create({
-      data: {
-        language: rules.languages[0] ?? "en",
-        name,
-        publisher: school.name,
-        publisherId,
-        textUse: "thisSchool",
-        version: toIsoDay(now),
-      },
-      select: { id: true },
-    });
+    const { id: frameworkId } = foundRow(
+      await db
+        .insert(tables.curriculumFrameworks)
+        .values({
+          language: rules.languages[0] ?? "en",
+          name,
+          publisher: school.name,
+          publisherId,
+          textUse: "thisSchool",
+          version: toIsoDay(now),
+        })
+        .returning({ id: tables.curriculumFrameworks.id }),
+    );
 
     const ids = new Map(items.map(({ id }) => [id, randomUUIDv7()] as const));
 
@@ -250,7 +253,7 @@ export const bringCurriculum = defineSchoolChange({
 
     await chunk(rows, ROWS_A_WRITE).reduce(async (earlier, batch) => {
       await earlier;
-      await db.curriculumItem.createMany({ data: batch });
+      await db.insert(tables.curriculumItems).values(batch);
     }, Promise.resolve());
 
     const chosen = teachable.flatMap(({ grades, subjects }) =>
@@ -278,8 +281,8 @@ export const removeOwnCurriculum = defineSchoolChange({
   name: "removeOwnCurriculum",
   output: z.object({}),
   run: async ({ db, school }, { frameworkId, yearId }) => {
-    const framework = await db.curriculumFramework.findFirst({
-      select: { name: true, publisherId: true },
+    const framework = await db.query.curriculumFrameworks.findFirst({
+      columns: { name: true, publisherId: true },
       where: { id: frameworkId, schoolId: school.id },
     });
 
@@ -287,10 +290,10 @@ export const removeOwnCurriculum = defineSchoolChange({
       return refuse("notFound");
     }
 
-    const taught = await db.$queryRaw<unknown[]>`
+    const { rows: taught } = await db.execute<{ id: string }>(sql`
       SELECT class_sessions.id FROM class_sessions
       JOIN curriculum_items ON curriculum_items.id = ANY(class_sessions.taught_item_ids)
-      WHERE curriculum_items.framework_id = ${frameworkId}::uuid LIMIT 1`;
+      WHERE curriculum_items.framework_id = ${frameworkId}::uuid LIMIT 1`);
 
     if (taught.length > 0) {
       return refuse("inUse");
@@ -303,7 +306,14 @@ export const removeOwnCurriculum = defineSchoolChange({
       .map((row) => ({ ...row, curriculum: null }));
 
     await follow({ chosen, db, schoolId: school.id, yearId });
-    await db.curriculumFramework.delete({ where: { id: frameworkId } });
+
+    foundRow(
+      await db
+        .delete(tables.curriculumFrameworks)
+        .where(eq(tables.curriculumFrameworks.id, frameworkId))
+        .returning({ id: tables.curriculumFrameworks.id }),
+    );
+
     return { after: { name: null }, before: { name: framework.name }, output: {} };
   },
   target: yearOf,

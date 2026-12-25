@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { signInNewPerson } from "./account";
@@ -83,15 +83,15 @@ test("a school that never had a plan starts its trial from Today, and what a pla
   });
 
   // Who they are was just checked, as after a code by email.
-  const { id: sessionId } = await prisma.session.findFirstOrThrow({ where: { userId } });
+  const { id: sessionId } = foundRow(await db.query.sessions.findFirst({ where: { userId } }));
 
-  await prisma.verification.create({
-    data: {
+  await db
+    .insert(tables.verifications)
+    .values({
       expiresAt: new Date(Date.now() + HOUR_MS),
       identifier: `school-second-step:${sessionId}`,
       value: userId,
-    },
-  });
+    });
 
   await page.goto("/today");
 
@@ -122,7 +122,7 @@ test("a town that wants to talk waits for our team, with what it said", async ({
   await expect(page.getByRole("status").filter({ hasText: "Thank you" })).toBeVisible();
 
   await expect(
-    prisma.organizationContract.findMany({ where: { askedFor: { startsWith: network } } }),
+    db.query.organizationContracts.findMany({ where: { askedFor: { like: `${network}%` } } }),
   ).resolves.toMatchObject([
     {
       askedFor: `${network}\n9 schools, about 1,900 students.`,

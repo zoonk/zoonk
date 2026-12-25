@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool, closeTerms } from "../_test-utils/term-marks";
@@ -118,10 +119,12 @@ describe("reports by skill", () => {
     const classSubjectId = school.subjectId(CLASS, "math");
 
     await school.within((db) =>
-      db.classSubject.update({
-        data: { grades: [{ curriculum: items.curriculum, grade: "6" }] },
-        where: { id: classSubjectId },
-      }),
+      db
+        .update(tables.classSubjects)
+        .set({ grades: [{ curriculum: items.curriculum, grade: "6" }] })
+        .where(eq(tables.classSubjects.id, classSubjectId))
+        .returning()
+        .then(foundRow),
     );
 
     const { rules: opened } = await school.within((db) => readYear(db, school.yearId));
@@ -180,7 +183,10 @@ describe("reports by skill", () => {
     await closeTerms({ className: CLASS, school, subject: "math", termKeys: [fall.key] });
 
     await school.within((db) =>
-      db.markColumn.updateMany({ data: { title: "Renamed" }, where: { termKey: fall.key } }),
+      db
+        .update(tables.markColumns)
+        .set({ title: "Renamed" })
+        .where(eq(tables.markColumns.termKey, fall.key)),
     );
 
     await add(spring.key, [first.id]);

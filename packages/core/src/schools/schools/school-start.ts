@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -82,9 +83,9 @@ async function readRules({
   now: Date;
   school: SchoolFacts;
 }): Promise<{ isDone: boolean; rules: YearRules }> {
-  const year = await db.schoolYear.findFirst({
+  const year = await db.query.schoolYears.findFirst({
+    columns: { rules: true },
     orderBy: { startsOn: "desc" },
-    select: { rules: true },
     where: { state: "open" },
   });
 
@@ -104,15 +105,14 @@ export const seeSchoolStart = defineSchoolRead({
     const { isDone, rules } = await readRules({ db, now, school });
     const official = findPlace({ code: school.place });
 
-    const frameworks = await db.curriculumFramework.findMany({
-      select: { name: true },
+    const frameworks = await db.query.curriculumFrameworks.findMany({
+      columns: { name: true },
       where: { publisherId: { in: rules.curricula.map(({ framework }) => framework) } },
     });
 
-    const { town } = await db.school.findUniqueOrThrow({
-      select: { town: true },
-      where: { id: school.id },
-    });
+    const { town } = foundRow(
+      await db.query.schools.findFirst({ columns: { town: true }, where: { id: school.id } }),
+    );
 
     return {
       allGrades: official.stages.flatMap(({ grades }) => grades),
@@ -171,7 +171,10 @@ export const changeSchoolStart = defineSchoolChange({
   name: "changeSchoolStart",
   output: z.object({}),
   run: async ({ db, school }, { dates, grades, name, terms, town }) => {
-    if ((dates ?? grades ?? terms) && (await db.schoolYear.count({ where: { state: "open" } }))) {
+    if (
+      (dates ?? grades ?? terms) &&
+      (await db.$count(tables.schoolYears, eq(tables.schoolYears.state, "open")))
+    ) {
       return refuse("yearIsOpen");
     }
 
@@ -209,14 +212,22 @@ export const changeSchoolStart = defineSchoolChange({
       return refuse(opened.broken.length > 0 ? "underTheLaw" : "dates");
     }
 
-    const before = await db.school.findUniqueOrThrow({
-      select: { name: true, settings: true, town: true },
-      where: { id: school.id },
-    });
+    const before = foundRow(
+      await db.query.schools.findFirst({
+        columns: { name: true, settings: true, town: true },
+        where: { id: school.id },
+      }),
+    );
 
     const settings = { ...readSchoolSettings(before.settings), firstYear, place: changes };
 
-    await db.school.update({ data: { name, settings, town }, where: { id: school.id } });
+    foundRow(
+      await db
+        .update(tables.schools)
+        .set({ name, settings, town })
+        .where(eq(tables.schools.id, school.id))
+        .returning({ id: tables.schools.id }),
+    );
 
     return {
       after: {
@@ -242,7 +253,10 @@ export const openFirstYear = defineSchoolChange({
   output: z.object({}),
   run: async ({ db, now, school }) => {
     const { id } = await findOrOpenYear({ db, now, school });
-    const { endsOn, name, startsOn } = await db.schoolYear.findUniqueOrThrow({ where: { id } });
+
+    const { endsOn, name, startsOn } = foundRow(
+      await db.query.schoolYears.findFirst({ where: { id } }),
+    );
 
     return {
       after: { ends: toIsoDay(endsOn), name, starts: toIsoDay(startsOn) },

@@ -1,6 +1,6 @@
 import "server-only";
 import { readStudentWriting } from "@zoonk/ai/tasks/schools/read-student-writing";
-import { type Work } from "@zoonk/db";
+import { type Work, eq, foundRow, sql, tables } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
@@ -54,10 +54,12 @@ export async function oweFirstRead({
 type ToRead = NonNullable<Awaited<ReturnType<typeof loadToRead>>>;
 
 async function readAge(db: SchoolsDb, { enrollmentId }: Pick<Work, "enrollmentId">) {
-  const { gradeKey, schoolClass } = await db.enrollment.findUniqueOrThrow({
-    include: { schoolClass: { include: { year: { select: { rules: true } } } } },
-    where: { id: enrollmentId },
-  });
+  const { gradeKey, schoolClass } = foundRow(
+    await db.query.enrollments.findFirst({
+      where: { id: enrollmentId },
+      with: { schoolClass: { with: { year: { columns: { rules: true } } } } },
+    }),
+  );
 
   const { stages } = yearRulesSchema.parse(schoolClass.year.rules);
   return stages.flatMap(({ grades }) => grades).find(({ key }) => key === gradeKey)?.age ?? null;
@@ -65,15 +67,15 @@ async function readAge(db: SchoolsDb, { enrollmentId }: Pick<Work, "enrollmentId
 
 /** Null when there's nothing left to read: taken back, checked already, or with nothing to read it for. */
 async function loadToRead(db: SchoolsDb, workId: string) {
-  const work = await db.work.findUnique({ where: { id: workId } });
+  const work = await db.query.works.findFirst({ where: { id: workId } });
 
   if (work?.state !== "handedIn" || work.firstRead) {
     return null;
   }
 
-  const { content, kind } = await db.assignment.findUniqueOrThrow({
-    where: { id: work.assignmentId },
-  });
+  const { content, kind } = foundRow(
+    await db.query.assignments.findFirst({ where: { id: work.assignmentId } }),
+  );
 
   const age = await readAge(db, work);
   const text = readWorkText(work);
@@ -90,8 +92,8 @@ async function loadToRead(db: SchoolsDb, workId: string) {
 
   const { assignmentId, enrollmentId } = work;
 
-  const earlier = await db.work.findMany({
-    where: { assignmentId, enrollmentId, sentAt: { not: null }, try: { lt: work.try } },
+  const earlier = await db.query.works.findMany({
+    where: { assignmentId, enrollmentId, sentAt: { isNotNull: true }, try: { lt: work.try } },
   });
 
   const before = findLatestTry(earlier);
@@ -172,8 +174,8 @@ export async function readOwedWriting({
   }
 
   await workInSchool(schoolId, async ({ db }) => {
-    await db.$queryRaw`SELECT id FROM works WHERE id = ${rowId}::uuid FOR UPDATE`;
-    const now = await db.work.findUnique({ where: { id: rowId } });
+    await db.execute(sql`SELECT id FROM works WHERE id = ${rowId}::uuid FOR UPDATE`);
+    const now = await db.query.works.findFirst({ where: { id: rowId } });
     const isSame = now?.finishedAt?.getTime() === work.finishedAt?.getTime();
 
     if (now?.state === "handedIn" && !isSame) {
@@ -182,7 +184,13 @@ export async function readOwedWriting({
 
     // One nobody could look at for danger was left to the teacher meanwhile, and stays theirs.
     if (firstRead && isSame && !now?.firstRead) {
-      await db.work.update({ data: { firstRead: toJson(firstRead) }, where: { id: rowId } });
+      foundRow(
+        await db
+          .update(tables.works)
+          .set({ firstRead: toJson(firstRead) })
+          .where(eq(tables.works.id, rowId))
+          .returning({ id: tables.works.id }),
+      );
     }
 
     await finishSchoolWork(db, { kind: KIND, rowId });

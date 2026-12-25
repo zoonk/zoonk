@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -39,13 +40,16 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
   /** Another adult of the same child's. */
   const addAdult = (maySee: boolean) =>
     atHome(async (db) => {
-      const adult = await db.schoolPerson.create({
-        data: { familyName: "Vane", givenName: "Otto", searchName: "otto vane" },
-      });
+      const adult = foundRow(
+        await db
+          .insert(tables.schoolPeople)
+          .values({ familyName: "Vane", givenName: "Otto", searchName: "otto vane" })
+          .returning(),
+      );
 
-      await db.guardian.create({
-        data: { adultId: adult.id, childId: personId, maySee, relation: "father" },
-      });
+      await db
+        .insert(tables.guardians)
+        .values({ adultId: adult.id, childId: personId, maySee, relation: "father" });
 
       return adult.id;
     });
@@ -57,7 +61,9 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
     otherId = await addAdult(true);
 
     const mother = await atHome((db) =>
-      db.guardian.findFirstOrThrow({ where: { childId: personId, relation: "mother" } }),
+      db.query.guardians
+        .findFirst({ where: { childId: personId, relation: "mother" } })
+        .then(foundRow),
     );
 
     motherId = mother.adultId;
@@ -115,7 +121,7 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
     await record(otherId, false);
 
     const history = await atHome((db) =>
-      db.schoolHistory.findMany({ where: { capability: "recordAiChoice", personId } }),
+      db.query.schoolHistories.findMany({ where: { capability: "recordAiChoice", personId } }),
     );
 
     expect(history).toMatchObject([
@@ -125,16 +131,25 @@ describe("a family's no to AI", { timeout: 60_000 }, () => {
 
   it("follows a child whose two records were joined, and can still be taken back", async () => {
     const twin = await atHome((db) =>
-      db.schoolPerson.create({
-        data: { familyName: "Moss", givenName: "Ava", searchName: "ava moss" },
-      }),
+      db
+        .insert(tables.schoolPeople)
+        .values({ familyName: "Moss", givenName: "Ava", searchName: "ava moss" })
+        .returning()
+        .then(foundRow),
     );
 
     await say(false);
 
     await atHome(async (db) => {
-      await db.schoolConsent.updateMany({ data: { personId: twin.id }, where: { personId } });
-      await db.schoolPerson.update({ data: { mergedIntoId: personId }, where: { id: twin.id } });
+      await db
+        .update(tables.schoolConsents)
+        .set({ personId: twin.id })
+        .where(eq(tables.schoolConsents.personId, personId));
+
+      await db
+        .update(tables.schoolPeople)
+        .set({ mergedIntoId: personId })
+        .where(eq(tables.schoolPeople.id, twin.id));
     });
 
     await expect(isNo()).resolves.toBe(true);

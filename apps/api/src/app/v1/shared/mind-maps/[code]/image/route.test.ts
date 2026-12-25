@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { get } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as readSharedImage } from "./route";
@@ -33,24 +33,27 @@ describe("GET /v1/shared/mind-maps/{code}/image", () => {
     const owner = await userFixture();
     const folder = `https://store.private.blob.vercel-storage.com/images/${owner.id}`;
 
-    const map = await prisma.mindMap.create({
-      data: {
-        identityKey: randomUUID(),
-        imageCheckedAt: new Date(),
-        imageHeight: 1024,
-        imageUrl: `${folder}/mind-map.webp`,
-        imageWidth: 1024,
-        language: "en",
-        normalizedTitle: "my notes",
-        ownerId: owner.id,
-        scope: "",
-        shareCode: CODE,
-        status: "completed",
-        thumbnailUrl: `${folder}/mind-map-thumb.webp`,
-        title: "My notes",
-        visibility: "private",
-      },
-    });
+    const map = foundRow(
+      await db
+        .insert(tables.mindMaps)
+        .values({
+          identityKey: randomUUID(),
+          imageCheckedAt: new Date(),
+          imageHeight: 1024,
+          imageUrl: `${folder}/mind-map.webp`,
+          imageWidth: 1024,
+          language: "en",
+          normalizedTitle: "my notes",
+          ownerId: owner.id,
+          scope: "",
+          shareCode: CODE,
+          status: "completed",
+          thumbnailUrl: `${folder}/mind-map-thumb.webp`,
+          title: "My notes",
+          visibility: "private",
+        })
+        .returning(),
+    );
 
     const views = ["size=full", "size=thumbnail", "download=true"];
     const shared = await Promise.all(views.map((query) => read(query)));
@@ -58,7 +61,7 @@ describe("GET /v1/shared/mind-maps/{code}/image", () => {
     expect(shared.map((response) => response.status)).toStrictEqual([200, 200, 200]);
     expect(shared[2]?.headers.get("content-disposition")).toContain("attachment");
 
-    await prisma.mindMap.update({ data: { shareCode: null }, where: { id: map.id } });
+    await db.update(tables.mindMaps).set({ shareCode: null }).where(eq(tables.mindMaps.id, map.id));
 
     const stopped = await Promise.all(views.map((query) => read(query)));
 

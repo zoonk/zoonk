@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { writeItems, writePlan } from "../_test-utils/written-item";
 import { changeSharedLibrary } from "../access/shared-library";
@@ -26,10 +27,10 @@ describe("the public page of a code", () => {
     await writePlan({ itemId: items.third });
 
     await changeSharedLibrary((db) =>
-      db.curriculumFramework.updateMany({
-        data: { textUse: "ownWords" },
-        where: { publisherId: items.curriculum },
-      }),
+      db
+        .update(tables.curriculumFrameworks)
+        .set({ textUse: "ownWords" })
+        .where(eq(tables.curriculumFrameworks.publisherId, items.curriculum)),
     );
 
     const page = await getPublicCodePage({ itemId: items.first, language: "en" });

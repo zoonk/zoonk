@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -41,9 +42,9 @@ export const seeHelperSettings = defineSchoolRead({
   run: async ({ db, now, school }) => {
     const { helperMinutes, helperPlaces, helpers } = school.settings;
 
-    const staff = await db.schoolPerson.findMany({
+    const staff = await db.query.schoolPeople.findMany({
       orderBy: { searchName: "asc" },
-      where: { mergedIntoId: null, roles: { some: heldOn(now) } },
+      where: { mergedIntoId: { isNull: true }, roles: heldOn(now) },
     });
 
     const isHere = new Set(staff.map(({ id }) => id));
@@ -81,17 +82,20 @@ export const changeHelpers = defineSchoolChange({
       return refuse("needsTwo");
     }
 
-    const here = await db.schoolPerson.count({
-      where: { id: { in: ids }, roles: { some: heldOn(now) } },
-    });
+    const here = await db.$count(
+      tables.schoolPeople,
+      matching.schoolPeople({ id: { in: [...ids] }, roles: heldOn(now) }),
+    );
 
     if (here !== ids.length) {
       return refuse("notHere");
     }
 
     // Held, so two people changing two things at once don't lose either.
-    const [row] = await db.$queryRaw<{ settings: unknown }[]>`
-      SELECT settings FROM schools WHERE id = ${school.id}::uuid FOR UPDATE`;
+    const [row] = (
+      await db.execute<{ settings: unknown }>(sql`
+      SELECT settings FROM schools WHERE id = ${school.id}::uuid FOR UPDATE`)
+    ).rows;
 
     const before = readSchoolSettings(row?.settings);
 
@@ -103,10 +107,13 @@ export const changeHelpers = defineSchoolChange({
       helpers: ids,
     };
 
-    await db.school.update({
-      data: { settings: toJson({ ...before, ...after }) },
-      where: { id: school.id },
-    });
+    foundRow(
+      await db
+        .update(tables.schools)
+        .set({ settings: toJson({ ...before, ...after }) })
+        .where(eq(tables.schools.id, school.id))
+        .returning({ id: tables.schools.id }),
+    );
 
     return {
       after,

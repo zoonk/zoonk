@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc, matching, tables } from "@zoonk/db";
 import {
   findReleaseLessons,
   listReleaseNews,
@@ -28,9 +28,11 @@ async function findNewestReleases({ language, now, organizationIds }: Asked) {
 
   const [lessons, courses] = await Promise.all([
     findReleaseLessons({ language, releaseIds }),
-    prisma.course.findMany({
-      select: { id: true, productReleaseId: true, slug: true },
-      where: { AND: [getProductCourseWhere(language), { productReleaseId: { in: releaseIds } }] },
+    db.query.courses.findMany({
+      columns: { id: true, productReleaseId: true, slug: true },
+      where: {
+        AND: [getProductCourseWhere(language), { productReleaseId: { in: [...releaseIds] } }],
+      },
     }),
   ]);
 
@@ -55,12 +57,17 @@ async function findNewestReleases({ language, now, organizationIds }: Asked) {
 }
 
 async function findNewestCourses({ language, organizationIds }: Asked) {
-  const courses = await prisma.course.findMany({
-    distinct: ["organizationId"],
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { createdAt: true, id: true, organizationId: true, slug: true, title: true },
-    where: { AND: [getProductCourseWhere(language), { organizationId: { in: organizationIds } }] },
-  });
+  const { createdAt, id, organizationId, slug, title } = tables.courses;
+
+  const courses = await db
+    .selectDistinctOn([organizationId], { createdAt, id, organizationId, slug, title })
+    .from(tables.courses)
+    .where(
+      matching.courses({
+        AND: [getProductCourseWhere(language), { organizationId: { in: organizationIds } }],
+      }),
+    )
+    .orderBy(organizationId, desc(createdAt), desc(id));
 
   return new Map(
     courses.map((course): [string | null, BrandNews] => [

@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolsDb } from "../access/in-schools";
+import { type ReadsOf } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { yearRulesSchema } from "../places/year-schema";
@@ -13,20 +13,24 @@ export async function findStudentInClass({
   school,
 }: {
   classId: string | null;
-  db: Pick<SchoolsDb, "enrollment">;
+  db: ReadsOf<"enrollments">;
   now: Date;
   personId: string;
   school: SchoolFacts;
 }) {
-  const enrollment = await db.enrollment.findFirst({
-    include: {
-      schoolClass: { include: { year: { select: { endsOn: true, rules: true, state: true } } } },
-    },
+  if (!classId) {
+    return null;
+  }
+
+  const enrollment = await db.query.enrollments.findFirst({
     orderBy: { startsOn: "desc" },
-    where: { ...openOn({ now, schools: [school] }), classId: classId ?? undefined, personId },
+    where: { ...openOn({ now, schools: [school] }), classId, personId },
+    with: {
+      schoolClass: { with: { year: { columns: { endsOn: true, rules: true, state: true } } } },
+    },
   });
 
-  if (!classId || !enrollment) {
+  if (!enrollment) {
     return null;
   }
 

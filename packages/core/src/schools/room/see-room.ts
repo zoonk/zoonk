@@ -54,10 +54,10 @@ export const roomViewSchema = z.object({
 const MOST_LOOKED_BACK = 12;
 
 async function readLastTeams({ classId, db }: { classId: string; db: SchoolsDb }) {
-  const checks = await db.assignment.findMany({
+  const checks = await db.query.assignments.findMany({
+    columns: { rules: true },
+    limit: MOST_LOOKED_BACK,
     orderBy: { createdAt: "desc" },
-    select: { rules: true },
-    take: MOST_LOOKED_BACK,
     where: { classId, kind: "quickCheck" },
   });
 
@@ -88,10 +88,10 @@ export const seeRoom = defineSchoolRead({
       school,
     });
 
-    const subjects = await db.classSubject.findMany({
-      include: { assignments: { select: { id: true }, take: 1 } },
+    const subjects = await db.query.classSubjects.findMany({
       orderBy: { id: "asc" },
       where: { classId },
+      with: { assignments: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
     });
 
     const own = orderSubjects(subjects, given.rules).filter(({ id }) => isTheirs(id));

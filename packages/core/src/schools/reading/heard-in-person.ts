@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -17,11 +18,11 @@ export const heardInPerson = defineSchoolChange({
   name: "heardInPerson",
   output: z.object({ workId: uuidSchema() }),
   run: async ({ db, now, target }, { assignmentId, enrollmentId }) => {
-    const enrollment = await db.enrollment.findUnique({ where: { id: enrollmentId } });
+    const enrollment = await db.query.enrollments.findFirst({ where: { id: enrollmentId } });
 
-    const { enrollmentIds, kind } = await db.assignment.findUniqueOrThrow({
-      where: { id: assignmentId },
-    });
+    const { enrollmentIds, kind } = foundRow(
+      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+    );
 
     const isForThem = enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
 
@@ -39,10 +40,13 @@ export const heardInPerson = defineSchoolChange({
     const id = await openTry({ assignmentId, db, now, student });
     await holdWork(db, id);
 
-    await db.work.update({
-      data: { finishedAt: now, firstRead: toJson(NO_READING), state: "finished" },
-      where: { id },
-    });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set({ finishedAt: now, firstRead: toJson(NO_READING), state: "finished" })
+        .where(eq(tables.works.id, id))
+        .returning({ id: tables.works.id }),
+    );
 
     return { after: { enrollmentId, state: "finished" }, before: null, output: { workId: id } };
   },

@@ -1,9 +1,12 @@
 import "server-only";
+import { type Filter, tables } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
 import { getRollComparison } from "../classes/roll-order";
 import { listSubjectKeys } from "../classes/subject-keys";
+import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { type Place } from "../places/find-place";
 import { type YearRules } from "../places/year-schema";
 import { getNextGrade, nameNextClass } from "./move-up";
@@ -15,39 +18,36 @@ type Exception = { enrollmentId: string; to: "leaves" | "stays" | { classId: str
 /** Whoever ended the year in a class of it. Someone who left in the middle isn't moved. */
 export function inAtTheEnd({ rules }: Pick<SavedYear, "rules">) {
   return {
-    OR: [{ endsOn: null }, { endsOn: { gte: new Date(rules.ends) } }],
-    kind: "main" as const,
-  };
+    OR: [{ endsOn: { isNull: true } }, { endsOn: { gte: new Date(rules.ends) } }],
+    kind: "main",
+  } satisfies Filter<"enrollments">;
 }
 
 /** A substitute's role has a last day, so it stays in the year it was given for. */
 function readClasses({ db, from, now }: { db: SchoolsDb; from: SavedYear; now: Date }) {
-  const roles = {
-    select: { personId: true, role: true },
-    where: { endsAt: null, startsAt: { lte: now } },
-  };
+  const isLasting = {
+    endsAt: { isNull: true },
+    startsAt: { lte: now },
+  } satisfies Filter<"schoolRoles">;
 
-  return db.schoolClass.findMany({
-    select: {
-      enrollments: {
-        select: {
-          classId: true,
-          gradeKey: true,
-          id: true,
-          person: { select: { familyName: true, givenName: true } },
-          personId: true,
-        },
-        where: inAtTheEnd(from),
-      },
-      gradeKeys: true,
-      id: true,
-      name: true,
-      roles: { ...roles, where: { ...roles.where, reach: "schoolClass" } },
-      room: true,
-      shift: true,
-      subjects: { select: { grades: true, id: true, roles, subjectKey: true } },
-    },
+  return db.query.schoolClasses.findMany({
+    columns: { gradeKeys: true, id: true, name: true, room: true, shift: true },
     where: { yearId: from.id },
+    with: {
+      enrollments: {
+        columns: { classId: true, gradeKey: true, id: true, personId: true },
+        where: inAtTheEnd(from),
+        with: { person: { columns: { familyName: true, givenName: true } } },
+      },
+      roles: {
+        columns: { personId: true, role: true },
+        where: { ...isLasting, reach: "schoolClass" },
+      },
+      subjects: {
+        columns: { grades: true, id: true, subjectKey: true },
+        with: { roles: { columns: { personId: true, role: true }, where: isLasting } },
+      },
+    },
   });
 }
 
@@ -168,55 +168,71 @@ export async function copyClasses({
   const classes = await readClasses({ db, from, now });
   const next = [...classes, ...listNewClasses({ classes, groups, rules: to.rules })];
 
-  const madeClasses = await db.schoolClass.createManyAndReturn({
-    data: next.map(({ gradeKeys, name, room, shift }) => ({
-      gradeKeys,
-      name,
-      room: roomSchema.parse(room),
-      shift,
-      yearId: to.id,
-    })),
-    select: { id: true, name: true },
-  });
+  if (next.length === 0) {
+    return 0;
+  }
+
+  const madeClasses = await db
+    .insert(tables.schoolClasses)
+    .values(
+      next.map(({ gradeKeys, name, room, shift }) => ({
+        gradeKeys,
+        name,
+        room: roomSchema.parse(room),
+        shift,
+        yearId: to.id,
+      })),
+    )
+    .returning({ id: tables.schoolClasses.id, name: tables.schoolClasses.name });
 
   const idByName = new Map(madeClasses.map(({ id, name }) => [name, id]));
   const newIds = new Map(next.map(({ id, name }) => [id, idByName.get(name) ?? ""]));
 
-  const madeSubjects = await db.classSubject.createManyAndReturn({
-    data: next.flatMap(({ id, subjects }) =>
-      subjects.map(({ grades, subjectKey }) => ({
-        classId: newIds.get(id) ?? "",
-        grades: subjectGradesSchema.parse(grades).map(({ gift: _press, ...grade }) => grade),
-        subjectKey,
-      })),
-    ),
-    select: { classId: true, id: true, subjectKey: true },
-  });
+  const subjectRows = next.flatMap(({ id, subjects }) =>
+    subjects.map(({ grades, subjectKey }) => ({
+      classId: newIds.get(id) ?? "",
+      grades: subjectGradesSchema.parse(grades).map(({ gift: _press, ...grade }) => grade),
+      subjectKey,
+    })),
+  );
+
+  const madeSubjects =
+    subjectRows.length > 0
+      ? await db
+          .insert(tables.classSubjects)
+          .values(subjectRows)
+          .returning({
+            classId: tables.classSubjects.classId,
+            id: tables.classSubjects.id,
+            subjectKey: tables.classSubjects.subjectKey,
+          })
+      : [];
 
   const findSubject = (classId: string, subjectKey: string) =>
     madeSubjects.find(
       (subject) => subject.classId === newIds.get(classId) && subject.subjectKey === subjectKey,
     )?.id;
 
-  await db.schoolRole.createMany({
-    data: next.flatMap(({ id, roles, subjects }) => [
-      ...roles.map((role) => ({
+  const roleRows = next.flatMap(({ id, roles, subjects }) => [
+    ...roles.map((role) => ({
+      ...role,
+      classId: newIds.get(id),
+      reach: "schoolClass" as const,
+      startsAt: now,
+    })),
+    ...subjects.flatMap((subject) =>
+      subject.roles.map((role) => ({
         ...role,
-        classId: newIds.get(id),
-        reach: "schoolClass" as const,
+        classSubjectId: findSubject(id, subject.subjectKey),
+        reach: "classSubject" as const,
         startsAt: now,
       })),
-      ...subjects.flatMap((subject) =>
-        subject.roles.map((role) => ({
-          ...role,
-          classSubjectId: findSubject(id, subject.subjectKey),
-          reach: "classSubject" as const,
-          startsAt: now,
-        })),
-      ),
-    ]),
-    skipDuplicates: true,
-  });
+    ),
+  ]);
+
+  if (roleRows.length > 0) {
+    await db.insert(tables.schoolRoles).values(roleRows).onConflictDoNothing();
+  }
 
   const toException = new Map(
     exceptions.map(({ enrollmentId, to: goesTo }) => [enrollmentId, goesTo]),
@@ -239,19 +255,22 @@ export async function copyClasses({
       return goesTo ? [{ ...goesTo, personId: student.personId }] : [];
     });
 
-  await db.enrollment.createMany({
-    data: [...Map.groupBy(moving, ({ classId }) => classId)].flatMap(([classId, students]) =>
-      students.map(({ gradeKey, personId }, index) => ({
-        classId: newIds.get(classId) ?? "",
-        // One person has one open place. This one opens with its year, so today's stays theirs until then.
-        endsOn: new Date(to.rules.ends),
-        gradeKey,
-        number: index + 1,
-        personId,
-        startsOn: new Date(to.rules.starts),
-      })),
-    ),
-  });
+  const rows = [...Map.groupBy(moving, ({ classId }) => classId)].flatMap(([classId, students]) =>
+    students.map(({ gradeKey, personId }, index) => ({
+      classId: newIds.get(classId) ?? "",
+      // One person has one open place. This one opens with its year, so today's stays theirs until then.
+      endsOn: new Date(to.rules.ends),
+      gradeKey,
+      number: index + 1,
+      personId,
+      startsOn: new Date(to.rules.starts),
+    })),
+  );
+
+  for (const some of chunk(rows, ROWS_A_WRITE)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await db.insert(tables.enrollments).values(some);
+  }
 
   return moving.length;
 }

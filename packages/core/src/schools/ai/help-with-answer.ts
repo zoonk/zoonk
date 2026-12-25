@@ -1,6 +1,6 @@
 import "server-only";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
-import { type WorkAnswer } from "@zoonk/db";
+import { type WorkAnswer, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -37,10 +37,13 @@ async function patchAnswer(
   db: SchoolsDb,
   { answer, patch }: { answer: WorkAnswer; patch: object },
 ): Promise<void> {
-  await db.workAnswer.update({
-    data: { answer: toJson({ ...readSavedAnswer(answer.answer), ...patch }) },
-    where: { id: answer.id },
-  });
+  foundRow(
+    await db
+      .update(tables.workAnswers)
+      .set({ answer: toJson({ ...readSavedAnswer(answer.answer), ...patch }) })
+      .where(eq(tables.workAnswers.id, answer.id))
+      .returning({ id: tables.workAnswers.id }),
+  );
 }
 
 /** Takes the one question a model gets about an answer. Null when it was already asked, or has no use. */
@@ -53,7 +56,7 @@ async function claimHelp({
   return workInSchool(schoolId, async ({ db }) => {
     const held = await holdWork(db, workId);
 
-    const answer = await db.workAnswer.findFirst({
+    const answer = await db.query.workAnswers.findFirst({
       orderBy: { round: "desc" },
       where: { questionKey: stepId, verdict: help === "verdict" ? "waiting" : "wrong", workId },
     });
@@ -165,7 +168,7 @@ export function readWaitingAnswer({
 
       const isKept = await workInSchool(schoolId, async ({ db, school }) => {
         await holdWork(db, workId);
-        const current = await db.workAnswer.findUnique({ where: { id: row.id } });
+        const current = await db.query.workAnswers.findFirst({ where: { id: row.id } });
 
         // The teacher got to it first, and their word stands.
         if (current?.verdict !== "waiting") {
@@ -238,7 +241,7 @@ export async function explainGivenAnswer({ stepId, workId }: Question): Promise<
       if (explanation) {
         await workInSchool(schoolId, async ({ db }) => {
           await holdWork(db, workId);
-          const current = await db.workAnswer.findUniqueOrThrow({ where: { id: row.id } });
+          const current = foundRow(await db.query.workAnswers.findFirst({ where: { id: row.id } }));
           await patchAnswer(db, { answer: current, patch: { explanation } });
         });
       }
@@ -255,7 +258,7 @@ function readExplanation({
   workId,
 }: Question & { schoolId: string }): Promise<string | null> {
   return workInSchool(schoolId, async ({ db }) => {
-    const answer = await db.workAnswer.findFirst({
+    const answer = await db.query.workAnswers.findFirst({
       orderBy: { round: "desc" },
       where: { questionKey: stepId, verdict: "wrong", workId },
     });

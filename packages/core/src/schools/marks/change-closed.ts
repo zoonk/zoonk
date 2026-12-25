@@ -1,5 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolFields, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
@@ -102,10 +103,12 @@ export async function changeClosed({
 
   for (const { parts, term, value } of changed) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await db.termResult.update({
-      data: { calculated: toJson(toClosedTerm({ gradeKey: term.gradeKey, parts, value })) },
-      where: { id: term.resultId ?? "" },
-    });
+    await db
+      .update(tables.termResults)
+      .set({ calculated: toJson(toClosedTerm({ gradeKey: term.gradeKey, parts, value })) })
+      .where(eq(tables.termResults.id, term.resultId ?? ""))
+      .returning({ id: tables.termResults.id })
+      .then(foundRow);
   }
 
   await settleYear({

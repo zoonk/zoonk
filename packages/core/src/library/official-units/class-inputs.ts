@@ -1,6 +1,6 @@
 import "server-only";
 import { type ClassLesson } from "@zoonk/ai/tasks/schools/format-school-class";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { loadChapterLessons } from "../lessons/_utils/chapter-lessons";
 import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
 import { formatMaterialPages } from "../sources/material-pages";
@@ -8,9 +8,9 @@ import { type PlanSource } from "./school-unit-contract";
 
 /** What the class's writer knows of the unit's lessons that are ready, in teaching order. */
 export async function loadClassLessons(lessonIds: readonly string[]): Promise<ClassLesson[]> {
-  const lessons = await prisma.lesson.findMany({
-    select: { canDo: true, homeChapterId: true, id: true, title: true },
-    where: { contentStatus: "completed", id: { in: [...lessonIds] }, setAsideAt: null },
+  const lessons = await db.query.lessons.findMany({
+    columns: { canDo: true, homeChapterId: true, id: true, title: true },
+    where: { contentStatus: "completed", id: { in: [...lessonIds] }, setAsideAt: { isNull: true } },
   });
 
   const loaded = await Promise.all(
@@ -50,13 +50,19 @@ export async function loadClassSources({
   lessonId: string;
   query: string;
 }): Promise<{ sourceNames: PlanSource[]; sources?: string }> {
-  const lesson = await prisma.lesson.findUniqueOrThrow({
-    select: {
-      homeChapter: { select: { homeCourseId: true, id: true } },
-      sources: { select: { source: { select: { publisher: true, title: true, url: true } } } },
-    },
-    where: { id: lessonId },
-  });
+  const lesson = foundRow(
+    await db.query.lessons.findFirst({
+      columns: {},
+      where: { id: lessonId },
+      with: {
+        homeChapter: { columns: { homeCourseId: true, id: true } },
+        sources: {
+          columns: {},
+          with: { source: { columns: { publisher: true, title: true, url: true } } },
+        },
+      },
+    }),
+  );
 
   const { sources } = await loadLessonDocuments({
     chapterId: lesson.homeChapter?.id ?? null,

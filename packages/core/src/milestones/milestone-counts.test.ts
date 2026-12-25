@@ -1,4 +1,4 @@
-import { type PlanItemStatus, prisma } from "@zoonk/db";
+import { type PlanItemStatus, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -42,7 +42,13 @@ async function expectCounts(userId: string, counts: MilestoneCounts): Promise<vo
 
 async function unfinishedEvent(attrs: Parameters<typeof learningEventFixture>[0]) {
   const row = await learningEventFixture(attrs);
-  return prisma.learningEvent.update({ data: { endedAt: null }, where: { id: row.id } });
+
+  return db
+    .update(tables.learningEvents)
+    .set({ endedAt: null })
+    .where(eq(tables.learningEvents.id, row.id))
+    .returning()
+    .then(foundRow);
 }
 
 function stageItems(stage: number, statuses: readonly PlanItemStatus[]) {
@@ -67,10 +73,14 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
     );
 
     await Promise.all([
-      prisma.learningEvent.updateMany({
-        data: { endedAt: null },
-        where: { id: { in: rows.filter((_, index) => index % 2 === 0).map((row) => row.id) } },
-      }),
+      db
+        .update(tables.learningEvents)
+        .set({ endedAt: null })
+        .where(
+          matching.learningEvents({
+            id: { in: rows.filter((_, index) => index % 2 === 0).map((row) => row.id) },
+          }),
+        ),
       learningEventFixture({ kind: "lesson", lessonKind: "capsule", userId: user.id }),
       learningEventFixture({ kind: "review", lessonKind: "library", userId: user.id }),
     ]);
@@ -184,7 +194,7 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
       ),
     );
 
-    await prisma.lesson.delete({ where: { id: lesson.id } });
+    await db.delete(tables.lessons).where(eq(tables.lessons.id, lesson.id));
 
     await expectCounts(user.id, { capsulesOpened: 1, daysStudied: 1, finalStages: 1, stages: 1 });
   });

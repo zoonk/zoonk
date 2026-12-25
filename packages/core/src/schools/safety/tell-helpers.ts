@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import {
   type TakenWork,
@@ -36,8 +37,8 @@ export async function planHelpersToTell({
   work: Pick<TakenWork, "rowId" | "schoolId">;
 }): Promise<HelperToTell[]> {
   const told = await workInSchool(schoolId, async ({ db, school }) => {
-    await db.$queryRaw`SELECT id FROM concerns WHERE id = ${rowId}::uuid FOR UPDATE`;
-    const concern = await db.concern.findUnique({ where: { id: rowId } });
+    await db.execute(sql`SELECT id FROM concerns WHERE id = ${rowId}::uuid FOR UPDATE`);
+    const concern = await db.query.concerns.findFirst({ where: { id: rowId } });
 
     if (!concern || concern.closedAt) {
       await finishSchoolWork(db, { kind: KIND, rowId });
@@ -55,15 +56,18 @@ export async function planHelpersToTell({
       told: earlier,
     });
 
-    await db.concern.update({
-      data: {
-        told: toJson([
-          ...earlier,
-          ...tell.map((personId) => ({ at: now, personId, step: "told" as const })),
-        ]),
-      },
-      where: { id: rowId },
-    });
+    foundRow(
+      await db
+        .update(tables.concerns)
+        .set({
+          told: toJson([
+            ...earlier,
+            ...tell.map((personId) => ({ at: now, personId, step: "told" as const })),
+          ]),
+        })
+        .where(eq(tables.concerns.id, rowId))
+        .returning({ id: tables.concerns.id }),
+    );
 
     await delaySchoolWork(db, { dueAt: nextAt, kind: KIND, rowId });
     return tell;

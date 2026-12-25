@@ -1,10 +1,10 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { type PlanSnapshot, parsePlanSnapshot } from "./plan-snapshot";
 
 export async function loadPlanSnapshot(changeId: string): Promise<PlanSnapshot | null> {
-  const stored = await prisma.planChangeSnapshot.findUnique({ where: { changeId } });
+  const stored = await db.query.planChangeSnapshots.findFirst({ where: { changeId } });
   return stored ? parsePlanSnapshot(stored.plan) : null;
 }
 
@@ -21,9 +21,9 @@ export async function canRestore(snapshot: PlanSnapshot): Promise<boolean> {
   const skillIds = listIds(snapshot, (item) => item.skillId);
 
   const counts = await Promise.all([
-    prisma.lesson.count({ where: { id: { in: lessonIds } } }),
-    prisma.chapter.count({ where: { id: { in: chapterIds } } }),
-    prisma.skill.count({ where: { id: { in: skillIds } } }),
+    db.$count(tables.lessons, matching.lessons({ id: { in: [...lessonIds] } })),
+    db.$count(tables.chapters, matching.chapters({ id: { in: [...chapterIds] } })),
+    db.$count(tables.skills, matching.skills({ id: { in: [...skillIds] } })),
   ]);
 
   return isDeepStrictEqual(counts, [lessonIds.length, chapterIds.length, skillIds.length]);

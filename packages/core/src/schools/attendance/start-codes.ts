@@ -63,7 +63,11 @@ export async function readStarts({
   timeZone: string;
 }): Promise<(personId: string) => Start> {
   const seenDays = await readSeenDays({ before: { classId, slot }, day, db, personIds, timeZone });
-  const absences = await db.absence.findMany({ where: { day, personId: { in: [...personIds] } } });
+
+  const absences = await db.query.absences.findMany({
+    where: { day: { eq: day }, personId: { in: [...personIds] } },
+  });
+
   const cases = new Map(absences.map((absence) => [absence.personId, readCase(absence)]));
 
   return (personId) => {

@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -56,22 +57,24 @@ describe("a student who was away", () => {
     const day = new Date(today.getTime() - DAYS_AGO * MS_PER_DAY);
 
     await workInSchool(schoolId, async ({ db }) => {
-      await db.assignment.update({
-        data: { createdAt: new Date(day.getTime() + NOON_MS) },
-        where: { id: missedId },
-      });
+      await db
+        .update(tables.assignments)
+        .set({ createdAt: new Date(day.getTime() + NOON_MS) })
+        .where(eq(tables.assignments.id, missedId));
 
-      await db.attendanceRoll.createMany({
-        data: { classId, day, expected: [enrollmentId], takenAt: new Date() },
-        skipDuplicates: true,
-      });
+      await db
+        .insert(tables.attendanceRolls)
+        .values({ classId, day, expected: [enrollmentId], takenAt: new Date() })
+        .onConflictDoNothing();
 
-      const roll = await db.attendanceRoll.findFirstOrThrow({ where: { classId, day } });
+      const roll = foundRow(
+        await db.query.attendanceRolls.findFirst({ where: { classId, day: { eq: day } } }),
+      );
 
-      await db.attendanceMark.createMany({
-        data: { classId, code: "away", enrollmentId, meaning: "excused", rollId: roll.id },
-        skipDuplicates: true,
-      });
+      await db
+        .insert(tables.attendanceMarks)
+        .values({ classId, code: "away", enrollmentId, meaning: "excused", rollId: roll.id })
+        .onConflictDoNothing();
     });
 
     const before = await readMyDay();

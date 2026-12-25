@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -72,7 +72,7 @@ test.describe("Own level API", () => {
 
     expect([read.status(), oldMutation.status()]).toStrictEqual([405, 405]);
 
-    const untouched = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const untouched = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(untouched.details).toMatchObject({ level: "basic" });
 

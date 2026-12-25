@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -36,11 +36,10 @@ const { check } = playableStepContent;
 type SchoolClass = Awaited<ReturnType<typeof schoolClassFixture>>;
 
 function readWork({ schoolId }: SchoolClass, workId: string) {
-  return asSchool(schoolId, (db) =>
-    db.work.findUniqueOrThrow({
-      include: { answers: { orderBy: { answeredAt: "asc" } } },
-      where: { id: workId },
-    }),
+  return asSchool(schoolId, (client) =>
+    client.query.works
+      .findFirst({ where: { id: workId }, with: { answers: { orderBy: { answeredAt: "asc" } } } })
+      .then(foundRow),
   );
 }
 
@@ -74,20 +73,20 @@ async function setUpLesson(
 
 /** The writer replaces the lesson, as a fix or a better version does. */
 async function replaceVersion(lessonId: string, content: object = check) {
-  await prisma.step.updateMany({
-    data: { retiredAt: new Date() },
-    where: { lessonId, retiredAt: null },
-  });
+  await db
+    .update(tables.steps)
+    .set({ retiredAt: new Date() })
+    .where(matching.steps({ lessonId, retiredAt: { isNull: true } }));
 
-  const { version } = await prisma.step.findFirstOrThrow({
-    orderBy: { version: "desc" },
-    where: { lessonId },
-  });
+  const { version } = foundRow(
+    await db.query.steps.findFirst({ orderBy: { version: "desc" }, where: { lessonId } }),
+  );
 
-  const base = await prisma.step.findFirstOrThrow({ where: { lessonId } });
+  const base = foundRow(await db.query.steps.findFirst({ where: { lessonId } }));
 
-  return prisma.step.create({
-    data: {
+  return db
+    .insert(tables.steps)
+    .values({
       content,
       generatedAt: new Date(),
       kind: "check",
@@ -97,8 +96,9 @@ async function replaceVersion(lessonId: string, content: object = check) {
       promptVersion: base.promptVersion,
       runId: base.runId,
       version: version + 1,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function moveKey(step: { content: unknown; id: string; lessonId: string }) {
@@ -107,7 +107,7 @@ async function moveKey(step: { content: unknown; id: string; lessonId: string })
     options: check.options.map((option) => ({ ...option, isCorrect: option.id === "path" })),
   };
 
-  await prisma.step.update({ data: { content }, where: { id: step.id } });
+  await db.update(tables.steps).set({ content }).where(eq(tables.steps.id, step.id));
 
   await appliedFixFixture({
     changes: [{ fields: [], id: step.id, model: "Step", op: "set" }],
@@ -125,10 +125,10 @@ describe("a lesson given to a student", () => {
     const next = await replaceVersion(lesson.id);
     const second = await giveLesson(schoolClass, { lessonId: lesson.id, version: 2 });
 
-    await asSchool(schoolClass.schoolId, async (db) => {
+    await asSchool(schoolClass.schoolId, async (client) => {
       const until = new Date(Date.now() + 200 * MS_PER_DAY);
-      await pinLesson({ db, lessonId: lesson.id, until, version: 1 });
-      await pinLesson({ db, lessonId: lesson.id, until, version: 2 });
+      await pinLesson({ db: client, lessonId: lesson.id, until, version: 1 });
+      await pinLesson({ db: client, lessonId: lesson.id, until, version: 2 });
     });
 
     const one = await startAs(schoolClass, first);
@@ -181,18 +181,20 @@ describe("a lesson given to a student", () => {
     const { lesson, schoolClass } = await setUpLesson();
     const until = new Date(Date.now() + MS_PER_DAY);
 
-    await asSchool(schoolClass.schoolId, (db) =>
-      pinLesson({ db, lessonId: lesson.id, until, version: 1 }),
+    await asSchool(schoolClass.schoolId, (client) =>
+      pinLesson({ db: client, lessonId: lesson.id, until, version: 1 }),
     );
 
     await replaceVersion(lesson.id);
     await deleteRetiredSteps({ now: new Date(Date.now() + 9 * MS_PER_DAY) });
 
-    await expect(prisma.step.count({ where: { lessonId: lesson.id, version: 1 } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.steps, matching.steps({ lessonId: lesson.id, version: 1 })),
+    ).resolves.toBe(0);
 
-    await expect(prisma.lessonPin.count({ where: { lessonId: lesson.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.lessonPins, eq(tables.lessonPins.lessonId, lesson.id)),
+    ).resolves.toBe(0);
   });
 
   it("makes one assignment when thirty students open the class's next lesson in the same second", async () => {
@@ -210,8 +212,8 @@ describe("a lesson given to a student", () => {
     expect(new Set(opened.map(({ started }) => started.work.id)).size).toBe(30);
 
     await expect(
-      asSchool(schoolClass.schoolId, (db) =>
-        db.assignment.findMany({ select: { givenById: true, lessonVersion: true } }),
+      asSchool(schoolClass.schoolId, (client) =>
+        client.query.assignments.findMany({ columns: { givenById: true, lessonVersion: true } }),
       ),
     ).resolves.toStrictEqual([{ givenById: null, lessonVersion: 1 }]);
   });
@@ -288,8 +290,8 @@ describe("a lesson given to a student", () => {
     const { work } = await startAs(schoolClass, given);
     const press = { answer: RIGHT, stepId: stepOf("check").id, workId: work.id };
 
-    await asSchool(schoolClass.schoolId, (db) =>
-      db.schoolYear.updateMany({ data: { state: "closed" } }),
+    await asSchool(schoolClass.schoolId, (client) =>
+      client.update(tables.schoolYears).set({ state: "closed" }),
     );
 
     await expect(answerAs(schoolClass, press)).rejects.toThrow("yearClosed");
@@ -377,10 +379,10 @@ describe("a lesson given to a student", () => {
     expect(JSON.stringify(kept)).not.toContain(text);
     expect(openWords(waiting?.words ?? "")).toStrictEqual([text]);
 
-    await asSchool(schoolClass.schoolId, (db) =>
+    await asSchool(schoolClass.schoolId, (client) =>
       decideAnswer({
         answerId: waiting?.id ?? "",
-        db,
+        db: client,
         markedById: randomUUID(),
         points: null,
         timeZone: SCHOOL_ZONE,
@@ -391,7 +393,7 @@ describe("a lesson given to a student", () => {
     await expect(readWork(schoolClass, work.id)).resolves.toMatchObject({ state: "finished" });
 
     await expect(
-      asSchool(schoolClass.schoolId, (db) => db.mastery.findMany()),
+      asSchool(schoolClass.schoolId, (client) => client.query.masteries.findMany()),
     ).resolves.toMatchObject([{ reps: 2 }]);
   });
 
@@ -408,8 +410,8 @@ describe("a lesson given to a student", () => {
     const [first, second] = rows;
 
     const move = (stepId: string) =>
-      asSchool(schoolClass.schoolId, (db) =>
-        saveLessonPlace({ db, given, place: lessonPlace(stepId), steps, workId: work.id }),
+      asSchool(schoolClass.schoolId, (client) =>
+        saveLessonPlace({ db: client, given, place: lessonPlace(stepId), steps, workId: work.id }),
       );
 
     await expect(move(second?.id ?? "")).resolves.toStrictEqual({ status: "updated" });

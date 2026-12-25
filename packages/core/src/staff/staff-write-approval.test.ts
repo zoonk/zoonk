@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
@@ -109,10 +109,10 @@ describe(approveStaffWrite, () => {
     const write = revokeSessionsOf(randomUUID());
     const approval = signApproval({ challenge: await challengeFor(write), key });
 
-    await prisma.verification.updateMany({
-      data: { expiresAt: new Date(Date.now() - 1000) },
-      where: { identifier: { startsWith: `staff-write:${user.id}:` } },
-    });
+    await db
+      .update(tables.verifications)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(matching.verifications({ identifier: { like: `staff-write:${user.id}:%` } }));
 
     await expect(approveStaffWrite({ approval, write })).resolves.toStrictEqual({
       status: "approvalRefused",
@@ -138,7 +138,7 @@ describe(approveStaffWrite, () => {
     ).resolves.toStrictEqual({ status: "forbidden" });
 
     const banned = await userFixture({ role: "admin" });
-    await prisma.user.update({ data: { banned: true }, where: { id: banned.id } });
+    await db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, banned.id));
     await passkeyFixture(banned.id);
     mockAdminSession(banned.id);
 

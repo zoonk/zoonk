@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import sharp from "sharp";
@@ -41,15 +42,17 @@ describe("what a phone sends late", () => {
   });
 
   const countAnswers = (assignmentId: string) =>
-    school.within((db) => db.workAnswer.count({ where: { assignmentId } }));
+    school.within((db) =>
+      db.$count(tables.workAnswers, eq(tables.workAnswers.assignmentId, assignmentId)),
+    );
 
   /** The principal is who sends here, and somebody else is principal by now. */
   const leave = () =>
     school.within((db) =>
-      db.schoolRole.updateMany({
-        data: { endsAt: new Date(Date.now() - 1000) },
-        where: { personId: school.personId(["Paula", "Nadar"]) },
-      }),
+      db
+        .update(tables.schoolRoles)
+        .set({ endsAt: new Date(Date.now() - 1000) })
+        .where(eq(tables.schoolRoles.personId, school.personId(["Paula", "Nadar"]))),
     );
 
   it("always says which change it is", () => {
@@ -131,15 +134,17 @@ describe("what a phone sends late", () => {
     await expect(send(late)).resolves.toStrictEqual({ status: "held" });
 
     await school.within((db) =>
-      db.schoolReceipt.createMany({
-        data: Array.from({ length: 500 }, () => ({
-          capability: "takeAttendance",
-          digest: "",
-          key: randomUUID(),
-          outcome: "held" as const,
-          personId,
-        })),
-      }),
+      db
+        .insert(tables.schoolReceipts)
+        .values(
+          Array.from({ length: 500 }, () => ({
+            capability: "takeAttendance",
+            digest: "",
+            key: randomUUID(),
+            outcome: "held" as const,
+            personId,
+          })),
+        ),
     );
 
     await expect(send({ ...late, key: randomUUID() })).resolves.toStrictEqual({
@@ -184,10 +189,10 @@ describe("what a phone sends late", () => {
 
     // Whoever is principal now keeps one and throws the other away.
     await school.within((db) =>
-      db.schoolRole.updateMany({
-        data: { endsAt: null },
-        where: { personId: school.personId(["Paula", "Nadar"]) },
-      }),
+      db
+        .update(tables.schoolRoles)
+        .set({ endsAt: null })
+        .where(eq(tables.schoolRoles.personId, school.personId(["Paula", "Nadar"]))),
     );
 
     const { schoolId } = school;
@@ -197,7 +202,7 @@ describe("what a phone sends late", () => {
     await ready(changeSchool(keepLateChange, { id: kept ?? "", schoolId }));
     await ready(changeSchool(dropLateChange, { id: dropped ?? "", schoolId }));
 
-    const works = await school.within((db) => db.work.findMany({ where: { assignmentId } }));
+    const works = await school.within((db) => db.query.works.findMany({ where: { assignmentId } }));
 
     expect([...blobs.keys()].toSorted()).toStrictEqual(
       works.flatMap(({ fileUrls }) => fileUrls).toSorted(),
@@ -233,10 +238,10 @@ describe("what a phone sends late", () => {
       await expect(countAnswers(assignmentId)).resolves.toBe(1);
 
       await school.within((db) =>
-        db.enrollment.updateMany({
-          data: { endsOn: new Date("2026-01-01") },
-          where: { personId: school.personId(ANA) },
-        }),
+        db
+          .update(tables.enrollments)
+          .set({ endsOn: new Date("2026-01-01") })
+          .where(eq(tables.enrollments.personId, school.personId(ANA))),
       );
 
       const after = await send({ ...late, key: randomUUID() });

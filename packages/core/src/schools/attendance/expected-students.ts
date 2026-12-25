@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolYear } from "@zoonk/db";
+import { type Filter, type SchoolYear, foundRow } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, notLeftOn, openOnDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
@@ -8,7 +8,7 @@ import { findPlace } from "../places/find-place";
 
 /** In the class on a day, its first and last ones included. */
 export function inClassOn({ classId, day }: { classId: string; day: Date }) {
-  return { ...openOnDay(day), classId };
+  return { ...openOnDay(day), classId } satisfies Filter<"enrollments">;
 }
 
 type ClassYear = Pick<SchoolYear, "endsOn" | "startsOn" | "state">;
@@ -34,7 +34,10 @@ export function inAnyClassNow({
   }
 
   const [day = today] = [today, startsOn].toSorted((a, b) => b.getTime() - a.getTime());
-  return { AND: [openOnDay(day > endsOn ? endsOn : day), notLeftOn(today)] };
+
+  return {
+    AND: [openOnDay(day > endsOn ? endsOn : day), notLeftOn(today)],
+  } satisfies Filter<"enrollments">;
 }
 
 /** Whom one class has now. */
@@ -42,7 +45,7 @@ export function inClassNow({
   classId,
   ...asked
 }: Parameters<typeof inAnyClassNow>[0] & { classId: string }) {
-  return { ...inAnyClassNow(asked), classId };
+  return { ...inAnyClassNow(asked), classId } satisfies Filter<"enrollments">;
 }
 
 export async function readInClassNow({
@@ -56,10 +59,13 @@ export async function readInClassNow({
   now: Date;
   school: Pick<SchoolFacts, "timeZone">;
 }) {
-  const { year } = await db.schoolClass.findUniqueOrThrow({
-    select: { year: { select: { endsOn: true, startsOn: true, state: true } } },
-    where: { id: classId },
-  });
+  const { year } = foundRow(
+    await db.query.schoolClasses.findFirst({
+      columns: {},
+      where: { id: classId },
+      with: { year: { columns: { endsOn: true, startsOn: true, state: true } } },
+    }),
+  );
 
   return inClassNow({ classId, now, timeZone, year });
 }
@@ -77,7 +83,7 @@ export async function listClassmates({
     | ReturnType<typeof inClassNow | typeof inClassOn>
     | { classId: string; id: { in: string[] } };
 }) {
-  const enrollments = await db.enrollment.findMany({ include: { person: true }, where });
+  const enrollments = await db.query.enrollments.findMany({ where, with: { person: true } });
 
   const { languages, rollOrder } = findPlace({ changes: settings.place, code });
   const nameOf = nameClassmates(enrollments.map(({ number, person }) => ({ ...person, number })));

@@ -1,3 +1,4 @@
+import { eq, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, makeMathTeacher } from "../_test-utils/math-teacher";
@@ -97,9 +98,9 @@ describe("a question about what's taught", () => {
 
     // Friday's, which nobody asked about in time, is no absence of today's.
     await school.within((db) =>
-      db.absence.createMany({
-        data: [MONDAY, LAST_FRIDAY].map((day) => ({ day: parseIsoDay(day), personId, ...away })),
-      }),
+      db
+        .insert(tables.absences)
+        .values([MONDAY, LAST_FRIDAY].map((day) => ({ day: parseIsoDay(day), personId, ...away }))),
     );
 
     await expect(run({ kind: "unexplained" })).resolves.toBe("notFound");
@@ -130,10 +131,10 @@ describe("a question about what's taught", () => {
     }
 
     await workInSchool(schoolId, ({ db }) =>
-      db.schoolMessage.updateMany({
-        data: { createdAt: parseIsoDay(LAST_FRIDAY) },
-        where: { fromFamily: true },
-      }),
+      db
+        .update(tables.schoolMessages)
+        .set({ createdAt: parseIsoDay(LAST_FRIDAY) })
+        .where(eq(tables.schoolMessages.fromFamily, true)),
     );
 
     const query = { ...ANY, kind: "familiesWaiting" } as const;

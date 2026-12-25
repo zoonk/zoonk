@@ -158,9 +158,10 @@ export const seeTest = defineSchoolRead({
       where: inClassNow({ classId, now, timeZone: school.timeZone, year }),
     });
 
-    const works = await db.work.findMany({
-      include: { ...WAITING_ANSWERS, answers: { where: { round: 1 } } },
+    const works = await db.query.works.findMany({
+      extras: WAITING_ANSWERS,
       where: { assignmentId },
+      with: { answers: { where: { round: 1 } } },
     });
 
     const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
@@ -185,12 +186,12 @@ export const seeTest = defineSchoolRead({
     const mayChange = may("change", "work") && year.state === "open";
     const givenOn = row.opensAt ?? row.createdAt;
 
-    const away = await db.attendanceMark.findMany({
-      select: { enrollmentId: true },
+    const away = await db.query.attendanceMarks.findMany({
+      columns: { enrollmentId: true },
       where: {
         classId,
         meaning: { in: [...AWAY_MEANINGS] },
-        roll: { day: getSchoolDay({ now: givenOn, timeZone: school.timeZone }) },
+        roll: { day: { eq: getSchoolDay({ now: givenOn, timeZone: school.timeZone }) } },
       },
     });
 

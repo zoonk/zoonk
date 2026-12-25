@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it, vi } from "vitest";
 import { type PageRead, readDocumentPage } from "../documents/_utils/document-page";
@@ -23,9 +23,12 @@ async function connected() {
   const { domain: ownDomain, id: organizationId } = organization;
   const url = `https://${randomUUID()}.zendesk.com/`;
 
-  const { id: documentId } = await prisma.brandDocument.create({
-    data: { organizationId, origin: "site", title: url, url },
-  });
+  const { id: documentId } = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({ organizationId, origin: "site", title: url, url })
+      .returning(),
+  );
 
   return { documentId, organizationId, ownDomain, url };
 }
@@ -62,15 +65,15 @@ describe("a hosted help center", () => {
   it("stays with a company that showed more than a link", async () => {
     const [mine, theirs] = await Promise.all([connected(), connected()]);
 
-    await prisma.brandDocument.update({
-      data: {
+    await db
+      .update(tables.brandDocuments)
+      .set({
         proof: "tag",
         provedAt: new Date(),
         provedDomain: new URL(mine.url).host,
         url: mine.url,
-      },
-      where: { id: theirs.documentId },
-    });
+      })
+      .where(eq(tables.brandDocuments.id, theirs.documentId));
 
     linkFrom(mine.url, `https://${mine.ownDomain ?? ""}/`);
 

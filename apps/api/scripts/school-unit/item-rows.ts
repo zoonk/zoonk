@@ -7,7 +7,7 @@ import {
   type UnitLesson,
 } from "@zoonk/core/library/official-units/school-unit-contract";
 import { findMissingItems } from "@zoonk/core/library/official-units/unit-parts";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { z } from "zod";
 import { readSharedLibrary } from "../../../../packages/core/src/schools/access/shared-library";
 import { loadCurriculum } from "../../../../packages/core/src/schools/curricula/load-curriculum";
@@ -52,9 +52,9 @@ export async function setUpItems(input: ItemInput): Promise<WritingKey[]> {
     })),
   });
 
-  const rows = await readSharedLibrary((db) =>
-    db.curriculumItem.findMany({
-      select: { id: true },
+  const rows = await readSharedLibrary((client) =>
+    client.query.curriculumItems.findMany({
+      columns: { id: true },
       where: { framework: { publisherId: CURRICULUM } },
     }),
   );
@@ -86,8 +86,8 @@ const savedSchema = z.object({
 export async function readWritten(keys: readonly WritingKey[]) {
   const itemIds = keys.map(({ itemId }) => itemId);
 
-  const rows = await prisma.contentWriting.findMany({
-    where: { itemId: { in: itemIds }, piece: "lessons" },
+  const rows = await db.query.contentWritings.findMany({
+    where: { itemId: { in: [...itemIds] }, piece: "lessons" },
   });
 
   const [first] = rows.map(({ saved }) => savedSchema.parse(saved));
@@ -96,8 +96,8 @@ export async function readWritten(keys: readonly WritingKey[]) {
     throw new Error("Nothing was written");
   }
 
-  const stored = await readSharedLibrary((db) =>
-    db.teachingPlan.findMany({ where: { itemIds: { hasSome: itemIds } } }),
+  const stored = await readSharedLibrary((client) =>
+    client.query.teachingPlans.findMany({ where: { itemIds: { arrayOverlaps: [...itemIds] } } }),
   );
 
   const { placed, skills, unit } = first;

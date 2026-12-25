@@ -15,9 +15,9 @@ export async function listItemLessons(itemId: string): Promise<WrittenLesson[]> 
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
 
   const links = await readSharedLibrary((db) =>
-    db.curriculumItemLesson.findMany({
-      select: { lessonId: true },
-      where: { checkedAt: { not: null }, itemId },
+    db.query.curriculumItemLessons.findMany({
+      columns: { lessonId: true },
+      where: { checkedAt: { isNotNull: true }, itemId },
     }),
   );
 
@@ -31,7 +31,7 @@ export async function listItemSkills(itemId: string): Promise<string[]> {
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
 
   const links = await readSharedLibrary((db) =>
-    db.curriculumItemSkill.findMany({ select: { skillId: true }, where: { itemId } }),
+    db.query.curriculumItemSkills.findMany({ columns: { skillId: true }, where: { itemId } }),
   );
 
   return links.map(({ skillId }) => skillId);

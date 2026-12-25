@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContactWhereInput } from "@zoonk/db";
+import { type Filter, matching, tables } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { returnTry, takeTry } from "../access/daily-tries";
 import { askByLink, changeByLink } from "../access/run-by-link";
@@ -70,18 +70,22 @@ async function stopPhone({ copy, from }: { copy: Copy; from: string }): Promise<
   const { deliveryId, schoolId, way } = copy;
 
   await workInSchool(schoolId, async ({ db }) => {
-    const delivery = await db.messageDelivery.findUnique({ where: { id: deliveryId } });
+    const delivery = await db.query.messageDeliveries.findFirst({ where: { id: deliveryId } });
     const id = readTries(delivery?.tries ?? [])[way]?.contactId;
     // As the school wrote it, which isn't always as the provider does.
-    const written = id ? await db.contact.findUnique({ where: { id } }) : null;
+    const written = id ? await db.query.contacts.findFirst({ where: { id } }) : null;
 
     const contact = {
       address: { in: [from, written?.address ?? from] },
       channel: { in: ["text", "whatsapp"] },
-    } satisfies ContactWhereInput;
+    } satisfies Filter<"contacts">;
 
-    await db.contact.updateMany({ data: { stoppedAt: new Date() }, where: contact });
-    await db.schoolSession.deleteMany({ where: { contact } });
+    await db
+      .update(tables.contacts)
+      .set({ stoppedAt: new Date() })
+      .where(matching.contacts(contact));
+
+    await db.delete(tables.schoolSessions).where(matching.schoolSessions({ contact }));
   });
 }
 
@@ -131,8 +135,8 @@ async function listSaved({ got, reply }: { got: readonly GotCopy[]; reply: Repli
       const places = ofSchool.flatMap(({ delivery }) => [delivery.id, ...delivery.childIds]);
 
       return workInSchool(schoolId, ({ db }) =>
-        db.schoolReceipt.findMany({
-          select: { createdAt: true, key: true },
+        db.query.schoolReceipts.findMany({
+          columns: { createdAt: true, key: true },
           where: { key: { in: places.map((place) => toKey(reply, place)) } },
         }),
       );

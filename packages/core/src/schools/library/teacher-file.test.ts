@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { findFileTopics } from "@zoonk/ai/tasks/schools/find-file-topics";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
@@ -73,7 +73,11 @@ describe("a lesson from a teacher's own file", () => {
       { canDo: "", item: 90, quote: "drops sand", title: "Where sand stays" },
     ]);
 
-    const before = await prisma.source.count({ where: { title: "Our walk to the creek" } });
+    const before = await db.$count(
+      tables.sources,
+      eq(tables.sources.title, "Our walk to the creek"),
+    );
+
     const answer = await readTeacherFile({ classSubjectId, file, gradeKey: "6" });
 
     expect(answer).toMatchObject({
@@ -87,9 +91,9 @@ describe("a lesson from a teacher's own file", () => {
       status: "ready",
     });
 
-    await expect(prisma.source.count({ where: { title: "Our walk to the creek" } })).resolves.toBe(
-      before,
-    );
+    await expect(
+      db.$count(tables.sources, eq(tables.sources.title, "Our walk to the creek")),
+    ).resolves.toBe(before);
   });
 
   it("reads every page of a scan", async () => {
@@ -140,14 +144,16 @@ describe("a lesson from a teacher's own file", () => {
     await expect(write(classSubjectId, items.second)).resolves.toBe(lessonId);
 
     const [due, own] = await Promise.all([
-      school.within((db) => db.schoolDue.findMany({ where: { kind: "writeOwnLesson" } })),
-      school.within((db) => db.ownLesson.findMany()),
+      school.within((client) =>
+        client.query.schoolDues.findMany({ where: { kind: "writeOwnLesson" } }),
+      ),
+      school.within((client) => client.query.ownLessons.findMany()),
     ]);
 
     expect(due.map(({ rowId }) => rowId)).toStrictEqual([lessonId]);
     expect(own).toMatchObject([{ id: lessonId, itemId: items.second, subjectKey: "math" }]);
 
-    await expect(prisma.lesson.findUnique({ where: { id: lessonId } })).resolves.toMatchObject({
+    await expect(db.query.lessons.findFirst({ where: { id: lessonId } })).resolves.toMatchObject({
       organizationId: school.schoolId,
       ownerId: null,
       visibility: "private",
@@ -200,7 +206,10 @@ describe("a lesson from a teacher's own file", () => {
     const mine = await makeMathTeacher();
     const lessonId = await write(mine.classSubjectId, null);
 
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, lessonId));
 
     await libraryStepFixture({ lessonId });
 

@@ -1,4 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -58,9 +59,9 @@ describe("classes", () => {
     await changeSchool(setSubjectTeacher, { classSubjectId, personId: school.personId(THEO) });
 
     const roles = await school.within((db) =>
-      db.schoolRole.findMany({
+      db.query.schoolRoles.findMany({
+        columns: { endsAt: true, personId: true },
         orderBy: { startsAt: "asc" },
-        select: { endsAt: true, personId: true },
         where: { classSubjectId },
       }),
     );
@@ -118,8 +119,8 @@ describe("classes", () => {
     const locked = Promise.withResolvers<null>();
 
     const holding = school.within(async (db) => {
-      await db.$queryRaw`
-        SELECT id FROM school_roles WHERE class_subject_id = ${classSubjectId}::uuid FOR UPDATE`;
+      await db.execute(sql`
+        SELECT id FROM school_roles WHERE class_subject_id = ${classSubjectId}::uuid FOR UPDATE`);
 
       locked.resolve(null);
       await delay(300);
@@ -132,9 +133,9 @@ describe("classes", () => {
     expect(picks.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
 
     const open = await school.within((db) =>
-      db.schoolRole.findMany({
-        select: { personId: true },
-        where: { classSubjectId, endsAt: null },
+      db.query.schoolRoles.findMany({
+        columns: { personId: true },
+        where: { classSubjectId, endsAt: { isNull: true } },
       }),
     );
 
@@ -176,10 +177,12 @@ describe("classes", () => {
     expect(setup).toMatchObject({ data: { subjects: [{ clash: null, key: "math" }, {}] } });
 
     await second.within((db) =>
-      db.classSubject.update({
-        data: { meets: nine },
-        where: { id: second.subjectId("7B", "math") },
-      }),
+      db
+        .update(tables.classSubjects)
+        .set({ meets: nine })
+        .where(eq(tables.classSubjects.id, second.subjectId("7B", "math")))
+        .returning()
+        .then(foundRow),
     );
 
     await changeSchool(setSubjectTeacher, {
@@ -258,13 +261,13 @@ describe("classes", () => {
     /** Which classes wait for the course, and what's owed for them. */
     const read = () =>
       school.within(async (db) => {
-        const subjects = await db.classSubject.findMany({
-          select: { classId: true, grades: true },
+        const subjects = await db.query.classSubjects.findMany({
+          columns: { classId: true, grades: true },
           where: { subjectKey: "science" },
         });
 
         return {
-          dues: await db.schoolDue.count({ where: { kind: "writeCourse" } }),
+          dues: await db.$count(tables.schoolDues, eq(tables.schoolDues.kind, "writeCourse")),
           waiting: subjects
             .filter(({ grades }) => JSON.stringify(grades).includes("wantsCourse"))
             .map(({ classId }) => classId)
@@ -312,7 +315,9 @@ describe("classes", () => {
     const seventh = await give("7");
 
     const owed = () =>
-      school.within((db) => db.schoolDue.count({ where: { kind: "writeCourse" } }));
+      school.within((db) =>
+        db.$count(tables.schoolDues, eq(tables.schoolDues.kind, "writeCourse")),
+      );
 
     await changeSchool(takeCourseFromClass, { classId, giftId: sixth.giftId });
 

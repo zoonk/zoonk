@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
@@ -88,12 +88,13 @@ async function writeLessons({
   const skillId = (index: number) => toId("skill", unit.skills[index] ?? "");
   const lessonId = (index: number) => toId("lesson", file, String(index));
 
-  const { id: organizationId } = await prisma.organization.findUniqueOrThrow({
-    where: { slug: AI_ORG_SLUG },
-  });
+  const { id: organizationId } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
+  );
 
-  await prisma.course.createMany({
-    data: {
+  await db
+    .insert(tables.courses)
+    .values({
       ...provenance,
       id: courseId,
       isPublished: false,
@@ -103,26 +104,28 @@ async function writeLessons({
       slug: toSlug(title),
       stage: "youngTeens",
       title,
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 
-  await prisma.skill.createMany({
-    data: unit.skills.map((name, index) => ({
-      ...provenance,
-      description: name,
-      id: skillId(index),
-      identityKey: skillId(index),
-      language,
-      level: "beginner" as const,
-      name,
-      normalizedName: normalizeString(name),
-    })),
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.skills)
+    .values(
+      unit.skills.map((name, index) => ({
+        ...provenance,
+        description: name,
+        id: skillId(index),
+        identityKey: skillId(index),
+        language,
+        level: "beginner" as const,
+        name,
+        normalizedName: normalizeString(name),
+      })),
+    )
+    .onConflictDoNothing();
 
-  await prisma.chapter.createMany({
-    data: {
+  await db
+    .insert(tables.chapters)
+    .values({
       ...provenance,
       description: unit.unit.description,
       homeCourseId: courseId,
@@ -134,74 +137,78 @@ async function writeLessons({
       outlineStatus: "completed",
       slug: toSlug(unit.unit.title),
       title: unit.unit.title,
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 
-  await prisma.courseChapter.createMany({
-    data: {
+  await db
+    .insert(tables.courseChapters)
+    .values({
       chapterId,
       courseId,
       level: "beginner",
-      position: await prisma.courseChapter.count({
-        where: { chapterId: { not: chapterId }, courseId },
-      }),
-    },
-    skipDuplicates: true,
-  });
+      position: await db.$count(
+        tables.courseChapters,
+        matching.courseChapters({ chapterId: { ne: chapterId }, courseId }),
+      ),
+    })
+    .onConflictDoNothing();
 
-  await prisma.lesson.createMany({
-    data: unit.lessons.map((lesson, index) => ({
-      ...provenance,
-      canDo: lesson.canDo,
-      contentStatus: "completed" as const,
-      description: lesson.description,
-      estimatedMinutes: lesson.minutes,
-      homeChapterId: chapterId,
-      id: lessonId(index),
-      identityKey: lessonId(index),
-      language,
-      level: "beginner" as const,
-      normalizedTitle: normalizeString(lesson.title),
-      slug: toSlug(lesson.title),
-      specStatus: "completed" as const,
-      stage: "youngTeens" as const,
-      title: lesson.title,
-    })),
-    skipDuplicates: true,
-  });
-
-  await prisma.chapterLesson.createMany({
-    data: unit.lessons.map((_, position) => ({
-      chapterId,
-      lessonId: lessonId(position),
-      position,
-    })),
-    skipDuplicates: true,
-  });
-
-  await prisma.lessonSkill.createMany({
-    data: unit.lessons.flatMap(({ skills }, index) =>
-      skills.map((skill) => ({ lessonId: lessonId(index), skillId: skillId(skill) })),
-    ),
-    skipDuplicates: true,
-  });
-
-  await prisma.step.createMany({
-    data: unit.lessons.flatMap(({ steps }, index) =>
-      steps.map(({ content, contractVersion, kind, marks }, position) => ({
+  await db
+    .insert(tables.lessons)
+    .values(
+      unit.lessons.map((lesson, index) => ({
         ...provenance,
-        content: toJson(content),
-        contractVersion,
-        id: toId("step", file, String(index), String(position)),
-        kind: kind === "worked_example" ? ("workedExample" as const) : kind,
-        lessonId: lessonId(index),
-        position,
-        ...(marks && { marks: toJson(marks) }),
+        canDo: lesson.canDo,
+        contentStatus: "completed" as const,
+        description: lesson.description,
+        estimatedMinutes: lesson.minutes,
+        homeChapterId: chapterId,
+        id: lessonId(index),
+        identityKey: lessonId(index),
+        language,
+        level: "beginner" as const,
+        normalizedTitle: normalizeString(lesson.title),
+        slug: toSlug(lesson.title),
+        specStatus: "completed" as const,
+        stage: "youngTeens" as const,
+        title: lesson.title,
       })),
-    ),
-    skipDuplicates: true,
-  });
+    )
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.chapterLessons)
+    .values(
+      unit.lessons.map((_, position) => ({ chapterId, lessonId: lessonId(position), position })),
+    )
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.lessonSkills)
+    .values(
+      unit.lessons.flatMap(({ skills }, index) =>
+        skills.map((skill) => ({ lessonId: lessonId(index), skillId: skillId(skill) })),
+      ),
+    )
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.steps)
+    .values(
+      unit.lessons.flatMap(({ steps }, index) =>
+        steps.map(({ content, contractVersion, kind, marks }, position) => ({
+          ...provenance,
+          content: toJson(content),
+          contractVersion,
+          id: toId("step", file, String(index), String(position)),
+          kind: kind === "worked_example" ? ("workedExample" as const) : kind,
+          lessonId: lessonId(index),
+          position,
+          ...(marks && { marks: toJson(marks) }),
+        })),
+      ),
+    )
+    .onConflictDoNothing();
 
   return { courseId, lessonId, skillId };
 }
@@ -221,14 +228,16 @@ async function placeCourse({
   gradeKey: string;
   subjectKey: string;
 }): Promise<void> {
-  const { id: curriculumId } = await readSharedLibrary((db) =>
-    db.curriculumFramework.findFirstOrThrow({
-      select: { id: true },
-      where: { publisherId: curriculum },
-    }),
+  const { id: curriculumId } = await readSharedLibrary((client) =>
+    client.query.curriculumFrameworks
+      .findFirst({ columns: { id: true }, where: { publisherId: curriculum } })
+      .then(foundRow),
   );
 
-  await prisma.course.update({ data: { ...place, curriculumId }, where: { id: courseId } });
+  await db
+    .update(tables.courses)
+    .set({ ...place, curriculumId })
+    .where(eq(tables.courses.id, courseId));
 }
 
 async function seedUnit({
@@ -272,16 +281,19 @@ const RATIOS: Record<string, string> = {
 };
 
 async function nameRatios(): Promise<string> {
-  return changeSharedLibrary(async (db) => {
-    const items = await db.curriculumItem.findMany({
-      include: { framework: { select: { publisherId: true } } },
+  return changeSharedLibrary(async (client) => {
+    const items = await client.query.curriculumItems.findMany({
       where: { code: { in: Object.keys(RATIOS) }, framework: { place: "US" } },
+      with: { framework: { columns: { publisherId: true } } },
     });
 
     for (const { code, id, shortTitle } of items) {
       if (shortTitle === null) {
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await db.curriculumItem.update({ data: { shortTitle: RATIOS[code ?? ""] }, where: { id } });
+        await client
+          .update(tables.curriculumItems)
+          .set({ shortTitle: RATIOS[code ?? ""] })
+          .where(eq(tables.curriculumItems.id, id));
       }
     }
 
@@ -294,7 +306,7 @@ const RATIO_TABLES = "6.RP.A.3.a";
 /** A class in English for the course our own sample class already follows, and its first lesson. */
 async function seedRatios({ courseId, lessonId }: { courseId: string; lessonId: string }) {
   const { plans, unit } = await readUnit("6rpa3a");
-  const skills = await prisma.lessonSkill.findMany({ where: { lessonId } });
+  const skills = await db.query.lessonSkills.findMany({ where: { lessonId } });
   const proofs = plans.flatMap((plan) => plan.proofs.map((proof) => ({ ...proof, lessonId })));
 
   const place = { curriculum: await nameRatios(), gradeKey: "6", subjectKey: "math" };

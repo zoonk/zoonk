@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange } from "../access/define-school-capability";
@@ -14,10 +15,13 @@ export const pickBuddy = defineSchoolChange({
   name: "pickBuddy",
   output: z.object({ buddy: studentBuddySchema }),
   run: async ({ db }, { buddy, personId }) => {
-    await db.schoolPerson.update({
-      data: { buddyKind: buddy.kind, buddyName: buddy.name },
-      where: { id: personId },
-    });
+    foundRow(
+      await db
+        .update(tables.schoolPeople)
+        .set({ buddyKind: buddy.kind, buddyName: buddy.name })
+        .where(eq(tables.schoolPeople.id, personId))
+        .returning({ id: tables.schoolPeople.id }),
+    );
 
     return { after: {}, before: null, output: { buddy } };
   },

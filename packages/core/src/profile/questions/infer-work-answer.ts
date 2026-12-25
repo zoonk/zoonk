@@ -69,7 +69,7 @@ export async function saveWorkAnswerFromGoals({
 
   const saved = await writeLearnerChange<{ checked: boolean } | null>({ userId }, async (tx) => {
     const [goals, state] = await Promise.all([
-      tx.goal.findMany({ where: { id: { in: goalIds }, userId } }),
+      tx.query.goals.findMany({ where: { id: { in: [...goalIds] }, userId } }),
       loadProfileQuestionState({ client: tx, userId }),
     ]);
 

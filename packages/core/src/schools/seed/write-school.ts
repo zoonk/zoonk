@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolKind, prisma } from "@zoonk/db";
+import { type SchoolKind, db, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
@@ -129,13 +129,14 @@ async function writeSchoolRow(school: SeededSchool): Promise<string> {
     room ? [[seededPersonId(school.key, name), room] as const] : [],
   );
 
-  await prisma.organization.createMany({
-    data: { id, kind: "school", name: school.name, slug: `school-${id}` },
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.organizations)
+    .values({ id, kind: "school", name: school.name, slug: `school-${id}` })
+    .onConflictDoNothing();
 
-  await prisma.school.createMany({
-    data: {
+  await db
+    .insert(tables.schools)
+    .values({
       color: school.color,
       confirmedAt: school.confirmed ? new Date("2026-01-05") : null,
       id,
@@ -151,9 +152,8 @@ async function writeSchoolRow(school: SeededSchool): Promise<string> {
         place: school.rules,
       },
       timeZone: school.timeZone,
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 
   return id;
 }
@@ -163,20 +163,21 @@ async function writeLogins(schoolId: string, { families = [], key, staff }: Seed
     email ? [{ email, name }] : [],
   );
 
-  const users = await prisma.user.findMany({
-    select: { email: true, id: true },
+  const users = await db.query.users.findMany({
+    columns: { email: true, id: true },
     where: { email: { in: adults.map(({ email }) => email) } },
   });
 
   const userIds = new Map(users.map(({ email, id }) => [email, id]));
 
-  await prisma.schoolLogin.createMany({
-    data: adults.flatMap(({ email, name }) => {
-      const userId = userIds.get(email);
-      return userId ? [{ personId: seededPersonId(key, name), schoolId, userId }] : [];
-    }),
-    skipDuplicates: true,
+  const logins = adults.flatMap(({ email, name }) => {
+    const userId = userIds.get(email);
+    return userId ? [{ personId: seededPersonId(key, name), schoolId, userId }] : [];
   });
+
+  if (logins.length > 0) {
+    await db.insert(tables.schoolLogins).values(logins).onConflictDoNothing();
+  }
 }
 
 /**
@@ -208,7 +209,7 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
 
   const { rules } = opened;
 
-  await workInSchool(id, async ({ db, school }) => {
+  await workInSchool(id, async ({ db: client, school }) => {
     const students = classes.flatMap(({ students: names }) => names);
 
     const names = [
@@ -217,100 +218,111 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
       ...families.map(({ name }) => name),
     ];
 
-    await db.schoolPerson.createMany({
-      data: names.map((name) => toPerson(key, name)),
-      skipDuplicates: true,
-    });
+    if (names.length > 0) {
+      await client
+        .insert(tables.schoolPeople)
+        .values(names.map((name) => toPerson(key, name)))
+        .onConflictDoNothing();
+    }
 
     if (classes.length > 0) {
       const yearId = seededId(key, "year");
 
-      await db.schoolYear.createMany({
-        data: {
+      await client
+        .insert(tables.schoolYears)
+        .values({
           endsOn: new Date(rules.ends),
           id: yearId,
           name: nameYear(rules),
-          rules: await followPlaceCurricula(db, rules),
+          rules: await followPlaceCurricula(client, rules),
           startsOn: new Date(rules.starts),
           state: "open",
-        },
-        skipDuplicates: true,
-      });
+        })
+        .onConflictDoNothing();
 
-      await db.schoolClass.createMany({
-        data: classes.map(({ grade, name, room }) => ({
-          gradeKeys: [grade],
-          id: seededClassId(key, name),
-          name,
-          ...(room && { room: { has: [...room] } }),
-          yearId,
+      await client
+        .insert(tables.schoolClasses)
+        .values(
+          classes.map(({ grade, name, room }) => ({
+            gradeKeys: [grade],
+            id: seededClassId(key, name),
+            name,
+            ...(room && { room: { has: [...room] } }),
+            yearId,
+          })),
+        )
+        .onConflictDoNothing();
+
+      const taught = classes.flatMap(({ name, subjects }) =>
+        subjects.map((subject) => ({
+          classId: seededClassId(key, name),
+          id: seededSubjectId(key, { name, subject }),
+          subjectKey: subject,
         })),
-        skipDuplicates: true,
-      });
+      );
 
-      await db.classSubject.createMany({
-        data: classes.flatMap(({ name, subjects }) =>
-          subjects.map((subject) => ({
-            classId: seededClassId(key, name),
-            id: seededSubjectId(key, { name, subject }),
-            subjectKey: subject,
-          })),
-        ),
-        skipDuplicates: true,
-      });
+      if (taught.length > 0) {
+        await client.insert(tables.classSubjects).values(taught).onConflictDoNothing();
+      }
 
-      await db.enrollment.createMany({
-        data: classes.flatMap(({ grade, name, students: inClass }) =>
-          inClass.map((student, index) => ({
-            classId: seededClassId(key, name),
-            gradeKey: grade,
-            id: seededEnrollmentId(key, student),
-            number: index + 1,
-            personId: seededPersonId(key, student),
-            startsOn: new Date(rules.starts),
-          })),
-        ),
-        skipDuplicates: true,
-      });
+      const enrolled = classes.flatMap(({ grade, name, students: inClass }) =>
+        inClass.map((student, index) => ({
+          classId: seededClassId(key, name),
+          gradeKey: grade,
+          id: seededEnrollmentId(key, student),
+          number: index + 1,
+          personId: seededPersonId(key, student),
+          startsOn: new Date(rules.starts),
+        })),
+      );
+
+      if (enrolled.length > 0) {
+        await client.insert(tables.enrollments).values(enrolled).onConflictDoNothing();
+      }
     }
 
-    await db.schoolRole.createMany({
-      data: [...staff, ...families].flatMap((adult) => (adult.role ? [toRole(key, adult)] : [])),
-      skipDuplicates: true,
-    });
+    const roles = [...staff, ...families].flatMap((adult) =>
+      adult.role ? [toRole(key, adult)] : [],
+    );
+
+    if (roles.length > 0) {
+      await client.insert(tables.schoolRoles).values(roles).onConflictDoNothing();
+    }
 
     if (school.keepsRecords) {
-      await db.guardian.createMany({
-        data: families.flatMap(({ children, name, relation }) =>
-          children.map((child) => ({
-            adultId: seededPersonId(key, name),
-            childId: seededPersonId(key, child.name),
-            getsMessages: child.maySee,
-            mayPickUp: child.maySee,
-            maySee: child.maySee,
-            relation,
-          })),
-        ),
-        skipDuplicates: true,
-      });
+      const guardians = families.flatMap(({ children, name, relation }) =>
+        children.map((child) => ({
+          adultId: seededPersonId(key, name),
+          childId: seededPersonId(key, child.name),
+          getsMessages: child.maySee,
+          mayPickUp: child.maySee,
+          maySee: child.maySee,
+          relation,
+        })),
+      );
 
-      await db.contact.createMany({
-        data: families.flatMap(({ email, name, phone }) =>
-          [
-            email && { address: email, channel: "email" as const },
-            phone && { address: phone, channel: "text" as const },
-          ].flatMap((contact) =>
-            contact ? [{ ...contact, personId: seededPersonId(key, name) }] : [],
-          ),
+      if (guardians.length > 0) {
+        await client.insert(tables.guardians).values(guardians).onConflictDoNothing();
+      }
+
+      const contacts = families.flatMap(({ email, name, phone }) =>
+        [
+          email && { address: email, channel: "email" as const },
+          phone && { address: phone, channel: "text" as const },
+        ].flatMap((contact) =>
+          contact ? [{ ...contact, personId: seededPersonId(key, name) }] : [],
         ),
-        skipDuplicates: true,
-      });
+      );
+
+      if (contacts.length > 0) {
+        await client.insert(tables.contacts).values(contacts).onConflictDoNothing();
+      }
 
       const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
 
       for (const life of seeded.life ?? []) {
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await writeClassLife({ classes, db, key, life, rules, today });
+        await writeClassLife({ classes, db: client, key, life, rules, today });
       }
     }
   });

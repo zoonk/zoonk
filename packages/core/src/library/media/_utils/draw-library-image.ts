@@ -2,7 +2,7 @@ import "server-only";
 import { type ImageSceneParams } from "@zoonk/ai/tasks/images/image-scene";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
-import { type ContentStage, prisma } from "@zoonk/db";
+import { type ContentStage, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { buildImageReuseKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -117,8 +117,8 @@ export async function renderLibraryImage({
   plan: NonNullable<Awaited<ReturnType<typeof prepareLibraryImage>>>;
   corrections: readonly string[];
 }): Promise<LibraryPicture | { flaw: string } | null> {
-  const existing = await prisma.mediaAsset.findUnique({
-    select: { id: true },
+  const existing = await db.query.mediaAssets.findFirst({
+    columns: { id: true },
     where: { reuseKey },
   });
 

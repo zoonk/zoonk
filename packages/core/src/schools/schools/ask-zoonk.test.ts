@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -7,9 +7,9 @@ import { askZoonk } from "./ask-zoonk";
 const CLASS = { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] } as const;
 
 function readAsked(schoolId: string) {
-  return prisma.feedback.findMany({
-    select: { message: true },
-    where: { context: { equals: schoolId, path: ["schoolId"] } },
+  return db.query.feedback.findMany({
+    columns: { message: true },
+    where: { RAW: (row) => jsonAt(row.context, ["schoolId"]).eq(schoolId) },
   });
 }
 

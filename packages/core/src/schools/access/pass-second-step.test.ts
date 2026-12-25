@@ -1,5 +1,5 @@
 import { sendSecondStepCode } from "@zoonk/auth/school-emails";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signInWithSchoolSession, signOutOfSchool } from "../_test-utils/sign-in";
@@ -100,16 +100,16 @@ describe("the second step", () => {
     const { principal } = world.accounts;
     await signInToSchool(principal);
 
-    await prisma.passkey.create({
-      data: {
+    await db
+      .insert(tables.passkeys)
+      .values({
         backedUp: true,
         counter: 0,
         credentialID: `credential-${principal.id}`,
         deviceType: "multiDevice",
         publicKey: "AA==",
         userId: principal.id,
-      },
-    });
+      });
 
     await expect(askSecondStep({ byEmail: false })).resolves.toMatchObject({
       options: { allowCredentials: [{ id: `credential-${principal.id}` }] },

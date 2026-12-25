@@ -1,6 +1,6 @@
 import "server-only";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
@@ -71,47 +71,60 @@ function toLessonSentences({
 export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promise<boolean> {
   const { content, lessonId, provenance, skillId, steps, workflowRunId } = input;
 
-  const saved = await prisma.$transaction(async (tx) => {
-    const claimed = await tx.lesson.updateMany({
-      data: {
+  const saved = await db.transaction(async (tx) => {
+    const claimed = await tx
+      .update(tables.lessons)
+      .set({
         contentStatus: "completed",
         sentenceOrdersAttempts: 0,
         summary: { ideas: content.summary.map((text) => ({ text })) },
-      },
-      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-    });
+      })
+      .where(
+        matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
+      );
 
-    if (claimed.count === 0) {
+    if (!claimed.rowCount) {
       return false;
     }
 
     const [version] = await Promise.all([
       startLessonVersion(tx, lessonId),
-      tx.lessonWord.deleteMany({ where: { lessonId } }),
-      tx.lessonSentence.deleteMany({ where: { lessonId } }),
+      tx.delete(tables.lessonWords).where(eq(tables.lessonWords.lessonId, lessonId)),
+      tx.delete(tables.lessonSentences).where(eq(tables.lessonSentences.lessonId, lessonId)),
     ]);
 
-    await Promise.all([
-      tx.lessonWord.createMany({ data: toLessonWords(input) }),
-      tx.lessonSentence.createMany({ data: toLessonSentences(input) }),
-      tx.step.createMany({
-        data: steps.map((step, position) => ({
-          ...toStepData({
-            content: step.content,
-            contractVersion: STEP_CONTRACT_VERSION,
-            kind: step.kind,
+    const words = toLessonWords(input);
+    const sentences = toLessonSentences(input);
+
+    if (words.length > 0) {
+      await tx.insert(tables.lessonWords).values(words);
+    }
+
+    if (sentences.length > 0) {
+      await tx.insert(tables.lessonSentences).values(sentences);
+    }
+
+    if (steps.length > 0) {
+      await tx
+        .insert(tables.steps)
+        .values(
+          steps.map((step, position) => ({
+            ...toStepData({
+              content: step.content,
+              contractVersion: STEP_CONTRACT_VERSION,
+              kind: step.kind,
+              position,
+              provenance,
+              sentenceId: step.sentenceId,
+              skillId,
+              wordId: step.wordId,
+            }),
+            lessonId,
             position,
-            provenance,
-            sentenceId: step.sentenceId,
-            skillId,
-            wordId: step.wordId,
-          }),
-          lessonId,
-          position,
-          version,
-        })),
-      }),
-    ]);
+            version,
+          })),
+        );
+    }
 
     return true;
   });

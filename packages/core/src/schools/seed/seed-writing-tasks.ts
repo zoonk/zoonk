@@ -8,15 +8,15 @@ async function seedTask(sample: WritingSample): Promise<void> {
   const { code, curriculum, language, stage } = sample;
 
   const { itemId, shelf } = await readSharedLibrary(async (db) => {
-    const item = await db.curriculumItem.findFirst({
-      select: { id: true },
+    const item = await db.query.curriculumItems.findFirst({
+      columns: { id: true },
       where: { code, framework: { publisherId: curriculum } },
     });
 
     return {
       itemId: item?.id,
-      shelf: await db.readingText.findMany({
-        select: { author: true, id: true, source: true, text: true, title: true },
+      shelf: await db.query.readingTexts.findMany({
+        columns: { author: true, id: true, source: true, text: true, title: true },
         where: { language },
       }),
     };

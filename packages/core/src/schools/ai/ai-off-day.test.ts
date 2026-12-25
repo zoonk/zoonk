@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
-import { prisma } from "@zoonk/db";
+import { count, db, eq, foundRow, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -138,19 +138,21 @@ async function giveTheDay(): Promise<void> {
     writing: randomUUID(),
   };
 
-  await inSchool(({ db }) =>
-    db.assignment.createMany({
-      data: (["file", "lesson", "practice", "test", "writing"] as const).map((kind) => ({
-        classId,
-        classSubjectId,
-        content: contents[kind],
-        givenById: seededPersonId(KEY, ["Dana", "Cole"]),
-        id: ids[kind],
-        kind,
-        title: kind,
-        ...(kind === "lesson" && { lessonId, lessonVersion: 1 }),
-      })),
-    }),
+  await inSchool(({ db: client }) =>
+    client
+      .insert(tables.assignments)
+      .values(
+        (["file", "lesson", "practice", "test", "writing"] as const).map((kind) => ({
+          classId,
+          classSubjectId,
+          content: contents[kind],
+          givenById: seededPersonId(KEY, ["Dana", "Cole"]),
+          id: ids[kind],
+          kind,
+          title: kind,
+          ...(kind === "lesson" && { lessonId, lessonVersion: 1 }),
+        })),
+      ),
   );
 
   day = ids;
@@ -247,20 +249,26 @@ async function liveTheDay(index: number): Promise<string> {
 }
 
 async function takeTheTest(): Promise<void> {
-  const works = await inSchool(({ db }) =>
-    db.work.createManyAndReturn({
-      data: students.map((name) => ({
-        assignmentId: day.test,
-        classId,
-        enrollmentId: seededEnrollmentId(KEY, name),
-        personId: seededPersonId(KEY, name),
-        variant: "A",
-      })),
-    }),
+  const works = await inSchool(({ db: client }) =>
+    client
+      .insert(tables.works)
+      .values(
+        students.map((name) => ({
+          assignmentId: day.test,
+          classId,
+          enrollmentId: seededEnrollmentId(KEY, name),
+          personId: seededPersonId(KEY, name),
+          variant: "A",
+        })),
+      )
+      .returning(),
   );
 
-  await inSchool(async ({ db, school }) => {
-    const { content } = await db.assignment.findUniqueOrThrow({ where: { id: day.test } });
+  await inSchool(async ({ db: client, school }) => {
+    const { content } = foundRow(
+      await client.query.assignments.findFirst({ where: { id: day.test } }),
+    );
+
     const { questions } = content as { questions: { format: string; id: string }[] };
 
     await answerQuestions({
@@ -275,7 +283,7 @@ async function takeTheTest(): Promise<void> {
         })),
       ),
       assignmentId: day.test,
-      db,
+      db: client,
       timeZone: school.timeZone,
     });
   });
@@ -310,41 +318,44 @@ describe("a school day with AI off", () => {
 
     expect(exits).toStrictEqual([]);
 
-    const answers = await inSchool(({ db }) =>
-      db.workAnswer.groupBy({ _count: true, by: ["verdict"] }),
+    const answers = await inSchool(({ db: client }) =>
+      client
+        .select({ total: count(), verdict: tables.workAnswers.verdict })
+        .from(tables.workAnswers)
+        .groupBy(tables.workAnswers.verdict),
     );
 
     // It was a real day: every student answered, missed and left words for the teacher.
-    const count = (verdict: string) => answers?.find((row) => row.verdict === verdict)?._count ?? 0;
+    const total = (verdict: string) => answers?.find((row) => row.verdict === verdict)?.total ?? 0;
 
-    expect(count("wrong")).toBeGreaterThan(STUDENTS * 2);
-    expect(count("waiting")).toBeGreaterThanOrEqual(STUDENTS * 3);
+    expect(total("wrong")).toBeGreaterThan(STUDENTS * 2);
+    expect(total("waiting")).toBeGreaterThanOrEqual(STUDENTS * 3);
   }, 170_000);
 
   it("sends nothing about the one child whose family said no, while the rest have it on", async () => {
     const [name = ["", ""] as const] = students;
     const personId = seededPersonId(KEY, name);
 
-    const { settings } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+    const { settings } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
-    await prisma.school.update({
-      data: { settings: { ...(settings as object), ai: { "6": "on" } } },
-      where: { id: schoolId },
-    });
+    await db
+      .update(tables.schools)
+      .set({ settings: { ...(settings as object), ai: { "6": "on" } } })
+      .where(eq(tables.schools.id, schoolId));
 
-    await inSchool(async ({ db }) => {
-      await db.work.deleteMany();
+    await inSchool(async ({ db: client }) => {
+      await client.delete(tables.works);
 
-      await db.schoolConsent.create({
-        data: {
+      await client
+        .insert(tables.schoolConsents)
+        .values({
           answer: false,
           answeredAt: new Date(),
           answeredBy: "Their mother",
           personId,
           proof: {},
           purpose: AI_CONSENT,
-        },
-      });
+        });
     });
 
     await expect(countExits(() => liveAs(0))).resolves.toStrictEqual([]);

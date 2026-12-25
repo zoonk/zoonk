@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -53,32 +54,34 @@ export const startTraining = defineSchoolChange({
   output: z.object({ clockId: uuidSchema(), run: shaped("GivenLessonRun") }),
   run: async ({ actor, db, loaded: { course, played }, now }, { courseId, lessonId, version }) => {
     const { personId } = actor;
-    const key = { personLesson: { lessonId, personId } };
 
     if (!played || !(await mayTakeLesson({ course, db, lessonId, personId }))) {
       return refuse("notForYou");
     }
 
-    await db.trainingLesson.createMany({
-      data: { courseId, lessonId, personId, version },
-      skipDuplicates: true,
-    });
+    const begun = { courseId, lessonId, personId, version };
+    await db.insert(tables.trainingLessons).values(begun).onConflictDoNothing();
 
-    await db.$queryRaw`
+    await db.execute(sql`
       SELECT id FROM training_lessons
-      WHERE person_id = ${personId}::uuid AND lesson_id = ${lessonId}::uuid FOR UPDATE`;
+      WHERE person_id = ${personId}::uuid AND lesson_id = ${lessonId}::uuid FOR UPDATE`);
 
-    const row = await db.trainingLesson.findUniqueOrThrow({ where: key });
+    const mine = { lessonId, personId };
+    const row = foundRow(await db.query.trainingLessons.findFirst({ where: mine }));
+
     const goesOn = row.place !== null && row.version === version;
     const { answers, sitting: saved } = readOpenTraining(goesOn ? row : { ...row, place: null });
     const startedAt = goesOn ? row.startedAt : now;
     const from = goesOn ? saved : { openedAt: now, timing: EMPTY_TIMING };
     const { clockId, sitting } = openSitting({ now, runId: row.id, sitting: from });
 
-    await db.trainingLesson.update({
-      data: { courseId, place: toOpenPlace({ answers, sitting }), startedAt, version },
-      where: { id: row.id },
-    });
+    foundRow(
+      await db
+        .update(tables.trainingLessons)
+        .set({ courseId, place: toOpenPlace({ answers, sitting }), startedAt, version })
+        .where(eq(tables.trainingLessons.id, row.id))
+        .returning({ id: tables.trainingLessons.id }),
+    );
 
     const { lesson, rows } = played;
 
@@ -208,22 +211,27 @@ async function giveCertificate({
   now: Date;
   school: SchoolFacts;
 }): Promise<GivenCertificate | null> {
-  const lessonIds = course.lessons.map(({ id }) => id);
+  const lessonIds = course.lessons.map((lesson) => lesson.id);
+  const { id, lessonId, seconds: spent } = tables.trainingLessons;
+  const personIds = await listPersonIds(db, personId);
 
-  const done = await db.trainingLesson.findMany({
-    distinct: ["lessonId"],
-    where: {
-      finishedAt: { not: null },
-      lessonId: { in: lessonIds },
-      personId: { in: await listPersonIds(db, personId) },
-    },
-  });
+  const done = await db
+    .selectDistinctOn([lessonId], { seconds: spent })
+    .from(tables.trainingLessons)
+    .where(
+      matching.trainingLessons({
+        finishedAt: { isNotNull: true },
+        lessonId: { in: lessonIds },
+        personId: { in: personIds },
+      }),
+    )
+    .orderBy(lessonId, id);
 
   if (!course.isWhole || done.length < lessonIds.length) {
     return null;
   }
 
-  const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
+  const person = foundRow(await db.query.schoolPeople.findFirst({ where: { id: personId } }));
   const seconds = done.reduce((sum, row) => sum + row.seconds, 0);
 
   return giveSchoolCertificate(db, {

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { executeTestDdl } from "@zoonk/db/test-database";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -67,11 +67,11 @@ describe(examNoticePlansWorkflow, () => {
       await expect(run.returnValue).resolves.toBeUndefined();
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: blocked.id } }),
+        db.query.plans.findFirst({ where: { id: blocked.id } }).then(foundRow),
       ).resolves.toMatchObject({ graph });
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: later.id } }),
+        db.query.plans.findFirst({ where: { id: later.id } }).then(foundRow),
       ).resolves.toMatchObject({ graph: { skills: [kept] } });
 
       expect(reports).toHaveBeenCalledWith(
@@ -145,8 +145,8 @@ describe(examNoticePlansWorkflow, () => {
 
     await expect(run.returnValue).resolves.toBeUndefined();
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      graph: { skills: [kept] },
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ graph: { skills: [kept] } });
   });
 });

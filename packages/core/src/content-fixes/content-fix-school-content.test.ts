@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
@@ -62,16 +62,18 @@ describe("fixing what schools get", () => {
     const [itemId = ""] = itemIds;
     const { lesson } = await playableLessonFixture({ steps: ["explanation", "check"] });
 
-    const { id } = await changeSharedLibrary((db) =>
-      db.curriculumItemLesson.create({
-        data: {
+    const { id } = await changeSharedLibrary((client) =>
+      client
+        .insert(tables.curriculumItemLessons)
+        .values({
           checkedAt: new Date(),
           checkedBy: "test",
           itemId,
           lessonId: lesson.id,
           schoolId: SHARED_LIBRARY,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     const readLessons = async () => {
@@ -84,7 +86,7 @@ describe("fixing what schools get", () => {
     const fixId = await applyFix([{ id, model: "CurriculumItemLesson", setTeaches: false }]);
 
     await expect(readLessons()).resolves.toStrictEqual([]);
-    await expect(prisma.lesson.count({ where: { id: lesson.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.lessons, eq(tables.lessons.id, lesson.id))).resolves.toBe(1);
 
     await undo(fixId);
 

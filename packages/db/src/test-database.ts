@@ -1,11 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isProcessRunning } from "@zoonk/utils/process";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import { Client } from "pg";
+import { MIGRATIONS_FOLDER } from "./_migrations/migrate-database";
 import { giveDatabaseToAppRole } from "./app-role";
 import {
   TEST_RUN_DATABASE_MARKER,
@@ -24,7 +23,6 @@ const MAINTENANCE_DATABASE = "postgres";
 const MISSING_DATABASE = "3D000";
 const OBJECT_IN_USE = "55006";
 const UNDEFINED_TABLE = "42P01";
-const MIGRATIONS_DIRECTORY = resolve(import.meta.dirname, "prisma/migrations");
 
 function getDatabaseName(url: string): string {
   return decodeURIComponent(new URL(url).pathname.slice(1));
@@ -122,30 +120,15 @@ async function copyTemplate({
   }
 }
 
-function readMigrationChecksums(): Map<string, string> {
-  const folders = readdirSync(MIGRATIONS_DIRECTORY, { withFileTypes: true }).filter((entry) =>
-    entry.isDirectory(),
-  );
-
-  return new Map(
-    folders.map((folder) => [
-      folder.name,
-      createHash("sha256")
-        .update(readFileSync(resolve(MIGRATIONS_DIRECTORY, folder.name, "migration.sql")))
-        .digest("hex"),
-    ]),
-  );
-}
-
 async function readAppliedMigrations(url: string): Promise<Map<string, string>> {
   try {
     return await withClient({
       run: async (client) => {
-        const { rows } = await client.query<{ checksum: string; migration_name: string }>(
-          "SELECT migration_name, checksum FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL",
+        const { rows } = await client.query<{ hash: string; name: string }>(
+          "SELECT name, hash FROM drizzle.__drizzle_migrations",
         );
 
-        return new Map(rows.map((row) => [row.migration_name, row.checksum]));
+        return new Map(rows.map((row) => [row.name, row.hash]));
       },
       url,
     });
@@ -160,20 +143,25 @@ async function readAppliedMigrations(url: string): Promise<Map<string, string>> 
 
 async function findMigrationDrift(url: string): Promise<string[]> {
   const applied = await readAppliedMigrations(url);
-  const expected = [...readMigrationChecksums()];
+
+  const expected = new Map(
+    readMigrationFiles({ migrationsFolder: MIGRATIONS_FOLDER }).map(({ hash, name }) => [
+      name,
+      hash,
+    ]),
+  );
 
   return [
-    ...expected
-      .filter(([migration]) => !applied.has(migration))
-      .map(([migration]) => `${migration} isn't applied`),
-    ...expected
-      .filter(
-        ([migration, checksum]) => applied.has(migration) && applied.get(migration) !== checksum,
-      )
-      .map(([migration]) => `${migration} changed after it was applied`),
+    ...[...expected].flatMap(([name, hash]) => {
+      if (!applied.has(name)) {
+        return [`${name} isn't applied`];
+      }
+
+      return applied.get(name) === hash ? [] : [`${name} changed after it was applied`];
+    }),
     ...[...applied.keys()]
-      .filter((migration) => !expected.some(([name]) => name === migration))
-      .map((migration) => `${migration} is applied but not in the repository`),
+      .filter((name) => !expected.has(name))
+      .map((name) => `${name} is applied but not in the repository`),
   ];
 }
 
@@ -200,14 +188,13 @@ function dropOnExit({ name, serverUrl }: { name: string; serverUrl: string }): v
 
 type SeededTemplate = { key: string; prepare: (url: string) => void };
 
-/** A database replacement changes the OID. A schema reset recreates Prisma's migration records. */
+/** A database replacement changes the OID. A schema reset recreates Drizzle's migration records. */
 async function readTemplateGeneration(url: string): Promise<string | null> {
   try {
     return await withClient({
       run: async (client) => {
         const { rows } = await client.query<{ generation: string | null }>(`
-          SELECT oid || ':' || (SELECT id FROM _prisma_migrations
-            WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name DESC LIMIT 1)
+          SELECT oid || ':' || (SELECT max(applied_at) FROM drizzle.__drizzle_migrations)
           AS generation FROM pg_database WHERE datname = current_database()
         `);
 
@@ -297,7 +284,7 @@ async function assertMigrationMatch({
 
   if (drift.length > 0) {
     throw new Error(
-      `The test database ${template} doesn't match prisma/migrations: ${drift.join("; ")}. Run \`pnpm --filter @zoonk/db db:setup:test\` to apply new migrations. After editing a migration in place, apply the change and its new checksum to ${template} too.`,
+      `The test database ${template} doesn't match packages/db/src/migrations: ${drift.join("; ")}. Run \`pnpm --filter @zoonk/db db:setup:test\` to apply new migrations. After editing a migration in place, apply the change and its new checksum to ${template} too.`,
     );
   }
 }

@@ -4,7 +4,7 @@ import {
   type PasskeyAssertion,
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { sendSecondStepCode } from "@zoonk/auth/school-emails";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { passPasskeyGate } from "../../approvals/passkey-gate";
 import { recordSecondStep } from "./second-step";
@@ -20,12 +20,12 @@ async function getPerson(): Promise<SecondStepPerson | null> {
     return null;
   }
 
-  const user = await prisma.user.findUnique({
-    select: { email: true },
+  const user = await db.query.users.findFirst({
+    columns: { email: true },
     where: { id: caller.userId },
   });
 
-  return user && { email: user.email, sessionId: caller.sessionId, userId: caller.userId };
+  return user ? { email: user.email, sessionId: caller.sessionId, userId: caller.userId } : null;
 }
 
 const passkeyOf = ({ sessionId }: SecondStepPerson) => `school-second-step-passkey:${sessionId}`;

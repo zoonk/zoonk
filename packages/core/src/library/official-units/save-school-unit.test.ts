@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
 import { uniqueWord } from "../identity/_test-utils/identity-mocks";
@@ -100,9 +100,10 @@ describe(saveSchoolUnit, () => {
       [{ asks: "read a fraction as a division", code: "M6.1", example: null }],
     ]);
 
-    const lessons = await prisma.lesson.findMany({
-      select: { skills: { select: { skillId: true } }, stage: true },
+    const lessons = await db.query.lessons.findMany({
+      columns: { stage: true },
       where: { id: { in: saved.lessons.map(({ lessonId }) => lessonId) } },
+      with: { skills: { columns: { skillId: true } } },
     });
 
     expect(lessons.map(({ stage }) => stage)).toStrictEqual(["youngTeens", "youngTeens"]);
@@ -111,7 +112,7 @@ describe(saveSchoolUnit, () => {
       lessons.flatMap(({ skills }) => skills.map(({ skillId }) => skillId)).toSorted(),
     ).toStrictEqual(saved.itemSkills[0]?.skillIds.toSorted());
 
-    const course = await prisma.course.findUniqueOrThrow({ where: { id: saved.courseId } });
+    const course = foundRow(await db.query.courses.findFirst({ where: { id: saved.courseId } }));
 
     expect(course).toMatchObject({ isPublished: false, stage: "youngTeens" });
   });
@@ -134,19 +135,22 @@ describe(findPlacedCourse, () => {
 
     await expect(find()).resolves.toStrictEqual([null, null]);
 
-    await prisma.lesson.updateMany({
-      data: { contentStatus: "completed" },
-      where: {
-        id: { in: saved.flatMap(({ lessons }) => lessons.map(({ lessonId }) => lessonId)) },
-      },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(
+        matching.lessons({
+          id: { in: saved.flatMap(({ lessons }) => lessons.map(({ lessonId }) => lessonId)) },
+        }),
+      );
 
     await expect(find()).resolves.toStrictEqual(saved.map(({ courseId }) => courseId));
     expect(saved[0]?.courseId).not.toBe(saved[1]?.courseId);
 
-    const chapters = await prisma.courseChapter.count({
-      where: { courseId: { in: saved.map(({ courseId }) => courseId) } },
-    });
+    const chapters = await db.$count(
+      tables.courseChapters,
+      matching.courseChapters({ courseId: { in: saved.map(({ courseId }) => courseId) } }),
+    );
 
     expect(chapters).toBe(2);
   });

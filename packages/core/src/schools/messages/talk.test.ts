@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -49,7 +50,7 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
 
   const listCopies = (adult: readonly [string, string]) =>
     school.within((db) =>
-      db.messageDelivery.findMany({
+      db.query.messageDeliveries.findMany({
         orderBy: { createdAt: "asc" },
         where: {
           OR: [
@@ -182,10 +183,10 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     await expect(names()).resolves.toStrictEqual(["Ana", "Leo"]);
 
     await school.within((db) =>
-      db.guardian.updateMany({
-        data: { getsMessages: false, maySee: false },
-        where: { childId: school.personId(LEO) },
-      }),
+      db
+        .update(tables.guardians)
+        .set({ getsMessages: false, maySee: false })
+        .where(eq(tables.guardians.childId, school.personId(LEO))),
     );
 
     await expect(names()).resolves.toStrictEqual(["Ana"]);
@@ -197,10 +198,10 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     const [copy] = await listCopies(ROSA);
 
     await school.within((db) =>
-      db.contact.updateMany({
-        data: { language: "pt" },
-        where: { personId: school.personId(ROSA) },
-      }),
+      db
+        .update(tables.contacts)
+        .set({ language: "pt" })
+        .where(eq(tables.contacts.personId, school.personId(ROSA))),
     );
 
     await as("ida", () =>
@@ -208,7 +209,9 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     );
 
     const { id: rowId } = await school.within((db) =>
-      db.schoolMessage.findFirstOrThrow({ where: { words: "Bring lunch for both." } }),
+      db.query.schoolMessages
+        .findFirst({ where: { words: "Bring lunch for both." } })
+        .then(foundRow),
     );
 
     const listLanguages = () =>
@@ -233,18 +236,18 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
 
   it("asks no model about what goes to a picked few when one of their families said no", async () => {
     await school.within((db) =>
-      db.contact.updateMany({
-        data: { language: "pt" },
-        where: { personId: school.personId(OLAF) },
-      }),
+      db
+        .update(tables.contacts)
+        .set({ language: "pt" })
+        .where(eq(tables.contacts.personId, school.personId(OLAF))),
     );
 
     // Rosa may see Ana and gets none of her messages, and still has a say.
     await school.within((db) =>
-      db.guardian.updateMany({
-        data: { getsMessages: false },
-        where: { childId: school.personId(ANA) },
-      }),
+      db
+        .update(tables.guardians)
+        .set({ getsMessages: false })
+        .where(eq(tables.guardians.childId, school.personId(ANA))),
     );
 
     await as("rosa", () =>
@@ -299,10 +302,10 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     const deliveryId = copy?.id ?? "";
 
     await school.within((db) =>
-      db.enrollment.updateMany({
-        data: { endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") },
-        where: { personId: school.personId(EVE) },
-      }),
+      db
+        .update(tables.enrollments)
+        .set({ endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") })
+        .where(eq(tables.enrollments.personId, school.personId(EVE))),
     );
 
     await expect(see("olaf", deliveryId)).resolves.toMatchObject({ canWrite: false });

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
@@ -42,7 +42,7 @@ async function addOfficialSchools(town: string, count: number): Promise<string[]
     town,
   }));
 
-  await prisma.officialSchool.createMany({ data: rows });
+  await db.insert(tables.officialSchools).values(rows);
   return rows.map(({ id }) => id);
 }
 
@@ -51,16 +51,18 @@ function dayFromNow(days: number): string {
 }
 
 function accept(schoolId: string) {
-  return prisma.schoolAgreement.create({
-    data: {
+  return db
+    .insert(tables.schoolAgreements)
+    .values({
       acceptedAs: "Diretora",
       acceptedAt: new Date(),
       acceptedById: randomUUID(),
       acceptedByName: "Beatriz Nunes",
       schoolId,
       version: "2026-12",
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 function open(
@@ -168,18 +170,28 @@ describe("a school our team sells to", () => {
     ]);
 
     // Twelve hold the 1,200 that were agreed. The other two are the town's, and nobody's to charge for.
-    const members = await prisma.school.findMany({ where: { parentId: networkId } });
+    const members = await db.query.schools.findMany({ where: { parentId: networkId } });
     const coveredIds = members.slice(0, 12).map(({ id }) => id);
     const use = { attendance: 0, messages: 0, month: "2026-12", students: 100, work: 0 };
 
-    await prisma.school.updateMany({ data: { monthlyUse: [use] }, where: { parentId: networkId } });
+    await db
+      .update(tables.schools)
+      .set({ monthlyUse: [use] })
+      .where(eq(tables.schools.parentId, networkId));
 
-    const contract = { organizationId: networkId };
-    await prisma.organizationContract.updateMany({ data: { coveredIds }, where: contract });
+    const contract = { organizationId: networkId } satisfies Filter<"organizationContracts">;
+
+    await db
+      .update(tables.organizationContracts)
+      .set({ coveredIds })
+      .where(matching.organizationContracts(contract));
 
     await expect(find(town)).resolves.toMatchObject([{ needs: [], students: 1400 }]);
 
-    await prisma.organizationContract.updateMany({ data: { coveredIds: [] }, where: contract });
+    await db
+      .update(tables.organizationContracts)
+      .set({ coveredIds: [] })
+      .where(matching.organizationContracts(contract));
 
     await expect(find(town)).resolves.toMatchObject([{ needs: [{ kind: "over", people: 200 }] }]);
 
@@ -187,12 +199,12 @@ describe("a school our team sells to", () => {
 
     const joined = await open({ officialSchoolIds: [late] });
 
-    await prisma.school.updateMany({
-      data: { parentId: networkId },
-      where: { id: "schoolId" in joined ? joined.schoolId : "" },
-    });
+    await db
+      .update(tables.schools)
+      .set({ parentId: networkId })
+      .where(matching.schools({ id: "schoolId" in joined ? joined.schoolId : "" }));
 
-    const schools = await prisma.school.findMany({ where: { parentId: networkId } });
+    const schools = await db.query.schools.findMany({ where: { parentId: networkId } });
     const facts = await Promise.all(schools.map(({ id }) => readSchoolFacts(id)));
 
     expect(facts.map((one) => one?.plan.state)).toStrictEqual(
@@ -219,12 +231,12 @@ describe("a school our team sells to", () => {
     const schoolId = "schoolId" in first ? first.schoolId : "";
 
     await expect(
-      inSchools({ read: [schoolId] }, (db) => db.schoolHistory.findMany()),
+      inSchools({ read: [schoolId] }, (client) => client.query.schoolHistories.findMany()),
     ).resolves.toMatchObject([{ actorName: "", capability: "joinNetwork" }]);
 
     await expect(join()).resolves.toMatchObject({ status: "inAnotherNetwork" });
 
-    await expect(prisma.school.count({ where: { name: town } })).resolves.toBe(1);
+    await expect(db.$count(tables.schools, eq(tables.schools.name, town))).resolves.toBe(1);
   });
 
   it("hears from whoever finds the school we opened, instead of opening theirs without its plan", async () => {
@@ -234,9 +246,9 @@ describe("a school our team sells to", () => {
     const network = await open({ name: town, officialSchoolIds });
     const networkId = "schoolId" in network ? network.schoolId : "";
 
-    const { id: schoolId } = await prisma.school.findFirstOrThrow({
-      where: { officialSchoolId, parentId: networkId },
-    });
+    const { id: schoolId } = foundRow(
+      await db.query.schools.findFirst({ where: { officialSchoolId, parentId: networkId } }),
+    );
 
     const principal = await userFixture({ name: "Rosa Lira" });
     await signInToSchool(principal);
@@ -284,17 +296,17 @@ describe("a school our team sells to", () => {
     const network = await open({ name: town, officialSchoolIds });
     const networkId = "schoolId" in network ? network.schoolId : "";
 
-    const schools = await prisma.school.findMany({
+    const schools = await db.query.schools.findMany({
       orderBy: { name: "asc" },
       where: { parentId: networkId },
     });
 
     const [first = "", second = ""] = schools.map(({ id }) => id);
 
-    await prisma.school.update({
-      data: { joinAskedAt: new Date(), joinAskedById: randomUUID() },
-      where: { id: first },
-    });
+    await db
+      .update(tables.schools)
+      .set({ joinAskedAt: new Date(), joinAskedById: randomUUID() })
+      .where(eq(tables.schools.id, first));
 
     const email = `${randomUUID()}@example.test`;
 
@@ -408,10 +420,10 @@ describe("a school our team sells to", () => {
       ),
     );
 
-    await prisma.school.updateMany({
-      data: { officialSchoolId },
-      where: { id: { in: [first, second] } },
-    });
+    await db
+      .update(tables.schools)
+      .set({ officialSchoolId })
+      .where(matching.schools({ id: { in: [first, second] } }));
 
     const [mine, theirs] = await Promise.all([accept(first), accept(second)]);
 
@@ -448,15 +460,17 @@ describe("a school our team sells to", () => {
       year: 2026,
     });
 
-    await workInSchool(id, ({ db }) =>
-      db.attendanceRoll.create({
-        data: {
+    await workInSchool(id, ({ db: client }) =>
+      client
+        .insert(tables.attendanceRolls)
+        .values({
           classId: seededId(seed, "class", "6A"),
           day: new Date("2026-11-16"),
           expected: [seededEnrollmentId(seed, ana)],
           takenAt: new Date("2026-11-16T14:00:00Z"),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     // Past midnight in Chicago on the 1st, which still closes November.

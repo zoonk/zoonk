@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
 
@@ -20,13 +20,14 @@ export async function refuseJoin({
     return staff;
   }
 
-  const { count } =
-    isUuid(schoolId) && isUuid(userId)
-      ? await prisma.school.updateMany({
-          data: { joinAskedAt: null, joinAskedById: null },
-          where: { id: schoolId, joinAskedById: userId },
-        })
-      : { count: 0 };
+  if (!isUuid(schoolId) || !isUuid(userId)) {
+    return { status: "notFound" };
+  }
 
-  return { status: count === 1 ? "done" : "notFound" };
+  const { rowCount } = await db
+    .update(tables.schools)
+    .set({ joinAskedAt: null, joinAskedById: null })
+    .where(matching.schools({ id: schoolId, joinAskedById: userId }));
+
+  return { status: rowCount === 1 ? "done" : "notFound" };
 }

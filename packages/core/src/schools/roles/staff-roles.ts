@@ -1,3 +1,4 @@
+import { type Filter, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -29,11 +30,14 @@ async function findReach({
   }
 
   if (reach === "classes") {
-    const found = classId && (await db.schoolClass.findUnique({ where: { id: classId } }));
+    const found = classId && (await db.query.schoolClasses.findFirst({ where: { id: classId } }));
     return found ? { classId: found.id, reach: "schoolClass" as const } : refuse("noClass");
   }
 
-  const child = studentId && (await db.enrollment.count({ where: { personId: studentId } })) > 0;
+  const child =
+    studentId &&
+    (await db.$count(tables.enrollments, eq(tables.enrollments.personId, studentId))) > 0;
+
   return child ? { reach: "student" as const, studentId } : refuse("noStudent");
 }
 
@@ -75,32 +79,43 @@ export async function giveRoleTo(
 
   const person =
     "personId" in who
-      ? await db.schoolPerson.findUnique({ where: { id: who.personId } })
-      : await db.schoolPerson.create({
-          data: {
-            familyName: who.familyName || null,
-            givenName: who.givenName,
-            searchName: toSchoolSearch(who.givenName, who.familyName),
-          },
-        });
+      ? await db.query.schoolPeople.findFirst({ where: { id: who.personId } })
+      : foundRow(
+          await db
+            .insert(tables.schoolPeople)
+            .values({
+              familyName: who.familyName || null,
+              givenName: who.givenName,
+              searchName: toSchoolSearch(who.givenName, who.familyName),
+            })
+            .returning(),
+        );
 
   // A child here is a student, whatever anyone calls them.
   const isStudent =
     person &&
-    (await db.enrollment.count({
-      where: {
-        ...inClassFrom(db, getSchoolDay({ now, timeZone: school.timeZone })),
+    (await db.$count(
+      tables.enrollments,
+      matching.enrollments({
+        ...inClassFrom(getSchoolDay({ now, timeZone: school.timeZone })),
         personId: person.id,
-      },
-    })) > 0;
+      }),
+    )) > 0;
 
   if (!person || person.mergedIntoId || isStudent) {
     return refuse(isStudent ? "isStudent" : "notFound");
   }
 
-  const row = { personId: person.id, role, ...reach };
-  await db.schoolRole.createMany({ data: { ...row, startsAt: now }, skipDuplicates: true });
-  const given = await db.schoolRole.findFirstOrThrow({ where: { ...row, endsAt: null } });
+  const row = { personId: person.id, role, ...reach } satisfies Filter<"schoolRoles">;
+
+  await db
+    .insert(tables.schoolRoles)
+    .values({ ...row, startsAt: now })
+    .onConflictDoNothing();
+
+  const given = foundRow(
+    await db.query.schoolRoles.findFirst({ where: { ...row, endsAt: { isNull: true } } }),
+  );
 
   return {
     after: { person: toFullName(person), role: shape.name ?? role },
@@ -130,16 +145,23 @@ export const endRole = defineSchoolChange({
   run: async ({ db, now, school }, { roleId }) => {
     const held = await holdRoles({ db, school });
 
-    const role = await db.schoolRole.findFirst({
-      include: { person: { select: NAME_PARTS } },
+    const role = await db.query.schoolRoles.findFirst({
       where: { ...liveRole(now), id: roleId },
+      with: { person: NAME_PARTS },
     });
 
     if (!role) {
       return refuse("notFound");
     }
 
-    await db.schoolRole.update({ data: { endsAt: now }, where: { id: roleId } });
+    foundRow(
+      await db
+        .update(tables.schoolRoles)
+        .set({ endsAt: now })
+        .where(eq(tables.schoolRoles.id, roleId))
+        .returning({ id: tables.schoolRoles.id }),
+    );
+
     await mustKeepSomeone({ db, now, school: held });
 
     const name = getSchoolRole({ role: role.role, school: held }).name ?? role.role;

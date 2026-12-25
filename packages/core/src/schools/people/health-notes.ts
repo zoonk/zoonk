@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type PersonNote } from "@zoonk/db";
+import { type PersonNote, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -42,15 +42,15 @@ export const seeHealth = defineSchoolRead({
   run: async ({ db }, { personId }) => {
     const ids = await listPersonIds(db, personId);
 
-    const notes = await db.personNote.findMany({
+    const notes = await db.query.personNotes.findMany({
       orderBy: { createdAt: "asc" },
       where: { area: "health", personId: { in: ids } },
     });
 
-    const guardians = await db.guardian.findMany({
-      include: { adult: true },
+    const guardians = await db.query.guardians.findMany({
       orderBy: { updatedAt: "asc" },
       where: { childId: { in: ids } },
+      with: { adult: true },
     });
 
     return {
@@ -92,14 +92,23 @@ export const saveHealthNote = defineSchoolChange({
     const data = { isAlert, kind, words: seal(words) };
 
     if (!noteId) {
-      const note = await db.personNote.create({
-        data: { ...data, area: "health", happenedOn: now, personId, writtenById: actor.personId },
-      });
+      const note = foundRow(
+        await db
+          .insert(tables.personNotes)
+          .values({
+            ...data,
+            area: "health",
+            happenedOn: now,
+            personId,
+            writtenById: actor.personId,
+          })
+          .returning(),
+      );
 
       return { after: toFields(note), before: null, output: { id: note.id } };
     }
 
-    const before = await db.personNote.findFirst({
+    const before = await db.query.personNotes.findFirst({
       where: { area: "health", id: noteId, personId: { in: await listPersonIds(db, personId) } },
     });
 
@@ -107,7 +116,14 @@ export const saveHealthNote = defineSchoolChange({
       return refuse("notFound");
     }
 
-    const after = await db.personNote.update({ data, where: { id: noteId } });
+    const after = foundRow(
+      await db
+        .update(tables.personNotes)
+        .set(data)
+        .where(eq(tables.personNotes.id, noteId))
+        .returning(),
+    );
+
     return { after: toFields(after), before: toFields(before), output: { id: noteId } };
   },
   target,
@@ -120,7 +136,7 @@ export const removeHealthNote = defineSchoolChange({
   name: "removeHealthNote",
   output: z.object({}),
   run: async ({ db }, { noteId, personId }) => {
-    const before = await db.personNote.findFirst({
+    const before = await db.query.personNotes.findFirst({
       where: { area: "health", id: noteId, personId: { in: await listPersonIds(db, personId) } },
     });
 
@@ -128,7 +144,7 @@ export const removeHealthNote = defineSchoolChange({
       return refuse("notFound");
     }
 
-    await db.personNote.deleteMany({ where: { id: noteId } });
+    await db.delete(tables.personNotes).where(eq(tables.personNotes.id, noteId));
     return { after: { words: null }, before: toFields(before), output: {} };
   },
   target,
@@ -151,9 +167,11 @@ export const askToCorrectAlert = defineSchoolChange({
     const childIds = await listPersonIds(db, personId);
     await holdGuardians(db, childIds);
 
-    const own = await db.guardian.findFirstOrThrow({
-      where: { adultId: actor.personId, childId: { in: childIds } },
-    });
+    const own = foundRow(
+      await db.query.guardians.findFirst({
+        where: { adultId: actor.personId, childId: { in: childIds } },
+      }),
+    );
 
     const alert = words === null ? null : { id: randomUUID(), words: seal(words) };
     await saveAskedAlert({ alert, db, guardian: own });
@@ -172,7 +190,7 @@ export const settleAskedAlert = defineSchoolChange({
   run: async ({ db }, { personId, requestId }) => {
     const childIds = await listPersonIds(db, personId);
     await holdGuardians(db, childIds);
-    const guardians = await db.guardian.findMany({ where: { childId: { in: childIds } } });
+    const guardians = await db.query.guardians.findMany({ where: { childId: { in: childIds } } });
     const guardian = guardians.find((one) => readAskedAlert(one)?.id === requestId);
 
     if (!guardian) {

@@ -1,4 +1,6 @@
+import { type Filter, eq, foundRow, matching, tables } from "@zoonk/db";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { addPerson } from "../_test-utils/add-person";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { type SchoolsDb } from "../access/in-schools";
 import { askByLink, changeByLink } from "../access/run-by-link";
@@ -144,28 +146,32 @@ describe("an absence nobody explained", () => {
     return world.as("office", () => changeSchool(sayWhereTheyAre, { absenceId, personId, words }));
   };
 
+  const hearsOf = (relation: string) => ({
+    childId: world.home.personId,
+    getsMessages: true,
+    maySee: true,
+    relation,
+  });
+
   /** Another adult who hears about Ava, by email. */
   const addAdult = (givenName: string, address: string) =>
     atHome((db) =>
-      db.schoolPerson.create({
-        data: {
-          children: {
-            create: {
-              childId: world.home.personId,
-              getsMessages: true,
-              maySee: true,
-              relation: "father",
-            },
-          },
-          contacts: { create: [{ address, channel: "email" }] },
-          givenName,
-          searchName: givenName.toLowerCase(),
-        },
+      addPerson(db, {
+        children: [hearsOf("father")],
+        contacts: [{ address, channel: "email" }],
+        givenName,
+        searchName: givenName.toLowerCase(),
       }),
     );
 
   const removeAdult = (adult: { id: string } | null) =>
-    atHome((db) => db.schoolPerson.delete({ where: { id: adult?.id ?? "" } }));
+    atHome((db) =>
+      db
+        .delete(tables.schoolPeople)
+        .where(eq(tables.schoolPeople.id, adult?.id ?? ""))
+        .returning()
+        .then(foundRow),
+    );
 
   /** Away and unexplained, with the question on its way to the family. */
   const send = async () => {
@@ -176,13 +182,13 @@ describe("an absence nobody explained", () => {
 
   const readAll = async () => {
     const found = await atHome(async (db) => ({
-      absences: await db.absence.findMany(),
-      deliveries: await db.messageDelivery.findMany({
-        include: { message: true },
-        where: { message: { absenceId: { not: null } } },
+      absences: await db.query.absences.findMany(),
+      deliveries: await db.query.messageDeliveries.findMany({
+        where: { message: { absenceId: { isNotNull: true } } },
+        with: { message: true },
       }),
-      dues: await db.schoolDue.findMany(),
-      marks: await db.attendanceMark.findMany({ include: { roll: true } }),
+      dues: await db.query.schoolDues.findMany(),
+      marks: await db.query.attendanceMarks.findMany({ with: { roll: true } }),
     }));
 
     if (!found) {
@@ -197,7 +203,9 @@ describe("an absence nobody explained", () => {
     world = await makeSchoolWorld();
 
     const guardian = await atHome((db) =>
-      db.guardian.findFirstOrThrow({ where: { childId: world.home.personId, maySee: true } }),
+      db.query.guardians
+        .findFirst({ where: { childId: world.home.personId, maySee: true } })
+        .then(foundRow),
     );
 
     motherId = guardian?.adultId ?? "";
@@ -206,20 +214,24 @@ describe("an absence nobody explained", () => {
 
   afterEach(async () => {
     await atHome(async (db) => {
-      await db.schoolMessage.deleteMany({
-        where: { OR: [{ absenceId: { not: null } }, { threadId: { not: null } }] },
-      });
+      await db
+        .delete(tables.schoolMessages)
+        .where(
+          matching.schoolMessages({
+            OR: [{ absenceId: { isNotNull: true } }, { threadId: { isNotNull: true } }],
+          }),
+        );
 
-      await db.absence.deleteMany();
-      await db.schoolDue.deleteMany();
-      await db.attendanceRoll.deleteMany();
-      await db.contact.deleteMany({ where: { channel: "text" } });
-      await db.contact.updateMany({ data: { returnedAt: null, stoppedAt: null } });
+      await db.delete(tables.absences);
+      await db.delete(tables.schoolDues);
+      await db.delete(tables.attendanceRolls);
+      await db.delete(tables.contacts).where(eq(tables.contacts.channel, "text"));
+      await db.update(tables.contacts).set({ returnedAt: null, stoppedAt: null });
 
-      await db.guardian.updateMany({
-        data: { getsMessages: true, maySee: true },
-        where: { adultId: motherId },
-      });
+      await db
+        .update(tables.guardians)
+        .set({ getsMessages: true, maySee: true })
+        .where(eq(tables.guardians.adultId, motherId));
     });
 
     vi.setSystemTime(DONE);
@@ -232,7 +244,11 @@ describe("an absence nobody explained", () => {
 
   const addPhone = () =>
     atHome((db) =>
-      db.contact.create({ data: { address: PHONE, channel: "text", personId: motherId } }),
+      db
+        .insert(tables.contacts)
+        .values({ address: PHONE, channel: "text", personId: motherId })
+        .returning()
+        .then(foundRow),
     );
 
   const announce = (startsOn: string, endsOn: string) =>
@@ -316,7 +332,7 @@ describe("an absence nobody explained", () => {
 
       // Taken by a worker that died at once: nobody finished it, so it's due again after ten minutes.
       await atHome((db) =>
-        db.schoolDue.updateMany({ data: { dueAt: new Date(Date.now() + 10 * MINUTE), tries: 1 } }),
+        db.update(tables.schoolDues).set({ dueAt: new Date(Date.now() + 10 * MINUTE), tries: 1 }),
       );
 
       await work();
@@ -611,9 +627,9 @@ describe("an absence nobody explained", () => {
   });
 
   it("tells everyone at once when nobody in the office has a way in yet", async () => {
-    const where = { personId: world.staffId("office") };
-    const logins = await atHome((db) => db.schoolLogin.findMany({ where }));
-    await atHome((db) => db.schoolLogin.deleteMany({ where }));
+    const where = { personId: world.staffId("office") } satisfies Filter<"schoolLogins">;
+    const logins = await atHome((db) => db.query.schoolLogins.findMany({ where }));
+    await atHome((db) => db.delete(tables.schoolLogins).where(matching.schoolLogins(where)));
 
     await sayAway("unexcused");
     wait(2 * MINUTE);
@@ -622,9 +638,9 @@ describe("an absence nobody explained", () => {
     const { alarmed } = await work();
 
     await atHome((db) =>
-      db.schoolLogin.createMany({
-        data: (logins ?? []).map(({ personId, userId }) => ({ personId, userId })),
-      }),
+      db
+        .insert(tables.schoolLogins)
+        .values((logins ?? []).map(({ personId, userId }) => ({ personId, userId }))),
     );
 
     expect(new Set(alarmed)).toStrictEqual(
@@ -638,25 +654,14 @@ describe("an absence nobody explained", () => {
     const other = "nora@example.com";
 
     const adult = await atHome((db) =>
-      db.schoolPerson.create({
-        data: {
-          children: {
-            create: {
-              childId: world.home.personId,
-              getsMessages: true,
-              maySee: true,
-              relation: "grandmother",
-            },
-          },
-          contacts: {
-            create: [
-              { address: PHONE, channel: "text" },
-              { address: other, channel: "email" },
-            ],
-          },
-          givenName: "Nora",
-          searchName: "nora",
-        },
+      addPerson(db, {
+        children: [hearsOf("grandmother")],
+        contacts: [
+          { address: PHONE, channel: "text" },
+          { address: other, channel: "email" },
+        ],
+        givenName: "Nora",
+        searchName: "nora",
       }),
     );
 
@@ -685,7 +690,13 @@ describe("an absence nobody explained", () => {
 
     await expect(work()).resolves.toMatchObject({ alarmed: [world.staffId("office")] });
 
-    await atHome((db) => db.schoolPerson.delete({ where: { id: adult?.id ?? "" } }));
+    await atHome((db) =>
+      db
+        .delete(tables.schoolPeople)
+        .where(eq(tables.schoolPeople.id, adult?.id ?? ""))
+        .returning()
+        .then(foundRow),
+    );
   });
 
   it("stays open for a person to read when the family only wrote, and asks whoever wrote nothing more", async () => {
@@ -823,10 +834,10 @@ describe("an absence nobody explained", () => {
       ).resolves.toMatchObject({ status: "ready" });
 
       await atHome((db) =>
-        db.guardian.updateMany({
-          data: { getsMessages: false, maySee: false },
-          where: { adultId: uncle?.id },
-        }),
+        db
+          .update(tables.guardians)
+          .set({ getsMessages: false, maySee: false })
+          .where(eq(tables.guardians.adultId, uncle?.id ?? "")),
       );
 
       await sayAway("tardy");
@@ -910,7 +921,7 @@ describe("an absence nobody explained", () => {
       open("email");
 
       await atHome((db) =>
-        db.messageDelivery.updateMany({ data: { state: "waiting", tries: [] } }),
+        db.update(tables.messageDeliveries).set({ state: "waiting", tries: [] }),
       );
 
       const { deliveries } = await readAll();
@@ -918,9 +929,9 @@ describe("an absence nobody explained", () => {
       wait(17 * 60 * MINUTE);
 
       await atHome((db) =>
-        db.schoolDue.createMany({
-          data: [{ dueAt: new Date(), kind: "sendUrgent", rowId: deliveries[0]?.id ?? "" }],
-        }),
+        db
+          .insert(tables.schoolDues)
+          .values([{ dueAt: new Date(), kind: "sendUrgent", rowId: deliveries[0]?.id ?? "" }]),
       );
 
       await work();
@@ -954,15 +965,15 @@ describe("an absence nobody explained", () => {
 
     const setSessions = (taken: object) =>
       atHome(async (db) => {
-        const where = { id: world.home.yearId };
-        const { rules } = await db.schoolYear.findUniqueOrThrow({ where });
+        const where = { id: world.home.yearId } satisfies Filter<"schoolYears">;
+        const { rules } = foundRow(await db.query.schoolYears.findFirst({ where }));
         const saved = yearRulesSchema.parse(rules);
         before = saved.attendance.taken;
 
-        await db.schoolYear.update({
-          data: { rules: toJson({ ...saved, attendance: { ...saved.attendance, taken } }) },
-          where,
-        });
+        await db
+          .update(tables.schoolYears)
+          .set({ rules: toJson({ ...saved, attendance: { ...saved.attendance, taken } }) })
+          .where(matching.schoolYears(where));
       });
 
     beforeAll(() => setSessions([{ every: "session", sessionsADay: 2 }]));
@@ -1108,13 +1119,18 @@ describe("an absence nobody explained", () => {
 
   it("changes no attendance of a closed year, and the office reads what the family said", async () => {
     const year = await atHome((db) =>
-      db.schoolYear.findUniqueOrThrow({ where: { id: world.home.yearId } }),
+      db.query.schoolYears.findFirst({ where: { id: world.home.yearId } }).then(foundRow),
     );
 
     await send();
 
     await atHome((db) =>
-      db.schoolYear.update({ data: { state: "closed" }, where: { id: year?.id ?? "" } }),
+      db
+        .update(tables.schoolYears)
+        .set({ state: "closed" })
+        .where(eq(tables.schoolYears.id, year?.id ?? ""))
+        .returning()
+        .then(foundRow),
     );
 
     await expect(answer(mail.sent[0], "sick", "A fever")).resolves.toMatchObject({
@@ -1127,7 +1143,12 @@ describe("an absence nobody explained", () => {
     });
 
     await atHome((db) =>
-      db.schoolYear.update({ data: { state: "open" }, where: { id: year?.id ?? "" } }),
+      db
+        .update(tables.schoolYears)
+        .set({ state: "open" })
+        .where(eq(tables.schoolYears.id, year?.id ?? ""))
+        .returning()
+        .then(foundRow),
     );
   });
 
@@ -1224,7 +1245,7 @@ describe("an absence nobody explained", () => {
   it("keeps what a case came to when its story was deleted, whatever is saved after", async () => {
     await send();
     await answer(mail.sent[0], "unknown");
-    await atHome((db) => db.absence.updateMany({ data: { story: [] } }));
+    await atHome((db) => db.update(tables.absences).set({ story: [] }));
     await sayAway(null);
     await sayAway("unexcused");
     await answer(mail.sent[0], "sick");
@@ -1293,7 +1314,7 @@ describe("an absence nobody explained", () => {
       await addPhone();
       open("email", "text");
       await send();
-      await atHome((db) => db.contact.deleteMany({ where: { address: PHONE } }));
+      await atHome((db) => db.delete(tables.contacts).where(eq(tables.contacts.address, PHONE)));
       wait(31 * MINUTE);
       await work();
 
@@ -1337,7 +1358,7 @@ describe("an absence nobody explained", () => {
       const stop = (stops: boolean) => changeByLink(link, stopMessages, { deliveryId, stops, way });
 
       const contact = await atHome((db) =>
-        db.contact.findFirstOrThrow({ where: { personId: motherId } }),
+        db.query.contacts.findFirst({ where: { personId: motherId } }).then(foundRow),
       );
 
       const setBySchool = (isStopped: boolean) =>
@@ -1390,10 +1411,13 @@ describe("an absence nobody explained", () => {
 
     it("can be read and not answered once the child left", async () => {
       await send();
-      const where = { personId: world.home.personId };
+      const where = { personId: world.home.personId } satisfies Filter<"enrollments">;
 
       await atHome((db) =>
-        db.enrollment.updateMany({ data: { endsOn: new Date("2026-09-07") }, where }),
+        db
+          .update(tables.enrollments)
+          .set({ endsOn: new Date("2026-09-07") })
+          .where(matching.enrollments(where)),
       );
 
       await expect(look(mail.sent[0])).resolves.toMatchObject({ data: { mayAnswer: false } });
@@ -1403,7 +1427,9 @@ describe("an absence nobody explained", () => {
         status: "refused",
       });
 
-      await atHome((db) => db.enrollment.updateMany({ data: { endsOn: null }, where }));
+      await atHome((db) =>
+        db.update(tables.enrollments).set({ endsOn: null }).where(matching.enrollments(where)),
+      );
 
       await expect(look(mail.sent[0])).resolves.toMatchObject({ data: { mayAnswer: true } });
     });
@@ -1417,20 +1443,20 @@ describe("an absence nobody explained", () => {
 
     const end = () =>
       atHome((db) =>
-        db.guardian.updateMany({
-          data: { getsMessages: false, maySee: false },
-          where: { adultId: motherId },
-        }),
+        db
+          .update(tables.guardians)
+          .set({ getsMessages: false, maySee: false })
+          .where(eq(tables.guardians.adultId, motherId)),
       );
 
     // The message was written and waiting an hour ago. Then the office changed one line.
-    await atHome((db) => db.messageDelivery.updateMany({ data: { state: "waiting", tries: [] } }));
+    await atHome((db) => db.update(tables.messageDeliveries).set({ state: "waiting", tries: [] }));
     const { deliveries } = await readAll();
 
     await atHome((db) =>
-      db.schoolDue.createMany({
-        data: [{ dueAt: new Date(), kind: "sendUrgent", rowId: deliveries[0]?.id ?? "" }],
-      }),
+      db
+        .insert(tables.schoolDues)
+        .values([{ dueAt: new Date(), kind: "sendUrgent", rowId: deliveries[0]?.id ?? "" }]),
     );
 
     await end();
@@ -1453,21 +1479,23 @@ describe("an absence nobody explained", () => {
 
     await expect(look(mail.sent[0])).resolves.toMatchObject({ status: "ready" });
 
-    await atHome((db) => db.guardian.deleteMany({ where: { adultId: motherId } }));
+    await atHome((db) => db.delete(tables.guardians).where(eq(tables.guardians.adultId, motherId)));
 
     await expect(look(mail.sent[0])).resolves.toStrictEqual({ status: "notFound" });
     await expect(answer(mail.sent[0], "unknown")).resolves.toStrictEqual({ status: "notFound" });
 
     await atHome((db) =>
-      db.guardian.create({
-        data: {
+      db
+        .insert(tables.guardians)
+        .values({
           adultId: motherId,
           childId: world.home.personId,
           getsMessages: true,
           maySee: true,
           relation: "mother",
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
   });
 

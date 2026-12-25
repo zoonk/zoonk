@@ -19,7 +19,7 @@ const NOTHING_HELD: Held = { everyone: false, ids: [] };
 
 /** Everyone whose records this may not touch, or null when that's everyone. */
 export async function findHeldIds(
-  db: Pick<SchoolsDb, "$queryRaw">,
+  db: Pick<SchoolsDb, "execute">,
   { alsoHeld = [], isBegun, now, schoolId }: Deleting,
 ): Promise<string[] | null> {
   await lockRecords(db, schoolId);

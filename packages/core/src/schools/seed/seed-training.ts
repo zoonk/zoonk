@@ -1,6 +1,6 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
-import { writeSeedTraining } from "@zoonk/db/prisma/seed";
+import { db, foundRow, tables } from "@zoonk/db";
+import { writeSeedTraining } from "@zoonk/db/seed";
 import { giveSchoolCertificate } from "../../certificates/give-school-certificate";
 import { loadCourseUnits } from "../../library/courses/load-course-lessons";
 import { workInSchool } from "../access/work-in-school";
@@ -19,7 +19,7 @@ export type SeededTraining = {
 
 /** Zoonk's courses for teachers, and what some of these teachers did of them. */
 export async function seedTraining(taken: readonly SeededTraining[]): Promise<void> {
-  const courses = await writeSeedTraining(prisma);
+  const courses = await writeSeedTraining(db);
   const now = new Date();
 
   for (const { course: courseKey, key, minutes, who } of taken) {
@@ -27,33 +27,37 @@ export async function seedTraining(taken: readonly SeededTraining[]): Promise<vo
 
     // oxlint-disable-next-line no-await-in-loop -- A database has few connections, and the rest of the seed waits for them.
     const [course, units] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: courseId } }),
+      db.query.courses.findFirst({ where: { id: courseId } }).then(foundRow),
       loadCourseUnits(courseId),
     ]);
 
     const personId = seededPersonId(key, who);
 
     // oxlint-disable-next-line no-await-in-loop -- The same.
-    await workInSchool(seededId(key, "school"), async ({ db, school }) => {
+    await workInSchool(seededId(key, "school"), async ({ db: client, school }) => {
       const done = lessonIds.slice(0, minutes.length);
 
-      await db.trainingLesson.createMany({
-        data: done.map((lessonId, index) => ({
-          courseId,
-          finishedAt: now,
-          lessonId,
-          personId,
-          seconds: (minutes[index] ?? 0) * SECONDS_PER_MINUTE,
-          version: 1,
-        })),
-        skipDuplicates: true,
-      });
+      if (done.length > 0) {
+        await client
+          .insert(tables.trainingLessons)
+          .values(
+            done.map((lessonId, index) => ({
+              courseId,
+              finishedAt: now,
+              lessonId,
+              personId,
+              seconds: (minutes[index] ?? 0) * SECONDS_PER_MINUTE,
+              version: 1,
+            })),
+          )
+          .onConflictDoNothing();
+      }
 
       if (done.length < lessonIds.length) {
         return;
       }
 
-      await giveSchoolCertificate(db, {
+      await giveSchoolCertificate(client, {
         completedOn: now,
         course,
         details: {

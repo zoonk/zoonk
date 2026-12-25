@@ -1,6 +1,7 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
+import { addPerson } from "../_test-utils/add-person";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { type RoleAccess } from "../access/roles";
@@ -44,8 +45,8 @@ describe("who sees what in a school", () => {
   };
 
   const findRoleId = async (persona: Parameters<SchoolWorld["staffId"]>[0]) => {
-    const role = await workInSchool(world.home.schoolId, ({ db }) =>
-      db.schoolRole.findFirst({ where: { personId: world.staffId(persona) } }),
+    const role = await workInSchool(world.home.schoolId, ({ db: client }) =>
+      client.query.schoolRoles.findFirst({ where: { personId: world.staffId(persona) } }),
     );
 
     return role?.id ?? "";
@@ -151,19 +152,17 @@ describe("who sees what in a school", () => {
   it("never lets anyone in a town give its office, or make it see more", async () => {
     const { townId } = world;
 
-    const principal = await workInSchool(townId, ({ db }) =>
-      db.schoolPerson.create({
-        data: {
-          givenName: "Petra",
-          roles: { create: { reach: "school", role: "principal" } },
-          searchName: "petra",
-        },
+    const principal = await workInSchool(townId, ({ db: client }) =>
+      addPerson(client, {
+        givenName: "Petra",
+        roles: [{ reach: "school", role: "principal" }],
+        searchName: "petra",
       }),
     );
 
     const account = await userFixture({ name: "Petra" });
     const personId = principal?.id ?? "";
-    await prisma.schoolLogin.create({ data: { personId, schoolId: townId, userId: account.id } });
+    await db.insert(tables.schoolLogins).values({ personId, schoolId: townId, userId: account.id });
     const sessionId = await signInToSchool(account);
     await recordSecondStep({ sessionId, userId: account.id });
 
@@ -178,13 +177,11 @@ describe("who sees what in a school", () => {
     ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
 
     // Somebody our team gave it to, who hasn't signed in yet.
-    const office = await workInSchool(townId, ({ db }) =>
-      db.schoolPerson.create({
-        data: {
-          givenName: "Odete",
-          roles: { create: { reach: "network", role: "townOffice" } },
-          searchName: "odete",
-        },
+    const office = await workInSchool(townId, ({ db: client }) =>
+      addPerson(client, {
+        givenName: "Odete",
+        roles: [{ reach: "network", role: "townOffice" }],
+        searchName: "odete",
       }),
     );
 
@@ -245,12 +242,12 @@ describe("who sees what in a school", () => {
     const { classId, schoolId } = world.home;
     const account = world.accounts.teacherAndParent;
 
-    const login = await prisma.schoolLogin.findFirstOrThrow({
-      where: { schoolId, userId: account.id },
-    });
+    const login = foundRow(
+      await db.query.schoolLogins.findFirst({ where: { schoolId, userId: account.id } }),
+    );
 
-    const role = await workInSchool(schoolId, ({ db }) =>
-      db.schoolRole.findFirstOrThrow({ where: { personId: login.personId } }),
+    const role = await workInSchool(schoolId, ({ db: client }) =>
+      client.query.schoolRoles.findFirst({ where: { personId: login.personId } }).then(foundRow),
     );
 
     await expect(

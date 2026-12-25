@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, sql } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
 import { AUDIO_FAILURES, type LanguagePair, findBankRow, readBank } from "./_utils/level-test-bank";
@@ -27,14 +27,17 @@ export async function listLevelTestPassagesToVoice(pair: LanguagePair): Promise<
 
 const OWED_AUDIO_PER_SWEEP = 100;
 
-const owesAudio = { audioFailures: { lt: AUDIO_FAILURES }, audioOwedAt: { not: null } };
+const owesAudio = {
+  audioFailures: { lt: AUDIO_FAILURES },
+  audioOwedAt: { isNotNull: true },
+} satisfies Filter<"languageLevelTests">;
 
 /** Internal bridge for the daily sweep: banks with a passage a run couldn't voice. */
 export async function listOwedLevelTestAudio(): Promise<LanguagePair[]> {
-  return prisma.languageLevelTest.findMany({
+  return db.query.languageLevelTests.findMany({
+    columns: { language: true, targetLanguage: true },
+    limit: OWED_AUDIO_PER_SWEEP,
     orderBy: { audioOwedAt: "asc" },
-    select: { language: true, targetLanguage: true },
-    take: OWED_AUDIO_PER_SWEEP,
     where: owesAudio,
   });
 }
@@ -43,12 +46,14 @@ export type OwedLevelTestAudio = { audioFailures: number; audioOwedAt: Date };
 
 /** Only a running or queued job is worth waiting for. A daily retry can still be owed in between. */
 export async function beginLevelTestAudio(pair: LanguagePair): Promise<OwedLevelTestAudio | null> {
-  const [run] = await prisma.$queryRaw<OwedLevelTestAudio[]>`
+  const [run] = (
+    await db.execute<OwedLevelTestAudio>(sql`
     UPDATE language_level_tests
     SET content = content || '{"voicing":true}'::jsonb
     WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage}
       AND audio_owed_at IS NOT NULL AND audio_failures < ${AUDIO_FAILURES}
-    RETURNING audio_failures AS "audioFailures", audio_owed_at AS "audioOwedAt"`;
+    RETURNING audio_failures AS "audioFailures", audio_owed_at AS "audioOwedAt"`)
+  ).rows;
 
   return run ?? null;
 }
@@ -71,11 +76,11 @@ export async function settleLevelTestAudio({
   const silent = await listLevelTestPassagesToVoice(pair);
   const failed = silent.length > 0 && countFailure;
 
-  await prisma.$executeRaw`
+  await db.execute(sql`
     UPDATE language_level_tests
     SET content = content - 'voicing',
         audio_owed_at = CASE WHEN ${silent.length === 0} THEN NULL ELSE audio_owed_at END,
         audio_failures = audio_failures + ${failed ? 1 : 0}
     WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage}
-      AND audio_failures = ${owed.audioFailures} AND audio_owed_at = ${owed.audioOwedAt}`;
+      AND audio_failures = ${owed.audioFailures} AND audio_owed_at = ${owed.audioOwedAt}`);
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { endContract } from "../../contracts/change-contract";
 import { giveContract } from "../../contracts/give-contract";
@@ -9,15 +9,12 @@ import { giveContract } from "../../contracts/give-contract";
  * A school's network and its schools, or the school alone: whoever two plans could meet on. Null for one that's
  * being deleted, which takes no plan.
  */
-export async function findSigner(
-  organizationId: string,
-  db: Pick<TransactionClient, "school"> = prisma,
-) {
+export async function findSigner(organizationId: string, client: TransactionClient = db) {
   const school = isUuid(organizationId)
-    ? await db.school.findUnique({
-        select: { id: true, kind: true, parentId: true, timeZone: true },
+    ? await client.query.schools.findFirst({
+        columns: { id: true, kind: true, parentId: true, timeZone: true },
         where: {
-          dues: { none: { begunAt: { not: null }, kind: "deleteSchool" } },
+          NOT: { dues: { begunAt: { isNotNull: true }, kind: "deleteSchool" } },
           id: organizationId,
         },
       })
@@ -29,7 +26,10 @@ export async function findSigner(
 
   const headId = school.parentId ?? school.id;
 
-  const inside = await db.school.findMany({ select: { id: true }, where: { parentId: headId } });
+  const inside = await client.query.schools.findMany({
+    columns: { id: true },
+    where: { parentId: headId },
+  });
 
   return {
     headId,

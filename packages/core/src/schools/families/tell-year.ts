@@ -1,4 +1,5 @@
 import "server-only";
+import { jsonAt } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
@@ -25,13 +26,13 @@ export async function oweYearWords(
   db: SchoolsDb,
   { dueAt, enrollmentIds }: { dueAt: Date; enrollmentIds: readonly string[] },
 ): Promise<void> {
-  const years = await db.termResult.findMany({
-    select: { id: true },
+  const years = await db.query.termResults.findMany({
+    columns: { id: true },
     where: {
-      classSubjectId: null,
+      classSubjectId: { isNull: true },
       enrollmentId: { in: [...enrollmentIds] },
-      familySeesAt: { not: null },
-      termKey: null,
+      familySeesAt: { isNotNull: true },
+      termKey: { isNull: true },
     },
   });
 
@@ -43,8 +44,12 @@ async function listTold(
   db: SchoolsDb,
   { aboutId, enrollmentId }: { aboutId: string; enrollmentId: string },
 ): Promise<string[]> {
-  const messages = await db.schoolMessage.findMany({
-    where: { aboutId, asks: { equals: "year", path: ["kind"] }, senderId: null },
+  const messages = await db.query.schoolMessages.findMany({
+    where: {
+      RAW: (row) => jsonAt(row.asks, ["kind"]).eq("year"),
+      aboutId,
+      senderId: { isNull: true },
+    },
   });
 
   return messages.flatMap(({ asks: stored }) => {
@@ -92,9 +97,9 @@ export async function tellYear({
   const asked = { action: "change", area: "messages", audiences: ["staff"] } as const;
 
   await workInSchool(schoolId, async ({ db, school }) => {
-    const year = await db.termResult.findUnique({
-      include: { enrollment: { select: { personId: true } } },
+    const year = await db.query.termResults.findFirst({
       where: { id: rowId },
+      with: { enrollment: { columns: { personId: true } } },
     });
 
     if (year?.familySeesAt && year.familySeesAt > now) {

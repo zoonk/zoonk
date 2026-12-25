@@ -9,27 +9,20 @@ import { NAMED_BY, nameItem } from "./shared-items";
 type LibraryDb = Parameters<Parameters<typeof readSharedLibrary>[0]>[0];
 
 const NAMED_ROW = {
-  code: true,
-  framework: { select: NAMED_BY },
-  id: true,
-  shortTitle: true,
-  text: true,
+  columns: { code: true, id: true, shortTitle: true, text: true },
+  with: { framework: NAMED_BY },
 } as const;
 
 /** The curriculum's items these ids are, as an exam's codes name them. */
 function readCovered(db: LibraryDb, publisherIds: string[]) {
-  return db.curriculumItem.findMany({
-    select: {
-      ...NAMED_ROW,
-      gradeKeys: true,
-      publisherId: true,
-      skills: { select: { skillId: true } },
-    },
+  return db.query.curriculumItems.findMany({
+    columns: { ...NAMED_ROW.columns, gradeKeys: true, publisherId: true },
     where: {
       framework: { isExam: false },
       publisherId: { in: [...new Set(publisherIds)] },
       schoolId: SHARED_LIBRARY,
     },
+    with: { ...NAMED_ROW.with, skills: { columns: { skillId: true } } },
   });
 }
 
@@ -52,16 +45,17 @@ export function readExamAsks({
   subjectKey,
 }: ExamList): Promise<(CodedSkills & { topic: string | null })[]> {
   return readSharedLibrary(async (db) => {
-    const asks = await db.curriculumItem.findMany({
+    const asks = await db.query.curriculumItems.findMany({
+      columns: { ...NAMED_ROW.columns, covers: true, parentId: true },
       orderBy: { position: "asc" },
-      select: { ...NAMED_ROW, covers: true, parentId: true },
       where: {
-        code: { not: null },
+        code: { isNotNull: true },
         framework: { isExam: true, publisherId: framework },
-        gradeKeys: { has: gradeKey },
+        gradeKeys: { arrayContains: [gradeKey] },
         schoolId: SHARED_LIBRARY,
-        subjectKeys: { has: subjectKey },
+        subjectKeys: { arrayContains: [subjectKey] },
       },
+      with: NAMED_ROW.with,
     });
 
     const covered = await readCovered(
@@ -96,8 +90,8 @@ export async function listCovered(itemId: string): Promise<(Named & { gradeKeys:
   cacheTag(CURRICULA_TAG, SCHOOL_LIBRARY_CACHE_TAG);
 
   return readSharedLibrary(async (db) => {
-    const ask = await db.curriculumItem.findFirst({
-      select: { covers: true },
+    const ask = await db.query.curriculumItems.findFirst({
+      columns: { covers: true },
       where: { id: itemId, schoolId: SHARED_LIBRARY },
     });
 
@@ -124,14 +118,15 @@ export async function listItemsOfSkills({
   cacheTag(CURRICULA_TAG, SCHOOL_LIBRARY_CACHE_TAG);
 
   const rows = await readSharedLibrary((db) =>
-    db.curriculumItem.findMany({
+    db.query.curriculumItems.findMany({
+      columns: NAMED_ROW.columns,
       orderBy: { position: "asc" },
-      select: { ...NAMED_ROW, skills: { select: { skillId: true } } },
       where: {
         framework: { isExam: false, publisherId: framework },
         schoolId: SHARED_LIBRARY,
-        skills: { some: { skillId: { in: skillIds } } },
+        skills: { skillId: { in: skillIds } },
       },
+      with: { ...NAMED_ROW.with, skills: { columns: { skillId: true } } },
     }),
   );
 

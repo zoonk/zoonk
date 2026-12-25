@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type Sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import {
@@ -41,7 +41,7 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
   /** The ids the proposer chose inside `fields`, beside the row's own. */
   named?: (values: Record<string, Json>) => unknown;
   op?: Op;
-  table: Sql;
+  table: string;
   fields: Record<string, z.ZodType>;
   rules: string;
   /** What the edit also keeps, such as part of a list the proposer couldn't see. */
@@ -51,7 +51,7 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
     db: TransactionClient,
   ) => Promise<Record<string, Json>>;
   effects?: (unit: FixUnit) => ContentFixEffect[];
-  load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | null>;
+  load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | undefined>;
   validate?: (
     row: Record<string, Json>,
     next: Record<string, Json>,

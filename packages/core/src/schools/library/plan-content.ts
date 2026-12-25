@@ -3,6 +3,7 @@ import {
   classQuestionsSchema,
   schoolClassSchema,
 } from "@zoonk/ai/tasks/schools/school-class-schema";
+import { type AnyPgColumn, jsonAt } from "@zoonk/db";
 import { z } from "zod";
 
 /** Words that were wrong, and what they are now. */
@@ -66,7 +67,9 @@ export const planChecksSchema = z.object({
 });
 
 /** Only what its readers let through. */
-export const IS_READY = { checks: { equals: "ready", path: ["status"] } } as const;
+export const IS_READY = {
+  RAW: (row: { checks: AnyPgColumn }) => jsonAt(row.checks, ["status"]).eq("ready"),
+};
 
 /** The items one plan answers, as the one text its versions share. */
 export function toItemsKey(itemIds: readonly string[]): string {

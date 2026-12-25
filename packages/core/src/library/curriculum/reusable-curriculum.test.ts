@@ -1,4 +1,4 @@
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -95,7 +95,10 @@ async function builtGoal({
     Promise.all([skillFixture(), skillFixture()]),
   ]);
 
-  await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: inputs.goal.id } });
+  await db
+    .update(tables.goals)
+    .set({ primaryCourseId: course.id })
+    .where(eq(tables.goals.id, inputs.goal.id));
 
   const graph = {
     skills: skills.map((skill) => ({
@@ -147,7 +150,7 @@ describe(findReusableCurriculum, () => {
     const blueprint = await examBlueprintFixture({ language: "pt" });
     const built = await builtGoal({ blueprintId: blueprint.id });
 
-    await prisma.user.delete({ where: { id: built.inputs.goal.userId } });
+    await db.delete(tables.users).where(eq(tables.users.id, built.inputs.goal.userId));
 
     const inputs = await newGoal({ blueprintId: blueprint.id });
 
@@ -198,13 +201,13 @@ describe(findReusableCurriculum, () => {
       builtGoal({ blueprintId: blueprint.id }),
     ]);
 
-    await prisma.examBlueprintWords.create({
-      data: {
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({
         examBlueprintId: blueprint.id,
         language: "en",
         words: { [blueprint.name]: "Immunology Exam" },
-      },
-    });
+      });
 
     const [inPrivate, english] = await Promise.all([
       newGoal({ blueprintId: privateBlueprint.id }),
@@ -227,22 +230,22 @@ describe(findReusableCurriculum, () => {
       MissingExamWordsError,
     );
 
-    await prisma.examBlueprintWords.create({
-      data: {
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({
         examBlueprintId: blueprint.id,
         language: "en",
         words: { "Prova de Imunologia": "Immunology Exam" },
-      },
-    });
+      });
 
     const built = await builtGoal({ blueprintId: blueprint.id, language: "en" });
 
     const [later, native, rows] = await Promise.all([
       newGoal({ blueprintId: blueprint.id, language: "en" }),
       newGoal({ blueprintId: blueprint.id }),
-      prisma.examSkillGraph.findMany({
+      db.query.examSkillGraphs.findMany({
+        columns: { language: true },
         orderBy: { language: "asc" },
-        select: { language: true },
         where: { examBlueprintId: blueprint.id },
       }),
     ]);
@@ -321,8 +324,9 @@ async function storedExamGraph() {
     ],
   };
 
-  await prisma.examSkillGraph.create({
-    data: {
+  await db
+    .insert(tables.examSkillGraphs)
+    .values({
       examBlueprintId: blueprint.id,
       generatedAt: new Date(),
       graph,
@@ -331,8 +335,7 @@ async function storedExamGraph() {
       primaryCourseId: examCourse.id,
       promptVersion: "v1",
       runId: crypto.randomUUID(),
-    },
-  });
+    });
 
   return { blueprint, english, examCourse, functions, graph, reading };
 }
@@ -424,7 +427,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
 
     await createGoalPath({ goalId: inputs.goal.id, graph: toGoalPlanGraph(reused) });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: inputs.goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: inputs.goal.id } }));
 
     const outlinedBySkill = new Map(
       parsePlanGraph(plan.graph).skills.map((skill) => [skill.skillId, skill.outlined]),
@@ -462,8 +465,9 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       skills: [examSkill(declared, []), examSkill(noticed, ["Funções"]), examSkill(unknown)],
     };
 
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph,
@@ -472,8 +476,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
         primaryCourseId: course.id,
         promptVersion: "v1",
         runId: crypto.randomUUID(),
-      },
-    });
+      });
 
     await Promise.all(
       [
@@ -508,7 +511,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
 
     await createGoalPath({ goalId: inputs.goal.id, graph: toGoalPlanGraph(reused) });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: inputs.goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: inputs.goal.id } }));
     const planned = parsePlanGraph(plan.graph);
     const bySkill = new Map(planned.skills.map((skill) => [skill.skillId, skill]));
 
@@ -580,8 +583,8 @@ describe("reusing an exam's graph for a learner who started its course", () => {
     });
 
     await expect(
-      prisma.examSkillGraph.findFirst({ where: { examBlueprintId: blueprint.id } }),
-    ).resolves.toBeNull();
+      db.query.examSkillGraphs.findFirst({ where: { examBlueprintId: blueprint.id } }),
+    ).resolves.toBeUndefined();
   });
 });
 
@@ -639,8 +642,9 @@ async function examOfTwoCourses() {
   };
 
   await Promise.all([
-    prisma.examSkillGraph.create({
-      data: {
+    db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph,
@@ -649,8 +653,7 @@ async function examOfTwoCourses() {
         primaryCourseId: wholeCourse.id,
         promptVersion: "v1",
         runId: crypto.randomUUID(),
-      },
-    }),
+      }),
     itemFixture({ examBlueprintId: blueprint.id, language: "pt", skillId: subject.id }),
     placedChapter({
       area: "Matemática",
@@ -752,8 +755,9 @@ describe("the part of an exam's graph a started course plans", () => {
     };
 
     await Promise.all([
-      prisma.examSkillGraph.create({
-        data: {
+      db
+        .insert(tables.examSkillGraphs)
+        .values({
           examBlueprintId: blueprint.id,
           generatedAt: new Date(),
           graph,
@@ -762,8 +766,7 @@ describe("the part of an exam's graph a started course plans", () => {
           primaryCourseId: languages.id,
           promptVersion: "v1",
           runId: crypto.randomUUID(),
-        },
-      }),
+        }),
       itemFixture({ examBlueprintId: blueprint.id, language: "pt", skillId: reading.id }),
       placedChapter({ area: "Linguagens", courseId: enem.id, position: 0, skills: [reading] }),
     ]);
@@ -809,8 +812,9 @@ describe("the part of an exam's graph a started course plans", () => {
       skillFixture(),
     ]);
 
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph: {
@@ -821,8 +825,7 @@ describe("the part of an exam's graph a started course plans", () => {
         primaryCourseId: hub.id,
         promptVersion: "v1",
         runId: crypto.randomUUID(),
-      },
-    });
+      });
 
     const started = await courseStart({ blueprintId: blueprint.id, course: hub });
 
@@ -873,7 +876,9 @@ describe(saveExamSkillGraph, () => {
       const built = await builtGoal({ blueprintId: blueprint.id, format });
 
       await expect(
-        prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
+        db.query.examSkillGraphs
+          .findFirst({ where: { examBlueprintId: blueprint.id } })
+          .then(foundRow),
       ).resolves.toMatchObject({ primaryCourseId: kept ? built.course.id : null });
     },
   );
@@ -886,9 +891,9 @@ describe("saving an exam's graph again", () => {
     const built = await builtGoal({ blueprintId: blueprint.id, runId });
 
     const readSkillIds = async () => {
-      const { graph } = await prisma.examSkillGraph.findFirstOrThrow({
-        where: { examBlueprintId: blueprint.id },
-      });
+      const { graph } = foundRow(
+        await db.query.examSkillGraphs.findFirst({ where: { examBlueprintId: blueprint.id } }),
+      );
 
       return parsePlanGraph(graph).skills.map((skill) => skill.skillId);
     };
@@ -981,7 +986,10 @@ async function claimedGraph(
     Promise.all(levels.map((level) => skillFixture({ level }))),
   ]);
 
-  await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: inputs.goal.id } });
+  await db
+    .update(tables.goals)
+    .set({ primaryCourseId: course.id })
+    .where(eq(tables.goals.id, inputs.goal.id));
 
   const graph = {
     skills: skills.map((skill) => ({

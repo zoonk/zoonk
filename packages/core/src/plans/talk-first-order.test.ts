@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -34,15 +34,22 @@ async function setup(details: Record<string, unknown>) {
 }
 
 function tagSpoken(skillId: string | undefined) {
-  return prisma.skill.update({ data: { mainMode: "spokenInteraction" }, where: { id: skillId } });
+  return db
+    .update(tables.skills)
+    .set({ mainMode: "spokenInteraction" })
+    .where(eq(tables.skills.id, foundRow(skillId)))
+    .returning()
+    .then(foundRow);
 }
 
 async function readPlan(planId: string) {
   const [plan, items] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({ select: { inputsKey: true }, where: { id: planId } }),
-    prisma.planItem.findMany({
+    db.query.plans
+      .findFirst({ columns: { inputsKey: true }, where: { id: planId } })
+      .then(foundRow),
+    db.query.planItems.findMany({
+      columns: { kind: true, lessonId: true, skillId: true },
       orderBy: { position: "asc" },
-      select: { kind: true, lessonId: true, skillId: true },
       where: { planId },
     }),
   ]);

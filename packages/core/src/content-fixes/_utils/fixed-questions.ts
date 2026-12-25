@@ -51,11 +51,13 @@ function findFixedQuestions(changes: readonly StoredChange[]): FixedQuestions {
 }
 
 const SCREEN_SELECT = {
-  content: true,
-  id: true,
-  kind: true,
-  mediaAssetId: true,
-  optionPictures: { orderBy: { optionId: "asc" }, select: { mediaAssetId: true, optionId: true } },
+  columns: { content: true, id: true, kind: true, mediaAssetId: true },
+  with: {
+    optionPictures: {
+      columns: { mediaAssetId: true, optionId: true },
+      orderBy: { optionId: "asc" },
+    },
+  },
 } as const;
 
 type ScreenRow = {
@@ -67,9 +69,9 @@ type ScreenRow = {
 };
 
 function readItems(tx: TransactionClient, ids: readonly string[]) {
-  return tx.item.findMany({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
+  return tx.query.items.findMany({
     where: { id: { in: [...ids] } },
+    with: { ...ITEM_IMAGE_INCLUDE.with, ...ITEM_SET_INCLUDE.with },
   });
 }
 
@@ -83,7 +85,7 @@ export async function readFixedQuestions(tx: TransactionClient, changes: readonl
 
   const [steps, items] = await Promise.all([
     successors.size > 0
-      ? tx.step.findMany({ select: SCREEN_SELECT, where: { id: { in: [...successors.keys()] } } })
+      ? tx.query.steps.findMany({ ...SCREEN_SELECT, where: { id: { in: [...successors.keys()] } } })
       : [],
     itemIds.length > 0 ? readItems(tx, itemIds) : [],
   ]);
@@ -101,7 +103,10 @@ export async function refreshMistakesAfterFix(
 ): Promise<string[]> {
   const [afterSteps, afterItems] = await Promise.all([
     steps.length > 0
-      ? tx.step.findMany({ select: SCREEN_SELECT, where: { id: { in: [...successors.values()] } } })
+      ? tx.query.steps.findMany({
+          ...SCREEN_SELECT,
+          where: { id: { in: [...successors.values()] } },
+        })
       : [],
     items.length > 0
       ? readItems(

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 
 const SECOND_STEP_MS = 12 * 60 * 60 * 1000;
 
@@ -8,12 +8,12 @@ function getIdentifier(sessionId: string): string {
 }
 
 export async function hasSecondStep(sessionId: string): Promise<boolean> {
-  const step = await prisma.verification.findFirst({
-    select: { id: true },
+  const step = await db.query.verifications.findFirst({
+    columns: { id: true },
     where: { expiresAt: { gt: new Date() }, identifier: getIdentifier(sessionId) },
   });
 
-  return step !== null;
+  return step !== undefined;
 }
 
 /** After a passkey or a code by email was checked for this very session. */
@@ -26,10 +26,13 @@ export async function recordSecondStep({
 }): Promise<void> {
   const identifier = getIdentifier(sessionId);
 
-  await prisma.$transaction([
-    prisma.verification.deleteMany({ where: { identifier } }),
-    prisma.verification.create({
-      data: { expiresAt: new Date(Date.now() + SECOND_STEP_MS), identifier, value: userId },
-    }),
-  ]);
+  await db.transaction(async (tx) => {
+    await tx.delete(tables.verifications).where(eq(tables.verifications.identifier, identifier));
+
+    await tx
+      .insert(tables.verifications)
+      .values({ expiresAt: new Date(Date.now() + SECOND_STEP_MS), identifier, value: userId })
+      .returning()
+      .then(foundRow);
+  });
 }

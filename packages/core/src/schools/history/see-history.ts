@@ -1,3 +1,4 @@
+import { type Filter, asc, desc, sql } from "@zoonk/db";
 import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -48,12 +49,12 @@ async function readNames({
   const classIds = [...new Set(rows.flatMap(({ classId }) => classId ?? []))];
 
   const [people, classes] = [
-    await db.schoolPerson.findMany({
-      select: { ...NAME_PARTS, id: true },
+    await db.query.schoolPeople.findMany({
+      columns: { ...NAME_PARTS.columns, id: true },
       where: { id: { in: personIds } },
     }),
-    await db.schoolClass.findMany({
-      select: { id: true, name: true },
+    await db.query.schoolClasses.findMany({
+      columns: { id: true, name: true },
       where: { id: { in: classIds } },
     }),
   ];
@@ -66,10 +67,11 @@ async function readNames({
 
 /** Whoever did it or whom it's about, by any part of their name. */
 async function matchName({ db, name }: { db: SchoolsDb; name: string }) {
-  const people = await db.schoolPerson.findMany({
-    select: { id: true },
-    take: 200,
-    where: { searchName: { contains: toSchoolSearch(name) } },
+  const people = await db.query.schoolPeople.findMany({
+    columns: { id: true },
+    limit: 200,
+    orderBy: { id: "asc" },
+    where: { searchName: { like: `%${toSchoolSearch(name)}%` } },
   });
 
   const ids = people.map(({ id }) => id);
@@ -95,6 +97,14 @@ const rowSchema = z.object({
   personName: z.string().nullable(),
 });
 
+/** What's older than a row, as the page before ended with it. Nothing is when the row isn't there. */
+function olderThan(id: string) {
+  return {
+    RAW: (row) => sql`(${row.createdAt}, ${row.id}) < (
+      SELECT last.created_at, last.id FROM school_history AS last WHERE last.id = ${id}::uuid)`,
+  } satisfies Filter<"schoolHistories">;
+}
+
 /** Who saw or changed what, newest first. Nobody can edit it. */
 export const seeHistory = defineSchoolRead({
   area: "history",
@@ -118,11 +128,14 @@ export const seeHistory = defineSchoolRead({
   run: async ({ db, may, now, school }, { after, kind, name }) => {
     const areas = listAreas(may, kind ? HISTORY_KINDS[kind] : AREA_NAMES);
 
-    const found = await db.schoolHistory.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: PAGE + 1,
-      where: { area: { in: areas }, ...(name && (await matchName({ db, name }))) },
-      ...(after && { cursor: { id: after }, skip: 1 }),
+    const found = await db.query.schoolHistories.findMany({
+      limit: PAGE + 1,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: {
+        area: { in: areas },
+        ...(name && (await matchName({ db, name }))),
+        ...(after && olderThan(after)),
+      },
     });
 
     const rows = found.slice(0, PAGE);
@@ -171,9 +184,9 @@ export const exportHistory = defineSchoolChange({
     const startOf = (isoDay: string) =>
       getStartOfLocalDay({ localDate: parseIsoDay(isoDay), timeZone });
 
-    const found = await db.schoolHistory.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: MOST_ROWS_A_DAY,
+    const found = await db.query.schoolHistories.findMany({
+      limit: MOST_ROWS_A_DAY,
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: {
         area: { in: may("see", "history") ? listAreas(may) : [] },
         createdAt: { gte: startOf(day), lt: startOf(addIsoDays({ day, days: 1 })) },

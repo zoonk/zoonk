@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Work } from "@zoonk/db";
+import { type Work, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
@@ -89,9 +89,9 @@ export async function readHandInTask(
   texts: TextToReadFirst[];
   title: string;
 } | null> {
-  const { content, kind, title } = await db.assignment.findUniqueOrThrow({
-    where: { id: assignmentId },
-  });
+  const { content, kind, title } = foundRow(
+    await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+  );
 
   if (kind === "writing") {
     const { prompt, rubric, texts } = readAssignmentContent({ content, kind });
@@ -128,7 +128,10 @@ export async function holdOpenHandIn({
   now: Date;
   student: HandInStudent;
 }): Promise<Work> {
-  const tries = await db.work.findMany({ where: { assignmentId, enrollmentId: student.id } });
+  const tries = await db.query.works.findMany({
+    where: { assignmentId, enrollmentId: student.id },
+  });
+
   const latest = findLatestTry(tries);
 
   if (latest?.state === "handedIn" || isWorkDone(tries)) {
@@ -143,7 +146,12 @@ export async function holdOpenHandIn({
   }
 
   return latest && latest.id !== id
-    ? db.work.update({ data: { fileUrls: latest.fileUrls, words: latest.words }, where: { id } })
+    ? db
+        .update(tables.works)
+        .set({ fileUrls: latest.fileUrls, words: latest.words })
+        .where(eq(tables.works.id, id))
+        .returning()
+        .then(foundRow)
     : held.work;
 }
 
@@ -153,7 +161,11 @@ export async function holdOpenHandIn({
  */
 export async function holdHandIn(asked: Parameters<typeof holdOpenHandIn>[0]): Promise<Work> {
   const { assignmentId, db, student } = asked;
-  const tries = await db.work.findMany({ where: { assignmentId, enrollmentId: student.id } });
+
+  const tries = await db.query.works.findMany({
+    where: { assignmentId, enrollmentId: student.id },
+  });
+
   const latest = findLatestTry(tries);
   const held = latest?.state === "handedIn" ? await holdWork(db, latest.id) : null;
   return held?.work.state === "handedIn" ? held.work : holdOpenHandIn(asked);

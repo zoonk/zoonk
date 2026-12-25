@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
@@ -22,10 +23,9 @@ type Claimed = { pathname: string; schoolId: string };
 
 /** Takes back the name of a file that never got stored. */
 async function unclaimFile({ pathname, schoolId, workId }: Claimed & { workId: string }) {
-  await workInSchool(
-    schoolId,
-    ({ db }) => db.$executeRaw`
-      UPDATE works SET file_urls = array_remove(file_urls, ${pathname}) WHERE id = ${workId}::uuid`,
+  await workInSchool(schoolId, ({ db }) =>
+    db.execute(sql`
+      UPDATE works SET file_urls = array_remove(file_urls, ${pathname}) WHERE id = ${workId}::uuid`),
   );
 }
 

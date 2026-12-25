@@ -3,7 +3,7 @@ import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -41,19 +41,19 @@ function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
 
 /** Everything a school can turn on is on. */
 async function turnAllOn() {
-  const where = { id: world.home.schoolId };
-  const { settings } = await prisma.school.findUniqueOrThrow({ where });
+  const where = { id: world.home.schoolId } satisfies Filter<"schools">;
+  const { settings } = foundRow(await db.query.schools.findFirst({ where }));
 
-  await prisma.school.update({
-    data: {
+  await db
+    .update(tables.schools)
+    .set({
       settings: {
         ...(settings as object),
         ai: { "6": "on" },
         aiTools: Object.fromEntries(AI_TOOLS.map((tool) => [tool, true])),
       },
-    },
-    where,
-  });
+    })
+    .where(matching.schools(where));
 }
 
 /** A lesson where a model reads an answer, looks for danger in it and explains a miss. */
@@ -71,7 +71,11 @@ async function playWithAi() {
   } as Awaited<ReturnType<typeof explainWrongAnswer>>);
 
   const { assignmentId, lessonId, stepId } = world.home.given;
-  await inSchool(({ db }) => db.work.deleteMany({ where: { assignmentId } }));
+
+  await inSchool(({ db: client }) =>
+    client.delete(tables.works).where(eq(tables.works.assignmentId, assignmentId)),
+  );
+
   await world.signIn("student");
   const started = await changeSchool(startLesson, { assignmentId, lessonId, version: 1 });
 
@@ -120,9 +124,16 @@ describe("with everything a school can turn on, AI", () => {
     const { enrollmentId } = world.home;
 
     const [marks, results, points] = await Promise.all([
-      inSchool(({ db }) => db.mark.count({ where: { changedById: null, enrollmentId } })),
-      inSchool(({ db }) => db.termResult.findMany({ where: { enrollmentId } })),
-      inSchool(({ db }) => db.workAnswer.findMany({ select: { points: true }, where: { workId } })),
+      inSchool(({ db: client }) =>
+        client.$count(
+          tables.marks,
+          matching.marks({ changedById: { isNull: true }, enrollmentId }),
+        ),
+      ),
+      inSchool(({ db: client }) => client.query.termResults.findMany({ where: { enrollmentId } })),
+      inSchool(({ db: client }) =>
+        client.query.workAnswers.findMany({ columns: { points: true }, where: { workId } }),
+      ),
     ]);
 
     expect(marks).toBe(0);
@@ -134,9 +145,16 @@ describe("with everything a school can turn on, AI", () => {
     const { personId } = world.home;
 
     const [notes, person, concerns] = await Promise.all([
-      inSchool(({ db }) => db.personNote.count({ where: { personId, writtenById: null } })),
-      inSchool(({ db }) => db.schoolPerson.findUnique({ where: { id: personId } })),
-      inSchool(({ db }) => db.concern.findMany({ where: { personId } })),
+      inSchool(({ db: client }) =>
+        client.$count(
+          tables.personNotes,
+          matching.personNotes({ personId, writtenById: { isNull: true } }),
+        ),
+      ),
+      inSchool(({ db: client }) =>
+        client.query.schoolPeople.findFirst({ where: { id: personId } }),
+      ),
+      inSchool(({ db: client }) => client.query.concerns.findMany({ where: { personId } })),
     ]);
 
     // The people the school named read the student's own words, and nothing of what a model made of them.

@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -47,18 +48,20 @@ export const seeTalk = defineSchoolRead({
   run: async ({ db, now, school }, { personId: own }) => {
     const helpers = await listHelpers({ db, now, school });
 
-    const concern = await db.concern.findFirst({
-      where: { closedAt: null, personId: own, why: ASKED },
+    const concern = await db.query.concerns.findFirst({
+      where: { closedAt: { isNull: true }, personId: own, why: ASKED },
     });
 
     const { settings } = school;
     const going = concern && findGoing(readTold(concern.told));
 
     return {
-      asked: concern && {
-        coming: helpers.find(({ personId }) => personId === going)?.shortName ?? null,
-        known: whoKnows({ concern, helpers, now, settings }).map(({ shortName }) => shortName),
-      },
+      asked: concern
+        ? {
+            coming: helpers.find(({ personId }) => personId === going)?.shortName ?? null,
+            known: whoKnows({ concern, helpers, now, settings }).map(({ shortName }) => shortName),
+          }
+        : null,
       helper: helpers[0] ?? null,
       lines: findPlace({ code: school.place }).help ?? [],
     };
@@ -104,11 +107,14 @@ export const goToStudent = defineSchoolChange({
     for (const { id, told } of concerns) {
       const step = { at: now, personId: actor.personId, step: "goes" as const };
 
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.concern.update({
-        data: { ownerId: actor.personId, told: toJson([...readTold(told), step]) },
-        where: { id },
-      });
+      foundRow(
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await db
+          .update(tables.concerns)
+          .set({ ownerId: actor.personId, told: toJson([...readTold(told), step]) })
+          .where(eq(tables.concerns.id, id))
+          .returning({ id: tables.concerns.id }),
+      );
     }
 
     const going = concerns.length > 0;
@@ -127,8 +133,8 @@ export const sayWeTalked = defineSchoolChange({
     const held = await holdAsks(db, personId);
     const isOpen = new Set(held.map(({ why }) => why));
 
-    const sent = await db.concern.findMany({
-      where: { id: { in: askIds }, personId, why: { in: [...WHY] } },
+    const sent = await db.query.concerns.findMany({
+      where: { id: { in: [...askIds] }, personId, why: { in: [...WHY] } },
     });
 
     // One that's already as asked stays. A closed one doesn't open beside another they made since.
@@ -136,10 +142,10 @@ export const sayWeTalked = defineSchoolChange({
       talked ? closedAt === null : closedAt !== null && !isOpen.has(why),
     );
 
-    await db.concern.updateMany({
-      data: talked ? { closedAt: now, ownerId: actor.personId } : { closedAt: null },
-      where: { id: { in: changed.map(({ id }) => id) } },
-    });
+    await db
+      .update(tables.concerns)
+      .set(talked ? { closedAt: now, ownerId: actor.personId } : { closedAt: null })
+      .where(matching.concerns({ id: { in: changed.map(({ id }) => id) } }));
 
     for (const { id: rowId } of changed) {
       const work = { kind: "tellHelpers" as const, rowId };

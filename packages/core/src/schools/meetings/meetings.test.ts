@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -45,9 +46,11 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
   /** The copy of a teacher's invitation about one child, for one adult. */
   const copyOf = async (child: readonly [string, string], adult: readonly [string, string]) => {
     const copy = await school.within((db) =>
-      db.messageDelivery.findFirstOrThrow({
-        where: { message: { aboutId: school.personId(child) }, personId: school.personId(adult) },
-      }),
+      db.query.messageDeliveries
+        .findFirst({
+          where: { message: { aboutId: school.personId(child) }, personId: school.personId(adult) },
+        })
+        .then(foundRow),
     );
 
     return copy.id;
@@ -191,15 +194,17 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     const father = school.personId(["Olaf", "Holt"]);
 
     await school.within((db) =>
-      db.guardian.create({
-        data: {
+      db
+        .insert(tables.guardians)
+        .values({
           adultId: father,
           childId: school.personId(ANA),
           getsMessages: true,
           maySee: true,
           relation: "father",
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await offer("ida", "6A");
@@ -248,10 +253,15 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     const [ana, leo] = ["Ana", "Leo"].map((name) => picks.find(({ child }) => child === name));
 
     await school.within((db) =>
-      db.guardian.updateMany({
-        data: { getsMessages: false, mayPickUp: false, maySee: false },
-        where: { adultId: school.personId(["Rosa", "Reis"]), childId: school.personId(LEO) },
-      }),
+      db
+        .update(tables.guardians)
+        .set({ getsMessages: false, mayPickUp: false, maySee: false })
+        .where(
+          matching.guardians({
+            adultId: school.personId(["Rosa", "Reis"]),
+            childId: school.personId(LEO),
+          }),
+        ),
     );
 
     await expect(
@@ -265,7 +275,9 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     ).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
 
     await expect(
-      school.within((db) => db.meetingSlot.count({ where: { takenById: { not: null } } })),
+      school.within((db) =>
+        db.$count(tables.meetingSlots, matching.meetingSlots({ takenById: { isNotNull: true } })),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -303,7 +315,14 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     const lastId = others.at(-1)?.slotId ?? "";
 
     const release = (takenById: string | null) =>
-      school.within((db) => db.meetingSlot.update({ data: { takenById }, where: { id: lastId } }));
+      school.within((db) =>
+        db
+          .update(tables.meetingSlots)
+          .set({ takenById })
+          .where(eq(tables.meetingSlots.id, lastId))
+          .returning()
+          .then(foundRow),
+      );
 
     await release(school.personId(["Olaf", "Holt"]));
 
@@ -314,7 +333,10 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
 
     const countHers = () =>
       school.within((db) =>
-        db.meetingSlot.count({ where: { takenById: school.personId(["Rosa", "Reis"]) } }),
+        db.$count(
+          tables.meetingSlots,
+          eq(tables.meetingSlots.takenById, school.personId(["Rosa", "Reis"])),
+        ),
       );
 
     await expect(countHers()).resolves.toBe(0);

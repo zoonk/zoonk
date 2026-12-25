@@ -28,7 +28,7 @@ export const seeNewClass = defineSchoolRead({
     takesNames: z.boolean(),
   }),
   run: async ({ db, now, school }) => {
-    const years = await db.schoolYear.findMany({ where: { state: { not: "closed" } } });
+    const years = await db.query.schoolYears.findMany({ where: { state: { ne: "closed" } } });
     const day = getSchoolDay({ now, timeZone: school.timeZone });
     const current = pickCurrentYear({ day, years });
 

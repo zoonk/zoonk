@@ -1,5 +1,5 @@
 import "server-only";
-import { type Absence } from "@zoonk/db";
+import { type Absence, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type StoryStep, readCase, readStory } from "../absences/absence-story";
@@ -88,8 +88,8 @@ export type SeenMessage = z.output<typeof seenMessageSchema>;
 async function nameCaller(db: SchoolsDb, story: readonly StoryStep[]): Promise<string | null> {
   const since = story.slice(story.findLastIndex(({ step }) => step === "alarm") + 1);
   const id = since.findLast(({ step }) => step === "calling")?.personId;
-  const person = id ? await db.schoolPerson.findUnique({ where: { id } }) : null;
-  return person && getFullName(person);
+  const person = id ? await db.query.schoolPeople.findFirst({ where: { id } }) : null;
+  return person ? getFullName(person) : null;
 }
 
 /** Ava's arrival that was taken back is no longer one, and a question is over once a class has her. */
@@ -159,13 +159,15 @@ export const seeMessage = defineSchoolRead({
       childIds,
       message,
       person,
-    } = await db.messageDelivery.findUniqueOrThrow({
-      include: {
-        message: { include: { absence: true } },
-        person: { include: { contacts: { orderBy: { createdAt: "asc" } } } },
-      },
-      where: { id: deliveryId },
-    });
+    } = foundRow(
+      await db.query.messageDeliveries.findFirst({
+        where: { id: deliveryId },
+        with: {
+          message: { with: { absence: true } },
+          person: { with: { contacts: { orderBy: { createdAt: "asc" } } } },
+        },
+      }),
+    );
 
     // The runner checked they may hear about one of them. A copy for two names only that one.
     const hasMarks = showsMarks(message.asks);
@@ -186,7 +188,7 @@ export const seeMessage = defineSchoolRead({
     });
 
     const sender = message.senderId
-      ? await db.schoolPerson.findUnique({ where: { id: message.senderId } })
+      ? await db.query.schoolPeople.findFirst({ where: { id: message.senderId } })
       : null;
 
     const answer = readAnswer(stored);

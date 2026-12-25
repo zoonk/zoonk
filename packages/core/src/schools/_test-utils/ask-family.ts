@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { foundRow, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { type DeliveryTry } from "../messages/delivery-tries";
 import { toJson } from "../work/to-json";
@@ -9,10 +10,12 @@ export async function askFamily(
   adultId: string,
 ): Promise<string> {
   const delivery = await workInSchool(schoolId, async ({ db }) => {
-    const { channel, id: contactId } = await db.contact.findFirstOrThrow({
-      orderBy: { createdAt: "asc" },
-      where: { personId: adultId },
-    });
+    const { channel, id: contactId } = foundRow(
+      await db.query.contacts.findFirst({
+        orderBy: { createdAt: "asc" },
+        where: { personId: adultId },
+      }),
+    );
 
     const tried: DeliveryTry = {
       at: new Date(),
@@ -23,14 +26,22 @@ export async function askFamily(
       result: "sent",
     };
 
-    return db.messageDelivery.create({
-      data: {
+    const message = await db
+      .insert(tables.schoolMessages)
+      .values({ aboutId: childId, language: "en", words: "Is Ava coming today?" })
+      .returning({ id: tables.schoolMessages.id })
+      .then(foundRow);
+
+    return db
+      .insert(tables.messageDeliveries)
+      .values({
         childIds: [childId],
-        message: { create: { aboutId: childId, language: "en", words: "Is Ava coming today?" } },
-        person: { connect: { id: adultId } },
+        messageId: message.id,
+        personId: adultId,
         tries: toJson([tried]),
-      },
-    });
+      })
+      .returning({ id: tables.messageDeliveries.id })
+      .then(foundRow);
   });
 
   return delivery?.id ?? "";

@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
@@ -25,8 +25,9 @@ async function keepText({ language, organizationId, text, title }: FileText): Pr
   const contentHash = createHash("sha256").update(text).digest("hex");
   const identityKey = `organization-file:${organizationId}:${contentHash}`;
 
-  const { id } = await prisma.source.upsert({
-    create: {
+  await db
+    .insert(tables.sources)
+    .values({
       contentHash,
       extractedText: text,
       fetchedAt: new Date(),
@@ -37,29 +38,30 @@ async function keepText({ language, organizationId, text, title }: FileText): Pr
       organizationId,
       title,
       visibility: "private",
-    },
-    select: { id: true },
-    update: {},
-    where: { languageIdentity: { identityKey, language } },
-  });
+    })
+    .onConflictDoNothing();
+
+  const { id } = await db.query.sources
+    .findFirst({ columns: { id: true }, where: { identityKey, language } })
+    .then(foundRow);
 
   return id;
 }
 
 /** Internal: a lesson of `keepFileLessons`, for whoever writes it. Null when it's gone. */
 export async function readFileLesson(lessonId: string) {
-  const lesson = await prisma.lesson.findUnique({
-    select: { contentStatus: true, language: true, stage: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { contentStatus: true, language: true, stage: true },
     where: { id: lessonId },
   });
 
-  return (
-    lesson && {
-      isReady: lesson.contentStatus === "completed",
-      language: lesson.language,
-      stage: lesson.stage,
-    }
-  );
+  return lesson
+    ? {
+        isReady: lesson.contentStatus === "completed",
+        language: lesson.language,
+        stage: lesson.stage,
+      }
+    : null;
 }
 
 /** What a topic teaches, private like its lesson: its questions and what students show of it need a skill. */
@@ -123,10 +125,12 @@ export async function keepFileLessons({
 
   const lessonIds = lessons.map(({ lesson }) => lesson.id);
 
-  await prisma.lessonSource.createMany({
-    data: lessonIds.map((lessonId) => ({ articles: [], lessonId, sourceId })),
-    skipDuplicates: true,
-  });
+  if (lessonIds.length > 0) {
+    await db
+      .insert(tables.lessonSources)
+      .values(lessonIds.map((lessonId) => ({ articles: [], lessonId, sourceId })))
+      .onConflictDoNothing();
+  }
 
   return lessonIds;
 }

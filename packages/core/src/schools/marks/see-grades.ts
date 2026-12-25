@@ -242,10 +242,10 @@ export const seeGrades = defineSchoolRead({
         personId: actor.personId,
         school,
       }),
-      db.assignment.findMany({
+      db.query.assignments.findMany({
+        columns: { id: true, kind: true, rules: true, title: true },
         orderBy: { createdAt: "desc" },
-        select: { id: true, kind: true, rules: true, title: true },
-        where: { classSubjectId, columns: { none: {} }, givenById: { not: null } },
+        where: { classSubjectId, columns: false, givenById: { isNotNull: true } },
       }),
     ]);
 

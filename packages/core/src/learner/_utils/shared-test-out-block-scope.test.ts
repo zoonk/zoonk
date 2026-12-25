@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -62,17 +62,17 @@ describe("test-out block scope across goals", () => {
     });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: sourceItem.id } }),
+      db.query.planItems.findFirst({ where: { id: sourceItem.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "testedOut" });
 
     // Passing one topic must not complete the other goal's broader lesson...
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: otherItem.id } }),
+      db.query.planItems.findFirst({ where: { id: otherItem.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "todo" });
 
     // ...so that goal's saved day keeps teaching it.
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "active" });
   });
 });

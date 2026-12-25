@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, type Mistake, type TransactionClient, prisma } from "@zoonk/db";
+import { type CourseLevel, type Filter, type Mistake, type TransactionClient, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { readDatabaseFacts } from "../_utils/read-database-facts";
@@ -77,7 +77,7 @@ type PlayableStepRows = Awaited<ReturnType<typeof findPlayableStepRows>>;
 
 export async function loadLessonReplays(
   rows: PlayableStepRows,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<Map<string, MistakeLessonReplay[]>> {
   const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
 
@@ -182,25 +182,25 @@ async function loadHiddenSources({
   tx: TransactionClient;
   userId: string;
 }): Promise<Set<string>> {
-  const left = { organization: { members: { none: { userId } } } };
+  const left = { organization: { NOT: { members: { userId } } } } satisfies Filter<"items">;
 
   const [items, lessons] = await readDatabaseFacts(
     tx,
     () =>
       itemIds.length > 0
-        ? tx.item.findMany({
-            select: { id: true },
+        ? tx.query.items.findMany({
+            columns: { id: true },
             where: { ...left, id: { in: [...new Set(itemIds)] }, teamOnly: true },
           })
         : [],
     () =>
       lessonIds.length > 0
-        ? tx.lesson.findMany({
-            select: { id: true },
+        ? tx.query.lessons.findMany({
+            columns: { id: true },
             where: {
               ...left,
               id: { in: [...new Set(lessonIds)] },
-              ownerId: null,
+              ownerId: { isNull: true },
               visibility: "private",
             },
           })
@@ -212,7 +212,7 @@ async function loadHiddenSources({
 
 export async function loadMistakeReplays<TMistake extends ReplaySource & { id: string }>({
   mistakes,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   mistakes: readonly TMistake[];
@@ -249,25 +249,25 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
     tx,
     () =>
       itemIds.length > 0
-        ? tx.item.findMany({
-            include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
+        ? tx.query.items.findMany({
             where: { id: { in: [...new Set(itemIds)] } },
+            with: { ...ITEM_IMAGE_INCLUDE.with, ...ITEM_SET_INCLUDE.with },
           })
         : [],
     () => findPlayableStepRows({ stepIds, tx, userId }),
     () =>
       lessonIds.length > 0
-        ? tx.lesson.findMany({
-            select: { id: true },
+        ? tx.query.lessons.findMany({
+            columns: { id: true },
             where: { id: { in: [...new Set(lessonIds)] }, ...libraryRowsVisibleTo(userId) },
           })
         : [],
     () => loadHiddenSources({ itemIds, lessonIds, tx, userId }),
     () =>
       attemptIds.length > 0
-        ? tx.attempt.findMany({
-            select: { answer: true, id: true },
-            where: { id: { in: attemptIds }, userId },
+        ? tx.query.attempts.findMany({
+            columns: { answer: true, id: true },
+            where: { id: { in: [...attemptIds] }, userId },
           })
         : [],
   );

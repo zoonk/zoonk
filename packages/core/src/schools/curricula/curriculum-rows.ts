@@ -7,7 +7,7 @@ const TEXT_USE = {
   "this-school": "thisSchool",
 } as const satisfies Record<CurriculumFramework["textUse"], CurriculumTextUse>;
 
-const toDate = (day: string | null) => day && new Date(day);
+const toDate = (day: string | null) => (day ? new Date(day) : null);
 
 export function toFrameworkRow({
   id,

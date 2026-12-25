@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -44,7 +44,7 @@ test.describe("Content country", () => {
     await expect(portugal).toBeChecked();
     await expect(portugal).toBeFocused();
 
-    const readGoal = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const readGoal = () => db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow);
 
     await expect
       .poll(async () => {
@@ -73,7 +73,7 @@ test.describe("Content country", () => {
 
     expect(answered).toContain("contentCountry");
 
-    const profile = await prisma.userLearningProfile.findUnique({
+    const profile = await db.query.userLearningProfiles.findFirst({
       where: { userId: noProgressUser.id },
     });
 
@@ -141,7 +141,7 @@ test.describe("Content country", () => {
       await pick("Canada");
 
       await expect
-        .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
+        .poll(() => db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow))
         .toMatchObject({ contentCountry: "CA" });
     });
   }
@@ -183,24 +183,24 @@ test.describe("Content country", () => {
   }) => {
     // The persona's goal is in Portuguese, which names its countries; the app speaks English.
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-      const goal = await prisma.goal.findUniqueOrThrow({ where: { id: user.goalId } });
+      const goal = foundRow(await db.query.goals.findFirst({ where: { id: user.goalId } }));
       const details = isJsonObject(goal.details) ? goal.details : {};
       const answered = Array.isArray(details.answered) ? details.answered : [];
 
-      await prisma.goal.update({
-        data: {
+      await db
+        .update(tables.goals)
+        .set({
           contentCountry: "PT",
           details: {
             ...details,
             answered: [...answered, "contentCountry"],
             countryDependent: true,
           },
-        },
-        where: { id: goal.id },
-      });
+        })
+        .where(eq(tables.goals.id, goal.id));
 
       const readCountry = async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
         return saved.contentCountry;
       };
 
@@ -239,22 +239,24 @@ test.describe("Content country", () => {
       await expect(page.locator('[data-slot="journey"]')).toBeVisible();
 
       const where = {
-        userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum" as const, userId: goal.userId },
-      };
+        key: goal.id,
+        kind: "rebuildGoalCurriculum",
+        userId: goal.userId,
+      } satisfies Filter<"followUps">;
 
       // The workflow admits the rebuild before a graph can save. Wait for that write before
       // substituting for the model, so admission can't overwrite the simulated save.
       await expect
         .poll(async () => {
-          const rebuild = await prisma.followUp.findUnique({ select: { input: true }, where });
+          const rebuild = await db.query.followUps.findFirst({ columns: { input: true }, where });
           return rebuild?.input;
         })
         .toMatchObject({ admitted: true });
 
-      await prisma.followUp.update({
-        data: { input: { goalId: goal.id, graphSaved: true } },
-        where,
-      });
+      await db
+        .update(tables.followUps)
+        .set({ input: { goalId: goal.id, graphSaved: true } })
+        .where(matching.followUps(where));
 
       await expect(page.getByText("Your new plan is ready.")).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText("Getting your new plan ready")).toBeHidden();
@@ -269,20 +271,23 @@ test.describe("Content country", () => {
       browser,
     }) => {
       await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
-        await prisma.goal.update({
-          data: { subjectIsDiscipline: true },
-          where: { id: user.goalId },
-        });
+        await db
+          .update(tables.goals)
+          .set({ subjectIsDiscipline: true })
+          .where(eq(tables.goals.id, user.goalId));
 
-        const rebuild = await prisma.followUp.create({
-          data: {
-            failedAt: new Date(),
-            input: { audience: "practitioner", goalId: user.goalId },
-            key: user.goalId,
-            kind: "rebuildGoalCurriculum",
-            userId: user.id,
-          },
-        });
+        const rebuild = foundRow(
+          await db
+            .insert(tables.followUps)
+            .values({
+              failedAt: new Date(),
+              input: { audience: "practitioner", goalId: user.goalId },
+              key: user.goalId,
+              kind: "rebuildGoalCurriculum",
+              userId: user.id,
+            })
+            .returning(),
+        );
 
         await usageRecordsFixture({
           costMicros: getDailySpendBudgetMicros("free"),
@@ -306,7 +311,7 @@ test.describe("Content country", () => {
             revision += 1;
 
             await expect
-              .poll(() => prisma.followUp.findUnique({ where: { id: rebuild.id } }))
+              .poll(() => db.query.followUps.findFirst({ where: { id: rebuild.id } }))
               .toMatchObject({ failedAt: expect.any(Date), revision });
 
             await route.fulfill({ response });

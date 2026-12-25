@@ -4,7 +4,7 @@ import {
   estimateLessonMinutes,
   getLessonSpecIssues,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
@@ -141,13 +141,10 @@ async function resolve(
   db: TransactionClient,
   { id, restore, setPlan }: Proposed,
 ): Promise<Resolution<Stored>> {
-  const row = await db.lesson.findUnique({
-    select: {
-      estimatedMinutes: true,
-      skills: { select: { skill: { select: { normalizedName: true } } } },
-      spec: true,
-    },
+  const row = await db.query.lessons.findFirst({
+    columns: { estimatedMinutes: true, spec: true },
     where: { id },
+    with: { skills: { columns: {}, with: { skill: { columns: { normalizedName: true } } } } },
   });
 
   if (!isJsonObject(row?.spec)) {
@@ -236,12 +233,15 @@ export const lessonPlanSet = defineFixHandler<typeof MODEL, Proposed, Stored>({
   apply: async (tx, { fields: [spec, estimate], id }) => {
     const row = estimate
       ? null
-      : await tx.lesson.findUniqueOrThrow({ select: { updatedAt: true }, where: { id } });
+      : foundRow(await tx.query.lessons.findFirst({ columns: { updatedAt: true }, where: { id } }));
 
-    await tx.lesson.update({
-      data: { estimatedMinutes: estimate?.after, spec: spec.after, updatedAt: row?.updatedAt },
-      where: { id },
-    });
+    foundRow(
+      await tx
+        .update(tables.lessons)
+        .set({ estimatedMinutes: estimate?.after, spec: spec.after, updatedAt: row?.updatedAt })
+        .where(eq(tables.lessons.id, id))
+        .returning({ id: tables.lessons.id }),
+    );
   },
   model: MODEL,
   op: OP,
@@ -262,7 +262,7 @@ export const lessonPlanSet = defineFixHandler<typeof MODEL, Proposed, Stored>({
       setPlan: fields[0].before,
     }),
   stored: storedSchema,
-  table: sql`library_lessons`,
+  table: "library_lessons",
   targets: (stored) => fieldTargets(stored),
   toProposed: ({ fields: [spec, estimate], id, restore }) => ({
     id,

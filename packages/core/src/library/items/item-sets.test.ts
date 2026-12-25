@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import {
@@ -80,8 +80,9 @@ describe(toItemSetView, () => {
     const [text, recording, asset] = await Promise.all([
       itemSetFixture({ content: passage }),
       listeningSetFixture(),
-      prisma.mediaAsset.create({
-        data: {
+      db
+        .insert(tables.mediaAssets)
+        .values({
           durationMs: 42_000,
           kind: "audio",
           model: "test",
@@ -89,19 +90,23 @@ describe(toItemSetView, () => {
           reuseKey: `test-${crypto.randomUUID()}`,
           runId: "test",
           url: "https://example.com/recording.mp3",
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
-    await prisma.itemSet.update({ data: { mediaAssetId: asset.id }, where: { id: recording.id } });
+    await db
+      .update(tables.itemSets)
+      .set({ mediaAssetId: asset.id })
+      .where(eq(tables.itemSets.id, recording.id));
 
     const [textItems, recordingItems] = await Promise.all([
       setItems({ setId: text.id, skillIds: [skill.id, skill.id] }),
       setItems({ setId: recording.id, skillIds: [skill.id] }),
     ]);
 
-    const rows = await prisma.item.findMany({
-      include: ITEM_SET_INCLUDE,
+    const rows = await db.query.items.findMany({
+      ...ITEM_SET_INCLUDE,
       where: { id: { in: [textItems[1]?.id ?? "", recordingItems[0]?.id ?? ""] } },
     });
 

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -56,15 +57,16 @@ export const seeRoles = defineSchoolRead({
     roles: z.array(roleSchema),
   }),
   run: async ({ db, may, now, school }) => {
-    const held = await db.schoolRole.findMany({
-      include: {
-        classSubject: { select: { schoolClass: { select: { name: true } } } },
-        person: { select: { ...NAME_PARTS, logins: { select: { id: true } } } },
-        schoolClass: { select: { name: true } },
-        student: { select: NAME_PARTS },
-      },
-      orderBy: [{ person: { searchName: "asc" } }, { createdAt: "asc" }],
+    const held = await db.query.schoolRoles.findMany({
+      // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
+      orderBy: { person: { searchName: "asc" }, createdAt: "asc" },
       where: liveRole(now),
+      with: {
+        classSubject: { columns: {}, with: { schoolClass: { columns: { name: true } } } },
+        person: { ...NAME_PARTS, with: { logins: { columns: { id: true } } } },
+        schoolClass: { columns: { name: true } },
+        student: NAME_PARTS,
+      },
     });
 
     return {
@@ -109,7 +111,15 @@ async function writeRoles({
   const next = getSchoolRole({ role, school: changed }).access;
 
   mustNotGiveMore({ after: next, before, may, role });
-  await db.school.update({ data: { settings: changed.settings }, where: { id: school.id } });
+
+  foundRow(
+    await db
+      .update(tables.schools)
+      .set({ settings: changed.settings })
+      .where(eq(tables.schools.id, school.id))
+      .returning({ id: tables.schools.id }),
+  );
+
   await mustKeepSomeone({ db, now, school: changed });
 
   return { after: next, before };
@@ -194,7 +204,7 @@ export const dropRole = defineSchoolChange({
 
     const isInUse =
       !isReadyRole({ kind: school.kind, role }) &&
-      (await db.schoolRole.count({ where: { ...liveRole(now), role } })) > 0;
+      (await db.$count(tables.schoolRoles, matching.schoolRoles({ ...liveRole(now), role }))) > 0;
 
     if (isInUse) {
       return refuse("inUse");

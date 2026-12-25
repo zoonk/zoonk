@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Place } from "../places/find-place";
@@ -63,10 +64,12 @@ async function saveSubjects({
     ...new Map(wanted.map((one) => [`${one.classId} ${one.subjectKey}`, one])).values(),
   ].map((one) => ({ ...one, id: randomUUIDv7() }));
 
-  await db.classSubject.createMany({ data: rows, skipDuplicates: true });
+  if (rows.length > 0) {
+    await db.insert(tables.classSubjects).values(rows).onConflictDoNothing();
+  }
 
-  const saved = await db.classSubject.findMany({
-    select: { classId: true, id: true, subjectKey: true },
+  const saved = await db.query.classSubjects.findMany({
+    columns: { classId: true, id: true, subjectKey: true },
     where: { classId: { in: rows.map(({ classId }) => classId) } },
   });
 
@@ -128,9 +131,9 @@ export async function saveRoles({
     ? await saveSubjects({ assignments: [...assignments.values()].flat(), db })
     : { idOf: new Map<string, string>(), made: [] };
 
-  const open = await db.schoolRole.findMany({
-    select: { personId: true },
-    where: { endsAt: null },
+  const open = await db.query.schoolRoles.findMany({
+    columns: { personId: true },
+    where: { endsAt: { isNull: true } },
   });
 
   const working = new Set(open.map(({ personId }) => personId));
@@ -160,6 +163,9 @@ export async function saveRoles({
     return own.map((row) => ({ ...row, id: randomUUIDv7() }));
   });
 
-  await db.schoolRole.createMany({ data: rows });
+  if (rows.length > 0) {
+    await db.insert(tables.schoolRoles).values(rows);
+  }
+
   return { roles: rows.map(({ id }) => id), subjects: subjects.made };
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
 import { cacheLife, cacheTag } from "next/cache";
 import { SCHOOL_LIBRARY_CACHE_TAG, getLibraryLessonCacheTag } from "../../cache/tags";
@@ -14,9 +14,10 @@ export type WrittenLesson = {
 
 /** The same lessons in the order their chapters teach them, and whatever is in none at the end. */
 export async function sortByTeaching(lessonIds: readonly string[]): Promise<string[]> {
-  const placed = await prisma.chapterLesson.findMany({
-    orderBy: [{ chapter: { createdAt: "asc" } }, { position: "asc" }],
-    select: { lessonId: true },
+  const placed = await db.query.chapterLessons.findMany({
+    columns: { lessonId: true },
+    // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+    orderBy: { chapter: { createdAt: "asc" }, position: "asc" },
     where: { lessonId: { in: [...lessonIds] } },
   });
 
@@ -33,9 +34,9 @@ export async function listWrittenLessons(lessonIds: string[]): Promise<WrittenLe
     return [];
   }
 
-  const lessons = await prisma.lesson.findMany({
-    select: { estimatedMinutes: true, id: true, stage: true, title: true },
-    where: { contentStatus: "completed", id: { in: lessonIds }, steps: { some: CURRENT_STEPS } },
+  const lessons = await db.query.lessons.findMany({
+    columns: { estimatedMinutes: true, id: true, stage: true, title: true },
+    where: { contentStatus: "completed", id: { in: [...lessonIds] }, steps: CURRENT_STEPS },
   });
 
   return lessonIds.flatMap((id) => {

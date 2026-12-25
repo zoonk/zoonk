@@ -1,4 +1,5 @@
 import "server-only";
+import { sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { CHILD_RECORDS, type Forgotten } from "./child-records";
@@ -15,7 +16,8 @@ async function findWhoLeft(
   db: SchoolsDb,
   { before, heldIds, schoolId }: { before: Date; heldIds: readonly string[]; schoolId: string },
 ): Promise<string[]> {
-  const rows = await db.$queryRaw<{ ids: string[] }[]>`
+  const rows = (
+    await db.execute<{ ids: string[] }>(sql`
     SELECT array_agg(DISTINCT person.id) AS ids FROM school_people AS person
     JOIN enrollments ON enrollments.person_id = person.id
     JOIN school_classes ON school_classes.id = enrollments.class_id
@@ -23,27 +25,33 @@ async function findWhoLeft(
     WHERE person.school_id = ${schoolId}::uuid
     GROUP BY COALESCE(person.merged_into_id, person.id)
     HAVING max(COALESCE(enrollments.ends_on, school_years.ends_on)) < ${before}::date
-      AND NOT (array_agg(person.id) && ${[...heldIds]}::uuid[])`;
+      AND NOT (array_agg(person.id) && ${sql.param([...heldIds])}::uuid[])`)
+  ).rows;
 
   return rows.flatMap(({ ids }) => ids);
 }
 
 /** Adults the school knew only for these children: no other child and no job there. */
 async function findWhoGoes(db: SchoolsDb, { heldIds, ids }: Whose): Promise<Forgotten> {
-  const adults = await db.schoolPerson.findMany({
-    select: { _count: { select: { deliveries: true, messagesSent: true } }, id: true },
+  const adults = await db.query.schoolPeople.findMany({
+    columns: { id: true },
     where: {
-      children: { every: { childId: { in: [...ids] } }, some: {} },
-      enrollments: { none: {} },
+      NOT: { children: { childId: { notIn: [...ids] } } },
+      children: true,
+      enrollments: false,
       id: { notIn: [...heldIds] },
-      roles: { none: {} },
+      roles: false,
+    },
+    with: {
+      deliveries: { columns: { id: true }, limit: 1 },
+      messagesSent: { columns: { id: true }, limit: 1 },
     },
   });
 
   const adultIds = adults.map(({ id }) => id);
 
   const goneIds = adults
-    .filter(({ _count: { deliveries, messagesSent } }) => deliveries + messagesSent === 0)
+    .filter(({ deliveries, messagesSent }) => deliveries.length + messagesSent.length === 0)
     .map(({ id }) => id);
 
   const wordsStay = adultIds.filter((id) => !goneIds.includes(id));
@@ -60,7 +68,7 @@ async function forgetTables(
     if (typeof place !== "string" && (place.whenOld || !isOld)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       const done = await place.forget(db, who);
-      count += done.count;
+      count += done.rowCount ?? 0;
     }
   }
 

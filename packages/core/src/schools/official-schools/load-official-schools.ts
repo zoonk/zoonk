@@ -1,6 +1,6 @@
 import "server-only";
 import { type Readable } from "node:stream";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { parse } from "csv-parse";
 import { findPlace } from "../places/find-place";
 import { type OfficialSchoolLine } from "./official-school";
@@ -11,7 +11,7 @@ const BATCH = 2000;
 const FEWEST_KEPT = 0.8;
 
 async function saveLines(authority: string, lines: OfficialSchoolLine[]): Promise<void> {
-  await prisma.$executeRaw`
+  await db.execute(sql`
     INSERT INTO official_schools
       (authority, number, name, search_name, place, town, stages, is_public, email, phone, updated_at)
     SELECT ${authority}, line.number, line.name, line."searchName", line.place, line.town,
@@ -22,7 +22,7 @@ async function saveLines(authority: string, lines: OfficialSchoolLine[]): Promis
     ON CONFLICT (authority, number) DO UPDATE SET name = excluded.name,
       search_name = excluded.search_name, place = excluded.place, town = excluded.town,
       stages = excluded.stages, is_public = excluded.is_public, email = excluded.email,
-      phone = excluded.phone, updated_at = excluded.updated_at`;
+      phone = excluded.phone, updated_at = excluded.updated_at`);
 }
 
 function readRows(list: OfficialList, file: Readable): AsyncIterable<Record<string, string>> {
@@ -82,9 +82,15 @@ export async function loadOfficialSchools({
 }): Promise<{ loaded: number; removed: number }> {
   const list: OfficialList = OFFICIAL_LISTS[name];
   const { authority } = list;
-  const started = await prisma.$queryRaw<{ now: Date }[]>`SELECT now() AS now`;
-  const known = await prisma.officialSchool.count({ where: { authority } });
+  const started = foundRow((await db.execute<{ now: Date }>(sql`SELECT now() AS now`)).rows);
+
+  const known = await db.$count(
+    tables.officialSchools,
+    eq(tables.officialSchools.authority, authority),
+  );
+
   const waiting = new Map<string, OfficialSchoolLine>();
+
   let loaded = 0;
 
   const flush = async () => {
@@ -109,9 +115,9 @@ export async function loadOfficialSchools({
     );
   }
 
-  const { count } = await prisma.officialSchool.deleteMany({
-    where: { authority, updatedAt: { lt: started[0]?.now } },
-  });
+  const { rowCount } = await db
+    .delete(tables.officialSchools)
+    .where(matching.officialSchools({ authority, updatedAt: { lt: started.now } }));
 
-  return { loaded, removed: count };
+  return { loaded, removed: rowCount ?? 0 };
 }

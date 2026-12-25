@@ -20,8 +20,8 @@ export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made
   const adults = keepsRecords && can.custody ? list.adults : [];
   const listed = list.students.map(({ id }) => id);
 
-  const known = await db.schoolPerson.findMany({
-    select: { id: true },
+  const known = await db.query.schoolPeople.findMany({
+    columns: { id: true },
     where: {
       id: { in: [...listed, ...list.staff.map(({ id }) => id)].filter((id) => isUuid(id)) },
     },
@@ -36,8 +36,8 @@ export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made
     ...adultIds,
   ]);
 
-  const existing = await db.schoolPerson.findMany({
-    select: { id: true },
+  const existing = await db.query.schoolPeople.findMany({
+    columns: { id: true },
     where: { id: { in: [...adultIds.values()] } },
   });
 

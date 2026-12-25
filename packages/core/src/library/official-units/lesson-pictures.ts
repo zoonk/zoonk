@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { getOptionPictureRequests, getStepImageRequest } from "../media/_utils/step-image-request";
@@ -7,15 +7,10 @@ import { getOptionPictureRequests, getStepImageRequest } from "../media/_utils/s
 const QUESTIONS = new Set(["activity", "check"]);
 
 async function findUnpicturedSteps(lessonId: string) {
-  const steps = await prisma.step.findMany({
-    select: {
-      content: true,
-      id: true,
-      kind: true,
-      mediaAssetId: true,
-      optionPictures: { select: { optionId: true } },
-    },
-    where: { lessonId, retiredAt: null, staged: false },
+  const steps = await db.query.steps.findMany({
+    columns: { content: true, id: true, kind: true, mediaAssetId: true },
+    where: { lessonId, retiredAt: { isNull: true }, staged: false },
+    with: { optionPictures: { columns: { optionId: true } } },
   });
 
   return steps.filter(
@@ -29,10 +24,13 @@ async function findUnpicturedSteps(lessonId: string) {
 export async function reopenLessonPictures(lessonId: string): Promise<number> {
   const steps = await findUnpicturedSteps(lessonId);
 
-  const { count } = await prisma.step.updateMany({
-    data: { pictureRemovedAt: null },
-    where: { id: { in: steps.map(({ id }) => id) } },
-  });
+  const count =
+    (
+      await db
+        .update(tables.steps)
+        .set({ pictureRemovedAt: null })
+        .where(matching.steps({ id: { in: steps.map(({ id }) => id) } }))
+    ).rowCount ?? 0;
 
   revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   return count;

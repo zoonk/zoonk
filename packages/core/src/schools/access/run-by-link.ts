@@ -35,8 +35,8 @@ async function readLinkReader(
   const { deliveryId, schoolId, way } = opened;
 
   const delivery = await workInSchool(schoolId, async ({ db }) => {
-    const found = await db.messageDelivery.findUnique({
-      select: { personId: true, tries: true },
+    const found = await db.query.messageDeliveries.findFirst({
+      columns: { personId: true, tries: true },
       where: { id: deliveryId },
     });
 
@@ -44,8 +44,8 @@ async function readLinkReader(
 
     const contact =
       tried &&
-      (await db.contact.findUnique({
-        select: { stoppedAt: true },
+      (await db.query.contacts.findFirst({
+        columns: { stoppedAt: true },
         where: { id: tried.contactId },
       }));
 

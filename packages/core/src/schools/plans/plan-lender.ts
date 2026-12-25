@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { sumStudents } from "../staff/customer-row";
 
 /**
@@ -7,12 +7,13 @@ import { sumStudents } from "../staff/customer-row";
  * students it has. Other schools' own rows, so only as counts and a name.
  */
 export async function readPlanSurroundings(schoolId: string) {
-  const school = await prisma.school.findUnique({
-    select: {
-      parent: { select: { id: true, name: true } },
-      schools: { select: { id: true, monthlyUse: true } },
-    },
+  const school = await db.query.schools.findFirst({
+    columns: {},
     where: { id: schoolId },
+    with: {
+      parent: { columns: { id: true, name: true } },
+      schools: { columns: { id: true, monthlyUse: true } },
+    },
   });
 
   return {

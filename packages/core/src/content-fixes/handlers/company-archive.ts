@@ -1,4 +1,4 @@
-import { type Sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { type FixUnit, type Resolution, refuse } from "../_utils/resolved-change";
@@ -19,17 +19,17 @@ type Archived<Model extends string, Op extends ArchiveOp, State> = {
  * with it, stay.
  */
 export function archiveHandlers<Model extends string, State>(spec: {
-  /** Null when there's no row; `problem` when it can't be archived now, `gone` when it can't come back. */
+  /** Undefined when there's no row; `problem` when it can't be archived now, `gone` when it can't come back. */
   load: (
     db: TransactionClient,
     id: string,
     scope: FixScope,
-  ) => Promise<{ archived: boolean; gone?: string; problem?: string; state: State } | null>;
+  ) => Promise<{ archived: boolean; gone?: string; problem?: string; state: State } | undefined>;
   model: Model;
   planRoots?: (id: string, state: State) => PlanRoots;
   rules: string;
   state: z.ZodType<State>;
-  table: Sql;
+  table: string;
   unit: (id: string) => FixUnit;
   write: (
     tx: TransactionClient,

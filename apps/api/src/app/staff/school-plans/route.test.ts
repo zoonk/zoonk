@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { readProposal } from "@zoonk/core/contracts/contract-proposal";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { getString } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
@@ -29,9 +29,11 @@ const terms = {
 async function schoolFixture() {
   const { id } = await organizationFixture({ kind: "school" });
 
-  return prisma.school.create({
-    data: { id, name: `School ${id}`, place: "BR", timeZone: "America/Sao_Paulo" },
-  });
+  return db
+    .insert(tables.schools)
+    .values({ id, name: `School ${id}`, place: "BR", timeZone: "America/Sao_Paulo" })
+    .returning()
+    .then(foundRow);
 }
 
 function propose(body: object) {
@@ -60,7 +62,9 @@ describe("a school's plan from the command line", () => {
       terms,
     });
 
-    await expect(prisma.subscription.count({ where: { referenceId: school.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, school.id)),
+    ).resolves.toBe(0);
   });
 
   it("says what's wrong with the terms, or that no school has that id", async () => {

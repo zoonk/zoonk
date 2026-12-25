@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -27,7 +28,7 @@ export const AI_CONSENT = "ai";
  * One said about any record that was joined with this child's counts too.
  */
 export async function familySaidNo(db: SchoolsDb, personId: string): Promise<boolean> {
-  const consents = await db.schoolConsent.findMany({
+  const consents = await db.query.schoolConsents.findMany({
     where: { personId: { in: await listWholePerson(db, personId) }, purpose: AI_CONSENT },
   });
 
@@ -43,9 +44,10 @@ async function hasClassOpen({
   db: SchoolsDb;
   now: Date;
 }): Promise<boolean> {
-  const open = await db.classSession.count({
-    where: { classSubject: { classId }, openUntil: { gt: now } },
-  });
+  const open = await db.$count(
+    tables.classSessions,
+    matching.classSessions({ classSubject: { classId }, openUntil: { gt: now } }),
+  );
 
   return open > 0;
 }
@@ -54,9 +56,9 @@ type Asked = { db: SchoolsDb; enrollmentId: string; school: SchoolFacts };
 
 /** The student's grade, in a year that's open and a school that keeps records. */
 async function findGrade({ db, enrollmentId, school }: Asked) {
-  const enrollment = await db.enrollment.findUnique({
-    include: { schoolClass: { include: { year: { select: { rules: true, state: true } } } } },
+  const enrollment = await db.query.enrollments.findFirst({
     where: { id: enrollmentId },
+    with: { schoolClass: { with: { year: { columns: { rules: true, state: true } } } } },
   });
 
   if (!enrollment || !school.keepsRecords || enrollment.schoolClass.year.state !== "open") {

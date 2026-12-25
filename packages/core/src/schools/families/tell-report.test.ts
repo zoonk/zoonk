@@ -1,4 +1,5 @@
 import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
+import { eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -71,10 +72,10 @@ describe("a child's report", { timeout: 60_000 }, () => {
 
   const letSee = (maySee: boolean) =>
     school.within((db) =>
-      db.guardian.updateMany({
-        data: { maySee },
-        where: { adultId: school.personId(["Maya", "Moss"]) },
-      }),
+      db
+        .update(tables.guardians)
+        .set({ maySee })
+        .where(eq(tables.guardians.adultId, school.personId(["Maya", "Moss"]))),
     );
 
   beforeEach(async () => {
@@ -114,8 +115,8 @@ describe("a child's report", { timeout: 60_000 }, () => {
     });
 
     await school.within(async (db) => {
-      await db.contact.updateMany({ data: { language: "es" } });
-      await db.guardian.updateMany({ data: { getsMessages: true } });
+      await db.update(tables.contacts).set({ language: "es" });
+      await db.update(tables.guardians).set({ getsMessages: true });
     });
   }, 60_000);
 
@@ -208,7 +209,7 @@ describe("a child's report", { timeout: 60_000 }, () => {
     await ready(changeSchool(shareTerm, science));
 
     await school.within((db) =>
-      db.guardian.updateMany({ data: { getsMessages: false, maySee: false } }),
+      db.update(tables.guardians).set({ getsMessages: false, maySee: false }),
     );
 
     wait(2 * DAY);
@@ -226,7 +227,7 @@ describe("a child's report", { timeout: 60_000 }, () => {
     wait(DAY);
 
     const [due] = await school.within((db) =>
-      db.schoolDue.findMany({ where: { kind: REPORT_WORK } }),
+      db.query.schoolDues.findMany({ where: { kind: REPORT_WORK } }),
     );
 
     const row = { rowId: due?.rowId ?? "", schoolId: school.schoolId };

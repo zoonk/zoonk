@@ -1,7 +1,9 @@
 import { randomInt } from "node:crypto";
+import { foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { addPerson } from "../_test-utils/add-person";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool } from "../_test-utils/sign-in";
 import { readStory } from "../absences/absence-story";
@@ -72,13 +74,16 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
 
   const markAway = (school: School, child: Name, day = parseIsoDay(toIsoDay(new Date()))) =>
     school.within(async (db) => {
-      const { id } = await db.absence.create({
-        data: {
-          day,
-          personId: school.personId(child),
-          ...startCase([{ at: new Date(), personId: null, step: "away" }]),
-        },
-      });
+      const { id } = foundRow(
+        await db
+          .insert(tables.absences)
+          .values({
+            day,
+            personId: school.personId(child),
+            ...startCase([{ at: new Date(), personId: null, step: "away" }]),
+          })
+          .returning(),
+      );
 
       await oweSchoolWork(db, { dueAt: new Date(), kind: TELL_WORK, rowId: id });
     });
@@ -91,7 +96,7 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
   const listAbsences = async () => {
     const kept = await Promise.all(
       [river, hill].map((school) =>
-        school.within((db) => db.absence.findMany({ include: { person: true } })),
+        school.within((db) => db.query.absences.findMany({ with: { person: true } })),
       ),
     );
 
@@ -116,7 +121,10 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
     const kept = await Promise.all(
       [river, hill].map((school) =>
         school.within((db) =>
-          db.schoolMessage.findMany({ orderBy: { createdAt: "asc" }, where: { fromFamily: true } }),
+          db.query.schoolMessages.findMany({
+            orderBy: { createdAt: "asc" },
+            where: { fromFamily: true },
+          }),
         ),
       ),
     );
@@ -172,7 +180,9 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
 
     const states = await Promise.all(
       [river, hill].map((school) =>
-        school.within((db) => db.absence.findFirstOrThrow({ select: { state: true } })),
+        school.within((db) =>
+          db.query.absences.findFirst({ columns: { state: true } }).then(foundRow),
+        ),
       ),
     );
 
@@ -185,9 +195,11 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
 
     const addPhone = (school: School, person: Name) =>
       school.within((db) =>
-        db.contact.create({
-          data: { address: phone, channel: "text", personId: school.personId(person) },
-        }),
+        db
+          .insert(tables.contacts)
+          .values({ address: phone, channel: "text", personId: school.personId(person) })
+          .returning()
+          .then(foundRow),
       );
 
     const say = (id: string, words: string, quotes: string | null = null) =>
@@ -331,20 +343,13 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
 
     it("takes two parents' copies of one message for one message", async () => {
       await river.within((db) =>
-        db.schoolPerson.create({
-          data: {
-            children: {
-              create: {
-                childId: river.personId(ANA),
-                getsMessages: true,
-                maySee: true,
-                relation: "father",
-              },
-            },
-            contacts: { create: { address: phone, channel: "text" } },
-            givenName: "Rui",
-            searchName: "rui",
-          },
+        addPerson(db, {
+          children: [
+            { childId: river.personId(ANA), getsMessages: true, maySee: true, relation: "father" },
+          ],
+          contacts: [{ address: phone, channel: "text" }],
+          givenName: "Rui",
+          searchName: "rui",
         }),
       );
 
@@ -365,7 +370,9 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
 
       const stopped = await Promise.all(
         [river, hill].map((school) =>
-          school.within((db) => db.contact.count({ where: { stoppedAt: { not: null } } })),
+          school.within((db) =>
+            db.$count(tables.contacts, matching.contacts({ stoppedAt: { isNotNull: true } })),
+          ),
         ),
       );
 

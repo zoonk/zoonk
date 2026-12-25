@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { mergeSkills } from "../../_test-utils/merge-skills";
@@ -112,7 +113,9 @@ async function giveQuestions({
   };
 
   const known = () =>
-    asSchool(schoolClass.schoolId, (db) => db.mastery.findMany({ orderBy: { personId: "asc" } }));
+    asSchool(schoolClass.schoolId, (db) =>
+      db.query.masteries.findMany({ orderBy: { personId: "asc" } }),
+    );
 
   return { answerOf, assignment, known, schoolClass, send, shown, skill, vapor, wheel, works };
 }
@@ -234,8 +237,9 @@ describe(answerQuestions, () => {
     const { answerOf, known, schoolClass, send, skill } = await giveQuestions();
 
     await asSchool(schoolClass.schoolId, (db) =>
-      db.enrollment.updateMany({
-        data: {
+      db
+        .update(tables.enrollments)
+        .set({
           brought: {
             skills: {
               [skill.id]: {
@@ -250,9 +254,8 @@ describe(answerQuestions, () => {
               },
             },
           },
-        },
-        where: { personId: schoolClass.enrollments[0]?.personId },
-      }),
+        })
+        .where(eq(tables.enrollments.personId, schoolClass.enrollments[0]?.personId ?? "")),
     );
 
     await send([answerOf(0)]);
@@ -294,8 +297,8 @@ describe(correctQuestion, () => {
     );
 
     const { answers, content } = await asSchool(schoolClass.schoolId, async (db) => ({
-      answers: await db.workAnswer.findMany({ orderBy: { points: "asc" } }),
-      content: await db.assignment.findUniqueOrThrow({ where: { id: assignment.id } }),
+      answers: await db.query.workAnswers.findMany({ orderBy: { points: "asc" } }),
+      content: foundRow(await db.query.assignments.findFirst({ where: { id: assignment.id } })),
     }));
 
     expect(answers.map((answer) => answer.verdict).toSorted()).toStrictEqual([
@@ -319,7 +322,7 @@ describe(correctQuestion, () => {
     await send([answerOf(0, { round: 2 })]);
 
     const late = await asSchool(schoolClass.schoolId, (db) =>
-      db.workAnswer.findFirstOrThrow({ where: { round: 2 } }),
+      db.query.workAnswers.findFirst({ where: { round: 2 } }).then(foundRow),
     );
 
     expect(late).toMatchObject({ points: 1, question: null, verdict: "wrong" });

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-rules";
 import { seedClassLesson } from "./seed-class-lesson";
@@ -532,8 +532,9 @@ export const SCHOOLS: SeededSchool[] = [
 async function payByCard({ key }: SeededSchool): Promise<void> {
   const { endsOn, startsOn } = runningYear({ plan: "schoolAndLessons" });
 
-  await prisma.subscription.createMany({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       id: seededId(key, "subscription"),
       periodEnd: new Date(endsOn),
       periodStart: new Date(startsOn),
@@ -541,9 +542,8 @@ async function payByCard({ key }: SeededSchool): Promise<void> {
       provider: "stripe",
       referenceId: seededId(key, "school"),
       status: "active",
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 }
 
 function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | SeededFamily)[] {
@@ -566,11 +566,12 @@ export async function seedSchools(): Promise<void> {
     [...accounts].map(([email, name]) => {
       const username = `school_${email.split("@")[0]}`;
 
-      return prisma.user.upsert({
-        create: { email, emailVerified: true, name, username },
-        update: { username },
-        where: { email },
-      });
+      return db
+        .insert(tables.users)
+        .values({ email, emailVerified: true, name, username })
+        .onConflictDoUpdate({ set: { username }, target: tables.users.email })
+        .returning()
+        .then(foundRow);
     }),
   );
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { asc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -24,15 +25,15 @@ export const seeHomeNeeds = defineSchoolRead({
     })
     .nullable(),
   run: async ({ actor, db, now, school }, { personId }) => {
-    const enrollment = await db.enrollment.findFirst({
-      include: { schoolClass: { select: { yearId: true } } },
+    const enrollment = await db.query.enrollments.findFirst({
       orderBy: { startsOn: "desc" },
-      where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
+      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
+      with: { schoolClass: { columns: { yearId: true } } },
     });
 
-    const reader = await db.schoolPerson.findUnique({
-      include: { contacts: { orderBy: { createdAt: "asc" } } },
+    const reader = await db.query.schoolPeople.findFirst({
       where: { id: actor.personId },
+      with: { contacts: { orderBy: { createdAt: "asc" } } },
     });
 
     if (!enrollment || !reader) {
@@ -43,10 +44,10 @@ export const seeHomeNeeds = defineSchoolRead({
     const grades = rules.stages.flatMap((stage) => stage.grades);
     const age = grades.find(({ key }) => key === enrollment.gradeKey)?.age;
 
-    const shaky = await db.mastery.findMany({
-      orderBy: [{ stability: "asc" }, { skillId: "asc" }],
-      select: { skillId: true },
-      take: MOST_SKILLS,
+    const shaky = await db.query.masteries.findMany({
+      columns: { skillId: true },
+      limit: MOST_SKILLS,
+      orderBy: (row) => [asc(row.stability), asc(row.skillId)],
       where: { personId, state: "learning" },
     });
 

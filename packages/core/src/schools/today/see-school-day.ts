@@ -1,3 +1,4 @@
+import { sql } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -42,7 +43,8 @@ export type SchoolDay = z.output<typeof schoolDaySchema>;
 
 /** Here is anyone who came to any of it: only a student every roll of the day says is away counts as away. */
 function countDays({ db, today }: { db: SchoolsDb; today: Date }): Promise<SchoolDayRow[]> {
-  return db.$queryRaw<SchoolDayRow[]>`
+  return db
+    .execute<SchoolDayRow>(sql`
     WITH shown AS (
       SELECT DISTINCT day FROM attendance_rolls WHERE day <= ${today}::date ORDER BY day DESC LIMIT ${DAYS_SHOWN}
     ), students AS (
@@ -56,7 +58,8 @@ function countDays({ db, today }: { db: SchoolsDb; today: Date }): Promise<Schoo
       GROUP BY roll.day, enrollment.person_id
     )
     SELECT day, count(*) FILTER (WHERE NOT is_away)::int AS here, count(*)::int AS "of"
-    FROM students GROUP BY day ORDER BY day`;
+    FROM students GROUP BY day ORDER BY day`)
+    .then(({ rows }) => rows);
 }
 
 type SchoolDayRow = { day: Date; here: number; of: number };
@@ -100,21 +103,21 @@ export const seeSchoolDay = defineSchoolRead({
     const date = getSchoolDay({ now, timeZone });
     const today = toIsoDay(date);
 
-    const classes = await db.schoolClass.findMany({
-      include: {
-        roles: { include: { person: true }, where: heldOn(now) },
+    const classes = await db.query.schoolClasses.findMany({
+      where: { enrollments: openOnDay(date), year: { state: "open" } },
+      with: {
+        roles: { where: heldOn(now), with: { person: true } },
         subjects: {
-          include: { roles: { include: { person: true }, where: heldOn(now) } },
           orderBy: { id: "asc" },
+          with: { roles: { where: heldOn(now), with: { person: true } } },
         },
         year: true,
       },
-      where: { enrollments: { some: openOnDay(date) }, year: { state: "open" } },
     });
 
-    const rolls = await db.attendanceRoll.findMany({
-      select: { classId: true, slot: true },
-      where: { day: date },
+    const rolls = await db.query.attendanceRolls.findMany({
+      columns: { classId: true, slot: true },
+      where: { day: { eq: date } },
     });
 
     const taken = new Set(rolls.map(({ classId, slot }) => `${classId}:${slot}`));

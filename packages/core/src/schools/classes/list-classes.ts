@@ -1,4 +1,5 @@
 import "server-only";
+import { and, eq, matching, sql, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -45,16 +46,16 @@ const ownCurriculumSchema = z.object({
 });
 
 async function countOwnCurricula(
-  reach: Pick<SchoolReach, "curriculumFramework" | "curriculumItem">,
+  reach: Pick<SchoolReach, "curriculumFrameworks" | "curriculumItems">,
 ) {
-  const frameworks = await reach.curriculumFramework.findMany({
-    select: { id: true, publisherId: true },
+  const frameworks = await reach.curriculumFrameworks.findMany({
+    columns: { id: true, publisherId: true },
   });
 
   const items =
     frameworks.length > 0
-      ? await reach.curriculumItem.findMany({
-          select: { frameworkId: true, gradeKeys: true, subjectKeys: true },
+      ? await reach.curriculumItems.findMany({
+          columns: { frameworkId: true, gradeKeys: true, subjectKeys: true },
           where: { isTeachable: true },
         })
       : [];
@@ -163,14 +164,18 @@ export const listClasses = defineSchoolList({
     const { timeZone } = school;
     const day = getSchoolDay({ now, timeZone });
 
-    const years = await reach.schoolClass.findMany({
-      distinct: ["yearId"],
-      select: {
-        year: { select: { endsOn: true, id: true, name: true, startsOn: true, state: true } },
-      },
-    });
+    const { enrollments, schoolClasses, schoolYears } = tables;
 
-    const reachable = years.map(({ year: one }) => one);
+    const reachable = await reach.schoolClasses
+      .select({
+        endsOn: schoolYears.endsOn,
+        id: schoolYears.id,
+        name: schoolYears.name,
+        startsOn: schoolYears.startsOn,
+        state: schoolYears.state,
+      })
+      .innerJoin(schoolYears, eq(schoolYears.id, schoolClasses.yearId))
+      .groupBy(schoolYears.id);
 
     const year = yearId
       ? reachable.find(({ id }) => id === yearId)
@@ -183,30 +188,30 @@ export const listClasses = defineSchoolList({
     const mine = { ...openRole(now), personId: { in: [...personIds] } };
     const isMe = (personId: string) => personIds.includes(personId);
 
-    const rows = await reach.schoolClass.findMany({
+    const isInNow = matching.enrollments(inAnyClassNow({ now, timeZone, year }));
+
+    const rows = await reach.schoolClasses.findMany({
+      columns: { gradeKeys: true, id: true, name: true },
+      extras: {
+        students: (row) =>
+          sql<number>`(SELECT count(*)::int FROM ${enrollments} WHERE ${and(eq(enrollments.classId, row.id), isInNow)})`,
+      },
       orderBy: { name: "asc" },
-      select: {
-        _count: { select: { enrollments: { where: inAnyClassNow({ now, timeZone, year }) } } },
-        gradeKeys: true,
-        id: true,
-        name: true,
-        roles: { select: { id: true }, where: { ...mine, reach: "schoolClass" } },
+      where: { yearId: year.id },
+      with: {
+        roles: { columns: { id: true }, where: { ...mine, reach: "schoolClass" } },
         subjects: {
-          select: {
-            grades: true,
-            id: true,
-            roles: { select: { personId: true }, where: openRole(now) },
-            subjectKey: true,
-          },
+          columns: { grades: true, id: true, subjectKey: true },
+          with: { roles: { columns: { personId: true }, where: openRole(now) } },
         },
       },
-      where: { yearId: year.id },
     });
 
     // Once for the year, since every class of it would carry the same rules.
-    const ofYear = await reach.schoolClass.findFirst({
-      select: { year: { select: { rules: true } } },
+    const ofYear = await reach.schoolClasses.findFirst({
+      columns: {},
       where: { yearId: year.id },
+      with: { year: { columns: { rules: true } } },
     });
 
     const rules = yearRulesSchema.parse(ofYear?.year.rules);
@@ -238,8 +243,8 @@ export const listClasses = defineSchoolList({
       }),
     );
 
-    const sessions = await reach.classSession.findMany({
-      select: { classSubjectId: true, taughtItemIds: true },
+    const sessions = await reach.classSessions.findMany({
+      columns: { classSubjectId: true, taughtItemIds: true },
       where: {
         classSubjectId: { in: subjects.filter(({ isMine }) => isMine).map(({ id }) => id) },
         state: "taught",
@@ -252,11 +257,11 @@ export const listClasses = defineSchoolList({
       new Set((taught.get(id) ?? []).flatMap(({ taughtItemIds }) => taughtItemIds)).size;
 
     return {
-      classes: rows.map(({ _count, gradeKeys, id, name }) => ({
+      classes: rows.map(({ gradeKeys, id, name, students }) => ({
         gradeKeys,
         id,
         name,
-        students: _count.enrollments,
+        students,
         subjects: subjects
           .filter(({ classId }) => classId === id)
           .toSorted((a, b) => order.indexOf(a.key) - order.indexOf(b.key))

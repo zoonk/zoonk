@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -29,23 +30,28 @@ async function listTheirTeachers({
   personId: string;
   school: SchoolFacts;
 }) {
-  const enrollments = await db.enrollment.findMany({
-    include: { schoolClass: { include: { year: { select: { rules: true } } } } },
-    where: { AND: openOn({ now, schools: [school] }), personId },
+  const enrollments = await db.query.enrollments.findMany({
+    where: { AND: [openOn({ now, schools: [school] })], personId },
+    with: { schoolClass: { with: { year: { columns: { rules: true } } } } },
   });
 
   const classIds = enrollments.map(({ classId }) => classId);
 
-  const roles = await db.schoolRole.findMany({
-    include: { classSubject: { select: { subjectKey: true } }, person: true },
+  const roles = await db.query.schoolRoles.findMany({
     orderBy: { startsAt: "asc" },
     where: {
       AND: [
         heldOn(now),
-        { OR: [{ classId: { in: classIds } }, { classSubject: { classId: { in: classIds } } }] },
+        {
+          OR: [
+            { classId: { in: [...classIds] } },
+            { classSubject: { classId: { in: [...classIds] } } },
+          ],
+        },
       ],
       role: "teacher",
     },
+    with: { classSubject: { columns: { subjectKey: true } }, person: true },
   });
 
   const subjects = enrollments.flatMap(
@@ -106,10 +112,12 @@ export const writeToTeacher = defineSchoolChange({
       return refuse("notTheirTeacher");
     }
 
-    const me = await db.schoolPerson.findUniqueOrThrow({
-      include: { contacts: { select: { language: true } } },
-      where: { id: actor.personId },
-    });
+    const me = foundRow(
+      await db.query.schoolPeople.findFirst({
+        where: { id: actor.personId },
+        with: { contacts: { columns: { language: true } } },
+      }),
+    );
 
     const messageId = await writeMessage({
       db,
@@ -127,7 +135,7 @@ export const writeToTeacher = defineSchoolChange({
       school,
     });
 
-    const copy = await db.messageDelivery.findFirstOrThrow({ where: { messageId } });
+    const copy = foundRow(await db.query.messageDeliveries.findFirst({ where: { messageId } }));
 
     return { after: { written: true }, before: null, output: { deliveryId: copy.id } };
   },

@@ -1,29 +1,29 @@
 import "server-only";
-import { type SchoolYear, type SchoolYearState } from "@zoonk/db";
+import { type SchoolYear, type SchoolYearState, eq, foundRow, sql, tables } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 
 export type SavedYear = { id: string; name: string; rules: YearRules; state: SchoolYearState };
 
-const SAVED = { id: true, name: true, rules: true, state: true } as const;
+const SAVED = { columns: { id: true, name: true, rules: true, state: true } } as const;
 
-function toSavedYear(row: Pick<SchoolYear, keyof typeof SAVED>): SavedYear {
+function toSavedYear(row: Pick<SchoolYear, keyof typeof SAVED.columns>): SavedYear {
   return { ...row, rules: yearRulesSchema.parse(row.rules) };
 }
 
 export async function readYear(db: SchoolsDb, id: string): Promise<SavedYear> {
-  return toSavedYear(await db.schoolYear.findUniqueOrThrow({ select: SAVED, where: { id } }));
+  return toSavedYear(foundRow(await db.query.schoolYears.findFirst({ ...SAVED, where: { id } })));
 }
 
 async function findYear(db: SchoolsDb, id: string): Promise<SavedYear> {
-  const row = await db.schoolYear.findUnique({ select: SAVED, where: { id } });
+  const row = await db.query.schoolYears.findFirst({ ...SAVED, where: { id } });
   return row ? toSavedYear(row) : refuse("notFound");
 }
 
 /** Held until the change is saved, so two people changing its rules at once don't lose either's. */
 export async function holdYear(db: SchoolsDb, id: string): Promise<SavedYear> {
-  await db.$queryRaw`SELECT id FROM school_years WHERE id = ${id}::uuid FOR UPDATE`;
+  await db.execute(sql`SELECT id FROM school_years WHERE id = ${id}::uuid FOR UPDATE`);
   return findYear(db, id);
 }
 
@@ -32,8 +32,10 @@ export async function holdYears(
   db: SchoolsDb,
   ids: readonly string[],
 ): Promise<Map<string, SchoolYearState>> {
-  const rows = await db.$queryRaw<{ id: string; state: SchoolYearState }[]>`
-    SELECT id, state FROM school_years WHERE id = ANY (${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+  const rows = (
+    await db.execute<{ id: string; state: SchoolYearState }>(sql`
+    SELECT id, state FROM school_years WHERE id = ANY (${sql.param(ids)}::uuid[]) ORDER BY id FOR UPDATE`)
+  ).rows;
 
   return new Map(rows.map(({ id, state }) => [id, state]));
 }
@@ -55,14 +57,17 @@ export async function saveYearRules(
     return refuse(parsed.error.issues.some(({ path }) => path[0] === "terms") ? "dates" : "rules");
   }
 
-  await db.schoolYear.update({
-    data: {
-      endsOn: new Date(parsed.data.ends),
-      rules: parsed.data,
-      startsOn: new Date(parsed.data.starts),
-    },
-    where: { id },
-  });
+  foundRow(
+    await db
+      .update(tables.schoolYears)
+      .set({
+        endsOn: new Date(parsed.data.ends),
+        rules: parsed.data,
+        startsOn: new Date(parsed.data.starts),
+      })
+      .where(eq(tables.schoolYears.id, id))
+      .returning({ id: tables.schoolYears.id }),
+  );
 
   return parsed.data;
 }

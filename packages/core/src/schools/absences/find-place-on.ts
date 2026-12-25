@@ -2,13 +2,13 @@ import { type Enrollment } from "@zoonk/db";
 import { isOpenOnDay } from "../access/school-day";
 
 const PLACES = {
-  include: { schoolClass: { select: { name: true } } },
   where: { kind: "main" },
+  with: { schoolClass: { columns: { name: true } } },
 } as const;
 
 /** What was a second record of theirs keeps the classes it had. */
 export const WITH_PLACES = {
-  include: { enrollments: PLACES, merged: { select: { enrollments: PLACES } } },
+  with: { enrollments: PLACES, merged: { columns: {}, with: { enrollments: PLACES } } },
 } as const;
 
 type Placed = Pick<Enrollment, "classId" | "endsOn" | "gradeKey" | "startsOn"> & {

@@ -47,9 +47,9 @@ function release(
 
 const readItems = (run: string) =>
   readSharedLibrary((db) =>
-    db.curriculumItem.findMany({
+    db.query.curriculumItems.findMany({
+      columns: { id: true, isTeachable: true, publisherId: true, replacedBy: true, text: true },
       orderBy: { position: "asc" },
-      select: { id: true, isTeachable: true, publisherId: true, replacedBy: true, text: true },
       where: { framework: { publisherId: run } },
     }),
   );

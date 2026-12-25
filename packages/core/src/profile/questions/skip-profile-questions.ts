@@ -1,5 +1,5 @@
 import "server-only";
-import { type ProfileQuestion } from "@zoonk/db";
+import { type ProfileQuestion, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -51,15 +51,21 @@ export async function skipProfileQuestions({
     changed: boolean;
     skipped: ProfileQuestion[];
   }>({ userId }, async (tx) => {
-    const goal = await tx.goal.findFirst({ where: { id: goalId, userId } });
+    const goal = await tx.query.goals.findFirst({ where: { id: goalId, userId } });
 
     if (!goal) {
       return unchanged({ changed: false, skipped: [], status: "notFound" as const });
     }
 
     const [answers, profile] = await Promise.all([
-      tx.profileAnswer.findMany({ select: { question: true, version: true }, where: { userId } }),
-      tx.userLearningProfile.findUnique({ select: { memoryEnabled: true }, where: { userId } }),
+      tx.query.profileAnswers.findMany({
+        columns: { question: true, version: true },
+        where: { userId },
+      }),
+      tx.query.userLearningProfiles.findFirst({
+        columns: { memoryEnabled: true },
+        where: { userId },
+      }),
     ]);
 
     const memoryEnabled = profile?.memoryEnabled ?? true;
@@ -79,15 +85,17 @@ export async function skipProfileQuestions({
         return unchanged({ changed: false, skipped: [], status: "saved" as const });
       }
 
-      await tx.profileAnswer.createMany({
-        data: missing.map((question) => ({
-          answeredAt: new Date(),
-          outcome: "declined",
-          question,
-          userId,
-          version: PROFILE_QUESTION_VERSIONS[question],
-        })),
-      });
+      await tx
+        .insert(tables.profileAnswers)
+        .values(
+          missing.map((question) => ({
+            answeredAt: new Date(),
+            outcome: "declined" as const,
+            question,
+            userId,
+            version: PROFILE_QUESTION_VERSIONS[question],
+          })),
+        );
 
       if (changesAudienceAnswers(missing)) {
         await oweAudienceJudgments({ tx, userId });
@@ -98,7 +106,7 @@ export async function skipProfileQuestions({
     }
 
     const goalIds = await findOnboardingGoalIds(goal, tx);
-    const goals = await tx.goal.findMany({ where: { id: { in: goalIds }, userId } });
+    const goals = await tx.query.goals.findMany({ where: { id: { in: [...goalIds] }, userId } });
 
     const changed = await Promise.all(
       goals.map(async (item) => {
@@ -114,10 +122,13 @@ export async function skipProfileQuestions({
           return false;
         }
 
-        await tx.goal.update({
-          data: { details: { ...details, answered: next } },
-          where: { id: item.id },
-        });
+        foundRow(
+          await tx
+            .update(tables.goals)
+            .set({ details: { ...details, answered: next } })
+            .where(eq(tables.goals.id, item.id))
+            .returning({ id: tables.goals.id }),
+        );
 
         return true;
       }),

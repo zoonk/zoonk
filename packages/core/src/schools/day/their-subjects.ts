@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter } from "@zoonk/db";
 import { type SchoolArea } from "../access/areas";
 import { type SchoolsDb } from "../access/in-schools";
 import { getRoleAccess } from "../access/roles";
@@ -6,7 +7,10 @@ import { type SchoolFacts } from "../access/school-facts";
 
 /** Roles someone has today. */
 export function heldOn(now: Date) {
-  return { OR: [{ endsAt: null }, { endsAt: { gt: now } }], startsAt: { lte: now } };
+  return {
+    OR: [{ endsAt: { isNull: true } }, { endsAt: { gt: now } }],
+    startsAt: { lte: now },
+  } satisfies Filter<"schoolRoles">;
 }
 
 /**
@@ -28,7 +32,7 @@ export async function readTheirSubjects({
   personId: string;
   school: Pick<SchoolFacts, "settings">;
 }): Promise<(classSubjectId: string) => boolean> {
-  const held = await db.schoolRole.findMany({
+  const held = await db.query.schoolRoles.findMany({
     where: {
       AND: [heldOn(now), { OR: [{ reach: "school" }, { classId }, { classSubject: { classId } }] }],
       personId,

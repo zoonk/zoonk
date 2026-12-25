@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -81,15 +82,15 @@ async function openSheetWork({
   now: Date;
   sheet: Pick<TestSheet, "number" | "variant">;
 }) {
-  const bySheet = { assignmentSheet: { assignmentId, sheet: number } };
-  const read = await db.work.findUnique({ where: bySheet });
+  const bySheet = { assignmentId, sheet: number } satisfies Filter<"works">;
+  const read = await db.query.works.findFirst({ where: bySheet });
 
   if (read) {
     return read;
   }
 
-  const student = await db.enrollment.findFirst({
-    select: { personId: true },
+  const student = await db.query.enrollments.findFirst({
+    columns: { personId: true },
     where: { classId, id: enrollmentId },
   });
 
@@ -99,13 +100,21 @@ async function openSheetWork({
 
   const { personId } = student;
 
-  await db.work.createMany({
-    data: { assignmentId, classId, enrollmentId, personId, sheet: number, startedAt: now, variant },
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.works)
+    .values({
+      assignmentId,
+      classId,
+      enrollmentId,
+      personId,
+      sheet: number,
+      startedAt: now,
+      variant,
+    })
+    .onConflictDoNothing();
 
   // They already wrote on another one.
-  return (await db.work.findUnique({ where: bySheet })) ?? refuse("otherSheet");
+  return (await db.query.works.findFirst({ where: bySheet })) ?? refuse("otherSheet");
 }
 
 /**
@@ -169,10 +178,16 @@ export const saveSheet = defineSchoolChange({
     const files = fresh.flatMap(({ id }) => pathOf.get(id) ?? []);
 
     if (files.length > 0) {
-      await db.work.update({ data: { fileUrls: { push: files } }, where: { id: work.id } });
+      foundRow(
+        await db
+          .update(tables.works)
+          .set({ fileUrls: sql`${tables.works.fileUrls} || ${sql.param(files)}::text[]` })
+          .where(eq(tables.works.id, work.id))
+          .returning({ id: tables.works.id }),
+      );
     }
 
-    const rowsIn = await db.workAnswer.count({ where: { workId: work.id } });
+    const rowsIn = await db.$count(tables.workAnswers, eq(tables.workAnswers.workId, work.id));
 
     if (rowsIn === test.content.versions[sheet.variant]?.length) {
       await endTry({ db, finishedAt: now, workId: work.id });
@@ -214,9 +229,9 @@ export const rereadSheet = defineSchoolChange({
     const { content } = await holdTest(db, assignmentId);
     const closed = await holdClosedTest({ assignmentId, db, now, school });
 
-    const answer = await db.workAnswer.findFirst({
-      include: { work: { select: { variant: true } } },
+    const answer = await db.query.workAnswers.findFirst({
       where: { assignmentId, questionKey: questionId, via: "sheet", work: { enrollmentId } },
+      with: { work: { columns: { variant: true } } },
     });
 
     const question = content.questions.find(({ id }) => id === questionId);

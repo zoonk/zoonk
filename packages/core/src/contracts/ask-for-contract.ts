@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContractProduct, prisma } from "@zoonk/db";
+import { type ContractProduct, db, eq, foundRow, sameAs, tables } from "@zoonk/db";
 
 type Asked = {
   askedFor: string;
@@ -25,21 +25,23 @@ export async function askForContract({
 }): Promise<{ id: string; isNew: boolean }> {
   const contactEmail = asked.contactEmail.toLowerCase();
 
-  const waiting = await prisma.organizationContract.findFirst({
-    select: { id: true },
-    where: { contactEmail, organizationId, product, state: "asked" },
+  const waiting = await db.query.organizationContracts.findFirst({
+    columns: { id: true },
+    where: { contactEmail, organizationId: sameAs(organizationId), product, state: "asked" },
   });
 
   const { id } = await (waiting
-    ? prisma.organizationContract.update({
-        data: { ...asked, contactEmail },
-        select: { id: true },
-        where: { id: waiting.id },
-      })
-    : prisma.organizationContract.create({
-        data: { ...asked, contactEmail, organizationId, product },
-        select: { id: true },
-      }));
+    ? db
+        .update(tables.organizationContracts)
+        .set({ ...asked, contactEmail })
+        .where(eq(tables.organizationContracts.id, waiting.id))
+        .returning({ id: tables.organizationContracts.id })
+        .then(foundRow)
+    : db
+        .insert(tables.organizationContracts)
+        .values({ ...asked, contactEmail, organizationId, product })
+        .returning({ id: tables.organizationContracts.id })
+        .then(foundRow));
 
   return { id, isNew: !waiting };
 }

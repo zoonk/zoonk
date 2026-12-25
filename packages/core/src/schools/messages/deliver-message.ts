@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { isStillNews } from "../absences/who-heard";
 import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
@@ -16,7 +17,7 @@ import { SENDING_MS, type SendingChannel, listWaysToReach, planDelivery } from "
 import { afterQuietHours } from "./quiet-hours";
 import { getPastDay } from "./read-message";
 import { expectReply, settleReply } from "./reply-keys";
-import { DELIVERY_PARTS, type DeliveryRow, toOutgoing } from "./to-outgoing";
+import { type DeliveryRow, findDelivery, toOutgoing } from "./to-outgoing";
 
 export const DELIVERY_WORK = "sendDelivery";
 export const URGENT_WORK = "sendUrgent";
@@ -37,24 +38,25 @@ const MOST_STEPS = 12;
 
 /** Held until the transaction ends, so two workers never decide about one copy together. */
 async function holdDelivery(db: SchoolsDb, id: string): Promise<DeliveryRow | null> {
-  await db.$queryRaw`SELECT id FROM message_deliveries WHERE id = ${id}::uuid FOR UPDATE`;
+  await db.execute(sql`SELECT id FROM message_deliveries WHERE id = ${id}::uuid FOR UPDATE`);
 
   // The class can't see the child in between: it waits for this, or this sees that it did.
-  await db.$queryRaw`
+  await db.execute(sql`
     SELECT absence.id FROM absences absence JOIN school_messages message ON message.absence_id = absence.id
       JOIN message_deliveries delivery ON delivery.message_id = message.id
-    WHERE delivery.id = ${id}::uuid FOR SHARE OF absence`;
+    WHERE delivery.id = ${id}::uuid FOR SHARE OF absence`);
 
-  return db.messageDelivery.findUnique({ include: DELIVERY_PARTS, where: { id } });
+  const delivery = await findDelivery(db, id);
+  return delivery ?? null;
 }
 
 /** The children of this copy its person may hear about right now. Custody is read at the moment it goes. */
 async function listTheirChildren(db: SchoolsDb, delivery: DeliveryRow): Promise<string[]> {
-  const guardians = await db.guardian.findMany({
-    select: { childId: true },
+  const guardians = await db.query.guardians.findMany({
+    columns: { childId: true },
     where: {
       adultId: delivery.personId,
-      childId: { in: delivery.childIds },
+      childId: { in: [...delivery.childIds] },
       getsMessages: true,
       ...(showsMarks(delivery.message.asks) && { maySee: true }),
     },
@@ -107,7 +109,13 @@ async function endWork({
   state,
 }: Pick<Asked, "db" | "delivery"> & { state?: "stopped" | "unreached" }): Promise<Step> {
   if (state) {
-    await db.messageDelivery.update({ data: { state }, where: { id: delivery.id } });
+    foundRow(
+      await db
+        .update(tables.messageDeliveries)
+        .set({ state })
+        .where(eq(tables.messageDeliveries.id, delivery.id))
+        .returning({ id: tables.messageDeliveries.id }),
+    );
   }
 
   await finishSchoolWork(db, dueFor(delivery));
@@ -151,10 +159,13 @@ async function startTry({
     result: null,
   };
 
-  await db.messageDelivery.update({
-    data: { state: "sending", tries: toJson([...readTries(delivery.tries), tried]) },
-    where: { id: delivery.id },
-  });
+  foundRow(
+    await db
+      .update(tables.messageDeliveries)
+      .set({ state: "sending", tries: toJson([...readTries(delivery.tries), tried]) })
+      .where(eq(tables.messageDeliveries.id, delivery.id))
+      .returning({ id: tables.messageDeliveries.id }),
+  );
 
   // Sooner than a sweep's own ten minutes: if this worker dies now, someone looks at it right after.
   await waitUntil({ at: new Date(now.getTime() + SENDING_MS), db, delivery });
@@ -303,22 +314,25 @@ export async function saveTryResult({
   // One that was taken and came back later is waiting again: nobody has it.
   const isOpen = delivery.state !== "stopped" && delivery.state !== "unreached";
 
-  await db.messageDelivery.update({
-    data: {
-      ...(isLast && result === "sent" && delivery.state !== "stopped" && { state: "sent" }),
-      ...(isLast && result !== "sent" && isOpen && { state: "waiting" }),
-      tries: toJson(tries.map((one) => (one === tried ? { ...one, providerId, result } : one))),
-    },
-    where: { id: rowId },
-  });
+  foundRow(
+    await db
+      .update(tables.messageDeliveries)
+      .set({
+        ...(isLast && result === "sent" && delivery.state !== "stopped" && { state: "sent" }),
+        ...(isLast && result !== "sent" && isOpen && { state: "waiting" }),
+        tries: toJson(tries.map((one) => (one === tried ? { ...one, providerId, result } : one))),
+      })
+      .where(eq(tables.messageDeliveries.id, rowId))
+      .returning({ id: tables.messageDeliveries.id }),
+  );
 
   await settleReply({ db, outcome: { phone, result }, tryId });
 
   if (result === "gone" || result === "stopped") {
-    await db.contact.updateMany({
-      data: result === "gone" ? { returnedAt: now } : { stoppedAt: now },
-      where: { id: tried.contactId },
-    });
+    await db
+      .update(tables.contacts)
+      .set(result === "gone" ? { returnedAt: now } : { stoppedAt: now })
+      .where(eq(tables.contacts.id, tried.contactId));
   }
 
   return { isLast, isUrgent: delivery.message.isUrgent };

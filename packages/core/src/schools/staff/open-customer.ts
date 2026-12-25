@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type SchoolCreateManyInput, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, asc, db, matching, sql, tables } from "@zoonk/db";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -27,23 +27,17 @@ export async function findSchoolsToOpen(typed: string) {
     return [];
   }
 
-  const found = await prisma.officialSchool.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: {
-      _count: { select: { schools: true } },
-      id: true,
-      isPublic: true,
-      name: true,
-      place: true,
-      town: true,
-    },
-    take: MOST_FOUND,
-    where: { AND: query.split(" ").map((word) => ({ searchName: { contains: word } })) },
+  const found = await db.query.officialSchools.findMany({
+    columns: { id: true, isPublic: true, name: true, place: true, town: true },
+    limit: MOST_FOUND,
+    orderBy: (row) => [asc(row.name), asc(row.id)],
+    where: { AND: query.split(" ").map((word) => ({ searchName: { like: `%${word}%` } })) },
+    with: { schools: { columns: { id: true }, limit: 1 } },
   });
 
-  return found.map(({ _count, ...school }) => ({
+  return found.map(({ schools, ...school }) => ({
     ...school,
-    isHere: _count.schools > 0,
+    isHere: schools.length > 0,
     timeZone: findPlace({ code: school.place }).timeZone ?? null,
   }));
 }
@@ -77,37 +71,41 @@ export type OpenCustomerResult =
   | { names: string[]; status: "inAnotherNetwork" }
   | { status: "changed" | "invalid" };
 
-type NewSchool = Omit<SchoolCreateManyInput, "id">;
+type NewSchool = Omit<typeof tables.schools.$inferInsert, "id">;
 
 async function createSchools(tx: TransactionClient, schools: NewSchool[]): Promise<string[]> {
   const rows = schools.map((school) => ({ ...school, id: randomUUID() }));
 
-  await tx.organization.createMany({
-    data: rows.map(({ id, name }) => ({ id, kind: "school", name, slug: `school-${id}` })),
-  });
+  if (rows.length === 0) {
+    return [];
+  }
 
-  await tx.school.createMany({ data: rows });
+  await tx
+    .insert(tables.organizations)
+    .values(rows.map(({ id, name }) => ({ id, kind: "school", name, slug: `school-${id}` })));
+
+  await tx.insert(tables.schools).values(rows);
   return rows.map(({ id }) => id);
 }
 
 /** Of the schools opened from one official line, the confirmed one, or else the oldest. */
 const FIRST_OPENED = {
-  orderBy: [
-    { confirmedAt: { nulls: "last" as const, sort: "asc" as const } },
-    { createdAt: "asc" as const },
-  ],
-  select: { id: true, name: true, parentId: true },
-  take: 1,
-};
+  columns: { id: true, name: true, parentId: true },
+  limit: 1,
+  // PostgreSQL puts the ones with no date last.
+  orderBy: (row: typeof tables.schools) => [asc(row.confirmedAt), asc(row.createdAt)],
+} as const;
 
 /** Each line with the school someone already opened from it, the confirmed one first. */
 async function lockListed(tx: TransactionClient, ids: readonly string[]) {
   // In one order, and whoever opens the same lines at the same moment waits here.
-  await tx.$queryRaw`SELECT 1 FROM official_schools WHERE id = ANY (${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+  await tx.execute(
+    sql`SELECT 1 FROM official_schools WHERE id = ANY (${sql.param(ids)}::uuid[]) ORDER BY id FOR UPDATE`,
+  );
 
-  return tx.officialSchool.findMany({
-    include: { schools: FIRST_OPENED },
+  return tx.query.officialSchools.findMany({
     where: { id: { in: [...ids] } },
+    with: { schools: FIRST_OPENED },
   });
 }
 
@@ -117,9 +115,10 @@ async function findJoining(officialSchoolIds: readonly string[]): Promise<string
     return [];
   }
 
-  const lines = await prisma.officialSchool.findMany({
-    select: { schools: FIRST_OPENED },
+  const lines = await db.query.officialSchools.findMany({
+    columns: {},
     where: { id: { in: [...officialSchoolIds] } },
+    with: { schools: FIRST_OPENED },
   });
 
   return lines.flatMap(({ schools }) => schools.map(({ id }) => id)).toSorted();
@@ -189,10 +188,10 @@ async function openListed(
   );
 
   if (networkId) {
-    await tx.school.updateMany({
-      data: { parentId: networkId },
-      where: { id: { in: joinedIds }, parentId: null },
-    });
+    await tx
+      .update(tables.schools)
+      .set({ parentId: networkId })
+      .where(matching.schools({ id: { in: joinedIds }, parentId: { isNull: true } }));
 
     for (const id of joinedIds) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
@@ -219,9 +218,9 @@ async function writeJoined({
   staffId: string;
   tx: TransactionClient;
 }): Promise<void> {
-  await setUpNewSchool({ id, tx }, (db) =>
+  await setUpNewSchool({ id, tx }, (client) =>
     writeSchoolHistory({
-      db,
+      db: client,
       entry: {
         action: "change",
         actor: null,
@@ -281,17 +280,24 @@ export async function openSchoolCustomer({
     }
   }
 
-  return prisma.$transaction(async (tx): Promise<OpenCustomerResult> => {
+  return db.transaction(async (tx): Promise<OpenCustomerResult> => {
     const opened =
       officialSchoolIds.length > 0
         ? await openListed(tx, { input, joining, staffId: staff.userId })
         : { schoolId: await openTyped(tx, input), status: "opened" as const };
 
     if (requestId && opened.status === "opened") {
-      await tx.organizationContract.updateMany({
-        data: { organizationId: opened.schoolId },
-        where: { id: requestId, organizationId: null, product: "schools", state: "asked" },
-      });
+      await tx
+        .update(tables.organizationContracts)
+        .set({ organizationId: opened.schoolId })
+        .where(
+          matching.organizationContracts({
+            id: requestId,
+            organizationId: { isNull: true },
+            product: "schools",
+            state: "asked",
+          }),
+        );
     }
 
     return opened;

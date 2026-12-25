@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import {
   USAGE_DATA_COOKIE,
@@ -30,9 +30,10 @@ type LearnerEventsInput = {
 };
 
 async function loadEventGoal({ goalId, userId }: { goalId: string; userId: string }) {
-  const goal = await prisma.goal.findFirst({
-    select: { kind: true, language: true, plan: { select: { id: true } } },
+  const goal = await db.query.goals.findFirst({
+    columns: { kind: true, language: true },
     where: { id: goalId, userId },
+    with: { plan: { columns: { id: true } } },
   });
 
   if (!goal?.plan) {
@@ -46,13 +47,10 @@ async function loadEventGoal({ goalId, userId }: { goalId: string; userId: strin
 
 async function loadLearner({ goalId, userId }: Pick<LearnerEventsInput, "goalId" | "userId">) {
   const [user, eventGoalId] = await Promise.all([
-    prisma.user.findUnique({
-      select: {
-        analyticsDisabled: true,
-        isAnonymous: true,
-        learningProfile: { select: { shareUsageData: true } },
-      },
+    db.query.users.findFirst({
+      columns: { analyticsDisabled: true, isAnonymous: true },
       where: { id: userId },
+      with: { learningProfile: { columns: { shareUsageData: true } } },
     }),
     goalId ?? findActiveGoalId(userId),
   ]);

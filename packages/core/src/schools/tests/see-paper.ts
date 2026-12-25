@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { getPaper } from "@zoonk/utils/paper-size";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -56,10 +57,12 @@ export const seeTestPaper = defineSchoolRead({
       where: await readInClassNow({ classId: target.classId, db, now, school }),
     });
 
-    const { crestUrl, name } = await db.school.findUniqueOrThrow({
-      select: { crestUrl: true, name: true },
-      where: { id: school.id },
-    });
+    const { crestUrl, name } = foundRow(
+      await db.query.schools.findFirst({
+        columns: { crestUrl: true, name: true },
+        where: { id: school.id },
+      }),
+    );
 
     return {
       className: row.classSubject.schoolClass.name,

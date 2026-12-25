@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { type Filter, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SubjectGrades, getSubjectCourse, subjectGradesSchema } from "../classes/class-shape";
@@ -38,16 +39,20 @@ export async function giveToClasses({
   const subjectKey = toGivenSubject(given);
   const giftId = randomUUID();
 
-  const made = await db.classSubject.createManyAndReturn({
-    data: classIds.map((classId) => ({ classId, subjectKey })),
-    select: { id: true },
-    skipDuplicates: true,
-  });
+  if (classIds.length === 0) {
+    return { changed: 0, giftId };
+  }
+
+  const made = await db
+    .insert(tables.classSubjects)
+    .values(classIds.map((classId) => ({ classId, subjectKey })))
+    .onConflictDoNothing()
+    .returning({ id: tables.classSubjects.id });
 
   const isNew = new Set(made.map(({ id }) => id));
 
-  const subjects = await db.classSubject.findMany({
-    select: { grades: true, id: true },
+  const subjects = await db.query.classSubjects.findMany({
+    columns: { grades: true, id: true },
     where: { classId: { in: classIds }, subjectKey },
   });
 
@@ -90,7 +95,14 @@ async function saveGrades({
   id: string;
   now: Date;
 }): Promise<void> {
-  await db.classSubject.update({ data: { grades }, where: { id } });
+  foundRow(
+    await db
+      .update(tables.classSubjects)
+      .set({ grades })
+      .where(eq(tables.classSubjects.id, id))
+      .returning({ id: tables.classSubjects.id }),
+  );
+
   const work = { kind: "writeCourse", rowId: id } as const;
 
   await (grades.some(({ wantsCourse }) => wantsCourse)
@@ -110,12 +122,12 @@ export async function findGifted({
   db: SchoolsDb;
   giftId: string;
 }): Promise<Gifted[]> {
-  const rows = await db.classSubject.findMany({
-    select: { grades: true, id: true, subjectKey: true },
+  const rows = await db.query.classSubjects.findMany({
+    columns: { grades: true, id: true, subjectKey: true },
     where: {
-      classId,
-      grades: { array_contains: [{ gift: { id: giftId } }] },
-      schoolClass: { year: { state: { not: "closed" } } },
+      ...(classId && { classId }),
+      RAW: (row) => jsonAt(row.grades).contains([{ gift: { id: giftId } }]),
+      schoolClass: { year: { state: { ne: "closed" } } },
     },
   });
 
@@ -127,10 +139,14 @@ export async function findGifted({
 }
 
 const HAS_USE = {
-  _count: {
-    select: { assignments: true, columns: true, results: true, rolls: true, sessions: true },
-  },
-} as const;
+  OR: [
+    { assignments: true },
+    { columns: true },
+    { results: true },
+    { rolls: true },
+    { sessions: true },
+  ],
+} satisfies Filter<"classSubjects">;
 
 /** Gives each of them back what it had before that press. A subject it made goes, unless somebody used it. */
 export async function takeBack({
@@ -148,8 +164,8 @@ export async function takeBack({
 
     const grades = changeGrade({ given: was, grade, grades: before });
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    const { _count } = await db.classSubject.findUniqueOrThrow({ select: HAS_USE, where: { id } });
-    const isUsed = Object.values(_count).some((count) => count > 0);
+    const used = await db.$count(tables.classSubjects, matching.classSubjects({ ...HAS_USE, id }));
+    const isUsed = used > 0;
     const isOwnCourse = getSubjectCourse(subjectKey) !== null;
 
     // A course that's a subject by itself is nothing without it, and what a class did in it stays.
@@ -165,8 +181,13 @@ export async function takeBack({
       !isUsed &&
       !grades.some(({ course, wantsCourse }) => course ?? wantsCourse)
     ) {
-      // oxlint-disable-next-line no-await-in-loop -- See above.
-      await db.classSubject.delete({ where: { id } });
+      foundRow(
+        // oxlint-disable-next-line no-await-in-loop -- See above.
+        await db
+          .delete(tables.classSubjects)
+          .where(eq(tables.classSubjects.id, id))
+          .returning({ id: tables.classSubjects.id }),
+      );
     }
   }
 }

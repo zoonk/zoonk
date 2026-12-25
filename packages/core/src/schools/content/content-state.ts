@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentStage, type ContentWritingState } from "@zoonk/db";
+import { type ContentStage, type ContentWritingState, sameAs } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { type ItemPiece } from "../../library/official-units/claim-writing";
 import { listReadyLessons } from "../../library/official-units/ready-lessons";
@@ -16,23 +16,29 @@ export type AskedState = { itemIds: string[]; language: string; stage: ContentSt
 /** What was stored, whoever wrote it: our seeds and what our team brings have no `ContentWriting`. */
 async function listStored({ itemIds, language, stage }: AskedState) {
   const { links, plans, tasks } = await readSharedLibrary(async (db) => ({
-    links: await db.curriculumItemLesson.findMany({
-      select: { itemId: true, lessonId: true },
-      where: { checkedAt: { not: null }, itemId: { in: itemIds }, schoolId: SHARED_LIBRARY },
+    links: await db.query.curriculumItemLessons.findMany({
+      columns: { itemId: true, lessonId: true },
+      where: { checkedAt: { isNotNull: true }, itemId: { in: itemIds }, schoolId: SHARED_LIBRARY },
     }),
-    plans: await db.teachingPlan.findMany({
-      select: { itemIds: true },
+    plans: await db.query.teachingPlans.findMany({
+      columns: { itemIds: true },
       where: {
         ...IS_READY,
-        itemIds: { hasSome: itemIds },
+        itemIds: { arrayOverlaps: itemIds },
         language,
         schoolId: SHARED_LIBRARY,
-        stage,
+        stage: sameAs(stage),
       },
     }),
-    tasks: await db.writingTask.findMany({
-      select: { itemId: true },
-      where: { ...IS_READY, itemId: { in: itemIds }, language, schoolId: SHARED_LIBRARY, stage },
+    tasks: await db.query.writingTasks.findMany({
+      columns: { itemId: true },
+      where: {
+        ...IS_READY,
+        itemId: { in: itemIds },
+        language,
+        schoolId: SHARED_LIBRARY,
+        stage: sameAs(stage),
+      },
     }),
   }));
 
@@ -50,6 +56,11 @@ async function listStored({ itemIds, language, stage }: AskedState) {
 /** How far each item is, for one age and language: what's stored, then what somebody is writing. */
 export async function readContentState(asked: AskedState): Promise<Map<string, ItemState>> {
   const { itemIds } = asked;
+
+  if (itemIds.length === 0) {
+    return new Map();
+  }
+
   const [stored, rows] = await Promise.all([listStored(asked), listClaimed(asked)]);
 
   return new Map(

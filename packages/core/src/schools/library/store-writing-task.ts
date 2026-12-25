@@ -1,5 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import { sameAs, sql, tables } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
@@ -25,11 +26,13 @@ async function addVersion({
   db: LibraryDb;
   place: Place;
 }): Promise<void> {
-  await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`writing:${itemId}`}, 0))::text`;
+  await db.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`writing:${itemId}`}, 0))::text`,
+  );
 
-  const last = await db.writingTask.findFirst({
+  const last = await db.query.writingTasks.findFirst({
     orderBy: { version: "desc" },
-    where: { itemId, language, schoolId: SHARED_LIBRARY, stage },
+    where: { itemId, language, schoolId: SHARED_LIBRARY, stage: sameAs(stage) },
   });
 
   const next = {
@@ -46,16 +49,16 @@ async function addVersion({
     return;
   }
 
-  await db.writingTask.create({
-    data: {
+  await db
+    .insert(tables.writingTasks)
+    .values({
       checks: toJson(next.checks),
       content: toJson(next.content),
       itemId,
       language,
       stage,
       version: (last?.version ?? 0) + 1,
-    },
-  });
+    });
 }
 
 /** The one way something to write reaches schools. Pass `tags` to `revalidateCourseContent`. */
@@ -80,20 +83,20 @@ export async function storeWritingTask({
 
 /** The newest version of it, whichever one somebody had open. Null when it isn't one of ours. */
 export async function findNewestTask(db: LibraryDb, id: string) {
-  const task = await db.writingTask.findFirst({
+  const task = await db.query.writingTasks.findFirst({
     where: { ...IS_READY, id, schoolId: SHARED_LIBRARY },
   });
 
   return (
     task &&
-    db.writingTask.findFirst({
+    db.query.writingTasks.findFirst({
       orderBy: { version: "desc" },
       where: {
         ...IS_READY,
         itemId: task.itemId,
         language: task.language,
         schoolId: SHARED_LIBRARY,
-        stage: task.stage,
+        stage: sameAs(task.stage),
       },
     })
   );

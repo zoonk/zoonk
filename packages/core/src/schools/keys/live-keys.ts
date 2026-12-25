@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type SchoolKeyKind } from "@zoonk/db";
+import { type Filter, type SchoolKey, type SchoolKeyKind, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Offers } from "../invitations/offers";
 import { digestKey } from "./derive-key";
@@ -23,16 +23,26 @@ function sameOwner(a: KeyOwner) {
     (a.personId ?? null) === b.personId;
 }
 
-function toOwner({ classId, enrollmentId, personId }: KeyOwner): KeyOwner {
-  return { classId, enrollmentId, personId };
+function toOwner({ classId, enrollmentId, personId }: KeyOwner) {
+  return {
+    ...(classId && { classId }),
+    ...(enrollmentId && { enrollmentId }),
+    ...(personId && { personId }),
+  };
 }
 
-const isLive = { stoppedAt: null, usedAt: null } as const;
+const isLive = {
+  stoppedAt: { isNull: true },
+  usedAt: { isNull: true },
+} satisfies Filter<"schoolKeys">;
 
 /** Stopped by wrong tries, and not taken back since for being lost or old. */
-const isTriedOut = { stoppedAt: { not: null }, wrongTries: { gte: MOST_WRONG_TRIES } } as const;
+const isTriedOut = {
+  stoppedAt: { isNotNull: true },
+  wrongTries: { gte: MOST_WRONG_TRIES },
+} satisfies Filter<"schoolKeys">;
 
-export function listLiveKeys({
+export async function listLiveKeys({
   db,
   kind,
   now,
@@ -42,12 +52,16 @@ export function listLiveKeys({
   kind: SchoolKeyKind;
   now: Date;
   owners: readonly KeyOwner[];
-}) {
-  return db.schoolKey.findMany({
+}): Promise<SchoolKey[]> {
+  if (owners.length === 0) {
+    return [];
+  }
+
+  return db.query.schoolKeys.findMany({
     orderBy: { createdAt: "desc" },
     where: {
       ...isLive,
-      AND: { OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
+      AND: [{ OR: [{ endsAt: { isNull: true } }, { endsAt: { gt: now } }] }],
       OR: owners.map((owner) => toOwner(owner)),
       kind,
     },
@@ -68,9 +82,9 @@ async function addKeys({ db, endsAt, kind, owners }: NewKeys, triesLeft: number)
     return { ...owner, digest: digestKey({ id, kind }), endsAt, id, kind };
   });
 
-  await db.schoolKey.createMany({ data: rows, skipDuplicates: true });
+  await db.insert(tables.schoolKeys).values(rows).onConflictDoNothing();
 
-  const made = await db.schoolKey.findMany({
+  const made = await db.query.schoolKeys.findMany({
     where: { ...isLive, OR: owners.map((owner) => toOwner(owner)), kind },
   });
 
@@ -89,10 +103,10 @@ export async function letBackIn({
   db: SchoolsDb;
   enrollment: { classId: string } | { id: { in: string[] } };
 }): Promise<void> {
-  await db.schoolKey.updateMany({
-    data: { stoppedAt: null, wrongTries: 0 },
-    where: { ...isTriedOut, enrollment },
-  });
+  await db
+    .update(tables.schoolKeys)
+    .set({ stoppedAt: null, wrongTries: 0 })
+    .where(matching.schoolKeys({ ...isTriedOut, enrollment }));
 }
 
 /** Each owner's live key, made for whoever has none. A child who was kept out gets their own back. */
@@ -114,10 +128,17 @@ export async function ensureKeys({
 
   // An invitation past its end is taken out, so the new one is the only one there.
   if (missing.length > 0) {
-    await db.schoolKey.updateMany({
-      data: { stoppedAt: now },
-      where: { ...isLive, OR: missing.map((owner) => toOwner(owner)), endsAt: { lte: now }, kind },
-    });
+    await db
+      .update(tables.schoolKeys)
+      .set({ stoppedAt: now })
+      .where(
+        matching.schoolKeys({
+          ...isLive,
+          OR: missing.map((owner) => toOwner(owner)),
+          endsAt: { lte: now },
+          kind,
+        }),
+      );
   }
 
   await addKeys({ db, endsAt, kind, owners: missing }, MOST_TRIES);
@@ -142,10 +163,18 @@ export async function stopKeys({
   now: Date;
   owner: KeyOwner;
 }): Promise<void> {
-  await db.schoolSession.deleteMany({ where: { key: { ...owner, kind } } });
+  await db
+    .delete(tables.schoolSessions)
+    .where(matching.schoolSessions({ key: { ...toOwner(owner), kind } }));
 
-  await db.schoolKey.updateMany({
-    data: { stoppedAt: now, wrongTries: 0 },
-    where: { ...owner, OR: [{ stoppedAt: null }, isTriedOut], kind },
-  });
+  await db
+    .update(tables.schoolKeys)
+    .set({ stoppedAt: now, wrongTries: 0 })
+    .where(
+      matching.schoolKeys({
+        ...toOwner(owner),
+        OR: [{ stoppedAt: { isNull: true } }, isTriedOut],
+        kind,
+      }),
+    );
 }

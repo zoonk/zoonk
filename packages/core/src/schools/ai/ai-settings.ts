@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -47,7 +48,7 @@ async function readStages({
   db: SchoolsDb;
   school: Pick<SchoolFacts, "place" | "settings">;
 }): Promise<{ languages: string[]; stages: readonly Stage[] }> {
-  const year = await db.schoolYear.findFirst({
+  const year = await db.query.schoolYears.findFirst({
     orderBy: { startsOn: "desc" },
     where: { state: "open" },
   });
@@ -63,9 +64,9 @@ export const seeAiSettings = defineSchoolRead({
   run: async ({ db, may, school }) => {
     const { languages, stages } = await readStages({ db, school });
 
-    const told = await db.schoolMessage.findFirst({
+    const told = await db.query.schoolMessages.findFirst({
+      columns: { createdAt: true },
       orderBy: { createdAt: "desc" },
-      select: { createdAt: true },
       where: ABOUT_READING,
     });
 
@@ -118,8 +119,10 @@ export const changeAiSettings = defineSchoolChange({
   name: "changeAiSettings",
   output: z.object({ saved: z.literal(true) }),
   run: async ({ db, school }, { change }) => {
-    const [row] = await db.$queryRaw<{ settings: unknown }[]>`
-      SELECT settings FROM schools WHERE id = ${school.id}::uuid FOR UPDATE`;
+    const [row] = (
+      await db.execute<{ settings: unknown }>(sql`
+      SELECT settings FROM schools WHERE id = ${school.id}::uuid FOR UPDATE`)
+    ).rows;
 
     const before = readSchoolSettings(row?.settings);
 
@@ -149,10 +152,13 @@ export const changeAiSettings = defineSchoolChange({
           }
         : { aiTools: { ...before.aiTools, [change.tool]: change.isOn } };
 
-    await db.school.update({
-      data: { settings: toJson({ ...before, ...after }) },
-      where: { id: school.id },
-    });
+    foundRow(
+      await db
+        .update(tables.schools)
+        .set({ settings: toJson({ ...before, ...after }) })
+        .where(eq(tables.schools.id, school.id))
+        .returning({ id: tables.schools.id }),
+    );
 
     return {
       after: toJson(after),

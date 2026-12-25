@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { cacheLife, cacheTag } from "next/cache";
@@ -38,22 +38,21 @@ export async function getSharedExam({
 
   const spoken = getBaseLanguage(language);
 
-  const row = await prisma.examBlueprint.findFirst({
+  const row = await db.query.examBlueprints.findFirst({
+    columns: { id: true },
     orderBy: { updatedAt: "desc" },
-    select: { id: true },
     where: {
-      // One run the same everywhere may belong to no country.
       country: { in: [country, ANY_COUNTRY] },
       language: spoken,
-      name: { in: names, mode: "insensitive" },
-      ownerId: null,
-      role: null,
-      skillGraphs: { some: { language: spoken } },
+      name: { in: [...names] },
+      ownerId: { isNull: true },
+      role: { isNull: true },
+      skillGraphs: { language: spoken },
       visibility: "public",
     },
   });
 
-  return row && getSharedExamById({ examBlueprintId: row.id, language: spoken });
+  return row ? getSharedExamById({ examBlueprintId: row.id, language: spoken }) : null;
 }
 
 /** The same exam, for a test that was drafted from it. */
@@ -70,9 +69,7 @@ export async function getSharedExamById({
 
   const [blueprint, own] = await Promise.all([
     loadLearnerBlueprint({ examBlueprintId, language }),
-    prisma.examSkillGraph.findUnique({
-      where: { blueprintLanguage: { examBlueprintId, language } },
-    }),
+    db.query.examSkillGraphs.findFirst({ where: { examBlueprintId, language } }),
   ]);
 
   if (!blueprint || blueprint.ownerId !== null || !own) {

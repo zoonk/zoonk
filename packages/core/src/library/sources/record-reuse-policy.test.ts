@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { recordReusePolicy } from "./record-reuse-policy";
@@ -20,7 +20,7 @@ describe(recordReusePolicy, () => {
       true,
     );
 
-    const stored = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+    const stored = foundRow(await db.query.sources.findFirst({ where: { id: source.id } }));
 
     expect(stored.reusePolicy).toStrictEqual({ ...READ_POLICY, termsUrl: source.url });
   });
@@ -39,7 +39,7 @@ describe(recordReusePolicy, () => {
       false,
     );
 
-    const stored = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+    const stored = foundRow(await db.query.sources.findFirst({ where: { id: source.id } }));
 
     expect(stored.reusePolicy).toStrictEqual(checked);
   });

@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolReceipt } from "@zoonk/db";
+import { type SchoolReceipt, eq, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { seal, unseal } from "../access/seal";
@@ -52,9 +52,9 @@ export async function deleteHeldPictures(
     return;
   }
 
-  const works = await db.work.findMany({
-    select: { fileUrls: true },
-    where: { fileUrls: { hasSome: paths } },
+  const works = await db.query.works.findMany({
+    columns: { fileUrls: true },
+    where: { fileUrls: { arrayOverlaps: [...paths] } },
   });
 
   const inWork = new Set(works.flatMap(({ fileUrls }) => fileUrls));
@@ -72,7 +72,7 @@ export async function forgetHeldStudents(
 ): Promise<{ count: number }> {
   const theirs = new Set(enrollmentIds);
 
-  const rows = await db.schoolReceipt.findMany({
+  const rows = await db.query.schoolReceipts.findMany({
     where: { capability: { in: [saveRoom.name, saveSheet.name] }, outcome: "held" },
   });
 
@@ -83,11 +83,11 @@ export async function forgetHeldStudents(
 
   await deleteHeldPictures(db, sheets);
 
-  const deleted = await db.schoolReceipt.deleteMany({
-    where: { id: { in: sheets.map(({ id }) => id) } },
-  });
+  const deleted = await db
+    .delete(tables.schoolReceipts)
+    .where(matching.schoolReceipts({ id: { in: sheets.map(({ id }) => id) } }));
 
-  let count = deleted.count;
+  let count = deleted.rowCount ?? 0;
 
   for (const row of rows) {
     const held = readHeldChange(row);
@@ -108,10 +108,12 @@ export async function forgetHeldStudents(
       };
 
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.schoolReceipt.update({
-        data: { asked: seal(JSON.stringify({ sent })) },
-        where: { id: row.id },
-      });
+      await db
+        .update(tables.schoolReceipts)
+        .set({ asked: seal(JSON.stringify({ sent })) })
+        .where(eq(tables.schoolReceipts.id, row.id))
+        .returning({ id: tables.schoolReceipts.id })
+        .then(foundRow);
 
       count += 1;
     }

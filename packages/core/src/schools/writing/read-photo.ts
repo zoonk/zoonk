@@ -1,5 +1,6 @@
 import "server-only";
 import { readHandwriting } from "@zoonk/ai/tasks/schools/read-handwriting";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { takeTry } from "../access/daily-tries";
@@ -33,11 +34,11 @@ export const seePhotoToRead = defineSchoolRead({
     })
     .nullable(),
   run: async ({ db, school }, { name, workId }) => {
-    const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
+    const work = foundRow(await db.query.works.findFirst({ where: { id: workId } }));
 
-    const { content, kind } = await db.assignment.findUniqueOrThrow({
-      where: { id: work.assignmentId },
-    });
+    const { content, kind } = foundRow(
+      await db.query.assignments.findFirst({ where: { id: work.assignmentId } }),
+    );
 
     const pathname = work.fileUrls.find((one) => getWorkFileName(one) === name);
 
@@ -73,15 +74,21 @@ async function claimPhoto({
 
     const { assignmentId, enrollmentId } = held.work;
 
-    const tries = await db.work.findMany({
-      select: { place: true },
+    const tries = await db.query.works.findMany({
+      columns: { place: true },
       where: { assignmentId, enrollmentId },
     });
 
     const place = addPhotoRead({ name, tries, work: held.work });
 
     if (place) {
-      await db.work.update({ data: { place }, where: { id: workId } });
+      foundRow(
+        await db
+          .update(tables.works)
+          .set({ place })
+          .where(eq(tables.works.id, workId))
+          .returning({ id: tables.works.id }),
+      );
     }
 
     return place !== null;

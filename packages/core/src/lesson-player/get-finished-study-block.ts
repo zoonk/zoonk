@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../cache/tags";
@@ -33,9 +33,9 @@ export async function getFinishedLessonStudyBlock({
 
   cacheTag(getUserProgressCacheTag(actor.user.id));
 
-  const block = await prisma.studySessionBlock.findFirst({
+  const block = await db.query.studySessionBlocks.findFirst({
+    columns: { id: true },
     orderBy: { position: "asc" },
-    select: { id: true },
     where: {
       ...(blockId && { id: blockId }),
       kind: "learn",

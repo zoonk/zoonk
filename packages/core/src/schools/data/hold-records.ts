@@ -1,3 +1,4 @@
+import { type Filter, foundRow, matching, sql, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -6,11 +7,10 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 
 /** The one lock of every hold and deletion of a school's records, held until the transaction ends. */
-export async function lockRecords(
-  db: Pick<SchoolsDb, "$queryRaw">,
-  schoolId: string,
-): Promise<void> {
-  await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`schoolRecords:${schoolId}`}, 0))::text`;
+export async function lockRecords(db: Pick<SchoolsDb, "execute">, schoolId: string): Promise<void> {
+  await db.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`schoolRecords:${schoolId}`}, 0))::text`,
+  );
 }
 
 /** Its last day counts whole, wherever the school is. */
@@ -20,23 +20,28 @@ function firstDayHeld(now: Date): Date {
 
 /** The ones that stop a deletion now. */
 export function heldNow(now: Date) {
-  return { endedAt: null, until: { gte: firstDayHeld(now) } };
+  return {
+    endedAt: { isNull: true },
+    until: { gte: firstDayHeld(now) },
+  } satisfies Filter<"recordHolds">;
 }
 
 export type Held = { everyone: boolean; ids: string[] };
 
 /** Whose records nobody may delete now, with every row a joined person has. */
 export async function readHeld(
-  db: Pick<SchoolsDb, "$queryRaw">,
+  db: Pick<SchoolsDb, "execute">,
   { now, schoolId }: { now: Date; schoolId: string },
 ): Promise<Held> {
-  const rows = await db.$queryRaw<{ id: string | null }[]>`
+  const rows = (
+    await db.execute<{ id: string | null }>(sql`
     SELECT person.id FROM record_holds AS hold
     LEFT JOIN school_people AS named ON named.id = hold.person_id
     LEFT JOIN school_people AS person ON person.school_id = hold.school_id
       AND COALESCE(person.merged_into_id, person.id) = COALESCE(named.merged_into_id, named.id)
     WHERE hold.school_id = ${schoolId}::uuid AND hold.ended_at IS NULL
-      AND hold.until >= ${firstDayHeld(now)}::date`;
+      AND hold.until >= ${firstDayHeld(now)}::date`)
+  ).rows;
 
   return {
     everyone: rows.some(({ id }) => id === null),
@@ -52,8 +57,12 @@ async function isBeingDeleted(
   db: SchoolsDb,
   { now, personId, schoolId }: { now: Date; personId: string | null; schoolId: string },
 ): Promise<boolean> {
-  const begun = await db.schoolDue.findMany({
-    where: { begunAt: { not: null }, kind: { in: ["deleteSchool", "forgetChild"] }, schoolId },
+  const begun = await db.query.schoolDues.findMany({
+    where: {
+      begunAt: { isNotNull: true },
+      kind: { in: ["deleteSchool", "forgetChild"] },
+      schoolId,
+    },
   });
 
   if (!personId || begun.some(({ kind }) => kind === "forgetChild")) {
@@ -96,9 +105,12 @@ export const holdRecords = defineSchoolChange({
       return refuse("beingDeleted");
     }
 
-    const { id } = await db.recordHold.create({
-      data: { askedBy, madeById: actor.personId, personId, until: new Date(until), why },
-    });
+    const { id } = foundRow(
+      await db
+        .insert(tables.recordHolds)
+        .values({ askedBy, madeById: actor.personId, personId, until: new Date(until), why })
+        .returning(),
+    );
 
     return { after: { askedBy, until, why }, before: null, output: { id } };
   },
@@ -114,10 +126,13 @@ export const endHold = defineSchoolChange({
   name: "endHold",
   output: z.object({}),
   run: async ({ db, now }, { holdId }) => {
-    const { count } = await db.recordHold.updateMany({
-      data: { endedAt: now },
-      where: { endedAt: null, id: holdId },
-    });
+    const count =
+      (
+        await db
+          .update(tables.recordHolds)
+          .set({ endedAt: now })
+          .where(matching.recordHolds({ endedAt: { isNull: true }, id: holdId }))
+      ).rowCount ?? 0;
 
     return count === 0
       ? refuse("notFound")

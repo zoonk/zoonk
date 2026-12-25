@@ -4,6 +4,7 @@ import {
   toReportComment,
 } from "@zoonk/ai/tasks/schools/report-comment-checks";
 import { writeReportComment } from "@zoonk/ai/tasks/schools/write-report-comment";
+import { eq, matching, tables } from "@zoonk/db";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -42,13 +43,13 @@ async function readToDraft({
   rowId: string;
   school: SchoolFacts;
 }) {
-  const row = await db.termResult.findUnique({
-    include: { enrollment: { include: { person: true } } },
+  const row = await db.query.termResults.findFirst({
     where: { id: rowId },
+    with: { enrollment: { with: { person: true } } },
   });
 
   // The teacher kept their own words meanwhile, so nobody owes this one anymore.
-  const isOwed = await db.schoolDue.count({ where: { kind: KIND, rowId } });
+  const isOwed = await db.$count(tables.schoolDues, matching.schoolDues({ kind: KIND, rowId }));
 
   if (!row?.classSubjectId || !row.termKey || isOwed === 0) {
     return null;
@@ -157,7 +158,10 @@ export async function draftComment({ rowId, schoolId, tries }: Draft): Promise<v
       const isOwed = await finishSchoolWork(db, { kind: KIND, rowId });
 
       if (isOwed && commentDraft) {
-        await db.termResult.updateMany({ data: { commentDraft }, where: { id: rowId } });
+        await db
+          .update(tables.termResults)
+          .set({ commentDraft })
+          .where(eq(tables.termResults.id, rowId));
       }
     });
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
@@ -29,10 +30,10 @@ async function receiveReport({ phone, reference, result }: Reported): Promise<vo
     const saved = await saveTryResult({ db, now, outcome, rowId: deliveryId, tryId });
 
     if (result === "read") {
-      await db.messageDelivery.updateMany({
-        data: { openedAt: now },
-        where: { id: deliveryId, openedAt: null },
-      });
+      await db
+        .update(tables.messageDeliveries)
+        .set({ openedAt: now })
+        .where(matching.messageDeliveries({ id: deliveryId, openedAt: { isNull: true } }));
     }
 
     if (saved?.isLast && outcome.result !== "sent") {

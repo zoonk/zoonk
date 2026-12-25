@@ -1,7 +1,8 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { sentenceKey } from "../../activities/templates/_utils/language";
 import { type SpokenWordResult } from "../spoken-answer-match";
+import { spelledInAnyCase } from "./any-case";
 
 export type SpokenPracticeWord = SpokenWordResult & {
   audioUrl: string | null;
@@ -26,28 +27,23 @@ export async function findPracticeWords({
   const rows =
     keys.length === 0
       ? []
-      : await prisma.word.findMany({
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-          select: {
-            audioUrl: true,
-            id: true,
+      : await db.query.words.findMany({
+          columns: { audioUrl: true, id: true, word: true },
+          orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+          where: {
+            OR: [{ readingKey: "" }, ...(lessonId ? [{ lessonWords: { lessonId } }] : [])],
+            targetLanguage,
+            ...spelledInAnyCase(keys),
+          },
+          with: {
             lessonWords: {
-              select: { pronunciation: true, pronunciationTip: true },
+              columns: { pronunciation: true, pronunciationTip: true },
               where: { lessonId: lessonId ?? { in: [] } },
             },
             pronunciations: {
-              select: { pronunciation: true, tip: true },
+              columns: { pronunciation: true, tip: true },
               where: { userLanguage: learnerLanguage ?? "" },
             },
-            word: true,
-          },
-          where: {
-            OR: [
-              { readingKey: "" },
-              ...(lessonId ? [{ lessonWords: { some: { lessonId } } }] : []),
-            ],
-            targetLanguage,
-            word: { in: keys, mode: "insensitive" },
           },
         });
 

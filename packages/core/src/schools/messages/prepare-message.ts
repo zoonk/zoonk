@@ -1,5 +1,6 @@
 import "server-only";
 import { translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
+import { sql } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -31,9 +32,9 @@ async function listMissing({
   messageId: string;
   school: SchoolFacts;
 }): Promise<string[]> {
-  const message = await db.schoolMessage.findUnique({
-    include: { deliveries: { include: { person: { include: { contacts: true } } } } },
+  const message = await db.query.schoolMessages.findFirst({
     where: { id: messageId },
+    with: { deliveries: { with: { person: { with: { contacts: true } } } } },
   });
 
   if (!message) {
@@ -83,7 +84,7 @@ export async function translateMessage({
   schoolId,
 }: MessageWork & { language: string }): Promise<void> {
   const asked = await workInSchool(schoolId, async ({ db, school }) => {
-    const message = await db.schoolMessage.findUnique({ where: { id: rowId } });
+    const message = await db.query.schoolMessages.findFirst({ where: { id: rowId } });
     const country = school.place.slice(0, 2);
     return message && { country, message, names: await listNameWords(db) };
   });
@@ -119,19 +120,20 @@ export async function translateMessage({
   const text: MessageText = { options: translatedOptions, words: message.words && translated };
 
   await workInSchool(schoolId, async ({ db }) => {
-    await db.$executeRaw`
+    await db.execute(sql`
       UPDATE school_messages SET updated_at = now(),
         translations = translations || ${JSON.stringify(toJson({ [language]: text }))}::jsonb
-      WHERE id = ${rowId}::uuid`;
+      WHERE id = ${rowId}::uuid`);
   });
 }
 
 /** Every language that could be written is, so the copies may go. The staff's own page shows it now. */
 export async function releaseMessage({ rowId, schoolId }: MessageWork): Promise<void> {
   await workInSchool(schoolId, async ({ db }) => {
-    const waiting = await db.messageDelivery.findMany({
-      select: { id: true, message: { select: { isUrgent: true } } },
+    const waiting = await db.query.messageDeliveries.findMany({
+      columns: { id: true },
       where: { messageId: rowId, state: "waiting" },
+      with: { message: { columns: { isUrgent: true } } },
     });
 
     await oweSchoolWorks(db, {

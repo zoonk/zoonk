@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { openYear } from "../places/open-year";
 import { type CapabilityCase } from "./capability-cases";
@@ -27,14 +28,14 @@ function everywhere(can: readonly Persona[], input: CapabilityCase["input"]): Ca
 /** Puts back 7B's math, which nobody teaches, so it's the one that can be taken out. */
 function restoreSubject({ home, homeElsewhere }: SchoolWorld) {
   return workInSchool(home.schoolId, ({ db }) =>
-    db.classSubject.createMany({
-      data: {
+    db
+      .insert(tables.classSubjects)
+      .values({
         classId: homeElsewhere.classId,
         id: homeElsewhere.classSubjectId,
         subjectKey: "math",
-      },
-      skipDuplicates: true,
-    }),
+      })
+      .onConflictDoNothing(),
   );
 }
 

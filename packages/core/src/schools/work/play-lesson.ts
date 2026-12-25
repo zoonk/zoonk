@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { libraryLessonCompletionInputSchema } from "../../lesson-player/completion-input-contract";
@@ -43,7 +44,10 @@ export const startLesson = defineSchoolChange({
   run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
     const { classId } = target;
     const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
-    const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+
+    const assignment = foundRow(
+      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+    );
 
     if (
       !loaded ||

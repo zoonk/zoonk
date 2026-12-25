@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 
 export async function getMainLanguage(organizationId: string): Promise<string> {
-  const site = await prisma.brandSite.findUnique({
-    select: { languages: true },
+  const site = await db.query.brandSites.findFirst({
+    columns: { languages: true },
     where: { organizationId },
   });
 

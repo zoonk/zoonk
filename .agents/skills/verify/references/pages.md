@@ -19,7 +19,7 @@
 - Run `--press` on every page a change touches before a PR ([presses](presses.md)).
 - `--queries`: start the server with a fresh log path each time (`ZOONK_QUERY_LOG=$PWD/tmp/verify/queries.jsonl pnpm start main`). Compare database time and repeated reads between runs, not statement counts; database time swings with whatever else uses Postgres, so compare back to back on a quiet machine. Database numbers read as unavailable until the server has opened the log.
 - Narrow the run while you fix, then run every screen once at the end.
-- The seed's personas (such as `v2-stocks@zoonk.test`, in `packages/db/src/prisma/seed/learners/personas`) are shared: only read with them. A walk that changes a learner's state uses your own `pnpm dev:persona` copy.
+- The seed's personas (such as `v2-stocks@zoonk.test`, in `packages/db/src/seed/learners/personas`) are shared: only read with them. A walk that changes a learner's state uses your own `pnpm dev:persona` copy.
 
 ### On GitHub
 

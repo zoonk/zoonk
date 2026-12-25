@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getSession } from "../../users/get-session";
 import { type SchoolsDb } from "../access/in-schools";
@@ -40,8 +41,15 @@ export async function isWrittenAsThem({
   }
 
   const address = session.user.email.toLowerCase();
-  const where = { address, channel: "email" as const, personId, stoppedAt: null };
-  return (await db.contact.count({ where })) > 0;
+
+  const where = {
+    address,
+    channel: "email",
+    personId,
+    stoppedAt: { isNull: true },
+  } satisfies Filter<"contacts">;
+
+  return (await db.$count(tables.contacts, matching.contacts(where))) > 0;
 }
 
 /**
@@ -62,8 +70,8 @@ export async function isSamePerson({
   ownId: string;
   personId: string;
 }): Promise<boolean> {
-  const people = await db.schoolPerson.findMany({
-    select: NAME_PARTS,
+  const people = await db.query.schoolPeople.findMany({
+    ...NAME_PARTS,
     where: { id: { in: [ownId, personId] } },
   });
 
@@ -102,15 +110,17 @@ export async function joinPerson({
 }): Promise<"otherPerson" | "ready"> {
   const now = new Date();
 
-  await db.schoolLogin.createMany({
-    data: { personId, userId: adult.userId },
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.schoolLogins)
+    .values({ personId, userId: adult.userId })
+    .onConflictDoNothing();
 
-  const login = await db.schoolLogin.findUniqueOrThrow({
-    include: { person: { select: NAME_PARTS } },
-    where: { userSchool: { schoolId, userId: adult.userId } },
-  });
+  const login = foundRow(
+    await db.query.schoolLogins.findFirst({
+      where: { schoolId, userId: adult.userId },
+      with: { person: NAME_PARTS },
+    }),
+  );
 
   const isSomeoneElse = login.personId !== personId;
 
@@ -189,17 +199,17 @@ export async function joinProvenPerson({
   }
 
   const joined = await workInSchool(schoolId, async ({ db }): Promise<JoinedFamily> => {
-    const login = await db.schoolLogin.findUnique({
-      include: { person: { select: NAME_PARTS } },
-      where: { userSchool: { schoolId, userId: adult.userId } },
+    const login = await db.query.schoolLogins.findFirst({
+      where: { schoolId, userId: adult.userId },
+      with: { person: NAME_PARTS },
     });
 
     if (login && personIds.includes(login.personId)) {
       return { status: "joined" };
     }
 
-    const people = await db.schoolPerson.findMany({
-      select: { ...NAME_PARTS, id: true },
+    const people = await db.query.schoolPeople.findMany({
+      columns: { ...NAME_PARTS.columns, id: true },
       where: { id: { in: [...personIds] } },
     });
 
@@ -209,7 +219,10 @@ export async function joinProvenPerson({
     for (const personId of login ? personIds : [...named, ...personIds].slice(0, 1)) {
       // A phone proves whose family it is. A job here comes only with an invitation made for it.
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const roles = await db.schoolRole.count({ where: { ...liveRole(new Date()), personId } });
+      const roles = await db.$count(
+        tables.schoolRoles,
+        matching.schoolRoles({ ...liveRole(new Date()), personId }),
+      );
 
       if (
         roles === 0 &&

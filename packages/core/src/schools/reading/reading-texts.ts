@@ -1,4 +1,5 @@
 import "server-only";
+import { asc } from "@zoonk/db";
 import { cacheLife } from "next/cache";
 import { readSharedLibrary } from "../access/shared-library";
 
@@ -15,15 +16,17 @@ export type TextToRead = {
 };
 
 const SHOWN = {
-  author: true,
-  id: true,
-  language: true,
-  level: true,
-  measure: true,
-  source: true,
-  text: true,
-  title: true,
-  words: true,
+  columns: {
+    author: true,
+    id: true,
+    language: true,
+    level: true,
+    measure: true,
+    source: true,
+    text: true,
+    title: true,
+    words: true,
+  },
 } as const;
 
 /** The age someone starts the first year of school, whatever a country calls it. */
@@ -44,10 +47,10 @@ async function listTexts(languages: string[]): Promise<TextToRead[]> {
   cacheLife("hours");
 
   return readSharedLibrary((db) =>
-    db.readingText.findMany({
-      orderBy: [{ level: "asc" }, { title: "asc" }],
-      select: SHOWN,
-      where: { language: { in: languages } },
+    db.query.readingTexts.findMany({
+      ...SHOWN,
+      orderBy: (row) => [asc(row.level), asc(row.title)],
+      where: { language: { in: [...languages] } },
     }),
   );
 }
@@ -69,5 +72,7 @@ export async function listTextsFor({
 }
 
 export function readReadingText(id: string): Promise<TextToRead | null> {
-  return readSharedLibrary((db) => db.readingText.findUnique({ select: SHOWN, where: { id } }));
+  return readSharedLibrary((db) =>
+    db.query.readingTexts.findFirst({ ...SHOWN, where: { id } }).then((row) => row ?? null),
+  );
 }

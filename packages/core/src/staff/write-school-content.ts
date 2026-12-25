@@ -40,10 +40,9 @@ type SchoolContentWriting =
 
 async function findUnit({ curriculum, from, grade, subject }: SchoolContentRequest) {
   const framework = await readSharedLibrary((db) =>
-    db.curriculumFramework.findFirst({
-      select: { language: true, place: true },
-      where: { publisherId: curriculum },
-    }),
+    db.query.curriculumFrameworks
+      .findFirst({ columns: { language: true, place: true }, where: { publisherId: curriculum } })
+      .then((row) => row ?? null),
   );
 
   const items = await listGradeItems({ curriculum, gradeKey: grade, subjectKey: subject });

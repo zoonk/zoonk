@@ -32,21 +32,28 @@ export type TablePage = { header: string[]; name: RecordTable; rows: string[][] 
 
 /** By the id of a person, of an enrollment, of a class, or of what was given and marked there. */
 async function readNames(db: SchoolsDb, schoolId: string): Promise<Map<string, string>> {
-  const people = await db.schoolPerson.findMany({
-    select: { ...NAME_PARTS, id: true },
+  const people = await db.query.schoolPeople.findMany({
+    columns: { ...NAME_PARTS.columns, id: true },
     where: { schoolId },
   });
 
-  const classes = await db.schoolClass.findMany({
-    select: { id: true, name: true, year: { select: { name: true } } },
+  const classes = await db.query.schoolClasses.findMany({
+    columns: { id: true, name: true },
+    with: { year: { columns: { name: true } } },
   });
 
-  const subjects = await db.classSubject.findMany({ select: { id: true, subjectKey: true } });
+  const subjects = await db.query.classSubjects.findMany({
+    columns: { id: true, subjectKey: true },
+  });
 
   // A test can hold every question it asks, and only its name is needed.
-  const given = await db.assignment.findMany({ select: { id: true, title: true } });
-  const columns = await db.markColumn.findMany({ select: { id: true, title: true } });
-  const enrollments = await db.enrollment.findMany({ select: { id: true, personId: true } });
+  const given = await db.query.assignments.findMany({ columns: { id: true, title: true } });
+  const columns = await db.query.markColumns.findMany({ columns: { id: true, title: true } });
+
+  const enrollments = await db.query.enrollments.findMany({
+    columns: { id: true, personId: true },
+  });
+
   const byId = new Map(people.map((person) => [person.id, toFullName(person)]));
 
   return new Map([
@@ -111,8 +118,8 @@ function readPage({
 }): Promise<RecordRow[] | null> {
   return workInSchool(schoolId, ({ db }) =>
     TABLE_READERS[name](db, {
+      limit: PAGE,
       orderBy: { id: "asc" },
-      take: PAGE,
       where: { schoolId, ...(after && { id: { gt: after } }) },
     }),
   );

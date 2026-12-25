@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import { type CourseLevel, type Goal, db } from "@zoonk/db";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
@@ -21,7 +21,7 @@ import { findStartLessonId } from "./start-lesson-id";
 import { loadStrongAreas } from "./strong-areas";
 
 export async function resolveMergedSkills({
-  from = prisma,
+  from = db,
   graph,
   skippedAreas,
 }: {
@@ -83,10 +83,10 @@ async function loadSkillBands({
   languageFocus: LanguageFocus;
   skillIds: string[];
 }): Promise<SkillBands> {
-  const skills = await prisma.skill.findMany({
+  const skills = await db.query.skills.findMany({
+    columns: { id: true, level: true, mainMode: true },
     orderBy: { id: "asc" },
-    select: { id: true, level: true, mainMode: true },
-    where: { id: { in: skillIds } },
+    where: { id: { in: [...skillIds] } },
   });
 
   const bands = new Map(
@@ -114,9 +114,9 @@ async function loadReadiness({
     return new Map();
   }
 
-  const rows = await prisma.learnerSkill.findMany({
+  const rows = await db.query.learnerSkills.findMany({
     orderBy: { skillId: "asc" },
-    where: { skillId: { in: skillIds }, userId },
+    where: { skillId: { in: [...skillIds] }, userId },
   });
 
   return new Map(

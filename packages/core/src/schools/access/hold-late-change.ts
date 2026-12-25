@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type ChangeCapability } from "./define-school-capability";
 import { findAllowed, toAsked } from "./find-allowed";
@@ -74,9 +75,10 @@ export async function holdIfLate({
 
   await narrow(found.school);
 
-  const held = await db.schoolReceipt.count({
-    where: { outcome: "held", personId: found.grant.personId },
-  });
+  const held = await db.$count(
+    tables.schoolReceipts,
+    matching.schoolReceipts({ outcome: "held", personId: found.grant.personId }),
+  );
 
   if (held >= MOST_HELD) {
     return NOT_FOUND;

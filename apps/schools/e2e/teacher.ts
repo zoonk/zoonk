@@ -1,5 +1,5 @@
 import { type BrowserContext } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool, schoolClassFixture } from "../../../packages/core/src/_test-utils/school-class";
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
@@ -29,9 +29,9 @@ export async function openEveryDay(schoolId: string) {
   const { rules } = opened;
   const [endsOn, startsOn] = [new Date(rules.ends), new Date(rules.starts)];
 
-  await asSchool(schoolId, async (db) => {
-    await db.schoolYear.updateMany({ data: { endsOn, rules, startsOn } });
-    await db.enrollment.updateMany({ data: { startsOn } });
+  await asSchool(schoolId, async (client) => {
+    await client.update(tables.schoolYears).set({ endsOn, rules, startsOn });
+    await client.update(tables.enrollments).set({ startsOn });
   });
 }
 
@@ -56,34 +56,37 @@ export async function signInTeacher({
   const { classId, schoolId } = schoolClass;
   await openEveryDay(schoolId);
 
-  const personId = await asSchool(schoolId, async (db) => {
-    const person = await db.schoolPerson.create({
-      data: {
-        givenName: "Grace",
-        roles: {
-          create: isPrincipal
-            ? { reach: "school", role: "principal" }
-            : { classId, reach: "schoolClass", role: "teacher" },
-        },
-        searchName: "grace",
-      },
-    });
+  const personId = await asSchool(schoolId, async (client) => {
+    const person = await client
+      .insert(tables.schoolPeople)
+      .values({ givenName: "Grace", searchName: "grace" })
+      .returning({ id: tables.schoolPeople.id })
+      .then(foundRow);
+
+    await client
+      .insert(tables.schoolRoles)
+      .values({
+        personId: person.id,
+        ...(isPrincipal
+          ? { reach: "school", role: "principal" }
+          : { classId, reach: "schoolClass", role: "teacher" }),
+      });
 
     return person.id;
   });
 
-  await prisma.schoolLogin.create({ data: { personId, schoolId, userId } });
+  await db.insert(tables.schoolLogins).values({ personId, schoolId, userId });
 
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       periodEnd: new Date("2099-12-31"),
       periodStart: new Date("2020-01-01"),
       plan: "schoolAndLessons",
       provider: "zoonk",
       referenceId: schoolId,
       status: "active",
-    },
-  });
+    });
 
   return { ...schoolClass, email };
 }
@@ -108,18 +111,20 @@ export async function signInMathTeacher({
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core's own script wrote it.
   const { curriculum, first } = JSON.parse(written) as Awaited<ReturnType<typeof writeItems>>;
 
-  await asSchool(schoolId, (db) =>
-    db.classSubject.update({
-      data: {
+  await asSchool(schoolId, (client) =>
+    client
+      .update(tables.classSubjects)
+      .set({
         grades: [{ curriculum, grade: "6" }],
         meets: Array.from({ length: DAYS_PER_WEEK }, (_, day) => ({
           day: day + 1,
           ends: "08:20",
           starts: "07:30",
         })),
-      },
-      where: { id: classSubjectId },
-    }),
+      })
+      .where(eq(tables.classSubjects.id, classSubjectId))
+      .returning()
+      .then(foundRow),
   );
 
   return { ...schoolClass, itemId: first };

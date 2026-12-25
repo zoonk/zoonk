@@ -1,4 +1,5 @@
 import "server-only";
+import { jsonAt } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -21,14 +22,14 @@ export const seeReportWords = defineSchoolRead({
   name: "seeReportWords",
   output: z.array(wordsSchema),
   run: async ({ actor, db, now, school }, { personId }) => {
-    const enrollment = await db.enrollment.findFirst({
+    const enrollment = await db.query.enrollments.findFirst({
       orderBy: { startsOn: "desc" },
-      where: { AND: openOn({ now, schools: [school] }), kind: "main", personId },
+      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
     });
 
-    const reader = await db.schoolPerson.findUnique({
-      include: { contacts: { orderBy: { createdAt: "asc" } } },
+    const reader = await db.query.schoolPeople.findFirst({
       where: { id: actor.personId },
+      with: { contacts: { orderBy: { createdAt: "asc" } } },
     });
 
     if (!enrollment || !reader) {
@@ -37,8 +38,12 @@ export const seeReportWords = defineSchoolRead({
 
     const language = pickLanguage({ contacts: reader.contacts, person: reader, school });
 
-    const messages = await db.schoolMessage.findMany({
-      where: { aboutId: personId, asks: { equals: "report", path: ["kind"] }, senderId: null },
+    const messages = await db.query.schoolMessages.findMany({
+      where: {
+        RAW: (row) => jsonAt(row.asks, ["kind"]).eq("report"),
+        aboutId: personId,
+        senderId: { isNull: true },
+      },
     });
 
     const mine = messages.flatMap((message) => {

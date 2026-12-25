@@ -1,5 +1,5 @@
 import "server-only";
-import { type Milestone, type TransactionClient, prisma } from "@zoonk/db";
+import { type Milestone, type TransactionClient, db, sql, tables } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import {
@@ -39,13 +39,13 @@ export function trackAwardedMilestones(userId: string, milestones: readonly Mile
 
 type StageCounts = Pick<MilestoneCounts, "finalStages" | "stages">;
 
-async function countFightsWon(userId: string, db: TransactionClient): Promise<StageCounts> {
-  const fights = await db.learningEvent.findMany({
-    select: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
+async function countFightsWon(userId: string, client: TransactionClient): Promise<StageCounts> {
+  const fights = await client.query.learningEvents.findMany({
+    columns: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
     where: {
-      endedAt: { not: null },
+      endedAt: { isNotNull: true },
       kind: "checkpoint",
-      lessonKind: { in: FIGHT_LEDGER_KINDS },
+      lessonKind: { in: [...FIGHT_LEDGER_KINDS] },
       userId,
     },
   });
@@ -65,8 +65,13 @@ async function countFightsWon(userId: string, db: TransactionClient): Promise<St
 }
 
 /** A language's path has no fights, so the stages the learner completed by studying stand for them. */
-async function countLanguageStages(userId: string, db: TransactionClient): Promise<StageCounts> {
-  const [row] = await db.$queryRaw<StageCounts[]>`
+async function countLanguageStages(
+  userId: string,
+  client: TransactionClient,
+): Promise<StageCounts> {
+  const {
+    rows: [row],
+  } = await client.execute<StageCounts>(sql`
     WITH stages AS (
       SELECT bool_and(item.status <> 'todo')
           AND bool_or(item.kind = 'lesson' AND item.status = 'done') AS complete,
@@ -80,31 +85,33 @@ async function countLanguageStages(userId: string, db: TransactionClient): Promi
     SELECT count(*) FILTER (WHERE complete AND final)::int AS "finalStages",
       count(*) FILTER (WHERE complete)::int AS stages
     FROM stages
-  `;
+  `);
 
   return row ?? { finalStages: 0, stages: 0 };
 }
 
 export async function loadMilestoneCounts(
   userId: string,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<MilestoneCounts> {
   const [fights, language, capsulesOpened, daysStudied] = await Promise.all([
-    countFightsWon(userId, db),
-    countLanguageStages(userId, db),
-    db.learningEvent.count({
-      take: GLASSES_TARGETS.capsulesOpened,
+    countFightsWon(userId, client),
+    countLanguageStages(userId, client),
+    client.query.learningEvents.findMany({
+      columns: { id: true },
+      limit: GLASSES_TARGETS.capsulesOpened,
       where: { kind: "review", lessonKind: CAPSULE_LEDGER_KIND, userId },
     }),
-    db.dailyProgress.count({
-      take: GLASSES_TARGETS.daysStudied,
+    client.query.dailyProgress.findMany({
+      columns: { id: true },
+      limit: GLASSES_TARGETS.daysStudied,
       where: { ...LEARNING_DAY_WHERE, userId },
     }),
   ]);
 
   return {
-    capsulesOpened,
-    daysStudied,
+    capsulesOpened: capsulesOpened.length,
+    daysStudied: daysStudied.length,
     finalStages: Math.min(fights.finalStages + language.finalStages, GLASSES_TARGETS.finalStages),
     stages: Math.min(fights.stages + language.stages, GLASSES_TARGETS.stages),
   };
@@ -124,9 +131,9 @@ type MilestoneRequest = {
 
 async function listAwards(
   { badges = [], brainPower, brainPowerRewards = [], userId }: MilestoneRequest,
-  db: TransactionClient,
+  client: TransactionClient,
 ): Promise<MilestoneAward[]> {
-  const counts = await loadMilestoneCounts(userId, db);
+  const counts = await loadMilestoneCounts(userId, client);
 
   return [
     ...getEarnedGlasses(counts),
@@ -156,22 +163,23 @@ export async function awardMilestonesIn(
     return [];
   }
 
-  return tx.milestone.createManyAndReturn({
-    data: toMilestoneRows(awards, request.userId),
-    skipDuplicates: true,
-  });
+  return tx
+    .insert(tables.milestones)
+    .values(toMilestoneRows(awards, request.userId))
+    .onConflictDoNothing()
+    .returning();
 }
 
 export async function awardMilestones(request: MilestoneRequest): Promise<Milestone[]> {
   const { userId } = request;
-  const awards = await listAwards(request, prisma);
+  const awards = await listAwards(request, db);
 
   if (awards.length === 0) {
     return [];
   }
 
   const byAward = awards.map((award) => ({ key: award.key, kind: award.kind }));
-  const existing = await prisma.milestone.findMany({ where: { OR: byAward, userId } });
+  const existing = await db.query.milestones.findMany({ where: { OR: byAward, userId } });
 
   const missing = awards.filter(
     (award) => !existing.some((row) => row.kind === award.kind && row.key === award.key),
@@ -181,20 +189,19 @@ export async function awardMilestones(request: MilestoneRequest): Promise<Milest
     return [];
   }
 
-  const inserted = await prisma.$transaction(async (tx) => {
+  const inserted = await db.transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
 
-    const rows = await tx.milestone.createManyAndReturn({
-      data: toMilestoneRows(missing, userId),
-      skipDuplicates: true,
-    });
-
-    return rows;
+    return tx
+      .insert(tables.milestones)
+      .values(toMilestoneRows(missing, userId))
+      .onConflictDoNothing()
+      .returning();
   });
 
   trackAwardedMilestones(userId, inserted);
 
-  return prisma.milestone.findMany({
+  return db.query.milestones.findMany({
     orderBy: { earnedAt: "asc" },
     where: { OR: missing.map((award) => ({ key: award.key, kind: award.kind })), userId },
   });

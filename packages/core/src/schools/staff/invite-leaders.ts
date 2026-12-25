@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -67,20 +67,26 @@ type Person = Awaited<ReturnType<typeof listLeaders>>[number];
 type NewPerson = { db: SchoolsDb; kind: keyof typeof LEADER_ROLES; language: string; name: string };
 
 /** Somebody new, with the one role and nothing else. */
-async function addLeader({ db, kind, language, name }: NewPerson) {
+async function addLeader({ db: client, kind, language, name }: NewPerson) {
   const read = readPersonName({ language, text: name }) ?? {
     calledName: null,
     familyName: null,
     givenName: name,
   };
 
-  const person = await db.schoolPerson.create({
-    data: { ...read, searchName: toSchoolSearch(read.givenName, read.familyName) },
-  });
+  const person = foundRow(
+    await client
+      .insert(tables.schoolPeople)
+      .values({ ...read, searchName: toSchoolSearch(read.givenName, read.familyName) })
+      .returning(),
+  );
 
-  const role = await db.schoolRole.create({
-    data: { personId: person.id, reach: kind, role: LEADER_ROLES[kind] },
-  });
+  const role = foundRow(
+    await client
+      .insert(tables.schoolRoles)
+      .values({ personId: person.id, reach: kind, role: LEADER_ROLES[kind] })
+      .returning(),
+  );
 
   return { id: person.id, name: toFullName(person), roleIds: [role.id] };
 }
@@ -90,7 +96,7 @@ async function addLeader({ db, kind, language, name }: NewPerson) {
  * it changed: a code is only for whom it went to, so another address, or paper, gets another.
  */
 async function keepEmail({
-  db,
+  db: client,
   email,
   personId,
 }: {
@@ -98,27 +104,33 @@ async function keepEmail({
   email: string | null;
   personId: string;
 }): Promise<boolean> {
-  const own = { channel: "email", personId } as const;
+  const own = { channel: "email", personId } satisfies Filter<"contacts">;
 
-  const live = await db.contact.findMany({
-    select: { address: true },
-    where: { ...own, stoppedAt: null },
+  const live = await client.query.contacts.findMany({
+    columns: { address: true },
+    where: { ...own, stoppedAt: { isNull: true } },
   });
 
   if (live.length <= 1 && (live[0]?.address ?? null) === email) {
     return false;
   }
 
-  await db.contact.updateMany({
-    data: { stoppedAt: new Date() },
-    where: { ...own, stoppedAt: null },
-  });
+  await client
+    .update(tables.contacts)
+    .set({ stoppedAt: new Date() })
+    .where(matching.contacts({ ...own, stoppedAt: { isNull: true } }));
 
   if (email) {
-    await db.contact.createMany({ data: { ...own, address: email }, skipDuplicates: true });
+    await client
+      .insert(tables.contacts)
+      .values({ ...own, address: email })
+      .onConflictDoNothing();
 
     // One they had before comes back.
-    await db.contact.updateMany({ data: { stoppedAt: null }, where: { ...own, address: email } });
+    await client
+      .update(tables.contacts)
+      .set({ stoppedAt: null })
+      .where(matching.contacts({ ...own, address: email }));
   }
 
   return true;
@@ -126,7 +138,7 @@ async function keepEmail({
 
 /** Whoever we invited before somebody else: their code opens nothing, and they run nothing. */
 async function takeBack({
-  db,
+  db: client,
   now,
   people,
 }: {
@@ -136,18 +148,23 @@ async function takeBack({
 }): Promise<void> {
   for (const { id } of people) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await stopKeys({ db, kind: "invitation", now, owner: { personId: id } });
+    await stopKeys({ db: client, kind: "invitation", now, owner: { personId: id } });
   }
 
-  await db.schoolRole.updateMany({
-    data: { endsAt: now },
-    where: { endsAt: null, id: { in: people.flatMap(({ roles }) => roles.map(({ id }) => id)) } },
-  });
+  await client
+    .update(tables.schoolRoles)
+    .set({ endsAt: now })
+    .where(
+      matching.schoolRoles({
+        endsAt: { isNull: true },
+        id: { in: people.flatMap(({ roles }) => roles.map(({ id }) => id)) },
+      }),
+    );
 }
 
 /** Somebody signed in runs this place already, or could say who does. */
 async function isRun({
-  db,
+  db: client,
   now,
   people,
   school,
@@ -159,7 +176,7 @@ async function isRun({
 }): Promise<boolean> {
   return (
     people.some(({ logins }) => logins.length > 0) ||
-    (await canSomeoneGiveRoles({ db, now, school }))
+    (await canSomeoneGiveRoles({ db: client, now, school }))
   );
 }
 
@@ -178,35 +195,39 @@ type Made = { invitation: Invited; language: string; school: SchoolFacts };
 
 /** Null where somebody already runs it: they invite the rest, and we don't add ourselves a way in. */
 async function makeLeader(leader: Leader): Promise<Made | null> {
-  return workInSchool(leader.schoolId, async ({ db, school }) => {
+  return workInSchool(leader.schoolId, async ({ db: client, school }) => {
     if (school.kind === "solo") {
       return null;
     }
 
     // Two of our team at once take turns here, so one school doesn't get two of the same person.
-    await db.$queryRaw`SELECT 1 FROM schools WHERE id = ${school.id}::uuid FOR NO KEY UPDATE`;
-    const people = await listLeaders(db, [school.id]);
+    await client.execute(
+      sql`SELECT 1 FROM schools WHERE id = ${school.id}::uuid FOR NO KEY UPDATE`,
+    );
+
+    const people = await listLeaders(client, [school.id]);
+
     const now = new Date();
 
-    if (await isRun({ db, now, people, school })) {
+    if (await isRun({ db: client, now, people, school })) {
       return null;
     }
 
     const [language = "en"] = findSchoolPlace(school).languages;
     const { email, name } = leader;
-    const added = { db, kind: school.kind, language, name };
+    const added = { db: client, kind: school.kind, language, name };
     const person = findKnown(people, name) ?? (await addLeader(added));
 
-    await takeBack({ db, now, people: people.filter(({ id }) => id !== person.id) });
-    const isNew = await keepEmail({ db, email, personId: person.id });
-    const [invitation] = await makeInvitations({ db, isNew, now, people: [person] });
+    await takeBack({ db: client, now, people: people.filter(({ id }) => id !== person.id) });
+    const isNew = await keepEmail({ db: client, email, personId: person.id });
+    const [invitation] = await makeInvitations({ db: client, isNew, now, people: [person] });
 
     if (!invitation) {
       throw new Error(`No invitation was made for who runs ${school.id}`);
     }
 
     await writeSchoolHistory({
-      db,
+      db: client,
       entry: {
         action: "change",
         actor: { name: "Zoonk", personId: null, role: "" },
@@ -319,10 +340,10 @@ export async function inviteSchoolLeaders({
   const schoolIds = invited.map(({ school }) => school.id);
 
   // Whoever asked to get in has our answer.
-  await prisma.school.updateMany({
-    data: { joinAskedAt: null, joinAskedById: null },
-    where: { id: { in: schoolIds } },
-  });
+  await db
+    .update(tables.schools)
+    .set({ joinAskedAt: null, joinAskedById: null })
+    .where(matching.schools({ id: { in: [...schoolIds] } }));
 
   revalidateCacheTags(
     schoolIds.flatMap((schoolId) => [

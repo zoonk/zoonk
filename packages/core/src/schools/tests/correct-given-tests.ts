@@ -1,5 +1,5 @@
 import "server-only";
-import { type Assignment } from "@zoonk/db";
+import { type Assignment, eq, foundRow, sql, tables } from "@zoonk/db";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { readBankQuestion } from "../../library/items/practice-bank";
@@ -60,15 +60,18 @@ async function proposeFix({
 
   const others = rules.found.filter((one) => one.questionId !== questionId);
 
-  await db.assignment.update({
-    data: {
-      rules: toJson({
-        ...rules,
-        found: [...others, { at: now.toISOString(), questionId, right }],
-      } satisfies TestRules),
-    },
-    where: { id: assignmentId },
-  });
+  foundRow(
+    await db
+      .update(tables.assignments)
+      .set({
+        rules: toJson({
+          ...rules,
+          found: [...others, { at: now.toISOString(), questionId, right }],
+        } satisfies TestRules),
+      })
+      .where(eq(tables.assignments.id, assignmentId))
+      .returning({ id: tables.assignments.id }),
+  );
 
   return true;
 }
@@ -164,16 +167,16 @@ async function correctInSchool({
   const asked = JSON.stringify([{ itemId }]);
 
   // A closed year is a record: what it says was true of that year stays.
-  const rows = await workInSchool(
-    schoolId,
-    ({ db }) =>
-      db.$queryRaw<{ id: string }[]>`
+  const rows = await workInSchool(schoolId, ({ db }) =>
+    db
+      .execute<{ id: string }>(sql`
         SELECT assignments.id FROM assignments
           JOIN school_classes ON school_classes.id = assignments.class_id
           JOIN school_years ON school_years.id = school_classes.year_id
         WHERE assignments.given_by_id IS NOT NULL AND assignments.kind IN ('practice', 'quickCheck', 'test')
           AND assignments.content->'questions' @> ${asked}::jsonb AND school_years.state = 'open'
-        ORDER BY assignments.id`,
+        ORDER BY assignments.id`)
+      .then((found) => found.rows),
   );
 
   // Each in its own transaction, so a school that gave it to forty classes isn't held for all of them.
@@ -182,8 +185,8 @@ async function correctInSchool({
   for (const { id } of rows ?? []) {
     // oxlint-disable-next-line no-await-in-loop -- One class at a time, while the school works.
     const isCorrected = await workInSchool(schoolId, async ({ db, school }) => {
-      await db.$queryRaw`SELECT id FROM assignments WHERE id = ${id}::uuid FOR UPDATE`;
-      const assignment = await db.assignment.findUnique({ where: { id } });
+      await db.execute(sql`SELECT id FROM assignments WHERE id = ${id}::uuid FOR UPDATE`);
+      const assignment = await db.query.assignments.findFirst({ where: { id } });
       return assignment ? correctOne({ assignment, db, itemId, key, now, school }) : false;
     });
 

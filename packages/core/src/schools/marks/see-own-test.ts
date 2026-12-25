@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { type AnswerVerdict } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -92,16 +93,14 @@ export const seeOwnTest = defineSchoolRead({
   name: "seeOwnTest",
   output: testSchema.nullable(),
   run: async ({ db, now, school }, { assignmentId, personId }) => {
-    const assignment = await db.assignment.findUnique({
-      include: {
+    const assignment = await db.query.assignments.findFirst({
+      where: { id: assignmentId },
+      with: {
         classSubject: {
-          select: {
-            schoolClass: { select: { year: { select: { rules: true } } } },
-            subjectKey: true,
-          },
+          columns: { subjectKey: true },
+          with: { schoolClass: { columns: {}, with: { year: { columns: { rules: true } } } } },
         },
       },
-      where: { id: assignmentId },
     });
 
     if (assignment?.kind !== "test" || !assignment.resultsAt || assignment.resultsAt > now) {
@@ -110,9 +109,9 @@ export const seeOwnTest = defineSchoolRead({
 
     const { classId, classSubject, content, dueAt, kind, title } = assignment;
 
-    const works = await db.work.findMany({
-      include: { answers: { where: { round: 1 } } },
+    const works = await db.query.works.findMany({
       where: { assignmentId, personId },
+      with: { answers: { where: { round: 1 } } },
     });
 
     const work = findLatestTry(
@@ -164,9 +163,10 @@ export const seeOwnTest = defineSchoolRead({
     const state = findOwnTestState({ now, rules, test: assignment, works });
 
     // Another try is for whoever is still in its class.
-    const isHere = await db.enrollment.count({
-      where: { AND: openOn({ now, schools: [school] }), classId, personId },
-    });
+    const isHere = await db.$count(
+      tables.enrollments,
+      matching.enrollments({ AND: [openOn({ now, schools: [school] })], classId, personId }),
+    );
 
     const mayTryAgain = state === "open" && isHere > 0;
 

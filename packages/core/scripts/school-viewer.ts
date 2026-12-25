@@ -1,5 +1,5 @@
 import { text } from "node:stream/consumers";
-import { prisma } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import {
   getDatabaseUrl,
   getLocalDatabaseUrl,
@@ -76,4 +76,4 @@ async function viewer(address: string) {
 
 const address = z.string().parse(JSON.parse(await text(process.stdin)));
 process.stdout.write(JSON.stringify(await viewer(address)));
-await prisma.$disconnect();
+await closeDatabase();

@@ -19,7 +19,7 @@ export async function tellAbsence({
   await workInSchool(schoolId, async ({ db, school }) => {
     await holdAbsence(db, rowId);
     const isOwed = await finishSchoolWork(db, { kind: TELL_WORK, rowId });
-    const absence = await db.absence.findUnique({ include: WITH_MESSAGES, where: { id: rowId } });
+    const absence = await db.query.absences.findFirst({ ...WITH_MESSAGES, where: { id: rowId } });
     const asked = { action: "change", area: "messages", audiences: ["staff"] } as const;
 
     if (isOwed && absence && checkOpen(school, asked) === "open") {

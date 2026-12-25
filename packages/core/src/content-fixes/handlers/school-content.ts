@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { z } from "zod";
 import { inSharedLibrary } from "../../schools/access/shared-library";
@@ -29,7 +29,7 @@ const TASK = "WritingTask" as const;
  * Nothing to lock here: this connection can't open the library's tables, so each write takes its own lock
  * once it's inside them.
  */
-const UNLOCKED = { lockIds: () => [], table: sql`content_writings` };
+const UNLOCKED = { lockIds: () => [], table: "content_writings" };
 
 const MAX_TITLE = 60;
 
@@ -42,8 +42,8 @@ const itemSetStored = z.object({
 
 function findItem(db: TransactionClient, id: string) {
   return inSharedLibrary(db, (library) =>
-    library.curriculumItem.findFirst({
-      select: { shortTitle: true },
+    library.query.curriculumItems.findFirst({
+      columns: { shortTitle: true },
       where: { id, schoolId: SHARED_LIBRARY },
     }),
   );
@@ -84,10 +84,12 @@ export const officialItemSet = defineFixHandler({
     const title = fields.find(({ field }) => field === "shortTitle")?.after;
 
     await inSharedLibrary(tx, (library) =>
-      library.curriculumItem.update({
-        data: { shortTitle: z.string().parse(title) },
-        where: { id },
-      }),
+      library
+        .update(tables.curriculumItems)
+        .set({ shortTitle: z.string().parse(title) })
+        .where(eq(tables.curriculumItems.id, id))
+        .returning({ id: tables.curriculumItems.id })
+        .then(foundRow),
     );
   },
   model: ITEM,
@@ -142,7 +144,7 @@ async function resolveLink(
   { id, link: before, setTeaches: teaches }: ProposedLink,
 ): Promise<Resolution<LinkChange>> {
   const link = await inSharedLibrary(db, (library) =>
-    library.curriculumItemLesson.findFirst({ where: { id, schoolId: SHARED_LIBRARY } }),
+    library.query.curriculumItemLessons.findFirst({ where: { id, schoolId: SHARED_LIBRARY } }),
   );
 
   if (!link) {
@@ -174,12 +176,16 @@ export const officialLessonSet = defineFixHandler({
   ...UNLOCKED,
   apply: async (tx, { id, link: { checkedAt, checkedBy, parts }, teaches }) => {
     await inSharedLibrary(tx, (library) =>
-      library.curriculumItemLesson.update({
-        data: teaches
-          ? { checkedAt: new Date(checkedAt), checkedBy, parts }
-          : { checkedAt: null, checkedBy: null },
-        where: { id },
-      }),
+      library
+        .update(tables.curriculumItemLessons)
+        .set(
+          teaches
+            ? { checkedAt: new Date(checkedAt), checkedBy, parts }
+            : { checkedAt: null, checkedBy: null },
+        )
+        .where(eq(tables.curriculumItemLessons.id, id))
+        .returning({ id: tables.curriculumItemLessons.id })
+        .then(foundRow),
     );
   },
   model: LESSON,

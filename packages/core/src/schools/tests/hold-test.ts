@@ -1,7 +1,8 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { foundRow, sql } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
+import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import {
   type AssignmentContent,
   type GivenQuestion,
@@ -19,11 +20,13 @@ function readContent({ content, isGiven }: { content: unknown; isGiven: boolean 
     : testDraftSchema.parse(content);
 }
 
-export async function readTest(db: Pick<SchoolsDb, "assignment">, assignmentId: string) {
-  const row = await db.assignment.findUniqueOrThrow({
-    include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
-    where: { id: assignmentId },
-  });
+export async function readTest(db: ReadsOf<"assignments">, assignmentId: string) {
+  const row = foundRow(
+    await db.query.assignments.findFirst({
+      where: { id: assignmentId },
+      with: { classSubject: { with: { schoolClass: { with: { year: true } } } } },
+    }),
+  );
 
   const isGiven = row.givenById !== null;
 
@@ -41,7 +44,7 @@ export type ReadTest = NonNullable<Awaited<ReturnType<typeof readTest>>>;
 
 /** A test held until the change is saved, so two people changing it take turns. */
 export async function holdTest(db: SchoolsDb, assignmentId: string): Promise<ReadTest> {
-  await db.$queryRaw`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`;
+  await db.execute(sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`);
   return (await readTest(db, assignmentId)) ?? refuse("notATest");
 }
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
@@ -44,9 +44,9 @@ describe(saveSharedVocabulary, () => {
     expect([...shared.sentenceIdsByText.keys()]).toStrictEqual(["Колико је кирија?"]);
 
     await expect(
-      prisma.word.findMany({
+      db.query.words.findMany({
+        columns: { romanization: true, word: true },
         orderBy: { word: "asc" },
-        select: { romanization: true, word: true },
         where: { organizationId: organization.id, targetLanguage },
       }),
     ).resolves.toStrictEqual([
@@ -55,8 +55,8 @@ describe(saveSharedVocabulary, () => {
     ]);
 
     await expect(
-      prisma.sentence.findMany({
-        select: { romanization: true },
+      db.query.sentences.findMany({
+        columns: { romanization: true },
         where: { organizationId: organization.id, targetLanguage },
       }),
     ).resolves.toStrictEqual([{ romanization: "Koliko je kirija?" }]);
@@ -77,8 +77,8 @@ describe(saveBankWords, () => {
     expect([...ids.keys()]).toStrictEqual(["стан"]);
 
     await expect(
-      prisma.word.findMany({
-        select: { romanization: true, word: true },
+      db.query.words.findMany({
+        columns: { romanization: true, word: true },
         where: { organizationId: organization.id },
       }),
     ).resolves.toStrictEqual([{ romanization: "stan", word: "стан" }]);

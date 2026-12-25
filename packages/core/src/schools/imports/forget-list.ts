@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
@@ -26,7 +27,7 @@ async function forgetList({
 }): Promise<void> {
   await workInSchool(schoolId, async ({ db }) => {
     const work = { kind: "forgetList", rowId: importId } as const;
-    const row = await db.schoolImport.findUnique({ where: { id: importId } });
+    const row = await db.query.schoolImports.findFirst({ where: { id: importId } });
     const until = row?.savedAt && addUndoDays(row.savedAt);
 
     await finishSchoolWork(db, work);
@@ -36,7 +37,7 @@ async function forgetList({
       return;
     }
 
-    await db.schoolImport.deleteMany({ where: { id: importId } });
+    await db.delete(tables.schoolImports).where(eq(tables.schoolImports.id, importId));
   });
 }
 

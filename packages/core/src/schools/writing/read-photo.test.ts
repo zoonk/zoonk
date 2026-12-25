@@ -1,5 +1,5 @@
 import { readHandwriting } from "@zoonk/ai/tasks/schools/read-handwriting";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
@@ -16,10 +16,10 @@ let photo: Buffer;
 let world: SchoolWorld;
 
 async function setUp({ grades, place = "US-TX" }: { grades: object; place?: string }) {
-  const where = { id: world.home.schoolId };
-  const { settings: before } = await prisma.school.findUniqueOrThrow({ where });
+  const where = { id: world.home.schoolId } satisfies Filter<"schools">;
+  const { settings: before } = foundRow(await db.query.schools.findFirst({ where }));
   const settings = { ...(before as object), ai: grades, aiTools: { handwriting: true } };
-  await prisma.school.update({ data: { place, settings }, where });
+  await db.update(tables.schools).set({ place, settings }).where(matching.schools(where));
 }
 
 async function give() {
@@ -104,9 +104,9 @@ describe("a photo of a student's page", () => {
   it("is one of twelve a day, and then it's kept and nobody reads it", async () => {
     await setUp({ grades: { "6": "on" } });
 
-    await prisma.verification.deleteMany({
-      where: { identifier: `school-photo:${world.home.personId}` },
-    });
+    await db
+      .delete(tables.verifications)
+      .where(eq(tables.verifications.identifier, `school-photo:${world.home.personId}`));
 
     const assignmentId = await give();
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -18,10 +19,9 @@ export async function readClassToGive({
   now: Date;
   school: Pick<SchoolFacts, "timeZone">;
 }) {
-  const { year, ...schoolClass } = await db.schoolClass.findUniqueOrThrow({
-    include: { year: true },
-    where: { id: classId },
-  });
+  const { year, ...schoolClass } = foundRow(
+    await db.query.schoolClasses.findFirst({ where: { id: classId }, with: { year: true } }),
+  );
 
   const day = getSchoolDay({ now, timeZone: school.timeZone });
   const rules = yearRulesSchema.parse(year.rules);
@@ -31,7 +31,7 @@ export async function readClassToGive({
 
   return {
     ageOf: (gradeKey: string) => ages.get(gradeKey) ?? null,
-    enrollments: await db.enrollment.findMany({
+    enrollments: await db.query.enrollments.findMany({
       where: inClassNow({ classId, now, timeZone: school.timeZone, year }),
     }),
     /** The ones this class has students of. */

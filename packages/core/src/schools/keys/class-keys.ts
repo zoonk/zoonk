@@ -1,3 +1,4 @@
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -68,16 +69,19 @@ export const seeClassKeys = defineSchoolRead({
   }),
   run: async ({ db, now, school }, { classId }) => {
     const [schoolClass, codes, students] = [
-      await db.schoolClass.findUniqueOrThrow({
-        select: { name: true, year: { select: { state: true } } },
-        where: { id: classId },
-      }),
+      foundRow(
+        await db.query.schoolClasses.findFirst({
+          columns: { name: true },
+          where: { id: classId },
+          with: { year: { columns: { state: true } } },
+        }),
+      ),
       await listLiveKeys({ db, kind: "classCode", now, owners: [{ classId }] }),
       await listKeyStudents({ classId, db, now, school }),
     ];
 
-    const keys = await db.schoolKey.findMany({
-      select: { enrollmentId: true, kind: true, stoppedAt: true, wrongTries: true },
+    const keys = await db.query.schoolKeys.findMany({
+      columns: { enrollmentId: true, kind: true, stoppedAt: true, wrongTries: true },
       where: { enrollment: { classId }, kind: { in: ["card", "pictures"] } },
     });
 

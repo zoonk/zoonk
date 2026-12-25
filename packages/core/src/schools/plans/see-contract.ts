@@ -1,3 +1,4 @@
+import { foundRow } from "@zoonk/db";
 import { addIsoDays, daysBetweenIsoDays, getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -88,22 +89,24 @@ function countCovered(coveredIds: readonly string[], schoolCount: number): numbe
 async function findContract(db: SchoolsDb, subscriptionId: string | null) {
   return subscriptionId === null
     ? null
-    : db.organizationContract.findFirst({
-        select: {
+    : db.query.organizationContracts.findFirst({
+        columns: {
           coveredIds: true,
           currency: true,
           endsOn: true,
           fileUrl: true,
           id: true,
-          payments: {
-            orderBy: { dueOn: "asc" },
-            select: { amount: true, dueOn: true, fileUrl: true, id: true, paidOn: true },
-          },
           people: true,
           price: true,
           startsOn: true,
         },
         where: { subscriptionId },
+        with: {
+          payments: {
+            columns: { amount: true, dueOn: true, fileUrl: true, id: true, paidOn: true },
+            orderBy: { dueOn: "asc" },
+          },
+        },
       });
 }
 
@@ -190,10 +193,12 @@ async function readOffers({
     return null;
   }
 
-  const { isPublic, place } = await db.school.findUniqueOrThrow({
-    select: { isPublic: true, place: true },
-    where: { id: school.id },
-  });
+  const { isPublic, place } = foundRow(
+    await db.query.schools.findFirst({
+      columns: { isPublic: true, place: true },
+      where: { id: school.id },
+    }),
+  );
 
   return CONTRACT_PLANS.schools.map((plan) => quoteYear({ isPublic, place, plan, students }));
 }

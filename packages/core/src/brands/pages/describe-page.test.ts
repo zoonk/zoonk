@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
@@ -19,7 +19,7 @@ function visit({ previewKey, slug }: { previewKey?: string; slug: string }) {
 }
 
 async function readState(organizationId: string) {
-  const site = await prisma.brandSite.findUniqueOrThrow({ where: { organizationId } });
+  const site = foundRow(await db.query.brandSites.findFirst({ where: { organizationId } }));
   return site.state;
 }
 
@@ -64,7 +64,9 @@ describe(describeBrandPage, () => {
     await expect(readState(organizationId)).resolves.toBe("reading");
 
     await expect(
-      prisma.source.findFirstOrThrow({ where: { identityKey: `brand-site:${organizationId}` } }),
+      db.query.sources
+        .findFirst({ where: { identityKey: `brand-site:${organizationId}` } })
+        .then(foundRow),
     ).resolves.toMatchObject({ extractedText: words });
   });
 });

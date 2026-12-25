@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -39,7 +39,7 @@ async function openAttempt(tx: TransactionClient, { userId, stepId, runId, key }
 
   if (
     practiceAnswers([run]).some((answer) => answer.id === id) ||
-    (await tx.modelGrade.findUnique({ select: { id: true }, where: { id } }))
+    (await tx.query.modelGrades.findFirst({ columns: { id: true }, where: { id } }))
   ) {
     return null;
   }
@@ -74,14 +74,19 @@ export async function reserveSketchPhoto({
       }
 
       const now = new Date();
-      const where = { key: { startsWith: PHOTO }, userId };
+      const where = { key: { like: `${PHOTO}%` }, userId } satisfies Filter<"workClaims">;
 
-      await tx.workClaim.deleteMany({
-        where: { ...where, createdAt: { lte: new Date(now.getTime() - MS_PER_DAY) } },
-      });
+      await tx
+        .delete(tables.workClaims)
+        .where(
+          matching.workClaims({
+            ...where,
+            createdAt: { lte: new Date(now.getTime() - MS_PER_DAY) },
+          }),
+        );
 
       // A submitted or expired token no longer holds the attempt, but still counts for the day.
-      const photos = await tx.workClaim.findMany({ orderBy: { createdAt: "asc" }, where });
+      const photos = await tx.query.workClaims.findMany({ orderBy: { createdAt: "asc" }, where });
       const first = photos[0];
       const prefix = `${PHOTO}${id}:`;
 
@@ -103,7 +108,7 @@ export async function reserveSketchPhoto({
       }
 
       const recordId = prefix + randomUUID();
-      await tx.workClaim.create({ data: { createdAt: now, key: recordId, userId } });
+      await tx.insert(tables.workClaims).values({ createdAt: now, key: recordId, userId });
       return { expiresAt: new Date(now.getTime() + ttlMs), recordId, status: "allowed" };
     },
   );

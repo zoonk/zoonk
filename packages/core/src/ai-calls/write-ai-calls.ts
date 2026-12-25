@@ -1,14 +1,9 @@
 import "server-only";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
-import {
-  type AiCallCreateManyInput,
-  type TransactionClient,
-  isPrismaForeignKeyError,
-  prisma,
-} from "@zoonk/db";
+import { type TransactionClient, db, isForeignKeyError, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 
-export type AiCallRow = AiCallCreateManyInput;
+export type AiCallRow = typeof tables.aiCalls.$inferInsert;
 
 function toCount(value: number | undefined): number {
   return value === undefined ? 0 : Math.round(value);
@@ -55,13 +50,16 @@ export function toAiCallRow({
   };
 }
 
-async function findLinkedIds(rows: readonly AiCallRow[], db: TransactionClient) {
+async function findLinkedIds(rows: readonly AiCallRow[], client: TransactionClient) {
   const userIds = [...new Set(rows.flatMap((row) => (row.userId ? [row.userId] : [])))];
   const goalIds = [...new Set(rows.flatMap((row) => (row.goalId ? [row.goalId] : [])))];
 
   const [users, goals] = await Promise.all([
-    db.user.findMany({ select: { id: true }, where: { id: { in: userIds } } }),
-    db.goal.findMany({ select: { id: true, userId: true }, where: { id: { in: goalIds } } }),
+    client.query.users.findMany({ columns: { id: true }, where: { id: { in: [...userIds] } } }),
+    client.query.goals.findMany({
+      columns: { id: true, userId: true },
+      where: { id: { in: [...goalIds] } },
+    }),
   ]);
 
   return {
@@ -73,9 +71,9 @@ async function findLinkedIds(rows: readonly AiCallRow[], db: TransactionClient) 
 /** A learner or goal deleted while the call ran is left out, or the goal's present owner named. */
 export async function withLinkedIds(
   rows: readonly AiCallRow[],
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<AiCallRow[]> {
-  const linked = await findLinkedIds(rows, db);
+  const linked = await findLinkedIds(rows, client);
 
   return rows.map((row) => {
     const goalOwner = row.goalId ? linked.goalOwners.get(row.goalId) : undefined;
@@ -95,21 +93,27 @@ async function saveBatch(rows: AiCallRow[]) {
   );
 
   if (finished.length === 0) {
-    await prisma.aiCall.createMany({ data: rows });
+    if (rows.length > 0) {
+      await db.insert(tables.aiCalls).values(rows);
+    }
+
     return;
   }
 
-  await prisma.$transaction([
-    prisma.aiCall.deleteMany({ where: { id: { in: finished }, runId: { in: finished } } }),
-    prisma.aiCall.createMany({ data: rows }),
-  ]);
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(tables.aiCalls)
+      .where(matching.aiCalls({ id: { in: finished }, runId: { in: finished } }));
+
+    await tx.insert(tables.aiCalls).values(rows);
+  });
 }
 
 export async function writeAiCalls(rows: readonly AiCallRow[]): Promise<void> {
   try {
     await saveBatch([...rows]);
   } catch (error) {
-    if (!isPrismaForeignKeyError(error)) {
+    if (!isForeignKeyError(error)) {
       throw error;
     }
 

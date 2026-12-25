@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -22,7 +23,7 @@ export const shareYear = defineSchoolChange({
       return refuse("someoneAbove");
     }
 
-    await db.$queryRaw`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
+    await db.execute(sql`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
     const ends = await readYearEnds({ book: await readMarkBook({ classId, db, now, school }), db });
 
     if (ends.length === 0 || ends.some(({ isClosed }) => !isClosed)) {
@@ -62,11 +63,17 @@ export const takeBackYear = defineSchoolChange({
       return refuse("someoneAbove");
     }
 
-    await db.$queryRaw`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
+    await db.execute(sql`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
 
-    const seen = await db.termResult.count({
-      where: { classId, classSubjectId: null, firstSeenAt: { not: null }, termKey: null },
-    });
+    const seen = await db.$count(
+      tables.termResults,
+      matching.termResults({
+        classId,
+        classSubjectId: { isNull: true },
+        firstSeenAt: { isNotNull: true },
+        termKey: { isNull: true },
+      }),
+    );
 
     if (seen > 0) {
       return refuse("alreadySeen");

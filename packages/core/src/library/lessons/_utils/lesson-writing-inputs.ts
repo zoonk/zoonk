@@ -3,7 +3,7 @@ import {
   type LessonSpecSkill,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import "server-only";
-import { type ContentStage, type CourseLevel, type Skill, prisma } from "@zoonk/db";
+import { type ContentStage, type CourseLevel, type Skill, asc, db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseReadersKnow } from "../../../brands/problems/readers-know";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
@@ -71,14 +71,16 @@ function matchSpecSkills({
 }
 
 async function findLessonToWrite(lessonId: string) {
-  return prisma.lesson.findUnique({
-    include: {
-      homeChapter: { include: { homeCourse: { include: { organization: true } } } },
-      skills: { include: { skill: true }, orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] },
-    },
-    omit: { summary: true },
-    where: { id: lessonId },
-  });
+  return db.query.lessons
+    .findFirst({
+      columns: { summary: false },
+      where: { id: lessonId },
+      with: {
+        homeChapter: { with: { homeCourse: { with: { organization: true } } } },
+        skills: { orderBy: (row) => [asc(row.createdAt), asc(row.skillId)], with: { skill: true } },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 type LessonToWrite = NonNullable<Awaited<ReturnType<typeof findLessonToWrite>>>;

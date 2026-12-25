@@ -1,3 +1,4 @@
+import { foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -28,7 +29,7 @@ const listStudents = defineSchoolList({
   name: "listStudents",
   output: z.array(z.object({ id: z.string() })),
   run: ({ reach }) =>
-    reach.schoolPerson.findMany({ select: { id: true }, where: { enrollments: { some: {} } } }),
+    reach.schoolPeople.findMany({ columns: { id: true }, where: { enrollments: true } }),
 });
 
 function setToday(day: string) {
@@ -119,14 +120,14 @@ describe("a school's year", () => {
     expect(students).toBe(3);
 
     const moved = await school.within((db) =>
-      db.enrollment.findMany({
+      db.query.enrollments.findMany({
+        columns: { gradeKey: true },
         orderBy: { person: { givenName: "asc" } },
-        select: {
-          gradeKey: true,
-          person: { select: { givenName: true } },
-          schoolClass: { select: { name: true } },
-        },
         where: { schoolClass: { yearId: nextId } },
+        with: {
+          person: { columns: { givenName: true } },
+          schoolClass: { columns: { name: true } },
+        },
       }),
     );
 
@@ -339,9 +340,10 @@ describe("a school's year", () => {
     const made = await ready(changeSchool(makeNextYear, { groups: all, yearId }));
 
     const roles = await school.within((db) =>
-      db.schoolRole.findMany({
-        select: { person: { select: { givenName: true } } },
+      db.query.schoolRoles.findMany({
+        columns: {},
         where: { classSubject: { schoolClass: { yearId: made.yearId } } },
+        with: { person: { columns: { givenName: true } } },
       }),
     );
 
@@ -355,8 +357,9 @@ describe("a school's year", () => {
     await ready(changeSchool(dropDraftYear, { yearId: made.yearId }));
 
     const enrollments = await school.within((db) =>
-      db.enrollment.findMany({
-        select: { endsOn: true, schoolClass: { select: { yearId: true } } },
+      db.query.enrollments.findMany({
+        columns: { endsOn: true },
+        with: { schoolClass: { columns: { yearId: true } } },
       }),
     );
 
@@ -390,14 +393,17 @@ describe("a school's year", () => {
     );
 
     const classes = await school.within((db) =>
-      db.schoolClass.findMany({
+      db.query.schoolClasses.findMany({
+        columns: { name: true },
         orderBy: { name: "asc" },
-        select: {
-          _count: { select: { subjects: true } },
-          enrollments: { select: { gradeKey: true, person: { select: { givenName: true } } } },
-          name: true,
-        },
         where: { yearId: made.yearId },
+        with: {
+          enrollments: {
+            columns: { gradeKey: true },
+            with: { person: { columns: { givenName: true } } },
+          },
+          subjects: { columns: { id: true } },
+        },
       }),
     );
 
@@ -414,7 +420,7 @@ describe("a school's year", () => {
     ]);
 
     // A new class has every subject of its grade, not only those the old one kept.
-    expect(classes[1]?._count.subjects).toBeGreaterThan(1);
+    expect(classes[1]?.subjects.length).toBeGreaterThan(1);
   });
 
   it("keeps a class's students between two years, for whoever teaches them", async () => {
@@ -522,12 +528,13 @@ describe("a school's year", () => {
     await ready(changeSchool(openSchoolYear, { yearId: made.yearId }));
 
     const places = await school.within((db) =>
-      db.enrollment.findMany({
-        orderBy: [{ person: { givenName: "asc" } }, { startsOn: "asc" }],
-        select: {
-          person: { select: { givenName: true } },
-          schoolClass: { select: { name: true } },
-          whyEnded: true,
+      db.query.enrollments.findMany({
+        columns: { whyEnded: true },
+        // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+        orderBy: { person: { givenName: "asc" }, startsOn: "asc" },
+        with: {
+          person: { columns: { givenName: true } },
+          schoolClass: { columns: { name: true } },
         },
       }),
     );
@@ -551,15 +558,18 @@ describe("a school's year", () => {
 
     const isIn = (now: string) =>
       school.within((db) =>
-        db.enrollment.count({
-          where: {
-            AND: openOn({
-              now: new Date(`${now}T12:00:00Z`),
-              schools: [{ id: school.schoolId, timeZone: "UTC" }],
-            }),
+        db.$count(
+          tables.enrollments,
+          matching.enrollments({
+            AND: [
+              openOn({
+                now: new Date(`${now}T12:00:00Z`),
+                schools: [{ id: school.schoolId, timeZone: "UTC" }],
+              }),
+            ],
             personId,
-          },
-        }),
+          }),
+        ),
       );
 
     await expect(isIn("2027-08-20")).resolves.toBeGreaterThan(0);
@@ -600,9 +610,14 @@ describe("a school's year", () => {
     await ready(changeSchool(openSchoolYear, { yearId }));
 
     const there = await school.within((db) =>
-      db.enrollment.count({
-        where: { endsOn: null, schoolClass: { yearId }, startsOn: { lte: new Date(starts) } },
-      }),
+      db.$count(
+        tables.enrollments,
+        matching.enrollments({
+          endsOn: { isNull: true },
+          schoolClass: { yearId },
+          startsOn: { lte: new Date(starts) },
+        }),
+      ),
     );
 
     expect(there).toBe(1);
@@ -622,8 +637,12 @@ describe("a school's year", () => {
     await ready(changeSchool(splitYear, { into: "quarter", yearId }));
 
     const { meets, rules } = await school.within(async (db) => {
-      const subject = await db.classSubject.findUniqueOrThrow({ where: { id: classSubjectId } });
+      const subject = foundRow(
+        await db.query.classSubjects.findFirst({ where: { id: classSubjectId } }),
+      );
+
       const { rules: saved } = await readYear(db, yearId);
+
       return { meets: subject.meets, rules: saved };
     });
 
@@ -670,14 +689,11 @@ describe("a school's year", () => {
     );
 
     const people = await school.within((db) =>
-      db.enrollment.findMany({
+      db.query.enrollments.findMany({
+        columns: { gradeKey: true, number: true },
         orderBy: { number: "asc" },
-        select: {
-          gradeKey: true,
-          number: true,
-          person: { select: { familyName: true, givenName: true } },
-        },
         where: { classId: made.classId },
+        with: { person: { columns: { familyName: true, givenName: true } } },
       }),
     );
 

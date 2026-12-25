@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 
 export async function dailyProgressFixtureMany(
   inputs: {
@@ -12,19 +12,21 @@ export async function dailyProgressFixtureMany(
     userId: string;
   }[],
 ) {
-  return prisma.dailyProgress.createMany({
-    data: inputs.map((input) => ({
-      brainPowerEarned: input.brainPowerEarned ?? 0,
-      correctAnswers: input.correctAnswers ?? 0,
-      date: input.date,
-      dayOfWeek: input.date.getUTCDay(),
-      energyAtEnd: input.energyAtEnd ?? 0,
-      incorrectAnswers: input.incorrectAnswers ?? 0,
-      lessonsCompleted: input.lessonsCompleted ?? 0,
-      timeSpentSeconds: input.timeSpentSeconds ?? 0,
-      userId: input.userId,
-    })),
-  });
+  return db
+    .insert(tables.dailyProgress)
+    .values(
+      inputs.map((input) => ({
+        brainPowerEarned: input.brainPowerEarned ?? 0,
+        correctAnswers: input.correctAnswers ?? 0,
+        date: input.date,
+        dayOfWeek: input.date.getUTCDay(),
+        energyAtEnd: input.energyAtEnd ?? 0,
+        incorrectAnswers: input.incorrectAnswers ?? 0,
+        lessonsCompleted: input.lessonsCompleted ?? 0,
+        timeSpentSeconds: input.timeSpentSeconds ?? 0,
+        userId: input.userId,
+      })),
+    );
 }
 
 const DEFAULT_ENERGY = 50;
@@ -41,9 +43,10 @@ export async function userProgressFixture(attrs: {
     totalBrainPower: attrs.totalBrainPower ?? 0n,
   };
 
-  return prisma.userProgress.upsert({
-    create: { ...data, userId: attrs.userId },
-    update: data,
-    where: { userId: attrs.userId },
-  });
+  return db
+    .insert(tables.userProgress)
+    .values({ ...data, userId: attrs.userId })
+    .onConflictDoUpdate({ set: data, target: tables.userProgress.userId })
+    .returning()
+    .then(foundRow);
 }

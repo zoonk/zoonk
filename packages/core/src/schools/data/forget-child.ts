@@ -1,4 +1,5 @@
 import "server-only";
+import { matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -74,10 +75,10 @@ export async function deleteAboutChild({ personId, schoolId }: Child): Promise<v
 
   // A printed code still proves the course and the school, and says nothing of whose it was.
   await workInSchool(schoolId, ({ db }) =>
-    db.certificate.updateMany({
-      data: { publicName: null },
-      where: { holderId: { in: whose.ids } },
-    }),
+    db
+      .update(tables.certificates)
+      .set({ publicName: null })
+      .where(matching.certificates({ holderId: { in: whose.ids } })),
   );
 }
 

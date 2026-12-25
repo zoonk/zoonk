@@ -65,8 +65,8 @@ const FINDERS: Record<
   (db: SchoolsDb, id: string) => Promise<FoundTarget | null>
 > = {
   assignment: async (db, id) => {
-    const row = await db.assignment.findUnique({
-      select: {
+    const row = await db.query.assignments.findFirst({
+      columns: {
         classId: true,
         classSubjectId: true,
         enrollmentIds: true,
@@ -84,88 +84,86 @@ const FINDERS: Record<
     return { ...NOTHING, ...found, forEnrollmentIds: enrollmentIds };
   },
   class: async (db, id) => {
-    const row = await db.schoolClass.findUnique({
-      select: { id: true, schoolId: true },
+    const row = await db.query.schoolClasses.findFirst({
+      columns: { id: true, schoolId: true },
       where: { id },
     });
 
-    return row && { ...NOTHING, ...row, classId: row.id };
+    return row ? { ...NOTHING, ...row, classId: row.id } : null;
   },
   classSubject: async (db, id) => {
-    const row = await db.classSubject.findUnique({
-      select: { classId: true, id: true, schoolId: true },
+    const row = await db.query.classSubjects.findFirst({
+      columns: { classId: true, id: true, schoolId: true },
       where: { id },
     });
 
-    return row && { ...NOTHING, ...row, classSubjectId: row.id };
+    return row ? { ...NOTHING, ...row, classSubjectId: row.id } : null;
   },
   delivery: async (db, id) => {
-    const row = await db.messageDelivery.findUnique({
-      select: {
-        childIds: true,
-        id: true,
-        message: { select: { aboutId: true, asks: true, senderId: true, undoUntil: true } },
-        personId: true,
-        schoolId: true,
-      },
+    const row = await db.query.messageDeliveries.findFirst({
+      columns: { childIds: true, id: true, personId: true, schoolId: true },
       where: { id },
+      with: {
+        message: { columns: { aboutId: true, asks: true, senderId: true, undoUntil: true } },
+      },
     });
 
-    return (
-      row && {
-        ...NOTHING,
-        id: row.id,
-        message: {
-          childIds: row.childIds,
-          isHeld: row.message.undoUntil !== null && row.message.undoUntil > new Date(),
-          recipientId: row.personId,
-          senderId: row.message.senderId,
-          showsMarks: showsMarks(row.message.asks),
-        },
-        personId: row.message.aboutId,
-        schoolId: row.schoolId,
-      }
-    );
+    return row
+      ? {
+          ...NOTHING,
+          id: row.id,
+          message: {
+            childIds: row.childIds,
+            isHeld: row.message.undoUntil !== null && row.message.undoUntil > new Date(),
+            recipientId: row.personId,
+            senderId: row.message.senderId,
+            showsMarks: showsMarks(row.message.asks),
+          },
+          personId: row.message.aboutId,
+          schoolId: row.schoolId,
+        }
+      : null;
   },
   enrollment: async (db, id) => {
-    const row = await db.enrollment.findUnique({
-      select: { classId: true, id: true, personId: true, schoolId: true },
+    const row = await db.query.enrollments.findFirst({
+      columns: { classId: true, id: true, personId: true, schoolId: true },
       where: { id },
     });
 
-    return row && { ...NOTHING, ...row };
+    return row ? { ...NOTHING, ...row } : null;
   },
   person: async (db, id) => {
-    const row = await db.schoolPerson.findUnique({
-      select: { id: true, schoolId: true },
+    const row = await db.query.schoolPeople.findFirst({
+      columns: { id: true, schoolId: true },
       where: { id },
     });
 
-    return row && { ...NOTHING, ...row, personId: row.id };
+    return row ? { ...NOTHING, ...row, personId: row.id } : null;
   },
   session: async (db, id) => {
-    const row = await db.classSession.findUnique({
-      select: { classSubject: { select: { classId: true, id: true } }, id: true, schoolId: true },
+    const row = await db.query.classSessions.findFirst({
+      columns: { id: true, schoolId: true },
       where: { id },
+      with: { classSubject: { columns: { classId: true, id: true } } },
     });
 
-    return (
-      row && {
-        ...NOTHING,
-        classId: row.classSubject.classId,
-        classSubjectId: row.classSubject.id,
-        id: row.id,
-        schoolId: row.schoolId,
-      }
-    );
+    return row
+      ? {
+          ...NOTHING,
+          classId: row.classSubject.classId,
+          classSubjectId: row.classSubject.id,
+          id: row.id,
+          schoolId: row.schoolId,
+        }
+      : null;
   },
   slot: async (db, id) => {
-    const row = await db.meetingSlot.findUnique({
-      select: { id: true, schoolId: true, teacherId: true },
+    const row = await db.query.meetingSlots.findFirst({
+      columns: { id: true, schoolId: true, teacherId: true },
       where: { id },
     });
 
-    return row && { ...NOTHING, id: row.id, ownerId: row.teacherId, schoolId: row.schoolId };
+    return row ? { ...NOTHING, id: row.id, ownerId: row.teacherId, schoolId: row.schoolId } : null;
   },
   wholeClass: async (db, id) => {
     const found = await FINDERS.class(db, id);
@@ -173,35 +171,30 @@ const FINDERS: Record<
     return found && { ...found, classSubjectId: found.id };
   },
   work: async (db, id) => {
-    const row = await db.work.findUnique({
-      select: {
-        assignment: { select: { classSubjectId: true } },
-        classId: true,
-        id: true,
-        personId: true,
-        schoolId: true,
-      },
+    const row = await db.query.works.findFirst({
+      columns: { classId: true, id: true, personId: true, schoolId: true },
       where: { id },
+      with: { assignment: { columns: { classSubjectId: true } } },
     });
 
-    return (
-      row && {
-        ...NOTHING,
-        classId: row.classId,
-        classSubjectId: row.assignment.classSubjectId,
-        id: row.id,
-        personId: row.personId,
-        schoolId: row.schoolId,
-      }
-    );
+    return row
+      ? {
+          ...NOTHING,
+          classId: row.classId,
+          classSubjectId: row.assignment.classSubjectId,
+          id: row.id,
+          personId: row.personId,
+          schoolId: row.schoolId,
+        }
+      : null;
   },
   year: async (db, id) => {
-    const row = await db.schoolYear.findUnique({
-      select: { id: true, schoolId: true },
+    const row = await db.query.schoolYears.findFirst({
+      columns: { id: true, schoolId: true },
       where: { id },
     });
 
-    return row && { ...NOTHING, ...row };
+    return row ? { ...NOTHING, ...row } : null;
   },
 };
 

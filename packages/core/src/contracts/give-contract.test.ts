@@ -1,5 +1,5 @@
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -115,9 +115,13 @@ describe("a plan given by contract", () => {
     });
 
     await expect(
-      prisma.contractPayment.count({
-        where: { contract: { organizationId: headId }, paidOn: null },
-      }),
+      db.$count(
+        tables.contractPayments,
+        matching.contractPayments({
+          contract: { organizationId: headId },
+          paidOn: { isNull: true },
+        }),
+      ),
     ).resolves.toBe(12);
   });
 
@@ -143,7 +147,7 @@ describe("a plan given by contract", () => {
     });
 
     await expect(
-      prisma.subscription.count({ where: { referenceId: family.headId } }),
+      db.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, family.headId)),
     ).resolves.toBe(0);
   });
 
@@ -194,10 +198,12 @@ describe("a plan given by contract", () => {
       current: { referenceId: family.headId },
     });
 
-    const kept = await prisma.organizationContract.findFirstOrThrow({
-      include: { payments: { orderBy: { dueOn: "asc" } } },
-      where: { organizationId: place },
-    });
+    const kept = foundRow(
+      await db.query.organizationContracts.findFirst({
+        where: { organizationId: place },
+        with: { payments: { orderBy: { dueOn: "asc" } } },
+      }),
+    );
 
     expect(kept).toMatchObject({ endsOn: new Date("2097-06-14"), people: 900, state: "agreed" });
     expect(kept.payments.at(-1)?.dueOn).toStrictEqual(new Date("2097-05-31"));
@@ -241,9 +247,9 @@ describe("a plan given by contract", () => {
     const [place = ""] = family.placeIds;
     await signAndGive({ family, sent: agreed() });
 
-    const network = await prisma.subscription.findFirstOrThrow({
-      where: { referenceId: family.headId },
-    });
+    const network = foundRow(
+      await db.query.subscriptions.findFirst({ where: { referenceId: family.headId } }),
+    );
 
     await expect(
       signAndGive({ family, organizationId: place, sent: agreed({ stops: [network.id] }) }),
@@ -277,7 +283,7 @@ describe("a plan given by contract", () => {
     const byAll = await approvalFor(key, forAll);
     const byOne = await approvalFor(key, forOne);
 
-    const payByCard = prisma.$transaction(async (tx) => {
+    const payByCard = db.transaction(async (tx) => {
       const asked = { coveredIds: [], endsAt: null, startsAt: new Date("2097-01-15") };
 
       const onDays = await claimPlanDays({
@@ -291,15 +297,15 @@ describe("a plan given by contract", () => {
         return { status: "hasPlan" };
       }
 
-      await tx.subscription.create({
-        data: {
+      await tx
+        .insert(tables.subscriptions)
+        .values({
           periodStart: asked.startsAt,
           plan: "school",
           provider: "stripe",
           referenceId: place,
           status: "active",
-        },
-      });
+        });
 
       return { status: "given" };
     });
@@ -309,22 +315,28 @@ describe("a plan given by contract", () => {
     expect(results.filter(({ status }) => status === "given")).toHaveLength(1);
 
     await expect(
-      prisma.subscription.count({ where: { referenceId: { in: [...family.memberIds] } } }),
+      db.$count(
+        tables.subscriptions,
+        matching.subscriptions({ referenceId: { in: [...family.memberIds] } }),
+      ),
     ).resolves.toBe(1);
   });
 
   it("never stops a plan paid by card, which Stripe would go on charging", async () => {
     const family = await makeFamily(0);
 
-    const card = await prisma.subscription.create({
-      data: {
-        periodStart: new Date("2096-02-01"),
-        plan: "school",
-        provider: "stripe",
-        referenceId: family.headId,
-        status: "past_due",
-      },
-    });
+    const card = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          periodStart: new Date("2096-02-01"),
+          plan: "school",
+          provider: "stripe",
+          referenceId: family.headId,
+          status: "past_due",
+        })
+        .returning(),
+    );
 
     await expect(
       signAndGive({ family, sent: agreed({ stops: [card.id] }) }),
@@ -340,10 +352,12 @@ describe("a plan given by contract", () => {
     const result = await signAndGive({ family, sent: agreed() });
     const contractId = "contractId" in result ? result.contractId : "";
 
-    const payment = await prisma.contractPayment.findFirstOrThrow({
-      orderBy: { dueOn: "asc" },
-      where: { contractId },
-    });
+    const payment = foundRow(
+      await db.query.contractPayments.findFirst({
+        orderBy: { dueOn: "asc" },
+        where: { contractId },
+      }),
+    );
 
     await expect(planAt(family.headId, "2098-01-20T12:00:00Z")).resolves.toMatchObject({
       current: { plan: "schoolAndLessons" },
@@ -353,7 +367,7 @@ describe("a plan given by contract", () => {
     await recordContractPayment({ paidOn: "2097-04-09", paymentId: payment.id });
 
     await expect(
-      prisma.contractPayment.findUnique({ where: { id: payment.id } }),
+      db.query.contractPayments.findFirst({ where: { id: payment.id } }),
     ).resolves.toMatchObject({ paidOn: new Date("2097-03-03") });
 
     await expect(planAt(family.headId, "2098-02-02T12:00:00Z")).resolves.toMatchObject({

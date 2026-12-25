@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, asc, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -18,11 +19,14 @@ export const teacherSchema = z.object({
 });
 
 const TEACHER = "teacher";
-const NAMES = { familyName: true, givenName: true, id: true } as const;
+const NAMES = { columns: { familyName: true, givenName: true, id: true } } as const;
 
 /** A role that counts on a day, for whoever reads who teaches what. */
 export function openRole(now: Date) {
-  return { OR: [{ endsAt: null }, { endsAt: { gt: now } }], startsAt: { lte: now } };
+  return {
+    OR: [{ endsAt: { isNull: true } }, { endsAt: { gt: now } }],
+    startsAt: { lte: now },
+  } satisfies Filter<"schoolRoles">;
 }
 
 /** Everyone who works here, to pick a class's teacher from. */
@@ -32,10 +36,10 @@ export const listTeachers = defineSchoolRead({
   name: "listTeachers",
   output: z.object({ teachers: z.array(teacherSchema) }),
   run: async ({ db, now }) => ({
-    teachers: await db.schoolPerson.findMany({
-      orderBy: [{ givenName: "asc" }, { familyName: "asc" }],
-      select: NAMES,
-      where: { mergedIntoId: null, roles: { some: openRole(now) } },
+    teachers: await db.query.schoolPeople.findMany({
+      ...NAMES,
+      orderBy: (row) => [asc(row.givenName), asc(row.familyName)],
+      where: { mergedIntoId: { isNull: true }, roles: openRole(now) },
     }),
   }),
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -72,7 +76,7 @@ async function handOver({
   personId: string | null;
   place: Place;
 }) {
-  await db.$queryRaw`SELECT 1 FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
+  await db.execute(sql`SELECT 1 FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
   // Whoever we waited for began after this change did.
   const now = new Date();
 
@@ -82,8 +86,8 @@ async function handOver({
   }
 
   if (personId) {
-    const works = await db.schoolRole.findFirst({
-      select: { id: true },
+    const works = await db.query.schoolRoles.findFirst({
+      columns: { id: true },
       where: { ...openRole(now), personId },
     });
 
@@ -92,23 +96,24 @@ async function handOver({
     }
   }
 
-  const before = await db.schoolRole.findMany({
-    select: { id: true, person: { select: NAMES }, personId: true },
+  const before = await db.query.schoolRoles.findMany({
+    columns: { id: true, personId: true },
     where: { ...openRole(now), ...place, role: TEACHER },
+    with: { person: NAMES },
   });
 
   const leaving = before.filter((role) => role.personId !== personId);
 
-  await db.schoolRole.updateMany({
-    data: { endsAt: now },
-    where: { id: { in: leaving.map(({ id }) => id) } },
-  });
+  await db
+    .update(tables.schoolRoles)
+    .set({ endsAt: now })
+    .where(matching.schoolRoles({ id: { in: leaving.map(({ id }) => id) } }));
 
   if (personId) {
-    await db.schoolRole.createMany({
-      data: { ...place, personId, role: TEACHER, startsAt: now },
-      skipDuplicates: true,
-    });
+    await db
+      .insert(tables.schoolRoles)
+      .values({ ...place, personId, role: TEACHER, startsAt: now })
+      .onConflictDoNothing();
   }
 
   return {

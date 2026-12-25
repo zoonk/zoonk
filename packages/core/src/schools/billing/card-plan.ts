@@ -2,7 +2,7 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
 import { getTranslation } from "@zoonk/auth/translations/get-translations";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
@@ -45,10 +45,12 @@ export async function quoteSchool({
   schoolId: string;
   students?: number;
 }): Promise<Quote> {
-  const { isPublic, place } = await prisma.school.findUniqueOrThrow({
-    select: { isPublic: true, place: true },
-    where: { id: schoolId },
-  });
+  const { isPublic, place } = foundRow(
+    await db.query.schools.findFirst({
+      columns: { isPublic: true, place: true },
+      where: { id: schoolId },
+    }),
+  );
 
   return quoteYear({
     isPublic,

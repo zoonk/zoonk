@@ -4,7 +4,7 @@ import {
   type WrittenTestQuestion,
   writeTestQuestion,
 } from "@zoonk/ai/tasks/schools/write-test-question";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -105,12 +105,14 @@ describe(writeQuestionForTest, () => {
 
     const other = await school.draft();
 
-    const { settings } = await prisma.school.findUniqueOrThrow({ where: { id: school.schoolId } });
+    const { settings } = foundRow(
+      await db.query.schools.findFirst({ where: { id: school.schoolId } }),
+    );
 
-    await prisma.school.update({
-      data: { settings: { ...(settings as object), aiTools: { plansAndTests: false } } },
-      where: { id: school.schoolId },
-    });
+    await db
+      .update(tables.schools)
+      .set({ settings: { ...(settings as object), aiTools: { plansAndTests: false } } })
+      .where(eq(tables.schools.id, school.schoolId));
 
     await expect(
       writeQuestionForTest({ assignmentId: other, skillId: school.skillId }),

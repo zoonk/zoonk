@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -35,12 +36,12 @@ export const handInFor = defineSchoolChange({
     workId: uuidSchema(),
   }),
   run: async ({ db, now, school, target }, { assignmentId, ending, enrollmentId }) => {
-    const enrollment = await db.enrollment.findUnique({ where: { id: enrollmentId } });
+    const enrollment = await db.query.enrollments.findFirst({ where: { id: enrollmentId } });
     const task = await readHandInTask(db, assignmentId);
 
-    const { enrollmentIds } = await db.assignment.findUniqueOrThrow({
-      where: { id: assignmentId },
-    });
+    const { enrollmentIds } = foundRow(
+      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+    );
 
     const isForThem = enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
 
@@ -50,7 +51,7 @@ export const handInFor = defineSchoolChange({
 
     const { classId, personId } = enrollment;
     const student = { classId, id: enrollmentId, personId };
-    const tries = await db.work.findMany({ where: { assignmentId, enrollmentId } });
+    const tries = await db.query.works.findMany({ where: { assignmentId, enrollmentId } });
     const waiting = tries.find(({ state }) => state === "handedIn");
 
     const held = waiting && (await holdWork(db, waiting.id));
@@ -60,14 +61,17 @@ export const handInFor = defineSchoolChange({
     const accepts = [...task.accepts, "photo" as const];
     const claimed = ending && claimFile({ accepts, ending, schoolId: school.id, work });
 
-    const { fileUrls } = await db.work.update({
-      data: {
-        fileUrls: [...work.fileUrls, ...(claimed ? [claimed.pathname] : [])],
-        finishedAt: now,
-        state: "handedIn",
-      },
-      where: { id: work.id },
-    });
+    const { fileUrls } = foundRow(
+      await db
+        .update(tables.works)
+        .set({
+          fileUrls: [...work.fileUrls, ...(claimed ? [claimed.pathname] : [])],
+          finishedAt: now,
+          state: "handedIn",
+        })
+        .where(eq(tables.works.id, work.id))
+        .returning(),
+    );
 
     return {
       after: { enrollmentId, files: fileUrls.length, state: "handedIn" },
@@ -86,7 +90,7 @@ export const seeWorkFile = defineSchoolRead({
   name: "seeWorkFile",
   output: z.object({ pathname: z.string().nullable() }),
   run: async ({ db }, { name, workId }) => {
-    const { fileUrls } = await db.work.findUniqueOrThrow({ where: { id: workId } });
+    const { fileUrls } = foundRow(await db.query.works.findFirst({ where: { id: workId } }));
     return { pathname: fileUrls.find((one) => getWorkFileName(one) === name) ?? null };
   },
   target: ({ workId }) => ({ work: workId }),

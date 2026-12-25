@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -67,15 +68,15 @@ describe("a class diary", () => {
     goTo(fifth);
 
     await school.within(async (db) => {
-      await db.schoolClass.update({
-        data: { createdAt: parseIsoDay(first) },
-        where: { id: classId },
-      });
+      await db
+        .update(tables.schoolClasses)
+        .set({ createdAt: parseIsoDay(first) })
+        .where(eq(tables.schoolClasses.id, classId));
 
-      await db.enrollment.update({
-        data: { startsOn: parseIsoDay(third) },
-        where: { id: school.enrollmentId(DEE) },
-      });
+      await db
+        .update(tables.enrollments)
+        .set({ startsOn: parseIsoDay(third) })
+        .where(eq(tables.enrollments.id, school.enrollmentId(DEE)));
 
       const roll = (day: string, present: readonly (readonly [string, string])[]) => ({
         classId,
@@ -87,36 +88,32 @@ describe("a class diary", () => {
 
       const one = roll(first, [ANA, BO]);
       const three = roll(third, [ANA, BO, DEE]);
-      await db.attendanceRoll.createMany({ data: [one, three] });
+      await db.insert(tables.attendanceRolls).values([one, three]);
 
-      await db.attendanceMark.createMany({
-        data: [
-          {
-            classId,
-            code: "unexcused",
-            enrollmentId: school.enrollmentId(ANA),
-            meaning: "unexcused",
-            rollId: one.id,
-          },
-          {
-            classId,
-            code: "excused",
-            enrollmentId: school.enrollmentId(BO),
-            meaning: "excused",
-            rollId: three.id,
-          },
-        ],
-      });
+      await db.insert(tables.attendanceMarks).values([
+        {
+          classId,
+          code: "unexcused",
+          enrollmentId: school.enrollmentId(ANA),
+          meaning: "unexcused",
+          rollId: one.id,
+        },
+        {
+          classId,
+          code: "excused",
+          enrollmentId: school.enrollmentId(BO),
+          meaning: "excused",
+          rollId: three.id,
+        },
+      ]);
 
       const classSubjectId = school.subjectId(CLASS, "math");
 
-      await db.classSession.createMany({
-        data: [
-          { classSubjectId, day: parseIsoDay(first), itemIds: [items.first], state: "taught" },
-          { classSubjectId, day: parseIsoDay(second), state: "skipped" },
-          { classSubjectId, day: parseIsoDay(fourth), itemIds: [items.first], state: "planned" },
-        ],
-      });
+      await db.insert(tables.classSessions).values([
+        { classSubjectId, day: parseIsoDay(first), itemIds: [items.first], state: "taught" },
+        { classSubjectId, day: parseIsoDay(second), state: "skipped" },
+        { classSubjectId, day: parseIsoDay(fourth), itemIds: [items.first], state: "planned" },
+      ]);
     });
 
     const { documents } = await read({ classSubjectId: school.subjectId(CLASS, "math") });
@@ -157,15 +154,15 @@ describe("a class diary", () => {
     goTo(third);
 
     await school.within(async (db) => {
-      await db.schoolClass.update({
-        data: { createdAt: parseIsoDay(first) },
-        where: { id: classId },
-      });
+      await db
+        .update(tables.schoolClasses)
+        .set({ createdAt: parseIsoDay(first) })
+        .where(eq(tables.schoolClasses.id, classId));
 
-      await db.enrollment.update({
-        data: { startsOn: parseIsoDay(second) },
-        where: { id: school.enrollmentId(DEE) },
-      });
+      await db
+        .update(tables.enrollments)
+        .set({ startsOn: parseIsoDay(second) })
+        .where(eq(tables.enrollments.id, school.enrollmentId(DEE)));
 
       const roll = (day: string, students: readonly (typeof ANA | typeof BO)[]) => ({
         classId,
@@ -176,17 +173,17 @@ describe("a class diary", () => {
       });
 
       const one = roll(first, [ANA, BO]);
-      await db.attendanceRoll.createMany({ data: [one, roll(second, [ANA, BO])] });
+      await db.insert(tables.attendanceRolls).values([one, roll(second, [ANA, BO])]);
 
-      await db.attendanceMark.create({
-        data: {
+      await db
+        .insert(tables.attendanceMarks)
+        .values({
           classId,
           code: "not-expected",
           enrollmentId: school.enrollmentId(ANA),
           meaning: "notExpected",
           rollId: one.id,
-        },
-      });
+        });
     });
 
     const facts = await read({ classSubjectId: school.subjectId(CLASS, "math") });
@@ -225,38 +222,43 @@ describe("a class diary", () => {
     };
 
     await school.within(async (db) => {
-      const { id: personId } = await db.schoolPerson.create({
-        data: { familyName: "Reed", givenName: "Pat", searchName: "pat reed" },
-      });
+      const { id: personId } = foundRow(
+        await db
+          .insert(tables.schoolPeople)
+          .values({ familyName: "Reed", givenName: "Pat", searchName: "pat reed" })
+          .returning(),
+      );
 
-      await db.schoolRole.create({
-        data: {
+      await db
+        .insert(tables.schoolRoles)
+        .values({
           classSubjectId,
           endsAt: new Date(`${second}T22:00:00Z`),
           personId,
           reach: "classSubject",
           role: "substitute",
           startsAt: new Date(`${second}T13:00:00Z`),
-        },
-      });
+        });
 
-      await db.classSession.createMany({
-        data: [first, second, third].map((day) => ({
-          classSubjectId,
-          day: parseIsoDay(day),
-          state: "taught" as const,
-        })),
-      });
+      await db
+        .insert(tables.classSessions)
+        .values(
+          [first, second, third].map((day) => ({
+            classSubjectId,
+            day: parseIsoDay(day),
+            state: "taught" as const,
+          })),
+        );
     });
 
     await expect(signs()).resolves.toStrictEqual([["Grace Lin"]]);
 
     // Had the substitute given two of the three, the paper would be theirs.
     await school.within((db) =>
-      db.schoolRole.updateMany({
-        data: { endsAt: new Date(`${third}T22:00:00Z`) },
-        where: { role: "substitute" },
-      }),
+      db
+        .update(tables.schoolRoles)
+        .set({ endsAt: new Date(`${third}T22:00:00Z`) })
+        .where(eq(tables.schoolRoles.role, "substitute")),
     );
 
     await expect(signs()).resolves.toStrictEqual([["Pat Reed"]]);
@@ -290,7 +292,12 @@ describe("a class diary", () => {
     await closeTerms({ className: CLASS, school, subject: "math", termKeys: [termKey] });
 
     await school.within((db) =>
-      db.markColumn.update({ data: { title: "Renamed" }, where: { id: columnId } }),
+      db
+        .update(tables.markColumns)
+        .set({ title: "Renamed" })
+        .where(eq(tables.markColumns.id, columnId))
+        .returning()
+        .then(foundRow),
     );
 
     await signInToSchool(teacher);
@@ -365,9 +372,11 @@ describe("a class diary", () => {
 
   it("keeps a counselor who also teaches one subject to that one", async () => {
     await school.within((db) =>
-      db.schoolRole.create({
-        data: { personId: school.personId(["Grace", "Lin"]), reach: "school", role: "counselor" },
-      }),
+      db
+        .insert(tables.schoolRoles)
+        .values({ personId: school.personId(["Grace", "Lin"]), reach: "school", role: "counselor" })
+        .returning()
+        .then(foundRow),
     );
 
     await signInToSchool(teacher);
@@ -382,12 +391,14 @@ describe("a class diary", () => {
     const classId = school.classId(CLASS);
 
     await school.within(async (db) => {
-      const { settings } = await db.school.findFirstOrThrow({ where: { id: school.schoolId } });
+      const { settings } = foundRow(
+        await db.query.schools.findFirst({ where: { id: school.schoolId } }),
+      );
 
-      await db.school.update({
-        data: { settings: { ...(settings as object), toolsOff: ["attendance"] } },
-        where: { id: school.schoolId },
-      });
+      await db
+        .update(tables.schools)
+        .set({ settings: { ...(settings as object), toolsOff: ["attendance"] } })
+        .where(eq(tables.schools.id, school.schoolId));
     });
 
     const seen = await askSchool(seeDiary, { classId });

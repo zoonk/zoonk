@@ -1,5 +1,5 @@
 import "server-only";
-import { type ClassSession, DbNull } from "@zoonk/db";
+import { type ClassSession, eq, foundRow, matching, tables } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -50,11 +50,20 @@ async function checkItems({
   gradeKeys: readonly string[];
   itemIds: readonly string[];
 }): Promise<void> {
+  if (gradeKeys.length === 0) {
+    refuse("notThere");
+  }
+
   const asked = [...new Set(itemIds)];
 
-  const found = await db.curriculumItem.count({
-    where: { gradeKeys: { hasSome: [...gradeKeys] }, id: { in: asked }, isTeachable: true },
-  });
+  const found = await db.$count(
+    tables.curriculumItems,
+    matching.curriculumItems({
+      gradeKeys: { arrayOverlaps: [...gradeKeys] },
+      id: { in: asked },
+      isTeachable: true,
+    }),
+  );
 
   if (found !== asked.length) {
     refuse("notThere");
@@ -123,13 +132,16 @@ export const savePlans = defineSchoolChange({
           state: "planned" as const,
         };
 
-        // oxlint-disable-next-line no-await-in-loop -- See above.
-        await db.classSession.update({
-          data: isBack
-            ? data
-            : { ...data, ownPlan: toJson(own), review: DbNull, seenPlanId: planId },
-          where: { id: row.id },
-        });
+        foundRow(
+          // oxlint-disable-next-line no-await-in-loop -- See above.
+          await db
+            .update(tables.classSessions)
+            .set(
+              isBack ? data : { ...data, ownPlan: toJson(own), review: null, seenPlanId: planId },
+            )
+            .where(eq(tables.classSessions.id, row.id))
+            .returning({ id: tables.classSessions.id }),
+        );
       }
 
       // oxlint-disable-next-line no-await-in-loop -- See above.
@@ -175,14 +187,18 @@ export const removePlan = defineSchoolChange({
   run: async ({ db }, { itemId, sessionId }) => {
     const { day, itemIds, ownPlan } = await lockItem({ db, itemId, sessionId });
 
-    await db.classSession.update({
-      data: { itemIds: [], ownPlan: toJson(moveOn(readOwnPlan(ownPlan))), review: DbNull },
-      where: { id: sessionId },
-    });
+    foundRow(
+      await db
+        .update(tables.classSessions)
+        .set({ itemIds: [], ownPlan: toJson(moveOn(readOwnPlan(ownPlan))), review: null })
+        .where(eq(tables.classSessions.id, sessionId))
+        .returning({ id: tables.classSessions.id }),
+    );
 
-    const others = await db.classSession.count({
-      where: { itemIds: { has: itemId }, planId: null },
-    });
+    const others = await db.$count(
+      tables.classSessions,
+      matching.classSessions({ itemIds: { arrayContains: [itemId] }, planId: { isNull: true } }),
+    );
 
     if (others === 0) {
       await finishSchoolWork(db, { kind: "writeItem", rowId: itemId });
@@ -225,10 +241,12 @@ export const movePlan = defineSchoolChange({
     }
 
     const settle = (id: string, place: PlanPlace) =>
-      db.classSession.update({
-        data: { day: parseIsoDay(place.day), slot: place.slot },
-        where: { id },
-      });
+      db
+        .update(tables.classSessions)
+        .set({ day: parseIsoDay(place.day), slot: place.slot })
+        .where(eq(tables.classSessions.id, id))
+        .returning()
+        .then(foundRow);
 
     // The place is unique, so one steps aside for the other.
     await settle(sessionId, { day: to.day, slot: NOWHERE });
@@ -236,7 +254,13 @@ export const movePlan = defineSchoolChange({
     await settle(sessionId, to);
 
     // Moved off a day it was skipped on, it's planned again.
-    await db.classSession.update({ data: { state: "planned" }, where: { id: sessionId } });
+    foundRow(
+      await db
+        .update(tables.classSessions)
+        .set({ state: "planned" })
+        .where(eq(tables.classSessions.id, sessionId))
+        .returning({ id: tables.classSessions.id }),
+    );
 
     return { after: { ...to }, before: { ...from }, output: {} };
   },

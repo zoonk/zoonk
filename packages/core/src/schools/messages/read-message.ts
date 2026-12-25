@@ -1,5 +1,5 @@
 import "server-only";
-import { type Contact, type SchoolMessage, type SchoolPerson } from "@zoonk/db";
+import { type Contact, type SchoolMessage, type SchoolPerson, asc } from "@zoonk/db";
 import { getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -36,8 +36,8 @@ export async function readChildNames(
   db: SchoolsDb,
   childIds: readonly string[],
 ): Promise<string[]> {
-  const children = await db.schoolPerson.findMany({
-    orderBy: [{ birthDate: "asc" }, { givenName: "asc" }],
+  const children = await db.query.schoolPeople.findMany({
+    orderBy: (row) => [asc(row.birthDate), asc(row.givenName)],
     where: { id: { in: [...childIds] } },
   });
 
@@ -62,7 +62,7 @@ export function getPastDay({
 async function readTeacher(db: SchoolsDb, asks: MessageAsks | null): Promise<string> {
   const teacher =
     asks?.kind === "meeting"
-      ? await db.schoolPerson.findUnique({ where: { id: asks.teacherId } })
+      ? await db.query.schoolPeople.findFirst({ where: { id: asks.teacherId } })
       : null;
 
   return teacher ? getFullName(teacher) : "";

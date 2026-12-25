@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -164,7 +165,7 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
     await expect(read()).resolves.toMatchObject({ shownTerm: "1" });
 
     // It's settled, so he isn't asked for it anymore, and nobody else ever was.
-    await expect(school.within((db) => db.assignment.count())).resolves.toBe(0);
+    await expect(school.within((db) => db.$count(tables.assignments))).resolves.toBe(0);
 
     await ready(close());
 
@@ -339,8 +340,9 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
       const enrollmentId = school.enrollmentId(AVA);
       const personId = school.personId(AVA);
 
-      await db.assignment.create({
-        data: {
+      await db
+        .insert(tables.assignments)
+        .values({
           classId,
           classSubjectId,
           content: toJson({ questions, versions }),
@@ -348,41 +350,45 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
           id: assignmentId,
           kind: "test",
           title: "Ratios test",
-        },
-      });
+        });
 
-      const work = await db.work.create({
-        data: {
-          assignmentId,
-          classId,
-          enrollmentId,
-          personId,
-          state: "finished",
-          variant: FIRST_VERSION,
-        },
-      });
+      const work = foundRow(
+        await db
+          .insert(tables.works)
+          .values({
+            assignmentId,
+            classId,
+            enrollmentId,
+            personId,
+            state: "finished",
+            variant: FIRST_VERSION,
+          })
+          .returning(),
+      );
 
-      await db.workAnswer.createMany({
-        data: questions.map(({ id }, index) => ({
-          answer: {
-            durationMs: null,
-            given: { selectedIndex: 1 },
-            picked: "2 : 3",
-            score: null,
-            teaches: false,
-            usedHelp: false,
-          },
-          answeredAt: new Date(),
-          assignmentId,
-          personId,
-          points: index,
-          questionKey: id,
-          submissionId: randomUUID(),
-          verdict: index === 1 ? ("right" as const) : ("wrong" as const),
-          via: "screen" as const,
-          workId: work.id,
-        })),
-      });
+      await db
+        .insert(tables.workAnswers)
+        .values(
+          questions.map(({ id }, index) => ({
+            answer: {
+              durationMs: null,
+              given: { selectedIndex: 1 },
+              picked: "2 : 3",
+              score: null,
+              teaches: false,
+              usedHelp: false,
+            },
+            answeredAt: new Date(),
+            assignmentId,
+            personId,
+            points: index,
+            questionKey: id,
+            submissionId: randomUUID(),
+            verdict: index === 1 ? ("right" as const) : ("wrong" as const),
+            via: "screen" as const,
+            workId: work.id,
+          })),
+        );
     });
 
     await signInToSchool(teacher);

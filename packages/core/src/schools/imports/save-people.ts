@@ -1,10 +1,12 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { type SchoolPerson } from "@zoonk/db";
+import { type SchoolPerson, sql, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
+import { chunk } from "@zoonk/utils/chunk";
 import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type SchoolsDb } from "../access/in-schools";
+import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { toNameFields, toNumberFields } from "../people/person-fields";
 import { findLanguage } from "../people/read-language";
 import { type Filled } from "./import-content";
@@ -20,9 +22,9 @@ type NumberBook = (numbers: Numbers) => Numbers;
  * it: whoever brought the list said they're two.
  */
 export async function makeNumberBook(db: SchoolsDb): Promise<NumberBook> {
-  const rows = await db.schoolPerson.findMany({
-    select: { officialNumberDigest: true },
-    where: { officialNumberDigest: { not: null } },
+  const rows = await db.query.schoolPeople.findMany({
+    columns: { officialNumberDigest: true },
+    where: { officialNumberDigest: { isNotNull: true } },
   });
 
   const taken = new Set(rows.map(({ officialNumberDigest }) => officialNumberDigest));
@@ -73,7 +75,7 @@ export async function fillKnown({
   }
 
   const said = new Map(known.map((student) => [student.id, student]));
-  const rows = await db.schoolPerson.findMany({ where: { id: { in: [...said.keys()] } } });
+  const rows = await db.query.schoolPeople.findMany({ where: { id: { in: [...said.keys()] } } });
 
   const missing = rows.flatMap((row) => {
     const student = said.get(row.id);
@@ -89,7 +91,7 @@ export async function fillKnown({
   }));
 
   // A whole school at once, the day it's confirmed.
-  await db.$executeRaw`
+  await db.execute(sql`
     UPDATE school_people SET
       birth_date = coalesce(said."birthDate", birth_date),
       given_name = coalesce(said."givenName", given_name),
@@ -101,7 +103,7 @@ export async function fillKnown({
     FROM jsonb_to_recordset(${JSON.stringify(changes)}::jsonb) AS said(
       id uuid, "birthDate" date, "givenName" text, "familyName" text, "searchName" text,
       "officialNumbers" text, "officialNumberDigest" text)
-    WHERE school_people.id = said.id`;
+    WHERE school_people.id = said.id`);
 
   return missing.map(({ filled }) => filled);
 }
@@ -153,7 +155,11 @@ export async function savePeople({
     return isNew ? [{ ...person, id }] : [];
   });
 
-  await db.schoolPerson.createMany({ data: people });
+  for (const some of chunk(people, ROWS_A_WRITE)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await db.insert(tables.schoolPeople).values(some);
+  }
+
   return people.map(({ id }) => id);
 }
 
@@ -185,10 +191,13 @@ export async function saveContacts({
     })),
   );
 
-  await db.contact.createMany({ data: rows, skipDuplicates: true });
+  for (const some of chunk(rows, ROWS_A_WRITE)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await db.insert(tables.contacts).values(some).onConflictDoNothing();
+  }
 
-  const saved = await db.contact.findMany({
-    select: { id: true },
+  const saved = await db.query.contacts.findMany({
+    columns: { id: true },
     where: { personId: { in: [...new Set(rows.map(({ personId }) => personId))] } },
   });
 
@@ -221,10 +230,13 @@ export async function saveGuardians({
     })),
   );
 
-  await db.guardian.createMany({ data: rows, skipDuplicates: true });
+  for (const some of chunk(rows, ROWS_A_WRITE)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await db.insert(tables.guardians).values(some).onConflictDoNothing();
+  }
 
-  const saved = await db.guardian.findMany({
-    select: { id: true },
+  const saved = await db.query.guardians.findMany({
+    columns: { id: true },
     where: { childId: { in: [...new Set(rows.map(({ childId }) => childId))] } },
   });
 
@@ -251,9 +263,10 @@ export async function findAdults({
     contacts.map(({ address }) => address),
   );
 
-  const known = await db.contact.findMany({
-    select: { address: true, person: { select: { familyName: true, givenName: true, id: true } } },
-    where: { address: { in: addresses } },
+  const known = await db.query.contacts.findMany({
+    columns: { address: true },
+    where: { address: { in: [...addresses] } },
+    with: { person: { columns: { familyName: true, givenName: true, id: true } } },
   });
 
   const owners = new Map(
@@ -261,9 +274,10 @@ export async function findAdults({
   );
 
   // With no phone in the list, the same name beside the same child is the same parent.
-  const parents = await db.guardian.findMany({
-    select: { adult: { select: { familyName: true, givenName: true, id: true } }, childId: true },
+  const parents = await db.query.guardians.findMany({
+    columns: { childId: true },
     where: { childId: { in: students.map(({ id }) => id).filter((id) => isUuid(id)) } },
+    with: { adult: { columns: { familyName: true, givenName: true, id: true } } },
   });
 
   for (const { adult, childId } of parents) {

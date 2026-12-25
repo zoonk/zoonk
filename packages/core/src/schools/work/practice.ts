@@ -1,5 +1,5 @@
 import "server-only";
-import { type WorkAnswer } from "@zoonk/db";
+import { type WorkAnswer, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { studyAnswerInputSchema } from "../../sessions/contract";
@@ -29,9 +29,9 @@ const practiceSchema = z.object({
 });
 
 async function readPractice(db: SchoolsDb, assignmentId: string) {
-  const { classSubjectId, content, kind, title } = await db.assignment.findUniqueOrThrow({
-    where: { id: assignmentId },
-  });
+  const { classSubjectId, content, kind, title } = foundRow(
+    await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+  );
 
   if (kind !== "practice") {
     return null;
@@ -74,11 +74,11 @@ export const seePractice = defineSchoolRead({
     }
 
     const { latest } = findOpenTry(
-      await db.work.findMany({ where: { assignmentId, enrollmentId: found.student.id } }),
+      await db.query.works.findMany({ where: { assignmentId, enrollmentId: found.student.id } }),
     );
 
     const answers = latest
-      ? await db.workAnswer.findMany({ where: { workId: latest.id } })
+      ? await db.query.workAnswers.findMany({ where: { workId: latest.id } })
       : ([] as WorkAnswer[]);
 
     return {
@@ -171,7 +171,7 @@ export const answerPractice = defineSchoolChange({
     const saved =
       recorded && recorded.status !== "refused"
         ? recorded.answer
-        : await db.workAnswer.findFirst({ where: { questionKey: questionId, workId } });
+        : await db.query.workAnswers.findFirst({ where: { questionKey: questionId, workId } });
 
     // Another tab answered this question first, and that one stands.
     if (saved?.submissionId !== submissionId) {
@@ -227,7 +227,7 @@ export const finishPractice = defineSchoolChange({
       return refuse("notForYou");
     }
 
-    const answers = await db.workAnswer.findMany({ where: { workId } });
+    const answers = await db.query.workAnswers.findMany({ where: { workId } });
     const count = (verdict: string) => answers.filter((one) => one.verdict === verdict).length;
 
     if (answers.length < practice.asked.length) {
@@ -235,7 +235,13 @@ export const finishPractice = defineSchoolChange({
     }
 
     if (held.work.state === "started") {
-      await db.work.update({ data: { finishedAt: now, state: "finished" }, where: { id: workId } });
+      foundRow(
+        await db
+          .update(tables.works)
+          .set({ finishedAt: now, state: "finished" })
+          .where(eq(tables.works.id, workId))
+          .returning({ id: tables.works.id }),
+      );
     }
 
     const finished = { right: count("right"), waiting: count("waiting"), wrong: count("wrong") };

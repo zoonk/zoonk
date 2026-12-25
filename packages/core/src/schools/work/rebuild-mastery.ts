@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { asc, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import {
@@ -7,12 +7,10 @@ import {
   type SkillMemory,
   reviewSkillMemory,
 } from "../../learner/fsrs-scheduler";
+import { type ReadsOf } from "../access/in-schools";
 import { readSavedAnswer, toGradedAnswer } from "./saved-answer";
 
-type MasteryDb = Pick<
-  TransactionClient,
-  "$executeRaw" | "$queryRaw" | "enrollment" | "mastery" | "workAnswer"
->;
+type MasteryDb = ReadsOf<"enrollments" | "workAnswers">;
 
 export type PersonSkill = { personId: string; skillId: string };
 
@@ -48,14 +46,17 @@ function readBrought(rows: readonly { brought: unknown; personId: string }[]) {
 
 /** Two changes to one student's skill take turns, always in the same order, so neither loses the other's. */
 async function lockMasteries(db: MasteryDb, pairs: readonly PersonSkill[]) {
-  await db.mastery.createMany({ data: [...pairs], skipDuplicates: true });
+  await db
+    .insert(tables.masteries)
+    .values([...pairs])
+    .onConflictDoNothing();
 
-  await db.$queryRaw`
+  await db.execute(sql`
     SELECT mastery.id FROM masteries mastery
-    JOIN unnest(${pairs.map((pair) => pair.personId)}::uuid[], ${pairs.map((pair) => pair.skillId)}::uuid[])
+    JOIN unnest(${sql.param(pairs.map((pair) => pair.personId))}::uuid[], ${sql.param(pairs.map((pair) => pair.skillId))}::uuid[])
       AS changed(person_id, skill_id) USING (person_id, skill_id)
     ORDER BY mastery.person_id, mastery.skill_id
-    FOR UPDATE OF mastery`;
+    FOR UPDATE OF mastery`);
 }
 
 type ReviewedAnswer = {
@@ -118,21 +119,21 @@ export async function rebuildMastery({
   await lockMasteries(db, pairs);
   const personIds = [...new Set(pairs.map((pair) => pair.personId))];
 
-  const answers = await db.workAnswer.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: { answer: true, answeredAt: true, personId: true, skillId: true, verdict: true },
+  const answers = await db.query.workAnswers.findMany({
+    columns: { answer: true, answeredAt: true, personId: true, skillId: true, verdict: true },
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: {
-      personId: { in: personIds },
+      personId: { in: [...personIds] },
       skillId: { in: [...new Set(pairs.map((pair) => pair.skillId))] },
       verdict: { in: ["right", "wrong"] },
     },
   });
 
   const brought = readBrought(
-    await db.enrollment.findMany({
+    await db.query.enrollments.findMany({
+      columns: { brought: true, personId: true },
       orderBy: { startsOn: "asc" },
-      select: { brought: true, personId: true },
-      where: { personId: { in: personIds } },
+      where: { personId: { in: [...personIds] } },
     }),
   );
 
@@ -146,22 +147,22 @@ export async function rebuildMastery({
     }),
   );
 
-  await db.$executeRaw`
+  await db.execute(sql`
     UPDATE masteries SET
       state = next.state::"MasteryState", stability = next.stability, difficulty = next.difficulty,
       due = next.due, last_reviewed_at = next.last_reviewed_at, reps = next.reps,
       lapses = next.lapses, recall_days = next.recall_days, updated_at = now()
     FROM unnest(
-      ${pairs.map((pair) => pair.personId)}::uuid[],
-      ${pairs.map((pair) => pair.skillId)}::uuid[],
-      ${memories.map((memory) => memory.state)}::text[],
-      ${memories.map((memory) => memory.stability)}::float8[],
-      ${memories.map((memory) => memory.difficulty)}::float8[],
-      ${memories.map((memory) => memory.due?.toISOString() ?? null)}::timestamp[],
-      ${memories.map((memory) => memory.lastReviewedAt?.toISOString() ?? null)}::timestamp[],
-      ${memories.map((memory) => memory.reps)}::int[],
-      ${memories.map((memory) => memory.lapses)}::int[],
-      ${memories.map((memory) => memory.recallDays)}::int[]
+      ${sql.param(pairs.map((pair) => pair.personId))}::uuid[],
+      ${sql.param(pairs.map((pair) => pair.skillId))}::uuid[],
+      ${sql.param(memories.map((memory) => memory.state))}::text[],
+      ${sql.param(memories.map((memory) => memory.stability))}::float8[],
+      ${sql.param(memories.map((memory) => memory.difficulty))}::float8[],
+      ${sql.param(memories.map((memory) => memory.due?.toISOString() ?? null))}::timestamp[],
+      ${sql.param(memories.map((memory) => memory.lastReviewedAt?.toISOString() ?? null))}::timestamp[],
+      ${sql.param(memories.map((memory) => memory.reps))}::int[],
+      ${sql.param(memories.map((memory) => memory.lapses))}::int[],
+      ${sql.param(memories.map((memory) => memory.recallDays))}::int[]
     ) AS next(person_id, skill_id, state, stability, difficulty, due, last_reviewed_at, reps, lapses, recall_days)
-    WHERE masteries.person_id = next.person_id AND masteries.skill_id = next.skill_id`;
+    WHERE masteries.person_id = next.person_id AND masteries.skill_id = next.skill_id`);
 }

@@ -46,8 +46,8 @@ export async function findClaimedTargets({
   const rows =
     claims.length === 0
       ? []
-      : await client.usageRecord.findMany({
-          select: { countedAt: true, createdAt: true, kind: true, targetId: true },
+      : await client.query.usageRecords.findMany({
+          columns: { countedAt: true, createdAt: true, kind: true, targetId: true },
           where: {
             OR: [...byKind].map(([kind, ofKind]) => ({
               kind,

@@ -1,3 +1,4 @@
+import { eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
@@ -6,7 +7,7 @@ import { signInTeacher } from "./teacher";
 /** What a spreadsheet puts on the clipboard: a mark, a blank, somebody absent, and a decimal with a comma. */
 const PASTED = "80\n\nabs\n91,4";
 
-const countMarks = (schoolId: string) => asSchool(schoolId, (db) => db.mark.count());
+const countMarks = (schoolId: string) => asSchool(schoolId, (db) => db.$count(tables.marks));
 
 test("a teacher types a column of marks, pastes another, and finds the results after a reload", async ({
   baseURL,
@@ -130,7 +131,7 @@ test("the grade a teacher typed last is the one that's saved when an earlier try
   await page.getByRole("button", { name: "Try again" }).click();
 
   await expect
-    .poll(() => asSchool(schoolId, (db) => db.mark.findMany({ select: { number: true } })))
+    .poll(() => asSchool(schoolId, (db) => db.query.marks.findMany({ columns: { number: true } })))
     .toStrictEqual([{ number: 90 }]);
 
   await expect(quiz).toHaveValue("90");
@@ -144,14 +145,14 @@ test("Enter goes past a student who left to the next one with a box", async ({
   const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 3 });
 
   await asSchool(schoolId, async (db) => {
-    const { id } = await db.enrollment.findFirstOrThrow({
-      where: { person: { givenName: "Student 2" } },
-    });
+    const { id } = foundRow(
+      await db.query.enrollments.findFirst({ where: { person: { givenName: "Student 2" } } }),
+    );
 
-    await db.enrollment.update({
-      data: { endsOn: new Date(Date.now() - 3 * MS_PER_DAY), whyEnded: "left" },
-      where: { id },
-    });
+    await db
+      .update(tables.enrollments)
+      .set({ endsOn: new Date(Date.now() - 3 * MS_PER_DAY), whyEnded: "left" })
+      .where(eq(tables.enrollments.id, id));
   });
 
   await page.goto(`/classes/${classId}/grades`);

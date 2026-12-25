@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -84,41 +85,41 @@ export const seeClassSetup = defineSchoolRead({
     const day = getSchoolDay({ now, timeZone: school.timeZone });
 
     const teacher = {
-      orderBy: { startsAt: "desc" as const },
-      select: { person: { select: { familyName: true, givenName: true, id: true } } },
+      columns: {},
+      orderBy: { startsAt: "desc" },
       where: { ...openRole(now), role: "teacher" },
-    };
+      with: { person: { columns: { familyName: true, givenName: true, id: true } } },
+    } as const;
 
-    const row = await db.schoolClass.findUniqueOrThrow({
-      select: {
-        _count: { select: { enrollments: { where: notLeftOn(day) } } },
-        gradeKeys: true,
-        id: true,
-        name: true,
-        roles: teacher,
-        room: true,
-        shift: true,
-        subjects: {
-          select: { grades: true, id: true, meets: true, roles: teacher, subjectKey: true },
+    const row = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: { gradeKeys: true, id: true, name: true, room: true, shift: true, yearId: true },
+        where: { id: target.id },
+        with: {
+          enrollments: { columns: { id: true }, where: notLeftOn(day) },
+          roles: teacher,
+          subjects: {
+            columns: { grades: true, id: true, meets: true, subjectKey: true },
+            with: { roles: teacher },
+          },
         },
-        yearId: true,
-      },
-      where: { id: target.id },
-    });
+      }),
+    );
 
     const teachers = new Set(
       [...row.roles, ...row.subjects.flatMap(({ roles }) => roles)].map(({ person }) => person.id),
     );
 
-    const elsewhere = await db.classSubject.findMany({
-      select: {
-        meets: true,
-        roles: { select: { personId: true }, where: teacher.where },
+    const elsewhere = await db.query.classSubjects.findMany({
+      columns: { meets: true },
+      where: { classId: { ne: row.id }, schoolClass: { yearId: row.yearId } },
+      with: {
+        roles: { columns: { personId: true }, where: teacher.where },
         schoolClass: {
-          select: { name: true, roles: { select: { personId: true }, where: teacher.where } },
+          columns: { name: true },
+          with: { roles: { columns: { personId: true }, where: teacher.where } },
         },
       },
-      where: { classId: { not: row.id }, schoolClass: { yearId: row.yearId } },
     });
 
     const findClash = ({ meets, teacherId }: { meets: Meets; teacherId: string | undefined }) => {
@@ -156,7 +157,7 @@ export const seeClassSetup = defineSchoolRead({
       room: roomSchema.parse(row.room),
       schoolId: school.id,
       shift: shiftSchema.nullable().parse(row.shift),
-      students: row._count.enrollments,
+      students: row.enrollments.length,
       subjects: row.subjects
         .toSorted((a, b) => order.indexOf(a.subjectKey) - order.indexOf(b.subjectKey))
         .map(({ grades, id, meets, roles, subjectKey }) => {

@@ -1,3 +1,4 @@
+import { type JsonValue } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type SchoolAction, type SchoolArea } from "./areas";
 import { type SchoolAudience } from "./grants";
@@ -14,7 +15,6 @@ export type SchoolActor = {
   role: string;
 };
 
-type JsonValue = boolean | number | string | JsonValue[] | { [key: string]: JsonValue } | null;
 /** Plain values a screen can compare, as the history keeps them. What's sealed stays sealed here. */
 export type SchoolFields = Record<string, JsonValue>;
 

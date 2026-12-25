@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { type ClosedTerm } from "../marks/closed-term";
 import { roundToStep } from "../places/round-to-step";
@@ -82,10 +83,12 @@ export async function seedClassYear({
       ];
     });
 
-    await db.markColumn.createMany({
-      data: columns.map(({ index: _index, subject: _subject, ...column }) => column),
-      skipDuplicates: true,
-    });
+    if (columns.length > 0) {
+      await db
+        .insert(tables.markColumns)
+        .values(columns.map(({ index: _index, subject: _subject, ...column }) => column))
+        .onConflictDoNothing();
+    }
 
     const given = columns.flatMap((column, at) =>
       students.flatMap((name, position) => {
@@ -102,63 +105,69 @@ export async function seedClassYear({
       }),
     );
 
-    await db.mark.createMany({
-      data: given.map(({ column, enrollmentId, number }) => ({
-        classId,
-        columnId: column.id,
-        enrollmentId,
-        number,
-      })),
-      skipDuplicates: true,
-    });
+    if (given.length > 0) {
+      await db
+        .insert(tables.marks)
+        .values(
+          given.map(({ column, enrollmentId, number }) => ({
+            classId,
+            columnId: column.id,
+            enrollmentId,
+            number,
+          })),
+        )
+        .onConflictDoNothing();
+    }
 
     const lastKey = rules.terms.at(-1)?.key;
 
-    await db.termResult.createMany({
-      data: given.flatMap(({ column, enrollmentId, full, number }) => {
-        const { classSubjectId, isRecovery, subject, termKey } = column;
-        const term = rules.terms.find((one) => one.key === termKey);
-        const closedAt = new Date(`${term?.ends}T20:00:00Z`);
-        const isShared = termKey !== lastKey;
+    await db
+      .insert(tables.termResults)
+      .values(
+        given.flatMap(({ column, enrollmentId, full, number }) => {
+          const { classSubjectId, isRecovery, subject, termKey } = column;
+          const term = rules.terms.find((one) => one.key === termKey);
+          const closedAt = new Date(`${term?.ends}T20:00:00Z`);
+          const isShared = termKey !== lastKey;
 
-        return isRecovery
-          ? []
-          : [
-              {
-                calculated: {
-                  gradeKey: grade,
-                  parts: [
-                    {
-                      assignmentId: null,
-                      cell: {
-                        from: null,
-                        isAsked: false,
-                        isTyped: true,
-                        state: "given",
-                        value: number,
+          return isRecovery
+            ? []
+            : [
+                {
+                  calculated: {
+                    gradeKey: grade,
+                    parts: [
+                      {
+                        assignmentId: null,
+                        cell: {
+                          from: null,
+                          isAsked: false,
+                          isTyped: true,
+                          state: "given",
+                          value: number,
+                        },
+                        columnId: column.id,
+                        enrollmentId,
+                        kind: "byHand",
+                        line: null,
+                        title: column.title,
+                        weight: 1,
                       },
-                      columnId: column.id,
-                      enrollmentId,
-                      kind: "byHand",
-                      line: null,
-                      title: column.title,
-                      weight: 1,
-                    },
-                  ],
-                  value: number,
-                } satisfies ClosedTerm,
-                classId,
-                classSubjectId,
-                closedAt,
-                comment: isShared ? null : (comments[full]?.[subject] ?? null),
-                enrollmentId,
-                familySeesAt: isShared ? closedAt : null,
-                studentSeesAt: isShared ? closedAt : null,
-                termKey,
-              },
-            ];
-      }),
-      skipDuplicates: true,
-    });
+                    ],
+                    value: number,
+                  } satisfies ClosedTerm,
+                  classId,
+                  classSubjectId,
+                  closedAt,
+                  comment: isShared ? null : (comments[full]?.[subject] ?? null),
+                  enrollmentId,
+                  familySeesAt: isShared ? closedAt : null,
+                  studentSeesAt: isShared ? closedAt : null,
+                  termKey,
+                },
+              ];
+        }),
+      )
+      .onConflictDoNothing();
   });
 }

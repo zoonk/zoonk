@@ -1,3 +1,4 @@
+import { foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -42,19 +43,28 @@ async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise
   const helpers = await listHelpers(about);
   const here = new Set(helpers.map(({ personId }) => personId));
   const gone = about.school.settings.helpers.find((id) => !here.has(id));
-  const person = gone ? await about.db.schoolPerson.findUnique({ where: { id: gone } }) : null;
-  return person && getFullName(person);
+
+  const person = gone && (await about.db.query.schoolPeople.findFirst({ where: { id: gone } }));
+
+  return person ? getFullName(person) : null;
 }
 
 /** Somebody besides whoever opened it logged in, or was invited to. */
 async function hasTeam({ db, now }: { db: SchoolsDb; now: Date }): Promise<boolean> {
-  const people = await db.schoolPerson.count({
-    where: { logins: { some: {} }, roles: { some: heldOn(now) } },
-  });
+  const people = await db.$count(
+    tables.schoolPeople,
+    matching.schoolPeople({ logins: true, roles: heldOn(now) }),
+  );
 
-  const invited = await db.schoolKey.count({
-    where: { endsAt: { gt: now }, kind: "invitation", stoppedAt: null, usedAt: null },
-  });
+  const invited = await db.$count(
+    tables.schoolKeys,
+    matching.schoolKeys({
+      endsAt: { gt: now },
+      kind: "invitation",
+      stoppedAt: { isNull: true },
+      usedAt: { isNull: true },
+    }),
+  );
 
   return people > 1 || invited > 0;
 }
@@ -80,20 +90,32 @@ export const seeFirstDay = defineSchoolRead({
       isTeam,
       students,
     ] = await Promise.all([
-      db.school.findUniqueOrThrow({ select: { confirmedAt: true }, where: { id: school.id } }),
-      db.schoolImport.findFirst({
+      db.query.schools
+        .findFirst({ columns: { confirmedAt: true }, where: { id: school.id } })
+        .then(foundRow),
+      db.query.schoolImports.findFirst({
+        columns: { savedAt: true },
         orderBy: { savedAt: "desc" },
-        select: { savedAt: true },
         where: { state: "saved" },
       }),
-      db.schoolYear.findFirst({ orderBy: { endsOn: "desc" }, where: { state: { not: "draft" } } }),
-      db.schoolAgreement.count({ where: { refusedAt: null } }),
-      findGoneHelper({ db, now, school }),
-      db.classSubject.count({
-        where: { meets: { not: [] }, schoolClass: { year: { state: "open" } } },
+      db.query.schoolYears.findFirst({
+        orderBy: { endsOn: "desc" },
+        where: { state: { ne: "draft" } },
       }),
+      db.$count(
+        tables.schoolAgreements,
+        matching.schoolAgreements({ refusedAt: { isNull: true } }),
+      ),
+      findGoneHelper({ db, now, school }),
+      db.$count(
+        tables.classSubjects,
+        matching.classSubjects({
+          RAW: (row) => jsonAt(row.meets).ne([]),
+          schoolClass: { year: { state: "open" } },
+        }),
+      ),
       hasTeam({ db, now }),
-      db.enrollment.count({ where: inClassFrom(db, today) }),
+      db.$count(tables.enrollments, matching.enrollments(inClassFrom(today))),
     ]);
 
     // Some schools never want hours, or a student logging in, and shouldn't read about it for good.
@@ -105,10 +127,10 @@ export const seeFirstDay = defineSchoolRead({
 
     return {
       hasNoPlan: school.kind === "school" && school.plan.state === "none",
-      hasYear: newest !== null,
+      hasYear: newest !== undefined,
       isChecking: !school.isConfirmed && isAccepted,
       isSolo: school.kind === "solo",
-      isYearOver: newest !== null && newest.endsOn < today,
+      isYearOver: newest !== undefined && newest.endsOn < today,
       needsAgreement: !school.isConfirmed && !isAccepted,
       needsHelperFor,
       needsHelpers: isNew && school.keepsRecords && school.settings.helpers.length === 0,

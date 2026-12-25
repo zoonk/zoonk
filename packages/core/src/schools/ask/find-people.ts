@@ -1,3 +1,4 @@
+import { type Filter, asc, eq, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
@@ -18,7 +19,7 @@ const MOST_NAMED = 200;
 /** Shorter ones are "do" and "of" far more often than somebody's name. */
 const SHORTEST_NAME = 3;
 
-const NAMES = { ...NAME_PARTS, id: true } as const;
+const NAMES = { columns: { ...NAME_PARTS.columns, id: true } } as const;
 
 const foundPersonSchema = z.object({
   /** Whose parent they are here. */
@@ -39,22 +40,25 @@ const foundPersonSchema = z.object({
 
 export type FoundPerson = z.output<typeof foundPersonSchema>;
 
+// What's typed was cut to letters, numbers and spaces, so none of it is a wildcard.
 const startsName = (word: string) => ({
-  OR: [{ searchName: { startsWith: word } }, { searchName: { contains: ` ${word}` } }],
+  OR: [{ searchName: { like: `${word}%` } }, { searchName: { like: `% ${word}%` } }],
 });
 
 const isInName = (word: string) => ({
   OR: [
     { searchName: word },
-    { searchName: { startsWith: `${word} ` } },
-    { searchName: { endsWith: ` ${word}` } },
-    { searchName: { contains: ` ${word} ` } },
+    { searchName: { like: `${word} %` } },
+    { searchName: { like: `% ${word}` } },
+    { searchName: { like: `% ${word} %` } },
   ],
 });
 
-const inside = (words: readonly string[]) => ({
-  AND: words.map((word) => ({ searchName: { contains: word } })),
-});
+/** Whose name has every word. Nobody when there are none. */
+const inside = (words: readonly string[]): Filter<"schoolPeople"> =>
+  words.length > 0
+    ? { AND: words.map((word) => ({ searchName: { like: `%${word}%` } })) }
+    : { id: { in: [] } };
 
 /**
  * People by what somebody types, the likeliest first: whose name starts with it, who has it at the start of
@@ -71,27 +75,32 @@ export const findPeople = defineSchoolList({
     const words = toSchoolSearch(typed).split(" ").filter(Boolean).slice(0, MOST_WORDS);
     const [first] = words;
 
-    const find = ({ take, where }: { take: number; where: Record<string, unknown> }) =>
-      reach.schoolPerson.findMany({
-        orderBy: [{ searchName: "asc" }, { id: "asc" }],
-        select: {
-          ...NAMES,
-          _count: { select: { enrollments: true } },
+    const find = ({ limit, where }: { limit: number; where: Filter<"schoolPeople"> }) =>
+      reach.schoolPeople.findMany({
+        columns: { ...NAMES.columns, searchName: true },
+        extras: {
+          isStudent: ({ id }) =>
+            sql<boolean>`EXISTS (SELECT FROM ${tables.enrollments} WHERE ${eq(tables.enrollments.personId, id)})`,
+        },
+        limit,
+        orderBy: (row) => [asc(row.searchName), asc(row.id)],
+        where: { AND: [where, { mergedIntoId: { isNull: true } }] },
+        with: {
           adults: {
-            select: { adult: { select: NAMES } },
-            take: 1,
+            columns: {},
+            limit: 1,
+            orderBy: { id: "asc" },
             where: { adult: inside(words) },
+            with: { adult: NAMES },
           },
           enrollments: {
+            columns: {},
             orderBy: { kind: "asc" },
-            select: { schoolClass: { select: { id: true, name: true } } },
-            where: { AND: openOn({ now, schools }) },
+            where: openOn({ now, schools }),
+            with: { schoolClass: { columns: { id: true, name: true } } },
           },
-          roles: { select: { role: true }, where: { endsAt: null } },
-          searchName: true,
+          roles: { columns: { role: true }, where: { endsAt: { isNull: true } } },
         },
-        take,
-        where: { AND: [where, { mergedIntoId: null }] },
       });
 
     type Row = Awaited<ReturnType<typeof find>>[number];
@@ -100,12 +109,12 @@ export const findPeople = defineSchoolList({
       ? [
           {
             AND: [
-              { searchName: { startsWith: first } },
+              { searchName: { like: `${first}%` } },
               ...words.slice(1).map((word) => startsName(word)),
             ],
           },
           { AND: words.map((word) => startsName(word)) },
-          { OR: [inside(words), { adults: { some: { adult: inside(words) } } }] },
+          { OR: [inside(words), { adults: { adult: inside(words) } }] },
         ]
       : [];
 
@@ -114,13 +123,13 @@ export const findPeople = defineSchoolList({
       { officialNumberDigest: digestSecret(toNumberKey(typed)) },
     ].reduce<Promise<Row[]>>(async (earlier, where) => {
       const found = await earlier;
-      const take = MOST_FOUND - found.length;
+      const limit = MOST_FOUND - found.length;
 
-      return take > 0
+      return limit > 0
         ? [
             ...found,
             ...(await find({
-              take,
+              limit,
               where: { AND: [where, { id: { notIn: found.map(({ id }) => id) } }] },
             })),
           ]
@@ -138,7 +147,7 @@ export const findPeople = defineSchoolList({
 
     const named =
       byName.length === 0 && words.length > 1 && said.length > 0
-        ? await find({ take: MOST_NAMED, where: { OR: said.map((word) => isInName(word)) } })
+        ? await find({ limit: MOST_NAMED, where: { OR: said.map((word) => isInName(word)) } })
         : [];
 
     const most = Math.max(0, ...named.map((row) => listNamed(row).length));
@@ -152,14 +161,14 @@ export const findPeople = defineSchoolList({
             .slice(0, MOST_FOUND);
 
     // Only the children this person may open themselves: a teacher has some of an adult's, and not all.
-    const guardians = await reach.guardian.findMany({
-      select: { adultId: true, child: { select: NAMES } },
+    const guardians = await reach.guardians.findMany({
+      columns: { adultId: true },
       where: { adultId: { in: found.map(({ row }) => row.id) } },
+      with: { child: NAMES },
     });
 
     const people = found.map(({ named: own, row }): FoundPerson => {
-      const { adults, enrollments, roles } = row;
-      const isStudent = row._count.enrollments > 0;
+      const { adults, enrollments, isStudent, roles } = row;
       const isByFamily = !words.every((word) => row.searchName.includes(word));
       const [adult] = byName.length > 0 && isByFamily ? adults : [];
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Work } from "@zoonk/db";
+import { type Work, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -73,12 +73,15 @@ export const seeHandIn = defineSchoolRead({
       return null;
     }
 
-    const { classSubject } = await db.assignment.findUniqueOrThrow({
-      select: { classSubject: { select: { subjectKey: true } } },
-      where: { id: assignmentId },
-    });
+    const { classSubject } = foundRow(
+      await db.query.assignments.findFirst({
+        columns: {},
+        where: { id: assignmentId },
+        with: { classSubject: { columns: { subjectKey: true } } },
+      }),
+    );
 
-    const tries = await db.work.findMany({
+    const tries = await db.query.works.findMany({
       where: { assignmentId, enrollmentId: found.student.id },
     });
 

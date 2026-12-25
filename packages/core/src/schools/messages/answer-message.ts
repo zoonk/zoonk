@@ -1,5 +1,5 @@
 import "server-only";
-import { type Absence } from "@zoonk/db";
+import { type Absence, eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readCase } from "../absences/absence-story";
@@ -78,12 +78,16 @@ export const answerMessage = defineSchoolChange({
     next: z.enum(["known", "looking"]),
   }),
   run: async ({ actor, db, now, school }, { choice, deliveryId, file, voice, words }) => {
-    await db.$queryRaw`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`;
+    await db.execute(
+      sql`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`,
+    );
 
-    const delivery = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: { include: { absence: true } } },
-      where: { id: deliveryId },
-    });
+    const delivery = foundRow(
+      await db.query.messageDeliveries.findFirst({
+        where: { id: deliveryId },
+        with: { message: { with: { absence: true } } },
+      }),
+    );
 
     const { message } = delivery;
     const asks = readAsks(message.asks);
@@ -111,13 +115,16 @@ export const answerMessage = defineSchoolChange({
     const said = hasSaid ? { choice, voice: heard, words: sealed } : before;
     const answer = addPaper({ asks, before, paper, said });
 
-    await db.messageDelivery.update({
-      data: {
-        openedAt: delivery.openedAt ?? now,
-        ...(isAnswer && { answer: toJson(answer), answeredAt: now }),
-      },
-      where: { id: deliveryId },
-    });
+    foundRow(
+      await db
+        .update(tables.messageDeliveries)
+        .set({
+          openedAt: delivery.openedAt ?? now,
+          ...(isAnswer && { answer: toJson(answer), answeredAt: now }),
+        })
+        .where(eq(tables.messageDeliveries.id, deliveryId))
+        .returning({ id: tables.messageDeliveries.id }),
+    );
 
     const state = aboutId
       ? await answerAbsence({

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -70,7 +70,9 @@ describe("naming a goal from its resolved course edition", () => {
       primaryCourseId: edition.id,
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    ).resolves.toMatchObject({
       displayName,
       primaryCourseId: edition.id,
       prompt: source.title,
@@ -104,8 +106,8 @@ async function resolvedPair({
   visibility?: "private" | "public";
 } = {}) {
   const [first, second, user] = await Promise.all([
-    prisma.courseFamily.create({ data: {} }),
-    prisma.courseFamily.create({ data: {} }),
+    db.insert(tables.courseFamilies).values({}).returning().then(foundRow),
+    db.insert(tables.courseFamilies).values({}).returning().then(foundRow),
     userFixture(),
   ]);
 
@@ -158,10 +160,10 @@ async function resolvedPair({
   }
 
   return {
-    edition: await prisma.course.findUniqueOrThrow({ where: { id: edition.id } }),
+    edition: foundRow(await db.query.courses.findFirst({ where: { id: edition.id } })),
     expected: source.familyId ?? edition.familyId,
     original: [source.familyId, edition.familyId],
-    source: await prisma.course.findUniqueOrThrow({ where: { id: source.id } }),
+    source: foundRow(await db.query.courses.findFirst({ where: { id: source.id } })),
   };
 }
 
@@ -206,7 +208,7 @@ describe("linking a resolved course edition", () => {
       });
 
     const read = () =>
-      prisma.plan.findUniqueOrThrow({ select: { graph: true }, where: { goalId } });
+      db.query.plans.findFirst({ columns: { graph: true }, where: { goalId } }).then(foundRow);
 
     await save(true);
     await save(true);
@@ -290,7 +292,7 @@ describe("linking a resolved course edition", () => {
     await linkResolvedCourseEdition({ courseId: edition.id });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: edition.id } }),
+      db.query.courses.findFirst({ where: { id: edition.id } }).then(foundRow),
     ).resolves.toMatchObject({ familyId: null });
   });
 });

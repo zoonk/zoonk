@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { hasLeft, letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
@@ -51,10 +52,14 @@ function listStudents({
   number?: number;
   school: SchoolFacts;
 }) {
-  return db.enrollment.findMany({
+  return db.query.enrollments.findMany({
+    columns: { gradeKey: true, id: true, number: true, personId: true },
     orderBy: { number: "asc" },
-    select: { gradeKey: true, id: true, number: true, personId: true },
-    where: { ...letsInOn({ now, schools: [school] }), classId, number: number ?? { not: null } },
+    where: {
+      ...letsInOn({ now, schools: [school] }),
+      classId,
+      number: number ?? { isNotNull: true },
+    },
   });
 }
 
@@ -73,10 +78,9 @@ export async function findSignInClass(code: string): Promise<SignInClass | "scho
 
     const { classId } = found;
 
-    const { name } = await db.schoolClass.findUniqueOrThrow({
-      select: { name: true },
-      where: { id: classId },
-    });
+    const { name } = foundRow(
+      await db.query.schoolClasses.findFirst({ columns: { name: true }, where: { id: classId } }),
+    );
 
     const students = await listStudents({ classId, db, now: new Date(), school });
 
@@ -98,8 +102,8 @@ export async function findSignInClass(code: string): Promise<SignInClass | "scho
 
 /** Holds a child's key while it's compared, so tries sent together are still one by one. */
 async function holdLiveKey(db: SchoolsDb, keyId: string): Promise<boolean> {
-  const rows = await db.$queryRaw<unknown[]>`
-    SELECT 1 FROM school_keys WHERE id = ${keyId}::uuid AND stopped_at IS NULL FOR UPDATE`;
+  const { rows } = await db.execute<object>(sql`
+    SELECT 1 FROM school_keys WHERE id = ${keyId}::uuid AND stopped_at IS NULL FOR UPDATE`);
 
   return rows.length > 0;
 }
@@ -117,11 +121,13 @@ async function countWrongTry({
   keyId: string;
   today: string;
 }): Promise<number> {
-  const [row] = await db.$queryRaw<{ tries: number }[]>`
+  const [row] = (
+    await db.execute<{ tries: number }>(sql`
     UPDATE school_keys
     SET wrong_tries = CASE WHEN tried_on = ${today}::date THEN wrong_tries + 1 ELSE 1 END, tried_on = ${today}::date
     WHERE id = ${keyId}::uuid
-    RETURNING wrong_tries AS tries`;
+    RETURNING wrong_tries AS tries`)
+  ).rows;
 
   return row?.tries ?? 0;
 }
@@ -139,7 +145,10 @@ async function stopForTries({
   personId: string | null;
   schoolId: string;
 }): Promise<void> {
-  await db.schoolKey.updateMany({ data: { stoppedAt: new Date() }, where: { id: keyId } });
+  await db
+    .update(tables.schoolKeys)
+    .set({ stoppedAt: new Date() })
+    .where(eq(tables.schoolKeys.id, keyId));
 
   await writeSchoolHistory({
     db,
@@ -306,8 +315,8 @@ export async function signInWithCard({
       const now = new Date();
 
       // A card of last year's, or of the class they left, in a drawer or on a street, isn't this child's.
-      const enrollment = await db.enrollment.findFirst({
-        select: { classId: true, gradeKey: true, personId: true },
+      const enrollment = await db.query.enrollments.findFirst({
+        columns: { classId: true, gradeKey: true, personId: true },
         where: { ...letsInOn({ now, schools: [school] }), id: card.enrollmentId },
       });
 

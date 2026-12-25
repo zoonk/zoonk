@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { toNameFields, toNumberFields } from "../people/person-fields";
 import { type OfficialNumber, openNumbers } from "./existing-people";
@@ -13,30 +14,28 @@ async function findKeptClasses(
   { classes, roles, subjects }: MadeRows,
   { savedAt }: Touched,
 ): Promise<Set<string>> {
-  const kept = await db.schoolClass.findMany({
-    select: { id: true },
+  const kept = await db.query.schoolClasses.findMany({
+    columns: { id: true },
     where: {
       OR: [
         { updatedAt: { gt: savedAt } },
-        { rolls: { some: {} } },
-        { keys: { some: {} } },
-        { roles: { some: { OR: [{ id: { notIn: roles } }, { updatedAt: { gt: savedAt } }] } } },
+        { rolls: true },
+        { keys: true },
+        { roles: { OR: [{ id: { notIn: [...roles] } }, { updatedAt: { gt: savedAt } }] } },
         {
           subjects: {
-            some: {
-              OR: [
-                { id: { notIn: subjects } },
-                { updatedAt: { gt: savedAt } },
-                { sessions: { some: {} } },
-                { assignments: { some: {} } },
-                { columns: { some: {} } },
-                { roles: { some: { id: { notIn: roles } } } },
-              ],
-            },
+            OR: [
+              { id: { notIn: [...subjects] } },
+              { updatedAt: { gt: savedAt } },
+              { sessions: true },
+              { assignments: true },
+              { columns: true },
+              { roles: { id: { notIn: [...roles] } } },
+            ],
           },
         },
       ],
-      id: { in: classes },
+      id: { in: [...classes] },
     },
   });
 
@@ -49,30 +48,29 @@ async function findKeptPeople(
   { savedAt }: Touched,
 ): Promise<Set<string>> {
   const since = { updatedAt: { gt: savedAt } };
-  const someOther = (ids: string[]) => ({ some: { OR: [{ id: { notIn: ids } }, since] } });
-  const any = { some: {} };
+  const someOther = (ids: string[]) => ({ OR: [{ id: { notIn: ids } }, since] });
 
-  const kept = await db.schoolPerson.findMany({
-    select: { id: true },
+  const kept = await db.query.schoolPeople.findMany({
+    columns: { id: true },
     where: {
       OR: [
         since,
-        { mergedIntoId: { not: null } },
-        { merged: any },
-        { logins: any },
-        { keys: any },
-        { sessions: any },
-        { consents: any },
-        { notes: any },
-        { masteries: any },
-        { absences: any },
-        { concerns: any },
-        { messagesAbout: any },
-        { deliveries: any },
-        { offeredSlots: any },
-        { slotsAbout: any },
-        { receipts: any },
-        { rolesAbout: any },
+        { mergedIntoId: { isNotNull: true } },
+        { merged: true },
+        { logins: true },
+        { keys: true },
+        { sessions: true },
+        { consents: true },
+        { notes: true },
+        { masteries: true },
+        { absences: true },
+        { concerns: true },
+        { messagesAbout: true },
+        { deliveries: true },
+        { offeredSlots: true },
+        { slotsAbout: true },
+        { receipts: true },
+        { rolesAbout: true },
         { roles: someOther(roles) },
         { contacts: someOther(contacts) },
         { adults: someOther(guardians) },
@@ -80,29 +78,27 @@ async function findKeptPeople(
         { enrollments: someOther(enrollments) },
         {
           enrollments: {
-            some: {
-              OR: [
-                { keys: any },
-                { works: any },
-                { absentMarks: any },
-                { marks: any },
-                { results: any },
-                { schoolClass: { rolls: any } },
-              ],
-            },
+            OR: [
+              { keys: true },
+              { works: true },
+              { absentMarks: true },
+              { marks: true },
+              { results: true },
+              { schoolClass: { rolls: true } },
+            ],
           },
         },
       ],
-      id: { in: people },
+      id: { in: [...people] },
     },
   });
 
   const ids = kept.map(({ id }) => id);
 
   // A child who stays keeps their family, and a parent who stays keeps their child.
-  const family = await db.guardian.findMany({
-    select: { adultId: true, childId: true },
-    where: { OR: [{ adultId: { in: ids } }, { childId: { in: ids } }] },
+  const family = await db.query.guardians.findMany({
+    columns: { adultId: true, childId: true },
+    where: { OR: [{ adultId: { in: [...ids] } }, { childId: { in: [...ids] } }] },
   });
 
   return new Set([...ids, ...family.flatMap(({ adultId, childId }) => [adultId, childId])]);
@@ -117,7 +113,7 @@ function toNumberText(numbers: readonly OfficialNumber[]): string {
 async function takeBackFilled(db: SchoolsDb, filled: Filled[]): Promise<void> {
   for (const { birthDate, id, name, numbers } of filled) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    const row = await db.schoolPerson.findUnique({ where: { id } });
+    const row = await db.query.schoolPeople.findFirst({ where: { id } });
     const hasBirth = birthDate && row?.birthDate?.toISOString().startsWith(birthDate);
 
     const hasName = name && row?.givenName === name.givenName && row.familyName === name.familyName;
@@ -127,14 +123,16 @@ async function takeBackFilled(db: SchoolsDb, filled: Filled[]): Promise<void> {
 
     if (row && (hasBirth || hasName || hasNumbers)) {
       // oxlint-disable-next-line no-await-in-loop -- The same connection.
-      await db.schoolPerson.update({
-        data: {
+      await db
+        .update(tables.schoolPeople)
+        .set({
           ...(hasBirth && { birthDate: null }),
           ...(hasNumbers && toNumberFields([])),
           ...(hasName && toNameFields({ ...row, familyName: null, givenName: name.wasGivenName })),
-        },
-        where: { id },
-      });
+        })
+        .where(eq(tables.schoolPeople.id, id))
+        .returning({ id: tables.schoolPeople.id })
+        .then(foundRow);
     }
   }
 }
@@ -158,55 +156,75 @@ export async function undoList({
   const goingClasses = made.classes.filter((id) => !keptClasses.has(id));
 
   // Links between two people go when either does. Those of someone who stays, stay whole.
-  await db.guardian.deleteMany({
-    where: {
-      ...untouched,
-      OR: [{ childId: { in: goingPeople } }, { adultId: { in: goingPeople } }],
-      id: { in: made.guardians },
-    },
-  });
+  await db
+    .delete(tables.guardians)
+    .where(
+      matching.guardians({
+        ...untouched,
+        OR: [{ childId: { in: [...goingPeople] } }, { adultId: { in: [...goingPeople] } }],
+        id: { in: [...made.guardians] },
+      }),
+    );
 
-  const { count: removed } = await db.schoolPerson.deleteMany({
-    where: { id: { in: goingPeople } },
-  });
+  const { rowCount: removed } = await db
+    .delete(tables.schoolPeople)
+    .where(matching.schoolPeople({ id: { in: goingPeople } }));
 
   // What it gave to people who were here before.
-  await db.contact.deleteMany({
-    where: { ...untouched, id: { in: made.contacts }, personId: { notIn: [...keptPeople] } },
-  });
+  await db
+    .delete(tables.contacts)
+    .where(
+      matching.contacts({
+        ...untouched,
+        id: { in: [...made.contacts] },
+        personId: { notIn: [...keptPeople] },
+      }),
+    );
 
-  await db.guardian.deleteMany({
-    where: {
-      ...untouched,
-      adultId: { notIn: [...keptPeople] },
-      childId: { notIn: [...keptPeople] },
-      id: { in: made.guardians },
-    },
-  });
+  await db
+    .delete(tables.guardians)
+    .where(
+      matching.guardians({
+        ...untouched,
+        adultId: { notIn: [...keptPeople] },
+        childId: { notIn: [...keptPeople] },
+        id: { in: [...made.guardians] },
+      }),
+    );
 
-  await db.schoolRole.deleteMany({
-    where: { ...untouched, id: { in: made.roles }, personId: { notIn: [...keptPeople] } },
-  });
+  await db
+    .delete(tables.schoolRoles)
+    .where(
+      matching.schoolRoles({
+        ...untouched,
+        id: { in: [...made.roles] },
+        personId: { notIn: [...keptPeople] },
+      }),
+    );
 
-  await db.enrollment.deleteMany({
-    where: {
-      ...untouched,
-      absentMarks: { none: {} },
-      id: { in: made.enrollments },
-      keys: { none: {} },
-      marks: { none: {} },
-      personId: { notIn: [...keptPeople] },
-      results: { none: {} },
-      schoolClass: { rolls: { none: {} } },
-      works: { none: {} },
-    },
-  });
+  await db
+    .delete(tables.enrollments)
+    .where(
+      matching.enrollments({
+        ...untouched,
+        absentMarks: false,
+        id: { in: [...made.enrollments] },
+        keys: false,
+        marks: false,
+        personId: { notIn: [...keptPeople] },
+        results: false,
+        schoolClass: { rolls: false },
+        works: false,
+      }),
+    );
 
   await takeBackFilled(db, filled);
 
-  await db.schoolClass.deleteMany({
-    where: { enrollments: { none: {} }, id: { in: goingClasses }, roles: { none: {} } },
-  });
+  await db
+    .delete(tables.schoolClasses)
+    .where(
+      matching.schoolClasses({ enrollments: false, id: { in: [...goingClasses] }, roles: false }),
+    );
 
-  return { kept: keptPeople.size, removed };
+  return { kept: keptPeople.size, removed: removed ?? 0 };
 }

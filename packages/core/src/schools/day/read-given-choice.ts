@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { readAssignmentContent } from "../work/assignment-content";
 import { type StuckGroup } from "./find-groups";
@@ -15,10 +16,12 @@ export async function readGivenChoice({
   choice: Choice;
   db: SchoolsDb;
 }): Promise<GivenChoice | null> {
-  const { content, kind } = await db.assignment.findUniqueOrThrow({
-    select: { content: true, kind: true },
-    where: { id: assignmentId },
-  });
+  const { content, kind } = foundRow(
+    await db.query.assignments.findFirst({
+      columns: { content: true, kind: true },
+      where: { id: assignmentId },
+    }),
+  );
 
   if (kind === "lesson") {
     const asked = readAssignmentContent({ content, kind }).questions.find(

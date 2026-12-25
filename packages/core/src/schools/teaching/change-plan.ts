@@ -1,5 +1,5 @@
 import "server-only";
-import { type ClassSession } from "@zoonk/db";
+import { type ClassSession, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -47,10 +47,13 @@ export const changeClassPlan = defineSchoolChange({
     const planId = await findPinnedPlan({ db, session });
     const next = stepOwnPlan({ content, own, planId, said });
 
-    await db.classSession.update({
-      data: { ownPlan: toJson(next), planId, seenPlanId: session.seenPlanId ?? planId },
-      where: { id: sessionId },
-    });
+    foundRow(
+      await db
+        .update(tables.classSessions)
+        .set({ ownPlan: toJson(next), planId, seenPlanId: session.seenPlanId ?? planId })
+        .where(eq(tables.classSessions.id, sessionId))
+        .returning({ id: tables.classSessions.id }),
+    );
 
     return { after: { said }, before: null, output: { revision: next.revision } };
   },
@@ -84,7 +87,14 @@ export const changePlanLinks = defineSchoolChange({
     }
 
     const next = stepOwnPlan({ content: { ...content, links }, own, planId, said: null });
-    await db.classSession.update({ data: { ownPlan: toJson(next) }, where: { id: sessionId } });
+
+    foundRow(
+      await db
+        .update(tables.classSessions)
+        .set({ ownPlan: toJson(next) })
+        .where(eq(tables.classSessions.id, sessionId))
+        .returning({ id: tables.classSessions.id }),
+    );
 
     return {
       after: { links: links.map(({ title }) => title) },
@@ -113,10 +123,13 @@ export const undoPlanChange = defineSchoolChange({
       return refuse("notThere");
     }
 
-    await db.classSession.update({
-      data: { ownPlan: toJson(back.own), planId: back.planId ?? planId },
-      where: { id: sessionId },
-    });
+    foundRow(
+      await db
+        .update(tables.classSessions)
+        .set({ ownPlan: toJson(back.own), planId: back.planId ?? planId })
+        .where(eq(tables.classSessions.id, sessionId))
+        .returning({ id: tables.classSessions.id }),
+    );
 
     return {
       after: { said: back.own.said },
@@ -173,7 +186,7 @@ export const answerNewerPlan = defineSchoolChange({
   name: "answerNewerPlan",
   output: z.object({}),
   run: async ({ db, loaded }, { planId, revision, sessionId, take }) => {
-    const row = await db.classSession.findUniqueOrThrow({ where: { id: sessionId } });
+    const row = foundRow(await db.query.classSessions.findFirst({ where: { id: sessionId } }));
 
     // What was taught stays as it was, and a mistake in it can still be read and put away.
     if (!loaded || !row.itemIds.some((id) => loaded.latest.itemIds.includes(id))) {
@@ -181,7 +194,14 @@ export const answerNewerPlan = defineSchoolChange({
     }
 
     if (!take) {
-      await db.classSession.update({ data: { seenPlanId: planId }, where: { id: sessionId } });
+      foundRow(
+        await db
+          .update(tables.classSessions)
+          .set({ seenPlanId: planId })
+          .where(eq(tables.classSessions.id, sessionId))
+          .returning({ id: tables.classSessions.id }),
+      );
+
       return { after: { taken: false }, before: null, output: {} };
     }
 
@@ -197,18 +217,21 @@ export const answerNewerPlan = defineSchoolChange({
         ? correctOwn({ corrects, own: own.content })
         : keepLinks({ newer: toOwnClass(loaded.latest.content), own: own.content });
 
-    await db.classSession.update({
-      data: {
-        ownPlan: toJson(
-          before === null
-            ? moveOn(clearOwnPlan(own))
-            : stepOwnPlan({ content, own, planId: before, said: null }),
-        ),
-        planId,
-        seenPlanId: planId,
-      },
-      where: { id: sessionId },
-    });
+    foundRow(
+      await db
+        .update(tables.classSessions)
+        .set({
+          ownPlan: toJson(
+            before === null
+              ? moveOn(clearOwnPlan(own))
+              : stepOwnPlan({ content, own, planId: before, said: null }),
+          ),
+          planId,
+          seenPlanId: planId,
+        })
+        .where(eq(tables.classSessions.id, sessionId))
+        .returning({ id: tables.classSessions.id }),
+    );
 
     return { after: { taken: true }, before: null, output: {} };
   },

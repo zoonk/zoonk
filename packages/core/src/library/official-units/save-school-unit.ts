@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type Course, prisma } from "@zoonk/db";
+import { type Course, db, eq, foundRow, sameAs, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { buildLessonIdentityKey } from "@zoonk/utils/identity-key";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
@@ -52,9 +52,9 @@ async function ensureCourse({
   const { category, country, language, stage } = input;
   const title = getCourseTitle(input);
 
-  const organization = await prisma.organization.findUniqueOrThrow({
-    where: { slug: AI_ORG_SLUG },
-  });
+  const organization = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
+  );
 
   const identity = {
     curriculumId,
@@ -65,19 +65,22 @@ async function ensureCourse({
     subjectKey,
   };
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockCourseHome({ homeId: organization.id, transaction: tx });
-    const existing = await tx.course.findFirst({ where: identity });
+
+    const existing = await tx.query.courses.findFirst({
+      where: { ...identity, stage: sameAs(stage) },
+    });
 
     if (existing) {
       return existing;
     }
 
-    return tx.course.create({
-      data: {
+    const course = await tx
+      .insert(tables.courses)
+      .values({
         ...identity,
         ...toProvenanceData(toProvenance(unit)),
-        categories: { create: [{ category }] },
         country: getContentCountryScope({ country, language }),
         isPublished: false,
         normalizedTitle: normalizeString(title),
@@ -88,8 +91,12 @@ async function ensureCourse({
         }),
         title,
         visibility: "public",
-      },
-    });
+      })
+      .returning()
+      .then(foundRow);
+
+    await tx.insert(tables.courseCategories).values({ category, courseId: course.id });
+    return course;
   });
 }
 
@@ -195,7 +202,7 @@ export async function saveSchoolUnit({
     chapterId: chapter.id,
     courseId: course.id,
     level: UNIT_LEVEL,
-    position: await prisma.courseChapter.count({ where: { courseId: course.id } }),
+    position: await db.$count(tables.courseChapters, eq(tables.courseChapters.courseId, course.id)),
   });
 
   const toSkillIds = (asked: readonly string[]) => pickSkillIds({ asked, ids: skills.skillIds });

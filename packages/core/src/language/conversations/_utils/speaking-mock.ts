@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { SPEAKING_MOCK_LANGUAGE, getSpeakingMockExam } from "../../../exams/language-exam";
 import { type SpeakingMockExam, speakingMockScenarioSchema } from "../conversation-contract";
@@ -17,7 +17,7 @@ export async function findSpeakingMockSetup({
   goalId: string;
   userId: string;
 }): Promise<SpeakingMockSetup | null> {
-  const goal = await prisma.goal.findFirst({
+  const goal = await db.query.goals.findFirst({
     where: {
       id: goalId,
       kind: { in: ["exam", "language"] },
@@ -45,14 +45,14 @@ export async function findWaitingSpeakingMock({
   goal,
   level,
 }: SpeakingMockSetup): Promise<{ id: string } | null> {
-  const waiting = await prisma.languageConversation.findMany({
+  const waiting = await db.query.languageConversations.findMany({
+    columns: { id: true, scenario: true },
     orderBy: { createdAt: "asc" },
-    select: { id: true, scenario: true },
     where: {
       goalId: goal.id,
       kind: "speakingMock",
       level,
-      startedAt: null,
+      startedAt: { isNull: true },
       status: "ready",
       userId: goal.userId,
     },

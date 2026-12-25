@@ -1,5 +1,5 @@
 import "server-only";
-import { type Guardian } from "@zoonk/db";
+import { type Guardian, eq, foundRow, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { toJson } from "../work/to-json";
@@ -20,8 +20,8 @@ export function readAskedAlert(guardian: Pick<Guardian, "asked">) {
 
 /** Held until the change is saved, so two of a family's requests at once never lose one. */
 export async function holdGuardians(db: SchoolsDb, childIds: readonly string[]): Promise<void> {
-  await db.$queryRaw`
-    SELECT id FROM guardians WHERE child_id = ANY (${[...childIds]}::uuid[]) ORDER BY id FOR UPDATE`;
+  await db.execute(sql`
+    SELECT id FROM guardians WHERE child_id = ANY (${sql.param([...childIds])}::uuid[]) ORDER BY id FOR UPDATE`);
 }
 
 /** It shares `Guardian.asked` with what a family asks about its adults, so the rest stays as it is. */
@@ -34,8 +34,11 @@ export async function saveAskedAlert({
   db: SchoolsDb;
   guardian: Asker;
 }): Promise<void> {
-  await db.guardian.update({
-    data: { asked: toJson({ ...readAsked(guardian), alert }) },
-    where: { id: guardian.id },
-  });
+  foundRow(
+    await db
+      .update(tables.guardians)
+      .set({ asked: toJson({ ...readAsked(guardian), alert }) })
+      .where(eq(tables.guardians.id, guardian.id))
+      .returning({ id: tables.guardians.id }),
+  );
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { count as countRows, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -45,9 +45,9 @@ describe("a question whose key was wrong", () => {
 
     await expect(school.scoreOf(assignmentId, BO)).resolves.toMatchObject({ got: 3, of: 3 });
 
-    const answers = await school.within((db) =>
-      db.workAnswer.findMany({
-        select: { personId: true, points: true, verdict: true },
+    const answers = await school.within((client) =>
+      client.query.workAnswers.findMany({
+        columns: { personId: true, points: true, verdict: true },
         where: { assignmentId, questionKey: questionId },
       }),
     );
@@ -56,8 +56,11 @@ describe("a question whose key was wrong", () => {
 
     expect(answers).toContainEqual({ personId: school.personId(ANA), points: 1, verdict: "right" });
 
-    const history = await school.within((db) =>
-      db.schoolHistory.count({ where: { capability: "fixKey", targetId: assignmentId } }),
+    const history = await school.within((client) =>
+      client.$count(
+        tables.schoolHistories,
+        matching.schoolHistories({ capability: "fixKey", targetId: assignmentId }),
+      ),
     );
 
     expect(history).toBe(1);
@@ -72,12 +75,12 @@ describe("a question whose key was wrong", () => {
 
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 3, of: 3 });
 
-    const { content } = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+    const { content } = foundRow(await db.query.items.findFirst({ where: { id: itemId } }));
 
-    await prisma.item.update({
-      data: { content: { ...(content as object), options: toOptions(3) } },
-      where: { id: itemId },
-    });
+    await db
+      .update(tables.items)
+      .set({ content: { ...(content as object), options: toOptions(3) } })
+      .where(eq(tables.items.id, itemId));
 
     await correctGivenQuestions(itemId);
     await correctGivenQuestions(itemId);
@@ -89,8 +92,10 @@ describe("a question whose key was wrong", () => {
     expect(fixed[0]?.choices.find(({ isRight }) => isRight)?.text).toBe("a bell");
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 3, of: 3 });
 
-    const history = await school.within((db) =>
-      db.schoolHistory.findMany({ where: { capability: "fixKey", targetId: assignmentId } }),
+    const history = await school.within((client) =>
+      client.query.schoolHistories.findMany({
+        where: { capability: "fixKey", targetId: assignmentId },
+      }),
     );
 
     expect(history).toMatchObject([{ actorId: null }]);
@@ -111,12 +116,14 @@ describe("a question whose key was wrong", () => {
       const questionId = layouts.A?.[0]?.questionId ?? "";
 
       // As the recorder leaves them: half right by the old key, and each one's own version.
-      await school.within(async (db) => {
-        const students = await db.enrollment.findMany({ where: { classId: school.classId("6A") } });
-
-        const { classId, content } = await db.assignment.findUniqueOrThrow({
-          where: { id: assignmentId },
+      await school.within(async (client) => {
+        const students = await client.query.enrollments.findMany({
+          where: { classId: school.classId("6A") },
         });
+
+        const { classId, content } = foundRow(
+          await client.query.assignments.findFirst({ where: { id: assignmentId } }),
+        );
 
         const { questions } = assignmentContentSchemas.test.parse(content);
         const question = questions.find(({ id }) => id === questionId);
@@ -136,47 +143,56 @@ describe("a question whose key was wrong", () => {
           variant: sheets.find(({ enrollmentId }) => enrollmentId === id)?.variant ?? "A",
         }));
 
-        await db.work.createMany({ data: works });
+        await client.insert(tables.works).values(works);
 
-        await db.workAnswer.createMany({
-          data: works.map(({ id, personId }, index) => ({
-            answer: {
-              durationMs: null,
-              given: { selectedIndex: index % 2 === 0 ? right : (right + 1) % 4 },
-              picked: null,
-              score: null,
-              teaches: false,
-              usedHelp: false,
-            },
-            answeredAt: new Date(),
-            assignmentId,
-            personId,
-            points: index % 2 === 0 ? 1 : 0,
-            questionKey: questionId,
-            skillId: school.skillId,
-            submissionId: randomUUID(),
-            verdict: index % 2 === 0 ? ("right" as const) : ("wrong" as const),
-            via: "sheet" as const,
-            workId: id,
-          })),
-        });
+        await client
+          .insert(tables.workAnswers)
+          .values(
+            works.map(({ id, personId }, index) => ({
+              answer: {
+                durationMs: null,
+                given: { selectedIndex: index % 2 === 0 ? right : (right + 1) % 4 },
+                picked: null,
+                score: null,
+                teaches: false,
+                usedHelp: false,
+              },
+              answeredAt: new Date(),
+              assignmentId,
+              personId,
+              points: index % 2 === 0 ? 1 : 0,
+              questionKey: questionId,
+              skillId: school.skillId,
+              submissionId: randomUUID(),
+              verdict: index % 2 === 0 ? ("right" as const) : ("wrong" as const),
+              via: "sheet" as const,
+              workId: id,
+            })),
+          );
       });
 
       await ready(changeSchool(fixKey, { assignmentId, questionId, right: null }));
 
-      const answers = await school.within((db) =>
-        db.workAnswer.groupBy({
-          _count: true,
-          by: ["points", "verdict"],
-          where: { assignmentId, questionKey: questionId },
-        }),
+      const answers = await school.within((client) =>
+        client
+          .select({
+            points: tables.workAnswers.points,
+            total: countRows(),
+            verdict: tables.workAnswers.verdict,
+          })
+          .from(tables.workAnswers)
+          .where(matching.workAnswers({ assignmentId, questionKey: questionId }))
+          .groupBy(tables.workAnswers.points, tables.workAnswers.verdict),
       );
 
-      expect(answers).toStrictEqual([{ _count: 203, points: 1, verdict: "notAnAnswer" }]);
+      expect(answers).toStrictEqual([{ points: 1, total: 203, verdict: "notAnAnswer" }]);
 
       // With no key, nobody's answer says anything of what they know.
-      const known = await school.within((db) =>
-        db.mastery.count({ where: { reps: { gt: 0 }, skillId: school.skillId } }),
+      const known = await school.within((client) =>
+        client.$count(
+          tables.masteries,
+          matching.masteries({ reps: { gt: 0 }, skillId: school.skillId }),
+        ),
       );
 
       expect(known).toBe(0);

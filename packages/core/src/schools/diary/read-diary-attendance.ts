@@ -33,20 +33,14 @@ export async function readRolls({
   db: SchoolsDb;
   range: DiaryRange;
 }) {
-  const rolls = await db.attendanceRoll.findMany({
-    select: {
-      classSubjectId: true,
-      day: true,
-      expected: true,
-      marks: { select: { code: true, enrollmentId: true } },
-      slot: true,
-      takenById: true,
-    },
+  const rolls = await db.query.attendanceRolls.findMany({
+    columns: { classSubjectId: true, day: true, expected: true, slot: true, takenById: true },
     where: {
-      OR: [{ classSubjectId: null }, { classSubjectId: { in: [...classSubjectIds] } }],
+      OR: [{ classSubjectId: { isNull: true } }, { classSubjectId: { in: [...classSubjectIds] } }],
       classId,
       day: { gte: parseIsoDay(from), lte: parseIsoDay(until) },
     },
+    with: { marks: { columns: { code: true, enrollmentId: true } } },
   });
 
   return rolls.map(({ day, marks, ...roll }) => ({

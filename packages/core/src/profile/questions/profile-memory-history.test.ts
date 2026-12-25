@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -21,9 +21,9 @@ async function tutorReplacement() {
   mockSession(user.id);
   await saveWatch("anime");
 
-  const original = await prisma.memoryFact.findFirstOrThrow({
-    where: { status: "active", userId: user.id },
-  });
+  const original = foundRow(
+    await db.query.memoryFacts.findFirst({ where: { status: "active", userId: user.id } }),
+  );
 
   const replaced = await replaceMemoryFact({
     fact: {
@@ -64,7 +64,7 @@ describe("profile answers close stale memory history", () => {
       "comedy",
     ]);
 
-    const old = await prisma.memoryFact.findUniqueOrThrow({ where: { id: original.id } });
+    const old = foundRow(await db.query.memoryFacts.findFirst({ where: { id: original.id } }));
 
     expect(old).toMatchObject({
       deletedAt: expect.any(Date),
@@ -73,20 +73,21 @@ describe("profile answers close stale memory history", () => {
     });
 
     await expect(
-      prisma.memoryFact.count({
-        where: {
-          sourceRef: { equals: "profile", path: ["kind"] },
+      db.$count(
+        tables.memoryFacts,
+        matching.memoryFacts({
+          RAW: (row) => jsonAt(row.sourceRef, ["kind"]).eq("profile"),
           status: "active",
           userId: user.id,
-        },
-      }),
+        }),
+      ),
     ).resolves.toBe(1);
   });
 
   it("restores a deleted tutor fact without restoring the profile answer that a newer save replaced", async () => {
     const { original, replaced } = await tutorReplacement();
     await deleteMemoryFact(replaced.fact.id);
-    const deleted = await prisma.memoryFact.findUniqueOrThrow({ where: { id: original.id } });
+    const deleted = foundRow(await db.query.memoryFacts.findFirst({ where: { id: original.id } }));
     await saveWatch("comedy");
 
     const result = await undoMemoryChanges({
@@ -95,7 +96,7 @@ describe("profile answers close stale memory history", () => {
 
     expect(result.status).toBe("undone");
 
-    const old = await prisma.memoryFact.findUniqueOrThrow({ where: { id: original.id } });
+    const old = foundRow(await db.query.memoryFacts.findFirst({ where: { id: original.id } }));
 
     expect(old).toMatchObject({
       deletedAt: deleted.deletedAt,

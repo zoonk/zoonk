@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { signInToSchool } from "../_test-utils/sign-in";
@@ -42,15 +43,15 @@ async function addSchool({
   await workInSchool(id, async ({ db }) => {
     for (const [name, time] of Object.entries(times)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.classSubject.update({
-        data: {
+      await db
+        .update(tables.classSubjects)
+        .set({
           meets: [
             { day: TUESDAY, ...time },
             { day: MONDAY, ...time },
           ],
-        },
-        where: { id: seededSubjectId(key, { name, subject: "math" }) },
-      });
+        })
+        .where(eq(tables.classSubjects.id, seededSubjectId(key, { name, subject: "math" })));
     }
   });
 

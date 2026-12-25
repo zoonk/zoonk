@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { skillFixture } from "../../../packages/testing/src/fixtures/skills";
@@ -20,15 +20,17 @@ test("a principal finds the class that didn't take attendance, and then how many
   page,
 }) => {
   const { classId, schoolId } = await signInTeacher({ baseURL, context, isPrincipal: true });
-  await prisma.school.update({ data: { timeZone: getMiddayZone() }, where: { id: schoolId } });
 
-  await asSchool(schoolId, (db) =>
-    db.classSubject.updateMany({
-      data: {
-        meets: [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, ends: "08:50", starts: "08:00" })),
-      },
-      where: { classId },
-    }),
+  await db
+    .update(tables.schools)
+    .set({ timeZone: getMiddayZone() })
+    .where(eq(tables.schools.id, schoolId));
+
+  await asSchool(schoolId, (client) =>
+    client
+      .update(tables.classSubjects)
+      .set({ meets: [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, ends: "08:50", starts: "08:00" })) })
+      .where(eq(tables.classSubjects.classId, classId)),
   );
 
   await page.goto("/today");
@@ -42,7 +44,11 @@ test("a principal finds the class that didn't take attendance, and then how many
 
   // The phone keeps it first and sends it on, so leaving at once would only find it later.
   await expect
-    .poll(() => asSchool(schoolId, (db) => db.attendanceRoll.count({ where: { classId } })))
+    .poll(() =>
+      asSchool(schoolId, (client) =>
+        client.$count(tables.attendanceRolls, eq(tables.attendanceRolls.classId, classId)),
+      ),
+    )
     .toBe(1);
 
   await page.goto("/today");
@@ -66,39 +72,52 @@ test("a principal opens the school's results, from the picture to who needs a ha
 
   const skill = await skillFixture();
 
-  await asSchool(schoolId, async (db) => {
-    const subject = await db.classSubject.findFirstOrThrow({ where: { classId } });
-    const people = await db.enrollment.findMany({ orderBy: { number: "asc" }, where: { classId } });
+  await asSchool(schoolId, async (client) => {
+    const subject = foundRow(await client.query.classSubjects.findFirst({ where: { classId } }));
 
-    const { id: assignmentId } = await db.assignment.create({
-      data: { classId, classSubjectId: subject.id, content: {}, kind: "lesson", title: "Practice" },
+    const people = await client.query.enrollments.findMany({
+      orderBy: { number: "asc" },
+      where: { classId },
     });
 
-    const works = await db.work.createManyAndReturn({
-      data: people.map(({ id, personId }) => ({
-        assignmentId,
-        classId,
-        enrollmentId: id,
-        personId,
-      })),
-    });
+    const { id: assignmentId } = foundRow(
+      await client
+        .insert(tables.assignments)
+        .values({
+          classId,
+          classSubjectId: subject.id,
+          content: {},
+          kind: "lesson",
+          title: "Practice",
+        })
+        .returning(),
+    );
+
+    const works = await client
+      .insert(tables.works)
+      .values(
+        people.map(({ id, personId }) => ({ assignmentId, classId, enrollmentId: id, personId })),
+      )
+      .returning();
 
     // Two questions each, and only the first student got them wrong.
-    await db.workAnswer.createMany({
-      data: works.flatMap(({ enrollmentId, id, personId }) =>
-        ["one", "two"].map((questionKey) => ({
-          answeredAt: new Date(),
-          assignmentId,
-          personId,
-          questionKey,
-          skillId: skill.id,
-          submissionId: randomUUID(),
-          verdict: enrollmentId === people[0]?.id ? ("wrong" as const) : ("right" as const),
-          via: "screen" as const,
-          workId: id,
-        })),
-      ),
-    });
+    await client
+      .insert(tables.workAnswers)
+      .values(
+        works.flatMap(({ enrollmentId, id, personId }) =>
+          ["one", "two"].map((questionKey) => ({
+            answeredAt: new Date(),
+            assignmentId,
+            personId,
+            questionKey,
+            skillId: skill.id,
+            submissionId: randomUUID(),
+            verdict: enrollmentId === people[0]?.id ? ("wrong" as const) : ("right" as const),
+            via: "screen" as const,
+            workId: id,
+          })),
+        ),
+      );
   });
 
   await page.goto("/today");

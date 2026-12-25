@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
@@ -20,7 +21,7 @@ export async function mayUseLesson({
   isShared: boolean;
   lessonId: string;
 }): Promise<boolean> {
-  return isShared || (await db.ownLesson.count({ where: { id: lessonId } })) > 0;
+  return isShared || (await db.$count(tables.ownLessons, eq(tables.ownLessons.id, lessonId))) > 0;
 }
 
 /** The newest first. */
@@ -33,10 +34,10 @@ export async function listOwnLessonIds({
   gradeKeys: string[];
   subjectKey: string;
 }): Promise<string[]> {
-  const rows = await db.ownLesson.findMany({
+  const rows = await db.query.ownLessons.findMany({
+    columns: { id: true },
+    limit: MOST_SHOWN,
     orderBy: { createdAt: "desc" },
-    select: { id: true },
-    take: MOST_SHOWN,
     where: { gradeKey: { in: gradeKeys }, subjectKey },
   });
 
@@ -60,7 +61,7 @@ export const listOwnLessons = defineSchoolList({
   name: "listOwnLessons",
   output: z.object({ lessons: z.array(ownLessonSchema) }),
   run: async ({ reach }) => ({
-    lessons: await reach.ownLesson.findMany({ orderBy: { createdAt: "desc" }, take: MOST_SHOWN }),
+    lessons: await reach.ownLessons.findMany({ limit: MOST_SHOWN, orderBy: { createdAt: "desc" } }),
   }),
 });
 
@@ -89,16 +90,18 @@ export const keepOwnLessons = defineSchoolChange({
     }
 
     // The same file asked for again keeps what's there.
-    const added = await db.ownLesson.createManyAndReturn({
-      data: lessons.map((lesson) => ({
-        ...lesson,
-        gradeKey,
-        madeById: actor.personId,
-        subjectKey: subject.subjectKey,
-      })),
-      select: { id: true },
-      skipDuplicates: true,
-    });
+    const added = await db
+      .insert(tables.ownLessons)
+      .values(
+        lessons.map((lesson) => ({
+          ...lesson,
+          gradeKey,
+          madeById: actor.personId,
+          subjectKey: subject.subjectKey,
+        })),
+      )
+      .onConflictDoNothing()
+      .returning({ id: tables.ownLessons.id });
 
     // One transaction has one connection.
     for (const { id } of added) {
@@ -125,7 +128,7 @@ export const askOwnLessonAgain = defineSchoolChange({
   run: async ({ db, loaded, now }, { classSubjectId, lessonId }) => {
     const { gradeKeys, subject } = await readPlannedClass({ classSubjectId, db });
 
-    const lesson = await db.ownLesson.findFirst({
+    const lesson = await db.query.ownLessons.findFirst({
       where: { gradeKey: { in: gradeKeys }, id: lessonId, subjectKey: subject.subjectKey },
     });
 
@@ -133,7 +136,14 @@ export const askOwnLessonAgain = defineSchoolChange({
       return refuse("notThere");
     }
 
-    await db.ownLesson.update({ data: { askedAt: now }, where: { id: lessonId } });
+    foundRow(
+      await db
+        .update(tables.ownLessons)
+        .set({ askedAt: now })
+        .where(eq(tables.ownLessons.id, lessonId))
+        .returning({ id: tables.ownLessons.id }),
+    );
+
     await oweSchoolWork(db, { dueAt: now, kind: "writeOwnLesson", rowId: lessonId });
     return { after: { titles: [lesson.title] }, before: null, output: {} };
   },

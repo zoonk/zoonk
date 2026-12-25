@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, tables } from "@zoonk/db";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
@@ -21,36 +21,51 @@ async function makeClassWithCourse() {
   const classId = school.classId("6A");
   const classSubjectId = school.subjectId("6A", "math");
 
-  await prisma.step.createMany({
-    data: lessonIds.map((lessonId) => ({
-      content: playableStepContent.explanation,
-      generatedAt: new Date(0),
-      kind: "explanation" as const,
-      lessonId,
-      model: "test",
-      position: 0,
-      promptVersion: "1",
-      runId: "test",
-    })),
-  });
+  await db
+    .insert(tables.steps)
+    .values(
+      lessonIds.map((lessonId) => ({
+        content: playableStepContent.explanation,
+        generatedAt: new Date(0),
+        kind: "explanation" as const,
+        lessonId,
+        model: "test",
+        position: 0,
+        promptVersion: "1",
+        runId: "test",
+      })),
+    );
 
-  await school.within((db) =>
-    db.classSubject.update({
-      data: { grades: [{ course: course.id, grade: "6" }] },
-      where: { id: classSubjectId },
-    }),
+  await school.within((client) =>
+    client
+      .update(tables.classSubjects)
+      .set({ grades: [{ course: course.id, grade: "6" }] })
+      .where(eq(tables.classSubjects.id, classSubjectId))
+      .returning()
+      .then(foundRow),
   );
 
-  const finish = (lessonId: string | undefined, name: typeof ANA, again: string | null = null) =>
-    school.within(async (db) => {
-      const given = { classId, classSubjectId, kind: "lesson" as const, lessonId };
+  const finish = (lessonId = "", name: typeof ANA = ANA, again: string | null = null) =>
+    school.within(async (client) => {
+      const given = {
+        classId,
+        classSubjectId,
+        kind: "lesson",
+        lessonId,
+      } satisfies Filter<"assignments">;
 
       const { id: assignmentId } =
-        (await db.assignment.findFirst({ where: given })) ??
-        (await db.assignment.create({ data: { ...given, lessonVersion: 1 } }));
+        (await client.query.assignments.findFirst({ where: given })) ??
+        foundRow(
+          await client
+            .insert(tables.assignments)
+            .values({ ...given, lessonVersion: 1 })
+            .returning(),
+        );
 
-      await db.work.create({
-        data: {
+      await client
+        .insert(tables.works)
+        .values({
           assignmentId,
           classId,
           enrollmentId: school.enrollmentId(name),
@@ -58,8 +73,7 @@ async function makeClassWithCourse() {
           personId: school.personId(name),
           state: "finished",
           try: again ? 2 : 1,
-        },
-      });
+        });
     });
 
   const take = () =>

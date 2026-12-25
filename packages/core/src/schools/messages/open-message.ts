@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -21,10 +22,16 @@ export const openMessage = defineSchoolChange({
   name: "openMessage",
   output: z.object({}),
   run: async ({ actor, db, now }, { deliveryId }) => {
-    await db.messageDelivery.updateMany({
-      data: { openedAt: now },
-      where: { id: deliveryId, openedAt: null, personId: actor.personId },
-    });
+    await db
+      .update(tables.messageDeliveries)
+      .set({ openedAt: now })
+      .where(
+        matching.messageDeliveries({
+          id: deliveryId,
+          openedAt: { isNull: true },
+          personId: actor.personId,
+        }),
+      );
 
     return { after: {}, before: null, output: {} };
   },
@@ -45,18 +52,25 @@ export const stopMessages = defineSchoolChange({
   name: "stopMessages",
   output: z.object({ stopped: z.boolean() }),
   run: async ({ actor, db, now }, { deliveryId, stops, way }) => {
-    await db.$queryRaw`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`;
-    const delivery = await db.messageDelivery.findUniqueOrThrow({ where: { id: deliveryId } });
+    await db.execute(
+      sql`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`,
+    );
+
+    const delivery = foundRow(
+      await db.query.messageDeliveries.findFirst({ where: { id: deliveryId } }),
+    );
+
     const tries = readTries(delivery.tries);
+
     const went = tries.at(way ?? -1);
 
     if (!went || delivery.personId !== actor.personId) {
       return refuse("neverSent");
     }
 
-    await db.$queryRaw`SELECT id FROM contacts WHERE id = ${went.contactId}::uuid FOR UPDATE`;
+    await db.execute(sql`SELECT id FROM contacts WHERE id = ${went.contactId}::uuid FOR UPDATE`);
 
-    const contact = await db.contact.findFirst({
+    const contact = await db.query.contacts.findFirst({
       where: { id: went.contactId, personId: actor.personId },
     });
 
@@ -72,21 +86,27 @@ export const stopMessages = defineSchoolChange({
     }
 
     if (stops !== isStopped) {
-      await db.contact.update({
-        data: { stoppedAt: stops ? now : null },
-        where: { id: contact.id },
-      });
+      foundRow(
+        await db
+          .update(tables.contacts)
+          .set({ stoppedAt: stops ? now : null })
+          .where(eq(tables.contacts.id, contact.id))
+          .returning({ id: tables.contacts.id }),
+      );
 
       const said = { ...went, stoppedAt: stops ? now : undefined };
 
-      await db.messageDelivery.update({
-        data: { tries: toJson(tries.map((one) => (one === went ? said : one))) },
-        where: { id: deliveryId },
-      });
+      foundRow(
+        await db
+          .update(tables.messageDeliveries)
+          .set({ tries: toJson(tries.map((one) => (one === went ? said : one))) })
+          .where(eq(tables.messageDeliveries.id, deliveryId))
+          .returning({ id: tables.messageDeliveries.id }),
+      );
     }
 
     if (stops) {
-      await db.schoolSession.deleteMany({ where: { contactId: contact.id } });
+      await db.delete(tables.schoolSessions).where(eq(tables.schoolSessions.contactId, contact.id));
     }
 
     return {

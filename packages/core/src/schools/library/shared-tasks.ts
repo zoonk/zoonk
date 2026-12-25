@@ -7,7 +7,9 @@ import { type SharedTask } from "./library-contract";
 import { IS_READY } from "./plan-content";
 import { writingTaskContentSchema } from "./writing-task-content";
 
-const TASK_SELECT = { content: true, id: true, itemId: true, language: true, stage: true } as const;
+const TASK_SELECT = {
+  columns: { content: true, id: true, itemId: true, language: true, stage: true },
+} as const;
 
 function toSharedTask({
   content,
@@ -23,9 +25,9 @@ export async function listItemTasks(itemId: string): Promise<SharedTask[]> {
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
 
   const rows = await readSharedLibrary((db) =>
-    db.writingTask.findMany({
+    db.query.writingTasks.findMany({
+      ...TASK_SELECT,
       orderBy: { version: "desc" },
-      select: TASK_SELECT,
       where: { ...IS_READY, itemId, schoolId: SHARED_LIBRARY },
     }),
   );
@@ -39,10 +41,9 @@ export async function getSharedTask(taskId: string): Promise<SharedTask | null> 
   cacheLife("catalog");
 
   const row = await readSharedLibrary((db) =>
-    db.writingTask.findFirst({
-      select: TASK_SELECT,
-      where: { ...IS_READY, id: taskId, schoolId: SHARED_LIBRARY },
-    }),
+    db.query.writingTasks
+      .findFirst({ ...TASK_SELECT, where: { ...IS_READY, id: taskId, schoolId: SHARED_LIBRARY } })
+      .then((task) => task ?? null),
   );
 
   return row && toSharedTask(row);

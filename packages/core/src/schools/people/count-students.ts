@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
@@ -10,24 +11,27 @@ type Asked = { now: Date; school: { id: string; timeZone: string } };
  * place in both, so count `personId`, never places.
  */
 export async function listStudentPlaces(
-  db: Pick<SchoolsDb, "enrollment">,
+  db: SchoolsDb,
   { now, school }: Asked,
 ): Promise<{ classId: string; gradeKey: string; personId: string }[]> {
-  const places = await db.enrollment.findMany({
-    distinct: ["personId", "classId"],
-    select: {
-      classId: true,
-      gradeKey: true,
-      person: { select: { mergedIntoId: true } },
-      personId: true,
-    },
-    where: { AND: openOn({ now, schools: [school] }), kind: "main" },
-  });
+  const { enrollments, schoolPeople } = tables;
 
-  return places.map(({ classId, gradeKey, person, personId }) => ({
+  const places = await db
+    .selectDistinctOn([enrollments.personId, enrollments.classId], {
+      classId: enrollments.classId,
+      gradeKey: enrollments.gradeKey,
+      mergedIntoId: schoolPeople.mergedIntoId,
+      personId: enrollments.personId,
+    })
+    .from(enrollments)
+    .innerJoin(schoolPeople, eq(schoolPeople.id, enrollments.personId))
+    .where(matching.enrollments({ AND: [openOn({ now, schools: [school] })], kind: "main" }))
+    .orderBy(enrollments.personId, enrollments.classId, enrollments.id);
+
+  return places.map(({ classId, gradeKey, mergedIntoId, personId }) => ({
     classId,
     gradeKey,
-    personId: person.mergedIntoId ?? personId,
+    personId: mergedIntoId ?? personId,
   }));
 }
 

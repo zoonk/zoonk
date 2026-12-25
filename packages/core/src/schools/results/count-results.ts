@@ -24,7 +24,8 @@ export function countMarks(
   db: SchoolsDb,
   { last, term, yearId }: { last?: Term; term: Term; yearId: string },
 ): Promise<ResultRow[]> {
-  return db.$queryRaw<ResultRow[]>`
+  return db
+    .execute<ResultRow>(sql`
     SELECT result.term_key = ${term.key} AS "isNow", result.class_id AS "classId",
       result.calculated->>'gradeKey' AS "gradeKey", subject.subject_key AS "subjectKey",
       count(*)::int AS count, array_agg(DISTINCT enrollment.person_id::text) AS people,
@@ -35,7 +36,8 @@ export function countMarks(
       JOIN school_classes class ON class.id = result.class_id
     WHERE class.year_id = ${yearId}::uuid AND result.term_key IN (${term.key}, ${last?.key ?? term.key})
       AND result.closed_at IS NOT NULL AND result.calculated->>'value' IS NOT NULL
-    GROUP BY 1, 2, 3, 4`;
+    GROUP BY 1, 2, 3, 4`)
+    .then(({ rows }) => rows);
 }
 
 /** What a year gave to do. `OFFSET 0` has it read first, whatever the planner guesses. */
@@ -64,7 +66,8 @@ export function countAnswers(
     ? getTermSpan({ term: last, timeZone })
     : { after: span.from, from: span.from };
 
-  return db.$queryRaw<ResultRow[]>`
+  return db
+    .execute<ResultRow>(sql`
     SELECT own.is_now AS "isNow", asked.class_id AS "classId", placed.grade_key AS "gradeKey",
       asked.subject_key AS "subjectKey", sum(own.count)::int AS count,
       array_agg(DISTINCT placed.person_id::text) AS people, sum(own.right_count)::int AS sum
@@ -86,7 +89,8 @@ export function countAnswers(
         WHERE work.id = own.work_id
         LIMIT 1
       ) placed
-    GROUP BY 1, 2, 3, 4`;
+    GROUP BY 1, 2, 3, 4`)
+    .then(({ rows }) => rows);
 }
 
 /** What a term can be looked at by, before anything is counted. */
@@ -96,7 +100,8 @@ export async function hasResults(
 ): Promise<{ answers: boolean; marks: boolean }> {
   const { after, from } = getTermSpan({ term, timeZone });
 
-  const [has] = await db.$queryRaw<{ answers: boolean; marks: boolean }[]>`
+  const [has] = (
+    await db.execute<{ answers: boolean; marks: boolean }>(sql`
     SELECT
       EXISTS (
         SELECT FROM term_results result JOIN school_classes class ON class.id = result.class_id
@@ -112,7 +117,8 @@ export async function hasResults(
               AND answer.answered_at >= ${from}::timestamp AND answer.answered_at < ${after}::timestamp
             LIMIT 1
           ) one
-      ) AS answers`;
+      ) AS answers`)
+  ).rows;
 
   return has ?? { answers: false, marks: false };
 }
@@ -132,7 +138,8 @@ export function countSkills(
 ): Promise<SkillRow[]> {
   const { after, from } = getTermSpan({ term, timeZone });
 
-  return db.$queryRaw<SkillRow[]>`
+  return db
+    .execute<SkillRow>(sql`
     SELECT answer.skill_id AS "skillId", count(*)::int AS count,
       count(DISTINCT answer.person_id)::int AS students,
       (count(*) FILTER (WHERE answer.verdict = 'right'))::int AS "right"
@@ -146,5 +153,6 @@ export function countSkills(
       AND answer.round = 1 AND answer.verdict IN ('right', 'wrong') AND answer.skill_id IS NOT NULL
       AND answer.answered_at >= ${from}::timestamp
       AND answer.answered_at < ${after}::timestamp
-    GROUP BY 1`;
+    GROUP BY 1`)
+    .then(({ rows }) => rows);
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
@@ -10,22 +10,24 @@ export async function readHelperAddress({
   personId,
   schoolId,
 }: HelperToTell): Promise<{ email: string; language: string; school: string } | null> {
-  const login = await prisma.schoolLogin.findFirst({
-    select: { user: { select: { email: true } } },
+  const login = await db.query.schoolLogins.findFirst({
+    columns: {},
     where: { personId, schoolId },
+    with: { user: { columns: { email: true } } },
   });
 
-  return (
-    login &&
-    workInSchool(schoolId, async ({ db, school }) => {
-      const person = await db.schoolPerson.findUnique({ where: { id: personId } });
-      const { languages } = findPlace({ changes: school.settings.place, code: school.place });
+  if (!login) {
+    return null;
+  }
 
-      return {
-        email: login.user.email,
-        language: person?.languages[0] ?? languages[0] ?? DEFAULT_LOCALE,
-        school: school.name,
-      };
-    })
-  );
+  return workInSchool(schoolId, async ({ db: client, school }) => {
+    const person = await client.query.schoolPeople.findFirst({ where: { id: personId } });
+    const { languages } = findPlace({ changes: school.settings.place, code: school.place });
+
+    return {
+      email: login.user.email,
+      language: person?.languages[0] ?? languages[0] ?? DEFAULT_LOCALE,
+      school: school.name,
+    };
+  });
 }

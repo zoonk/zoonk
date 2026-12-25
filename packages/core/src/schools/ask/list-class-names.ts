@@ -57,10 +57,17 @@ export const listClassNames = defineSchoolList({
     const day = getSchoolDay({ now, timeZone: school?.timeZone ?? "UTC" });
     const today = toIsoDay(day);
 
-    const years = await reach.schoolClass.findMany({
-      distinct: ["yearId"],
-      select: { year: true },
+    const open = await reach.schoolClasses.findMany({
+      columns: { gradeKeys: true, id: true, name: true, yearId: true },
       where: { year: { state: "open" } },
+      with: { subjects: { columns: { id: true, subjectKey: true } } },
+    });
+
+    // One class of each year brings it, since every class of a year would carry the same rules.
+    const years = await reach.schoolClasses.findMany({
+      columns: {},
+      where: { id: { in: [...new Map(open.map(({ id, yearId }) => [yearId, id])).values()] } },
+      with: { year: true },
     });
 
     const year = pickCurrentYear({ day, years: years.map((row) => row.year) });
@@ -72,15 +79,7 @@ export const listClassNames = defineSchoolList({
     const rules = yearRulesSchema.parse(year.rules);
     const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
 
-    const classes = await reach.schoolClass.findMany({
-      select: {
-        gradeKeys: true,
-        id: true,
-        name: true,
-        subjects: { select: { id: true, subjectKey: true } },
-      },
-      where: { yearId: year.id },
-    });
+    const classes = open.filter(({ yearId }) => yearId === year.id);
 
     return {
       asks: school !== undefined && isAiToolOn(school.settings, "questions"),

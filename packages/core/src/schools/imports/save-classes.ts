@@ -1,8 +1,11 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { eq, foundRow, tables } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { normalizeString } from "@zoonk/utils/string";
 import { refuse } from "../access/define-school-capability";
 import { listSubjectKeys } from "../classes/subject-keys";
+import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { goingPast } from "../people/enroll";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
@@ -14,8 +17,8 @@ import { type Ids, type SavedClasses, type Saving, pickMade } from "./saving";
 export async function saveClasses({ db, list, place, year }: Saving): Promise<SavedClasses> {
   const grades = listGradeNames(place.stages);
 
-  const known = await db.schoolClass.findMany({
-    select: { gradeKeys: true, id: true, name: true },
+  const known = await db.query.schoolClasses.findMany({
+    columns: { gradeKeys: true, id: true, name: true },
     where: { yearId: year.id },
   });
 
@@ -31,15 +34,19 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
     shift: one.shift,
   }));
 
-  await db.schoolClass.createMany({
-    data: made.map(({ gradeKeys, id, name, shift }) => ({
-      gradeKeys,
-      id,
-      name,
-      shift,
-      yearId: year.id,
-    })),
-  });
+  if (made.length > 0) {
+    await db
+      .insert(tables.schoolClasses)
+      .values(
+        made.map(({ gradeKeys, id, name, shift }) => ({
+          gradeKeys,
+          id,
+          name,
+          shift,
+          yearId: year.id,
+        })),
+      );
+  }
 
   const { rules } = await readYear(db, year.id);
 
@@ -52,7 +59,12 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
 
   for (const { id, whole } of grown) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await db.schoolClass.update({ data: { gradeKeys: whole }, where: { id } });
+    await db
+      .update(tables.schoolClasses)
+      .set({ gradeKeys: whole })
+      .where(eq(tables.schoolClasses.id, id))
+      .returning({ id: tables.schoolClasses.id })
+      .then(foundRow);
   }
 
   const subjects = [...made, ...grown].flatMap(({ gradeKeys, id: classId }) =>
@@ -63,10 +75,12 @@ export async function saveClasses({ db, list, place, year }: Saving): Promise<Sa
     })),
   );
 
-  await db.classSubject.createMany({ data: subjects, skipDuplicates: true });
+  if (subjects.length > 0) {
+    await db.insert(tables.classSubjects).values(subjects).onConflictDoNothing();
+  }
 
-  const saved = await db.classSubject.findMany({
-    select: { id: true },
+  const saved = await db.query.classSubjects.findMany({
+    columns: { id: true },
     where: { classId: { in: [...made, ...grown].map(({ id }) => id) } },
   });
 
@@ -136,15 +150,15 @@ export async function saveEnrollments({
   const newClasses = new Set(classes.made.map(({ id }) => id));
   const firstDay = today < year.startsOn ? year.startsOn : today;
 
-  const inYear = await db.enrollment.findMany({
+  const inYear = await db.query.enrollments.findMany({
+    columns: { classId: true, endsOn: true, kind: true, number: true, personId: true },
     orderBy: { startsOn: "asc" },
-    select: { classId: true, endsOn: true, kind: true, number: true, personId: true },
-    where: { ...goingPast(db, new Date(0)), schoolClass: { yearId: year.id } },
+    where: { ...goingPast(new Date(0)), schoolClass: { yearId: year.id } },
   });
 
-  const elsewhere = await db.enrollment.findMany({
-    select: { personId: true },
-    where: { endsOn: null, kind: "main", schoolClass: { yearId: { not: year.id } } },
+  const elsewhere = await db.query.enrollments.findMany({
+    columns: { personId: true },
+    where: { endsOn: { isNull: true }, kind: "main", schoolClass: { yearId: { ne: year.id } } },
   });
 
   // Whoever leaves next week is in their class until then, and whoever left last week isn't.
@@ -203,6 +217,10 @@ export async function saveEnrollments({
     }));
   });
 
-  await db.enrollment.createMany({ data: rows });
+  for (const some of chunk(rows, ROWS_A_WRITE)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await db.insert(tables.enrollments).values(some);
+  }
+
   return rows.map(({ id }) => id);
 }

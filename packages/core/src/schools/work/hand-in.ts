@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -84,10 +84,13 @@ export const keepDraft = defineSchoolChange({
     const { student } = await findOwnTask({ assignmentId, classId, db, now, personId, school });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
 
-    await db.work.update({
-      data: { ...addPaste({ hasPasted, now, work }), words: sealWords([text]) },
-      where: { id: work.id },
-    });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set({ ...addPaste({ hasPasted, now, work }), words: sealWords([text]) })
+        .where(eq(tables.works.id, work.id))
+        .returning({ id: tables.works.id }),
+    );
 
     return { after: {}, before: null, output: { workId: work.id } };
   },
@@ -120,10 +123,13 @@ export const addWorkFile = defineSchoolChange({
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const claimed = claimFile({ accepts: task.accepts, ending, schoolId: school.id, work });
 
-    const { fileUrls } = await db.work.update({
-      data: { fileUrls: [...work.fileUrls, claimed.pathname] },
-      where: { id: work.id },
-    });
+    const { fileUrls } = foundRow(
+      await db
+        .update(tables.works)
+        .set({ fileUrls: [...work.fileUrls, claimed.pathname] })
+        .where(eq(tables.works.id, work.id))
+        .returning(),
+    );
 
     const output = { claimed, files: toShownFiles({ fileUrls }), workId: work.id };
     return { after: {}, before: null, output };
@@ -152,9 +158,9 @@ export const removeWorkFile = defineSchoolChange({
     const isRemoved = (pathname: string) => getWorkFileName(pathname) === name;
     const fileUrls = work.fileUrls.filter((pathname) => !isRemoved(pathname));
 
-    const earlier = await db.work.findMany({
-      select: { fileUrls: true },
-      where: { assignmentId, enrollmentId: student.id, id: { not: work.id } },
+    const earlier = await db.query.works.findMany({
+      columns: { fileUrls: true },
+      where: { assignmentId, enrollmentId: student.id, id: { ne: work.id } },
     });
 
     const kept = new Set(earlier.flatMap((one) => one.fileUrls));
@@ -164,7 +170,13 @@ export const removeWorkFile = defineSchoolChange({
       schoolId: school.id,
     });
 
-    await db.work.update({ data: { fileUrls }, where: { id: work.id } });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set({ fileUrls })
+        .where(eq(tables.works.id, work.id))
+        .returning({ id: tables.works.id }),
+    );
 
     const output = { files: toShownFiles({ fileUrls }), workId: work.id };
     return { after: {}, before: null, output };
@@ -206,17 +218,20 @@ export const handIn = defineSchoolChange({
       return refuse("empty");
     }
 
-    await db.work.update({
-      data: {
-        ...addPaste({ hasPasted, now, work }),
-        finishedAt: now,
-        // What was suggested about other words says nothing of these.
-        firstRead: DbNull,
-        state: "handedIn",
-        words: written ? sealWords([written]) : null,
-      },
-      where: { id: work.id },
-    });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set({
+          ...addPaste({ hasPasted, now, work }),
+          finishedAt: now,
+          // What was suggested about other words says nothing of these.
+          firstRead: null,
+          state: "handedIn",
+          words: written ? sealWords([written]) : null,
+        })
+        .where(eq(tables.works.id, work.id))
+        .returning({ id: tables.works.id }),
+    );
 
     const isToRead =
       Boolean(written && task.rubric?.length) && isAiToolOn(school.settings, "writing");
@@ -257,10 +272,13 @@ export const takeBackHandIn = defineSchoolChange({
     }
 
     // What was suggested about these words says nothing of the next ones.
-    await db.work.update({
-      data: { finishedAt: null, firstRead: DbNull, state: "started" },
-      where: { id: workId },
-    });
+    foundRow(
+      await db
+        .update(tables.works)
+        .set({ finishedAt: null, firstRead: null, state: "started" })
+        .where(eq(tables.works.id, workId))
+        .returning({ id: tables.works.id }),
+    );
 
     return { after: {}, before: null, output: { workId } };
   },

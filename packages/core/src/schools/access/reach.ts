@@ -1,313 +1,68 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
-import { MARKS_KINDS } from "../messages/message-asks";
-import { ASKED, WROTE } from "../safety/ask-reasons";
+import { type Filter, type SQL, type TransactionClient, matching, tables } from "@zoonk/db";
 import { type SchoolArea } from "./areas";
 import { type Grant } from "./grants";
 import { type SchoolsDb } from "./in-schools";
-import { openOn } from "./school-day";
+import { type Listed, REACH_FILTERS, toScope } from "./reach-filters";
 import { type SchoolFacts } from "./school-facts";
 
-/** Everything one person's grants add up to, for one area. */
-type Scope = {
-  area: SchoolArea;
-  classIds: string[];
-  /** Students a member of the staff helps one by one. */
-  helpedIds: string[];
-  now: Date;
-  /** The students they may see one by one: their own children, themselves, or one they help. */
-  personIds: string[];
-  recipients: Extract<Grant, { audience: "recipient" }>[];
-  schoolIds: string[];
-  schools: readonly SchoolFacts[];
-  /** Who they are on the staff. */
-  staffIds: string[];
-  subjects: { classId: string; classSubjectId: string }[];
-  /** A student's own enrollments, or a child's: they see what's the whole class's, never another student's. */
-  own: { classId: string; id: string }[];
-};
+type Fields = NonNullable<Parameters<TransactionClient["select"]>[0]>;
+type Table = (typeof tables)[Listed];
 
-function toScope({
-  area,
-  grants,
-  now,
-  schools,
+function selectRows<Selected extends Fields>({
+  db,
+  fields,
+  table,
+  where,
 }: {
-  area: SchoolArea;
-  grants: readonly Grant[];
-  now: Date;
-  schools: readonly SchoolFacts[];
-}): Scope {
-  const staff = grants.flatMap((grant) => (grant.audience === "staff" ? [grant.reach] : []));
-
-  const helpedIds = staff.flatMap((reach) => (reach.kind === "student" ? [reach.studentId] : []));
-
-  return {
-    area,
-    classIds: staff.flatMap((reach) => (reach.kind === "class" ? [reach.classId] : [])),
-    helpedIds,
-    now,
-    own: grants.flatMap((grant) => ("enrollments" in grant ? grant.enrollments : [])),
-    personIds: [
-      ...helpedIds,
-      ...grants.flatMap((grant) => {
-        if (grant.audience === "family") {
-          return [grant.childId];
-        }
-
-        return grant.audience === "student" ? [grant.personId] : [];
-      }),
-    ],
-    recipients: grants.filter((grant) => grant.audience === "recipient"),
-    schoolIds: staff.flatMap((reach) => (reach.kind === "school" ? reach.schoolIds : [])),
-    schools,
-    staffIds: grants.flatMap((grant) => (grant.audience === "staff" ? [grant.personId] : [])),
-    subjects: staff.flatMap((reach) =>
-      reach.kind === "classSubject"
-        ? [{ classId: reach.classId, classSubjectId: reach.classSubjectId }]
-        : [],
-    ),
-  };
-}
-
-type Listed =
-  | "absence"
-  | "assignment"
-  | "attendanceMark"
-  | "attendanceRoll"
-  | "certificate"
-  | "classSession"
-  | "classSubject"
-  | "concern"
-  | "contact"
-  | "curriculumFramework"
-  | "curriculumItem"
-  | "enrollment"
-  | "guardian"
-  | "mark"
-  | "markColumn"
-  | "mastery"
-  | "meetingSlot"
-  | "messageDelivery"
-  | "ownLesson"
-  | "schoolClass"
-  | "schoolMessage"
-  | "schoolPerson"
-  | "termResult"
-  | "trainingLesson"
-  | "work"
-  | "workAnswer";
-
-type Where = Record<string, unknown>;
-
-/** What a whole class shows anyone who teaches in it, by its id. */
-function byClass({ classIds, schoolIds, subjects }: Scope, key = "classId"): Where[] {
-  const ids = [...classIds, ...subjects.map(({ classId }) => classId)];
-  return [{ schoolId: { in: schoolIds } }, { [key]: { in: ids } }];
-}
-
-/** What belongs to one subject, which a teacher of another in the same class doesn't see. */
-function bySubject({ classIds, schoolIds, subjects }: Scope, path: (where: Where) => Where) {
-  return [
-    { schoolId: { in: schoolIds } },
-    path({ classId: { in: classIds } }),
-    path({ classSubjectId: { in: subjects.map(({ classSubjectId }) => classSubjectId) } }),
-  ];
-}
-
-/** Students of a class today, and the ones named one by one. */
-function people(scope: Scope): Where[] {
-  const ids = [...scope.classIds, ...scope.subjects.map(({ classId }) => classId)];
-
-  return [
-    { schoolId: { in: scope.schoolIds } },
-    { id: { in: scope.personIds } },
-    { enrollments: { some: { AND: openOn(scope), classId: { in: ids } } } },
-  ];
-}
-
-function byPerson(scope: Scope): Where[] {
-  const [bySchool = {}, ...rest] = people(scope);
-  return [bySchool, ...rest.map((where) => ({ person: where }))];
-}
-
-function ownClassIds({ own }: Scope): string[] {
-  return own.map(({ classId }) => classId);
-}
-
-/** Everything but how a child is doing. Most messages ask nothing, and a missing kind isn't unequal to one in SQL. */
-const WITHOUT_MARKS = {
-  OR: [
-    { asks: { equals: DbNull } },
-    { NOT: MARKS_KINDS.map((kind) => ({ asks: { equals: kind, path: ["kind"] } })) },
-  ],
-};
-
-/**
- * What a person got or wrote about a child they may hear about. For the staff, what the school itself said
- * about their students, and what they and a family wrote each other. Never another adult's or a colleague's.
- */
-function byMessage(scope: Scope): Where[] {
-  const [bySchool = {}, ...rest] = people({ ...scope, personIds: scope.helpedIds });
-
-  const own = { in: scope.staffIds };
-
-  // While its sender may still take it back, it's nobody else's.
-  const isOut = { OR: [{ undoUntil: null }, { undoUntil: { lte: scope.now } }, { senderId: own }] };
-
-  const isOwn = {
-    OR: [{ message: { OR: [{ senderId: null }, { senderId: own }] } }, { personId: own }],
-  };
-
-  const isAboutTheirs = {
-    OR: [bySchool, { about: { OR: rest } }, { aboutId: null, senderId: own }],
-  };
-
-  return [
-    { ...isOwn, message: { AND: [isOut, isAboutTheirs] } },
-    ...scope.recipients
-      .filter(({ childIds }) => childIds.length > 0)
-      .map(({ childIds, onlyDeliveryId, personId, seenIds }) => ({
-        AND: [
-          { OR: [{ personId }, { message: { senderId: personId } }] },
-          {
-            OR: [
-              { childIds: { hasSome: seenIds } },
-              { childIds: { hasSome: childIds }, message: WITHOUT_MARKS },
-            ],
-          },
-        ],
-        message: isOut,
-        ...(onlyDeliveryId && { id: onlyDeliveryId }),
-      })),
-  ];
-}
-
-const same = (where: Where) => where;
-
-const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
-  absence: byPerson,
-  assignment: (scope) => [
-    ...bySubject(scope, same),
-    {
-      OR: [
-        { enrollmentIds: { isEmpty: true } },
-        { enrollmentIds: { hasSome: scope.own.map(({ id }) => id) } },
-      ],
-      classId: { in: ownClassIds(scope) },
-    },
-  ],
-  attendanceMark: (scope) => [
-    ...byClass(scope),
-    { enrollment: { personId: { in: scope.personIds } } },
-  ],
-  // Holds the ids of everyone who was expected, so a family's list selects its own child's marks.
-  attendanceRoll: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
-  certificate: ({ schoolIds }) => [{ issuerId: { in: schoolIds } }],
-  classSession: (scope) => [
-    ...bySubject(scope, (where) => ("classId" in where ? { classSubject: where } : where)),
-    { classSubject: { classId: { in: ownClassIds(scope) } } },
-  ],
-  classSubject: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
-  // Who asked for someone is read by the people the school named, in a query of their own.
-  // In a teacher's own list, only what the team left with them, about a student they still have.
-  concern: (scope) => {
-    if (scope.area !== "care" && scope.area !== "notes") {
-      return [];
-    }
-
-    const own = scope.area === "notes" ? { ownerId: { in: scope.staffIds } } : {};
-
-    return byPerson(scope).map((where) => ({
-      AND: [where, { ...own, why: { notIn: [ASKED, WROTE] } }],
-    }));
-  },
-  contact: byPerson,
-  // A school's own curriculum. What's official is everyone's, and read from the shared library.
-  curriculumFramework: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
-  curriculumItem: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
-  enrollment: (scope) => [...byClass(scope), { personId: { in: scope.personIds } }],
-  guardian: (scope) => {
-    const [bySchool = {}, ...rest] = people(scope);
-    return [bySchool, ...rest.map((where) => ({ child: where }))];
-  },
-  mark: (scope) => [
-    ...bySubject(scope, (where) => ({ column: where })),
-    { enrollment: { personId: { in: scope.personIds } } },
-  ],
-  markColumn: (scope) => bySubject(scope, same),
-  mastery: byPerson,
-  // Free for anyone at the school to take, or their own. Who took another one is its teacher's.
-  meetingSlot: ({ recipients, staffIds }) => [
-    { teacherId: { in: staffIds } },
-    { schoolId: { in: recipients.map(({ schoolId }) => schoolId) }, takenById: null },
-    { takenById: { in: recipients.map(({ personId }) => personId) } },
-  ],
-  messageDelivery: byMessage,
-  // Everyone who teaches there may use it, whichever class it was made for.
-  ownLesson: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
-  schoolClass: (scope) => [...byClass(scope, "id"), { id: { in: ownClassIds(scope) } }],
-  // What they wrote themselves. Whom it reached is each copy's to say.
-  schoolMessage: ({ staffIds }) => [{ senderId: { in: staffIds } }],
-  schoolPerson: people,
-  termResult: (scope) => [
-    ...bySubject(scope, same),
-    { enrollment: { personId: { in: scope.personIds } } },
-  ],
-  // What someone answered is in `place`, sealed: a list never selects it.
-  trainingLesson: ({ schoolIds }) => [{ schoolId: { in: schoolIds } }],
-  work: (scope) => [
-    ...bySubject(scope, (where) => ({ assignment: where })),
-    { personId: { in: scope.personIds } },
-  ],
-  workAnswer: (scope) => [
-    ...bySubject(scope, (where) => ({ work: { assignment: where } })),
-    { personId: { in: scope.personIds } },
-  ],
-};
-
-type ListMethod = "aggregate" | "count" | "findFirst" | "findMany" | "groupBy";
-type Args = { where?: Where };
-
-function within(delegate: object, filter: Where) {
-  const run =
-    (method: ListMethod) =>
-    (args: Args = {}) => {
-      const call: unknown = Reflect.get(delegate, method);
-
-      if (typeof call !== "function") {
-        throw new TypeError(`This table has no ${method}`);
-      }
-
-      const where = args.where ? { AND: [filter, args.where] } : filter;
-      const result: unknown = Reflect.apply(call, delegate, [{ ...args, where }]);
-      return result;
-    };
-
-  return {
-    aggregate: run("aggregate"),
-    count: run("count"),
-    findFirst: run("findFirst"),
-    findMany: run("findMany"),
-    groupBy: run("groupBy"),
-  };
-}
-
-function tableOf(db: SchoolsDb, name: string): object {
-  const table: unknown = Reflect.get(db, name);
-
-  if (typeof table !== "object" || table === null) {
-    throw new TypeError(`There's no table ${name}`);
-  }
-
-  return table;
+  db: SchoolsDb;
+  fields: Selected;
+  table: Table;
+  where: SQL;
+}) {
+  return db.select(fields).from(table).where(where);
 }
 
 /**
  * The tables a list may read, already cut to what this person reaches: before paging, counting or
  * searching. A list gets this and no database, so it can't be made without it.
  */
-export type SchoolReach = { [Table in Listed]: Pick<SchoolsDb[Table], ListMethod> };
+export type SchoolReach = {
+  [Name in Listed]: Pick<SchoolsDb["query"][Name], "findFirst" | "findMany"> & {
+    count: (where?: Filter<Name>) => Promise<number>;
+    /** For what's grouped or added up: `reach.enrollments.select({ … }, { … }).groupBy(…)`. */
+    select: <Selected extends Fields>(
+      fields: Selected,
+      where?: Filter<Name>,
+    ) => ReturnType<typeof selectRows<Selected>>;
+  };
+};
+
+/** A function that takes one table's filter, called where only a name says which table it is. */
+type Takes<Result> = {
+  // oxlint-disable-next-line typescript/method-signature-style -- A property would refuse the other tables' filters.
+  take(filter: object): Result;
+}["take"];
+
+/** Every way to read one table, cut to the rows that match any of the filters. */
+function within({ db, filters, name }: { db: SchoolsDb; filters: object[]; name: Listed }) {
+  const query: Record<"findFirst" | "findMany", Takes<unknown>> = db.query[name];
+  const toCondition: Takes<SQL> = matching[name];
+  // oxlint-disable-next-line import/namespace -- `Listed` names only tables there.
+  const table: Table = tables[name];
+  const reached = { OR: filters };
+  const cut = (where?: object) => (where ? { AND: [reached, where] } : reached);
+
+  return {
+    count: (where?: object) => db.$count(table, toCondition(cut(where))),
+    findFirst: (config?: { where?: object }) =>
+      query.findFirst({ ...config, where: cut(config?.where) }),
+    findMany: (config?: { where?: object }) =>
+      query.findMany({ ...config, where: cut(config?.where) }),
+    select: (fields: Fields, where?: object) =>
+      selectRows({ db, fields, table, where: toCondition(cut(where)) }),
+  };
+}
 
 export function getReach({
   area,
@@ -324,11 +79,14 @@ export function getReach({
 }): SchoolReach {
   const scope = toScope({ area, grants, now, schools });
 
-  const tables = Object.entries(FILTERS).map(([table, filter]) => [
-    table,
-    within(tableOf(db, table), { OR: filter(scope) }),
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `Object.keys` types keys as text.
+  const names = Object.keys(REACH_FILTERS) as Listed[];
+
+  const reached = names.map((name) => [
+    name,
+    within({ db, filters: REACH_FILTERS[name](scope), name }),
   ]);
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The same methods, with one more condition.
-  return Object.fromEntries(tables) as SchoolReach;
+  return Object.fromEntries(reached) as SchoolReach;
 }

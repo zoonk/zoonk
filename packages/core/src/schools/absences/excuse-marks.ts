@@ -1,5 +1,5 @@
 import "server-only";
-import { type Absence } from "@zoonk/db";
+import { type Absence, eq, foundRow, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { findCode, toMeaning } from "../attendance/attendance-codes";
 import { listPersonIds } from "../people/person-ids";
@@ -12,16 +12,16 @@ type OfDay = Pick<Absence, "day" | "personId">;
 export async function holdDayRolls(db: SchoolsDb, { day, personId }: OfDay): Promise<void> {
   const personIds = await listPersonIds(db, personId);
 
-  await db.$queryRaw`
+  await db.execute(sql`
     SELECT roll.id FROM attendance_rolls roll WHERE roll.day = ${day}::date AND roll.expected && ARRAY(
-      SELECT enrollment.id FROM enrollments enrollment WHERE enrollment.person_id = ANY(${personIds}::uuid[])
-    ) ORDER BY roll.id FOR UPDATE`;
+      SELECT enrollment.id FROM enrollments enrollment WHERE enrollment.person_id = ANY(${sql.param(personIds)}::uuid[])
+    ) ORDER BY roll.id FOR UPDATE`);
 
-  await db.$queryRaw`
+  await db.execute(sql`
     SELECT year.id FROM school_years year WHERE year.id IN (
       SELECT class.year_id FROM school_classes class JOIN enrollments enrollment ON enrollment.class_id = class.id
-      WHERE enrollment.person_id = ANY(${personIds}::uuid[])
-    ) ORDER BY year.id FOR SHARE`;
+      WHERE enrollment.person_id = ANY(${sql.param(personIds)}::uuid[])
+    ) ORDER BY year.id FOR SHARE`);
 }
 
 /** A phone that still has the roll open learns that it's behind. */
@@ -37,17 +37,26 @@ async function saveCode(
   const code = rules.attendance.codes.find((one) => one.key === key);
 
   if (code) {
-    await db.attendanceMark.update({
-      data: { code: key, meaning: toMeaning(code) },
-      where: { id: markId },
-    });
+    foundRow(
+      await db
+        .update(tables.attendanceMarks)
+        .set({ code: key, meaning: toMeaning(code) })
+        .where(eq(tables.attendanceMarks.id, markId))
+        .returning({ id: tables.attendanceMarks.id }),
+    );
 
-    await db.attendanceRoll.update({ data: { revision: { increment: 1 } }, where: { id: rollId } });
+    foundRow(
+      await db
+        .update(tables.attendanceRolls)
+        .set({ revision: sql`${tables.attendanceRolls.revision} + 1` })
+        .where(eq(tables.attendanceRolls.id, rollId))
+        .returning({ id: tables.attendanceRolls.id }),
+    );
   }
 }
 
-const roll = {
-  include: { schoolClass: { include: { year: { select: { rules: true, state: true } } } } },
+const WITH_ROLL = {
+  roll: { with: { schoolClass: { with: { year: { columns: { rules: true, state: true } } } } } },
 } as const;
 
 /**
@@ -58,13 +67,13 @@ export async function excuseMarks(
   db: SchoolsDb,
   { day, personId }: OfDay,
 ): Promise<StoryStep["excused"] | null> {
-  const marks = await db.attendanceMark.findMany({
-    include: { roll },
+  const marks = await db.query.attendanceMarks.findMany({
     where: {
       enrollment: { personId: { in: await listPersonIds(db, personId) } },
       meaning: "unexcused",
-      roll: { day },
+      roll: { day: { eq: day } },
     },
+    with: WITH_ROLL,
   });
 
   if (marks.some((mark) => mark.roll.schoolClass.year.state === "closed")) {
@@ -93,9 +102,9 @@ export async function unexcuseMarks(db: SchoolsDb, story: readonly StoryStep[]):
     story.flatMap(({ excused = [] }) => excused.map(({ code, markId }) => [markId, code])),
   );
 
-  const marks = await db.attendanceMark.findMany({
-    include: { roll },
+  const marks = await db.query.attendanceMarks.findMany({
     where: { id: { in: [...before.keys()] } },
+    with: WITH_ROLL,
   });
 
   for (const { code, id: markId, roll: taken } of marks) {

@@ -3,11 +3,9 @@ import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { countClaimDisputes } from "@zoonk/core/brands/pages/claim-disputes";
 import { countSchoolsToDo } from "@zoonk/core/schools/staff/list-customers";
 import { listDisputedTakesForAdmin } from "@zoonk/core/spoken-takes/disputed-takes-admin";
-import { prisma } from "@zoonk/db";
+import { count, db, eq, foundRow, isNull, min, tables } from "@zoonk/db";
 
 type InboxQueue = { count: number; oldest: Date | null };
-
-const waiting = { _count: { id: true }, _min: { createdAt: true } } as const;
 
 /**
  * How much waits in each queue, and since when. The sidebar and Home both read it, once per
@@ -26,25 +24,34 @@ export async function getInbox() {
     pageDisputes,
     schools,
   ] = await Promise.all([
-    prisma.feedback.aggregate({ ...waiting, where: { status: "new" } }),
+    db
+      .select({ count: count(), oldest: min(tables.feedback.createdAt) })
+      .from(tables.feedback)
+      .where(eq(tables.feedback.status, "new"))
+      .then(foundRow),
     listDisputedTakesForAdmin({ labelState: "unlabeled" }),
-    prisma.contentFix.aggregate({ ...waiting, where: { status: "proposed" } }),
-    prisma.contentReviewFlag.aggregate({ ...waiting, where: { status: "open" } }),
-    prisma.accountDeletion.aggregate({
-      _count: { id: true },
-      _min: { deletedAt: true },
-      where: { analyticsRemovedAt: null },
-    }),
+    db
+      .select({ count: count(), oldest: min(tables.contentFixes.createdAt) })
+      .from(tables.contentFixes)
+      .where(eq(tables.contentFixes.status, "proposed"))
+      .then(foundRow),
+    db
+      .select({ count: count(), oldest: min(tables.contentReviewFlags.createdAt) })
+      .from(tables.contentReviewFlags)
+      .where(eq(tables.contentReviewFlags.status, "open"))
+      .then(foundRow),
+    db
+      .select({ count: count(), oldest: min(tables.accountDeletions.deletedAt) })
+      .from(tables.accountDeletions)
+      .where(isNull(tables.accountDeletions.analyticsRemovedAt))
+      .then(foundRow),
     countClaimDisputes(),
     countSchoolsToDo(),
   ]);
 
   return {
-    accountDeletions: {
-      count: accountDeletions._count.id,
-      oldest: accountDeletions._min.deletedAt,
-    },
-    contentFixes: { count: contentFixes._count.id, oldest: contentFixes._min.createdAt },
+    accountDeletions,
+    contentFixes,
     // Unlabeled recordings are listed oldest dispute first.
     disputedRecordings:
       disputedRecordings.status === "ready"
@@ -53,10 +60,10 @@ export async function getInbox() {
             oldest: disputedRecordings.takes[0]?.disputedAt ?? null,
           }
         : { count: 0, oldest: null },
-    feedback: { count: feedback._count.id, oldest: feedback._min.createdAt },
-    pageDisputes: { count: pageDisputes._count.id, oldest: pageDisputes._min.createdAt },
+    feedback,
+    pageDisputes,
     schools,
-    sourceChanges: { count: sourceChanges._count.id, oldest: sourceChanges._min.createdAt },
+    sourceChanges,
   } satisfies Record<string, InboxQueue>;
 }
 

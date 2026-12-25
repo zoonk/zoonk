@@ -1,3 +1,4 @@
+import { type Filter } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -14,7 +15,7 @@ import { listHandedOver } from "./may-go-home";
 const MOST_AT_ONCE = 400;
 
 /** Someone with nothing to sign in with yet, whom the school already knows. */
-const NOT_IN = { logins: { none: {} }, mergedIntoId: null } as const;
+const NOT_IN = { logins: false, mergedIntoId: { isNull: true } } satisfies Filter<"schoolPeople">;
 
 function listStaffNotIn({
   db,
@@ -25,23 +26,22 @@ function listStaffNotIn({
   now: Date;
   personIds?: readonly string[];
 }) {
-  return db.schoolPerson.findMany({
-    include: {
-      children: { select: { id: true }, where: { maySee: true } },
-      contacts: { select: { address: true }, where: { channel: "email", stoppedAt: null } },
-      roles: {
-        include: {
-          classSubject: { select: { schoolClass: { select: { name: true } } } },
-          schoolClass: { select: { name: true } },
-        },
-        where: liveRole(now),
-      },
-    },
+  return db.query.schoolPeople.findMany({
     orderBy: { searchName: "asc" },
-    where: {
-      ...NOT_IN,
-      ...(personIds && { id: { in: [...personIds] } }),
-      roles: { some: liveRole(now) },
+    where: { ...NOT_IN, ...(personIds && { id: { in: [...personIds] } }), roles: liveRole(now) },
+    with: {
+      children: { columns: { id: true }, where: { maySee: true } },
+      contacts: {
+        columns: { address: true },
+        where: { channel: "email", stoppedAt: { isNull: true } },
+      },
+      roles: {
+        where: liveRole(now),
+        with: {
+          classSubject: { columns: {}, with: { schoolClass: { columns: { name: true } } } },
+          schoolClass: { columns: { name: true } },
+        },
+      },
     },
   });
 }
@@ -169,22 +169,25 @@ async function listFamiliesNotIn({
   now: Date;
   school: SchoolFacts;
 }) {
-  const inClass = { some: { AND: openOn({ now, schools: [school] }), classId } };
+  const inClass = {
+    AND: [openOn({ now, schools: [school] })],
+    classId,
+  } satisfies Filter<"enrollments">;
 
-  return db.schoolPerson.findMany({
-    include: {
-      children: {
-        include: { child: { select: NAME_PARTS } },
-        where: { child: { enrollments: inClass }, maySee: true },
-      },
-      contacts: true,
-    },
+  return db.query.schoolPeople.findMany({
     orderBy: { searchName: "asc" },
     where: {
       ...NOT_IN,
-      children: { some: { child: { enrollments: inClass }, maySee: true } },
       // An adult with a job here too gets that job with the code, so they're invited with the staff.
-      roles: { none: liveRole(now) },
+      NOT: { roles: liveRole(now) },
+      children: { child: { enrollments: inClass }, maySee: true },
+    },
+    with: {
+      children: {
+        where: { child: { enrollments: inClass }, maySee: true },
+        with: { child: NAME_PARTS },
+      },
+      contacts: true,
     },
   });
 }

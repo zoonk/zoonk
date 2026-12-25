@@ -12,9 +12,9 @@ export async function listAway({
   day: Date;
   db: SchoolsDb;
 }): Promise<Set<string>> {
-  const rolls = await db.attendanceRoll.findMany({
-    include: { marks: { select: { enrollmentId: true, meaning: true } } },
-    where: { classId, day },
+  const rolls = await db.query.attendanceRolls.findMany({
+    where: { classId, day: { eq: day } },
+    with: { marks: { columns: { enrollmentId: true, meaning: true } } },
   });
 
   const looks = rolls.flatMap(({ expected, marks, slot, takenAt }) => {

@@ -5,12 +5,10 @@ const MOST_LANGUAGES = 12;
 
 /** The languages this school's families read, as each adult would be written to. */
 export async function listFamilyLanguages(db: SchoolsDb): Promise<string[]> {
-  const adults = await db.schoolPerson.findMany({
-    select: {
-      contacts: { orderBy: { createdAt: "asc" }, select: { language: true } },
-      languages: true,
-    },
-    where: { children: { some: { maySee: true } } },
+  const adults = await db.query.schoolPeople.findMany({
+    columns: { languages: true },
+    where: { children: { maySee: true } },
+    with: { contacts: { columns: { language: true }, orderBy: { createdAt: "asc" } } },
   });
 
   const read = adults.flatMap(({ contacts, languages }) => {

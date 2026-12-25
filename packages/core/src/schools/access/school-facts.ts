@@ -1,5 +1,5 @@
 import "server-only";
-import { type School, prisma } from "@zoonk/db";
+import { type School, db, matching, sql, tables } from "@zoonk/db";
 import { findPlans } from "../../contracts/find-plans";
 import { findPlace } from "../places/find-place";
 import { type SchoolPlan, toSchoolPlan } from "../plans/school-plan";
@@ -61,7 +61,7 @@ async function readFacts(rows: readonly SchoolRow[]): Promise<SchoolFacts[]> {
   );
 }
 
-const include = { parent: { select: { confirmedAt: true, name: true } } } as const;
+const WITH_NETWORK = { with: { parent: { columns: { confirmedAt: true, name: true } } } } as const;
 
 /** The named schools, and for a network's people the schools inside it. */
 export async function readSchoolsAndTheirs(ids: readonly string[]): Promise<SchoolFacts[]> {
@@ -71,26 +71,20 @@ export async function readSchoolsAndTheirs(ids: readonly string[]): Promise<Scho
 
   const named = { in: [...ids] };
 
-  // Their networks come as rows of their own, since an include is a second trip.
-  const rows = await prisma.school.findMany({
-    where: { OR: [{ id: named }, { parentId: named }, { schools: { some: { id: named } } }] },
-  });
-
-  const byId = new Map(rows.map((row) => [row.id, row]));
-
   return readFacts(
-    rows
-      .filter(({ id, parentId }) => ids.includes(id) || (parentId && ids.includes(parentId)))
-      .map((row) => ({ ...row, parent: (row.parentId && byId.get(row.parentId)) || null })),
+    await db.query.schools.findMany({
+      ...WITH_NETWORK,
+      where: { OR: [{ id: named }, { parentId: named }] },
+    }),
   );
 }
 
 /** Every school there is, for the rare work that's owed to all of them. A network isn't one. */
 export async function listSchoolIds(): Promise<string[]> {
-  const rows = await prisma.school.findMany({
+  const rows = await db.query.schools.findMany({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
-    where: { kind: { not: "network" } },
+    where: { kind: { ne: "network" } },
   });
 
   return rows.map(({ id }) => id);
@@ -98,31 +92,32 @@ export async function listSchoolIds(): Promise<string[]> {
 
 /** Every place that has a school, for a phone typed with no country. */
 export async function listSchoolPlaces(): Promise<string[]> {
-  const rows = await prisma.school.groupBy({ by: ["place"] });
+  const rows = await db.selectDistinct({ place: tables.schools.place }).from(tables.schools);
   return rows.map(({ place }) => place);
 }
 
 /** The schools that wrote down this very phone or email, for its owner's way in. Never whose it is. */
 export async function findSchoolsWithAddress(address: string): Promise<string[]> {
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
-    SELECT find_schools_with_address(${address}) AS id`;
+  const rows = (
+    await db.execute<{ id: string }>(sql`
+    SELECT find_schools_with_address(${address}) AS id`)
+  ).rows;
 
   return rows.map(({ id }) => id);
 }
 
 /** This school and every other one the same accounts open, for what's given once to a person. */
 export async function listSchoolsOfItsPeople(id: string): Promise<string[]> {
-  const logins = await prisma.schoolLogin.findMany({
-    distinct: ["schoolId"],
-    select: { schoolId: true },
-    where: { user: { schoolLogins: { some: { schoolId: id } } } },
-  });
+  const logins = await db
+    .selectDistinct({ schoolId: tables.schoolLogins.schoolId })
+    .from(tables.schoolLogins)
+    .where(matching.schoolLogins({ user: { schoolLogins: { schoolId: id } } }));
 
   return [...new Set([id, ...logins.map(({ schoolId }) => schoolId)])];
 }
 
 export async function readSchoolFacts(id: string): Promise<SchoolFacts | null> {
-  const row = await prisma.school.findUnique({ include, where: { id } });
+  const row = await db.query.schools.findFirst({ ...WITH_NETWORK, where: { id } });
   const [facts] = await readFacts(row ? [row] : []);
   return facts ?? null;
 }

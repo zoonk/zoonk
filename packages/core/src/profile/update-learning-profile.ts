@@ -1,5 +1,5 @@
 import "server-only";
-import { type BuddyGlasses, prisma } from "@zoonk/db";
+import { type BuddyGlasses, db, tables } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../cache/tags";
@@ -62,7 +62,7 @@ const UNSAVED_PROFILE = {
 async function writeProfile({ data, userId }: { data: ProfileData; userId: string }) {
   return writeLearnerChange({ userId }, async (tx) => {
     const current =
-      (await tx.userLearningProfile.findUnique({ where: { userId } })) ?? UNSAVED_PROFILE;
+      (await tx.query.userLearningProfiles.findFirst({ where: { userId } })) ?? UNSAVED_PROFILE;
 
     const changed = Object.entries(data).some(([key, value]) =>
       Object.entries(current).some(([field, saved]) => field === key && value !== saved),
@@ -72,11 +72,10 @@ async function writeProfile({ data, userId }: { data: ProfileData; userId: strin
       return unchanged(false);
     }
 
-    await tx.userLearningProfile.upsert({
-      create: { ...data, userId },
-      update: data,
-      where: { userId },
-    });
+    await tx
+      .insert(tables.userLearningProfiles)
+      .values({ ...data, userId })
+      .onConflictDoUpdate({ set: data, target: tables.userLearningProfiles.userId });
 
     return true;
   });
@@ -88,12 +87,12 @@ async function hasEarnedGlasses({ glasses, userId }: { glasses: BuddyGlasses; us
 }
 
 async function isSelectableGoal({ goalId, userId }: { goalId: string; userId: string }) {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true },
-    where: { id: goalId, status: { not: "archived" }, userId },
+  const goal = await db.query.goals.findFirst({
+    columns: { id: true },
+    where: { id: goalId, status: { ne: "archived" }, userId },
   });
 
-  return goal !== null;
+  return Boolean(goal);
 }
 
 async function findInvalidField({
@@ -137,9 +136,9 @@ async function selectSiteGoal({
   return writeLearnerChange({ userId }, async (tx) => {
     if (
       goalId &&
-      !(await tx.goal.findFirst({
-        select: { id: true },
-        where: { id: goalId, organizationId, status: { not: "archived" }, userId },
+      !(await tx.query.goals.findFirst({
+        columns: { id: true },
+        where: { id: goalId, organizationId, status: { ne: "archived" }, userId },
       }))
     ) {
       return unchanged(false);
@@ -147,11 +146,13 @@ async function selectSiteGoal({
 
     const organizationUser = { organizationId, userId };
 
-    await tx.brandPerson.upsert({
-      create: { ...organizationUser, currentGoalId: goalId },
-      update: { currentGoalId: goalId },
-      where: { organizationUser },
-    });
+    await tx
+      .insert(tables.brandPeople)
+      .values({ ...organizationUser, currentGoalId: goalId })
+      .onConflictDoUpdate({
+        set: { currentGoalId: goalId },
+        target: [tables.brandPeople.organizationId, tables.brandPeople.userId],
+      });
 
     return true;
   });
@@ -181,9 +182,9 @@ async function updateOnSite({
   await writeProfile({ data: getProfileData(choices), userId });
   revalidateCacheTags([getLearningProfileCacheTag(userId)]);
 
-  const person = await prisma.brandPerson.findUnique({
-    select: { currentGoalId: true },
-    where: { organizationUser: { organizationId, userId } },
+  const person = await db.query.brandPeople.findFirst({
+    columns: { currentGoalId: true },
+    where: { organizationId, userId },
   });
 
   const profile = await findLearningProfileView({

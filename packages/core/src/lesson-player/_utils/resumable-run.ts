@@ -1,5 +1,12 @@
 import "server-only";
-import { DbNull, type LearningEvent, type TransactionClient } from "@zoonk/db";
+import {
+  type LearningEvent,
+  type TransactionClient,
+  eq,
+  foundRow,
+  jsonAt,
+  tables,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { pauseRunBlockClocks } from "../../sessions/_utils/block-timing";
 import { LESSON_RUN_KINDS, getRunStudySessionId } from "./lesson-runs";
@@ -17,7 +24,7 @@ export async function readGoalOrganizationId(
   goalId: string | null,
 ): Promise<string | null> {
   const goal = goalId
-    ? await tx.goal.findUnique({ select: { organizationId: true }, where: { id: goalId } })
+    ? await tx.query.goals.findFirst({ columns: { organizationId: true }, where: { id: goalId } })
     : null;
 
   return goal?.organizationId ?? null;
@@ -40,14 +47,19 @@ export async function findResumableRun(
     userId: string;
   },
 ): Promise<LearningEvent | null> {
-  const runs = await tx.learningEvent.findMany({
+  const runs = await tx.query.learningEvents.findMany({
     orderBy: { startedAt: "desc" },
     where: {
       AND: [
-        { contentIds: { equals: lessonId, path: ["lessonId"] } },
-        { contentIds: { equals: askedRedoBlockId ?? DbNull, path: ["askedRedoBlockId"] } },
+        { RAW: (row) => jsonAt(row.contentIds, ["lessonId"]).eq(lessonId) },
+        {
+          RAW: (row) => {
+            const redo = jsonAt(row.contentIds, ["askedRedoBlockId"]);
+            return askedRedoBlockId ? redo.eq(askedRedoBlockId) : redo.isNull();
+          },
+        },
       ],
-      endedAt: null,
+      endedAt: { isNull: true },
       kind: { in: [...LESSON_RUN_KINDS] },
       startedAt: { gte: resumableSince(now) },
       userId,
@@ -60,8 +72,8 @@ export async function findResumableRun(
     return latest ?? null;
   }
 
-  const goals = await tx.goal.findMany({
-    select: { id: true, organizationId: true },
+  const goals = await tx.query.goals.findMany({
+    columns: { id: true, organizationId: true },
     where: { id: { in: [goalId, ...runs.map((run) => run.goalId)].filter((id) => id !== null) } },
   });
 
@@ -99,13 +111,15 @@ export async function moveRun({
 
   const { clockBlockId: _block, studySessionId: _session, ...outside } = content;
 
-  return tx.learningEvent.update({
-    data: {
+  return tx
+    .update(tables.learningEvents)
+    .set({
       contentIds: leaves
         ? { ...outside, timing: { activeAt: null, elapsedMs: 0 } }
         : { ...content, ...(studySessionId && { studySessionId }) },
       goalId,
-    },
-    where: { id: run.id },
-  });
+    })
+    .where(eq(tables.learningEvents.id, run.id))
+    .returning()
+    .then(foundRow);
 }

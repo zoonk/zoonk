@@ -1,23 +1,31 @@
 import "server-only";
-import { type Enrollment } from "@zoonk/db";
+import { type Enrollment, type Filter, eq, foundRow, gte, matching, sql, tables } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { holdYears } from "../years/saved-year";
 
 /** Two changes to one person's classes or days wait for each other. */
 export async function holdPerson(db: SchoolsDb, personId: string): Promise<void> {
-  await db.$queryRaw`SELECT 1 FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`;
+  await db.execute(sql`SELECT 1 FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`);
 }
 
-/** Places that go past a day. One that ended before its first day never began, and isn't one. */
-export function goingPast(db: Pick<SchoolsDb, "enrollment">, day: Date) {
-  return { OR: [{ endsOn: null }, { endsOn: { gt: day, gte: db.enrollment.fields.startsOn } }] };
+/** One that ended before its first day never began. */
+export const BEGAN = {
+  RAW: (row) => gte(row.endsOn, row.startsOn),
+} satisfies Filter<"enrollments">;
+
+/** Places that go past a day. One that never began isn't one. */
+export function goingPast(day: Date) {
+  return {
+    OR: [{ endsOn: { isNull: true } }, { ...BEGAN, endsOn: { gt: day } }],
+  } satisfies Filter<"enrollments">;
 }
 
 /** Whoever is in a class at any time from a day on, whose numbers nobody else can have. */
-export function inClassFrom(db: SchoolsDb, day: Date) {
-  const began = { endsOn: { gte: db.enrollment.fields.startsOn } };
-  return { OR: [{ endsOn: null }, { AND: [{ endsOn: { gte: day } }, began] }] };
+export function inClassFrom(day: Date) {
+  return {
+    OR: [{ endsOn: { isNull: true } }, { ...BEGAN, endsOn: { gte: day } }],
+  } satisfies Filter<"enrollments">;
 }
 
 /** The class's first number that's free from a day on, for their card and their way in. Its year is held. */
@@ -25,9 +33,9 @@ async function findNumber(
   db: SchoolsDb,
   { classId, startsOn }: { classId: string; startsOn: Date },
 ): Promise<number> {
-  const theirs = await db.enrollment.findMany({
-    select: { number: true },
-    where: { ...inClassFrom(db, startsOn), classId, number: { not: null } },
+  const theirs = await db.query.enrollments.findMany({
+    columns: { number: true },
+    where: { ...inClassFrom(startsOn), classId, number: { isNotNull: true } },
   });
 
   const taken = new Set(theirs.map(({ number }) => number));
@@ -73,9 +81,10 @@ export async function enroll({
   /** The grade they were in until now. */
   was?: string;
 }): Promise<{ id: string }> {
-  const into = await db.schoolClass.findUnique({
-    select: { gradeKeys: true, year: { select: { endsOn: true, id: true } } },
+  const into = await db.query.schoolClasses.findFirst({
+    columns: { gradeKeys: true },
     where: { id: classId },
+    with: { year: { columns: { endsOn: true, id: true } } },
   });
 
   if (!into) {
@@ -89,8 +98,9 @@ export async function enroll({
     return refuse("closedYear");
   }
 
-  return db.enrollment.create({
-    data: {
+  return db
+    .insert(tables.enrollments)
+    .values({
       classId,
       // One person has one open place. A draft's opens with its year.
       endsOn: state === "draft" ? into.year.endsOn : null,
@@ -98,24 +108,17 @@ export async function enroll({
       number: await findNumber(db, { classId, startsOn }),
       personId,
       startsOn,
-    },
-    select: { id: true },
-  });
+    })
+    .returning({ id: tables.enrollments.id })
+    .then(foundRow);
 }
-
-const ANYTHING = { some: {} };
 
 /** Whether anyone wrote something about this student in this class, which a correction must not lose. */
 export async function isEnrollmentUsed(db: SchoolsDb, enrollmentId: string): Promise<boolean> {
-  const used = await db.enrollment.findFirst({
-    select: { id: true },
+  const used = await db.query.enrollments.findFirst({
+    columns: { id: true },
     where: {
-      OR: [
-        { absentMarks: ANYTHING },
-        { marks: ANYTHING },
-        { results: ANYTHING },
-        { works: ANYTHING },
-      ],
+      OR: [{ absentMarks: true }, { marks: true }, { results: true }, { works: true }],
       id: enrollmentId,
     },
   });
@@ -124,7 +127,11 @@ export async function isEnrollmentUsed(db: SchoolsDb, enrollmentId: string): Pro
     return true;
   }
 
-  const rolls = await db.attendanceRoll.count({ where: { expected: { has: enrollmentId } } });
+  const rolls = await db.$count(
+    tables.attendanceRolls,
+    matching.attendanceRolls({ expected: { arrayContains: [enrollmentId] } }),
+  );
+
   return rolls > 0;
 }
 
@@ -133,7 +140,12 @@ export type Place = Enrollment & {
 };
 
 const WITH_YEAR = {
-  schoolClass: { select: { year: { select: { endsOn: true, id: true, state: true } } } },
+  with: {
+    schoolClass: {
+      columns: {},
+      with: { year: { columns: { endsOn: true, id: true, state: true } } },
+    },
+  },
 } as const;
 
 /**
@@ -152,8 +164,15 @@ export async function holdPlaces({
   personId: string;
 }): Promise<Place[]> {
   await holdPerson(db, personId);
-  const where = { ...goingPast(db, day), kind, personId };
-  const found = await db.enrollment.findMany({ include: WITH_YEAR, where });
+
+  const where = {
+    ...goingPast(day),
+    ...(kind && { kind }),
+    personId,
+  } satisfies Filter<"enrollments">;
+
+  const found = await db.query.enrollments.findMany({ ...WITH_YEAR, where });
+
   const states = await holdYears(db, [...new Set(found.map((row) => row.schoolClass.year.id))]);
   return found.filter((row) => states.get(row.schoolClass.year.id) !== "closed");
 }
@@ -179,10 +198,10 @@ export async function endPlaces({
     }
   }
 
-  await db.enrollment.updateMany({
-    data: { endsOn: day, updatedAt: now, whyEnded: why },
-    where: { id: { in: places.map(({ id }) => id) } },
-  });
+  await db
+    .update(tables.enrollments)
+    .set({ endsOn: day, updatedAt: now, whyEnded: why })
+    .where(matching.enrollments({ id: { in: places.map(({ id }) => id) } }));
 }
 
 /** In a year that's held, puts an end back as it was. Whoever's number somebody got since takes the next free one. */
@@ -190,26 +209,32 @@ export async function restoreEnd(
   db: SchoolsDb,
   { endsOn, id, whyEnded }: { endsOn: Date | null; id: string; whyEnded: string | null },
 ): Promise<void> {
-  const { classId, number, startsOn } = await db.enrollment.findUniqueOrThrow({ where: { id } });
+  const { classId, number, startsOn } = foundRow(
+    await db.query.enrollments.findFirst({ where: { id } }),
+  );
 
   const isTaken =
     number !== null &&
-    (await db.enrollment.count({
-      where: {
-        ...inClassFrom(db, startsOn),
+    (await db.$count(
+      tables.enrollments,
+      matching.enrollments({
+        ...inClassFrom(startsOn),
         classId,
-        id: { not: id },
+        id: { ne: id },
         number,
         ...(endsOn && { startsOn: { lte: endsOn } }),
-      },
-    })) > 0;
+      }),
+    )) > 0;
 
-  await db.enrollment.update({
-    data: {
-      endsOn,
-      whyEnded,
-      ...(isTaken && { number: await findNumber(db, { classId, startsOn }) }),
-    },
-    where: { id },
-  });
+  foundRow(
+    await db
+      .update(tables.enrollments)
+      .set({
+        endsOn,
+        whyEnded,
+        ...(isTaken && { number: await findNumber(db, { classId, startsOn }) }),
+      })
+      .where(eq(tables.enrollments.id, id))
+      .returning({ id: tables.enrollments.id }),
+  );
 }

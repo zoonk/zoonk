@@ -1,16 +1,19 @@
 import "server-only";
-import { type SchoolsDb } from "../access/in-schools";
+import { sql } from "@zoonk/db";
+import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import { givenToWholeClass } from "./whole-class";
 
 type ClassSubjectOf = { classSubjectId: string; db: SchoolsDb };
 
 /** The bank's questions this class was already asked in a subject, in practice, a check or a test. */
 export async function listAskedItems({ classSubjectId, db }: ClassSubjectOf): Promise<string[]> {
-  const rows = await db.$queryRaw<{ itemId: string }[]>`
+  const rows = (
+    await db.execute<{ itemId: string }>(sql`
     SELECT DISTINCT question->>'itemId' AS "itemId"
     FROM assignments, jsonb_array_elements(content->'questions') question
     WHERE class_subject_id = ${classSubjectId}::uuid AND given_by_id IS NOT NULL AND question->>'itemId' IS NOT NULL
-      AND kind IN ('practice', 'quickCheck', 'test')`;
+      AND kind IN ('practice', 'quickCheck', 'test')`)
+  ).rows;
 
   return rows.map(({ itemId }) => itemId);
 }
@@ -20,14 +23,14 @@ export async function listLessonsOfItems({
   db,
   itemIds,
 }: {
-  db: Pick<SchoolsDb, "curriculumItemLesson">;
+  db: ReadsOf<"curriculumItemLessons">;
   itemIds: readonly string[];
 }): Promise<{ itemId: string; lessonId: string }[]> {
   return itemIds.length === 0
     ? []
-    : db.curriculumItemLesson.findMany({
-        select: { itemId: true, lessonId: true },
-        where: { checkedAt: { not: null }, itemId: { in: [...new Set(itemIds)] } },
+    : db.query.curriculumItemLessons.findMany({
+        columns: { itemId: true, lessonId: true },
+        where: { checkedAt: { isNotNull: true }, itemId: { in: [...new Set(itemIds)] } },
       });
 }
 
@@ -40,25 +43,24 @@ export async function listClassLessons({
   db,
   since,
 }: ClassSubjectOf & { since?: Date }): Promise<string[]> {
-  const given = await db.assignment.findMany({
-    distinct: ["lessonId"],
+  const given = await db.query.assignments.findMany({
+    columns: { lessonId: true },
     orderBy: { createdAt: "asc" },
-    select: { lessonId: true },
     where: {
       classSubjectId,
       ...givenToWholeClass,
-      givenById: { not: null },
+      givenById: { isNotNull: true },
       kind: "lesson",
       ...(since && { createdAt: { gt: since } }),
     },
   });
 
-  const sessions = await db.classSession.findMany({
-    select: { taughtItemIds: true },
+  const sessions = await db.query.classSessions.findMany({
+    columns: { taughtItemIds: true },
     where: {
       classSubjectId,
       state: "taught",
-      taughtItemIds: { isEmpty: false },
+      taughtItemIds: { ne: [] },
       ...(since && { day: { gt: since } }),
     },
   });

@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -130,8 +131,9 @@ async function openCheck({
       .filter((team) => team.length > 0),
   };
 
-  const { count } = await db.assignment.createMany({
-    data: {
+  const [made] = await db
+    .insert(tables.assignments)
+    .values({
       classId,
       classSubjectId,
       content: toJson(toContent({ asked, set, was: null })),
@@ -141,16 +143,16 @@ async function openCheck({
       kind: "quickCheck",
       rules: toJson(rules),
       title: set.title,
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing()
+    .returning({ id: tables.assignments.id });
 
-  if (count === 1) {
+  if (made) {
     return { isNew: true };
   }
 
-  await db.$queryRaw`SELECT id FROM assignments WHERE id = ${roomId}::uuid FOR UPDATE`;
-  const saved = await db.assignment.findUnique({ where: { id: roomId } });
+  await db.execute(sql`SELECT id FROM assignments WHERE id = ${roomId}::uuid FOR UPDATE`);
+  const saved = await db.query.assignments.findFirst({ where: { id: roomId } });
 
   if (
     saved?.kind !== "quickCheck" ||
@@ -162,14 +164,17 @@ async function openCheck({
 
   const was = readAssignmentContent({ content: saved.content, kind: "quickCheck" });
 
-  await db.assignment.update({
-    data: {
-      content: toJson(toContent({ asked, set, was })),
-      // What was counted first stands, as an answer does.
-      rules: toJson({ ...rules, hands: { ...hands, ...readRoomRules(saved.rules).hands } }),
-    },
-    where: { id: roomId },
-  });
+  foundRow(
+    await db
+      .update(tables.assignments)
+      .set({
+        content: toJson(toContent({ asked, set, was })),
+        // What was counted first stands, as an answer does.
+        rules: toJson({ ...rules, hands: { ...hands, ...readRoomRules(saved.rules).hands } }),
+      })
+      .where(eq(tables.assignments.id, roomId))
+      .returning({ id: tables.assignments.id }),
+  );
 
   return { isNew: false };
 }
@@ -210,21 +215,25 @@ async function openWorks({
   now: Date;
   students: readonly { id: string; personId: string }[];
 }) {
-  await db.work.createMany({
-    data: students.map(({ id, personId }) => ({
-      assignmentId,
-      classId,
-      enrollmentId: id,
-      finishedAt: now,
-      personId,
-      state: "finished" as const,
-      variant: FIRST_VERSION,
-    })),
-    skipDuplicates: true,
-  });
+  if (students.length > 0) {
+    await db
+      .insert(tables.works)
+      .values(
+        students.map(({ id, personId }) => ({
+          assignmentId,
+          classId,
+          enrollmentId: id,
+          finishedAt: now,
+          personId,
+          state: "finished" as const,
+          variant: FIRST_VERSION,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 
-  const works = await db.work.findMany({
-    select: { enrollmentId: true, id: true, personId: true, variant: true },
+  const works = await db.query.works.findMany({
+    columns: { enrollmentId: true, id: true, personId: true, variant: true },
     where: { assignmentId, enrollmentId: { in: students.map(({ id }) => id) } },
   });
 
@@ -265,8 +274,8 @@ export const saveRoom = defineSchoolChange({
 
     const date = parseIsoDay(day);
 
-    const inClass = await db.enrollment.findMany({
-      select: { id: true, personId: true },
+    const inClass = await db.query.enrollments.findMany({
+      columns: { id: true, personId: true },
       where: inClassOn({ classId, day: date }),
     });
 

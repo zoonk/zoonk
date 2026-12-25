@@ -24,6 +24,6 @@ export async function readEnds(
   places: readonly Pick<Enrollment, "id">[],
 ): Promise<End[]> {
   const ids = places.map(({ id }) => id);
-  const rows = await db.enrollment.findMany({ where: { id: { in: ids } } });
+  const rows = await db.query.enrollments.findMany({ where: { id: { in: ids } } });
   return rows.map((row) => toEnd(row));
 }

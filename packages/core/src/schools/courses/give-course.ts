@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readSchoolCourse } from "../../courses/school-courses";
@@ -34,17 +35,17 @@ async function findGradeClasses({
   now: Date;
   school: SchoolFacts;
 }) {
-  const years = await db.schoolYear.findMany({
-    omit: { rules: true },
-    where: { classes: { some: {} }, state: { not: "closed" } },
+  const years = await db.query.schoolYears.findMany({
+    columns: { rules: false },
+    where: { classes: true, state: { ne: "closed" } },
   });
 
   const day = getSchoolDay({ now, timeZone: school.timeZone });
   const year = pickCurrentYear({ day, years }) ?? refuse("notFound");
 
-  const classes = await db.schoolClass.findMany({
-    select: { id: true },
-    where: { gradeKeys: { has: grade }, yearId: year.id },
+  const classes = await db.query.schoolClasses.findMany({
+    columns: { id: true },
+    where: { gradeKeys: { arrayContains: [grade] }, yearId: year.id },
   });
 
   return { classIds: classes.map(({ id }) => id), yearId: year.id };
@@ -71,24 +72,26 @@ async function holdOwnSubject({
   now: Date;
   subjectKey: string;
 }): Promise<void> {
-  const subject = await db.classSubject.findUnique({
-    select: { id: true },
-    where: { classSubject: { classId, subjectKey } },
+  const subject = await db.query.classSubjects.findFirst({
+    columns: { id: true },
+    where: { classId, subjectKey },
   });
 
   const isNew = getSubjectCourse(subjectKey) !== null && !subject;
 
-  const role = await db.schoolRole.findFirst({
-    select: { id: true },
+  const role = await db.query.schoolRoles.findFirst({
+    columns: { id: true },
     where: {
       ...openRole(now),
-      AND: {
-        OR: [
-          { reach: { in: ["network", "school"] } },
-          { classId, reach: "schoolClass" },
-          ...(subject ? [{ classSubjectId: subject.id }] : []),
-        ],
-      },
+      AND: [
+        {
+          OR: [
+            { reach: { in: ["network", "school"] } },
+            { classId, reach: "schoolClass" },
+            ...(subject ? [{ classSubjectId: subject.id }] : []),
+          ],
+        },
+      ],
       personId: actor.personId,
       role: actor.role,
     },
@@ -154,10 +157,12 @@ export const giveCourseToClass = defineSchoolChange({
   name: "giveCourseToClass",
   output: z.object({ giftId: uuidSchema() }),
   run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
-    const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
-      select: { gradeKeys: true, yearId: true },
-      where: { id: classId },
-    });
+    const { gradeKeys, yearId } = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: { gradeKeys: true, yearId: true },
+        where: { id: classId },
+      }),
+    );
 
     const { rules } = await readYear(db, yearId);
 
@@ -191,27 +196,29 @@ async function teachOwnCourse({
   now: Date;
   personId: string;
 }) {
-  const teaches = await db.schoolRole.findFirst({
-    select: { role: true },
-    where: { classSubject: { classId }, endsAt: null, personId, reach: "classSubject" },
+  const teaches = await db.query.schoolRoles.findFirst({
+    columns: { role: true },
+    where: { classSubject: { classId }, endsAt: { isNull: true }, personId, reach: "classSubject" },
   });
 
-  const { id } = await db.classSubject.findFirstOrThrow({
-    select: { id: true },
-    where: { classId, subjectKey: toGivenSubject(given) },
-  });
+  const { id } = foundRow(
+    await db.query.classSubjects.findFirst({
+      columns: { id: true },
+      where: { classId, subjectKey: toGivenSubject(given) },
+    }),
+  );
 
   if (teaches) {
-    await db.schoolRole.createMany({
-      data: {
+    await db
+      .insert(tables.schoolRoles)
+      .values({
         classSubjectId: id,
         personId,
         reach: "classSubject",
         role: teaches.role,
         startsAt: now,
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
   }
 }
 

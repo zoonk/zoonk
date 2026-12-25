@@ -1,10 +1,10 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 export async function getCourse(id: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  return prisma.course.findUnique({ where: { id } });
+  return db.query.courses.findFirst({ where: { id } }).then((row) => row ?? null);
 }

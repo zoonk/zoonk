@@ -49,10 +49,10 @@ export async function findSchoolContent(
     listItemPlans(item.id),
     listItemTasks(item.id),
     readSharedLibrary((db) =>
-      db.curriculumItemLesson.findMany({
+      db.query.curriculumItemLessons.findMany({
+        columns: { id: true, lessonId: true, parts: true },
         orderBy: { createdAt: "asc" },
-        select: { id: true, lessonId: true, parts: true },
-        where: { checkedAt: { not: null }, itemId: item.id, schoolId: SHARED_LIBRARY },
+        where: { checkedAt: { isNotNull: true }, itemId: item.id, schoolId: SHARED_LIBRARY },
       }),
     ),
   ]);

@@ -1,3 +1,4 @@
+import { matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -24,19 +25,21 @@ const MOST_SHOWN = 50;
  * asking again after an answer opens it again. Null when it isn't time yet.
  */
 export async function keepJoinAsk(
-  db: Pick<SchoolsDb, "$queryRaw">,
+  db: Pick<SchoolsDb, "execute">,
   { isAnswered, now, userId }: { isAnswered: boolean; now: Date; userId: string },
 ): Promise<string | null> {
   const before = new Date(now.getTime() - MS_PER_DAY);
   const closedAt = isAnswered ? now : null;
 
-  const [kept] = await db.$queryRaw<{ id: string }[]>`
+  const [kept] = (
+    await db.execute<{ id: string }>(sql`
     INSERT INTO school_join_asks (user_id, asked_at, closed_at)
     VALUES (${userId}::uuid, ${now}::timestamp, ${closedAt}::timestamp)
     ON CONFLICT (school_id, user_id) DO UPDATE
       SET asked_at = EXCLUDED.asked_at, closed_at = EXCLUDED.closed_at, updated_at = EXCLUDED.asked_at
       WHERE school_join_asks.asked_at <= ${before}::timestamp
-    RETURNING id`;
+    RETURNING id`)
+  ).rows;
 
   return kept?.id ?? null;
 }
@@ -64,10 +67,10 @@ export const listJoinAsks = defineSchoolRead({
   run: async ({ db, may }) => {
     // Only whoever could let them in has an answer to give.
     const asks = may("change", "roles")
-      ? await db.schoolJoinAsk.findMany({
+      ? await db.query.schoolJoinAsks.findMany({
+          limit: MOST_SHOWN,
           orderBy: { askedAt: "asc" },
-          take: MOST_SHOWN,
-          where: { closedAt: null },
+          where: { closedAt: { isNull: true } },
         })
       : [];
 
@@ -92,12 +95,12 @@ export const takeInWhoAsked = defineSchoolChange({
   name: "takeInWhoAsked",
   output: giveRole.output,
   run: async (given, { askId, ...role }) => {
-    const { count } = await given.db.schoolJoinAsk.updateMany({
-      data: { closedAt: given.now },
-      where: { closedAt: null, id: askId },
-    });
+    const { rowCount } = await given.db
+      .update(tables.schoolJoinAsks)
+      .set({ closedAt: given.now })
+      .where(matching.schoolJoinAsks({ closedAt: { isNull: true }, id: askId }));
 
-    return count === 1 ? giveRoleTo(given, role) : refuse("answered");
+    return rowCount === 1 ? giveRoleTo(given, role) : refuse("answered");
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
@@ -109,10 +112,18 @@ export const closeJoinAsk = defineSchoolChange({
   name: "closeJoinAsk",
   output: z.object({}),
   run: async ({ db, now }, { askId, isClosed }) => {
-    const { count } = await db.schoolJoinAsk.updateMany({
-      data: { closedAt: isClosed ? now : null },
-      where: { closedAt: isClosed ? null : { not: null }, id: askId },
-    });
+    const count =
+      (
+        await db
+          .update(tables.schoolJoinAsks)
+          .set({ closedAt: isClosed ? now : null })
+          .where(
+            matching.schoolJoinAsks({
+              closedAt: isClosed ? { isNull: true } : { isNotNull: true },
+              id: askId,
+            }),
+          )
+      ).rowCount ?? 0;
 
     return count === 1
       ? { after: { isClosed }, before: { isClosed: !isClosed }, output: {} }

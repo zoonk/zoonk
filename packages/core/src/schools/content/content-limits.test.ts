@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type ContentPayer, prisma } from "@zoonk/db";
+import { type ContentPayer, db, eq, foundRow, sameAs, tables } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listFullLimits, readSpent } from "../../library/official-units/claim-writing";
@@ -51,8 +51,9 @@ async function saveCall({
   contentWritingId: string;
   costUsd: number;
 }) {
-  await prisma.aiCall.create({
-    data: {
+  await db
+    .insert(tables.aiCalls)
+    .values({
       contentScope: "shared",
       contentWritingId,
       costUsd,
@@ -63,8 +64,7 @@ async function saveCall({
       requestedModel: "test",
       runId: randomUUID(),
       task: "test",
-    },
-  });
+    });
 }
 
 /** One more thing somebody had written, on this day. */
@@ -81,21 +81,24 @@ async function spend({
 }) {
   const { itemIds } = await makeCurriculum({ items: 1 });
 
-  const { id: contentWritingId } = await prisma.contentWriting.create({
-    data: {
-      createdAt,
-      forecastUsd: 1,
-      gradeKey: "6",
-      itemId: itemIds[0] ?? "",
-      language: "en",
-      minutes: 50,
-      payer,
-      piece: "classPlan",
-      state: "written",
-      subjectKey: "math",
-      subscriptionId,
-    },
-  });
+  const { id: contentWritingId } = foundRow(
+    await db
+      .insert(tables.contentWritings)
+      .values({
+        createdAt,
+        forecastUsd: 1,
+        gradeKey: "6",
+        itemId: itemIds[0] ?? "",
+        language: "en",
+        minutes: 50,
+        payer,
+        piece: "classPlan",
+        state: "written",
+        subjectKey: "math",
+        subscriptionId,
+      })
+      .returning(),
+  );
 
   await saveCall({ contentWritingId, costUsd });
 }
@@ -117,8 +120,8 @@ async function askForItem(school: School) {
   const rowId = await followCurriculum(school, { curriculum });
   const work = { kind: "writeCourse", rowId, schoolId: school.schoolId, tries: 1 } as const;
 
-  await workInSchool(school.schoolId, ({ db }) =>
-    oweSchoolWork(db, { dueAt: new Date(), kind: "writeCourse", rowId }),
+  await workInSchool(school.schoolId, ({ db: client }) =>
+    oweSchoolWork(client, { dueAt: new Date(), kind: "writeCourse", rowId }),
   );
 
   return {
@@ -203,7 +206,12 @@ describe("how much a plan may have written", () => {
 
     await spend({ costUsd: 0.5, payer: "contract", subscriptionId });
 
-    const { id } = await prisma.contentWriting.findFirstOrThrow({ where: { subscriptionId } });
+    const { id } = foundRow(
+      await db.query.contentWritings.findFirst({
+        where: { subscriptionId: sameAs(subscriptionId) },
+      }),
+    );
+
     await saveCall({ contentWritingId: id, costUsd: 1.3 });
 
     await expect(own && readSpent(own)).resolves.toBeCloseTo(1.8);
@@ -212,8 +220,9 @@ describe("how much a plan may have written", () => {
   it("gives a plan paid by card what its bill's students come to", async () => {
     const school = await makeOneSchool({ classes: [CLASS], contract: null });
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: addMonths(new Date(), 6),
         periodStart: addMonths(new Date(), -6),
         plan: "schoolAndLessons",
@@ -221,8 +230,7 @@ describe("how much a plan may have written", () => {
         referenceId: school.schoolId,
         seats: 420,
         status: "active",
-      },
-    });
+      });
 
     await expect(readPayment(school)).resolves.toMatchObject({
       limits: [{ limitUsd: 4200 }],
@@ -235,13 +243,14 @@ describe("how much a plan may have written", () => {
     const { subscriptionId } = await readPayment(school);
     await spend({ costUsd: 30, payer: "trial", subscriptionId });
 
-    await prisma.subscription.updateMany({
-      data: { periodEnd: new Date() },
-      where: { referenceId: school.schoolId },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date() })
+      .where(eq(tables.subscriptions.referenceId, school.schoolId));
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: addMonths(new Date(), 1),
         periodStart: new Date(),
         plan: "school",
@@ -249,8 +258,7 @@ describe("how much a plan may have written", () => {
         referenceId: school.schoolId,
         seats: 300,
         status: "trialing",
-      },
-    });
+      });
 
     const {
       limits: [own],
@@ -336,9 +344,11 @@ describe("how much a plan may have written", () => {
     await claim();
     await claim();
 
-    const { id } = await prisma.organizationContract.findFirstOrThrow({
-      where: { organizationId: school.schoolId },
-    });
+    const { id } = foundRow(
+      await db.query.organizationContracts.findFirst({
+        where: { organizationId: school.schoolId },
+      }),
+    );
 
     expect(vi.mocked(reportFailure).mock.calls).toStrictEqual([
       [

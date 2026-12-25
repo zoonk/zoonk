@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolReach as SchoolReachKind } from "@zoonk/db";
+import { type SchoolReach as SchoolReachKind, sql } from "@zoonk/db";
 import { type SchoolsDb } from "./in-schools";
 import { letsInOn, openOn } from "./school-day";
 import { type SchoolFacts } from "./school-facts";
@@ -103,7 +103,8 @@ async function readRows({
 }: Input & { caller: SchoolCaller }): Promise<{ guardians: GuardianRow[]; roles: RoleRow[] }> {
   const personIds = caller.places.map(({ personId }) => personId);
 
-  const [rows] = await db.$queryRaw<{ guardians: GuardianRow[]; roles: RoleRow[] }[]>`
+  const [rows] = (
+    await db.execute<{ guardians: GuardianRow[]; roles: RoleRow[] }>(sql`
     SELECT
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
@@ -112,7 +113,7 @@ async function readRows({
           'classSubjectId', role.class_subject_id, 'studentId', role.student_id
         ) ORDER BY role.id)
         FROM school_roles role LEFT JOIN class_subjects subject ON subject.id = role.class_subject_id
-        WHERE role.person_id = ANY (${personIds}::uuid[]) AND role.starts_at <= ${now}::timestamp
+        WHERE role.person_id = ANY (${sql.param(personIds)}::uuid[]) AND role.starts_at <= ${now}::timestamp
           AND (role.ends_at IS NULL OR role.ends_at > ${endedAfter ?? now}::timestamp)
       ), '[]') AS roles,
       COALESCE((
@@ -129,8 +130,9 @@ async function readRows({
           ), '[]')
         ) ORDER BY guardian.id)
         FROM guardians guardian
-        WHERE guardian.adult_id = ANY (${personIds}::uuid[]) AND (guardian.may_see OR guardian.gets_messages)
-      ), '[]') AS guardians`;
+        WHERE guardian.adult_id = ANY (${sql.param(personIds)}::uuid[]) AND (guardian.may_see OR guardian.gets_messages)
+      ), '[]') AS guardians`)
+  ).rows;
 
   return rows ?? { guardians: [], roles: [] };
 }
@@ -243,16 +245,12 @@ async function listStudentGrants({
     return [];
   }
 
-  const enrollments = await db.enrollment.findMany({
-    select: { classId: true, id: true, personId: true, schoolId: true },
+  const enrollments = await db.query.enrollments.findMany({
+    columns: { classId: true, id: true, personId: true, schoolId: true },
     where: {
-      AND: openOn({ now, schools: ready }),
+      AND: [openOn({ now, schools: ready })],
       OR: withKey.map(({ keyId, personId }) => ({
-        person: {
-          enrollments: {
-            some: { ...letsInOn({ now, schools: ready }), keys: { some: { id: keyId } } },
-          },
-        },
+        person: { enrollments: { ...letsInOn({ now, schools: ready }), keys: { id: keyId } } },
         personId,
       })),
     },

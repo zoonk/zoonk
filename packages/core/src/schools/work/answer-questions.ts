@@ -1,5 +1,5 @@
 import "server-only";
-import { type Assignment, type WorkAnswer } from "@zoonk/db";
+import { type Assignment, type WorkAnswer, sql } from "@zoonk/db";
 import { z } from "zod";
 import { readAssignmentContent } from "./assignment-content";
 import { getQuestionPoints, gradeQuestion } from "./grade-question";
@@ -31,8 +31,10 @@ export const askingKindSchema = z.enum(["practice", "quickCheck", "test"]);
  * correction is replacing.
  */
 async function holdQuestions(db: RecorderDb, assignmentId: string) {
-  const [assignment] = await db.$queryRaw<Pick<Assignment, "content" | "kind">[]>`
-    SELECT content, kind FROM assignments WHERE id = ${assignmentId}::uuid FOR SHARE`;
+  const [assignment] = (
+    await db.execute<Pick<Assignment, "content" | "kind">>(sql`
+    SELECT content, kind FROM assignments WHERE id = ${assignmentId}::uuid FOR SHARE`)
+  ).rows;
 
   if (!assignment) {
     throw new Error("The work was given by an assignment that isn't there.");

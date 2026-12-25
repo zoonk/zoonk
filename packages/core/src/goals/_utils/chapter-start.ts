@@ -1,9 +1,4 @@
-import {
-  type CourseChapterWhereInput,
-  type CourseLevel,
-  type TransactionClient,
-  prisma,
-} from "@zoonk/db";
+import { type CourseLevel, type Filter, type TransactionClient, asc, db } from "@zoonk/db";
 import { toSlug } from "@zoonk/utils/string";
 import "server-only";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
@@ -12,7 +7,7 @@ import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 
 /** Null when that chapter isn't outlined: a later one never stands in for the course's start. */
 export async function findChapterStart({
-  client = prisma,
+  client = db,
   organizationId,
   skipFinished = false,
   userId,
@@ -22,43 +17,44 @@ export async function findChapterStart({
   organizationId?: string | null;
   skipFinished?: boolean;
   userId: string | null;
-  where: CourseChapterWhereInput;
+  where: Filter<"courseChapters">;
 }) {
   const visible = libraryRowsVisibleTo(userId);
 
-  const placement = await client.courseChapter.findFirst({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: {
-      area: true,
+  const placement = await client.query.courseChapters.findFirst({
+    columns: { area: true, level: true },
+    orderBy: (row) => [asc(row.level), asc(row.position)],
+    where: { AND: [{ chapter: visible }, where] },
+    with: {
       chapter: {
-        select: {
+        columns: { outlineStatus: true },
+        with: {
           goalSkills: {
+            columns: {},
             orderBy: { createdAt: "asc" },
-            select: { skill: { select: { description: true, id: true, name: true } } },
             where: { skill: visible },
+            with: { skill: { columns: { description: true, id: true, name: true } } },
           },
           lessons: {
+            columns: {},
             orderBy: { position: "asc" },
-            select: {
+            where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
+            with: {
               lesson: {
-                select: {
+                columns: {
                   estimatedMinutes: true,
                   id: true,
                   identityKey: true,
-                  skills: { select: { skillId: true } },
                   targetLanguage: true,
                   title: true,
                 },
+                with: { skills: { columns: { skillId: true } } },
               },
             },
-            where: { lesson: { ...visible, setAsideAt: null } },
           },
-          outlineStatus: true,
         },
       },
-      level: true,
     },
-    where: { AND: [{ chapter: visible }, where] },
   });
 
   if (placement?.chapter.outlineStatus !== "completed") {
@@ -119,10 +115,7 @@ export async function findBandOpening({
   const spoken = isLanguage
     ? await findChapterStart({
         ...from,
-        where: {
-          ...band,
-          chapter: { goalSkills: { some: { skill: { mainMode: "spokenInteraction" } } } },
-        },
+        where: { ...band, chapter: { goalSkills: { skill: { mainMode: "spokenInteraction" } } } },
       })
     : null;
 

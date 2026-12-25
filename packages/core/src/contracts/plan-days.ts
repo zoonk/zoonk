@@ -28,15 +28,17 @@ export type HeldPlan = {
 };
 
 export const HELD_PLAN_FIELDS = {
-  cancelAt: true,
-  endedAt: true,
-  id: true,
-  periodEnd: true,
-  periodStart: true,
-  plan: true,
-  provider: true,
-  referenceId: true,
-  status: true,
+  columns: {
+    cancelAt: true,
+    endedAt: true,
+    id: true,
+    periodEnd: true,
+    periodStart: true,
+    plan: true,
+    provider: true,
+    referenceId: true,
+    status: true,
+  },
 } as const;
 
 /** A card's row isn't a plan until its first payment goes through. */

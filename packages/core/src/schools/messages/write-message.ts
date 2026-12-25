@@ -1,8 +1,11 @@
 import "server-only";
+import { foundRow, tables } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type JsonObject } from "@zoonk/utils/json";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { oweSchoolWork, oweSchoolWorks } from "../due/school-due";
 import { toJson } from "../work/to-json";
 import { toDeliveryKind } from "./deliver-message";
@@ -49,10 +52,10 @@ export async function listFamilies(
   { whoSee = false }: { whoSee?: boolean } = {},
 ): Promise<{ heard: ReadonlySet<string>; recipients: Recipient[] }> {
   const ids = [...children];
-  const joined = await db.schoolPerson.findMany({ where: { mergedIntoId: { in: ids } } });
+  const joined = await db.query.schoolPeople.findMany({ where: { mergedIntoId: { in: ids } } });
   const nowIs = new Map(joined.map(({ id, mergedIntoId }) => [id, mergedIntoId]));
 
-  const guardians = await db.guardian.findMany({
+  const guardians = await db.query.guardians.findMany({
     orderBy: { createdAt: "asc" },
     where: {
       childId: { in: [...ids, ...nowIs.keys()] },
@@ -91,9 +94,10 @@ async function isForOtherLanguages({
   recipients: readonly Recipient[];
   school: SchoolFacts;
 }): Promise<boolean> {
-  const people = await db.schoolPerson.findMany({
-    select: { contacts: { select: { language: true } }, languages: true },
+  const people = await db.query.schoolPeople.findMany({
+    columns: { languages: true },
     where: { id: { in: recipients.map(({ personId }) => personId) } },
+    with: { contacts: { columns: { language: true } } },
   });
 
   return people.some(
@@ -121,19 +125,30 @@ export async function writeMessage({
   recipients: readonly Recipient[];
   school: SchoolFacts;
 }): Promise<string> {
-  const { id: messageId } = await db.schoolMessage.create({
-    data: { ...message, asks: message.asks ? toJson(message.asks) : undefined },
-    select: { id: true },
-  });
+  const { id: messageId } = foundRow(
+    await db
+      .insert(tables.schoolMessages)
+      .values({ ...message, asks: message.asks ? toJson(message.asks) : undefined })
+      .returning({ id: tables.schoolMessages.id }),
+  );
 
-  const deliveries = await db.messageDelivery.createManyAndReturn({
-    data: recipients.map((recipient) => ({
-      ...recipient,
-      messageId,
-      ...(isToStaff && { state: "sent" as const }),
-    })),
-    select: { id: true },
-  });
+  const copies = recipients.map((recipient) => ({
+    ...recipient,
+    messageId,
+    ...(isToStaff && { state: "sent" as const }),
+  }));
+
+  const deliveryIds: string[] = [];
+
+  for (const some of chunk(copies, ROWS_A_WRITE)) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    const saved = await db
+      .insert(tables.messageDeliveries)
+      .values(some)
+      .returning({ id: tables.messageDeliveries.id });
+
+    deliveryIds.push(...saved.map(({ id }) => id));
+  }
 
   const { language } = message;
 
@@ -144,11 +159,7 @@ export async function writeMessage({
   if (isTranslated) {
     await oweSchoolWork(db, { dueAt, kind: "prepareMessage", rowId: messageId });
   } else if (!isToStaff) {
-    await oweSchoolWorks(db, {
-      dueAt,
-      kind: toDeliveryKind(message),
-      rowIds: deliveries.map(({ id }) => id),
-    });
+    await oweSchoolWorks(db, { dueAt, kind: toDeliveryKind(message), rowIds: deliveryIds });
   }
 
   return messageId;

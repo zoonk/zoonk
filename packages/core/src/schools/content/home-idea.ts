@@ -1,6 +1,6 @@
 import "server-only";
 import { type AtHome, atHomeSchema } from "@zoonk/ai/tasks/schools/school-class-schema";
-import { type ContentStage } from "@zoonk/db";
+import { type ContentStage, sameAs, sql } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { cacheLife, cacheTag } from "next/cache";
@@ -40,11 +40,20 @@ async function readHomeIdeas({
   itemIds: readonly string[];
   stage: ContentStage | null;
 }): Promise<Found[]> {
+  if (itemIds.length === 0) {
+    return [];
+  }
+
   const plans = await readSharedLibrary((db) =>
-    db.teachingPlan.findMany({
+    db.query.teachingPlans.findMany({
+      columns: { atHomeIn: true, content: true, id: true, itemIds: true, language: true },
       orderBy: { version: "desc" },
-      select: { atHomeIn: true, content: true, id: true, itemIds: true, language: true },
-      where: { ...IS_READY, itemIds: { hasSome: [...itemIds] }, schoolId: SHARED_LIBRARY, stage },
+      where: {
+        ...IS_READY,
+        itemIds: { arrayOverlaps: [...itemIds] },
+        schoolId: SHARED_LIBRARY,
+        stage: sameAs(stage),
+      },
     }),
   );
 
@@ -84,8 +93,8 @@ export async function getHomeIdea({
   }
 
   const links = await readSharedLibrary((db) =>
-    db.curriculumItemSkill.findMany({
-      select: { itemId: true, skillId: true },
+    db.query.curriculumItemSkills.findMany({
+      columns: { itemId: true, skillId: true },
       where: { skillId: { in: skillIds } },
     }),
   );
@@ -141,12 +150,12 @@ export async function claimHomeTranslations({
 
     for (const { planId, to } of rows) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const taken = await db.$queryRaw<unknown[]>`
+      const { rows: taken } = await db.execute<{ id: string }>(sql`
         UPDATE teaching_plans
         SET at_home_in = at_home_in || jsonb_build_object(${to}::text, jsonb_build_object('askedAt', ${askedAt}::text))
         WHERE id = ${planId}::uuid AND school_id = ${SHARED_LIBRARY}::uuid
           AND (NOT at_home_in ? ${to}::text OR at_home_in -> ${to}::text ->> 'askedAt' < ${over}::text)
-        RETURNING id`;
+        RETURNING id`);
 
       if (taken.length > 0) {
         own.push(`${planId}:${to}`);

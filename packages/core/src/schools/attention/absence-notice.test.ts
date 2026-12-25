@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -40,16 +41,24 @@ describe("the letter about a student who missed too much", () => {
 
     await school.within(async (db) => {
       for (const { away, day } of days) {
+        const classId = school.classId("6A");
+
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await db.attendanceRoll.create({
-          data: {
-            classId: school.classId("6A"),
+        const { id: rollId } = await db
+          .insert(tables.attendanceRolls)
+          .values({
+            classId,
             day,
             expected: [school.enrollmentId(ANA), school.enrollmentId(CAIO)],
-            marks: { create: away },
             takenAt: new Date(),
-          },
-        });
+          })
+          .returning()
+          .then(foundRow);
+
+        // oxlint-disable-next-line no-await-in-loop -- As above.
+        await db
+          .insert(tables.attendanceMarks)
+          .values(away.map((mark) => ({ ...mark, classId, rollId })));
       }
     });
 
@@ -65,15 +74,17 @@ describe("the letter about a student who missed too much", () => {
   it("says which days its numbers are of", async () => {
     // Two lessons of one day are one day.
     await school.within((db) =>
-      db.attendanceRoll.create({
-        data: {
+      db
+        .insert(tables.attendanceRolls)
+        .values({
           classId: school.classId("6A"),
           day: parseIsoDay("2026-10-26"),
           expected: [school.enrollmentId(CAIO)],
           slot: 2,
           takenAt: new Date(),
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     );
 
     await expect(
@@ -93,28 +104,26 @@ describe("the letter about a student who missed too much", () => {
     const talk = { createdAt: now, personId, seen: [] };
 
     await school.within((db) =>
-      db.concern.createMany({
-        data: [
-          { ...talk, nextStep: "Only planned", why: "awayOften" },
-          { ...talk, lookAgainOn: now, nextStep: "About their marks", why: "marksFell" },
-          { ...talk, lookAgainOn: now, nextStep: "What somebody said", why: "teamTalk" },
-          {
-            ...talk,
-            lookAgainOn: now,
-            nextStep: "Met the family",
-            seen: [{ is: "tried", step: "Called home" }],
-            why: "nearMinimum",
-          },
-          {
-            ...talk,
-            closedAt: now,
-            createdAt: new Date("2025-06-02"),
-            helped: true,
-            nextStep: "Last year",
-            why: "nearMinimum",
-          },
-        ],
-      }),
+      db.insert(tables.concerns).values([
+        { ...talk, nextStep: "Only planned", why: "awayOften" },
+        { ...talk, lookAgainOn: now, nextStep: "About their marks", why: "marksFell" },
+        { ...talk, lookAgainOn: now, nextStep: "What somebody said", why: "teamTalk" },
+        {
+          ...talk,
+          lookAgainOn: now,
+          nextStep: "Met the family",
+          seen: [{ is: "tried", step: "Called home" }],
+          why: "nearMinimum",
+        },
+        {
+          ...talk,
+          closedAt: now,
+          createdAt: new Date("2025-06-02"),
+          helped: true,
+          nextStep: "Last year",
+          why: "nearMinimum",
+        },
+      ]),
     );
 
     await expect(openSchoolRecord(seeAbsenceNotice, { personId })).resolves.toMatchObject({

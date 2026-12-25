@@ -48,8 +48,12 @@ export async function readSavedYears(
   db: SchoolsDb,
   enrollmentIds: readonly string[],
 ): Promise<Map<string, SavedYear>> {
-  const rows = await db.termResult.findMany({
-    where: { classSubjectId: null, enrollmentId: { in: [...enrollmentIds] }, termKey: null },
+  const rows = await db.query.termResults.findMany({
+    where: {
+      classSubjectId: { isNull: true },
+      enrollmentId: { in: [...enrollmentIds] },
+      termKey: { isNull: true },
+    },
   });
 
   return new Map(
@@ -78,14 +82,14 @@ export function readClosedYears(
   db: SchoolsDb,
   { personIds, yearId }: { personIds: readonly string[]; yearId: string },
 ) {
-  return db.termResult.findMany({
-    include: { enrollment: { select: { personId: true } } },
+  return db.query.termResults.findMany({
     where: {
-      classSubjectId: null,
-      closedAt: { not: null },
+      classSubjectId: { isNull: true },
+      closedAt: { isNotNull: true },
       enrollment: { personId: { in: [...personIds] }, schoolClass: { yearId } },
-      termKey: null,
+      termKey: { isNull: true },
     },
+    with: { enrollment: { columns: { personId: true } } },
   });
 }
 
