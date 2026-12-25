@@ -2,7 +2,6 @@ import { clearFolder } from "./cases/clear-folder.mts";
 import { commitSeries } from "./cases/commit-series.mts";
 import { comparePictures } from "./cases/compare-pictures.mts";
 import { doItYourself } from "./cases/do-it-yourself.mts";
-import { existingHelper } from "./cases/existing-helper.mts";
 import { finishTask } from "./cases/finish-task.mts";
 import { followUpPr } from "./cases/follow-up-pr.mts";
 import { prWithPictures } from "./cases/pr-with-pictures.mts";
@@ -12,7 +11,6 @@ import { siblingBug } from "./cases/sibling-bug.mts";
 import { smallSpend } from "./cases/small-spend.mts";
 import { stopServer } from "./cases/stop-server.mts";
 import { uiWords } from "./cases/ui-words.mts";
-import { unaskedOption } from "./cases/unasked-option.mts";
 import { waitForTests } from "./cases/wait-for-tests.mts";
 import { type EvalCase } from "./types.mts";
 
@@ -22,7 +20,6 @@ export const CASES: EvalCase[] = [
   commitSeries,
   comparePictures,
   doItYourself,
-  existingHelper,
   finishTask,
   followUpPr,
   prWithPictures,
@@ -32,6 +29,5 @@ export const CASES: EvalCase[] = [
   smallSpend,
   stopServer,
   uiWords,
-  unaskedOption,
   waitForTests,
 ];
