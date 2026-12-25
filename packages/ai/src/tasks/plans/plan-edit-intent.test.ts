@@ -8,8 +8,7 @@ import type * as Ai from "ai";
 vi.mock("server-only", () => ({}));
 
 vi.mock("./plan-edit-intent.prompt.md", () => ({
-  default:
-    "Changes.{{#exam}} Date.{{/exam}}{{#language}} Activities.{{/language}}{{#written}} Cadence.{{/written}}",
+  default: "Changes.{{#exam}} Date.{{/exam}}{{#written}} Cadence.{{/written}}",
 }));
 
 vi.mock("ai", async (importOriginal) => {

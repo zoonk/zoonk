@@ -59,19 +59,17 @@ function learnInput({
 }
 
 function editCase({
-  alternatives,
   changes,
   id,
   leftOut,
   userInput,
 }: {
-  alternatives?: ExpectedChange[][];
   changes: ExpectedChange[];
   id: string;
   leftOut?: boolean;
   userInput: PlanEditInput;
 }): PlanEditTestCase {
-  return { expected: { alternatives, changes, leftOut }, id, userInput };
+  return { expected: { changes, leftOut }, id, userInput };
 }
 
 const OAB_ETHICS =

@@ -264,7 +264,7 @@ function toClassifierInput(input: PlanEditInput): Record<string, string> {
   };
 }
 
-/** Evaluation models can pick a kind but not fill dates or areas. */
+/** Evaluation models can pick a kind but not fill its areas or topics. */
 export const planEditKindClassifier = {
   instructions: getPlanEditPrompt({
     exam: true,
