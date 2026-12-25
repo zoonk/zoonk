@@ -23,7 +23,7 @@ export async function ClassPage({
   action,
   bar,
   children,
-  seen: { id, may, name, schoolId },
+  seen: { id, may, name, schoolId, subjects },
   subjectId,
   tab,
 }: {
@@ -37,7 +37,7 @@ export async function ClassPage({
   /** The subject on screen, which giving work starts from. */
   subjectId?: string;
   tab: "grades" | "plan" | "students" | "work";
-  seen: Pick<SeenClass, "id" | "may" | "name" | "schoolId">;
+  seen: Pick<SeenClass, "id" | "may" | "name" | "schoolId" | "subjects">;
 }) {
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
   const words = await getSchoolWords({ language, schoolId });
@@ -98,7 +98,10 @@ export async function ClassPage({
             </PageTab>
           )}
           {may.seeMarks && words && (
-            <PageTab current={tab === "grades"} href={getGradesPath({ classId: id })}>
+            <PageTab
+              current={tab === "grades"}
+              href={getGradesPath({ classId: id, subjectId: subjects[0]?.id })}
+            >
               {words.marks}
             </PageTab>
           )}

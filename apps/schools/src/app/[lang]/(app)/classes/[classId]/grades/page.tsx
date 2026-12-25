@@ -32,7 +32,11 @@ async function Grades({ params, searchParams }: Props) {
     searchParams,
   ]);
 
-  const answer = await getClass({ classId });
+  // The class's tab says which subject, so its marks don't wait for the class. Each says if they may be seen.
+  const [answer, asked] = await Promise.all([
+    getClass({ classId }),
+    typeof query.subject === "string" ? getGrades({ classSubjectId: query.subject }) : null,
+  ]);
 
   if (answer.status === "signedOut") {
     return <SignInGate next={getGradesPath({ classId })} />;
@@ -46,7 +50,7 @@ async function Grades({ params, searchParams }: Props) {
   }
 
   const [grades, words] = await Promise.all([
-    getGrades({ classSubjectId: subject.id }),
+    query.subject === subject.id && asked ? asked : getGrades({ classSubjectId: subject.id }),
     getSchoolWords({ language, schoolId: seen.schoolId }),
   ]);
 
