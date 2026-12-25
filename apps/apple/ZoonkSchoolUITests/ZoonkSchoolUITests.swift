@@ -2,18 +2,157 @@ import Foundation
 import Testing
 import XCUIAutomation
 
-/// A class's lesson from its first screen to its end, on the seeded school's own lesson and the
-/// answers the API gave to it.
+/// The app as each of the three, on a seeded school's own answers.
 @Suite(.serialized)
 @MainActor
 struct ZoonkSchoolUITests {
   private let app = XCUIApplication()
 
-  @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
-    let bundle = Bundle(for: BundleToken.self)
-    let stored = try #require(bundle.url(forResource: "stored-lesson", withExtension: "json"))
-    app.launchEnvironment["ZOONK_STORED_LESSON"] = try String(contentsOf: stored, encoding: .utf8)
+  @Test(arguments: [
+    ("teacher", ["Today", "Classes", "Messages"]), ("student", ["Today", "Subjects"]),
+    ("family", ["Today", "Messages"]),
+  ])
+  func eachPersonHasTheirOwnPlaces(person: String, places: [String]) throws {
+    try start(as: person)
+    defer { app.terminate() }
+
+    try #require(app.staticTexts["Today"].waitForExistence(timeout: 30))
+    #expect(app.tabBars.buttons.allElementsBoundByIndex.map(\.label) == places)
+    look(person)
+
+    for place in places.dropFirst() {
+      app.tabBars.buttons[place].tap()
+      #expect(app.navigationBars[place].waitForExistence(timeout: 5))
+    }
+  }
+
+  @Test func aChildGetsInWithTheirClassesCodeAndPictures() throws {
+    try start(as: "nobody", with: answers(of: "student"))
+    defer { app.terminate() }
+    try #require(app.buttons["I’m a student"].waitForExistence(timeout: 30))
+    look("enter-1-email")
+    app.buttons["I’m a student"].tap()
+
+    let code = app.textFields["Your class’s code"]
+    try #require(code.waitForExistence(timeout: 10))
+    code.typeText("k7m-2qp")
+    try #require(app.buttons["7"].waitForExistence(timeout: 10))
+    look("enter-2-numbers")
+    app.buttons["7"].tap()
+
+    for picture in ["Sun", "Cat", "Boat", "Sun"] { app.buttons[picture].tap() }
+    try verdict("Not those. Try again.")
+    look("enter-3-pictures")
+
+    for picture in ["Sun", "Cat", "Boat", "Moon"] { app.buttons[picture].tap() }
+    try #require(app.staticTexts["Whose device is this?"].waitForExistence(timeout: 10))
+    look("enter-4-device")
+    try press("The school’s, You’re logged out tonight")
+
+    #expect(app.tabBars.buttons["Subjects"].waitForExistence(timeout: 10))
+    look("today-student")
+  }
+
+  @Test func aFamilyGetsInWithTheAddressTheirSchoolHas() throws {
+    try start(as: "nobody", with: answers(of: "family"))
+    defer { app.terminate() }
+    try press("I’m a parent or guardian")
+
+    let address = app.textFields["Which email does the school have for you?"]
+    try #require(address.waitForExistence(timeout: 10))
+    address.typeText("Rosa")
+    try press("Send me a code")
+    try verdict("Write an email address.")
+    address.typeText("@example.com")
+    try press("Send me a code")
+
+    let code = app.textFields["Your code"]
+    try #require(code.waitForExistence(timeout: 10))
+    look("enter-5-family-code")
+    code.typeText("123456")
+    #expect(app.staticTexts["Ava"].waitForExistence(timeout: 10))
+    look("today-family")
+  }
+
+  @Test func anAdultGetsInAndLogsOutForWhoeverIsNext() throws {
+    try start(as: "nobody", with: answers(of: "teacher"))
+    defer { app.terminate() }
+    let email = app.textFields["Email"]
+    try #require(email.waitForExistence(timeout: 30))
+    email.tap()
+    email.typeText("grace@example.com")
+    try press("Continue")
+
+    let code = app.textFields["Code from the email"]
+    try #require(code.waitForExistence(timeout: 10))
+    code.typeText("111111")
+    try verdict("That code isn’t right. Try again.")
+    code.typeText("123456")
+    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 10))
+    look("today-teacher")
+
+    try press("Your account, Grace Lin")
+    try press("Log out")
+    #expect(app.textFields["Email"].waitForExistence(timeout: 10))
+    #expect(!app.tabBars.firstMatch.exists)
+  }
+
+  @Test func theSecondStepAsksOverWhateverIsOpen() throws {
+    try start(
+      as: "teacher",
+      with: [
+        ["operation": "whoAmI", "status": 428, "body": refusal("SECOND_STEP_NEEDED")],
+        [
+          "operation": "sendSecondStepCode",
+          "body": ["data": ["email": "g…@riverbend.example"]],
+        ],
+        [
+          "operation": "proveSecondStep", "sent": ["code": "111111"], "status": 409,
+          "body": refusal("REFUSED", reason: "wrong"),
+        ],
+        ["operation": "proveSecondStep", "body": ["data": [String: Any]()]],
+      ])
+    defer { app.terminate() }
+
+    let field = app.textFields["Code from the email"]
+    try #require(field.waitForExistence(timeout: 30))
+    field.typeText("111111")
+    try verdict("That code isn’t right. Try again.")
+    look("second-step")
+    field.typeText("123456")
+    #expect(field.waitForNonExistence(timeout: 10))
+    #expect(app.staticTexts["Today"].isHittable)
+  }
+
+  @Test func theAppOpensAgainAsWhoeverWasHereUntilTheSchoolEndsIt() throws {
+    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
+    try start(as: "teacher")
+    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    app.terminate()
+
+    let offline: [String: Any] = ["operation": "whoAmI", "status": 0]
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = try json([
+      "door": "account",
+      "answers": [offline, ["operation": "listToday", "status": 0]],
+    ])
     app.launch()
+    #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    #expect(app.staticTexts["This page didn’t load"].waitForExistence(timeout: 10))
+    look("no-signal")
+    app.terminate()
+
+    let ended: [String: Any] = [
+      "operation": "whoAmI", "status": 401, "body": refusal("UNAUTHORIZED"),
+    ]
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(["door": "account", "answers": [ended]])
+    app.launch()
+    defer { app.terminate() }
+    #expect(app.tabBars.firstMatch.waitForNonExistence(timeout: 10))
+    #expect(app.textFields["Email"].waitForExistence(timeout: 10))
+  }
+
+  @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
+    try start(as: "lesson")
     defer { app.terminate() }
 
     try #require(app.staticTexts["More jugs, same taste"].waitForExistence(timeout: 30))
@@ -56,6 +195,112 @@ struct ZoonkSchoolUITests {
     look("5-end")
   }
 
+  @Test func aStudentsCardAsksBeforeItEndsAnAdultsSession() throws {
+    let student = try answers(of: "student").map { answer in
+      answer.merging(["token": "student"]) { $1 }
+    }
+    try start(
+      as: "teacher",
+      with: [
+        [
+          "operation": "signInWithScan",
+          "body": [
+            "data": [
+              "token": "student", "endsAt": "2099-01-01T00:00:00.000Z", "classCode": "K7M2QP",
+            ]
+          ],
+        ]
+      ] + student)
+    defer { app.terminate() }
+    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+
+    try openCard()
+    let asks = app.staticTexts["Log Grace Lin out so a student can log in?"]
+    try #require(asks.waitForExistence(timeout: 10))
+    look("card-adult-here")
+    try press("Stay logged in")
+    #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 10))
+
+    try openCard()
+    try #require(asks.waitForExistence(timeout: 10))
+    try press("Log out")
+    #expect(app.tabBars.buttons["Subjects"].waitForExistence(timeout: 10))
+    #expect(!app.tabBars.buttons["Classes"].exists)
+  }
+
+  @Test func aTeacherOpensTheSchoolTheirOwnChildGoesTo() throws {
+    var who = try #require(try answers(of: "teacher").first)
+    var body = try #require(who["body"] as? [String: Any])
+    var person = try #require(body["data"] as? [String: Any])
+    var schools = try #require(person["schools"] as? [[String: Any]])
+    schools.append(
+      try #require(schools.first).merging([
+        "id": "22222222-2222-4222-8222-222222222222", "name": "Oakfield Primary",
+        "color": "#17803d", "isFamily": true, "roles": [Any](), "areas": [String: Any](),
+      ]) { $1 })
+    person["schools"] = schools
+    body["data"] = person
+    who["body"] = body
+
+    try start(as: "teacher", with: [who] + answers(of: "family").dropFirst())
+    defer { app.terminate() }
+    // Their own children come under their day.
+    try #require(app.staticTexts["Ava"].waitForExistence(timeout: 30))
+
+    app.buttons["Riverbend School"].firstMatch.tap()
+    let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Oakfield Primary"))
+      .firstMatch
+    try #require(other.waitForExistence(timeout: 10))
+    look("schools")
+    other.tap()
+
+    // They teach nothing there, so its classes aren't theirs to open.
+    #expect(app.buttons["Oakfield Primary"].waitForExistence(timeout: 10))
+    #expect(app.tabBars.buttons["Classes"].waitForNonExistence(timeout: 10))
+    #expect(app.tabBars.buttons["Messages"].waitForExistence(timeout: 10))
+    look("other-school")
+  }
+
+  /// Closes the app first, or XCTest waits for the copy that was open and loses the next test's app.
+  private func openCard() throws {
+    let card = try #require(URL(string: "https://schools.zoonk.com/card#held"))
+    app.terminate()
+    app.open(card)
+  }
+
+  /// What the API answers somebody from this folder.
+  private func answers(of person: String) throws -> [[String: Any]] {
+    try #require(try stored(person)["answers"] as? [[String: Any]])
+  }
+
+  private func stored(_ person: String) throws -> [String: Any] {
+    let file = try #require(
+      Bundle(for: BundleToken.self).url(forResource: person, withExtension: "json"))
+    return try #require(
+      JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+  }
+
+  /// Opens the app as somebody from this folder. `answers` come before theirs.
+  private func start(as person: String, with answers: [[String: Any]] = []) throws {
+    var stored = try stored(person)
+    let theirs = try #require(stored["answers"] as? [[String: Any]])
+    stored["answers"] = answers + theirs
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(stored)
+    app.launch()
+  }
+
+  private func json(_ value: [String: Any]) throws -> String {
+    String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self)
+  }
+
+  private func refusal(_ code: String, reason: String? = nil) -> [String: Any] {
+    [
+      "error": [
+        "code": code, "message": "", "details": reason.map { ["reason": $0] } ?? [:],
+      ] as [String: Any]
+    ]
+  }
+
   private func press(_ label: String) throws {
     let button = app.buttons[label].firstMatch
     try #require(button.waitForExistence(timeout: 10), "Expected a “\(label)” button")
@@ -65,11 +310,12 @@ struct ZoonkSchoolUITests {
   /// Drags the number line's dot from 0, then again by what it's still off, since the line's end
   /// isn't known to the test.
   private func placeDot(at answer: Int, of end: Int) throws {
-    let dot = app.descendants(matching: .any)["Your answer on the number line"].firstMatch
+    let dot = app.otherElements["Your answer on the number line"].firstMatch
     try #require(dot.waitForExistence(timeout: 10))
     let step = (app.windows.firstMatch.frame.width - 2 * dot.frame.midX) / CGFloat(end)
 
     for _ in 0..<3 {
+      try #require(dot.exists, "The number line went away, or the app did")
       let placed = Int((dot.value as? String ?? "").prefix { $0.isNumber }) ?? 0
       if placed == answer { return }
       let center = dot.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -82,23 +328,27 @@ struct ZoonkSchoolUITests {
   }
 
   private func write(_ words: String) throws {
-    let field = app.descendants(matching: .any).matching(
-      NSPredicate(
-        format: "elementType == %d OR elementType == %d",
-        XCUIElement.ElementType.textField.rawValue,
-        XCUIElement.ElementType.textView.rawValue)
-    ).firstMatch
-    try #require(field.waitForExistence(timeout: 10))
-    field.tap()
-    field.typeText(words)
+    let field = app.textFields.firstMatch
+    let box = app.textViews.firstMatch
+    try waitUntil("a field to write in") { field.exists || box.exists }
+    let shown = field.exists ? field : box
+    shown.tap()
+    shown.typeText(words)
     try press("Check")
   }
 
+  /// A verdict's words are a line of their own or a group's label.
   private func verdict(_ words: String) throws {
-    let line = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label CONTAINS %@", words)
-    ).firstMatch
-    try #require(line.waitForExistence(timeout: 10), "Expected “\(words)”")
+    let holds = NSPredicate(format: "label CONTAINS %@", words)
+    let line = app.staticTexts.matching(holds).firstMatch
+    let group = app.otherElements.matching(holds).firstMatch
+    try waitUntil("“\(words)”") { line.exists || group.exists }
+  }
+
+  private func waitUntil(_ what: String, _ isTrue: () -> Bool) throws {
+    let end = Date.now.addingTimeInterval(10)
+    while !isTrue(), .now < end { RunLoop.current.run(until: .now.addingTimeInterval(0.25)) }
+    try #require(isTrue(), "Expected \(what)")
   }
 
   private func look(_ name: String) {

@@ -4,12 +4,18 @@ import OpenAPIRuntime
 import OpenAPIURLSession
 import ZoonkSchoolsAPI
 
-/// The schools' API: every operation is a `POST` by its own name, with the session in its own header.
+/// The schools' door: every request of the app goes through `ask` or `change`, as whoever its session
+/// is for. A screen names the operation and takes its `ok` answer; anything else is thrown.
+///
+/// - `APIError` for what every screen shows alike: no signal, gone, not theirs, the session over.
+/// - `SchoolRefusal` for what the school's side turned down, for the screen to say why.
+/// - `HeldForOffice` for a change that waits for the office.
 struct SchoolsClient: Sendable {
   let baseURL: URL
   let transport: any ClientTransport
+  let secondStep: SecondStep
 
-  static func live(baseURL: URL) -> SchoolsClient {
+  static func live(baseURL: URL, secondStep: SecondStep) -> SchoolsClient {
     let configuration = URLSessionConfiguration.ephemeral
     configuration.httpCookieAcceptPolicy = .never
     configuration.httpShouldSetCookies = false
@@ -18,31 +24,63 @@ struct SchoolsClient: Sendable {
     return SchoolsClient(
       baseURL: baseURL,
       transport: URLSessionTransport(
-        configuration: .init(session: URLSession(configuration: configuration))))
+        configuration: .init(session: URLSession(configuration: configuration))),
+      secondStep: secondStep)
   }
 
-  /// A failure to send or to read is an `APIError`; a refusal is the operation's own answer.
-  func perform<Output: Sendable>(
-    token: String?, _ operation: (ZoonkSchoolsAPI.Client) async throws -> Output
-  ) async throws -> Output {
+  /// One that needs its person to prove it's them asks for that by itself, then goes again.
+  @MainActor
+  func ask<Value: Sendable>(
+    _ session: AuthenticatedSession?,
+    _ operation: (ZoonkSchoolsAPI.Client) async throws -> Value
+  ) async throws -> Value {
+    try await secondStep.around { try await send(as: session, operation) }
+  }
+
+  /// A change carries `key` in its `Idempotency-Key`, so however often it's sent it's saved once. One
+  /// that waits on the device keeps its key and is sent with that one again.
+  @MainActor
+  func change<Value: Sendable>(
+    _ session: AuthenticatedSession, key: UUID = UUID(),
+    _ operation: (ZoonkSchoolsAPI.Client, _ key: String) async throws -> Value
+  ) async throws -> Value {
+    try await ask(session) { try await operation($0, key.uuidString.lowercased()) }
+  }
+
+  @MainActor
+  private func send<Value: Sendable>(
+    as session: AuthenticatedSession?,
+    _ operation: (ZoonkSchoolsAPI.Client) async throws -> Value
+  ) async throws -> Value {
     let client = ZoonkSchoolsAPI.Client(
       serverURL: baseURL.appending(path: "v1"),
       configuration: .init(dateTranscoder: .iso8601WithFractionalSeconds),
-      transport: transport, middlewares: [SchoolSessionMiddleware(token: token)])
+      transport: transport,
+      middlewares: [
+        SchoolAnswerMiddleware(isSignedIn: session != nil), LostConnectionMiddleware(),
+        SchoolDoorMiddleware(session: session),
+      ])
 
     do {
       return try await operation(client)
     } catch let error as ClientError {
-      FailedRequests.shared.heard(error)
-      throw apiError(from: error.underlyingError)
+      switch error.underlyingError {
+      case let refusal as SchoolRefusal: throw refusal
+      case let held as HeldForOffice: throw held
+      case let known as APIError: throw known
+      default:
+        FailedRequests.shared.heard(error)
+        throw apiError(from: error.underlyingError)
+      }
     }
   }
 }
 
-private struct SchoolSessionMiddleware: ClientMiddleware {
-  private static let header = HTTPField.Name("x-zoonk-school-session")!
+private struct SchoolDoorMiddleware: ClientMiddleware {
+  private static let messageLink = HTTPField.Name("x-zoonk-message-link")!
+  private static let schoolSession = HTTPField.Name("x-zoonk-school-session")!
 
-  let token: String?
+  let session: AuthenticatedSession?
 
   func intercept(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String,
@@ -50,7 +88,81 @@ private struct SchoolSessionMiddleware: ClientMiddleware {
       @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
   ) async throws -> (HTTPResponse, HTTPBody?) {
     var request = request
-    if let token { request.headerFields[Self.header] = token }
+    request.headerFields[.acceptLanguage] = Bundle.main.preferredLocalizations.first ?? "en"
+
+    // Two at once is nobody.
+    switch session?.door {
+    case .account: request.headerFields[.authorization] = session.map { "Bearer \($0.bearerToken)" }
+    case .message: request.headerFields[Self.messageLink] = session?.bearerToken
+    case .school: request.headerFields[Self.schoolSession] = session?.bearerToken
+    case nil: break
+    }
+
     return try await next(request, body, baseURL)
+  }
+}
+
+/// Every operation is a `POST`, which the system never sends again by itself when the connection it
+/// kept open turns out to be gone, as after a while in a pocket. A read and a change with a key are
+/// safe to send twice.
+private struct LostConnectionMiddleware: ClientMiddleware {
+  private static let key = HTTPField.Name("Idempotency-Key")!
+  /// How the contract names what only reads.
+  private static let reads = ["count", "find", "list", "open", "search", "see", "who"]
+
+  func intercept(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String,
+    next:
+      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    do {
+      return try await next(request, body, baseURL)
+    } catch let error as URLError where error.code == .networkConnectionLost {
+      guard
+        request.headerFields[Self.key] != nil || Self.reads.contains(where: operationID.hasPrefix),
+        body.map({ $0.iterationBehavior == .multiple }) ?? true
+      else {
+        throw error
+      }
+
+      return try await next(request, body, baseURL)
+    }
+  }
+}
+
+/// Reads what isn't a plain yes once, for every operation.
+private struct SchoolAnswerMiddleware: ClientMiddleware {
+  let isSignedIn: Bool
+
+  func intercept(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String,
+    next:
+      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    let (response, answer) = try await next(request, body, baseURL)
+
+    switch response.status.code {
+    case 202: throw HeldForOffice()
+    case ..<400: return (response, answer)
+    case 401 where isSignedIn: throw APIError.unauthorized
+    case 404: throw APIError.notFound
+    default: break
+    }
+
+    var refusal: SchoolRefusal?
+
+    if let answer, let data = try? await Data(collecting: answer, upTo: 1_000_000) {
+      refusal = try? JSONDecoder().decode(SchoolRefusal.self, from: data)
+    }
+
+    if let refusal, response.status.code != 400 || refusal.code != "VALIDATION_ERROR",
+      response.status.code < 500
+    {
+      throw refusal
+    }
+
+    FailedRequests.shared.heard(
+      FailedRequest(operation: operationID, status: response.status.code, code: refusal?.code))
+    throw APIError.unavailable
   }
 }

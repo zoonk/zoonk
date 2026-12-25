@@ -19,7 +19,7 @@ final class SchoolLessonVisit: LessonServices {
   func lesson() -> Resource<LessonLoad> {
     cache.resource(audience: .signedIn, domains: [.lessonProgress(given.lessonID)]) {
       [weak self, api, given] session in
-      let seen = try await api.lesson(given, token: session?.bearerToken)
+      let seen = try await api.lesson(given, session)
       self?.learnerID = seen.learnerID
       return .ready(seen.lesson)
     }
@@ -39,34 +39,34 @@ final class SchoolLessonVisit: LessonServices {
   func start(runID: String?, for session: LessonSession?) async
     -> MutationResult<LessonStartOutcome>
   {
-    await write(for: session) { [api, given] in try await api.start(given, token: $0) }
+    await write(for: session) { [api, given] in try await api.start(given, $0) }
   }
 
   func check(_ check: LessonCheck, for session: LessonSession?) async
     -> MutationResult<LessonCheckOutcome>
   {
-    await write(for: session) { [api] in try await api.check(check, token: $0) }
+    await write(for: session) { [api] in try await api.check(check, $0) }
   }
 
   func keepPlace(
     _ input: Components.Schemas.LessonPlaceInput, for session: LessonSession?
   ) async -> MutationResult<Bool> {
     await write(for: session) { [api, given] in
-      try await api.keepPlace(input, of: given, token: $0)
+      try await api.keepPlace(input, of: given, $0)
     }
   }
 
   func updateClock(
     _ input: Components.Schemas.LessonClockInput, for session: LessonSession?
   ) async -> MutationResult<Bool> {
-    await write(for: session) { [api] in try await api.keepClock(input, token: $0) }
+    await write(for: session) { [api] in try await api.keepClock(input, $0) }
   }
 
   func complete(_ completion: LessonCompletion, for session: LessonSession?) async
     -> MutationResult<LessonCompletionOutcome>
   {
     await write(for: session, invalidating: [.lessonProgress(given.lessonID)]) { [api, given] in
-      try await api.finish(completion, of: given, token: $0)
+      try await api.finish(completion, of: given, $0)
     }
   }
 
@@ -105,14 +105,14 @@ final class SchoolLessonVisit: LessonServices {
 
   private func write<Value: Sendable>(
     for session: LessonSession?, invalidating domains: Set<DataDomain> = [],
-    _ operation: (String) async throws -> Value
+    _ operation: (AuthenticatedSession) async throws -> Value
   ) async -> MutationResult<Value> {
     await cache.mutate(invalidating: domains) { identity in
       guard identity.bearerToken == session?.id else {
         throw CancellationError()
       }
 
-      return try await operation(identity.bearerToken)
+      return try await operation(identity)
     }
   }
 }

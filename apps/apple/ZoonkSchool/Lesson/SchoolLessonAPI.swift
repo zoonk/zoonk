@@ -14,49 +14,45 @@ struct SeenLesson: Hashable, Sendable {
   let lesson: PlayableLesson
 }
 
-struct SchoolLessonAPI: Sendable {
+@MainActor
+struct SchoolLessonAPI {
   let client: SchoolsClient
 
-  func lesson(_ given: GivenLesson, token: String?) async throws -> SeenLesson {
-    let output = try await client.perform(token: token) {
+  func lesson(_ given: GivenLesson, _ session: AuthenticatedSession?) async throws -> SeenLesson {
+    let seen = try await client.ask(session) {
       try await $0.seeGivenLesson(
         body: .json(
           .init(
-            assignmentId: given.assignmentID, lessonId: given.lessonID, version: given.version)))
+            assignmentId: given.assignmentID, lessonId: given.lessonID, version: given.version))
+      ).ok.body.json.data
     }
 
-    switch output {
-    case .ok(let response):
-      let seen = try response.body.json.data
-      guard let shown = seen.given else { throw APIError.notFound }
-      let lesson = shown.lesson
-      let run = shown.run?.value1
+    guard let shown = seen.given else { throw APIError.notFound }
+    let lesson = shown.lesson
+    let run = shown.run?.value1
 
-      return SeenLesson(
-        learnerID: seen.learnerId,
-        lesson: PlayableLesson(
-          id: lesson.id, title: lesson.title, language: lesson.language,
-          targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
-          chapterID: lesson.chapter?.id, steps: lesson.steps, summary: lesson.summary?.value1,
-          tutorSuggestions: [], resume: (run?.answers ?? []).map(LessonRunAnswer.init),
-          place: run?.place?.value1, appliedFigures: lesson.appliedFigures ?? []))
-    case .unauthorized: throw APIError.unauthorized
-    case .notFound, .badRequest, .conflict, .code402: throw APIError.notFound
-    default: throw APIError.unavailable
-    }
+    return SeenLesson(
+      learnerID: seen.learnerId,
+      lesson: PlayableLesson(
+        id: lesson.id, title: lesson.title, language: lesson.language,
+        targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
+        chapterID: lesson.chapter?.id, steps: lesson.steps, summary: lesson.summary?.value1,
+        tutorSuggestions: [], resume: (run?.answers ?? []).map(LessonRunAnswer.init),
+        place: run?.place?.value1, appliedFigures: lesson.appliedFigures ?? []))
   }
 
-  func start(_ given: GivenLesson, token: String) async throws -> LessonStartOutcome {
-    let output = try await client.perform(token: token) {
-      try await $0.startLesson(
-        body: .json(
-          .init(
-            assignmentId: given.assignmentID, lessonId: given.lessonID, version: given.version)))
-    }
-
-    switch output {
-    case .ok(let response):
-      let started = try response.body.json.data
+  func start(_ given: GivenLesson, _ session: AuthenticatedSession) async throws
+    -> LessonStartOutcome
+  {
+    do {
+      let started = try await client.change(session) {
+        try await $0.startLesson(
+          headers: .init(idempotencyKey: $1),
+          body: .json(
+            .init(
+              assignmentId: given.assignmentID, lessonId: given.lessonID, version: given.version))
+        ).ok.body.json.data
+      }
       let run = started.run
 
       return .success(
@@ -64,86 +60,93 @@ struct SchoolLessonAPI: Sendable {
           runId: run.runId, clockId: started.clockId, startedAt: run.startedAt,
           answers: run.answers.map(LessonRunAnswer.init), place: run.place?.value1,
           hyperdrive: .none, optionalStepIds: run.optionalStepIds ?? []))
-    case .unauthorized: throw APIError.unauthorized
-    case .notFound, .conflict, .code402: return .failure(.notFound)
-    default: return .failure(.failed)
+    } catch APIError.notFound {
+      return .failure(.notFound)
+    } catch is SchoolRefusal {
+      return .failure(.notFound)
+    } catch APIError.unavailable {
+      return .failure(.failed)
     }
   }
 
-  func check(_ check: LessonCheck, token: String) async throws -> LessonCheckOutcome {
-    let output = try await client.perform(token: token) {
-      try await $0.checkLessonAnswer(
-        body: .json(
-          .init(
-            answer: check.answer, durationMs: min(check.durationMs, 3_600_000),
-            retryRound: check.retryRound, usedHelp: check.usedHelp, attemptId: check.attemptID,
-            stepId: check.stepID, workId: check.runID)))
-    }
+  func check(_ check: LessonCheck, _ session: AuthenticatedSession) async throws
+    -> LessonCheckOutcome
+  {
+    do {
+      let checked = try await client.ask(session) {
+        try await $0.checkLessonAnswer(
+          body: .json(
+            .init(
+              answer: check.answer, durationMs: min(check.durationMs, 3_600_000),
+              retryRound: check.retryRound, usedHelp: check.usedHelp, attemptId: check.attemptID,
+              stepId: check.stepID, workId: check.runID))
+        ).ok.body.json.data
+      }
 
-    switch output {
-    case .ok(let response): return .checked(LessonStepResult(try response.body.json.data.result))
-    case .unauthorized: throw APIError.unauthorized
-    case .badRequest, .notFound, .conflict, .code402: return .refused
-    default: return .failed
+      return .checked(LessonStepResult(checked.result))
+    } catch APIError.notFound {
+      return .refused
+    } catch is SchoolRefusal {
+      return .refused
+    } catch APIError.unavailable {
+      return .failed
     }
   }
 
   /// False when the server left it out, as for a place older than the one it has.
   func keepPlace(
-    _ input: ZoonkAPI.Components.Schemas.LessonPlaceInput, of given: GivenLesson, token: String
+    _ input: ZoonkAPI.Components.Schemas.LessonPlaceInput, of given: GivenLesson,
+    _ session: AuthenticatedSession
   ) async throws -> Bool {
-    let output = try await client.perform(token: token) {
-      try await $0.keepLessonPlace(
-        body: .json(
-          .init(
-            workId: input.runId, lessonId: given.lessonID, version: given.version,
-            place: input.place)))
-    }
-
-    switch output {
-    case .ok(let response): return try response.body.json.data.status == .updated
-    case .unauthorized: throw APIError.unauthorized
-    case .badRequest, .notFound, .conflict, .code402: return false
-    default: throw APIError.unavailable
+    do {
+      return try await client.change(session) {
+        try await $0.keepLessonPlace(
+          headers: .init(idempotencyKey: $1),
+          body: .json(
+            .init(
+              workId: input.runId, lessonId: given.lessonID, version: given.version,
+              place: input.place))
+        ).ok.body.json.data.status == .updated
+      }
+    } catch APIError.notFound {
+      return false
+    } catch is SchoolRefusal {
+      return false
     }
   }
 
   /// False when the server dropped this clock.
-  func keepClock(_ input: ZoonkAPI.Components.Schemas.LessonClockInput, token: String)
-    async throws -> Bool
-  {
-    let output = try await client.perform(token: token) {
-      try await $0.keepLessonClock(body: .json(input))
-    }
-
-    switch output {
-    case .ok(let response): return try response.body.json.data.status == .updated
-    case .unauthorized: throw APIError.unauthorized
-    case .notFound: throw APIError.notFound
-    default: throw APIError.unavailable
+  func keepClock(
+    _ input: ZoonkAPI.Components.Schemas.LessonClockInput, _ session: AuthenticatedSession
+  ) async throws -> Bool {
+    try await client.change(session) {
+      try await $0.keepLessonClock(headers: .init(idempotencyKey: $1), body: .json(input))
+        .ok.body.json.data.status == .updated
     }
   }
 
-  func finish(_ completion: LessonCompletion, of given: GivenLesson, token: String) async throws
-    -> LessonCompletionOutcome
-  {
-    let output = try await client.perform(token: token) {
-      try await $0.finishLesson(
-        body: .json(
-          .init(
-            workId: completion.runID, lessonId: given.lessonID, version: given.version,
-            skippedWritingStepIds: completion.skippedWritingStepIDs)))
-    }
+  func finish(
+    _ completion: LessonCompletion, of given: GivenLesson, _ session: AuthenticatedSession
+  ) async throws -> LessonCompletionOutcome {
+    do {
+      let finished = try await client.change(session) {
+        try await $0.finishLesson(
+          headers: .init(idempotencyKey: $1),
+          body: .json(
+            .init(
+              workId: completion.runID, lessonId: given.lessonID, version: given.version,
+              skippedWritingStepIds: completion.skippedWritingStepIDs))
+        ).ok.body.json.data.finished
+      }
 
-    switch output {
-    case .ok(let response):
-      guard let finished = try response.body.json.data.finished else { return .incomplete }
-
-      return .completed(
-        LessonCompletionSummary(
-          right: finished.right, wrong: finished.wrong, waiting: finished.waiting))
-    case .unauthorized: throw APIError.unauthorized
-    default: return .failed
+      return finished.map {
+        .completed(
+          LessonCompletionSummary(right: $0.right, wrong: $0.wrong, waiting: $0.waiting))
+      } ?? .incomplete
+    } catch APIError.notFound, APIError.unavailable {
+      return .failed
+    } catch is SchoolRefusal {
+      return .failed
     }
   }
 }

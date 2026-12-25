@@ -1,0 +1,58 @@
+import SwiftUI
+
+/// The places somebody finds without looking for them, in the web's order.
+enum SchoolPlace: Hashable, CaseIterable {
+  case today, subjects, classes, messages
+
+  /// What this person may open at the school the screens are for: the server's word, never ours.
+  static func places(for person: SchoolPerson, at school: SchoolHere?) -> [SchoolPlace] {
+    allCases.filter { place in
+      switch place {
+      case .today: true
+      case .subjects: person.kind == .student
+      case .classes: school?.areas["classes"] != nil
+      // A family has them everywhere, and the staff where the school keeps families.
+      case .messages:
+        person.hasFamily || (school?.keepsRecords == true && school?.areas["messages"] != nil)
+      }
+    }
+  }
+
+  var title: LocalizedStringResource {
+    switch self {
+    case .today: LocalizedStringResource("Today", table: "Places")
+    case .subjects: LocalizedStringResource("Subjects", table: "Places")
+    case .classes:
+      LocalizedStringResource(
+        "Classes", table: "Places", comment: "The groups of students a school teaches.")
+    case .messages: LocalizedStringResource("Messages", table: "Places")
+    }
+  }
+
+  var symbol: String {
+    switch self {
+    case .today: "sun.max"
+    case .subjects: "book"
+    case .classes: "person.3"
+    case .messages: "bubble"
+    }
+  }
+
+  var failureScreen: FailureScreen {
+    switch self {
+    case .today: .today
+    case .subjects: .subjects
+    case .classes: .classes
+    case .messages: .messages
+    }
+  }
+
+  @MainActor @ViewBuilder func root(for person: SchoolPerson) -> some View {
+    switch self {
+    case .today: TodayScreen(person: person)
+    case .subjects: SubjectsScreen()
+    case .classes: ClassesScreen()
+    case .messages: MessagesScreen()
+    }
+  }
+}

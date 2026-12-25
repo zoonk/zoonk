@@ -1,0 +1,100 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Code from the email" : {},
+    "Confirm it’s you" : {},
+    "Send a new code" : {},
+    "That code isn’t right. Try again." : {},
+    "That code no longer works." : {},
+    "That didn’t work. Try again." : {},
+    "Too many tries today. Try again tomorrow." : {},
+    "Try again" : {},
+    "Type the code we sent to %@." : {},
+    "%lld of %lld" : {
+      "comment" : "How many pictures a child has tapped, of how many.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Another class" : {},
+    "Apple" : {},
+    "Are you %@?" : {},
+    "Ball" : {
+      "comment" : "A beach ball, a picture a child taps."
+    },
+    "Boat" : {},
+    "Cat" : {},
+    "Continue" : {},
+    "Email" : {},
+    "Fish" : {
+      "comment" : "The animal, a picture a child taps."
+    },
+    "Flower" : {},
+    "House" : {},
+    "I’m a parent or guardian" : {},
+    "I’m a student" : {},
+    "I’m not a student" : {},
+    "If your school has %@, a code is on its way there." : {},
+    "Log %@ out so a student can log in?" : {
+      "comment" : "The names of whoever is signed in on this device"
+    },
+    "Log in or create an account" : {},
+    "Log out" : {},
+    "Logging you in" : {},
+    "Mine" : {},
+    "Moon" : {},
+    "Not those. Try again." : {},
+    "Put your hand up. Your teacher will let you in." : {},
+    "Say each picture out loud" : {},
+    "See all your children in one place" : {},
+    "Send me a code" : {},
+    "Show me your card" : {},
+    "Star" : {
+      "comment" : "In the sky, a picture a child taps."
+    },
+    "Stay logged in" : {},
+    "Sun" : {},
+    "Tap your pictures" : {},
+    "Temporary email addresses don’t work here. Use another email." : {},
+    "That code isn’t right. Look at the board again." : {},
+    "That’s not me" : {},
+    "The camera is off here. Turn it on, or use your class’s code." : {},
+    "The code on your card" : {},
+    "The school’s" : {},
+    "This link doesn’t open anything anymore. Ask the school." : {},
+    "This page didn’t load" : {},
+    "Too many tries. Try again in a minute." : {},
+    "Tree" : {},
+    "Turn on the camera" : {},
+    "Type the code we sent to %@" : {},
+    "Type your code" : {},
+    "Umbrella" : {},
+    "Use my card" : {},
+    "Use my class’s code" : {},
+    "We can’t send a code to that phone. Type your email." : {},
+    "What the camera sees" : {},
+    "What’s the code on your card?" : {},
+    "What’s your class’s code?" : {},
+    "What’s your number?" : {},
+    "Which email does the school have for you?" : {},
+    "Which email or phone does the school have for you?" : {},
+    "Whose device is this?" : {},
+    "Write an email address, or a phone with its area code." : {},
+    "Write an email address." : {},
+    "Yes" : {},
+    "You stay logged in for a month" : {},
+    "You’re logged out tonight" : {},
+    "Your class’s code" : {},
+    "Your code" : {},
+    "Your school isn’t using Zoonk right now. Ask your teacher." : {},
+    "Log out and open it" : {},
+    "This code opens another page. If it’s yours too, ask the school to join both." : {},
+    "You’re already here as %@" : {}
+  },
+  "version" : "1.0"
+}

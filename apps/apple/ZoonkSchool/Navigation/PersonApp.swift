@@ -1,0 +1,92 @@
+import SwiftUI
+
+/// One person's app: their places in a tab bar on a phone and a sidebar on an iPad.
+struct PersonApp: View {
+  @Environment(SchoolSessions.self) private var sessions
+  @State private var router = SchoolRouter()
+
+  let person: PersonHere
+
+  private var places: [SchoolPlace] {
+    SchoolPlace.places(for: person.who, at: sessions.here.school)
+  }
+
+  var body: some View {
+    @Bindable var router = router
+
+    TabView(selection: $router.place) {
+      ForEach(places, id: \.self) { place in
+        Tab(value: place) {
+          PlaceRoot(place: place, person: person)
+        } label: {
+          Label {
+            Text(place.title)
+          } icon: {
+            Image(systemName: place.symbol)
+          }
+        }
+      }
+    }
+    .tabViewStyle(.sidebarAdaptable)
+    .modifier(SchoolLayer(depth: 0))
+    .environment(router)
+    #if DEBUG
+      .onAppear {
+        if let lesson = StoredPerson.launched?.openLesson { router.open(lesson) }
+      }
+    #endif
+    .onChange(of: places) {
+      // Another school, or what the school changed: a place that's gone can't stay open.
+      if !places.contains(router.place) { router.open(.today) }
+    }
+  }
+}
+
+private struct PlaceRoot: View {
+  @Environment(SchoolRouter.self) private var router
+
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @State private var barWidth: CGFloat = 0
+
+  let place: SchoolPlace
+  let person: PersonHere
+
+  /// Beside the name: the bar's margins, the mark, the chevron and the account. An iPad's tabs sit in
+  /// the middle of the same bar.
+  private var nameWidth: CGFloat { sizeClass == .regular ? 220 : max(barWidth - 172, 96) }
+
+  var body: some View {
+    NavigationStack(path: router.path(of: place)) {
+      place.root(for: person.who)
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
+        .toolbar { PersonBar(person: person, nameWidth: nameWidth) }
+        .failureScreen(place.failureScreen)
+        .navigationDestination(for: AnySchoolPage.self) { $0.screen }
+    }
+  }
+}
+
+/// What opens over the places, or over a task: the next task, the sheet a page asked for and the
+/// second step's.
+private struct SchoolLayer: ViewModifier {
+  @Environment(SchoolRouter.self) private var router
+
+  let depth: Int
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.isCoveredByTask, router.tasks.count > depth)
+      .fullScreenCover(item: router.task(over: depth)) { task in
+        AnyView(task.screen.modifier(SchoolLayer(depth: depth + 1)))
+          .environment(router)
+          .zoonkStyles()
+      }
+      .sheet(item: router.sheet(over: depth)) { sheet in
+        sheet.screen
+          .secondStep(isTop: true)
+          .environment(router)
+          .zoonkSheet()
+      }
+      .secondStep(isTop: router.isTop(depth))
+  }
+}

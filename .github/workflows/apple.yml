@@ -123,8 +123,7 @@ jobs:
           name: ${{ steps.zoonkcore-cache.outputs.name }}
           fingerprint: ${{ steps.zoonkcore-cache.outputs.fingerprint }}
 
-      # Zoonk School compiles ZoonkShared too, so a change to a lesson is checked in both.
-      - name: Build both iPhone and iPad apps
+      - name: Build the iPhone and iPad app
         env:
           # CI only checks that the app compiles, so it skips debug info.
           XCODEBUILD_ARGUMENTS: >-
@@ -133,9 +132,29 @@ jobs:
             -skipPackageUpdates
             COMPILER_INDEX_STORE_ENABLE=NO
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+        run: make -C apps/apple build
+
+      # It compiles ZoonkShared too, so a change to a lesson is checked in both apps. The build restored above says what
+      # it was last built from.
+      - name: Build Zoonk School when its sources changed
+        env:
+          XCODEBUILD_ARGUMENTS: >-
+            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+            -onlyUsePackageVersionsFromResolvedFile
+            -skipPackageUpdates
+            COMPILER_INDEX_STORE_ENABLE=NO
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
         run: |
-          make -C apps/apple build
+          built=apps/apple/DerivedData/Make/zoonk-school-sources
+          sources=$(git rev-parse HEAD:.github/workflows/apple.yml HEAD:apps/api/contract HEAD:apps/apple/Zoonk/Resources/Localization \
+            HEAD:apps/apple/{Configuration,Makefile,Zoonk.xcodeproj,ZoonkAPI,ZoonkAPIGenerator,ZoonkCore,ZoonkSchool,ZoonkSchoolsAPI,ZoonkShared,scripts})
+          if [[ "$sources" == "$(cat "$built" 2>/dev/null)" ]]; then
+            echo "The last build of Zoonk School had the same sources."
+            exit 0
+          fi
           make -C apps/apple build APP_SCHEME=ZoonkSchool
+          make -C apps/apple strings-check APP_SCHEME=ZoonkSchool
+          echo "$sources" > "$built"
 
       - name: Report what was compiled
         if: always()
@@ -170,9 +189,7 @@ jobs:
           name: ${{ steps.last.outputs.api-client-key }}
 
       - name: Check String Catalogs
-        run: |
-          make -C apps/apple strings-check
-          make -C apps/apple strings-check APP_SCHEME=ZoonkSchool
+        run: make -C apps/apple strings-check
 
       - name: Trim build cache bloat
         if: steps.last.outputs.save-build == 'true'
