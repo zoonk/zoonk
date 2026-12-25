@@ -1,3 +1,4 @@
+import { isOnDomain } from "@/lib/domains";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
@@ -31,11 +32,6 @@ function parseOutput(output: string): ExamDaysFinding | null {
   } catch {
     return null;
   }
-}
-
-function isOnDomain({ domains, url }: { domains: string[]; url: string }): boolean {
-  const hostname = URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
-  return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
 }
 
 function checkOfficialDays({

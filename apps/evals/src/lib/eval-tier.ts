@@ -9,7 +9,7 @@ import {
 } from "@zoonk/ai/provider-options";
 import { type LanguageModelMiddleware, wrapProvider } from "ai";
 import { summarizeLatency } from "./latency";
-import { type ModelCall, type OutputEntry } from "./types";
+import { type OutputEntry } from "./types";
 
 /**
  * No learner waits on an eval, so a call asks for flex, about half the standard price and a quarter

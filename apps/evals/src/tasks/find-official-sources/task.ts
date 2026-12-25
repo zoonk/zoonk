@@ -1,3 +1,4 @@
+import { isOnDomain } from "@/lib/domains";
 import { createFixedScore } from "@/lib/score";
 import { getBaseTestCaseId } from "@/lib/test-case-runs";
 import { type Task, type TaskScorer } from "@/lib/types";
@@ -28,11 +29,7 @@ type SearchExpected = {
   edition?: string;
 };
 
-type CopyExpected = {
-  copies: { contentHints: string[]; refusingSites: string[] };
-  noticeHints: [];
-  officialDomains: [];
-};
+type CopyExpected = { copies: { contentHints: string[]; refusingSites: string[] } };
 
 export type FindOfficialSourcesExpected = SearchExpected | CopyExpected;
 
@@ -53,11 +50,6 @@ function parseOutput(output: string): FoundOutput | null {
   } catch {
     return null;
   }
-}
-
-function isOnDomain({ domains, url }: { domains: string[]; url: string }): boolean {
-  const hostname = URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
-  return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
 }
 
 /** What names a document's edition: its address, title and the edition the finder read in it. */

@@ -1,6 +1,5 @@
-import { createBooleanEvaluation } from "@/lib/evaluation-routes";
-import { createFixedScore } from "@/lib/score";
-import { type Task, type TaskScorer } from "@/lib/types";
+import { createBooleanEvaluation, createBooleanScorer } from "@/lib/evaluation-routes";
+import { type Task } from "@/lib/types";
 import { questionGeneralityClassifier } from "@zoonk/ai/tasks/explain/question-generality";
 import {
   type QuestionGeneralityExpected,
@@ -15,23 +14,10 @@ const route = createBooleanEvaluation({
   toOutput: (isGeneral): QuestionGeneralityOutput => ({ isGeneral }),
 });
 
-function toLabel(isGeneral: boolean | undefined): string {
-  return isGeneral ? "general" : "personal";
-}
-
-const scoreQuestionGenerality: TaskScorer<QuestionGeneralityExpected> = ({ output, testCase }) => {
-  const { isGeneral } = JSON.parse(output) as QuestionGeneralityOutput;
-  const expected = testCase.expected?.isGeneral;
-  const classification = { expected: toLabel(expected), predicted: toLabel(isGeneral) };
-
-  return {
-    ...createFixedScore({
-      conclusion: `Expected ${classification.expected}; got ${classification.predicted}.`,
-      score: isGeneral === expected ? 10 : 6,
-    }),
-    classification,
-  };
-};
+const scoreQuestionGenerality = createBooleanScorer({
+  field: "isGeneral",
+  labels: { no: "personal", yes: "general" },
+});
 
 export const questionGeneralityTask: Task<
   QuestionGeneralityInput,
