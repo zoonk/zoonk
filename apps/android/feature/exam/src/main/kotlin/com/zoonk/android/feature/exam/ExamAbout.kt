@@ -4,7 +4,6 @@ import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -15,22 +14,20 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.app.openWebPage
+import com.zoonk.android.feature.goalcontent.LinkTarget
+import com.zoonk.android.feature.goalcontent.annotate
+import com.zoonk.android.feature.goalcontent.sourceHost
 import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkText
@@ -53,7 +50,6 @@ import com.zoonk.api.models.ExamViewScoring
 import com.zoonk.api.models.NetCalibration
 import com.zoonk.api.models.TargetCutoff
 import kotlinx.datetime.toJavaLocalDate
-import java.net.URI
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -86,7 +82,6 @@ internal fun ExamAboutRows(
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         mocks?.invoke()
         format?.let { days ->
-            if (mocks != null) ListDivider()
             ExamFormatRow(days, exam.days, exam.daysEstimated, sheets.format)
         }
         if (scoring) {
@@ -299,55 +294,24 @@ private fun CutoffRow(
     targetScore: String?,
 ) {
     val locale = currentLocale()
-    val context = LocalContext.current
     val number = { value: Double -> formatNumber(value, locale, maximumFractionDigits = 1) }
     val score = stringResource(R.string.exam_cutoff_score, number(cutoff.score), number(cutoff.maxScore))
     val detail =
         listOf(cutoff.course, cutoff.position, cutoff.institution.takeIf { cutoff.course != null }, cutoff.edition, cutoff.quota)
             .filterNot { it.isNullOrBlank() }
             .factsLine()
-    val site = sourceSite(cutoff.source.url)
+    val site = sourceHost(cutoff.source.url)
     val source = stringResource(R.string.exam_cutoff_source, detail, site)
 
     ScoringRow(R.drawable.ic_target, stringResource(R.string.exam_cutoff_title, score)) {
         LinkText(
-            linked(source, site, cutoff.source.url) { openWebPage(context, it) },
+            annotate(source, site to LinkTarget(cutoff.source.url)),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
         targetScore?.let { Line(stringResource(R.string.exam_cutoff_goal, it)) }
     }
 }
-
-/** [text] with [words] as a link that [open]s [url]. */
-private fun linked(
-    text: String,
-    words: String,
-    url: String,
-    open: (String) -> Unit,
-): AnnotatedString =
-    buildAnnotatedString {
-        val start = text.lastIndexOf(words)
-        if (start < 0) {
-            append(text)
-            return@buildAnnotatedString
-        }
-        append(text.substring(0, start))
-        withLink(
-            LinkAnnotation.Clickable(
-                tag = url,
-                linkInteractionListener = { open(url) },
-            ),
-        ) { append(words) }
-        append(text.substring(start + words.length))
-    }
-
-/** A source's site as people say it: "sisu.mec.gov.br". */
-private fun sourceSite(url: String): String =
-    runCatching { URI(url).host }
-        .getOrNull()
-        ?.removePrefix("www.")
-        ?: url
 
 @Composable
 private fun ScoringRow(

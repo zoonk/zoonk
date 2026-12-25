@@ -41,6 +41,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -58,8 +59,6 @@ internal fun ConversationResult(
     conversation: LanguageConversation,
     result: LanguageConversationResult,
     speech: SpeechPlayer,
-    onContinue: () -> Unit,
-    onClose: () -> Unit,
     ask: (@Composable () -> Unit)?,
     actions: ResultActions,
     page: StoryOpening? = null,
@@ -81,9 +80,9 @@ internal fun ConversationResult(
     CallResultSteps(
         steps,
         page,
-        onClose,
+        actions.onClose,
         wayOn = stringResource(R.string.steps_continue),
-        onWayOn = onContinue,
+        onWayOn = actions.onClose,
         ask = ask,
     )
 }
@@ -204,7 +203,7 @@ private fun ReviewStep(
     } else {
         feedback.strength?.takeIf { it.isNotBlank() }?.let { strength ->
             Column {
-                SectionTitle(stringResource(R.string.conversation_went_well))
+                SectionHeader(stringResource(R.string.conversation_went_well))
                 Text(inLanguage("“$strength”", language), style = MaterialTheme.typography.titleSmall)
             }
         }
@@ -212,7 +211,7 @@ private fun ReviewStep(
     val pronunciation = feedback.pronunciation
     if (pronunciation.isNotEmpty()) {
         Column {
-            SectionTitle(stringResource(R.string.conversation_words_to_practice))
+            SectionHeader(stringResource(R.string.conversation_words_to_practice))
             pronunciation.forEachIndexed { index, item ->
                 if (index > 0) HorizontalDivider()
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

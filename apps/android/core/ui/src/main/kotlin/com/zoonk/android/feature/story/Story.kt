@@ -146,7 +146,6 @@ fun Story(
     onDone: (() -> Unit)? = null,
     doneBusy: Boolean = false,
     doneNote: (@Composable () -> Unit)? = null,
-    secondAction: (@Composable (StoryBeat) -> Unit)? = null,
     duelRematch: DuelRematch? = null,
 ) {
     val host = LocalStoryHost.current
@@ -299,7 +298,6 @@ fun Story(
                             onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
                             busy = isLast && doneBusy,
                             lastActions = lastActions.takeIf { isLast },
-                            second = secondAction,
                             choice = choice,
                             onView = { navigate(AppRoute.Certificate(it)) },
                             rematch = duelRematch?.onOpen?.takeIf { beat is StoryBeat.DuelOutcome && !beat.won },
@@ -442,7 +440,6 @@ private fun BeatBar(
     onNext: () -> Unit,
     busy: Boolean,
     lastActions: (@Composable (main: Modifier) -> Unit)?,
-    second: (@Composable (StoryBeat) -> Unit)?,
     choice: BeatChoice?,
     onView: (String) -> Unit,
     rematch: (() -> Unit)? = null,
@@ -475,7 +472,6 @@ private fun BeatBar(
                     enabled = !open.busy,
                 ) { Text(stringResource(R.string.ceremony_not_now)) }
             }
-            second?.invoke(beat)
             // A lost fight that can be fought again now: the bar offers it, or going on.
             if (rematch != null && open == null) {
                 OutlinedButton(onClick = onNext) { Text(stringResource(R.string.checkpoint_later)) }

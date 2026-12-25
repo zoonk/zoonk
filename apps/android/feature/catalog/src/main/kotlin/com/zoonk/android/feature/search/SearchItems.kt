@@ -581,7 +581,6 @@ private val PLACE_GROUPS = setOf("pages", "goals", "explanations")
 private val ASKED_GROUPS = setOf("catalog", FALLBACK_GROUP)
 private val COMBINING_ACCENTS = Regex("[\\u0300-\\u036f]")
 private val SPACES = Regex("\\s+")
-private const val SECONDS_PER_MINUTE = 60
 private const val MAX_PLAN_SUBJECTS = 4
 private const val MAX_PLAN_CHAPTERS = 6
 private const val MAX_MOCKS = 6

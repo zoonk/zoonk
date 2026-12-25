@@ -82,10 +82,11 @@ fun MatchPairsQuestion(
     keys?.let { MatchNumberKeys(it::take, left.size) { spot -> canTap(spot).also { if (it) tap(spot) } } }
     board.LetGoOnBack(enabled = enabled && !ended)
 
+    val solved = key?.takeIf { ended }?.let { left.indices.map { l -> l to it[l] } }
     val card: @Composable (MatchSide, Int, Modifier) -> Unit = { side, index, cardModifier ->
         val spot = MatchSpot(side, index)
         val made = work.partnerOf(spot)
-        val partner = made ?: key?.takeIf { ended }?.let { spot.partnerIn(it) }
+        val partner = made ?: spot.partnerInRows(solved)
         val state = work.stateOf(spot, held = key == null, ended = ended)
         val misses = (check?.answer as? Answer.Matches)?.misses ?: work.misses
         val miss =
@@ -132,7 +133,7 @@ fun MatchPairsQuestion(
                 MatchBoard(
                     left.indices.toList(),
                     right.indices.toList(),
-                    solved = key?.takeIf { ended }?.let { left.indices.map { l -> l to it[l] } },
+                    solved = solved,
                     card = card,
                 )
                 board.lastMiss?.takeUnless { ended }?.let { correction(it, work.picked?.side, left, right) }?.let {
@@ -148,10 +149,3 @@ private fun MatchSpot.text(
     left: List<String>,
     right: List<String>,
 ): String = if (side == MatchSide.Left) left[index] else right[index]
-
-/** This entry's partner by the [key]: the right place for a left entry, the left place for a right one. */
-private fun MatchSpot.partnerIn(key: List<Int>): Int? =
-    when (side) {
-        MatchSide.Left -> key.getOrNull(index)
-        MatchSide.Right -> key.indexOf(index).takeIf { it >= 0 }
-    }

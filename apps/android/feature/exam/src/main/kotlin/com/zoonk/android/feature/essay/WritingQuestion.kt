@@ -63,7 +63,6 @@ internal fun writingFacts(
     )
 }
 
-/** The question screen: its topic, limits, support text, what to write and the criteria one row away. */
 @Composable
 internal fun WritingQuestionPage(
     writing: WritingPromptOutput,
@@ -80,7 +79,6 @@ internal fun WritingQuestionPage(
     CriteriaRow(writing)
 }
 
-/** The support text and what to write: the question's body, on its screen and beside the answer. */
 @Composable
 internal fun WritingQuestionBody(
     context: String?,
@@ -110,7 +108,6 @@ internal fun WritingCriteriaSection(writing: WritingPromptOutput) {
     }
 }
 
-/** How the question's points are split, one row away from it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CriteriaRow(writing: WritingPromptOutput) {
@@ -138,7 +135,6 @@ private fun CriteriaRow(writing: WritingPromptOutput) {
     }
 }
 
-/** A sheet's scrolling body, inset as the app's other sheets are. */
 @Composable
 internal fun SheetColumn(content: @Composable ColumnScope.() -> Unit) {
     Column(

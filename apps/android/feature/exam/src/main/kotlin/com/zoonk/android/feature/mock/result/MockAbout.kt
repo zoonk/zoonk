@@ -4,16 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.app.openWebPage
+import com.zoonk.android.feature.goalcontent.questionsSource
 import com.zoonk.android.feature.mock.chooser.minutesText
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.format.currentLocale
@@ -22,7 +18,6 @@ import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockLeftOut
 import com.zoonk.api.models.MockScoreNotes
 import com.zoonk.api.models.MockSizeSource
-import com.zoonk.api.models.MockSizeSourcePastEdition
 
 /**
  * Main's `useMockAbout`: everything that qualifies how to read a mock exam's result, said once, in
@@ -53,7 +48,7 @@ internal fun MockAbout(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         lines.forEach { NoteLine(AnnotatedString(it)) }
-        view.sizeSource.pastEdition?.let { NoteLine(pastEditionLine(it)) }
+        view.sizeSource.pastEdition?.let { NoteLine(questionsSource(it.edition, it.url.toString())) }
     }
 }
 
@@ -113,28 +108,6 @@ private fun sizeLine(
         questions,
         time,
     )
-}
-
-@Composable
-private fun pastEditionLine(source: MockSizeSourcePastEdition): AnnotatedString {
-    val context = LocalContext.current
-    val url = source.url.toString()
-    val publisher = source.url.host?.removePrefix("www.") ?: url
-    val text =
-        source.edition?.let { stringResource(R.string.goalcontent_questions_source_edition, it, publisher) }
-            ?: stringResource(R.string.goalcontent_questions_source_latest, publisher)
-    val start = text.lastIndexOf(publisher)
-
-    return buildAnnotatedString {
-        append(text.substring(0, start))
-        withLink(
-            LinkAnnotation.Clickable(
-                tag = url,
-                linkInteractionListener = { openWebPage(context, url) },
-            ),
-        ) { append(publisher) }
-        append(text.substring(start + publisher.length))
-    }
 }
 
 @Composable

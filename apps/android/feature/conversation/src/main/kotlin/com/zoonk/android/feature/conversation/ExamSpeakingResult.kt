@@ -48,7 +48,6 @@ import kotlinx.serialization.Serializable
 
 /** Where a result's last step can go. */
 internal class ResultActions(
-    val onContinue: () -> Unit,
     val onClose: () -> Unit,
     val nextTask: (() -> Unit)?,
 )
@@ -95,7 +94,7 @@ internal fun ExamSpeakingResult(
         page = page,
         onClose = actions.onClose,
         wayOn = stringResource(if (nextTask != null) R.string.conversation_next_task else R.string.steps_continue),
-        onWayOn = nextTask ?: actions.onContinue,
+        onWayOn = nextTask ?: actions.onClose,
         ask = ask,
     ) {
         if (feedback != null && graded.isNotEmpty()) {
@@ -344,7 +343,7 @@ internal fun SpeakingMockResult(
             null -> null
         }
     val focus = feedback?.criteria?.firstOrNull { it.criterion == feedback.focus }
-    val title = conversationTitle(conversation)
+    val title = callTitle(conversation.exam, conversation.examTask)
     val steps =
         buildList {
             if (feedback == null) {
@@ -366,7 +365,7 @@ internal fun SpeakingMockResult(
         page = page,
         onClose = actions.onClose,
         wayOn = stringResource(R.string.steps_continue),
-        onWayOn = actions.onContinue,
+        onWayOn = actions.onClose,
         ask = ask,
     ) {
         if (feedback != null && feedback.criteria.isNotEmpty()) {

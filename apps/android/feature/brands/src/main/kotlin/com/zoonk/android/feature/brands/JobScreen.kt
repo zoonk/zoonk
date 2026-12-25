@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -33,6 +32,7 @@ import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarNoteInPage
+import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
@@ -114,15 +114,63 @@ internal fun JobPage(
     onOtherJobs: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
+    BarredBrandPage(
+        title = job.title,
+        onBack = onBack,
+        actions = actions,
+        bottomBar = { room ->
+            if (isOpen) {
+                BottomBar(
+                    columnWidth = BRAND_COLUMN_WIDTH,
+                    note = jobPlanNote(plan, company.name, job.isPaidByCompany),
+                    noteRoom = room,
+                ) {
+                    TaskActions { main ->
+                        OutlinedButton(onClick = onApply) { Text(stringResource(R.string.brands_job_apply)) }
+                        CompanyPlanAction(plan, stringResource(R.string.brands_job_prepare), navigate, main)
+                    }
+                }
+            } else if (onOtherJobs != null) {
+                BottomBar(columnWidth = BRAND_COLUMN_WIDTH) {
+                    TaskActions { main ->
+                        OpenJobsButton(onOtherJobs, main)
+                    }
+                }
+            }
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            CompanyLine(company)
+            StepTitle(job.title, Modifier.pageTitle())
+        }
+        FactList(
+            buildList<@Composable () -> Unit> {
+                job.place?.let { place -> add { Fact(stringResource(R.string.brands_job_where), place) } }
+                job.team?.let { team -> add { Fact(stringResource(R.string.brands_job_team), team) } }
+            },
+        )
+        JobAsks(stringResource(R.string.brands_job_work), job.asks)
+        if (!isOpen) ClosedJobNote()
+    }
+}
+
+/** The bar stays under what it acts on, on the page before an unfolded book's fold. */
+@Composable
+internal fun BarredBrandPage(
+    title: String,
+    onBack: () -> Unit,
+    actions: @Composable () -> Unit,
+    bottomBar: @Composable (room: BarNoteRoom) -> Unit,
+    content: @Composable () -> Unit,
+) {
     val room = rememberBarNoteRoom()
 
     PageScaffold(
         onBack = onBack,
-        title = { Text(job.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         actions = { actions() },
         columnWidth = BRAND_COLUMN_WIDTH,
     ) { padding ->
-        // The bar stays under the job it acts on, on the page before an unfolded book's fold.
         BeforeFold(Modifier.padding(padding)) { beforeFold ->
             Column(beforeFold.fillMaxSize()) {
                 Box(
@@ -136,39 +184,11 @@ internal fun JobPage(
                         Modifier.centeredColumn(BRAND_COLUMN_WIDTH).padding(pagePadding().plusBottom(room.height)),
                         verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                            CompanyLine(company)
-                            StepTitle(job.title, Modifier.pageTitle())
-                        }
-                        FactList(
-                            buildList<@Composable () -> Unit> {
-                                job.place?.let { place -> add { Fact(stringResource(R.string.brands_job_where), place) } }
-                                job.team?.let { team -> add { Fact(stringResource(R.string.brands_job_team), team) } }
-                            },
-                        )
-                        JobAsks(stringResource(R.string.brands_job_work), job.asks)
-                        if (!isOpen) ClosedJobNote()
+                        content()
                         BarNoteInPage(room)
                     }
                 }
-                if (isOpen) {
-                    BottomBar(
-                        columnWidth = BRAND_COLUMN_WIDTH,
-                        note = jobPlanNote(plan, company.name, job.isPaidByCompany),
-                        noteRoom = room,
-                    ) {
-                        TaskActions { main ->
-                            OutlinedButton(onClick = onApply) { Text(stringResource(R.string.brands_job_apply)) }
-                            CompanyPlanAction(plan, stringResource(R.string.brands_job_prepare), navigate, main)
-                        }
-                    }
-                } else if (onOtherJobs != null) {
-                    BottomBar(columnWidth = BRAND_COLUMN_WIDTH) {
-                        TaskActions { main ->
-                            OpenJobsButton(onOtherJobs, main)
-                        }
-                    }
-                }
+                bottomBar(room)
             }
         }
     }

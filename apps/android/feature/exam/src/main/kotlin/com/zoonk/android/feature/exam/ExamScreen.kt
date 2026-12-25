@@ -39,9 +39,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.MockEntryButton
-import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.mock.mockEntryRoute
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.speaking.SpeakingMockCard
 import com.zoonk.android.feature.speaking.SpeakingPaperSection
@@ -64,7 +62,6 @@ import com.zoonk.api.models.MockOptions
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** Main's `/exam`: the exam of the goal in the switcher. */
 @Composable
 fun ExamScreen(
     app: AppContainer,
@@ -94,17 +91,14 @@ internal fun GoalExam(
     goalId: UUID,
     app: AppContainer,
     navigator: AppNavigator,
-    exams: ExamStore = app.exams,
-    mockStore: MockStore = app.mocks,
-    plans: PlanStore = app.plans,
     opensAtSpeaking: Boolean = false,
 ) {
-    val exam = exams.exam[goalId]
-    val mocks = mockStore.options[goalId]
+    val exam = app.exams.exam[goalId]
+    val mocks = app.mocks.options[goalId]
     val state by exam.collectShown()
     val options by mocks.collectShown()
     val isRefreshing by exam.isRefreshing.collectAsStateWithLifecycle()
-    val viewModel = viewModel(key = "exam-$goalId") { ExamViewModel(exams, plans, goalId) }
+    val viewModel = viewModel(key = "exam-$goalId") { ExamViewModel(app.exams, app.plans, goalId) }
     VisitOf(viewModel.visit)
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -226,7 +220,6 @@ private fun ExamPage(
     }
 }
 
-/** The page's sections after its hero, in main's order. */
 private enum class ExamSection { NoticeDay, Checklist, Result, Mocks, Map, Speaking }
 
 private fun examSections(exam: ExamView): List<ExamSection> =
@@ -306,7 +299,6 @@ private fun ExamSpeaking(
     }
 }
 
-/** The last days' one row for the mock exams: their columns and a new one, in a sheet. */
 @Composable
 private fun MocksRow(
     exam: ExamView,

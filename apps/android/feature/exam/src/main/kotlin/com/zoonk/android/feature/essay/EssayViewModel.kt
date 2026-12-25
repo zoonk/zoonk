@@ -67,12 +67,10 @@ data class EssayUi(
      * learner picks between the two when it starts.
      */
     val unsent: UnsentEdit? = null,
-    /** A rewrite's start is out. */
     val rewriting: Boolean = false,
     val rewriteIssue: RewriteIssue? = null,
     val finishing: Boolean = false,
     val finishFailures: Int = 0,
-    /** The block is done, so only going on is left. */
     val finished: Boolean = false,
     val readClosed: Boolean = false,
     val gradedHere: UUID? = null,
@@ -115,11 +113,9 @@ class EssayViewModel(
 
     internal val visit = Visit()
 
-    /** The way on from the finished task, while its visit lasts. */
     internal val leaving = visit.outcome<AppRoute>()
     private var wayOn: AppRoute? = null
 
-    /** What finishing the block finished, played over where [leaving] goes. */
     internal var finishedMissions: OnboardingMissions? = null
         private set
 
@@ -127,7 +123,6 @@ class EssayViewModel(
     private var replacingKept: Job? = null
     private var keptRead = false
     private var essayRead: Essay? = null
-    private var opening = false
 
     private var admission: UUID? = null
 
@@ -140,7 +135,6 @@ class EssayViewModel(
     private val saving = Mutex()
     private var saveSoon: Job? = null
 
-    /** Active writing time: what's counted so far, and since when it's counting again. */
     private var writingMs = 0L
     private var writingSince: TimeMark? = null
 
@@ -160,7 +154,6 @@ class EssayViewModel(
         viewModelScope.launch { networkAvailable.collect { if (mutableUi.value.saveFailed) scope.launch { saveLatest() } } }
     }
 
-    /** Each read of the essay; the first one opens it. */
     fun arrive(essay: Essay) {
         essayRead = essay
         if (mutableUi.value.results == null) {
@@ -173,7 +166,6 @@ class EssayViewModel(
         }
     }
 
-    /** From the question: the field, with what was kept. */
     fun startWriting() = mutableUi.update { it.copy(mode = WritingMode.Write, switched = true) }
 
     fun backToResult() = mutableUi.update { it.copy(mode = WritingMode.Result, switched = true) }
@@ -374,51 +366,48 @@ class EssayViewModel(
 
     private fun open() {
         val essay = essayRead ?: return
-        if (!keptRead || opening || mutableUi.value.results != null) return
-        opening = true
-        viewModelScope.launch {
-            val draft = essay.draft
-            // The read names the admission being written under, a rewrite's once one starts, saved draft or not.
-            admission = essay.admissionId ?: draft?.admissionId
-            revision = draft?.revision ?: 0
-            savedText = draft?.text.orEmpty()
-            val recovery = keptText
-            val results = essay.drafts
-            val latest = results.firstOrNull()
-            val graded = draft == null && latest != null
-            val unsent =
-                latest?.let { answer ->
-                    recovery?.takeIf { graded && essay.status != Essay.Status.SKIPPED }?.unsentFor(admission, answer.attemptId, answer.text)
-                }
-            val offered = recovery?.offeredUnder(admission?.toString())
-            val start = chooseDraft(offered?.takeUnless { graded || essay.writingClosed }, draft, admission?.toString())
-            if (start is DraftStart.Kept) revision = start.base
-            if (start !is DraftStart.Saved) writingMs = recovery?.writingMs ?: 0
-            // A kept copy that's the saved draft, or another admission's, is gone, so it's never offered again; one
-            // whose admission couldn't be asked stays for the next visit. Edits kept after a grade are offered under
-            // whichever admission the block names by then, so they're only gone once that draft holds them.
-            if (start is DraftStart.Saved && recovery != null && admission != null && unsent == null) replaceKept(null)
-            if (recovery != null && unsent != null) {
-                closeAdmission()
-                if (recovery.graded == null) replaceKept(recovery.copy(graded = unsent.over))
+        if (!keptRead || mutableUi.value.results != null) return
+        val draft = essay.draft
+        // The read names the admission being written under, a rewrite's once one starts, saved draft or not.
+        admission = essay.admissionId ?: draft?.admissionId
+        revision = draft?.revision ?: 0
+        savedText = draft?.text.orEmpty()
+        val recovery = keptText
+        val results = essay.drafts
+        val latest = results.firstOrNull()
+        val graded = draft == null && latest != null
+        val unsent =
+            latest?.let { answer ->
+                recovery?.takeIf { graded && essay.status != Essay.Status.SKIPPED }?.unsentFor(admission, answer.attemptId, answer.text)
             }
-            mutableUi.update {
-                it.copy(
-                    results = results,
-                    field = TextFieldState(start.text),
-                    unsent = unsent,
-                    conflict = (start as? DraftStart.Conflict)?.saved,
-                    mode =
-                        when {
-                            graded -> WritingMode.Result
-                            draft != null && draft.admissionId.toString() == rewriteAdmissionId -> WritingMode.Write
-                            else -> WritingMode.Question
-                        },
-                    readClosed = essay.writingClosed,
-                )
-            }
-            if (start is DraftStart.Kept) scope.launch { saveLatest() }
+        val offered = recovery?.offeredUnder(admission?.toString())
+        val start = chooseDraft(offered?.takeUnless { graded || essay.writingClosed }, draft, admission?.toString())
+        if (start is DraftStart.Kept) revision = start.base
+        if (start !is DraftStart.Saved) writingMs = recovery?.writingMs ?: 0
+        // A kept copy that's the saved draft, or another admission's, is gone, so it's never offered again; one
+        // whose admission couldn't be asked stays for the next visit. Edits kept after a grade are offered under
+        // whichever admission the block names by then, so they're only gone once that draft holds them.
+        if (start is DraftStart.Saved && recovery != null && admission != null && unsent == null) replaceKept(null)
+        if (recovery != null && unsent != null) {
+            closeAdmission()
+            if (recovery.graded == null) replaceKept(recovery.copy(graded = unsent.over))
         }
+        mutableUi.update {
+            it.copy(
+                results = results,
+                field = TextFieldState(start.text),
+                unsent = unsent,
+                conflict = (start as? DraftStart.Conflict)?.saved,
+                mode =
+                    when {
+                        graded -> WritingMode.Result
+                        draft != null && draft.admissionId.toString() == rewriteAdmissionId -> WritingMode.Write
+                        else -> WritingMode.Question
+                    },
+                readClosed = essay.writingClosed,
+            )
+        }
+        if (start is DraftStart.Kept) scope.launch { saveLatest() }
     }
 
     private sealed interface Admitted {

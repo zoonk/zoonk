@@ -24,10 +24,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.MicrophoneOff
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -49,13 +51,13 @@ internal fun CallIntro(
     val parts: (@Composable ColumnScope.() -> Unit)? =
         objectives?.let {
             {
-                SectionTitle(stringResource(R.string.conversation_goals))
+                SectionHeader(stringResource(R.string.conversation_goals))
                 Checklist(it, conversation.targetLanguage, met = { false })
             }
         }
 
     CallFrame(
-        title = { CallTitle(conversationTitle(conversation)) },
+        title = { LessonTitle(callTitle(conversation.exam, conversation.examTask)) },
         onClose = onClose,
         blockSkip = blockSkip,
         bottomBar = actions,
@@ -134,22 +136,8 @@ internal fun CallStartActions(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        StartCallButton(
-            starting = starting,
-            onClick = launcher.start,
-            modifier = Modifier.barAction(),
-            label = label ?: stringResource(R.string.conversation_start),
-        )
+        Button(onClick = launcher.start, modifier = Modifier.barAction(), busy = starting) {
+            Text(label ?: stringResource(R.string.conversation_start))
+        }
     }
-}
-
-@Composable
-internal fun StartCallButton(
-    starting: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = stringResource(R.string.conversation_start),
-    enabled: Boolean = true,
-) {
-    Button(busy = starting, onClick = onClick, modifier = modifier, enabled = enabled) { Text(label) }
 }

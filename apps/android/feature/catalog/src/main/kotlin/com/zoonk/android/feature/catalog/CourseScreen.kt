@@ -247,7 +247,7 @@ private fun CourseDisclosure(
     val style = MaterialTheme.typography.bodyMedium
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         if (professionals) {
-            ForProfessionalsMark(style)
+            AudienceMark(practitioner = true, style = style)
         }
         if (professionals && country != null) {
             Text(FACT_SEPARATOR.trim(), color = muted, style = style, modifier = Modifier.clearAndSetSemantics {})

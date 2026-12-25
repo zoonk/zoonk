@@ -23,7 +23,6 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.CallPreparation
 import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.LanguageCheckpointCallIntro
-import com.zoonk.api.models.LanguageCheckpointCallPreparing
 import com.zoonk.api.models.LanguageConversationIntro
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -45,14 +44,7 @@ fun LanguageCheckpointCall(
         viewModel(key = "checkpoint-call:$blockId") {
             CallPageModel(CallPreparation(kind = CallPreparation.Kind.CHECKPOINT, blockId = blockId), app.conversations)
         }
-    val exits =
-        remember(navigator) {
-            object : ConversationExits {
-                override fun close() = navigator.closeTask()
-
-                override fun open(route: AppRoute) = navigator.open(route)
-            }
-        }
+    val exits = rememberConversationExits(navigator)
 
     val skip =
         studyBlockSkip(app, navigator, modelKey = "checkpoint-call-block-skip") { it.blockId == blockId }
@@ -113,7 +105,14 @@ internal fun CheckpointCallContent(
                 }
 
                 is LanguageCheckpointCall.LanguageCheckpointCallPreparingValue -> {
-                    CheckpointPreparing(call.value, model, exits, blockSkip)
+                    PreparingCall(
+                        model = model,
+                        title = call.value.unitTitle,
+                        topics = call.value.topics.orEmpty(),
+                        exits = exits,
+                        blockSkip = blockSkip,
+                        type = CallLock.Challenge,
+                    )
                 }
 
                 is LanguageCheckpointCall.LanguageCheckpointCallNotLanguageValue,
@@ -150,22 +149,5 @@ private fun CheckpointIntro(
         },
         onClose = exits::close,
         blockSkip = blockSkip.copy(busy = blockSkip.busy || model.busy),
-    )
-}
-
-@Composable
-private fun CheckpointPreparing(
-    call: LanguageCheckpointCallPreparing,
-    model: CallPageModel,
-    exits: ConversationExits,
-    blockSkip: StudyBlockSkipAction,
-) {
-    PreparingCall(
-        model = model,
-        title = call.unitTitle,
-        topics = call.topics.orEmpty(),
-        exits = exits,
-        blockSkip = blockSkip,
-        type = CallLock.Challenge,
     )
 }

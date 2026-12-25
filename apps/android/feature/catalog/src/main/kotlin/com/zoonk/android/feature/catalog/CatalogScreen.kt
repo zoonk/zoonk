@@ -77,6 +77,7 @@ import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.SubjectLabel
+import com.zoonk.android.ui.components.firstSentence
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
@@ -90,7 +91,6 @@ import com.zoonk.api.models.CourseResult
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
-import java.text.BreakIterator
 import java.text.Collator
 import java.util.Locale
 
@@ -500,17 +500,6 @@ private fun CourseCell(
         }
         HorizontalDivider(Modifier.padding(horizontal = pageMargin()))
     }
-}
-
-/** Main's `getFirstSentence`, by the course's own language. */
-internal fun firstSentence(
-    text: String,
-    language: String,
-): String {
-    val trimmed = text.trim()
-    val sentences = BreakIterator.getSentenceInstance(Locale.forLanguageTag(language)).apply { setText(trimmed) }
-    val end = sentences.next().takeIf { it != BreakIterator.DONE } ?: trimmed.length
-    return trimmed.substring(0, end).trim()
 }
 
 private const val LOAD_AHEAD = 4

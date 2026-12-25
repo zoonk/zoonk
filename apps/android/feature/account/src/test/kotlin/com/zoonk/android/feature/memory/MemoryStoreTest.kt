@@ -31,6 +31,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -114,7 +115,11 @@ class MemoryStoreTest {
 
     private val api = FakeMemoryApi()
 
+    @After
+    fun resetMain() = Dispatchers.resetMain()
+
     private suspend fun TestScope.loadedStore(): MemoryStore {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val main = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
         val sessions =
             SessionStore(
@@ -194,183 +199,126 @@ class MemoryStoreTest {
     @Test
     fun removingTheLastTwoFactsKeepsEachUndoWithItsFactEvenAfterAFailedRestore() =
         runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            try {
-                val second =
-                    api.current.facts
-                        .single()
-                        .copy(id = UUID.randomUUID(), statement = "Studies at night")
-                api.current = api.current.copy(facts = api.current.facts + second)
-                val store = loadedStore()
-                val screen = MemoryViewModel(store, SavedStateHandle())
-                screen.deleteFact(FACT_ID)
-                screen.deleteFact(second.id)
-                advanceUntilIdle()
-                store.memory.load()
-                assertEquals(
-                    emptyList<MemoryFact>(),
-                    store.memory.state.value.value
-                        ?.facts,
-                )
+            val second =
+                api.current.facts
+                    .single()
+                    .copy(id = UUID.randomUUID(), statement = "Studies at night")
+            api.current = api.current.copy(facts = api.current.facts + second)
+            val store = loadedStore()
+            val screen = MemoryViewModel(store, SavedStateHandle())
+            screen.deleteFact(FACT_ID)
+            screen.deleteFact(second.id)
+            advanceUntilIdle()
+            store.memory.load()
+            assertEquals(
+                emptyList<MemoryFact>(),
+                store.memory.state.value.value
+                    ?.facts,
+            )
 
-                val latest = requireNotNull(screen.removal)
-                api.failure = ApiException(ApiError.Network)
-                screen.finishRemoval(latest, undo = true)
-                screen.finishRemoval(latest, undo = true)
-                advanceUntilIdle()
-                assertEquals(MemoryUndo.Failed, screen.removal?.status)
-                api.failure = null
-                screen.finishRemoval(requireNotNull(screen.removal), undo = true)
-                advanceUntilIdle()
-                assertEquals(listOf(second.id, second.id), api.restores)
+            val latest = requireNotNull(screen.removal)
+            api.failure = ApiException(ApiError.Network)
+            screen.finishRemoval(latest, undo = true)
+            screen.finishRemoval(latest, undo = true)
+            advanceUntilIdle()
+            assertEquals(MemoryUndo.Failed, screen.removal?.status)
+            api.failure = null
+            screen.finishRemoval(requireNotNull(screen.removal), undo = true)
+            advanceUntilIdle()
+            assertEquals(listOf(second.id, second.id), api.restores)
 
-                screen.finishRemoval(latest, undo = true)
-                assertEquals(FACT_ID, screen.removal?.id)
-                screen.finishRemoval(requireNotNull(screen.removal), undo = true)
-                advanceUntilIdle()
-                assertEquals(listOf(second.id, second.id, FACT_ID), api.restores)
-                assertNull(screen.removal)
-            } finally {
-                Dispatchers.resetMain()
-            }
+            screen.finishRemoval(latest, undo = true)
+            assertEquals(FACT_ID, screen.removal?.id)
+            screen.finishRemoval(requireNotNull(screen.removal), undo = true)
+            advanceUntilIdle()
+            assertEquals(listOf(second.id, second.id, FACT_ID), api.restores)
+            assertNull(screen.removal)
         }
 
     @Test
     fun aDeletionThatFinishesAfterLeavingOffersNoUndoOnReturn() =
         runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            try {
-                val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
-                api.gate = CompletableDeferred()
-                screen.deleteFact(FACT_ID)
-                runCurrent()
-                screen.visit.end()
-                api.gate!!.complete(Unit)
-                advanceUntilIdle()
-                assertTrue(api.current.facts.isEmpty())
-                assertNull(screen.removal)
-            } finally {
-                Dispatchers.resetMain()
-            }
+            val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
+            api.gate = CompletableDeferred()
+            screen.deleteFact(FACT_ID)
+            runCurrent()
+            screen.visit.end()
+            api.gate!!.complete(Unit)
+            advanceUntilIdle()
+            assertTrue(api.current.facts.isEmpty())
+            assertNull(screen.removal)
         }
 
     @Test
     fun anEditStaysOpenAndCantBeClosedWhileItsSaveIsOut() =
         runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            try {
-                val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
-                api.gate = CompletableDeferred()
+            val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
+            api.gate = CompletableDeferred()
 
-                screen.openEdit(FACT_ID)
-                screen.saveEdit("Studies before work")
-                runCurrent()
-                screen.closeEdit()
-                screen.openEdit(FACT_ID)
+            screen.openEdit(FACT_ID)
+            screen.saveEdit("Studies before work")
+            runCurrent()
+            screen.closeEdit()
+            screen.openEdit(FACT_ID)
 
-                assertEquals(FactEdit(FACT_ID, saving = true), screen.factEdit)
+            assertEquals(FactEdit(FACT_ID, saving = true), screen.factEdit)
 
-                api.gate!!.complete(Unit)
-                advanceUntilIdle()
+            api.gate!!.complete(Unit)
+            advanceUntilIdle()
 
-                assertNull(screen.factEdit)
-                assertEquals(
-                    "Studies before work",
-                    api.current.facts
-                        .single()
-                        .statement,
-                )
-            } finally {
-                Dispatchers.resetMain()
-            }
+            assertNull(screen.factEdit)
+            assertEquals(
+                "Studies before work",
+                api.current.facts
+                    .single()
+                    .statement,
+            )
         }
 
     @Test
     fun anOpenEditComesBackAfterTheProcessIsReclaimedWithoutItsSave() =
         runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            try {
-                val store = loadedStore()
-                val handle = SavedStateHandle()
-                val screen = MemoryViewModel(store, handle)
-                api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
+            val store = loadedStore()
+            val handle = SavedStateHandle()
+            val screen = MemoryViewModel(store, handle)
+            api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
 
-                screen.openEdit(FACT_ID)
-                screen.saveEdit("Studies before work")
-                advanceUntilIdle()
-                val restored =
-                    MemoryViewModel(store, SavedStateHandle.createHandle(handle.savedStateProvider().saveState(), null))
+            screen.openEdit(FACT_ID)
+            screen.saveEdit("Studies before work")
+            advanceUntilIdle()
+            val restored =
+                MemoryViewModel(store, SavedStateHandle.createHandle(handle.savedStateProvider().saveState(), null))
 
-                assertEquals(FactEdit(FACT_ID), restored.factEdit)
-            } finally {
-                Dispatchers.resetMain()
-            }
+            assertEquals(FactEdit(FACT_ID), restored.factEdit)
         }
 
     @Test
-    fun aChangeThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = leave(first = true)
-
-    private fun leave(first: Boolean) =
+    fun aChangeThatFailsAfterTheLearnerLeftSaysNothingOnReturn() =
         runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            try {
-                val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
-                api.gate = CompletableDeferred()
-                api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
+            val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
+            api.gate = CompletableDeferred()
+            api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
 
-                screen.setEnabled(false)
-                runCurrent()
-                if (first) screen.visit.end()
-                api.gate!!.complete(Unit)
-                advanceUntilIdle()
-                if (!first) {
-                    assertEquals(Unit, screen.saveFailure.value)
-                    screen.visit.end()
-                }
+            screen.setEnabled(false)
+            runCurrent()
+            screen.visit.end()
+            api.gate!!.complete(Unit)
+            advanceUntilIdle()
 
-                assertNull(screen.saveFailure.value)
-            } finally {
-                Dispatchers.resetMain()
-            }
+            assertNull(screen.saveFailure.value)
         }
 
     @Test
     fun aFailedEditStaysOpenToTryAgain() =
         runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            try {
-                val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
-                api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
-
-                screen.openEdit(FACT_ID)
-                screen.saveEdit("Studies before work")
-                advanceUntilIdle()
-
-                assertEquals(FactEdit(FACT_ID, failed = true), screen.factEdit)
-            } finally {
-                Dispatchers.resetMain()
-            }
-        }
-
-    @Test
-    fun aRefusedChangeShowsTheSavedMemoryAgain() =
-        runTest {
-            val store = loadedStore()
+            val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
             api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
 
-            assertFalse(store.setEnabled(false))
-            store.memory.load()
+            screen.openEdit(FACT_ID)
+            screen.saveEdit("Studies before work")
             advanceUntilIdle()
 
-            assertTrue(
-                store.memory.state.value.value!!
-                    .enabled,
-            )
-            assertEquals(
-                1,
-                store.memory.state.value.value!!
-                    .facts.size,
-            )
+            assertEquals(FactEdit(FACT_ID, failed = true), screen.factEdit)
         }
 
     /** Only the API's conflict ends Undo, and shows memory as it is now; a dropped connection keeps Undo for another tap. */

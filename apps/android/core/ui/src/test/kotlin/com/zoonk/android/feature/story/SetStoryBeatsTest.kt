@@ -5,7 +5,6 @@ import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.StudyBlockCompletion
-import kotlinx.datetime.plus
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
