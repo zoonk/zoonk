@@ -29,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measured
 import androidx.compose.ui.layout.VerticalAlignmentLine
@@ -58,6 +60,7 @@ import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonkType
+import kotlin.math.min
 
 enum class StageAlign { Center, Start }
 
@@ -66,8 +69,11 @@ private val LocalStageShort = compositionLocalOf { false }
 private val LocalStageWide = compositionLocalOf { false }
 private val LocalStageCrowded = compositionLocalOf { false }
 
-/** The room a centered stage keeps under its pieces. */
-private val LocalStageFoot = compositionLocalOf { 0.dp }
+/** On an open book the object and the title have a page each, so neither keeps room for the other. */
+private val LocalStageOnBook = compositionLocalOf { false }
+
+/** Where [StageUnderTitle] starts, right under the title. */
+private val TitleEnd = HorizontalAlignmentLine(::min)
 
 @Composable
 @ReadOnlyComposable
@@ -129,10 +135,11 @@ fun Stage(
             LocalStageWide provides (tablet && !short),
         ) {
             if (fold != null) {
-                BookStage(fold, room, center, content)
+                CompositionLocalProvider(LocalStageOnBook provides center) { BookStage(fold, room, center, content) }
                 return@CompositionLocalProvider
             }
             val margin = if (center) 24.dp else pageMargin()
+            val bottom = if (short) 16.dp else 64.dp
             Column(
                 Modifier
                     .fillMaxSize()
@@ -149,17 +156,17 @@ fun Stage(
                             } else {
                                 (room * START_SHARE).coerceIn(32.dp, 144.dp)
                             },
-                    ).padding(bottom = if (short) 16.dp else 64.dp),
+                    ).padding(bottom = bottom),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (center) Arrangement.Center else Arrangement.Top,
             ) {
+                // The room under the title is kept on every screen, so a screen with more under it doesn't lift the title.
+                val foot = if (center && !short) STAGE_FOOT else 0.dp
                 Column(
-                    Modifier.widthIn(max = STAGE_WIDTH).fillMaxWidth(),
+                    Modifier.widthIn(max = STAGE_WIDTH).fillMaxWidth().holdsTitle(room - bottom, foot),
                     horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
-                    // The room under the title is kept on every screen, so a screen with more under it doesn't lift the title.
-                    val foot = if (center && !short) STAGE_FOOT else 0.dp
-                    CompositionLocalProvider(LocalStageFoot provides foot) { content() }
+                    content()
                     Spacer(Modifier.height(foot))
                 }
             }
@@ -211,12 +218,18 @@ private fun BookStage(
                     ),
                 )
             }
-        val wordsHeight = words.sumOf { it.height }
-        val top = (room * START_SHARE).coerceIn(32.dp, 144.dp).roundToPx()
-        val height = maxOf(constraints.minHeight, thing?.height ?: 0, wordsHeight + if (center) 0 else top)
+        // A title over what changes ([StageUnderTitle]) is level with the object, and the rest runs on under it.
+        val titled = words.takeWhile { it[TitleEnd] == AlignmentLine.Unspecified }.sumOf { it.height }
+        val top =
+            if (center) {
+                ((constraints.minHeight - titled) / 2).coerceAtLeast(0)
+            } else {
+                (room * START_SHARE).coerceIn(32.dp, 144.dp).roundToPx()
+            }
+        val height = maxOf(constraints.minHeight, thing?.height ?: 0, top + words.sumOf { it.height })
         layout(constraints.maxWidth, height) {
-            thing?.placeRelative((before - thing.width) / 2, (height - thing.height) / 2)
-            var y = if (center) (height - wordsHeight) / 2 else top
+            thing?.placeRelative((before - thing.width) / 2, ((constraints.minHeight - thing.height) / 2).coerceAtLeast(0))
+            var y = top
             words.forEach {
                 it.placeRelative(after + margin, y)
                 y += it.height
@@ -246,9 +259,10 @@ fun StageObject(
 ) {
     val start = LocalStageAlign.current == StageAlign.Start
     val short = stageIsShort()
+    val onBook = LocalStageOnBook.current
     val height: Dp? =
         when {
-            short -> null
+            short || onBook -> null
             start -> if (stageIsWide()) 192.dp else 160.dp
             else -> if (stageIsWide()) 320.dp else 256.dp
         }
@@ -256,8 +270,8 @@ fun StageObject(
         Modifier
             .layoutId(STAGE_OBJECT)
             .fillMaxWidth()
-            .then(if (height != null) Modifier.heightIn(min = height) else Modifier.padding(top = 8.dp))
-            .padding(bottom = if (start || short) 0.dp else 8.dp)
+            .then(if (height != null) Modifier.heightIn(min = height) else Modifier.padding(top = if (onBook) 0.dp else 8.dp))
+            .padding(bottom = if (start || short || onBook) 0.dp else 8.dp)
             .then(if (burst) Modifier.stageBurst() else Modifier),
         contentAlignment = if (start) Alignment.Center else Alignment.BottomCenter,
     ) { content() }
@@ -279,6 +293,7 @@ fun StageTitle(
                 .padding(
                     top =
                         when {
+                            LocalStageOnBook.current -> 0.dp
                             stageIsShort() || !center -> 12.dp
                             wide -> 40.dp
                             else -> 24.dp
@@ -361,23 +376,38 @@ fun StageText(
     )
 }
 
-/**
- * Main's `UnderTitle`: what's under a title that changes while it shows. It keeps its room, then grows into the stage's
- * foot, so the title stays where it is.
- */
+/** Main's `UnderTitle`: what's under a title that changes while it shows, which leaves the title where it is ([holdsTitle]). */
 @Composable
 fun StageUnderTitle(content: @Composable ColumnScope.() -> Unit) {
-    val room = stageSize(0.dp, 88.dp, 104.dp)
-    val foot = LocalStageFoot.current
     Column(
         Modifier.fillMaxWidth().layout { measurable, constraints ->
             val words = measurable.measure(constraints)
-            layout(words.width, maxOf(room.roundToPx(), words.height - foot.roundToPx())) { words.placeRelative(0, 0) }
+            layout(words.width, words.height, mapOf(TitleEnd to 0)) { words.placeRelative(0, 0) }
         },
         horizontalAlignment = if (LocalStageAlign.current == StageAlign.Center) Alignment.CenterHorizontally else Alignment.Start,
         content = content,
     )
 }
+
+/**
+ * Centers a stage in [room] as if only its [foot] were under the title, whatever [StageUnderTitle] holds: that runs on down
+ * the screen and scrolls, so the title never moves.
+ */
+private fun Modifier.holdsTitle(
+    room: Dp,
+    foot: Dp,
+): Modifier =
+    layout { measurable, constraints ->
+        val stage = measurable.measure(constraints)
+        val titleEnd = stage[TitleEnd]
+        val end = stage.height - foot.roundToPx()
+        // A short stage keeps no room under the title, so what's there counts as it is.
+        val holds = titleEnd != AlignmentLine.Unspecified && foot > 0.dp
+        val resting = if (holds) titleEnd + foot.roundToPx() else stage.height
+        val top = ((room.roundToPx() - resting) / 2).coerceAtLeast(0)
+        val fits = end <= resting || top + end <= room.roundToPx()
+        layout(stage.width, if (fits) resting else top + end) { stage.placeRelative(0, if (fits) 0 else top) }
+    }
 
 /** A story screen's row of [readouts]: three on a phone share it at a smaller figure, as main's do. */
 @Composable

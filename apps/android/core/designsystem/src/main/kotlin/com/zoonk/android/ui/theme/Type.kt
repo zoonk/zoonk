@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -71,6 +72,16 @@ val Geist = variable("fonts/geist.ttf")
 /** Main's `font-mono`: data that lines up (minutes, counts, dates), the eyebrow and code. Fixed width, so its figures are tabular. */
 val GeistMono = variable("fonts/geist_mono.ttf")
 
+/** The height of Geist's own line, as a multiple of its size. */
+private const val GEIST_LINE = 1.3f
+
+/**
+ * A line shorter than Geist's own, with the words in its middle, as CSS sets it. Any other mode or trim gives the first
+ * and last line their own height back, so a title of one line stays as tall as the font.
+ */
+private val TightLine =
+    LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both, LineHeightStyle.Mode.Tight)
+
 /** Main's `body`: every role but the readouts and titles keeps its slight tightening. */
 private const val BODY_TRACKING = -0.006f
 
@@ -86,6 +97,7 @@ private fun TextStyle.role(
         fontSize = size.sp,
         fontWeight = FontWeight(weight),
         lineHeight = lineHeight.sp,
+        lineHeightStyle = if (lineHeight < size * GEIST_LINE) TightLine else lineHeightStyle,
         letterSpacing = tracking.em,
         lineBreak = LineBreak.Paragraph,
         // Text without letters ("+50", "−3", "<1%") reads left to right in every language, even in a mirrored screen.
@@ -111,9 +123,9 @@ private val material = Typography()
 internal val ZoonkMaterialTypography =
     with(material) {
         Typography(
-            // A moment's or a result's leading number (main's `text-[2.5rem]` readouts).
-            displayLarge = displayLarge.role(40f, 600, 44f, -0.04f).balanced(),
-            displayMedium = displayMedium.role(40f, 600, 44f, -0.04f).balanced(),
+            // `text-readout`: a moment's, a result's or a block's leading number, in a line of its own size.
+            displayLarge = displayLarge.role(40f, 600, 40f, -0.04f).balanced(),
+            displayMedium = displayMedium.role(40f, 600, 40f, -0.04f).balanced(),
             // `text-headline`: a course's, chapter's or lesson's name, a ceremony.
             displaySmall = displaySmall.role(34f, 640, 38f, -0.035f).balanced(),
             // `text-title`: a page's title (`PageTitle`).

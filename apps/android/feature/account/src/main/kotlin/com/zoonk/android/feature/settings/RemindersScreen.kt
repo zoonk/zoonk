@@ -261,7 +261,7 @@ private fun ReminderSettings(
 }
 
 /**
- * Main's `ReminderTimeReadout`: the time large and Change; the zone under it only when it isn't the phone's own and a reminder
+ * Main's `ReminderTimeReadout`: the time large and Change; under it how often, and the zone only when it isn't the phone's own and a reminder
  * has somewhere to go, since nothing goes to a guest without a phone.
  */
 @Composable
@@ -292,22 +292,20 @@ private fun TimeReadout(
             if (canChange) {
                 OutlinedButton(
                     onClick = onChange,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.padding(bottom = 4.dp),
                     leadingIcon = { ButtonIcon(R.drawable.ic_schedule) },
                 ) {
                     Text(stringResource(R.string.reminders_change))
                 }
             }
         }
+        val namesZone = reminder.email.address != null || reminder.push.phone != null
+        val zone = reminder.timeZone.takeIf { namesZone && it != ZoneId.systemDefault().id }?.let { reminderZone(it) }
         Text(
-            stringResource(R.string.reminders_every_day),
+            factsLine(stringResource(R.string.reminders_every_day), zone),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        val namesZone = reminder.email.address != null || reminder.push.phone != null
-        reminder.timeZone.takeIf { namesZone && it != ZoneId.systemDefault().id }?.let { zone ->
-            Text(reminderZone(zone), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
     }
 }
 

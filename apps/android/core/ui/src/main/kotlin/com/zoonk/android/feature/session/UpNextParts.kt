@@ -85,7 +85,7 @@ fun UpNextStop(
         facts?.let {
             Text(
                 it,
-                Modifier.padding(top = if (words == null) 20.dp else 8.dp).fillMaxWidth(),
+                Modifier.padding(top = if (words == null) 32.dp else 12.dp).fillMaxWidth(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.zoonkType.data,
                 textAlign = TextAlign.Center,
