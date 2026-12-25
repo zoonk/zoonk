@@ -74,8 +74,9 @@ if (!isCurrent) {
       const catalog = path.join(catalogs, name);
       writeFileSync(catalog, content);
 
-      await run("xcrun", [
-        "xcstringstool",
+      // Xcode puts its tools on a build phase's path. Looking this one up with `xcrun` for each file
+      // took a CI runner 35 seconds.
+      await run("xcstringstool", [
         "compile",
         catalog,
         "--output-directory",

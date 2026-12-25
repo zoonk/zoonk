@@ -78,23 +78,11 @@ jobs:
       - name: Start Postgres
         uses: ./.github/actions/start-postgres
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
