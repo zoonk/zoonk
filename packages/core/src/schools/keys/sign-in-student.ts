@@ -168,6 +168,7 @@ async function stopForTries({
         ownerId: null,
         personId,
         schoolId,
+        thereIds: null,
       },
     },
   });

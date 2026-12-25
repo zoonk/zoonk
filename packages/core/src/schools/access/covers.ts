@@ -108,6 +108,10 @@ export function reaches({
   if (grant.audience !== "staff") {
     const own = grant.audience === "student" ? grant.personId : grant.childId;
 
+    if (target.thereIds) {
+      return target.thereIds.includes(own);
+    }
+
     return target.personId === null
       ? isForOne({ enrollments: grant.enrollments, target })
       : isAbout(own);

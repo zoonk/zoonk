@@ -16,7 +16,7 @@ import { useExtracted } from "next-intl";
 import { removeBoardPhotoAction } from "./board-actions";
 import { BoardTiles } from "./photo-tiles";
 
-/** A taught class's photos of the board, for its teacher to look at and take out. */
+/** A class's photos of the board, for whoever teaches it or leads the school to look at and take out. */
 export function BoardSheet({ board }: { board: BoardPhotos }) {
   const t = useExtracted();
   const { change } = useChange();

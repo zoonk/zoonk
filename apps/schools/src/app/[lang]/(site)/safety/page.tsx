@@ -132,7 +132,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “What does the camera keep?”",
             message:
-              "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work.",
+              "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class and whoever leads the school. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work.",
           }),
           question: t({
             description:

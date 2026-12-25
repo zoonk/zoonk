@@ -1,11 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
+import { eq, foundRow, tables } from "@zoonk/db";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
 import { forgetOldRecords } from "../data/forget-old-records";
+import { moveStudent } from "../people/enrollments";
+import { listMyWork } from "../student/list-my-work";
 import { type BoardPhotos, removeBoardPhoto, seeBoardPhotos } from "./board-photos";
 import { sayHowItWent } from "./say-how-it-went";
 import { openBoardPhoto, storeBoardPhoto } from "./store-board-photo";
@@ -13,22 +17,30 @@ import { openBoardPhoto, storeBoardPhoto } from "./store-board-photo";
 /** Wednesday, September 9, after class. */
 const NOW = new Date("2026-09-09T22:00:00Z");
 const PLACE = { day: "2026-09-09", slot: 1 };
-const NOBODY = { helper: false, homeroom: false, mother: false, principal: false, student: false };
+const NOBODY = {
+  counselor: false,
+  helper: false,
+  homeroom: false,
+  mother: false,
+  office: false,
+  principal: false,
+  student: false,
+};
 
 let blobs: ReturnType<typeof keepBlobStoreInMemory>;
 let photo: Buffer;
 let world: SchoolWorld;
 
-const store = (photoId: string, who: Persona = "mathTeacher") =>
+const store = (photoId: string, who: Persona = "mathTeacher", place = PLACE) =>
   world.as(who, () =>
     storeBoardPhoto({
-      place: { ...PLACE, classSubjectId: world.home.classSubjectId, photoId },
+      place: { ...place, classSubjectId: world.home.classSubjectId, photoId },
       upload: { bytes: photo, name: "board" },
     }),
   );
 
-async function stored(photoId: string): Promise<BoardPhotos> {
-  const answer = await store(photoId);
+async function stored(photoId: string, place = PLACE): Promise<BoardPhotos> {
+  const answer = await store(photoId, "mathTeacher", place);
 
   if (answer.status !== "ready") {
     throw new Error(`Expected it to be stored, not ${answer.status}`);
@@ -37,21 +49,35 @@ async function stored(photoId: string): Promise<BoardPhotos> {
   return answer.data;
 }
 
-const say = (state: "skipped" | "taught") =>
+const say = (state: "skipped" | "taught", place = PLACE) =>
   world.as("mathTeacher", () =>
     changeSchool(sayHowItWent, {
-      ...PLACE,
+      ...place,
       classSubjectId: world.home.classSubjectId,
       note: "",
       state,
     }),
   );
 
+const list = () => askSchool(seeBoardPhotos, { classId: world.home.classId });
+
+/** Taken out by somebody, or why not. */
+const takeOut = (who: Persona, { photos: [name = ""], sessionId }: BoardPhotos) =>
+  world.as(who, () => changeSchool(removeBoardPhoto, { name, sessionId }));
+
 /** Who opens it now. */
 async function listOpeners({ photos: [name = ""], sessionId }: BoardPhotos) {
   const opened: Partial<Record<Persona, boolean>> = {};
 
-  for (const who of ["helper", "homeroom", "mother", "principal", "student"] as const) {
+  for (const who of [
+    "counselor",
+    "helper",
+    "homeroom",
+    "mother",
+    "office",
+    "principal",
+    "student",
+  ] as const) {
     // oxlint-disable-next-line no-await-in-loop -- One person is signed in at a time.
     const file = await world.as(who, () =>
       openBoardPhoto({ headers: new Headers(), name, sessionId }),
@@ -78,33 +104,78 @@ describe("a photo of the board", () => {
     vi.useRealTimers();
   });
 
-  it("opens for the class's students once it was taught, and its teachers, and nobody else", async () => {
+  it("opens for the class's students once it was taught, its teachers and whoever leads the school, and nobody else", async () => {
     const board = await stored(randomUUID());
+    const staff = { homeroom: true, principal: true };
 
-    await expect(listOpeners(board)).resolves.toStrictEqual({ ...NOBODY, homeroom: true });
+    await expect(listOpeners(board)).resolves.toStrictEqual({ ...NOBODY, ...staff });
 
     await say("taught");
 
-    await expect(listOpeners(board)).resolves.toStrictEqual({
-      ...NOBODY,
-      homeroom: true,
-      student: true,
-    });
+    await expect(listOpeners(board)).resolves.toStrictEqual({ ...NOBODY, ...staff, student: true });
+    await expect(world.as("counselor", list)).resolves.toMatchObject({ status: "notFound" });
 
-    const { classId } = world.home;
-
-    const list = () => askSchool(seeBoardPhotos, { classId });
-
-    await expect(world.as("principal", list)).resolves.toMatchObject({ data: { boards: [] } });
-
-    await expect(world.as("mathTeacher", list)).resolves.toMatchObject({
-      data: { boards: [board] },
-    });
+    for (const who of ["mathTeacher", "principal"] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- One person is signed in at a time.
+      await expect(world.as(who, list)).resolves.toMatchObject({ data: { boards: [board] } });
+    }
 
     await say("skipped");
 
     await expect(listOpeners(board)).resolves.toMatchObject({ student: false });
     await expect(store(randomUUID(), "principal")).resolves.toMatchObject({ reason: "notTheirs" });
+  });
+
+  it("is taken out by whoever leads the school, and by its teacher once the year closed", async () => {
+    const board = await stored(randomUUID());
+
+    await expect(takeOut("counselor", board)).resolves.toMatchObject({ status: "notFound" });
+    await expect(takeOut("principal", board)).resolves.toMatchObject({ data: { photos: [] } });
+
+    const later = await stored(randomUUID());
+
+    await workInSchool(world.home.schoolId, ({ db }) =>
+      db
+        .update(tables.schoolYears)
+        .set({ state: "closed" })
+        .where(eq(tables.schoolYears.id, world.home.yearId))
+        .returning()
+        .then(foundRow),
+    );
+
+    await expect(store(randomUUID())).resolves.toMatchObject({ reason: "yearClosed" });
+    await expect(takeOut("mathTeacher", later)).resolves.toMatchObject({ data: { photos: [] } });
+    expect(blobs.size).toBe(0);
+  });
+
+  it("is still a student's own from the days before they changed class, and none from after", async () => {
+    const before = await stored(randomUUID());
+    await say("taught");
+
+    const moved = await world.as("principal", () =>
+      changeSchool(moveStudent, {
+        classId: world.homeElsewhere.classId,
+        from: "2026-09-10",
+        gradeKey: "7",
+        personId: world.home.personId,
+      }),
+    );
+
+    expect(moved.status).toBe("ready");
+
+    vi.setSystemTime(new Date("2026-09-10T22:00:00Z"));
+    const PLACE_AFTER = { day: "2026-09-10", slot: 1 };
+    const after = await stored(randomUUID(), PLACE_AFTER);
+    await say("taught", PLACE_AFTER);
+
+    await expect(listOpeners(before)).resolves.toMatchObject({ student: true });
+    await expect(listOpeners(after)).resolves.toMatchObject({ homeroom: true, student: false });
+
+    // Their page has the old class's board under the same subject of the new one.
+    const mine = await world.as("student", () => askSchool(listMyWork, {}));
+    const taught = mine.status === "ready" ? mine.data.subjects.flatMap((one) => one.taught) : [];
+
+    expect(taught.flatMap(({ photos }) => photos)).toStrictEqual(before.photos);
   });
 
   it("is one when it's sent twice, and gone once it's taken out", async () => {

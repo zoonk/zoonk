@@ -244,6 +244,7 @@ async function makeLeader(leader: Leader): Promise<Made | null> {
           ownerId: null,
           personId: person.id,
           schoolId: school.id,
+          thereIds: null,
         },
       },
     });

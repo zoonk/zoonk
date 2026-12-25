@@ -9,7 +9,7 @@ import { getClassPlanPath, getDiaryPath } from "@/lib/school-paths";
 import { getBoardPhotos } from "@zoonk/core/schools/day/get-board-photos";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
+import { addBoards, getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -53,7 +53,15 @@ async function ClassPlans({ params }: Props) {
   });
 
   const mayPrint = schoolClass.may.seeMarks && schoolClass.may.seeAttendance;
-  const { coming, past, suggested, today } = readyOrMissing(answer);
+  const { coming, past: diary, suggested, today } = readyOrMissing(answer);
+  const photos = boards.status === "ready" ? boards.data.boards : [];
+
+  const past = addBoards({
+    boards: photos,
+    className: schoolClass.name,
+    plans: { coming, past: diary },
+  });
+
   const isEmpty = coming.length + suggested.length + past.length === 0;
 
   return (
@@ -74,12 +82,7 @@ async function ClassPlans({ params }: Props) {
             )}
           </PageSectionHeader>
           {past.length > 0 && (
-            <DiaryRows
-              boards={boards.status === "ready" ? boards.data.boards : undefined}
-              past={past}
-              showsClass={false}
-              today={today}
-            />
+            <DiaryRows boards={photos} past={past} showsClass={false} today={today} />
           )}
         </PageSection>
       )}
