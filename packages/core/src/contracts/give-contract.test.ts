@@ -11,7 +11,7 @@ import { isRunning } from "./contract";
 import { type ContractInput } from "./contract-terms";
 import { giveContract } from "./give-contract";
 import { lockPlanDays, readHeldPlans } from "./held-plans";
-import { type PlanFamily, findChanged, listCovered } from "./plan-changes";
+import { type PlanFamily, findChanged } from "./plan-changes";
 import { readContracts } from "./read-contracts";
 
 const TIME_ZONE = "America/Sao_Paulo";
@@ -123,10 +123,9 @@ async function plansAt(id: string, moment: string, headId = id) {
   return contracts.filter(
     (contract) =>
       isRunning(contract) &&
-      listCovered(
-        { coveredIds: contract.coveredIds, referenceId: contract.organizationId ?? "" },
-        { headId, memberIds: [id] },
-      ).includes(id),
+      (contract.coveredIds.length === 0
+        ? [id, headId].includes(contract.organizationId ?? "")
+        : contract.coveredIds.includes(id)),
   );
 }
 

@@ -22,10 +22,7 @@ export type HeldPlan = {
 type Coverage = Pick<HeldPlan, "coveredIds" | "referenceId">;
 type NewPlan = Coverage & { endsOn: Date; startsOn: Date };
 
-export function listCovered(
-  { coveredIds, referenceId }: Coverage,
-  family: PlanFamily,
-): readonly string[] {
+function listCovered({ coveredIds, referenceId }: Coverage, family: PlanFamily): readonly string[] {
   if (coveredIds.length > 0) {
     return coveredIds;
   }

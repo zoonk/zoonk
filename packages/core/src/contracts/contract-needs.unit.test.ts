@@ -8,7 +8,6 @@ type Row = Partial<Omit<StoredContract, "payments">> & {
 
 /** Everything a row has, so a test says only what it's about. */
 function row({ payments = [], ...given }: Row): StoredContract {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What it leaves out, nothing here reads.
   return {
     aiInsideUpTo: null,
     coveredIds: [],
