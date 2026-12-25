@@ -1,17 +1,25 @@
 "use client";
 
-import { getStageShots } from "@/app/kit/_specimens/stage-shots";
-import { Stage } from "@zoonk/learn/_components/stage";
+import { DONE } from "@/app/kit/_specimens/story-beat-fixtures";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { ADAPTERS } from "../../moments/celebration-specimens";
+import { Story } from "@zoonk/learn/session/story/story";
+import { ADAPTERS, BUDDY, ignore } from "../../moments/celebration-specimens";
+
+const BEATS = [DONE];
 
 export function StoryBeatDemo() {
-  const done = getStageShots(true).three;
-
   return (
     <LearnProvider adapters={ADAPTERS}>
       <div className="flex h-136 flex-col">
-        <Stage>{done?.body}</Stage>
+        <Story
+          beats={BEATS}
+          exitHref="/kit"
+          facts={{ buddy: BUDDY, testedOut: false }}
+          headless
+          live
+          soundsEnabled={false}
+          track={ignore}
+        />
       </div>
     </LearnProvider>
   );

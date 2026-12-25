@@ -13,6 +13,12 @@ export const DONE: Extract<StoryBeat, { kind: "done" }> = {
   total: 10,
 };
 
+const WRONG_EVERY = 7;
+
+const MANY_MARKS = Array.from({ length: 30 }, (_, index) =>
+  index % WRONG_EVERY === 3 ? "wrong" : "right",
+);
+
 const LEVEL: StoryBeat = {
   brainPower: 1240,
   color: "yellow",
@@ -124,6 +130,9 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
   chapter: [CHAPTER],
   "done-hard": [{ ...DONE, brainPower: 4, correct: 3, id: "done:hard", marks: undefined }],
   "done-lesson": [DONE],
+  "done-long": [
+    { ...DONE, brainPower: 1240, correct: 26, id: "done:long", marks: MANY_MARKS, total: 30 },
+  ],
   "done-practice": [
     { ...DONE, id: "done:practice", marks: undefined, netScore: 7, taskKind: "practice" },
   ],
@@ -141,6 +150,19 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
       id: "duel",
       kind: "duelOutcome",
       outcome: "won",
+      passMark: 5,
+    },
+  ],
+  "duel-lost": [
+    {
+      answered: 8,
+      badgeId: null,
+      brainPower: 0,
+      completes: null,
+      correct: 3,
+      id: "duel-lost",
+      kind: "duelOutcome",
+      outcome: "lost",
       passMark: 5,
     },
   ],

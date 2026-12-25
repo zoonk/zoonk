@@ -4,7 +4,6 @@ import {
   QuestionActions,
   QuestionBack,
   QuestionMainAction,
-  QuestionSecondAction,
 } from "@zoonk/learn/_components/question-actions";
 import { Stage } from "@zoonk/learn/_components/stage";
 import { StepDots } from "@zoonk/learn/_components/step-dots";
@@ -19,10 +18,6 @@ export type StageShot = {
   /** The main action's own word. */
   action?: string;
   body: React.ReactNode;
-  /** The main action's word, where it isn't Continue. */
-  finish?: boolean;
-  /** The bar's quiet second choice. */
-  second?: string;
 };
 
 /**
@@ -48,11 +43,8 @@ export function StageScreen({
       <TaskFrame
         bar={
           <TaskActionBar>
-            <QuestionActions
-              back={<QuestionBack disabled={current === 0} onClick={onBack} />}
-              secondary={shot.second && <QuestionSecondAction>{shot.second}</QuestionSecondAction>}
-            >
-              <QuestionMainAction action={shot.finish ? "finish" : "continue"} onPress={onContinue}>
+            <QuestionActions back={<QuestionBack disabled={current === 0} onClick={onBack} />}>
+              <QuestionMainAction action="continue" onPress={onContinue}>
                 {shot.action}
               </QuestionMainAction>
             </QuestionActions>
