@@ -73,7 +73,7 @@ internal enum class HandInTrouble(
  * tablet that dies loses a word at most.
  */
 internal class HandInViewModel(
-    context: Context,
+    recorder: (ViewModel) -> VoiceRecorder?,
     private val assignmentId: String,
     private val store: OwnWorkStore,
     drafts: DraftStore,
@@ -81,7 +81,9 @@ internal class HandInViewModel(
 ) : ViewModel() {
     val visit = Visit()
     val trouble = visit.outcome<HandInTrouble>()
-    val recorder = VoiceRecorder(context.applicationContext, viewModelScope, maxDurationMs = LONGEST_VOICE.inWholeMilliseconds)
+
+    /** Null on a device with no microphone. */
+    val recorder: VoiceRecorder? = recorder(this)
 
     var task by mutableStateOf<SeeHandInOutput?>(null)
         private set
@@ -116,7 +118,7 @@ internal class HandInViewModel(
     val mayHandIn get() = !isEmpty && uploading == 0 && unsent.isEmpty() && reading == 0 && !isRecording
 
     init {
-        viewModelScope.launch { recorder.state.collect { isRecording = it is VoiceRecorder.Status.Recording } }
+        viewModelScope.launch { this@HandInViewModel.recorder?.state?.collect { isRecording = it is VoiceRecorder.Status.Recording } }
         viewModelScope.launch {
             snapshotFlow { text.text.toString() }.drop(1).collectLatest { now ->
                 paste.note(now)
@@ -185,7 +187,7 @@ internal class HandInViewModel(
 
     fun record() {
         val asked = visit.number
-        recorder.start { voice ->
+        recorder?.start { voice ->
             uploading++
             viewModelScope.launch {
                 uploads.withLock {
@@ -304,10 +306,16 @@ internal class HandInViewModel(
         }
     }
 
-    override fun onCleared() = recorder.cancel()
+    override fun onCleared() {
+        recorder?.cancel()
+    }
 
     companion object {
         val LONGEST_VOICE = 5.minutes
+
+        fun recorderFor(context: Context): (ViewModel) -> VoiceRecorder =
+            { model -> VoiceRecorder(context.applicationContext, model.viewModelScope, maxDurationMs = LONGEST_VOICE.inWholeMilliseconds) }
+
         private val SAVED_AFTER = 1.2.seconds
     }
 }

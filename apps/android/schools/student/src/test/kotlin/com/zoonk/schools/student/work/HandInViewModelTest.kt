@@ -1,7 +1,5 @@
 package com.zoonk.schools.student.work
 
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshots.Snapshot
 import com.zoonk.android.data.ApiError
@@ -97,10 +95,6 @@ private class FakeOwnWork : OwnWorkApi {
     ): String = error("Not asked")
 }
 
-private class NoPhone : ContextWrapper(null) {
-    override fun getApplicationContext(): Context = this
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class HandInViewModelTest {
     @get:Rule
@@ -121,7 +115,7 @@ class HandInViewModelTest {
             val drafts = DraftStore(folder.root, backgroundScope, io = UnconfinedTestDispatcher(testScheduler))
             drafts.follow { DraftsChange(next = sessions.current?.accountId) }
             val store = OwnWorkStore(api, AppCache(sessions, backgroundScope))
-            use { HandInViewModel(NoPhone(), WORK, store, drafts, sessions).also { it.take(api.task()) } }
+            use { HandInViewModel({ null }, WORK, store, drafts, sessions).also { it.take(api.task()) } }
         }
 
     private fun TestScope.type(

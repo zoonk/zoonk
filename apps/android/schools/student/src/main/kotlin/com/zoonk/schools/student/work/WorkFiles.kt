@@ -169,7 +169,8 @@ private fun AddTiles(
     if (SeeHandInOutput.Accepts.PHOTO in accepts) {
         AddFile(picker) { open -> AddTile(ZoonkR.drawable.ic_photo_camera, R.string.school_work_add_photo, modifier, open) }
     }
-    if (SeeHandInOutput.Accepts.VOICE in accepts) RecordTile(model, modifier)
+    val recorder = model.recorder
+    if (SeeHandInOutput.Accepts.VOICE in accepts && recorder != null) RecordTile(model, recorder, modifier)
     if (SeeHandInOutput.Accepts.FILE in accepts) {
         AddFile(
             picker,
@@ -197,13 +198,14 @@ private fun Modifier.emptyTile(): Modifier = dashedBorder(1.dp, MaterialTheme.co
 @Composable
 private fun RecordTile(
     model: HandInViewModel,
+    recorder: VoiceRecorder,
     modifier: Modifier,
 ) {
-    val status by model.recorder.state.collectAsStateWithLifecycle()
+    val status by recorder.state.collectAsStateWithLifecycle()
     val startedAt = (status as? VoiceRecorder.Status.Recording)?.startedAt
     val record =
         rememberRecordTap(
-            model.recorder,
+            recorder,
             onRefused = { model.isMicrophoneOff = true },
             record = model::record,
             onAllowed = { model.isMicrophoneOff = false },
@@ -218,7 +220,7 @@ private fun RecordTile(
     Column(
         modifier
             .then(border)
-            .clickable(role = Role.Button) { if (startedAt == null) record() else model.recorder.stop() }
+            .clickable(role = Role.Button) { if (startedAt == null) record() else recorder.stop() }
             .semantics { contentDescription = words },
         Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         Alignment.CenterHorizontally,
