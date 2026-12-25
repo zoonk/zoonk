@@ -11,7 +11,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { mistakeShowing, pickInMistake, shownOptionTexts } from "../_test-utils/shown-choice";
+import { eightOptionMistake, mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
 import { getMock } from "../exams/mocks/get-mock";
 import { mockConditionsSchema } from "../exams/mocks/mock-contract";
 import { recordLearnerAnswer } from "../learner/_test-utils/record-answer";
@@ -40,24 +40,8 @@ async function staleTabRun(scope: "block" | "mock") {
   vi.setSystemTime(new Date("2026-11-12T13:00:00Z"));
 
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
-  const content = choiceItemContent();
 
-  const extras = ["Fifth", "Sixth", "Seventh", "Eighth"].map((text) => ({
-    isCorrect: false,
-    misconception: null,
-    reason: `${text} isn't it.`,
-    text,
-  }));
-
-  const item = await itemFixture({
-    content: { ...content, options: [...content.options, ...extras] },
-    skillId: skill.id,
-  });
-
-  const mistake = await mistakeFixture({
-    cause: "gap",
-    createdAt: new Date("2026-11-11T12:00:00Z"),
-    itemId: item.id,
+  const { item, missedAt, mistake } = await eightOptionMistake({
     skillId: skill.id,
     userId: user.id,
   });
@@ -74,21 +58,6 @@ async function staleTabRun(scope: "block" | "mock") {
   const run = await runs[scope]();
 
   mockSession(user.id);
-
-  const layout = (missedAt: Date) =>
-    shownOptionTexts({ blockId: getMistakeShowing({ id: mistake.id, missedAt }), item });
-
-  const before = layout(mistake.missedAt);
-
-  // The miss's time decides the next order, so miss at a time whose order moves the right answer.
-  const missedAt = Array.from(
-    { length: 60 },
-    (_, minute) => new Date(Date.UTC(2026, 10, 12, 14, minute)),
-  ).find((time) => layout(time).indexOf("Right answer") !== before.indexOf("Right answer"));
-
-  if (!missedAt) {
-    throw new Error("Expected a miss time that moves the right answer");
-  }
 
   return { item, missedAt, mistake, run };
 }

@@ -228,6 +228,45 @@ function originalAnswer(question: SessionQuestion): QuestionAnswer {
   throw new Error("Expected a supported original");
 }
 
+async function missedOriginal({
+  content,
+  format,
+}: Pick<Parameters<typeof itemFixture>[0], "content" | "format">) {
+  const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
+  const row = await itemFixture({ content, format, skillId: skill.id });
+  const item = parseSessionItem(row);
+
+  if (!item) {
+    throw new Error("The original must be playable");
+  }
+
+  const wrong = gradeSessionAnswer({ answer: { dontKnow: true }, blockId: item.id, item });
+
+  const recorded = await recordLearnerAnswer({
+    answer: wrong.recorded,
+    graded: { durationMs: 2000, isCorrect: false },
+    itemId: item.id,
+    language: item.language,
+    mistake: { questionText: wrong.snapshot.question, snapshot: wrong.snapshot },
+    purpose: "learning",
+    skillId: skill.id,
+    timeZone: "UTC",
+    userId: user.id,
+  });
+
+  if (!recorded.mistake) {
+    throw new Error("The wrong answer must save a mistake");
+  }
+
+  await prisma.mistake.update({
+    data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
+    where: { id: recorded.mistake.id },
+  });
+
+  mockSession(user.id);
+  return { item, mistakeId: recorded.mistake.id, user };
+}
+
 describe("other original bank formats", () => {
   it.each([
     {
@@ -262,38 +301,7 @@ describe("other original bank formats", () => {
   ])(
     "replays and grades the original $format question without a substitute",
     async ({ content, format }) => {
-      const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
-      const row = await itemFixture({ content, format, skillId: skill.id });
-      const item = parseSessionItem(row);
-
-      if (!item) {
-        throw new Error("The original must be playable");
-      }
-
-      const wrong = gradeSessionAnswer({ answer: { dontKnow: true }, blockId: item.id, item });
-
-      const recorded = await recordLearnerAnswer({
-        answer: wrong.recorded,
-        graded: { durationMs: 2000, isCorrect: false },
-        itemId: item.id,
-        language: item.language,
-        mistake: { questionText: wrong.snapshot.question, snapshot: wrong.snapshot },
-        purpose: "learning",
-        skillId: skill.id,
-        timeZone: "UTC",
-        userId: user.id,
-      });
-
-      if (!recorded.mistake) {
-        throw new Error("The wrong answer must save a mistake");
-      }
-
-      await prisma.mistake.update({
-        data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-        where: { id: recorded.mistake.id },
-      });
-
-      mockSession(user.id);
+      const { item, mistakeId } = await missedOriginal({ content, format });
       const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
       const entry = practice.status === "ready" ? practice.practice[0] : null;
       const question = entry?.questions[0];
@@ -313,19 +321,17 @@ describe("other original bank formats", () => {
             itemId: item.id,
             showing: entry.showing,
           },
-          mistakeId: recorded.mistake.id,
+          mistakeId,
         }),
       ).resolves.toMatchObject({
-        feedback: { fixed: true, fixedMistakeIds: [recorded.mistake.id] },
+        feedback: { fixed: true, fixedMistakeIds: [mistakeId] },
         status: "ready",
       });
     },
   );
 
   it("admits one model grading request for an original typed bank question", async () => {
-    const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
-
-    const row = await itemFixture({
+    const { item, mistakeId, user } = await missedOriginal({
       content: {
         acceptedAnswers: [],
         context: null,
@@ -334,39 +340,8 @@ describe("other original bank formats", () => {
         sampleAnswer: "The action happened earlier.",
       },
       format: "typed",
-      skillId: skill.id,
     });
 
-    const item = parseSessionItem(row);
-
-    if (!item) {
-      throw new Error("The original must be playable");
-    }
-
-    const wrong = gradeSessionAnswer({ answer: { dontKnow: true }, blockId: item.id, item });
-
-    const recorded = await recordLearnerAnswer({
-      answer: wrong.recorded,
-      graded: { durationMs: 2000, isCorrect: false },
-      itemId: item.id,
-      language: item.language,
-      mistake: { questionText: wrong.snapshot.question, snapshot: wrong.snapshot },
-      purpose: "learning",
-      skillId: skill.id,
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    if (!recorded.mistake) {
-      throw new Error("The wrong answer must save a mistake");
-    }
-
-    await prisma.mistake.update({
-      data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-      where: { id: recorded.mistake.id },
-    });
-
-    mockSession(user.id);
     const entered = Promise.withResolvers<null>();
     const released = Promise.withResolvers<null>();
 
@@ -382,15 +357,15 @@ describe("other original bank formats", () => {
       durationMs: 2000,
       itemId: item.id,
       run: { answerIds: [], roundId: crypto.randomUUID() },
-      showing: await mistakeShowing(recorded.mistake.id),
+      showing: await mistakeShowing(mistakeId),
     };
 
-    const first = answerMistakePractice({ input, mistakeId: recorded.mistake.id });
+    const first = answerMistakePractice({ input, mistakeId });
     await entered.promise;
 
-    await expect(
-      answerMistakePractice({ input, mistakeId: recorded.mistake.id }),
-    ).resolves.toStrictEqual({ status: "retryable" });
+    await expect(answerMistakePractice({ input, mistakeId })).resolves.toStrictEqual({
+      status: "retryable",
+    });
 
     released.resolve(null);
     const result = await first;
@@ -400,9 +375,9 @@ describe("other original bank formats", () => {
         input: {
           ...input,
           answer: { text: "A different retry" },
-          showing: await mistakeShowing(recorded.mistake.id),
+          showing: await mistakeShowing(mistakeId),
         },
-        mistakeId: recorded.mistake.id,
+        mistakeId,
       }),
     ).resolves.toStrictEqual(result);
 
@@ -413,7 +388,7 @@ describe("other original bank formats", () => {
           answer: { text: "An edit after losing the reply" },
           attemptId: crypto.randomUUID(),
         },
-        mistakeId: recorded.mistake.id,
+        mistakeId,
       }),
     ).resolves.toStrictEqual({ status: "invalidItem" });
 

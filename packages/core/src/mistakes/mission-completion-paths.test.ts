@@ -126,6 +126,47 @@ async function interruptMissions({
   }
 }
 
+/** A checkpoint call's learner has Plus; a practice call's learner is on the free plan. */
+async function connectedCall({
+  chapterId,
+  goalId,
+  studyBlockId,
+  userId,
+}: {
+  chapterId?: string;
+  goalId: string;
+  studyBlockId?: string;
+  userId: string;
+}) {
+  if (studyBlockId) {
+    await prisma.subscription.create({
+      data: { plan: "plus", referenceId: userId, status: "active" },
+    });
+  }
+
+  const chapter = chapterId ? { id: chapterId } : await libraryChapterFixture();
+
+  const row = await prisma.languageConversation.create({
+    data: {
+      chapterId: chapter.id,
+      goalId,
+      kind: studyBlockId ? "checkpoint" : "practice",
+      language: "en",
+      level: "A2",
+      minutes: 2,
+      scenario: RENTING_SCENARIO,
+      startedAt: NOW,
+      studyBlockId,
+      targetLanguage: "es",
+      titleSnapshot: "A call",
+      userId,
+    },
+  });
+
+  await connectTestCall(row.id);
+  return row;
+}
+
 const VISIT = [
   { speaker: "learner" as const, text: "¿Está disponible?" },
   { speaker: "character" as const, text: "Sí." },
@@ -166,52 +207,47 @@ describe("missions completed outside a study block", () => {
     vi.useRealTimers();
   });
 
-  it.each([true])(
-    "completes a pronunciation mission with only the points its answers earned (correct: %s)",
-    async (isCorrect) => {
-      const { goal, user } = await signedInLearner();
-      const day = await missionDay({ goalId: goal.id, kind: "pronunciation", userId: user.id });
-      const roundId = crypto.randomUUID();
+  it("completes a pronunciation mission with only the points its answers earned", async () => {
+    const { goal, user } = await signedInLearner();
+    const day = await missionDay({ goalId: goal.id, kind: "pronunciation", userId: user.id });
+    const roundId = crypto.randomUUID();
 
-      await attemptFixture({
-        answer: { kind: "spoken", pronunciationReviewId: crypto.randomUUID(), roundId },
-        isCorrect,
-        userId: user.id,
-      });
+    await attemptFixture({
+      answer: { kind: "spoken", pronunciationReviewId: crypto.randomUUID(), roundId },
+      isCorrect: true,
+      userId: user.id,
+    });
 
-      const input = { goalId: goal.id, timeZone: "UTC" };
+    const input = { goalId: goal.id, timeZone: "UTC" };
 
-      const results = await Promise.all([
-        finishPronunciationRound({ input, roundId }),
-        finishPronunciationRound({ input, roundId }),
-      ]);
+    const results = await Promise.all([
+      finishPronunciationRound({ input, roundId }),
+      finishPronunciationRound({ input, roundId }),
+    ]);
 
-      expect(results[0]).toMatchObject({
-        result: {
-          brainPower: isCorrect ? 2 : 0,
-          correct: isCorrect ? 1 : 0,
-          missionMoment: { completed: ["pronunciation"] },
-          total: 1,
-        },
-        status: "ready",
-      });
+    expect(results[0]).toMatchObject({
+      result: {
+        brainPower: 2,
+        correct: 1,
+        missionMoment: { completed: ["pronunciation"] },
+        total: 1,
+      },
+      status: "ready",
+    });
 
-      expect(results[1]).toStrictEqual(results[0]);
+    expect(results[1]).toStrictEqual(results[0]);
 
-      await expectMissionDone({ dayId: day.id, userId: user.id });
-      await finishPronunciationRound({ input, roundId });
+    await expectMissionDone({ dayId: day.id, userId: user.id });
+    await finishPronunciationRound({ input, roundId });
 
-      await expect(
-        prisma.learningEvent.count({
-          where: { lessonKind: "pronunciationReview", userId: user.id },
-        }),
-      ).resolves.toBe(1);
+    await expect(
+      prisma.learningEvent.count({ where: { lessonKind: "pronunciationReview", userId: user.id } }),
+    ).resolves.toBe(1);
 
-      await expect(
-        prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-      ).resolves.toMatchObject({ totalBrainPower: isCorrect ? 2n : 0n });
-    },
-  );
+    await expect(
+      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ totalBrainPower: 2n });
+  });
 
   it("credits each activity only with its own mission when another one settles first", async () => {
     const { goal, user } = await signedInLearner();
@@ -281,12 +317,6 @@ describe("missions completed outside a study block", () => {
     async (last, won) => {
       const { goal, user } = await signedInLearner();
 
-      await prisma.subscription.create({
-        data: { plan: "plus", referenceId: user.id, status: "active" },
-      });
-
-      const chapter = await libraryChapterFixture();
-
       const day = await studySessionFixture({
         goalId: goal.id,
         localDate: TODAY,
@@ -302,24 +332,7 @@ describe("missions completed outside a study block", () => {
 
       const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
 
-      const row = await prisma.languageConversation.create({
-        data: {
-          chapterId: chapter.id,
-          goalId: goal.id,
-          kind: "checkpoint",
-          language: "en",
-          level: "A2",
-          minutes: 2,
-          scenario: RENTING_SCENARIO,
-          startedAt: NOW,
-          studyBlockId: block.id,
-          targetLanguage: "es",
-          titleSnapshot: "A checkpoint call",
-          userId: user.id,
-        },
-      });
-
-      await connectTestCall(row.id);
+      const row = await connectedCall({ goalId: goal.id, studyBlockId: block.id, userId: user.id });
 
       const input = testCallCompletionInput(row.id, {
         spokenSeconds: 30,
@@ -355,102 +368,67 @@ describe("missions completed outside a study block", () => {
     },
   );
 
-  it.each([true])(
-    "repairs linked mission attribution after its day expires (last: %s)",
-    async (last) => {
-      const { goal, user } = await signedInLearner();
+  it("repairs linked mission attribution after its day expires", async () => {
+    const { goal, user } = await signedInLearner();
 
-      await prisma.subscription.create({
-        data: { plan: "plus", referenceId: user.id, status: "active" },
-      });
+    const day = await studySessionFixture({
+      goalId: goal.id,
+      localDate: TODAY,
+      missions: {
+        picks: [{ anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 }],
+        version: 1,
+      },
+      userId: user.id,
+    });
 
-      const chapter = await libraryChapterFixture();
+    const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
 
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        localDate: TODAY,
-        missions: {
-          picks: [
-            { anchor: { blockKind: "checkpoint" }, kind: "challenge", total: 1 },
-            ...(last ? [] : [{ anchor: {}, kind: "askBuddy", total: 1 }]),
-          ],
-          version: 1,
-        },
-        userId: user.id,
-      });
+    const row = await connectedCall({ goalId: goal.id, studyBlockId: block.id, userId: user.id });
 
-      const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: day.id });
+    const input = testCallCompletionInput(row.id, {
+      spokenSeconds: 30,
+      timeZone: TIME_ZONE,
+      turns: VISIT,
+    });
 
-      const row = await prisma.languageConversation.create({
-        data: {
-          chapterId: chapter.id,
-          goalId: goal.id,
-          kind: "checkpoint",
-          language: "en",
-          level: "A2",
-          minutes: 2,
-          scenario: RENTING_SCENARIO,
-          startedAt: NOW,
-          studyBlockId: block.id,
-          targetLanguage: "es",
-          titleSnapshot: "A checkpoint to recover",
-          userId: user.id,
-        },
-      });
-
-      await connectTestCall(row.id);
-
-      const input = testCallCompletionInput(row.id, {
-        spokenSeconds: 30,
-        timeZone: TIME_ZONE,
-        turns: VISIT,
-      });
-
-      await interruptMissions({
-        dayId: day.id,
-        finish: () =>
-          completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      });
-
-      const before = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
-      vi.setSystemTime(new Date(NOW.getTime() + MS_PER_DAY));
-
-      await studySessionFixture({
-        goalId: goal.id,
-        localDate: new Date(TODAY.getTime() + MS_PER_DAY),
-        missions: { picks: [], version: 1 },
-        userId: user.id,
-      });
-
-      const completed = await completeLanguageConversation({
-        conversationId: row.id,
-        input,
-        runs: reviewRunsInline,
-      });
-
-      expect(completed).toMatchObject({
-        missionMoment: { completed: ["challenge"] },
-        status: "completed",
-      });
-
-      await expect(
+    await interruptMissions({
+      dayId: day.id,
+      finish: () =>
         completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
-      ).resolves.toStrictEqual(completed);
+    });
 
-      const after = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+    const before = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+    vi.setSystemTime(new Date(NOW.getTime() + MS_PER_DAY));
 
-      expect(after.totalBrainPower - before.totalBrainPower).toBe(0n);
-    },
-  );
+    await studySessionFixture({
+      goalId: goal.id,
+      localDate: new Date(TODAY.getTime() + MS_PER_DAY),
+      missions: { picks: [], version: 1 },
+      userId: user.id,
+    });
+
+    const completed = await completeLanguageConversation({
+      conversationId: row.id,
+      input,
+      runs: reviewRunsInline,
+    });
+
+    expect(completed).toMatchObject({
+      missionMoment: { completed: ["challenge"] },
+      status: "completed",
+    });
+
+    await expect(
+      completeLanguageConversation({ conversationId: row.id, input, runs: reviewRunsInline }),
+    ).resolves.toStrictEqual(completed);
+
+    const after = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+
+    expect(after.totalBrainPower - before.totalBrainPower).toBe(0n);
+  });
 
   it("a checkpoint call never claims an unrelated challenge that was already done", async () => {
     const { goal, user } = await signedInLearner();
-
-    await prisma.subscription.create({
-      data: { plan: "plus", referenceId: user.id, status: "active" },
-    });
-
-    const chapter = await libraryChapterFixture();
 
     const day = await studySessionFixture({
       goalId: goal.id,
@@ -479,24 +457,7 @@ describe("missions completed outside a study block", () => {
       sessionId: day.id,
     });
 
-    const row = await prisma.languageConversation.create({
-      data: {
-        chapterId: chapter.id,
-        goalId: goal.id,
-        kind: "checkpoint",
-        language: "en",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        startedAt: NOW,
-        studyBlockId: linked.id,
-        targetLanguage: "es",
-        titleSnapshot: "A later checkpoint call",
-        userId: user.id,
-      },
-    });
-
-    await connectTestCall(row.id);
+    const row = await connectedCall({ goalId: goal.id, studyBlockId: linked.id, userId: user.id });
 
     const input = testCallCompletionInput(row.id, {
       spokenSeconds: 30,
@@ -528,23 +489,7 @@ describe("missions completed outside a study block", () => {
       userId: user.id,
     });
 
-    const row = await prisma.languageConversation.create({
-      data: {
-        chapterId: chapter.id,
-        goalId: goal.id,
-        kind: "practice",
-        language: "en",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        startedAt: NOW,
-        targetLanguage: "es",
-        titleSnapshot: "A practice call",
-        userId: user.id,
-      },
-    });
-
-    await connectTestCall(row.id);
+    const row = await connectedCall({ chapterId: chapter.id, goalId: goal.id, userId: user.id });
 
     const input = testCallCompletionInput(row.id, {
       spokenSeconds: 30,
