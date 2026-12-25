@@ -2887,10 +2887,6 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, one {{arg1} idea que te llevas de esta lección} many {{arg1} ideas que te llevas de esta lección} other {{arg1} ideas que te llevas de esta lección}}"
 
-msgctxt "ka1Jtf"
-msgid "Total"
-msgstr "Total"
-
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -3608,10 +3604,6 @@ msgstr "{count, plural, one {Las bocinas y los audífonos pueden sonar con un po
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "Tendencia semanal del puntaje: {arg1}. {arg2}"
-
-msgctxt "y8A3jt"
-msgid "Left to allocate"
-msgstr "Por asignar"
 
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"
