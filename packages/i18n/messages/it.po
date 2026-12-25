@@ -11,7 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "Ragionamento: {arg1}"
 
-#. What the buddy wears: diamond glasses
 msgctxt "-FQPSA"
 msgid "Diamond glasses"
 msgstr "Occhiali a diamante"
@@ -49,7 +48,6 @@ msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Il tuo piano salta le basi di queste materie. Un breve test stabilisce da dove iniziare nelle altre."
 
-#. What the buddy wears: cat-eye
 msgctxt "-v070s"
 msgid "Cat-eye glasses"
 msgstr "Occhiali a occhi di gatto"
@@ -199,7 +197,6 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "Il passaggio sbagliato"
 
-#. What the buddy wears: aviators
 msgctxt "26cOD4"
 msgid "Aviator glasses"
 msgstr "Occhiali da aviatore"
@@ -220,7 +217,6 @@ msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "Vai al capitolo"
 
-#. What the buddy wears: heart glasses
 msgctxt "2bwvfr"
 msgid "Heart glasses"
 msgstr "Occhiali a cuore"
@@ -620,12 +616,6 @@ msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg1}** su **{arg2}** corrette"
 
-#. The buddy's first stage
-#. The buddy's first growth stage
-msgctxt "8e8lRB"
-msgid "Baby"
-msgstr "Piccolo"
-
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
 msgid "Loading more brands…"
@@ -983,7 +973,6 @@ msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, one {{arg1} vittoria} many {{arg1} vittorie} other {{arg1} vittorie}}"
 
-#. What the buddy wears: retro glasses
 msgctxt "GCD-go"
 msgid "Retro glasses"
 msgstr "Occhiali retrò"
@@ -1133,12 +1122,10 @@ msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "Per {arg1} il tuo piano parte dalle basi."
 
-#. What the buddy wears: flip-up glasses
 msgctxt "IzOtG5"
 msgid "Flip-up glasses"
 msgstr "Occhiali ribaltabili"
 
-#. What the buddy wears: star glasses
 msgctxt "JBPL-w"
 msgid "Star glasses"
 msgstr "Occhiali a stella"
@@ -1338,11 +1325,6 @@ msgctxt "MFT025"
 msgid "{count, plural, one {Leaving the ones you weren’t sure of blank would have added {arg1} point.} other {Leaving the ones you weren’t sure of blank would have added {arg1} points.}}"
 msgstr "{count, plural, one {Lasciando in bianco le risposte che avevi segnato «In dubbio», avresti ottenuto {arg1} punto.} many {Lasciando in bianco le risposte che avevi segnato «In dubbio», avresti ottenuto {arg1} punti.} other {Lasciando in bianco le risposte che avevi segnato «In dubbio», avresti ottenuto {arg1} punti.}}"
 
-#. Guidance when a course request returns no content.
-msgctxt "MLsDHv"
-msgid "Please return to the catalog and choose another course."
-msgstr "Torna al catalogo e scegli un altro corso."
-
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
 msgid "{arg1} and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
@@ -1424,12 +1406,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "Metti in pausa un altro obiettivo per iniziare uno di questi."
 
-#. The buddy's grown stage
-#. The buddy's last growth stage
-msgctxt "NQXURN"
-msgid "Adult"
-msgstr "Adulto"
-
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1503,7 +1479,6 @@ msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "Non hai perso nulla di quello che hai fatto."
 
-#. What the buddy wears: round glasses
 msgctxt "OXejof"
 msgid "Round glasses"
 msgstr "Occhiali tondi"
@@ -2767,12 +2742,6 @@ msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "Gialla"
 
-#. The buddy's second stage
-#. The buddy's second growth stage
-msgctxt "hkgIYC"
-msgid "Young"
-msgstr "Giovane"
-
 msgctxt "hly6uN"
 msgid "Edit lines {arg1}"
 msgstr "Modifica le righe {arg1}"
@@ -2944,7 +2913,6 @@ msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "Lezioni in arrivo"
 
-#. What the buddy wears: a monocle
 msgctxt "m57uBA"
 msgid "A monocle"
 msgstr "Un monocolo"
@@ -3088,7 +3056,6 @@ msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "È il nome che appare sui tuoi certificati e con cui ti chiama il tuo socio."
 
-#. What the buddy wears: hexagon glasses
 msgctxt "qAXAfY"
 msgid "Hexagon glasses"
 msgstr "Occhiali esagonali"
@@ -3572,7 +3539,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Ripristina acquisti"
 
-#. What the buddy wears: half-moon reading glasses
 msgctxt "xv6_Ce"
 msgid "Half-moon glasses"
 msgstr "Occhiali da lettura a mezzaluna"
@@ -3587,7 +3553,6 @@ msgctxt "xz5njP"
 msgid "{count, plural, one {These #} other {These #}}"
 msgstr "{count, plural, one {Queste # materie} other {Queste # materie}}"
 
-#. What the buddy wears: shutter shades
 msgctxt "y-cFex"
 msgid "Shutter glasses"
 msgstr "Occhiali a persiana"

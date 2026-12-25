@@ -11,7 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "설명: {arg1}"
 
-#. What the buddy wears: diamond glasses
 msgctxt "-FQPSA"
 msgid "Diamond glasses"
 msgstr "다이아몬드 안경"
@@ -49,7 +48,6 @@ msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "잘 아는 과목은 기초를 건너뛰어요. 나머지 과목은 간단한 테스트로 어디서 시작할지 정해요."
 
-#. What the buddy wears: cat-eye
 msgctxt "-v070s"
 msgid "Cat-eye glasses"
 msgstr "캣아이 안경"
@@ -199,7 +197,6 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "틀린 단계"
 
-#. What the buddy wears: aviators
 msgctxt "26cOD4"
 msgid "Aviator glasses"
 msgstr "보잉 안경"
@@ -220,7 +217,6 @@ msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "챕터로 가기"
 
-#. What the buddy wears: heart glasses
 msgctxt "2bwvfr"
 msgid "Heart glasses"
 msgstr "하트 안경"
@@ -620,12 +616,6 @@ msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg2}**문제 중 **{arg1}**문제 정답"
 
-#. The buddy's first stage
-#. The buddy's first growth stage
-msgctxt "8e8lRB"
-msgid "Baby"
-msgstr "아기"
-
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
 msgid "Loading more brands…"
@@ -983,7 +973,6 @@ msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, other {{arg1}회 승리}}"
 
-#. What the buddy wears: retro glasses
 msgctxt "GCD-go"
 msgid "Retro glasses"
 msgstr "복고풍 안경"
@@ -1133,12 +1122,10 @@ msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1}의 기초부터 시작해요."
 
-#. What the buddy wears: flip-up glasses
 msgctxt "IzOtG5"
 msgid "Flip-up glasses"
 msgstr "올림 안경"
 
-#. What the buddy wears: star glasses
 msgctxt "JBPL-w"
 msgid "Star glasses"
 msgstr "별 모양 안경"
@@ -1338,11 +1325,6 @@ msgctxt "MFT025"
 msgid "{count, plural, one {Leaving the ones you weren’t sure of blank would have added {arg1} point.} other {Leaving the ones you weren’t sure of blank would have added {arg1} points.}}"
 msgstr "{count, plural, other {헷갈린 답을 빈칸으로 뒀다면 {arg1}점을 더 얻었을 거예요.}}"
 
-#. Guidance when a course request returns no content.
-msgctxt "MLsDHv"
-msgid "Please return to the catalog and choose another course."
-msgstr "코스 목록으로 돌아가서 다른 코스를 골라 보세요."
-
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
 msgid "{arg1} and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
@@ -1424,12 +1406,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요."
 
-#. The buddy's grown stage
-#. The buddy's last growth stage
-msgctxt "NQXURN"
-msgid "Adult"
-msgstr "어른"
-
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1503,7 +1479,6 @@ msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "지금까지 한 내용은 모두 남아 있어요."
 
-#. What the buddy wears: round glasses
 msgctxt "OXejof"
 msgid "Round glasses"
 msgstr "동그란 안경"
@@ -2767,12 +2742,6 @@ msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "노란띠"
 
-#. The buddy's second stage
-#. The buddy's second growth stage
-msgctxt "hkgIYC"
-msgid "Young"
-msgstr "어린이"
-
 msgctxt "hly6uN"
 msgid "Edit lines {arg1}"
 msgstr "{arg1}번 줄을 수정하세요"
@@ -2944,7 +2913,6 @@ msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "레슨을 만들고 있어요"
 
-#. What the buddy wears: a monocle
 msgctxt "m57uBA"
 msgid "A monocle"
 msgstr "외알안경"
@@ -3088,7 +3056,6 @@ msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "인증서에 이 이름이 표시돼요. 짝꿍도 이 이름으로 불러요."
 
-#. What the buddy wears: hexagon glasses
 msgctxt "qAXAfY"
 msgid "Hexagon glasses"
 msgstr "육각형 안경"
@@ -3572,7 +3539,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "구매 복원"
 
-#. What the buddy wears: half-moon reading glasses
 msgctxt "xv6_Ce"
 msgid "Half-moon glasses"
 msgstr "반달 안경"
@@ -3587,7 +3553,6 @@ msgctxt "xz5njP"
 msgid "{count, plural, one {These #} other {These #}}"
 msgstr "{count, plural, other {과목 #개}}"
 
-#. What the buddy wears: shutter shades
 msgctxt "y-cFex"
 msgid "Shutter glasses"
 msgstr "셔터 셰이드"
