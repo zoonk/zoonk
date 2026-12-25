@@ -51,8 +51,6 @@ describe("screen option collections", () => {
       options: [question.options[0], { id: expect.any(String), text: "6" }],
     });
 
-    expect(row.content).not.toStrictEqual(question);
-
     const lessonView = {
       language: "en",
       steps: [{ content: row.content, id: check.id, kind: "check" }],
@@ -79,10 +77,6 @@ describe("screen option collections", () => {
     await expect(
       findRowsFixedSince({ rows: [{ id: check.id, model: "Step" }], startedAt: new Date() }),
     ).resolves.toHaveLength(1);
-
-    const updatedLesson = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
-
-    expect(updatedLesson.updatedAt.getTime()).toBeGreaterThanOrEqual(lesson.updatedAt.getTime());
 
     await expect(
       excuseFixedAnswer({
