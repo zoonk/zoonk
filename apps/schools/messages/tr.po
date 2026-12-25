@@ -4068,6 +4068,14 @@ msgid "This code opens another page. If it’s yours too, ask the school to join
 msgstr "Bu kod başka bir sayfayı açıyor. O da sizinse okuldan ikisini birleştirmesini isteyin."
 
 #: src/components/family/add-to-family.tsx
+#: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
+#: src/components/family/to-family-door.tsx
+msgctxt "gLcdCG"
+msgid "Send me a code"
+msgstr "Bana kod gönder"
+
+#: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
 msgid "We can’t send a code there yet. Ask the school’s office to add it."
 msgstr "Oraya henüz kod gönderemiyoruz. Okul sekreterliğinden bunu eklemesini isteyin."
@@ -4077,14 +4085,6 @@ msgstr "Oraya henüz kod gönderemiyoruz. Okul sekreterliğinden bunu eklemesini
 msgctxt "2aEc2Z"
 msgid "Write an email address, or a phone with its area code."
 msgstr "E-posta adresi ya da alan koduyla birlikte telefon numarası yazın."
-
-#: src/components/family/add-to-family.tsx
-#: src/components/family/family-code.tsx
-#: src/components/family/family-door.tsx
-#: src/components/family/to-family-door.tsx
-msgctxt "gLcdCG"
-msgid "Send me a code"
-msgstr "Bana kod gönder"
 
 #: src/components/family/add-to-family.tsx
 msgctxt "AA4gr5"

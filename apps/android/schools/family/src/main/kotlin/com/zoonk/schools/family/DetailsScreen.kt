@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
@@ -63,7 +64,7 @@ import com.zoonk.schools.api.models.SeeFamilyOutputAskedInner
 import com.zoonk.schools.api.models.SeeFamilyOutputContactsInner
 import com.zoonk.schools.data.FamilyDetails
 import com.zoonk.schools.data.FamilyStore
-import com.zoonk.schools.ui.CodeBoxes
+import com.zoonk.schools.ui.CodeEntry
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.cursorHere
@@ -117,7 +118,8 @@ fun DetailsScreen(
                 Arrangement.spacedBy(36.dp),
             ) {
                 PageTitleRow(title)
-                Kept(details, childName, model) {
+                // What went wrong in a sheet is said there.
+                Kept(details, childName, model, model.problem.takeIf { adding == null }) {
                     model.startAdding()
                     adding = it
                 }
@@ -146,9 +148,10 @@ private fun ColumnScope.Kept(
     details: FamilyDetails,
     childName: String,
     model: DetailsViewModel,
+    problem: ChangeProblem?,
     onAdd: (Adding) -> Unit,
 ) {
-    model.problem?.let {
+    problem?.let {
         InlineFailure(
             stringResource(
                 when (it.reason) {
@@ -404,6 +407,8 @@ private fun ContactSheet(
     onClose: () -> Unit,
 ) {
     val sentTo = model.sentTo
+    // Six digits go by themselves, so nothing there asks to be pressed.
+    val isTypingCode = sentTo != null && model.problem?.reason !in setOf("gone", "tooMany")
     val problem =
         model.problem?.let {
             stringResource(
@@ -425,7 +430,12 @@ private fun ContactSheet(
             } else {
                 stringResource(R.string.school_enter_code_sent, sentTo)
             },
-        action = stringResource(if (sentTo == null) R.string.school_enter_send_code else R.string.school_enter_send_new_code),
+        action =
+            if (isTypingCode) {
+                null
+            } else {
+                stringResource(if (sentTo == null) R.string.school_enter_send_code else R.string.school_enter_send_new_code)
+            },
         busy = model.busy == "code",
         canSend = model.address.text.isNotBlank() && model.busy != "prove",
         problem = problem,
@@ -442,15 +452,18 @@ private fun ContactSheet(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
                 lineLimits = TextFieldLineLimits.SingleLine,
             )
-        } else {
-            CodeBoxes(
+        } else if (isTypingCode) {
+            CodeEntry(
                 model.code,
                 CodeKind.Digits,
                 stringResource(R.string.school_enter_code),
-                onFull = model::proveContact,
-                problem = problem,
+                problem,
                 busy = model.busy == "prove",
+                onFull = model::proveContact,
             )
+            TextButton(onClick = model::askCode, enabled = model.busy == null, edge = ButtonEdge.Start) {
+                Text(stringResource(R.string.school_enter_send_new_code))
+            }
         }
     }
 }

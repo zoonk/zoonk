@@ -46,27 +46,47 @@ private struct AddContactSheet: View {
   @State private var change = OneChange()
 
   private var typed: String { address.trimmingCharacters(in: .whitespacesAndNewlines) }
+  /// Six digits go by themselves, so nothing there asks to be pressed.
+  private var isTypingCode: Bool { sentTo != nil && codeProblem?.takesAnother != false }
+
+  private var codeProblem: EnterProblem? {
+    change.problem.map {
+      switch $0.reason {
+      case "gone": .gone
+      case "tooMany": .tooMany
+      case "wrong": .wrong
+      default: .failed
+      }
+    }
+  }
+
+  private var action: Text? {
+    if isTypingCode { return nil }
+
+    return sentTo == nil
+      ? Text("Send me a code", tableName: "Enter") : Text("Send a new code", tableName: "Enter")
+  }
 
   var body: some View {
     FormSheet(
       title: sentTo == nil
         ? Text("Add a way to reach you", tableName: "Family")
         : Text("Type your code", tableName: "Enter"),
-      action: sentTo == nil
-        ? Text("Send me a code", tableName: "Enter")
-        : Text("Send a new code", tableName: "Enter"),
-      isBusy: change.running == "code", canSend: !typed.isEmpty && change.running == nil,
-      problem: change.problem.map(words), send: ask
+      action: action, isBusy: change.running == "code",
+      canSend: !typed.isEmpty && change.running == nil,
+      problem: isTypingCode ? nil : change.problem.map(words), send: ask
     ) {
       if let sentTo {
         Text("Type the code we sent to \(sentTo)", tableName: "Enter")
           .typeStyle(.body)
           .fixedSize(horizontal: false, vertical: true)
 
-        CodeBoxes(
-          code: $code, label: Text("Your code", tableName: "Enter"),
-          isWrong: change.problem?.reason == "wrong", isBusy: change.running == "prove",
-          onFull: prove)
+        if isTypingCode {
+          CodeEntry(
+            code: $code, label: LocalizedStringResource("Your code", table: "Enter"),
+            problem: codeProblem, problemWords: change.problem.map(words),
+            isBusy: change.running != nil, onFull: prove, sendAgain: ask)
+        }
       } else {
         LineField(
           text: $address, title: Text("Email or phone", tableName: "Family"),

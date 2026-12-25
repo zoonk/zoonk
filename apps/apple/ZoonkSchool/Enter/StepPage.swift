@@ -58,6 +58,7 @@ struct StepPage<Content: View>: View {
       .taskColumn(alignment: isCentered ? .center : .leading)
     }
     .scrollBounceBehavior(.basedOnSize)
+    .keepsTypingInView()
     .background(Color(.background))
     .toolbarTitleDisplayMode(.inline)
   }

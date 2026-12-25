@@ -109,6 +109,7 @@ extension View {
           .foregroundStyle(Color(.foreground))
           .frame(width: 32, height: 32)
           .background(Color(.background), in: .circle)
+          .overlay { Circle().strokeBorder(Color(.input)) }
           .frame(width: 44, height: 44)
           .contentShape(.rect)
         }

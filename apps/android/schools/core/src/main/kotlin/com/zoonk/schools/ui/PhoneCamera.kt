@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
@@ -158,7 +159,8 @@ fun PhoneCamera(
         }
     }
 
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh).semantics { contentDescription = label }) {
+    // What's drawn over the picture ends where the picture does.
+    Box(modifier.clipToBounds().background(MaterialTheme.colorScheme.surfaceContainerHigh).semantics { contentDescription = label }) {
         surface?.let { CameraXViewfinder(it, Modifier.fillMaxSize()) }
         overlay()
     }

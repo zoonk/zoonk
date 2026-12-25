@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="school_today_later">Later today</string>
-    <string name="school_today_to_check">To check</string>
+    <string name="school_today_waiting">Waiting for you</string>
     <string name="school_today_tomorrow">Tomorrow</string>
     <string name="school_today_clash">Same time as another class</string>
     <string name="school_today_take_attendance">Take attendance</string>

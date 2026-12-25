@@ -35,6 +35,8 @@ struct StateMessage<Label: View, Line: View, Actions: View>: View {
               buttons
             }
             .controlSize(.large)
+            // The system leaves almost nothing under a title with no line of its own.
+            .padding(.top, Line.self == EmptyView.self ? 16 : 0)
           }
         }
       }

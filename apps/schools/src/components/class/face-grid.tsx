@@ -196,7 +196,13 @@ export function FaceTile({
           </span>
         )}
         {warning && (
-          <span className="text-warning absolute inset-s-1.5 top-1.5 [&_svg]:size-3.5 lg:[&_svg]:size-4">
+          <span
+            className={cn(
+              "absolute inset-s-1.5 top-1.5 [&_svg]:size-3.5 lg:[&_svg]:size-4",
+              // A filled tile is as light or dark as the other mode's page.
+              tone === "solid" ? "text-warning dark:text-amber-800" : "text-warning-text",
+            )}
+          >
             {warning}
           </span>
         )}

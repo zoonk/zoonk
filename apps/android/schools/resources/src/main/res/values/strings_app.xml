@@ -24,6 +24,9 @@
     <string name="school_log_out_everywhere_where">On every phone and computer, this one too.</string>
     <!-- What a day's page says of a grown-up with no school. -->
     <string name="school_none">You’re not in a school yet</string>
+    <string name="school_none_code">I have a code</string>
+    <!-- Starts setting up the person's own school. -->
+    <string name="school_none_add">Add a school</string>
     <!-- A job at a school. -->
     <string name="school_role_coordinator">Coordinator</string>
     <!-- A job at a school. -->

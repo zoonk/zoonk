@@ -22,6 +22,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.android.R as ZoonkR
 
 /** The one thing Today puts first. */
 @Composable
@@ -58,20 +59,38 @@ fun <T> DayRows(
     }
 }
 
-/** A line that says something and, until its page is in the app, opens nothing. */
+/** A line that says something, or opens it: here, or [inBrowser]. */
 @Composable
 fun DayRow(
     words: String,
     @DrawableRes icon: Int,
     detail: String? = null,
+    inBrowser: Boolean = false,
     onOpen: (() -> Unit)? = null,
 ) {
     ListRow(
         headline = { Text(words) },
         onClick = onOpen,
         leading = { MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        trailing = detail?.let { { DayDetail(it) } },
+        trailing =
+            if (detail == null && !inBrowser) {
+                null
+            } else {
+                {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        detail?.let { DayDetail(it) }
+                        if (inBrowser) OutsideMark()
+                    }
+                }
+            },
+        chevron = onOpen != null && !inBrowser,
     )
+}
+
+/** Says a row leaves for the browser. */
+@Composable
+fun OutsideMark() {
+    MarkIcon(ZoonkR.drawable.ic_open_in_new, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

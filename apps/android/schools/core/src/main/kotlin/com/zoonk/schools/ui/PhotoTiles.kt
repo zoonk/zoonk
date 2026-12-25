@@ -1,6 +1,7 @@
 package com.zoonk.schools.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
@@ -123,9 +124,15 @@ fun RemoveTile(
     onRemove: () -> Unit,
 ) {
     val label = stringResource(R.string.school_work_remove, name)
-    IconButton(onClick = onRemove, modifier = modifier) {
-        Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.surface, CircleShape), Alignment.Center) {
-            Icon(painterResource(ZoonkR.drawable.ic_close), label, Modifier.size(18.dp))
-        }
+    val colors = MaterialTheme.colorScheme
+    Box(modifier.size(48.dp).clickable(role = Role.Button, onClick = onRemove), Alignment.TopEnd) {
+        Box(
+            Modifier
+                .padding(4.dp)
+                .size(24.dp)
+                .background(colors.surface, CircleShape)
+                .border(1.dp, colors.outline, CircleShape),
+            Alignment.Center,
+        ) { Icon(painterResource(ZoonkR.drawable.ic_close), label, Modifier.size(16.dp)) }
     }
 }

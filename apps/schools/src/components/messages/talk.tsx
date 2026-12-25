@@ -25,6 +25,27 @@ import { useLanguageName } from "./use-language-name";
 
 const MAX_WORDS = 2000;
 
+function When({
+  at,
+  children,
+  language,
+  timeZone,
+}: React.PropsWithChildren<{ at: string; language?: React.ReactNode; timeZone: string }>) {
+  const locale = useAppLocale();
+  const { day, time } = showSchoolMoment({ at, locale, timeZone });
+
+  return (
+    <span
+      className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs"
+      data-slot="said-when"
+    >
+      {language}
+      {`${day}, ${time}`}
+      {children}
+    </span>
+  );
+}
+
 /** How far something this person sent got. */
 function Reached({ said: { isOpened, state } }: { said: SaidMessage }) {
   const t = useExtracted();
@@ -57,81 +78,99 @@ function Reached({ said: { isOpened, state } }: { said: SaidMessage }) {
   );
 }
 
-function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const nameLanguage = useLanguageName();
-  const [isOriginal, setIsOriginal] = useState(false);
-  const { answer, at, choices, deliveryId, hasVoice, isMine, language, original } = said;
-  const shown = isOriginal && original ? original : { language, words: said.words || said.title };
-  const when = showSchoolMoment({ at, locale, timeZone });
-  const align = isMine ? "end" : "start";
+/** What the family answered, on the other side of what was asked. */
+function Answered({
+  said: { answer, answeredAt, choices, deliveryId, isMine },
+  timeZone,
+}: {
+  said: SaidMessage;
+  timeZone: string;
+}) {
   const picked = choices.find(({ key }) => key === answer?.choice)?.label;
-  // What came back is on the other side of what was asked.
-  const answered = {
-    align: isMine ? "start" : "end",
-    variant: isMine ? "muted" : "default",
-  } as const;
+  const papers = answer?.papers ?? [];
+  const align = isMine ? "start" : "end";
+  const variant = isMine ? "muted" : "default";
+
+  if (!picked && papers.length === 0) {
+    return null;
+  }
 
   return (
     <Message align={align}>
       <MessageContent className="gap-1.5">
-        <Bubble align={align} variant={isMine ? "default" : "muted"}>
-          <BubbleContent
-            className="text-base whitespace-pre-wrap"
-            dir={getTextDirection(shown.language)}
-            lang={shown.language}
-          >
-            {shown.words}
-          </BubbleContent>
-        </Bubble>
-        {hasVoice && (
-          // oxlint-disable-next-line jsx-a11y/media-has-caption -- Their own voice, written beside it when it could be.
-          <audio
-            aria-label={t("Their voice")}
-            className="max-w-72"
-            controls
-            preload="none"
-            src={getAnswerFilePath(deliveryId, "said")}
-          />
-        )}
         {picked && (
-          <Bubble {...answered}>
+          <Bubble align={align} variant={variant}>
             <BubbleContent className="text-base">{picked}</BubbleContent>
           </Bubble>
         )}
-        {answer && answer.papers.length > 0 && (
-          <Bubble {...answered}>
+        {papers.length > 0 && (
+          <Bubble align={align} variant={variant}>
             <BubbleContent className="text-base">
-              <TheirFiles
-                deliveryId={deliveryId}
-                mayOpen={answer.mayOpenPapers}
-                papers={answer.papers}
-              />
+              <TheirFiles deliveryId={deliveryId} mayOpen={answer?.mayOpenPapers} papers={papers} />
             </BubbleContent>
           </Bubble>
         )}
-        <span
-          className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs"
-          data-slot="said-when"
-        >
-          {original && (
-            <Button
-              aria-pressed={isOriginal}
-              className="text-muted-foreground"
-              icon={<LanguagesIcon aria-hidden="true" />}
-              onClick={() => setIsOriginal(!isOriginal)}
-              size="xs"
-              variant="ghost"
-            >
-              {nameLanguage(isOriginal ? language : original.language)}
-            </Button>
-          )}
-          {`${when.day}, ${when.time}`}
-          {isMine && <Reached said={said} />}
-        </span>
+        {answeredAt && <When at={answeredAt} timeZone={timeZone} />}
       </MessageContent>
     </Message>
+  );
+}
+
+function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
+  const t = useExtracted();
+  const nameLanguage = useLanguageName();
+  const [isOriginal, setIsOriginal] = useState(false);
+  const { at, deliveryId, hasVoice, isMine, language, original } = said;
+  const shown = isOriginal && original ? original : { language, words: said.words || said.title };
+  const align = isMine ? "end" : "start";
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Message align={align}>
+        <MessageContent className="gap-1.5">
+          <Bubble align={align} variant={isMine ? "default" : "muted"}>
+            <BubbleContent
+              className="text-base whitespace-pre-wrap"
+              dir={getTextDirection(shown.language)}
+              lang={shown.language}
+            >
+              {shown.words}
+            </BubbleContent>
+          </Bubble>
+          {hasVoice && (
+            // oxlint-disable-next-line jsx-a11y/media-has-caption -- Their own voice, written beside it when it could be.
+            <audio
+              aria-label={t("Their voice")}
+              className="max-w-72"
+              controls
+              preload="none"
+              src={getAnswerFilePath(deliveryId, "said")}
+            />
+          )}
+          <When
+            at={at}
+            language={
+              original && (
+                <Button
+                  aria-pressed={isOriginal}
+                  className="text-muted-foreground"
+                  icon={<LanguagesIcon aria-hidden="true" />}
+                  onClick={() => setIsOriginal(!isOriginal)}
+                  size="xs"
+                  variant="ghost"
+                >
+                  {nameLanguage(isOriginal ? language : original.language)}
+                </Button>
+              )
+            }
+            timeZone={timeZone}
+          >
+            {isMine && <Reached said={said} />}
+          </When>
+        </MessageContent>
+      </Message>
+      <Answered said={said} timeZone={timeZone} />
+    </div>
   );
 }
 

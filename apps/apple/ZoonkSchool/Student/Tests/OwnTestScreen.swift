@@ -316,7 +316,7 @@ private struct TimedTask<Content: View>: View {
   var body: some View {
     let shown = Shown(endsAt: endsAt, isSeen: scenePhase != .background)
 
-    StudyTask(title: clock, titleName: timeLeft, signing: signing) { content }
+    StudyTask(title: clock, titleName: timeLeft, titleStyle: .readout, signing: signing) { content }
       .task(id: shown) {
         while shown.isSeen, !Task.isCancelled {
           left = run.left

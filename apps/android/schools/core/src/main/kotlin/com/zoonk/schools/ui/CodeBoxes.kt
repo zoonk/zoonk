@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,9 +36,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -82,12 +85,39 @@ fun readTypedCode(
         }
     }.take(CODE_LENGTH)
 
+/** The boxes, and what was wrong with the last code. */
+@Composable
+fun CodeEntry(
+    code: TextFieldState,
+    kind: CodeKind,
+    label: String,
+    problem: String?,
+    busy: Boolean,
+    onFull: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CodeBoxes(code, kind, label, onFull, problem = problem, busy = busy)
+        // Its room is there before it is, so nothing under it moves.
+        Box(Modifier.heightIn(min = 20.dp)) { problem?.let { ProblemLine(it) } }
+    }
+}
+
+@Composable
+fun ProblemLine(words: String) {
+    Text(
+        words,
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
 /**
  * A short code as one box for each character, sent by itself with the last one ([onFull]). It's one field: TalkBack and the
  * keyboard's own suggestion of a code just received see a field like any other.
  */
 @Composable
-fun CodeBoxes(
+private fun CodeBoxes(
     state: TextFieldState,
     kind: CodeKind,
     label: String,

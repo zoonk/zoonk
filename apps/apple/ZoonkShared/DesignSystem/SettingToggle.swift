@@ -39,8 +39,8 @@ struct SettingToggle: View {
   }
 
   private var toggle: some View {
-    Toggle(isOn: isOn) { title }
-      .labelsHidden()
-      .tint(Color(.foreground))
+    InkSwitch(isOn: isOn)
+      // The system switch's ink extends 2pt past its layout frame on iOS 27.
+      .padding(.trailing, 2)
   }
 }

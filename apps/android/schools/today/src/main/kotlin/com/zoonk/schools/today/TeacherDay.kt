@@ -60,6 +60,7 @@ import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.TopCard
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberNow
+import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.showClockTime
 import com.zoonk.schools.ui.showComingDay
@@ -150,6 +151,7 @@ internal fun TeacherDay(
     ToCheck(today, day.untaken, takeAttendance)
 }
 
+/** Attendance is taken here. The rest is read on the web's own pages. */
 @Composable
 private fun ToCheck(
     today: ListTodayOutput,
@@ -157,6 +159,7 @@ private fun ToCheck(
     onAttendance: (ListTodayOutputMeetingsInner) -> Unit,
 ) {
     val locale = currentLocale()
+    val openSchoolPage = rememberOpenSchoolPage()
     val rows: List<@Composable () -> Unit> =
         untaken.map<_, @Composable () -> Unit> {
             {
@@ -173,13 +176,20 @@ private fun ToCheck(
                         stringResource(R.string.school_today_work_to_read),
                         R.drawable.ic_inbox,
                         factsLine(it.className, it.count.toString()),
+                        inBrowser = true,
+                        onOpen = { openSchoolPage(it.assignmentId?.let { id -> "given/$id" } ?: "classes/${it.classId}/work") },
                     )
                 }
             } +
             today.fixedTests.map {
                 {
                     val words = if (it.isWaiting) R.string.school_today_key_waiting else R.string.school_today_key_fixed
-                    DayRow(stringResource(words, it.title, it.className), ZoonkR.drawable.ic_key)
+                    DayRow(
+                        stringResource(words, it.title, it.className),
+                        ZoonkR.drawable.ic_key,
+                        inBrowser = true,
+                        onOpen = { openSchoolPage("tests/${it.assignmentId}") },
+                    )
                 }
             } +
             today.newcomers.map {
@@ -189,10 +199,12 @@ private fun ToCheck(
                         stringResource(R.string.school_today_joins, it.name, it.className),
                         ZoonkR.drawable.ic_person_add,
                         formatDate(starts, locale, DateStyle.Day, starts),
+                        inBrowser = true,
+                        onOpen = { openSchoolPage("joining/${it.enrollmentId}") },
                     )
                 }
             }
-    DaySection(stringResource(R.string.school_today_to_check), rows) { it() }
+    DaySection(stringResource(R.string.school_today_waiting), rows) { it() }
 }
 
 @Composable
@@ -339,6 +351,7 @@ private fun MeetingRow(
                 school?.let { SchoolCrest(it, size = 20.dp, isNamed = true) }
             }
         },
+        chevron = true,
     )
 }
 

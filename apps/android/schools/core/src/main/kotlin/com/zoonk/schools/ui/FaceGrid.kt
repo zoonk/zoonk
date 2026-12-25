@@ -116,7 +116,10 @@ fun FaceTile(
                 )
             }
             mark?.let { Corner(it, content, Modifier.align(Alignment.TopEnd)) }
-            warning?.let { Corner(it, MaterialTheme.zoonk.warning, Modifier.align(Alignment.TopStart)) }
+            warning?.let {
+                val tint = if (tone == FaceTone.Solid) MaterialTheme.zoonk.inverseWarningText else MaterialTheme.zoonk.warningText
+                Corner(it, tint, Modifier.align(Alignment.TopStart))
+            }
         }
     }
 }

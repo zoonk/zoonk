@@ -75,6 +75,7 @@
           "messages": [
             {
               "answer": { "choice": "unknown", "papers": [], "mayOpenPapers": false },
+              "answeredAt": "2026-12-24T21:08:25.484Z",
               "at": "2026-12-24T20:21:25.484Z",
               "choices": [
                 { "key": "sick", "label": "بسبب المرض" },
@@ -360,6 +361,7 @@
           "messages": [
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:33.976Z",
               "choices": [],
               "deliveryId": "01a2a9b7-549d-7040-b554-de519b1620c6",
@@ -491,6 +493,7 @@
           "messages": [
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:31.147Z",
               "choices": [],
               "deliveryId": "01a2a9b7-4990-7913-9294-a4c54adf9ed6",
@@ -622,6 +625,7 @@
           "messages": [
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:28.294Z",
               "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
               "deliveryId": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
@@ -700,6 +704,7 @@
           "messages": [
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:25.484Z",
               "choices": [
                 { "key": "sick", "label": "بسبب المرض" },

@@ -28,8 +28,8 @@ import com.zoonk.android.ui.theme.animationsOff
 private const val LOW = 0.55f
 
 /**
- * A text in letters big enough to follow with a finger. While someone reads, what's behind them is dark and the rest waits.
- * Nothing marks a word as wrong: that's for afterward.
+ * A text in letters big enough to follow with a finger. While someone reads, what's behind them goes quiet, so the first dark
+ * word is where they are. Nothing marks a word as wrong: that's for afterward.
  */
 @Composable
 internal fun TextToRead(
@@ -37,7 +37,7 @@ internal fun TextToRead(
     at: Int?,
     scroll: ScrollState,
 ) {
-    val waiting = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     val style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium, lineHeight = 1.7.em)
     val isStill = animationsOff()
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -47,13 +47,11 @@ internal fun TextToRead(
             var top by remember { mutableFloatStateOf(0f) }
             var drawn by remember { mutableStateOf<TextLayoutResult?>(null) }
             val shown =
-                remember(words, at, waiting) {
+                remember(words, at, quiet) {
                     buildAnnotatedString {
                         words.forEach { word ->
-                            if (at != null &&
-                                word.index >= at
-                            ) {
-                                withStyle(SpanStyle(color = waiting)) { append(word.text) }
+                            if (at != null && word.index < at) {
+                                withStyle(SpanStyle(color = quiet)) { append(word.text) }
                             } else {
                                 append(word.text)
                             }

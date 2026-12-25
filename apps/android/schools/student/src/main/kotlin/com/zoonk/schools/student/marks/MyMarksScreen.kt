@@ -93,6 +93,7 @@ private fun Shared(
                 onClick = { openedKey = key },
                 leading = { SubjectGlyph(schoolSubject(subject.key)) },
                 trailing = if (scale.isMarked && !subject.hasOwnLevels) ({ ResultText(scale, subject.value) }) else null,
+                chevron = true,
             )
             if (openedKey == key) SubjectSheet(marks, subject, say(subject.name), say(term.name)) { openedKey = null }
         }
@@ -103,6 +104,7 @@ private fun Shared(
             onClick = { navigator.open(TestResultPage(test.assignmentId, test.title)) },
             leading = { SubjectGlyph(schoolSubject(test.subjectKey)) },
             trailing = { DayDetail(pointsOf(test.points, test.outOf)) },
+            chevron = true,
         )
     }
 }

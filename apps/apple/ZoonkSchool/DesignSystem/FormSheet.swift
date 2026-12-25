@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// One thing to say over a page, with the one button that says it. What's typed stays until it's
-/// sent: only the close button, or a pull down, takes the sheet away.
+/// One thing to say over a page, with the one button that says it, or none where what's typed goes by
+/// itself. What's typed stays until it's sent: only the close button, or a pull down, takes the sheet
+/// away.
 struct FormSheet<Content: View>: View {
   let title: Text
-  let action: Text
+  let action: Text?
   var isBusy = false
   var canSend = true
   var problem: LocalizedStringResource?
@@ -19,9 +20,11 @@ struct FormSheet<Content: View>: View {
           .listBlock()
       }
     } footer: {
-      BusyButton(isBusy: isBusy, action: send) { action }
-        .buttonStyle(.mainAction)
-        .disabled(!canSend && !isBusy)
+      if let action {
+        BusyButton(isBusy: isBusy, action: send) { action }
+          .buttonStyle(.mainAction)
+          .disabled(!canSend && !isBusy)
+      }
     }
     .interactiveDismissDisabled(isBusy)
   }

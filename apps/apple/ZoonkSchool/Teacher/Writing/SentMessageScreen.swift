@@ -130,7 +130,7 @@ private struct SentPage: View {
         } header: {
           SectionTitle(
             Text(
-              "\(Image(systemName: "exclamationmark.triangle")) \(anotherWay(lost.count + sent.withoutAdult.count))"
+              "\(Text(Image(systemName: "exclamationmark.triangle")).foregroundStyle(Color(.warning))) \(anotherWay(lost.count + sent.withoutAdult.count))"
             ))
         }
       }

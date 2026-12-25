@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.zoonk.schools.R
+import com.zoonk.schools.paper.CARD_MARK
 import com.zoonk.schools.paper.GrayImage
 import com.zoonk.schools.paper.SeenCard
 import com.zoonk.schools.paper.TrackedCard
@@ -131,7 +132,10 @@ private fun DrawScope.outline(
     if (width < NAME_ROOM.toPx()) return
     val words = measurer.measure(name, NAME)
     val middle = corners.sumOf { it.x.toDouble() }.toFloat() / corners.size
-    drawText(words, Color.White, Offset(middle - words.size.width / 2f, corners.maxOf { it.y } + 4.dp.toPx()))
+    // Under the card's own edge: the mark is what's read of it, and white paper goes on around it.
+    val (top, lowest) = corners.minOf { it.y } to corners.maxOf { it.y }
+    val bottom = (top + lowest) / 2 + (lowest - top) / 2 / CARD_MARK.toFloat()
+    drawText(words, Color.White, Offset(middle - words.size.width / 2f, bottom + 4.dp.toPx()))
 }
 
 private val NAME_ROOM = 36.dp
