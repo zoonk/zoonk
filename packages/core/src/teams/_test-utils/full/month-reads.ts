@@ -3,6 +3,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { givePath } from "../../path/give-path";
 import { makePath } from "../../path/make-path";
 import { get } from "../ask-teams";
+import { makeCatalogCourse } from "../catalog-course";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
 
@@ -69,6 +70,22 @@ async function startMonth(world: TeamsWorld): Promise<string> {
   return pathId;
 }
 
+/** Their course is one with chapters now. */
+export async function takeChapters({
+  db: client,
+  refunds,
+}: TeamsWorld): Promise<Record<string, never>> {
+  const { courseId, lessonIds, write } = await makeCatalogCourse([["Cells"], ["Charts"]]);
+  await write(lessonIds);
+
+  await client
+    .update(tables.teamsEditions)
+    .set({ courseId })
+    .where(eq(tables.teamsEditions.trainingId, refunds.trainingId));
+
+  return {};
+}
+
 const inOwnWorld = (input: FullRead["input"], as?: FullRead["as"]): FullRead => ({
   input,
   isOwnWorld: true,
@@ -97,5 +114,11 @@ export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
   seeMyMonth: [inOwnWorld(none, "nina")],
   seeNewPeopleToMe: [inOwnWorld(none, "marcus"), inOwnWorld(none, "leo")],
   seePath: [inOwnWorld(async (world) => ({ pathId: await startMonth(world) }), "writer")],
-  seeToday: [inOwnWorld(none, "nina")],
+  seeToday: [
+    inOwnWorld(none, "nina"),
+    inOwnWorld(async (world) => {
+      await startMonth(world);
+      return takeChapters(world);
+    }, "nina"),
+  ],
 };

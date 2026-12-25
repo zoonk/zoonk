@@ -6,6 +6,7 @@ import { makeCourse } from "../teams-courses";
 import { type TeamsWorld } from "../teams-world";
 import { COURSE_TRIES } from "../tries/course-tries";
 import { COMPANY_READS } from "./company-reads";
+import { DRAFT_READS } from "./draft-reads";
 import { startPast } from "./fill-people";
 import { type FullRead } from "./full-read";
 import { LAW_READS } from "./law-reads";
@@ -101,6 +102,7 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
 };
 
 const ALL = [
+  DRAFT_READS,
   LAW_READS,
   MONEY_READS,
   MONTH_READS,

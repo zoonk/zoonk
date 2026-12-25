@@ -10,6 +10,7 @@ import { type TeamsWorld } from "../teams-world";
 import { PRACTICE_TRIES } from "../tries/practice-tries";
 import { DAYS_AGO } from "./fill-practice";
 import { type FullRead } from "./full-read";
+import { takeChapters } from "./month-reads";
 
 /** A lesson marked wrong last week, one saved, a practice that comes back, and a mistake somebody told them of. */
 async function fillOwn(world: TeamsWorld): Promise<Record<string, never>> {
@@ -137,7 +138,7 @@ export const OWN_READS: Partial<Record<string, readonly FullRead[]>> = {
       { as: "nina" },
     ),
   ],
-  seeToday: [asNina],
+  seeToday: [asNina, inOwnWorld(takeChapters, { as: "nina" })],
   seeWhatsLeft: [
     inOwnWorld(
       async ({ db: client, people, refunds }) => {

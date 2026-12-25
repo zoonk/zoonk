@@ -188,7 +188,17 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
       },
     }),
   ],
-  seeLawChange: [aboutLaw],
+  seeLawChange: [
+    aboutLaw,
+    inOwnWorld({
+      input: async (world) => {
+        const trainingId = await fillLaw(world);
+        const sent = { askId: "receipt", isDone: true, trainingId };
+        await get(world, { capability: tickDuty, sent });
+        return { trainingId };
+      },
+    }),
+  ],
   seeProgress: [aboutLaw, aboutHours],
   seeTraining: [aboutLaw, aboutHours],
   seeWhatsLeft: [

@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
 import { payloadSchema } from "../../proposals/proposal-contract";
 import { answerLawQuestion } from "../../required/law-list";
 import { tickDuty } from "../../required/tick-duty";
-import { readBrief, toBrief } from "../../trainings/brief";
 import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
@@ -200,40 +199,6 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
         .where(eq(tables.teamsProposals.id, proposalId));
 
       return { proposalId };
-    }),
-  ],
-  seeTraining: [
-    inOwnWorld(async ({ db: client, draft: { trainingId }, people }) => {
-      const { brief } = foundRow(
-        await client.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
-      );
-
-      const note = foundRow(
-        await client
-          .insert(tables.teamsNotes)
-          .values({
-            fromId: people.writer.id,
-            kind: "question",
-            toId: people.leo.id,
-            trainingId,
-            words: "Who pays?",
-          })
-          .returning(),
-      );
-
-      const { questions, ...said } = readBrief(brief);
-
-      await client
-        .update(tables.teamsTrainings)
-        .set({
-          brief: toBrief({
-            ...said,
-            questions: questions.map((one) => ({ ...one, noteId: note.id })),
-          }),
-        })
-        .where(eq(tables.teamsTrainings.id, trainingId));
-
-      return { trainingId };
     }),
   ],
 };
