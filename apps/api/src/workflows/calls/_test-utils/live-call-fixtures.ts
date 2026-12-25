@@ -1,5 +1,4 @@
 import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
-import { auth } from "@zoonk/auth";
 import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
@@ -7,6 +6,7 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { onTestFinished, vi } from "vitest";
+import { toolBrowser } from "../../../../../../packages/auth/src/_test-utils/brand-tools";
 
 function cleanupConnections(userId: string) {
   onTestFinished(async () => {
@@ -32,17 +32,7 @@ export async function authenticatedCallFixture() {
     userId: user.id,
   });
 
-  const signIn = await auth.api.signInEmail({
-    body: { email: user.email, password: user.password },
-    returnHeaders: true,
-  });
-
-  const cookie = signIn.headers
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
-
-  vi.mocked(headers).mockResolvedValue(new Headers({ cookie }));
+  vi.mocked(headers).mockResolvedValue(await toolBrowser(user));
 
   cleanupConnections(user.id);
   return { conversationId: conversation.id, user };

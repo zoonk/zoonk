@@ -5,6 +5,7 @@ import { encodeJwtPart } from "@zoonk/testing/unsigned-jwt";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
 import { browserRequest } from "../_test-utils/browser-request";
+import { toCookieHeaders } from "../_test-utils/cookie-headers";
 import { plainPasswords } from "../_test-utils/plain-passwords";
 import { CLI_CLIENT_ID, STAFF_READ_SCOPE } from "../cli-login-contract";
 import { BETTER_AUTH_BASE_PATH } from "../config";
@@ -54,10 +55,7 @@ async function signUp() {
 
   const { user } = await response.json();
 
-  const cookie = response.headers
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
+  const cookie = toCookieHeaders(response.headers).get("cookie") ?? "";
 
   return { cookie, userId: String(user.id) };
 }

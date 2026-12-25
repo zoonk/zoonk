@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it } from "vitest";
+import { toCookieHeaders } from "./_test-utils/cookie-headers";
 import { rememberHomeCountryAfterSessionCreate } from "./db-hooks";
-import { createTestEmail, guestAuth, toCookieHeaders } from "./guests/_test-utils/guest-auth";
+import { createTestEmail, guestAuth } from "./guests/_test-utils/guest-auth";
 import { baseAuthConfig } from "./server";
 
 const auth = betterAuth({

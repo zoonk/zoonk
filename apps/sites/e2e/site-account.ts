@@ -4,6 +4,7 @@ import { db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { toCookieHeaders } from "../../../packages/auth/src/_test-utils/cookie-headers";
 import { auth } from "../../../packages/auth/src/testing";
 import { openCompany } from "./visited-company";
 
@@ -17,10 +18,7 @@ export async function createAccount({ email = `${randomUUID()}@example.test` } =
     returnHeaders: true,
   });
 
-  const cookies = account.headers
-    .getSetCookie()
-    .map((entry) => entry.split(";")[0])
-    .join("; ");
+  const cookies = toCookieHeaders(account.headers).get("cookie") ?? "";
 
   return { cookies, userId: account.response.user.id };
 }

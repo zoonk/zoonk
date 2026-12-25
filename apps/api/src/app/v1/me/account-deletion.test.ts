@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { del, list } from "@vercel/blob";
-import { auth } from "@zoonk/auth";
 import { deleteUserDependenciesBeforeAuthDelete } from "@zoonk/auth/account-deletion";
 import {
   copyStoredCourseWeights,
@@ -62,6 +61,7 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toolBrowser } from "../../../../../../packages/auth/src/_test-utils/brand-tools";
 import { DELETE as deleteAccount } from "./route";
 
 const PRIVATE_STORE = "https://store.private.blob.vercel-storage.com";
@@ -91,24 +91,8 @@ const COURSE_WEIGHTS_TARGET = {
 
 type Learner = Awaited<ReturnType<typeof userFixture>>;
 
-function toCookieHeaders(responseHeaders: Headers) {
-  const cookie = responseHeaders
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-
-  return new Headers({ cookie });
-}
-
 async function deleteOwnAccount(learner: Learner) {
-  const signIn = await auth.api.signInEmail({
-    body: { email: learner.email, password: learner.password },
-    returnHeaders: true,
-  });
-
-  vi.mocked(headers).mockResolvedValue(
-    toCookieHeaders(signIn.headers) as Awaited<ReturnType<typeof headers>>,
-  );
+  vi.mocked(headers).mockResolvedValue(await toolBrowser(learner));
 
   const response = await deleteAccount(
     new NextRequest("http://localhost/v1/me", { body: "{}", method: "DELETE" }),

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { toCookieHeaders } from "./guests/_test-utils/guest-auth";
+import { toCookieHeaders } from "./_test-utils/cookie-headers";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG_ERROR_CODE } from "./name-rules";
 import { auth } from "./testing";
 

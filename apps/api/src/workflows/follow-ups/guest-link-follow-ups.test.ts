@@ -13,6 +13,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { after } from "next/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { toCookieHeaders } from "../../../../../packages/auth/src/_test-utils/cookie-headers";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
@@ -48,15 +49,6 @@ vi.mock("@zoonk/auth", async () => {
     }),
   };
 });
-
-function toCookieHeaders(responseHeaders: Headers) {
-  const cookie = responseHeaders
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-
-  return new Headers({ cookie });
-}
 
 /** A queued map request, a finished chapter's map and a second take, none of whose runs started. */
 async function oweGuestWork(guestId: string) {

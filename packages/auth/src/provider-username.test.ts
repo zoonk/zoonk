@@ -4,7 +4,7 @@ import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
 import { type GenericEndpointContext } from "better-auth";
 import { betterAuth } from "better-auth/minimal";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { toCookieHeaders } from "./guests/_test-utils/guest-auth";
+import { toCookieHeaders } from "./_test-utils/cookie-headers";
 import { nameProviderAccount } from "./provider-username";
 import { baseAuthConfig, baseAuthPlugins } from "./server";
 

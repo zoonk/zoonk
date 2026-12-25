@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { betterAuth } from "better-auth/minimal";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { toCookieHeaders } from "../_test-utils/cookie-headers";
 import { BETTER_AUTH_BASE_PATH } from "../config";
 import { createEmailOTPPlugin } from "../email-otp-plugin";
-import { toCookieHeaders } from "../guests/_test-utils/guest-auth";
 import { baseAuthConfig, baseAuthPlugins } from "../server";
 import { sendVerificationOTP } from "./otp";
 

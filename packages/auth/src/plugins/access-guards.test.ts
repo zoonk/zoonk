@@ -4,6 +4,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { getString } from "@zoonk/utils/json";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
+import { toCookieHeaders } from "../_test-utils/cookie-headers";
 import { plainPasswords } from "../_test-utils/plain-passwords";
 import { captureAccountDeletionCleanup } from "../account-deletion";
 import { BETTER_AUTH_BASE_PATH } from "../config";
@@ -12,7 +13,6 @@ import {
   guestAuth,
   signInAsGuest,
   signUp as signUpLearner,
-  toCookieHeaders,
 } from "../guests/_test-utils/guest-auth";
 import { baseAuthConfig, baseAuthPlugins } from "../server";
 import { accessGuardsPlugin } from "./access-guards";
