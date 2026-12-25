@@ -22,6 +22,7 @@ export type CertificateRow = Certificate & {
 };
 
 const NO_DETAILS = {
+  audience: null,
   canDo: [],
   category: null,
   lessonsStudied: null,

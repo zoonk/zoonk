@@ -126,7 +126,7 @@ internal fun certificateTitle(facts: OwnedCertificateFacts): String {
         }
 
         else -> {
-            name.courseLevel?.let { courseLevelName(it) }?.let { stringResource(R.string.certificates_level_complete, it) }
+            name.courseLevel?.let { courseLevelName(it, name.audience) }?.let { stringResource(R.string.certificates_level_complete, it) }
                 ?: stringResource(R.string.certificates_course_complete)
         }
     }

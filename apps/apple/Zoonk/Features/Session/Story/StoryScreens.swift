@@ -532,7 +532,7 @@ private struct StoryCertificateScreen: View {
     case .course:
       if let level = facts.courseLevel {
         String(
-          localized: "\(String(localized: level.localizedTitle)) complete!",
+          localized: "\(String(localized: level.title(audience: facts.audience))) complete!",
           table: "Certificates",
           comment:
             "Title when the learner finished a level: a CEFR language level, such as B1, or a course's level, such as Beginner"

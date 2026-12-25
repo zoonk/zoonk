@@ -176,7 +176,7 @@ class PlanCertificateClaimWindowTest {
         PlanClaimTest.claims = CertificateStore(claims, cache)
         PlanClaimTest.app.plans.end[page.goal.id].replace(
             GoalEnd(
-                certificates = ApiJson.decodeFromString<PlanCertificates>("""{"earned":[],"unclaimed":[{"courseLevel":null}]}"""),
+                certificates = ApiJson.decodeFromString<PlanCertificates>("""{"earned":[],"unclaimed":[{"audience":null,"courseLevel":null}]}"""),
             ),
         )
         scenario = ActivityScenario.launch(PlanClaimTestActivity::class.java)

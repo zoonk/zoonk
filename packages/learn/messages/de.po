@@ -3587,6 +3587,12 @@ msgctxt "9uOFF3"
 msgid "Overview"
 msgstr "Überblick"
 
+#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
+#: src/course/use-level-name.ts
+msgctxt "eXbuB9"
+msgid "Essentials"
+msgstr "Grundlagen"
+
 #: src/course/use-level-name.ts
 #: src/language/level-test/level-test-parts.tsx
 msgctxt "0H9Fkb"

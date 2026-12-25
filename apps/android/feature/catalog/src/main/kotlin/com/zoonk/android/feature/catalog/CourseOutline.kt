@@ -50,7 +50,7 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 
 @Composable
-internal fun CourseChapter.Level.label(audience: String? = null): String? = courseLevelName(value, audience)
+internal fun CourseChapter.Level.label(audience: String?): String? = courseLevelName(value, audience)
 
 /** Main's `LibraryCourseOutline`: every chapter by level, or by exam area for an exam course, as names and counts. */
 @Composable

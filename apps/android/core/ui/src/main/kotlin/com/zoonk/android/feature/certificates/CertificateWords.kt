@@ -25,6 +25,7 @@ enum class CertificateKind { Course, LanguageLevel }
  * What names a certificate, the same in a completion's facts and in the learner's list, so the
  * award moment can say what was earned, and show it locked, before the list with its pictures
  * arrives. [courseLevel] is the API's value of the course level it certifies, null for a whole plan.
+ * [audience] is whom the course is written for, which decides what its first level is called.
  */
 @Immutable
 data class CertificateName(
@@ -32,6 +33,7 @@ data class CertificateName(
     val kind: CertificateKind,
     val title: String?,
     val courseLevel: String?,
+    val audience: String?,
     val targetLanguage: String?,
     val level: String?,
     val completedOn: LocalDate,
@@ -39,10 +41,10 @@ data class CertificateName(
 )
 
 val OwnedCertificate.naming: CertificateName
-    get() = CertificateName(code, kindOf(kind.value), title, courseLevel?.value, targetLanguage, level?.value, completedOn, locked)
+    get() = CertificateName(code, kindOf(kind.value), title, courseLevel?.value, audience?.value, targetLanguage, level?.value, completedOn, locked)
 
 val OwnedCertificateFacts.naming: CertificateName
-    get() = CertificateName(code, kindOf(kind.value), title, courseLevel?.value, targetLanguage, level?.value, completedOn, locked)
+    get() = CertificateName(code, kindOf(kind.value), title, courseLevel?.value, audience?.value, targetLanguage, level?.value, completedOn, locked)
 
 private fun kindOf(value: String) = if (value == "languageLevel") CertificateKind.LanguageLevel else CertificateKind.Course
 
@@ -59,7 +61,7 @@ fun CertificateName.languageWord(): String {
 fun CertificateName.words(): String =
     when (kind) {
         CertificateKind.Course -> {
-            courseLevel?.let { courseLevelName(it) }?.let { stringResource(R.string.certificates_course_level, title.orEmpty(), it) }
+            courseLevel?.let { courseLevelName(it, audience) }?.let { stringResource(R.string.certificates_course_level, title.orEmpty(), it) }
                 ?: title.orEmpty()
         }
 
@@ -78,7 +80,7 @@ fun CertificateName.rowName(): String = if (kind == CertificateKind.Course && co
 @ReadOnlyComposable
 fun CertificateName.rowLine(): String {
     val date = formatDate(completedOn.toJavaLocalDate(), currentLocale(), DateStyle.LongYear)
-    return courseLevel?.takeIf { kind == CertificateKind.Course }?.let { courseLevelName(it) }?.let { factsLine(it, date) } ?: date
+    return courseLevel?.takeIf { kind == CertificateKind.Course }?.let { courseLevelName(it, audience) }?.let { factsLine(it, date) } ?: date
 }
 
 /** Main's `useCertificateSentence`: the certificate page's headline, which a reader checks. */

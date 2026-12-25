@@ -455,7 +455,7 @@ private fun certificateFacts(certificate: OwnedCertificate): List<CertificateFac
     fun number(value: Long) = formatNumber(value.toDouble(), locale)
 
     return listOfNotNull(
-        certificate.courseLevel?.let { courseLevelName(it.value) }?.let {
+        certificate.courseLevel?.let { courseLevelName(it.value, certificate.audience?.value) }?.let {
             CertificateFact(stringResource(R.string.certificates_detail_level), it, mono = false)
         },
         CertificateFact(
