@@ -13,15 +13,11 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
-
-const CONFLICT = 409;
-const FORBIDDEN = 403;
-const NO_CONTENT = 204;
-const NOT_FOUND = 404;
 
 const GUEST_DAILY_HELP = getUsageRule({ kind: "assist", tier: "guest" }).day ?? 0;
 
@@ -133,7 +129,7 @@ test.describe("Standalone mind maps API", () => {
 
     expect({ again: again.mindMap.id, conflict: conflict.status() }).toStrictEqual({
       again: made.mindMap.id,
-      conflict: CONFLICT,
+      conflict: httpStatus.conflict,
     });
 
     const [listResponse, openResponse, usage] = await Promise.all([
@@ -154,7 +150,10 @@ test.describe("Standalone mind maps API", () => {
     const deleted = await learner.api.delete(`/v1/mind-maps/${made.mindMap.id}`);
     const afterDelete = await learner.api.get(`/v1/mind-maps/${made.mindMap.id}`);
 
-    expect([deleted.status(), afterDelete.status()]).toStrictEqual([NO_CONTENT, NOT_FOUND]);
+    expect([deleted.status(), afterDelete.status()]).toStrictEqual([
+      httpStatus.noContent,
+      httpStatus.notFound,
+    ]);
 
     await expect(db.$count(tables.mindMaps, eq(tables.mindMaps.id, map.id))).resolves.toBe(1);
 
@@ -175,7 +174,7 @@ test.describe("Standalone mind maps API", () => {
       data: { clientKey: randomUUID(), language: "en", words: `Volcanoes ${uniqueTag(6)}` },
     });
 
-    expect(response.status()).toBe(FORBIDDEN);
+    expect(response.status()).toBe(httpStatus.forbidden);
 
     await expect(response.json()).resolves.toMatchObject({
       error: {
@@ -206,7 +205,7 @@ test.describe("Standalone mind maps API", () => {
     const page = await readBody({ response: pageResponse, schema: publicMindMapSchema });
 
     expect({ missing: missing.status(), save: anonymousSave.status() }).toStrictEqual({
-      missing: NOT_FOUND,
+      missing: httpStatus.notFound,
       save: 401,
     });
 
@@ -295,7 +294,7 @@ test.describe("Standalone mind maps API", () => {
     expect({
       afterStop: afterStop.map((response) => response.status()),
       stopped: stopped.status(),
-    }).toStrictEqual({ afterStop: [404, 404, 404], stopped: NO_CONTENT });
+    }).toStrictEqual({ afterStop: [404, 404, 404], stopped: httpStatus.noContent });
 
     const reshared = await readBody({
       response: await owner.api.post(`/v1/mind-maps/${row.id}/share`),

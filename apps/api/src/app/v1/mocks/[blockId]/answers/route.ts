@@ -6,8 +6,6 @@ import { mockAnswerInputSchema } from "@zoonk/core/exams/mocks/mock-answer-contr
 import { saveMockAnswer } from "@zoonk/core/exams/mocks/save-mock-answer";
 import { type NextRequest } from "next/server";
 
-const NO_CONTENT = 204;
-
 async function putAnswer(
   request: NextRequest,
   context: RouteContext<"/v1/mocks/[blockId]/answers">,
@@ -22,7 +20,7 @@ async function putAnswer(
     return examError({ status: result.status });
   }
 
-  return new Response(null, { status: NO_CONTENT });
+  return new Response(null, { status: 204 });
 }
 
 export const PUT = withApiErrorBoundary("/v1/mocks/[blockId]/answers", putAnswer);

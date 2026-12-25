@@ -9,9 +9,6 @@ import { httpStatus } from "@zoonk/utils/http-status";
 import { isJsonObject } from "@zoonk/utils/json";
 import { postFromBrowser } from "../api/browser-api";
 
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_FORBIDDEN = 403;
-
 function isAnswer(body: unknown): body is MaterialQuestionAnswer {
   return isJsonObject(body) && typeof body.answer === "string" && Array.isArray(body.citations);
 }
@@ -45,7 +42,9 @@ async function toOutcome({
     return received({ availableAt, period, status: "limitReached", tier });
   }
 
-  return response.status === HTTP_UNAUTHORIZED || response.status === HTTP_FORBIDDEN || refusal
+  return response.status === httpStatus.unauthorized ||
+    response.status === httpStatus.forbidden ||
+    refusal
     ? { status: "signInRequired" }
     : { status: "failed" };
 }

@@ -1,12 +1,10 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { received, slowDownEnd } from "@zoonk/learn/_components/help-limit-notice";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { z } from "zod";
 import { type LessonQuestionApiError } from "./lesson-question-api";
-import {
-  HTTP_STATUS_PAYMENT_REQUIRED,
-  type LessonQuestionUsageRefusal,
-} from "./lesson-question-usage";
+import { type LessonQuestionUsageRefusal } from "./lesson-question-usage";
 
 const slowDownSchema = z.object({
   code: z.literal(LESSON_PLAYER_ERROR_CODES.slowDown),
@@ -67,7 +65,7 @@ export async function getRefusalError(response: Response): Promise<LessonQuestio
     return usage;
   }
 
-  return response.status === HTTP_STATUS_PAYMENT_REQUIRED
+  return response.status === httpStatus.paymentRequired
     ? { kind: "subscription" }
     : { kind: "unknown" };
 }

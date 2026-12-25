@@ -11,6 +11,7 @@ import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/on
 import { revisePathOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -21,8 +22,6 @@ import { isBotGuest } from "../lib/bot/is-bot-guest";
 import { logRefusedInput } from "../lib/refused-input";
 
 /** The run's start is awaited, so a start that failed is shown with a retry. */
-
-const TOO_MANY_REQUESTS = 429;
 
 const signUpRequiredSchema = z.object({
   error: z.object({ code: z.literal(LESSON_PLAYER_ERROR_CODES.signUpRequired) }),
@@ -88,7 +87,7 @@ async function startRun(
     return toLimitOutcome(limit);
   }
 
-  if (response.status === TOO_MANY_REQUESTS) {
+  if (response.status === httpStatus.tooManyRequests) {
     const retryAfterSeconds =
       slowDownSchema.safeParse(response.json).data?.error.details.retryAfterSeconds ??
       DEFAULT_RETRY_AFTER_SECONDS;

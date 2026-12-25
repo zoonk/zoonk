@@ -8,9 +8,8 @@ import {
 } from "@/lib/openapi/schemas/speech-clips";
 import { readBody } from "@/lib/request-input";
 import { requestSpeechClip } from "@zoonk/core/audio/request-speech-clip";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { type NextRequest, NextResponse } from "next/server";
-
-const SERVICE_UNAVAILABLE = 503;
 
 async function postSpeechClip(request: NextRequest) {
   const body = await readBody(request, speechClipRequestSchema);
@@ -32,7 +31,7 @@ async function postSpeechClip(request: NextRequest) {
       createErrorResponse({
         code: "SPEECH_UNAVAILABLE",
         message: "No voice could read this text this time",
-        status: SERVICE_UNAVAILABLE,
+        status: httpStatus.serviceUnavailable,
       }),
       result.error,
     );

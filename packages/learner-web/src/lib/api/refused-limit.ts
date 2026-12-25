@@ -1,13 +1,16 @@
 import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type HelpLimit, type MindMapLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getNumber, getString, isJsonObject } from "@zoonk/utils/json";
 
-const HTTP_PAYMENT_REQUIRED = 402;
-const HTTP_FORBIDDEN = 403;
-const HTTP_TOO_MANY_REQUESTS = 429;
 const DEFAULT_RETRY_SECONDS = 60;
-const REFUSED_STATUSES = new Set([HTTP_PAYMENT_REQUIRED, HTTP_FORBIDDEN, HTTP_TOO_MANY_REQUESTS]);
+
+const REFUSED_STATUSES = new Set<number>([
+  httpStatus.paymentRequired,
+  httpStatus.forbidden,
+  httpStatus.tooManyRequests,
+]);
 
 const LIMIT_RESOURCES = [
   "aiSpend",
@@ -30,11 +33,11 @@ function readTier({ limit, status }: { limit: unknown; status: number }) {
     return tier;
   }
 
-  if (status === HTTP_FORBIDDEN) {
+  if (status === httpStatus.forbidden) {
     return "guest";
   }
 
-  return status === HTTP_PAYMENT_REQUIRED ? "free" : "plus";
+  return status === httpStatus.paymentRequired ? "free" : "plus";
 }
 
 function readLimitDetails(body: unknown) {

@@ -19,9 +19,6 @@ const UNANSWERED = {
 export const TUTOR_API_URL = "https://api.zoonk.test";
 export const TUTOR_AUTHORIZATION = "Bearer tutor-test-token";
 
-const HTTP_STATUS_UNAUTHORIZED = 401;
-const HTTP_STATUS_NOT_FOUND = 404;
-
 const QUESTION_PATH = /^\/v1\/questions\/(?<questionId>[^/]+)(?<answers>\/answers)?$/u;
 
 export const TUTOR_ANSWER =
@@ -271,7 +268,7 @@ export function stubTutorApi({
   function serveQuestion({ questionId }: { questionId: string; request: Request }) {
     const question = api.questions.find((candidate) => candidate.id === questionId);
 
-    return question ? Response.json(question) : errorResponse(HTTP_STATUS_NOT_FOUND);
+    return question ? Response.json(question) : errorResponse(httpStatus.notFound);
   }
 
   function serveAnswer(questionId: string) {
@@ -304,7 +301,7 @@ export function stubTutorApi({
     }
 
     if (request.headers.get("Authorization") !== TUTOR_AUTHORIZATION) {
-      return Promise.resolve(errorResponse(HTTP_STATUS_UNAUTHORIZED));
+      return Promise.resolve(errorResponse(httpStatus.unauthorized));
     }
 
     const tutorRequest = toTutorRequest(request);
