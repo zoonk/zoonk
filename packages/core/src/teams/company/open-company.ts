@@ -2,7 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, db, foundRow, sql, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { toSlug } from "@zoonk/utils/string";
+import { mapJsonStrings } from "@zoonk/utils/json";
+import { dropNullCharacters, toSlug } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
@@ -185,7 +186,7 @@ export async function openCompany(sent: NewCompany): Promise<OpenedCompany> {
     return { status: "unauthorized" };
   }
 
-  const { data: facts } = newCompanySchema.safeParse(sent);
+  const { data: facts } = newCompanySchema.safeParse(mapJsonStrings(sent, dropNullCharacters));
 
   if (!facts) {
     return { status: "invalid" };

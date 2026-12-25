@@ -12,6 +12,11 @@ export async function findCompanyId(
     return address;
   }
 
+  // PostgreSQL refuses to look for one. No page of ours sends it.
+  if (address.includes("\u0000")) {
+    return null;
+  }
+
   const found = await db.query.teamsCompanies.findFirst({
     columns: { organizationId: true },
     where: { address },

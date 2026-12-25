@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { matchColumns } from "./match-columns";
 import { type KnownPerson, planList } from "./plan-list";
 import { readPeople } from "./read-people";
-import { readPastedRows } from "./read-rows";
+import { readFileRows, readPastedRows } from "./read-rows";
 
 async function readList(text: string, country = "US") {
   const matched = matchColumns(await readPastedRows(text));
@@ -29,6 +29,29 @@ describe("reading a list of people", () => {
 
     await expect(readPastedRows("Nina Park, Leo Martins, Marcus Lee")).resolves.toHaveLength(3);
   });
+
+  it.each(["utf-16le", "utf-16be"])(
+    "reads a file as Excel's Unicode Text writes it, in %s",
+    async (encoding) => {
+      const people = [
+        ["Name", "Team"],
+        ["Łukasz Żółć", "Depo"],
+        ["Ayşe Yıldız", "Mağaza, İzmir"],
+        ["田中 陽子", "倉庫"],
+      ];
+
+      const lines = people.map(
+        ([name, team]) => `${name}\t${team?.includes(",") ? `"${team}"` : team}\r\n`,
+      );
+
+      const file = Buffer.from(`\uFEFF${lines.join("")}`, "utf16le");
+      const bytes = new Uint8Array(encoding === "utf-16be" ? file.swap16() : file);
+
+      await expect(readFileRows({ bytes, contentType: "text/plain" })).resolves.toStrictEqual(
+        people,
+      );
+    },
+  );
 
   it("finds the columns under two rows of headers and copies each line", async () => {
     const people = await readList(FINCH);

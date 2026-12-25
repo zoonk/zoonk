@@ -148,7 +148,8 @@ async function askTeam() {
           to: { groupIds: [groupId("Support")], kind: "teams" },
           what: { kind: "training", trainingId },
         },
-        reason: "Two refunds went wrong this month.",
+        // PostgreSQL would refuse the request for the null character.
+        reason: "Two refunds went wrong this month.\u0000",
         requestKey: randomUUID(),
       },
       check_changes: { fixes: rename(courseId).fixes },

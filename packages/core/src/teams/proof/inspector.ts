@@ -1,5 +1,6 @@
 import "server-only";
 import { db, desc, foundRow, matching, tables } from "@zoonk/db";
+import { dropNullCharacters } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { io } from "next/cache";
 import { z } from "zod";
@@ -156,7 +157,7 @@ export async function openInspectorLink({
   name: string;
   token: string;
 }): Promise<{ visitId: string } | null> {
-  const visitor = visitorSchema.safeParse(name);
+  const visitor = visitorSchema.safeParse(dropNullCharacters(name));
   const link = visitor.success ? await findOpenLink(token, new Date()) : null;
 
   if (!visitor.success || !link) {
