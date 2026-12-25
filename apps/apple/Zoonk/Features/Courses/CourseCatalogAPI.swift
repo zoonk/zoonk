@@ -237,6 +237,7 @@ private func makeCourse(
     language: payload.language,
     languageFlag: payload.languageFlag,
     levels: payload.levels.map { makeCourseLevel($0.level) },
+    listedAsID: payload.listedAsId,
     organization: payload.organization.map { makeCourseOrganization($0.value1) },
     quickTestMinutes: payload.quickTestMinutes,
     release: payload.release.map {

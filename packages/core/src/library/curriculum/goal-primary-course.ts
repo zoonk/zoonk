@@ -1,28 +1,8 @@
 import "server-only";
-import { type CourseFormat, type GoalKind, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-
-export function getGoalCourseFormat({
-  kind,
-  ownerId,
-  wholeExam = false,
-}: {
-  kind: GoalKind;
-  ownerId: string | null;
-  wholeExam?: boolean;
-}): CourseFormat {
-  if (ownerId) {
-    return "personalized";
-  }
-
-  if (kind === "exam" && wholeExam) {
-    return "exam";
-  }
-
-  return kind === "language" ? "language" : "core";
-}
 
 /** Keeps a primary course the goal already has, unless `replace` asks for this one instead. */
 export async function setGoalPrimaryCourse({
