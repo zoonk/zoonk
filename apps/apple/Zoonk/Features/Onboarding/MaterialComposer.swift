@@ -18,7 +18,6 @@ struct BoxMaterial: Identifiable, Equatable {
   let kind: Kind
   /// A file's name, a link's address or the pasted text.
   var value: String
-  /// A photo's small picture for its chip.
   var thumbnail: Data?
   /// Once added; nil while it's held on the device or still being added.
   var source: AttachedSource?

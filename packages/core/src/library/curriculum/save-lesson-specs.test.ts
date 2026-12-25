@@ -17,6 +17,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { getDeepeningLessonIdentityKey } from "../lessons/deepening-lesson-identity";
@@ -24,12 +25,7 @@ import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { loadLessonSpecInputs } from "./lesson-spec-inputs";
 import { saveLessonSpecs } from "./save-lesson-specs";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "openai/gpt-6-sol",
-  promptVersion: "v1",
-  runId: "run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 const scope = {
   generalGoal: null,
@@ -74,7 +70,6 @@ async function chapterWithLessons() {
 
 describe(saveLessonSpecs, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -95,35 +90,30 @@ describe(saveLessonSpecs, () => {
     vi.stubGlobal("fetch", fetch);
     const flush = runDeferredWork();
 
-    try {
-      await saveLessonSpecs({
-        homeChapterId: chapter.id,
-        lessonId: first.id,
-        provenance,
-        scope,
-        specs: [temperatureSpec()],
-        workflowRunId,
-      });
+    await saveLessonSpecs({
+      homeChapterId: chapter.id,
+      lessonId: first.id,
+      provenance,
+      scope,
+      specs: [temperatureSpec()],
+      workflowRunId,
+    });
 
-      await flush();
+    await flush();
 
-      expect(fetch).toHaveBeenCalledWith(
-        expect.any(URL),
-        expect.objectContaining({
-          body: expect.stringContaining(`course-curriculum:${courses[0]!.id}`),
-        }),
-      );
+    expect(fetch).toHaveBeenCalledWith(
+      expect.any(URL),
+      expect.objectContaining({
+        body: expect.stringContaining(`course-curriculum:${courses[0]!.id}`),
+      }),
+    );
 
-      expect(fetch).toHaveBeenCalledWith(
-        expect.any(URL),
-        expect.objectContaining({
-          body: expect.stringContaining(`course-curriculum:${courses[1]!.id}`),
-        }),
-      );
-    } finally {
-      vi.unstubAllEnvs();
-      vi.unstubAllGlobals();
-    }
+    expect(fetch).toHaveBeenCalledWith(
+      expect.any(URL),
+      expect.objectContaining({
+        body: expect.stringContaining(`course-curriculum:${courses[1]!.id}`),
+      }),
+    );
   });
 
   it("stores the spec for the run that holds the claim and places split parts right after the lesson", async () => {

@@ -4,19 +4,14 @@ import {
   callGoogleApi,
   getGoogleServiceAccount,
 } from "@zoonk/auth/google/service-account";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { GooglePlayError } from "./google-play-error";
 import { createVerifiedGooglePlaySubscription } from "./google-play-purchase";
 
 const ANDROID_PUBLISHER_URL = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${GOOGLE_PLAY_PACKAGE_NAME}`;
 
-const HTTP_BAD_REQUEST = 400;
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_FORBIDDEN = 403;
-const HTTP_NOT_FOUND = 404;
-const HTTP_GONE = 410;
-
 /** Statuses for a token Google doesn't know, or no longer reports (expired more than 60 days ago). */
-const INVALID_PURCHASE_STATUSES = new Set([HTTP_BAD_REQUEST, HTTP_NOT_FOUND]);
+const INVALID_PURCHASE_STATUSES = new Set<number>([httpStatus.badRequest, httpStatus.notFound]);
 
 function toGooglePlayError(error: unknown): unknown {
   return error instanceof GoogleApiError
@@ -40,7 +35,7 @@ function callAndroidPublisher(path: string, body?: unknown) {
 
 /** 401 and 403 mean the service account lacks Play Console access or its key was revoked. */
 function getFailureReason(status: number) {
-  return status === HTTP_UNAUTHORIZED || status === HTTP_FORBIDDEN
+  return status === httpStatus.unauthorized || status === httpStatus.forbidden
     ? "configuration"
     : "unavailable";
 }
@@ -54,7 +49,7 @@ export async function getGooglePlaySubscription(purchaseToken: string) {
   );
 
   /** Google says a 410 token will never be valid again: stop asking about it. */
-  if (response.status === HTTP_GONE) {
+  if (response.status === httpStatus.gone) {
     throw new GooglePlayError("ended");
   }
 

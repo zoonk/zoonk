@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.R
 import com.zoonk.android.app.ZoonkApplication
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.ui.testing.appString
@@ -46,15 +45,25 @@ class MainActivityTest {
         return this
     }
 
+    private fun launch(url: String): ActivityController<MainActivity> =
+        Robolectric.buildActivity(MainActivity::class.java, link(url)).setup().restored()
+
+    private fun savedByAKilledProcess(): Bundle {
+        val before = Robolectric.buildActivity(MainActivity::class.java).setup().restored()
+        assertTodayShown()
+        val saved = Bundle()
+        before
+            .saveInstanceState(saved)
+            .pause()
+            .stop()
+            .destroy()
+        createdInThisProcess = false
+        return saved
+    }
+
     @Test
     fun anAppLinkOpensOnLaunchAndWhileRunning() {
-        val controller =
-            Robolectric
-                .buildActivity(
-                    MainActivity::class.java,
-                    link("https://zoonk.com/pt/start?goal=learn+piano"),
-                ).setup()
-                .restored()
+        val controller = launch("https://zoonk.com/pt/start?goal=learn+piano")
 
         rule.onNodeWithText("learn piano").assertIsDisplayed()
 
@@ -67,13 +76,7 @@ class MainActivityTest {
 
     @Test
     fun recreationDoesntOpenTheLaunchLinkAgain() {
-        val controller =
-            Robolectric
-                .buildActivity(
-                    MainActivity::class.java,
-                    link("https://zoonk.com/start?goal=learn+piano"),
-                ).setup()
-                .restored()
+        val controller = launch("https://zoonk.com/start?goal=learn+piano")
         rule.onNodeWithText("learn piano").assertIsDisplayed()
 
         controller.get().onBackPressedDispatcher.onBackPressed()
@@ -86,15 +89,7 @@ class MainActivityTest {
 
     @Test
     fun aLinkLaunchAfterARestartWinsOverTheRestoredStack() {
-        val before = Robolectric.buildActivity(MainActivity::class.java).setup().restored()
-        assertTodayShown()
-        val saved = Bundle()
-        before
-            .saveInstanceState(saved)
-            .pause()
-            .stop()
-            .destroy()
-        createdInThisProcess = false
+        val saved = savedByAKilledProcess()
 
         Robolectric.buildActivity(MainActivity::class.java, link("https://zoonk.com/start?goal=learn+piano")).setup(saved).restored()
 
@@ -103,15 +98,7 @@ class MainActivityTest {
 
     @Test
     fun aReturnFromRecentsAfterARestartKeepsTheRestoredStack() {
-        val before = Robolectric.buildActivity(MainActivity::class.java).setup().restored()
-        assertTodayShown()
-        val saved = Bundle()
-        before
-            .saveInstanceState(saved)
-            .pause()
-            .stop()
-            .destroy()
-        createdInThisProcess = false
+        val saved = savedByAKilledProcess()
 
         val fromRecents = link("https://zoonk.com/start?goal=learn+piano").addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
         Robolectric.buildActivity(MainActivity::class.java, fromRecents).setup(saved).restored()
@@ -122,13 +109,7 @@ class MainActivityTest {
 
     @Test
     fun aTappedReminderOpensToday() {
-        val controller =
-            Robolectric
-                .buildActivity(
-                    MainActivity::class.java,
-                    link("https://zoonk.com/start?goal=learn+piano"),
-                ).setup()
-                .restored()
+        val controller = launch("https://zoonk.com/start?goal=learn+piano")
         rule.onNodeWithText("learn piano").assertIsDisplayed()
 
         controller.newIntent(Intent().putExtra("type", "study_reminder").putExtra("goalId", "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d11"))

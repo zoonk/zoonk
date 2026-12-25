@@ -61,17 +61,3 @@ describe(getContentCurrency, () => {
     expect(currencies.filter((currency) => !known.has(currency ?? ""))).toStrictEqual([]);
   });
 });
-
-describe(getCountryChoices, () => {
-  it("puts the given countries first, in their order, once", () => {
-    const choices = getCountryChoices({ first: ["PT", "BR", "ZZ", "PT"], userLanguage: "pt" });
-
-    expect(choices.slice(0, 2)).toStrictEqual([
-      { code: "PT", name: "Portugal" },
-      { code: "BR", name: "Brasil" },
-    ]);
-
-    expect(choices).toHaveLength(250);
-    expect(choices.filter(({ code }) => code === "PT")).toHaveLength(1);
-  });
-});

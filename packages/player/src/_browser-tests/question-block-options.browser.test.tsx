@@ -9,6 +9,7 @@ import {
   openQuestionBlock,
   statementQuestion,
 } from "../_test-utils/question-block";
+import { verdict } from "../_test-utils/verdict-band";
 
 function missed(
   correctAnswer: StudyQuestionAnswer,
@@ -30,10 +31,6 @@ function missed(
     },
     status: "answered",
   };
-}
-
-function verdict() {
-  return page.getByRole("region", { name: "Answer feedback" });
 }
 
 describe("a session question after its check", () => {

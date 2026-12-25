@@ -88,10 +88,8 @@ function useExamDateText() {
  * isn't confirmed is the same readout in gray behind a "~". Nothing while the date isn't known.
  */
 export function ExamDateReadout({
-  className,
   examDate,
 }: {
-  className?: string;
   examDate: Pick<ExamDate, "date" | "estimated" | "namedMonth">;
 }) {
   const examDateText = useExamDateText();
@@ -103,7 +101,7 @@ export function ExamDateReadout({
 
   return (
     <span
-      className={cn("flex max-w-full items-baseline gap-1.5", className)}
+      className="flex max-w-full items-baseline gap-1.5"
       data-estimated={estimated || undefined}
       data-slot="exam-date"
     >

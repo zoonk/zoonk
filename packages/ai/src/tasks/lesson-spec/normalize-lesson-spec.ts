@@ -259,7 +259,6 @@ export function normalizeLessonSpec({
             screen: index,
             skill:
               screens[index]?.skills.flatMap((i) => skills[i]?.name ?? []).join(", ") || raw.canDo,
-            template: fit?.limitation ? fit.template : (screen.activityTemplate?.trim() ?? ""),
           },
         ];
       }

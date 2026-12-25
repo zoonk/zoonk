@@ -1,3 +1,5 @@
+import { isPlainObject } from "./json";
+
 /**
  * A spoken answer is stored only when the learner disputes its verdict and agrees to send it, in
  * `audio/<userId>/`, until 90 days after the dispute or until the account is deleted.
@@ -124,15 +126,6 @@ export function toOwnFileUrl({ baseUrl, url }: { baseUrl: string; url: string })
 /** Keys whose values are stored files a learner opens: pictures and the recordings they sent. */
 const FILE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const prototype: unknown = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
 function rewriteFileObject(
   value: Record<string, unknown>,
   toUrl: (url: string) => string,
@@ -147,17 +140,9 @@ function rewriteFileObject(
         return [key, { ...rewriteFileObject(entry, toUrl), url: toUrl(entry.url) }];
       }
 
-      return [key, rewriteFileUrls(entry, toUrl)];
+      return [key, withFileUrls(entry, toUrl)];
     }),
   );
-}
-
-function rewriteFileUrls(value: unknown, toUrl: (url: string) => string): unknown {
-  if (Array.isArray(value)) {
-    return value.map((item) => rewriteFileUrls(item, toUrl));
-  }
-
-  return isPlainObject(value) ? rewriteFileObject(value, toUrl) : value;
 }
 
 /**
@@ -165,6 +150,10 @@ function rewriteFileUrls(value: unknown, toUrl: (url: string) => string): unknow
  * stored address into one its reader can open, such as the owner file route of the API or of Main.
  * Everything else is left as it was.
  */
-export function withFileUrls(body: unknown, toUrl: (url: string) => string): unknown {
-  return rewriteFileUrls(body, toUrl);
+export function withFileUrls(value: unknown, toUrl: (url: string) => string): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => withFileUrls(item, toUrl));
+  }
+
+  return isPlainObject(value) ? rewriteFileObject(value, toUrl) : value;
 }

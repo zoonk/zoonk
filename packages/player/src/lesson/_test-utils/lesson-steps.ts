@@ -5,6 +5,8 @@ import {
   type PlayableTeachingStepOf,
   type TeachingStepKind,
 } from "@zoonk/core/lesson-player/playable-lesson";
+import { BLANK_RESULT } from "../_utils/lesson-results";
+import { type LessonPlayerAction } from "../lesson-player-state";
 import { type LessonStepResult } from "../lesson-player-types";
 
 function teachingStep<TKind extends TeachingStepKind>(
@@ -157,17 +159,22 @@ export function summaryStep(id: string): PlayableTeachingStep {
 
 export function stepResult(isCorrect: boolean): LessonStepResult {
   return {
+    ...BLANK_RESULT,
     answerText: isCorrect ? "Right" : "Wrong",
     checked: true,
     correctAnswer: isCorrect ? null : "Right",
-    corrections: [],
-    expected: null,
     feedback: isCorrect ? "Because it is." : "That's the trap.",
-    heard: null,
     isCorrect,
-    keyPoints: null,
-    savedMistake: false,
-    score: null,
-    spelling: null,
   };
+}
+
+export function answerCheck(stepId: string, isCorrect: boolean): LessonPlayerAction[] {
+  return [
+    {
+      answer: { kind: "check", optionId: isCorrect ? "right" : "wrong" },
+      stepId,
+      type: "selectAnswer",
+    },
+    { counts: true, result: stepResult(isCorrect), stepId, type: "checkResolved" },
+  ];
 }

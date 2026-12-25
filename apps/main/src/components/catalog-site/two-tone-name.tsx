@@ -6,14 +6,7 @@ const JOINING_WORD = /^\p{Ll}{1,4}$/u;
  * parts at the space nearest the middle, taking a "de" or an "of" before it along; a name without a
  * space stays whole.
  */
-export function TwoToneName({
-  keepsJoining = true,
-  name,
-}: {
-  /** Off for a question, whose short words are its verbs ("do you want"). */
-  keepsJoining?: boolean;
-  name: string;
-}) {
+export function TwoToneName({ name }: { name: string }) {
   const words = name.split(" ");
 
   const [cut] = words
@@ -28,9 +21,7 @@ export function TwoToneName({
     return name;
   }
 
-  const lastKept = keepsJoining
-    ? words.slice(0, cut.at).findLastIndex((word) => !JOINING_WORD.test(word))
-    : -1;
+  const lastKept = words.slice(0, cut.at).findLastIndex((word) => !JOINING_WORD.test(word));
 
   const at = lastKept === -1 ? cut.at : lastKept + 1;
 

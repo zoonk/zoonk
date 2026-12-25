@@ -188,12 +188,12 @@ const REALTIME_MODELS: ListedModel[] = [
   { id: "google/gemini-4-live", name: "gemini-4-live" },
 ];
 
+function ofKind(models: ListedModel[], kind: ModelKind): ModelConfig[] {
+  return models.map((model) => ({ ...model, gatewayModelId: model.id, kind }));
+}
+
 export const EVAL_MODELS: ModelConfig[] = [
-  ...GENERATION_MODELS.map((model) => ({
-    ...model,
-    gatewayModelId: model.id,
-    kind: "generation" as const,
-  })),
+  ...ofKind(GENERATION_MODELS, "generation"),
   ...EVALUATION_MODELS.map((model) => ({
     ...model,
     id: isNativeEvaluationModel(model.gatewayModelId)
@@ -201,22 +201,10 @@ export const EVAL_MODELS: ModelConfig[] = [
       : `${model.gatewayModelId}/evaluation`,
     kind: "evaluation" as const,
   })),
-  ...IMAGE_MODELS.map((model) => ({ ...model, gatewayModelId: model.id, kind: "image" as const })),
-  ...SPEECH_MODELS.map((model) => ({
-    ...model,
-    gatewayModelId: model.id,
-    kind: "speech" as const,
-  })),
-  ...TRANSCRIPTION_MODELS.map((model) => ({
-    ...model,
-    gatewayModelId: model.id,
-    kind: "transcription" as const,
-  })),
-  ...REALTIME_MODELS.map((model) => ({
-    ...model,
-    gatewayModelId: model.id,
-    kind: "realtime" as const,
-  })),
+  ...ofKind(IMAGE_MODELS, "image"),
+  ...ofKind(SPEECH_MODELS, "speech"),
+  ...ofKind(TRANSCRIPTION_MODELS, "transcription"),
+  ...ofKind(REALTIME_MODELS, "realtime"),
 ];
 
 export function assertTakesNewRuns(model: ModelConfig) {

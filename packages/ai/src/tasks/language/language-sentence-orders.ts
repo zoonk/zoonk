@@ -1,23 +1,18 @@
 import "server-only";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import basePrompt from "./language-sentence-orders.prompt.md";
 
 /**
- * Finds candidates generously, since `checkSentenceOrders` reviews each one. On the eval's 13 lessons
- * through that review, with shorter translations asked for (24 Dec 2026), Terra at medium passed 337
- * of 364 order checks at $14.27 per 1k lessons, its 4 wrong orders all "É alta" for "Ela é alta";
- * Haiku 5.5 at low passed 330 with 1 wrong order at $5.89; Gemini Helium at medium passed 171 of 182
- * with 4 wrong ones at $18.29. On ten more runs of the two lessons with shorter translations, Terra
- * found "Qual é seu telefone?" for "Qual é seu número de telefone?" in 9 and Haiku in 5, so Terra
- * stays: refusing a right answer is what learners report. At low, its level until then ($8.48), Terra
- * found it in none of 4. Helium at low missed twice as many right orders as at medium (21 Dec 2026).
+ * Finds candidates generously, since `checkSentenceOrders` reviews each one. In the
+ * `language-sentence-orders` eval (24 Dec 2026), Terra at medium found more right orders than cheaper
+ * Haiku 5.5, and refusing a right answer is what learners report. At low, Terra and Helium both miss
+ * too many.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "medium";
@@ -123,30 +118,18 @@ export async function generateLanguageSentenceOrders(params: LanguageSentenceOrd
 
   const userPrompt = buildUserPrompt({ params, sameLanguage });
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask<WrittenOrders>({
+    analytics,
     fallbackModels,
+    libraryInput: true,
     model,
     reasoning,
+    schema: sameLanguage ? sameLanguageSchema : bilingualSchema,
     serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object<WrittenOrders>({
-          schema: sameLanguage ? sameLanguageSchema : bilingualSchema,
-        }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: true,
     systemPrompt,
     task: "language-sentence-orders",
+    useFallback,
+    userPrompt,
   });
 
   const data: LanguageSentenceOrders = {

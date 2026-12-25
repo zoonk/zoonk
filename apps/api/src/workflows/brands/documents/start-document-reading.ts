@@ -17,7 +17,7 @@ export function startDocumentReading({
 }
 
 /** Every address whose week is up, and every document still waiting to be read. */
-export async function readDueDocuments(): Promise<number> {
+export async function readDueDocuments(): Promise<void> {
   const documentIds = await listDueDocumentsStep();
 
   await Promise.all(
@@ -25,8 +25,6 @@ export async function readDueDocuments(): Promise<number> {
       startOnce(brandDocumentWorkflow, [{ documentId }], `brand-document-due:${documentId}`),
     ),
   );
-
-  return documentIds.length;
 }
 
 /** Every change that was saved while its lessons' check failed or never ran. */

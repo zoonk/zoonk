@@ -12,9 +12,10 @@ export function getNextMidnight({
 }
 
 export function getLearnerLocalTime({ date, timeZone }: { date: Date; timeZone: string }) {
-  const localDate = getDateInTimeZone({ date, timeZone });
-
-  return { hour: getHourInTimeZone({ date, timeZone }), localDate, weekday: localDate.getUTCDay() };
+  return {
+    hour: getHourInTimeZone({ date, timeZone }),
+    localDate: getDateInTimeZone({ date, timeZone }),
+  };
 }
 
 /** Whole learner-local calendar days from one instant to another (negative when `to` is earlier). */

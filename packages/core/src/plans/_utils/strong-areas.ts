@@ -1,5 +1,5 @@
 import "server-only";
-import { count, db, matching, tables } from "@zoonk/db";
+import { asc, count, db, matching, tables } from "@zoonk/db";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
@@ -28,6 +28,7 @@ export async function loadStrongAreas({
 
   const taught = await db.query.lessonSkills.findMany({
     columns: { lessonId: true, skillId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.lessonId)],
     where: { lessonId: { in: [...lessonArea.keys()] } },
   });
 

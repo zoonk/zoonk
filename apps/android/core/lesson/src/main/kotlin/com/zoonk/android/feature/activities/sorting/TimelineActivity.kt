@@ -460,7 +460,6 @@ private fun TimelineTrack(
     }
 }
 
-/** Places this child with its center at [y] in the box. */
 private fun Modifier.centeredAt(y: Float) =
     layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
@@ -487,7 +486,6 @@ private fun trackColors() =
         secondary = MaterialTheme.zoonk.vizSecondary,
     )
 
-/** Main's track: the axis, the spans between known dates, each date's dot and the line to its card. */
 private fun DrawScope.drawTrack(
     axis: TrackAxis,
     gutter: TrackGutter,
@@ -812,7 +810,6 @@ private fun TimelineTray(
     }
 }
 
-/** The time between the real dates, which the line draws and a check no longer writes under it. */
 @Composable
 private fun TimelineExplain(checked: ActivityChecked) {
     val fields = (checked.content as TimelineContent).value.fields

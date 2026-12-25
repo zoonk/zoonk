@@ -14,7 +14,6 @@ import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
-import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.PracticeDraft
 import kotlin.math.abs
 

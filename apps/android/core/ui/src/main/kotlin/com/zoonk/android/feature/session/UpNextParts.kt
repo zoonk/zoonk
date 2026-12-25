@@ -54,14 +54,13 @@ import com.zoonk.android.ui.theme.zoonkType
 @Composable
 fun UpNextStop(
     next: GoalNextView,
-    state: NextStopState = NextStopState.Ready,
-    stop: PathStop? = next.next,
+    state: NextStopState,
+    stop: PathStop,
     title: String? = null,
     line: String? = null,
     writing: StopWriting? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
-    if (stop == null) return
     val shownTitle = title ?: (next as? GoalNextView.Study)?.block?.title?.takeIf { stop.kind == StopKind.Practice } ?: stopTitle(stop)
     val kind = kindName(stop.kind.learnKind)
     val ready = state == NextStopState.Ready || stop.kind == StopKind.Mock
@@ -106,13 +105,12 @@ data class StopWriting(
 @Composable
 fun StopTile(
     kind: StopKind,
-    modifier: Modifier = Modifier,
     failed: Boolean = false,
     label: String? = null,
     writing: StopWriting? = null,
 ) {
     if (writing != null && !failed) {
-        WritingRing(kind, writing, modifier)
+        WritingRing(kind, writing)
         return
     }
     val short = stageIsShort()
@@ -125,7 +123,7 @@ fun StopTile(
             else -> learn.color.copy(alpha = KIND_TINT)
         }
     Box(
-        modifier
+        Modifier
             .size(if (short) 64.dp else 96.dp)
             .background(tint, RoundedCornerShape(18.dp))
             .clearAndSetSemantics {
@@ -153,7 +151,6 @@ fun StopTile(
 private fun WritingRing(
     kind: StopKind,
     writing: StopWriting,
-    modifier: Modifier = Modifier,
 ) {
     val short = stageIsShort()
     val learn = kind.learnKind
@@ -162,7 +159,7 @@ private fun WritingRing(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val share by animateFloatAsState(writing.share, label = "writing ring")
     Box(
-        modifier
+        Modifier
             .size(if (short) 64.dp else 88.dp)
             .drawBehind {
                 val stroke = 3.dp.toPx()

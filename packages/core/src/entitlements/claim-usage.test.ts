@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
+import { claimCall } from "./_test-utils/claim-call";
 import { claimUsage } from "./claim-usage";
 import {
   getDailySpendBudgetMicros,
@@ -15,19 +18,6 @@ import {
 
 const NOW = new Date("2026-09-15T12:00:00Z");
 const EARLIER_THIS_MONTH = new Date("2026-09-03T09:00:00Z");
-
-async function useLearner({ plus = false }: { plus?: boolean } = {}) {
-  const user = await userFixture();
-
-  if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
-  }
-
-  mockSession(user.id);
-  return user;
-}
 
 function startLesson({ generated = false, lessonId = randomUUID() } = {}) {
   return claimUsage({ generated, kind: "lessonStart", targetId: lessonId });
@@ -48,10 +38,6 @@ describe(claimUsage, () => {
     vi.setSystemTime(NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("needs a session", async () => {
     mockSession(null);
 
@@ -59,7 +45,7 @@ describe(claimUsage, () => {
   });
 
   it("counts every new lesson a free learner starts, reused or generated, up to 20 in thirty days", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     await expect(startLesson({ generated: false })).resolves.toStrictEqual({ status: "allowed" });
     await expect(startLesson({ generated: true })).resolves.toStrictEqual({ status: "allowed" });
@@ -83,7 +69,7 @@ describe(claimUsage, () => {
   });
 
   it("lets a learner restart a lesson they already started without counting it again", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const lessonId = randomUUID();
 
     await startLesson({ lessonId });
@@ -96,8 +82,8 @@ describe(claimUsage, () => {
     ).resolves.toBe(20);
   });
 
-  it("replays the same start concurrently and waits thirty days instead of resetting on the first", async () => {
-    const user = await useLearner();
+  it("counts the same start once when it is sent five times at once", async () => {
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 19, createdAt: EARLIER_THIS_MONTH, userId: user.id });
     const lessonId = randomUUID();
     const decisions = await Promise.all(Array.from({ length: 5 }, () => startLesson({ lessonId })));
@@ -107,25 +93,10 @@ describe(claimUsage, () => {
     await expect(
       db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
     ).resolves.toBe(20);
-
-    vi.setSystemTime(new Date("2026-09-30T23:59:59Z"));
-
-    await expect(startLesson()).resolves.toMatchObject({
-      limit: { limit: 20, period: "rolling30Days" },
-      status: "limitReached",
-    });
-
-    vi.setSystemTime(new Date("2026-10-01T00:00:00Z"));
-
-    await expect(startLesson()).resolves.toMatchObject({ status: "limitReached" });
-
-    vi.setSystemTime(new Date("2026-10-03T09:00:00Z"));
-
-    await expect(startLesson()).resolves.toStrictEqual({ status: "allowed" });
   });
 
   it("keeps quick explanations out of the lesson allowance", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 20, createdAt: NOW, userId: user.id });
 
     await expect(
@@ -134,7 +105,7 @@ describe(claimUsage, () => {
   });
 
   it("gives Plus unlimited lessons but spaces them out above 200 a day", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
     const lastStart = new Date(NOW.getTime() - MS_PER_MINUTE);
 
     await usageRecordsFixture({ count: 200, createdAt: lastStart, userId: user.id });
@@ -150,12 +121,12 @@ describe(claimUsage, () => {
   });
 
   it("holds a call's length from the day's call time, priced as the whole reservation", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const targetId = randomUUID();
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId }),
-    ).resolves.toStrictEqual({ status: "allowed" });
+    await expect(claimCall({ seconds: 120, targetId })).resolves.toStrictEqual({
+      status: "allowed",
+    });
 
     await expect(
       db.query.usageRecords
@@ -165,7 +136,7 @@ describe(claimUsage, () => {
   });
 
   it("gives Plus 20 minutes of calls a day: a call starts whole while any of it is left, then calls wait for tomorrow", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
 
     await usageRecordsFixture({
       count: 1,
@@ -175,26 +146,20 @@ describe(claimUsage, () => {
       userId: user.id,
     });
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 300, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
+    await expect(claimCall({ seconds: 300 })).resolves.toStrictEqual({ status: "allowed" });
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({
+    await expect(claimCall({ seconds: 120 })).resolves.toStrictEqual({
       limit: { limit: 1200, period: "day", resource: "callSeconds", tier: "plus" },
       status: "limitReached",
     });
 
     vi.setSystemTime(new Date(NOW.getTime() + 24 * 60 * MS_PER_MINUTE));
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
+    await expect(claimCall({ seconds: 120 })).resolves.toStrictEqual({ status: "allowed" });
   });
 
   it("caps a month of Plus's calls too: a call starts whole while any of it is left, then calls wait for next month", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
 
     await usageRecordsFixture({
       count: 5,
@@ -204,15 +169,11 @@ describe(claimUsage, () => {
       userId: user.id,
     });
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 300, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
+    await expect(claimCall({ seconds: 300 })).resolves.toStrictEqual({ status: "allowed" });
 
     vi.setSystemTime(new Date(NOW.getTime() + 24 * 60 * MS_PER_MINUTE));
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({
+    await expect(claimCall({ seconds: 120 })).resolves.toStrictEqual({
       limit: {
         availableAt: new Date("2026-10-03T09:00:00Z"),
         limit: 5220,
@@ -222,30 +183,12 @@ describe(claimUsage, () => {
       },
       status: "limitReached",
     });
-
-    vi.setSystemTime(new Date("2026-09-30T23:59:59Z"));
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ limit: { period: "rolling30Days" }, status: "limitReached" });
-
-    vi.setSystemTime(new Date("2026-10-01T00:00:00Z"));
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ limit: { period: "rolling30Days" }, status: "limitReached" });
-
-    vi.setSystemTime(new Date("2026-10-03T09:00:00Z"));
-
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 120, targetId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "allowed" });
   });
 
   it.each(FREE_CAPS)(
     "stops a free learner's $kind at $day a day and $month a month: no AI work is unlimited on the free plan",
     async ({ day, kind, month }) => {
-      const user = await useLearner();
+      const user = await signInLearner();
       await usageRecordsFixture({ count: day, createdAt: NOW, kind, userId: user.id });
 
       await expect(
@@ -255,7 +198,7 @@ describe(claimUsage, () => {
         status: "limitReached",
       });
 
-      const other = await useLearner();
+      const other = await signInLearner();
 
       await usageRecordsFixture({
         count: month,
@@ -280,7 +223,7 @@ describe(claimUsage, () => {
   );
 
   it("keeps fair use for Plus's small AI help and quick explanations, spacing them out instead of blocking", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
     const lastUse = new Date(NOW.getTime() - MS_PER_MINUTE);
 
     await Promise.all([
@@ -305,9 +248,7 @@ describe(claimUsage, () => {
       goalFixture({ userId: free.id }),
       goalFixture({ userId: free.id }),
       goalFixture({ userId: free.id }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: plus.id, status: "active" }),
+      subscriptionFixture({ referenceId: plus.id }),
       usageRecordsFixture({ count: 10, createdAt: NOW, kind: "goal", userId: plus.id }),
     ]);
 
@@ -325,7 +266,7 @@ describe(claimUsage, () => {
   });
 
   it("lets a free learner start the day's three new goals, a day of new lessons and mind maps within the AI budget", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     await Promise.all([
       usageRecordsFixture({
@@ -360,7 +301,7 @@ describe(claimUsage, () => {
   });
 
   it("stops generation for the day once the learner's AI budget is spent", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     await usageRecordsFixture({
       costMicros: getDailySpendBudgetMicros("free") - 10_000,

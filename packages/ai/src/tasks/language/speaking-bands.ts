@@ -74,12 +74,7 @@ function centeredRange({
   scale: SpeakingScale;
   width: number;
 }): BandRange {
-  const min = scale.minBand ?? 0;
-
-  const bandLow = Math.min(
-    scale.maxBand - width,
-    Math.max(min, toBand({ scale, value: center - width / 2 })),
-  );
+  const bandLow = Math.min(scale.maxBand - width, toBand({ scale, value: center - width / 2 }));
 
   return { bandHigh: bandLow + width, bandLow };
 }
@@ -95,8 +90,7 @@ function normalizeBandRange({
   const low = toBand({ scale: criterion, value: Math.min(bandLow, bandHigh) });
   const high = toBand({ scale: criterion, value: Math.max(bandLow, bandHigh) });
   const center = (low + high) / 2;
-  const span = criterion.maxBand - (criterion.minBand ?? 0);
-  const minWidth = criterion.sound ? Math.min(SOUND_MIN_WIDTH, span) : 0;
+  const minWidth = criterion.sound ? SOUND_MIN_WIDTH : 0;
 
   if (high - low > MAX_RANGE_WIDTH) {
     return centeredRange({ center, scale: criterion, width: MAX_RANGE_WIDTH });

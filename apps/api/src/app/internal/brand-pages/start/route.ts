@@ -1,10 +1,9 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { isFromOurApps } from "@/lib/own-apps";
 import { readBody } from "@/lib/request-input";
 import { startBrandPage } from "@/workflows/brands/pages/start";
-import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -25,12 +24,7 @@ const schema = z.strictObject({
 });
 
 async function startPages(request: Request) {
-  if (
-    !matchesSharedSecret(
-      process.env.APP_FOLLOW_UP_SECRET,
-      request.headers.get(FOLLOW_UP_SECRET_HEADER),
-    )
-  ) {
+  if (!isFromOurApps(request)) {
     return errors.unauthorized();
   }
 

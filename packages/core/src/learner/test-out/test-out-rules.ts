@@ -33,12 +33,7 @@ export function scoreTestOut({
     isSkillConfirmed({ answers: bySkill.get(skillId) ?? [] }),
   );
 
-  return {
-    correct: results.filter((result) => result.isCorrect).length,
-    knownSkillIds,
-    passed: skillIds.length > 0 && knownSkillIds.length === skillIds.length,
-    total: results.length,
-  };
+  return { knownSkillIds, passed: skillIds.length > 0 && knownSkillIds.length === skillIds.length };
 }
 
 /** A level needs separate evidence from reading and listening, even on the same topic. */

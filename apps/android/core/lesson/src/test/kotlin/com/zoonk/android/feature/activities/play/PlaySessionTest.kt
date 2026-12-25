@@ -102,11 +102,11 @@ class PlaySessionTest {
             when (val target = asked) {
                 is ListenTarget.Chord -> {
                     val isRight = match == NoteMatch.Right
-                    ListenerEvent.Chord(0.0, 0.0, ChordCheck(foreign = emptyList(), isRight, missing, sounding = emptyList()))
+                    ListenerEvent.Chord(0.0, ChordCheck(foreign = emptyList(), isRight, missing, sounding = emptyList()))
                 }
 
                 else -> {
-                    ListenerEvent.Note(0.0, 0.0, HeardNote(0, match, (target as? ListenTarget.Note)?.midi ?: 0))
+                    ListenerEvent.Note(0.0, HeardNote(0, match, (target as? ListenTarget.Note)?.midi ?: 0))
                 }
             }
     }

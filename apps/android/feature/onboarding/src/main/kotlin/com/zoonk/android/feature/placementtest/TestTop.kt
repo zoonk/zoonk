@@ -66,7 +66,6 @@ internal fun asking(
     ),
 )
 
-/** The bar's title on a question, over its progress. */
 @Composable
 internal fun TestTitle(sitting: Sitting?) {
     val asking = sitting?.asking ?: return
@@ -111,12 +110,3 @@ internal fun closeTest(
 ) {
     if (sitting?.asking?.stop != null) waysOut.value = true else leave()
 }
-
-/** A test's ways out behind ✕, while its question offers a stop. */
-@Composable
-internal fun TestWaysOut(
-    sitting: Sitting?,
-    waysOut: MutableState<Boolean>,
-    busy: Boolean = false,
-    leave: () -> Unit,
-) = TestWaysOut(sitting?.asking?.stop, waysOut, busy, leave)

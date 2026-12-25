@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.story
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -151,7 +150,7 @@ private fun ColumnScope.DuelLost(
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            StageIcon(R.drawable.ic_check, MaterialTheme.colorScheme.onSurfaceVariant, 16.dp)
+            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(rematch.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -185,13 +184,4 @@ private fun ChallengeWins(
             wins?.let { Text(formatNumber(it.toDouble(), currentLocale()), style = stageFigure()) }
         }
     }
-}
-
-@Composable
-private fun StageIcon(
-    @DrawableRes icon: Int,
-    tint: androidx.compose.ui.graphics.Color,
-    size: Dp = 20.dp,
-) {
-    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(size), tint = tint)
 }

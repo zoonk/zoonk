@@ -100,16 +100,14 @@ export function poolAbilities(estimates: readonly AbilityEstimate[]): AbilityEst
 
 export function toIrtItem({
   difficulty,
-  discrimination,
   options,
 }: {
   difficulty: number | null;
-  discrimination: number | null;
   options: number;
 }): IrtItem {
   return {
     difficulty: difficulty ?? 0,
-    discrimination: discrimination && discrimination > 0 ? discrimination : DEFAULT_DISCRIMINATION,
+    discrimination: DEFAULT_DISCRIMINATION,
     guessing: options > 1 ? 1 / options : 0,
   };
 }

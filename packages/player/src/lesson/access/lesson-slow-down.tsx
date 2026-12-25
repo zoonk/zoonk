@@ -6,6 +6,7 @@ import { HourglassIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { PlayerContentFrame } from "../../components/step-layouts";
+import { useLessonPlayer } from "../lesson-player-context";
 
 /** A lesson that can't open: what stopped, one line, and its one way on in the bar where "Check" is. */
 export function AccessLayout({
@@ -39,25 +40,20 @@ export function AccessLayout({
   );
 }
 
-export function LessonSlowDown({
-  onRetry,
-  retryAfterSeconds,
-}: {
-  onRetry: () => void;
-  retryAfterSeconds: number;
-}) {
+export function LessonSlowDown({ retryAfterSeconds }: { retryAfterSeconds: number }) {
   const t = useExtracted();
+  const { retryStart } = useLessonPlayer().actions;
   const [secondsLeft, setSecondsLeft] = useState(retryAfterSeconds);
 
   useEffect(() => {
     if (secondsLeft <= 0) {
-      onRetry();
+      retryStart();
       return;
     }
 
     const timeout = globalThis.setTimeout(() => setSecondsLeft(secondsLeft - 1), MS_PER_SECOND);
     return () => globalThis.clearTimeout(timeout);
-  }, [onRetry, secondsLeft]);
+  }, [retryStart, secondsLeft]);
 
   return (
     <AccessLayout

@@ -15,7 +15,7 @@ struct SessionScreen: View {
         QuestionBlockScreen(
           sessionId: playing.sessionID, blockId: playing.blockID,
           onFinished: { completion in
-            let moment = try? StudyJSON.recode(completion, as: BlockMoment.self)
+            let moment = try? PracticeJSON.recode(completion, as: BlockMoment.self)
             playback.tell(moment.map { ToldStory($0) })
 
             if let moment {

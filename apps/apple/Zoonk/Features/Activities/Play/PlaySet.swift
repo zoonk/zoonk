@@ -54,7 +54,7 @@ final class PlaySet {
 
   /// The tune being played, which names the screen in place of the lesson.
   var tune: String? { session.part.title }
-  var hasStrings: Bool { TunedStrings.apply(to: score.instrument) }
+  var hasStrings: Bool { score.instrument.drawing.strings != nil }
   var canTune: Bool { hasStrings && !session.isAlong && session.stage == .playing }
   /// The steady pitch now, for a singer's dot.
   var pitch: Double? { microphone.reading?.midi }
@@ -270,16 +270,10 @@ enum TunedStrings {
     "tunedStrings:\(instrument.id)"
   }
 
-  static func apply(to instrument: PlayScore.Instrument) -> Bool {
-    switch instrument.drawing {
-    case .frets, .string: true
-    default: false
-    }
-  }
-
   static func areDue(_ instrument: PlayScore.Instrument) -> Bool {
     let tunedAt = UserDefaults.standard.double(forKey: key(instrument))
-    return apply(to: instrument) && Date.now.timeIntervalSince1970 - tunedAt > holds
+    return instrument.drawing.strings != nil
+      && Date.now.timeIntervalSince1970 - tunedAt > holds
   }
 
   static func keep(_ instrument: PlayScore.Instrument) {

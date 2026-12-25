@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { type E2EUser } from "@zoonk/e2e/fixtures/users";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { type Page, expect, test } from "./fixtures";
 
 /** A browser whose device makes and signs with passkeys, as a phone's screen lock does. */
@@ -36,9 +37,7 @@ async function company(owner: E2EUser) {
 
   await Promise.all([
     db.insert(tables.members).values({ organizationId, role: "owner", userId: owner.id }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", referenceId: organizationId, status: "active" }),
+    subscriptionFixture({ plan: "brand", referenceId: organizationId }),
     db.update(tables.users).set({ name: "Leo Costa" }).where(eq(tables.users.id, site.owner.id)),
     db
       .update(tables.users)

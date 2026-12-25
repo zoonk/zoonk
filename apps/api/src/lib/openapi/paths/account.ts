@@ -10,7 +10,6 @@ import {
   badRequestResponse,
   conflictResponse,
   forbiddenResponse,
-  internalErrorResponse,
   jsonBody,
   jsonResponse,
   unauthorizedResponse,
@@ -23,10 +22,7 @@ export const accountPaths = {
     get: {
       operationId: "getAuthHealth",
       responses: {
-        "200": {
-          content: { "application/json": { schema: z.object({ status: z.literal("ok") }) } },
-          description: "Service is healthy",
-        },
+        "200": jsonResponse(z.object({ status: z.literal("ok") }), "Service is healthy"),
       },
       security: PUBLIC_SECURITY,
       summary: "Health check",
@@ -47,7 +43,6 @@ export const accountPaths = {
         "400": badRequestResponse,
         "401": unauthorizedResponse,
         "403": forbiddenResponse,
-        "500": internalErrorResponse,
       },
       summary: "Delete current user's account",
       tags: ["Account"],
@@ -70,7 +65,6 @@ export const accountPaths = {
         "401": unauthorizedResponse,
         "403": forbiddenResponse,
         "409": conflictResponse,
-        "500": internalErrorResponse,
       },
       summary: "Update current user",
       tags: ["Account"],

@@ -1,4 +1,3 @@
-import { type GoalTutorAppTool } from "@zoonk/ai/tasks/tutor/goal-tutor-tools";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonStepAnswerSchema } from "../lesson-player/contract";
@@ -7,12 +6,6 @@ import { activityMissionsShape } from "../sessions/completion-contract";
 import { MAX_LESSON_QUESTION_LENGTH } from "./question-length";
 import { teachingChangeSchema, tutorFigureSchema } from "./teaching-change-contract";
 import { tutorToolOfferSchema } from "./tutor-tool-offer-contract";
-
-export type {
-  GoalTutorLinks,
-  GoalTutorPage,
-  TutorLink,
-} from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 
 export const MAX_LESSON_QUESTION_THREAD_TURNS = 50;
 
@@ -94,8 +87,6 @@ export const createLessonQuestionInputSchema = z
     suggestion: z.enum(["simpler", "deeper", "example"]).optional(),
   })
   .strict();
-
-export type TutorTool = GoalTutorAppTool;
 
 const lessonQuestionContextSummarySchema = z
   .discriminatedUnion("kind", [

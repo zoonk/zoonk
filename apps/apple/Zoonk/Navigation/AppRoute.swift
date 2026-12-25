@@ -21,8 +21,6 @@ enum AppRoute: Hashable, Identifiable {
   /// One of the courses on a company's page.
   case brandCourse(slug: String, brandSlug: String)
   case job(slug: String, brandSlug: String)
-  case certificates
-  case certificate(code: String)
   case catalog
   case course(courseId: String, title: String)
   /// Search as a page, for a visitor, whose frame has no Search tab.
@@ -111,8 +109,8 @@ enum AppRoute: Hashable, Identifiable {
   var presentation: Presentation {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
-      .lessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course, .search, .collection, .brands, .brand, .brandCourse, .job:
+      .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
+      .brandCourse, .job:
       .push
     default:
       .task
@@ -130,8 +128,7 @@ enum AppRoute: Hashable, Identifiable {
     case .subject, .exam, .mockChooser, .speaking:
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.
-    case .chapter, .languageUnit, .mindMaps, .statistics, .certificates, .certificate,
-      .collection, .ownMindMap:
+    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap:
       .account
     default:
       .none

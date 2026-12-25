@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { findMemoryForTask } from "../memory/get-memory-for-task";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
+import { claimAnswer } from "./_test-utils/ask-question";
 import {
   claimLessonQuestionAnswer,
   completeLessonQuestionAnswer,
@@ -90,18 +91,8 @@ async function askOnScreen({
   return created.question;
 }
 
-async function claimReady(questionId: string) {
-  const claimed = await claimLessonQuestionAnswer({ questionId });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a ready claim, received ${claimed.status}`);
-  }
-
-  return claimed.claim;
-}
-
 async function answerQuestion({ questionId, text }: { questionId: string; text: string }) {
-  const claim = await claimReady(questionId);
+  const claim = await claimAnswer(questionId);
 
   await completeLessonQuestionAnswer({
     ...answerRun(text),
@@ -125,20 +116,12 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
   beforeEach(() => {
     vi.mocked(findMemoryForTask).mockResolvedValue([]);
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
-    mockSession(null);
   });
 
-  it.each([
-    { hasShared: false, profile: "a condition" },
-    { hasShared: false, profile: "a saying" },
-  ] as const)(
-    "keeps a learner with $profile private when a shared row exists: $hasShared",
-    async ({ hasShared, profile }) => {
-      const [shared, personal, general] = await Promise.all([
-        sharedLesson(),
-        userFixture(),
-        userFixture(),
-      ]);
+  it.each(["a condition", "a saying"] as const)(
+    "keeps the answer to a learner with %s private",
+    async (profile) => {
+      const [shared, personal] = await Promise.all([sharedLesson(), userFixture()]);
 
       await (profile === "a condition"
         ? db
@@ -151,17 +134,6 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
             .values({ source: "settings", text: "Use diagrams for me", userId: personal.id })
             .returning()
             .then(foundRow));
-
-      if (hasShared) {
-        const asked = await askOnScreen({
-          question: WORDS.simpler,
-          shared,
-          suggestion: "simpler",
-          userId: general.id,
-        });
-
-        await answerQuestion({ questionId: asked.id, text: "A general explanation." });
-      }
 
       const asked = await askOnScreen({
         question: WORDS.simpler,
@@ -192,13 +164,9 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
         db.query.lessonQuestions.findFirst({ where: { id: asked.id } }).then(foundRow),
       ).resolves.toMatchObject({ sharedAnswerId: null });
 
-      const rows = await db.query.tutorSharedAnswers.findMany({
-        where: { stepId: shared.step.id },
-      });
-
-      expect(rows.map((row) => row.answer)).toStrictEqual(
-        hasShared ? ["A general explanation."] : [],
-      );
+      await expect(
+        db.query.tutorSharedAnswers.findMany({ where: { stepId: shared.step.id } }),
+      ).resolves.toStrictEqual([]);
 
       const reader = await userFixture();
 
@@ -209,11 +177,9 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
         userId: reader.id,
       });
 
-      expect(second.status).toBe(hasShared ? "completed" : "pending");
+      expect(second.status).toBe("pending");
 
-      if (!hasShared) {
-        await answerQuestion({ questionId: second.id, text: "A general explanation." });
-      }
+      await answerQuestion({ questionId: second.id, text: "A general explanation." });
 
       await expect(
         db.query.tutorSharedAnswers.findMany({ where: { stepId: shared.step.id } }),
@@ -232,7 +198,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       userId: learner.id,
     });
 
-    const claim = await claimReady(asked.id);
+    const claim = await claimAnswer(asked.id);
 
     expect(claim.shareAnswer).toBe(true);
     expect(claim.addressForm).toBeUndefined();
@@ -577,7 +543,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       userId: user.id,
     });
 
-    const claim = await claimReady(followUp.id);
+    const claim = await claimAnswer(followUp.id);
 
     expect(claim.priorTurns).toStrictEqual([
       { answer: "It's about orbits.", question: "What is this about?" },
@@ -602,7 +568,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     const claims = await Promise.all(
       questions.map(async (question, index) => {
         mockSession([first, second][index]?.id ?? null);
-        return claimReady(question.id);
+        return claimAnswer(question.id);
       }),
     );
 

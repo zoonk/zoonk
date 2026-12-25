@@ -3,7 +3,7 @@ import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
@@ -11,7 +11,7 @@ import {
   NET_SCORED_EXAM_STRUCTURE,
   SESSION_NOW,
   daysAgo,
-  sessionGoalFixture,
+  practiceGoalFixture,
   statementContent,
 } from "./_test-utils/session-goal";
 import { addAreaPracticeBlock } from "./add-area-practice-block";
@@ -21,20 +21,12 @@ import { getStudyBlock } from "./get-study-block";
 import { startStudyBlock } from "./start-study-block";
 
 async function netScoredPracticeDay() {
-  const [user, blueprint] = await Promise.all([
-    userFixture(),
-    examBlueprintFixture({ structure: NET_SCORED_EXAM_STRUCTURE }),
-  ]);
+  const blueprint = await examBlueprintFixture({ structure: NET_SCORED_EXAM_STRUCTURE });
 
-  const { goal, planItems, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    goal: { examBlueprintId: blueprint.id, kind: "exam" },
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
+  const { goal, planItems, skillId, user } = await practiceGoalFixture({
+    examBlueprintId: blueprint.id,
+    kind: "exam",
   });
-
-  const skillId = skills[0]?.id ?? "";
 
   const [blank, wrong] = await Promise.all(
     [false, false].map((isTrue) =>
@@ -63,10 +55,6 @@ describe("net-scored practice", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("lets a Cebraspe goal's practice leave statements blank and scores it net", async () => {

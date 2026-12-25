@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { spokenTakePathParamsSchema } from "@/lib/openapi/schemas/spoken-takes";
 import { readPathParams } from "@/lib/request-input";
@@ -13,12 +13,8 @@ async function createDispute(
   const { takeId } = await readPathParams(context, spokenTakePathParamsSchema);
   const result = await disputeSpokenTake({ takeId });
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound("Spoken take not found");
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status, "Spoken take not found");
   }
 
   return NextResponse.json(spokenTakeDisputeSchema.parse(result));

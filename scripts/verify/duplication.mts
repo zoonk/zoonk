@@ -176,11 +176,11 @@ export function auditDuplicatedDefinitions(
 export function auditDuplication(
   files: ChangedFile[],
   paths: string[],
-  read: (path: string) => string,
+  { before, read }: { before: ReadonlyMap<string, string>; read: (path: string) => string },
 ): Flag[] {
   return [
     ...auditDuplicatedDefinitions(files, paths, read),
-    ...auditClones(files, paths, read),
+    ...auditClones(files, paths, { before, read }),
     ...auditRestatedClasses(files, paths, read),
     ...auditRepeatedWords(files, paths, read),
   ];

@@ -6,7 +6,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
-import { type PathItem } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
 import { type WordBoard } from "../../sessions/block-payload";
 import {
   MAX_LIGHT_MATCH_PAIRS,

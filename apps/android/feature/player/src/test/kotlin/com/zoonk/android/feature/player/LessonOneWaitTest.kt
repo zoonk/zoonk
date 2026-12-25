@@ -20,7 +20,6 @@ import com.zoonk.android.feature.catalog.ReadyLessonStore
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.wait.TryLessons
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Generation
@@ -80,18 +79,10 @@ class LessonOneWaitTest {
                 override suspend fun status(id: String) = Generation.Status.RUNNING
             }
         val viewModel = LessonWritingViewModel(OUTLINE.id, LessonPlayerStore(api, cache), { generations }, cache, session)
-        val exits =
-            object : LessonPlayerExits {
-                override fun close() = Unit
-
-                override fun open(route: AppRoute) = Unit
-
-                override fun replace(route: AppRoute) = Unit
-            }
         viewModel.open()
         compose.setContent {
             ZoonkTheme {
-                LessonWaitingScreen(OUTLINE, viewModel, exits, readLesson = {
+                LessonWaitingScreen(OUTLINE, viewModel, EXITS, readLesson = {
                 }, lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache, session), play = {}))
                 LaunchedEffect(viewModel) { viewModel.followReadiness() }
             }

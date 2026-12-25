@@ -33,8 +33,7 @@ async function readDay(goalId: string, timeZone: string) {
 
 describe("the day Today opens", () => {
   it("previews travel without saving, then keeps the day started even on a second device", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-08T16:00:00Z"));
+    freezeClock(new Date("2026-11-08T16:00:00Z"));
     const { goal, plan } = await pathGoalFixture({ goal: { timezone: HOME } });
     const today = await readDay(goal.id, AWAY);
     const saved = () => db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow);
@@ -71,8 +70,7 @@ describe("the day Today opens", () => {
   });
 
   it("keeps the day shown after a lesson outside the path, including Zu and the tab badge", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-08T16:00:00Z"));
+    freezeClock(new Date("2026-11-08T16:00:00Z"));
     const { goal, user } = await pathGoalFixture({ goal: { timezone: HOME } });
     mockAccountSession({ user });
     const before = await readDay(goal.id, AWAY);
@@ -106,8 +104,7 @@ describe("the day Today opens", () => {
   });
 
   it("credits a library lesson after midnight where the learner started it", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-12-12T23:50:00Z"));
+    freezeClock(new Date("2026-12-12T23:50:00Z"));
     const timeZone = "Europe/London";
     const { goal, user } = await pathGoalFixture({ goal: { timezone: "America/New_York" } });
     mockAccountSession({ user });
@@ -138,8 +135,7 @@ describe("the day Today opens", () => {
   });
 
   it("opens just one local day when devices in different zones start together", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-08T16:00:00Z"));
+    freezeClock(new Date("2026-11-08T16:00:00Z"));
     const { goal } = await pathGoalFixture({ goal: { timezone: HOME } });
     const today = await readDay(goal.id, AWAY);
     const { block } = expectStudy(today.next);
@@ -161,8 +157,7 @@ describe("the day Today opens", () => {
   });
 
   it("keeps Undo available when a start saves a missing zone after a plan edit", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-08T16:00:00Z"));
+    freezeClock(new Date("2026-11-08T16:00:00Z"));
     const { goal, plan } = await pathGoalFixture({ goal: { timezone: null } });
     const goalId = goal.id;
 
@@ -206,8 +201,7 @@ describe("the day Today opens", () => {
   });
 
   it("credits a Sunday lesson once on Monday at local midnight, even on replay", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-09T02:45:00Z"));
+    freezeClock(new Date("2026-11-09T02:45:00Z"));
     const timeZone = "America/Sao_Paulo";
     const { goal, chapters } = await pathGoalFixture({ goal: { timezone: timeZone } });
     const { lesson, steps } = pick(pick(chapters, 0).rows, 0);

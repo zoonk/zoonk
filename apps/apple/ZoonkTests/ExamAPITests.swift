@@ -1,5 +1,4 @@
 import HTTPTypes
-import OpenAPIRuntime
 import XCTest
 
 @testable import Zoonk
@@ -12,8 +11,9 @@ final class ExamAPITests: XCTestCase {
   func testStartingAMockSendsOnlyItsShapeWithItsNullsAndTheBodysOwnLength() async throws {
     for kind in [MockShape.Kind.half, .objective, .written, .full] {
       let day: Int? = kind == .full ? 2 : nil
-      let transport = RecordingTransport(answer: #"{"id": null, "status": "preparing"}"#)
-      let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+      let transport = StudyRecordingTransport(
+        responses: [(.ok, #"{"id": null, "status": "preparing"}"#)])
+      let api = ExamAPI(clients: .test(transport))
 
       let outcome = try await api.startMock(
         token: "token", goalId: goalId, shape: MockShape(day: day, kind: kind))
@@ -44,8 +44,8 @@ final class ExamAPITests: XCTestCase {
     ]
 
     for (status, body, expected) in cases {
-      let transport = RecordingTransport(status: status, answer: body)
-      let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+      let transport = StudyRecordingTransport(responses: [(status, body)])
+      let api = ExamAPI(clients: .test(transport))
 
       let outcome = try await api.startMock(
         token: "token", goalId: goalId, shape: MockShape(kind: .written))
@@ -62,8 +62,8 @@ final class ExamAPITests: XCTestCase {
     ]
 
     for (status, body, expected) in refusals {
-      let transport = RecordingTransport(status: status, answer: body)
-      let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+      let transport = StudyRecordingTransport(responses: [(status, body)])
+      let api = PracticeAPI(clients: .test(transport))
 
       do {
         _ = try await api.startChallenge(token: "token", planItemId: itemId, afterWriting: false)
@@ -77,8 +77,8 @@ final class ExamAPITests: XCTestCase {
   }
 
   func testABlankDraftSavesAnExplicitNullAnswer() async throws {
-    let transport = RecordingTransport(status: .noContent)
-    let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let transport = StudyRecordingTransport(responses: [(.noContent, "")])
+    let api = ExamAPI(clients: .test(transport))
     let draft = MockDraft(answer: nil, durationMs: 4200, unsure: true, itemId: itemId)
 
     let saved = try await api.saveAnswer(token: "token", blockId: blockId, draft: draft)
@@ -92,8 +92,8 @@ final class ExamAPITests: XCTestCase {
   }
 
   func testAPickSavesInTheAPIsShape() async throws {
-    let transport = RecordingTransport(status: .noContent)
-    let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+    let transport = StudyRecordingTransport(responses: [(.noContent, "")])
+    let api = ExamAPI(clients: .test(transport))
     let draft = MockDraft(answer: .choice(3), durationMs: 0, unsure: false, itemId: itemId)
 
     _ = try await api.saveAnswer(token: "token", blockId: blockId, draft: draft)
@@ -111,59 +111,4 @@ final class ExamAPITests: XCTestCase {
     #"{"error":{"code":"QUESTIONS_NEEDED","message":"Write its questions first"}}"#
   private static let signUpRequired =
     #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Create an account"}}"#
-
-  private static let baseURL = URL(string: "https://api.zoonk.test")!
-}
-
-private struct RecordingTransport: ClientTransport {
-  struct Sent {
-    var body: Data
-    var contentLength: Int?
-
-    var json: NSDictionary {
-      (try? JSONSerialization.jsonObject(with: body) as? NSDictionary) ?? [:]
-    }
-  }
-
-  var status: HTTPResponse.Status = .ok
-  var answer: String?
-  let sent = Recorded()
-
-  init(status: HTTPResponse.Status = .ok, answer: String? = nil) {
-    self.status = status
-    self.answer = answer
-  }
-
-  func send(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    var data = Data()
-    if let body {
-      data = try await Data(collecting: body, upTo: 100_000)
-    }
-
-    sent.append(
-      Sent(body: data, contentLength: request.headerFields[.contentLength].flatMap { Int($0) }))
-
-    return (
-      HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-      answer.map { HTTPBody($0) }
-    )
-  }
-}
-
-private final class Recorded: @unchecked Sendable {
-  private let lock = NSLock()
-  private var items: [RecordingTransport.Sent] = []
-
-  var value: [RecordingTransport.Sent] {
-    lock.withLock { items }
-  }
-
-  func append(_ item: RecordingTransport.Sent) {
-    lock.withLock { items.append(item) }
-  }
 }

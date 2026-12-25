@@ -6,7 +6,9 @@ import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { callContentWorkflow } from "./call-content-workflow";
@@ -18,17 +20,6 @@ vi.mock("@zoonk/ai/tasks/language/conversation-scenario", () => ({
 vi.mock("@zoonk/ai/tasks/language/exam-speaking-card", () => ({
   generateExamSpeakingCard: vi.fn(),
 }));
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
 
 const CARD = {
   character: { name: "Lucía", place: "Sala de examen", role: "examinadora" },
@@ -42,16 +33,6 @@ const CARD = {
   table: null,
   text: null,
 };
-
-function modelAnswer<T>(data: T) {
-  return {
-    data,
-    provenance: PROVENANCE,
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  };
-}
 
 async function unwrittenUnitCall() {
   const { renting, user } = await languageGoalFixture();
@@ -98,7 +79,7 @@ async function deleGoal() {
 describe(callContentWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateConversationScenario).mockReset();
-    vi.mocked(generateExamSpeakingCard).mockReset().mockResolvedValue(modelAnswer(CARD));
+    vi.mocked(generateExamSpeakingCard).mockReset().mockResolvedValue(taskResult(CARD));
   });
 
   it("writes a unit's call once: a second start on the same key answers with the first run", async () => {
@@ -107,7 +88,7 @@ describe(callContentWorkflow, () => {
 
     vi.mocked(generateConversationScenario).mockImplementation(async () => {
       await release.promise;
-      return modelAnswer(RENTING_SCENARIO);
+      return taskResult(RENTING_SCENARIO);
     });
 
     const first = await startCallWriting(writing);
@@ -155,7 +136,7 @@ describe(callContentWorkflow, () => {
 
     vi.mocked(generateConversationScenario)
       .mockRejectedValueOnce(new Error("The model is down"))
-      .mockResolvedValue(modelAnswer(RENTING_SCENARIO));
+      .mockResolvedValue(taskResult(RENTING_SCENARIO));
 
     const run = await start(callContentWorkflow, [
       { draftId: draft.id, kind: "personal", userId: user.id },
@@ -172,26 +153,6 @@ describe(callContentWorkflow, () => {
       db.$count(
         tables.usageRecords,
         matching.usageRecords({ kind: "conversation", userId: user.id }),
-      ),
-    ).resolves.toBe(1);
-  });
-
-  it("retries a failed model call in its own step", async () => {
-    const { renting, writing } = await unwrittenUnitCall();
-
-    vi.mocked(generateConversationScenario)
-      .mockRejectedValueOnce(new Error("The model is down"))
-      .mockResolvedValue(modelAnswer(RENTING_SCENARIO));
-
-    const run = await start(callContentWorkflow, [writing]);
-
-    await expect(run.returnValue).resolves.toStrictEqual({ status: "written" });
-    expect(generateConversationScenario).toHaveBeenCalledTimes(2);
-
-    await expect(
-      db.$count(
-        tables.conversationScenarios,
-        matching.conversationScenarios({ chapterId: renting.id, level: "A2" }),
       ),
     ).resolves.toBe(1);
   });
@@ -226,13 +187,7 @@ describe(callContentWorkflow, () => {
         .insert(tables.mockExams)
         .values({
           conditions: {
-            day: null,
-            examQuestions: null,
-            fullLength: true,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
-            scoring: "raw",
+            ...MOCK_CONDITIONS,
             sections: [
               {
                 essays: [],
@@ -244,11 +199,6 @@ describe(callContentWorkflow, () => {
                 routing: null,
               },
             ],
-            shape: null,
-            startTime: null,
-            timeZone: null,
-            timedOutSections: [],
-            wrongPenalty: 0,
           },
           goalId: goal.id,
           sectionStartedAt: new Date(),

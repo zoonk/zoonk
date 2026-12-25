@@ -1,9 +1,7 @@
-import { normalizeString } from "@zoonk/utils/string";
+import { toLettersAndDigits } from "@zoonk/utils/string";
 
 function toWords(text: string): string {
-  return ` ${normalizeString(text)
-    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()} `;
+  return ` ${toLettersAndDigits(text)} `;
 }
 
 /** As whole words, ignoring accents and case: "dev" isn't said in "development". */

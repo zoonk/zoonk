@@ -9,7 +9,6 @@ import { useExtracted } from "next-intl";
 import { SURFACE_CLASS } from "../_components/surface";
 import { ONBOARDING_ACTION_LINK_CLASS } from "./onboarding-frame";
 
-/** Where a visitor's lesson sits in its course, under the lesson's end. */
 export function GuestLessonFit({ fit }: { fit: LessonFit }) {
   const t = useExtracted();
   const { chapter, course } = fit;

@@ -30,13 +30,13 @@ import { useExtracted } from "next-intl";
 import { PlayerContentFrame } from "../components/step-layouts";
 import { TutorConversationLink, TutorDock } from "../questions/tutor-dock";
 import { LessonMap } from "./_components/lesson-map";
+import { getLessonOutline, getLessonRecap, getRecapMark } from "./_utils/lesson-aside";
 import {
-  type RecapStep,
-  getLessonOutline,
-  getLessonRecap,
-  getRecapMark,
-} from "./_utils/lesson-aside";
-import { getExplanationsAfter, isLanguageStep, isReadStep } from "./_utils/lesson-steps";
+  type ExplainingStep,
+  getExplanationsAfter,
+  isLanguageStep,
+  isReadStep,
+} from "./_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 import { useShowsMiss } from "./tutor/use-shows-miss";
@@ -48,7 +48,7 @@ function WorkedExampleRecap({
   step,
 }: {
   mark: string | null;
-  step: Extract<RecapStep, { kind: "workedExample" }>;
+  step: Extract<ExplainingStep, { kind: "workedExample" }>;
 }) {
   const t = useExtracted();
   const { content } = step;
@@ -88,7 +88,7 @@ function WorkedExampleRecap({
   );
 }
 
-function RecapText({ mark, step }: { mark: string | null; step: RecapStep }) {
+function RecapText({ mark, step }: { mark: string | null; step: ExplainingStep }) {
   if (step.kind === "workedExample") {
     return <WorkedExampleRecap mark={mark} step={step} />;
   }
@@ -106,7 +106,7 @@ function RecapBody({
   titled = true,
 }: {
   mark: string | null;
-  step: RecapStep;
+  step: ExplainingStep;
   titled?: boolean;
 }) {
   const title = titled && step.content.title;
@@ -135,7 +135,7 @@ function LessonRecap({
 }: {
   folded: boolean;
   mark: string | null;
-  step: RecapStep;
+  step: ExplainingStep;
 }) {
   return (
     <TaskAsideContent

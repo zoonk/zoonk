@@ -235,9 +235,7 @@ export async function applyPathEdit({
 export async function proposePathChange({
   answer,
   extraWrites,
-  isDue,
   noticeId,
-  retryOnConflict = true,
   goalId,
   operations,
   provenance = null,
@@ -246,9 +244,7 @@ export async function proposePathChange({
   timeZone,
 }: {
   extraWrites?: Parameters<typeof savePlanProposal>[0]["extraWrites"];
-  isDue?: (context: PlanContext) => boolean;
   noticeId?: string | null;
-  retryOnConflict?: boolean;
   answer?: Omit<ProposalAnswer, "keepOfferSize">;
   goalId: string;
   operations: readonly PlanOperation[];
@@ -266,10 +262,6 @@ export async function proposePathChange({
 
     if (!context) {
       return { status: "notFound" } as const;
-    }
-
-    if (isDue && !isDue(context)) {
-      return { status: "notDue" } as const;
     }
 
     const edit = await evaluatePathEdit({ context, operations, writes: false });
@@ -312,7 +304,7 @@ export async function proposePathChange({
     return { changeId: change.id, replaced: change.replaced, status: "proposed" } as const;
   };
 
-  return retryOnConflict ? withPlanRetry(propose) : propose();
+  return withPlanRetry(propose);
 }
 
 export async function loadPathEditResult({

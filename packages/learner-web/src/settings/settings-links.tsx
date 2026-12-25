@@ -30,7 +30,7 @@ import { usePathname } from "../i18n/navigation";
 import { logout } from "../lib/logout";
 import { getMenu } from "../lib/menu";
 
-export type SettingsPagesShown = { plus: boolean; showLogout: boolean; showProfile: boolean };
+export type SettingsPagesShown = { hasAccount: boolean; plus: boolean };
 
 type MenuKey = Parameters<typeof getMenu>[0];
 
@@ -40,10 +40,7 @@ function toPage(menu: MenuKey, label: string, url: string = getMenu(menu).url): 
   return { label, menu, url };
 }
 
-function useSettingsPages({
-  showProfile,
-  withProfile,
-}: Pick<SettingsPagesShown, "showProfile"> & { withProfile: boolean }) {
+function useSettingsPages({ withProfile }: { withProfile: boolean }) {
   const t = useExtracted();
   const { places } = useLearnerSite();
 
@@ -54,7 +51,7 @@ function useSettingsPages({
   };
 
   const yours = [
-    showProfile && withProfile && toPlace("profile", t("Profile")),
+    withProfile && toPlace("profile", t("Profile")),
     toPage(
       "appearance",
       t({
@@ -90,16 +87,9 @@ function useSettingsPages({
 }
 
 /** Someone without an account who opens Profile from a link still sees its tab, marked as the page they're on. */
-export function SettingsNavLinks(shown: SettingsPagesShown) {
+export function SettingsNavLinks({ hasAccount }: Pick<SettingsPagesShown, "hasAccount">) {
   const onProfile = usePathname() === getMenu("profile").url;
-  const showProfile = shown.showProfile || onProfile;
-
-  const { app, label, plan, yours } = useSettingsPages({
-    ...shown,
-    showProfile,
-    withProfile: true,
-  });
-
+  const { app, label, plan, yours } = useSettingsPages({ withProfile: hasAccount || onProfile });
   const ownProfile = yours.some((item) => item.url === getMenu("profile").url);
   const first = getMenu(ownProfile ? "profile" : "appearance").url;
 
@@ -177,7 +167,6 @@ function RemindersValue({ reminders }: { reminders: HubReminders }) {
       });
 }
 
-/** How many of the About you questions have an answer, such as "4 of 11". */
 function AboutYouValue({ answered, total }: { answered: number; total: number }) {
   const t = useExtracted();
 
@@ -209,19 +198,19 @@ function useHubTrails({
   };
 }
 
-/** Each row with its mark and, where it has one, its value: the buddy, a reminder time, a count. */
 export function SettingsHubLists({
+  hasAccount,
+  plus,
   values,
-  ...shown
 }: SettingsPagesShown & { values: SettingsHubValues }) {
   const t = useExtracted();
-  const { app, label, plan, yours } = useSettingsPages({ ...shown, withProfile: false });
+  const { app, label, plan, yours } = useSettingsPages({ withProfile: false });
   const trails = useHubTrails(values);
 
   const valued = yours.map((item) => ({ ...item, trail: trails[item.menu] || undefined }));
 
   const plans = [...plan, ...(app ? [app] : [])].map((item) =>
-    item.menu === "subscription" && shown.plus
+    item.menu === "subscription" && plus
       ? {
           ...item,
           trail: t({
@@ -238,7 +227,7 @@ export function SettingsHubLists({
     <nav aria-label={label} className="flex flex-col gap-6">
       <SettingsGroup items={valued} />
       {plans.length > 0 && <SettingsGroup items={plans} />}
-      {shown.showLogout && <LogoutGroup />}
+      {hasAccount && <LogoutGroup />}
     </nav>
   );
 }

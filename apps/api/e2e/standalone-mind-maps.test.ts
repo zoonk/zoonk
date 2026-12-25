@@ -12,31 +12,16 @@ import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboar
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { PHOTOSYNTHESIS_MAP, drawnMindMapFixture } from "@zoonk/testing/fixtures/mind-maps";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { normalizeString } from "@zoonk/utils/string";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { z } from "zod";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
-const CONFLICT = 409;
-const FORBIDDEN = 403;
-const NO_CONTENT = 204;
-const NOT_FOUND = 404;
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const GUEST_DAILY_HELP = getUsageRule({ kind: "assist", tier: "guest" }).day ?? 0;
-
-const STRUCTURE = {
-  branches: ["Light", "Chlorophyll", "Sugar"].map((title) => ({
-    drawing: "a leaf",
-    explanation: `${title} in one sentence.`,
-    points: [`A point on ${title}`],
-    title,
-  })),
-  centralIdea: "Plants turn light into food.",
-  comparison: null,
-  summary: "Leaves make sugar from light, water and air.",
-  title: "Photosynthesis",
-};
 
 const savedSchema = z.object({ mindMap: ownMindMapSchema });
 
@@ -44,37 +29,9 @@ const requestedSchema = savedSchema.extend({
   onboardingMissions: onboardingMissionsSchema.nullable(),
 });
 
-/** A finished map as a drawing run leaves it; its picture is never read, so no Blob store is needed. */
-function drawnMap({ ownerId, title }: { ownerId?: string; title: string }) {
-  const key = normalizeString(title);
-
-  return db
-    .insert(tables.mindMaps)
-    .values({
-      generatedAt: new Date(),
-      identityKey: ownerId ? `${ownerId}:${key}` : key,
-      imageCheckedAt: new Date(),
-      imageHeight: 900,
-      imageUrl: `https://blob.test/${randomUUID()}.webp`,
-      imageWidth: 1600,
-      language: "en",
-      normalizedTitle: key,
-      ownerId: ownerId ?? null,
-      scope: `${title}, for school`,
-      slug: ownerId ? null : `${key.replaceAll(" ", "-")}-${uniqueTag(6)}`,
-      status: "completed",
-      structure: STRUCTURE,
-      thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
-      title,
-      visibility: ownerId ? "private" : "public",
-    })
-    .returning()
-    .then(foundRow);
-}
-
 /** A private map the learner made from their own material, as their list holds it. */
 async function privateMap(userId: string) {
-  const map = await drawnMap({ ownerId: userId, title: `My notes ${uniqueTag(6)}` });
+  const map = await drawnMindMapFixture({ ownerId: userId, title: `My notes ${uniqueTag(6)}` });
 
   const row = foundRow(
     await db
@@ -96,15 +53,9 @@ async function privateMap(userId: string) {
 }
 
 test.describe("Standalone mind maps API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("opens a public map made under the very words typed, once per submit, and lists, opens and deletes it", async () => {
     const learner = await createBearerLearner({ baseURL, prefix: "mind-map-exact" });
-    const map = await drawnMap({ title: `Photosynthesis ${uniqueTag(6)}` });
+    const map = await drawnMindMapFixture({ title: `Photosynthesis ${uniqueTag(6)}` });
     const clientKey = randomUUID();
     const submit = { clientKey, language: "en", words: map.title.toUpperCase() };
 
@@ -123,7 +74,7 @@ test.describe("Standalone mind maps API", () => {
     });
 
     expect(made.mindMap).toMatchObject({
-      outline: expect.objectContaining({ centralIdea: STRUCTURE.centralIdea }),
+      outline: expect.objectContaining({ centralIdea: PHOTOSYNTHESIS_MAP.centralIdea }),
       slug: map.slug,
       status: "ready",
       title: map.title,
@@ -133,7 +84,7 @@ test.describe("Standalone mind maps API", () => {
 
     expect({ again: again.mindMap.id, conflict: conflict.status() }).toStrictEqual({
       again: made.mindMap.id,
-      conflict: CONFLICT,
+      conflict: httpStatus.conflict,
     });
 
     const [listResponse, openResponse, usage] = await Promise.all([
@@ -154,7 +105,10 @@ test.describe("Standalone mind maps API", () => {
     const deleted = await learner.api.delete(`/v1/mind-maps/${made.mindMap.id}`);
     const afterDelete = await learner.api.get(`/v1/mind-maps/${made.mindMap.id}`);
 
-    expect([deleted.status(), afterDelete.status()]).toStrictEqual([NO_CONTENT, NOT_FOUND]);
+    expect([deleted.status(), afterDelete.status()]).toStrictEqual([
+      httpStatus.noContent,
+      httpStatus.notFound,
+    ]);
 
     await expect(db.$count(tables.mindMaps, eq(tables.mindMaps.id, map.id))).resolves.toBe(1);
 
@@ -175,7 +129,7 @@ test.describe("Standalone mind maps API", () => {
       data: { clientKey: randomUUID(), language: "en", words: `Volcanoes ${uniqueTag(6)}` },
     });
 
-    expect(response.status()).toBe(FORBIDDEN);
+    expect(response.status()).toBe(httpStatus.forbidden);
 
     await expect(response.json()).resolves.toMatchObject({
       error: {
@@ -192,7 +146,7 @@ test.describe("Standalone mind maps API", () => {
   });
 
   test("opens a public map's page with no account and saves it to a learner's maps", async () => {
-    const map = await drawnMap({ title: `Volcanoes ${uniqueTag(6)}` });
+    const map = await drawnMindMapFixture({ title: `Volcanoes ${uniqueTag(6)}` });
     const anonymous = await request.newContext({ baseURL });
     const learner = await createBearerLearner({ baseURL, prefix: "mind-map-save" });
     const slug = map.slug ?? "";
@@ -206,7 +160,7 @@ test.describe("Standalone mind maps API", () => {
     const page = await readBody({ response: pageResponse, schema: publicMindMapSchema });
 
     expect({ missing: missing.status(), save: anonymousSave.status() }).toStrictEqual({
-      missing: NOT_FOUND,
+      missing: httpStatus.notFound,
       save: 401,
     });
 
@@ -262,7 +216,7 @@ test.describe("Standalone mind maps API", () => {
 
     expect(shared).toStrictEqual({
       image: { height: map.imageHeight, width: map.imageWidth },
-      outline: expect.objectContaining({ centralIdea: STRUCTURE.centralIdea }),
+      outline: expect.objectContaining({ centralIdea: PHOTOSYNTHESIS_MAP.centralIdea }),
       status: "ready",
       title: map.title,
     });
@@ -295,7 +249,7 @@ test.describe("Standalone mind maps API", () => {
     expect({
       afterStop: afterStop.map((response) => response.status()),
       stopped: stopped.status(),
-    }).toStrictEqual({ afterStop: [404, 404, 404], stopped: NO_CONTENT });
+    }).toStrictEqual({ afterStop: [404, 404, 404], stopped: httpStatus.noContent });
 
     const reshared = await readBody({
       response: await owner.api.post(`/v1/mind-maps/${row.id}/share`),

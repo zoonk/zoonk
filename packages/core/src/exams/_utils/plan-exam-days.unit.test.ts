@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { getPlanExamDays } from "./plan-exam-days";
 
 const citation = { passage: "", sourceId: "notice" };
@@ -9,8 +10,7 @@ function day(date: string, kind: "exam" | "registrationEnd") {
 
 function edition(oneDatePerCandidate: boolean) {
   return {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: [
       day("2027-01-05", "registrationEnd"),
       day("2027-01-15", "exam"),
@@ -23,11 +23,7 @@ function edition(oneDatePerCandidate: boolean) {
       day("2027-02-02", "registrationEnd"),
       day("2027-02-12", "exam"),
     ],
-    noticeUrl: null,
     oneDatePerCandidate,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: null,
     year: 2027,
   };
 }

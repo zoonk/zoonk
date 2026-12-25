@@ -1,5 +1,5 @@
 import { db, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   examBlueprintFixture,
@@ -8,6 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { examFormat } from "../../library/exams/_test-utils/exam-formats";
 import { keyChecked } from "../../library/items/_test-utils/generated-items";
 import { loadStatuteDrillTargets, writeStatuteDrills } from "./statute-drill-targets";
@@ -16,12 +17,7 @@ const LAW_TEXT = `LEI Nº 8.112, DE 11 DE DEZEMBRO DE 1990
 Art. 7º A investidura em cargo público ocorrerá com a posse, na forma desta lei.
 Art. 13. A posse dar-se-á pela assinatura do respectivo termo, no qual deverão constar as atribuições.`;
 
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  model: "test-model",
-  promptVersion: "test",
-  runId: `run-${crypto.randomUUID()}`,
-};
+const PROVENANCE = generatedProvenance();
 
 async function lawGoal({
   board = "Cebraspe",
@@ -55,17 +51,10 @@ async function lawGoal({
   await planFixture({
     goalId: goal.id,
     graph: {
-      skills: [
-        { area: "Law", lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: 3 },
-        {
-          area: "Portuguese",
-          lessons: 1,
-          name: other.name,
-          round: 0,
-          skillId: other.id,
-          weight: 2,
-        },
-      ],
+      skills: plannedSkills([
+        { ...skill, area: "Law", weight: 3 },
+        { ...other, area: "Portuguese", weight: 2 },
+      ]),
     },
   });
 

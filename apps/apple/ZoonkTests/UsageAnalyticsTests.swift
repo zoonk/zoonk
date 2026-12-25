@@ -28,12 +28,11 @@ final class UsageAnalyticsTests: XCTestCase {
       buddy: BuddyLook(),
       buddyName: nil,
       goals: [],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
+      identity: LearnerIdentity(isAnonymous: false, userID: "learner"),
       level: nil,
       nextChangeAt: .distantFuture,
       places: LearnerPlaces(
-        certificates: false, exam: false, lessons: false, mindMaps: false,
-        mistakes: false, speaking: false),
+        exam: false, lessons: false, mindMaps: false, mistakes: false, speaking: false),
       readAt: .now,
       tier: .plus,
       timeZone: nil)

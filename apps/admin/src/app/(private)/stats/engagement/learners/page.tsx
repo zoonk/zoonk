@@ -9,7 +9,8 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { LearnerMilestoneThresholdForm } from "./learner-milestone-threshold-form";
-import { LearnerMilestoneUsers, LearnerMilestoneUsersSkeleton } from "./learner-milestone-users";
+import { LearnerMilestoneUsers } from "./learner-milestone-users";
+import { LearnerMilestoneUsersTableSkeleton } from "./learner-milestone-users-table";
 
 export const metadata: Metadata = { title: "Learners by what they completed" };
 
@@ -56,7 +57,7 @@ async function LearnerMilestoneUsersPageContent({
           <LearnerMilestoneThresholdForm kind={kind} threshold={threshold} unit={copy.unit} />
         </AdminToolbar>
 
-        <Suspense fallback={<LearnerMilestoneUsersSkeleton />} key={`${kind}-${threshold}`}>
+        <Suspense fallback={<LearnerMilestoneUsersTableSkeleton />} key={`${kind}-${threshold}`}>
           <LearnerMilestoneUsers
             emptyMessage={copy.emptyMessage}
             kind={kind}
@@ -77,7 +78,7 @@ function LearnerMilestoneUsersPageSkeleton() {
           <Skeleton className="h-7.5 w-44 rounded-md" />
         </div>
       </AdminToolbar>
-      <LearnerMilestoneUsersSkeleton />
+      <LearnerMilestoneUsersTableSkeleton />
     </>
   );
 }

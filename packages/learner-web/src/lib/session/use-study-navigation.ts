@@ -181,18 +181,15 @@ export function useGoToStudyDestination() {
 export function useContinueStudy() {
   const router = useRouter();
 
-  return useCallback(
-    (moment?: { goalId: string | null; goalNext?: GoalNext } | null): Promise<boolean> => {
-      const next = moment?.goalNext;
+  return (moment?: { goalId: string | null; goalNext?: GoalNext } | null): Promise<boolean> => {
+    const next = moment?.goalNext;
 
-      router.push(
-        moment?.goalId && next && getUpNext(next)
-          ? getSessionHref({ goalId: moment.goalId, limit: null })
-          : "/today",
-      );
+    router.push(
+      moment?.goalId && next && getUpNext(next)
+        ? getSessionHref({ goalId: moment.goalId, limit: null })
+        : "/today",
+    );
 
-      return Promise.resolve(true);
-    },
-    [router],
-  );
+    return Promise.resolve(true);
+  };
 }

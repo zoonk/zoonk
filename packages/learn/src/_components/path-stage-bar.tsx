@@ -66,7 +66,6 @@ function getShare({
 export function PathStageBar({
   arrives = false,
   before,
-  className,
   share = 0,
   size = "page",
   stage,
@@ -74,7 +73,6 @@ export function PathStageBar({
   arrives?: boolean;
   /** Lessons done before the one a story tells. */
   before?: number;
-  className?: string;
   share?: number;
   size?: BarSize;
   stage: PathStage;
@@ -83,11 +81,7 @@ export function PathStageBar({
   const look = SIZE[size];
 
   return (
-    <div
-      aria-hidden="true"
-      className={cn("flex w-full items-center gap-3", className)}
-      data-slot="path-stage-bar"
-    >
+    <div aria-hidden="true" className="flex w-full items-center gap-3" data-slot="path-stage-bar">
       <div className={cn(METER_PARTS_CLASS, "min-w-0 flex-1 gap-1", look.parts)}>
         {Array.from({ length: lessonsTotal }, (_, index) => {
           const state = getPartState({ done: lessonsDone, index });

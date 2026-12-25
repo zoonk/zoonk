@@ -1,6 +1,5 @@
 import Foundation
 
-/// One map of a deck.
 enum MindMapCard: Hashable, Sendable {
   case chapter(chapterId: String)
   case lesson(chapterId: String, lessonId: String)

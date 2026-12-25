@@ -1,5 +1,3 @@
-import HTTPTypes
-import OpenAPIRuntime
 import XCTest
 
 @testable import Zoonk
@@ -20,30 +18,12 @@ final class OnboardingAnswerTests: XCTestCase {
   }
 
   private func answer(replying body: String) async throws -> GoalOnboarding {
-    let api = OnboardingAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: RefusingTransport(body: body)))
+    let api = OnboardingAPI(clients: .test(ContractServer(json: Data(body.utf8), status: 422)))
     let answer = try JSONDecoder().decode(
       OnboardingAnswer.self,
       from: Data(#"{"question":"level","level":"basic"}"#.utf8))
 
     return try await api.answer(
       answer, goalID: "56adb511-8f30-426f-b358-fb4a556aaeb1", token: "token")
-  }
-}
-
-private struct RefusingTransport: ClientTransport {
-  let body: String
-
-  func send(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    var response = HTTPResponse(status: .unprocessableContent)
-    response.headerFields[.contentType] = "application/json"
-    return (response, HTTPBody(self.body))
   }
 }

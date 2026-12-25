@@ -7,7 +7,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../../../_test-utils/isolated-budget-day";
-import { mockGuestSession, mockSession } from "../../../_test-utils/mock-session";
+import { mockGuestSession } from "../../../_test-utils/mock-session";
+import { signInLearner } from "../../../_test-utils/sign-in-learner";
 import { readGuestSpentMicros } from "../../../entitlements/_utils/guest-spend-budget";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../../../entitlements/limits";
 import { scriptedSandbox } from "./_test-utils/scripted-sandbox";
@@ -30,10 +31,14 @@ async function finish(admission: Awaited<ReturnType<typeof runLearnerProgram>>) 
   return admission.run(() => {});
 }
 
+async function expectNoRun(userId: string) {
+  await expect(db.$count(tables.codeRuns, eq(tables.codeRuns.userId, userId))).resolves.toBe(0);
+  expect(sandboxDriver.fork).not.toHaveBeenCalled();
+}
+
 describe("learner code run admission", () => {
   it("admits one run across languages and replays a request without calling the driver again", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const first = program();
     const second = program("java");
     const admissions = await Promise.all([runLearnerProgram(first), runLearnerProgram(second)]);
@@ -76,8 +81,7 @@ describe("learner code run admission", () => {
 
   it("reuses the latest finished sandbox for the same language and forks when reuse fails", async () => {
     const sent = recordFailureReports();
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
     vi.mocked(sandboxDriver.fork).mockResolvedValue(scriptedSandbox());
 
     vi.mocked(sandboxDriver.reuse)
@@ -100,8 +104,7 @@ describe("learner code run admission", () => {
 
   it("charges nothing and reports once when no sandbox ever ran the program", async () => {
     const sent = recordFailureReports();
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     vi.mocked(sandboxDriver.fork).mockResolvedValueOnce(scriptedSandbox());
     await finish(await runLearnerProgram(program()));
 
@@ -140,8 +143,7 @@ describe("learner code run admission", () => {
   });
 
   it("keeps the charge for a program that started and runs it only once", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     vi.mocked(sandboxDriver.fork).mockResolvedValueOnce(scriptedSandbox());
     await finish(await runLearnerProgram(program()));
 
@@ -166,8 +168,7 @@ describe("learner code run admission", () => {
   });
 
   it("forks fresh after a run that timed out", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
     vi.mocked(sandboxDriver.fork)
       .mockResolvedValueOnce(scriptedSandbox({ run: { exitCode: 137 } }))
@@ -186,8 +187,7 @@ describe("learner code run admission", () => {
   });
 
   it("finishes the run when its delivery fails", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const admission = await runLearnerProgram(program());
 
     if (admission.status !== "start") {
@@ -210,111 +210,101 @@ describe("learner code run admission", () => {
   it("refunds only the guest run that never started, on the day it was claimed", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    try {
-      await useIsolatedBudgetDay();
-      const user = await userFixture();
-      mockGuestSession(user.id);
-      const claimedAt = new Date();
-      const started = program();
-      const unavailable = program("java");
-      const startedCost = sandboxCostMicros(started.language);
-      const unavailableCost = sandboxCostMicros(unavailable.language);
+    await useIsolatedBudgetDay();
+    const user = await signInLearner({ guest: true });
+    const claimedAt = new Date();
+    const started = program();
+    const unavailable = program("java");
+    const startedCost = sandboxCostMicros(started.language);
+    const unavailableCost = sandboxCostMicros(unavailable.language);
 
-      vi.mocked(sandboxDriver.fork)
-        .mockResolvedValueOnce(scriptedSandbox())
-        .mockRejectedValueOnce(new Error("Sandbox API is down"));
+    vi.mocked(sandboxDriver.fork)
+      .mockResolvedValueOnce(scriptedSandbox())
+      .mockRejectedValueOnce(new Error("Sandbox API is down"));
 
-      const completed = await finish(await runLearnerProgram(started));
+    const completed = await finish(await runLearnerProgram(started));
 
-      expect(completed.stop).toBe("done");
-      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
+    expect(completed.stop).toBe("done");
+    await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
 
-      const admission = await runLearnerProgram(unavailable);
+    const admission = await runLearnerProgram(unavailable);
 
-      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost + unavailableCost);
+    await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost + unavailableCost);
 
-      vi.setSystemTime(new Date(claimedAt.getTime() + MS_PER_DAY));
+    vi.setSystemTime(new Date(claimedAt.getTime() + MS_PER_DAY));
 
-      const failed = await finish(admission);
+    const failed = await finish(admission);
 
-      expect(failed.stop).toBe("unavailable");
-      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
+    expect(failed.stop).toBe("unavailable");
+    await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
 
-      const records = await db.query.usageRecords.findMany({
-        where: { kind: "codeRun", userId: user.id },
-      });
+    const records = await db.query.usageRecords.findMany({
+      where: { kind: "codeRun", userId: user.id },
+    });
 
-      expect(records.map(({ targetId }) => targetId)).toStrictEqual([completed.runId]);
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(records.map(({ targetId }) => targetId)).toStrictEqual([completed.runId]);
   });
 
   it("settles a failed sandbox fork and refunds the guest charge after account linking", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 
+    await useIsolatedBudgetDay();
+    const claimedAt = new Date();
+    const [account, guest] = await Promise.all([userFixture(), userFixture()]);
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
+    mockGuestSession(guest.id);
+
+    const input = program("java");
+    const admission = await runLearnerProgram(input);
+
+    expect(admission.status).toBe("start");
+
+    const cost = sandboxCostMicros(input.language);
+
+    await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(cost);
+
+    const forking = Promise.withResolvers<null>();
+    const linked = Promise.withResolvers<null>();
+
+    vi.mocked(sandboxDriver.fork).mockImplementationOnce(async () => {
+      forking.resolve(null);
+      await linked.promise;
+      throw new Error("Sandbox API is down");
+    });
+
+    const settling = finish(admission);
+    await forking.promise;
+
     try {
-      await useIsolatedBudgetDay();
-      const claimedAt = new Date();
-      const [account, guest] = await Promise.all([userFixture(), userFixture()]);
-      await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-      mockGuestSession(guest.id);
-
-      const input = program("java");
-      const admission = await runLearnerProgram(input);
-
-      expect(admission.status).toBe("start");
-
-      const cost = sandboxCostMicros(input.language);
-
-      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(cost);
-
-      const forking = Promise.withResolvers<null>();
-      const linked = Promise.withResolvers<null>();
-
-      vi.mocked(sandboxDriver.fork).mockImplementationOnce(async () => {
-        forking.resolve(null);
-        await linked.promise;
-        throw new Error("Sandbox API is down");
-      });
-
-      const settling = finish(admission);
-      await forking.promise;
-
-      try {
-        await linkGuestAccount({ account, guestUserId: guest.id });
-      } finally {
-        linked.resolve(null);
-      }
-
-      const result = await settling;
-
-      expect(result.stop).toBe("unavailable");
-
-      const run = await db.query.codeRuns.findFirst({ where: { id: result.runId } });
-
-      expect(run).toMatchObject({
-        finishedAt: expect.any(Date),
-        stop: "unavailable",
-        userId: account.id,
-      });
-
-      await expect(
-        db.$count(
-          tables.usageRecords,
-          matching.usageRecords({ kind: "codeRun", targetId: result.runId }),
-        ),
-      ).resolves.toBe(0);
-
-      await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(0);
+      await linkGuestAccount({ account, guestUserId: guest.id });
     } finally {
-      vi.useRealTimers();
+      linked.resolve(null);
     }
+
+    const result = await settling;
+
+    expect(result.stop).toBe("unavailable");
+
+    const run = await db.query.codeRuns.findFirst({ where: { id: result.runId } });
+
+    expect(run).toMatchObject({
+      finishedAt: expect.any(Date),
+      stop: "unavailable",
+      userId: account.id,
+    });
+
+    await expect(
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "codeRun", targetId: result.runId }),
+      ),
+    ).resolves.toBe(0);
+
+    await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(0);
   });
 
   it("lets a lost run expire and replays its request as unavailable", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const lost = program();
     const id = randomUUID();
 
@@ -339,8 +329,7 @@ describe("learner code run admission", () => {
   });
 
   it("refuses a capped learner before writing a run or calling the driver", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await usageRecordsFixture({
       count: getUsageRule({ kind: "codeRun", tier: "free" }).day ?? 0,
@@ -353,38 +342,26 @@ describe("learner code run admission", () => {
       status: "limitReached",
     });
 
-    await expect(db.$count(tables.codeRuns, eq(tables.codeRuns.userId, user.id))).resolves.toBe(0);
-    expect(sandboxDriver.fork).not.toHaveBeenCalled();
+    await expectNoRun(user.id);
   });
 
   it("refuses a guest when the shared budget is spent", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    try {
-      await useIsolatedBudgetDay();
-      const user = await userFixture();
-      mockGuestSession(user.id);
-      const now = new Date();
+    await useIsolatedBudgetDay();
+    const user = await signInLearner({ guest: true });
+    const now = new Date();
 
-      await db
-        .insert(tables.guestSpendDays)
-        .values({
-          day: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
-          spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-        });
-
-      await expect(runLearnerProgram(program())).resolves.toStrictEqual({
-        status: "signUpRequired",
+    await db
+      .insert(tables.guestSpendDays)
+      .values({
+        day: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
+        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
       });
 
-      await expect(db.$count(tables.codeRuns, eq(tables.codeRuns.userId, user.id))).resolves.toBe(
-        0,
-      );
+    await expect(runLearnerProgram(program())).resolves.toStrictEqual({ status: "signUpRequired" });
 
-      expect(sandboxDriver.fork).not.toHaveBeenCalled();
-    } finally {
-      vi.useRealTimers();
-    }
+    await expectNoRun(user.id);
   });
 
   it("bounds the source by UTF-8 bytes", () => {

@@ -145,7 +145,7 @@ internal fun TestTask(
             }
         }
     }
-    TestWaysOut(sitting, waysOut) {
+    TestWaysOut(sitting?.asking?.stop, waysOut) {
         waysOut.value = false
         leave()
     }
@@ -264,7 +264,6 @@ internal fun ColumnScope.PlacementTestFlow(
             val failedStart = shown is PlacementTestPhase.PreparationFailed
             PlacementWaiting(
                 startFailed = held == PlacementTestPhase.Arrived,
-                existingPlan = onboarding == null,
                 run =
                     if (failedStart) {
                         GenerationRun(GenerationRun.Status.Failed, GenerationFailure.Generation)
@@ -343,8 +342,6 @@ internal fun ColumnScope.PlacementTestFlow(
                 },
                 undo = undo,
                 busy = onboarding?.saving == true,
-                pressed = vm.pressed,
-                failed = vm.failed,
             )
         }
     }

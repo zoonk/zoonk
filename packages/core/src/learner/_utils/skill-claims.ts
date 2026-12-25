@@ -33,7 +33,17 @@ function canConfirm(answer: OwnAnswer) {
 
 /** Reads first unaided answers in chronological order. */
 export function isSkillConfirmed({ answers }: { answers: readonly SkillEvidence[] }): boolean {
-  return readSkillConfirmation(answers) === "confirmed";
+  const { blockedOn, blocker, lowGuess, quick } = getConfirmationEvidence(answers);
+
+  if (quick.length === 0 || lowGuess.length < LOW_GUESS_ANSWERS_TO_SKIP) {
+    return false;
+  }
+
+  return (
+    !blocker ||
+    (blockedOn !== undefined &&
+      [...quick, ...lowGuess].some((answer) => answer.localDate && answer.localDate > blockedOn))
+  );
 }
 
 export function getConfirmationEvidence(answers: readonly SkillEvidence[]) {
@@ -64,26 +74,6 @@ export function getConfirmationEvidence(answers: readonly SkillEvidence[]) {
   const lowGuess = fresh.filter((answer) => canConfirm(answer));
 
   return { blockedOn, blocker, lowGuess, quick };
-}
-
-function readSkillConfirmation(answers: readonly SkillEvidence[], today?: Date) {
-  const { blockedOn, blocker, lowGuess, quick } = getConfirmationEvidence(answers);
-
-  if (quick.length === 0 || lowGuess.length < LOW_GUESS_ANSWERS_TO_SKIP) {
-    return "incomplete";
-  }
-
-  if (
-    !blocker ||
-    (blockedOn &&
-      [...quick, ...lowGuess].some((answer) => answer.localDate && answer.localDate > blockedOn))
-  ) {
-    return "confirmed";
-  }
-
-  return blocker && "undoneOn" in blocker && blocker.undoneOn.getTime() === today?.getTime()
-    ? "heldUntilTomorrow"
-    : "incomplete";
 }
 
 type ClaimState = {
@@ -217,18 +207,12 @@ function readClaimStates(events: readonly ClaimEvent[]) {
     }, new Map<string, ClaimState & { since: Date }>());
 }
 
-export function readSkillConfirmations(events: readonly ClaimEvent[], today?: Date) {
-  const confirmations = [...readClaimStates(events)].map(([skillId, state]) => ({
-    skillId,
-    status: readSkillConfirmation(state.answers, today),
-  }));
-
-  return {
-    confirmed: new Set(
-      confirmations.filter(({ status }) => status === "confirmed").map(({ skillId }) => skillId),
+export function listConfirmedSkills(events: readonly ClaimEvent[]): Set<string> {
+  return new Set(
+    [...readClaimStates(events)].flatMap(([skillId, { answers }]) =>
+      isSkillConfirmed({ answers }) ? [skillId] : [],
     ),
-    heldUntilTomorrow: confirmations.some(({ status }) => status === "heldUntilTomorrow"),
-  };
+  );
 }
 
 export function listPassedOverToRelearn(events: readonly ClaimEvent[]): Set<string> {

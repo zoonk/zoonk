@@ -68,7 +68,6 @@ function ProblemRow({
   );
 }
 
-/** What counts together with this problem, each with the way to part again. */
 export function MergedProblems({
   canEdit,
   problem: { id, merged, mergedInto },

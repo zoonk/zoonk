@@ -79,7 +79,6 @@ export function useLessonClock(adapters: LessonPlayerAdapters) {
       }
     }
 
-    /** The run ended, so its clock sends nothing more. */
     function close() {
       clockRef.current = null;
     }

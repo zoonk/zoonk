@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type ExamDate, type ExamEdition } from "./blueprint-contract";
 import { carryLookups } from "./blueprint-lookups";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 
 function exam(date: string, sourceId: string): ExamDate {
   return {
@@ -13,15 +14,10 @@ function exam(date: string, sourceId: string): ExamDate {
 }
 
 const READ: ExamEdition = {
+  ...EMPTY_BLUEPRINT_CONTENT.edition,
   annexHashes: {},
-  check: null,
-  citations: [],
-  dates: [],
-  noticeUrl: null,
-  questionCount: null,
   sourceHash: "hash-1",
   sourceIds: ["notice"],
-  timeZone: null,
   year: 2027,
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
@@ -43,7 +43,7 @@ export function TodayPreparing({
 }: {
   banner?: React.ReactNode;
   firstLesson: GenerationFirstLesson | null;
-  goalKind: GoalPathView["kind"];
+  goalKind: GoalView["kind"];
   lessonHref: (lessonId: string) => string;
   onRefresh: () => void;
   run: GenerationRun;

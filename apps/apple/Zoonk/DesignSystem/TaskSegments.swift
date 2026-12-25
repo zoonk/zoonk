@@ -55,10 +55,6 @@ struct TaskSegments: View {
 extension View {
   /// A task's progress under its bar, as wide as what's under it: the task's column, or both
   /// columns where the screen is two panes. On iPhone Duo it keeps to the page before the hinge.
-  func taskSegmentsBar(_ segments: TaskSegments?) -> some View {
-    taskProgressBar(segments)
-  }
-
   func taskProgressBar<Progress: View>(_ progress: Progress?) -> some View {
     modifier(TaskProgressBar(progress: progress))
   }

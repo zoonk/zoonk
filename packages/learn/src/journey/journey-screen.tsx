@@ -42,13 +42,6 @@ import { ResumeGoalBar } from "./resume-goal-bar";
 import { type JourneyStanding } from "./standing-sheet";
 
 export type { PlanEnd } from "../plan/plan-suggestion-context";
-export type {
-  PathChangePreview,
-  PlanActions,
-  PlanChangeReply,
-  PlanDecideReply,
-  PlanTutor,
-} from "../plan/plan-context";
 export type { JourneyStanding } from "./standing-sheet";
 export type { GoalStatusControl, GoalStatusOutcome } from "./goal-actions";
 

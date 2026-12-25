@@ -1,3 +1,4 @@
+import { MarketingQuestions } from "@/components/marketing/marketing-questions";
 import {
   type MarketingQuestion,
   getAiLessonsQuestion,
@@ -5,14 +6,7 @@ import {
   getListeningQuestion,
   getMockScoreQuestion,
 } from "@/components/marketing/pages/shared-questions";
-import { DISCLOSURE_LINK_CLASS } from "@/components/public/help-link";
-import { PublicQuestions } from "@/components/public/public-questions";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { DISCLOSURE_ANSWER_CLASS, Disclosure } from "@zoonk/ui/components/disclosure";
 import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
-import { cn } from "@zoonk/ui/lib/utils";
-import { getSentenceSpace } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
 
@@ -88,35 +82,12 @@ async function getQuestions({ kind }: { kind: CourseKind }): Promise<MarketingQu
 
 /** Three questions a visitor asks about this kind of course, the first open, as a FAQ for search. */
 export async function CourseQuestions({ kind }: { kind: CourseKind }) {
-  const [t, questions, locale] = await Promise.all([
-    getExtracted(),
-    getQuestions({ kind }),
-    getAppLocale(),
-  ]);
-
-  const space = getSentenceSpace(locale);
+  const questions = await getQuestions({ kind });
 
   return (
     <>
       <JsonLd items={[faqJsonLd(questions)]} />
-
-      <PublicQuestions id="questions-title">
-        {questions.map((item, index) => (
-          <Disclosure key={item.id} open={index === 0} summary={item.question}>
-            <p className={cn(DISCLOSURE_ANSWER_CLASS, "pr-9")}>
-              {item.answer}
-              {item.more === "pricing" && (
-                <>
-                  {space}
-                  <Link className={DISCLOSURE_LINK_CLASS} href="/pricing">
-                    {t("See prices")}
-                  </Link>
-                </>
-              )}
-            </p>
-          </Disclosure>
-        ))}
-      </PublicQuestions>
+      <MarketingQuestions questions={questions} />
     </>
   );
 }

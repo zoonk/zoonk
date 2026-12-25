@@ -9,7 +9,6 @@ import { ReviewFlagActions } from "./review-flag-actions";
 
 const LINK_CLASS = "hit-area relative underline-offset-3 hover:underline";
 
-/** The thing itself: a lesson's title, a practice question's own words. */
 function FlaggedContent({ flag }: { flag: AdminReviewFlag }) {
   if (flag.lesson) {
     return (

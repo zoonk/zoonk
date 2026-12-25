@@ -2,6 +2,7 @@ import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-profile-too
 import { type Filter, db, matching, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { listFollowUps } from "../../follow-ups/follow-up-rows";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -26,22 +27,7 @@ async function askForTools(userId: string) {
 }
 
 function mockTools(tools: string[]) {
-  vi.mocked(suggestProfileTools).mockResolvedValue({
-    data: { tools },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      provider: "test",
-      requestedModel: "openai/gpt-6-luna",
-      runId: crypto.randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(suggestProfileTools).mockResolvedValue(taskResult({ tools }));
 }
 
 describe(writeProfileToolSuggestions, () => {

@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -56,7 +55,6 @@ import com.zoonk.android.feature.onboarding.setup.rememberTabReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
-import com.zoonk.android.feature.wait.LocalTryLessons
 import com.zoonk.android.feature.wait.TryLessonEntry
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
@@ -300,8 +298,8 @@ private fun PlanInSetup(
         return
     }
     TabPlanReveal(
-        app,
-        navigator,
+        app.plans,
+        app.goalStops,
         reveal,
         revealed.goal,
         summary.buddy.look(),
@@ -397,7 +395,7 @@ private fun PlanTitleWithGoalMenu(
     PageTitleRow(stringResource(R.string.plan_title), verticalAlignment = Alignment.CenterVertically) {
         GoalMenu(
             goal = goal,
-            resume = if (viewModel.resumeFailure == ResumeFailure.GoalLimit) Resume.Pending else Resume.Plain,
+            atGoalLimit = viewModel.resumeFailure == ResumeFailure.GoalLimit,
             isSaving = isSaving,
             onSetStatus = viewModel::setStatus,
             rename = GoalRename(renameDialog, viewModel::openRename, viewModel::closeRename, viewModel::rename),
@@ -604,12 +602,7 @@ private fun PlanNoGoal(
                 modifier = Modifier.padding(top = 16.dp),
                 onPasteMaterial = { sender.pasteToStart(it, words.text.toString()) },
             )
-            GoalErrorAlert(
-                sender.error,
-                onCreateAccount = { navigator.open(AppRoute.Login) },
-                onOpenPlan = { navigator.open(AppRoute.Plan()) },
-                onSubscribe = { navigator.open(AppRoute.Subscription) },
-            )
+            GoalErrorAlert(sender.error, navigator::open)
             TryLessonEntry(lessons, Modifier.padding(top = 24.dp), enabled = !sender.isSending)
             if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) {
                 MoreSection(

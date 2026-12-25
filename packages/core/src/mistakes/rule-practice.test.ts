@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { type Mistake, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { finishMistakePractice } from "./finish-mistake-practice";
 import { getMistakePractice } from "./get-mistake-practice";
@@ -326,8 +326,7 @@ describe("practicing mistakes that share a rule", () => {
     expect(outcomes.map(({ status }) => status).toSorted()).toStrictEqual(["invalidItem", "ready"]);
     await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(1);
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(answer(batch, { right: true })).resolves.toStrictEqual({ status: "notFound" });
   });

@@ -50,7 +50,7 @@ export function getProfileQuestionOptions({
     const option = options && Object.hasOwn(options, id) ? options[id] : undefined;
 
     if (option) {
-      return [{ description: option.description, id, label: option.label }];
+      return [{ description: option.description ?? null, id, label: option.label }];
     }
 
     return question === "tools" ? [{ description: null, id, label: id }] : [];

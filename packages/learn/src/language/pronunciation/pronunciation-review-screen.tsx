@@ -155,7 +155,6 @@ export function PronunciationReviewScreen({
   }
 
   const isLast = round.index + 1 === total;
-  // The last sentence of a round with nothing counted ends it with nothing to show.
   const leaveHref = isLast && !round.counted ? exitHref : null;
 
   const position = t("Sentence {current, number} of {total, number}", {
@@ -233,7 +232,6 @@ function WordActions({
   available: boolean;
   graded: PronunciationAnswerGrade | null;
   isLast: boolean;
-  /** Where the last action leaves to when the round has nothing counted. */
   leaveHref: string | null;
   mic: ReturnType<typeof useWordRecorder>["recorder"];
   round: ReturnType<typeof usePronunciationRound>;

@@ -6,8 +6,8 @@ import { type ActorHandle, type AfterBlink, type Reaction, useActor } from "./_c
 import { TRICKSTER_ACTS, type TricksterActName } from "./_trickster/trickster-acts";
 import {
   TRICKSTER_POSES,
+  Trickster,
   type TricksterExpression,
-  TricksterFigure,
   type TricksterProps,
 } from "./trickster";
 
@@ -47,11 +47,6 @@ export function TricksterActor({
   });
 
   return (
-    <TricksterFigure
-      {...props}
-      expression={actor.expression}
-      ref={svg}
-      swapFaces={actor.swapFaces}
-    />
+    <Trickster {...props} expression={actor.expression} ref={svg} swapFaces={actor.swapFaces} />
   );
 }

@@ -142,18 +142,12 @@ private struct NextMissionRow: View {
   let mission: OnboardingMissions.MissionKey
   let steps: Int
 
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var face = 32.0
 
   var body: some View {
     HStack(spacing: 12) {
-      MissionsRing(done: 0, total: max(steps, 1), lineWidth: 2) {
-        BuddyCharacter(
-          look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face)
-      }
-      .frame(width: face, height: face)
-      .accessibilityHidden(true)
+      MissionsFace(done: 0, total: max(steps, 1), size: face)
 
       AccessibilityStack(spacing: 12, stackedSpacing: 4) {
         Text(

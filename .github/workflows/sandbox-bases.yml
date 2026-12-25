@@ -1,20 +1,7 @@
 name: Code Runner Bases
 
-# Builds each server-run language's Vercel Sandbox base whose recipe is new, then checks a fork of
-# it the way a learner's run forks it: hello prints hello, a broken program reports its line, and
-# the learner can't sudo, write outside its directory, connect out or outlive its limit. A base that
-# passed once isn't checked again, so a run without recipe changes only looks the bases up.
-# `sandbox-run-error.unit.test.ts` covers each language's error parsing without a fork.
-#
-# After a push to `main` it removes the bases and leftover forks nothing can fork any more
-# (`sandbox:prune`): a base is kept while production, the three releases before it, a newer release
-# tag, a `main` commit since production, staging or an open PR's head names it. A base's snapshot
-# never expires (`snapshotExpiration: 0`) and is billed until deleted, so each recipe change would
-# otherwise add one per language for good.
-#
-# On any PR that touches the code runner, whatever branch it targets (a stacked PR included), so a
-# broken recipe fails before merge and a preview of that PR forks bases that exist; and from `ci.yml` on every push to `main` and on tags, so a release's
-# required CI covers the bases it forks.
+# A base's snapshot never expires and is billed until deleted, so a push to `main` prunes the unused
+# ones. The pull_request trigger has no branch filter, so a stacked PR gets its bases too.
 on:
   workflow_call:
   pull_request:

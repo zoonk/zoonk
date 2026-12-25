@@ -8,7 +8,7 @@ import {
   type ChangeResolver,
   type PreparedFix,
   inverseChanges,
-  targetsOf,
+  writtenKeys,
 } from "./prepare-content-fix";
 import { prepareContentFixes } from "./prepare-content-fixes";
 import { reviewBudgetProblem } from "./review-budget";
@@ -30,14 +30,6 @@ function label({ count, index }: { count: number; index: number }): string {
   return count > 1 ? `fixes[${String(index)}]: ` : "";
 }
 
-function writtenKeys(fix: PreparedFix): Set<string> {
-  return new Set(
-    fix.changes.flatMap((change) =>
-      targetsOf(change).map(({ id, model, part }) => `${model} ${id} ${part}`),
-    ),
-  );
-}
-
 function sharedKey({
   index,
   written,
@@ -54,7 +46,7 @@ function sharedKey({
 
 /** A later fix of the batch writing what an earlier one writes would always find it changed. */
 function overlapProblems(prepared: readonly PreparedFix[]): string[] {
-  const written = prepared.map((fix) => writtenKeys(fix));
+  const written = prepared.map((fix) => writtenKeys(fix.changes));
 
   return written.flatMap((_, index) => {
     const shared = sharedKey({ index, written });

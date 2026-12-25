@@ -1,5 +1,5 @@
 import {
-  Environment,
+  type Environment,
   type JWSRenewalInfoDecodedPayload,
   type JWSTransactionDecodedPayload,
   type LastTransactionsItem,
@@ -9,11 +9,11 @@ import {
   VerificationStatus,
 } from "@apple/app-store-server-library";
 import { getAppStoreServerClient, getSignedDataVerifier } from "./apple-store-config";
-import { AppleStoreError } from "./apple-store-error";
-import { createVerifiedAppleSubscription, getSignedDate } from "./apple-store-payload";
+import { createVerifiedAppleSubscription, getRequiredDate } from "./apple-store-payload";
+import { AppleSubscriptionError } from "./apple-subscription-error";
 
-function toAppleStoreError(error: unknown) {
-  if (error instanceof AppleStoreError) {
+function toAppleSubscriptionError(error: unknown) {
+  if (error instanceof AppleSubscriptionError) {
     return error;
   }
 
@@ -23,38 +23,10 @@ function toAppleStoreError(error: unknown) {
         ? "unavailable"
         : "invalidTransaction";
 
-    return new AppleStoreError(reason, { cause: error });
+    return new AppleSubscriptionError(reason, { cause: error });
   }
 
-  return new AppleStoreError("unavailable", { cause: error });
-}
-
-async function verifyTransaction({
-  signedTransaction,
-  verifier,
-}: {
-  signedTransaction: string;
-  verifier: SignedDataVerifier;
-}) {
-  try {
-    return await verifier.verifyAndDecodeTransaction(signedTransaction);
-  } catch (error) {
-    throw toAppleStoreError(error);
-  }
-}
-
-async function verifyRenewalInfo({
-  signedRenewalInfo,
-  verifier,
-}: {
-  signedRenewalInfo: string;
-  verifier: SignedDataVerifier;
-}) {
-  try {
-    return await verifier.verifyAndDecodeRenewalInfo(signedRenewalInfo);
-  } catch (error) {
-    throw toAppleStoreError(error);
-  }
+  return new AppleSubscriptionError("unavailable", { cause: error });
 }
 
 function findCurrentTransaction({
@@ -74,8 +46,8 @@ function getEventSignedDate({
   renewalInfo: JWSRenewalInfoDecodedPayload;
   transaction: JWSTransactionDecodedPayload;
 }) {
-  const transactionSignedDate = getSignedDate(transaction.signedDate);
-  const renewalSignedDate = getSignedDate(renewalInfo.signedDate);
+  const transactionSignedDate = getRequiredDate(transaction.signedDate);
+  const renewalSignedDate = getRequiredDate(renewalInfo.signedDate);
   return transactionSignedDate > renewalSignedDate ? transactionSignedDate : renewalSignedDate;
 }
 
@@ -103,41 +75,33 @@ async function getCurrentSubscription({
   const client = getAppStoreServerClient(environment);
 
   if (!client) {
-    if (environment === Environment.XCODE) {
-      return null;
-    }
-
-    throw new AppleStoreError("unavailable");
+    return null;
   }
 
-  try {
-    const response = await client.getAllSubscriptionStatuses(transactionId);
-    const transactions = (response.data ?? []).flatMap((group) => group.lastTransactions ?? []);
-    const current = findCurrentTransaction({ originalTransactionId, transactions });
+  const response = await client.getAllSubscriptionStatuses(transactionId);
+  const transactions = (response.data ?? []).flatMap((group) => group.lastTransactions ?? []);
+  const current = findCurrentTransaction({ originalTransactionId, transactions });
 
-    if (!current?.signedTransactionInfo || !current.signedRenewalInfo) {
-      throw new AppleStoreError("unavailable");
-    }
-
-    const [transaction, renewalInfo] = await Promise.all([
-      verifyTransaction({ signedTransaction: current.signedTransactionInfo, verifier }),
-      verifyRenewalInfo({ signedRenewalInfo: current.signedRenewalInfo, verifier }),
-    ]);
-
-    if (transaction.originalTransactionId !== originalTransactionId) {
-      throw new AppleStoreError("invalidTransaction");
-    }
-
-    return createVerifiedAppleSubscription({
-      eventId: null,
-      eventSignedDate: getEventSignedDate({ renewalInfo, transaction }),
-      renewalInfo,
-      status: current.status,
-      transaction,
-    });
-  } catch (error) {
-    throw toAppleStoreError(error);
+  if (!current?.signedTransactionInfo || !current.signedRenewalInfo) {
+    throw new AppleSubscriptionError("unavailable");
   }
+
+  const [transaction, renewalInfo] = await Promise.all([
+    verifier.verifyAndDecodeTransaction(current.signedTransactionInfo),
+    verifier.verifyAndDecodeRenewalInfo(current.signedRenewalInfo),
+  ]);
+
+  if (transaction.originalTransactionId !== originalTransactionId) {
+    throw new AppleSubscriptionError("invalidTransaction");
+  }
+
+  return createVerifiedAppleSubscription({
+    eventId: null,
+    eventSignedDate: getEventSignedDate({ renewalInfo, transaction }),
+    renewalInfo,
+    status: current.status,
+    transaction,
+  });
 }
 
 /** Verifies native JWS data, then asks Apple for the current chain so an older refund cannot revoke a newer renewal. */
@@ -152,12 +116,12 @@ export async function getAppleSubscriptionFromTransaction({
       signedData: signedTransaction,
     });
 
-    const transaction = await verifyTransaction({ signedTransaction, verifier });
+    const transaction = await verifier.verifyAndDecodeTransaction(signedTransaction);
     const originalTransactionId = transaction.originalTransactionId;
     const transactionId = transaction.transactionId;
 
     if (!originalTransactionId || !transactionId) {
-      throw new AppleStoreError("invalidTransaction");
+      throw new AppleSubscriptionError("invalidTransaction");
     }
 
     const currentSubscription = await getCurrentSubscription({
@@ -171,14 +135,14 @@ export async function getAppleSubscriptionFromTransaction({
       currentSubscription ??
       createVerifiedAppleSubscription({
         eventId: null,
-        eventSignedDate: getSignedDate(transaction.signedDate),
+        eventSignedDate: getRequiredDate(transaction.signedDate),
         renewalInfo: null,
         status: undefined,
         transaction,
       })
     );
   } catch (error) {
-    throw toAppleStoreError(error);
+    throw toAppleSubscriptionError(error);
   }
 }
 
@@ -212,17 +176,17 @@ export async function getAppleSubscriptionFromNotification({
     const signedRenewalInfo = notification.data?.signedRenewalInfo;
 
     const [transaction, renewalInfo] = await Promise.all([
-      verifyTransaction({ signedTransaction, verifier }),
+      verifier.verifyAndDecodeTransaction(signedTransaction),
       signedRenewalInfo
-        ? verifyRenewalInfo({ signedRenewalInfo, verifier })
+        ? verifier.verifyAndDecodeRenewalInfo(signedRenewalInfo)
         : Promise.resolve(null),
     ]);
 
     if (!notification.notificationUUID) {
-      throw new AppleStoreError("invalidTransaction");
+      throw new AppleSubscriptionError("invalidTransaction");
     }
 
-    const eventSignedDate = getSignedDate(notification.signedDate);
+    const eventSignedDate = getRequiredDate(notification.signedDate);
 
     const notificationSubscription = createVerifiedAppleSubscription({
       eventId: notification.notificationUUID,
@@ -243,6 +207,6 @@ export async function getAppleSubscriptionFromNotification({
       ? { ...currentSubscription, eventId: notification.notificationUUID, eventSignedDate }
       : notificationSubscription;
   } catch (error) {
-    throw toAppleStoreError(error);
+    throw toAppleSubscriptionError(error);
   }
 }

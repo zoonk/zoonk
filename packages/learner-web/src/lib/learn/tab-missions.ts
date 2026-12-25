@@ -1,13 +1,5 @@
 import { type LearnerSummaryDay } from "@zoonk/core/learner/summary/learner-summary-contract";
-import { type Mission, countMissions } from "@zoonk/core/sessions/missions";
 import { type LearnTabMissions } from "@zoonk/learn/shell/learn-navigation";
-
-/** Null on a day without missions, so the tab wears no empty ring. */
-export function countTabMissions(
-  missions: readonly Pick<Mission, "status">[] | null,
-): LearnTabMissions {
-  return countMissions(missions ?? []);
-}
 
 export type TabMissionsReport = {
   day: LearnerSummaryDay;

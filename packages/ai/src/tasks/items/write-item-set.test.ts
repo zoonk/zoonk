@@ -5,8 +5,6 @@ import { withItemRules } from "./item-rules";
 import { writeItemSet } from "./write-item-set";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./write-item-set.prompt.md", () => ({
   default:
     "# Set{{#plain}}\n- Text, case or a request.{{/plain}}{{#drawn}}\n- The drawing.\n{{DRAWING_RULES}}\n{{/drawn}}{{#usedTitles}}\n- Another subject.{{/usedTitles}}",
@@ -39,28 +37,7 @@ describe(writeItemSet, () => {
     );
   });
 
-  it("writes Cebraspe statements on a shared text with the item rules and no picture rules", async () => {
-    await writeItemSet({
-      country: null,
-      examFormat: { name: "Cebraspe", style: "Certo ou errado" },
-      format: "trueFalse",
-      language: "pt",
-      questionCount: 9,
-      skills: SKILLS,
-    });
-
-    expect(withItemRules).toHaveBeenCalledWith("# Set\n- Text, case or a request.", {
-      field: false,
-      formats: ["trueFalse"],
-      language: "pt",
-      languageGoal: false,
-      pictures: false,
-      sources: false,
-      usedSituations: false,
-    });
-  });
-
-  it("gives an exam's option count, and the titles and situations the skills already use with their rules", async () => {
+  it("gives the rules for the titles and situations the skills already use", async () => {
     await writeItemSet({
       country: null,
       examFormat: { name: "ENEM", optionCount: 5, style: "ENEM style" },

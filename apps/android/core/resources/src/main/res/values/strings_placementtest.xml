@@ -26,7 +26,6 @@
     <string name="placementtest_test_out_description">Skip %1$s if you already know it</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Start</string>
-    <string name="placementtest_retake_tomorrow">You undid these today. Answer again tomorrow to skip them.</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Done</string>
     <string name="placementtest_not_now">Not now</string>

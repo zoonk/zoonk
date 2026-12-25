@@ -7,6 +7,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdProductLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { listGoalReferences } from "../curriculum/goal-references";
 import { countActiveSourceGoals } from "../exams/exam-learners";
@@ -18,12 +19,7 @@ import {
   saveProductResearch,
 } from "./save-product-research";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "google/gemini-3.8-flash",
-  promptVersion: "test-v1",
-  runId: "test-run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 async function research(attrs?: Partial<ProductResearch>): Promise<ProductResearch> {
   const key = randomUUID().slice(0, 8);
@@ -96,7 +92,7 @@ describe(saveProductResearch, () => {
         ...input,
         product: { ...input.product, aliases: ["Other"], description: "Changed" },
       }),
-    ).resolves.toMatchObject({ newReleaseIds: [], product, releases });
+    ).resolves.toMatchObject({ product, releases });
 
     await expect(
       saveProductResearch({ ...input, product: { ...input.product, name: "Other" } }),
@@ -127,13 +123,9 @@ describe(saveProductResearch, () => {
     });
 
     expect(saved.releases.map((release) => release.version)).toStrictEqual(["15", "16"]);
-
-    expect(saved.newReleaseIds.toSorted()).toStrictEqual(
-      saved.releases.map((release) => release.id).toSorted(),
-    );
   });
 
-  it("keeps what an earlier reading saved, adds what a later one finds and reports only releases it stored first", async () => {
+  it("keeps what an earlier reading saved and adds what a later one finds", async () => {
     const first = await research();
     const saved = await saveProductResearch(first);
     const later = await sourceFixture({ contentHash: "hash-later" });
@@ -182,9 +174,7 @@ describe(saveProductResearch, () => {
     expect(sixteen?.releasedAt).toStrictEqual(new Date("2026-10-21"));
     expect(sixteen?.sourceId).toBe(first.releasesSourceId);
 
-    const seventeen = again.releases.find((release) => release.version === "17");
-
-    expect(again.newReleaseIds).toStrictEqual([seventeen?.id]);
+    expect(again.releases.map((release) => release.version)).toStrictEqual(["15", "16", "17"]);
   });
 
   it("makes one brand, one product and one row per release when two learners' research saves at once", async () => {
@@ -201,10 +191,6 @@ describe(saveProductResearch, () => {
     await expect(
       db.$count(tables.productReleases, eq(tables.productReleases.productId, first.product.id)),
     ).resolves.toBe(2);
-
-    expect([...first.newReleaseIds, ...second.newReleaseIds].toSorted()).toStrictEqual(
-      first.releases.map((release) => release.id).toSorted(),
-    );
   });
 
   it("gives two brands with one name their own slugs", async () => {
@@ -385,10 +371,8 @@ describe(saveProductReleases, () => {
       saveProductReleases({ productId: saved.product.id, reading }),
     ]);
 
-    const added = first.releases.find((release) => release.version === "17");
-
     expect(first.releases).toHaveLength(3);
-    expect([...first.newReleaseIds, ...second.newReleaseIds]).toStrictEqual([added?.id]);
+    expect(second.releases).toHaveLength(3);
     expect(second.product.releasesHash).toBe("hash-17");
   });
 

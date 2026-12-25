@@ -97,7 +97,6 @@ function AskedQuestion({
   test,
 }: {
   audioPoll: ReturnType<typeof useLevelTestAudio>;
-  /** Saves from this question (answers and Stop) that failed in a row. */
   failures: number;
   onAnswer: (input: Omit<LevelTestAnswerInput, "attemptId">) => void;
   onClose: () => void;

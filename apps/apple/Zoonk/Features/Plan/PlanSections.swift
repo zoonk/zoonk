@@ -1,9 +1,5 @@
 import SwiftUI
 
-func planDurationText(minutes: Double) -> String {
-  progressLearningTime(Int((minutes * 60).rounded()))
-}
-
 /// The plan's test of what the learner knows, and the places a phone lists nowhere else: the
 /// lessons done, the mind maps and the exam's page.
 struct PlanMoreSection: View {

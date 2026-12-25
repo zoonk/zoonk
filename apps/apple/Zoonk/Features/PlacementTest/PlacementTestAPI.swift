@@ -5,7 +5,6 @@ import Foundation
 struct PlacementFinish: Equatable, Sendable {
   let lessonsSkipped: Int
   var changeId: String?
-  var heldUntilTomorrow = false
   let result: PlacementTestResult?
   /// The missions this finish ended, whose moment plays as the result closes.
   var onboardingMissions: OnboardingMissions?
@@ -24,21 +23,8 @@ enum PlacementFinishOutcome: Equatable, Sendable {
   case stale
 }
 
-private struct PlacementSittingBody: Encodable {
-  let timeZone = TimeZone.current.identifier
-}
-
-private struct PlacementFinishBody: Encodable {
-  let attemptId: String
-  /// A stop's answers as the learner saw them, so core refuses a position another device moved past.
-  let answered: Int?
-  let fromScratch = false
-  let timeZone = TimeZone.current.identifier
-}
-
 private struct PlacementFinishCompletion: Decodable {
   let changeId: String?
-  let heldUntilTomorrow: Bool?
   let lessonsSkipped: Int
   let onboardingMissions: OnboardingMissions?
   let result: PlacementTestResult?
@@ -48,10 +34,9 @@ extension OnboardingAPI {
   /// Opens the test, or goes on with the open one. Asked again, it answers with the test already
   /// open.
   func startPlacementTest(goalID: String, token: String) async throws -> GoalPlacement {
-    let body = try PracticeJSON.recode(
-      PlacementSittingBody(), as: Components.Schemas.PlacementSittingInput.self)
     let output = try await clients.perform(token: token) { client in
-      try await client.createPlacementSitting(path: .init(goalId: goalID), body: .json(body))
+      try await client.createPlacementSitting(
+        path: .init(goalId: goalID), body: .json(.init(timeZone: TimeZone.current.identifier)))
     }
 
     switch output {
@@ -68,9 +53,10 @@ extension OnboardingAPI {
   func finishPlacementTest(
     goalID: String, attemptID: String, stoppedAt answered: Int?, token: String
   ) async throws -> PlacementFinishOutcome {
-    let body = try PracticeJSON.recode(
-      PlacementFinishBody(attemptId: attemptID, answered: answered),
-      as: Components.Schemas.PlacementCompletionInput.self)
+    // `answered` is a stop's answers as the learner saw them, so core refuses a position another
+    // device moved past.
+    let body = Components.Schemas.PlacementCompletionInput(
+      attemptId: attemptID, answered: answered, timeZone: TimeZone.current.identifier)
     let output = try await clients.perform(token: token) { client in
       try await client.completeGoalPlacement(path: .init(goalId: goalID), body: .json(body))
     }
@@ -82,8 +68,7 @@ extension OnboardingAPI {
       return .finished(
         PlacementFinish(
           lessonsSkipped: completion.lessonsSkipped, changeId: completion.changeId,
-          heldUntilTomorrow: completion.heldUntilTomorrow == true, result: completion.result,
-          onboardingMissions: completion.onboardingMissions))
+          result: completion.result, onboardingMissions: completion.onboardingMissions))
     case .conflict:
       return .stale
     case .unauthorized:

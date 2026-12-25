@@ -1,12 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import prompt from "./check-screen-figure.prompt.md";
 import { type DrawnForm } from "./figure-forms";
 
@@ -63,27 +62,19 @@ export async function checkScreenFigure({
     },
   });
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask<{
+    contradiction: string | null;
+    pairs?: ChartPair[];
+  }>({
+    analytics,
     fallbackModels,
     model,
+    schema: checkSchemaFor(input.readings),
     serviceTier: taskServiceTier("check-screen-figure"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object<{ contradiction: string | null; pairs?: ChartPair[] }>({
-          schema: checkSchemaFor(input.readings),
-        }),
-        prompt: userPrompt,
-        providerOptions,
-      }),
     systemPrompt,
     task: "check-screen-figure",
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

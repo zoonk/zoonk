@@ -2,9 +2,10 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { productFixture, productReleaseFixture } from "@zoonk/testing/fixtures/products";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import {
+  actorOf,
   companyLearner,
   companyLesson,
   payingCompany,
@@ -29,17 +30,8 @@ type Company = Awaited<ReturnType<typeof payingCompany>>;
 /** The plan alone fills this limit. */
 const FULL = 49;
 
-function changeLimit({ organization, organizationId, owner }: Company, limitCents: number | null) {
-  const actor = {
-    clientId: "dashboard",
-    organizationId,
-    role: "owner",
-    seesTeam: true,
-    slug: organization.slug,
-    userId: owner.id,
-  } as const;
-
-  return setMonthlyLimit.bind({ limitCents })?.run(actor);
+function changeLimit({ organization, owner }: Company, limitCents: number | null) {
+  return setMonthlyLimit.bind({ limitCents })?.run(actorOf(organization, owner));
 }
 
 async function flaggedLesson(organizationId: string | null) {
@@ -110,8 +102,6 @@ describe("a company's own work at a full limit", () => {
     setAiPrice();
     vi.mocked(startFollowUps).mockResolvedValue();
   });
-
-  afterEach(() => vi.unstubAllEnvs());
 
   it("leaves an outdated lesson up until the limit is raised, and never holds up anyone else's", async () => {
     const company = await payingCompany({ limit: FULL });

@@ -2,14 +2,13 @@ import "server-only";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { normalizeGoalUnderstanding } from "./normalize-goal-understanding";
 import template from "./understand-goal.prompt.md";
 import { type RawGoalUnderstanding } from "./understood-goal";
@@ -204,23 +203,17 @@ export async function understandGoal(params: UnderstandGoalParams) {
     material: getMaterialPrompt(params.material),
   });
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask<RawGoalUnderstanding>({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object<RawGoalUnderstanding>({
-          schema: params.material?.overview ? materialSchema : wordsSchema,
-        }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
+    model,
+    reasoning,
+    schema: params.material?.overview ? materialSchema : wordsSchema,
+    serviceTier,
     systemPrompt,
     task: "understand-goal",
+    useFallback,
+    userPrompt,
   });
 
   const data = normalizeGoalUnderstanding({

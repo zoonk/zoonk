@@ -47,9 +47,7 @@ const SUBJECT_IMAGES = new Map(
       async (category) =>
         [
           category,
-          await getRenderableImageSrc({
-            fallbackImagePath: getDefaultChapterImage({ categories: [{ category }] }),
-          }),
+          await getRenderableImageSrc({ fallbackImagePath: getDefaultChapterImage(category) }),
         ] as const,
     ),
   ),
@@ -76,7 +74,7 @@ async function createMarketingCard({ locale, slug }: { locale: string; slug: Mar
   return createPageCard({
     art: <ShareCardFigure art={art} tilt={"prop" in art ? PROP_TILT : 0} {...FIGURE} />,
     language: locale,
-    title: splitPromise({ language: locale, name, promise: heroes[slug].promise }),
+    title: splitPromise({ language: locale, name, promise: heroes[slug] }),
     tone,
   });
 }

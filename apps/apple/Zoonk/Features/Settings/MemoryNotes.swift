@@ -1,7 +1,6 @@
 import SwiftUI
 
 extension TextEditing {
-  /// The sheet that corrects one fact Zoonk remembers.
   @MainActor
   static func memory(_ fact: MemoryFact, store: SettingsStore) -> TextEditing {
     TextEditing(
@@ -227,10 +226,10 @@ struct MemoryFactRow: View {
   private var sourceLine: Text {
     fact.source.map { source in
       Text(
-        "\(source.name)\u{00A0}· \(PlanDate.momentDay(fact.createdAt))",
+        "\(source.name)\u{00A0}· \(PlanDate.moment(fact.createdAt))",
         tableName: "Settings",
         comment: "Where a remembered fact came from and its day, as in “From a chat · Oct 11”")
-    } ?? Text(verbatim: PlanDate.momentDay(fact.createdAt))
+    } ?? Text(verbatim: PlanDate.moment(fact.createdAt))
   }
 }
 

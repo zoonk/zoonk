@@ -1,45 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapClassTones, mapCrop, mapEntries, sortedRegions } from "./map-classes";
-
-function ranges(count: number) {
-  return {
-    classes: Array.from({ length: count }, () => ({ label: "", regions: [], upTo: null })),
-    scale: "ranges" as const,
-  };
-}
-
-describe(mapClassTones, () => {
-  it.each([
-    [2, ["fill-viz-step-2", "fill-viz-step-4"]],
-    [3, ["fill-viz-step-1", "fill-viz-step-3", "fill-viz-step-5"]],
-    [4, ["fill-viz-step-1", "fill-viz-step-2", "fill-viz-step-4", "fill-viz-step-5"]],
-    [
-      5,
-      [
-        "fill-viz-step-1",
-        "fill-viz-step-2",
-        "fill-viz-step-3",
-        "fill-viz-step-4",
-        "fill-viz-step-5",
-      ],
-    ],
-  ])("spreads %i ranges over the ramp, lowest first", (count, fills) => {
-    expect(mapClassTones(ranges(count)).map((tone) => tone.fill)).toStrictEqual(fills);
-  });
-
-  it("gives categories the chart's series colors in order", () => {
-    expect(
-      mapClassTones({ ...ranges(6), scale: "categories" }).map((tone) => tone.fill),
-    ).toStrictEqual([
-      "fill-viz-accent",
-      "fill-viz-secondary",
-      "fill-viz-highlight",
-      "fill-viz-series-4",
-      "fill-viz-series-5",
-      "fill-viz-series-6",
-    ]);
-  });
-});
+import { mapCrop, mapEntries } from "./map-classes";
 
 describe(mapEntries, () => {
   it("finds each region's class", () => {
@@ -52,22 +12,6 @@ describe(mapEntries, () => {
 
     expect(entries.get("BR-BA")).toMatchObject({ classIndex: 1, name: "Bahia", value: 12.6 });
     expect(entries.size).toBe(2);
-  });
-});
-
-describe(sortedRegions, () => {
-  it("orders names as the content's language does", () => {
-    const regions = [
-      { classIndex: 0, id: "b", name: "Ácre", value: null },
-      { classIndex: 0, id: "a", name: "Bahia", value: null },
-      { classIndex: 0, id: "c", name: "Amapá", value: null },
-    ];
-
-    expect(sortedRegions(regions, "pt").map((region) => region.name)).toStrictEqual([
-      "Ácre",
-      "Amapá",
-      "Bahia",
-    ]);
   });
 });
 

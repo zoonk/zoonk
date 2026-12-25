@@ -27,7 +27,6 @@ interface LiveCallTransport {
     fun close()
 }
 
-/** What a call's peer reports. */
 class LiveCallSignals(
     val onEvent: (LiveCallEvent) -> Unit,
     /** The connection went away without the app closing it. */

@@ -14,7 +14,7 @@ type Part = Pick<WrittenProjection["parts"][number], "max" | "minimum" | "range"
  * comes from how closely graders' marks match the board's. An estimate that doesn't surely reach it
  * gets the minimum alone, and one that can't be judged says so, since it would read as a pass.
  */
-export function WrittenStandingLine({ className, part }: { className?: string; part: Part }) {
+export function WrittenStandingLine({ part }: { part: Part }) {
   const t = useExtracted();
   const formatScore = useFormatScore();
   const minimum = part.minimum && getMinimumPoints({ max: part.max, minimum: part.minimum });
@@ -24,7 +24,7 @@ export function WrittenStandingLine({ className, part }: { className?: string; p
     return null;
   }
 
-  const line = cn("flex items-center gap-1 text-xs", className);
+  const line = "flex items-center gap-1 text-xs";
   const points = formatScore(minimum);
 
   if (standing === "met") {

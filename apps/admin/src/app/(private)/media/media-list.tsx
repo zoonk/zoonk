@@ -57,7 +57,6 @@ export async function MediaList({ searchParams }: Pick<PageProps<"/media">, "sea
   );
 }
 
-/** The picture, the lesson that shows it, and one quiet line: its language and how much it is used. */
 function MediaCard({ asset }: { asset: ListedMediaAsset }) {
   return (
     <Link

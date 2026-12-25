@@ -1,53 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { get, setTtl } from "@vercel/blob";
 import { db, eq, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import sharp from "sharp";
 import { Response as PageResponse, fetch } from "undici";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mockUploadedFile } from "../../_test-utils/blob-uploads";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { registerSourceUpload } from "./register-upload";
 import { MAX_SOURCE_UPLOAD_BYTES } from "./source-limits";
-
-function mockStoredFile({
-  bytes,
-  contentType,
-  pathname,
-  size = bytes.byteLength,
-}: {
-  bytes: Uint8Array;
-  contentType: string;
-  pathname: string;
-  size?: number;
-}) {
-  const url = `https://store.private.blob.vercel-storage.com/${pathname}`;
-
-  vi.mocked(get).mockResolvedValue({
-    blob: {
-      cacheControl: "",
-      contentDisposition: "",
-      contentType,
-      downloadUrl: url,
-      etag: "etag",
-      pathname,
-      size,
-      uploadedAt: new Date(),
-      url,
-    },
-    headers: new Headers(),
-    statusCode: 200,
-    stream: new Response(new Uint8Array(bytes)).body!,
-  });
-}
 
 function servePage(response: PageResponse) {
   vi.mocked(fetch).mockResolvedValue(response);
 }
 
 async function signedIn() {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
 
   return { pathname: (name: string) => `sources/${user.id}/${name}`, user };
 }
@@ -65,10 +33,6 @@ async function expectNoSource(userId: string) {
 describe("uploads that can't be read", () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("refuses pasted text that's only whitespace", async () => {
@@ -91,7 +55,7 @@ describe("uploads that can't be read", () => {
       registerSourceUpload({ kind: "file", language: "pt", pathname: file }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    mockStoredFile({
+    mockUploadedFile({
       bytes: new TextEncoder().encode("Notes"),
       contentType: "text/markdown",
       pathname: file,
@@ -110,13 +74,17 @@ describe("uploads that can't be read", () => {
     const video = pathname(`lecture-${randomUUID()}.mp4`);
     const pdf = pathname(`notice-${randomUUID()}.pdf`);
 
-    mockStoredFile({ bytes: new Uint8Array([1, 2, 3]), contentType: "video/mp4", pathname: video });
+    mockUploadedFile({
+      bytes: new Uint8Array([1, 2, 3]),
+      contentType: "video/mp4",
+      pathname: video,
+    });
 
     await expect(
       registerSourceUpload({ kind: "file", language: "pt", pathname: video }),
     ).resolves.toStrictEqual({ status: "unsupported" });
 
-    mockStoredFile({
+    mockUploadedFile({
       bytes: new TextEncoder().encode("not really a PDF"),
       contentType: "application/pdf",
       pathname: pdf,
@@ -139,7 +107,7 @@ describe("uploads that can't be read", () => {
       .jpeg()
       .toBuffer();
 
-    mockStoredFile({ bytes, contentType: "image/png", pathname: file });
+    mockUploadedFile({ bytes, contentType: "image/png", pathname: file });
 
     await expect(
       registerSourceUpload({ kind: "file", language: "pt", pathname: file }),

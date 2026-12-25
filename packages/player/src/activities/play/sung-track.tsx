@@ -5,11 +5,11 @@ import {
   type PlayScoreStep,
 } from "@zoonk/core/library/instruments/play-score-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { type PlaySnapshot } from "./play-context";
 import { partSequence, stepBeats } from "./play-sequence";
-import { type StepState, stepStates } from "./step-state";
+import { StepChip } from "./step-chip";
+import { stepStates } from "./step-state";
 import { readTextScale } from "./text-scale";
 import { Track, lineAt, restingOffset } from "./track";
 import { useStepName } from "./use-step-name";
@@ -22,16 +22,6 @@ const GAP = 4;
 /** Room above the highest note and under the lowest, to see how far off a voice is. */
 const ROOM_SEMITONES = 3;
 const FEWEST_SEMITONES = 12;
-
-const BAR_CLASS: Record<StepState, string> = {
-  ahead: "bg-muted text-foreground",
-  along: "bg-surface-3 text-muted-foreground",
-  heard: "bg-success/15 text-success-text",
-  helped: "border-muted-foreground/60 text-muted-foreground border-2 border-dashed",
-  missed: "border-muted-foreground/60 text-muted-foreground border-2 border-dashed",
-  now: "bg-selected-tint ring-foreground text-foreground forced-fill ring-2 ring-inset",
-  rest: "",
-};
 
 /** Help lights up the note to sing, whose bar keeps its ink in the dark and stays pale under it with more contrast. */
 const HINT_BAR_CLASS = "bg-warning contrast-more:bg-amber-300 text-neutral-950";
@@ -121,23 +111,22 @@ export function SungTrack({
           const from = layout.xs[place] ?? 0;
 
           return state === "hidden" || item.kind !== "note" ? null : (
-            <span
+            <StepChip
               className={cn(
-                "absolute flex -translate-y-1/2 items-center justify-center rounded-xl text-lg font-semibold",
-                BAR_CLASS[state],
+                "absolute -translate-y-1/2 text-lg",
                 hint && state === "now" && HINT_BAR_CLASS,
               )}
               // oxlint-disable-next-line react/no-array-index-key -- A step is its place in the part.
               key={place}
+              name={nameOf(item)}
+              state={state}
               style={{
                 height: BAR_HEIGHT,
                 left: from + GAP / 2,
                 top: `${topOf(item.midi)}%`,
                 width: (layout.xs[place + 1] ?? from) - from - GAP,
               }}
-            >
-              {state === "heard" ? <CheckIcon className="size-5" /> : nameOf(item)}
-            </span>
+            />
           );
         })}
       </Track>

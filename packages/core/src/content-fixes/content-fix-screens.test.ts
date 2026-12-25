@@ -8,6 +8,7 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { asStoredJson } from "../_utils/stored-json";
 import { toStoredItem } from "../library/items/item-content";
 import { toScreenQuestion } from "../library/lessons/_utils/screen-question-item";
@@ -15,10 +16,10 @@ import { writtenTemperatureLesson } from "../library/quality/_test-utils/written
 import { toCheckQuestion } from "../library/steps/_utils/check-question";
 import { toStepContent } from "../library/steps/written-screens";
 import {
+  applyFix,
   approve,
   proposeFix,
   question,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -95,7 +96,7 @@ describe("banked lesson checks", () => {
       reason: "Clarify the question.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     const updated = foundRow(
@@ -126,7 +127,7 @@ describe("banked lesson checks", () => {
       reason: "Clarify the question.",
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(
@@ -160,11 +161,7 @@ describe("banked lesson checks", () => {
       reason: "Clarify the question.",
     });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.steps.findMany({ where: { lessonId: step.lessonId, version: step.version + 1 } }),
@@ -210,7 +207,7 @@ describe("language exercise screens", () => {
       ]),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(
@@ -355,7 +352,7 @@ describe("numeric screens", () => {
       expect.objectContaining({ id: step.id, kind: "questionChanged" }),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: fix.id, key });
 
     await expect(

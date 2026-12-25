@@ -19,9 +19,7 @@ export type SpokenAudioState =
   | { limit: HelpLimit | null; status: "failed" };
 
 type SpeakInput = {
-  from?: number;
   onDone?: () => void;
-  onSegment?: (index: number) => void;
   /** Where the clip being played is, a few times a second. */
   onTime?: (time: PlaybackTime) => void;
   rate?: number;
@@ -31,7 +29,7 @@ type SpeakInput = {
 type SpeechPlayer = NonNullable<ReturnType<typeof useSpeechPlayer>>;
 
 type Reading = Required<Pick<SpeakInput, "rate">> &
-  Pick<SpeakInput, "onDone" | "onSegment" | "onTime"> & {
+  Pick<SpeakInput, "onDone" | "onTime"> & {
     cancel: () => void;
     isCurrent: () => boolean;
     language: string;
@@ -108,7 +106,6 @@ async function readFrom(reading: Reading, index: number): Promise<void> {
     onStart: () => {
       if (reading.isCurrent()) {
         reading.setState(PLAYING);
-        reading.onSegment?.(index);
       }
     },
     onTime: (time) => {
@@ -157,7 +154,7 @@ export function useSpokenAudio(language: string) {
   }, [player]);
 
   const speak = useCallback(
-    ({ from = 0, onDone, onSegment, onTime, rate = 1, segments }: SpeakInput) => {
+    ({ onDone, onTime, rate = 1, segments }: SpeakInput) => {
       if (!player) {
         return;
       }
@@ -172,7 +169,6 @@ export function useSpokenAudio(language: string) {
           isCurrent: () => runRef.current === run,
           language,
           onDone,
-          onSegment,
           onTime,
           owner: ownerRef.current,
           player,
@@ -180,7 +176,7 @@ export function useSpokenAudio(language: string) {
           segments,
           setState,
         },
-        from,
+        0,
       );
     },
     [cancel, language, player],

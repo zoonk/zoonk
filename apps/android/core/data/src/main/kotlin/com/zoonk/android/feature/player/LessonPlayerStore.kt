@@ -40,15 +40,8 @@ import com.zoonk.api.models.TeachingChange
 import com.zoonk.api.models.TeachingChangeDecision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.decodeFromJsonElement
 import java.time.ZoneId
 import java.util.UUID
-
-sealed interface LessonStart {
-    data class Started(
-        val run: LibraryLessonRun,
-    ) : LessonStart
-}
 
 /** The public API's lesson operations, as the player calls them. */
 interface LessonPlayerApi {
@@ -70,7 +63,7 @@ interface LessonPlayerApi {
         studySessionId: String?,
         runId: String?,
         goalId: String? = null,
-    ): LessonStart
+    ): LibraryLessonRun
 
     suspend fun check(
         session: AuthenticatedSession,
@@ -178,21 +171,18 @@ class LiveLessonPlayerApi(
         studySessionId: String?,
         runId: String?,
         goalId: String?,
-    ): LessonStart {
-        val response =
-            perform {
-                api.clients(session).libraryLessons.createLibraryLessonStart(
-                    UUID.fromString(lessonId),
-                    LibraryLessonStartInput(
-                        goalId = goalId?.let(UUID::fromString),
-                        runId = runId?.let(UUID::fromString),
-                        studySessionId = studySessionId?.let(UUID::fromString),
-                        timeZone = timeZone(),
-                    ),
-                )
-            }
-        return LessonStart.Started(response)
-    }
+    ): LibraryLessonRun =
+        perform {
+            api.clients(session).libraryLessons.createLibraryLessonStart(
+                UUID.fromString(lessonId),
+                LibraryLessonStartInput(
+                    goalId = goalId?.let(UUID::fromString),
+                    runId = runId?.let(UUID::fromString),
+                    studySessionId = studySessionId?.let(UUID::fromString),
+                    timeZone = timeZone(),
+                ),
+            )
+        }
 
     override suspend fun check(
         session: AuthenticatedSession,

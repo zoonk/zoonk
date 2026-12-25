@@ -17,7 +17,6 @@ const GROUP_ART = {
   brands: [{ prop: "pour-over-coffee" }, { cast: "zu-wow" }, { prop: "photography" }],
   courses: [{ prop: "music" }, { prop: "biology" }, { prop: "photography" }],
   features: [{ cast: "noodle-happy" }, { cast: "beep-happy" }, { cast: "zu-cheer" }],
-  home: [{ cast: "zu-cheer" }],
   solutions: [{ prop: "economics" }, { prop: "history" }, { cast: "zu-think" }],
 } as const satisfies Record<string, readonly Art[]>;
 

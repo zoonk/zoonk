@@ -16,7 +16,6 @@ function firstScreen(value: unknown): Record<string, unknown> {
 
 describe(fitWrittenBounds, () => {
   it("keeps a picture's alt and prompt as written, however long", () => {
-    // Terra wrote this alt on en-particle-in-a-box-advanced (3 Nov 2026); it was cut at 160.
     const alt =
       "Two energy ladders side by side: a narrow box with widely spaced rungs and a wide box with closely spaced rungs, and each rung is labeled with its level number n.";
 
@@ -39,7 +38,6 @@ describe(fitWrittenBounds, () => {
   });
 
   it("drops a guess's surplus wrong options from the end and keeps the right one", () => {
-    // Terra wrote five options on a guess on pt-precisao-sensores (3 Nov 2026).
     const screen = firstScreen(
       fitWrittenBounds({
         screens: [

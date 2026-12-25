@@ -20,10 +20,10 @@ import { StepOpenFailed } from "../_components/step-open-failed";
 import { TITLE_ROW_CLASS } from "../_components/title-row";
 import { useFormatMomentDate } from "../_utils/iso-date";
 import { LearnLink } from "../learn-link";
-import { ItemLine, ItemText } from "../questions/item-text";
+import { ItemSetStimulus } from "../questions/item-set-stimulus";
+import { ItemLine, ItemSupport, ItemText } from "../questions/item-text";
 import { useTrueFalseLabels } from "../questions/use-true-false-labels";
 import { useSessionAction } from "../session/use-session-action";
-import { MistakeStimulus } from "./mistake-stimulus";
 import { type MistakeEntry } from "./mistakes-notebook";
 import { useCauseLabel } from "./use-cause-label";
 
@@ -162,7 +162,13 @@ export function MistakeEntryCard({
         </time>
       </div>
 
-      <MistakeStimulus continued={continued} snapshot={snapshot} />
+      {snapshot.set && <ItemSetStimulus continued={continued} practice set={snapshot.set} />}
+      <ItemSupport
+        className="text-muted-foreground text-sm leading-relaxed"
+        context={snapshot.context ?? null}
+        image={snapshot.image ?? null}
+        visual={snapshot.visual ?? null}
+      />
 
       <QuestionTitle heading={false} text={snapshot.question} />
 

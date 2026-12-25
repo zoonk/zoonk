@@ -28,11 +28,9 @@ async function generate({ library, libraryCourses, repairFrom, ...params }: Skil
       ? await repairNotice({ graph: repairFrom, outline: params.examBlueprint, params })
       : await generateSkillGraph({ ...params, findLibrarySkills, libraryCourses: listed });
 
-  const { phases: _phases, ...data } = result.data;
-
   return {
     ...result,
-    data: { ...data, ...("repaired" in result && { repaired: result.repaired }) },
+    data: { ...result.data, ...("repaired" in result && { repaired: result.repaired }) },
   };
 }
 

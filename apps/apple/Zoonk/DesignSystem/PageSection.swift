@@ -53,31 +53,17 @@ private struct DividedRowPadding: ViewModifier {
 }
 
 /// A page's section: a list `Section`, or inside a `BlockGridSection` main's block, its title over
-/// its rows with a hairline between them, as the list draws them. `isPanel` puts the block on a
-/// panel, as main's missions card, in a list as in a grid.
+/// its rows with a hairline between them, as the list draws them.
 struct PageSection<Content: View, Header: View, Footer: View>: View {
   @Environment(\.isGridBlock) private var isGridBlock
 
-  var isPanel = false
   @ViewBuilder let content: Content
   @ViewBuilder let header: Header
   @ViewBuilder let footer: Footer
 
   var body: some View {
-    section
-  }
-
-  @ViewBuilder private var section: some View {
     if isGridBlock {
       block
-    } else if isPanel {
-      Section {
-        block
-          .environment(\.isGridBlock, true)
-          .buttonStyle(.plain)
-          .listRowSeparator(.hidden)
-          .listBlock()
-      }
     } else if Footer.self == EmptyView.self {
       Section {
         content
@@ -95,10 +81,10 @@ struct PageSection<Content: View, Header: View, Footer: View>: View {
     }
   }
 
-  @ViewBuilder private var block: some View {
+  private var block: some View {
     // The room a list leaves between a section's title and its first row, so a block's rows start
     // where a list section's beside it do.
-    let stack = VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 12) {
       header
 
       DividedRows {
@@ -108,24 +94,12 @@ struct PageSection<Content: View, Header: View, Footer: View>: View {
       footer
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-
-    if isPanel {
-      stack
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .panel()
-        .layoutBlock(.card)
-    } else {
-      stack
-    }
   }
 }
 
 extension PageSection where Footer == EmptyView {
-  init(
-    isPanel: Bool = false, @ViewBuilder content: () -> Content, @ViewBuilder header: () -> Header
-  ) {
-    self.init(isPanel: isPanel, content: content, header: header) { EmptyView() }
+  init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Header) {
+    self.init(content: content, header: header) { EmptyView() }
   }
 }
 
