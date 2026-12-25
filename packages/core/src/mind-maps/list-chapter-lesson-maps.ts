@@ -67,7 +67,7 @@ async function readChapterLessonMaps({
   const [[facts], numbering, savedRows] = await Promise.all([
     loadMindMapChapters({ chapterIds: [chapterId], goal }),
     loadChapterNumbering(goal),
-    readSavedMindMaps(goal.userId),
+    readSavedMindMaps(goal.userId, goal.organizationId),
   ]);
 
   if (!facts?.canHaveMap) {
