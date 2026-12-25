@@ -45,7 +45,6 @@ async function targets({ written }: { written: boolean }) {
         localDate: new Date("2026-09-01"),
         startedAt: new Date("2026-09-01T12:00:00Z"),
         userId: user.id,
-        weekday: 2,
       }),
   ]);
 

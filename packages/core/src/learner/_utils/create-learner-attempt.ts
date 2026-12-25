@@ -90,7 +90,7 @@ export async function insertLearnerAttempts(
   await transaction.execute(sql`
     INSERT INTO attempts (id, user_id, step_id, item_id, skill_id, study_session_id, mock_exam_id,
       focus_test_id, answer, target_language, is_correct, from_lesson, evidence, is_placement, score,
-      duration_ms, answered_at, local_date, hour, weekday)
+      duration_ms, answered_at, local_date, hour)
     SELECT * FROM unnest(
       ${sql.param(rows.map((row) => row.id))}::uuid[],
       ${sql.param(rows.map((row) => row.userId))}::uuid[],
@@ -110,8 +110,7 @@ export async function insertLearnerAttempts(
       ${sql.param(rows.map((row) => row.durationMs))}::int[],
       ${sql.param(rows.map((row) => row.answeredAt.toISOString()))}::timestamp[],
       ${sql.param(rows.map((row) => row.localDate.toISOString().slice(0, 10)))}::date[],
-      ${sql.param(rows.map((row) => row.hour))}::smallint[],
-      ${sql.param(rows.map((row) => row.weekday))}::smallint[]
+      ${sql.param(rows.map((row) => row.hour))}::smallint[]
     )
   `);
 

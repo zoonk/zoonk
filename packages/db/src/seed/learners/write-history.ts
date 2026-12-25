@@ -329,12 +329,7 @@ function toDailyTotals(
 function reviewEvents(block: FinishedBlock, seconds: number): HistoryEvent[] {
   const { answers, completedAt, payload } = block;
 
-  const groups = payload.capsules.map((capsule) => ({
-    ...capsule,
-    lessonKind: LEDGER_KINDS.capsule,
-  }));
-
-  const events = groups.flatMap(({ itemIds, lessonId, lessonKind, title }): HistoryEvent[] => {
+  const events = payload.capsules.flatMap(({ itemIds, lessonId, title }): HistoryEvent[] => {
     const count = answers.filter(({ itemId }) => itemIds.includes(itemId)).length;
 
     return count
@@ -345,7 +340,7 @@ function reviewEvents(block: FinishedBlock, seconds: number): HistoryEvent[] {
             day: 0,
             endedAt: completedAt,
             kind: "review",
-            lessonKind,
+            lessonKind: LEDGER_KINDS.capsule,
             seconds: Math.floor((seconds * count) / answers.length),
             title,
           },

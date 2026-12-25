@@ -12,8 +12,6 @@ import { type TableRows, getColumnValues, runInOrder } from "./rows";
 
 const PUBLIC_LIBRARY_TABLES = ["library_lessons", "library_chapters", "skills"] as const;
 
-const PICTURE_LINKS = [{ column: "media_asset_id", table: "library_steps" }] as const;
-
 const CHILD_REMOVALS = [
   { column: "lesson_id", parent: "library_lessons", table: "library_steps" },
   { column: "skill_id", parent: "skills", table: "items" },
@@ -36,16 +34,13 @@ function selectChildRows({ column, parent, table }: (typeof CHILD_REMOVALS)[numb
                  (SELECT id FROM sync_removed WHERE table_name = ${escapeLiteral(parent)})`;
 }
 
-function selectKeptPictures({ column, table }: (typeof PICTURE_LINKS)[number]): string {
-  return `SELECT ${escapeIdentifier(column)} FROM ${escapeIdentifier(table)}
-           WHERE ${escapeIdentifier(column)} IS NOT NULL
-             AND id NOT IN (SELECT id FROM sync_removed WHERE table_name = ${escapeLiteral(table)})`;
-}
-
 function selectReplacedPictures(): string {
   return `SELECT 'media_assets', id FROM media_assets
            WHERE ${CATALOG_ROWS}
-             AND id NOT IN (${PICTURE_LINKS.map((link) => selectKeptPictures(link)).join(" UNION ")})`;
+             AND id NOT IN (
+               SELECT media_asset_id FROM library_steps
+                WHERE media_asset_id IS NOT NULL
+                  AND id NOT IN (SELECT id FROM sync_removed WHERE table_name = 'library_steps'))`;
 }
 
 type ForeignKey = { column_name: string; referenced_table: string; table_name: string };

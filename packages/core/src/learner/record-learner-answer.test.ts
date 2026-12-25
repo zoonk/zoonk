@@ -88,7 +88,6 @@ describe(recordLearnerAnswer, () => {
       hour: 22,
       isCorrect: true,
       localDate: new Date("2026-09-01T00:00:00Z"),
-      weekday: 2,
     });
 
     expect(recorded.learnerSkill).toMatchObject({ reps: 1, skillId: skill.id, state: "learning" });

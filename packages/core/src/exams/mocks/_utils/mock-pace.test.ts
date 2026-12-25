@@ -51,7 +51,6 @@ async function finishedMocks({
           localDate: new Date("2026-09-20T00:00:00Z"),
           mockExamId: mock.id,
           userId: mock.userId,
-          weekday: finishedAt.getUTCDay(),
         })),
       ),
     );

@@ -276,7 +276,6 @@ describe("writing receipts and drafts", () => {
           localDate: LOCAL_DATE,
           studySessionId: session.id,
           userId: user.id,
-          weekday: LOCAL_DATE.getUTCDay(),
         })
         .returning()
         .then(foundRow);

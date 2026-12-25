@@ -1,0 +1,80 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5680b42d-6aba-4328-86e7-74443397e88b",
+  "prevIds": ["6c76ed5e-d160-47bf-9324-dda01ff37ee9"],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "daily_progress",
+        "daily_progress_user_id_day_of_week_idx"
+      ],
+      "writes": [
+        "s|idx|public.daily_progress_user_id_day_of_week_idx",
+        "n|idx|public.daily_progress_user_id_day_of_week_idx",
+        "e|idx|public.daily_progress_user_id_day_of_week_idx",
+        "n|rel|public.daily_progress_user_id_day_of_week_idx"
+      ],
+      "reads": [
+        "e|tbl|public.daily_progress",
+        "n|sch|public",
+        "e|col|public.daily_progress.user_id",
+        "e|col|public.daily_progress.day_of_week"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": ["index", "public", "learning_events", "learning_events_user_id_hour_idx"],
+      "writes": [
+        "s|idx|public.learning_events_user_id_hour_idx",
+        "n|idx|public.learning_events_user_id_hour_idx",
+        "e|idx|public.learning_events_user_id_hour_idx",
+        "n|rel|public.learning_events_user_id_hour_idx"
+      ],
+      "reads": [
+        "e|tbl|public.learning_events",
+        "n|sch|public",
+        "e|col|public.learning_events.user_id",
+        "e|col|public.learning_events.hour"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "attempts", "weekday"],
+      "writes": ["s|colprop|public.attempts.weekday.notNull"],
+      "reads": ["n|tbl|public.attempts", "n|sch|public", "n|col|public.attempts.weekday"],
+      "sqlHash": "6ab5d2e7caaa4139"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "learning_events", "weekday"],
+      "writes": ["s|colprop|public.learning_events.weekday.notNull"],
+      "reads": [
+        "n|tbl|public.learning_events",
+        "n|sch|public",
+        "n|col|public.learning_events.weekday"
+      ],
+      "sqlHash": "b029b4f740f912b4"
+    }
+  ],
+  "deltas": [
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"daily_progress_user_id_day_of_week_idx\"]" },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"learning_events_user_id_hour_idx\"]" },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"attempts\",\"weekday\"]",
+      "set": { "notNull": false }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"learning_events\",\"weekday\"]",
+      "set": { "notNull": false }
+    }
+  ]
+}

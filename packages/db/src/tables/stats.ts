@@ -13,13 +13,13 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { learningEventKind } from "./enums";
 
 /**
  * Stats read it instead of content tables, so content is referenced by plain ids in `contentIds`,
- * never by foreign keys. `localDate`, `hour` and `weekday` are learner-local and describe when the
- * activity ended (or started, while `endedAt` is null).
+ * never by foreign keys. `localDate` and `hour` are learner-local and describe when the activity
+ * ended (or started, while `endedAt` is null).
  */
 export const learningEvents = pgTable(
   "learning_events",
@@ -46,7 +46,7 @@ export const learningEvents = pgTable(
     startedAt: timestamp("started_at", { precision: 3 }).notNull(),
     titleSnapshot: text("title_snapshot"),
     userId: uuid("user_id").notNull(),
-    weekday: smallint().notNull(),
+    ...unused({ weekday: smallint() }),
   },
   (t) => [
     foreignKey({
@@ -58,7 +58,6 @@ export const learningEvents = pgTable(
       .onDelete("cascade"),
     index("learning_events_content_ids_idx").using("gin", t.contentIds.op("jsonb_path_ops")),
     index("learning_events_local_date_idx").on(t.localDate),
-    index("learning_events_user_id_hour_idx").on(t.userId, t.hour),
     index("learning_events_user_id_lesson_kind_id_idx").on(t.userId, t.lessonKind, t.id),
     index("learning_events_user_id_local_date_idx").on(t.userId, t.localDate),
   ],

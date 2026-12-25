@@ -65,22 +65,8 @@ export function getPlannedEnemEdition(now: Date): EnemEdition {
   return toEdition(daysLeft >= MIN_DAYS_TO_PLANNED_EXAM ? thisYear : thisYear + 1);
 }
 
-const MONTHS_PT = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
-] as const;
-
 export function formatDatePt(isoDate: string): string {
-  const date = new Date(`${isoDate}T00:00:00.000Z`);
-  return `${date.getUTCDate()} de ${MONTHS_PT[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
+  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(`${isoDate}T00:00:00.000Z`),
+  );
 }

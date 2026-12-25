@@ -63,7 +63,5 @@ export function atLocalHour({
 }
 
 export function localTimeFields(date: Date, timeZone: string) {
-  const day = localDay(date, timeZone);
-
-  return { hour: getHourInTimeZone({ date, timeZone }), localDate: day, weekday: day.getUTCDay() };
+  return { hour: getHourInTimeZone({ date, timeZone }), localDate: localDay(date, timeZone) };
 }

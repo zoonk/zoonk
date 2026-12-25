@@ -1,9 +1,9 @@
-import { type TransactionClient, eq, foundRow, matching, tables } from "../../index";
+import { type TransactionClient, eq, foundRow, tables } from "../../index";
 import { findSkillIds } from "../library/write-skills";
 import { courseLookup } from "./course-lookup";
 import { type SeedLearner } from "./types";
 import { writeLearnerExtras } from "./write-extras";
-import { type LearnerScope, learnerGoalId, writeGoal } from "./write-goal";
+import { type LearnerScope, writeGoal } from "./write-goal";
 import { writeHistory } from "./write-history";
 import { writeLanguageHistory } from "./write-language";
 import { writeAttempts, writeLearnerSkills } from "./write-learning";
@@ -23,30 +23,9 @@ export type SeededLearner = {
   userId: string;
 };
 
-async function scopeGuestSeed({ learner, db, userId }: Omit<LearnerScope, "lookup" | "now">) {
+function scopeGuestSeed(learner: SeedLearner, userId: string): SeedLearner {
   if (!learner.isAnonymous) {
     return learner;
-  }
-
-  const id = learnerGoalId(learner, learner.goal);
-
-  const legacyGoal = await db.query.goals.findFirst({
-    columns: { userId: true },
-    where: { id },
-    with: { activeProfile: { columns: { userId: true } } },
-  });
-
-  if (legacyGoal?.userId === userId) {
-    const activeOwner = legacyGoal.activeProfile?.userId;
-
-    if (!activeOwner || activeOwner === userId) {
-      return learner;
-    }
-
-    await db
-      .update(tables.goals)
-      .set({ userId: activeOwner })
-      .where(matching.goals({ activeProfile: { userId: activeOwner }, id, userId }));
   }
 
   return {
@@ -80,7 +59,7 @@ export async function writeLearner({
 
   const scope: LearnerScope = {
     db,
-    learner: await scopeGuestSeed({ db, learner, userId }),
+    learner: scopeGuestSeed(learner, userId),
     lookup: courseLookup(course, learner.language, skillIds),
     now,
     userId,

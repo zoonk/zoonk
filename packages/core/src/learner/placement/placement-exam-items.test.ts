@@ -139,7 +139,6 @@ describe("placement questions for an exam goal", () => {
           localDate: date,
           skillId: written.id,
           userId: user.id,
-          weekday: date.getUTCDay(),
         })),
       );
 

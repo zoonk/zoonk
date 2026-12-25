@@ -33,7 +33,6 @@ export function lessonRunFixture({
       startedAt,
       titleSnapshot: "Test lesson",
       userId,
-      weekday: localDate.getUTCDay(),
     })
     .returning()
     .then(foundRow);

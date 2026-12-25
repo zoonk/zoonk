@@ -2,7 +2,6 @@ import { type Goal, db, eq, foundRow, matching, sameAs, sum, tables } from "@zoo
 import { type PastCheckpoint, type SeededPast } from "@zoonk/db/seed";
 import "server-only";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
-import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { loadCheckpointCandidates } from "../checkpoints/_utils/checkpoint-candidates";
 import {
   getPassMark,
@@ -26,6 +25,7 @@ import { listMockWrittenRequests } from "../exams/mocks/written-parts";
 import { getItemMarking } from "../exams/scoring/mock-points";
 import { getPickOutcome } from "../exams/scoring/partial-credit";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
+import { getLearnerLocalTime } from "../learner/_utils/local-time";
 import { loadSkillHistory } from "../learner/_utils/skill-answer-history";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { inferMistakeCause } from "../mistakes/mistake-cause";
@@ -47,11 +47,6 @@ function isRightAt({ correct, index, total }: { correct: number; index: number; 
 
 function scaleCorrect({ asked, checkpoint }: { asked: number; checkpoint: PastCheckpoint }) {
   return checkpoint.total > 0 ? Math.round((checkpoint.correct / checkpoint.total) * asked) : 0;
-}
-
-function localFields(date: Date, timeZone: string) {
-  const localDate = getDateInTimeZone({ date, timeZone });
-  return { hour: getHourInTimeZone({ date, timeZone }), localDate, weekday: localDate.getUTCDay() };
 }
 
 function answerMoments(checkpoint: PastCheckpoint, count: number): Date[] {
@@ -231,7 +226,7 @@ async function fillBoss({
       skillId: row.skillId,
       studySessionId: checkpoint.sessionId,
       userId: goal.userId,
-      ...localFields(answeredAt, goal.timezone ?? "UTC"),
+      ...getLearnerLocalTime({ date: answeredAt, timeZone: goal.timezone ?? "UTC" }),
     };
   });
 
@@ -382,7 +377,7 @@ async function writeMockAttempts({
           skillId: item.skillId,
           studySessionId: checkpoint.sessionId,
           userId: goal.userId,
-          ...localFields(answeredAt, goal.timezone ?? "UTC"),
+          ...getLearnerLocalTime({ date: answeredAt, timeZone: goal.timezone ?? "UTC" }),
         };
       }),
     );
