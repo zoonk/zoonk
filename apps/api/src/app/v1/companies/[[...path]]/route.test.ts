@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   BRANDS_CLI_CLIENT_ID,
   BRAND_PROPOSE_SCOPE,
@@ -6,12 +5,12 @@ import {
 } from "@zoonk/auth/brand-access-contract";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { connectedToolFixture } from "../../../../../../../packages/auth/src/_test-utils/brand-tools";
 import { cliTokenFixture } from "../../../../../../../packages/auth/src/_test-utils/cli-tokens";
+import { teamCompanyFixture } from "../../../../_test-utils/team-company";
 import { GET, POST } from "./route";
 
 vi.mock("@better-auth/cimd/node", async () => {
@@ -50,40 +49,7 @@ async function connected() {
 
 async function openedTeam() {
   const { site, slug } = await connected();
-  const address = `team-${randomUUID()}`;
-
-  const { id: organizationId } = await organizationFixture({
-    kind: "teams",
-    name: address,
-    slug: `teams-${randomUUID()}`,
-  });
-
-  await prisma.teamsCompany.create({
-    data: {
-      address,
-      aiProposes: true,
-      country: "US",
-      languages: ["en"],
-      organizationId,
-      timeZone: "UTC",
-    },
-  });
-
-  const day = new Date("2026-01-05");
-
-  const { id: personId } = await prisma.teamsPerson.create({
-    data: {
-      approvedAt: day,
-      email: site.owner.email,
-      id: randomUUID(),
-      name: "Dana",
-      organizationId,
-      role: "owns",
-      userId: site.owner.id,
-    },
-  });
-
-  await prisma.teamsStay.create({ data: { fromDay: day, organizationId, personId } });
+  const { address, organizationId } = await teamCompanyFixture(site.owner);
 
   const { accessToken: token } = await cliTokenFixture({
     clientId: BRANDS_CLI_CLIENT_ID,

@@ -6,13 +6,15 @@ import {
 import { Client as EarlierClient } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport as EarlierTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
-import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
+import { BRAND_CAPABILITIES, listCapabilities } from "@zoonk/core/brands/capabilities/registry";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { connectedToolFixture } from "../../../../../packages/auth/src/_test-utils/brand-tools";
+import { teamCompanyFixture } from "../../_test-utils/team-company";
 import { GET as getServerMetadata } from "../.well-known/oauth-authorization-server/[...issuer]/route";
 import { GET as getResourceMetadata } from "../.well-known/oauth-protected-resource/[[...resource]]/route";
 import { DELETE, GET, POST } from "./route";
@@ -127,6 +129,23 @@ describe("the MCP server", () => {
 
     expect(missing).toMatchObject({ isError: true });
     expect(textOf(missing)).toBe("Nothing of yours has that id.");
+  });
+
+  it("serves a company in Teams its own tools, dates included", async () => {
+    const user = await userFixture();
+    const { organizationId } = await teamCompanyFixture(user);
+    const { accessToken } = await connectedToolFixture({ organizationId, user });
+    const requestInit = { headers: { authorization: `Bearer ${accessToken}` } };
+    const client = await currentClient({ fetch: toRoute, requestInit }, false);
+    const { tools } = await client.listTools();
+
+    expect(tools.map(({ name }) => name)).toStrictEqual(
+      listCapabilities("teams").map(({ name }) => name),
+    );
+
+    await expect(client.callTool({ arguments: {}, name: "get_results" })).resolves.toMatchObject({
+      structuredContent: { today: expect.any(String) },
+    });
   });
 
   it("asks a client that can open links to open the approval page, and stores the changes once", async () => {
