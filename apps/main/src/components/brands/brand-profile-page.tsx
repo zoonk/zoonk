@@ -23,7 +23,6 @@ import { CompanyBox } from "./lazy-company-box";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
 
-/** Whose page it is, with Follow beside the name, over the question. */
 function NameRow({ brand }: { brand: BrandProfile }) {
   return (
     <span className="st-brand-row">
@@ -33,7 +32,6 @@ function NameRow({ brand }: { brand: BrandProfile }) {
   );
 }
 
-/** What we wrote about its products, for a brand with no page of its own. */
 async function BrandCourses({ brand }: { brand: BrandProfile }) {
   const t = await getExtracted();
 
@@ -68,7 +66,6 @@ function JobLink({ brandSlug, job }: { brandSlug: string; job: BrandOpeningSumma
   );
 }
 
-/** The company's open jobs, each with a plan to get ready for it. */
 async function BrandJobs({ brandSlug }: { brandSlug: string }) {
   const [t, jobs] = await Promise.all([getExtracted(), listBrandOpenings(brandSlug)]);
 
@@ -113,7 +110,6 @@ async function BrandClaim({ name }: { name: string }) {
   );
 }
 
-/** The goal box, with an example about one thing the brand makes. */
 async function BrandGoal({ subject }: { subject: string }) {
   const t = await getExtracted();
 
@@ -171,7 +167,6 @@ async function ZoonkBrandHero({ brand }: { brand: BrandProfile }) {
   );
 }
 
-/** The box for what someone wants to do with what the company makes, in their own words. */
 async function CompanyGoal({ brand }: { brand: BrandProfile }) {
   const t = await getExtracted();
 
@@ -255,7 +250,6 @@ async function CompanyPage({ brand }: { brand: BrandProfile }) {
   );
 }
 
-/** A company's courses and box, or, for a brand nobody claimed, a goal of the visitor's own. */
 export async function BrandProfilePage({ brand }: { brand: BrandProfile }) {
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
   const pathname = `/b/${brand.slug}`;

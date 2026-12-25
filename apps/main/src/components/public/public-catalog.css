@@ -466,7 +466,6 @@
   }
 }
 
-/* Behind its card, a lesson's number. */
 .st-lesson-number {
   position: absolute;
   z-index: 1;
@@ -1129,7 +1128,6 @@
   letter-spacing: normal;
 }
 
-/* A company's name as its page's title, under its mark. */
 .st-brand-top {
   display: grid;
   justify-items: center;

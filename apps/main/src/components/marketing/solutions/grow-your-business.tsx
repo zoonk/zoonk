@@ -79,7 +79,6 @@ async function BusinessHero() {
   );
 }
 
-/** The three questions a visitor asks first, the first one open. */
 async function getBusinessQuestions(): Promise<SolutionContent["questions"]> {
   const [t, freeQuestion] = await Promise.all([getExtracted("marketing"), getFreeQuestion()]);
 

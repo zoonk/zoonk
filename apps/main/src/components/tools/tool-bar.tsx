@@ -40,7 +40,6 @@ function PublicToolBar({ children }: { children: ReactNode }) {
   );
 }
 
-/** Wraps a tool's box as a bar on a public page, and leaves it as it is in the app. */
 export function ToolBar({ bar, children }: { bar: boolean; children: ReactNode }) {
   return bar ? <PublicToolBar>{children}</PublicToolBar> : children;
 }

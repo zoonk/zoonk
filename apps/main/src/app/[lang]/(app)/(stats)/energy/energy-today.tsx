@@ -6,7 +6,6 @@ const PERCENT = 100;
 
 export const ENERGY_TODAY_CLASS = "flex flex-wrap items-center gap-x-5 gap-y-2";
 
-/** Today's Energy as its battery beside the number. */
 export async function EnergyToday({ currentEnergy }: { currentEnergy: number }) {
   const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
   const share = currentEnergy / PERCENT;

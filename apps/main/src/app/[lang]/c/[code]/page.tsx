@@ -146,7 +146,6 @@ function CertificateBody({ read }: { read: CertificateRead }) {
   );
 }
 
-/** Zu, proud, and the Trickster it took beating, on either side of the sheet. */
 function CertificateFigures() {
   return (
     <Scene className="st-certificate-cast" height={640} phone={330} width={1440}>

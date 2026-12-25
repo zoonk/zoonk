@@ -6,7 +6,6 @@ import { TwoToneName } from "./two-tone-name";
 
 type LinkHref = ComponentProps<typeof Link>["href"];
 
-/** One step of the way back in the line over a headline. */
 export type Crumb = { href?: LinkHref; label: string };
 
 /** Names land here in every length and language: the longer one is, or its longest word, the smaller it's set. */
@@ -26,7 +25,6 @@ function getNameFit({ name, sentence }: { name: string; sentence: boolean }): st
   return NAME_FITS.find((fit) => length <= fit.name && longestWord <= fit.word)?.step ?? "longest";
 }
 
-/** The line over a headline: where the page sits ("Courses / Science"), the way back in it. */
 function CatalogCrumbs({ crumbs, detail }: { crumbs: readonly Crumb[]; detail?: ReactNode }) {
   return (
     <p className="st-note st-crumbs">
@@ -46,10 +44,6 @@ function CatalogCrumbs({ crumbs, detail }: { crumbs: readonly Crumb[]; detail?: 
   );
 }
 
-/**
- * The first screen of a course, a chapter or a lesson: where it sits, its name at poster size, its
- * line and its start (`children`), beside the course's art and a piece of it (`scene`).
- */
 export function CatalogHero({
   children,
   crumbs,

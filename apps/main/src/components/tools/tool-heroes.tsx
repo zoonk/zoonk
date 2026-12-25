@@ -16,7 +16,6 @@ function ToolNote({ children }: { children: string }) {
   return <NoSessionNote className="st-note">{children}</NoSessionNote>;
 }
 
-/** The Mind map maker page's box, as the bar, with its note under it. */
 export async function MapMakerHero() {
   const t = await getExtracted("marketing");
 
@@ -32,7 +31,6 @@ export async function MapMakerHero() {
   );
 }
 
-/** The Ask a question page's box: a question or a photo of a page, explained as a short lesson. */
 export async function AskHero() {
   const t = await getExtracted("marketing");
 

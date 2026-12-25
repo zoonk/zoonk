@@ -9,7 +9,6 @@ import { ExportDataRow } from "./export-data-row";
 
 const YOUR_DATA_ID = "your-data";
 
-/** A copy of the account's data and its deletion, for someone who has an account. */
 export async function AccountData() {
   const [t, session] = await Promise.all([getExtracted(), getSession()]);
 

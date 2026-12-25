@@ -66,7 +66,6 @@ export async function FreePlanAction({ viewerState }: { viewerState: PlusViewerS
   );
 }
 
-/** What a free account includes, in the order its card lists it. */
 export async function getFreePlanItems() {
   const [t, summaries, features] = await Promise.all([
     getExtracted(),
