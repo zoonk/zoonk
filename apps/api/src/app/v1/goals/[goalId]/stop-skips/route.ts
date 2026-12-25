@@ -17,11 +17,9 @@ async function skipGoalStop(
 
   const result = await skipStop({ ...body, goalId });
 
-  if (result.status === "skipped") {
-    return NextResponse.json(result);
-  }
-
-  return result.status === "changed" ? NextResponse.json(result) : studySessionError(result);
+  return result.status === "skipped" || result.status === "changed"
+    ? NextResponse.json(result)
+    : studySessionError(result);
 }
 
 export const POST = withApiErrorBoundary("/v1/goals/[goalId]/stop-skips", skipGoalStop);

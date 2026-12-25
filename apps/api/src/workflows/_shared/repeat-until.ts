@@ -11,10 +11,6 @@ async function runAgain<T>({
   return run(previous);
 }
 
-/**
- * Workflow code repeats through this instead of a self-calling helper: the Workflow DevKit's graph
- * extraction overflows the stack on one, and the build ships without any workflow graph.
- */
 export function repeatUntil<T>({
   done,
   run,
