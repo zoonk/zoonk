@@ -145,52 +145,13 @@ struct UpNextWords: View {
   var writing: (wait: GenerationWait, name: LocalizedStringResource)?
 
   var body: some View {
-    VStack(spacing: 24) {
-      StopTileMark(kind: stop.learnKind, failed: failed, writing: writing)
+    let shown = title ?? stop.displayTitle
 
-      VStack(spacing: 12) {
-        let shown = held?.title ?? title ?? stop.displayTitle
-
-        Text(verbatim: shown)
-          .typeStyle(.heroTitle)
-          .wholeWords(shown, in: .heroTitle, alignment: .center)
-          .accessibilityAddTraits(.isHeader)
-          .accessibilityLabel(
-            Text(verbatim: [shown, kindName].compactMap(\.self).joinedFacts()))
-
-        if let held {
-          if let line = held.line {
-            lineText(line, style: .body)
-          }
-        } else {
-          if let line = line ?? ownLine {
-            lineText(line)
-          }
-
-          if let facts, isReady || stop.kind == .mock {
-            Text(verbatim: facts)
-              .typeStyle(.data)
-              .foregroundStyle(.mutedForeground)
-          }
-        }
-      }
-    }
-    .multilineTextAlignment(.center)
-    .frame(maxWidth: .infinity)
-    // The list sized it short at accessibility sizes and cut the title to one line.
-    .fixedSize(horizontal: false, vertical: true)
-  }
-
-  private func lineText(_ line: String, style: TypeStyle = .reading) -> some View {
-    Text(verbatim: line)
-      .typeStyle(style)
-      .foregroundStyle(.mutedForeground)
-  }
-
-  /// The tile's kind, said where the title doesn't name it.
-  private var kindName: String? {
-    let name = stop.learnKind.name
-    return name == (title ?? stop.displayTitle) ? nil : name
+    StopStageWords(
+      kind: stop.learnKind, title: held?.title ?? shown,
+      line: held == nil ? line ?? ownLine : nil, heldLine: held?.line,
+      facts: held == nil && (isReady || stop.kind == .mock) ? facts : nil,
+      namesKind: stop.learnKind.name != shown, failed: failed, writing: writing)
   }
 
   /// A lesson says what it teaches on the row that led here and on its first screen.
@@ -204,6 +165,62 @@ struct UpNextWords: View {
     let parts = [stop.minutes.map { studyDuration(minutes: $0) }, stop.questionCount]
       .compactMap(\.self)
     return parts.isEmpty ? nil : parts.joinedFacts()
+  }
+}
+
+/// Main's stage for one activity: its kind's mark, its title and what's under it. Up next draws a
+/// stop with it, and a lesson's own page the lesson while nobody has written it.
+struct StopStageWords: View {
+  let kind: LearnKind
+  let title: String
+  var line: String?
+  /// The line of a cap that took the title's place.
+  var heldLine: String?
+  var facts: String?
+  /// Says the mark's kind where the title doesn't.
+  var namesKind = true
+  var failed = false
+  /// The wait while it's written, which its mark shows as a ring.
+  var writing: (wait: GenerationWait, name: LocalizedStringResource)?
+
+  var body: some View {
+    VStack(spacing: 24) {
+      StopTileMark(kind: kind, failed: failed, writing: writing)
+
+      VStack(spacing: 12) {
+        Text(verbatim: title)
+          .typeStyle(.heroTitle)
+          .wholeWords(title, in: .heroTitle, alignment: .center)
+          .accessibilityAddTraits(.isHeader)
+          .accessibilityLabel(
+            Text(
+              verbatim: [title, namesKind ? kind.name : nil].compactMap(\.self).joinedFacts()))
+
+        if let heldLine {
+          lineText(heldLine, style: .body)
+        }
+
+        if let line {
+          lineText(line)
+        }
+
+        if let facts {
+          Text(verbatim: facts)
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+    }
+    .multilineTextAlignment(.center)
+    .frame(maxWidth: .infinity)
+    // The list sized it short at accessibility sizes and cut the title to one line.
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func lineText(_ line: String, style: TypeStyle = .reading) -> some View {
+    Text(verbatim: line)
+      .typeStyle(style)
+      .foregroundStyle(.mutedForeground)
   }
 }
 

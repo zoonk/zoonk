@@ -369,8 +369,6 @@
       "comment" : "Heading of the panel that recaps the lesson, not a button."
     },
     "From your material: %@" : {},
-    "Getting it ready takes a few minutes." : {},
-    "Getting your lesson ready" : {},
     "Good guess!" : {},
     "Here’s a good answer" : {},
     "Here’s the answer" : {},
@@ -409,7 +407,6 @@
     },
     "In your own words" : {},
     "Incorrect" : {},
-    "It keeps going if you leave." : {},
     "Just a guess, it doesn’t count" : {
       "comment" : "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
     },
@@ -508,7 +505,6 @@
       }
     },
     "Predict first" : {},
-    "Prepare" : {},
     "Previous screen" : {},
     "Pronunciation tip:" : {},
     "Quick check · %lld of %lld" : {
@@ -625,7 +621,6 @@
     "This doesn’t look like the drawing in the task." : {},
     "This is part of" : {},
     "This lesson isn’t available" : {},
-    "This lesson isn’t ready yet" : {},
     "This one is tricky. %@ can explain it another way." : {
       "comment" : "Offer to ask the buddy after two misses"
     },
@@ -703,7 +698,6 @@
     "Your guess counts" : {
       "comment" : "A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count."
     },
-    "Your lesson is ready" : {},
     "Your lesson isn’t saved yet" : {
       "comment" : "Title at a lesson's end when saving it failed"
     },

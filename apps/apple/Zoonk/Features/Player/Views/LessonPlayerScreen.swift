@@ -194,7 +194,7 @@ private struct LessonPlayerContent: View {
         )
         // A story's dots take the bar's middle, as main's story frame has them.
         .taskTitle(
-          !endShowsTitle && !isInStory ? title : nil, name: title,
+          !endShowsTitle && !isInStory && !isUnwritten ? title : nil, name: title,
           reservesActions: true
         )
         .taskClose { closeButton }
@@ -708,6 +708,12 @@ private struct LessonPlayerContent: View {
   /// Main's story bar holds only the way out and the story's dots.
   private var isInStory: Bool {
     store.state?.phase == .completed && store.state?.completion?.status == .saved
+  }
+
+  /// The lesson's own page while nobody has written it, whose stage has the title.
+  private var isUnwritten: Bool {
+    guard case .waiting(_, let writing) = store.screen else { return false }
+    return !store.holdsWritten || writing == .notStarted
   }
 
   private var endShowsTitle: Bool {
