@@ -1039,17 +1039,6 @@
     "Cancel" : {
       "comment" : "Cancels a change\nKeeps the goal's country as it is"
     },
-    "Change" : {
-      "comment" : "Opens the plan's settings to change what the line before it says",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Change"
-          }
-        }
-      }
-    },
     "Change my plan" : {},
     "Change your plan?" : {
       "comment" : "Title of a plan change that makes several changes at once"
@@ -1965,9 +1954,6 @@
       "comment" : "Says the API refused a plan change"
     },
     "That didn’t go through. Try again in a moment." : {},
-    "That didn’t save. Try again." : {
-      "comment" : "A change couldn't be saved\nA plan suggestion's change or its Undo didn't save; trying again may work\nResuming the paused goal didn't save"
-    },
     "That didn’t work. Try again in a moment." : {
       "comment" : "Says skipping the alphabet failed\nSays the practice didn't start\nSays the subject didn't come back into the plan"
     },

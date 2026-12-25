@@ -661,14 +661,14 @@ private struct GoalSteps: View {
 @MainActor
 struct SetupNote {
   private enum Kind {
-    case refused(String)
+    case refused
     case unsent(failures: Int, retry: () -> Void, report: () -> Void)
   }
 
   private let kind: Kind
 
   static var didntSave: SetupNote {
-    SetupNote(kind: .refused(notSaved))
+    SetupNote(kind: .refused)
   }
 
   static func unsent(failures: Int, retry: @escaping () -> Void, report: @escaping () -> Void)
@@ -677,16 +677,10 @@ struct SetupNote {
     SetupNote(kind: .unsent(failures: failures, retry: retry, report: report))
   }
 
-  static var notSaved: String {
-    String(
-      localized: "That didn’t save. Try again.", table: "Onboarding",
-      comment: "A change couldn't be saved")
-  }
-
   var barNote: BarNote {
     switch kind {
-    case .refused(let words):
-      BarNote(words)
+    case .refused:
+      BarNote(.didntSave)
     case .unsent(let failures, let retry, let report):
       BarNote {
         PracticeSaveError(failures: failures, onReport: report, retry: retry)

@@ -179,7 +179,6 @@ private var everyLessonTitle: Text {
   )
 }
 
-/// The filter where there's no room beside the list: each group with its count.
 private struct CompletedLessonGroupChips: View {
   let filter: CompletedLessonsFilter
   @Binding var selection: String?

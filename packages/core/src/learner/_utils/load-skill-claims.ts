@@ -14,10 +14,10 @@ import {
   type ClaimEvent,
   type SkillClaim,
   listAnsweredWrong,
+  listConfirmedSkills,
   listKnownSkills,
   listToConfirm,
   readSkillClaims,
-  readSkillConfirmations,
 } from "./skill-claims";
 
 /** GETs pass the saved plan already read; writes omit it for a fresh read. */
@@ -180,28 +180,26 @@ export async function loadClaimEvents({
   ];
 }
 
-export async function loadSkillConfirmations({
+export async function loadConfirmedSkills({
   goalId,
   skillIds,
   timeZone,
-  today,
   tx = db,
   userId,
 }: {
   goalId: string;
   skillIds: readonly string[];
   timeZone: string;
-  today?: Date;
   tx?: TransactionClient;
   userId: string;
 }) {
   if (skillIds.length === 0) {
-    return { confirmed: new Set<string>(), heldUntilTomorrow: false };
+    return new Set<string>();
   }
 
   const answers = await loadAnswerEvents({ skillIds, tx, userId });
   const undone = await loadUndoneTestOuts(goalId, { timeZone, tx });
-  return readSkillConfirmations([...answers, ...undone], today);
+  return listConfirmedSkills([...answers, ...undone]);
 }
 
 export async function loadSkillEvidence({

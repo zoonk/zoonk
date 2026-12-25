@@ -223,10 +223,7 @@ struct UpNextScreen: View {
           .frame(maxWidth: .infinity)
           .listRowSeparator(.hidden)
           if moving.outcome == true {
-            FailureLine(
-              message: LocalizedStringResource(
-                "That didn’t save. Try again.", table: "Today",
-                comment: "A change couldn't be saved"))
+            FailureLine(message: .didntSave)
           }
         }
 

@@ -132,7 +132,6 @@ private struct FindErrorCanvas: View {
   }
 }
 
-/// Main's `FindErrorExplain`: which step is wrong, what it should say, and why.
 private struct FindErrorExplain: View {
   let fields: FindErrorFields
   let isCorrect: Bool

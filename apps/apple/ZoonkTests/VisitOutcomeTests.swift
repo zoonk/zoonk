@@ -29,8 +29,7 @@ final class VisitOutcomeTests: XCTestCase {
     }
   }
 
-  private static let didntSave = String(
-    localized: "That didn’t save. Try again.", table: "Settings")
+  private static let didntSave = String(localized: .didntSave)
   private static let email = String(localized: "Email reminders", table: "Reminders")
   private static let change = String(localized: "Change", table: "Reminders")
 

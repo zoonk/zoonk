@@ -11,9 +11,7 @@ enum SkipUndo {
     then: @escaping @MainActor () async -> Void = {}
   ) -> BarNote? {
     if undo.outcome == false {
-      return BarNote(
-        LocalizedStringResource(
-          "That didn’t save. Try again.", table: "Today", comment: "A change couldn't be saved"))
+      return BarNote(.didntSave)
     }
 
     guard let skipped = today.undoableSkip else {

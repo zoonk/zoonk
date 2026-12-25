@@ -86,7 +86,7 @@ struct TestOffer: View {
       }
       .locksWhileSaving()
     }
-    .bottomBar(note: failed && !isSaving ? BarNote(TestCopy.saveFailure) : nil) {
+    .bottomBar(note: failed && !isSaving ? BarNote(.didntSave) : nil) {
       StepButtons(
         continueLabel: Text(TestCopy.start),
         skipLabel: isOnboarding ? nil : Text(PlacementTestCopy.notNow),
@@ -169,9 +169,6 @@ private struct TestOfferCardView: View {
 
 /// The words every placement test's screens share, from main's copy deck.
 enum TestCopy {
-  static let saveFailure = LocalizedStringResource(
-    "That didn’t save. Try again.", table: "Onboarding", comment: "A change couldn't be saved")
-
   static let start = LocalizedStringResource(
     "Start", table: "Onboarding", comment: "[start-button] Starts the test the learner picked")
 

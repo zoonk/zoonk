@@ -105,32 +105,17 @@ final class ReadyLessonsStore {
       return
     }
 
-    let revision = resource.revision
     loadMoreFailures[query] = nil
 
-    do {
-      let next = try await api.page(
+    let failure = await resource.addPage(expiring: session) {
+      try await api.page(
         query, cursor: cursor, token: query.goalID == nil ? nil : session?.bearerToken)
+    } append: {
+      $0.append($1)
+    }
 
-      guard resource.revision == revision else {
-        return
-      }
-
-      resource.update { current in
-        var updated = current
-        updated.append(next)
-        return updated
-      }
-    } catch APIError.unauthorized {
-      if let session {
-        await cache.session.expire(session)
-      }
-    } catch {
-      guard resource.revision == revision, !(error is CancellationError) else {
-        return
-      }
-
-      loadMoreFailures[query] = error as? APIError ?? .unavailable
+    if let failure {
+      loadMoreFailures[query] = failure
     }
   }
 }

@@ -21,7 +21,7 @@ final class TodayVisitTests: XCTestCase {
     visit.window.frame.size.width = 1200
     try await waitForLayout(in: visit.window)
     try await visit.server.release()
-    let failure = String(localized: "That didn’t save. Try again.", table: "Today")
+    let failure = String(localized: .didntSave)
     try await waitForTestCondition("The lost answer needs a visible retry") {
       spoken(in: visit.window).contains(failure)
     }

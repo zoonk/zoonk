@@ -216,6 +216,45 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
     revision += 1
   }
 
+  /// Adds the page that `read` gets after the shown value, unless that value is replaced meanwhile.
+  /// Returns the failure to show, if any. An unauthorized answer expires the session given instead.
+  public func addPage(
+    expiring identity: AuthenticatedSession? = nil,
+    read: @MainActor () async throws -> Value,
+    append: (_ current: inout Value, _ next: Value) -> Void
+  ) async -> APIError? {
+    let shown = revision
+
+    do {
+      let next = try await read()
+
+      guard revision == shown else {
+        return nil
+      }
+
+      update { current in
+        var updated = current
+        append(&updated, next)
+        return updated
+      }
+
+      return nil
+    } catch {
+      let error = apiError(from: error)
+
+      if let identity, case APIError.unauthorized = error {
+        await session.expire(identity)
+        return nil
+      }
+
+      guard revision == shown, !(error is CancellationError) else {
+        return nil
+      }
+
+      return error as? APIError ?? .unavailable
+    }
+  }
+
   public func followSession() {
     guard audience != .everyone, owner != session.authenticatedSession else {
       return

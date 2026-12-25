@@ -57,28 +57,19 @@ public final class CourseCatalogStore {
       return
     }
 
-    let revision = resource.revision
     isLoadingMore = true
     loadMoreFailure = nil
     defer { isLoadingMore = false }
 
-    do {
-      let nextPage = try await api.listCourses(
+    let failure = await resource.addPage {
+      try await api.listCourses(
         query: CourseCatalogQuery(category: category, cursor: cursor, language: language))
+    } append: { current, next in
+      current = merge(currentPage: current, nextPage: next)
+    }
 
-      guard resource.revision == revision else {
-        return
-      }
-
-      resource.update { merge(currentPage: $0, nextPage: nextPage) }
-    } catch {
-      let error = apiError(from: error)
-
-      guard resource.revision == revision, !(error is CancellationError) else {
-        return
-      }
-
-      loadMoreFailure = error as? APIError ?? .unavailable
+    if let failure {
+      loadMoreFailure = failure
     }
   }
 

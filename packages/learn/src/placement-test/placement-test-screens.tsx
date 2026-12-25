@@ -119,32 +119,6 @@ export function useResultAction({
       };
 }
 
-/** What the result says under its title, only in the two states its picture can't show. */
-function ResultLead({
-  held,
-  lessons,
-  undone,
-}: {
-  held: boolean;
-  lessons: number;
-  undone: boolean;
-}) {
-  const t = useExtracted();
-  const sentences = useSkippedLessonsSentences();
-
-  if (!undone && !(held && lessons === 0)) {
-    return null;
-  }
-
-  return (
-    <OnboardingDescription role="status">
-      {undone
-        ? sentences.back(lessons)
-        : t("You undid these today. Answer again tomorrow to skip them.")}
-    </OnboardingDescription>
-  );
-}
-
 /** Where the learner starts: the next lesson's chapter, or its stage while that has no name yet. */
 function useStartName({ nextLesson, stage }: PlacementResultPhase): string | null {
   const stageName = usePathStageName();
@@ -191,7 +165,13 @@ export function PlacementResult({
       continueLabel={action.label}
       disabled={pending || undoing}
       failed={failed}
-      lead={<ResultLead held={result.heldUntilTomorrow} lessons={lessonsSkipped} undone={undone} />}
+      lead={
+        undone && (
+          <OnboardingDescription role="status">
+            {sentences.back(lessonsSkipped)}
+          </OnboardingDescription>
+        )
+      }
       onContinue={lessonId ? () => onStartLesson(lessonId) : onDone}
       other={button(pending || pressed !== null)}
       subject={

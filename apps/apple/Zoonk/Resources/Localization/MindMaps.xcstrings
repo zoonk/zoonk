@@ -198,9 +198,6 @@
     "Check your connection." : {
       "comment" : "Under a map that failed to load: what the learner can check"
     },
-    "Close" : {
-
-    },
     "Copied" : {
       "comment" : "A shared map's link was copied"
     },

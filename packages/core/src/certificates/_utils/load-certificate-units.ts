@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, type Plan, type PlanItem, type TransactionClient, db } from "@zoonk/db";
-import { loadSkillConfirmations } from "../../learner/_utils/load-skill-claims";
+import { loadConfirmedSkills } from "../../learner/_utils/load-skill-claims";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
@@ -274,7 +274,7 @@ export async function loadCertificateUnits(
   const unproven = new Set(startFacts?.starts.keys());
 
   if (unproven.size > 0) {
-    const { confirmed } = await loadSkillConfirmations({
+    const confirmed = await loadConfirmedSkills({
       goalId: goal.id,
       skillIds: [...unproven],
       timeZone: goal.timezone ?? "UTC",

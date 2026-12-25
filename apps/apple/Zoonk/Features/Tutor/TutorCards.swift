@@ -152,11 +152,8 @@ struct TutorPlanChangeCard: View {
         actions(overridesNotice: facts?.officialDate != nil)
 
         if outcome == .failed {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn’t save. Try again.", table: "Tutor")
-          )
-          .typeStyle(.note)
+          FailureLine(message: .didntSave)
+            .typeStyle(.note)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

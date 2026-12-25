@@ -118,7 +118,6 @@ extension PracticeChange {
     case .answered: [.learnerModel, .userProgress, .userSession]
     case .notebookChanged: [.learnerModel]
     case .finished: [.goals, .learnerModel, .userProgress, .userSession]
-    case .planChanged: [.goals, .learnerModel, .userSession]
     }
   }
 }

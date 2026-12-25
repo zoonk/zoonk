@@ -25,7 +25,7 @@ import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settl
 import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { settleAnsweredActivity } from "../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { loadSkillConfirmations } from "../_utils/load-skill-claims";
+import { loadConfirmedSkills } from "../_utils/load-skill-claims";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { testOutKnownPlanItems } from "../_utils/test-out-known-plan-items";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
@@ -130,7 +130,7 @@ async function recordFinish({
         skillIds: [...new Set(readQuestionRefs(sitting).map(({ skillId }) => skillId))],
       });
 
-  const { confirmed: knownSkillIds } = await loadSkillConfirmations({
+  const knownSkillIds = await loadConfirmedSkills({
     goalId,
     skillIds: score.knownSkillIds,
     timeZone,

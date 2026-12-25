@@ -940,9 +940,6 @@
     "Test what you know" : {
 
     },
-    "That didn’t save. Try again." : {
-      "comment" : "A change couldn't be saved"
-    },
     "That’s all the goals you can study at once" : {
       "comment" : "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
     },
@@ -1290,9 +1287,6 @@
     },
     "You start here" : {
       "comment" : "Over the name of the chapter a course's placement test starts the learner in."
-    },
-    "You undid these today. Answer again tomorrow to skip them." : {
-
     },
     "You’re adding material quickly. Try again in a few minutes." : {
       "comment" : "Material is added too quickly"

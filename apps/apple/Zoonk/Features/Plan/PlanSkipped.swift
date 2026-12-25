@@ -181,11 +181,8 @@ private struct SkippedLine<Title: View>: View {
         .disabled(adding.request.isRunning && !adding.isRunning(key))
 
         if adding.failed(key) {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn’t save. Try again.", table: "Today", comment: "A change couldn't be saved")
-          )
-          .typeStyle(.note)
+          FailureLine(message: .didntSave)
+            .typeStyle(.note)
         }
       }
       // What closes the row, after any chevron its title has.

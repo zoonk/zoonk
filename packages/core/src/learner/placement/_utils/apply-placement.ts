@@ -6,7 +6,7 @@ import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { endPlanSetupTask, endPlanSetupTaskWith } from "../../../plans/_utils/plan-setup-tasks";
 import { type GoalPlan, loadPlacementPlan } from "../../_utils/goal-skill-graph";
 import { markPlanItemsTestedOut, markSkillsKnown } from "../../_utils/known-skills";
-import { loadSkillConfirmations } from "../../_utils/load-skill-claims";
+import { loadConfirmedSkills } from "../../_utils/load-skill-claims";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { isFocusTestStarted } from "../focus-test-state";
 import { type PlacementState, loadPlacementState } from "./load-placement-state";
@@ -42,7 +42,7 @@ export async function applyPlacement({
   const goalPlan = plan ?? (await loadPlacementPlan(goalId));
   const loaded = await loadPlacementState({ goalId, ignoreAttempt: true, plan: goalPlan, userId });
 
-  const { confirmed } = await loadSkillConfirmations({
+  const confirmed = await loadConfirmedSkills({
     goalId,
     skillIds: loaded.knownSkillIds,
     timeZone,

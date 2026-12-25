@@ -10262,11 +10262,6 @@ msgctxt "eBoUdl"
 msgid "Start lesson"
 msgstr "Empezar lección"
 
-#: src/placement-test/placement-test-screens.tsx
-msgctxt "Yr5YUZ"
-msgid "You undid these today. Answer again tomorrow to skip them."
-msgstr "Hoy decidiste volver a hacer estas lecciones. Respóndelas de nuevo mañana para saltártelas."
-
 #. Over the name of the chapter a course's placement test starts the learner in.
 #: src/placement-test/placement-test-screens.tsx
 msgctxt "SGu5bG"

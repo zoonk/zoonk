@@ -452,10 +452,7 @@ private struct PlanReveal: View {
   private var barNote: BarNote? {
     switch start.outcome {
     case .save:
-      return BarNote(
-        LocalizedStringResource(
-          "That didn’t save. Try again.", table: "Onboarding",
-          comment: "A change couldn't be saved"))
+      return BarNote(.didntSave)
     case .open:
       return BarNote(
         LocalizedStringResource(

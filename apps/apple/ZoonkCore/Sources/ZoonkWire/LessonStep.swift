@@ -749,7 +749,6 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
     public let symbol: String?
     public let readingAid: String?
     public let pronunciation: String?
-    public let audioText: String?
     public let audioUrl: String?
     public let forms: [Form]?
     // fillBlank
@@ -797,7 +796,6 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
     public let audioUrl: String?
     public let romanization: String?
     public let distractors: [String]
-    public let translationDistractors: [String]
     public let ordersPending: Bool
     /// Other accepted tile orders of `sentence`, already split into its tiles.
     public let otherSentenceOrders: [[String]]

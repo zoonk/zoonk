@@ -27,7 +27,6 @@ type Finished = Extract<PlacementFinishOutcome, { status: "finished" }>;
 export type PlacementResultPhase = Pick<PlacementResult, "course" | "nextLesson" | "stage"> & {
   attemptId: string;
   changeId: string | null;
-  heldUntilTomorrow: boolean;
   kind: "result";
   lessonsSkipped: number;
   saved?: true;
@@ -97,7 +96,6 @@ function toResultPhase({
     attemptId: result.attemptId,
     changeId: result.lessonsSkipped > 0 ? (changeId ?? null) : null,
     course: result.course,
-    heldUntilTomorrow: result.heldUntilTomorrow === true,
     kind: "result",
     lessonsSkipped: result.lessonsSkipped,
     nextLesson: result.nextLesson,
@@ -227,7 +225,6 @@ export function toFinishedPhase({
     attemptId,
     changeId: finished.lessonsSkipped > 0 ? finished.changeId : null,
     course: null,
-    heldUntilTomorrow: false,
     kind: "result",
     lessonsSkipped: finished.lessonsSkipped,
     nextLesson: null,

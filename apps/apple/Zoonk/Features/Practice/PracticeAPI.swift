@@ -471,20 +471,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func undoPlanChange(token: String, goalId: String, changeId: String) async throws {
-    try await clients.perform(token: token) { client in
-      switch try await client.decidePlanChange(
-        path: .init(goalId: goalId, changeId: changeId),
-        body: .json(.init(status: .undone, timeZone: timeZone)))
-      {
-      case .ok: return
-      case .unauthorized: throw APIError.unauthorized
-      case .conflict: throw PracticeAPIError.conflict(code: nil)
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
   func challenge(token: String, planItemId: String) async throws -> Components.Schemas.Challenge {
     try await clients.perform(token: token) { client in
       switch try await client.getChallenge(

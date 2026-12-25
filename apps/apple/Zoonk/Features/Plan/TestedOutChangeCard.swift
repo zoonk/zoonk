@@ -39,7 +39,7 @@ struct TestedOutChangeCard: View {
         }
 
         if failed {
-          FailureLine(message: SuggestionSaveError.message)
+          FailureLine(message: .didntSave)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

@@ -140,30 +140,17 @@ final class CompletedLessonsStore {
       return
     }
 
-    let revision = resource.revision
     loadMoreFailures[query] = nil
 
-    do {
-      let next = try await api.list(
+    let failure = await resource.addPage(expiring: session) {
+      try await api.list(
         token: session.bearerToken, query: query, cursor: cursor, limit: Self.pageSize)
+    } append: {
+      $0.append($1)
+    }
 
-      guard resource.revision == revision else {
-        return
-      }
-
-      resource.update { current in
-        var updated = current
-        updated.append(next)
-        return updated
-      }
-    } catch APIError.unauthorized {
-      await cache.session.expire(session)
-    } catch {
-      guard resource.revision == revision, !(error is CancellationError) else {
-        return
-      }
-
-      loadMoreFailures[query] = error as? APIError ?? .unavailable
+    if let failure {
+      loadMoreFailures[query] = failure
     }
   }
 }

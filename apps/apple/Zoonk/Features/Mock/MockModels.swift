@@ -175,7 +175,6 @@ struct MockResult: Hashable, Decodable, Sendable {
 
   struct Coherence: Hashable, Decodable, Sendable {
     var easyWrong: Int
-    var hardRight: Int
     var isCoherent: Bool
   }
 

@@ -188,7 +188,7 @@ struct LessonCompletionView: View {
       triedWaitView
     }
     .taskProgressBar(end.dots)
-    .bottomBar(note: seeFailed ? BarNote(SetupNote.notSaved) : nil) {
+    .bottomBar(note: seeFailed ? BarNote(.didntSave) : nil) {
       // As on main, "See plan" is the bar's one action.
       if planReveal == nil, let back = end.back {
         StepBackButton(

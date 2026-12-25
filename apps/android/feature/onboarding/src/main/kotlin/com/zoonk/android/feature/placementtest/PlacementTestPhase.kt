@@ -63,7 +63,6 @@ internal sealed interface PlacementTestPhase {
         val lessonsSkipped: Int,
         @Contextual val attemptId: UUID? = null,
         @Contextual val changeId: UUID? = null,
-        val heldUntilTomorrow: Boolean = false,
         @Contextual val nextLessonId: UUID? = null,
         val nextLesson: String? = null,
         /** The next lesson's chapter; null while it has no name yet. */
@@ -172,7 +171,6 @@ internal fun PlacementResult.phase() =
         lessonsSkipped = lessonsSkipped.toInt(),
         attemptId = attemptId,
         changeId = changeId?.takeIf { lessonsSkipped > 0 },
-        heldUntilTomorrow = heldUntilTomorrow == true,
         nextLessonId = nextLesson?.id,
         nextLesson = nextLesson?.title,
         chapter = nextLesson?.chapter?.takeIf { it.isNotBlank() },
@@ -188,7 +186,6 @@ internal fun PlacementCompletion.closed(attempt: PlacementAttempt): ClosedTest {
             lessonsSkipped = skipped,
             attemptId = attempt.id,
             changeId = changeId.takeIf { skipped > 0 },
-            heldUntilTomorrow = heldUntilTomorrow == true,
         )
     return ClosedTest(attempt.id, shown)
 }

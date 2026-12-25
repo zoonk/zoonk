@@ -542,16 +542,8 @@ struct LessonMapEnlarged: View {
       .background(Color.card)
       .taskTitle(Text(model.map.title))
       .taskClose {
-        Button(role: .close) {
-          dismiss()
-        } label: {
-          Label {
-            Text("Close", tableName: "Player", comment: "Closes a lesson's map shown full screen")
-          } icon: {
-            Image(systemName: "xmark")
-          }
-        }
-        .keyboardShortcut(.cancelAction)
+        Button(role: .close) { dismiss() }
+          .keyboardShortcut(.cancelAction)
       }
     }
   }

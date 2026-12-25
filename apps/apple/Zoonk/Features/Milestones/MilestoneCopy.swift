@@ -1,6 +1,5 @@
 import Foundation
 
-/// A milestone's title and the line under it, on the story's milestone screen.
 struct MilestoneCopy {
   let milestone: Milestone
   /// The buddy's name, as the learner sees it.

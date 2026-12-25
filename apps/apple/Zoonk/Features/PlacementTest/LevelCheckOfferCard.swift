@@ -53,7 +53,7 @@ struct LevelCheckOfferCard: View {
       }
 
       if dismissFailed, !isDismissing {
-        FailureLine(message: TestCopy.saveFailure)
+        FailureLine(message: .didntSave)
       }
     }
     .padding(16)

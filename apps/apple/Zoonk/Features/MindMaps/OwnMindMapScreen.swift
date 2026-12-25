@@ -63,16 +63,8 @@ private struct OwnMindMapPage: View {
           name: Text(value?.shownTitle ?? "")
         )
         .taskClose {
-          Button(role: .close) {
-            dismiss()
-          } label: {
-            Label {
-              Text("Close", tableName: "MindMaps")
-            } icon: {
-              Image(systemName: "xmark")
-            }
-          }
-          .keyboardShortcut(.cancelAction)
+          Button(role: .close) { dismiss() }
+            .keyboardShortcut(.cancelAction)
         }
         .taskOptions(
           isShown: value.map { $0.status != .refused && $0.status != .notDrawn } ?? false,
@@ -679,16 +671,8 @@ struct MindMapPictureZoom: View {
       ZoomableRemoteImage(picture: picture, title: title)
         .taskTitle(Text(title))
         .taskClose {
-          Button(role: .close) {
-            dismiss()
-          } label: {
-            Label {
-              Text("Close", tableName: "MindMaps")
-            } icon: {
-              Image(systemName: "xmark")
-            }
-          }
-          .keyboardShortcut(.cancelAction)
+          Button(role: .close) { dismiss() }
+            .keyboardShortcut(.cancelAction)
         }
     }
   }

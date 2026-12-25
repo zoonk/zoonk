@@ -290,7 +290,7 @@
       "comment" : "Explains a failed save"
     },
     "Close" : {
-      "comment" : "Closes a lesson's map shown full screen"
+
     },
     "Close lesson" : {
       "comment" : "Button that closes the lesson"

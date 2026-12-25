@@ -21,7 +21,7 @@ struct SuggestionMark: View {
     case .alert:
       Image(systemName: "exclamationmark.circle")
         .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(Text(SuggestionSaveError.message))
+        .accessibilityLabel(Text(.didntSave))
     case .symbol(let name):
       Image(systemName: name)
         .foregroundStyle(.mutedForeground)
@@ -479,15 +479,11 @@ struct UndoRefusedLine: View {
 }
 
 struct SuggestionSaveError: View {
-  static let message = LocalizedStringResource(
-    "That didn’t save. Try again.", table: "Plan",
-    comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
-
   var body: some View {
-    Text(Self.message)
+    Text(.didntSave)
       .typeStyle(.note)
       .foregroundStyle(.destructiveText)
-      .announcesAlert(String(localized: Self.message))
+      .announcesAlert(String(localized: .didntSave))
       .reportsShownFailure(.line)
   }
 }

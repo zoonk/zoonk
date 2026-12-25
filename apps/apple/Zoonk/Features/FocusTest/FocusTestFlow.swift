@@ -6,7 +6,6 @@ enum FocusTestHost {
   case plan
 }
 
-/// The button a save started from: it spins while the other waits.
 enum FocusTestPress {
   case main
   case other

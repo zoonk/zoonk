@@ -554,11 +554,8 @@ private struct TutorApplyCard: View {
       }
 
       if request?.outcome == .failed {
-        FailureLine(
-          message: LocalizedStringResource(
-            "That didn’t save. Try again.", table: "Tutor")
-        )
-        .typeStyle(.body)
+        FailureLine(message: .didntSave)
+          .typeStyle(.body)
       }
     }
     .onChange(of: request?.outcome) { _, outcome in

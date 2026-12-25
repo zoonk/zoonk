@@ -43,14 +43,8 @@ struct MindMapReader: View {
       .mindMapSaveVisit()
       .toolbarTitleDisplayMode(.inline)
       .taskClose {
-        Button(role: .close, action: { dismiss() }) {
-          Label {
-            Text("Close", tableName: "MindMaps")
-          } icon: {
-            Image(systemName: "xmark")
-          }
-        }
-        .keyboardShortcut(.cancelAction)
+        Button(role: .close) { dismiss() }
+          .keyboardShortcut(.cancelAction)
       }
     }
     .fullScreenCover(item: $zoomed) { map in
@@ -492,16 +486,8 @@ private struct MindMapZoom: View {
       ZoomableRemoteImage(picture: map.picture, title: map.target.title)
         .taskTitle(Text(map.target.title))
         .taskClose {
-          Button(role: .close) {
-            dismiss()
-          } label: {
-            Label {
-              Text("Close", tableName: "MindMaps")
-            } icon: {
-              Image(systemName: "xmark")
-            }
-          }
-          .keyboardShortcut(.cancelAction)
+          Button(role: .close) { dismiss() }
+            .keyboardShortcut(.cancelAction)
         }
         .savesMindMapOnKey(map.target, goalId: goalId, server: saved)
         .taskAction {
