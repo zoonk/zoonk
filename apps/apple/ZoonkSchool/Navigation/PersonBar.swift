@@ -35,22 +35,19 @@ private struct SchoolMenu: View {
     if let current = sessions.here.school {
       if choices.count > 1 {
         Menu {
-          Picker(selection: chosen) {
-            ForEach(choices) { choice in
-              VStack {
-                Text(verbatim: choice.school.name)
-                if let jobs = choice.school.jobs { Text(verbatim: jobs) }
-              }
-              .tag(choice.id)
+          ForEach(choices) { choice in
+            Toggle(isOn: isOpen(choice)) {
+              Text(verbatim: choice.school.name)
+              if let jobs = choice.school.jobs { Text(verbatim: jobs) }
             }
-          } label: {
-            Text("Open another school", tableName: "Places")
           }
-          .pickerStyle(.inline)
-          .labelsVisibility(.hidden)
         } label: {
           name(of: current, isMenu: true)
         }
+        .menuSwitches()
+        // The bar's own style would move the name in from the page's edge.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: current.name))
         .accessibilityHint(Text("Open another school", tableName: "Places"))
       } else {
@@ -59,15 +56,11 @@ private struct SchoolMenu: View {
     }
   }
 
-  private var chosen: Binding<String> {
+  private func isOpen(_ choice: Choice) -> Binding<Bool> {
     Binding {
-      choices.first {
-        $0.person.id == sessions.here.currentID && $0.school.id == sessions.here.school?.id
-      }?.id ?? ""
-    } set: { id in
-      if let choice = choices.first(where: { $0.id == id }) {
-        sessions.open(school: choice.school.id, as: choice.person)
-      }
+      choice.person.id == sessions.here.currentID && choice.school.id == sessions.here.school?.id
+    } set: { _ in
+      sessions.open(school: choice.school.id, as: choice.person)
     }
   }
 
@@ -117,6 +110,7 @@ private struct AccountMenu: View {
 
     Menu {
       Section(name) {
+        if person.who.kind == .student { StudentMenuItems() }
         Button {
           sessions.signOut(person)
         } label: {

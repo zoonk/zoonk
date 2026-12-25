@@ -229,10 +229,10 @@ struct SpeakPractice: View {
       let elapsed: Double =
         if case .recording(let start) = recorder.status { time.date.timeIntervalSince(start) } else
         { 0 }
-      let left = max(0, VoiceRecorder.maxDuration - elapsed)
+      let left = max(0, recorder.maxDuration - elapsed)
       ZStack {
         Circle().stroke(.quaternary, lineWidth: 5)
-        Circle().trim(from: 0, to: left / VoiceRecorder.maxDuration).stroke(
+        Circle().trim(from: 0, to: left / recorder.maxDuration).stroke(
           recorder.isRecording ? Color.teal : Color.secondary, lineWidth: 4
         ).rotationEffect(.degrees(-90))
         VStack {

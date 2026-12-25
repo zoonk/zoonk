@@ -251,6 +251,7 @@ struct ZoonkSchoolUITests {
     let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Oakfield Primary"))
       .firstMatch
     try #require(other.waitForExistence(timeout: 10))
+    #expect(other.label.contains("Parent or guardian"))
     look("schools")
     other.tap()
 

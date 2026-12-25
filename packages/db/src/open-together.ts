@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
-import { type Pool, type QueryConfig } from "pg";
+import { Client, type Pool, type QueryConfig } from "pg";
 
 type Opening = {
   isReadOnly: boolean;
@@ -45,7 +45,15 @@ function says(query: unknown, word: "begin" | "commit"): boolean {
 /** The pool must pipeline its queries, so what's sent first runs first and nobody waits in between. */
 export function addOpenTogether(pool: Pool): void {
   pool.on("connect", (client) => {
-    const send = client.query.bind(client) as Run;
+    const logged: unknown = Object.getOwnPropertyDescriptor(client, "query")?.value;
+
+    // Looked up each time, as pg does: a test that watches statements does it on connections already open.
+    const send: Run = (...args) => {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The driver's own query, awaited here.
+      const run = (logged ?? Reflect.get(Client.prototype, "query")) as Run;
+      return Reflect.apply(run, client, args);
+    };
+
     let isReading = false;
 
     const query: Run = async (...args) => {

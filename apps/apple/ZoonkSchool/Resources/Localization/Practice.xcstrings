@@ -192,7 +192,20 @@
     "Your answer" : {},
     "Your guess" : {
       "comment" : "[option-tag] Tags the learner's pick when it counts as neither right nor wrong."
-    }
+    },
+    "Check" : {
+      "comment" : "Sends the answer to be graded."
+    },
+    "Continue" : {
+      "comment" : "Moves on after a grade."
+    },
+    "Every question is answered" : {
+      "comment" : "Title of a block opened again with every answer in."
+    },
+    "Finish" : {
+      "comment" : "[finish-button] Finishes a block opened with every answer in.\n[finish-button] Sends a test's answers to be graded."
+    },
+    "You already answered this question." : {}
   },
   "version" : "1.0"
 }

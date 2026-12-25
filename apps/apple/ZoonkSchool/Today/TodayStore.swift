@@ -25,7 +25,13 @@ final class TodayStore {
   let student: Resource<StudentToday>
   let family: Resource<FamilyToday>
 
-  init(client: SchoolsClient, cache: SchoolCache) {
+  private let kept: KeptThings
+  private let sessions: SchoolSessions
+
+  init(client: SchoolsClient, cache: SchoolCache, kept: KeptThings) {
+    let sessions = cache.session
+    self.kept = kept
+    self.sessions = sessions
     // A class begins and a child arrives while the phone is in a pocket.
     let fresh = Duration.seconds(60)
 
@@ -35,9 +41,15 @@ final class TodayStore {
       }
     }
     student = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
-      try await client.ask(session) {
+      let day = try await client.ask(session) {
         try await $0.openMyDay(body: .json(.init())).ok.body.json.data
       }
+
+      if let owner = sessions.current?.ownerID, sessions.authenticatedSession == session {
+        kept.keep(day, as: Self.ownDay(of: owner), of: owner)
+      }
+
+      return day
     }
     family = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
       async let children = client.ask(session) {
@@ -50,4 +62,15 @@ final class TodayStore {
         children: try await children, hasQuestions: try await !questions.isEmpty)
     }
   }
+  /// A student's day opens as the school last said it, with no signal too.
+  func restore() async {
+    guard let person = sessions.current, person.who.kind == .student, student.value == nil else {
+      return
+    }
+
+    let left = try? await kept.read(StudentToday.self, prefix: Self.ownDay(of: person.ownerID))
+    if let day = left?.first, sessions.current?.id == person.id { student.offer(day) }
+  }
+
+  private static func ownDay(of owner: String) -> String { "own-day:\(owner)" }
 }

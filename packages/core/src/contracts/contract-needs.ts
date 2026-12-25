@@ -11,7 +11,7 @@ const JUST_ENDED_DAYS = 30;
 export type StoredContract = Pick<
   OrganizationContract,
   "createdAt" | "endsOn" | "id" | "people" | "price" | "startsOn" | "state" | "subscriptionId"
-> & { payments: Pick<ContractPayment, "dueOn" | "paidOn">[] };
+> & { payments: Pick<ContractPayment, "amount" | "dueOn" | "paidOn">[] };
 
 export type ContractStage =
   | "active"
@@ -116,7 +116,7 @@ export function listContractNeeds({
 
   const [oldestDue] = agreed
     .flatMap(({ payments }) => payments)
-    .filter(({ dueOn, paidOn }) => !paidOn && toIsoDay(dueOn) < today)
+    .filter(({ amount, dueOn, paidOn }) => !paidOn && amount !== 0n && toIsoDay(dueOn) < today)
     .map(({ dueOn }) => toIsoDay(dueOn))
     .toSorted();
 
