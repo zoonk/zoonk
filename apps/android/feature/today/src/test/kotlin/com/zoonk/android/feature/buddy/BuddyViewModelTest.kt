@@ -45,7 +45,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.util.UUID
 import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -326,7 +325,5 @@ class BuddyViewModelTest {
         const val OTHER_GOAL = "6a0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
         const val EARLIER = "7b0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
         const val LINKED = "8c0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
-        const val LESSON = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d78"
-        val BLOCK: UUID = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d77")
     }
 }

@@ -101,7 +101,6 @@ function assertExecutable({
   label: string;
 }): void {
   try {
-    accessSync(filePath, constants.F_OK);
     accessSync(filePath, constants.X_OK);
   } catch {
     throw new Error(`${label} was not found or is not executable at ${filePath}. ${hint}`);

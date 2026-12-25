@@ -135,14 +135,15 @@ internal fun QuestionBlockContent(
         is LoadState.Loaded -> {
             val set = remember(state.value.play) { state.value.play?.toPlaySet() }
             val session = app.sessions.current
-            if (set != null && session != null) {
-                PlayBlock(viewModel.key, state.value.block, set, session, app, close) { completion ->
-                    if (finished != null) {
-                        finished(completion)
-                    } else {
-                        BlockFinished(completion, state.value.isReview, close, onLeave, navigator::open)
-                    }
+            val blockFinished: @Composable (StudyBlockCompletion) -> Unit = { completion ->
+                if (finished != null) {
+                    finished(completion)
+                } else {
+                    BlockFinished(completion, state.value.isReview, close, onLeave, navigator::open)
                 }
+            }
+            if (set != null && session != null) {
+                PlayBlock(viewModel.key, state.value.block, set, session, app, close, blockFinished)
                 return
             }
 
@@ -152,24 +153,10 @@ internal fun QuestionBlockContent(
             val read = shownRead ?: return
             run?.let { shown ->
                 val phase = shown.phase
-                when {
-                    phase !is RunPhase.Finished -> {
-                        Runner(read, shown, viewModel, app, navigator, close)
-                    }
-
-                    finished != null -> {
-                        finished(phase.completion)
-                    }
-
-                    else -> {
-                        BlockFinished(
-                            phase.completion,
-                            read.detail.isReview,
-                            close,
-                            onLeave,
-                            navigator::open,
-                        )
-                    }
+                if (phase is RunPhase.Finished) {
+                    blockFinished(phase.completion)
+                } else {
+                    Runner(read, shown, viewModel, app, navigator, close)
                 }
             }
         }

@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,12 +34,10 @@ import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.wait.LocalTryLessons
 import com.zoonk.android.feature.wait.TryLessonEntry
-import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.scaffold.BeforeFold
-import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 
 /**
  * What a visitor sees on Today (DECISIONS #5): main's landing reduced to its one job, starting a

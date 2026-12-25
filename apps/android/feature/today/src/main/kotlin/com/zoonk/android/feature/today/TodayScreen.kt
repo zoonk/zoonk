@@ -682,7 +682,7 @@ private fun Preparing(
     if (poll.stalled || onboarding == null) {
         TodayPage(padding) {
             TodayPageHeader(stringResource(R.string.today_title))
-            if (poll.stalled) PlanWaitStalled(poll.restart) else TodayPlanWait(read.displayName)
+            if (poll.stalled) GenerationFailureNotice(GenerationFailure.Connection, poll.restart) else TodayPlanWait(read.displayName)
         }
     } else {
         preparing()
@@ -770,12 +770,6 @@ internal fun todayRevealFrame(padding: PaddingValues): RevealFrame =
         }
     }
 
-/** Polling gave up: it may still be building, so Reconnect starts reading again. */
-@Composable
-private fun PlanWaitStalled(onReconnect: () -> Unit) {
-    GenerationFailureNotice(GenerationFailure.Connection, onReconnect)
-}
-
 @Composable
 internal fun TodayPlanWait(goalTitle: String) {
     Column(
@@ -840,22 +834,16 @@ internal fun TodayAtRest(
     padding: PaddingValues,
     @DrawableRes icon: Int,
     sentence: String,
-    clause: String? = null,
     banner: @Composable () -> Unit = {},
-    detail: @Composable () -> Unit = {},
-    failure: String? = null,
-    other: (@Composable () -> Unit)? = null,
     main: @Composable (Modifier) -> Unit,
 ) {
     TodayPage(
         padding,
-        note = failure?.let { { BarError(it) } },
-        bottomBar = { TaskActions(back = other) { modifier -> main(modifier) } },
+        bottomBar = { TaskActions(content = main) },
     ) {
         banner()
         TodayPageHeader(stringResource(R.string.today_title))
-        TodayStatusLine(icon = icon, sentence = sentence, clause = clause)
-        detail()
+        TodayStatusLine(icon = icon, sentence = sentence, clause = null)
     }
 }
 

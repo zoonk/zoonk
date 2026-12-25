@@ -8,17 +8,11 @@ export type EmulatorProcessHandle = Pick<ChildProcess, "off" | "once">;
 export async function startConsolePortListener(): Promise<{
   close: () => void;
   port: number;
-  waitForSerial: (emulatorProcess?: EmulatorProcessHandle, signal?: AbortSignal) => Promise<string>;
+  waitForSerial: (emulatorProcess: EmulatorProcessHandle, signal?: AbortSignal) => Promise<string>;
 }> {
   const server = net.createServer();
 
-  let resolvePort: ((serial: string) => void) | undefined;
-  let rejectPort: ((error: Error) => void) | undefined;
-
-  const serialPromise = new Promise<string>((resolve, reject) => {
-    resolvePort = resolve;
-    rejectPort = reject;
-  });
+  const reported = Promise.withResolvers<string>();
 
   server.on("connection", (socket) => {
     let buffer = "";
@@ -32,9 +26,9 @@ export async function startConsolePortListener(): Promise<{
       const match = /\d+/u.exec(buffer.trim());
 
       if (match) {
-        resolvePort?.(`emulator-${match[0]}`);
+        reported.resolve(`emulator-${match[0]}`);
       } else {
-        rejectPort?.(
+        reported.reject(
           new Error(`Unexpected console port report from Android Emulator: ${buffer.trim()}`),
         );
       }
@@ -65,14 +59,12 @@ export async function startConsolePortListener(): Promise<{
     waitForSerial: (emulatorProcess, signal) =>
       new Promise<string>((resolve, reject) => {
         if (signal?.aborted) {
-          server.close();
           reject(new Error("Android Emulator launch was cancelled."));
           return;
         }
 
         const timer = setTimeout(() => {
           cleanup();
-          server.close();
 
           reject(
             new Error(
@@ -83,35 +75,32 @@ export async function startConsolePortListener(): Promise<{
 
         function cleanup() {
           clearTimeout(timer);
-          emulatorProcess?.off("exit", onExit);
-          emulatorProcess?.off("error", onError);
+          emulatorProcess.off("exit", onExit);
+          emulatorProcess.off("error", onError);
           signal?.removeEventListener("abort", onAbort);
         }
 
         function onAbort() {
           cleanup();
-          server.close();
           reject(new Error("Android Emulator launch was cancelled."));
         }
 
         function onExit(code: number | null, exitSignal: NodeJS.Signals | null) {
           cleanup();
-          server.close();
           const detail = exitSignal ? `signal ${exitSignal}` : `status ${code ?? 1}`;
           reject(new Error(`Android Emulator exited with ${detail} before reporting its port.`));
         }
 
         function onError(error: Error) {
           cleanup();
-          server.close();
           reject(error);
         }
 
-        emulatorProcess?.once("exit", onExit);
-        emulatorProcess?.once("error", onError);
+        emulatorProcess.once("exit", onExit);
+        emulatorProcess.once("error", onError);
         signal?.addEventListener("abort", onAbort, { once: true });
 
-        serialPromise.then(
+        reported.promise.then(
           (serial) => {
             cleanup();
             resolve(serial);

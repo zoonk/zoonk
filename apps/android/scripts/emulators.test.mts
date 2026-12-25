@@ -1,16 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  emulatorLaunchArguments,
-  formatTestEmulatorId,
-  getGuestIdleMs,
-  parseTestEmulatorOwnerPid,
-  prepareEmulatorForLaunch,
-  reclaimOrphanedTestEmulators,
-  shutDownIdleEmulators,
-} from "./emulators.mts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getGuestIdleMs, parseTestEmulatorOwnerPid, shutDownIdleEmulators } from "./emulators.mts";
 
 const adb = vi.hoisted(() =>
   vi.fn<(file: string, args: string[]) => { status: number; stdout: string }>(),
@@ -20,50 +12,6 @@ vi.mock("node:child_process", () => ({ spawnSync: adb }));
 
 const SECOND_MS = 1000;
 const RECENTS_HEADER = "ACTIVITY MANAGER RECENT TASKS (dumpsys activity recents)";
-
-describe("preparing an emulator for launch", () => {
-  const serial = "emulator-5556";
-  const device = { adb: "/sdk/platform-tools/adb", serial };
-
-  beforeEach(() => {
-    adb.mockReset();
-    adb.mockReturnValue({ status: 0, stdout: "" });
-  });
-
-  it("restores the selected emulator's default size, density and font scale", () => {
-    prepareEmulatorForLaunch(device);
-
-    expect(adb.mock.calls.map(([, args]) => args)).toStrictEqual([
-      ["-s", serial, "shell", "input", "keyevent", "KEYCODE_UNKNOWN"],
-      ["-s", serial, "shell", "wm", "size", "reset"],
-      ["-s", serial, "shell", "wm", "density", "reset"],
-      [
-        "-s",
-        serial,
-        "shell",
-        "settings",
-        "--user",
-        "current",
-        "put",
-        "system",
-        "font_scale",
-        "1.0",
-      ],
-    ]);
-  });
-
-  it("reports the failed reset command and stops preparing the device", () => {
-    adb
-      .mockReturnValueOnce({ status: 0, stdout: "" })
-      .mockReturnValueOnce({ status: 1, stdout: "" });
-
-    expect(() => prepareEmulatorForLaunch(device)).toThrow(
-      "adb -s emulator-5556 shell wm size reset",
-    );
-
-    expect(adb).toHaveBeenCalledTimes(2);
-  });
-});
 
 describe(getGuestIdleMs, () => {
   it("takes the latest of a tap and an app coming to the front", () => {
@@ -110,95 +58,34 @@ describe(getGuestIdleMs, () => {
   });
 });
 
-describe(emulatorLaunchArguments, () => {
-  it("uses -gpu host and -no-snapstorage on Apple Silicon windowed boots", () => {
-    expect(
-      emulatorLaunchArguments({
-        avdName: "Medium_Phone",
-        environment: {},
-        headless: false,
-        osArch: "arm64",
-        osPlatform: "darwin",
-      }),
-    ).toStrictEqual([
-      "-avd",
-      "Medium_Phone",
-      "-no-snapstorage",
-      "-no-boot-anim",
-      "-no-metrics",
-      "-cores",
-      "2",
-      "-gpu",
-      "host",
-    ]);
-  });
-
-  it("uses -read-only headless profile with -id and -report-console for headless & test boots", () => {
-    expect(
-      emulatorLaunchArguments({
-        avdName: "Medium_Phone",
-        environment: {},
-        headless: true,
-        id: formatTestEmulatorId(4242),
-        osArch: "arm64",
-        osPlatform: "darwin",
-        reportConsolePort: 61_234,
-      }),
-    ).toStrictEqual([
-      "-avd",
-      "Medium_Phone",
-      "-read-only",
-      "-no-snapshot-load",
-      "-no-window",
-      "-no-audio",
-      "-no-boot-anim",
-      "-no-metrics",
-      "-cores",
-      "2",
-      "-gpu",
-      "host",
-      "-id",
-      "zoonk-test-4242",
-      "-report-console",
-      "tcp:61234,max=30",
-    ]);
-  });
-
-  it("omits -gpu on non-Apple-Silicon platforms unless ZOONK_EMULATOR_GPU is set", () => {
-    expect(
-      emulatorLaunchArguments({
-        avdName: "Medium_Phone",
-        environment: {},
-        osArch: "x64",
-        osPlatform: "linux",
-      }),
-    ).not.toContain("-gpu");
-
-    expect(
-      emulatorLaunchArguments({
-        avdName: "Medium_Phone",
-        environment: { ZOONK_EMULATOR_GPU: "auto" },
-        osArch: "arm64",
-        osPlatform: "darwin",
-      }),
-    ).toContain("auto");
-  });
-});
-
-describe(reclaimOrphanedTestEmulators, () => {
+describe(shutDownIdleEmulators, () => {
+  const originalAndroidHome = process.env.ANDROID_HOME;
   const temporaryDirectories: string[] = [];
 
   afterEach(() => {
+    if (originalAndroidHome === undefined) {
+      delete process.env.ANDROID_HOME;
+    } else {
+      process.env.ANDROID_HOME = originalAndroidHome;
+    }
+
     for (const directory of temporaryDirectories.splice(0)) {
       rmSync(directory, { force: true, recursive: true });
     }
   });
 
-  it("kills only zoonk-test-<pid> emulators whose owner PID is no longer alive", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "zoonk-emulators-"));
-    temporaryDirectories.push(directory);
-    const fakeAdb = path.join(directory, "adb");
+  function useFakeSdk() {
+    const sdk = mkdtempSync(path.join(tmpdir(), "zoonk-sdk-"));
+    temporaryDirectories.push(sdk);
+    const platformTools = path.join(sdk, "platform-tools");
+    const fakeAdb = path.join(platformTools, process.platform === "win32" ? "adb.exe" : "adb");
+    mkdirSync(platformTools, { recursive: true });
     writeFileSync(fakeAdb, "");
+    process.env.ANDROID_HOME = sdk;
+  }
+
+  it("shuts down only zoonk-test-<pid> emulators whose owner PID is no longer alive", () => {
+    useFakeSdk();
     const reports: string[] = [];
 
     expect(parseTestEmulatorOwnerPid("zoonk-test-4242")).toBe(4242);
@@ -228,8 +115,8 @@ describe(reclaimOrphanedTestEmulators, () => {
       return { status: 0, stdout: "OK\n" };
     });
 
-    reclaimOrphanedTestEmulators({
-      adb: fakeAdb,
+    shutDownIdleEmulators({
+      claimedSerials: new Set(),
       dryRun: false,
       report: (line) => {
         reports.push(line);
@@ -240,32 +127,9 @@ describe(reclaimOrphanedTestEmulators, () => {
       "Shut down orphaned test emulator emulator-5554 (owner PID 99999999)",
     ]);
   });
-});
-
-describe(shutDownIdleEmulators, () => {
-  const originalAndroidHome = process.env.ANDROID_HOME;
-  const temporaryDirectories: string[] = [];
-
-  afterEach(() => {
-    if (originalAndroidHome === undefined) {
-      delete process.env.ANDROID_HOME;
-    } else {
-      process.env.ANDROID_HOME = originalAndroidHome;
-    }
-
-    for (const directory of temporaryDirectories.splice(0)) {
-      rmSync(directory, { force: true, recursive: true });
-    }
-  });
 
   it("skips emulators claimed by agent-device even when idle", () => {
-    const sdk = mkdtempSync(path.join(tmpdir(), "zoonk-sdk-"));
-    temporaryDirectories.push(sdk);
-    const platformTools = path.join(sdk, "platform-tools");
-    const fakeAdb = path.join(platformTools, process.platform === "win32" ? "adb.exe" : "adb");
-    mkdirSync(platformTools, { recursive: true });
-    writeFileSync(fakeAdb, "");
-    process.env.ANDROID_HOME = sdk;
+    useFakeSdk();
 
     const reports: string[] = [];
 

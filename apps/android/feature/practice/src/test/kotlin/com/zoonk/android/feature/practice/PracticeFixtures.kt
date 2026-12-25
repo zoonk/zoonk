@@ -115,21 +115,23 @@ internal fun practiceViewModel(
     cache: AppCache,
     detail: StudyBlockDetail,
     feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
-): QuestionBlockViewModel = QuestionBlockViewModel(practiceKey, practiceStore(cache, detail, feedback), noChoices(), FakeSession(null))
+): QuestionBlockViewModel = QuestionBlockViewModel(practiceKey, practiceStore(cache, { detail }, feedback), noChoices(), FakeSession(null))
 
 internal val practiceKey = BlockKey(UUID.fromString(PRACTICE_SESSION), UUID.fromString(PRACTICE_BLOCK))
 
 internal fun practiceStore(
     cache: AppCache,
-    detail: StudyBlockDetail,
+    block: () -> StudyBlockDetail,
     feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
+    finish: suspend () -> StudyBlockCompletion = { error("Not used") },
+    speak: suspend () -> SpokenAnswerGrade = { error("Not used") },
 ): QuestionBlockStore {
     val api =
         object : QuestionBlockApi {
             override suspend fun block(
                 session: AuthenticatedSession,
                 key: BlockKey,
-            ) = detail
+            ): StudyBlockDetail = block()
 
             override suspend fun answer(
                 session: AuthenticatedSession,
@@ -141,7 +143,7 @@ internal fun practiceStore(
                 session: AuthenticatedSession,
                 key: BlockKey,
                 input: StudyBlockCompletionInput,
-            ): StudyBlockCompletion = error("Not used")
+            ): StudyBlockCompletion = finish()
 
             override suspend fun speakSayIt(
                 session: AuthenticatedSession,
@@ -150,7 +152,7 @@ internal fun practiceStore(
                 recording: VoiceRecording,
                 attemptId: UUID,
                 timeZone: String,
-            ): SpokenAnswerGrade = error("Not used")
+            ): SpokenAnswerGrade = speak()
 
             override suspend fun listenSayIt(
                 session: AuthenticatedSession,

@@ -15,11 +15,9 @@ import {
 import { selectTestAvd } from "./emulator-selection.mts";
 import { formatTestEmulatorId } from "./emulators.mts";
 import {
-  type UiTestOptions,
   filterPrebuildGradleArgs,
   getConsoleArgs,
   isDryRunGradleArgs,
-  parseUiTestOptions,
   runGradleCommand,
 } from "./gradle-command.mts";
 
@@ -150,7 +148,7 @@ function createEmulatorCleanup({
         process.exitCode = code ? SIGNAL_EXIT_BASE + code : 1;
       }
     },
-    setPid: (pid: number | undefined) => {
+    setPid: (pid: number) => {
       emulatorPid = pid;
     },
     setSerial: (nextSerial: string) => {
@@ -191,17 +189,9 @@ async function runWithDisposableEmulator({
       toolchain,
     });
 
-    cleanup.setPid(started.emulatorProcess.pid);
     cleanup.setSerial(started.serial);
     bootSlot.release();
     bootSlot = undefined;
-
-    assertEmulatorMatchesId({
-      adbPath: toolchain.adbPath,
-      emulatorProcess: started.emulatorProcess,
-      expectedId: testId,
-      serial: started.serial,
-    });
 
     // `-read-only` inherits the base AVD's userdata; remove existing Debug packages for a clean run.
     uninstallPackages({
@@ -285,11 +275,11 @@ async function runConnectedWithTurn({
   }
 }
 
-async function runUiTests(options: UiTestOptions): Promise<void> {
+async function runUiTests(gradleArgs: readonly string[]): Promise<void> {
   const toolchain = getAndroidToolchain();
 
-  if (isDryRunGradleArgs(options.gradleArgs)) {
-    await runConnectedWithTurn({ gradleArgs: options.gradleArgs, toolchain });
+  if (isDryRunGradleArgs(gradleArgs)) {
+    await runConnectedWithTurn({ gradleArgs, toolchain });
     return;
   }
 
@@ -302,20 +292,16 @@ async function runUiTests(options: UiTestOptions): Promise<void> {
 
   const selectedAvd = explicitSerial
     ? undefined
-    : selectTestAvd({ avdName: options.avdName, installedAvds });
+    : selectTestAvd({ avdName: toolchain.environment.ZOONK_TEST_AVD?.trim(), installedAvds });
 
-  if (!(await prebuildTestApks({ gradleArgs: options.gradleArgs, toolchain }))) {
+  if (!(await prebuildTestApks({ gradleArgs, toolchain }))) {
     return;
   }
 
   if (explicitSerial) {
     process.stdout.write(`Running instrumented tests on ${explicitSerial}...\n`);
 
-    await runConnectedWithTurn({
-      gradleArgs: options.gradleArgs,
-      serial: explicitSerial,
-      toolchain,
-    });
+    await runConnectedWithTurn({ gradleArgs, serial: explicitSerial, toolchain });
 
     return;
   }
@@ -324,16 +310,12 @@ async function runUiTests(options: UiTestOptions): Promise<void> {
     throw new Error("No installed phone AVD is available for instrumented tests.");
   }
 
-  await runWithDisposableEmulator({
-    avdName: selectedAvd,
-    gradleArgs: options.gradleArgs,
-    toolchain,
-  });
+  await runWithDisposableEmulator({ avdName: selectedAvd, gradleArgs, toolchain });
 }
 
 if (import.meta.main) {
   try {
-    await runUiTests(parseUiTestOptions({ arguments: process.argv.slice(2) }));
+    await runUiTests(process.argv.slice(2));
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;

@@ -116,7 +116,6 @@ private fun MistakesRow(navigate: (AppRoute) -> Unit) {
 private fun PracticeRow(
     @DrawableRes icon: Int,
     title: String,
-    trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     ListRow(
@@ -124,6 +123,5 @@ private fun PracticeRow(
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = onClick,
         leading = { PlaceMark(icon) },
-        meta = trailing,
     )
 }
