@@ -84,13 +84,5 @@ export async function getSolutionsMenuPages(current?: MarketingPlace["current"])
   return [
     { current: current === "courses", href: "/courses", name: t("Courses") },
     { current: current === "brands", href: "/brands", name: t("Brands") },
-    {
-      current: current === "download",
-      href: "/download",
-      name: t({
-        description: "In the site's menu: opens the page to download the iPhone and Android apps.",
-        message: "Download",
-      }),
-    },
   ] as const;
 }

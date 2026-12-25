@@ -96,8 +96,8 @@ async function SheetFeatures({ current }: Pick<MarketingPlace, "current">) {
 }
 
 /**
- * The phone's sheet: Solutions, Features and Pricing as big rows, one list open at a time, and the
- * two ways in pinned at the foot for a visitor.
+ * The phone's sheet: Solutions, Features, Pricing and Download as big rows, one list open at a time,
+ * and the two ways in pinned at the foot for a visitor.
  */
 export async function MarketingSheet({
   current,
@@ -124,6 +124,16 @@ export async function MarketingSheet({
         <div className="st-acc">
           <Link className="st-acc-link" href="/pricing">
             {t("Pricing")}
+          </Link>
+        </div>
+
+        <div className="st-acc">
+          <Link className="st-acc-link" href="/download">
+            {t({
+              description:
+                "In the site's menu: opens the page to download the iPhone and Android apps.",
+              message: "Download",
+            })}
           </Link>
         </div>
       </nav>

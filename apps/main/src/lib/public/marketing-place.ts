@@ -7,7 +7,7 @@ import {
 
 export type MarketingPlace = {
   current?: MarketingSlug | SolutionsMenuPage;
-  section?: "features" | "pricing" | "solutions";
+  section?: "download" | "features" | "pricing" | "solutions";
 };
 
 export function getMarketingPlace(pathname?: string): MarketingPlace {
@@ -24,7 +24,7 @@ export function getMarketingPlace(pathname?: string): MarketingPlace {
   }
 
   if (pathname === "/download") {
-    return { current: "download", section: "solutions" };
+    return { section: "download" };
   }
 
   const [, section, slug = ""] = pathname?.split("/") ?? [];

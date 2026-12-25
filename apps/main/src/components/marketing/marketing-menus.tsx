@@ -126,9 +126,10 @@ function MenuPanel({
 
 /**
  * The laptop's menus: Solutions and Features open panels of small posters (the browser's popover
- * gives Escape, a press outside and focus return), Pricing is a link. Every row is in the HTML, so
- * search engines and a visitor without scripts reach each page. The 404 has `menus={false}`: the
- * root layout sends it with every page for client navigations, so its rows would ride on every page.
+ * gives Escape, a press outside and focus return), Pricing and Download are links. Every row is in
+ * the HTML, so search engines and a visitor without scripts reach each page. The 404 has
+ * `menus={false}`: the root layout sends it with every page for client navigations, so its rows
+ * would ride on every page.
  */
 export async function MarketingNav({
   current,
@@ -149,6 +150,13 @@ export async function MarketingNav({
         </Link>
         <Link className="st-nav-word" href="/pricing">
           {t("Pricing")}
+        </Link>
+        <Link className="st-nav-word" href="/download">
+          {t({
+            description:
+              "In the site's menu: opens the page to download the iPhone and Android apps.",
+            message: "Download",
+          })}
         </Link>
       </nav>
     );
@@ -209,6 +217,18 @@ export async function MarketingNav({
         href="/pricing"
       >
         {t("Pricing")}
+      </Link>
+
+      <Link
+        aria-current={section === "download" ? "page" : undefined}
+        className="st-nav-word"
+        href="/download"
+      >
+        {t({
+          description:
+            "In the site's menu: opens the page to download the iPhone and Android apps.",
+          message: "Download",
+        })}
       </Link>
     </nav>
   );

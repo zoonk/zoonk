@@ -8,4 +8,5 @@ export const SITE_LINKS = [
   { href: `${SITE_URL}/solutions`, label: "Solutions" },
   { href: `${SITE_URL}/features`, label: "Features" },
   { href: `${SITE_URL}/pricing`, label: "Pricing" },
+  { href: `${SITE_URL}/download`, label: "Download" },
 ] as const;

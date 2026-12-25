@@ -3874,12 +3874,6 @@ msgctxt "marketing.jWfWEA"
 msgid "Brands"
 msgstr "Marken"
 
-#. In the site's menu: opens the page to download the iPhone and Android apps.
-#: src/components/marketing/marketing-menu-data.ts
-msgctxt "marketing.5q3qC0"
-msgid "Download"
-msgstr "Herunterladen"
-
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.tKMlOc"
@@ -3899,6 +3893,13 @@ msgstr "Lösungen"
 msgctxt "marketing.5Wwopw"
 msgid "Pricing"
 msgstr "Preise"
+
+#. In the site's menu: opens the page to download the iPhone and Android apps.
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.5q3qC0"
+msgid "Download"
+msgstr "Herunterladen"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx

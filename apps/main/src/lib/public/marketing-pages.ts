@@ -45,7 +45,7 @@ export const FEATURE_SLUGS: readonly FeatureSlug[] = FEATURE_GROUPS.flatMap((gro
 
 export type MarketingSlug = FeatureSlug | SolutionSlug;
 
-export type SolutionsMenuPage = "brands" | "courses" | "download";
+export type SolutionsMenuPage = "brands" | "courses";
 
 /**
  * Features a visitor can use on their page right away, without an account: the menus, the phone
