@@ -27,12 +27,10 @@ class MindMapMakerViewModel(
     /** This visit to the box's screen: the map it asked for opens, or its refusal shows, only on it. */
     val visit = Visit()
 
-    /** The map asked for, for the screen to open. */
     val made = visit.outcome<MadeMap>()
 
     private val refused = visit.outcome<MindMapAsked>()
 
-    /** Why the last ask made no map, on this visit. */
     val refusal get() = refused.value
 
     val box = MaterialBox(material, handle, key = "map", viewModelScope, visit, capacity = MAX_MAP_SOURCES, send = ::ask)

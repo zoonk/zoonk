@@ -251,7 +251,7 @@ private fun ReaderOutcomes(
 
 /** A map's read: the map once it's here, a spinner while it loads, a way back when it doesn't open. */
 @Composable
-private fun <T> MapLoaded(
+internal fun <T> MapLoaded(
     state: LoadState<T>,
     navigator: AppNavigator,
     onRetry: suspend () -> Unit,

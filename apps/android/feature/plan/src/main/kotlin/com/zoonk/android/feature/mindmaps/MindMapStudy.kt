@@ -72,7 +72,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
@@ -118,33 +117,8 @@ fun MindMapStudyScreen(
 ) {
     val goalId = remember(route.goalId) { runCatching { UUID.fromString(route.goalId) }.getOrNull() }
     val tab = StudyTab.of(route.tab)
-    if (tab == null || goalId == null) {
-        TaskNotFound(navigator)
-        return
-    }
-    MindMapReader(
-        goalId = goalId,
-        placeKey = studyPlaceKey(goalId, tab),
-        start = MapPlace.of(route.start),
-        deckOf = { it.deck(tab) },
-        app = app,
-        navigator = navigator,
-        close = navigator::closeTask,
-    )
-}
-
-@Composable
-private fun MindMapReader(
-    goalId: UUID,
-    placeKey: String,
-    deckOf: (GoalMindMaps) -> List<DeckSlot>,
-    app: AppContainer,
-    navigator: AppNavigator,
-    close: () -> Unit,
-    start: MapPlace? = null,
-) {
     val host = mindMapsHost(app)
-    if (host == null) {
+    if (tab == null || goalId == null || host == null) {
         TaskNotFound(navigator)
         return
     }
@@ -153,70 +127,49 @@ private fun MindMapReader(
 
     val store = host.store
     val list by store.list[goalId].collectShown()
+    val placeKey = studyPlaceKey(goalId, tab)
     val handle =
         remember(host.session, placeKey) { app.drafts.open(host.session, placeKey, MapPlace.serializer()) }
     var saved by rememberSaveable { mutableStateOf<String?>(null) }
     val opening = remember(saved) { saved?.let { ApiJson.decodeFromString(StudyOpening.serializer(), it) } }
-    val maps = list.value
     val scope = rememberCoroutineScope()
 
-    if (opening == null || maps == null) {
-        if (opening == null && maps != null) {
+    MapLoaded(list, navigator, onRetry = { store.list[goalId].refresh() }) { maps ->
+        if (opening == null) {
             LaunchedEffect(Unit) {
-                val place = start ?: handle.value.first()
-                val deck = deckOf(maps)
+                val place = MapPlace.of(route.start) ?: handle.value.first()
+                val deck = maps.deck(tab)
                 val index = place?.let { deck.indexOfPlace(it) } ?: 0
                 saved = ApiJson.encodeToString(StudyOpening.serializer(), StudyOpening(deck, index))
             }
+            TaskScaffold(onClose = navigator::closeTask) { PageLoading(Modifier.padding(it), MaterialTheme.colorScheme.tertiary) }
+            return@MapLoaded
         }
-        when (val state = list) {
-            LoadState.Empty -> {
-                TaskNotFound(navigator)
-            }
 
-            is LoadState.Failed -> {
-                if (state.error == ApiError.NotFound) {
-                    TaskNotFound(navigator)
-                } else {
-                    TaskScaffold(onClose = close) { padding ->
-                        LoadFailedMessage(
-                            onRetry = { scope.launch { store.list[goalId].refresh() } },
-                            modifier = Modifier.padding(padding),
-                        )
-                    }
-                }
-            }
-
-            else -> {
-                TaskScaffold(onClose = close) { PageLoading(Modifier.padding(it), MaterialTheme.colorScheme.tertiary) }
-            }
+        val deck = opening.deck
+        if (deck.isEmpty()) {
+            TaskNotFound(navigator)
+            return@MapLoaded
         }
-        return
-    }
 
-    val deck = opening.deck
-    if (deck.isEmpty()) {
-        TaskNotFound(navigator)
-        return
-    }
+        val saves by viewModel.saves.collectAsStateWithLifecycle()
 
-    val saves by viewModel.saves.collectAsStateWithLifecycle()
-
-    CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
-        MindMapStudy(
-            deck = deck,
-            start = opening.start,
-            slide = { slot -> slideOf(slot, maps, goalId, app) },
-            saves = saves,
-            actions =
-                StudyActions(
-                    close = close,
-                    save = viewModel::save,
-                    navigate = navigator::open,
-                    zoom = { chapterId -> navigator.open(AppRoute.MindMap(goalId.toString(), chapterId.toString())) },
-                    settled = { slot -> scope.launch { handle.save(slot.place) } },
-                ),
-        )
+        CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
+            MindMapStudy(
+                deck = deck,
+                start = opening.start,
+                slide = { slot -> slideOf(slot, maps, goalId, app) },
+                saves = saves,
+                actions =
+                    StudyActions(
+                        close = navigator::closeTask,
+                        save = viewModel::save,
+                        navigate = navigator::open,
+                        zoom = { chapterId -> navigator.open(AppRoute.MindMap(goalId.toString(), chapterId.toString())) },
+                        settled = { slot -> scope.launch { handle.save(slot.place) } },
+                    ),
+            )
+        }
     }
 }
 

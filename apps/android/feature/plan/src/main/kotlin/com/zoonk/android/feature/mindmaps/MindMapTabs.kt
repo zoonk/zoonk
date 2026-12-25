@@ -1,34 +1,24 @@
 package com.zoonk.android.feature.mindmaps
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -44,9 +34,7 @@ import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.BookmarkHint
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.HeldSlot
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitSubject
@@ -67,7 +55,6 @@ import com.zoonk.api.models.MindMapAllowanceStop
 import com.zoonk.api.models.MindMapCreateOffer
 import com.zoonk.api.models.SavedMindMap
 import com.zoonk.api.models.SavedMindMapKind
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.util.UUID
 import kotlin.time.toJavaInstant
@@ -127,18 +114,16 @@ internal fun LazyListScope.chaptersTab(
     if (listsNotMade && notMade.isNotEmpty()) notMadeBlock(mindMaps, shown, notMadeOpen, actions)
 }
 
-/** [stop] is what keeps any new map from starting now ([gate]), which takes its Create away; [numbered] rows say which chapter they are. */
+/** [stop] is what keeps any new map from starting now ([gate]), which takes its Create away; [compact] rows don't say which chapter they are. */
 @Composable
 private fun ChapterRow(
     map: GoalMindMap,
     actions: TabActions,
-    open: (() -> Unit)? = null,
     stop: MindMapAllowanceStop? = null,
-    numbered: Boolean = true,
     compact: Boolean = false,
 ) {
     val target = MindMapTarget(SavedMindMapKind.CHAPTER, map.chapterId)
-    val local = rowLocal(actions.state.requests[map.chapterId], MindMapPlace.Library)
+    val local = rowLocal(actions.state.requests[map.chapterId])
     val shown = shownMindMap(map.status.shown, local)
     val ready = shown == MindMapShown.Ready
     val saved = ready && actions.saved(target, map.saved)
@@ -156,11 +141,10 @@ private fun ChapterRow(
                 MindMapRowActions(
                     create = { actions.page.create(map.chapterId) },
                     navigate = actions.page.navigate,
-                    open = open ?: { actions.page.study(StudyTab.Chapters, MapPlace(map.chapterId.toString())) },
+                    open = { actions.page.study(StudyTab.Chapters, MapPlace(map.chapterId.toString())) },
                     toggleSave = toggle,
                 ),
             saved = saved,
-            numbered = numbered,
             compact = compact,
         )
     }
@@ -255,7 +239,7 @@ internal fun LazyListScope.notMadeBlock(
     val note =
         stop == null && !actions.state.plus &&
             notMade.any { map ->
-                val local = rowLocal(actions.state.requests[map.chapterId], MindMapPlace.Library)
+                val local = rowLocal(actions.state.requests[map.chapterId])
                 map.status == GoalMindMap.Status.AVAILABLE && map.lessonsToWrite > 0 && local?.pending != true &&
                     (local?.limit == null || local.limit is Limit.SlowDown)
             }
@@ -289,7 +273,7 @@ internal fun LazyListScope.notMadeBlock(
         return
     }
     items(order.next, key = { "next-${it.chapterId}" }, contentType = { "map" }) { map ->
-        Divided(map != order.next.first()) { ChapterRow(map, actions, stop = stop, numbered = false, compact = true) }
+        Divided(map != order.next.first()) { ChapterRow(map, actions, stop = stop, compact = true) }
     }
     order.rest.forEach { group ->
         val key = "not-made:${group.key}"
@@ -313,7 +297,7 @@ internal fun LazyListScope.notMadeBlock(
         }
         if (unfolded) {
             items(group.rows, key = { "rest-${it.chapterId}" }, contentType = { "map" }) { map ->
-                Divided(true) { ChapterRow(map, actions, stop = stop, numbered = false, compact = true) }
+                Divided(true) { ChapterRow(map, actions, stop = stop, compact = true) }
             }
         }
     }
@@ -334,7 +318,7 @@ private fun LazyListScope.foldedAtCap(
 
     item(key = "not-made", contentType = "not-made") { NotMadeSummary(mindMaps, notMade, actions, Modifier.padding(bottom = 8.dp)) }
     items(inSight, key = { "next-${it.chapterId}" }, contentType = { "map" }) { map ->
-        Divided(map != inSight.first()) { ChapterRow(map, actions, stop = stop, numbered = false, compact = true) }
+        Divided(map != inSight.first()) { ChapterRow(map, actions, stop = stop, compact = true) }
     }
     if (away.isEmpty()) return
     item(key = "fold-away", contentType = "fold") {
@@ -351,7 +335,7 @@ private fun LazyListScope.foldedAtCap(
     }
     if (open) {
         items(away, key = { "rest-${it.chapterId}" }, contentType = { "map" }) { map ->
-            Divided(true) { ChapterRow(map, actions, stop = stop, numbered = false, compact = true) }
+            Divided(true) { ChapterRow(map, actions, stop = stop, compact = true) }
         }
     }
 }

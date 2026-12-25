@@ -71,13 +71,12 @@ import com.zoonk.api.models.MindMapOutline
 import com.zoonk.api.models.SavedMindMapKind
 import java.util.UUID
 
-/** A ready map: its picture, unless that failed its check twice or is still being drawn ([drawing]), and its words. */
+/** A ready map: its picture, unless that failed its check twice, and its words. */
 internal data class ViewedMap(
     val title: String,
     val image: MindMapImage?,
     val outline: MindMapOutline,
     val saved: Boolean = false,
-    val drawing: Boolean = false,
 )
 
 /**
@@ -208,7 +207,7 @@ internal fun MindMapViewer(
     ) { padding ->
         KeyFocus()
         if (image == null || (asText && !taskAsideBeside())) {
-            OutlineOnly(map, noted = image == null && !map.drawing, Modifier.fillMaxSize().padding(padding))
+            OutlineOnly(map, noted = image == null, Modifier.fillMaxSize().padding(padding))
         } else {
             Column(Modifier.fillMaxSize().padding(padding)) {
                 ZoomFrame(
