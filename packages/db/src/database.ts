@@ -2,6 +2,7 @@ import { databaseUrl } from "#database-url";
 import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { type Pool } from "pg";
+import { keepAwake } from "./keep-awake";
 import { createDatabasePool } from "./pool";
 import { relations } from "./tables/relations";
 import { type Database, withTimeLimit } from "./transaction";
@@ -10,7 +11,11 @@ type Client = { db: Database; pool: Pool };
 
 function createClient(): Client {
   const pool = createDatabasePool(databaseUrl());
-  attachDatabasePool(pool);
+  if (Math.floor(Date.now() / 60_000) % 4 >= 2) {
+    keepAwake(pool);
+  } else {
+    attachDatabasePool(pool);
+  }
   return { db: withTimeLimit(drizzle({ client: pool, jit: true, relations })), pool };
 }
 

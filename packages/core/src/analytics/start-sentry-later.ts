@@ -22,16 +22,39 @@ function isHealthCheck(message: unknown): boolean {
 export function startSentryLater(load: () => Promise<unknown>): void {
   let loading: Promise<unknown> | undefined;
 
+  const variant = Math.floor(Date.now() / 60_000) % 4;
+  const later = variant % 2 === 1;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let firstAnswer = 0;
+  const born = Date.now();
+
   const start = () => {
     unsubscribe(ANSWERED, onAnswer);
-    loading ??= load();
+    loading ??= (async () => {
+      const from = Date.now();
+      await load();
+      // oxlint-disable-next-line no-console -- A measuring build.
+      console.log(`SPEED ${JSON.stringify({ born, from, to: Date.now(), variant })}`);
+    })();
     return loading;
   };
 
   const onAnswer = (message: unknown) => {
-    if (!isHealthCheck(message)) {
-      void start();
+    if (isHealthCheck(message)) {
+      return;
     }
+
+    if (!later) {
+      void start();
+      return;
+    }
+
+    firstAnswer ||= Date.now();
+    clearTimeout(timer);
+    timer = setTimeout(
+      () => void start(),
+      Math.max(0, Math.min(1000, firstAnswer + 10_000 - Date.now())),
+    );
   };
 
   const reportEarly = async (report: FailureReport) => {
