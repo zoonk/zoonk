@@ -54,6 +54,7 @@ struct ZoonkList<Content: View>: View {
     .environment(\.defaultMinListHeaderHeight, 0)
     // Rows keep main's height themselves, so a block under it isn't padded out to it.
     .environment(\.defaultMinListRowHeight, 0)
+    .keepsTypingInView()
     .ignoresStaleKeyboard()
     .pageColumn()
     .headsPage()
