@@ -223,16 +223,19 @@ const getResults = defineCapability({
   input: seeResults.input,
   name: "get_results",
   open: true,
-  output: seeResults.output.extend({ today: daySchema }),
+  output: seeResults.output.omit({ openedOn: true }).extend({ today: daySchema }),
   path: "/results",
   products,
   role: "admin",
   run: async (actor) => {
     const answer = await ask(seeResults, actor, {});
 
-    return answer.status === "ok"
-      ? { data: { ...answer.data, today: toIsoDay(answer.data.today) }, status: "ok" }
-      : answer;
+    if (answer.status !== "ok") {
+      return answer;
+    }
+
+    const { learned, minutes, rows, teams, toGo, today } = answer.data;
+    return { data: { learned, minutes, rows, teams, toGo, today: toIsoDay(today) }, status: "ok" };
   },
   summary: "What each team knows and what's hard",
   title: "Results",

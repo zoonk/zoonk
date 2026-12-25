@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { connectToMigrate } from "../../../db/src/_migrations/migrate-database";
+import { connectToMigrate } from "../../../db/src/_migrations/connect-to-migrate";
 import { lockChangedTables, retryWhileBusy } from "../../../db/src/_migrations/table-locks";
 import { createDatabasePool } from "../../../db/src/pool";
 

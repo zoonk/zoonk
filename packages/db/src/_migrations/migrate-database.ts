@@ -3,7 +3,8 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import { type NodePgDatabase, drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { migrate as recordMigrations } from "drizzle-orm/pg-core/async/session";
-import { Client } from "pg";
+import { type Client } from "pg";
+import { connectToMigrate } from "./connect-to-migrate";
 import { finishPrismaMigrations } from "./prisma-history";
 import { lockChangedTables, retryWhileBusy } from "./table-locks";
 
@@ -11,9 +12,6 @@ export const MIGRATIONS_FOLDER = resolve(import.meta.dirname, "../migrations");
 
 /** Prisma's own lock, so a deployment that still runs Prisma and one that doesn't take turns. */
 const MIGRATION_LOCK = 72_707_369;
-
-/** An idle Neon compute or a busy local server can take this long to answer. */
-const CONNECT_TIMEOUT_MS = 30_000;
 
 async function hasTable(client: Client, name: string): Promise<boolean> {
   const { rows } = await client.query<{ found: boolean }>(
@@ -59,13 +57,6 @@ async function readPendingSql(client: Client): Promise<string> {
     .filter(({ name }) => !applied.has(name))
     .flatMap(({ sql }) => sql)
     .join("\n");
-}
-
-/** The driver's own, since the app's drops the words that say which table was busy. */
-export async function connectToMigrate(url: string): Promise<Client> {
-  const client = new Client({ connectionString: url, connectionTimeoutMillis: CONNECT_TIMEOUT_MS });
-  await client.connect();
-  return client;
 }
 
 /** Brings the database at `url` up to the repository's migrations. Two runs at once take turns. */
