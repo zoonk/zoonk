@@ -2,8 +2,8 @@ import { NowCard, NowTitle } from "@/components/given/now-card";
 import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
-import { type getDayOne, isForChat } from "@/lib/reads";
 import { getSendPath, getThingPath } from "@/lib/send-paths";
+import { type getDayOne, isForChat } from "@/lib/today-reads";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {

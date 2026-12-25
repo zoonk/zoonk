@@ -10,7 +10,7 @@ import { beginBrandClaim } from "./claim";
 vi.unmock("../../users/get-session");
 
 const account = vi.hoisted(() => vi.fn());
-vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
+vi.mock("@zoonk/auth/session-reader", () => ({ sessionReader: { api: { getSession: account } } }));
 
 type User = Awaited<ReturnType<typeof userFixture>>;
 

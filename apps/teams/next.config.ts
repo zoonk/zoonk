@@ -3,11 +3,27 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import { PHASE_PRODUCTION_SERVER } from "next/constants";
 import { writeSiteSheetSources } from "./site-sheet";
 import { getLawRedirects } from "./src/lib/laws";
 import { MARKDOWN_SITE } from "./src/lib/markdown-site";
+
+const OTHER_LOCALES = SUPPORTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
+
+/**
+ * The language somebody picked, for the company pages that skip the proxy (`src/proxy.ts`). An
+ * address without a language is in English for everybody else who skips it.
+ */
+const pickedLanguageRedirect = {
+  destination: "/:locale/c/:path+",
+  has: [
+    { key: LOCALE_COOKIE, type: "cookie" as const, value: `(?<locale>${OTHER_LOCALES.join("|")})` },
+  ],
+  permanent: false,
+  source: "/c/:path+",
+};
 
 const learner = createLearnerNextConfig({ app: "teams" });
 
@@ -29,10 +45,13 @@ const nextConfig: NextConfig = {
     },
   ],
   pageExtensions: ["ts", "tsx"],
-  redirects: async () => getLawRedirects(),
+  redirects: async () => [...getLawRedirects(), pickedLanguageRedirect],
   rewrites: async () => ({
     afterFiles: [],
-    beforeFiles: getMarkdownRewrites(MARKDOWN_SITE),
+    beforeFiles: [
+      ...getMarkdownRewrites(MARKDOWN_SITE),
+      { destination: "/en/c/:path+", source: "/c/:path+" },
+    ],
     fallback: [],
   }),
 };

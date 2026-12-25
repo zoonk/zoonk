@@ -6,8 +6,9 @@ import {
 } from "../../../lesson-player/_utils/completion-steps";
 import { isAnswerableStep } from "../../../lesson-player/lesson-run";
 import { type LoadedLesson } from "./given-content";
-import { isMarked, readSavedAnswer } from "./own-answers";
+import { readSavedAnswer } from "./own-answers";
 import { readPlace } from "./own-part";
+import { isMarked } from "./saved-verdict";
 
 const PERCENT = 100;
 

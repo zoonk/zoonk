@@ -2,24 +2,22 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 type Messages = Record<string, unknown>;
 
-/** An empty message is one extraction added but nobody translated yet, so it must not blank an earlier translation. */
-function mergeMessage(earlier: unknown, later: unknown): unknown {
-  if (later === undefined || later === "") {
-    return earlier ?? later;
+function addCatalog(merged: Messages, catalog: Messages): Messages {
+  for (const [key, later] of Object.entries(catalog)) {
+    const earlier = merged[key];
+
+    if (isJsonObject(later)) {
+      merged[key] = addCatalog(isJsonObject(earlier) ? { ...earlier } : {}, later);
+      // An empty message is one extraction added but nobody translated yet, so it must not blank an earlier translation.
+    } else if (later || earlier === undefined) {
+      merged[key] = later;
+    }
   }
 
-  if (isJsonObject(earlier) && isJsonObject(later)) {
-    return mergeTwo(earlier, later);
-  }
-
-  return later;
+  return merged;
 }
 
-function mergeTwo(earlier: Messages, later: Messages): Messages {
-  const keys = new Set([...Object.keys(earlier), ...Object.keys(later)]);
-  return Object.fromEntries([...keys].map((key) => [key, mergeMessage(earlier[key], later[key])]));
-}
-
+/** Every request draws from what this returns, so it copies each message once and no catalog twice. */
 export function mergeMessages(...catalogs: Messages[]): Messages {
-  return catalogs.reduce<Messages>((merged, catalog) => mergeTwo(merged, catalog), {});
+  return catalogs.reduce<Messages>((merged, catalog) => addCatalog(merged, catalog), {});
 }

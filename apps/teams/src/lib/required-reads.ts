@@ -8,7 +8,6 @@ import { seeWhatsLeft } from "@zoonk/core/teams/required/finish-mine";
 import { seeLawChange } from "@zoonk/core/teams/required/law-changes";
 import { readLawList } from "@zoonk/core/teams/required/law-list";
 import { listRequired } from "@zoonk/core/teams/required/list-required";
-import { seeQuestionsToMe } from "@zoonk/core/teams/required/questions";
 import { readRequired } from "@zoonk/core/teams/required/read-required";
 import { readSheets } from "@zoonk/core/teams/required/read-sheets";
 import { readyOrMissing } from "./ready-or-missing";
@@ -74,9 +73,4 @@ export async function getWhatsLeft(company: string, workId: string) {
 export async function getMyCertificates(company: string) {
   "use cache: private";
   return readyOrMissing(await askOwn(seeMyCertificates, { company, input: {} }));
-}
-
-export async function getQuestionsToMe(company: string) {
-  "use cache: private";
-  return readyOrMissing(await askOwn(seeQuestionsToMe, { company, input: {} }));
 }

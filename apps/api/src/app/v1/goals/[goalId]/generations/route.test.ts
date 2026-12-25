@@ -12,7 +12,7 @@ import { POST as startGeneration } from "./route";
 
 const account = vi.hoisted(() => vi.fn());
 
-vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
+vi.mock("@zoonk/auth/session-reader", () => ({ sessionReader: { api: { getSession: account } } }));
 
 function mockSession(userId: string) {
   vi.mocked(headers).mockResolvedValue(new Headers({ host: "api.zoonk.com" }));

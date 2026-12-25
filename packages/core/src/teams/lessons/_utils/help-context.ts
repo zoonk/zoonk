@@ -13,7 +13,8 @@ import {
   type PlayableLibraryStep,
 } from "../../../lesson-player/playable-lesson";
 import { type OwnDb } from "../../access/own-db";
-import { type SavedAnswer, isMarked } from "./own-answers";
+import { type SavedAnswer } from "./own-answers";
+import { isMarked } from "./saved-verdict";
 
 const MOST_RULES = 200;
 

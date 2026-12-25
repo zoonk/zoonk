@@ -8,10 +8,10 @@ import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
 import { excuseSchema, readExcuse } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
+import { readTimeZone } from "./_utils/read-returns";
 import { readDoneAlone } from "./count-alone";
 import { type Given, findGiven, getGivenId, openCourse } from "./given";
 import { readNeeds } from "./read-needs";
-import { readTimeZone } from "./returns";
 import { findGoing } from "./write-ahead";
 
 const lessonSchema = z.object({

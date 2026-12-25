@@ -87,4 +87,34 @@ export default function proxy(request: NextRequest) {
   return NextResponse.rewrite(url, { headers });
 }
 
-export const config = { matcher: ["/((?!api|auth/callback|_next|_vercel|.*\\..*).*)"] };
+/**
+ * Next reads this while it builds, so nothing here can be imported. A signed-in person's company pages
+ * skip the proxy, whose server would have to start before the page's: `next.config.ts` says which
+ * language an address without one is in.
+ */
+export const config = {
+  matcher: [
+    "/((?!api|auth/callback|_next|_vercel|(?:(?:en|es|pt|fr|de|it|ja|ko|tr|pl)/)?c/|.*\\..*).*)",
+    // Signed out, they lead to the page that asks to log in.
+    {
+      missing: [
+        { key: "__Secure-better-auth.session_token", type: "cookie" },
+        { key: "better-auth.session_token", type: "cookie" },
+      ],
+      source: "/:locale(en|es|pt|fr|de|it|ja|ko|tr|pl)?/c/:path+",
+    },
+    // A Server Action answers in the language the proxy names.
+    {
+      has: [{ key: "next-action", type: "header" }],
+      source: "/:locale(en|es|pt|fr|de|it|ja|ko|tr|pl)?/c/:path+",
+    },
+    // Nobody picked a language yet, and the browser's isn't English.
+    {
+      missing: [
+        { key: "ZOONK_LOCALE", type: "cookie", value: "en|es|pt|fr|de|it|ja|ko|tr|pl" },
+        { key: "accept-language", type: "header", value: "en.*" },
+      ],
+      source: "/c/:path+",
+    },
+  ],
+};

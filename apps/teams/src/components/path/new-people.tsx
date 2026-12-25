@@ -1,7 +1,7 @@
 import { Day } from "@/components/given/day";
 import { getFirstName } from "@/lib/first-name";
 import { getFirstMonthPath } from "@/lib/month-paths";
-import { getNewPeople, getNewPeopleToMe } from "@/lib/my-paths";
+import { getNewPeople, getNewPeopleToMe } from "@/lib/today-reads";
 import {
   ListGroup,
   ListRow,

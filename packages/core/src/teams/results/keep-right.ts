@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -17,24 +17,6 @@ import { findKeeper } from "../notes/find-notes";
 import { readToday } from "../people/_utils/read-today";
 import { getEdition } from "../trainings/get-edition";
 import { maySayStillRight } from "./say-still-right";
-
-export const listToKeepRight = defineTeamsRead({
-  input: z.strictObject({}),
-  name: "listToKeepRight",
-  needs: "works",
-  output: z.array(z.object({ id: uuidSchema(), title: z.string() })),
-  reach: "company",
-  run: async ({ actor: { personId }, db: client, now }) => {
-    const { today } = await readToday(client, now);
-
-    return client.query.teamsTrainings.findMany({
-      columns: { id: true, title: true },
-      orderBy: (row) => [asc(row.title), asc(row.id)],
-      where: { askKeeperOn: { lte: today }, keeperId: personId, state: "ready" },
-    });
-  },
-  tool: false,
-});
 
 export const seeToKeepRight = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),

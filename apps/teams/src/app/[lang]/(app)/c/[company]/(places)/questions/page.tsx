@@ -2,7 +2,7 @@ import { CompanyChildPage } from "@/components/app/company-child-page";
 import { EmptyPlace } from "@/components/app/empty-place";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { AnswerQuestions } from "@/components/required/answer-questions";
-import { getQuestionsToMe } from "@/lib/required-reads";
+import { getQuestionsToMe } from "@/lib/today-reads";
 import { MessageCircleQuestionIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

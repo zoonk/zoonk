@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
-import { readTimeZone } from "../teams/lessons/returns";
+import { readTimeZone } from "../teams/lessons/_utils/read-returns";
 import { readWhoAsked } from "./asked-to-show";
 import { readColleagueCode } from "./colleague-code";
 import { listComingBack } from "./coming-back";

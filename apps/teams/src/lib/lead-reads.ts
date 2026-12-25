@@ -4,16 +4,10 @@ import { seeGroup } from "@zoonk/core/teams/giving/see-group";
 import { seePlace } from "@zoonk/core/teams/leaving/change-last-day";
 import { seeWorkingHours } from "@zoonk/core/teams/messages/change-working-hours";
 import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
-import { seeHome } from "@zoonk/core/teams/results/see-home";
 import { seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import { seePerson } from "@zoonk/core/teams/results/see-person";
 import { listProgress, seeProgress } from "@zoonk/core/teams/results/see-progress";
 import { seeResults } from "@zoonk/core/teams/results/see-results";
-
-export async function getHome(company: string) {
-  "use cache: private";
-  return askTeams(seeHome, { company, input: {} });
-}
 
 export async function getMyTeam(company: string) {
   "use cache: private";
