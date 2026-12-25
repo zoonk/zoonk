@@ -1,11 +1,13 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { readToday } from "../people/_utils/read-today";
 import { toProofFile } from "../proof/proof-files";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
@@ -175,7 +177,9 @@ export const recordTaught = defineTeamsChange({
       return refuse("notInRoom");
     }
 
-    if (taughtOn > getCompanyDay(company, now)) {
+    const today = getCompanyDay(company, now);
+
+    if (taughtOn > today) {
       return refuse("notYet");
     }
 
@@ -197,7 +201,7 @@ export const recordTaught = defineTeamsChange({
       },
     });
 
-    const signature = file && { sheet: { at: now.toISOString(), fileUrl: file } };
+    const signature = file && { sheet: { cameOn: toIsoDay(today), fileUrl: file } };
 
     const answers = await finishAll(tx, {
       facts: { taught: { at, by, on: taughtOn }, ...(signature && { signature }) },
@@ -240,10 +244,13 @@ export const addSignedSheet = defineTeamsChange({
   run: async ({ actor, db, now, tx }, { sheet, workIds }) => {
     const { organizationId } = actor;
 
-    const works = await db.teamsWork.findMany({
-      orderBy: { personId: "asc" },
-      where: { doneOn: null, id: { in: workIds }, kind: "training" },
-    });
+    const [{ today }, works] = await Promise.all([
+      readToday(db, now),
+      db.teamsWork.findMany({
+        orderBy: { personId: "asc" },
+        where: { doneOn: null, id: { in: workIds }, kind: "training" },
+      }),
+    ]);
 
     const file = toProofFile(organizationId, sheet);
 
@@ -257,7 +264,7 @@ export const addSignedSheet = defineTeamsChange({
     );
 
     const answers = await finishAll(tx, {
-      facts: { signature: { sheet: { at: now.toISOString(), fileUrl: file } } },
+      facts: { signature: { sheet: { cameOn: toIsoDay(today), fileUrl: file } } },
       now,
       organizationId,
       workIds: works.map(({ id }) => id),

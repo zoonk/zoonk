@@ -124,7 +124,14 @@ export async function getProofPageWords(locale: SupportedLocale) {
       ],
       [
         t({ description: "Over how and when people signed a training.", message: "Signed" }),
-        signed && `${day(signed.on)}. ${signedHow[signed.how]}`,
+        signed && [day(signed.on), signedHow[signed.how]].filter(Boolean).join(". "),
+      ],
+      [
+        t({
+          description: "Before the day the photo of a sheet signed on paper was sent to us.",
+          message: "Photo added",
+        }),
+        day(proof.sheetCameOn),
       ],
       [
         t({

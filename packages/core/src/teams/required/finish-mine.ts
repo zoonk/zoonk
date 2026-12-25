@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -144,7 +145,7 @@ export const signPolicy = defineOwnChange({
   name: "signPolicy",
   output: z.object({ isDone: z.boolean() }),
   run: async ({ actor, db, now, tx }, { drawing, how, name, textHash, workId }) => {
-    const { work } = await readMine({ actor, db, now, tx, workId });
+    const { today, work } = await readMine({ actor, db, now, tx, workId });
     const policy = work.training?.policy;
 
     if (!policy || work.doneOn) {
@@ -164,6 +165,7 @@ export const signPolicy = defineOwnChange({
             how,
             language: SUPPORTED_LOCALES.find((locale) => locale === policy.language) ?? "en",
             name,
+            on: toIsoDay(today),
             textHash,
           },
         },

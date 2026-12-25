@@ -96,7 +96,7 @@ export function useSignedWords(): (record: ProofRecord) => string {
   const t = useExtracted();
   const day = useRecordDay();
 
-  return ({ signed }) => {
+  return ({ doneOn, sheetCameOn, signed }) => {
     if (!signed) {
       return "";
     }
@@ -109,11 +109,15 @@ export function useSignedWords(): (record: ProofRecord) => string {
         message: "{day}, by hand on a screen",
         values,
       }),
-      paper: t({
-        description: "How somebody signed a training: on paper, and its photo is kept.",
-        message: "{day}, on paper",
-        values,
-      }),
+      paper:
+        sheetCameOn === doneOn
+          ? t("On paper")
+          : t({
+              description:
+                "How somebody signed a training: on paper. Its photo was sent to us later, on {day}.",
+              message: "On paper, photo added {day}",
+              values: { day: day(sheetCameOn) },
+            }),
       tap: t({
         description: "How somebody signed a company's policy: with a tap on a button.",
         message: "{day}, with a tap",

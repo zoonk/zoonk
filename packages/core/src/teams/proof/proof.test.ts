@@ -6,7 +6,7 @@ import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay } from "../people/stays";
-import { recordTaught } from "../required/record-taught";
+import { addSignedSheet, recordTaught } from "../required/record-taught";
 import { listEverythingGiven } from "../results/files";
 import { listRenewalLots, renew } from "../today/company-day";
 import { correctProof } from "./correct-proof";
@@ -20,6 +20,9 @@ import {
   stopInspectorLink,
 } from "./inspector";
 import { readCertificate } from "./read-certificate";
+
+/** Nobody types the day they signed, so nothing says one. */
+const PAPER = { how: "paper", on: null };
 
 async function makeTrained(...personas: readonly Persona[]) {
   const world = await makeTeamsWorld();
@@ -143,7 +146,7 @@ describe("a proof", () => {
       {
         corrected: "Her whole name",
         name: "Carla M. Mendes",
-        signed: { how: "paper" },
+        signed: PAPER,
         source: "inPerson",
         taught: { at: "Curitiba", by: "Sam Okafor", on: "2026-04-07" },
       },
@@ -391,6 +394,44 @@ describe("a class recorded again", () => {
 
     await expect(countProofs()).resolves.toBe(2);
     await expect(findOpen()).resolves.toMatchObject([{ dueOn: new Date("2028-04-07") }]);
+  });
+});
+
+describe("a sheet signed on paper", () => {
+  it("says it was on paper, and never that the day its photo came is when they signed", async () => {
+    vi.useFakeTimers({ now: new Date("2026-04-08T15:00:00.000Z"), toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+
+    const { trainingId, world } = await makeTrained("elena");
+    const { organizationId, people } = world;
+    const personIds = [people.carla.id];
+
+    await get(world, {
+      capability: recordTaught,
+      sent: { at: "Curitiba", by: "Sam Okafor", day: "2026-04-07", personIds, trainingId },
+    });
+
+    const { id: workId } = await world.db.teamsWork.findFirstOrThrow({
+      where: { doneOn: null, personId: people.carla.id, trainingId },
+    });
+
+    // Still May 20 where the company is.
+    vi.setSystemTime(new Date("2026-05-21T02:30:00.000Z"));
+
+    await get(world, {
+      capability: addSignedSheet,
+      sent: { sheet: sheetOf(organizationId), workIds: [workId] },
+    });
+
+    const { trainings } = await get(world, {
+      capability: readInspectorFile,
+      sent: { shown: { trainingIds: [trainingId] } },
+    });
+
+    expect(trainings[0]?.records).toMatchObject([
+      { doneOn: "2026-04-07", name: "Carla Mendes", sheetCameOn: "2026-05-20", signed: PAPER },
+      { doneOn: "2026-04-07", name: "Elena Petrova", sheetCameOn: "2026-04-08", signed: PAPER },
+    ]);
   });
 });
 

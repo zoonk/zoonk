@@ -228,7 +228,7 @@ export const listProgress = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }, { about, after, state, trainingId }) => {
-    const [training, { today }, news] = await Promise.all([
+    const [training, { timeZone, today }, news] = await Promise.all([
       findTraining(db, trainingId),
       readToday(db, now),
       about === "news" ? findNews(db, trainingId) : null,
@@ -265,7 +265,9 @@ export const listProgress = defineTeamsRead({
       where: { hash: { in: hashes } },
     });
 
-    const savedAt = new Map(texts.map(({ createdAt, hash }) => [hash, createdAt]));
+    const savedOn = new Map(
+      texts.map(({ createdAt, hash }) => [hash, getDateInTimeZone({ date: createdAt, timeZone })]),
+    );
 
     return {
       next: found.length > PAGE_SIZE ? (people.at(-1)?.id ?? null) : null,
@@ -273,7 +275,7 @@ export const listProgress = defineTeamsRead({
         const open = works.find(({ doneOn }) => !doneOn);
         const shown = open ?? works[0];
         const signed = signedOf(works);
-        const version = signed && savedAt.get(signed.textHash);
+        const version = signed && savedOn.get(signed.textHash);
 
         return {
           doneOn: shown?.doneOn ?? null,
@@ -281,7 +283,7 @@ export const listProgress = defineTeamsRead({
           id,
           name,
           passed: shown?.result ?? null,
-          signed: signed && version ? { on: new Date(signed.at), version } : null,
+          signed: signed && version ? { on: new Date(signed.on), version } : null,
           state: toState(works),
         };
       }),

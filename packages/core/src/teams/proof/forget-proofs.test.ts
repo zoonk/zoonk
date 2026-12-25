@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
 import { type TeamsProof, prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sheetOf } from "../_test-utils/files-of";
@@ -169,7 +170,7 @@ describe("how long a proof is kept", () => {
     const over = { keepUntil: YESTERDAY, validUntil: YESTERDAY };
 
     await db.teamsWork.updateMany({
-      data: { doneOn: NOW, signature: { sheet: { at: NOW.toISOString(), fileUrl: alone } } },
+      data: { doneOn: NOW, signature: { sheet: { cameOn: toIsoDay(NOW), fileUrl: alone } } },
       where: { id: workId },
     });
 
