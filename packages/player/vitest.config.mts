@@ -22,9 +22,8 @@ const STALLED_RUN_TIMEOUT_MS = 120_000;
 
 /**
  * Chrome's raster pool can finish a tile in its background job and never wake the job that shows the
- * frame, so the page's next resize or scroll waits forever (`CategorizedWorkerPoolJob::Run` in
- * https://source.chromium.org/chromium/chromium/src/+/main:cc/raster/categorized_worker_pool.cc).
- * Without best-effort tasks, no tile runs in that job.
+ * frame, so the page's next resize or scroll waits forever. Without best-effort tasks, no tile runs
+ * in that job. Remove once https://issues.chromium.org/issues/590693531 ships in Playwright's Chromium.
  */
 const launchOptions = { args: ["--disable-best-effort-tasks"] };
 
