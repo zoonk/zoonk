@@ -9,7 +9,6 @@ import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import { asRetrievalCheck, isPlannedActivity } from "../lesson-spec/lesson-spec-rules";
-import { SHORT_WRITING_TEMPLATE } from "../lesson-spec/practice-gap";
 import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
@@ -20,7 +19,7 @@ import {
 } from "./format-lesson-plan";
 import fixPrompt from "./lesson-fix.prompt.md";
 import { normalizeLessonMap } from "./lesson-map";
-import { FIND_ERROR_TEMPLATE, WRITER_MODELS, getWrittenLessonScope } from "./lesson-writer";
+import { WRITER_MODELS, getTemplateVariants, getWrittenLessonScope } from "./lesson-writer";
 import { fitWrittenBounds } from "./written-lesson-bounds";
 import {
   type WrittenLesson,
@@ -136,14 +135,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
       practitioner: Boolean(params.practitioner),
       readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
-      shortWriting: params.spec.screens.some(
-        (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,
-      ),
-      sketch: params.spec.screens.some((screen) => screen.activityTemplate === "sketch"),
-      speak: params.spec.screens.some((screen) => screen.activityTemplate === "speak"),
-      spotAiMistake: params.spec.screens.some(
-        (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
-      ),
+      ...getTemplateVariants(params.spec.screens),
       usedSituations: Boolean(params.usedSituations?.length),
       writesTemplate: true,
     },

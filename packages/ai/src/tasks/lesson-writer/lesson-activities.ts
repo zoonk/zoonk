@@ -9,7 +9,6 @@ import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getScreenCharacterTarget } from "../_utils/screen-length";
 import { type PublishedLessonScreen } from "../lesson-spec/lesson-activity-plan";
-import { SHORT_WRITING_TEMPLATE } from "../lesson-spec/practice-gap";
 import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
@@ -19,9 +18,8 @@ import {
 } from "./format-lesson-plan";
 import formattingRules from "./formatting.prompt.md";
 import promptTemplate from "./lesson-activities.prompt.md";
-import { FIND_ERROR_TEMPLATE, WRITER_MODELS, getLessonWriterModel } from "./lesson-writer";
+import { WRITER_MODELS, getLessonWriterModel, getTemplateVariants } from "./lesson-writer";
 import voiceRules from "./voice.prompt.md";
-import { WRITTEN_SCREEN_SCHEMAS } from "./written-lesson-schema";
 
 const rulesTemplate = promptTemplate
   .replace("{{VOICE}}", () => voiceRules.trimEnd())
@@ -31,7 +29,7 @@ const rulesTemplate = promptTemplate
 const schema = z.object({
   screens: z.array(
     // oxlint-disable-next-line eslint/sort-keys -- The model names the screen before writing it.
-    z.object({ screen: z.number().int(), content: WRITTEN_SCREEN_SCHEMAS.activity.shape.content }),
+    z.object({ screen: z.number().int(), content: z.string() }),
   ),
 });
 
@@ -56,18 +54,7 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
       ...getNoviceVariants(params),
       practitioner: Boolean(params.practitioner),
       readersKnow: Boolean(params.readersKnow),
-      shortWriting: params.indexes.some(
-        (index) => params.spec.screens[index]?.activityTemplate === SHORT_WRITING_TEMPLATE,
-      ),
-      sketch: params.indexes.some(
-        (index) => params.spec.screens[index]?.activityTemplate === "sketch",
-      ),
-      speak: params.indexes.some(
-        (index) => params.spec.screens[index]?.activityTemplate === "speak",
-      ),
-      spotAiMistake: params.indexes.some(
-        (index) => params.spec.screens[index]?.activityTemplate === FIND_ERROR_TEMPLATE,
-      ),
+      ...getTemplateVariants(params.indexes.flatMap((index) => params.spec.screens[index] ?? [])),
       writesTemplate: false,
     },
   }).replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)));

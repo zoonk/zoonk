@@ -7,25 +7,7 @@ import { fixLessonDraft } from "./lesson-fix";
 import { type WrittenLesson, type WrittenScreen } from "./written-lesson-schema";
 import type * as Ai from "ai";
 
-/** Where the schema the answer follows starts, after the fix's rules. */
-
-vi.mock("./lesson-writer.prompt.md", () => ({ default: "" }));
-vi.mock("../items/item-rules/typed-question.prompt.md", () => ({ default: "" }));
-
 vi.mock("server-only", () => ({}));
-
-vi.mock("./lesson-fix.prompt.md", () => ({
-  default: [
-    "Fix the lesson.",
-    "{{#shortAnswers}}",
-    "Fix typed answers.",
-    "{{/shortAnswers}}",
-    "{{#usedSituations}}",
-    "Avoid the mock's cases.",
-    "{{/usedSituations}}",
-    "Keep the rest.",
-  ].join("\n"),
-}));
 
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
@@ -76,11 +58,7 @@ const lesson: WrittenLesson = {
   summary: { ideas: [{ label: "Idea", text: "The idea." }], shape: "hub" },
 };
 
-function fix(params: {
-  screenCount: number;
-  shortAnswers?: boolean;
-  usedSituations?: readonly string[];
-}) {
+function fix(params: { screenCount: number; shortAnswers?: boolean }) {
   return fixLessonDraft({
     activityTemplates: [],
     chapterTitle: "Chapter",
@@ -93,7 +71,6 @@ function fix(params: {
     problems: [{ problem: "Too long.", screen: 1, source: "check" }],
     shortAnswers: params.shortAnswers,
     spec: spec(params.screenCount),
-    usedSituations: params.usedSituations,
   });
 }
 
