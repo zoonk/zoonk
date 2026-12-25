@@ -1,14 +1,14 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { io } from "next/cache";
 import { z } from "zod";
 import { companyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
-import { notThere, refuse } from "../access/teams-answer";
-import { digestToken, newToken } from "../joining/tokens";
+import { notThere } from "../access/teams-answer";
+import { makeLink, stopLink } from "../joining/_utils/links";
+import { digestToken } from "../joining/tokens";
 import { type InspectorFile, inspectorFileSchema, readFile, shownSchema } from "./_utils/read-file";
 
 export type { ProofRecord } from "./_utils/proof-record";
@@ -29,7 +29,7 @@ export const readInspectorFile = defineTeamsRead({
   tool: false,
 });
 
-/** The link shows that file, and nothing else of the company, until a day. Its code is told once, here. */
+/** The link shows that file, and nothing else of the company, until a day. */
 export const makeInspectorLink = defineTeamsChange({
   input: z.strictObject({ days: z.int().min(1).max(MAX_DAYS), shown: shownSchema.prefault({}) }),
   name: "makeInspectorLink",
@@ -43,23 +43,19 @@ export const makeInspectorLink = defineTeamsChange({
       return notThere();
     }
 
-    const token = newToken();
-
-    const link = await db.teamsLink.create({
-      data: {
-        digest: digestToken(token),
-        endsAt: new Date(now.getTime() + days * MS_PER_DAY),
-        kind: "inspect",
-        madeById: actor.personId,
-        shows: shown,
-      },
+    const { endsAt, id, token } = await makeLink(db, {
+      days,
+      kind: "inspect",
+      madeById: actor.personId,
+      now,
+      shows: shown,
     });
 
     return {
-      aboutId: link.id,
+      aboutId: id,
       after: { days, from: shown.from, to: shown.to, trainings: shown.trainingIds.length },
       before: null,
-      output: { endsAt: link.endsAt, id: link.id, path: `/inspect/${token}` },
+      output: { endsAt, id, path: `/inspect/${token}` },
     };
   },
   tool: false,
@@ -109,16 +105,7 @@ export const stopInspectorLink = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema() }),
   reach: "company",
-  run: async ({ db, now }, { linkId }) => {
-    const { count } = await db.teamsLink.updateMany({
-      data: { stoppedAt: now },
-      where: { id: linkId, kind: "inspect", stoppedAt: null },
-    });
-
-    return count === 0
-      ? refuse("stopped")
-      : { aboutId: linkId, after: null, before: null, output: { id: linkId } };
-  },
+  run: ({ db, now }, { linkId }) => stopLink(db, { kind: "inspect", linkId, now }),
   tool: false,
 });
 
