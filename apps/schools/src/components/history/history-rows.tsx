@@ -182,7 +182,7 @@ function Row(props: RowProps & { timeZone: string }) {
   }
 
   return (
-    <li className="list-none">
+    <div>
       <Collapsible>
         <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "items-center")}>
           <RowLine {...props} />
@@ -192,7 +192,7 @@ function Row(props: RowProps & { timeZone: string }) {
           <Students languages={languages} students={students} />
         </CollapsibleContent>
       </Collapsible>
-    </li>
+    </div>
   );
 }
 
