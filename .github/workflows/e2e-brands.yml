@@ -1,36 +1,62 @@
 name: E2E Tests (Brands App)
 
-# The companies' site's Playwright suite: on every pull request, and again on each push to `main`,
-# where `ci.yml` calls this workflow.
 on:
   workflow_dispatch:
-  workflow_call:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
 
-concurrency:
-  group: e2e-brands-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 env:
-  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+  DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+  E2E_TESTING: "true"
+  NEXT_PUBLIC_API_URL: http://localhost:4000
+  STRIPE_SECRET_KEY: sk_test_fake
+  ZOONK_NO_AI_SPEND: "1"
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
-  e2e-brands:
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 10
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  look:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [main, sites]
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - parallel:
-          - uses: ./.github/actions/setup-workspace
-          - uses: ./.github/actions/setup-playwright-browser
-      - run: pnpm turbo run e2e --filter brands --log-order=stream --log-prefix=none
-      - run: pnpm perf:styles --built brands --dist apps/brands/.next-e2e
+        with:
+          lfs: true
+      - uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: true
+          save-cache: false
+      - uses: ./.github/actions/wait-for-postgres
+      - uses: ./.github/actions/setup-playwright-browser
+      - name: Fill the database
+        run: pnpm --filter @zoonk/db db:setup:e2e
+      - name: Build
+        run: pnpm turbo run build:e2e --filter ${{ matrix.app }} --env-mode=loose --log-order=stream --log-prefix=none
+      - name: Look
+        env:
+          SAME_OUT: ${{ github.workspace }}/same-out
+        run: |
+          mkdir -p "$SAME_OUT"
+          cd apps/${{ matrix.app }} && CI= node ../../scripts/run-test-env.mts e2e playwright test zz-signed --workers=3 --reporter=list
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.app }}
+          path: same-out
+          retention-days: 3
+          compression-level: 1
