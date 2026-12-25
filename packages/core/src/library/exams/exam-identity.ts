@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type ExamBlueprint, db } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { normalizeIdentityText, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { examEditionSchema } from "./blueprint-contract";
@@ -37,14 +37,14 @@ export function findExamBlueprintByKey({
   identityKey: string;
   language: string;
 }): Promise<ExamBlueprint | null> {
-  return prisma.examBlueprint.findUnique({
-    where: { languageIdentity: { identityKey, language } },
-  });
+  return db.query.examBlueprints
+    .findFirst({ where: { identityKey, language } })
+    .then((row) => row ?? null);
 }
 
 export async function getSharedExamIdentity(examBlueprintId: string): Promise<ExamIdentity | null> {
-  const blueprint = await prisma.examBlueprint.findUnique({
-    select: {
+  const blueprint = await db.query.examBlueprints.findFirst({
+    columns: {
       board: true,
       country: true,
       language: true,
@@ -75,8 +75,8 @@ export async function getSharedExamNotice(
 ): Promise<{ identity: ExamIdentity; sourceIds: string[] } | null> {
   const [identity, blueprint] = await Promise.all([
     getSharedExamIdentity(examBlueprintId),
-    prisma.examBlueprint.findUnique({
-      select: { edition: true, sourceId: true },
+    db.query.examBlueprints.findFirst({
+      columns: { edition: true, sourceId: true },
       where: { id: examBlueprintId },
     }),
   ]);

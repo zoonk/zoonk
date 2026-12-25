@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 
 const ANY_ORIGIN = {
   "access-control-allow-headers": "*",
@@ -44,33 +44,36 @@ export async function attachFile({
     const session = cookies.find((cookie) => cookie.name.endsWith("session_token"));
     const [token = ""] = session?.value.split(".") ?? [];
 
-    const { userId } = await prisma.session.findUniqueOrThrow({
-      where: { token: decodeURIComponent(token) },
-    });
+    const { userId } = foundRow(
+      await db.query.sessions.findFirst({ where: { token: decodeURIComponent(token) } }),
+    );
 
-    const source = await prisma.source.create({
-      data: {
-        contentHash: randomUUID(),
-        extractedText: text,
-        fetchedAt: new Date(),
-        identityKey: `upload:${randomUUID()}`,
-        kind: "upload",
-        language: "en",
-        mimeType: file.mimeType,
-        ownerId: userId,
-        title: file.name,
-        visibility: "private",
-      },
-    });
+    const source = foundRow(
+      await db
+        .insert(tables.sources)
+        .values({
+          contentHash: randomUUID(),
+          extractedText: text,
+          fetchedAt: new Date(),
+          identityKey: `upload:${randomUUID()}`,
+          kind: "upload",
+          language: "en",
+          mimeType: file.mimeType,
+          ownerId: userId,
+          title: file.name,
+          visibility: "private",
+        })
+        .returning(),
+    );
 
-    await prisma.learnerSource.create({
-      data: {
+    await db
+      .insert(tables.learnerSources)
+      .values({
         organizationIds: organizationId ? [organizationId] : [],
         origin: "upload",
         sourceId: source.id,
         userId,
-      },
-    });
+      });
 
     await route.fulfill({
       json: { source: { id: source.id, readStatus: "readable", title: file.name } },

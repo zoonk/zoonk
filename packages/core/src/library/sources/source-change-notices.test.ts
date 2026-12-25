@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
@@ -158,7 +158,7 @@ describe(recordSourceChangeNotice, () => {
     });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ unnoticedChangedAt: null, unnoticedChanges: null });
   });
 
@@ -179,9 +179,9 @@ describe(recordSourceChangeNotice, () => {
 
     expect([first, second].filter(Boolean)).toHaveLength(1);
 
-    await expect(prisma.sourceChangeNotice.count({ where: { sourceId: source.id } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      db.$count(tables.sourceChangeNotices, eq(tables.sourceChangeNotices.sourceId, source.id)),
+    ).resolves.toBe(1);
   });
 
   it("counts a failed notice run once, and stops trying after three until the page changes", async () => {
@@ -190,7 +190,7 @@ describe(recordSourceChangeNotice, () => {
     const failed = { revision, sourceId: source.id };
 
     const readOwed = async () =>
-      getOwedSourceChange(await prisma.source.findUniqueOrThrow({ where: { id: source.id } }));
+      getOwedSourceChange(foundRow(await db.query.sources.findFirst({ where: { id: source.id } })));
 
     for (const noticeFailures of [0, 1, 2]) {
       // oxlint-disable-next-line no-await-in-loop -- Each failure is counted from the one before.
@@ -201,7 +201,7 @@ describe(recordSourceChangeNotice, () => {
     }
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ noticeFailures: 3 });
 
     await expect(readOwed()).resolves.toBeNull();

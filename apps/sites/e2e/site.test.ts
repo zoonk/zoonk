@@ -1,6 +1,6 @@
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { listGoalIds, listTaughtIds, personaAccount } from "./persona-account";
 import { type Account, CURRENT, ELSEWHERE, PERSONAL, siteAccount, siteToken } from "./site-account";
 import { fillRoute, siteRoutes } from "./site-routes";
@@ -177,7 +177,7 @@ test("refuses an expired domain's cookie and an unknown host", async ({ request,
 
   expect(await active.text()).toContain(account.userId);
 
-  await prisma.brandDomain.delete({ where: { id: account.site.domainId } });
+  await db.delete(tables.brandDomains).where(eq(tables.brandDomains.id, account.site.domainId));
   const removed = await read(host);
   const unknown = await read("unknown.example");
 

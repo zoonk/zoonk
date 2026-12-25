@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readAiPrice } from "./_utils/ai-price";
 import { holdCompanyWork } from "./hold-company-work";
 
@@ -13,7 +13,7 @@ const ANSWER_MICROS = 60_000;
 export async function holdAnswerWork(
   courseId: string,
 ): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  const course = await db.query.courses.findFirst({ where: { id: courseId } });
   const organizationId = course?.organizationId;
 
   if (!organizationId || readAiPrice() === null) {

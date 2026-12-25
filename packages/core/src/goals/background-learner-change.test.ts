@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, layOutPlanFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -23,23 +23,28 @@ async function setup() {
 }
 
 async function stamp(userId: string, planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   return { inputVersion: plan.inputVersion };
 }
 
 describe("background goal plan marks", () => {
   it("marks the generation run and cleared failure once, without changing planning inputs", async () => {
     const { goal, plan, user } = await setup();
-    await prisma.plan.update({ data: { buildFailedAt: new Date() }, where: { id: plan.id } });
+
+    await db
+      .update(tables.plans)
+      .set({ buildFailedAt: new Date() })
+      .where(eq(tables.plans.id, plan.id));
+
     const before = await stamp(user.id, plan.id);
     const input = { generationId: randomUUID(), goalId: goal.id };
     await Promise.all([recordGoalGeneration(input), recordGoalGeneration(input)]);
 
     await expect(stamp(user.id, plan.id)).resolves.toStrictEqual({ ...before });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      buildFailedAt: null,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ buildFailedAt: null });
 
     await recordGoalGeneration({ ...input, goalId: randomUUID() });
 
@@ -51,17 +56,17 @@ describe("background goal plan marks", () => {
     async (revealed) => {
       const { goal, plan, user } = await setup();
 
-      await prisma.goal.update({
-        data: { planRevealedAt: revealed ? new Date() : null },
-        where: { id: goal.id },
-      });
+      await db
+        .update(tables.goals)
+        .set({ planRevealedAt: revealed ? new Date() : null })
+        .where(eq(tables.goals.id, goal.id));
 
       await recordGoalGeneration({ generationId: "failing-run", goalId: goal.id });
       const before = await stamp(user.id, plan.id);
       const input = { generationId: "failing-run", goalId: goal.id };
       await Promise.all([recordGoalBuildFailure(input), recordGoalBuildFailure(input)]);
 
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+      const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
       expect(Boolean(saved.buildFailedAt)).toBe(!revealed);
 
@@ -76,9 +81,9 @@ describe("background goal plan marks", () => {
     await recordGoalGeneration({ generationId: "newer-rebuild", goalId: goal.id });
     await recordGoalBuildFailure({ generationId: "earlier-run", goalId: goal.id });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      buildFailedAt: null,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ buildFailedAt: null });
   });
 
   it("serializes competing primary course links and keeps the first choice", async () => {
@@ -99,7 +104,7 @@ describe("background goal plan marks", () => {
       inputVersion: before.inputVersion + 1,
     });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect([first.id, second.id]).toContain(saved.primaryCourseId);
   });
@@ -124,7 +129,12 @@ describe("background goal plan marks", () => {
     });
 
     const own = await examBlueprintFixture({ ownerId: user.id, visibility: "private" });
-    await prisma.goal.update({ data: { examBlueprintId: own.id }, where: { id: goal.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ examBlueprintId: own.id })
+      .where(eq(tables.goals.id, goal.id));
+
     await unlinkGoalFromSharedExam(goal.id);
 
     await expect(stamp(user.id, plan.id)).resolves.toStrictEqual({
@@ -140,7 +150,11 @@ describe("background goal plan marks", () => {
     const [{ goal, plan, user }, blueprint] = await Promise.all([setup(), examBlueprintFixture()]);
     const other = await goalFixture({ userId: user.id });
     const otherPlan = await planFixture({ goalId: other.id });
-    await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ examBlueprintId: blueprint.id })
+      .where(eq(tables.goals.id, goal.id));
 
     if (writer === "link") {
       const next = await examBlueprintFixture();
@@ -187,13 +201,13 @@ describe("background goal plan marks", () => {
 
     await expect(stamp(user.id, plan.id)).resolves.toStrictEqual({ ...before });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      version: plan.version,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ version: plan.version });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { kept: "answer", noticeFormats: expect.any(Array) },
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ details: { kept: "answer", noticeFormats: expect.any(Array) } });
 
     await recordGoalNoticeFormats(request);
 
@@ -203,9 +217,9 @@ describe("background goal plan marks", () => {
 
     await expect(stamp(user.id, plan.id)).resolves.toStrictEqual({ ...before });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      version: plan.version,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ version: plan.version });
   });
 
   it("marks notice wait transitions and deadlines, rolling back duplicate and expired claims", async () => {
@@ -237,10 +251,14 @@ describe("background goal plan marks", () => {
     const ready = Promise.withResolvers<number>();
     const release = Promise.withResolvers<null>();
 
-    const holder = prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SET LOCAL lock_timeout = '1s'`;
-      await tx.$queryRaw`SELECT id FROM goals WHERE id = ${goal.id}::uuid FOR UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const holder = db.transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL lock_timeout = '1s'`);
+      await tx.execute(sql`SELECT id FROM goals WHERE id = ${goal.id}::uuid FOR UPDATE`);
+
+      const {
+        rows: [backend],
+      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
+
       ready.resolve(backend?.pid ?? 0);
       await release.promise;
     });
@@ -257,28 +275,25 @@ describe("background goal plan marks", () => {
 
       try {
         await vi.waitFor(async () => {
-          const [waiting] = await prisma.$queryRaw<{ blocked: boolean }[]>`
+          const {
+            rows: [waiting],
+          } = await db.execute<{ blocked: boolean }>(sql`
             SELECT EXISTS (
               SELECT 1 FROM pg_stat_activity
               WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
             ) AS blocked
-          `;
+          `);
 
           expect(waiting?.blocked).toBe(true);
         });
 
         const probe = await safeAsync(() =>
-          prisma.$transaction(
-            (tx) => tx.$queryRaw`
-          SELECT id FROM plans WHERE id = ${plan.id}::uuid FOR UPDATE NOWAIT
-        `,
+          db.transaction((tx) =>
+            tx.execute(sql`SELECT id FROM plans WHERE id = ${plan.id}::uuid FOR UPDATE NOWAIT`),
           ),
         );
 
-        expect(probe.error).toMatchObject({
-          code: "P2010",
-          meta: { driverAdapterError: { cause: { code: "55P03" } } },
-        });
+        expect(probe.error).toMatchObject({ cause: { code: "55P03" } });
       } finally {
         release.resolve(null);
         await writing;

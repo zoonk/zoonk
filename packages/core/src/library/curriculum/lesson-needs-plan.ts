@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 
 /**
@@ -15,8 +15,8 @@ export function writesFromPlan(lesson: {
 }
 
 export async function lessonNeedsPlan(lessonId: string): Promise<boolean> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { identityKey: true, targetLanguage: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { identityKey: true, targetLanguage: true },
     where: { id: lessonId },
   });
 

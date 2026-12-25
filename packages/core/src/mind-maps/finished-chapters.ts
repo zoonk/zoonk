@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
@@ -30,10 +30,11 @@ export async function settleFinishedChapters(
 
   const goals = sql`g.id IN (
     SELECT p.goal_id FROM plan_items i JOIN plans p ON p.id = i.plan_id
-    WHERE i.id = ANY(${touched}::uuid[])
+    WHERE i.id = ANY(${sql.param(touched)}::uuid[])
   )`;
 
-  const rows = await tx.$queryRaw<FinishedChapterRow[]>`
+  const rows = (
+    await tx.execute<FinishedChapterRow>(sql`
     SELECT
       pc.chapter_id AS "chapterId",
       pc.goal_id AS "goalId",
@@ -48,9 +49,10 @@ export async function settleFinishedChapters(
     JOIN library_chapters c ON c.id = pc.chapter_id
       AND (c.visibility = 'public' OR c.owner_id = g.user_id)
     CROSS JOIN LATERAL (${chapterLessonStats(sql`pc.chapter_id`)}) stats
-    WHERE pc.finished AND pc.item_ids && ${touched}::uuid[]
+    WHERE pc.finished AND pc.item_ids && ${sql.param(touched)}::uuid[]
       AND ${drawableChapter}
-    ORDER BY pc.goal_id, pc.plan_position`;
+    ORDER BY pc.goal_id, pc.plan_position`)
+  ).rows;
 
   await oweFollowUps({
     db: tx,
@@ -96,8 +98,8 @@ export async function readFinishedChapter(contentIds: unknown): Promise<Finished
     return null;
   }
 
-  const chapter = await prisma.chapter.findUnique({
-    select: { title: true },
+  const chapter = await db.query.chapters.findFirst({
+    columns: { title: true },
     where: { id: chapterId },
   });
 

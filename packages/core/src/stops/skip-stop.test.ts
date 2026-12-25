@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -40,7 +40,7 @@ describe(skipStop, () => {
     expect(next.block.stops.map(({ lessonId }) => lessonId)).not.toContain(lessons[0]?.id);
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: items[0]?.id } }),
+      db.query.planItems.findFirst({ where: { id: foundRow(items).id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "skipped" });
   });
 
@@ -150,10 +150,10 @@ describe(skipStop, () => {
     const firstFight = items.findIndex(({ kind }) => kind === "boss");
 
     await Promise.all([
-      prisma.chapter.updateMany({
-        data: { homeCourseId: course.id },
-        where: { id: { in: chapters.map(({ chapter }) => chapter.id) } },
-      }),
+      db
+        .update(tables.chapters)
+        .set({ homeCourseId: course.id })
+        .where(matching.chapters({ id: { in: chapters.map(({ chapter }) => chapter.id) } })),
       settleItems({ ids: items.slice(0, firstFight + 1).map(({ id }) => id) }),
     ]);
 
@@ -172,7 +172,7 @@ describe(skipStop, () => {
     await expect(claimCourseCertificate(goal.id)).resolves.toMatchObject({ status: "notFinished" });
 
     await expect(
-      prisma.followUp.count({ where: { key: goal.id, kind: "refreshPath" } }),
+      db.$count(tables.followUps, matching.followUps({ key: goal.id, kind: "refreshPath" })),
     ).resolves.toBe(1);
 
     await refreshGoalPath({ goalId: goal.id });
@@ -231,9 +231,9 @@ describe(skipStop, () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({
-        where: { id: opening.kind === "lesson" ? opening.blockId : "" },
-      }),
+      db.query.studySessionBlocks
+        .findFirst({ where: { id: opening.kind === "lesson" ? opening.blockId : "" } })
+        .then(foundRow),
     ).resolves.toMatchObject({ status: "skipped" });
   });
 

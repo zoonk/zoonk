@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { isAskedAs, toOriginId } from "../_utils/origin-id";
@@ -49,27 +49,19 @@ async function resolveExplanation(
     return refuse("explanation must be text that isn't blank.");
   }
 
-  const row = await db.answerExplanation.findUnique({
-    select: {
-      explanation: true,
+  const row = await db.query.answerExplanations.findFirst({
+    columns: { explanation: true, itemId: true },
+    where: { id },
+    with: {
       item: {
-        select: {
-          retiredAt: true,
-          skill: { select: { ownerId: true, visibility: true } },
-          teamOnly: true,
-        },
+        columns: { retiredAt: true, teamOnly: true },
+        with: { skill: { columns: { ownerId: true, visibility: true } } },
       },
-      itemId: true,
       step: {
-        select: {
-          lesson: { select: { ownerId: true, visibility: true } },
-          lessonId: true,
-          retiredAt: true,
-          staged: true,
-        },
+        columns: { lessonId: true, retiredAt: true, staged: true },
+        with: { lesson: { columns: { ownerId: true, visibility: true } } },
       },
     },
-    where: { id },
   });
 
   if (!row) {
@@ -147,16 +139,10 @@ async function resolveItemRestore(
   id: string,
   scope: FixScope,
 ): Promise<Resolution<RetirementStored<"unretire">>> {
-  const item = await db.item.findUnique({
-    select: {
-      id: true,
-      originId: true,
-      retiredAt: true,
-      skill: { select: { ownerId: true, visibility: true } },
-      skillId: true,
-      teamOnly: true,
-    },
+  const item = await db.query.items.findFirst({
+    columns: { id: true, originId: true, retiredAt: true, skillId: true, teamOnly: true },
     where: { id },
+    with: { skill: { columns: { ownerId: true, visibility: true } } },
   });
 
   if (!item) {
@@ -195,10 +181,13 @@ function explanationOf(fields: readonly FieldChange[]): string {
 
 export const explanationSet = defineFixHandler({
   apply: async (tx, stored, { writer }) => {
-    await tx.answerExplanation.update({
-      data: { explanation: explanationOf(stored.fields), model: writer },
-      where: { id: stored.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.answerExplanations)
+        .set({ explanation: explanationOf(stored.fields), model: writer })
+        .where(eq(tables.answerExplanations.id, stored.id))
+        .returning({ id: tables.answerExplanations.id }),
+    );
   },
   audience: "everyone",
   model: "AnswerExplanation",
@@ -222,7 +211,7 @@ export const explanationSet = defineFixHandler({
     model: z.literal("AnswerExplanation"),
     op: z.literal("set"),
   }),
-  table: sql`answer_explanations`,
+  table: "answer_explanations",
   targets: (stored) => fieldTargets(stored),
   toProposed: (stored) => toSetProposal(stored),
 });
@@ -234,7 +223,13 @@ const retirementTarget = ({ id }: { id: string }) => [{ id, model: "Item", part:
 
 export const itemRetire = defineFixHandler({
   apply: async (tx, stored, { now }) => {
-    await tx.item.update({ data: { retiredAt: now }, where: { id: stored.id } });
+    foundRow(
+      await tx
+        .update(tables.items)
+        .set({ retiredAt: now })
+        .where(eq(tables.items.id, stored.id))
+        .returning({ id: tables.items.id }),
+    );
   },
   audience: "everyone",
   model: "Item",
@@ -248,14 +243,20 @@ export const itemRetire = defineFixHandler({
   resolve: (db, proposed, scope) => resolveItemRetire(db, proposed.id, scope),
   revert: (db, stored, _context, scope) => resolveItemRestore(db, stored.id, scope),
   stored: retirementStored("retire").extend({ taken: takenSchema.optional() }),
-  table: sql`items`,
+  table: "items",
   targets: retirementTarget,
   toProposed: ({ id }) => ({ id, model: "Item" as const, retire: true as const }),
 });
 
 export const itemUnretire = defineFixHandler({
   apply: async (tx, stored) => {
-    await tx.item.update({ data: { retiredAt: null }, where: { id: stored.id } });
+    foundRow(
+      await tx
+        .update(tables.items)
+        .set({ retiredAt: null })
+        .where(eq(tables.items.id, stored.id))
+        .returning({ id: tables.items.id }),
+    );
   },
   audience: "everyone",
   model: "Item",
@@ -264,7 +265,7 @@ export const itemUnretire = defineFixHandler({
   resolve: (db, proposed: { id: string }, scope) => resolveItemRestore(db, proposed.id, scope),
   revert: (db, stored, _context, scope) => resolveItemRetire(db, stored.id, scope),
   stored: retirementStored("unretire"),
-  table: sql`items`,
+  table: "items",
   targets: retirementTarget,
   toProposed: ({ id }) => ({ id }),
 });

@@ -1,7 +1,9 @@
-export function getSubscriptionOrderBy() {
+import { type SQL, desc, sql, type tables } from "@zoonk/db";
+
+export function subscriptionOrder(subscription: typeof tables.subscriptions): SQL[] {
   return [
-    { periodStart: { nulls: "last" as const, sort: "desc" as const } },
-    { periodEnd: { nulls: "last" as const, sort: "desc" as const } },
-    { id: "desc" as const },
+    sql`${subscription.periodStart} DESC NULLS LAST`,
+    sql`${subscription.periodEnd} DESC NULLS LAST`,
+    desc(subscription.id),
   ];
 }

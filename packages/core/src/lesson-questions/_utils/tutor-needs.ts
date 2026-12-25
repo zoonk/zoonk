@@ -1,6 +1,6 @@
 import "server-only";
 import { type LearnerNeeds } from "@zoonk/ai/tasks/tutor/learner-needs";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { type AddressForm } from "@zoonk/db/enums";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { readLessonPreferences } from "../../profile/sayings/_utils/lesson-lens";
@@ -13,7 +13,7 @@ import { readLessonPreferences } from "../../profile/sayings/_utils/lesson-lens"
  * health and how they like to learn were told to Zoonk.
  */
 export async function getTutorNeeds({
-  client = prisma,
+  client = db,
   goalId,
   learner: { organizationId, userId },
 }: {
@@ -22,10 +22,13 @@ export async function getTutorNeeds({
   learner: LearnerScope;
 }): Promise<{ addressForm: AddressForm | null; needs: LearnerNeeds; personal: boolean }> {
   const [profile, conditions, latestSayings] = await Promise.all([
-    client.userLearningProfile.findUnique({ where: { userId } }),
+    client.query.userLearningProfiles.findFirst({ where: { userId } }),
     organizationId
       ? []
-      : client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
+      : client.query.learnerConditions.findMany({
+          orderBy: { condition: "asc" },
+          where: { userId },
+        }),
     readLessonPreferences({ client, goalId, organizationId, userId }),
   ]);
 

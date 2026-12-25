@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
@@ -70,7 +70,7 @@ describe(claimLessonIcons, () => {
     expect(second.iconId).toBe(first.iconId);
 
     await expect(
-      prisma.lessonIcon.findMany({ select: { status: true }, where: { name: need.name } }),
+      db.query.lessonIcons.findMany({ columns: { status: true }, where: { name: need.name } }),
     ).resolves.toStrictEqual([{ status: "running" }]);
   });
 
@@ -87,14 +87,16 @@ describe(claimLessonIcons, () => {
         claimLessonIcons({ needs: [unknown, known], readers, runId: randomUUID() }),
       ).resolves.toStrictEqual([{ claimed: false, iconId: id, need: known }]);
 
-      await expect(prisma.lessonIcon.count({ where: { name: unknown.name } })).resolves.toBe(0);
+      await expect(
+        db.$count(tables.lessonIcons, eq(tables.lessonIcons.name, unknown.name)),
+      ).resolves.toBe(0);
     },
   );
 
   it("gives a retried claim back the names its first try saved before the step failed", async () => {
     const [need, runId] = [needFor(`${randomWord()} gavel`), randomUUID()];
 
-    vi.spyOn(prisma.lessonIcon, "findMany").mockRejectedValueOnce(new Error("Connection lost"));
+    vi.spyOn(db.query.lessonIcons, "findMany").mockRejectedValueOnce(new Error("Connection lost"));
 
     await expect(claimOne(need, runId)).rejects.toThrow("Connection lost");
     await expect(claimOne(need, runId)).resolves.toMatchObject({ claimed: true });
@@ -120,7 +122,7 @@ describe(drawLessonIcon, () => {
     expect(generateLessonIconImage).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lessonIcon.findUniqueOrThrow({ where: { name: need.name } }),
+      db.query.lessonIcons.findFirst({ where: { name: need.name } }).then(foundRow),
     ).resolves.toMatchObject({
       id: iconId,
       model: "openai/gpt-image-2.5-flare",
@@ -143,7 +145,9 @@ describe(drawLessonIcon, () => {
     await failLessonIcon(iconId);
 
     await expect(
-      prisma.lessonIcon.findUniqueOrThrow({ select: { status: true }, where: { id: iconId } }),
+      db.query.lessonIcons
+        .findFirst({ columns: { status: true }, where: { id: iconId } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ status: "failed" });
 
     await expect(claimOne(need)).resolves.toStrictEqual({ claimed: false, iconId, need });

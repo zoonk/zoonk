@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { authorizeSite, redeemSiteCode, siteLoginState } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -54,9 +54,11 @@ export async function siteAccount() {
       })),
     }),
     learningProfileFixture({ activeGoalId: personal.id, userId }),
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId },
-    }),
+    db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId })
+      .returning()
+      .then(foundRow),
   ]);
 
   return {

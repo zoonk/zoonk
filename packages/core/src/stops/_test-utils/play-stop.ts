@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { pickInBlock } from "../../_test-utils/shown-choice";
 import { stepOfKind } from "../../lesson-player/_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
@@ -100,9 +100,9 @@ export async function playBlock({
   right?: boolean;
   sessionId: string;
 }) {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
   const itemIds = getBlockItemIds(readBlockPayload(block));
-  const items = await prisma.item.findMany({ where: { id: { in: itemIds } } });
+  const items = await db.query.items.findMany({ where: { id: { in: [...itemIds] } } });
 
   for (const itemId of itemIds) {
     const item = items.find((row) => row.id === itemId);

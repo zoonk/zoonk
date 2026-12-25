@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { expect, test } from "./fixtures";
@@ -7,15 +7,15 @@ import { openAs } from "./study-flow";
 
 async function readLearnerState(userId: string) {
   const [sessions, conversations, aiCalls, usage, items] = await Promise.all([
-    prisma.studySession.findMany({
-      include: { blocks: { orderBy: { position: "asc" } } },
+    db.query.studySessions.findMany({
       orderBy: { localDate: "asc" },
       where: { userId },
+      with: { blocks: { orderBy: { position: "asc" } } },
     }),
-    prisma.languageConversation.count({ where: { userId } }),
-    prisma.aiCall.count({ where: { userId } }),
-    prisma.usageRecord.count({ where: { userId } }),
-    prisma.planItem.findMany({
+    db.$count(tables.languageConversations, eq(tables.languageConversations.userId, userId)),
+    db.$count(tables.aiCalls, eq(tables.aiCalls.userId, userId)),
+    db.$count(tables.usageRecords, eq(tables.usageRecords.userId, userId)),
+    db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { plan: { goal: { userId } } },
     }),

@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import * as levelTestAudio from "@zoonk/core/language/level-test/prepare-level-test-audio";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFiles } from "../_test-utils/stored-files";
@@ -37,22 +37,22 @@ async function bankOwingAudio(levels: string[] = ["B1"]) {
     passage: `${passage} ${question.level}`,
   }));
 
-  await prisma.languageLevelTest.create({
-    data: {
+  await db
+    .insert(tables.languageLevelTests)
+    .values({
       ...pair,
       audioOwedAt: new Date(),
       content: { questions, speaking: [] },
       model: "test",
       promptVersion: "test",
       runId: crypto.randomUUID(),
-    },
-  });
+    });
 
   return { pair, passage };
 }
 
 function findBank(pair: { language: string; targetLanguage: string }) {
-  return prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+  return db.query.languageLevelTests.findFirst({ where: { ...pair } }).then(foundRow);
 }
 
 describe(levelTestAudioWorkflow, () => {
@@ -76,7 +76,7 @@ describe(levelTestAudioWorkflow, () => {
     await levelTestAudioWorkflow({ pair });
 
     await expect(
-      prisma.mediaAsset.findUnique({
+      db.query.mediaAssets.findFirst({
         where: { reuseKey: getSpeechClipKey({ language: "zh", text: `${passage} B1` }) },
       }),
     ).resolves.toMatchObject({ kind: "audio", ownerId: null });
@@ -131,9 +131,9 @@ describe(levelTestAudioWorkflow, () => {
 
     await levelTestAudioWorkflow({ pair });
 
-    const clips = await prisma.mediaAsset.findMany({
-      select: { prompt: true },
-      where: { prompt: { startsWith: passage } },
+    const clips = await db.query.mediaAssets.findMany({
+      columns: { prompt: true },
+      where: { prompt: { like: `${passage}%` } },
     });
 
     expect(clips.map((clip) => clip.prompt)).toStrictEqual([`${passage} A1`]);

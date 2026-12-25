@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type GoalPlan, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import { getWritingSkillIds } from "../../../learner/writing-skills";
 import {
@@ -29,7 +29,10 @@ export async function loadMockPlanOffers({
 
   const [plan, row] = await Promise.all([
     loadGoalPlan(goal.id),
-    prisma.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId: goal.id } }),
+    db.query.plans.findFirst({
+      columns: { graph: true, settings: true },
+      where: { goalId: goal.id },
+    }),
   ]);
 
   if (!row) {
@@ -57,7 +60,7 @@ export async function loadMockPlanOffers({
     return null;
   }
 
-  const skippedItems = await prisma.planItem.findMany({
+  const skippedItems = await db.query.planItems.findMany({
     where: { id: { in: skippable.map((item) => item.id) } },
   });
 

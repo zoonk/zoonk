@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { listOwedSkillLevels } from "./tag-skill-levels";
@@ -9,8 +9,9 @@ function languageSkill(attrs: Parameters<typeof skillFixture>[0] = {}) {
 }
 
 function sharedGraphFixture(skillIds: readonly string[]) {
-  return prisma.languageSkillGraph.create({
-    data: {
+  return db
+    .insert(tables.languageSkillGraphs)
+    .values({
       generatedAt: new Date(),
       graph: {
         skills: skillIds.map((skillId) => ({
@@ -26,8 +27,9 @@ function sharedGraphFixture(skillIds: readonly string[]) {
       promptKey: randomUUID(),
       promptVersion: "test",
       runId: "test",
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 describe(listOwedSkillLevels, () => {

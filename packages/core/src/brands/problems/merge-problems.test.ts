@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -18,8 +18,9 @@ async function askedProblem({
   title,
 }: Company & { language?: string; title: string }) {
   const [problem, user] = await Promise.all([
-    prisma.brandProblem.create({
-      data: {
+    db
+      .insert(tables.brandProblems)
+      .values({
         answerable: false,
         identityKey: randomUUID(),
         language,
@@ -27,8 +28,9 @@ async function askedProblem({
         summary: title,
         ticketCount: 2,
         title,
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
     userFixture(),
   ]);
 
@@ -73,10 +75,9 @@ describe("two problems that are the same one", () => {
 
     expect(countsOf(await listBrandProblems({ organizationId }))).toMatchObject({ Third: [3, 6] });
 
-    await expect(prisma.goal.findUnique({ where: { id: first.goal.id } })).resolves.toMatchObject({
-      brandProblemId: first.id,
-      title: first.goal.title,
-    });
+    await expect(db.query.goals.findFirst({ where: { id: first.goal.id } })).resolves.toMatchObject(
+      { brandProblemId: first.id, title: first.goal.title },
+    );
 
     // Nothing can end up inside itself.
     await expect(merge({ id: third.id, into: first.id, organizationId })).resolves.toMatchObject({
@@ -114,9 +115,13 @@ describe("two problems that are the same one", () => {
     ]);
 
     await expect(
-      prisma.brandProblem.count({
-        where: { id: { in: [left.id, right.id] }, mergedIntoId: { not: null } },
-      }),
+      db.$count(
+        tables.brandProblems,
+        matching.brandProblems({
+          id: { in: [left.id, right.id] },
+          mergedIntoId: { isNotNull: true },
+        }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -149,7 +154,10 @@ describe("two problems that are the same one", () => {
 
     await expect(findAnsweringProblemId(problem.id)).resolves.toBe(problem.id);
 
-    await prisma.brandProblem.update({ data: { answerable: true }, where: { id: unanswered.id } });
+    await db
+      .update(tables.brandProblems)
+      .set({ answerable: true })
+      .where(eq(tables.brandProblems.id, unanswered.id));
 
     await expect(findAnsweringProblemId(problem.id)).resolves.toBe(unanswered.id);
   });

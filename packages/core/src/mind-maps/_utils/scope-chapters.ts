@@ -1,5 +1,5 @@
 import "server-only";
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 import { planChapters } from "./plan-chapters";
 
 /**
@@ -7,7 +7,7 @@ import { planChapters } from "./plan-chapters";
  * and for a course goal every other chapter of its course after them, in course order. An exam
  * keeps its plan's: chapters outside it often have no id yet.
  */
-export function mindMapScopeChapters(goalId: string): Sql {
+export function mindMapScopeChapters(goalId: string): SQL {
   return sql`
     WITH planned AS (
       SELECT chapter_id, plan_position FROM (${planChapters(sql`g.id = ${goalId}::uuid`)}) pc

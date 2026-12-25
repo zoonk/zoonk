@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -88,7 +88,7 @@ describe("profile tools", () => {
     ).resolves.toMatchObject({ changed: true, status: "saved" });
 
     await expect(
-      prisma.memoryFact.findMany({ where: { status: "active", userId } }),
+      db.query.memoryFacts.findMany({ where: { status: "active", userId } }),
     ).resolves.toMatchObject([
       {
         profileAnswer: { favorites: ["LibreLink"], picks: ["SAP"] },
@@ -118,7 +118,7 @@ describe("profile tools", () => {
     });
 
     await expect(
-      prisma.memoryFact.findMany({ where: { status: "active", userId } }),
+      db.query.memoryFacts.findMany({ where: { status: "active", userId } }),
     ).resolves.toMatchObject([
       {
         profileAnswer: { favorites: ["Other Tool"], picks: ["LibreLink", "SAP", "Tasy", "excel"] },
@@ -142,7 +142,7 @@ describe("profile tools", () => {
         status: "saved",
       });
 
-      const fact = await prisma.memoryFact.findFirstOrThrow({ where: { userId } });
+      const fact = foundRow(await db.query.memoryFacts.findFirst({ where: { userId } }));
 
       expect(fact).toMatchObject({ sensitive, statement });
 
@@ -197,7 +197,7 @@ describe("profile tools", () => {
 
     expect(statement.length).toBeGreaterThan(300);
 
-    await expect(prisma.memoryFact.findFirst({ where: { userId } })).resolves.toMatchObject({
+    await expect(db.query.memoryFacts.findFirst({ where: { userId } })).resolves.toMatchObject({
       sensitive: true,
       statement,
     });

@@ -78,6 +78,7 @@ function label(sql: string): string {
     .replaceAll('"', "")
     .replaceAll(/\s+/gu, " ")
     .trim()
+    .replace(/^select .*? from /u, "select … from ")
     .slice(0, LABEL_LENGTH);
 }
 

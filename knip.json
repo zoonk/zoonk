@@ -8,7 +8,7 @@
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
   "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
-  "ignoreDependencies": ["@prisma/client", "next", "tsx"],
+  "ignoreDependencies": ["next", "tsx"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],
   "workspaces": {
@@ -105,19 +105,13 @@
     },
     "packages/editor": { "entry": [".eloqnt/config.ts"] },
     "packages/db": {
-      "entry": [
-        "prisma.config.ts!",
-        "src/prisma/generate-metadata.mts!",
-        "src/prisma/seed-library.ts",
-        "src/prisma/sync-content.ts!"
-      ],
+      "entry": ["src/migrate.ts!", "src/seed-library.ts", "src/sync-content.ts!"],
       "project": [
         "**/*.{ts,mts}!",
-        "!src/prisma/seed{,-library}.ts!",
+        "!src/seed-{database,library}.ts!",
         "!src/test-{database,environment}.ts!"
       ],
-      "ignore": ["src/prisma/seed/**"],
-      "prisma": false
+      "ignore": ["src/seed/**"]
     },
     "packages/learn": {
       "entry": [".eloqnt/config.ts"],

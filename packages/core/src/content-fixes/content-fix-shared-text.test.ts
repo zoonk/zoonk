@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -92,9 +92,12 @@ async function setup(model: string, privateRow = false) {
   if (model === "ConversationScenario") {
     const chapter = await libraryChapterFixture({ visibility });
 
-    const row = await prisma.conversationScenario.create({
-      data: { chapterId: chapter.id, content: scenario, level: "A1", ...provenance },
-    });
+    const row = foundRow(
+      await db
+        .insert(tables.conversationScenarios)
+        .values({ chapterId: chapter.id, content: scenario, level: "A1", ...provenance })
+        .returning(),
+    );
 
     return { id: row.id, set: { content: { ...scenario, title: "Ordering coffee" } } };
   }
@@ -103,15 +106,18 @@ async function setup(model: string, privateRow = false) {
     const lesson = await libraryLessonFixture({ contentStatus: "completed", visibility });
     const step = await libraryStepFixture({ lessonId: lesson.id });
 
-    const row = await prisma.tutorSharedAnswer.create({
-      data: {
-        answer: "Because",
-        question: "Why?",
-        stepId: step.id,
-        suggestion: "simpler",
-        ...provenance,
-      },
-    });
+    const row = foundRow(
+      await db
+        .insert(tables.tutorSharedAnswers)
+        .values({
+          answer: "Because",
+          question: "Why?",
+          stepId: step.id,
+          suggestion: "simpler",
+          ...provenance,
+        })
+        .returning(),
+    );
 
     return { id: row.id, set: { answer: "Because of the rule" } };
   }
@@ -138,9 +144,12 @@ async function setup(model: string, privateRow = false) {
       title: "Map",
     };
 
-    const row = await prisma.chapterMindMap.create({
-      data: { chapterId: chapter.id, language: "en", status: "completed", structure },
-    });
+    const row = foundRow(
+      await db
+        .insert(tables.chapterMindMaps)
+        .values({ chapterId: chapter.id, language: "en", status: "completed", structure })
+        .returning(),
+    );
 
     return { id: row.id, set: { structure: { ...structure, title: "Corrected map" } } };
   }
@@ -189,15 +198,18 @@ async function setup(model: string, privateRow = false) {
   }
 
   if (model === "TargetCutoff") {
-    const row = await prisma.targetCutoff.create({
-      data: {
-        examBlueprintId: exam.id,
-        status: "unknown",
-        targetKey: "test",
-        year: 2026,
-        ...provenance,
-      },
-    });
+    const row = foundRow(
+      await db
+        .insert(tables.targetCutoffs)
+        .values({
+          examBlueprintId: exam.id,
+          status: "unknown",
+          targetKey: "test",
+          year: 2026,
+          ...provenance,
+        })
+        .returning(),
+    );
 
     return {
       id: row.id,
@@ -205,15 +217,18 @@ async function setup(model: string, privateRow = false) {
     };
   }
 
-  const row = await prisma.examCourseWeights.create({
-    data: {
-      examBlueprintId: exam.id,
-      status: "unknown",
-      targetKey: "test",
-      year: 2026,
-      ...provenance,
-    },
-  });
+  const row = foundRow(
+    await db
+      .insert(tables.examCourseWeights)
+      .values({
+        examBlueprintId: exam.id,
+        status: "unknown",
+        targetKey: "test",
+        year: 2026,
+        ...provenance,
+      })
+      .returning(),
+  );
 
   return {
     id: row.id,

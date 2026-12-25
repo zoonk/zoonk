@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { formatMaterialPages, selectMaterialPages, toMaterialPages } from "./material-pages";
 import { followSourceRedirects } from "./own-sources";
 import { materialSourceFields, toReadableMaterial } from "./readable-material";
@@ -17,9 +17,9 @@ export async function loadOwnMaterialText({
 }): Promise<string | null> {
   const ids = await followSourceRedirects(sourceIds);
 
-  const sources = await prisma.source.findMany({
-    select: materialSourceFields,
-    where: { id: { in: ids } },
+  const sources = await db.query.sources.findMany({
+    ...materialSourceFields,
+    where: { id: { in: [...ids] } },
   });
 
   const pages = selectMaterialPages({ pages: toMaterialPages(toReadableMaterial(sources)), query });

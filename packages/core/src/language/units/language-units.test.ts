@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   courseChapterFixture,
@@ -71,7 +71,12 @@ describe("language units", () => {
 
     await Promise.all(
       [...items.slice(0, 2), ...checkpoints.slice(0, 1)].map((item, index) =>
-        prisma.planItem.update({ data: { position: 10 + index }, where: { id: item.id } }),
+        db
+          .update(tables.planItems)
+          .set({ position: 10 + index })
+          .where(eq(tables.planItems.id, item.id))
+          .returning()
+          .then(foundRow),
       ),
     );
 

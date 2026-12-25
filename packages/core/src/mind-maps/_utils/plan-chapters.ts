@@ -1,12 +1,12 @@
 import "server-only";
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 
 /**
  * The chapters of the plans `goals` selects (it filters the goals `g` alias), as the map lists
  * them: each with its plan position, the chapter and lesson items that count toward it, and whether
  * every one of those is done or tested out. Finishing a chapter reads the same rule.
  */
-export function planChapters(goals: Sql): Sql {
+export function planChapters(goals: SQL): SQL {
   return sql`
     WITH items AS (
       SELECT p.goal_id, i.id, i.position, i.kind, i.status, i.chapter_id, i.lesson_id, i.skill_id

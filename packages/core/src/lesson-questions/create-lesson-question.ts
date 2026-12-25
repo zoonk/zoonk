@@ -1,5 +1,5 @@
 import { type LessonQuestionContextSnapshot } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sameAs, tables } from "@zoonk/db";
 import "server-only";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
@@ -27,7 +27,6 @@ import { ensureTutorThread } from "./_utils/ensure-tutor-thread";
 import { mistakeQuestionWhere } from "./_utils/mistake-scope";
 import {
   type LessonQuestionResourceSource,
-  lessonQuestionResourceOmit,
   lessonQuestionResourceQuery,
   markItemTurnAnswered,
   toLessonQuestionResource,
@@ -120,7 +119,7 @@ function findExistingLessonQuestion({
   requestId: string;
   subject: TutorSubject;
 }) {
-  return prisma.lessonQuestion.findFirst({
+  return db.query.lessonQuestions.findFirst({
     ...lessonQuestionResourceQuery,
     where: {
       ...questionsOf(learner),
@@ -164,9 +163,9 @@ async function persistLessonQuestion({
 
     await lockLessonQuestionThread({ threadId: thread.id, transaction });
 
-    const existingQuestion = await transaction.lessonQuestion.findUnique({
+    const existingQuestion = await transaction.query.lessonQuestions.findFirst({
       ...lessonQuestionResourceQuery,
-      where: { threadLessonQuestionRequest: { requestId: input.requestId, threadId: thread.id } },
+      where: { requestId: input.requestId, threadId: thread.id },
     });
 
     if (existingQuestion) {
@@ -181,12 +180,12 @@ async function persistLessonQuestion({
 
     const askedAt = new Date();
 
-    const unfinishedQuestion = await transaction.lessonQuestion.findFirst({
-      omit: lessonQuestionResourceOmit,
+    const unfinishedQuestion = await transaction.query.lessonQuestions.findFirst({
+      columns: { id: true },
       where: {
         ...mistakeQuestionWhere(mistakeId),
         ...blockingQuestionWhere({ now: askedAt }),
-        libraryStepId: stepId,
+        libraryStepId: sameAs(stepId),
         threadId: thread.id,
       },
     });
@@ -201,8 +200,9 @@ async function persistLessonQuestion({
     };
 
     const [created] = await Promise.all([
-      transaction.lessonQuestion.create({
-        data: {
+      transaction
+        .insert(tables.lessonQuestions)
+        .values({
           contextKind: input.context.kind,
           contextSnapshot: questionSnapshot,
           ...(subject.kind === "plan" && { createdAt: askedAt }),
@@ -214,17 +214,19 @@ async function persistLessonQuestion({
           stepNumber,
           suggestion: asked.suggestion,
           threadId: thread.id,
-        },
-        omit: lessonQuestionResourceOmit,
-      }),
-      transaction.lessonQuestionThread.update({
-        data: { updatedAt: askedAt },
-        where: { id: thread.id },
-      }),
+        })
+        .returning()
+        .then(foundRow),
+      transaction
+        .update(tables.lessonQuestionThreads)
+        .set({ updatedAt: askedAt })
+        .where(eq(tables.lessonQuestionThreads.id, thread.id))
+        .returning()
+        .then(foundRow),
     ]);
 
     const admission = await admitQuestion({
-      question: { ...created, contextSnapshot: questionSnapshot },
+      question: created,
       subject: toTutorClaimSubject({ goalId, subject }),
       transaction,
       viewer,

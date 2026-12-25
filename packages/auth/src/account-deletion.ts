@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { normalizeEmailAddress } from "@zoonk/utils/string";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
@@ -41,7 +41,7 @@ export async function captureAccountDeletionCleanup<Result>({
 
 /** Sign in with Apple requires revoking the token when a user deletes their account. */
 async function revokeAppleAuthorizations(userId: string) {
-  const accounts = await prisma.account.findMany({ where: { providerId: "apple", userId } });
+  const accounts = await db.query.accounts.findMany({ where: { providerId: "apple", userId } });
 
   if (accounts.length === 0) {
     return null;
@@ -84,20 +84,28 @@ async function deleteLocalUserDependencies({
   userId: string;
 }) {
   await Promise.all([
-    prisma.subscription.deleteMany({ where: { referenceId: userId } }),
-    prisma.newsletterSubscriber.deleteMany({
-      where: emailVerified ? { email: normalizeEmailAddress(email) } : { userId },
-    }),
+    db.delete(tables.subscriptions).where(eq(tables.subscriptions.referenceId, userId)),
+    db
+      .delete(tables.newsletterSubscribers)
+      .where(
+        matching.newsletterSubscribers(
+          emailVerified ? { email: normalizeEmailAddress(email) } : { userId },
+        ),
+      ),
     // An unproved address may be someone else's, whose invitation still stands.
     ...(emailVerified
-      ? [prisma.invitation.deleteMany({ where: { email: normalizeEmailAddress(email) } })]
+      ? [
+          db
+            .delete(tables.invitations)
+            .where(eq(tables.invitations.email, normalizeEmailAddress(email))),
+        ]
       : []),
-    prisma.verification.deleteMany({
-      where: { identifier: { in: getEmailOTPIdentifiers(email) } },
-    }),
-    prisma.$transaction(
+    db
+      .delete(tables.verifications)
+      .where(matching.verifications({ identifier: { in: getEmailOTPIdentifiers(email) } })),
+    db.transaction(
       (transaction) => anonymizeLearnerRecords({ emails: [email], transaction, userIds: [userId] }),
-      { timeout: ANONYMIZE_TIMEOUT_MS },
+      { timeoutMs: ANONYMIZE_TIMEOUT_MS },
     ),
   ]);
 }
@@ -111,12 +119,12 @@ export function isAccountDeletionCleanupReady(): boolean {
  * here.
  */
 async function cancelStripeSubscriptions(userId: string) {
-  const subscriptions = await prisma.subscription.findMany({
+  const subscriptions = await db.query.subscriptions.findMany({
     where: {
       provider: "stripe",
       referenceId: userId,
-      status: { notIn: ENDED_STATUSES },
-      stripeSubscriptionId: { not: null },
+      status: { notIn: [...ENDED_STATUSES] },
+      stripeSubscriptionId: { isNotNull: true },
     },
   });
 

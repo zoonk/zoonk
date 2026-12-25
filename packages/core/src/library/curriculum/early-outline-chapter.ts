@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db, eq, foundRow, matching, tables } from "@zoonk/db";
 
 export type EarlyOutlineChapter = { chapterId: string; goalIds: string[]; position: number };
 
@@ -13,9 +13,10 @@ export async function findEarlyOutlineChapter({
   level: CourseLevel;
   nextPosition: number;
 }): Promise<EarlyOutlineChapter | null> {
-  const placement = await prisma.courseChapter.findFirst({
-    select: { chapter: { select: { outlineStatus: true } }, chapterId: true, position: true },
+  const placement = await db.query.courseChapters.findFirst({
+    columns: { chapterId: true, position: true },
     where: { courseId, level, position: { gte: nextPosition } },
+    with: { chapter: { columns: { outlineStatus: true } } },
   });
 
   if (!placement) {
@@ -23,19 +24,20 @@ export async function findEarlyOutlineChapter({
   }
 
   if (placement.chapter.outlineStatus !== "completed") {
-    await prisma.courseChapter.delete({
-      where: { courseId_chapterId: { chapterId: placement.chapterId, courseId } },
-    });
+    foundRow(
+      await db
+        .delete(tables.courseChapters)
+        .where(matching.courseChapters({ chapterId: placement.chapterId, courseId }))
+        .returning({ courseId: tables.courseChapters.courseId }),
+    );
 
     return null;
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true },
+  const goals = await db.query.goals.findMany({
+    columns: { id: true },
     where: {
-      plan: {
-        items: { some: { lesson: { chapters: { some: { chapterId: placement.chapterId } } } } },
-      },
+      plan: { items: { lesson: { chapters: { chapterId: placement.chapterId } } } },
       status: "active",
     },
   });
@@ -55,9 +57,9 @@ export async function relabelOutlineRun({
   model: string;
   runId: string;
 }): Promise<void> {
-  await prisma.$transaction([
-    prisma.chapter.updateMany({ data: { model }, where: { runId } }),
-    prisma.lesson.updateMany({ data: { model }, where: { runId } }),
-    prisma.skill.updateMany({ data: { model }, where: { runId } }),
-  ]);
+  await db.transaction(async (tx) => {
+    await tx.update(tables.chapters).set({ model }).where(eq(tables.chapters.runId, runId));
+    await tx.update(tables.lessons).set({ model }).where(eq(tables.lessons.runId, runId));
+    await tx.update(tables.skills).set({ model }).where(eq(tables.skills.runId, runId));
+  });
 }

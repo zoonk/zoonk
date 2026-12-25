@@ -1,5 +1,5 @@
 import "server-only";
-import { getAddressWhere, prisma } from "@zoonk/db";
+import { db, desc, getAddressWhere } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
@@ -13,26 +13,31 @@ import { getProductCourseWhere } from "./list-brands";
 const MAX_COURSES = 24;
 
 function findBrand({ brandSlug, language }: { brandSlug: string; language: string }) {
-  return prisma.organization.findFirst({
-    include: {
-      brandPages: {
-        where: { language, organization: { brandSite: { languages: { has: language } } } },
+  return db.query.organizations
+    .findFirst({
+      where: { ...getAddressWhere(brandSlug), kind: "brand", slug: { ne: AI_ORG_SLUG } },
+      with: {
+        brandPages: {
+          where: {
+            language,
+            organization: { brandSite: { languages: { arrayContains: [language] } } },
+          },
+        },
+        brandSite: true,
+        courses: {
+          columns: { id: true, slug: true, title: true },
+          limit: MAX_COURSES,
+          orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+          where: getProductCourseWhere(language),
+        },
+        products: {
+          columns: { id: true, name: true },
+          orderBy: { id: "asc" },
+          where: { archivedAt: { isNull: true } },
+        },
       },
-      brandSite: true,
-      courses: {
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: { id: true, slug: true, title: true },
-        take: MAX_COURSES,
-        where: getProductCourseWhere(language),
-      },
-      products: {
-        orderBy: { id: "asc" },
-        select: { id: true, name: true },
-        where: { archivedAt: null },
-      },
-    },
-    where: { ...getAddressWhere(brandSlug), kind: "brand", slug: { not: AI_ORG_SLUG } },
-  });
+    })
+    .then((row) => row ?? null);
 }
 
 /** The company's courses, as its own page groups them. */

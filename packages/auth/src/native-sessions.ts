@@ -1,5 +1,5 @@
 import { auth } from "@zoonk/auth";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { callNativeAuthHandler, sendNativeAuthRequest } from "./native-auth-handler";
 
@@ -154,7 +154,7 @@ export async function deleteCurrentSession({
   const token = getString(isJsonObject(current.body) ? current.body.session : null, "token");
 
   if (token) {
-    await prisma.session.deleteMany({ where: { token } });
+    await db.delete(tables.sessions).where(eq(tables.sessions.token, token));
   }
 
   const signOut = await sendNativeAuthRequest({

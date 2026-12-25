@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerSession } from "../../users/get-session";
@@ -20,7 +20,9 @@ export async function findGoalFor({
   userId: string;
 }): Promise<Exclude<OwnedGoal, { status: "unauthorized" }>> {
   const goal = isUuid(goalId)
-    ? await prisma.goal.findFirst({ where: { id: goalId, organizationId, userId } })
+    ? await db.query.goals.findFirst({
+        where: { id: goalId, ...(organizationId && { organizationId }), userId },
+      })
     : null;
 
   return goal ? { goal, status: "ready", userId } : { status: "notFound" };

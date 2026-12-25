@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
@@ -16,11 +16,11 @@ export type SetAsideRedraftApproval =
 /** An alphabet lesson has its own writer, which an ordinary writing run doesn't start. */
 function setAsideShared(lessonId: string) {
   return {
-    NOT: { identityKey: { startsWith: ALPHABET_IDENTITY_PREFIX } },
+    NOT: { identityKey: { like: `${ALPHABET_IDENTITY_PREFIX}%` } },
     id: lessonId,
-    ownerId: null,
-    setAsideAt: { not: null },
-  };
+    ownerId: { isNull: true },
+    setAsideAt: { isNotNull: true },
+  } satisfies Filter<"lessons">;
 }
 
 /**
@@ -45,8 +45,8 @@ export async function approveSetAsideRedraft({
     return gate;
   }
 
-  const lesson = await prisma.lesson.findFirst({
-    select: { id: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { id: true },
     where: setAsideShared(lessonId),
   });
 
@@ -59,9 +59,9 @@ export async function approveSetAsideRedraft({
  * set aside is left as it is, so a step run again changes nothing.
  */
 export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
-  const released = await prisma.$transaction(async (tx) => {
-    const current = await tx.lesson.findFirst({
-      select: { id: true },
+  const released = await db.transaction(async (tx) => {
+    const current = await tx.query.lessons.findFirst({
+      columns: { id: true },
       where: setAsideShared(lessonId),
     });
 
@@ -71,12 +71,12 @@ export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
 
     await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
 
-    const { count } = await tx.lesson.updateMany({
-      data: { contentRunId: null, contentStatus: "pending", heldBackDrafts: [], setAsideAt: null },
-      where: setAsideShared(lessonId),
-    });
+    const { rowCount } = await tx
+      .update(tables.lessons)
+      .set({ contentRunId: null, contentStatus: "pending", heldBackDrafts: [], setAsideAt: null })
+      .where(matching.lessons(setAsideShared(lessonId)));
 
-    return count > 0;
+    return Boolean(rowCount);
   });
 
   if (released) {

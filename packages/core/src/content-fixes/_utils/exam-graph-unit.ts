@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { type StoredChange } from "../contract";
@@ -44,10 +44,12 @@ export async function oweExamGraphPlanRepair(
     graphId,
   }: { changes: readonly StoredChange[]; context: FixContext; graphId: string },
 ): Promise<void> {
-  const { examBlueprintId } = await tx.examSkillGraph.findUniqueOrThrow({
-    select: { examBlueprintId: true },
-    where: { id: graphId },
-  });
+  const { examBlueprintId } = foundRow(
+    await tx.query.examSkillGraphs.findFirst({
+      columns: { examBlueprintId: true },
+      where: { id: graphId },
+    }),
+  );
 
   await oweFollowUps({
     db: tx,

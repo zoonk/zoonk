@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import {
   CURRENT_STEPS,
@@ -11,15 +11,20 @@ import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type LessonPlace } from "../lesson-place-contract";
 
 export const playableStepInclude = {
-  mediaAsset: true,
-  optionPictures: { include: { mediaAsset: true } },
-  source: { select: { ...citedSourceSelect, kind: true, mimeType: true, visibility: true } },
-};
+  with: {
+    mediaAsset: true,
+    optionPictures: { with: { mediaAsset: true } },
+    source: {
+      columns: { ...citedSourceSelect.columns, kind: true, mimeType: true, visibility: true },
+    },
+  },
+} as const;
 
 export function ownExplanationItems(userId: string) {
   return {
-    select: { id: true },
-    take: 1,
+    columns: { id: true },
+    limit: 1,
+    orderBy: { id: "asc" as const },
     where: { plan: { goal: { kind: "explain" as const, userId } } },
   };
 }
@@ -30,23 +35,23 @@ export function isOwnExplanation(lesson: { planItems: readonly unknown[] }): boo
 
 export function startableLessonWhere(userId: string | null) {
   return {
-    contentStatus: "completed" as const,
-    steps: { some: CURRENT_STEPS },
+    contentStatus: "completed",
+    steps: CURRENT_STEPS,
     ...libraryRowsVisibleTo(userId),
-  };
+  } satisfies Filter<"lessons">;
 }
 
 export function findStartableLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
-  return prisma.lesson.findFirst({
-    select: {
-      _count: { select: { steps: { where: CURRENT_STEPS } } },
-      homeChapterId: true,
-      id: true,
-      planItems: ownExplanationItems(userId),
-      title: true,
-    },
-    where: { ...startableLessonWhere(userId), id: lessonId },
-  });
+  return db.query.lessons
+    .findFirst({
+      columns: { homeChapterId: true, id: true, title: true },
+      where: { ...startableLessonWhere(userId), id: lessonId },
+      with: {
+        planItems: ownExplanationItems(userId),
+        steps: { columns: { id: true }, where: CURRENT_STEPS },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 function lessonVersion({
@@ -75,23 +80,30 @@ export async function findCompletionLesson({
 }: Parameters<typeof lessonVersion>[0]) {
   const query = lessonVersion({ lessonId, userId, version });
 
-  return prisma.lesson.findFirst({
-    select: {
-      id: true,
-      identityKey: true,
-      language: true,
-      planItems: ownExplanationItems(userId),
-      sentenceOrdersAttempts: true,
-      skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }], select: { skillId: true } },
-      steps: {
-        ...query.steps,
-        include: { mediaAsset: true },
-        omit: { marks: true, stagedItem: true },
+  return db.query.lessons
+    .findFirst({
+      columns: {
+        id: true,
+        identityKey: true,
+        language: true,
+        sentenceOrdersAttempts: true,
+        targetLanguage: true,
       },
-      targetLanguage: true,
-    },
-    where: query.where,
-  });
+      where: query.where,
+      with: {
+        planItems: ownExplanationItems(userId),
+        skills: {
+          columns: { skillId: true },
+          orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+        },
+        steps: {
+          ...query.steps,
+          columns: { marks: false, stagedItem: false },
+          with: { mediaAsset: true },
+        },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /** An explicit version serves its original screens even after replacement; null uses the current published version. */
@@ -106,20 +118,22 @@ export async function findPlayableLessonRow({
 }) {
   const query = lessonVersion({ lessonId, userId, version });
 
-  return prisma.lesson.findFirst({
-    include: {
-      planItems: ownExplanationItems(userId),
-      skills: { select: { skillId: true } },
-      steps: { ...query.steps, include: playableStepInclude },
-    },
-    omit: { spec: true, summary: true },
-    where: query.where,
-  });
+  return db.query.lessons
+    .findFirst({
+      columns: { spec: false, summary: false },
+      where: query.where,
+      with: {
+        planItems: ownExplanationItems(userId),
+        skills: { columns: { skillId: true } },
+        steps: { ...query.steps, ...playableStepInclude },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 /** The version of the learner's newest answer since `since`, else of the screens `stepIds` name (newest first). */
 export async function findOpenedVersion({
-  client = prisma,
+  client = db,
   lessonId,
   since,
   stepIds = [],
@@ -132,15 +146,16 @@ export async function findOpenedVersion({
   userId: string;
 }): Promise<number | null> {
   const answered = since
-    ? await client.attempt.findFirst({
+    ? await client.query.attempts.findFirst({
+        columns: {},
         orderBy: { answeredAt: "desc" },
-        select: { step: { select: { version: true } } },
         where: {
           ...NOT_MISTAKE_PRACTICE,
           answeredAt: { gte: since },
           step: { lessonId, staged: false },
           userId,
         },
+        with: { step: { columns: { version: true } } },
       })
     : null;
 
@@ -148,9 +163,9 @@ export async function findOpenedVersion({
     return answered?.step?.version ?? null;
   }
 
-  const named = await client.step.findFirst({
+  const named = await client.query.steps.findFirst({
+    columns: { version: true },
     orderBy: { version: "desc" },
-    select: { version: true },
     where: { id: { in: [...stepIds] }, lessonId, staged: false },
   });
 
@@ -194,7 +209,7 @@ export function findSittingVersion({
 /** Recording still requires an open run of a published lesson. */
 export async function findPlayableStepRows({
   stepIds,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   stepIds: readonly string[];
@@ -205,25 +220,27 @@ export async function findPlayableStepRows({
     return [];
   }
 
-  return tx.step.findMany({
-    include: {
-      ...playableStepInclude,
+  return tx.query.steps.findMany({
+    where: { id: { in: [...stepIds] }, ...stepsPlayableBy(userId) },
+    with: {
+      ...playableStepInclude.with,
       lesson: {
-        select: {
+        columns: {
           id: true,
           language: true,
           level: true,
-          planItems: ownExplanationItems(userId),
           sentenceOrdersAttempts: true,
-          skills: {
-            orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-            select: { skillId: true },
-          },
           targetLanguage: true,
+        },
+        with: {
+          planItems: ownExplanationItems(userId),
+          skills: {
+            columns: { skillId: true },
+            orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+          },
         },
       },
     },
-    where: { id: { in: [...stepIds] }, ...stepsPlayableBy(userId) },
   });
 }
 

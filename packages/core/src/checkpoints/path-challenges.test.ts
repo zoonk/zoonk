@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { pickInBlock } from "../_test-utils/shown-choice";
@@ -33,9 +33,9 @@ async function start(planItemId: string) {
 }
 
 async function answerFirst({ blockId, sessionId }: { blockId: string; sessionId: string }) {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
   const [itemId = ""] = getBlockItemIds(readBlockPayload(block));
-  const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+  const item = foundRow(await db.query.items.findFirst({ where: { id: itemId } }));
 
   await answerStudyQuestion({
     blockId,
@@ -93,7 +93,10 @@ describe("a stage's fight opened by its plan item", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+      db.$count(
+        tables.studySessionBlocks,
+        matching.studySessionBlocks({ session: { goalId: goal.id } }),
+      ),
     ).resolves.toBe(1);
   });
 

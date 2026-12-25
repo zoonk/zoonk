@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
@@ -22,14 +22,14 @@ async function seedDueWords(userId: string) {
     throw new Error("Words weren't created");
   }
 
-  await prisma.wordPronunciation.create({
-    data: {
+  await db
+    .insert(tables.wordPronunciations)
+    .values({
       pronunciation: "RÉNT",
       tip: "Em inglês, o r do começo não soa como h.",
       userLanguage: "pt",
       wordId: rent.id,
-    },
-  });
+    });
 
   await Promise.all([
     pronunciationReviewFixture({ dueAt: new Date(Date.now() - 60_000), userId, wordId: rent.id }),
@@ -50,10 +50,12 @@ test.describe("Pronunciation reviews", () => {
       await allowPronunciationRecording(page);
       await page.goto("/today");
 
-      const session = await prisma.studySession.findFirstOrThrow({
-        orderBy: { createdAt: "desc" },
-        where: { goalId: user.goalId, userId: user.id },
-      });
+      const session = foundRow(
+        await db.query.studySessions.findFirst({
+          orderBy: { createdAt: "desc" },
+          where: { goalId: user.goalId, userId: user.id },
+        }),
+      );
 
       await saveMissions(session.id, [
         { anchor: {}, kind: "pronunciation", opens: { kind: "pronunciation" }, total: 1 },
@@ -86,13 +88,14 @@ test.describe("Pronunciation reviews", () => {
       );
 
       await expect(
-        prisma.pronunciationReview.count({
-          where: {
+        db.$count(
+          tables.pronunciationReviews,
+          matching.pronunciationReviews({
             dueAt: { lte: new Date() },
             userId: user.id,
             wordId: { in: [rent.id, deposit.id] },
-          },
-        }),
+          }),
+        ),
       ).resolves.toBe(1);
 
       await page.getByRole("button", { exact: true, name: "Continue" }).click();
@@ -111,13 +114,14 @@ test.describe("Pronunciation reviews", () => {
       );
 
       await expect(
-        prisma.pronunciationReview.count({
-          where: {
+        db.$count(
+          tables.pronunciationReviews,
+          matching.pronunciationReviews({
             dueAt: { lte: new Date() },
             userId: user.id,
             wordId: { in: [rent.id, deposit.id] },
-          },
-        }),
+          }),
+        ),
       ).resolves.toBe(0);
 
       await page.getByRole("button", { name: "See result" }).click();
@@ -127,20 +131,25 @@ test.describe("Pronunciation reviews", () => {
       await expect(end.getByRole("heading", { level: 2, name: "Practice done" })).toBeVisible();
       await expect(end).toContainText("2 of 2 sounded right");
 
-      const event = await prisma.learningEvent.findFirstOrThrow({
-        orderBy: { createdAt: "desc" },
-        where: { lessonKind: "pronunciationReview", userId: user.id },
-      });
+      const event = foundRow(
+        await db.query.learningEvents.findFirst({
+          orderBy: { createdAt: "desc" },
+          where: { lessonKind: "pronunciationReview", userId: user.id },
+        }),
+      );
 
       expect(event).toMatchObject({ correctAnswers: 2, incorrectAnswers: 0 });
 
       await expect(
-        prisma.attempt.findMany({
-          select: { isCorrect: true },
+        db.query.attempts.findMany({
+          columns: { isCorrect: true },
           where: {
             OR: [
-              { answer: { equals: `I said ${rent.word} today.`, path: ["transcript"] } },
-              { answer: { equals: `I said ${deposit.word} today.`, path: ["transcript"] } },
+              { RAW: (row) => jsonAt(row.answer, ["transcript"]).eq(`I said ${rent.word} today.`) },
+              {
+                RAW: (row) =>
+                  jsonAt(row.answer, ["transcript"]).eq(`I said ${deposit.word} today.`),
+              },
             ],
             userId: user.id,
           },

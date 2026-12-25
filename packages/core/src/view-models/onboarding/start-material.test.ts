@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -38,7 +38,7 @@ describe("material attached before sending a goal", () => {
     ]);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: learner.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "upload", userId: learner.id })),
     ).resolves.toBe(0);
 
     mockSession(other.id);
@@ -55,7 +55,7 @@ describe("material attached before sending a goal", () => {
     await expect(saveStartMaterial(input)).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(learner.id);
-    await prisma.learnerSource.delete({ where: { id: link.id } });
+    await db.delete(tables.learnerSources).where(eq(tables.learnerSources.id, link.id));
 
     await expect(getStartMaterial()).resolves.toMatchObject({ sources: [{ id: shared.id }] });
   });

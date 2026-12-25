@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
@@ -26,10 +26,13 @@ export async function resetExamSkillGraphForAdmin({
     return { status: "notFound" };
   }
 
-  const { count } = await prisma.$transaction(async (tx) => {
+  const { rowCount } = await db.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
-    return tx.examSkillGraph.deleteMany({ where: { examBlueprintId } });
+
+    return tx
+      .delete(tables.examSkillGraphs)
+      .where(eq(tables.examSkillGraphs.examBlueprintId, examBlueprintId));
   });
 
-  return { status: count > 0 ? "reset" : "notFound" };
+  return { status: rowCount ? "reset" : "notFound" };
 }

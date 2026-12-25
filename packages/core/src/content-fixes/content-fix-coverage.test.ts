@@ -1,5 +1,5 @@
+import { databaseSchema } from "@zoonk/db/database-schema";
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
-import { databaseSchema } from "@zoonk/db/schema";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
@@ -207,7 +207,7 @@ describe("content fix coverage", () => {
   const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.keys()])];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
-  it("gives every Prisma model one fix path or written exclusion", () => {
+  it("gives every table one fix path or written exclusion", () => {
     const declared = [
       ...fixable,
       ...Object.keys(FIXED_THROUGH),

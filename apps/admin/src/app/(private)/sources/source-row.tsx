@@ -11,7 +11,7 @@ import { TableCell } from "@zoonk/ui/components/table";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 
 /** What reads from the source, exams first: "2 exams · 14 learners". */
-function usedBy({ examBlueprints, learnerSources }: ListedSource["_count"]): string {
+function usedBy({ examBlueprints, learnerSources }: ListedSource["totals"]): string {
   return [
     examBlueprints > 0 ? formatCount(examBlueprints, "exam") : null,
     learnerSources > 0 ? formatCount(learnerSources, "learner") : null,
@@ -49,7 +49,7 @@ export async function SourceRow({ source }: { source: ListedSource }) {
         {source.validUntil ? <span className="md:hidden">Until </span> : null}
         <AdminCheckDate date={source.validUntil} emptyLabel="—" kind="valid-until" />
       </TableCell>
-      <TableCell>{usedBy(source._count) || "—"}</TableCell>
+      <TableCell>{usedBy(source.totals) || "—"}</TableCell>
     </AdminTableRow>
   );
 }

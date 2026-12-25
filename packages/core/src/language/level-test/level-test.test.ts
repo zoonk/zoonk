@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   fixtureLanguageCode,
@@ -79,7 +79,7 @@ async function setUpBank({
   const pair = { language: fixtureLanguageCode(), targetLanguage };
 
   const [goal] = await Promise.all([
-    prisma.goal.update({ data: pair, where: { id: goalId } }),
+    db.update(tables.goals).set(pair).where(eq(tables.goals.id, goalId)).returning().then(foundRow),
     storeLevelTestBankFixture({ content: bank, pair }),
   ]);
 
@@ -117,8 +117,8 @@ async function answerNextQuestion(goalId: string, attemptId?: string): Promise<s
 
 function readFinishState({ goalId, userId }: { goalId: string; userId: string }) {
   return Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
-    prisma.languageSkillLevel.findMany({ orderBy: { skill: "asc" }, where: { userId } }),
+    db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    db.query.languageSkillLevels.findMany({ orderBy: { skill: "asc" }, where: { userId } }),
   ]);
 }
 
@@ -132,7 +132,7 @@ describe("language level test", () => {
     async ({ showAlphabetNote, targetLanguage }) => {
       const { goal, user } = await languageGoalFixture();
       const pair = { language: fixtureLanguageCode(), targetLanguage };
-      await prisma.goal.update({ data: pair, where: { id: goal.id } });
+      await db.update(tables.goals).set(pair).where(eq(tables.goals.id, goal.id));
       mockSession(user.id);
 
       await expect(getLanguageLevelTest(goal.id)).resolves.toMatchObject({
@@ -185,7 +185,7 @@ describe("language level test", () => {
 
     expect(result).toMatchObject({ test: { lastCorrect: true } });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(readLevelTestProgress(saved, attemptId)?.answers).toMatchObject([
       { answerIndex: 1, correct: true },
@@ -223,7 +223,7 @@ describe("language level test", () => {
     ).resolves.toMatchObject({ status: "ready", test: { lastCorrect: true } });
 
     const saved = readLevelTestProgress(
-      await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      foundRow(await db.query.goals.findFirst({ where: { id: goal.id } })),
     );
 
     expect(saved.answers).toMatchObject([{ answerIndex: 1, correct: true, id: questionId }]);
@@ -325,8 +325,8 @@ describe("language level test", () => {
     ).toStrictEqual(["reading"]);
 
     const [levels, saved] = await Promise.all([
-      prisma.languageSkillLevel.findMany({ where: { language: "en", userId: user.id } }),
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      db.query.languageSkillLevels.findMany({ where: { language: "en", userId: user.id } }),
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
     ]);
 
     expect(levels.map((level) => level.skill)).toStrictEqual(["reading"]);
@@ -367,7 +367,7 @@ describe("language level test", () => {
     });
 
     const readPlanItems = () =>
-      prisma.planItem.findMany({ orderBy: { id: "asc" }, where: { planId: plan.id } });
+      db.query.planItems.findMany({ orderBy: { id: "asc" }, where: { planId: plan.id } });
 
     const before = await readPlanItems();
     const finished = await finishLanguageLevelTest(goal.id, attemptId);
@@ -386,8 +386,8 @@ describe("language level test", () => {
     });
 
     const [saved, levels, planItems] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      prisma.languageSkillLevel.findMany({ where: { language: "en", userId: user.id } }),
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+      db.query.languageSkillLevels.findMany({ where: { language: "en", userId: user.id } }),
       readPlanItems(),
     ]);
 
@@ -498,11 +498,11 @@ describe("language level test", () => {
     await finishLanguageLevelTest(goal.id);
     await finishLanguageLevelTest(goal.id);
 
-    const events = await prisma.learningEvent.findMany({
+    const events = await db.query.learningEvents.findMany({
       where: { goalId: goal.id, lessonKind: "levelTest", userId: user.id },
     });
 
-    const progress = await prisma.dailyProgress.findMany({ where: { userId: user.id } });
+    const progress = await db.query.dailyProgress.findMany({ where: { userId: user.id } });
 
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ correctAnswers: 1, incorrectAnswers: 1, seconds: 60 });
@@ -555,7 +555,7 @@ describe("language level test", () => {
     await finishLanguageLevelTest(goal.id);
 
     await expect(
-      prisma.learningEvent.findFirst({
+      db.query.learningEvents.findFirst({
         where: { goalId: goal.id, lessonKind: "levelTest", userId: user.id },
       }),
     ).resolves.toMatchObject({ correctAnswers: 4, incorrectAnswers: 0, seconds: 30 });
@@ -581,10 +581,10 @@ describe("language level test", () => {
     await completeCurrentTapTest(goal.id);
     const first = await finishLanguageLevelTest(goal.id);
 
-    await prisma.languageSkillLevel.update({
-      data: { score: 2, windowCeiling: 1.5, windowCorrect: 2, windowTotal: 3 },
-      where: { userLanguageSkill: { language: "en", skill: "reading", userId: user.id } },
-    });
+    await db
+      .update(tables.languageSkillLevels)
+      .set({ score: 2, windowCeiling: 1.5, windowCorrect: 2, windowTotal: 3 })
+      .where(matching.languageSkillLevels({ language: "en", skill: "reading", userId: user.id }));
 
     const owner = { goalId: goal.id, userId: user.id };
     const before = await readFinishState(owner);
@@ -594,13 +594,16 @@ describe("language level test", () => {
     await expect(readFinishState(owner)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.learningEvent.count({ where: { goalId: goal.id, lessonKind: "levelTest" } }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ goalId: goal.id, lessonKind: "levelTest" }),
+      ),
     ).resolves.toBe(1);
   });
 
   it("settles two finishes that raced once, with the same levels for both", async () => {
     const { goal, user } = await goalWithBank();
-    await prisma.plan.delete({ where: { goalId: goal.id } });
+    await db.delete(tables.plans).where(eq(tables.plans.goalId, goal.id));
     mockSession(user.id);
 
     await answerLanguageLevelTest({
@@ -632,24 +635,28 @@ describe("language level test", () => {
     expect(one).toStrictEqual(other);
 
     await expect(
-      prisma.learningEvent.count({ where: { goalId: goal.id, lessonKind: "levelTest" } }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ goalId: goal.id, lessonKind: "levelTest" }),
+      ),
     ).resolves.toBe(1);
   });
 
   it("takes the finish marker before progress and serializes identical finish requests", async () => {
     const { goal, user } = await goalWithBank();
-    await prisma.plan.delete({ where: { goalId: goal.id } });
+    await db.delete(tables.plans).where(eq(tables.plans.goalId, goal.id));
     mockSession(user.id);
 
     const holder = holdLearnerLock({
       beforeCommit: async (transaction) => {
-        await transaction.userProgress.upsert({
-          create: { userId: user.id },
-          update: {},
-          where: { userId: user.id },
-        });
+        await transaction
+          .insert(tables.userProgress)
+          .values({ userId: user.id })
+          .onConflictDoNothing({ target: tables.userProgress.userId });
 
-        await transaction.$queryRaw`SELECT id FROM user_progress WHERE user_id = ${user.id}::uuid FOR UPDATE`;
+        await transaction.execute(
+          sql`SELECT id FROM user_progress WHERE user_id = ${user.id}::uuid FOR UPDATE`,
+        );
       },
       userId: user.id,
     });
@@ -675,7 +682,10 @@ describe("a post-start level test", () => {
     const pair = { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
 
     await Promise.all([
-      prisma.goal.update({ data: { ...pair, details: levels }, where: { id: goal.id } }),
+      db
+        .update(tables.goals)
+        .set({ ...pair, details: levels })
+        .where(eq(tables.goals.id, goal.id)),
       storeLevelTestBankFixture({ content: { ...BANK, confirmations: [] }, pair }),
     ]);
 
@@ -753,28 +763,42 @@ describe("a post-start level test", () => {
       status: "ready",
     });
 
-    const lessonMoved = await prisma.languageSkillLevel.update({
-      data: { raisedAt: new Date(), score: 4, windowCeiling: 4, windowCorrect: 5, windowTotal: 6 },
-      where: {
-        userLanguageSkill: { language: pair.targetLanguage, skill: "reading", userId: user.id },
-      },
-    });
+    const lessonMoved = foundRow(
+      await db
+        .update(tables.languageSkillLevels)
+        .set({ raisedAt: new Date(), score: 4, windowCeiling: 4, windowCorrect: 5, windowTotal: 6 })
+        .where(
+          matching.languageSkillLevels({
+            language: pair.targetLanguage,
+            skill: "reading",
+            userId: user.id,
+          }),
+        )
+        .returning(),
+    );
 
-    const partialWindow = await prisma.languageSkillLevel.update({
-      data: {
-        language: pair.targetLanguage,
-        score: 3,
-        skill: "listening",
-        startScore: 3,
-        userId: user.id,
-        windowCeiling: 4,
-        windowCorrect: 2,
-        windowTotal: 3,
-      },
-      where: {
-        userLanguageSkill: { language: pair.targetLanguage, skill: "listening", userId: user.id },
-      },
-    });
+    const partialWindow = foundRow(
+      await db
+        .update(tables.languageSkillLevels)
+        .set({
+          language: pair.targetLanguage,
+          score: 3,
+          skill: "listening",
+          startScore: 3,
+          userId: user.id,
+          windowCeiling: 4,
+          windowCorrect: 2,
+          windowTotal: 3,
+        })
+        .where(
+          matching.languageSkillLevels({
+            language: pair.targetLanguage,
+            skill: "listening",
+            userId: user.id,
+          }),
+        )
+        .returning(),
+    );
 
     const retake = await startLanguageLevelTest({ goalId: goal.id });
 
@@ -855,11 +879,11 @@ describe("a post-start level test", () => {
     });
 
     await expect(
-      prisma.languageSkillLevel.findUniqueOrThrow({ where: { id: partialWindow.id } }),
+      db.query.languageSkillLevels.findFirst({ where: { id: partialWindow.id } }).then(foundRow),
     ).resolves.toMatchObject({ windowCeiling: 4, windowCorrect: 2, windowTotal: 3 });
 
     await expect(
-      prisma.languageSkillLevel.findUniqueOrThrow({ where: { id: lessonMoved.id } }),
+      db.query.languageSkillLevels.findFirst({ where: { id: lessonMoved.id } }).then(foundRow),
     ).resolves.toStrictEqual(lessonMoved);
   });
 
@@ -868,12 +892,15 @@ describe("a post-start level test", () => {
     const pair = { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
 
     await Promise.all([
-      prisma.goal.update({ data: { ...pair, details: { level: "C2" } }, where: { id: goal.id } }),
+      db
+        .update(tables.goals)
+        .set({ ...pair, details: { level: "C2" } })
+        .where(eq(tables.goals.id, goal.id)),
       storeLevelTestBankFixture({ content: { ...BANK, confirmations: CONFIRMATIONS }, pair }),
-      prisma.skill.updateMany({
-        data: { cefrLevel: "B2" },
-        where: { id: { in: skills.map(({ id }) => id) } },
-      }),
+      db
+        .update(tables.skills)
+        .set({ cefrLevel: "B2" })
+        .where(matching.skills({ id: { in: skills.map(({ id }) => id) } })),
     ]);
 
     mockSession(user.id);
@@ -981,13 +1008,16 @@ describe("a post-start level test", () => {
     }
 
     await Promise.all([
-      prisma.goal.update({ data: { ...pair, details: { level: "C2" } }, where: { id: goal.id } }),
+      db
+        .update(tables.goals)
+        .set({ ...pair, details: { level: "C2" } })
+        .where(eq(tables.goals.id, goal.id)),
       storeLevelTestBankFixture({ content: { ...BANK, confirmations: CONFIRMATIONS }, pair }),
-      prisma.skill.updateMany({
-        data: { cefrLevel: "A1" },
-        where: { id: { in: [low.id, mixed.id] } },
-      }),
-      prisma.skill.update({ data: { cefrLevel: "C2" }, where: { id: high.id } }),
+      db
+        .update(tables.skills)
+        .set({ cefrLevel: "A1" })
+        .where(matching.skills({ id: { in: [low.id, mixed.id] } })),
+      db.update(tables.skills).set({ cefrLevel: "C2" }).where(eq(tables.skills.id, high.id)),
       lessonSkillFixture({ lessonId: mixedLesson.id, skillId: high.id }),
     ]);
 
@@ -1026,16 +1056,16 @@ describe("a post-start level test", () => {
       status: "ready",
     });
 
-    await expect(prisma.planItem.findUnique({ where: { id: lowItem.id } })).resolves.toMatchObject({
-      status: "testedOut",
-    });
+    await expect(
+      db.query.planItems.findFirst({ where: { id: lowItem.id } }),
+    ).resolves.toMatchObject({ status: "testedOut" });
 
     await expect(
-      prisma.planItem.findUnique({ where: { id: mixedItem.id } }),
+      db.query.planItems.findFirst({ where: { id: mixedItem.id } }),
     ).resolves.toMatchObject({ status: "todo" });
 
     const readBlocks = () =>
-      prisma.studySessionBlock.findMany({
+      db.query.studySessionBlocks.findMany({
         orderBy: { position: "asc" },
         where: { sessionId: session.id },
       });
@@ -1051,16 +1081,19 @@ describe("a post-start level test", () => {
     await expect(finishLanguageLevelTest(goal.id, attemptId)).resolves.toStrictEqual(finished);
 
     await expect(
-      prisma.planChange.count({ where: { kind: "testedOut", planId: lowItem.planId } }),
+      db.$count(
+        tables.planChanges,
+        matching.planChanges({ kind: "testedOut", planId: lowItem.planId }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
       decidePathChange({ changeId, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    await expect(prisma.planItem.findUnique({ where: { id: lowItem.id } })).resolves.toMatchObject({
-      status: "todo",
-    });
+    await expect(
+      db.query.planItems.findFirst({ where: { id: lowItem.id } }),
+    ).resolves.toMatchObject({ status: "todo" });
 
     await expect(finishLanguageLevelTest(goal.id, attemptId)).resolves.toMatchObject({
       result: { changeId: null, lessonsSkipped: 0, levelsSkipped: [] },

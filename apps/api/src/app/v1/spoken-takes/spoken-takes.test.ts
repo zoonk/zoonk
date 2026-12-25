@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { put } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NextRequest } from "next/server";
@@ -22,8 +22,9 @@ async function heldTake() {
   const learner = await userFixture();
   const id = crypto.randomUUID();
 
-  await prisma.spokenTake.create({
-    data: {
+  await db
+    .insert(tables.spokenTakes)
+    .values({
       audioSha256: createHash("sha256").update(ONE_SECOND_RECORDING).digest("hex"),
       context: {},
       id,
@@ -36,8 +37,7 @@ async function heldTake() {
       userId: learner.id,
       userLanguage: "pt",
       words: [],
-    },
-  });
+    });
 
   mockSession(learner.id);
   return { learner, takeId: id };

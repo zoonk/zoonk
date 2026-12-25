@@ -1,8 +1,4 @@
-import {
-  type BrandPersonWhereInput,
-  type GoalWhereInput,
-  type OnboardingDraftWhereInput,
-} from "@zoonk/db";
+import { type Filter } from "@zoonk/db";
 import { getPersonName } from "../../_utils/person-name";
 
 export const PEOPLE_VIEWS = ["everyone", "following", "team", "jobs"] as const;
@@ -10,8 +6,8 @@ export const PEOPLE_VIEWS = ["everyone", "following", "team", "jobs"] as const;
 export type PeopleView = (typeof PEOPLE_VIEWS)[number];
 
 /** They accepted that this company sees who they are and what they learn with it. */
-function sharesLearning(organizationId: string): BrandPersonWhereInput {
-  return { consentedAt: { not: null }, organizationId };
+function sharesLearning(organizationId: string): Filter<"brandPeople"> {
+  return { consentedAt: { isNotNull: true }, organizationId };
 }
 
 /**
@@ -28,44 +24,41 @@ export function namedPeople({
   openingId?: string;
   organizationId: string;
   view: PeopleView;
-}): BrandPersonWhereInput {
+}): Filter<"brandPeople"> {
   const isNamed = {
     OR: [
       sharesLearning(organizationId),
-      { followAgreedAt: { not: null }, followedAt: { not: null } },
+      { followAgreedAt: { isNotNull: true }, followedAt: { isNotNull: true } },
     ],
     organizationId,
-  };
+  } satisfies Filter<"brandPeople">;
 
-  const views: Record<PeopleView, BrandPersonWhereInput> = {
+  const views: Record<PeopleView, Filter<"brandPeople">> = {
     everyone: {},
-    following: { followedAt: { not: null } },
+    following: { followedAt: { isNotNull: true } },
     // Being there says what someone learns.
     jobs: {
       ...sharesLearning(organizationId),
-      user: { goals: { some: { brandOpeningId: openingId ?? { not: null }, organizationId } } },
+      user: { goals: { brandOpeningId: openingId ?? { isNotNull: true }, organizationId } },
     },
-    team: { user: { members: { some: { organizationId } } } },
+    team: { user: { members: { organizationId } } },
   };
 
   return { AND: [isNamed, views[view]] };
 }
 
 /** The plans someone lets this company see. */
-export function sharedGoals(organizationId: string): GoalWhereInput {
-  return { organizationId, user: { brandPeople: { some: sharesLearning(organizationId) } } };
+export function sharedGoals(organizationId: string): Filter<"goals"> {
+  return { organizationId, user: { brandPeople: sharesLearning(organizationId) } };
 }
 
 /** What someone asked, for the people who let this company see it. */
-export function sharedRequests(organizationId: string): OnboardingDraftWhereInput {
-  return { organizationId, user: { brandPeople: { some: sharesLearning(organizationId) } } };
+export function sharedRequests(organizationId: string): Filter<"onboardingDrafts"> {
+  return { organizationId, user: { brandPeople: sharesLearning(organizationId) } };
 }
 
 export const PLAN_NAME_SELECT = {
-  brandOpeningId: true,
-  brandProblemId: true,
-  onboardingDraftId: true,
-  title: true,
+  columns: { brandOpeningId: true, brandProblemId: true, onboardingDraftId: true, title: true },
 } as const;
 
 /** `title` is null for a plan about one person's own case, whose name can come from their file. */

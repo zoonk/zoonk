@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { auth } from "./auth";
 import { BETTER_AUTH_BASE_PATH } from "./config";
@@ -17,16 +17,16 @@ describe("Production sign-in rate limits", () => {
     const keys = [...SHARED_IP_PATHS, defaultPath].map((path) => `${ip}|${path}`);
     const guestIds = new Set<string>();
 
-    await prisma.rateLimit.createMany({
-      data: [
+    await db
+      .insert(tables.rateLimits)
+      .values([
         ...SHARED_IP_PATHS.map((path) => ({
           count: 59,
           key: `${ip}|${path}`,
           lastRequest: BigInt(Date.now()),
         })),
         { count: 3, key: `${ip}|${defaultPath}`, lastRequest: BigInt(Date.now()) },
-      ],
-    });
+      ]);
 
     function post(path: string) {
       return auth.handler(
@@ -60,8 +60,8 @@ describe("Production sign-in rate limits", () => {
 
       expect(blocked.map((response) => response.status)).toStrictEqual([429, 429, 429, 429]);
     } finally {
-      await prisma.user.deleteMany({ where: { id: { in: [...guestIds] } } });
-      await prisma.rateLimit.deleteMany({ where: { key: { in: keys } } });
+      await db.delete(tables.users).where(matching.users({ id: { in: [...guestIds] } }));
+      await db.delete(tables.rateLimits).where(matching.rateLimits({ key: { in: [...keys] } }));
     }
   });
 });

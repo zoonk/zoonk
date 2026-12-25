@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 
@@ -12,7 +12,13 @@ export const setToolsSeeTeam = defineBrandAction({
   input: z.strictObject({ allowed: z.boolean() }),
   role: "owner",
   async run({ organizationId }, { allowed }) {
-    await prisma.brandSite.update({ data: { toolsSeeTeam: allowed }, where: { organizationId } });
+    foundRow(
+      await db
+        .update(tables.brandSites)
+        .set({ toolsSeeTeam: allowed })
+        .where(eq(tables.brandSites.organizationId, organizationId))
+        .returning({ id: tables.brandSites.id }),
+    );
 
     return { status: "done" };
   },

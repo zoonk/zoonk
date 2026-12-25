@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { findCurrentSources } from "../lessons/lesson-laws";
 import { type SourceVersion } from "../sources/content-review-flags";
 import { toLinkedSourcePages } from "../sources/law-pages";
@@ -62,19 +62,19 @@ async function findSkillGuidelineLink({
   skillIds: readonly string[];
   sourceId?: string | null;
 }) {
-  const links = await prisma.lessonSource.findMany({
+  const links = await db.query.lessonSources.findMany({
+    columns: { searchTerms: true, sourceId: true },
     orderBy: { createdAt: "asc" },
-    select: {
-      lesson: { select: { skills: { select: { skillId: true } } } },
-      searchTerms: true,
-      sourceId: true,
-    },
     where: {
-      lesson: { skills: { some: { skillId: { in: [...skillIds] } } } },
+      lesson: { skills: { skillId: { in: [...skillIds] } } },
       source: sourceId
         ? { id: sourceId }
-        : { replacedById: null, structure: { equals: "guideline", path: ["topic"] } },
+        : {
+            RAW: (row) => jsonAt(row.structure, ["topic"]).eq("guideline"),
+            replacedById: { isNull: true },
+          },
     },
+    with: { lesson: { columns: {}, with: { skills: { columns: { skillId: true } } } } },
   });
 
   return skillIds

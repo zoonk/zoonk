@@ -1,5 +1,14 @@
 import "server-only";
-import { type Goal, type Milestone, type TransactionClient } from "@zoonk/db";
+import {
+  type Goal,
+  type Milestone,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
@@ -41,23 +50,26 @@ type SkipOutcome =
   | { status: "changed" };
 
 async function skipBlock(tx: TransactionClient, { blockId, now }: { blockId: string; now: Date }) {
-  const block = await tx.studySessionBlock.findUnique({ where: { id: blockId } });
+  const block = await tx.query.studySessionBlocks.findFirst({ where: { id: blockId } });
 
   if (!block || block.status !== "active") {
     return;
   }
 
-  await tx.studySessionBlock.update({
-    data: {
-      payload: {
-        ...readBlockPayload(block),
-        skippedAt: now.toISOString(),
-        timing: pausedBlockTiming({ block, now }),
-      },
-      status: "skipped",
-    },
-    where: { id: blockId },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({
+        payload: {
+          ...readBlockPayload(block),
+          skippedAt: now.toISOString(),
+          timing: pausedBlockTiming({ block, now }),
+        },
+        status: "skipped",
+      })
+      .where(eq(tables.studySessionBlocks.id, blockId))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 }
 
 /**
@@ -75,16 +87,16 @@ async function recordSkip(
   const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
   const position = Math.max(-1, ...day.blocks.map((block) => block.position)) + 1;
 
-  await tx.studySessionBlock.create({
-    data: {
+  await tx
+    .insert(tables.studySessionBlocks)
+    .values({
       ...claim,
       kind,
       payload: toBlockPayload({ ...payload, skippedAt: now.toISOString() }),
       position,
       sessionId: day.id,
       status: "skipped",
-    },
-  });
+    });
 }
 
 /** Skipping a mock the learner dated takes it off their plan, with its sitting when one started. */
@@ -101,17 +113,20 @@ async function skipTurn(
   }
 
   // A started one stays, over once its block is skipped, so its day can't be dated again.
-  await tx.plan.update({
-    data: {
-      inputVersion: { increment: 1 },
-      settings: withTurn({
-        change: (saved) => (saved.blockId ? saved : null),
-        settings: facts.settings,
-        turnId: turn.id,
-      }),
-    },
-    where: { id: facts.planId },
-  });
+  foundRow(
+    await tx
+      .update(tables.plans)
+      .set({
+        inputVersion: sql`${tables.plans.inputVersion} + 1`,
+        settings: withTurn({
+          change: (saved) => (saved.blockId ? saved : null),
+          settings: facts.settings,
+          turnId: turn.id,
+        }),
+      })
+      .where(eq(tables.plans.id, facts.planId))
+      .returning({ id: tables.plans.id }),
+  );
 
   return { status: "skipped" };
 }
@@ -128,10 +143,13 @@ async function skipReview(
     return { status: "changed" };
   }
 
-  await tx.studySession.update({
-    data: { reviewClaimedAt: day.reviewClaimedAt ?? now },
-    where: { id: day.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessions)
+      .set({ reviewClaimedAt: day.reviewClaimedAt ?? now })
+      .where(eq(tables.studySessions.id, day.id))
+      .returning({ id: tables.studySessions.id }),
+  );
 
   if (block) {
     await skipBlock(tx, { blockId: block.id, now });
@@ -182,7 +200,13 @@ async function skipPathStop(
     await skipBlock(tx, { blockId: active.id, now });
   }
 
-  await tx.planItem.update({ data: { status: "skipped" }, where: { id: item.id } });
+  foundRow(
+    await tx
+      .update(tables.planItems)
+      .set({ status: "skipped" })
+      .where(eq(tables.planItems.id, item.id))
+      .returning({ id: tables.planItems.id }),
+  );
 
   const facts = await settleFinishedStop(tx, {
     itemId: item.id,
@@ -194,7 +218,7 @@ async function skipPathStop(
   const empty = item.kind === "lesson" ? listEmptyClosers({ facts: before, target }) : [];
 
   if (empty.length > 0) {
-    await tx.planItem.deleteMany({ where: { id: { in: empty } } });
+    await tx.delete(tables.planItems).where(matching.planItems({ id: { in: [...empty] } }));
   }
 
   const after = await loadPathFacts({ client: tx, goal, now, timeZone: input.timeZone });

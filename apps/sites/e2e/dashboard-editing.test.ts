@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { siteAccount } from "./site-account";
 import { expect, test } from "./test";
@@ -12,7 +12,7 @@ async function ownCompany() {
 
   await Promise.all([
     subscribeCompany(organizationId),
-    prisma.member.create({ data: { organizationId, role: "owner", userId: account.userId } }),
+    db.insert(tables.members).values({ organizationId, role: "owner", userId: account.userId }),
   ]);
 
   return { ...company, cookie: account.cookies, host: `${company.organization.slug}.zoonk.app` };
@@ -82,7 +82,10 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   await line.fill("Which bill is late?");
   await example.fill("chase a late bill");
 
-  await prisma.brandPage.update({ data: { line: "Who owes you money?" }, where: { id: words.id } });
+  await db
+    .update(tables.brandPages)
+    .set({ line: "Who owes you money?" })
+    .where(eq(tables.brandPages.id, words.id));
 
   const letGo = await holdActions(page, (route) => route.continue());
   await publish.click();
@@ -96,13 +99,13 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   await expect(line).toHaveValue("Which bill is late?");
 
   await expect
-    .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
+    .poll(() => db.query.brandPages.findFirst({ where: { id: words.id } }).then(foundRow))
     .toMatchObject({ example: "chase a late bill", line: "Who owes you money?" });
 
   await publish.click();
 
   await expect
-    .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
+    .poll(() => db.query.brandPages.findFirst({ where: { id: words.id } }).then(foundRow))
     .toMatchObject({ line: "Which bill is late?" });
 });
 
@@ -112,34 +115,43 @@ test("puts a course first by dragging and hides another, with the keyboard alone
 }) => {
   const { cookie, host, organization, product } = await ownCompany();
   const organizationId = organization.id;
-  await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
-  const shelf = await prisma.academyShelf.create({ data: { organizationId, position: 0 } });
+  await db.delete(tables.subscriptions).where(eq(tables.subscriptions.referenceId, organizationId));
+
+  const shelf = foundRow(
+    await db.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
+  );
+
   const titles = ["Ask for a deposit", "Say no kindly", "Close the month"];
 
   await Promise.all(
-    titles.map((title, position) =>
-      prisma.course.create({
-        data: {
-          academyCourse: {
-            create: {
-              kind: "idea",
-              language: "en",
-              line: `${title}, in one line.`,
-              plan: [{ does: null, title: "Start" }],
-              position,
-              productId: product.id,
-              shelfId: shelf.id,
-            },
-          },
+    titles.map(async (title, position) => {
+      const course = foundRow(
+        await db
+          .insert(tables.courses)
+          .values({
+            language: "en",
+            normalizedTitle: title,
+            organizationId,
+            outlineStatus: "pending",
+            slug: `course-${position}`,
+            title,
+          })
+          .returning(),
+      );
+
+      await db
+        .insert(tables.academyCourses)
+        .values({
+          courseId: course.id,
+          kind: "idea",
           language: "en",
-          normalizedTitle: title,
-          organizationId,
-          outlineStatus: "pending",
-          slug: `course-${position}`,
-          title,
-        },
-      }),
-    ),
+          line: `${title}, in one line.`,
+          plan: [{ does: null, title: "Start" }],
+          position,
+          productId: product.id,
+          shelfId: shelf.id,
+        });
+    }),
   );
 
   const origin = await visitSite({ cookie, host });
@@ -182,10 +194,11 @@ test("puts a course first by dragging and hides another, with the keyboard alone
 
   await expect
     .poll(() =>
-      prisma.academyCourse.findMany({
+      db.query.academyCourses.findMany({
+        columns: { hiddenAt: true },
         orderBy: { position: "asc" },
-        select: { course: { select: { title: true } }, hiddenAt: true },
         where: { shelfId: shelf.id },
+        with: { course: { columns: { title: true } } },
       }),
     )
     .toMatchObject([
@@ -245,46 +258,44 @@ test.describe("in São Paulo at 23:00, when it's tomorrow in UTC", () => {
     const courseId = answer.course.id;
 
     await Promise.all([
-      prisma.course.update({ data: { title: "After" }, where: { id: courseId } }),
-      ...[
-        {
-          after: "After",
-          before: "Before",
-          id: courseId,
-          model: "Course",
-          unit: "course" as const,
-        },
-        {
-          after: "New lesson name",
-          before: "Old lesson name",
-          id: lessonId,
-          model: "Lesson",
-          unit: "lesson" as const,
-        },
-      ].map(({ after, before, id, model, unit }) =>
-        prisma.contentFix.create({
-          data: {
-            batchId: randomUUID(),
-            changes: [
-              { fields: [{ after, before, field: "title" }], id, model, op: "set", roots: {} },
-            ],
-            createdAt: at,
-            decidedAt: at,
-            effects: [],
-            media: [],
-            organizationId,
-            proposerClientId: "dashboard",
-            proposerId: owner.id,
-            reason: "",
-            status: "applied",
-            unit,
-            unitId: id,
+      db.update(tables.courses).set({ title: "After" }).where(eq(tables.courses.id, courseId)),
+      db.insert(tables.contentFixes).values(
+        [
+          {
+            after: "After",
+            before: "Before",
+            id: courseId,
+            model: "Course",
+            unit: "course" as const,
           },
-        }),
+          {
+            after: "New lesson name",
+            before: "Old lesson name",
+            id: lessonId,
+            model: "Lesson",
+            unit: "lesson" as const,
+          },
+        ].map(({ after, before, id, model, unit }) => ({
+          batchId: randomUUID(),
+          changes: [
+            { fields: [{ after, before, field: "title" }], id, model, op: "set", roots: {} },
+          ],
+          createdAt: at,
+          decidedAt: at,
+          effects: [],
+          media: [],
+          organizationId,
+          proposerClientId: "dashboard",
+          proposerId: owner.id,
+          reason: "",
+          status: "applied" as const,
+          unit,
+          unitId: id,
+        })),
       ),
-      prisma.brandPerson.create({
-        data: { consentedAt: at, createdAt: at, organizationId, userId: owner.id },
-      }),
+      db
+        .insert(tables.brandPeople)
+        .values({ consentedAt: at, createdAt: at, organizationId, userId: owner.id }),
     ]);
 
     const origin = await visitSite({ cookie, host });
@@ -324,8 +335,8 @@ test("writes a question into a lesson, keeps it through a refresh and a colleagu
   const { answer, cookie, host } = await ownCompany();
   const lessonId = answer.lessons[0]?.lesson.id ?? "";
   const origin = await visitSite({ cookie, host });
-  const current = { lessonId, retiredAt: null };
-  const before = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
+  const current = { lessonId, retiredAt: { isNull: true } } satisfies Filter<"steps">;
+  const before = await db.query.steps.findMany({ orderBy: { position: "asc" }, where: current });
 
   await page.goto(`${origin}/dashboard/courses/${answer.course.id}/${lessonId}`);
 
@@ -368,17 +379,17 @@ test("writes a question into a lesson, keeps it through a refresh and a colleagu
 
   const explanation = before.find((step) => step.kind === "explanation");
 
-  await prisma.step.update({
-    data: { content: { text: "A colleague’s newer words." } },
-    where: { id: explanation?.id },
-  });
+  await db
+    .update(tables.steps)
+    .set({ content: { text: "A colleague’s newer words." } })
+    .where(eq(tables.steps.id, explanation?.id ?? ""));
 
   await publish.click();
 
   await expect(page.locator("[data-slot=toast-title]")).toHaveText("The lesson is updated");
   await expect(page.getByRole("article", { name: "A colleague’s newer words." })).toBeVisible();
 
-  const after = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
+  const after = await db.query.steps.findMany({ orderBy: { position: "asc" }, where: current });
 
   expect(after).toHaveLength(before.length + 1);
 
@@ -446,7 +457,10 @@ test("a saved change shows on the page someone goes back to, which was ready bef
   const { cookie, host, organization } = await ownCompany();
   const { id: organizationId } = organization;
 
-  await prisma.brandSite.update({ data: { languages: ["en", "es"] }, where: { organizationId } });
+  await db
+    .update(tables.brandSites)
+    .set({ languages: ["en", "es"] })
+    .where(eq(tables.brandSites.organizationId, organizationId));
 
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/settings`);
@@ -458,7 +472,7 @@ test("a saved change shows on the page someone goes back to, which was ready bef
   await page.getByRole("switch", { name: "Spanish" }).click();
 
   await expect
-    .poll(() => prisma.brandSite.findUnique({ where: { organizationId } }))
+    .poll(() => db.query.brandSites.findFirst({ where: { organizationId } }))
     .toMatchObject({ languages: ["en"] });
 
   await page.getByRole("link", { name: "Back to Settings" }).click();

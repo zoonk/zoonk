@@ -1,10 +1,10 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { recordNumericWrite } from "./numeric-skills";
 
 async function readVerdict(skillId: string) {
-  const skill = await prisma.skill.findUniqueOrThrow({ where: { id: skillId } });
+  const skill = foundRow(await db.query.skills.findFirst({ where: { id: skillId } }));
   return skill.isQuantitative;
 }
 

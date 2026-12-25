@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -21,36 +21,34 @@ describe(getScoreHistory, () => {
     mockSession(user.id);
     mockScoreDate(now);
 
-    await prisma.dailyProgress.createMany({
-      data: [
-        {
-          correctAnswers: 0,
-          date: new Date("2026-04-23T00:00:00.000Z"),
-          dayOfWeek: 4,
-          incorrectAnswers: 100,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 1,
-          date: new Date("2026-07-13T00:00:00.000Z"),
-          dayOfWeek: 1,
-          userId: user.id,
-        },
-        {
-          date: new Date("2026-07-14T00:00:00.000Z"),
-          dayOfWeek: 2,
-          incorrectAnswers: 9,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 8,
-          date: new Date("2026-07-20T00:00:00.000Z"),
-          dayOfWeek: 1,
-          incorrectAnswers: 2,
-          userId: user.id,
-        },
-      ],
-    });
+    await db.insert(tables.dailyProgress).values([
+      {
+        correctAnswers: 0,
+        date: new Date("2026-04-23T00:00:00.000Z"),
+        dayOfWeek: 4,
+        incorrectAnswers: 100,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 1,
+        date: new Date("2026-07-13T00:00:00.000Z"),
+        dayOfWeek: 1,
+        userId: user.id,
+      },
+      {
+        date: new Date("2026-07-14T00:00:00.000Z"),
+        dayOfWeek: 2,
+        incorrectAnswers: 9,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 8,
+        date: new Date("2026-07-20T00:00:00.000Z"),
+        dayOfWeek: 1,
+        incorrectAnswers: 2,
+        userId: user.id,
+      },
+    ]);
 
     const result = await getScoreHistory({ locale: "en" });
 
@@ -88,34 +86,32 @@ describe(getScoreHistory, () => {
     mockSession(user.id);
     mockScoreDate(now, timeZone);
 
-    await prisma.dailyProgress.createMany({
-      data: [
-        {
-          correctAnswers: 10,
-          date: new Date("2026-04-25T00:00:00.000Z"),
-          dayOfWeek: 6,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 1,
-          date: new Date("2026-04-26T00:00:00.000Z"),
-          dayOfWeek: 0,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 2,
-          date: new Date("2026-07-24T00:00:00.000Z"),
-          dayOfWeek: 5,
-          userId: user.id,
-        },
-        {
-          date: new Date("2026-07-25T00:00:00.000Z"),
-          dayOfWeek: 6,
-          incorrectAnswers: 10,
-          userId: user.id,
-        },
-      ],
-    });
+    await db.insert(tables.dailyProgress).values([
+      {
+        correctAnswers: 10,
+        date: new Date("2026-04-25T00:00:00.000Z"),
+        dayOfWeek: 6,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 1,
+        date: new Date("2026-04-26T00:00:00.000Z"),
+        dayOfWeek: 0,
+        userId: user.id,
+      },
+      {
+        correctAnswers: 2,
+        date: new Date("2026-07-24T00:00:00.000Z"),
+        dayOfWeek: 5,
+        userId: user.id,
+      },
+      {
+        date: new Date("2026-07-25T00:00:00.000Z"),
+        dayOfWeek: 6,
+        incorrectAnswers: 10,
+        userId: user.id,
+      },
+    ]);
 
     const [headline, history] = await Promise.all([getScore(), getScoreHistory({ locale: "en" })]);
 

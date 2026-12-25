@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { GOAL_TUTOR_MODEL } from "@zoonk/ai/tasks/tutor/goal-tutor";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -98,10 +98,10 @@ async function switchGoalsMidAnswer() {
     target: { chapterId: asked.chapter.id, kind: "chapter" },
   });
 
-  await prisma.userLearningProfile.update({
-    data: { activeGoalId: other.goal.id },
-    where: { userId: user.id },
-  });
+  await db
+    .update(tables.userLearningProfiles)
+    .set({ activeGoalId: other.goal.id })
+    .where(eq(tables.userLearningProfiles.userId, user.id));
 
   return { answering: { questionId, revision: claim.revision }, asked, other, user };
 }
@@ -232,7 +232,7 @@ describe("the buddy on a screen inside a goal", () => {
     };
 
     const sayings = () =>
-      prisma.learnerSaying.findMany({ where: { goalId, removedAt: null, userId } });
+      db.query.learnerSayings.findMany({ where: { goalId, removedAt: { isNull: true }, userId } });
 
     await expect(reload()).resolves.toStrictEqual([]);
 
@@ -250,7 +250,9 @@ describe("the buddy on a screen inside a goal", () => {
     const [saying] = await sayings();
     assert(saying);
 
-    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.learnerSayings, eq(tables.learnerSayings.userId, userId)),
+    ).resolves.toBe(1);
 
     await editSaying({ id: saying.id, input: { text: "Please use tables" } });
 
@@ -261,14 +263,14 @@ describe("the buddy on a screen inside a goal", () => {
     await expect(reload()).resolves.toStrictEqual([]);
 
     await expect(
-      prisma.teachingChange.findUniqueOrThrow({ where: { id: change.id } }),
+      db.query.teachingChanges.findFirst({ where: { id: change.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "undone" });
   });
 
   it("prepares just the next lesson on Apply and counts its start only when opened", async () => {
     const { decide, figureId, goalId, lessonId, userId } = await requestTable();
     await finishTable(figureId);
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
     const next = await playableLessonFixture({ steps: ["explanation", "check", "explanation"] });
     const later = await playableLessonFixture();
 
@@ -281,11 +283,11 @@ describe("the buddy on a screen inside a goal", () => {
     await Promise.all([decide("applied"), decide("applied")]);
 
     const usage = () =>
-      prisma.usageRecord.findFirst({ where: { targetId: next.lesson.id, userId } });
+      db.query.usageRecords.findFirst({ where: { targetId: next.lesson.id, userId } });
 
     await expect(usage()).resolves.toMatchObject({ countedAt: null, generated: true });
 
-    const claims = await prisma.tutorFigure.findMany({
+    const claims = await db.query.tutorFigures.findMany({
       orderBy: { step: { position: "asc" } },
       where: { step: { lessonId: { in: [next.lesson.id, later.lesson.id] } } },
     });
@@ -295,7 +297,7 @@ describe("the buddy on a screen inside a goal", () => {
     );
 
     await expect(
-      prisma.followUp.findFirst({ where: { key: claims[0]?.id, userId } }),
+      db.query.followUps.findFirst({ where: { key: foundRow(claims[0]).id, userId } }),
     ).resolves.toMatchObject({ input: { figureIds: claims.map((row) => row.id) } });
 
     await startLibraryLesson({ input: { goalId }, lessonId: next.lesson.id });
@@ -307,7 +309,7 @@ describe("the buddy on a screen inside a goal", () => {
     const { decide, figureId, goalId, lessonId: current } = await requestTable();
     await finishTable(figureId);
     await decide("applied");
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
     await planItemFixture({ lessonId: current, planId: plan.id, position: 0 });
     await startLibraryLesson({ input: { goalId }, lessonId: current });
     const workflowRunId = randomUUID();
@@ -352,9 +354,10 @@ describe("the buddy on a screen inside a goal", () => {
     );
 
     await expect(
-      prisma.tutorFigure.findMany({
-        select: { step: { select: { lessonId: true } } },
-        where: { step: { lessonId: { in: lessons } } },
+      db.query.tutorFigures.findMany({
+        columns: {},
+        where: { step: { lessonId: { in: [...lessons] } } },
+        with: { step: { columns: { lessonId: true } } },
       }),
     ).resolves.toStrictEqual([{ step: { lessonId: lessons[0] } }]);
   });
@@ -370,7 +373,7 @@ describe("the buddy on a screen inside a goal", () => {
 
     await Promise.all([start(), start()]);
 
-    const drawings = await prisma.tutorFigure.findMany({
+    const drawings = await db.query.tutorFigures.findMany({
       where: { form: "table", stepId: step.id },
     });
 
@@ -384,7 +387,7 @@ describe("the buddy on a screen inside a goal", () => {
     await startLibraryLesson({ input: { goalId: other.goalId }, lessonId: lesson.id });
 
     await expect(
-      prisma.usageRecord.findFirst({ where: { targetId: lesson.id, userId: other.userId } }),
+      db.query.usageRecords.findFirst({ where: { targetId: lesson.id, userId: other.userId } }),
     ).resolves.toMatchObject({ generated: false });
 
     const content = await finishTable(drawing.id);
@@ -435,16 +438,16 @@ describe("the buddy on a screen inside a goal", () => {
     expect(replay).toStrictEqual(first);
 
     const sayings = () =>
-      prisma.learnerSaying.findMany({ where: { removedAt: null, userId: user.id } });
+      db.query.learnerSayings.findMany({ where: { removedAt: { isNull: true }, userId: user.id } });
 
     await expect(sayings()).resolves.toMatchObject([{ text: question }]);
 
     await expect(
-      prisma.tutorFigure.count({ where: { step: { lessonId: lesson.id } } }),
+      db.$count(tables.tutorFigures, matching.tutorFigures({ step: { lessonId: lesson.id } })),
     ).resolves.toBe(2);
 
     await expect(
-      prisma.followUp.count({ where: { kind: "drawTutorFigure", userId: user.id } }),
+      db.$count(tables.followUps, matching.followUps({ kind: "drawTutorFigure", userId: user.id })),
     ).resolves.toBe(2);
 
     await decideTeachingChange({ changeId: first.card.change.id, decision: { status: "undone" } });
@@ -471,17 +474,24 @@ describe("the buddy on a screen inside a goal", () => {
       });
 
       if (reason === "full") {
-        await prisma.learnerSaying.createMany({
-          data: Array.from({ length: MAX_SAYINGS }, (_, index) => ({
-            goalId: goal.id,
-            source: "buddy" as const,
-            text: `Preference ${index}`,
-            userId: user.id,
-          })),
-        });
+        await db
+          .insert(tables.learnerSayings)
+          .values(
+            Array.from({ length: MAX_SAYINGS }, (_, index) => ({
+              goalId: goal.id,
+              source: "buddy" as const,
+              text: `Preference ${index}`,
+              userId: user.id,
+            })),
+          );
       } else {
-        await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+        await db
+          .update(tables.users)
+          .set({ isAnonymous: true })
+          .where(eq(tables.users.id, user.id));
+
         await usageRecordsFixture({ count: 1, createdAt: NOW, generated: true, userId: user.id });
+
         mockGuestSession(user.id);
         await startLibraryLesson({ input: { goalId: goal.id }, lessonId: lesson.id });
       }
@@ -495,14 +505,25 @@ describe("the buddy on a screen inside a goal", () => {
       ).resolves.toStrictEqual({ status: reason });
 
       await expect(
-        prisma.learnerSaying.count({ where: { text: question, userId: user.id } }),
+        db.$count(
+          tables.learnerSayings,
+          matching.learnerSayings({ text: question, userId: user.id }),
+        ),
       ).resolves.toBe(0);
 
-      await expect(prisma.teachingChange.count({ where: { questionId } })).resolves.toBe(0);
-      await expect(prisma.tutorFigure.count({ where: { stepId: step.id } })).resolves.toBe(0);
+      await expect(
+        db.$count(tables.teachingChanges, eq(tables.teachingChanges.questionId, questionId)),
+      ).resolves.toBe(0);
 
       await expect(
-        prisma.followUp.count({ where: { kind: "drawTutorFigure", userId: user.id } }),
+        db.$count(tables.tutorFigures, eq(tables.tutorFigures.stepId, step.id)),
+      ).resolves.toBe(0);
+
+      await expect(
+        db.$count(
+          tables.followUps,
+          matching.followUps({ kind: "drawTutorFigure", userId: user.id }),
+        ),
       ).resolves.toBe(0);
     },
   );
@@ -513,7 +534,7 @@ describe("the buddy on a screen inside a goal", () => {
     });
 
     const goal = await goalWithEmptyPlan(user.id);
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
     const next = await playableLessonFixture();
 
     await Promise.all(
@@ -542,11 +563,11 @@ describe("the buddy on a screen inside a goal", () => {
     ).resolves.toMatchObject({ status: "applied" });
 
     await expect(
-      prisma.tutorFigure.count({ where: { step: { lessonId: lesson.id } } }),
+      db.$count(tables.tutorFigures, matching.tutorFigures({ step: { lessonId: lesson.id } })),
     ).resolves.toBe(2);
 
     await expect(
-      prisma.tutorFigure.count({ where: { step: { lessonId: next.lesson.id } } }),
+      db.$count(tables.tutorFigures, matching.tutorFigures({ step: { lessonId: next.lesson.id } })),
     ).resolves.toBe(0);
   });
 
@@ -580,7 +601,7 @@ describe("the buddy on a screen inside a goal", () => {
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();
 
     await expect(
-      prisma.tutorFigure.findMany({ where: { step: { lessonId: lesson.id } } }),
+      db.query.tutorFigures.findMany({ where: { step: { lessonId: lesson.id } } }),
     ).resolves.toMatchObject([{ form: "diagram", stepId: stepOfKind(steps, "explanation").id }]);
   });
 
@@ -588,23 +609,23 @@ describe("the buddy on a screen inside a goal", () => {
     const { decide, figureId, goalId, userId } = await requestTable();
     await finishTable(figureId);
     const { lesson } = await setupPlayableLesson();
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
     await planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0 });
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: userId } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, userId));
     await usageRecordsFixture({ count: 1, createdAt: NOW, generated: true, userId });
     mockGuestSession(userId);
     await decide("applied");
 
     await expect(
-      prisma.usageRecord.findFirst({ where: { targetId: lesson.id, userId } }),
-    ).resolves.toBeNull();
+      db.query.usageRecords.findFirst({ where: { targetId: lesson.id, userId } }),
+    ).resolves.toBeUndefined();
 
     await expect(
       startLibraryLesson({ input: { goalId }, lessonId: lesson.id }),
     ).resolves.toMatchObject({ status: "started" });
 
     await expect(
-      prisma.tutorFigure.count({ where: { step: { lessonId: lesson.id } } }),
+      db.$count(tables.tutorFigures, matching.tutorFigures({ step: { lessonId: lesson.id } })),
     ).resolves.toBe(0);
   });
 
@@ -620,7 +641,10 @@ describe("the buddy on a screen inside a goal", () => {
     await second.decide("applied");
 
     const count = () =>
-      prisma.learnerSaying.count({ where: { removedAt: null, userId: first.userId } });
+      db.$count(
+        tables.learnerSayings,
+        matching.learnerSayings({ removedAt: { isNull: true }, userId: first.userId }),
+      );
 
     await expect(count()).resolves.toBe(1);
 
@@ -629,7 +653,7 @@ describe("the buddy on a screen inside a goal", () => {
     await expect(count()).resolves.toBe(1);
 
     await expect(
-      prisma.teachingChange.findUniqueOrThrow({ where: { id: second.change.id } }),
+      db.query.teachingChanges.findFirst({ where: { id: second.change.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "applied" });
 
     await second.decide("undone");
@@ -641,14 +665,18 @@ describe("the buddy on a screen inside a goal", () => {
     const { decide, figureId, userId } = await requestTable();
     await finishTutorFigure({ figureId, result: { status: "failed" } });
 
-    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learnerSayings, eq(tables.learnerSayings.userId, userId)),
+    ).resolves.toBe(0);
 
     await expect(decide("applied")).resolves.toMatchObject({
       figure: { content: null, status: "failed" },
       status: "updated",
     });
 
-    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.learnerSayings, eq(tables.learnerSayings.userId, userId)),
+    ).resolves.toBe(1);
   });
 
   it("reads the learner's goal and plan with the chapter they asked from", async () => {
@@ -664,7 +692,7 @@ describe("the buddy on a screen inside a goal", () => {
     expect(claim.analytics).toStrictEqual({ distinctId: user.id, goalId: goal.id });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: questionId } }),
+      db.query.lessonQuestions.findFirst({ where: { id: questionId } }).then(foundRow),
     ).resolves.toMatchObject({ requestedModel: GOAL_TUTOR_MODEL, status: "running" });
 
     expect(claim.contextSnapshot).toMatchObject({
@@ -681,7 +709,10 @@ describe("the buddy on a screen inside a goal", () => {
     const course = await courseFixture({ userId: user.id, visibility: "private" });
     const chapter = await libraryChapterFixture({ homeCourseId: course.id });
 
-    await prisma.lesson.update({ data: { homeChapterId: chapter.id }, where: { id: lesson.id } });
+    await db
+      .update(tables.lessons)
+      .set({ homeChapterId: chapter.id })
+      .where(eq(tables.lessons.id, lesson.id));
 
     mockSession(user.id);
     const step = stepOfKind(steps, "explanation");
@@ -793,8 +824,14 @@ describe("the buddy on a screen inside a goal", () => {
     ).resolves.toMatchObject({ status: "proposed" });
 
     const [onAsked, onOther] = await Promise.all([
-      prisma.planChange.count({ where: { plan: { goalId: asked.goal.id }, status: "proposed" } }),
-      prisma.planChange.count({ where: { plan: { goalId: other.goal.id }, status: "proposed" } }),
+      db.$count(
+        tables.planChanges,
+        matching.planChanges({ plan: { goalId: asked.goal.id }, status: "proposed" }),
+      ),
+      db.$count(
+        tables.planChanges,
+        matching.planChanges({ plan: { goalId: other.goal.id }, status: "proposed" }),
+      ),
     ]);
 
     expect({ onAsked, onOther }).toStrictEqual({ onAsked: 1, onOther: 0 });
@@ -837,10 +874,10 @@ describe("the buddy on a screen inside a goal", () => {
       revision: onPublic.claim.revision,
     });
 
-    await prisma.chapter.update({
-      data: { ownerId: user.id, visibility: "private" },
-      where: { id: chapter.id },
-    });
+    await db
+      .update(tables.chapters)
+      .set({ ownerId: user.id, visibility: "private" })
+      .where(eq(tables.chapters.id, chapter.id));
 
     const onOwn = await askAndClaim({
       context: { kind: "chapter" },
@@ -867,9 +904,9 @@ describe("the buddy on a screen inside a goal", () => {
 
     const questionId = created.question.id;
 
-    await prisma.$executeRaw`
+    await db.execute(sql`
       UPDATE lesson_questions SET context_snapshot = context_snapshot - 'privateContent'
-      WHERE id = ${questionId}::uuid`;
+      WHERE id = ${questionId}::uuid`);
 
     const claimed = await claimLessonQuestionAnswer({ questionId });
 
@@ -881,7 +918,11 @@ describe("the buddy on a screen inside a goal", () => {
     const { chapter, goal } = await plannedGoal(user.id);
     const course = await courseFixture({ userId: user.id, visibility: "private" });
 
-    await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ primaryCourseId: course.id })
+      .where(eq(tables.goals.id, goal.id));
+
     mockSession(user.id);
 
     const { claim } = await askAndClaim({

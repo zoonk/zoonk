@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -86,7 +86,7 @@ function isExamOver({
 }
 
 async function offerNextSitting(goalId: string): Promise<void> {
-  const plan = await prisma.plan.findUnique({ select: { settings: true }, where: { goalId } });
+  const plan = await db.query.plans.findFirst({ columns: { settings: true }, where: { goalId } });
 
   if (plan && parsePlanSettings(plan.settings).fullCourse) {
     await safeAsync(() => proposeNoticeChange({ goalId }));
@@ -135,7 +135,7 @@ export async function reportExamResult({
 
   const [estimate, mocksTaken] = await Promise.all([
     loadEstimateBefore({ goal, input, userId }),
-    prisma.mockExam.count({ where: { goalId, status: HANDED_IN } }),
+    db.$count(tables.mockExams, matching.mockExams({ goalId, status: HANDED_IN })),
   ]);
 
   const firstDay = calendar.stageDays[0]?.date;
@@ -155,7 +155,7 @@ export async function reportExamResult({
   };
 
   const row = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.examResult.findUnique({ where: { goalId } });
+    const current = await tx.query.examResults.findFirst({ where: { goalId } });
     const { reportedAt: _reportedAt, ...result } = data;
 
     if (
@@ -167,11 +167,12 @@ export async function reportExamResult({
       return unchanged(current);
     }
 
-    return tx.examResult.upsert({
-      create: { ...data, goalId, userId },
-      update: data,
-      where: { goalId },
-    });
+    return tx
+      .insert(tables.examResults)
+      .values({ ...data, goalId, userId })
+      .onConflictDoUpdate({ set: data, target: tables.examResults.goalId })
+      .returning()
+      .then(foundRow);
   });
 
   revalidateCacheTags([getLearnerModelCacheTag(userId)]);

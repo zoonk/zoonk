@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { DbNull, type MockExamAnswer, type TransactionClient } from "@zoonk/db";
+import { type MockExamAnswer, type TransactionClient, sql, tables } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { judgeForwardOnlySave } from "./_utils/mock-navigation";
 import {
@@ -55,7 +55,10 @@ async function fitsSection({
     return true;
   }
 
-  const item = await tx.item.findUnique({ select: { format: true }, where: { id: input.itemId } });
+  const item = await tx.query.items.findFirst({
+    columns: { format: true },
+    where: { id: input.itemId },
+  });
 
   return (
     item?.format === "typed" &&
@@ -219,7 +222,7 @@ export async function saveMockAnswer({
     }
 
     const draft = {
-      answer: input.answer ?? DbNull,
+      answer: input.answer ?? null,
       durationMs,
       editOrder: input.edit?.order ?? null,
       editWriter: input.edit?.writer ?? null,
@@ -227,16 +230,21 @@ export async function saveMockAnswer({
       revision: crypto.randomUUID(),
     };
 
-    await tx.mockExamAnswer.upsert({
-      create: {
+    await tx
+      .insert(tables.mockExamAnswers)
+      .values({
         ...draft,
         changes: judged.changed ? 1 : 0,
         itemId: input.itemId,
         mockExamId: mockId,
-      },
-      update: { ...draft, ...(judged.changed ? { changes: { increment: 1 } } : {}) },
-      where: { mockItem: { itemId: input.itemId, mockExamId: mockId } },
-    });
+      })
+      .onConflictDoUpdate({
+        set: {
+          ...draft,
+          ...(judged.changed ? { changes: sql`${tables.mockExamAnswers.changes} + 1` } : {}),
+        },
+        target: [tables.mockExamAnswers.mockExamId, tables.mockExamAnswers.itemId],
+      });
 
     return { status: "saved" };
   });

@@ -1,28 +1,32 @@
 import "server-only";
 import { type NameDataParams } from "@zoonk/ai/tasks/data-tables/name-data";
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, asc, db, tables } from "@zoonk/db";
 import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 
 type LessonDataInput = Pick<Lesson, "ownerId" | "visibility"> & { prompt: NameDataParams };
 
 export async function loadLessonDataInput(lessonId: string): Promise<LessonDataInput | null> {
-  const lesson = await prisma.lesson.findUnique({
-    select: {
+  const lesson = await db.query.lessons.findFirst({
+    columns: {
       canDo: true,
       description: true,
-      homeChapter: {
-        select: { homeCourse: { select: { country: true, title: true } }, title: true },
-      },
       language: true,
       ownerId: true,
-      skills: {
-        orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-        select: { skill: { select: { name: true } } },
-      },
       title: true,
       visibility: true,
     },
     where: { id: lessonId },
+    with: {
+      homeChapter: {
+        columns: { title: true },
+        with: { homeCourse: { columns: { country: true, title: true } } },
+      },
+      skills: {
+        columns: {},
+        orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+        with: { skill: { columns: { name: true } } },
+      },
+    },
   });
 
   if (!lesson) {
@@ -47,9 +51,9 @@ export async function linkLessonDataTables({
   tableIds: readonly string[];
 }): Promise<void> {
   if (tableIds.length > 0) {
-    await prisma.lessonDataTable.createMany({
-      data: tableIds.map((dataTableId) => ({ dataTableId, lessonId })),
-      skipDuplicates: true,
-    });
+    await db
+      .insert(tables.lessonDataTables)
+      .values(tableIds.map((dataTableId) => ({ dataTableId, lessonId })))
+      .onConflictDoNothing();
   }
 }

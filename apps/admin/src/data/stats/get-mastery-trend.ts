@@ -6,7 +6,7 @@ import {
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { asc, count, db, matching, sql, tables } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 /**
@@ -30,7 +30,8 @@ export async function getMasteryTrend(
     timeZone,
   });
 
-  return prisma.$queryRaw<{ date: Date; mastered: number; solid: number }[]>`
+  return db
+    .execute<{ date: Date; mastered: number; solid: number }>(sql`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(*) FILTER (WHERE learner_skills.state = 'solid')::int AS solid,
@@ -44,19 +45,18 @@ export async function getMasteryTrend(
         AND learner_skills.last_reviewed_at <= ${range.end}
       GROUP BY 1
       ORDER BY 1 ASC
-    `;
+    `)
+    .then(({ rows }) => rows);
 }
 
 export async function countLearnerSkillsByState() {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const rows = await prisma.learnerSkill.groupBy({
-    _count: { state: true },
-    by: ["state"],
-    orderBy: { state: "asc" },
-    where: registeredAnalyticsUserRelationWhere,
-  });
-
-  return rows.map((row) => ({ count: row._count.state, state: row.state }));
+  return db
+    .select({ count: count(), state: tables.learnerSkills.state })
+    .from(tables.learnerSkills)
+    .where(matching.learnerSkills(registeredAnalyticsUserRelationWhere))
+    .groupBy(tables.learnerSkills.state)
+    .orderBy(asc(tables.learnerSkills.state));
 }

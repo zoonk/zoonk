@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -38,30 +38,33 @@ async function createAnsweredTest(targetLanguage = "fr") {
     speaking: levels.map((level) => ({ level, sentence: `Say ${level}`, translation: "Say it" })),
   };
 
-  await prisma.languageLevelTest.create({
-    data: {
+  await db
+    .insert(tables.languageLevelTests)
+    .values({
       content: bank,
       language: "es",
       model: "test",
       promptVersion: "test",
       runId: "test",
       targetLanguage,
-    },
-  });
+    });
 
-  const goal = await prisma.goal.create({
-    data: {
-      details: { level: "A2" },
-      displayName: "French",
-      kind: "language",
-      language: "es",
-      prompt: "French",
-      subjectIsDiscipline: false,
-      targetLanguage,
-      title: "French",
-      userId: guest.guestId,
-    },
-  });
+  const goal = foundRow(
+    await db
+      .insert(tables.goals)
+      .values({
+        details: { level: "A2" },
+        displayName: "French",
+        kind: "language",
+        language: "es",
+        prompt: "French",
+        subjectIsDiscipline: false,
+        targetLanguage,
+        title: "French",
+        userId: guest.guestId,
+      })
+      .returning(),
+  );
 
   mockGuestSession(guest.guestId);
 
@@ -86,10 +89,12 @@ async function createAnsweredTest(targetLanguage = "fr") {
 async function waitForBlocked(pid: number) {
   return vi.waitFor(
     async () => {
-      const [waiting] = await prisma.$queryRaw<{ pid: number }[]>`
+      const [waiting] = (
+        await db.execute<{ pid: number }>(sql`
         SELECT pid FROM pg_stat_activity
         WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `;
+      `)
+      ).rows;
 
       if (!waiting) {
         throw new Error(`Expected a writer blocked by database session ${pid}.`);
@@ -122,20 +127,20 @@ async function finishWhileLinking({
   const finished = Promise.allSettled([finishLanguageLevelTest(goal.id)]);
   await seen.promise;
 
-  const held = prisma.$transaction(
+  const held = db.transaction(
     async (transaction) => {
-      await transaction.$queryRaw`
+      await transaction.execute(sql`
         SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-      `;
+      `);
 
-      const [session] = await transaction.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
+      const [session] = (
+        await transaction.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
+      ).rows;
 
       ready.resolve(session?.pid ?? 0);
       await release.promise;
     },
-    { timeout: 12_000 },
+    { timeoutMs: 12_000 },
   );
 
   const linking = Promise.allSettled([
@@ -148,12 +153,14 @@ async function finishWhileLinking({
 
     await vi.waitFor(
       async () => {
-        const waiting = await prisma.$queryRaw<{ pid: number }[]>`
+        const waiting = (
+          await db.execute<{ pid: number }>(sql`
           SELECT pid FROM pg_stat_activity
           WHERE datname = current_database()
             AND ${linkPid} = ANY(pg_blocking_pids(pid))
             AND query LIKE '%FROM users WHERE id = %FOR NO KEY UPDATE%'
-        `;
+        `)
+        ).rows;
 
         expect(waiting).toHaveLength(1);
       },
@@ -179,16 +186,21 @@ describe("language level-test completion during guest linking", () => {
 
     await finishWhileLinking(owners);
 
-    const beforeRetry = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
-
-    await expect(prisma.dailyProgress.count({ where: { userId: account.userId } })).resolves.toBe(
-      0,
-    );
+    const beforeRetry = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     await expect(
-      prisma.learningEvent.count({ where: { goalId: goal.id, lessonKind: "levelTest" } }),
+      db.query.users.findFirst({ where: { id: guest.guestId } }),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      db.$count(tables.dailyProgress, eq(tables.dailyProgress.userId, account.userId)),
+    ).resolves.toBe(0);
+
+    await expect(
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ goalId: goal.id, lessonKind: "levelTest" }),
+      ),
     ).resolves.toBe(0);
 
     mockSession(account.userId);
@@ -197,12 +209,12 @@ describe("language level-test completion during guest linking", () => {
     await expect(finishLanguageLevelTest(goal.id)).resolves.toMatchObject({ status: "ready" });
 
     const [saved, days, events, progress] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
-      prisma.learningEvent.findMany({
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+      db.query.dailyProgress.findMany({ where: { userId: account.userId } }),
+      db.query.learningEvents.findMany({
         where: { goalId: goal.id, lessonKind: "levelTest", userId: account.userId },
       }),
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),
+      db.query.userProgress.findFirst({ where: { userId: account.userId } }).then(foundRow),
     ]);
 
     expect(days.reduce((sum, day) => sum + day.timeSpentSeconds, 0)).toBe(40);
@@ -260,15 +272,15 @@ describe("language level-test completion during guest linking", () => {
     }
 
     await expect(
-      prisma.learningEvent.findMany({ where: { goalId: goal.id, lessonKind: "levelTest" } }),
+      db.query.learningEvents.findMany({ where: { goalId: goal.id, lessonKind: "levelTest" } }),
     ).resolves.toMatchObject([{ correctAnswers: 1, incorrectAnswers: 0, seconds: 40 }]);
 
     await expect(
-      prisma.dailyProgress.findMany({ where: { userId: guest.guestId } }),
+      db.query.dailyProgress.findMany({ where: { userId: guest.guestId } }),
     ).resolves.toMatchObject([{ correctAnswers: 1, lessonsCompleted: 1, timeSpentSeconds: 40 }]);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { levelTest: { counted: 1 } },
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ details: { levelTest: { counted: 1 } } });
   });
 });

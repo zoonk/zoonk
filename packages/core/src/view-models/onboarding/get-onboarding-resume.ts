@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { io } from "next/cache";
 import { getLearnerSession } from "../../users/get-session";
 import { type ResumeDraft, findResumeDraft } from "./_utils/resume-draft";
@@ -46,10 +46,10 @@ export async function getOnboardingResume(): Promise<OnboardingResumeResult> {
 
   const [draft, goals] = await Promise.all([
     findResumeDraft(userId, session.site?.organizationId),
-    prisma.goal.findMany({
+    db.query.goals.findMany({
+      columns: { id: true, kind: true, planRevealedAt: true, status: true, title: true },
       orderBy: { createdAt: "desc" },
-      select: { id: true, kind: true, planRevealedAt: true, status: true, title: true },
-      where: { organizationId: session.site?.organizationId, userId },
+      where: { ...(session.site && { organizationId: session.site.organizationId }), userId },
     }),
   ]);
 

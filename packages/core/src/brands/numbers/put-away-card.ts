@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, sql, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { getBrandActor } from "../_utils/brand-actor";
@@ -21,10 +21,12 @@ export async function putAwayHomeCard({
 
   const { organizationId, userId } = actor;
 
-  await prisma.member.updateMany({
-    data: { homePutAway: { push: card } },
-    where: { NOT: { homePutAway: { has: card } }, organizationId, userId },
-  });
+  await db
+    .update(tables.members)
+    .set({ homePutAway: sql`array_append(${tables.members.homePutAway}, ${card})` })
+    .where(
+      matching.members({ NOT: { homePutAway: { arrayContains: [card] } }, organizationId, userId }),
+    );
 
   revalidateCacheTags([brandTeamTag(organizationId)]);
   return { status: "saved" };

@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db } from "@zoonk/db";
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type ContentOwner, getContentOwner } from "../_utils/content-organization";
 import { LIBRARY_BANK, type QuestionBank, getQuestionOwner } from "../items/question-bank";
@@ -25,22 +25,8 @@ const QUICK_LESSON_TITLES: Readonly<Record<SupportedLocale, string>> = {
 type HomeCandidate = Parameters<typeof getContentOwner>[0] & { id: string; level: CourseLevel };
 
 async function loadSkills(skillIds: readonly string[]) {
-  return prisma.skill.findMany({
-    select: {
-      chapters: {
-        orderBy: { createdAt: "asc" },
-        select: {
-          chapter: {
-            select: {
-              id: true,
-              level: true,
-              organizationId: true,
-              ownerId: true,
-              visibility: true,
-            },
-          },
-        },
-      },
+  return db.query.skills.findMany({
+    columns: {
       description: true,
       id: true,
       language: true,
@@ -51,6 +37,23 @@ async function loadSkills(skillIds: readonly string[]) {
       visibility: true,
     },
     where: { id: { in: [...new Set(skillIds)] } },
+    with: {
+      chapters: {
+        columns: {},
+        orderBy: { createdAt: "asc" },
+        with: {
+          chapter: {
+            columns: {
+              id: true,
+              level: true,
+              organizationId: true,
+              ownerId: true,
+              visibility: true,
+            },
+          },
+        },
+      },
+    },
   });
 }
 
@@ -167,8 +170,8 @@ export async function findQuickLessons({
   skillIds: readonly string[];
   standIns?: boolean;
 }): Promise<Map<string, QuickLessonRef>> {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, language: true, name: true, ownerId: true, visibility: true },
+  const skills = await db.query.skills.findMany({
+    columns: { id: true, language: true, name: true, ownerId: true, visibility: true },
     where: { id: { in: [...new Set(skillIds)] } },
   });
 
@@ -181,8 +184,8 @@ export async function findQuickLessons({
     skill,
   }));
 
-  const lessons = await prisma.lesson.findMany({
-    select: {
+  const lessons = await db.query.lessons.findMany({
+    columns: {
       estimatedMinutes: true,
       id: true,
       identityKey: true,
