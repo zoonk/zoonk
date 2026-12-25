@@ -48,8 +48,17 @@ function dropAccents(text: string): string {
   return splitAccents(text).replaceAll(new RegExp(ACCENTS, "gu"), "");
 }
 
+/** Only between other parts: "Van" in "Van Nguyen" and "Le" in "An Le" are names. */
+function isLinkingWord({ index, last, part }: { index: number; last: number; part: string }) {
+  return index > 0 && index < last && LINKING_WORDS.has(part.toLowerCase());
+}
+
 function getNameForms(name: string): string[] {
-  const parts = name.split(BETWEEN_NAME_PARTS).filter((part) => !LINKING_WORDS.has(part));
+  const parts = name
+    .split(BETWEEN_NAME_PARTS)
+    .filter(Boolean)
+    .filter((part, index, all) => !isLinkingWord({ index, last: all.length - 1, part }));
+
   const runs = parts.flatMap((part) => part.match(SCRIPT_RUNS) ?? []);
 
   const halves = runs.flatMap((run) =>
@@ -65,21 +74,44 @@ function isIdentifying(form: string): boolean {
   return characters.length > 1 || /\p{Script=Han}/u.test(form);
 }
 
+function toPatternSource(form: string): string {
+  return Array.from(form, (character) =>
+    /\s/u.test(character)
+      ? String.raw`\s*`
+      : `${LETTER_SPELLINGS.get(character.toLowerCase()) ?? RegExp.escape(character)}${ACCENTS}*`,
+  ).join("");
+}
+
 /**
  * Scripts without capitals match anywhere, since many write names against other letters
  * ("田中です", "민호는", "ومحمد").
  */
 function toNamePattern(form: string): RegExp {
-  const source = Array.from(form, (character) =>
-    /\s/u.test(character)
-      ? String.raw`\s*`
-      : `${LETTER_SPELLINGS.get(character.toLowerCase()) ?? RegExp.escape(character)}${ACCENTS}*`,
-  ).join("");
-
+  const source = toPatternSource(form);
   return new RegExp(/\p{Cased}/u.test(form) ? `${WORD_START}${source}${WORD_END}` : source, "giu");
 }
 
 /** A username matches only whole, since its parts are often ordinary words ("enem2026"). */
+function toUsernamePattern(username: string): RegExp {
+  return new RegExp(
+    String.raw`(?<![\p{N}_])${WORD_START}${toPatternSource(username)}${WORD_END}(?![\p{N}_])`,
+    "giu",
+  );
+}
+
+function toPatterns({
+  forms,
+  toPattern,
+}: {
+  forms: string[];
+  toPattern: (form: string) => RegExp;
+}): RegExp[] {
+  return [...new Set(forms)]
+    .filter((form) => isIdentifying(form))
+    .toSorted((left, right) => right.length - left.length)
+    .map((form) => toPattern(form));
+}
+
 export function getNamePatterns({
   names,
   usernames,
@@ -87,15 +119,16 @@ export function getNamePatterns({
   names: string[];
   usernames: string[];
 }): RegExp[] {
-  const forms = [
-    ...names.flatMap((name) => getNameForms(dropAccents(name).trim())),
-    ...usernames.map((username) => dropAccents(username).trim()),
+  return [
+    ...toPatterns({
+      forms: usernames.map((username) => dropAccents(username).trim()),
+      toPattern: toUsernamePattern,
+    }),
+    ...toPatterns({
+      forms: names.flatMap((name) => getNameForms(dropAccents(name).trim())),
+      toPattern: toNamePattern,
+    }),
   ];
-
-  return [...new Set(forms)]
-    .filter((form) => isIdentifying(form))
-    .toSorted((left, right) => right.length - left.length)
-    .map((form) => toNamePattern(form));
 }
 
 export function anonymize({
