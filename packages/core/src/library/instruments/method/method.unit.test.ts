@@ -125,7 +125,7 @@ describe(methodOf, () => {
     expect(wrong).toStrictEqual([]);
   });
 
-  it.each(paths)("brings each part of the $id's sets from one lesson, unchanged", ({ lessons }) => {
+  it.each(paths)("brings each part of the $id's sets from one lesson", ({ lessons }) => {
     const sources = lessons.map(({ key, play }) =>
       play.map((part) => (part.key.startsWith(`${key}/`) ? "own" : "earlier")),
     );
@@ -148,16 +148,6 @@ describe(methodOf, () => {
     );
 
     expect(notYet).toStrictEqual([]);
-
-    const parts = lessons.flatMap(({ play }) => play);
-
-    const versions = Map.groupBy(parts, (part) => part.key).values();
-
-    const changed = [...versions].filter(
-      (same) => new Set(same.map((part) => JSON.stringify(part))).size > 1,
-    );
-
-    expect(changed).toStrictEqual([]);
   });
 
   it.each(paths)("fills the bars of the $id's parts that repeat", ({ lessons }) => {

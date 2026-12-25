@@ -161,9 +161,7 @@ export type MethodWords = {
   course: string;
   /** `aliases` are what people type for it besides its name, such as "violão" for a guitar. */
   instruments: Readonly<Record<InstrumentId, { aliases: readonly string[]; name: string }>>;
-  /** By the lesson's key. */
   lessons: Readonly<Record<InstrumentFamily, Readonly<Partial<Record<LessonKey, LessonWords>>>>>;
-  /** By the tune's id. */
   tunes: Readonly<Record<TuneId, string>>;
 };
 
