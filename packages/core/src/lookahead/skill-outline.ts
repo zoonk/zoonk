@@ -63,9 +63,11 @@ async function listSkillChapters({
     columns: { id: true, title: true },
     where: {
       ...libraryRowsFor(toCourseReaders(course)),
-      OR: [{ goalSkills: { skillId } }, { lessons: { lesson: { skills: { skillId } } } }],
+      OR: [
+        { goalSkills: { skillId }, lessons: { lesson: { setAsideAt: { isNull: true } } } },
+        { lessons: { lesson: { setAsideAt: { isNull: true }, skills: { skillId } } } },
+      ],
       courses: { courseId: course.id },
-      lessons: true,
     },
     with: { courses: { columns: { level: true, position: true }, where: { courseId: course.id } } },
   });
