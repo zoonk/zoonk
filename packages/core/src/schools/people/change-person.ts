@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getFullName } from "../day/shown-name";
+import { liveRole } from "../roles/role-rules";
 import { toPublicInitials } from "../student/own-certificates";
 import { enroll } from "./enroll";
 import { numbersSchema, toNameFields, toNumberFields } from "./person-fields";
@@ -134,10 +135,10 @@ export const changePerson = defineSchoolChange({
   input: z.strictObject({ facts: factsSchema, personId: uuidSchema() }),
   name: "changePerson",
   output: z.object({}),
-  run: async ({ db, school }, { facts, personId }) => {
+  run: async ({ db, now, school }, { facts, personId }) => {
     const jobs = await db.$count(
       tables.schoolRoles,
-      matching.schoolRoles({ endsAt: { isNull: true }, personId }),
+      matching.schoolRoles({ ...liveRole(now), personId }),
     );
 
     const row = toRow(facts, { isStaff: jobs > 0, keepsRecords: school.keepsRecords });

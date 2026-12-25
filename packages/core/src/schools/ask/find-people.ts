@@ -8,6 +8,7 @@ import { toNumberKey } from "../imports/compare-people";
 import { NAME_PARTS } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { toShownName } from "../people/list-people";
+import { liveRole } from "../roles/role-rules";
 import { toWords } from "./words";
 
 export const MAX_TYPED = 200;
@@ -99,7 +100,7 @@ export const findPeople = defineSchoolList({
             where: openOn({ now, schools }),
             with: { schoolClass: { columns: { id: true, name: true } } },
           },
-          roles: { columns: { role: true }, where: { endsAt: { isNull: true } } },
+          roles: { columns: { role: true }, where: liveRole(now) },
         },
       });
 

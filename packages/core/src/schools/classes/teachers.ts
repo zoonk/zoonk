@@ -97,7 +97,8 @@ async function handOver({
   }
 
   const before = await db.query.schoolRoles.findMany({
-    columns: { id: true, personId: true },
+    columns: { endsAt: true, id: true, personId: true },
+    orderBy: { endsAt: "desc" },
     where: { ...openRole(now), ...place, role: TEACHER },
     with: { person: NAMES },
   });
@@ -109,7 +110,15 @@ async function handOver({
     .set({ endsAt: now })
     .where(matching.schoolRoles({ id: { in: leaving.map(({ id }) => id) } }));
 
-  if (personId) {
+  const theirs = before.find((role) => role.personId === personId);
+
+  if (theirs) {
+    // Until now with a last day, and from now on for good.
+    await db
+      .update(tables.schoolRoles)
+      .set({ endsAt: null })
+      .where(matching.schoolRoles({ endsAt: { isNotNull: true }, id: theirs.id }));
+  } else if (personId) {
     await db
       .insert(tables.schoolRoles)
       .values({ ...place, personId, role: TEACHER, startsAt: now })

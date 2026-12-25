@@ -21,6 +21,7 @@ import {
   liveRole,
   mustKeepSomeone,
   mustNotGiveMore,
+  toLastDay,
 } from "./role-rules";
 
 const MAX_NAME = 60;
@@ -31,6 +32,8 @@ const holderSchema = z.object({
   hasLogin: z.boolean(),
   /** The role's own row, which ends. */
   id: z.string(),
+  /** When it ends by itself. */
+  lastDay: z.iso.date().nullable(),
   name: z.string(),
   studentName: z.string().nullable(),
 });
@@ -78,10 +81,11 @@ export const seeRoles = defineSchoolRead({
         isOurs: isReadyRole({ kind: school.kind, role: shape.role }),
         people: held
           .filter(({ role }) => role === shape.role)
-          .map(({ classSubject, id, person, schoolClass, student }) => ({
+          .map(({ classSubject, endsAt, id, person, schoolClass, student }) => ({
             className: schoolClass?.name ?? classSubject?.schoolClass.name ?? null,
             hasLogin: person.logins.length > 0,
             id,
+            lastDay: endsAt && toLastDay({ endsAt, timeZone: school.timeZone }),
             name: toFullName(person),
             studentName: student && toFullName(student),
           })),

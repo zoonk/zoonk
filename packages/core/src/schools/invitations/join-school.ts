@@ -112,6 +112,8 @@ async function isStillTheirs({
   return (
     person !== undefined &&
     person.mergedIntoId === null &&
+    // All it was for has ended meanwhile, so it opens nothing.
+    (roleIds.length === 0 || person.roles.length > 0) &&
     person.roles.every(({ id }) => roleIds.includes(id))
   );
 }

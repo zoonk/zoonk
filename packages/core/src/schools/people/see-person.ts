@@ -13,6 +13,7 @@ import { nameClassmates } from "../day/shown-name";
 import { NAME_PARTS } from "../keys/key-students";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { liveRole } from "../roles/role-rules";
 import { BEGAN } from "./enroll";
 import { toShownName } from "./list-people";
 import { numbersSchema } from "./person-fields";
@@ -115,7 +116,7 @@ export const seePerson = defineSchoolRead({
             merged: NAMES,
             roles: {
               columns: { id: true, role: true },
-              where: { endsAt: { isNull: true } },
+              where: liveRole(now),
               with: {
                 classSubject: { columns: {}, with: { schoolClass: { columns: { name: true } } } },
                 schoolClass: { columns: { name: true } },
