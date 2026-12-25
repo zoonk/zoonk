@@ -1,5 +1,4 @@
 import "server-only";
-import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -10,7 +9,8 @@ import { limitAiHelp } from "../places/ai-help";
 import { findPlace } from "../places/find-place";
 import { AI_HELP, type Stage, localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
-import { AI_TOOLS, readSchoolSettings } from "../schools/school-settings";
+import { AI_TOOLS } from "../schools/school-settings";
+import { changeSettings } from "../settings/change-settings";
 import { toJson } from "../work/to-json";
 import { isAiToolOn } from "./ai-tools";
 
@@ -119,13 +119,6 @@ export const changeAiSettings = defineSchoolChange({
   name: "changeAiSettings",
   output: z.object({ saved: z.literal(true) }),
   run: async ({ db, school }, { change }) => {
-    const [row] = (
-      await db.execute<{ settings: unknown }>(sql`
-      SELECT settings FROM schools WHERE id = ${school.id}::uuid FOR UPDATE`)
-    ).rows;
-
-    const before = readSchoolSettings(row?.settings);
-
     if ("grades" in change) {
       const { stages } = await readStages({ db, school });
       const known = stages.flatMap((stage) => stage.grades);
@@ -142,27 +135,19 @@ export const changeAiSettings = defineSchoolChange({
       }
     }
 
-    const after =
-      "grades" in change
-        ? {
-            ai: {
-              ...before.ai,
-              ...Object.fromEntries(change.grades.map((key) => [key, change.help])),
-            },
-          }
-        : { aiTools: { ...before.aiTools, [change.tool]: change.isOn } };
+    const { after, before } = await changeSettings(db, {
+      schoolId: school.id,
+      toNext: ({ ai, aiTools }) =>
+        "grades" in change
+          ? { ai: { ...ai, ...Object.fromEntries(change.grades.map((key) => [key, change.help])) } }
+          : { aiTools: { ...aiTools, [change.tool]: change.isOn } },
+    });
 
-    foundRow(
-      await db
-        .update(tables.schools)
-        .set({ settings: toJson({ ...before, ...after }) })
-        .where(eq(tables.schools.id, school.id))
-        .returning({ id: tables.schools.id }),
-    );
+    const changed = "grades" in change ? "ai" : "aiTools";
 
     return {
-      after: toJson(after),
-      before: toJson("ai" in after ? { ai: before.ai } : { aiTools: before.aiTools }),
+      after: toJson({ [changed]: after[changed] }),
+      before: toJson({ [changed]: before[changed] }),
       output: { saved: true as const },
     };
   },
