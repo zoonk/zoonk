@@ -4,20 +4,18 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
-import {
-  type FixUnit,
-  NOT_CURRENT_SCREEN,
-  PRIVATE_CONTENT,
-  type Resolution,
-  refuse,
-} from "../_utils/resolved-change";
+import { type FixUnit, PRIVATE_CONTENT, type Resolution, refuse } from "../_utils/resolved-change";
 import { QUESTION_READERS, questionPartProblem } from "./bank-item";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
 import { RUNNING_MAP } from "./mind-map";
+import { ON_SCREEN, screenPartProblem } from "./screen-part";
 
 const rowSchema = z.record(z.string(), z.json());
 
 type Row = z.infer<typeof rowSchema>;
+/** The states of a map or drawing that a run still has to finish. */
+const BEING_MADE = new Set<string>(["drawing", "pending", "running"]);
+
 type RemovalOp = "putBack" | "remove";
 
 type Loaded = {
@@ -54,8 +52,11 @@ function removalStored<Model extends string, Op extends RemovalOp>(model: Model,
 function removalHandlers<
   Model extends "AnswerExplanation" | "ChapterMindMap" | "TutorFigure" | "TutorSharedAnswer",
 >(spec: {
-  /** Who wrote what's at the place it had, for something a place holds one of. */
-  findWriter?: (db: TransactionClient, row: Row) => Promise<string | null>;
+  /** What's at the place it had now, since a place holds one. */
+  findThere: (
+    db: TransactionClient,
+    row: Row,
+  ) => Promise<{ model: string | null; status?: string } | undefined>;
   load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | null>;
   model: Model;
   putBack: (tx: TransactionClient, row: Row) => Promise<unknown>;
@@ -111,8 +112,14 @@ function removalHandlers<
       return refuse(`This ${spec.model} is there again.`);
     }
 
-    if ((await spec.findWriter?.(db, row)) === COMPANY_WRITER) {
+    const there = await spec.findThere(db, row);
+
+    if (there?.model === COMPANY_WRITER) {
       return refuse(`Someone wrote another ${spec.model} there since.`);
+    }
+
+    if (there?.status && BEING_MADE.has(there.status)) {
+      return refuse(`A new ${spec.model} is being made there. Undo this once it's ready.`);
     }
 
     return {
@@ -176,27 +183,11 @@ function removalHandlers<
   };
 }
 
-export const ON_SCREEN = {
-  columns: { lessonId: true, retiredAt: true, staged: true },
-  with: { lesson: { columns: { ownerId: true, visibility: true } } },
-} as const;
-
-type OnScreen = {
-  lesson: { ownerId: string | null; visibility: string };
-  retiredAt: Date | null;
-  staged: boolean;
-};
-
-export function screenPartProblem(step: OnScreen, scope: FixScope): string | undefined {
-  if (isPrivateTo(scope, step.lesson)) {
-    return PRIVATE_CONTENT;
-  }
-
-  return step.retiredAt || step.staged ? NOT_CURRENT_SCREEN : undefined;
-}
-
 /** The place a buddy's answer has, and the one an explanation has, as their rows name it. */
 const suggestionPlace = z.object({ stepId: idSchema, suggestion: z.enum(LessonScreenSuggestion) });
+
+const drawingPlace = z.object({ form: z.string(), stepId: idSchema });
+const mapPlace = z.object({ chapterId: idSchema });
 
 const answerPlace = z.object({
   itemId: idSchema.nullable(),
@@ -211,13 +202,8 @@ function toAnswerPlace(row: Row) {
 }
 
 export const buddyAnswerRemoval = removalHandlers({
-  findWriter: async (db, row) => {
-    const there = await db.query.tutorSharedAnswers.findFirst({
-      where: suggestionPlace.parse(row),
-    });
-
-    return there?.model ?? null;
-  },
+  findThere: (db, row) =>
+    db.query.tutorSharedAnswers.findFirst({ where: suggestionPlace.parse(row) }),
   load: async (db, id, scope) => {
     const found = await db.query.tutorSharedAnswers.findFirst({
       where: { id },
@@ -252,10 +238,7 @@ export const buddyAnswerRemoval = removalHandlers({
 });
 
 export const explanationRemoval = removalHandlers({
-  findWriter: async (db, row) => {
-    const there = await db.query.answerExplanations.findFirst({ where: toAnswerPlace(row) });
-    return there?.model ?? null;
-  },
+  findThere: (db, row) => db.query.answerExplanations.findFirst({ where: toAnswerPlace(row) }),
   load: async (db, id, scope) => {
     const found = await db.query.answerExplanations.findFirst({
       where: { id },
@@ -292,6 +275,7 @@ export const explanationRemoval = removalHandlers({
 });
 
 export const drawingRemoval = removalHandlers({
+  findThere: (db, row) => db.query.tutorFigures.findFirst({ where: drawingPlace.parse(row) }),
   load: async (db, id, scope) => {
     const found = await db.query.tutorFigures.findFirst({
       where: { id },
@@ -312,6 +296,8 @@ export const drawingRemoval = removalHandlers({
   },
   model: "TutorFigure",
   putBack: async (tx, row) => {
+    await tx.delete(tables.tutorFigures).where(matching.tutorFigures(drawingPlace.parse(row)));
+
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
     await tx.insert(tables.tutorFigures).values(row as never);
   },
@@ -320,6 +306,7 @@ export const drawingRemoval = removalHandlers({
 });
 
 export const chapterMapRemoval = removalHandlers({
+  findThere: (db, row) => db.query.chapterMindMaps.findFirst({ where: mapPlace.parse(row) }),
   load: async (db, id, scope) => {
     const found = await db.query.chapterMindMaps.findFirst({
       where: { id },
@@ -342,6 +329,8 @@ export const chapterMapRemoval = removalHandlers({
   },
   model: "ChapterMindMap",
   putBack: async (tx, row) => {
+    await tx.delete(tables.chapterMindMaps).where(matching.chapterMindMaps(mapPlace.parse(row)));
+
     const values = { ...row, structure: isJsonObject(row.structure) ? row.structure : null };
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
     await tx.insert(tables.chapterMindMaps).values(values as never);

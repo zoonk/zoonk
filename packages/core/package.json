@@ -822,6 +822,7 @@
     "./library/quick-lessons/quick-lessons": "./src/library/quick-lessons/quick-lessons.ts",
     "./library/review-flags/flagged-content": "./src/library/review-flags/flagged-content.ts",
     "./library/review-flags/flagged-items": "./src/library/review-flags/flagged-items.ts",
+    "./library/review-flags/open-review-flag": "./src/library/review-flags/open-review-flag.ts",
     "./library/review-flags/review-flags-admin": "./src/library/review-flags/review-flags-admin.ts",
     "./library/review-flags/rewrite-flagged-drills": "./src/library/review-flags/rewrite-flagged-drills.ts",
     "./library/routes/find-outline-route": "./src/library/routes/find-outline-route.ts",
