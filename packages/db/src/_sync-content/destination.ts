@@ -17,9 +17,18 @@ const CHILD_REMOVALS = [
   { column: "skill_id", parent: "skills", table: "items" },
 ] as const;
 
+/** Everything that shows a picture or plays a recording, and the row it stays or goes with. */
+const MEDIA_USES = [
+  { id: "id", owner: "library_steps", table: "library_steps" },
+  { id: "step_id", owner: "library_steps", table: "library_step_option_pictures" },
+  { id: "id", owner: "items", table: "items" },
+  { id: "id", owner: "item_sets", table: "item_sets" },
+] as const;
+
 const REMOVED_TABLES: readonly ContentTable[] = [
   "courses",
   ...PUBLIC_LIBRARY_TABLES,
+  "item_sets",
   "media_assets",
   ...CHILD_REMOVALS.map((removal) => removal.table),
 ];
@@ -34,13 +43,25 @@ function selectChildRows({ column, parent, table }: (typeof CHILD_REMOVALS)[numb
                  (SELECT id FROM sync_removed WHERE table_name = ${escapeLiteral(parent)})`;
 }
 
-function selectReplacedPictures(): string {
+/** A set goes once no question that stays belongs to it. */
+function selectReplacedItemSets(): string {
+  return `SELECT 'item_sets', id FROM item_sets
+           WHERE id NOT IN (
+             SELECT set_id FROM items
+              WHERE set_id IS NOT NULL
+                AND id NOT IN (SELECT id FROM sync_removed WHERE table_name = 'items'))`;
+}
+
+function selectReplacedMedia(): string {
+  const stayingUses = MEDIA_USES.map(
+    ({ id, owner, table }) =>
+      `SELECT media_asset_id FROM ${table}
+        WHERE media_asset_id IS NOT NULL
+          AND ${id} NOT IN (SELECT id FROM sync_removed WHERE table_name = '${owner}')`,
+  );
+
   return `SELECT 'media_assets', id FROM media_assets
-           WHERE ${CATALOG_ROWS}
-             AND id NOT IN (
-               SELECT media_asset_id FROM library_steps
-                WHERE media_asset_id IS NOT NULL
-                  AND id NOT IN (SELECT id FROM sync_removed WHERE table_name = 'library_steps'))`;
+           WHERE ${CATALOG_ROWS} AND id NOT IN (${stayingUses.join(" UNION ALL ")})`;
 }
 
 type ForeignKey = { column_name: string; referenced_table: string; table_name: string };
@@ -95,7 +116,8 @@ export async function markRemovedContent({
     `INSERT INTO sync_removed ${CHILD_REMOVALS.map((removal) => selectChildRows(removal)).join(" UNION ALL ")}`,
   );
 
-  await destination.query(`INSERT INTO sync_removed ${selectReplacedPictures()}`);
+  await destination.query(`INSERT INTO sync_removed ${selectReplacedItemSets()}`);
+  await destination.query(`INSERT INTO sync_removed ${selectReplacedMedia()}`);
 }
 
 function isCheckedReference(foreignKey: ForeignKey): boolean {
@@ -184,7 +206,7 @@ export async function clearDestinationContent({
   destination: Client;
 }): Promise<void> {
   const removed = await runInOrder(
-    ["courses", ...PUBLIC_LIBRARY_TABLES, "media_assets"].map((table) => async () => {
+    ["courses", ...PUBLIC_LIBRARY_TABLES, "item_sets", "media_assets"].map((table) => async () => {
       const result = await destination.query(
         `DELETE FROM ${escapeIdentifier(table)}
           WHERE id IN (SELECT id FROM sync_removed WHERE table_name = $1)`,

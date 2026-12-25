@@ -16,6 +16,8 @@ export type IdMap = ReadonlyMap<string, string>;
 
 export const PRODUCT_SOURCE_COLUMNS = ["website_source_id", "docs_source_id", "releases_source_id"];
 
+export const PRODUCT_DOCUMENT_COLUMN = "website_document_id";
+
 async function upsertRows({
   conflict,
   data,
@@ -140,7 +142,9 @@ export async function upsertOrganizations({
     items: remap(catalog.items),
     library_chapters: remap(catalog.library_chapters),
     library_lessons: remap(catalog.library_lessons),
+    media_assets: remap(catalog.media_assets),
     products: remap(catalog.products),
+    skills: remap(catalog.skills),
   };
 }
 
@@ -195,8 +199,8 @@ async function matchLocalSlugs({
 }
 
 /**
- * Sources aren't copied, so a page the destination doesn't know arrives as null and keeps the local
- * row's link to that page.
+ * Sources and a company's documents aren't copied, so one the destination doesn't know arrives as
+ * null and keeps the local row's link.
  */
 export async function upsertProducts({
   destination,
@@ -217,7 +221,7 @@ export async function upsertProducts({
     }),
     destination,
     keep: ["created_at"],
-    keepWhenNull: PRODUCT_SOURCE_COLUMNS,
+    keepWhenNull: [...PRODUCT_SOURCE_COLUMNS, PRODUCT_DOCUMENT_COLUMN],
     table: "products",
   });
 

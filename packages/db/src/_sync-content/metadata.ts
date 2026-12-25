@@ -11,6 +11,7 @@ export const CONTENT_TABLES = [
   "media_assets",
   "skills",
   "skill_prerequisites",
+  "item_sets",
   "items",
   "library_chapters",
   "course_chapters",
@@ -25,6 +26,7 @@ export const CONTENT_TABLES = [
   "lesson_words",
   "lesson_sentences",
   "library_steps",
+  "library_step_option_pictures",
   "answer_explanations",
 ] as const;
 
