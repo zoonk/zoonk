@@ -111,22 +111,11 @@ private struct ByEarChoiceBoard: View {
             .accessibilityHidden(context.phase.isChecked)
         }
 
-        Text(targetName)
+        Text(fields.target.name)
           .typeStyle(.section)
           .opacity(context.phase.isChecked ? 1 : 0)
           .accessibilityHidden(!context.phase.isChecked)
       }
-    }
-  }
-
-  private var targetName: String {
-    switch fields.target {
-    case .chord(let root, let quality):
-      MusicLabels.chord(root: root, quality: quality)
-    case .notes(let notes):
-      String(
-        localized: "\(notes.count) notes", table: "ActivitiesMusic",
-        comment: "How many notes the target has, like “2 notes”")
     }
   }
 }
@@ -657,18 +646,7 @@ private struct KeyboardFretboardHeader: View {
   }
 
   private func title(_ heading: NoteTarget?) -> Text {
-    guard let heading else {
-      return Text("Your notes", tableName: "ActivitiesMusic")
-    }
-
-    switch heading {
-    case .chord(let root, let quality):
-      return Text(MusicLabels.chord(root: root, quality: quality))
-    case .notes(let notes):
-      return Text(
-        "\(notes.count) notes", tableName: "ActivitiesMusic",
-        comment: "How many notes the target has, like “2 notes”")
-    }
+    heading.map { Text($0.name) } ?? Text("Your notes", tableName: "ActivitiesMusic")
   }
 }
 

@@ -261,11 +261,6 @@ private struct SourceComparisonCanvas: View {
   }
 
   private func toggle(_ id: String) {
-    guard !context.phase.isChecked, fields.sources.contains(where: { $0.passages.contains { $0.id == id } })
-    else {
-      return
-    }
-
     let next = marked.contains(id) ? marked.filter { $0 != id } : marked + [id]
     learnerMarks = next
 

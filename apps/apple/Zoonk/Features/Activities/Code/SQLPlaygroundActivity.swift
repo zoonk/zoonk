@@ -269,7 +269,7 @@ private struct SQLPlaygroundCanvas: View {
       isExploring: context.phase == .explore, isRunning: activeRun != nil,
       canRun: !context.phase.isChecked
         && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-      run: runQuery, retry: { runtimeAttempt += 1 }, canRetry: !context.phase.isChecked,
+      run: runQuery, retry: { runtimeAttempt += 1 },
       reset: startOver, checked: context.phase.isChecked,
       showsWorkingCode: hints != nil || revealed ? toggle : nil,
       offersWorkingCode: offersSolution)
@@ -457,12 +457,9 @@ private struct SQLTableViewer: View {
 
           Spacer(minLength: 0)
 
-          Text(
-            "\(table.rows.count) rows", tableName: "ActivitiesCode",
-            comment: "How many rows a SQL table has"
-          )
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
+          rowCount
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

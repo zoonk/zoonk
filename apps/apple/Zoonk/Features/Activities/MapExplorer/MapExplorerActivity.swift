@@ -293,10 +293,6 @@ private struct MapShapes: View {
       let stray = naming.strayRegions(naming.layout(in: context, size: size).spots)
       let painter = BaseMapPainter(map: map, transform: naming.transform)
 
-      func path(_ data: String) -> Path {
-        painter.path(data)
-      }
-
       painter.paint(
         in: context, sphere: BaseMapGeometry.Tone.water, border: .vizGrid, borderWidth: 0.75
       ) { region in
@@ -305,7 +301,7 @@ private struct MapShapes: View {
 
       for street in map.streets {
         context.stroke(
-          path(street.path), with: .color(Color(.systemBackground)),
+          painter.path(street.path), with: .color(Color(.systemBackground)),
           style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
       }
 

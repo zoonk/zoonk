@@ -467,7 +467,6 @@ private struct CodeRunnerCanvas: View {
       canRun: !context.phase.isChecked && limit == nil,
       run: { startRun() },
       retry: retry,
-      canRetry: !context.phase.isChecked,
       reset: resetAction,
       checked: context.phase.isChecked,
       showsWorkingCode: isExploring
@@ -800,8 +799,8 @@ private struct CodeRunnerOutput: View {
         problem
 
         if let run, !isStale {
-          if problem == nil {
-            stopNotice(run)
+          if problem == nil, let message = stopMessage(run) {
+            RunFailure(message, tone: .error)
           }
 
           // The marked line and its message already say what a compiler error with a line says.
@@ -923,13 +922,6 @@ private struct CodeRunnerOutput: View {
 
   private static let nothingPrinted = LocalizedStringResource(
     "Nothing printed", table: "ActivitiesCode")
-
-  @ViewBuilder
-  private func stopNotice(_ run: CodeProgramRun) -> some View {
-    if let message = stopMessage(run) {
-      RunFailure(message, tone: .error)
-    }
-  }
 
   private func stopMessage(_ run: CodeProgramRun) -> AttributedString? {
     switch run.stop {

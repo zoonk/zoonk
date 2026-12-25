@@ -79,7 +79,7 @@ struct NoteMark: View {
   private var fill: Color {
     switch kind {
     case .correct: .success
-    case .heard, .new: .vizAccent
+    case .new: .vizAccent
     case .kept: .primary
     case .missed, .removed, .wrong: Color(.background)
     }
@@ -87,7 +87,7 @@ struct NoteMark: View {
 
   private var textColor: Color {
     switch kind {
-    case .correct, .heard, .new, .kept: Color(.background)
+    case .correct, .new, .kept: Color(.background)
     case .missed: .successText
     case .removed: .mutedForeground
     case .wrong: .destructiveText
@@ -99,7 +99,7 @@ struct NoteMark: View {
     case .missed: .success
     case .removed: .mutedForeground
     case .wrong: .destructive
-    case .correct, .heard, .new, .kept: nil
+    case .correct, .new, .kept: nil
     }
   }
 

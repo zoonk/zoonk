@@ -37,16 +37,8 @@ private struct CodeTracerCanvas: View {
     _predictions = ActivityState(wrappedValue: context.answer?.pairs ?? [:], "predictions")
   }
 
-  private var start: Int {
-    fields.firstStep
-  }
-
   private var lastStep: Int {
     fields.trace.count - 1
-  }
-
-  private var asksNothing: Bool {
-    context.phase != .answering
   }
 
   /// The prediction the learner is on. A check marks it in place, so it stays.
@@ -62,7 +54,7 @@ private struct CodeTracerCanvas: View {
   }
 
   private var isBlocked: Bool {
-    !asksNothing
+    context.phase == .answering
       && fields.pauses.indices.contains {
         fields.pauses[$0].step == step + 1 && predictions[String($0)] == nil
       }
@@ -174,7 +166,7 @@ private struct CodeTracerCanvas: View {
           Image(systemName: "backward.frame")
         }
       }
-      .disabled(step <= start)
+      .disabled(step <= fields.firstStep)
 
       Button {
         goTo(step + 1)

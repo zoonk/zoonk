@@ -1,15 +1,5 @@
 import SwiftUI
 
-extension View {
-  /// While the learner plays, the bar shows that they're heard. It asks for a press only once the
-  /// set is paused.
-  func playBar(_ set: PlaySet) -> some View {
-    bottomBar {
-      PlayBarActions(set: set)
-    }
-  }
-}
-
 extension BarNote {
   /// Why the device is about to ask for the microphone, until a set has listened here.
   static var microphone: BarNote {
@@ -26,6 +16,8 @@ extension BarNote {
   }
 }
 
+/// While the learner plays, the bar shows that they're heard. It asks for a press only once the
+/// set is paused.
 private struct PlayBarActions: View {
   let set: PlaySet
 
@@ -253,15 +245,15 @@ struct PlayingSetKey: PreferenceKey {
   }
 }
 
-/// A set's screen: its stage, its bar, and letting go of the microphone and the speaker as the
-/// screen leaves or hides.
 struct PlaySetScreen: View {
   let set: PlaySet
 
   var body: some View {
     PlayStage(set: set)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .playBar(set)
+      .bottomBar {
+        PlayBarActions(set: set)
+      }
       .preference(key: PlayingSetKey.self, value: .init(set: set))
       // Two fingers, two taps: VoiceOver's own way to stop and go on.
       .accessibilityAction(.magicTap) {

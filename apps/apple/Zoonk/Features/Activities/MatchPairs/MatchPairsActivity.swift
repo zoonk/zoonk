@@ -34,18 +34,13 @@ extension MatchPairs {
 }
 
 private struct MatchPairsCanvas: View {
-  /// Why the last try didn't go together, in the card's own words, until the next tap.
-  private struct MissNote: Equatable, Sendable {
-    let explanation: String
-  }
-
   let fields: MatchPairsFields
   let context: ActivityCanvasContext
 
   @ActivityState private var board: MatchPairs.Board
   private var progress: MatchPairs.Progress { board.progress(fields) }
   @ActivityState("picking") private var picking = MatchPicking()
-  @ActivityState("missNote") private var missNote: MissNote? = nil
+  @ActivityState("missNote") private var missNote: String? = nil
 
   init(fields: MatchPairsFields, context: ActivityCanvasContext) {
     self.fields = fields
@@ -76,7 +71,7 @@ private struct MatchPairsCanvas: View {
 
       if !context.phase.isChecked, let missNote {
         Label {
-          FeedbackLine.notQuite(missNote.explanation)
+          FeedbackLine.notQuite(missNote)
         } icon: {
           Image(systemName: "xmark.circle")
             .foregroundStyle(.destructive)
@@ -170,7 +165,7 @@ private struct MatchPairsCanvas: View {
     }
 
     let explanation = right.why ?? left.why
-    missNote = explanation.map(MissNote.init)
+    missNote = explanation
 
     announcePolitely(
       [

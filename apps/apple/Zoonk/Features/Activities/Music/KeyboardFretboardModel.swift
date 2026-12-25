@@ -49,6 +49,17 @@ enum NoteTarget: Decodable, Hashable, Sendable {
     case .notes(let notes): notes.map(MusicNotes.withoutOctave)
     }
   }
+
+  var name: String {
+    switch self {
+    case .chord(let root, let quality):
+      MusicLabels.chord(root: root, quality: quality)
+    case .notes(let notes):
+      String(
+        localized: "\(notes.count) notes", table: "ActivitiesMusic",
+        comment: "How many notes the target has, like “2 notes”")
+    }
+  }
 }
 
 struct KeyboardFretboardFields: Decodable, Hashable, Sendable {
@@ -191,11 +202,11 @@ enum KeyboardFretboard {
   }
 
   /// The window of frets that shows a shape: from the nut unless the shape sits higher up.
-  static func fretWindowStart(_ voicing: GuitarVoicing?, span: Int = Guitar.fretboardSpan) -> Int {
+  static func fretWindowStart(_ voicing: GuitarVoicing?) -> Int {
     let fretted = (voicing ?? []).compactMap { $0 }.filter { $0 > 0 }
     let highest = max(0, fretted.max() ?? 0)
 
-    return highest <= span ? 1 : fretted.min() ?? 1
+    return highest <= Guitar.fretboardSpan ? 1 : fretted.min() ?? 1
   }
 
   /// Where the notes start: the learner's answer when there is one, else the start chord, else
@@ -256,7 +267,7 @@ enum KeyboardFretboard {
 }
 
 enum NoteMarkKind: Hashable, Sendable {
-  case correct, heard, kept, missed, new, removed, wrong
+  case correct, kept, missed, new, removed, wrong
 }
 
 extension ActivityAnswer {
