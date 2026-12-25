@@ -3,6 +3,7 @@
 import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { navigation } from "./intl-navigation";
 import { type AppRoute } from "./navigation";
+import { usePrefetchTurn } from "./prefetch-turn";
 
 // Next schedules prefetches as links mount. Decide before the first render, even for links from server pages.
 const SKIP_PREFETCH =
@@ -37,7 +38,10 @@ export function Link<const Href extends string>({
   prefetch = true,
   ...props
 }: LinkProps<Href>): ReactNode {
-  return <IntlLink {...props} prefetch={SKIP_PREFETCH ? false : prefetch} />;
+  const isMyTurn = usePrefetchTurn(props.href);
+  const allowed = prefetch === true && !isMyTurn ? "auto" : prefetch;
+
+  return <IntlLink {...props} prefetch={SKIP_PREFETCH ? false : allowed} />;
 }
 
 const skipPrefetch = () => null;
