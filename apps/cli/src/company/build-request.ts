@@ -48,7 +48,7 @@ export function buildRequest({
   ...asked
 }: Asked & { args: string[]; given: Given }): ApiRequest {
   const { command } = asked;
-  const expected = command.arguments.length + (command.file ? 1 : 0);
+  const expected = command.arguments.length + (command.request ? 1 : 0);
 
   if (args.length !== expected) {
     throw wrongUsage(asked, `"${command.command}" takes ${expected} argument(s).`);
@@ -70,7 +70,7 @@ export function buildRequest({
   const path = fillPath(command, args);
 
   if (command.method === "POST") {
-    const body = command.file ? readRequestFile(asked, args.at(-1) ?? "") : values;
+    const body = command.request ? readRequestFile(asked, args.at(-1) ?? "") : values;
     return { body, method: "POST", path };
   }
 
