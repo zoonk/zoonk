@@ -16,14 +16,12 @@ export type ContentWriting = {
 export function WritingWait({
   barHasMainAction,
   children,
-  className,
   hint,
   kind,
   writing,
 }: {
   barHasMainAction?: boolean;
   children?: ReactNode;
-  className?: string;
   hint?: string;
   kind: GenerationKind;
   writing: ContentWriting;
@@ -37,12 +35,7 @@ export function WritingWait({
       restart={writing.restart}
     >
       {(run) => (
-        <GenerationWait
-          barHasMainAction={barHasMainAction}
-          className={className}
-          kind={kind}
-          run={run}
-        >
+        <GenerationWait barHasMainAction={barHasMainAction} kind={kind} run={run}>
           {children}
           {hint && run.status !== "failed" && (
             <p className="text-muted-foreground text-sm">{hint}</p>

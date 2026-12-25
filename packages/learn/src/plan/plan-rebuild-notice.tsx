@@ -145,7 +145,7 @@ function StoppedNotice({
  * While the goal's new lessons are written, the old plan stays fully usable. The line that says
  * they're ready shows only on the visit that saw them being written.
  */
-export function PlanRebuildNotice({ className }: { className?: string }) {
+export function PlanRebuildNotice() {
   const t = useExtracted();
   const owed = usePlanScreen().goal.rebuild;
   const rebuild = owed?.state ?? "none";
@@ -158,7 +158,7 @@ export function PlanRebuildNotice({ className }: { className?: string }) {
   const ready = rebuild === "none" && seen === "preparing";
 
   return (
-    <StatusRegion className={className}>
+    <StatusRegion>
       {rebuild === "preparing" && <PreparingNotice />}
       {isStoppedRebuild(rebuild) && owed && (
         <StoppedNotice onRetry={owed.onRetry} rebuild={rebuild} />

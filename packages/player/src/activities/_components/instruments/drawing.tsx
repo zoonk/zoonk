@@ -1,4 +1,3 @@
-import { cn } from "@zoonk/ui/lib/utils";
 import { DRAWING_WIDTH } from "./drawing-size";
 
 const MARK_RADIUS = 19;
@@ -16,19 +15,17 @@ export const HINT_CLASS =
 /** As wide as its column, or as tall as the room left in it. */
 export function InstrumentDrawing({
   children,
-  className,
   height,
   width = DRAWING_WIDTH,
 }: {
   children: React.ReactNode;
-  className?: string;
   height: number;
   width?: number;
 }) {
   return (
     <svg
       aria-hidden="true"
-      className={cn("min-h-0 w-full shrink overflow-visible select-none", className)}
+      className="min-h-0 w-full shrink overflow-visible select-none"
       data-slot="instrument-drawing"
       viewBox={`0 0 ${width} ${height}`}
     >

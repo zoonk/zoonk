@@ -212,7 +212,6 @@ export function GenerationWaitAction({
 export function GenerationWait({
   barHasMainAction,
   children,
-  className,
   kind,
   retryInBar = false,
   run,
@@ -220,7 +219,6 @@ export function GenerationWait({
 }: {
   barHasMainAction?: boolean;
   children?: React.ReactNode;
-  className?: string;
   kind: GenerationKind;
   /** The screen owns the retry action. */
   retryInBar?: boolean;
@@ -233,7 +231,6 @@ export function GenerationWait({
 
   return (
     <GenerationTimeline
-      className={className}
       data-paused={failure === "connection" ? "" : undefined}
       data-stopped={failure && failure !== "connection" ? "" : undefined}
     >

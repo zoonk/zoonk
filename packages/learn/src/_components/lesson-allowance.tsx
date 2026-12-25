@@ -46,11 +46,9 @@ function useComesBackReadout(limit: HelpLimit | null): React.ReactNode {
  */
 export function LessonAllowance({
   allowance,
-  className,
   limit,
 }: {
   allowance: Allowance;
-  className?: string;
   /** The refusal once they're used up, which says when more come back. */
   limit: HelpLimit | null;
 }) {
@@ -61,7 +59,6 @@ export function LessonAllowance({
     <AllowanceReadout
       allowance={allowance}
       back={back}
-      className={className}
       left={t.rich("<strong>{left}</strong> of {total} left", {
         left: String(allowance.left),
         strong,

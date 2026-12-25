@@ -11,14 +11,12 @@ const STRIKE_CHANGES_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Ka
 
 /** `lead` introduces the line to a screen reader, since its ✕ or ✓ is drawn. */
 export function ChangedLine({
-  className,
   lang,
   lead,
   parts,
   result,
   size = "lesson",
 }: {
-  className?: string;
   lang?: string;
   lead: string;
   parts: readonly ChangedPart[];
@@ -28,9 +26,7 @@ export function ChangedLine({
   const Mark = result === "wrong" ? XIcon : CheckIcon;
 
   return (
-    <li
-      className={cn("flex items-start font-medium", size === "row" ? "gap-2" : "gap-3", className)}
-    >
+    <li className={cn("flex items-start font-medium", size === "row" ? "gap-2" : "gap-3")}>
       <LineMarker aria-hidden="true">
         <Mark
           className={cn(

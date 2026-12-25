@@ -81,12 +81,12 @@ export function VerdictExplain({
 }
 
 /** The verdict bar's one row, which opens everything the bar leaves out. */
-export function VerdictExplainRow({ className }: { className?: string }) {
+export function VerdictExplainRow() {
   const t = useExtracted();
   const { open, panelId, rowRef, setOpen } = useVerdictExplain();
 
   return (
-    <VerdictBarDoor className={className}>
+    <VerdictBarDoor>
       <ListRowButton
         aria-controls={open ? panelId : undefined}
         aria-expanded={open}

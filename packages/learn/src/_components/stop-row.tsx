@@ -55,30 +55,25 @@ function isOver({ status }: Pick<GoalStop, "status">): boolean {
 }
 
 /** The stop's mark: a check once it's done, its kind until then, the wait while it's written. */
-function StopMark({ className, stop }: { className?: string; stop: GoalStop }) {
+function StopMark({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
 
   if (stop.status === "done" || stop.status === "known") {
-    return <DoneMark className={cn("size-3.5", className)} />;
+    return <DoneMark className="size-3.5" />;
   }
 
   if (stop.status === "skipped") {
-    return <SkippedMark className={className} />;
+    return <SkippedMark />;
   }
 
   if (stop.wait === "writing") {
-    return (
-      <Spinner
-        aria-label={t("Getting ready…")}
-        className={cn("text-muted-foreground size-3.5", className)}
-      />
-    );
+    return <Spinner aria-label={t("Getting ready…")} className="text-muted-foreground size-3.5" />;
   }
 
   return stop.kind === "trickster" ? (
-    <TricksterFace className={cn("size-4", className)} />
+    <TricksterFace className="size-4" />
   ) : (
-    <KindMark className={className} kind={getStopKind(stop)} />
+    <KindMark kind={getStopKind(stop)} />
   );
 }
 
