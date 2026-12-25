@@ -143,54 +143,51 @@ async function answerShared(fixture: Awaited<ReturnType<typeof setup>>, correct:
 }
 
 describe("shared daily skill reviews", () => {
-  it.each([true])(
-    "serves only unreviewed skills in another saved goal after a correct=%s answer",
-    async (correct) => {
-      const fixture = await setup();
-      await answerShared(fixture, correct);
+  it("serves only unreviewed skills in another saved goal after a correct answer", async () => {
+    const fixture = await setup();
+    await answerShared(fixture, true);
 
-      const memory = await prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: fixture.shared.id, userId: fixture.user.id } },
-      });
+    const memory = await prisma.learnerSkill.findUniqueOrThrow({
+      where: { userSkill: { skillId: fixture.shared.id, userId: fixture.user.id } },
+    });
 
-      expect(memory.lastReviewedAt).toStrictEqual(NOW);
-      expect(memory.due?.getTime()).toBeGreaterThan(TODAY.getTime());
+    expect(memory.lastReviewedAt).toStrictEqual(NOW);
+    expect(memory.due?.getTime()).toBeGreaterThan(TODAY.getTime());
 
-      const detail = await getStudyBlock({
-        blockId: fixture.otherBlock.id,
-        sessionId: fixture.other.id,
-      });
+    const detail = await getStudyBlock({
+      blockId: fixture.otherBlock.id,
+      sessionId: fixture.other.id,
+    });
 
-      expect(
-        detail.status === "ready" && detail.detail.questions.map((question) => question.itemId),
-      ).toStrictEqual([fixture.third.id]);
+    expect(
+      detail.status === "ready" && detail.detail.questions.map((question) => question.itemId),
+    ).toStrictEqual([fixture.third.id]);
 
-      await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.otherBlock.id } }),
-      ).resolves.toStrictEqual(fixture.otherBlock);
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.otherBlock.id } }),
+    ).resolves.toStrictEqual(fixture.otherBlock);
 
-      await expect(
-        startStudyBlock({ blockId: fixture.otherBlock.id, input: {}, sessionId: fixture.other.id }),
-      ).resolves.toMatchObject({ status: "ready" });
+    await expect(
+      startStudyBlock({ blockId: fixture.otherBlock.id, input: {}, sessionId: fixture.other.id }),
+    ).resolves.toMatchObject({ status: "ready" });
 
-      const saved = await prisma.studySessionBlock.findUniqueOrThrow({
-        where: { id: fixture.otherBlock.id },
-      });
+    const saved = await prisma.studySessionBlock.findUniqueOrThrow({
+      where: { id: fixture.otherBlock.id },
+    });
 
-      expect(readBlockPayload(saved).capsules).toMatchObject([
-        { itemIds: [fixture.third.id], skillIds: [fixture.remaining.id] },
-      ]);
+    expect(readBlockPayload(saved).capsules).toMatchObject([
+      { itemIds: [fixture.third.id], skillIds: [fixture.remaining.id] },
+    ]);
 
-      const source = await getStudyBlock({
-        blockId: fixture.sourceBlock.id,
-        sessionId: fixture.source.id,
-      });
+    const source = await getStudyBlock({
+      blockId: fixture.sourceBlock.id,
+      sessionId: fixture.source.id,
+    });
 
-      expect(
-        source.status === "ready" && source.detail.questions.map((question) => question.itemId),
-      ).toContain(fixture.second.id);
-    },
-  );
+    expect(
+      source.status === "ready" && source.detail.questions.map((question) => question.itemId),
+    ).toContain(fixture.second.id);
+  });
 
   it("skips a fully reviewed block once and owes no settlement", async () => {
     const fixture = await setup();

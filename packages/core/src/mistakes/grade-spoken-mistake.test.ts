@@ -16,7 +16,7 @@ import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
-import { gradingTranscriptions } from "../_test-utils/transcriptions";
+import { gradingTranscriptions, transcribed } from "../_test-utils/transcriptions";
 import { getAllowance } from "../entitlements/get-allowance";
 import { getUsageRule } from "../entitlements/limits";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
@@ -82,29 +82,13 @@ async function setup() {
   return { mistake, step, user };
 }
 
-function targetTranscript(text = TARGET_TEXT) {
-  return {
-    data: { text },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-transcribe",
-      promptVersion: "test",
-      provider: "openai",
-      requestedModel: "openai/gpt-transcribe",
-      runId: crypto.randomUUID(),
-      usage: {},
-    },
-  };
-}
-
 async function assistsUsed() {
   const allowance = await getAllowance();
   return allowance?.items.find((item) => item.kind === "assist")?.usedToday;
 }
 
 function hearTarget() {
-  vi.mocked(transcribeSpeech).mockResolvedValue(targetTranscript());
+  vi.mocked(transcribeSpeech).mockResolvedValue(transcribed(TARGET_TEXT));
 }
 
 describe("Original notebook questions", () => {
@@ -172,7 +156,7 @@ describe("Original notebook questions", () => {
       language: "en",
     });
 
-    const heard = { ...targetTranscript(), data: { text: transcript } };
+    const heard = { ...transcribed(TARGET_TEXT), data: { text: transcript } };
     vi.mocked(transcribeSpeech).mockResolvedValueOnce(heard).mockResolvedValueOnce(heard);
 
     judgeHears({ transcript, words: words.map((word) => ({ ...word, issue: null })) });
@@ -240,7 +224,7 @@ describe("Original notebook questions", () => {
     vi.mocked(transcribeSpeech).mockImplementationOnce(async () => {
       started.resolve(true);
       await finish.promise;
-      return targetTranscript();
+      return transcribed(TARGET_TEXT);
     });
 
     const input = {
@@ -282,11 +266,11 @@ describe("Original notebook questions", () => {
     const { mistake, step, user } = await setup();
     const userId = user.id;
     const heard = "How much rent?";
-    vi.mocked(transcribeSpeech).mockResolvedValue(targetTranscript(heard));
+    vi.mocked(transcribeSpeech).mockResolvedValue(transcribed(heard));
 
     vi.mocked(explainSpokenAnswer).mockResolvedValue({
       data: { explanation: "Ask the whole question." },
-      provenance: targetTranscript().provenance,
+      provenance: transcribed(TARGET_TEXT).provenance,
       systemPrompt: "",
       usage: {} as never,
       userPrompt: "",
@@ -484,8 +468,8 @@ describe("Original notebook questions", () => {
 
     vi.mocked(transcribeSpeech)
       .mockRejectedValueOnce(new Error("Speech provider unavailable"))
-      .mockResolvedValueOnce(targetTranscript())
-      .mockResolvedValueOnce(targetTranscript());
+      .mockResolvedValueOnce(transcribed(TARGET_TEXT))
+      .mockResolvedValueOnce(transcribed(TARGET_TEXT));
 
     const outage = new Error("Speech provider unavailable");
     vi.mocked(assessPronunciation).mockRejectedValueOnce(outage).mockRejectedValueOnce(outage);

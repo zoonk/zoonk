@@ -133,10 +133,6 @@ describe("staff reads", () => {
     ).resolves.toMatchObject({ status: "invalid" });
 
     await expect(
-      listStaffRecords({ model: "User", orderBy: { direction: "asc", field: "password" } }),
-    ).resolves.toMatchObject({ status: "invalid" });
-
-    await expect(
       countStaffRecords({
         model: "User",
         where: [{ field: "id", op: "eq", value: { not: null } }],

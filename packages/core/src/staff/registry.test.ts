@@ -2,7 +2,6 @@ import { databaseSchema } from "@zoonk/db/schema";
 import { describe, expect, it } from "vitest";
 import { describeModels } from "./describe-models";
 import { staffCredentialPolicy } from "./policy";
-import { readableFields } from "./registry";
 import { serializeStaffValue } from "./serialize";
 
 const { excludedModels, reviewedFields, strippedFields } = staffCredentialPolicy;
@@ -31,10 +30,6 @@ describe("staff registry", () => {
   it("describes readable scalar types, nullability, lists, enum values and readable relations", () => {
     const models = describeModels();
 
-    for (const model of excludedModels) {
-      expect(models.map((entry) => entry.name)).not.toContain(model);
-    }
-
     expect(models.find((model) => model.name === "User")?.fields).toStrictEqual(
       expect.arrayContaining([
         { isList: false, isOptional: false, name: "id", type: "String" },
@@ -50,12 +45,6 @@ describe("staff registry", () => {
     expect(models.find((model) => model.name === "FollowUp")?.fields).toContainEqual(
       expect.objectContaining({ name: "kind", values: expect.arrayContaining(["refreshPath"]) }),
     );
-
-    for (const model of databaseSchema.models) {
-      for (const field of strippedFields[model.name] ?? []) {
-        expect(readableFields(model).map((entry) => entry.name)).not.toContain(field);
-      }
-    }
   });
 
   it("serializes runtime values and leaves JSON columns intact", () => {

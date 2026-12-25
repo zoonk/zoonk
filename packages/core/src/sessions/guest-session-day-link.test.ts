@@ -14,6 +14,10 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { describe, expect, it, vi } from "vitest";
 import {
+  holdTransaction,
+  waitForBlocked,
+} from "../../../auth/src/guests/_test-utils/blocked-sessions";
+import {
   createExistingAccount,
   signInAsGuest,
   signInWithPassword,
@@ -32,8 +36,8 @@ async function readyToFinish(userId: string) {
       goalId: goal.id,
       missions: {
         picks: [
-          { anchor: { blockKind: "review" }, kind: "review", total: 1 },
-          { anchor: { blockKind: "learn" }, kind: "somethingNew", total: 1 },
+          { anchor: {}, kind: "review", total: 1 },
+          { anchor: {}, kind: "somethingNew", total: 1 },
         ],
         version: 1,
       },
@@ -108,26 +112,6 @@ async function readyToFinish(userId: string) {
   return { block, ledger, planItemId, session };
 }
 
-async function waitForBlocked(pid: number) {
-  return vi.waitFor(
-    async () => {
-      const waiting = await prisma.$queryRaw<{ pid: number }[]>`
-        SELECT pid FROM pg_stat_activity
-        WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `;
-
-      const [first] = waiting;
-
-      if (!first) {
-        throw new Error(`Expected a writer blocked by database session ${pid}.`);
-      }
-
-      return first.pid;
-    },
-    { interval: 10, timeout: 4000 },
-  );
-}
-
 describe("block completion during guest linking", () => {
   it("recovers the linked account's completed block once", async () => {
     const [account, guest] = await Promise.all([
@@ -163,26 +147,11 @@ describe("block completion during guest linking", () => {
         prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
       ).resolves.toMatchObject({ status: "completed" });
 
-      const linkRelease = Promise.withResolvers<null>();
-      const linkReady = Promise.withResolvers<number>();
-
-      const linkHeld = prisma.$transaction(
-        async (transaction) => {
-          await transaction.$queryRaw`
-            SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-          `;
-
-          const [backend] = await transaction.$queryRaw<
-            { pid: number }[]
-          >`SELECT pg_backend_pid() AS pid`;
-
-          linkReady.resolve(backend?.pid ?? 0);
-          await linkRelease.promise;
-        },
-        { timeout: 12_000 },
+      const { blocker, held, release } = await holdTransaction(
+        (transaction) => transaction.$queryRaw`
+          SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
+        `,
       );
-
-      const accountPid = await linkReady.promise;
 
       const linking = Promise.allSettled([
         signInWithPassword({ email: account.email, headers: guest.headers }),
@@ -190,13 +159,13 @@ describe("block completion during guest linking", () => {
 
       try {
         // Linking holds guest ownership but has not moved answers while waiting on account progress.
-        const linkPid = await waitForBlocked(accountPid);
+        await waitForBlocked({ blocker, count: 1 });
         permit.resolve(null);
         // Force settlement to wait on guest ownership before releasing the link.
-        await waitForBlocked(linkPid);
+        await waitForBlocked({ blocker, count: 2 });
       } finally {
-        linkRelease.resolve(null);
-        await linkHeld;
+        release();
+        await held;
         await linking;
       }
 

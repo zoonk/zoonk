@@ -1,11 +1,11 @@
 import { prisma } from "@zoonk/db";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { finishAndSettle } from "../exams/mocks/_test-utils/settle-handed-in";
 import { catchUpMockReplan } from "../plans/replan-after-mock";
 import { readBlockPayload } from "../sessions/block-payload";
+import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
 import {
   PATH_NOW,
   PATH_TODAY,
@@ -40,25 +40,14 @@ async function examGoalFixture({
   studied?: number;
   written?: boolean;
 }) {
-  const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "How it's scored", method: "raw" },
-        sections: written
-          ? (CGU.mock?.sections ?? [])
-              .toReversed()
-              .map((section) => ({ ...section, day: section.kind === "written" ? 1 : 2 }))
-          : [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
-        timeLimitMinutes: 30,
-        totalQuestions: 18,
-      },
-      rules: [],
-      subjects: [],
-    },
+  const blueprint = await mockBlueprintFixture({
+    sections: written
+      ? (CGU.mock?.sections ?? [])
+          .toReversed()
+          .map((section) => ({ ...section, day: section.kind === "written" ? 1 : 2 }))
+      : [{ day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 }],
+    timeLimitMinutes: 30,
+    totalQuestions: 18,
   });
 
   const fixture = await pathGoalFixture({

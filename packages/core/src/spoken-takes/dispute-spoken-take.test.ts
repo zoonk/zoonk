@@ -44,6 +44,15 @@ async function heldLessonTake() {
   return { learner, next, run, step, takeId: grade.disputeId };
 }
 
+async function sweepAbandonedTakes() {
+  let swept = await countAbandonedSpokenTakes();
+
+  while (swept.remaining) {
+    // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
+    swept = await countAbandonedSpokenTakes();
+  }
+}
+
 describe(disputeSpokenTake, () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
@@ -310,12 +319,7 @@ describe(disputeSpokenTake, () => {
 
     mockSessionFailure(new Error("The daily sweep has no session"));
 
-    let swept = await countAbandonedSpokenTakes();
-
-    while (swept.remaining) {
-      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
-      swept = await countAbandonedSpokenTakes();
-    }
+    await sweepAbandonedTakes();
 
     await expect(
       prisma.attempt.findUniqueOrThrow({ where: { id: held.attemptId } }),
@@ -360,12 +364,7 @@ describe(disputeSpokenTake, () => {
       stepId: second.step.id,
     });
 
-    let swept = await countAbandonedSpokenTakes();
-
-    while (swept.remaining) {
-      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
-      swept = await countAbandonedSpokenTakes();
-    }
+    await sweepAbandonedTakes();
 
     await expect(prisma.attempt.count({ where: { id: left.attemptId } })).resolves.toBe(1);
     await expect(prisma.attempt.count({ where: { id: fresh.attemptId } })).resolves.toBe(0);
@@ -404,12 +403,7 @@ describe(disputeSpokenTake, () => {
     // The sweep answers no request, so nothing it settles may read a session.
     mockSessionFailure(new Error("The daily sweep has no session"));
 
-    let swept = await countAbandonedSpokenTakes();
-
-    while (swept.remaining) {
-      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
-      swept = await countAbandonedSpokenTakes();
-    }
+    await sweepAbandonedTakes();
 
     await expect(prisma.attempt.count({ where: { id: left.attemptId } })).resolves.toBe(1);
 
@@ -436,12 +430,7 @@ describe(disputeSpokenTake, () => {
 
     mockSessionFailure(new Error("The daily sweep has no session"));
 
-    let swept = await countAbandonedSpokenTakes();
-
-    while (swept.remaining) {
-      // oxlint-disable-next-line no-await-in-loop -- Each batch waits for the last.
-      swept = await countAbandonedSpokenTakes();
-    }
+    await sweepAbandonedTakes();
 
     await expect(
       prisma.attempt.findUniqueOrThrow({ where: { id: held.attemptId } }),
