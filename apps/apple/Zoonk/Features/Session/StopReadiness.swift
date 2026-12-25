@@ -51,6 +51,7 @@ enum StopReadiness: Equatable {
     }
 
     let read = read?.lessonID == stop.lessonId ? read : nil
+    let isAwaited = isAsked || stop.wait == .writing
 
     if read?.setAside == true {
       self = .setAside
@@ -62,10 +63,13 @@ enum StopReadiness: Equatable {
       self = .writing
     case .failed:
       self = .failed
-    case .ready, .notStarted, .unrecognized:
+    case .ready, .unrecognized:
       self = .ready
+    // Readiness names a run from its start, so an awaited lesson that has none couldn't be written.
+    case .notStarted:
+      self = isAwaited ? .failed : .ready
     case nil:
-      self = isAsked || stop.wait == .writing ? .writing : .ready
+      self = isAwaited ? .writing : .ready
     }
   }
 }

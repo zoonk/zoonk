@@ -329,6 +329,7 @@ private struct LessonPlayerContent: View {
       case .active:
         store.sendUnsaved()
         Task { await store.retryFailedFinish() }
+        Task { await store.readFailedWritingAgain() }
       case .background: store.reportAbandonment()
       default: break
       }
