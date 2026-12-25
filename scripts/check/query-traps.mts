@@ -9,7 +9,7 @@ const BIN = join(ROOT, "node_modules/.bin");
 const PROJECT_LANES = [
   ["apps/main", "packages/auth"],
   ["apps/api", "packages/db", "packages/testing"],
-  ["apps/sites", "packages/core", "apps/admin"],
+  ["apps/sites", "apps/brands", "apps/teams", "packages/core", "apps/admin"],
 ];
 
 const labelSchema = z.object({ span: z.object({ line: z.number() }) });
