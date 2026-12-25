@@ -4,6 +4,7 @@ import { tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Place } from "../places/find-place";
+import { liveRole } from "../roles/role-rules";
 import { type ListStaff } from "./list-contract";
 import { type Ids, type SavedClasses, type Saving, pickMade } from "./saving";
 
@@ -133,7 +134,7 @@ export async function saveRoles({
 
   const open = await db.query.schoolRoles.findMany({
     columns: { personId: true },
-    where: { endsAt: { isNull: true } },
+    where: liveRole(new Date()),
   });
 
   const working = new Set(open.map(({ personId }) => personId));

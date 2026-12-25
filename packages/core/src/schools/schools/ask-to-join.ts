@@ -12,6 +12,7 @@ import { getSchoolCaller } from "../access/who";
 import { workInSchool } from "../access/work-in-school";
 import { keepJoinAsk } from "../invitations/join-asks";
 import { SCHOOLS_TEAM } from "../plans/ask-to-talk";
+import { liveRole } from "../roles/role-rules";
 
 const DECIDERS = ["principal", "teacherAlone"];
 const MOST_EMAILS = 3;
@@ -89,7 +90,7 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
     }),
     deciders: await client.query.schoolRoles.findMany({
       columns: { personId: true },
-      where: { endsAt: { isNull: true }, reach: "school", role: { in: [...DECIDERS] } },
+      where: { ...liveRole(new Date()), reach: "school", role: { in: [...DECIDERS] } },
     }),
   }));
 

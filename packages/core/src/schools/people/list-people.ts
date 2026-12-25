@@ -7,6 +7,7 @@ import { digestSecret } from "../access/seal";
 import { toNumberKey } from "../imports/compare-people";
 import { NAME_PARTS } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { liveRole } from "../roles/role-rules";
 
 const PAGE = 60;
 const MAX_QUERY = 80;
@@ -86,7 +87,7 @@ export const listPeople = defineSchoolList({
     // Who left is found by name, and isn't in the list.
     const students = { ...found, enrollments: query ? true : enrolled };
 
-    const staff = { ...found, roles: { endsAt: { isNull: true } } as const };
+    const staff = { ...found, roles: liveRole(now) };
     const parents = { adult: { ...hasWords(query), ...isOne }, child: isOne };
     const { guardians, schoolPeople } = tables;
 
@@ -154,7 +155,7 @@ export const listPeople = defineSchoolList({
           where: enrolled,
           with: { schoolClass: { columns: { name: true } } },
         },
-        roles: { columns: { role: true }, where: { endsAt: { isNull: true } } },
+        roles: { columns: { role: true }, where: liveRole(now) },
       },
     });
 

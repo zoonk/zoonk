@@ -443,6 +443,8 @@ export const schoolPeople = pgTable.withRLS(
     wantsSigning: boolean("wants_signing").default(false).notNull(),
     /** Sealed. */
     officialNumbers: text("official_numbers"),
+    /** Where a student lives, sealed. Read with the family's contacts and never on a phone app. */
+    homeAddress: text("home_address"),
     /** Finds the same number again without opening any. */
     officialNumberDigest: text("official_number_digest"),
     /** The row they turned out to be. Emptying it undoes the merge. */

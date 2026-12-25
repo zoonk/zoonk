@@ -8,6 +8,7 @@ import { type RoleReach } from "@zoonk/core/schools/roles/role-list";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -63,6 +64,7 @@ export function GiveRoleSheet({
   const [person, setPerson] = useState<Picked | null>(null);
   const [student, setStudent] = useState<Picked | null>(null);
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
+  const [endsOn, setEndsOn] = useState("");
   const [picked, setPicked] = useState(roles[0]);
   const reach = picked?.reach;
 
@@ -80,6 +82,7 @@ export function GiveRoleSheet({
       () =>
         giveRoleAction({
           classId: reach === "classes" ? classId : null,
+          endsOn: endsOn || null,
           role: picked.role,
           schoolId,
           studentId: reach === "students" ? (student?.id ?? null) : null,
@@ -102,7 +105,6 @@ export function GiveRoleSheet({
       canSave={person !== null && isFor}
       onClose={onClose}
       onSubmit={give}
-
       title={title}
     >
       <Field>
@@ -168,6 +170,20 @@ export function GiveRoleSheet({
           )}
         </Field>
       )}
+      <Field>
+        <FieldLabel htmlFor={`${id}-end`}>
+          {t({
+            description: "Until when someone has a role at a school. It can be left empty.",
+            message: "Last day, if it ends",
+          })}
+        </FieldLabel>
+        <Input
+          id={`${id}-end`}
+          onChange={(event) => setEndsOn(event.target.value)}
+          type="date"
+          value={endsOn}
+        />
+      </Field>
     </FormSheet>
   );
 }

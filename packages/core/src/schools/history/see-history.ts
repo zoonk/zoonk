@@ -8,8 +8,11 @@ import { defineSchoolChange, defineSchoolRead } from "../access/define-school-ca
 import { type SchoolsDb } from "../access/in-schools";
 import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { findPlace } from "../places/find-place";
+import { localizedSchema } from "../places/place-schema";
 import { type May } from "../roles/role-rules";
 import { isSealed, toShownChanges } from "./shown-changes";
+import { changesOne, readStudentChanges, sayStudents } from "./student-changes";
 
 const PAGE = 50;
 const MAX_NAME = 80;
@@ -65,8 +68,11 @@ async function readNames({
   };
 }
 
-/** Whoever did it or whom it's about, by any part of their name. */
-async function matchName({ db, name }: { db: SchoolsDb; name: string }) {
+/** Where a change is made in a class and is about some of its students. */
+const IN_CLASS = ["attendance", "marks", "work"] as const satisfies readonly SchoolArea[];
+
+/** Whoever did it or whom it's about, by any part of their name, a class's students included. */
+async function matchName({ db, mayName, name }: { db: SchoolsDb; mayName: boolean; name: string }) {
   const people = await db.query.schoolPeople.findMany({
     columns: { id: true },
     limit: 200,
@@ -75,13 +81,47 @@ async function matchName({ db, name }: { db: SchoolsDb; name: string }) {
   });
 
   const ids = people.map(({ id }) => id);
-  return { OR: [{ personId: { in: ids } }, { actorId: { in: ids } }] };
+
+  const places = mayName
+    ? await db.query.enrollments.findMany({
+        columns: { id: true },
+        where: { personId: { in: ids } },
+      })
+    : [];
+
+  const enrollmentIds = places.map(({ id }) => id);
+
+  return {
+    enrollmentIds,
+    where: {
+      OR: [
+        { personId: { in: ids } },
+        { actorId: { in: ids } },
+        ...(enrollmentIds.length > 0
+          ? [{ AND: [changesOne(enrollmentIds)], area: { in: [...IN_CLASS] } }]
+          : []),
+      ],
+    } satisfies Filter<"schoolHistories">,
+  };
 }
 
 const changeSchema = z.object({
   after: z.union([z.number(), z.string()]),
   before: z.union([z.number(), z.string()]),
   isRole: z.boolean(),
+});
+
+const saidSchema = z.union([z.number(), z.string(), localizedSchema]);
+
+const studentChangeSchema = z.object({
+  after: saidSchema,
+  before: saidSchema,
+  enrollmentId: z.string(),
+  id: z.string(),
+  /** Null for who may not open a student. */
+  name: z.string().nullable(),
+  /** The test or the work a grade is of. */
+  title: z.string().nullable(),
 });
 
 const rowSchema = z.object({
@@ -93,8 +133,12 @@ const rowSchema = z.object({
   capability: z.string(),
   changes: z.array(changeSchema),
   className: z.string().nullable(),
+  /** The day an attendance is of, when it was said on another one. */
+  day: z.iso.date().nullable(),
   id: z.string(),
   personName: z.string().nullable(),
+  /** Whose grade or attendance it changed. Only whom the search is about, when it's about some of them. */
+  students: z.array(studentChangeSchema),
 });
 
 /** What's older than a row, as the page before ended with it. Nothing is when the row isn't there. */
@@ -120,6 +164,8 @@ export const seeHistory = defineSchoolRead({
     canExport: z.boolean(),
     hasMore: z.boolean(),
     kinds: z.array(z.enum(KINDS)),
+    /** The school's own, for what its place names. */
+    languages: z.array(z.string()),
     rows: z.array(rowSchema),
     timeZone: z.string(),
     /** The last day there is to download, by the school's own clock. */
@@ -127,49 +173,62 @@ export const seeHistory = defineSchoolRead({
   }),
   run: async ({ db, may, now, school }, { after, kind, name }) => {
     const areas = listAreas(may, kind ? HISTORY_KINDS[kind] : AREA_NAMES);
+    const mayName = may("see", "people");
+    const named = name ? await matchName({ db, mayName, name }) : null;
+    const asked = new Set(named?.enrollmentIds);
+    const { timeZone } = school;
 
     const found = await db.query.schoolHistories.findMany({
       limit: PAGE + 1,
       orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: {
-        area: { in: areas },
-        ...(name && (await matchName({ db, name }))),
-        ...(after && olderThan(after)),
-      },
+      where: { area: { in: areas }, ...named?.where, ...(after && olderThan(after)) },
     });
 
     const rows = found.slice(0, PAGE);
     const { classes, people } = await readNames({ db, rows });
+    const studentsOf = await readStudentChanges({ db, mayName, rows });
 
     return {
       canExport: may("change", "exports"),
       hasMore: found.length > PAGE,
       kinds: KINDS.filter((key) => listAreas(may, HISTORY_KINDS[key]).length > 0),
-      rows: rows.map((row) => ({
-        action: row.action,
-        actorName: row.actorName,
-        area: row.area,
-        at: row.createdAt.toISOString(),
-        capability: row.capability,
-        changes: hidesChanges(row.area) ? [] : toShownChanges(row.before, row.after),
-        className: row.classId && (classes.get(row.classId) ?? null),
-        id: row.id,
-        personName: row.personId && (people.get(row.personId) ?? null),
-      })),
-      timeZone: school.timeZone,
-      today: getIsoDay({ now, timeZone: school.timeZone }),
+      languages: findPlace({ code: school.place }).languages,
+      rows: rows.map((row) => {
+        const { changes: all, day, name: about } = studentsOf(row);
+        const theirs = all.filter(({ enrollmentId }) => asked.has(enrollmentId));
+
+        return {
+          action: row.action,
+          actorName: row.actorName,
+          area: row.area,
+          at: row.createdAt.toISOString(),
+          capability: row.capability,
+          changes: hidesChanges(row.area) ? [] : toShownChanges(row.before, row.after),
+          className: row.classId && (classes.get(row.classId) ?? null),
+          day: day === getIsoDay({ now: row.createdAt, timeZone }) ? null : day,
+          id: row.id,
+          personName: row.personId ? (people.get(row.personId) ?? null) : about,
+          students: theirs.length > 0 ? theirs : all,
+        };
+      }),
+      timeZone,
+      today: getIsoDay({ now, timeZone }),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
 /** What a sealed text says stays with whoever may open it, one at a time. */
-function toFileValue(fields: unknown): string {
-  return fields === null
-    ? ""
-    : JSON.stringify(fields, (_key, value: unknown) =>
-        typeof value === "string" && isSealed(value) ? "sealed" : value,
-      );
+function toFileValue(fields: unknown, students: Record<string, string>[] | null): string {
+  if (fields === null) {
+    return "";
+  }
+
+  const named = students && typeof fields === "object" ? { ...fields, marks: students } : fields;
+
+  return JSON.stringify(named, (_key, value: unknown) =>
+    typeof value === "string" && isSealed(value) ? "sealed" : value,
+  );
 }
 
 /** One day's history for a file, by the school's own clock. Taking it is in the history too. */
@@ -194,23 +253,30 @@ export const exportHistory = defineSchoolChange({
     });
 
     const { classes, people } = await readNames({ db, rows: found });
+    const mayName = may("see", "people");
+    const studentsOf = await readStudentChanges({ db, mayName, rows: found });
+    const { languages } = findPlace({ code: school.place });
 
     return {
       after: { day, rows: found.length },
       before: null,
       output: {
-        rows: found.map((row) => [
-          row.createdAt.toISOString(),
-          row.actorName,
-          row.actorRole,
-          row.action,
-          row.area,
-          row.capability,
-          (row.personId && people.get(row.personId)) ?? "",
-          (row.classId && classes.get(row.classId)) ?? "",
-          toFileValue(row.before),
-          toFileValue(row.after),
-        ]),
+        rows: found.map((row) => {
+          const { changes, name } = studentsOf(row);
+
+          return [
+            row.createdAt.toISOString(),
+            row.actorName,
+            row.actorRole,
+            row.action,
+            row.area,
+            row.capability,
+            (row.personId ? people.get(row.personId) : name) ?? "",
+            (row.classId && classes.get(row.classId)) ?? "",
+            toFileValue(row.before, sayStudents({ changes, languages, side: "before" })),
+            toFileValue(row.after, sayStudents({ changes, languages, side: "after" })),
+          ];
+        }),
       },
     };
   },

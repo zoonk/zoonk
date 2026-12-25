@@ -1,6 +1,7 @@
 import {
   getAskPath,
   getAttendancePath,
+  getAwayPath,
   getClassKeysPath,
   getClassPath,
   getClassPlanPath,
@@ -14,9 +15,9 @@ import {
   getRollPath,
 } from "@/lib/school-paths";
 import { type SearchClass } from "@zoonk/core/schools/ask/open-search";
-import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import {
   CalendarDaysIcon,
+  CalendarOffIcon,
   ClipboardCheckIcon,
   ClipboardListIcon,
   HandIcon,
@@ -31,6 +32,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useClassWords } from "./use-class-words";
+import { type Known } from "./use-search-start";
 
 /** What a sentence can fill in besides the class. */
 export type Filled = {
@@ -60,15 +62,15 @@ const seesMarks = ({ areas, subjects }: SearchClass) => Boolean(areas.marks) && 
  * said filled in: nothing here changes, sends or prints by itself.
  */
 export function useClassTasks({
-  canWriteFamilies,
-  words,
+  keepsRecords,
+  staff,
 }: {
-  canWriteFamilies: boolean;
-  /** What the school's place calls its grades and papers. */
-  words: Words | null;
+  /** Whether it has families to write to and hear from. */
+  keepsRecords: boolean;
+  staff: Known["staff"];
 }): ClassTask[] {
   const t = useExtracted();
-  const attendance = t("Attendance");
+  const words = staff?.words ?? null;
   const said = useClassWords(words);
 
   const tasks: (ClassTask | false | null)[] = [
@@ -77,11 +79,25 @@ export function useClassTasks({
       fills: ["day"],
       icon: ClipboardCheckIcon,
       id: "attendance",
-      label: attendance,
+      label: t("Attendance"),
       toPath: ({ id }, { day }) =>
         day ? getRollPath({ classId: id, day }) : getAttendancePath(id),
       words: said.attendance,
     },
+    keepsRecords &&
+      staff?.tellsAbsences === true && {
+        canIn: ({ areas }) => areas.attendance === "change",
+        fills: ["personId"],
+        icon: CalendarOffIcon,
+        id: "away",
+        label: t({
+          description: "[button] Says ahead that a child won't come to school, or comes later.",
+          message: "Away or late",
+        }),
+        // Nobody named: their page is a tap from their class.
+        toPath: ({ id }, { personId }) => (personId ? getAwayPath(personId) : getClassPath(id)),
+        words: said.away,
+      },
     words && {
       canIn: seesMarks,
       fills: ["subjectId"],
@@ -163,7 +179,7 @@ export function useClassTasks({
       toPath: ({ id }) => getClassKeysPath(id),
       words: said.keys,
     },
-    canWriteFamilies && {
+    keepsRecords && {
       canIn: ({ areas }) => areas.messages === "change",
       fills: ["personId"],
       icon: MessageCircleIcon,

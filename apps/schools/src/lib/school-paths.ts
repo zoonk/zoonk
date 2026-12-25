@@ -141,6 +141,11 @@ export function getStudentPath(personId: string) {
   return `/people/${personId}` as const;
 }
 
+/** Where the office writes that a student won't come, open already. */
+export function getAwayPath(personId: string) {
+  return `/people/${personId}?away=1` as const;
+}
+
 export function getNewcomerPath(enrollmentId: string) {
   return `/joining/${enrollmentId}` as const;
 }

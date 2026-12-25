@@ -35,6 +35,15 @@ describe("a column's heading", () => {
     ["保護者氏名", "guardian.name"],
     ["生徒の電話番号", "person.phone"],
     ["학생 이름", "person.name"],
+    ["Endereço do aluno", "person.address"],
+    ["CEP", "person.address"],
+    ["Endereço eletrônico", "person.email"],
+    ["Endereço da mãe", "mother.address"],
+    ["Home Address", "person.address"],
+    ["Address Line 2", "person.address2"],
+    ["Código postal", "person.address"],
+    ["E-Mail-Adresse der Mutter", "mother.email"],
+    ["住所", "person.address"],
   ])("%s", (heading, meaning) => {
     expect(read(heading)).toBe(meaning);
   });
@@ -45,6 +54,8 @@ describe("a column's heading", () => {
     "Blood type",
     "Mãe / Pai",
     "Cidade de nascimento",
+    "City of birth",
+    "School address",
     "Maya Singh",
     "",
   ])("leaves out %s", (heading) => {

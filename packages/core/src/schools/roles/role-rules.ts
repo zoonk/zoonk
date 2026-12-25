@@ -1,10 +1,12 @@
 import "server-only";
 import { type Filter, foundRow, matching, sql, tables } from "@zoonk/db";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { AREA_NAMES, type SchoolAction, type SchoolArea } from "../access/areas";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type RoleAccess, getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
+import { toInstant } from "../day/school-time";
 import { readSchoolSettings } from "../schools/school-settings";
 import { type RoleSchool, TOWN_ROLE, getSchoolRole, givesMoreThanOwn } from "./role-list";
 
@@ -72,29 +74,46 @@ export function liveRole(now: Date) {
   } satisfies Filter<"schoolRoles">;
 }
 
+type Asked = { db: SchoolsDb; now: Date; school: RoleSchool };
+
+/** A role ends with its last day, by the school's own clock. */
+export function toRoleEnd({ endsOn, timeZone }: { endsOn: string; timeZone: string }): Date {
+  return toInstant({ day: addIsoDays({ day: endsOn, days: 1 }), time: "00:00", timeZone });
+}
+
+/** The last day somebody has a role, whether it ends by itself at midnight or was taken away at noon. */
+export function toLastDay({ endsAt, timeZone }: { endsAt: Date; timeZone: string }): string {
+  return getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone });
+}
+
 /** Whether somebody who signs in can change roles here. */
 export async function canSomeoneGiveRoles({
   db,
+  isLasting = false,
   now,
   school,
-}: {
-  db: SchoolsDb;
-  now: Date;
-  school: RoleSchool;
+}: Asked & {
+  /** Not counting whoever has a last day, since nobody could after it. */
+  isLasting?: boolean;
 }): Promise<boolean> {
   const held = await db
     .selectDistinctOn([tables.schoolRoles.role], { role: tables.schoolRoles.role })
     .from(tables.schoolRoles)
-    .where(matching.schoolRoles({ ...liveRole(now), person: { logins: true }, reach: "school" }));
+    .where(
+      matching.schoolRoles({
+        ...liveRole(now),
+        ...(isLasting && { endsAt: { isNull: true } }),
+        person: { logins: true },
+        reach: "school",
+      }),
+    );
 
   return held.some(({ role }) => getSchoolRole({ role, school }).access.roles === "change");
 }
 
 /** Somebody who signs in must still be able to change roles, or nobody ever could again. */
-export async function mustKeepSomeone(
-  school: Parameters<typeof canSomeoneGiveRoles>[0],
-): Promise<void> {
-  if (!(await canSomeoneGiveRoles(school))) {
+export async function mustKeepSomeone(asked: Asked): Promise<void> {
+  if (!(await canSomeoneGiveRoles({ ...asked, isLasting: true }))) {
     refuse("lastOne");
   }
 }

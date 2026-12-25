@@ -5,6 +5,8 @@ import { type SchoolWorld, type WorldPlace } from "./school-world";
 const FAMILY = ["mother", "motherByPhone"] as const;
 /** Whoever a message was sent to: with its link alone, or past the code. */
 const RECIPIENT = ["linkHolder", "mother", "motherByPhone"] as const;
+/** Whoever writes in the attendance of the whole school. */
+const KEEPS_ATTENDANCE = ["coordinator", "office", "principal"] as const;
 const SCHOOL_WIDE = ["coordinator", "counselor", "office", "principal"] as const;
 const WRITES_TO_FAMILIES = [...SCHOOL_WIDE, "homeroom", "mathTeacher"] as const;
 
@@ -37,7 +39,8 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ personId }) => ({ address: "new@example.com", personId, proof: null }),
   },
   announceAbsence: {
-    ...onOwnChild,
+    can: [...FAMILY, ...KEEPS_ATTENDANCE],
+    canElsewhere: KEEPS_ATTENDANCE,
     // Before today, so it's refused to whoever got in and nothing is left for the next person.
     input: ({ personId }) => ({
       endsOn: "2001-01-01",
@@ -173,6 +176,11 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ classId }) => ({ classId }),
   },
   seeReportWords: { ...onOwnChild },
+  seeSaidAway: {
+    can: KEEPS_ATTENDANCE,
+    canElsewhere: KEEPS_ATTENDANCE,
+    input: ({ personId }) => ({ personId }),
+  },
   seeSentMessage: { can: [...WRITES_TO_FAMILIES, "helper"], canElsewhere: [], input: copyOf },
   seeTeachers: onOwnChild,
   seeThread: {
@@ -197,7 +205,8 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: (place, world) => ({ ...copyOf(place, world), stops: false }),
   },
   takeBackAbsence: {
-    ...onOwnChild,
+    can: [...FAMILY, ...KEEPS_ATTENDANCE],
+    canElsewhere: KEEPS_ATTENDANCE,
     input: ({ personId }) => ({ endsOn: "2001-01-01", personId, startsOn: "2001-01-01" }),
   },
   takeBackMessage: { can: [...WRITES_TO_FAMILIES, "helper"], canElsewhere: [], input: copyOf },

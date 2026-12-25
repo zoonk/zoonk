@@ -17,29 +17,38 @@ import { useId, useState } from "react";
 const MOST_DAYS = 13;
 const MAX_WORDS = 1000;
 
-/** "She won't come tomorrow", said before anybody has to ask. */
+/** "She won't come tomorrow", said before anybody has to ask: by a family, or by whoever answered its call. */
 export function TellAbsence({
+  isStaff = false,
   name,
   personId,
+  startsOpen = false,
   today,
 }: {
+  isStaff?: boolean;
   name: string;
   personId: string;
+  /** The search box said already what it's for. */
+  startsOpen?: boolean;
   today: string;
 }) {
   const t = useExtracted();
   const [from, to, words] = [useId(), useId(), useId()];
-  const [isOpen, setIsOpen] = useState(false);
-  const [reason, setReason] = useState<"other" | "sick">("sick");
+  const [isOpen, setIsOpen] = useState(startsOpen);
+  const [reason, setReason] = useState<"later" | "other" | "sick">("sick");
   const [startsOn, setStartsOn] = useState(today);
   const [endsOn, setEndsOn] = useState(today);
   const [said, setSaid] = useState("");
 
   const { change, pending } = useChange({
-    alreadyAsked: t("The school asked you about this day. Answer their message."),
+    alreadyAsked: isStaff
+      ? t("This day is still open under Not here. Settle it there.")
+      : t("The school asked you about this day. Answer their message."),
+    alreadyKnown: t("The school already knows about that day."),
     noClasses: t("There’s no school on those days."),
   });
 
+  const isLater = reason === "later";
   const last = addIsoDays({ day: startsOn, days: MOST_DAYS });
 
   return (
@@ -51,22 +60,33 @@ export function TellAbsence({
         variant="outline"
       >
         {t({
-          description: "[button] A family says ahead that their child will be away from school.",
-          message: "Won’t be at school",
+          description: "[button] Says ahead that a child won't come to school, or comes later.",
+          message: "Away or late",
         })}
       </Button>
       {isOpen && (
         <FormSheet
-          action={t("Tell the school")}
+          action={isStaff ? undefined : t("Tell the school")}
           busy={pending}
           onClose={() => setIsOpen(false)}
           onSubmit={() =>
             change(
-              () => announceAbsenceAction({ endsOn, personId, reason, startsOn, words: said }),
+              () =>
+                announceAbsenceAction({
+                  endsOn: isLater ? startsOn : endsOn,
+                  personId,
+                  reason,
+                  startsOn,
+                  words: said,
+                }),
               {
                 onDone: () => {
                   setIsOpen(false);
-                  showSuccessToast(t("The school knows"));
+                  setSaid("");
+
+                  if (!isStaff) {
+                    showSuccessToast(t("The school knows"));
+                  }
                 },
               },
             )
@@ -83,6 +103,17 @@ export function TellAbsence({
               {t({ description: "Why a child won't be at school.", message: "Sick" })}
             </Toggle>
             <Toggle
+              onPressedChange={() => setReason("later")}
+              pressed={isLater}
+              size="lg"
+              variant="outline"
+            >
+              {t({
+                description: "A family said their child comes later.",
+                message: "Coming later",
+              })}
+            </Toggle>
+            <Toggle
               onPressedChange={() => setReason("other")}
               pressed={reason === "other"}
               size="lg"
@@ -94,7 +125,9 @@ export function TellAbsence({
           <div className="grid grid-cols-2 gap-3">
             <Field>
               <FieldLabel htmlFor={from}>
-                {t({ description: "The day a child's absence starts.", message: "Starts" })}
+                {isLater
+                  ? t({ description: "The day a child comes in late to school.", message: "Day" })
+                  : t({ description: "The day a child's absence starts.", message: "Starts" })}
               </FieldLabel>
               <Input
                 id={from}
@@ -109,20 +142,22 @@ export function TellAbsence({
                 value={startsOn}
               />
             </Field>
-            <Field>
-              <FieldLabel htmlFor={to}>
-                {t({ description: "The day a child's absence ends.", message: "Ends" })}
-              </FieldLabel>
-              <Input
-                id={to}
-                max={startsOn && last}
-                min={startsOn}
-                onChange={(event) => setEndsOn(event.target.value)}
-                required
-                type="date"
-                value={endsOn}
-              />
-            </Field>
+            {!isLater && (
+              <Field>
+                <FieldLabel htmlFor={to}>
+                  {t({ description: "The day a child's absence ends.", message: "Ends" })}
+                </FieldLabel>
+                <Input
+                  id={to}
+                  max={startsOn && last}
+                  min={startsOn}
+                  onChange={(event) => setEndsOn(event.target.value)}
+                  required
+                  type="date"
+                  value={endsOn}
+                />
+              </Field>
+            )}
           </div>
           <Field>
             <FieldLabel htmlFor={words}>{t("Say more")}</FieldLabel>

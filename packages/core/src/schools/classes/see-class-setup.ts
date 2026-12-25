@@ -1,5 +1,5 @@
 import "server-only";
-import { foundRow } from "@zoonk/db";
+import { desc, foundRow, type tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -86,7 +86,8 @@ export const seeClassSetup = defineSchoolRead({
 
     const teacher = {
       columns: {},
-      orderBy: { startsAt: "desc" },
+      // Whoever has it for good comes before a substitute with a last day.
+      orderBy: (row: typeof tables.schoolRoles) => [desc(row.endsAt), desc(row.startsAt)],
       where: { ...openRole(now), role: "teacher" },
       with: { person: { columns: { familyName: true, givenName: true, id: true } } },
     } as const;

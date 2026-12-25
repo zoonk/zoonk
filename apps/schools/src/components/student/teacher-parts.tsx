@@ -77,11 +77,14 @@ export function hasSideColumn({
 
 /** How a student is doing, each part only for whoever may see it. */
 export function TeacherParts({
+  away,
   children,
   hasFamily,
   personId,
   student,
 }: {
+  /** Where the days they won't come are written, over the ones that were. */
+  away: React.ReactNode;
   /** What the office keeps, under it. */
   children: React.ReactNode;
   /** False where the office's own part has the family. */
@@ -107,6 +110,7 @@ export function TeacherParts({
       )}
       <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         {may.seeLearning && <StudentLearning personId={personId} />}
+        {away}
         {may.seeAttendance && <StudentDays personId={personId} />}
         {may.seeNotes && <Notes canWrite={may.writeNotes} name={name.full} personId={personId} />}
         {children}

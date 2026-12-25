@@ -28,6 +28,7 @@ export const chosenSchema = z.record(
     nth: z.int().min(1),
     of: z.enum(["father", "guardian", "mother", "person", "teacher"]),
     what: z.enum([
+      "address",
       "birthDate",
       "calledName",
       "class",
@@ -53,6 +54,7 @@ export const chosenSchema = z.record(
 /** What someone the school already had got from the list, exactly as written, to take back if it's undone. */
 const filledSchema = z.object({
   birthDate: z.iso.date().optional(),
+  homeAddress: z.string().optional(),
   id: z.string(),
   /** Its last name, and the first name it had alone before the list brought the rest. */
   name: z

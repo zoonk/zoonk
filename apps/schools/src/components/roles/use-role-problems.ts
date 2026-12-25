@@ -14,6 +14,7 @@ export function useRoleProblems(): Partial<Record<string, string>> {
     noClass: t("Pick a class."),
     noStudent: t("Pick a student."),
     notYours: t("You can’t give what you don’t have."),
+    pastDay: t("Pick a last day from today on."),
     tooMany: t("That’s as many roles as a school can have."),
   };
 }

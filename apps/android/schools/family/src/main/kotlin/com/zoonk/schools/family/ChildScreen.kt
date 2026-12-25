@@ -167,7 +167,7 @@ fun ChildScreen(
     if (teacher != null) WriteSheet(model, teacher, onClose = { writingTo = null })
 }
 
-/** The days a family said their child won't come, until they pass or the family takes them back. */
+/** The days a family said their child won't come or comes later, until they pass or the family takes them back. */
 @Composable
 private fun SaidAway(
     child: ListChildrenOutputInner,
@@ -182,7 +182,10 @@ private fun SaidAway(
             ListRow(
                 headline = { Text(days) },
                 leading = { DoneMark() },
-                supporting = listRowDescription(stringResource(R.string.school_family_away_known)),
+                supporting =
+                    listRowDescription(
+                        stringResource(if (said.comesLater) R.string.school_family_away_later else R.string.school_family_away_known),
+                    ),
                 trailing =
                     if (said.canTakeBack) {
                         {

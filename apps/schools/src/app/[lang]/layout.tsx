@@ -66,6 +66,7 @@ export const instant = {
       searchParams: {
         after: null,
         ask: null,
+        away: null,
         class: null,
         day: null,
         find: null,

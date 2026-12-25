@@ -52,7 +52,7 @@ async function History({
   const name = typeof params.find === "string" ? params.find : "";
   const after = isUuid(params.after) ? params.after : null;
   const answer = await getHistory({ after, kind, name, schoolId: school.id });
-  const { canExport, hasMore, kinds, rows, timeZone, today } = readyOrMissing(answer);
+  const { canExport, hasMore, kinds, languages, rows, timeZone, today } = readyOrMissing(answer);
 
   const labels: Record<HistoryKind, string> = {
     access: t({ description: "Roles, sign-ins, settings and downloads.", message: "Access" }),
@@ -86,7 +86,13 @@ async function History({
         ))}
       </PageTabs>
       {rows.length > 0 ? (
-        <HistoryRows marks={marks} rows={rows} school={school.name} timeZone={timeZone} />
+        <HistoryRows
+          languages={languages}
+          marks={marks}
+          rows={rows}
+          school={school.name}
+          timeZone={timeZone}
+        />
       ) : (
         <p className="text-muted-foreground text-sm" role="status">
           {t({

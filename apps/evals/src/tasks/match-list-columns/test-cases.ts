@@ -35,7 +35,7 @@ export const TEST_CASES = [
       ["Fone p/ recado", PHONE, "guardian.phone.1"],
       ["Dt. Ingresso", DATE, null],
       ["Tipo sanguíneo", ["A+", "AA-"], null],
-      ["Logradouro", ["Aaa Aaa Aaaaa, 000"], null],
+      ["Onde mora", ["Aaa Aaa Aaaaa, 000"], "person.address.1"],
     ],
     id: "pt-genitora-and-blood-type",
     known: ["Nome do aluno", "Turma"],
@@ -79,12 +79,36 @@ export const TEST_CASES = [
   listCase({
     columns: [
       ["保護者携帯（緊急）", ["000-0000-0000"], "guardian.phone.1"],
-      ["住所", ["AAA0-0-0"], null],
+      ["お住まい", ["AAA0-0-0"], "person.address.1"],
       ["ふりがな", ["ああああ ああ"], null],
     ],
     id: "ja-emergency-phone",
     known: ["氏名", "組"],
     language: "ja",
+  }),
+  listCase({
+    columns: [
+      ["Res St Name", ["Aaa Aa", "Aaaaa Aaa"], "person.address.1"],
+      ["Res City", ["Aaaaaaaa", "Aaaaa"], "person.address.1"],
+      ["Res St", ["AA", "AA"], "person.address.1"],
+      ["Birthplace City", ["Aaaaaaaa", "Aaaaa"], null],
+      ["Employer Addr (Mother)", ["000 Aaaa Aa"], null],
+      ["Sending District Address", ["00 Aaaaaa Aaa"], null],
+    ],
+    id: "en-us-home-address-in-parts",
+    known: ["Student Name", "Grade", "Homeroom"],
+    language: "en",
+  }),
+  listCase({
+    columns: [
+      ["Dom. particular", ["Aaaaa 000 aaa 0"], "person.address.1"],
+      ["Entre calles", ["Aaaa a Aaaa"], "person.address.1"],
+      ["Lugar de nac.", ["Aaaaaaa"], null],
+      ["Dom. laboral padre", ["Aa. Aaaaa 00"], null],
+    ],
+    id: "es-home-is-not-work-or-birthplace",
+    known: ["Alumno", "Grupo"],
+    language: "es",
   }),
   listCase({
     columns: [

@@ -4,6 +4,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
 import { inClassFrom } from "../people/enroll";
 import { type GradeName } from "../places/read-grades";
+import { liveRole } from "../roles/role-rules";
 import { type Comparable } from "./compare-people";
 import { readClassName } from "./read-class-name";
 
@@ -76,7 +77,7 @@ export async function readExistingPeople({
   const staff = await db.query.schoolPeople.findMany({
     ...PERSON,
     orderBy: { createdAt: "asc" },
-    where: { mergedIntoId: { isNull: true }, roles: { endsAt: { isNull: true } } },
+    where: { mergedIntoId: { isNull: true }, roles: liveRole(new Date()) },
   });
 
   const years = await db.query.schoolYears.findMany({

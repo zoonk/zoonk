@@ -10,6 +10,8 @@ import { type FoundTarget, type SchoolTarget } from "./targets";
 /** Who is doing it, as they are at the school it's about. */
 export type SchoolActor = {
   audience: SchoolAudience;
+  /** The role they act with has no last day. */
+  isLasting: boolean;
   /** Their id at the school that knows them, which for a town's people is the town. */
   personId: string;
   role: string;
@@ -37,6 +39,11 @@ type Given = {
   actor: SchoolActor;
   /** Whether they could also do this to the same target, so a screen offers only what they may. */
   may: (action: SchoolAction, area: SchoolArea) => boolean;
+  /**
+   * The same with no role that ends before then, or null for good. What somebody gives, or makes theirs, never
+   * outlasts what they have.
+   */
+  mayUntil: (until: Date | null) => (action: SchoolAction, area: SchoolArea) => boolean;
   now: Date;
   school: SchoolFacts;
 };

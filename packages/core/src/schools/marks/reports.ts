@@ -233,8 +233,8 @@ export const saveComment = defineSchoolChange({
     }
 
     return {
-      after: { comment: text, student: student.name.full, ...(why && { why }) },
-      before: { comment: term.comment ?? "", student: student.name.full },
+      after: { comment: text, enrollmentId, ...(why && { why }) },
+      before: { comment: term.comment ?? "", enrollmentId },
       output: {},
     };
   },

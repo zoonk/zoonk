@@ -31,7 +31,14 @@ export type Grant = { personId: string; schoolId: string } &
         enrollments: OpenEnrollment[];
         from: { guardianId: string };
       }
-    | { audience: "staff"; from: { roleId: string }; reach: StaffReach; role: string }
+    | {
+        audience: "staff";
+        /** When it ends by itself, in milliseconds. Null for good. */
+        endsAt: number | null;
+        from: { roleId: string };
+        reach: StaffReach;
+        role: string;
+      }
     | { audience: "student"; enrollments: OpenEnrollment[]; from: { enrollmentIds: string[] } }
   );
 
@@ -52,6 +59,7 @@ type Input = {
 type RoleRow = {
   classId: string | null;
   classSubjectId: string | null;
+  endsAt: number | null;
   id: string;
   personId: string;
   reach: SchoolReachKind;
@@ -110,7 +118,8 @@ async function readRows({
         SELECT jsonb_agg(jsonb_build_object(
           'id', role.id, 'schoolId', role.school_id, 'personId', role.person_id, 'role', role.role,
           'reach', role.reach, 'classId', COALESCE(role.class_id, subject.class_id),
-          'classSubjectId', role.class_subject_id, 'studentId', role.student_id
+          'classSubjectId', role.class_subject_id, 'studentId', role.student_id,
+          'endsAt', extract(epoch FROM role.ends_at) * 1000
         ) ORDER BY role.id)
         FROM school_roles role LEFT JOIN class_subjects subject ON subject.id = role.class_subject_id
         WHERE role.person_id = ANY (${sql.param(personIds)}::uuid[]) AND role.starts_at <= ${now}::timestamp
@@ -140,10 +149,20 @@ async function readRows({
 function toStaffGrants(roles: readonly RoleRow[], schools: readonly SchoolFacts[]): Grant[] {
   return roles.flatMap((role): Grant[] => {
     const reach = getStaffReach(role, schools);
-    const { id, personId, schoolId } = role;
+    const { endsAt, id, personId, schoolId } = role;
 
     return reach
-      ? [{ audience: "staff", from: { roleId: id }, personId, reach, role: role.role, schoolId }]
+      ? [
+          {
+            audience: "staff",
+            endsAt,
+            from: { roleId: id },
+            personId,
+            reach,
+            role: role.role,
+            schoolId,
+          },
+        ]
       : [];
   });
 }
@@ -159,6 +178,7 @@ function toHelperGrants(roles: readonly RoleRow[], schools: readonly SchoolFacts
         ? [
             {
               audience: "staff",
+              endsAt: role.endsAt,
               from: { roleId: role.id },
               personId,
               reach,

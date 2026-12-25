@@ -1,4 +1,5 @@
 import { type Filter, eq, foundRow, matching, tables } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -9,7 +10,14 @@ import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { inClassFrom } from "../people/enroll";
 import { type RoleReach, TOWN_ROLE, getSchoolRole, listSchoolRoles } from "./role-list";
-import { type May, holdRoles, liveRole, mustKeepSomeone, mustNotGiveMore } from "./role-rules";
+import {
+  type May,
+  holdRoles,
+  liveRole,
+  mustKeepSomeone,
+  mustNotGiveMore,
+  toRoleEnd,
+} from "./role-rules";
 
 const MAX_NAME = 120;
 
@@ -43,6 +51,8 @@ async function findReach({
 
 const giveRoleInput = z.strictObject({
   classId: uuidSchema().nullable(),
+  /** The last day they have it. It ends by itself after it. */
+  endsOn: z.iso.date().nullable().default(null),
   role: z.string(),
   schoolId: uuidSchema(),
   studentId: uuidSchema().nullable(),
@@ -55,13 +65,22 @@ const giveRoleInput = z.strictObject({
   ]),
 });
 
-type Given = { db: SchoolsDb; may: May; now: Date; school: SchoolFacts };
+type Given = {
+  db: SchoolsDb;
+  mayUntil: (until: Date | null) => May;
+  now: Date;
+  school: SchoolFacts;
+};
 
 /** For a change that gives a role as part of something else, with everything that keeps one from being given. */
 export async function giveRoleTo(
-  { db, may, now, school }: Given,
-  { classId, role, studentId, who }: z.output<typeof giveRoleInput>,
+  { db, mayUntil, now, school }: Given,
+  { classId, endsOn, role, studentId, who }: z.output<typeof giveRoleInput>,
 ) {
+  if (endsOn && endsOn < getIsoDay({ now, timeZone: school.timeZone })) {
+    return refuse("pastDay");
+  }
+
   const held = await holdRoles({ db, school });
   const shape = listSchoolRoles(held).find((known) => known.role === role);
 
@@ -70,6 +89,14 @@ export async function giveRoleTo(
   }
 
   if (role === TOWN_ROLE) {
+    return refuse("notYours");
+  }
+
+  const endsAt = endsOn ? toRoleEnd({ endsOn, timeZone: school.timeZone }) : null;
+  const may = mayUntil(endsAt);
+
+  // A stand-in gives nothing past their own last day, to themselves least of all.
+  if (!may("change", "roles")) {
     return refuse("notYours");
   }
 
@@ -108,18 +135,29 @@ export async function giveRoleTo(
 
   const row = { personId: person.id, role, ...reach } satisfies Filter<"schoolRoles">;
 
-  await db
-    .insert(tables.schoolRoles)
-    .values({ ...row, startsAt: now })
-    .onConflictDoNothing();
+  // Given again, it's the same role with the last day said now, or with none.
+  const had = await db.query.schoolRoles.findFirst({ where: { ...row, ...liveRole(now) } });
 
   const given = foundRow(
-    await db.query.schoolRoles.findFirst({ where: { ...row, endsAt: { isNull: true } } }),
+    had
+      ? await db
+          .update(tables.schoolRoles)
+          .set({ endsAt })
+          .where(eq(tables.schoolRoles.id, had.id))
+          .returning()
+      : await db
+          .insert(tables.schoolRoles)
+          .values({ ...row, endsAt, startsAt: now })
+          .returning(),
   );
 
+  if (had && endsAt) {
+    await mustKeepSomeone({ db, now, school: held });
+  }
+
   return {
-    after: { person: toFullName(person), role: shape.name ?? role },
-    before: { person: null, role: null },
+    after: { lastDay: endsOn, person: toFullName(person), role: shape.name ?? role },
+    before: { lastDay: null, person: null, role: null },
     output: { personId: person.id, roleId: given.id },
   };
 }

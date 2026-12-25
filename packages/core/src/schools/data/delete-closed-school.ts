@@ -1,6 +1,6 @@
 import "server-only";
 import { sendSchoolDeleted, sendSchoolDeletionNotice } from "@zoonk/auth/school-emails";
-import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
@@ -19,6 +19,7 @@ import {
 } from "../due/school-due";
 import { findPlace } from "../places/find-place";
 import { toSchoolPlan } from "../plans/school-plan";
+import { liveRole } from "../roles/role-rules";
 import { getSchoolsApp } from "../schools-app";
 import { deleteSchool } from "../schools/delete-school";
 import { actAsOwner, deleteAsOwner } from "./as-owner";
@@ -33,17 +34,16 @@ import { deleteSchoolFiles, getSchoolFolder, listSchoolFiles } from "./school-fi
 const NOTICE_DAYS = 14;
 
 /** Roles that run a school, whoever has them now. */
-const WHO_RUNS_IT = ["office", "principal", "townOffice"];
+const RUNS_IT = {
+  reach: { in: ["network", "school"] },
+  role: { in: ["office", "principal", "townOffice"] },
+} satisfies Filter<"schoolRoles">;
 
 async function findWhoRunsIt(schoolId: string): Promise<string[]> {
   const personIds = await workInSchool(schoolId, async ({ db: client }) => {
     const roles = await client.query.schoolRoles.findMany({
       columns: { personId: true },
-      where: {
-        endsAt: { isNull: true },
-        reach: { in: ["network", "school"] },
-        role: { in: WHO_RUNS_IT },
-      },
+      where: { ...liveRole(new Date()), ...RUNS_IT },
     });
 
     return roles.map(({ personId }) => personId);

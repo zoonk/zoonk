@@ -3,6 +3,7 @@ import { WaitingPage } from "@/components/app/waiting-page";
 import { DiaryChoices } from "@/components/diary/diary-choices";
 import { DiaryPapers } from "@/components/diary/diary-papers";
 import { DiaryPrint } from "@/components/diary/diary-print";
+import { ExportAttendance } from "@/components/diary/export-attendance";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPlanPath, getDiaryPath, getRollPath } from "@/lib/school-paths";
@@ -84,6 +85,7 @@ async function Diary({ params, searchParams }: Props) {
     name: readName({ language, languages, name }),
   });
 
+  const subjectChoices = subjects.map(({ id, name }) => toChoice({ key: id, name }));
   const toFinish = listDaysToFinish(documents);
   const [firstToFinish] = toFinish;
 
@@ -91,11 +93,24 @@ async function Diary({ params, searchParams }: Props) {
     <PlaceChildPage
       actions={
         documents.length > 0 && (
-          <DiaryPrint
-            allClassIds={listed?.status === "ready" ? listed.data.classes.map(({ id }) => id) : []}
-            className={className}
-            termKey={shownTerm === WHOLE_YEAR ? "" : shownTerm}
-          />
+          <>
+            {diary.mayExport && (
+              <ExportAttendance
+                classId={classId}
+                className={className}
+                subjectId={shownSubjectId}
+                subjects={subjectChoices}
+                term={shownTerm}
+              />
+            )}
+            <DiaryPrint
+              allClassIds={
+                listed?.status === "ready" ? listed.data.classes.map(({ id }) => id) : []
+              }
+              className={className}
+              termKey={shownTerm === WHOLE_YEAR ? "" : shownTerm}
+            />
+          </>
         )
       }
       back={{ href: getClassPlanPath(classId), label: className }}
@@ -109,7 +124,7 @@ async function Diary({ params, searchParams }: Props) {
         classId={classId}
         shown={{ subjectId: shownSubjectId, termKey: shownTerm }}
         subjectLabel={words.subject}
-        subjects={subjects.map(({ id, name }) => toChoice({ key: id, name }))}
+        subjects={subjectChoices}
         termLabel={words.term}
         terms={[
           ...diary.terms.map((term) => toChoice(term)),

@@ -62,10 +62,12 @@ export function AttendanceFace({
         message: "Found",
       }),
     told &&
-      t({
-        description: "Said by a screen reader after a student's name in the attendance list.",
-        message: "their family told the school",
-      }),
+      (told.comesLater
+        ? t({ description: "A family said their child comes later.", message: "Coming later" })
+        : t({
+            description: "Said by a screen reader after a student's name in the attendance list.",
+            message: "their family told the school",
+          })),
     ...alerts,
   ]
     .filter(Boolean)

@@ -17,7 +17,7 @@ import {
   isMarkClosed,
   isYearClosed,
   markToSaveSchema,
-  sayTyped,
+  toHistoryMark,
   writeMarks,
 } from "./save-marks";
 import { seeGrades } from "./see-grades";
@@ -135,6 +135,7 @@ export const changeClosedMark = defineSchoolChange({
     const earnedIn = column.isRecovery ? student : term;
     const scale = findCellScale(book.rules, earnedIn, column);
     const typed = fitTyped(scale, sent.typed);
+    const place = { column, enrollmentId: student.enrollmentId, scale };
     const { classId } = book;
     const marks = [{ columnId: column.id, placeId, typed }];
     await writeMarks({ actorId: actor.personId, classId, db, marks, now });
@@ -161,8 +162,8 @@ export const changeClosedMark = defineSchoolChange({
         : {};
 
     return {
-      after: { ...settled, student: student.name.full, value: sayTyped(scale, typed), why },
-      before: { value: sayTyped(scale, before) },
+      after: { ...settled, marks: [toHistoryMark(place, typed)], why },
+      before: { marks: [toHistoryMark(place, before)] },
       output: {},
     };
   },
@@ -268,8 +269,8 @@ export const saveBroughtResult = defineSchoolChange({
       value !== null && isMarked(student.scale) ? toNumber({ scale: student.scale, value }) : null;
 
     return {
-      after: { student: student.name.full, value: after },
-      before: { student: student.name.full, value: before },
+      after: { enrollmentId, value: after },
+      before: { enrollmentId, value: before },
       output: {},
     };
   },

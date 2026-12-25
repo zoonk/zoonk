@@ -173,7 +173,7 @@ export const saveImport = defineSchoolChange({
   name: "saveImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ classes: count, people: count }),
-  run: async ({ db, may, now, school }, { importId: id }) => {
+  run: async ({ db, may, mayUntil, now, school }, { importId: id }) => {
     // Two taps wait here for each other, and the second finds it saved.
     const [row] = (
       await db.execute<{ content: string }>(sql`
@@ -202,7 +202,8 @@ export const saveImport = defineSchoolChange({
       can: {
         contacts: may("change", "contacts"),
         custody: may("change", "custody"),
-        roles: may("change", "roles"),
+        // They come for good, so whoever gives roles until a day gives none of these.
+        roles: mayUntil(null)("change", "roles"),
       },
       db,
       keepsRecords: school.keepsRecords,

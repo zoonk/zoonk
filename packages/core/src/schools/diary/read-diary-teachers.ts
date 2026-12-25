@@ -4,6 +4,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
+import { toLastDay } from "../roles/role-rules";
 
 /** Whoever gives classes, by the role a school gives them. */
 const TEACHES = ["substitute", "teacher", "teacherAlone"];
@@ -35,7 +36,7 @@ export async function readDiaryRoles({
     isSubstitute: role === "substitute",
     name: getFullName(person),
     personId: person.id,
-    until: endsAt && toSchoolDay(endsAt),
+    until: endsAt && toLastDay({ endsAt, timeZone }),
   }));
 }
 

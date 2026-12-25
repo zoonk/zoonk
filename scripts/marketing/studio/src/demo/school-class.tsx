@@ -59,7 +59,7 @@ export function Attendance() {
             name: toShownName(full),
             number: index + 1,
             personId: toId(index + 200),
-            told: index === TOLD_AWAY ? { words: null } : null,
+            told: index === TOLD_AWAY ? { comesLater: false, words: null } : null,
           })),
           takenBy: null,
           today: TODAY,

@@ -90,7 +90,7 @@ function toAway({ by, found, now, seen: { lastSeenAt } }: Following): StoryStep 
     return lastSeenAt ? { ...away, lastSeenAt } : away;
   }
 
-  const { isExplained, isSeen, state, story } = found.before;
+  const { isExplained, isSeen, reason, state, story } = found.before;
 
   if (isSeen) {
     return lastSeenAt ? { ...away, lastSeenAt } : { ...away, isCorrection: true };
@@ -108,7 +108,10 @@ function toAway({ by, found, now, seen: { lastSeenAt } }: Following): StoryStep 
     return { ...away, lastSeenAt };
   }
 
-  return isExplained || (last?.lastSeenAt && !lastSeenAt) ? away : null;
+  // Said to be coming later, and a class is waiting for them.
+  const isAwaited = state === "announced" && reason === "later" && !last;
+
+  return isAwaited || isExplained || (last?.lastSeenAt && !lastSeenAt) ? away : null;
 }
 
 /**

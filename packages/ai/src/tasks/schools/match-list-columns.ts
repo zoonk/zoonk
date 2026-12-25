@@ -13,6 +13,7 @@ const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 const PEOPLE = ["father", "guardian", "mother", "person", "teacher"] as const;
 
 const MEANINGS = [
+  "address",
   "birthDate",
   "calledName",
   "class",

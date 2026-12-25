@@ -12,6 +12,8 @@ export type SchoolTarget =
   /** What someone does for themselves at the school they work at, whatever their role reaches there. */
   | { ownAt: string }
   | { person: string }
+  /** A student for whoever has the whole school, and not for each of their teachers. */
+  | { personOfSchool: string }
   | { school: string }
   | { session: string }
   /** A time a teacher has for families, which is that teacher's alone. */
@@ -29,6 +31,8 @@ export type FoundTarget = {
   id: string;
   /** About whoever is asking and nobody else. */
   isOwn?: true;
+  /** Not for whoever has only the child's class, or only the child. */
+  isWholeSchool?: true;
   /** Who sent it, whose copy it is and which children they got it for, when it's a message. */
   message: {
     childIds: string[];
@@ -139,6 +143,10 @@ const FINDERS: Record<
     });
 
     return row ? { ...NOTHING, ...row, personId: row.id } : null;
+  },
+  personOfSchool: async (db, id) => {
+    const found = await FINDERS.person(db, id);
+    return found && { ...found, isWholeSchool: true };
   },
   session: async (db, id) => {
     const row = await db.query.classSessions.findFirst({
@@ -253,6 +261,10 @@ export async function findTarget({
 
   if ("person" in target) {
     return FINDERS.person(db, target.person);
+  }
+
+  if ("personOfSchool" in target) {
+    return FINDERS.personOfSchool(db, target.personOfSchool);
   }
 
   if ("session" in target) {

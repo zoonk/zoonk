@@ -1,4 +1,5 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { ClassDownload } from "@/components/class/class-download";
 import { ClassPage } from "@/components/class/class-page";
 import { StuckGroup } from "@/components/class/stuck-group";
 import { StudentList } from "@/components/class/student-list";
@@ -75,11 +76,14 @@ async function Class({ params, searchParams }: Props) {
         />
       )}
       {students.length > 0 ? (
-        <StudentList
-          noteKinds={seen.noteKinds}
-          states={learning?.students ?? {}}
-          students={students}
-        />
+        <>
+          <StudentList
+            noteKinds={seen.noteKinds}
+            states={learning?.students ?? {}}
+            students={students}
+          />
+          <ClassDownload classId={classId} className={seen.name} schoolId={seen.schoolId} />
+        </>
       ) : (
         <p className="text-muted-foreground text-sm">{t("No students yet")}</p>
       )}

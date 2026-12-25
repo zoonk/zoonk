@@ -31,15 +31,19 @@
     <string name="school_family_tests">Tests</string>
     <!-- A test's points, of how many. -->
     <string name="school_family_points">%1$s of %2$s</string>
-    <!-- [button] A family says ahead that their child will be away from school. -->
-    <string name="school_family_away">Won’t be at school</string>
+    <!-- [button] Says ahead that a child won't come to school, or comes later. -->
+    <string name="school_family_away">Away or late</string>
     <string name="school_family_away_why">Why</string>
     <!-- Why a child won't be at school. -->
     <string name="school_family_away_sick">Sick</string>
+    <!-- A family said their child comes later. -->
+    <string name="school_family_away_later">Coming later</string>
     <!-- Why a child won't be at school. -->
     <string name="school_family_away_other">Something else</string>
     <!-- The day a child's absence starts. -->
     <string name="school_family_away_starts">Starts</string>
+    <!-- The day a child comes in late to school. -->
+    <string name="school_family_away_day">Day</string>
     <!-- The day a child's absence ends. -->
     <string name="school_family_away_ends">Ends</string>
     <string name="school_family_away_more">Say more</string>

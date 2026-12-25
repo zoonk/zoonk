@@ -6,6 +6,8 @@ import { type SchoolFacts } from "../access/school-facts";
 import { readEmails, readPhones, showAddress } from "../imports/read-contacts";
 import { NAME_PARTS } from "../keys/key-students";
 import { pickLanguage } from "../messages/read-message";
+import { liveRole } from "../roles/role-rules";
+import { readHomeAddress } from "./home-address";
 import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
 import { listPersonIds } from "./person-ids";
@@ -72,6 +74,8 @@ export const seeContacts = defineSchoolRead({
         relation: z.string(),
       }),
     ),
+    /** Where a student lives. */
+    homeAddress: z.string().nullable(),
     own: z.array(contactSchema),
   }),
   run: async ({ db, school }, { personId }) => {
@@ -104,6 +108,7 @@ export const seeContacts = defineSchoolRead({
         name: toShownName(adult),
         relation: said,
       })),
+      homeAddress: await readHomeAddress(db, personId),
       own: toContacts({ contacts: own, person, school }),
     };
   },
@@ -264,10 +269,10 @@ export const addContact = defineSchoolChange({
   }),
   name: "addContact",
   output: z.object({ contactId: z.string() }),
-  run: async ({ db, school }, { address, language, personId }) => {
+  run: async ({ db, now, school }, { address, language, personId }) => {
     const isStaff = await db.$count(
       tables.schoolRoles,
-      matching.schoolRoles({ endsAt: { isNull: true }, personId }),
+      matching.schoolRoles({ ...liveRole(now), personId }),
     );
 
     if (!school.keepsRecords && isStaff === 0) {

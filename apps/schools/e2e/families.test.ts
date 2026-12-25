@@ -215,7 +215,7 @@ test("a mother says ahead that her child won't come, sees which day the school h
   const countDays = () => asSchool(schoolId, (db) => db.$count(tables.absences));
 
   await page.goto(`/children/${childId}`);
-  await page.getByRole("button", { name: "Won’t be at school" }).click();
+  await page.getByRole("button", { name: "Away or late" }).click();
   await page.getByRole("button", { name: "Tell the school" }).click();
 
   const undo = page.getByRole("main").getByRole("button", { name: "Undo" });

@@ -14,6 +14,7 @@ import { changeStudentGrade } from "./change-grade";
 import { addStudent, changePerson } from "./change-person";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./enrollments";
 import { addContact, addGuardian, changeCustody, seeContacts, seeCustody } from "./family";
+import { saveHomeAddress } from "./home-address";
 import { joinPeople, splitPeople } from "./join-people";
 import { listPeople } from "./list-people";
 import { seePerson } from "./see-person";
@@ -430,6 +431,11 @@ describe("the people of a school", () => {
     const refused = { reason: "practiceSpace", status: "refused" };
 
     await world.asPracticePrincipal(async () => {
+      const { personId } = world.practice;
+      const home = changeSchool(saveHomeAddress, { address: "12 Elm St", personId });
+
+      await expect(home).resolves.toStrictEqual(refused);
+
       const add = (facts: { birthDate?: string; familyName?: string }) =>
         changeSchool(addStudent, {
           classId,

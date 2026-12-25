@@ -125,6 +125,18 @@ function settleName(columns: TableColumn[], { meaning }: TableColumn): HeadingMe
   return hasFamily ? "givenName" : "familyName";
 }
 
+/** "No." right after "Street" is the house's, and not the student's place in the class. */
+function isHouseNumber(columns: TableColumn[], { index, meaning }: TableColumn): boolean {
+  const before = columns.find((column) => column.index === index - 1)?.meaning;
+
+  return (
+    meaning?.of === "person" &&
+    meaning.what === "rollNumber" &&
+    before?.of === "person" &&
+    before.what === "address"
+  );
+}
+
 export type SettledTable = ListTable & {
   /** Headings we found no use for, as the school wrote them. */
   leftOut: string[];
@@ -144,11 +156,17 @@ export function settleColumns({
   const columns = table.columns.map((column): TableColumn => {
     const { meaning } = column;
     const of = isStaff && meaning?.of === "teacher" ? "person" : meaning?.of;
-    const what = settleName(table.columns, column);
+
+    const what = isHouseNumber(table.columns, column)
+      ? "address"
+      : settleName(table.columns, column);
+
     const isParent = of !== "person" && of !== "teacher" && ABOUT_PARENTS.has(what);
     // Who teaches a class isn't brought from its children's list, and tells one "Red" from another.
     const isTheirTeacher = of === "teacher" && NAMES.has(what);
-    const isOurs = of === "person" || (!isStaff && (isParent || isTheirTeacher));
+    // Where the staff live isn't ours to keep.
+    const isOwn = of === "person" && !(isStaff && what === "address");
+    const isOurs = isOwn || (!isStaff && (isParent || isTheirTeacher));
 
     return {
       ...column,

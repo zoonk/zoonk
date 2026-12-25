@@ -78,6 +78,7 @@ import {
   seeHealth,
   settleAskedAlert,
 } from "./people/health-notes";
+import { saveHomeAddress } from "./people/home-address";
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
@@ -156,6 +157,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   removeGuardian,
   removeHealthNote,
   saveHealthNote,
+  saveHomeAddress,
   saveImport,
   seeAgreement,
   seeAiHelp,

@@ -23,6 +23,8 @@ export type StudentsAsked = {
 export type StudentRecord = {
   adults: { contacts: string[]; name: string; relation: string }[];
   birthDate: string | null;
+  /** Never in a family's own copy: one adult may not know where the other lives with them. */
+  homeAddress: string | null;
   id: string;
   name: string;
   notes: { kind: string; on: string; words: string }[];
@@ -243,6 +245,7 @@ function toRecord({
           relation,
         })),
     birthDate: person.birthDate && toIsoDay(person.birthDate),
+    homeAddress: !isForFamily && person.homeAddress ? unseal(person.homeAddress) : null,
     id: person.id,
     name: toFullName(person),
     notes: person.notes

@@ -19,7 +19,7 @@ import { getInvitationUrl, sendInvitations } from "../invitations/send-invitatio
 import { toFullName } from "../keys/key-students";
 import { stopKeys } from "../keys/live-keys";
 import { toSchoolSearch } from "../official-schools/official-school";
-import { canSomeoneGiveRoles } from "../roles/role-rules";
+import { canSomeoneGiveRoles, liveRole } from "../roles/role-rules";
 import { getSchoolsApp } from "../schools-app";
 import { findSchoolPlace } from "../schools/school-place";
 import { LEADER_ROLES, listLeaders } from "./leaders";
@@ -156,7 +156,7 @@ async function takeBack({
     .set({ endsAt: now })
     .where(
       matching.schoolRoles({
-        endsAt: { isNull: true },
+        ...liveRole(now),
         id: { in: people.flatMap(({ roles }) => roles.map(({ id }) => id)) },
       }),
     );

@@ -55,6 +55,8 @@ internal fun SayAwaySheet(
     var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
     val starts = LocalDate.ofEpochDay(startsDay)
     val ends = LocalDate.ofEpochDay(endsDay)
+    // Somebody comes later to one day.
+    val isLater = reason == AnnounceAbsenceInput.Reason.LATER
 
     FamilySheet(
         title = name,
@@ -69,7 +71,7 @@ internal fun SayAwaySheet(
                     else -> stringResource(R.string.school_not_saved)
                 }
             },
-        onSend = { model.sayAway(reason, starts, ends) },
+        onSend = { model.sayAway(reason, starts, if (isLater) starts else ends) },
         onClose = onClose,
     ) {
         SelectionChips {
@@ -80,6 +82,12 @@ internal fun SayAwaySheet(
                 role = Role.RadioButton,
             )
             SelectionChip(
+                stringResource(R.string.school_family_away_later),
+                selected = isLater,
+                onClick = { reason = AnnounceAbsenceInput.Reason.LATER },
+                role = Role.RadioButton,
+            )
+            SelectionChip(
                 stringResource(R.string.school_family_away_other),
                 selected = reason == AnnounceAbsenceInput.Reason.OTHER,
                 onClick = { reason = AnnounceAbsenceInput.Reason.OTHER },
@@ -87,8 +95,11 @@ internal fun SayAwaySheet(
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            DayPicked(stringResource(R.string.school_family_away_starts), starts, today, divided = false) { picking = Picking.Starts }
-            DayPicked(stringResource(R.string.school_family_away_ends), ends, today, divided = true) { picking = Picking.Ends }
+            val first = if (isLater) R.string.school_family_away_day else R.string.school_family_away_starts
+            DayPicked(stringResource(first), starts, today, divided = false) { picking = Picking.Starts }
+            if (!isLater) {
+                DayPicked(stringResource(R.string.school_family_away_ends), ends, today, divided = true) { picking = Picking.Ends }
+            }
         }
         OutlinedTextField(
             state = model.why,

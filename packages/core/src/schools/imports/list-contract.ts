@@ -23,6 +23,8 @@ export type ListStudent = ListPerson & {
   classKeys: string[];
   /** By class. Null in one of several grades until somebody says which is theirs. */
   grades: Record<string, string | null>;
+  /** In one line, from however many columns had it. */
+  homeAddress: string | null;
   rollNumber: number | null;
 };
 

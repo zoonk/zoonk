@@ -322,6 +322,7 @@ export function understandList({
       adults: (linksOf.get(id) ?? []).map(({ adultId, relation }) => ({ adultId, relation })),
       classKeys,
       grades: Object.fromEntries(classKeys.map((key) => [key, findGrade(key)])),
+      homeAddress: same.find(({ homeAddress }) => homeAddress)?.homeAddress ?? null,
       rollNumber: same.find(({ rollNumber }) => rollNumber)?.rollNumber ?? null,
     };
   });

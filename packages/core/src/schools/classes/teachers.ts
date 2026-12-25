@@ -47,12 +47,13 @@ export const listTeachers = defineSchoolRead({
 
 type Given = { actor: SchoolActor; db: SchoolsDb; school: SchoolFacts };
 
+/** By the role they keep classes with. Another of theirs may be for one subject, and this may be a whole class. */
 function mayMark({ actor, school }: Pick<Given, "actor" | "school">): boolean {
   const changes = Object.fromEntries(
     Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
   );
 
-  return getRoleAccess({ changes, role: actor.role }).marks === "change";
+  return actor.isLasting && getRoleAccess({ changes, role: actor.role }).marks === "change";
 }
 
 type Place =
@@ -71,16 +72,12 @@ async function handOver({
   personId,
   place,
   school,
-}: Pick<Given, "actor" | "db" | "school"> & {
-  classId: string;
-  personId: string | null;
-  place: Place;
-}) {
+}: Given & { classId: string; personId: string | null; place: Place }) {
   await db.execute(sql`SELECT 1 FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
   // Whoever we waited for began after this change did.
   const now = new Date();
 
-  // Whoever keeps the classes gives them to others. Marking one's own takes someone who already may mark.
+  // Whoever keeps the classes gives them to others. Marking one's own takes someone who may mark for good.
   if (personId === actor.personId && !mayMark({ actor, school })) {
     return refuse("notYourself");
   }
@@ -97,7 +94,8 @@ async function handOver({
   }
 
   const before = await db.query.schoolRoles.findMany({
-    columns: { id: true, personId: true },
+    columns: { endsAt: true, id: true, personId: true },
+    orderBy: { endsAt: "desc" },
     where: { ...openRole(now), ...place, role: TEACHER },
     with: { person: NAMES },
   });
@@ -109,7 +107,15 @@ async function handOver({
     .set({ endsAt: now })
     .where(matching.schoolRoles({ id: { in: leaving.map(({ id }) => id) } }));
 
-  if (personId) {
+  const theirs = before.find((role) => role.personId === personId);
+
+  if (theirs) {
+    // Until now with a last day, and from now on for good.
+    await db
+      .update(tables.schoolRoles)
+      .set({ endsAt: null })
+      .where(matching.schoolRoles({ endsAt: { isNotNull: true }, id: theirs.id }));
+  } else if (personId) {
     await db
       .insert(tables.schoolRoles)
       .values({ ...place, personId, role: TEACHER, startsAt: now })
@@ -141,7 +147,7 @@ export const setClassTeacher = defineSchoolChange({
       place: { classId, reach: "schoolClass" },
       school,
     }),
-  target: ({ classId }) => ({ class: classId }),
+  target: ({ classId }) => ({ wholeClass: classId }),
 });
 
 export const setSubjectTeacher = defineSchoolChange({

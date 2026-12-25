@@ -6,6 +6,7 @@ import { chunk } from "@zoonk/utils/chunk";
 import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type SchoolsDb } from "../access/in-schools";
+import { seal } from "../access/seal";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { toNameFields, toNumberFields } from "../people/person-fields";
 import { findLanguage } from "../people/read-language";
@@ -41,18 +42,20 @@ export async function makeNumberBook(db: SchoolsDb): Promise<NumberBook> {
 function findMissing(row: SchoolPerson, said: ListStudent): Filled | null {
   const birthDate = row.birthDate ? null : said.birthDate;
   const numbers = row.officialNumbers === null ? said.numbers : [];
+  const homeAddress = row.homeAddress === null ? said.homeAddress : null;
   const { familyName, givenName } = said;
 
   const name =
     !row.familyName && familyName ? { familyName, givenName, wasGivenName: row.givenName } : null;
 
-  if (!birthDate && !name && numbers.length === 0) {
+  if (!birthDate && !homeAddress && !name && numbers.length === 0) {
     return null;
   }
 
   return {
     id: row.id,
     ...(birthDate && { birthDate }),
+    ...(homeAddress && { homeAddress }),
     ...(name && { name }),
     ...(numbers.length > 0 && { numbers }),
   };
@@ -83,8 +86,9 @@ export async function fillKnown({
     return filled ? [{ filled, row }] : [];
   });
 
-  const changes = missing.map(({ filled: { birthDate, id, name, numbers }, row }) => ({
+  const changes = missing.map(({ filled: { birthDate, homeAddress, id, name, numbers }, row }) => ({
     birthDate,
+    homeAddress: homeAddress && seal(homeAddress),
     id,
     ...(name && toNameFields({ ...name, calledName: row.calledName })),
     ...(numbers && toOwnNumber(toNumberFields(numbers))),
@@ -94,6 +98,7 @@ export async function fillKnown({
   await db.execute(sql`
     UPDATE school_people SET
       birth_date = coalesce(said."birthDate", birth_date),
+      home_address = coalesce(said."homeAddress", home_address),
       given_name = coalesce(said."givenName", given_name),
       family_name = coalesce(said."familyName", family_name),
       search_name = coalesce(said."searchName", search_name),
@@ -101,7 +106,7 @@ export async function fillKnown({
       official_number_digest = coalesce(said."officialNumberDigest", official_number_digest),
       updated_at = ${new Date()}::timestamp
     FROM jsonb_to_recordset(${JSON.stringify(changes)}::jsonb) AS said(
-      id uuid, "birthDate" date, "givenName" text, "familyName" text, "searchName" text,
+      id uuid, "birthDate" date, "homeAddress" text, "givenName" text, "familyName" text, "searchName" text,
       "officialNumbers" text, "officialNumberDigest" text)
     WHERE school_people.id = said.id`);
 
@@ -137,6 +142,7 @@ export async function savePeople({
     ...(keepsRecords && {
       birthDate: student.birthDate ? parseIsoDay(student.birthDate) : null,
       ...toOwnNumber(toNumberFields(student.numbers)),
+      homeAddress: student.homeAddress && seal(student.homeAddress),
     }),
     languages: keepsRecords ? student.languages : [],
     listId: student.id,

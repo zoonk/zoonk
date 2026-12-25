@@ -1,6 +1,21 @@
-import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { type SchoolRole, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { liveRole } from "../roles/role-rules";
+
+function isSameRole(own: SchoolRole, role: SchoolRole): boolean {
+  return (
+    own.role === role.role &&
+    own.reach === role.reach &&
+    own.classId === role.classId &&
+    own.classSubjectId === role.classSubjectId &&
+    own.studentId === role.studentId
+  );
+}
+
+/** A role with a last day never stands in for the same one without it. */
+function lastsAsLong(own: Pick<SchoolRole, "endsAt">, other: Pick<SchoolRole, "endsAt">): boolean {
+  return own.endsAt === null || (other.endsAt !== null && own.endsAt >= other.endsAt);
+}
 
 /**
  * Someone who's already in the school under another record, such as a teacher whose child studies there. All
@@ -20,7 +35,7 @@ export async function joinRecords({
 }) {
   const [roles, ownRoles, children, ownChildren, contacts, ownContacts] = [
     await db.query.schoolRoles.findMany({ where: { ...liveRole(now), personId: from } }),
-    await db.query.schoolRoles.findMany({ where: { endsAt: { isNull: true }, personId: to } }),
+    await db.query.schoolRoles.findMany({ where: { ...liveRole(now), personId: to } }),
     await db.query.guardians.findMany({ where: { adultId: from } }),
     await db.query.guardians.findMany({ where: { adultId: to } }),
     await db.query.contacts.findMany({ where: { personId: from } }),
@@ -28,16 +43,16 @@ export async function joinRecords({
   ];
 
   const newRoles = roles.filter(
-    (role) =>
-      !ownRoles.some(
-        (own) =>
-          own.role === role.role &&
-          own.reach === role.reach &&
-          own.classId === role.classId &&
-          own.classSubjectId === role.classSubjectId &&
-          own.studentId === role.studentId,
-      ),
+    (role) => !ownRoles.some((own) => isSameRole(own, role) && lastsAsLong(own, role)),
   );
+
+  // The one that lasts longer takes its place, so ending it later leaves nothing open.
+  const replaced = ownRoles.filter((own) => newRoles.some((role) => isSameRole(own, role)));
+
+  await db
+    .update(tables.schoolRoles)
+    .set({ endsAt: now })
+    .where(matching.schoolRoles({ id: { in: replaced.map(({ id }) => id) } }));
 
   const newChildren = children.filter(
     ({ childId }) => childId !== to && !ownChildren.some((own) => own.childId === childId),

@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { eq, foundRow, sql, tables } from "@zoonk/db";
+import { db as database, eq, foundRow, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -20,7 +20,7 @@ import { changeClass, removeClassSubject, setSubjectHours } from "./change-class
 import { listClasses } from "./list-classes";
 import { makeClass } from "./make-class";
 import { seeClassSetup } from "./see-class-setup";
-import { setSubjectTeacher } from "./teachers";
+import { setClassTeacher, setSubjectTeacher } from "./teachers";
 
 const GRACE = ["Grace", "Lin"] as const;
 const THEO = ["Theo", "Park"] as const;
@@ -355,6 +355,92 @@ describe("classes", () => {
 
     await expect(give("math")).resolves.toMatchObject({ status: "ready" });
     await expect(give("art")).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
+  });
+
+  it("doesn't let the office take a whole class with one subject of it, nor a stand-in take one for good", async () => {
+    const [olga, theo] = [await userFixture(), await userFixture()];
+
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        { email: olga.email, name: ["Olga", "Rossi"], role: "office" },
+        { email: theo.email, name: ["Theo", "Park"], role: "coordinator" },
+        { name: GRACE, place: { inClass: "7B" }, role: "teacher" },
+      ],
+    });
+
+    await school.within(async (db) => {
+      await db
+        .insert(tables.schoolRoles)
+        .values({
+          classSubjectId: school.subjectId("6A", "math"),
+          personId: school.personId(["Olga", "Rossi"]),
+          reach: "classSubject",
+          role: "teacher",
+        });
+
+      await db
+        .update(tables.schoolRoles)
+        .set({ endsAt: new Date("2099-01-01") })
+        .where(eq(tables.schoolRoles.personId, school.personId(["Theo", "Park"])));
+    });
+
+    const take = (name: readonly [string, string]) =>
+      changeSchool(setClassTeacher, {
+        classId: school.classId("6A"),
+        personId: school.personId(name),
+      });
+
+    const refused = { reason: "notYourself", status: "refused" };
+
+    await signInToSchool(olga);
+
+    await expect(take(["Olga", "Rossi"])).resolves.toStrictEqual(refused);
+
+    await signInToSchool(theo);
+
+    await expect(take(["Theo", "Park"])).resolves.toStrictEqual(refused);
+    await expect(take(GRACE)).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("keeps a class's teacher out of reach of who has one subject of it, where teachers change classes", async () => {
+    const theo = await userFixture();
+
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        {
+          email: theo.email,
+          name: ["Theo", "Park"],
+          place: { inClass: "6A", subject: "math" },
+          role: "teacher",
+        },
+      ],
+    });
+
+    await database
+      .update(tables.schools)
+      .set({
+        settings: {
+          roles: { teacher: { access: { classes: "change", marks: "change", people: "see" } } },
+        },
+      })
+      .where(eq(tables.schools.id, school.schoolId));
+
+    await signInToSchool(theo);
+    const theirs = { classSubjectId: school.subjectId("6A", "math"), personId: null };
+
+    await expect(
+      changeSchool(setClassTeacher, {
+        classId: school.classId("6A"),
+        personId: school.personId(["Theo", "Park"]),
+      }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    // The right itself is there, for the subject that's theirs.
+    await expect(changeSchool(setSubjectTeacher, theirs)).resolves.toMatchObject({
+      status: "ready",
+    });
   });
 
   it("doesn't let the office give itself a class to mark", async () => {

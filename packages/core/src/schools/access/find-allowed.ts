@@ -64,7 +64,24 @@ async function listOpenClassIds({
 
 type May = (action: SchoolAction, area: SchoolArea) => boolean;
 
-export type Found = { grants: Grant[]; may: May; school: SchoolFacts; target: FoundTarget };
+/** What they may do until a day, counting no role that ends before it. Null for good. */
+type MayUntil = (until: Date | null) => May;
+
+export type Found = {
+  grants: Grant[];
+  may: May;
+  mayUntil: MayUntil;
+  school: SchoolFacts;
+  target: FoundTarget;
+};
+
+function lastsUntil(grant: Grant, until: Date | null): boolean {
+  return (
+    grant.audience !== "staff" ||
+    grant.endsAt === null ||
+    (until !== null && grant.endsAt >= until.getTime())
+  );
+}
 
 export async function findAllowed({
   asked,
@@ -98,21 +115,25 @@ export async function findAllowed({
   const openClassIds = await listOpenClassIds({ db, now, school, target });
   const grants = giving.filter((grant) => reaches({ grant, openClassIds, target }));
 
-  const may: May = (action, area) => {
-    const wants = { action, area, audiences: ["staff"] } as const;
+  const toMay =
+    (from: readonly Grant[]): May =>
+    (action, area) => {
+      const wants = { action, area, audiences: ["staff"] } as const;
 
-    return (
-      checkOpen(school, wants) === "open" &&
-      every.some(
-        (grant) =>
-          grant.audience === "staff" &&
-          givesArea({ asked: wants, grant, schools }) &&
-          reaches({ grant, openClassIds, target }),
-      )
-    );
-  };
+      return (
+        checkOpen(school, wants) === "open" &&
+        from.some(
+          (grant) =>
+            grant.audience === "staff" &&
+            givesArea({ asked: wants, grant, schools }) &&
+            reaches({ grant, openClassIds, target }),
+        )
+      );
+    };
 
-  return grants.length > 0 ? { grants, may, school, target } : null;
+  const mayUntil: MayUntil = (until) => toMay(every.filter((grant) => lastsUntil(grant, until)));
+
+  return grants.length > 0 ? { grants, may: toMay(every), mayUntil, school, target } : null;
 }
 
 export function toActor(grant: Grant): SchoolActor {
@@ -120,6 +141,7 @@ export function toActor(grant: Grant): SchoolActor {
 
   return {
     audience,
+    isLasting: grant.audience !== "staff" || grant.endsAt === null,
     personId: grant.personId,
     role: grant.audience === "staff" ? grant.role : audience,
   };
@@ -141,6 +163,7 @@ type Given = {
   actor: SchoolActor;
   db: SchoolsDb;
   may: May;
+  mayUntil: MayUntil;
   now: Date;
   reach: SchoolReach;
   school: SchoolFacts;
@@ -150,7 +173,7 @@ type Given = {
 export function toGiven({
   area,
   db,
-  found: { grants, may, school, target },
+  found: { grants, may, mayUntil, school, target },
   grant,
   now,
 }: {
@@ -161,5 +184,5 @@ export function toGiven({
   now: Date;
 }): Given {
   const reach = getReach({ area, db, grants, now, schools: [school] });
-  return { actor: toActor(grant), db, may, now, reach, school, target };
+  return { actor: toActor(grant), db, may, mayUntil, now, reach, school, target };
 }

@@ -21,6 +21,7 @@ import {
   liveRole,
   mustKeepSomeone,
   mustNotGiveMore,
+  toLastDay,
 } from "./role-rules";
 
 const MAX_NAME = 60;
@@ -31,6 +32,8 @@ const holderSchema = z.object({
   hasLogin: z.boolean(),
   /** The role's own row, which ends. */
   id: z.string(),
+  /** When it ends by itself. */
+  lastDay: z.iso.date().nullable(),
   name: z.string(),
   studentName: z.string().nullable(),
 });
@@ -78,10 +81,11 @@ export const seeRoles = defineSchoolRead({
         isOurs: isReadyRole({ kind: school.kind, role: shape.role }),
         people: held
           .filter(({ role }) => role === shape.role)
-          .map(({ classSubject, id, person, schoolClass, student }) => ({
+          .map(({ classSubject, endsAt, id, person, schoolClass, student }) => ({
             className: schoolClass?.name ?? classSubject?.schoolClass.name ?? null,
             hasLogin: person.logins.length > 0,
             id,
+            lastDay: endsAt && toLastDay({ endsAt, timeZone: school.timeZone }),
             name: toFullName(person),
             studentName: student && toFullName(student),
           })),
@@ -141,7 +145,7 @@ export const saveRole = defineSchoolChange({
   }),
   name: "saveRole",
   output: z.object({ role: z.string() }),
-  run: async ({ db, may, now, school }, { access, own, role: asked }) => {
+  run: async ({ db, mayUntil, now, school }, { access, own, role: asked }) => {
     const held = await holdRoles({ db, school });
     const { roles } = held.settings;
     const role = asked ?? `own-${randomUUID()}`;
@@ -170,7 +174,8 @@ export const saveRole = defineSchoolChange({
     const changed = await writeRoles({
       after: { ...roles, [role]: own ? { access, name: own.name, reach } : { access } },
       db,
-      may,
+      // What a role sees is for good, whoever says it.
+      may: mayUntil(null),
       now,
       role,
       school: { ...held, id: school.id },
@@ -194,7 +199,7 @@ export const dropRole = defineSchoolChange({
   input: z.strictObject({ role: z.string(), schoolId: uuidSchema() }),
   name: "dropRole",
   output: z.object({}),
-  run: async ({ db, may, now, school }, { role }) => {
+  run: async ({ db, mayUntil, now, school }, { role }) => {
     const held = await holdRoles({ db, school });
     const { [role]: dropped, ...rest } = held.settings.roles;
 
@@ -213,7 +218,7 @@ export const dropRole = defineSchoolChange({
     const changed = await writeRoles({
       after: rest,
       db,
-      may,
+      may: mayUntil(null),
       now,
       role,
       school: { ...held, id: school.id },

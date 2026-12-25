@@ -10,6 +10,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
@@ -43,8 +44,19 @@ function HolderRow({
   onEnd: () => void;
 }) {
   const t = useExtracted();
-  const { className, hasLogin, name, studentName } = holder;
-  const about = [className ?? studentName, !hasLogin && t("Hasn’t joined yet")].filter(Boolean);
+  const formatDay = useFormatIsoDate();
+  const { className, hasLogin, lastDay, name, studentName } = holder;
+
+  const about = [
+    className ?? studentName,
+    lastDay &&
+      t({
+        description: "The last day someone has a role at a school.",
+        message: "Until {day}",
+        values: { day: formatDay(lastDay) },
+      }),
+    !hasLogin && t("Hasn’t joined yet"),
+  ].filter(Boolean);
 
   return (
     <ListRow className="items-center">

@@ -8,7 +8,7 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { type Words } from "../places/place-words-schema";
 import { readName } from "../places/read-name";
 import { getSchoolWords } from "../schools/get-school-words";
-import { getMyClassAreas } from "../schools/my-schools";
+import { getMyAreas, getMyClassAreas } from "../schools/my-schools";
 import { listClassNames } from "./list-class-names";
 
 export type SearchClass = {
@@ -25,6 +25,8 @@ export type SearchStart = {
   /** Whether a question about the school may be asked here. */
   asks: boolean;
   classes: SearchClass[];
+  /** Whether they write down what a family says of the days ahead. */
+  tellsAbsences: boolean;
   /** What the school's place calls its grades, terms and papers. */
   words: Words | null;
 };
@@ -39,8 +41,9 @@ export async function readSearchStart({
   language,
   schoolId,
 }: z.output<typeof openSearchInput>): Promise<SchoolAnswer<SearchStart>> {
-  const [answer, words] = await Promise.all([
+  const [answer, wide, words] = await Promise.all([
     askSchoolNow(listClassNames, { schoolId }),
+    getMyAreas({ isWide: true, schoolId }),
     getSchoolWords({ language, schoolId }),
   ]);
 
@@ -70,6 +73,7 @@ export async function readSearchStart({
             })),
         };
       }),
+      tellsAbsences: wide.attendance === "change",
       words,
     },
     status: answer.status,

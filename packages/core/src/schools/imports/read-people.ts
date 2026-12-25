@@ -1,4 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
+import { MAX_HOME_ADDRESS } from "../people/home-address";
 import { type TableRow } from "./find-tables";
 import { HEADING_WORDS, type HeadingMeaning } from "./heading-words";
 import {
@@ -228,6 +229,8 @@ function readStudentLine(
         ...readOwn(line, name),
         birthDate,
         contacts: reachable ? [] : loose,
+        homeAddress:
+          read({ of: "person", what: "address" }).join(", ").slice(0, MAX_HOME_ADDRESS) || null,
         rollNumber: /^\d{1,3}$/u.test(rollNumber) ? Number(rollNumber) : null,
       },
       teacher: TEACHER_NAMES.flatMap((what) => read({ of: "teacher", what })).join(" "),

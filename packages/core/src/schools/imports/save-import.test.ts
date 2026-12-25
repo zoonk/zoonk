@@ -11,6 +11,7 @@ import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { changePerson } from "../people/change-person";
 import { seeContacts } from "../people/family";
+import { saveHomeAddress } from "../people/home-address";
 import { seePerson } from "../people/see-person";
 import { findPlace } from "../places/find-place";
 import { openSchool } from "../schools/open-school";
@@ -269,6 +270,55 @@ describe("bringing a school's people", () => {
     await expect(changeSchool(saveImport, { importId: third, schoolId })).resolves.toMatchObject({
       // Caio again, since nobody said the two are one.
       data: { classes: 0, people: 1 },
+    });
+  });
+
+  it("brings a home address from one column or several, and takes back only what it wrote", async () => {
+    const readHomes = async () => {
+      const rows = await workInSchool(schoolId, ({ db: client }) =>
+        client.query.schoolPeople.findMany({
+          columns: { givenName: true, homeAddress: true, id: true },
+          orderBy: { givenName: "asc" },
+          where: { enrollments: true },
+        }),
+      );
+
+      return (rows ?? []).map(({ givenName, homeAddress, id }) => ({
+        address: homeAddress && unseal(homeAddress),
+        givenName,
+        id,
+      }));
+    };
+
+    const first = await bring(schoolId, "Matrícula,Nome,Turma\n1077,Ana Lima,6A\n1078,Bia Reis,6A");
+    await changeSchool(saveImport, { importId: first, schoolId });
+
+    const second = await bring(
+      schoolId,
+      "Matrícula,Nº,Nome,Turma,Rua,Nº,Bairro,CEP\n1077,4,Ana Lima,6A,Rua das Flores,12,Centro,40000-000\n1078,5,Bia Reis,6A,Rua do Sol,9,Centro,",
+    );
+
+    await changeSchool(saveImport, { importId: second, schoolId });
+    const [ana, bia] = await readHomes();
+
+    expect([ana, bia]).toMatchObject([
+      { address: "Rua das Flores, 12, Centro, 40000-000", givenName: "Ana" },
+      { address: "Rua do Sol, 9, Centro", givenName: "Bia" },
+    ]);
+
+    const moved = { address: "Rua Nova, 3", personId: bia?.id ?? "" };
+
+    await expect(changeSchool(saveHomeAddress, moved)).resolves.toMatchObject({ status: "ready" });
+
+    await changeSchool(undoImport, { importId: second, schoolId });
+
+    await expect(readHomes()).resolves.toMatchObject([
+      { address: null },
+      { address: "Rua Nova, 3" },
+    ]);
+
+    await expect(askSchool(seeContacts, { personId: bia?.id ?? "" })).resolves.toMatchObject({
+      data: { homeAddress: "Rua Nova, 3" },
     });
   });
 
