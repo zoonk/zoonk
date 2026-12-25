@@ -123,9 +123,6 @@ describe(processAppleSubscriptionNotification, () => {
 
   it("preserves the current entitlement and period end when a refund references an older renewal", async () => {
     vi.stubEnv("APPLE_IAP_ALLOW_XCODE_TRANSACTIONS", "true");
-    vi.stubEnv("APPLE_IAP_ISSUER_ID", "");
-    vi.stubEnv("APPLE_IAP_KEY_ID", "");
-    vi.stubEnv("APPLE_IAP_PRIVATE_KEY", "");
 
     const user = await userFixture();
     const originalTransactionId = randomUUID();
@@ -301,9 +298,6 @@ describe("an App Store purchase beside other Plus", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv("APPLE_IAP_ALLOW_XCODE_TRANSACTIONS", "true");
-    vi.stubEnv("APPLE_IAP_ISSUER_ID", "");
-    vi.stubEnv("APPLE_IAP_KEY_ID", "");
-    vi.stubEnv("APPLE_IAP_PRIVATE_KEY", "");
   });
 
   afterEach(() => {

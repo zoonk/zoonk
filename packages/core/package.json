@@ -1100,7 +1100,7 @@
     "./stops/start-stop": "./src/stops/start-stop.ts",
     "./stops/stop-action-contract": "./src/stops/stop-action-contract.ts",
     "./subscriptions/apple-contract": "./src/subscriptions/apple-contract.ts",
-    "./subscriptions/apple-store-error": "./src/subscriptions/apple-store-error.ts",
+    "./subscriptions/apple-subscription-error": "./src/subscriptions/apple-subscription-error.ts",
     "./subscriptions/check-google-play-renewal": "./src/subscriptions/check-google-play-renewal.ts",
     "./subscriptions/find-user-active-subscription": "./src/subscriptions/find-user-active-subscription.ts",
     "./subscriptions/get-web-plus-subscription": "./src/subscriptions/get-web-plus-subscription.ts",

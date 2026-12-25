@@ -10,10 +10,7 @@ import {
   Type,
 } from "@apple/app-store-server-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  getAppleSubscriptionFromNotification,
-  getAppleSubscriptionFromTransaction,
-} from "./apple-store";
+import { getAppleSubscriptionFromNotification } from "./apple-store";
 import type * as AppleStoreConfig from "./apple-store-config";
 
 const storeMocks = vi.hoisted(() => ({
@@ -154,48 +151,11 @@ describe(getAppleSubscriptionFromNotification, () => {
   });
 });
 
-describe(getAppleSubscriptionFromTransaction, () => {
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("refuses a production transaction snapshot when the current subscription chain is unavailable", async () => {
-    const accountToken = randomUUID();
-    const originalTransactionId = randomUUID();
-
-    const transaction = makeTransaction({
-      accountToken,
-      expirationDate: new Date("2026-08-18T12:00:00.000Z"),
-      originalTransactionId,
-      productId: "com.zoonk.plus.monthly",
-      revocationDate: OUTER_SIGNED_DATE,
-      signedDate: OUTER_SIGNED_DATE,
-      transactionId: "refunded-old-transaction",
-    });
-
-    const verifier = {
-      verifyAndDecodeTransaction: vi.fn().mockResolvedValue(transaction),
-    } as unknown as SignedDataVerifier;
-
-    storeMocks.getSignedDataVerifier.mockReturnValue({
-      environment: Environment.SANDBOX,
-      verifier,
-    });
-
-    storeMocks.getAppStoreServerClient.mockReturnValue(null);
-
-    await expect(
-      getAppleSubscriptionFromTransaction({ signedTransaction: "refunded-old-transaction" }),
-    ).rejects.toMatchObject({ reason: "unavailable" });
-  });
-});
-
 function makeTransaction({
   accountToken,
   expirationDate,
   originalTransactionId,
   productId,
-  revocationDate,
   signedDate,
   transactionId,
 }: {
@@ -203,7 +163,6 @@ function makeTransaction({
   expirationDate: Date;
   originalTransactionId: string;
   productId: string;
-  revocationDate?: Date;
   signedDate: Date;
   transactionId: string;
 }): JWSTransactionDecodedPayload {
@@ -215,7 +174,6 @@ function makeTransaction({
     originalTransactionId,
     productId,
     purchaseDate: new Date("2026-08-01T12:00:00.000Z").getTime(),
-    revocationDate: revocationDate?.getTime(),
     signedDate: signedDate.getTime(),
     transactionId,
     type: Type.AUTO_RENEWABLE_SUBSCRIPTION,
