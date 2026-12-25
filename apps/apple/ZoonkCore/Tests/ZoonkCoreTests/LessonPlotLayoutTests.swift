@@ -60,7 +60,8 @@ final class LessonPlotLayoutTests: XCTestCase {
   private func plot(series: [[String: Any]]) throws -> LessonPlot {
     let json: [String: Any] = [
       "title": "Title", "xLabel": "X", "xUnit": NSNull(), "yLabel": "Y",
-      "yUnit": NSNull(), "source": NSNull(), "series": series, "references": [],
+      "yUnit": NSNull(), "source": NSNull(), "series": series,
+      "references": [String](),
     ]
 
     return try JSONDecoder().decode(
