@@ -100,14 +100,12 @@ import com.zoonk.android.feature.language.AlphabetStore
 import com.zoonk.android.feature.language.LanguageProgressStore
 import com.zoonk.android.feature.language.LanguageUnitStore
 import com.zoonk.android.feature.language.LiveAlphabetApi
-import com.zoonk.android.feature.language.LiveLanguageProgressApi
 import com.zoonk.android.feature.language.LiveLanguageUnitApi
 import com.zoonk.android.feature.language.LiveReadingScriptApi
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.livecall.LiveCallTransports
 import com.zoonk.android.feature.livecall.WebRtcLiveCallTransport
 import com.zoonk.android.feature.maps.BaseMapStore
-import com.zoonk.android.feature.maps.LiveBaseMapApi
 import com.zoonk.android.feature.memory.LiveMemoryApi
 import com.zoonk.android.feature.memory.MemoryStore
 import com.zoonk.android.feature.mindmaps.LiveMindMapApi
@@ -257,7 +255,7 @@ class AppContainer private constructor(
     val cache = AppCache(sessions, scope, timeSource)
 
     /** Base-map drawings, loaded with each lesson, block, mock or test that names one. */
-    val baseMaps = BaseMapStore(cache, LiveBaseMapApi(api))
+    val baseMaps = BaseMapStore(cache, api)
 
     val writingWaits = WritingWaits { kind, scope -> ContentWritingWait(kind, scope, sessions) { LiveGenerationSource(api, it) } }
     private val isForeground =
@@ -408,7 +406,7 @@ class AppContainer private constructor(
     val conversations = ConversationStore(LiveConversationApi(api), cache, writingWaits)
     val speaking = SpeakingStore(LiveSpeakingApi(api), cache)
     val languageUnits = LanguageUnitStore(LiveLanguageUnitApi(api), cache)
-    val languageProgress = LanguageProgressStore(LiveLanguageProgressApi(api), cache)
+    val languageProgress = LanguageProgressStore(api, cache)
     val alphabet = AlphabetStore(LiveAlphabetApi(api), cache)
     val readingScripts = ReadingScriptStore(LiveReadingScriptApi(api), cache, learnerSummary.summary)
     val callTransports =

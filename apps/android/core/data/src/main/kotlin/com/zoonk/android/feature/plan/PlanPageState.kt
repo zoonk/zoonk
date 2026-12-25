@@ -13,6 +13,5 @@ data class PlanPageState(
 ) {
     val isExam: Boolean get() = goal.kind == LearnerSummaryGoal.Kind.EXAM
     val isPaused: Boolean get() = goal.status == LearnerSummaryGoal.Status.PAUSED
-    val mocksRequirePlus: Boolean get() = plan.access.mocksRequirePlus
     val libraryCourse get() = plan.course?.takeIf { it.planChapterCount > 0 && it.brandSlug != null }
 }

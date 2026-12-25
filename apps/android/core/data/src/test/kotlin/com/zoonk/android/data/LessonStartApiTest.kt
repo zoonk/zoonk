@@ -1,7 +1,6 @@
 package com.zoonk.android.data
 
 import com.zoonk.android.feature.maps.UnreachableBaseMaps
-import com.zoonk.android.feature.player.LessonStart
 import com.zoonk.android.feature.player.LiveLessonPlayerApi
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -29,8 +28,8 @@ class LessonStartApiTest {
                 """,
                         ).build(),
                 )
-                val started = api.start(session, id, null, null) as LessonStart.Started
-                assertEquals(id, started.run.sessionId.toString())
+                val started = api.start(session, id, null, null)
+                assertEquals(id, started.sessionId.toString())
             }
         }
 }

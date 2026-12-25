@@ -341,11 +341,11 @@ class MockRunStore(
     suspend fun submitSection(
         blockId: String,
         section: Int,
-    ): MutationResult<MockExam?> = step(blockId, FINISHING) { handedIn(blockId, api.submitSection(it, blockId, section, timeZone())) }
+    ): MutationResult<MockExam?> = step(blockId) { handedIn(blockId, api.submitSection(it, blockId, section, timeZone())) }
 
     /** Ending a break answers with nothing, so the mock is read again. */
     suspend fun endBreak(blockId: String): MutationResult<MockExam?> =
-        step(blockId, FINISHING) {
+        step(blockId) {
             api.endBreak(it, blockId)
             null
         }
@@ -358,7 +358,7 @@ class MockRunStore(
         }
 
     suspend fun finish(blockId: String): MutationResult<MockExam?> =
-        step(blockId, FINISHING) {
+        step(blockId) {
             handedIn(blockId, api.finish(it, blockId, timeZone()))
         }
 
@@ -400,10 +400,9 @@ class MockRunStore(
     /** [write] answers with the mock as it left it, or null for a read of it. */
     private suspend fun step(
         blockId: String,
-        invalidating: Set<DataDomain> = emptySet(),
         write: suspend (AuthenticatedSession) -> MockExam?,
     ): MutationResult<MockExam?> =
-        cache.mutate(invalidating) { session ->
+        cache.mutate(FINISHING) { session ->
             write(session)?.let(::known) ?: readMock(session, blockId)
         }
 

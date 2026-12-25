@@ -2,19 +2,13 @@ package com.zoonk.android.feature.plan
 
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathPlanOperation
-import com.zoonk.api.models.PathPlanOperationAddMockTurns
 import com.zoonk.api.models.PathPlanOperationFocusAreas
 import com.zoonk.api.models.PathPlanOperationOutput
-import com.zoonk.api.models.PathPlanOperationReduceAreas
-import com.zoonk.api.models.PathPlanOperationRemoveMockTurns
 import com.zoonk.api.models.PathPlanOperationRestoreActivities
 import com.zoonk.api.models.PathPlanOperationRestoreAreas
 import com.zoonk.api.models.PathPlanOperationSetAim
-import com.zoonk.api.models.PathPlanOperationSetAreaStart
 import com.zoonk.api.models.PathPlanOperationSetBaseChoices
 import com.zoonk.api.models.PathPlanOperationSetBaseChoicesChoicesInner
-import com.zoonk.api.models.PathPlanOperationSetDifficultyBias
-import com.zoonk.api.models.PathPlanOperationSetExtras
 import com.zoonk.api.models.PathPlanOperationSetFullCourse
 import com.zoonk.api.models.PathPlanOperationSetLanguageFocus
 import com.zoonk.api.models.PathPlanOperationSetMockCadence
@@ -23,7 +17,6 @@ import com.zoonk.api.models.PathPlanOperationSetReview
 import com.zoonk.api.models.PathPlanOperationSetTargetDate
 import com.zoonk.api.models.PathPlanOperationSetWrittenCadence
 import com.zoonk.api.models.PathPlanOperationSkipActivities
-import com.zoonk.api.models.PathPlanOperationSkipAreas
 import com.zoonk.api.models.PlanFocusPart
 import com.zoonk.api.models.PlanSteeringMocksTurnsInner
 import kotlinx.datetime.toKotlinLocalDate
@@ -283,7 +276,7 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
         }
     }
 
-/** The operation as the API takes it in a change or a preview, or null for one only the server makes. */
+/** The operation as the API takes it in a change or a preview, or null for one the app never sends. */
 fun PlanOp.toOperation(): PathPlanOperation? =
     when (this) {
         is PlanOp.TargetDate -> {
@@ -302,19 +295,9 @@ fun PlanOp.toOperation(): PathPlanOperation? =
             )
         }
 
-        is PlanOp.SkipAreas -> {
-            PathPlanOperation.PathPlanOperationSkipAreasValue(PathPlanOperationSkipAreas(areas, PathPlanOperationSkipAreas.Kind.SKIP_AREAS))
-        }
-
         is PlanOp.RestoreAreas -> {
             PathPlanOperation.PathPlanOperationRestoreAreasValue(
                 PathPlanOperationRestoreAreas(areas, PathPlanOperationRestoreAreas.Kind.RESTORE_AREAS),
-            )
-        }
-
-        is PlanOp.ReduceAreas -> {
-            PathPlanOperation.PathPlanOperationReduceAreasValue(
-                PathPlanOperationReduceAreas(areas, PathPlanOperationReduceAreas.Kind.REDUCE_AREAS),
             )
         }
 
@@ -357,27 +340,6 @@ fun PlanOp.toOperation(): PathPlanOperation? =
             )
         }
 
-        is PlanOp.AddMockTurns -> {
-            PathPlanOperation.PathPlanOperationAddMockTurnsValue(
-                PathPlanOperationAddMockTurns(PathPlanOperationAddMockTurns.Kind.ADD_MOCK_TURNS, turns),
-            )
-        }
-
-        is PlanOp.RemoveMockTurns -> {
-            PathPlanOperation.PathPlanOperationRemoveMockTurnsValue(
-                PathPlanOperationRemoveMockTurns(
-                    froms.map { it.toKotlinLocalDate() },
-                    PathPlanOperationRemoveMockTurns.Kind.REMOVE_MOCK_TURNS,
-                ),
-            )
-        }
-
-        is PlanOp.DifficultyBias -> {
-            PathPlanOperation.PathPlanOperationSetDifficultyBiasValue(
-                PathPlanOperationSetDifficultyBias(contractEnum(bias), PathPlanOperationSetDifficultyBias.Kind.SET_DIFFICULTY_BIAS),
-            )
-        }
-
         is PlanOp.WrittenCadence -> {
             PathPlanOperation.PathPlanOperationSetWrittenCadenceValue(
                 PathPlanOperationSetWrittenCadence(contractEnum(cadence), PathPlanOperationSetWrittenCadence.Kind.SET_WRITTEN_CADENCE),
@@ -399,16 +361,6 @@ fun PlanOp.toOperation(): PathPlanOperation? =
             )
         }
 
-        is PlanOp.AreaStart -> {
-            PathPlanOperation.PathPlanOperationSetAreaStartValue(
-                PathPlanOperationSetAreaStart(
-                    areas,
-                    PathPlanOperationSetAreaStart.Kind.SET_AREA_START,
-                    if (pastBasics) PathPlanOperationSetAreaStart.Start.PAST_BASICS else PathPlanOperationSetAreaStart.Start.BASICS,
-                ),
-            )
-        }
-
         is PlanOp.Aim -> {
             PathPlanOperation.PathPlanOperationSetAimValue(
                 PathPlanOperationSetAim(contractEnum(aim), PathPlanOperationSetAim.Kind.SET_AIM),
@@ -421,14 +373,9 @@ fun PlanOp.toOperation(): PathPlanOperation? =
             )
         }
 
-        is PlanOp.Extras -> {
-            PathPlanOperation.PathPlanOperationSetExtrasValue(
-                PathPlanOperationSetExtras(kind = PathPlanOperationSetExtras.Kind.SET_EXTRAS, skillIds = skillIds),
-            )
-        }
-
         is PlanOp.AddSkills, PlanOp.FollowNotice, is PlanOp.NoticeDate, is PlanOp.ExamChoice,
-        is PlanOp.Audience, PlanOp.Unknown,
+        is PlanOp.Audience, is PlanOp.SkipAreas, is PlanOp.ReduceAreas, is PlanOp.AddMockTurns, is PlanOp.RemoveMockTurns,
+        is PlanOp.DifficultyBias, is PlanOp.AreaStart, is PlanOp.Extras, PlanOp.Unknown,
         -> {
             null
         }

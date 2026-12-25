@@ -23,7 +23,6 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.api.models.ChapterLessonMaps
 import com.zoonk.api.models.ChapterMindMap
 import com.zoonk.api.models.ChapterMindMapStatus
-import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.GoalMindMapGenerations
 import com.zoonk.api.models.GoalMindMaps
 import com.zoonk.api.models.MindMapAllowanceStop
@@ -39,7 +38,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
-import java.io.IOException
 import java.time.Clock
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
@@ -140,13 +138,9 @@ class LiveMindMapApi(
         val parsed = url.toHttpUrlOrNull() ?: throw ApiException(ApiError.NotFound)
         val client = if (session != null && images.isPrivate(parsed)) api.http.withBearer(session.bearerToken) else api.http
         return withContext(Dispatchers.IO) {
-            try {
-                client.newCall(Request.Builder().url(parsed).build()).execute().use { response ->
-                    if (!response.isSuccessful) throw ApiException(ApiError.Unavailable, status = response.code)
-                    response.body.bytes()
-                }
-            } catch (e: IOException) {
-                throw ApiException(ApiError.Network)
+            client.newCall(Request.Builder().url(parsed).build()).execute().use { response ->
+                if (!response.isSuccessful) throw ApiException(ApiError.Unavailable, status = response.code)
+                response.body.bytes()
             }
         }
     }

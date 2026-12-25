@@ -21,26 +21,17 @@ class PlanOpTest {
                 PlanOp.FocusAreas(listOf("Math")) to """{"kind":"focusAreas","areas":["Math"]}""",
                 PlanOp.FocusAreas(listOf("Science"), listOf(FocusPart("Science", "biology", listOf("s1")))) to
                     """{"kind":"focusAreas","areas":["Science"],"parts":[{"area":"Science","name":"biology","skillIds":["s1"]}]}""",
-                PlanOp.ReduceAreas(listOf("Math")) to """{"kind":"reduceAreas","areas":["Math"]}""",
-                PlanOp.SkipAreas(listOf("Math")) to """{"kind":"skipAreas","areas":["Math"]}""",
                 PlanOp.RestoreAreas(listOf("Math")) to """{"kind":"restoreAreas","areas":["Math"]}""",
-                PlanOp.AreaStart(listOf("Math"), pastBasics = true) to """{"kind":"setAreaStart","areas":["Math"],"start":"pastBasics"}""",
-                PlanOp.AreaStart(listOf("Math"), pastBasics = false) to """{"kind":"setAreaStart","areas":["Math"],"start":"basics"}""",
                 PlanOp.SkipActivities(listOf("listening")) to """{"kind":"skipActivities","activities":["listening"]}""",
                 PlanOp.RestoreActivities(listOf("speaking")) to """{"kind":"restoreActivities","activities":["speaking"]}""",
                 PlanOp.Practice("off") to """{"kind":"setPractice","amount":"off","until":null}""",
                 PlanOp.Practice("less", LocalDate.of(2026, 12, 17)) to """{"kind":"setPractice","amount":"less","until":"2026-12-17"}""",
                 PlanOp.Review(true, LocalDate.of(2026, 12, 17)) to """{"kind":"setReview","off":true,"until":"2026-12-17"}""",
                 PlanOp.MockCadence("weekly") to """{"kind":"setMockCadence","cadence":"weekly"}""",
-                PlanOp.AddMockTurns(listOf(PlanSteeringMocksTurnsInner(null, kotlinx.datetime.LocalDate(2026, 12, 18)))) to
-                    """{"kind":"addMockTurns","turns":[{"day":null,"from":"2026-12-18"}]}""",
-                PlanOp.RemoveMockTurns(listOf(LocalDate.of(2026, 12, 18))) to """{"kind":"removeMockTurns","froms":["2026-12-18"]}""",
-                PlanOp.DifficultyBias("harder") to """{"kind":"setDifficultyBias","bias":"harder"}""",
                 PlanOp.WrittenCadence("finalWeeks") to """{"kind":"setWrittenCadence","cadence":"finalWeeks"}""",
                 PlanOp.FullCourse(true) to """{"kind":"setFullCourse","fullCourse":true}""",
                 PlanOp.BaseChoices(listOf(BaseChoice("k1", "quick"))) to
                     """{"kind":"setBaseChoices","choices":[{"skillId":"k1","choice":"quick"}]}""",
-                PlanOp.Extras(listOf("s1")) to """{"kind":"setExtras","skillIds":["s1"]}""",
             )
 
         sent.forEach { (op, json) ->
@@ -48,6 +39,24 @@ class PlanOpTest {
             assertEquals(Json.parseToJsonElement(json), encoded)
             assertEquals(op, PlanOp.of(encoded.jsonObject))
         }
+    }
+
+    @Test
+    fun anOperationOnlySavedChangesHaveReadsFromItsJson() {
+        val saved =
+            mapOf(
+                PlanOp.ReduceAreas(listOf("Math")) to """{"kind":"reduceAreas","areas":["Math"]}""",
+                PlanOp.SkipAreas(listOf("Math")) to """{"kind":"skipAreas","areas":["Math"]}""",
+                PlanOp.AreaStart(listOf("Math"), pastBasics = true) to """{"kind":"setAreaStart","areas":["Math"],"start":"pastBasics"}""",
+                PlanOp.AreaStart(listOf("Math"), pastBasics = false) to """{"kind":"setAreaStart","areas":["Math"],"start":"basics"}""",
+                PlanOp.AddMockTurns(listOf(PlanSteeringMocksTurnsInner(null, kotlinx.datetime.LocalDate(2026, 12, 18)))) to
+                    """{"kind":"addMockTurns","turns":[{"day":null,"from":"2026-12-18"}]}""",
+                PlanOp.RemoveMockTurns(listOf(LocalDate.of(2026, 12, 18))) to """{"kind":"removeMockTurns","froms":["2026-12-18"]}""",
+                PlanOp.DifficultyBias("harder") to """{"kind":"setDifficultyBias","bias":"harder"}""",
+                PlanOp.Extras(listOf("s1")) to """{"kind":"setExtras","skillIds":["s1"]}""",
+            )
+
+        saved.forEach { (op, json) -> assertEquals(op, PlanOp.of(Json.parseToJsonElement(json).jsonObject)) }
     }
 
     @Test

@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.tutor
 
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.DataDomain
@@ -102,17 +100,10 @@ class TutorStore(
         val cursor =
             list.state.value.value
                 ?.nextCursor ?: return true
-        val session = sessions.current ?: return true
         val revision = list.revision
-        val next =
-            try {
-                api.conversations(goalId, cursor, session)
-            } catch (e: ApiException) {
-                if (e.error == ApiError.Unauthorized) sessions.expire(session)
-                return false
-            }
-        if (sessions.current == session && list.revision == revision) list.update { it.appending(next) }
-        return true
+        val next = cache.request(shows = null) { api.conversations(goalId, cursor, it) }
+        if (next is MutationResult.Done && list.revision == revision) list.update { it.appending(next.value) }
+        return next !is MutationResult.Failed
     }
 
     /** [turn] was asked in [scope]: a buddy conversation moves to the top of its goal's list, or joins it. */

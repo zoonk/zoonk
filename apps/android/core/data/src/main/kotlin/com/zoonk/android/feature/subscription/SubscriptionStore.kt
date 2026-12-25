@@ -20,7 +20,6 @@ import com.zoonk.api.models.GooglePlaySubscriptionRequest
 import com.zoonk.api.models.MeResponse
 import com.zoonk.api.models.StoreSubscriptionResponse
 import com.zoonk.api.models.StripeSubscriptionCancellation
-import com.zoonk.api.models.StripeSubscriptionCancellationReceipt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -153,12 +152,8 @@ class SubscriptionStore(
     private val linking = mutableSetOf<String>()
 
     /**
-     * A checkout still on its screen's visit, so Play's failure or cancel for it shows there; one that ended shows
-     * nothing. Play's update doesn't say which launch it answers (Billing Library 9's PurchasesUpdatedListener carries
-     * only a result and purchases), and a launch can never answer, which the reset on return to the foreground gives up
-     * on. So a first launch's late failure that arrives during a second checkout reads as the second's: the learner
-     * sees "the purchase failed" on the checkout they're looking at, and trying again works. No count or queue of
-     * launches can tell those two answers apart.
+     * Play's update doesn't say which launch it answers, and a launch may never answer, so a failure shows only while a
+     * checkout is on its screen.
      */
     private var checkoutOnVisit = false
 
@@ -253,10 +248,8 @@ class SubscriptionStore(
     }
 
     /**
-     * Opens Play's own dialog for [change] on [host]'s window. Once Play makes it, the server reads the purchase from
-     * Google, as Google's notification also has it do, so the plan on screen says what Google says rather than what the
-     * app claims. The plan and Play's offer are read again even when that read fails, so the page never offers a change
-     * Play already made, and a plan it can't read shows its retry.
+     * The server re-reads the purchase from Google; the plan and offer are read again even when that fails, so a change
+     * Play already made is never offered.
      */
     suspend fun change(
         host: suspend () -> Activity,
@@ -330,5 +323,3 @@ class SubscriptionStore(
 }
 
 fun PlusOffers.offerFor(period: BillingPeriod): PlusOffer? = if (period == BillingPeriod.Yearly) yearly else monthly
-
-const val HTTP_CONFLICT = 409
