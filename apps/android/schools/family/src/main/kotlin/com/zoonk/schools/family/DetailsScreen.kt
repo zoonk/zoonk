@@ -118,7 +118,8 @@ fun DetailsScreen(
                 Arrangement.spacedBy(36.dp),
             ) {
                 PageTitleRow(title)
-                Kept(details, childName, model) {
+                // What went wrong in a sheet is said there.
+                Kept(details, childName, model, model.problem.takeIf { adding == null }) {
                     model.startAdding()
                     adding = it
                 }
@@ -147,9 +148,10 @@ private fun ColumnScope.Kept(
     details: FamilyDetails,
     childName: String,
     model: DetailsViewModel,
+    problem: ChangeProblem?,
     onAdd: (Adding) -> Unit,
 ) {
-    model.problem?.let {
+    problem?.let {
         InlineFailure(
             stringResource(
                 when (it.reason) {
