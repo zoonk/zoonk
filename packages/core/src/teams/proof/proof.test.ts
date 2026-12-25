@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
+import { readInspected } from "../_test-utils/read-records";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay } from "../people/stays";
 import { addSignedSheet, recordTaught } from "../required/record-taught";
@@ -24,6 +25,7 @@ import { readCertificate } from "./read-certificate";
 /** Nobody types the day they signed, so nothing says one. */
 const PAPER = { how: "paper", on: null };
 
+/** copied-on-purpose: this law's course has whoever leads it, which the class of `sign-in.test.ts` goes without. */
 async function makeTrained(...personas: readonly Persona[]) {
   const world = await makeTeamsWorld();
   await world.db.update(tables.teamsCompanies).set({ country: "BR", region: null });
@@ -381,8 +383,6 @@ describe("a class recorded again", () => {
     vi.useFakeTimers({ now: new Date("2026-04-08T15:00:00.000Z"), toFake: ["Date"] });
   });
 
-  afterEach(() => void vi.useRealTimers());
-
   it("leaves out whoever has it already, and is there for whoever is new or waited for the sheet", async () => {
     const trained = await makeTrained("carla");
     const { proofOf, trainingId, world } = trained;
@@ -480,12 +480,7 @@ describe("a sheet signed on paper", () => {
       sent: { sheet: sheetOf(organizationId), workIds: [workId] },
     });
 
-    const { trainings } = await get(world, {
-      capability: readInspectorFile,
-      sent: { shown: { trainingIds: [trainingId] } },
-    });
-
-    expect(trainings[0]?.records).toMatchObject([
+    await expect(readInspected(world, trainingId)).resolves.toMatchObject([
       { doneOn: "2026-04-07", name: "Carla Mendes", sheetCameOn: "2026-05-20", signed: PAPER },
       { doneOn: "2026-04-07", name: "Elena Petrova", sheetCameOn: "2026-04-08", signed: PAPER },
     ]);

@@ -67,15 +67,28 @@ async function makeTables() {
   };
 }
 
+/** The migration has met the old write and said which table it couldn't have. */
+async function migrateBeside({
+  holds,
+  migrate,
+  said,
+  startOldWrite,
+}: Awaited<ReturnType<typeof makeTables>>) {
+  const old = await startOldWrite();
+  const migrating = migrate();
+
+  await vi.waitFor(() => expect(said).toHaveBeenCalledWith(expect.stringContaining(holds)), {
+    timeout: 5000,
+  });
+
+  return { migrating, old };
+}
+
 describe("a migration while the release before it still writes", () => {
   it("lets go of what somebody half way through a write needs, and then goes in whole", async () => {
-    const { charges, countMore, holds, migrate, pool, said, startOldWrite } = await makeTables();
-    const old = await startOldWrite();
-    const migrating = migrate();
-
-    await vi.waitFor(() => expect(said).toHaveBeenCalledWith(expect.stringContaining(holds)), {
-      timeout: 5000,
-    });
+    const tables = await makeTables();
+    const { charges, countMore, pool } = tables;
+    const { migrating, old } = await migrateBeside(tables);
 
     // It holds nothing between two attempts, so nobody else waits for the one who's slow.
     await pool.query(`INSERT INTO ${charges} VALUES (1)`);
@@ -91,13 +104,9 @@ describe("a migration while the release before it still writes", () => {
   });
 
   it("starts the next attempt with the table it couldn't have", async () => {
-    const { holds, migrate, pool, said, startOldWrite } = await makeTables();
-    const old = await startOldWrite();
-    const migrating = migrate();
-
-    await vi.waitFor(() => expect(said).toHaveBeenCalledWith(expect.stringContaining(holds)), {
-      timeout: 5000,
-    });
+    const tables = await makeTables();
+    const { holds, pool } = tables;
+    const { migrating, old } = await migrateBeside(tables);
 
     // The second one waits for `holds` with nothing in its hands, so it can't stop who has it.
     const readHeld = async () => {

@@ -1,6 +1,25 @@
+import { type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
+
+async function openClass({
+  baseURL,
+  browser,
+  lead,
+}: {
+  baseURL: string | undefined;
+  browser: Browser;
+  lead: BrowserContext;
+}) {
+  const phone = await browser.newContext();
+  return { ...(await openShop({ baseURL, lead, worker: phone })), phone };
+}
+
+async function recordOne(page: Page, worker: string) {
+  await page.getByRole("checkbox", { name: worker }).click();
+  await page.getByRole("button", { name: "Record 1 person" }).click();
+}
 
 test("a lead teaches a course to the team in a room, and whoever was there has it", async ({
   baseURL,
@@ -8,12 +27,10 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   context,
   page,
 }) => {
-  const phone = await browser.newContext();
-
-  const { company, group, trainingId, worker } = await openShop({
+  const { company, group, phone, trainingId, worker } = await openClass({
     baseURL,
+    browser,
     lead: context,
-    worker: phone,
   });
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
@@ -37,8 +54,7 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   // A team is only listed: nobody was there until somebody says so. The lead can't record their own.
   await expect(page.getByRole("button", { name: "Record it" })).toBeDisabled();
 
-  await page.getByRole("checkbox", { name: worker }).click();
-  await page.getByRole("button", { name: "Record 1 person" }).click();
+  await recordOne(page, worker);
 
   await expect(page.getByRole("heading", { name: "1 of 1" })).toBeVisible();
 
@@ -54,12 +70,10 @@ test("a class that still has to be signed says so, with a message for whoever wa
   context,
   page,
 }) => {
-  const phone = await browser.newContext();
-
-  const { company, group, trainingId, worker } = await openShop({
+  const { company, group, trainingId, worker } = await openClass({
     baseURL,
+    browser,
     lead: context,
-    worker: phone,
   });
 
   const { organizationId } = foundRow(
@@ -82,8 +96,7 @@ test("a class that still has to be signed says so, with a message for whoever wa
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await page.getByRole("button", { name: "Add people" }).click();
   await page.getByRole("dialog").getByRole("button", { name: group }).click();
-  await page.getByRole("checkbox", { name: worker }).click();
-  await page.getByRole("button", { name: "Record 1 person" }).click();
+  await recordOne(page, worker);
 
   await expect(page.getByRole("heading", { name: "1 person still has to sign" })).toBeVisible();
 

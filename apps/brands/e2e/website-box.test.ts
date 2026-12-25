@@ -1,4 +1,5 @@
 import { type Page, test as base, expect } from "@playwright/test";
+import { COUNTED_VISITS, expectVisitCounted } from "@zoonk/e2e/counted-visits";
 import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { FAKE_API_URL } from "./fake-api-url";
 
@@ -136,51 +137,9 @@ test("a picked language stays on the next page, whatever the browser speaks", as
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
-/** Nobody has said yes here, so only where the law asks for none is a visit counted. */
-for (const { country, isCounted } of [
-  { country: "DE", isCounted: false },
-  { country: "US", isCounted: true },
-]) {
-  test(`a visit from ${country} is ${isCounted ? "" : "not "}counted before anybody is asked`, async ({
+for (const { country, isCounted } of COUNTED_VISITS) {
+  test(`a visit from ${country} is ${isCounted ? "" : "not "}counted before anybody is asked`, ({
     baseURL,
     browser,
-  }) => {
-    const context = await browser.newContext({
-      baseURL,
-      extraHTTPHeaders: { "x-vercel-ip-country": country },
-    });
-
-    const page = await context.newPage();
-    const counts: string[] = [];
-
-    page.on("request", (request) =>
-      counts.push(...(/\/_vercel\/insights\//u.exec(request.url()) ?? [])),
-    );
-
-    await page.goto("/pricing");
-
-    // A pointer goes on moving, so what it did before the page listened doesn't matter.
-    await expect
-      .poll(async () => {
-        await page.mouse.move(100, 100);
-        await page.mouse.move(200, 200);
-        const cookies = await context.cookies();
-        return cookies.find(({ name }) => name === "ZOONK_COUNTRY")?.value;
-      })
-      .toBe(country);
-
-    if (isCounted) {
-      await expect.poll(() => counts.length).toBeGreaterThan(0);
-    } else {
-      // The script would have been asked for by the time the next page is open.
-      await page.goto("/terms");
-      await page.mouse.move(100, 100);
-
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-
-      expect(counts).toStrictEqual([]);
-    }
-
-    await context.close();
-  });
+  }) => expectVisitCounted({ baseURL, browser, country, isCounted }));
 }

@@ -1,12 +1,14 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { failCard } from "../_test-utils/fail-card";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { makeCompany, makeTeamsWorld } from "../_test-utils/teams-world";
 import { oweTeamsBillNotices } from "./owe-bill-notices";
 import { readTeamsBillFacts } from "./read-bill-facts";
 import { openTeamsCheckout } from "./teams-checkout";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -121,15 +123,7 @@ describe(openTeamsCheckout, () => {
       .set({ stripeCustomerId: "cus_failed" })
       .where(eq(tables.organizations.id, organizationId));
 
-    await db
-      .update(tables.subscriptions)
-      .set({ status: "past_due" })
-      .where(eq(tables.subscriptions.id, id));
-
-    await db
-      .update(tables.brandPeriods)
-      .set({ pauses: [new Date("2020-01-01")] })
-      .where(eq(tables.brandPeriods.organizationId, organizationId));
+    await failCard({ id, organizationId, pausedAt: new Date("2020-01-01") });
 
     await expect(ask(organizationId)).resolves.toStrictEqual({
       returnTo: "https://portal.stripe.test/cus_failed",

@@ -147,6 +147,7 @@ function installMicrophone({ isBlocked }: { isBlocked: boolean }) {
         return Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
       }
 
+      // copied-on-purpose: this runs in the page as one function, so it can't import a helper.
       const context = new AudioContext();
       const silence = context.createConstantSource();
       const output = context.createMediaStreamDestination();

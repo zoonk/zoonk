@@ -176,6 +176,7 @@ export function AddTeamButton({ request }: { request?: TeamRequest }) {
   const [open, setOpen] = useState(false);
 
   return (
+    // copied-on-purpose: each button names its own drawer, and what closes it differs.
     <Drawer onOpenChange={setOpen} open={open}>
       <DrawerTrigger
         render={

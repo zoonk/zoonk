@@ -10,7 +10,12 @@ import { followTimeZone } from "../people/_utils/follow-time-zone";
 import { lockCompany, shareCompany } from "../people/_utils/lock-company";
 import { type Asker, FRESH_ASKER, PAGE_ASKER } from "./asker";
 import { companyDb } from "./company-db";
-import { type TeamsCapability, type TeamsChange, type TeamsRead } from "./define-teams-capability";
+import {
+  type Prepared,
+  type TeamsCapability,
+  type TeamsChange,
+  type TeamsRead,
+} from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
 import { writeTeamsHistory } from "./history";
 import {
@@ -55,7 +60,7 @@ async function getCaller(capability: TeamsCapability, company: string, asker: As
 
 type Allowed = { actor: FoundActor; refused: null } | { refused: Outcome };
 
-function checkNeed(actor: FoundActor | null, capability: TeamsCapability): Allowed {
+function checkNeed(actor: FoundActor | null, capability: Pick<TeamsCapability, "needs">): Allowed {
   if (!actor) {
     return { refused: NOT_FOUND };
   }
@@ -63,6 +68,25 @@ function checkNeed(actor: FoundActor | null, capability: TeamsCapability): Allow
   return holdsNeed(actor, capability.needs)
     ? { actor, refused: null }
     : { refused: { status: "forbidden" } };
+}
+
+/** Who asks and what they sent, both checked before any door opens. */
+function admit<Run>(
+  asker: FoundActor | null,
+  capability: Pick<TeamsCapability, "needs"> & { prepare: (sent: unknown) => Prepared<Run> },
+  sent: unknown,
+): { actor: FoundActor; refused: null; run: Run } | { refused: Outcome } {
+  const allowed = checkNeed(asker, capability);
+
+  if (allowed.refused) {
+    return allowed;
+  }
+
+  const prepared = capability.prepare(sent);
+
+  return prepared.status === "invalid"
+    ? { refused: prepared }
+    : { actor: allowed.actor, refused: null, run: prepared.run };
 }
 
 async function openDoor(
@@ -87,21 +111,15 @@ async function runRead({
   capability: TeamsRead;
   sent: unknown;
 }): Promise<Outcome> {
-  const allowed = checkNeed(await asker.findActor(caller), capability);
+  const admitted = admit(await asker.findActor(caller), capability, sent);
 
-  if (allowed.refused) {
-    return allowed.refused;
+  if (admitted.refused) {
+    return admitted.refused;
   }
 
-  const prepared = capability.prepare(sent);
-
-  if (prepared.status === "invalid") {
-    return prepared;
-  }
-
-  const { actor } = allowed;
+  const { actor } = admitted;
   const client = await openDoor(db, { actor, reach: capability.reach });
-  const found = await prepared.run({ actor, db: client, now: await getRequestInstant() });
+  const found = await admitted.run({ actor, db: client, now: await getRequestInstant() });
   return { data: capability.output.parse(found), status: "ready" };
 }
 
@@ -111,22 +129,16 @@ export async function saveTeamsChange(
 ): Promise<Outcome> {
   const hold = capability.changesPeople ? lockCompany : shareCompany;
   await hold(tx, caller.organizationId);
-  const allowed = checkNeed(await findTeamsActor(tx, caller), capability);
+  const admitted = admit(await findTeamsActor(tx, caller), capability, sent);
 
-  if (allowed.refused) {
-    return allowed.refused;
+  if (admitted.refused) {
+    return admitted.refused;
   }
 
-  const prepared = capability.prepare(sent);
-
-  if (prepared.status === "invalid") {
-    return prepared;
-  }
-
-  const { actor } = allowed;
+  const { actor } = admitted;
   await followTimeZone(actor);
   const client = await openDoor(tx, { actor, reach: capability.reach });
-  const changed = await prepared.run({ actor, db: client, now: new Date(), tx });
+  const changed = await admitted.run({ actor, db: client, now: new Date(), tx });
   const data = capability.output.parse(changed.output);
 
   if (!changed.isRepeat) {

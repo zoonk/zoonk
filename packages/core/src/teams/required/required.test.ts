@@ -377,10 +377,11 @@ describe("a day in the room", () => {
     trainingId,
   });
 
+  const teach = (personas: readonly Persona[]) =>
+    get(world, { capability: recordTaught, sent: room(personas) });
+
   it("counts for whoever was there once their signed sheet is, given before or not", async () => {
-    await expect(
-      get(world, { capability: recordTaught, sent: room(["carla", "elena"]) }),
-    ).resolves.toStrictEqual({
+    await expect(teach(["carla", "elena"])).resolves.toStrictEqual({
       began: [],
       done: 0,
       left: [world.people.carla.id, world.people.elena.id]
@@ -436,9 +437,7 @@ describe("a day in the room", () => {
   });
 
   it("is one class when it’s sent again, as after an answer that got lost", async () => {
-    await expect(
-      get(world, { capability: recordTaught, sent: room(["carla", "elena"]) }),
-    ).resolves.toStrictEqual({
+    await expect(teach(["carla", "elena"])).resolves.toStrictEqual({
       began: [],
       done: 0,
       left: [{ personId: world.people.elena.id, what: "sheet" }],

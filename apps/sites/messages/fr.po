@@ -1041,13 +1041,11 @@ msgid "Copy {what}"
 msgstr "Copier {what}"
 
 #: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copier"
 
 #: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copié"

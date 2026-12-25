@@ -2,7 +2,7 @@ import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
+import { refuse } from "../access/teams-answer";
 import {
   droppedListInput,
   getUndoEnd,
@@ -10,7 +10,7 @@ import {
   startList,
   startedListOutput,
 } from "./_utils/dropped-list";
-import { findOpenList, readWhatsThere } from "./_utils/known-people";
+import { readListToAdd } from "./_utils/known-people";
 import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
 import { matchColumns } from "./list/match-columns";
 import { firstRowOf, planList } from "./list/plan-list";
@@ -47,22 +47,12 @@ export const readPeopleList = defineTeamsRead({
   output: planSchema,
   reach: "people",
   run: async ({ actor, db }, { listId }) => {
-    const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "people" } });
-
-    if (list?.appliedAt) {
-      return refuse("alreadyAdded");
-    }
-
-    const [open, there] = await Promise.all([findOpenList(db, listId), readWhatsThere(db, actor)]);
-
-    if (!open) {
-      return notThere();
-    }
+    const { list, listed, there } = await readListToAdd(db, { actor, listId });
 
     const { added, changed, ...plan } = planList({
       ...there,
-      isFile: open.list.fileName !== null,
-      listed: open.listed,
+      isFile: list.fileName !== null,
+      listed,
     });
 
     return {
@@ -81,7 +71,7 @@ export const readPeopleList = defineTeamsRead({
         place: after.place ?? null,
         team,
       })),
-      fileName: open.list.fileName,
+      fileName: list.fileName,
       id: listId,
     };
   },

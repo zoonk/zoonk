@@ -3,6 +3,7 @@
 import { createBrowserMessages } from "@zoonk/learner-web/i18n/browser-messages";
 import dynamic from "next/dynamic";
 
+// copied-on-purpose: Next loads one language only when dynamic() holds its import in that app.
 export const AppMessages = createBrowserMessages({
   de: dynamic(() => import("./de").then((module) => module.Messages)),
   en: dynamic(() => import("./en").then((module) => module.Messages)),

@@ -629,17 +629,17 @@ msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
 msgstr "Practice interview"
 
-#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
-#: src/demo/brand-share-card.tsx
-msgctxt "brandDemo.sNPsH1"
-msgid "for brands"
-msgstr "for brands"
-
 #. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
 msgstr "Type your website. <em>Get your academy.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.sNPsH1"
+msgid "for brands"
+msgstr "for brands"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts
@@ -2950,17 +2950,17 @@ msgctxt "teamDemo.lO7wKc"
 msgid "Not yet"
 msgstr "Not yet"
 
-#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
-#: src/demo/team-share-card.tsx
-msgctxt "teamDemo.Z2k88g"
-msgid "for teams"
-msgstr "for teams"
-
 #. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
 #: src/demo/team-share-card.tsx
 msgctxt "teamDemo.1zzjMF"
 msgid "Train your team <em>on anything.</em>"
 msgstr "Train your team <em>on anything.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.Z2k88g"
+msgid "for teams"
+msgstr "for teams"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.Xup5P8"

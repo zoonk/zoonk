@@ -3337,7 +3337,6 @@ msgstr "7일 동안 쓸 수 있어요. 들어오기 전에 이름을 하나씩 �
 
 #: src/components/give/give-link.tsx
 #: src/components/own-ai/connect-own-ai.tsx
-#: src/components/own-ai/paste-this.tsx
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 #: src/components/settings/join-links.tsx
@@ -3933,13 +3932,6 @@ msgstr "어려운 대화, <em>실전보다 먼저.</em>"
 msgctxt "A1gNBc"
 msgid "Support, sales, or a hard talk with someone on the team. The other person is an AI that wants something, hides something and can hang up. Then they go back to the moment it went wrong."
 msgstr "고객 지원, 영업, 팀원과의 어려운 면담까지. 상대는 원하는 것도 있고, 숨기는 것도 있고, 먼저 끊어 버릴 수도 있는 AI예요. 대화가 끝나면 어긋난 순간으로 돌아가 다시 해 볼 수 있어요."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-#: src/components/practice-ideas.tsx
-msgctxt "73Ddz4"
-msgid "A practice call with a hotel that wants a discount."
-msgstr "할인을 원하는 호텔과의 연습 대화."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4947,7 +4939,6 @@ msgid "Copy the address"
 msgstr "주소 복사"
 
 #: src/components/own-ai/connect-own-ai.tsx
-#: src/components/own-ai/paste-this.tsx
 #: src/components/people/message-ready.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
@@ -9901,6 +9892,12 @@ msgstr "{day}까지 할 사람 {count, number}명"
 msgctxt "MQnVdr"
 msgid "Change the message"
 msgstr "메시지 바꾸기"
+
+#. Describes a picture for people who can't see it.
+#: src/components/sales-call-piece.tsx
+msgctxt "73Ddz4"
+msgid "A practice call with a hotel that wants a discount."
+msgstr "할인을 원하는 호텔과의 연습 대화."
 
 #. A message from whoever runs a small company to their team's group chat, already written. {title} is a course and {url} a link.
 #: src/components/send/link-sent.tsx

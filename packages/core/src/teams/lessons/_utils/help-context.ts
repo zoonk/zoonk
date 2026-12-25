@@ -4,10 +4,9 @@ import {
   type LessonScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type TransactionClient, asc } from "@zoonk/db";
+import { readGradedAnswer } from "../../../lesson-player/_utils/graded-answer";
 import { getScreenSteps, toStepContext } from "../../../lesson-player/_utils/step-context";
 import { getStepSampleAnswer } from "../../../lesson-player/_utils/step-sample-answer";
-import { toStoredAnswer } from "../../../lesson-player/_utils/stored-answer";
-import { gradeStepAnswer } from "../../../lesson-player/grade-step-answer";
 import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
@@ -78,20 +77,8 @@ function toAnswerContext({
     };
   }
 
-  const graded = gradeStepAnswer({
-    answer: toStoredAnswer({ answer, language: targetLanguage, step }),
-    language,
-    step,
-  });
-
-  return graded?.answerText
-    ? {
-        correctAnswer: graded.correctAnswer,
-        feedback: graded.feedback,
-        isCorrect,
-        selectedAnswer: graded.answerText,
-      }
-    : null;
+  const graded = readGradedAnswer({ answer, language, step, targetLanguage });
+  return graded && { ...graded, isCorrect };
 }
 
 export function toHelpContext({

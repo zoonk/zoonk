@@ -3,8 +3,8 @@ import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
-import { SitePrice, SitePriceLines } from "@zoonk/ui/components/site-prices";
+import { em } from "@zoonk/ui/components/poster-field";
+import { SitePrice, SitePriceLines, SitePricesField } from "@zoonk/ui/components/site-prices";
 import { formatPrice } from "@zoonk/utils/currency";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -150,26 +150,20 @@ export function Prices({ currency, first = false }: { currency: BillCurrency; fi
   const locale = useAppLocale();
 
   return (
-    <Field first={first} tone="peach">
-      <div className="st-wrap st-room">
-        <Headline
-          as={first ? "h1" : "h2"}
-          className="text-center"
-          size={first ? "wide" : "section"}
-        >
-          {t.rich({
-            description:
-              "Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.",
-            message: "Start free. <em>{price} a person when your team joins.</em>",
-            values: { em, price: formatPrice(TEAM_PRICES[currency].person, currency, locale) },
-          })}
-        </Headline>
-        <div className="st-two-plans teams-plans">
-          <PriceCard currency={currency} />
-          <MonthCard currency={currency} />
-          <Included />
-        </div>
+    <SitePricesField
+      first={first}
+      headline={t.rich({
+        description:
+          "Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.",
+        message: "Start free. <em>{price} a person when your team joins.</em>",
+        values: { em, price: formatPrice(TEAM_PRICES[currency].person, currency, locale) },
+      })}
+    >
+      <div className="st-two-plans teams-plans">
+        <PriceCard currency={currency} />
+        <MonthCard currency={currency} />
+        <Included />
       </div>
-    </Field>
+    </SitePricesField>
   );
 }

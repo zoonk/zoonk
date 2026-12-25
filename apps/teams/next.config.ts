@@ -1,11 +1,10 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
-import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
+import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
-import { PHASE_PRODUCTION_SERVER } from "next/constants";
 import { writeSiteSheetSources } from "./site-sheet";
 import { getLawRedirects } from "./src/lib/laws";
 import { MARKDOWN_SITE } from "./src/lib/markdown-site";
@@ -70,11 +69,4 @@ const config = withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
   widenClientFileUpload: true,
 });
 
-/** The sheet is compiled by then, and reading the app's code again held up the first request. */
-export default function getConfig(phase: string) {
-  if (phase !== PHASE_PRODUCTION_SERVER) {
-    writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
-  }
-
-  return config;
-}
+export default withSiteSheet(config, writeSiteSheetSources);

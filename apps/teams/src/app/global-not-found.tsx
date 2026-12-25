@@ -10,6 +10,7 @@ import { Suspense } from "react";
 import "./base.css";
 import "./public-site.css";
 
+// copied-on-purpose: Next reads this page from the app's own root, with no layout over it.
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted({ locale: routing.defaultLocale });
   return { robots: { follow: false, index: false }, title: t("Page not found") };
@@ -28,6 +29,7 @@ async function LocalizedNotFound() {
   );
 }
 
+// copied-on-purpose: Next reads this page from the app's own root, with no layout over it.
 export default function GlobalNotFound() {
   return (
     <html className={FONT_VARIABLES} lang={routing.defaultLocale}>

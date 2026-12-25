@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { beforeEach, describe, it, vi } from "vitest";
 import { answerBilling } from "../../brands/billing/answer-billing";
 import { billingAskSchema } from "../../brands/billing/billing-ask";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { asStaff } from "../_test-utils/as-staff";
 import { type PlanWorld } from "../_test-utils/plan-world";
 import { type Way, card, checkWay, end, give, refuseToGive, spend } from "../_test-utils/walk-plan";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -15,6 +16,7 @@ vi.mock("../../follow-ups/ask-api", () => ({
   askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
 }));
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
 
 vi.mock("../../staff/staff-write-approval", () => ({
@@ -84,6 +86,7 @@ const WAYS: Way[] = [
     card: [710],
     free: ["2027-02-01"],
     name: "is paused twice inside one month, and pays for neither",
+    // copied-on-purpose: every case is written out whole, so its days read beside its name.
     open: [
       ["2027-01-01", "2027-01-04"],
       ["2027-01-08", "2027-01-17"],
@@ -406,15 +409,7 @@ const WAYS: Way[] = [
 ];
 
 describe("every way a card's plan changes", () => {
-  beforeEach(() => {
-    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
-      ReturnType<typeof getStaffSessionUser>
-    >);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  beforeEach(() => asStaff(STAFF));
 
   // oxlint-disable-next-line vitest/expect-expect -- `checkWay` expects.
   it.each(WAYS)("$name", (way) => checkWay(way, stripe), WALK_MS);

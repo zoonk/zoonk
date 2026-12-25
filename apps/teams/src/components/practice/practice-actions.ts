@@ -40,6 +40,16 @@ function toFailed(answer: TeamsAnswer<unknown>): Failed {
   return { isFailed: true, reason: answer.status === "refused" ? answer.reason : undefined };
 }
 
+/** Only what was sent in the right shape is acted on. */
+async function act<Schema extends z.ZodType, Answer>(
+  schema: Schema,
+  sent: unknown,
+  run: (parsed: z.output<Schema>) => Promise<Answer>,
+): Promise<Answer | Failed> {
+  const parsed = schema.safeParse(sent);
+  return parsed.success ? run(parsed.data) : FAILED;
+}
+
 /** An action can't read the page's language, so it never redirects itself. */
 function goTo({ company, path }: { company: string; path: string }) {
   return { href: getCompanyPath(company, path) };
@@ -80,32 +90,22 @@ export async function startCallAction(sent: Unchecked<z.infer<typeof startSchema
 }
 
 export async function goBackAction(sent: Unchecked<z.infer<typeof lineSchema>>) {
-  const parsed = lineSchema.safeParse(sent);
+  return act(lineSchema, sent, async ({ company, position, runId }) => {
+    const opened = await changeOwn(goBackInPractice, { company, input: { position, runId } });
 
-  if (!parsed.success) {
-    return FAILED;
-  }
-
-  const { company, position, runId } = parsed.data;
-  const opened = await changeOwn(goBackInPractice, { company, input: { position, runId } });
-
-  return opened.status === "ready"
-    ? openRun({ company, runId: opened.data.runId })
-    : toFailed(opened);
+    return opened.status === "ready"
+      ? openRun({ company, runId: opened.data.runId })
+      : toFailed(opened);
+  });
 }
 
 /** The moment it turned comes after, from `reviewAction`. */
 export async function endAction(sent: Unchecked<z.infer<typeof runSchema>>) {
-  const parsed = runSchema.safeParse(sent);
-
-  if (!parsed.success) {
-    return FAILED;
-  }
-
-  const { company, runId } = parsed.data;
-  const ended = await changeOwn(endPractice, { company, input: { runId } });
-  showChange();
-  return ended.status === "ready" ? null : FAILED;
+  return act(runSchema, sent, async ({ company, runId }) => {
+    const ended = await changeOwn(endPractice, { company, input: { runId } });
+    showChange();
+    return ended.status === "ready" ? null : FAILED;
+  });
 }
 
 export async function endCallAction(sent: Unchecked<z.infer<typeof endedCallSchema>>) {
@@ -135,16 +135,11 @@ export async function reviewAction(sent: Unchecked<z.infer<typeof runSchema>>) {
 }
 
 export async function dropLineAction(sent: Unchecked<z.infer<typeof lineSchema>>) {
-  const parsed = lineSchema.safeParse(sent);
-
-  if (!parsed.success) {
-    return FAILED;
-  }
-
-  const { company, position, runId } = parsed.data;
-  const dropped = await changeOwn(dropPracticeLine, { company, input: { position, runId } });
-  showChange();
-  return dropped.status === "ready" ? null : FAILED;
+  return act(lineSchema, sent, async ({ company, position, runId }) => {
+    const dropped = await changeOwn(dropPracticeLine, { company, input: { position, runId } });
+    showChange();
+    return dropped.status === "ready" ? null : FAILED;
+  });
 }
 
 export async function startColleagueAction(sent: Unchecked<z.infer<typeof colleagueSchema>>) {
@@ -167,15 +162,10 @@ export async function startColleagueAction(sent: Unchecked<z.infer<typeof collea
 }
 
 export async function endColleagueAction(sent: Unchecked<z.infer<typeof runSchema>>) {
-  const parsed = runSchema.safeParse(sent);
-
-  if (!parsed.success) {
-    return FAILED;
-  }
-
-  const { company, runId } = parsed.data;
-  const ended = await changeOwn(endPractice, { company, input: { runId } });
-  return ended.status === "ready" ? goTo({ company, path: "/practice" }) : FAILED;
+  return act(runSchema, sent, async ({ company, runId }) => {
+    const ended = await changeOwn(endPractice, { company, input: { runId } });
+    return ended.status === "ready" ? goTo({ company, path: "/practice" }) : FAILED;
+  });
 }
 
 export async function showAction(sent: Unchecked<z.infer<typeof showSchema>>) {

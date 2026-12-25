@@ -92,6 +92,11 @@ async function study({
   };
 }
 
+/** What a call that cost a cent is charged for. */
+function chargeOf({ provenance }: ReturnType<typeof call>) {
+  return { amountMicros: BigInt(10_000 * TEST_AI_PRICE), sourceKey: provenance.runId };
+}
+
 describe("what a company pays for", () => {
   beforeEach(() => setAiPrice());
 
@@ -530,9 +535,7 @@ describe("what a company pays for", () => {
     await logAiCall(call({ costUsd: null, holdId }));
     await logAiCall(call({ holdId: null }));
 
-    await expect(listCharges(organizationId)).resolves.toMatchObject([
-      { amountMicros: BigInt(10_000 * TEST_AI_PRICE), sourceKey: answered.provenance.runId },
-    ]);
+    await expect(listCharges(organizationId)).resolves.toMatchObject([chargeOf(answered)]);
 
     await expect(
       db.query.aiCalls.findMany({ where: { payerOrganizationId: organizationId } }),
@@ -555,9 +558,7 @@ describe("what a company pays for", () => {
 
     await db.transaction((tx) => saveCallInWrite(tx, answered));
 
-    await expect(listCharges(organizationId)).resolves.toMatchObject([
-      { amountMicros: BigInt(10_000 * TEST_AI_PRICE), sourceKey: answered.provenance.runId },
-    ]);
+    await expect(listCharges(organizationId)).resolves.toMatchObject([chargeOf(answered)]);
 
     await expect(
       db.query.aiCalls.findMany({ where: { runId: answered.provenance.runId } }),

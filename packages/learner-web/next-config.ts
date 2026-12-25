@@ -11,6 +11,7 @@ import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { PHASE_PRODUCTION_SERVER } from "next/constants";
 
 const CACHE_IMAGE_DAYS = 30;
 
@@ -145,4 +146,21 @@ export function createLearnerNextConfig({
   const withNextIntl = createNextIntlPlugin(getNextIntlOptions(catalogs.paths));
 
   return { nextConfig, withNextIntl };
+}
+
+/**
+ * Once built, the sheet is compiled, and reading the app's code again held up the first request.
+ * @lintignore Each app's `next.config.ts` reads it.
+ */
+export function withSiteSheet(
+  config: NextConfig,
+  writeSiteSheetSources: (options: { everything: boolean }) => unknown,
+) {
+  return (phase: string): NextConfig => {
+    if (phase !== PHASE_PRODUCTION_SERVER) {
+      writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
+    }
+
+    return config;
+  };
 }

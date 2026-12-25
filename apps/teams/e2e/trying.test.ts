@@ -54,6 +54,18 @@ async function joinBy({
   return page;
 }
 
+/** Paula runs a company with two teams. */
+async function openTheirs({
+  baseURL,
+  context,
+}: {
+  baseURL: string | undefined;
+  context: BrowserContext;
+}) {
+  const email = await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
+  return openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
+}
+
 test("a bot that opens every address and presses nothing spends nothing", async ({ request }) => {
   const before = await countSpent(await findOurCompany());
   const sitemap = await request.get("/sitemap.xml");
@@ -338,8 +350,7 @@ test("a subject on our shelf opens as if they had typed it, and one we don't hav
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
-  const { address } = await openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
+  const { address } = await openTheirs({ baseURL, context });
 
   await page.goto(`/c/${address}/courses`);
   await page.getByRole("link", { name: "Excel for everyday work" }).click();
@@ -362,8 +373,7 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
-  const { address } = await openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
+  const { address } = await openTheirs({ baseURL, context });
 
   await page.goto(`/c/${address}/courses/new`);
   await page.getByRole("button", { name: "A blank one" }).click();

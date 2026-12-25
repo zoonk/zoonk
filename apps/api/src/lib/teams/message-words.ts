@@ -3,7 +3,7 @@ import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
 import { writeCeiling } from "./ceiling-words";
-import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
+import { type MessageWords, type Written, openAt, present, writeDay } from "./message-parts";
 import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
 import { writeNowOwns } from "./now-owns-words";
 import { writeAnswer, writeQuestion } from "./question-words";
@@ -107,7 +107,7 @@ export const MESSAGE_WRITERS: Writers = {
     const t = await getExtracted({ locale });
 
     return {
-      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      action: await openAt({ company, locale }),
       lines: titles,
       subject: t({
         description:
@@ -128,7 +128,7 @@ export const MESSAGE_WRITERS: Writers = {
       facts.title ?? new Intl.DisplayNames(locale, { type: "language" }).of(language ?? locale);
 
     return {
-      action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+      action: await openAt({ company, locale, path }),
       lines: present([
         by &&
           t({
@@ -272,7 +272,7 @@ export const MESSAGE_WRITERS: Writers = {
     const t = await getExtracted({ locale });
 
     return {
-      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      action: await openAt({ company, locale }),
       lines: [],
       subject:
         title === null
@@ -300,7 +300,7 @@ export const MESSAGE_WRITERS: Writers = {
     const t = await getExtracted({ locale });
 
     return {
-      action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+      action: await openAt({ company, locale, path }),
       lines: [
         t({
           description:

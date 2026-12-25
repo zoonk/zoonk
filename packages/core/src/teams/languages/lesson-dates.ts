@@ -18,26 +18,27 @@ async function readWrittenAt(
   return steps.flatMap(({ lessonId, writtenAt }) => (writtenAt ? [[lessonId, writtenAt]] : []));
 }
 
-/** When what people read in each last changed: written, corrected by hand or published by a yes. */
-export async function readChangedAt(
+async function mapWritten(
   db: TransactionClient,
   { asOf, lessonIds }: Dated,
+  toDate: (writtenAt: Date, asOf: Date | null) => Date,
 ): Promise<Map<string, Date>> {
   const written = await readWrittenAt(db, lessonIds);
 
   return new Map(
-    written.map(([id, writtenAt]) => {
-      const since = new Date(asOf[id] ?? 0);
-      return [id, since > writtenAt ? since : writtenAt];
-    }),
+    written.map(([id, writtenAt]) => [id, toDate(writtenAt, asOf[id] ? new Date(asOf[id]) : null)]),
   );
 }
 
-/** When whoever wrote each read the lessons it's from: they could change before it was written. */
-export async function readAsOf(
+/** When what people read in each last changed: written, corrected by hand or published by a yes. */
+export async function readChangedAt(
   db: TransactionClient,
-  { asOf, lessonIds }: Dated,
+  dated: Dated,
 ): Promise<Map<string, Date>> {
-  const written = await readWrittenAt(db, lessonIds);
-  return new Map(written.map(([id, writtenAt]) => [id, asOf[id] ? new Date(asOf[id]) : writtenAt]));
+  return mapWritten(db, dated, (writtenAt, asOf) => (asOf && asOf > writtenAt ? asOf : writtenAt));
+}
+
+/** When whoever wrote each read the lessons it's from: they could change before it was written. */
+export async function readAsOf(db: TransactionClient, dated: Dated): Promise<Map<string, Date>> {
+  return mapWritten(db, dated, (writtenAt, asOf) => asOf ?? writtenAt);
 }

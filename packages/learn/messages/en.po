@@ -255,6 +255,19 @@ msgctxt "eFx_I9"
 msgid "Not enough free lessons for this map yet"
 msgstr "Not enough free lessons for this map yet"
 
+#: src/_components/copy-words-bar.tsx
+#: src/certificates/certificate-copy-button.tsx
+#: src/mind-maps/mind-map-share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copied"
+
+#: src/_components/copy-words-bar.tsx
+#: src/certificates/certificate-copy-button.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Copy"
+
 #: src/_components/coverage-bar.tsx
 msgctxt "kP0umu"
 msgid "Already knew"
@@ -2287,17 +2300,6 @@ msgstr "{belt}!"
 msgctxt "6Vl5-v"
 msgid "{buddy} grew up!"
 msgstr "{buddy} grew up!"
-
-#: src/certificates/certificate-copy-button.tsx
-#: src/mind-maps/mind-map-share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copied"
-
-#: src/certificates/certificate-copy-button.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Copy"
 
 #: src/certificates/certificate-copy-button.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx

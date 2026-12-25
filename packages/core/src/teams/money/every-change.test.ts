@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { beforeEach, describe, it, vi } from "vitest";
 import { answerBilling } from "../../brands/billing/answer-billing";
 import { billingAskSchema } from "../../brands/billing/billing-ask";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { asStaff } from "../_test-utils/as-staff";
 import { listPlanCases, listSomePlanCases, namePlanCase } from "../_test-utils/plan-cases";
 import { expectPlanCase } from "../_test-utils/walk-every-plan";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -15,6 +16,7 @@ vi.mock("../../follow-ups/ask-api", () => ({
   askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
 }));
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
 
 vi.mock("../../staff/staff-write-approval", () => ({
@@ -32,13 +34,7 @@ const cases = parts
   : listSomePlanCases();
 
 describe("everything a plan, the next one, a change, a day, Stripe and our job can be together", () => {
-  beforeEach(() => {
-    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
-      ReturnType<typeof getStaffSessionUser>
-    >);
-  });
-
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => asStaff(STAFF));
 
   // oxlint-disable-next-line vitest/expect-expect -- `expectPlanCase` expects.
   it.each(cases.map((one) => [namePlanCase(one), one] as const))(

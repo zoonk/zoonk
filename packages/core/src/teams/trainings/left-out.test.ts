@@ -11,11 +11,11 @@ import { setAiPrice } from "../../_test-utils/company-learner";
 import { endContracts } from "../../_test-utils/contract-fixture";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { loadLessonLawsInput } from "../../library/lessons/lesson-laws";
+import { askLoosely } from "../_test-utils/ask-loosely";
 import { endWork } from "../_test-utils/end-work";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
-import { runTeamsCapability } from "../access/run-teams-capability";
 import { listOwedCourses, openChangedCourses } from "../documents/changed-document";
 import { linkPickedDocuments } from "../documents/link-picked-documents";
 import { openWork, takeLook } from "../writing/course-work";
@@ -115,17 +115,8 @@ async function addDocument(
   return document.id;
 }
 
-async function ask(
-  world: TeamsWorld,
-  capability: TeamsCapability,
-  sent: object,
-  persona: Persona = "writer",
-) {
-  const answer = await world.as(persona, () =>
-    runTeamsCapability({ capability, company: world.address, sent }),
-  );
-
-  return answer as { data?: Record<string, unknown>; reason?: string; status: string };
+function ask(world: TeamsWorld, capability: TeamsCapability, sent: object, as: Persona = "writer") {
+  return askLoosely(world, { as, capability, sent });
 }
 
 async function writeLessons(world: TeamsWorld, courseId: string) {

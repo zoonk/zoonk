@@ -42,6 +42,20 @@ function startAs(userId: string) {
   return signedInAs(userId, () => getCompanyStart());
 }
 
+/** One of three with an email of their work opened the company. */
+async function openWithColleagues(domain: string) {
+  const work = atWork(domain);
+
+  const [owner, ...others] = await Promise.all([
+    provenUser(work),
+    provenUser(atWork(domain)),
+    provenUser(atWork(domain)),
+  ]);
+
+  const opened = await signedInAs(owner.id, () => openCompany(finch()));
+  return { address: opened.status === "opened" ? opened.address : "", others, owner, work };
+}
+
 describe("opening a company", () => {
   it("opens one for a press that arrives twice, with whoever pressed as its owner", async () => {
     const domain = `${randomUUID()}.com`;
@@ -131,14 +145,12 @@ describe("opening a company", () => {
   it("opens again for whoever has its domain only once nobody's left to run it", async () => {
     const domain = `${randomUUID()}.com`;
 
-    const [owner, colleague, former] = await Promise.all([
-      provenUser(atWork(domain)),
-      provenUser(atWork(domain)),
-      provenUser(atWork(domain)),
-    ]);
+    const {
+      address,
+      others: [colleague, former],
+      owner,
+    } = await openWithColleagues(domain);
 
-    const opened = await signedInAs(owner.id, () => openCompany(finch()));
-    const address = opened.status === "opened" ? opened.address : "";
     const { query } = everyCompanyDb(db);
 
     const { organizationId } = foundRow(
@@ -204,16 +216,7 @@ describe("opening a company", () => {
 
   it("goes to one of two who ask for it at once, and to whoever had it when they come back", async () => {
     const domain = `${randomUUID()}.com`;
-    const work = atWork(domain);
-
-    const [owner, ...others] = await Promise.all([
-      provenUser(work),
-      provenUser(atWork(domain)),
-      provenUser(atWork(domain)),
-    ]);
-
-    const opened = await signedInAs(owner.id, () => openCompany(finch()));
-    const address = opened.status === "opened" ? opened.address : "";
+    const { address, others, owner, work } = await openWithColleagues(domain);
 
     const ask = (userId: string) =>
       signedInAs(userId, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));

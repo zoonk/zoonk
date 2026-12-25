@@ -2,6 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
+import { readInspected } from "../_test-utils/read-records";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { listEveryProof, listSignedWords } from "../data/take-out";
 import { give } from "../giving/give";
@@ -61,6 +62,24 @@ describe("a document people read and sign", () => {
     world.db.query.teamsWorks.findFirst({
       where: { doneOn: { isNull: true }, personId: world.people[persona].id, trainingId },
     });
+
+  /** Somebody has the document to sign, as whoever comes after them will. */
+  const giveToSign = async (documentId: string, persona: Persona) => {
+    const { trainingId } = await get(world, { capability: askToSign, sent: { documentId } });
+
+    await get(world, {
+      capability: give,
+      sent: {
+        by: null,
+        everyMonths: null,
+        to: { groupIds: [], kind: "some", personIds: [world.people[persona].id] },
+        what: { kind: "training", trainingId },
+        whoeverJoins: true,
+      },
+    });
+
+    return trainingId;
+  };
 
   const sign = async (persona: Persona, workId: string) => {
     const { name, policy } = await get(world, {
@@ -216,46 +235,19 @@ describe("a document people read and sign", () => {
     onTestFinished(() => void vi.useRealTimers());
 
     const { documentId } = await addDocument(FIRST);
-    const { trainingId } = await get(world, { capability: askToSign, sent: { documentId } });
-
-    await get(world, {
-      capability: give,
-      sent: {
-        by: null,
-        everyMonths: null,
-        to: { groupIds: [], kind: "some", personIds: [world.people.priya.id] },
-        what: { kind: "training", trainingId },
-        whoeverJoins: true,
-      },
-    });
+    const trainingId = await giveToSign(documentId, "priya");
 
     const work = await findOpen("priya", trainingId);
     await sign("priya", work?.id ?? "");
 
-    const { trainings } = await get(world, {
-      capability: readInspectorFile,
-      sent: { shown: { trainingIds: [trainingId] } },
-    });
-
-    expect(trainings[0]?.records).toMatchObject([
+    await expect(readInspected(world, trainingId)).resolves.toMatchObject([
       { doneOn: "2026-06-01", signed: { how: "tap", on: "2026-06-01" } },
     ]);
   });
 
   it("is signed once by whoever hadn't yet signed its new words when they changed again", async () => {
     const { documentId, sourceId } = await addDocument(FIRST);
-    const { trainingId } = await get(world, { capability: askToSign, sent: { documentId } });
-
-    await get(world, {
-      capability: give,
-      sent: {
-        by: null,
-        everyMonths: null,
-        to: { groupIds: [], kind: "some", personIds: [world.people.marcus.id] },
-        what: { kind: "training", trainingId },
-        whoeverJoins: true,
-      },
-    });
+    const trainingId = await giveToSign(documentId, "marcus");
 
     const first = await findOpen("marcus", trainingId);
     await sign("marcus", first?.id ?? "");

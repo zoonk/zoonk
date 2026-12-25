@@ -1,16 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
-import {
-  NO_MARKS,
-  type PracticeDanger,
-  type PracticeMarks,
-} from "@zoonk/ai/tasks/practice/practice-marks";
+import { type PracticeDanger, type PracticeMarks } from "@zoonk/ai/tasks/practice/practice-marks";
 import { type PracticeReview, reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
 import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { setAiPrice } from "../_test-utils/company-learner";
 import { settleHoldInWrite } from "../brands/billing/holds";
 import { ask, get } from "../teams/_test-utils/ask-teams";
 import { innerOwn } from "../teams/_test-utils/capabilities";
@@ -19,6 +16,7 @@ import { openDevice } from "../teams/_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { seeToday } from "../teams/today/see-today";
+import { markLines } from "./_test-utils/mark-lines";
 import { runOwn } from "./_utils/run-own";
 import { closeLeftPractice } from "./close-left-practice";
 import { makeSituation } from "./company-situation";
@@ -61,13 +59,7 @@ const MARKS = new Map<string, Partial<PracticeMarks> & { danger?: PracticeDanger
 ]);
 
 function answerModels() {
-  vi.mocked(markPracticeLine).mockImplementation(async ({ line }) => {
-    const { danger = null, ...marks } = MARKS.get(line) ?? {};
-
-    return { data: { danger, marks: { ...NO_MARKS, ...marks } } } as Awaited<
-      ReturnType<typeof markPracticeLine>
-    >;
-  });
+  markLines(MARKS);
 
   vi.mocked(reviewPractice).mockImplementation(async ({ moments }) => {
     const data: PracticeReview = {
@@ -96,6 +88,7 @@ describe("a practice", () => {
   });
 
   beforeEach(() => {
+    setAiPrice();
     vi.clearAllMocks();
     answerModels();
   });

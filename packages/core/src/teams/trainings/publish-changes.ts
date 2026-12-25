@@ -1,11 +1,9 @@
-import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { type TeamsActor, holdsNeed } from "../access/teams-actor";
+import { holdsNeed } from "../access/teams-actor";
 import { refuse } from "../access/teams-answer";
-import { giveOut } from "../giving/give-out";
 import { markBehind } from "../languages/language-pair";
 import { findPayer, requestCheck } from "../writing/request-writing";
 import { dropWaitingLessons, listWaitingLessons } from "../writing/waiting-lessons";
@@ -13,6 +11,7 @@ import { changeBrief, dateLessons, isUnchecked, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockKeptCourse } from "./lock-training";
 import { publishWaitingLessons } from "./publish-waiting-lessons";
+import { startVersion } from "./start-version";
 
 const MAX_NEWS = 400;
 
@@ -30,36 +29,6 @@ async function findWaiting(tx: TransactionClient, given: Given) {
   });
 
   return waiting.length > 0 ? { edition, training, waiting } : refuse("nothingWaits");
-}
-
-/** Only whoever took the version before hears what changed. Everybody else gets the new course. */
-async function tellWhoTookIt(
-  { actor, db, now, tx }: { actor: TeamsActor; db: CompanyDb; now: Date; tx: TransactionClient },
-  { trainingId, version, words }: { trainingId: string; version: number; words: string },
-): Promise<void> {
-  const { organizationId, personId, userId } = actor;
-
-  await db
-    .update(tables.teamsTrainings)
-    .set({ version })
-    .where(eq(tables.teamsTrainings.id, trainingId));
-
-  const { id: assignmentId } = foundRow(
-    await db
-      .insert(tables.teamsAssignments)
-      .values({
-        forEveryone: true,
-        givenById: personId,
-        kind: "news",
-        newsVersion: version,
-        trainingId,
-        whoeverJoins: false,
-        words,
-      })
-      .returning(),
-  );
-
-  await giveOut(tx, { assignmentId, now, organizationId, userId });
 }
 
 /**
@@ -123,9 +92,10 @@ export const publishCourseChanges = defineTeamsChange({
       .where(matching.teamsPoints({ lessonId: { in: [...published] }, trainingId }));
 
     if (news !== null) {
-      await tellWhoTookIt(
+      // Only whoever took the version before hears what changed. Everybody else gets the new course.
+      await startVersion(
         { actor, db, now, tx },
-        { trainingId, version: training.version + 1, words: news },
+        { kind: "news", trainingId, version: training.version + 1, words: news },
       );
     }
 

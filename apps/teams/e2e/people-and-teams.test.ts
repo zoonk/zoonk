@@ -51,6 +51,11 @@ async function pick(page: Page, { company, names }: { company: string; names: st
   }, Promise.resolve());
 }
 
+async function tickAndSave(page: Page, group: string) {
+  await page.getByRole("checkbox", { name: group }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+}
+
 test("whoever runs a company moves several people at once, and renames their team", async ({
   baseURL,
   browser,
@@ -70,8 +75,7 @@ test("whoever runs a company moves several people at once, and renames their tea
 
   // The old team says one of them is in it: ticked and unticked, both are out.
   await page.getByRole("checkbox", { name: group }).click();
-  await page.getByRole("checkbox", { name: group }).click();
-  await page.getByRole("button", { name: "Save" }).click();
+  await tickAndSave(page, group);
 
   await expect(
     page.getByRole("link", { name: new RegExp(`${worker}.*${team}`, "u") }),
@@ -244,8 +248,7 @@ test("somebody invited lands on the first lesson of what their team already has"
 
   await pick(page, { company, names: [invited] });
   await page.getByRole("button", { exact: true, name: "Teams" }).click();
-  await page.getByRole("checkbox", { name: group }).click();
-  await page.getByRole("button", { name: "Save" }).click();
+  await tickAndSave(page, group);
 
   await expect(page.getByRole("button", { name: "Select" })).toBeVisible();
 

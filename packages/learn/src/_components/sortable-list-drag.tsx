@@ -4,18 +4,12 @@ import {
   type Announcements,
   DndContext,
   type DragEndEvent,
-  KeyboardSensor,
-  PointerSensor,
   type ScreenReaderInstructions,
-  TouchSensor,
   closestCenter,
-  useSensor,
-  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
-  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -29,10 +23,8 @@ import {
   type SortableRow,
   SortableRows,
 } from "./sortable-list";
+import { useDragSensors } from "./use-drag-sensors";
 import { useDragWords } from "./use-drag-words";
-
-const POINTER_DISTANCE = 5;
-const TOUCH_DELAY_MS = 200;
 
 function useSortableAnnouncements(items: readonly SortableItem[]): {
   announcements: Announcements;
@@ -100,13 +92,7 @@ export function DraggableList({ onReorder, ...props }: SortableListProps) {
   const dndId = useId();
   const { announcements, instructions } = useSortableAnnouncements(items);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: TOUCH_DELAY_MS, tolerance: POINTER_DISTANCE },
-    }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const sensors = useDragSensors();
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     const ids = items.map((item) => item.id);

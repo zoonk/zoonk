@@ -3337,7 +3337,6 @@ msgstr "リンクは7日間有効です。参加する前に、一人ひとり�
 
 #: src/components/give/give-link.tsx
 #: src/components/own-ai/connect-own-ai.tsx
-#: src/components/own-ai/paste-this.tsx
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 #: src/components/settings/join-links.tsx
@@ -3933,13 +3932,6 @@ msgstr "難しい会話は、<em>本番の前に練習。</em>"
 msgctxt "A1gNBc"
 msgid "Support, sales, or a hard talk with someone on the team. The other person is an AI that wants something, hides something and can hang up. Then they go back to the moment it went wrong."
 msgstr "サポート、営業、チームメンバーとの難しい話し合い。相手役のAIには望みも隠し事もあり、途中で電話を切ることもあります。終わったら、うまくいかなくなった場面に戻ってやり直せます。"
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-#: src/components/practice-ideas.tsx
-msgctxt "73Ddz4"
-msgid "A practice call with a hotel that wants a discount."
-msgstr "値引きを求めるホテルとの会話練習。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4947,7 +4939,6 @@ msgid "Copy the address"
 msgstr "アドレスをコピー"
 
 #: src/components/own-ai/connect-own-ai.tsx
-#: src/components/own-ai/paste-this.tsx
 #: src/components/people/message-ready.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
@@ -9901,6 +9892,12 @@ msgstr "{day}までにあと{count, number}人"
 msgctxt "MQnVdr"
 msgid "Change the message"
 msgstr "メッセージを変更する"
+
+#. Describes a picture for people who can't see it.
+#: src/components/sales-call-piece.tsx
+msgctxt "73Ddz4"
+msgid "A practice call with a hotel that wants a discount."
+msgstr "値引きを求めるホテルとの会話練習。"
 
 #. A message from whoever runs a small company to their team's group chat, already written. {title} is a course and {url} a link.
 #: src/components/send/link-sent.tsx

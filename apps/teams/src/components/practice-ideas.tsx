@@ -3,6 +3,7 @@ import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { useExtracted } from "next-intl";
 import { Piece } from "./pieces";
+import { SalesCallPiece } from "./sales-call-piece";
 
 export function MomentIdea() {
   const t = useExtracted();
@@ -58,15 +59,7 @@ export function SalesIdea() {
       })}
       scene={
         <Scene height={860} phone={620}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A practice call with a hotel that wants a discount.",
-            })}
-            at={[0, 70, 330, -5]}
-            name="salesCall"
-            phone={[14, 20, 220, -5]}
-          />
+          <SalesCallPiece />
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",

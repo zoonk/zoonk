@@ -4,9 +4,11 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sendTeamMessagesStep } from "./team-message-steps";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 type Values = Record<string, number | string>;
 type Extracted = string | { message: string; values?: Values };
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 // The extractor turns `t("…")` into catalog lookups only in a Next build; tests format the English.
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");

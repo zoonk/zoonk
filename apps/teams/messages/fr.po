@@ -3337,7 +3337,6 @@ msgstr "Il fonctionne pendant 7 jours. Tu valides chaque nom avant son arrivée.
 
 #: src/components/give/give-link.tsx
 #: src/components/own-ai/connect-own-ai.tsx
-#: src/components/own-ai/paste-this.tsx
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 #: src/components/settings/join-links.tsx
@@ -3933,13 +3932,6 @@ msgstr "L’appel difficile, <em>avant l’appel difficile.</em>"
 msgctxt "A1gNBc"
 msgid "Support, sales, or a hard talk with someone on the team. The other person is an AI that wants something, hides something and can hang up. Then they go back to the moment it went wrong."
 msgstr "Support client, vente ou discussion difficile avec un membre de l’équipe. En face, une IA qui veut quelque chose, cache quelque chose et peut raccrocher. Ensuite, on reprend au moment où ça a dérapé."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-#: src/components/practice-ideas.tsx
-msgctxt "73Ddz4"
-msgid "A practice call with a hotel that wants a discount."
-msgstr "Un appel d’entraînement avec un hôtel qui veut une remise."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4947,7 +4939,6 @@ msgid "Copy the address"
 msgstr "Copier l’adresse"
 
 #: src/components/own-ai/connect-own-ai.tsx
-#: src/components/own-ai/paste-this.tsx
 #: src/components/people/message-ready.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
@@ -9901,6 +9892,12 @@ msgstr "Encore {count, number} personnes (date limite : {day})"
 msgctxt "MQnVdr"
 msgid "Change the message"
 msgstr "Modifier le message"
+
+#. Describes a picture for people who can't see it.
+#: src/components/sales-call-piece.tsx
+msgctxt "73Ddz4"
+msgid "A practice call with a hotel that wants a discount."
+msgstr "Un appel d’entraînement avec un hôtel qui veut une remise."
 
 #. A message from whoever runs a small company to their team's group chat, already written. {title} is a course and {url} a link.
 #: src/components/send/link-sent.tsx

@@ -1,8 +1,9 @@
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
 import { type PlanWorld, makePlanWorld } from "../_test-utils/plan-world";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -139,8 +140,6 @@ async function walk({ steps, until }: (typeof WAYS)[number], heard: readonly boo
 }
 
 describe("a card whose months moved in Stripe", () => {
-  afterEach(() => vi.useRealTimers());
-
   it.each(WAYS)("$name: it costs the same whatever we heard in time", async (way) => {
     const found: { asked: number[]; heard: boolean[] }[] = [];
 

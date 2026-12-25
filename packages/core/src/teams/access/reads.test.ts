@@ -1,5 +1,6 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
+import { setAiPrice } from "../../_test-utils/company-learner";
 import { type FullRead } from "../_test-utils/full/full-read";
 import { FULL_READS } from "../_test-utils/full/full-reads";
 import { makeFullWorld } from "../_test-utils/full/full-world";
@@ -31,11 +32,9 @@ describe("what a read says", () => {
   }, 60_000);
 
   beforeEach(() => {
+    vi.useFakeTimers({ now: A_WEDNESDAY, toFake: ["Date"] });
+    setAiPrice();
     signUploadPlaces();
-  });
-
-  afterAll(() => {
-    vi.useRealTimers();
   });
 
   describe.each(READS)("$name", ({ ask, by, chosen, input, name, output, who }) => {

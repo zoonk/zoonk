@@ -8,6 +8,7 @@ import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { isCustomerGone } from "../../brands/billing/_utils/ask-stripe-once";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
+import { toCheckout } from "../../brands/billing/_utils/to-checkout";
 import { type BillingPressAnswer } from "../../brands/billing/billing-ask";
 import { isPageOver } from "../../brands/billing/expire-checkouts";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
@@ -184,11 +185,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
     { idempotencyKey: `teams-checkout-${customer}-${latest?.id ?? "first"}` },
   );
 
-  if (!session.url) {
-    throw new Error(`Checkout ${session.id} has no page to open`);
-  }
-
-  return { returnTo: session.url, status: "done" };
+  return toCheckout(session);
 }
 
 export async function cancelTeamsPlan(organizationId: string): Promise<BillingPressAnswer> {

@@ -16,19 +16,13 @@ import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
 import { findSignIn } from "./find-sign-in";
 import { countSeconds, leastSeconds } from "./list-needs";
+import { WITH_ITS_RULES } from "./open-works";
 
 type Finished = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 
 export function readFinished(db: SystemDb, workId: string) {
   return db.query.teamsWorks
-    .findFirst({
-      where: { id: workId },
-      with: {
-        assignment: true,
-        person: { with: { groups: { columns: { leads: true } } } },
-        training: { with: { editions: true, policy: true, situation: true } },
-      },
-    })
+    .findFirst({ ...WITH_ITS_RULES, where: { id: workId } })
     .then((row) => row ?? null);
 }
 

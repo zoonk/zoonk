@@ -45,16 +45,29 @@ describe("after a practice", () => {
     asked: Parameters<typeof runOwn>[0],
   ) => world.as(persona, () => runOwn(asked));
 
+  const askToShowOne = async () => {
+    const { db: client, people, practice } = world;
+
+    const { id } = foundRow(
+      await client
+        .insert(tables.teamsAssignments)
+        .values({
+          givenById: people.leo.id,
+          kind: "situation",
+          showOne: true,
+          situationId: practice.situationId,
+        })
+        .returning(),
+    );
+
+    return id;
+  };
+
   it("asks for one to show until they show it, keeps the work done, and asks again once it's taken back", async () => {
     const { address: company, db: client, people, practice } = world;
     const { situationId } = practice;
 
-    const { id: assignmentId } = foundRow(
-      await client
-        .insert(tables.teamsAssignments)
-        .values({ givenById: people.leo.id, kind: "situation", showOne: true, situationId })
-        .returning(),
-    );
+    const assignmentId = await askToShowOne();
 
     const work = foundRow(
       await client
@@ -115,12 +128,7 @@ describe("after a practice", () => {
     const { db: client, people, practice } = world;
     const { situationId } = practice;
 
-    const { id: assignmentId } = foundRow(
-      await client
-        .insert(tables.teamsAssignments)
-        .values({ givenById: people.leo.id, kind: "situation", showOne: true, situationId })
-        .returning(),
-    );
+    const assignmentId = await askToShowOne();
 
     const day = new Date();
 

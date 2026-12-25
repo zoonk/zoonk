@@ -5,11 +5,11 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
-import { giveOut } from "../giving/give-out";
 import { keepText } from "../work/texts";
 import { finishWhoWaited } from "./finish-who-waited";
 import { lockKeptTraining } from "./lock-training";
 import { readPolicyDocument } from "./policy-document";
+import { startVersion } from "./start-version";
 
 const MAX_WORDS = 300_000;
 
@@ -53,33 +53,6 @@ async function keepPolicy(
   return { policyDocumentId: documentId, policyHash, title };
 }
 
-/** What they signed before stays as it was. */
-async function askAgain(
-  { actor: { organizationId, personId, userId }, db, now, tx }: Writing & { now: Date },
-  { trainingId, version }: { trainingId: string; version: number },
-): Promise<void> {
-  await db
-    .update(tables.teamsTrainings)
-    .set({ version })
-    .where(eq(tables.teamsTrainings.id, trainingId));
-
-  const { id: assignmentId } = foundRow(
-    await db
-      .insert(tables.teamsAssignments)
-      .values({
-        forEveryone: true,
-        givenById: personId,
-        kind: "training",
-        newsVersion: version,
-        trainingId,
-        whoeverJoins: false,
-      })
-      .returning(),
-  );
-
-  await giveOut(tx, { assignmentId, now, organizationId, userId });
-}
-
 /**
  * Whoever hasn't finished signs the document as it is now, and whoever has keeps what they signed. When
  * there's nothing but the document, whoever signed the words before signs the new ones too.
@@ -119,7 +92,11 @@ export const setCoursePolicy = defineTeamsChange({
     }
 
     if (isAlone && isNew) {
-      await askAgain({ actor, db, now, tx }, { trainingId, version: training.version + 1 });
+      // What they signed before stays as it was.
+      await startVersion(
+        { actor, db, now, tx },
+        { kind: "training", trainingId, version: training.version + 1 },
+      );
     }
 
     return {

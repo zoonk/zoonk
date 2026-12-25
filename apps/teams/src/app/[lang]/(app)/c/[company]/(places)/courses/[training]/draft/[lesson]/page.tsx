@@ -91,6 +91,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
   );
 }
 
+// copied-on-purpose: Next reads a page's title and first look from its own file.
 export default async function LessonPage({ params }: Props) {
   const t = await getExtracted();
 

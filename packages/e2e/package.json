@@ -5,6 +5,7 @@
   "exports": {
     "./attach-file": "./src/attach-file.ts",
     "./base.config": "./src/base.config.ts",
+    "./counted-visits": "./src/counted-visits.ts",
     "./e2e-data": "./src/e2e-data.ts",
     "./fixtures": "./src/fixtures.ts",
     "./fixtures/base-url": "./src/fixtures/base-url.ts",

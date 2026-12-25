@@ -26,6 +26,7 @@
     "./_components/choice-chips": "./src/_components/choice-chips.tsx",
     "./_components/choice-rows": "./src/_components/choice-rows.tsx",
     "./_components/comes-back-words": "./src/_components/comes-back-words.ts",
+    "./_components/copy-words-bar": "./src/_components/copy-words-bar.tsx",
     "./_components/data-note": "./src/_components/data-note.tsx",
     "./_components/diff-lines": "./src/_components/diff-lines.tsx",
     "./_components/disclosure": "./src/_components/disclosure.tsx",

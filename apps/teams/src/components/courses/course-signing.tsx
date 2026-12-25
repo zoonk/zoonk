@@ -12,18 +12,13 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerFooter,
-  DrawerPopup,
-  DrawerTitle,
-} from "@zoonk/ui/components/drawer";
+import { DrawerContent, DrawerFooter, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { FileSignatureIcon, FileTextIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type SeenTraining } from "./course-draft";
 import { PickPartRow, TakeOutButton } from "./course-part";
+import { CourseSheet } from "./course-sheet";
 import { useCourseRefusals } from "./use-refusals";
 
 /** Only documents that were read whole can be signed. */
@@ -52,68 +47,66 @@ function SigningSheet({
     });
 
   return (
-    <Drawer onOpenChange={(open) => !open && !pending && onClose()} open>
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>
-            {t({
-              description:
-                "Title of a sheet that picks a company's document people read and sign to finish a course.",
-              message: "Something to sign",
-            })}
-          </DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="flex flex-col gap-6 pt-2 pb-6">
-          {policy && (
-            <article className="flex flex-col gap-2">
-              <h3 className="font-medium">{policy.title}</h3>
-              <p
-                className="text-muted-foreground max-h-60 overflow-y-auto text-sm whitespace-pre-line"
-                lang={policy.language}
-                // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A keyboard scrolls it too.
-                tabIndex={0}
-              >
-                {policy.words}
-              </p>
-              {policy.isOld && (
-                <Button
-                  busy={pending}
-                  onClick={() => save(policy.documentId)}
-                  size="lg"
-                  variant="outline"
-                >
-                  {t({
-                    description:
-                      "A button. A document people sign changed: from now on they sign its new words.",
-                    message: "Use its new words",
-                  })}
-                </Button>
-              )}
-            </article>
-          )}
-          {others.length > 0 ? (
-            <ListGroup>
-              {others.map(({ id, title }) => (
-                <PickPartRow
-                  busy={pending}
-                  icon={FileTextIcon}
-                  key={id}
-                  onPick={() => save(id)}
-                  title={title}
-                />
-              ))}
-            </ListGroup>
-          ) : (
-            !policy && <p>{t("Add the document in Documents first.")}</p>
-          )}
-        </DrawerContent>
+    <CourseSheet isSaving={pending} onClose={onClose}>
+      <SheetHeader>
+        <DrawerTitle>
+          {t({
+            description:
+              "Title of a sheet that picks a company's document people read and sign to finish a course.",
+            message: "Something to sign",
+          })}
+        </DrawerTitle>
+      </SheetHeader>
+      <DrawerContent className="flex flex-col gap-6 pt-2 pb-6">
         {policy && (
-          <DrawerFooter>
-            <TakeOutButton busy={pending} onClick={() => save(null)} />
-          </DrawerFooter>
+          <article className="flex flex-col gap-2">
+            <h3 className="font-medium">{policy.title}</h3>
+            <p
+              className="text-muted-foreground max-h-60 overflow-y-auto text-sm whitespace-pre-line"
+              lang={policy.language}
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A keyboard scrolls it too.
+              tabIndex={0}
+            >
+              {policy.words}
+            </p>
+            {policy.isOld && (
+              <Button
+                busy={pending}
+                onClick={() => save(policy.documentId)}
+                size="lg"
+                variant="outline"
+              >
+                {t({
+                  description:
+                    "A button. A document people sign changed: from now on they sign its new words.",
+                  message: "Use its new words",
+                })}
+              </Button>
+            )}
+          </article>
         )}
-      </DrawerPopup>
-    </Drawer>
+        {others.length > 0 ? (
+          <ListGroup>
+            {others.map(({ id, title }) => (
+              <PickPartRow
+                busy={pending}
+                icon={FileTextIcon}
+                key={id}
+                onPick={() => save(id)}
+                title={title}
+              />
+            ))}
+          </ListGroup>
+        ) : (
+          !policy && <p>{t("Add the document in Documents first.")}</p>
+        )}
+      </DrawerContent>
+      {policy && (
+        <DrawerFooter>
+          <TakeOutButton busy={pending} onClick={() => save(null)} />
+        </DrawerFooter>
+      )}
+    </CourseSheet>
   );
 }
 

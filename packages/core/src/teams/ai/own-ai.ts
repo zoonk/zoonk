@@ -5,6 +5,7 @@ import { db, desc, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { type CompanyRefusal } from "../../companies/company-caller";
+import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { findCompanyId } from "../access/find-company";
 import { runTeamsCapability } from "../access/run-teams-capability";
@@ -67,21 +68,18 @@ export const letAiPropose = defineTeamsChange({
   tool: false,
 });
 
+async function setSeesNames(database: CompanyDb, seesNames: boolean) {
+  await database.update(tables.teamsCompanies).set({ aiSeesNames: seesNames });
+  return { after: { seesNames }, before: { seesNames: !seesNames }, output: { seesNames } };
+}
+
 export const hideNamesFromAi = defineTeamsChange({
   input: z.strictObject({}),
   name: "hideNamesFromAi",
   needs: "owns",
   output: z.object({ seesNames: z.boolean() }),
   reach: "company",
-  run: async ({ db: database }) => {
-    await database.update(tables.teamsCompanies).set({ aiSeesNames: false });
-
-    return {
-      after: { seesNames: false },
-      before: { seesNames: true },
-      output: { seesNames: false },
-    };
-  },
+  run: ({ db: database }) => setSeesNames(database, false),
   tool: false,
 });
 
@@ -92,15 +90,7 @@ const showNames = defineTeamsChange({
   needs: "owns",
   output: z.object({ seesNames: z.boolean() }),
   reach: "company",
-  run: async ({ db: database }) => {
-    await database.update(tables.teamsCompanies).set({ aiSeesNames: true });
-
-    return {
-      after: { seesNames: true },
-      before: { seesNames: false },
-      output: { seesNames: true },
-    };
-  },
+  run: ({ db: database }) => setSeesNames(database, true),
   tool: false,
 });
 

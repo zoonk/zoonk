@@ -11,6 +11,7 @@ import { changeTeam } from "../team/lock-team";
 import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
 import { getCompanyPriceId } from "./_utils/company-price";
+import { toCheckout } from "./_utils/to-checkout";
 import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 import { syncCompanySubscription } from "./handle-company-event";
 import { readLastCheckout, settleUnsavedCheckout } from "./settle-checkout";
@@ -90,11 +91,7 @@ async function openCheckout(
     { idempotencyKey: `company-checkout-${customer}-${latest?.id ?? "first"}` },
   );
 
-  if (!session.url) {
-    throw new Error(`Checkout ${session.id} has no page to open`);
-  }
-
-  return { returnTo: session.url, status: "done" };
+  return toCheckout(session);
 }
 
 /** Opens Stripe's page to pay. For the API, which alone needs Stripe for a company. */

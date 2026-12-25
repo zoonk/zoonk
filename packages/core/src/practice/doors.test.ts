@@ -1,7 +1,8 @@
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { foundRow, matching, tables } from "@zoonk/db";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { setAiPrice } from "../_test-utils/company-learner";
 import { ask, get } from "../teams/_test-utils/ask-teams";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
@@ -28,6 +29,8 @@ describe("the doors to a practice", () => {
     world = await makeTeamsWorld();
     await startPaying(world);
   });
+
+  beforeEach(() => setAiPrice());
 
   const see = (as: Persona, runId: string) =>
     get(world, { as, capability: seePractice, sent: { runId } });

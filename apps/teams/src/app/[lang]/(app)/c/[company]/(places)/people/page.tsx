@@ -125,6 +125,7 @@ async function Add({ params, searchParams }: Props) {
   return <AddPeopleLink company={address} />;
 }
 
+// copied-on-purpose: Next reads a page's title and first look from its own file.
 export default async function PeoplePage({ params, searchParams }: Props) {
   const t = await getExtracted();
   const title = t({ id: "coworkers", message: "People" });

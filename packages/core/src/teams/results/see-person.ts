@@ -6,6 +6,7 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { notThere } from "../access/teams-answer";
 import { isInAMonth } from "../path/_utils/in-a-month";
 import { byName } from "../people/_utils/by-name";
+import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { getProofFile } from "../proof/_utils/proof-file";
@@ -170,13 +171,8 @@ export const openPerson = defineTeamsChange({
   output: z.object({ personId: uuidSchema() }),
   reach: "people",
   run: async ({ db }, { personId }) => {
-    const person = await db.query.teamsPeople.findFirst({
-      where: { id: personId, leftOn: { isNull: true } },
-    });
-
-    return person
-      ? { aboutId: personId, after: null, before: null, output: { personId } }
-      : notThere();
+    await findStillHere(db, personId);
+    return { aboutId: personId, after: null, before: null, output: { personId } };
   },
   tool: false,
 });
