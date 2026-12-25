@@ -81,10 +81,13 @@ function getChangedSkills(answers: readonly WorkAnswer[]): PersonSkill[] {
 export async function recordAnswers({
   answers,
   db,
+  replaced = [],
   timeZone,
 }: {
   answers: readonly AnswerToRecord[];
   db: RecorderDb;
+  /** What the student had said before and took back, already out of the table. */
+  replaced?: readonly WorkAnswer[];
   /** The school's. */
   timeZone: string;
 }): Promise<RecordedAnswer[]> {
@@ -154,7 +157,8 @@ export async function recordAnswers({
     item.status === "recorded" && isMarked(item.answer) ? [item.answer] : [],
   );
 
-  await rebuildMastery({ db, pairs: getChangedSkills(fresh), timeZone });
+  const changed = [...fresh, ...replaced.filter((answer) => isMarked(answer))];
+  await rebuildMastery({ db, pairs: getChangedSkills(changed), timeZone });
   return recorded;
 }
 

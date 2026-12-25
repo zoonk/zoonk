@@ -32,7 +32,6 @@ import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.feedback.FeedbackSender
 import com.zoonk.android.feature.maps.BaseMapStore
-import com.zoonk.android.feature.maps.LiveBaseMapApi
 import com.zoonk.android.feature.onboarding.cameraFolder
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.schools.data.AttendanceStore
@@ -172,7 +171,7 @@ class SchoolsContainer(
     val drafts = DraftStore(context, draftFiles, DRAFTS_SEAL, scope)
 
     val students = StudentStore(api, cache)
-    private val maps = BaseMapStore(cache, LiveBaseMapApi(ApiClients(apiRoot, api.http)))
+    private val maps = BaseMapStore(cache, ApiClients(apiRoot, api.http))
     val lessons = GivenLessonStore(LiveGivenLessonApi(api, maps), cache)
     val ownWork = OwnWorkStore(LiveOwnWorkApi(api), cache)
     val openedFiles = OpenedFiles(context, api.http, images::isPrivate, sessions)

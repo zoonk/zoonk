@@ -23,8 +23,6 @@ import com.zoonk.schools.api.models.TestQuestion
 import com.zoonk.schools.api.models.TestQuestionOwn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -63,7 +61,8 @@ data class AskedOnTest(
 data class SaidOnTest(
     val workId: String,
     val questionId: String,
-    val answer: Answer,
+    /** Null once they cleared what they had said. */
+    val answer: Answer?,
     /** By the server's clock, so what's said last counts whichever arrives last. */
     val at: Instant,
     val durationMs: Long,
@@ -145,7 +144,7 @@ class LiveOwnTestApi(
     ): TestBeat {
         val sent =
             AnswerTestInput(
-                answer = said.answer.recode<Answer, AnswerTestInputAnswer>(),
+                answer = said.answer?.recode<Answer, AnswerTestInputAnswer>(),
                 at = said.at,
                 durationMs = said.durationMs,
                 questionId = UUID.fromString(said.questionId),

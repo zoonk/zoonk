@@ -40,7 +40,6 @@ import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
-import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
@@ -60,6 +59,7 @@ import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.theme.ZoonkRadius
 

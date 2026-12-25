@@ -37,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.ui.components.AnswerResult
@@ -45,6 +44,7 @@ import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.revealWhenShown
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
 import java.util.Locale

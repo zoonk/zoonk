@@ -5,8 +5,10 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
+import { WAITING_ANSWERS, findWorkState } from "../work/given-rows";
 import { countChoices } from "../work/question-choices";
 import { showQuestion } from "../work/show-question";
+import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
 import { toTallied } from "./tallied-answer";
 import { scoreStudent, tallyQuestion } from "./tally-test";
@@ -37,17 +39,17 @@ const studentSheetSchema = z.object({
 
 export type StudentSheet = z.output<typeof studentSheetSchema>;
 
-/** One student's test, in the order their own version asked it, for whoever holds the paper beside it. */
+/** One student's test once it's over, in the order their own version asked it, for whoever holds the paper beside it. */
 export const seeStudentTest = defineSchoolRead({
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
   name: "seeStudentTest",
   output: studentSheetSchema.nullable(),
-  run: async ({ db, school, target }, { assignmentId, enrollmentId }) => {
+  run: async ({ db, now, school, target }, { assignmentId, enrollmentId }) => {
     const test = await readTest(db, assignmentId);
 
-    const work = await db.query.works.findFirst({
-      orderBy: { try: "desc" },
+    const tries = await db.query.works.findMany({
+      extras: WAITING_ANSWERS,
       where: { assignmentId, enrollmentId },
       with: { answers: { where: { round: 1 } } },
     });
@@ -58,7 +60,16 @@ export const seeStudentTest = defineSchoolRead({
       where: { classId: target.classId ?? "", id: { in: [enrollmentId] } },
     });
 
+    const work = findLatestTry(tries);
+
     if (!test || !work || !student) {
+      return null;
+    }
+
+    const state = findWorkState({ asked: test.row, now, tries });
+
+    // One still answering can change any of it.
+    if (state !== "done" && state !== "toCheck") {
       return null;
     }
 

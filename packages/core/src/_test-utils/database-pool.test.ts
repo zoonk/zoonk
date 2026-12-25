@@ -1,5 +1,7 @@
+import { inspect } from "node:util";
 import { db, sql } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
+import { openTogether } from "../../../db/src/open-together";
 import { createDatabasePool } from "../../../db/src/pool";
 import { withOneFreeConnection } from "./one-free-connection";
 
@@ -130,4 +132,22 @@ describe("a write's transaction", () => {
 
     expect(outcome).toStrictEqual([{ status: "fulfilled", value: [{ ok: 1 }] }]);
   });
+});
+
+describe(openTogether, () => {
+  const WORDS = "what a student wrote";
+
+  it.each([true, false])(
+    "keeps what somebody wrote out of an error (reading: %s)",
+    async (isReadOnly) => {
+      const settings = sql`SELECT set_config('app.school_id', '', true)`;
+
+      const failed = await openTogether({ isReadOnly, settings }, () =>
+        db.transaction((tx) => tx.execute(sql`SELECT ${WORDS}::uuid`)),
+      ).catch((error: unknown) => error);
+
+      expect(failed).toMatchObject({ cause: { message: expect.stringContaining("a value") } });
+      expect(inspect((failed as Error).cause)).not.toContain(WORDS);
+    },
+  );
 });
