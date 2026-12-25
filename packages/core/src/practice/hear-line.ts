@@ -3,24 +3,24 @@ import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import { safeAsync } from "@zoonk/utils/error";
 import { type z } from "zod";
 import { type TeamsAnswer } from "../teams/access/teams-answer";
-import { readForModel } from "./_utils/read-for-model";
 import { runOwn } from "./_utils/run-own";
 import { whenFree } from "./_utils/when-free";
 import { claimPracticeLine, type practiceLineInput, releasePracticeLine } from "./claim-line";
 import { SILENCE } from "./practice-run";
+import { readPracticeForModel } from "./see-run";
 import { settlePracticeLine } from "./settle-line";
 
 export type HeardPractice = z.output<typeof settlePracticeLine.output>;
 type SentLine = z.input<typeof practiceLineInput> & { company: string };
 
 async function markLine({ company, requestId, runId }: SentLine) {
-  const read = await readForModel({ company, runId });
+  const read = await runOwn({ capability: readPracticeForModel, company, sent: { runId } });
 
   if (read.status !== "ready") {
     return read;
   }
 
-  const { analytics, lines, page } = read.data;
+  const { holdId, lines, page, userId } = read.data;
   const index = lines.findIndex((line) => line.requestId === requestId);
   const words = lines[index]?.words ?? "";
 
@@ -29,7 +29,7 @@ async function markLine({ company, requestId, runId }: SentLine) {
   }
 
   const { data } = await markPracticeLine({
-    analytics,
+    analytics: { contentScope: "personal", distinctId: userId, holdId: holdId ?? undefined },
     before: lines.slice(0, index).filter(({ isDropped }) => !isDropped),
     line: words,
     scene: page.scene,

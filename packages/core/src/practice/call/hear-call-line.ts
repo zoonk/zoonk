@@ -12,10 +12,10 @@ import { z } from "zod";
 import { markLiveCallActive } from "../../live-calls/mark-live-call-active";
 import { defineOwnChange } from "../../teams/access/define-teams-capability";
 import { NOT_FOUND, type TeamsAnswer, notThere, refuse } from "../../teams/access/teams-answer";
-import { readForModel } from "../_utils/read-for-model";
 import { runOwn } from "../_utils/run-own";
 import { hearLine } from "../hear-line";
 import { lastState, lockRun, playRun } from "../practice-run";
+import { readPracticeForModel } from "../see-run";
 import { opensDoor } from "./doors";
 import { readCallPerson } from "./open-call";
 
@@ -239,18 +239,18 @@ async function writeDoorWords({
 }: Omit<z.output<typeof callDoorInput>, "connectionId"> & { turn: PracticeTurn }): Promise<
   TeamsAnswer<string>
 > {
-  const read = await readForModel({ company, runId });
+  const read = await runOwn({ capability: readPracticeForModel, company, sent: { runId } });
 
   if (read.status !== "ready") {
     return read;
   }
 
-  const { analytics, lines, page } = read.data;
+  const { holdId, lines, page, userId } = read.data;
   const index = lines.findIndex((line) => line.requestId === requestId);
   const { hides, person, story, wants } = page.scene;
 
   const { data } = await writePracticeLine({
-    analytics,
+    analytics: { contentScope: "personal", distinctId: userId, holdId: holdId ?? undefined },
     channel: "phone",
     language: page.language,
     said: [
