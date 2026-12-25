@@ -3,13 +3,16 @@ import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { type PlanItem, type TransactionClient } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { createRandomCode } from "../../_utils/random-code";
 import { type PlanLevel, getUnitLevels, listPlanLevels } from "../../language/levels/plan-levels";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
 import { countLessons } from "../../plans/_utils/stand-in-lessons";
-import { type LanguageLevelCertificateDetails } from "../certificate-contract";
+import {
+  CERTIFICATE_CODE_LENGTH,
+  type LanguageLevelCertificateDetails,
+} from "../certificate-contract";
 import { getLastFinishedAt, sumStudiedMinutes } from "./award-course-certificate";
-import { createCertificateCode } from "./certificate-code";
 
 /**
  * Goals built from a learner's own material have a private course and earn no language levels.
@@ -171,7 +174,7 @@ async function awardPlanLevels(
   const timeZone = getAnswerTimeZone({ goal });
 
   const rows = due.map((entry) => ({
-    code: createCertificateCode(),
+    code: createRandomCode(CERTIFICATE_CODE_LENGTH),
     completedOn: getDateInTimeZone({
       date: getLastFinishedAt(
         levels.slice(0, levels.indexOf(entry) + 1).flatMap((below) => below.items),

@@ -6,7 +6,8 @@ import {
   isLocalDevelopmentDatabase,
 } from "@zoonk/db/local-database";
 import fixtures from "../fixtures/completion-stories.json";
-import { createCertificateCode } from "../src/certificates/_utils/certificate-code";
+import { createRandomCode } from "../src/_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../src/certificates/certificate-contract";
 import { completionStorySchema } from "../src/sessions/completion-story-contract";
 
 const [email, scenario] = process.argv.slice(2);
@@ -69,7 +70,7 @@ try {
         }
 
         if (beat.kind === "certificate") {
-          const code = createCertificateCode();
+          const code = createRandomCode(CERTIFICATE_CODE_LENGTH);
 
           await tx.certificate.create({
             data: {

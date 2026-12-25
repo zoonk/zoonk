@@ -4,14 +4,14 @@ import { type Goal, type PlanItem, type TransactionClient } from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { createRandomCode } from "../../_utils/random-code";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { countLessons } from "../../plans/_utils/stand-in-lessons";
 import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progress";
 import { getAreasOf } from "../../plans/path/graph-areas";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanGraph } from "../../plans/path/plan-state";
-import { type CourseCertificateDetails } from "../certificate-contract";
-import { createCertificateCode } from "./certificate-code";
+import { CERTIFICATE_CODE_LENGTH, type CourseCertificateDetails } from "../certificate-contract";
 import { COURSE_GOALS, type CertificateUnit } from "./certificate-units";
 import {
   UNIT_PLAN_SELECT,
@@ -136,7 +136,7 @@ export async function writeFinishedUnits(
   const timeZone = getAnswerTimeZone({ goal });
 
   const rows = due.map((unit) => ({
-    code: createCertificateCode(),
+    code: createRandomCode(CERTIFICATE_CODE_LENGTH),
     completedOn: getDateInTimeZone({ date: getLastFinishedAt(unit.items), timeZone }),
     courseId: goal.primaryCourseId,
     courseLevel: unit.courseLevel,
