@@ -3,7 +3,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
 import { getGivenPath, getPracticePath } from "@/lib/learn-paths";
 import { PATHS_PATH } from "@/lib/month-paths";
-import { hasSettings, leadsPeople } from "@/lib/places";
+import { leadsPeople, runsCompany } from "@/lib/places";
 import { getCertificatePath, getRequirementPath } from "@/lib/required-paths";
 import { DOCUMENTS_PATH, getDocumentPath, getDraftPath } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
@@ -86,7 +86,7 @@ function usePages(company: MyCompany, words: string): PaletteItem[] {
       }),
       path: CERTIFICATES_PATH,
     }),
-    ...(hasSettings(company) ? inSettings.map((place) => toPage(place)) : []),
+    ...(runsCompany(company) ? inSettings.map((place) => toPage(place)) : []),
   ];
 }
 

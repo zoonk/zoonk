@@ -1,6 +1,6 @@
 import { OpenAgainButton } from "@/components/data/closing";
 import { getCompanyPath } from "@/lib/company-paths";
-import { hasSettings } from "@/lib/places";
+import { runsCompany } from "@/lib/places";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
   ListGroup,
@@ -29,7 +29,7 @@ export function ClosedToday({ company }: { company: MyCompany }) {
         </p>
         {role === "owns" && <OpenAgainButton company={address} />}
       </div>
-      {hasSettings(company) && (
+      {runsCompany(company) && (
         <ListGroup>
           <ListRowLink href={getCompanyPath(address, "/settings/data")}>
             <ListRowIcon>

@@ -1,5 +1,5 @@
+import { addDays } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { addDays } from "../teams/work/_utils/days";
 import { type PracticeRun, runResultSchema } from "./practice-run";
 
 const DAYS_LATER = 3;

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 import { COMPANY_SEES, ONLY_PERSON_SEES } from "../what-company-sees";
 
 /**
@@ -6,7 +6,5 @@ import { COMPANY_SEES, ONLY_PERSON_SEES } from "../what-company-sees";
  * it again.
  */
 export function getNoticeVersion(line: string | null): string {
-  return createHash("sha256")
-    .update(JSON.stringify([COMPANY_SEES, ONLY_PERSON_SEES, line]))
-    .digest("hex");
+  return sha256(JSON.stringify([COMPANY_SEES, ONLY_PERSON_SEES, line]));
 }

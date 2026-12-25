@@ -1,5 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { pickKeys } from "@zoonk/utils/records";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
@@ -7,7 +9,6 @@ import { endStays, openStays } from "../../people/stays";
 import { type PersonChange, type PlannedPerson } from "../list/plan-list";
 import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
-import { toDay } from "./known-people";
 import { type Agreed, type Made, personFieldsSchema } from "./list-contract";
 import { addLeads, addToTeams, moveTo } from "./list-teams";
 
@@ -68,10 +69,6 @@ async function addPeople(
   };
 }
 
-function pickKeys(from: object, keys: readonly string[]) {
-  return Object.fromEntries(Object.entries(from).filter(([key]) => keys.includes(key)));
-}
-
 async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<Made["changed"]> {
   const before = await db.teamsPerson.findMany({
     where: { id: { in: lot.map(({ id }) => id) }, leftOn: null },
@@ -117,7 +114,10 @@ async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<
       ? [
           {
             before: personFieldsSchema.parse(
-              pickKeys({ ...person, firstDay: toDay(person.firstDay) }, Object.keys(after)),
+              pickKeys(
+                { ...person, firstDay: person.firstDay && toIsoDay(person.firstDay) },
+                Object.keys(after),
+              ),
             ),
             hadCome: person.userId !== null,
             id,

@@ -1,9 +1,9 @@
 import { Leaving } from "@/components/leaving/leaving";
 import { StepSkeleton } from "@/components/steps/step-page";
-import { toIsoDay } from "@/lib/days";
 import { getMyCompany } from "@/lib/my-company";
 import { getLeaving } from "@/lib/my-learning";
 import { readCertificate } from "@zoonk/core/teams/proof/read-certificate";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";

@@ -1,17 +1,13 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type TeamsText } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type SystemDb } from "../access/system-db";
-
-function hashText(words: string): string {
-  return createHash("sha256").update(words).digest("hex");
-}
 
 export async function keepText(
   db: { teamsText: Pick<SystemDb["teamsText"], "createMany"> },
   text: Pick<TeamsText, "kind" | "language" | "title" | "words">,
 ): Promise<string> {
-  const hash = hashText(text.words);
+  const hash = sha256(text.words);
   await db.teamsText.createMany({ data: [{ ...text, hash }], skipDuplicates: true });
   return hash;
 }

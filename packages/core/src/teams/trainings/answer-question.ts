@@ -1,11 +1,11 @@
 import { type TeamsNote, type TransactionClient } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { type Brief, type BriefQuestion, changeBrief, readBrief } from "./brief";
-import { hashText } from "./points/point-pages";
 
 const MAX_ANSWER = 400;
 
@@ -47,7 +47,7 @@ async function saveAnswer(
   const key = `question:${questionId}`;
   const words = `${question} ${answer}`;
   await db.teamsPoint.deleteMany({ where: { key, trainingId } });
-  await db.teamsPoint.create({ data: { key, textHash: hashText(words), trainingId, words } });
+  await db.teamsPoint.create({ data: { key, textHash: sha256(words), trainingId, words } });
 }
 
 type AskedNote = Pick<TeamsNote, "id" | "organizationId" | "trainingId">;

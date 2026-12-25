@@ -294,6 +294,16 @@ export function getContentCurrency(country: string): string | null {
   return isCountryCode(country) ? (CONTENT_CURRENCIES[country] ?? null) : null;
 }
 
+export function getCountryName({
+  country,
+  userLanguage,
+}: {
+  country: string;
+  userLanguage: string;
+}): string {
+  return new Intl.DisplayNames([userLanguage], { type: "region" }).of(country) ?? country;
+}
+
 /** `first` codes lead in their order; the rest follow by name in the learner's language. */
 export function getCountryChoices({
   first = [],

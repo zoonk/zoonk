@@ -2759,11 +2759,6 @@ msgctxt "2jS-29"
 msgid "{document}, page {page}"
 msgstr "{document}, {page}. sayfa"
 
-#: src/components/courses/send-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "20 MB’a kadar PDF, Word, PowerPoint, metin veya görsel dosyası kullan."
-
 #. A lesson teaches this rule.
 #: src/components/courses/settled-point.tsx
 msgctxt "tWvRiy"
@@ -9959,11 +9954,6 @@ msgstr "Ekibinin <em>neye ihtiyacı var?</em>"
 msgctxt "sZUVGU"
 msgid "English for meetings"
 msgstr "toplantılar için İngilizce"
-
-#: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
 
 #: src/components/site-footer.tsx
 msgctxt "Vge-RX"

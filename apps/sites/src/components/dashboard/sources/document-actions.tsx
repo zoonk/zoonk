@@ -3,18 +3,20 @@
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { readDocumentAgainAction } from "@/lib/dashboard/document-actions";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
-import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
 import { RotateCwIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
 import { ConfirmDialog } from "../confirm-dialog";
 import { usePublish } from "../use-publish";
-import { isReadableFile, sendDocument } from "./send-document";
+import { sendDocument } from "./send-document";
 import { useDailyLimitWords } from "./use-daily-limit-words";
 
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
@@ -23,6 +25,7 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
   const [pending, startTransition] = useTransition();
   const failed = t("That didn’t go through. Try again.");
   const limited = useDailyLimitWords();
+  const takeReadable = useReadableFiles();
 
   function readAgain() {
     startTransition(async () => {
@@ -34,13 +37,10 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
     });
   }
 
-  function replace(file: File | undefined) {
-    if (!file) {
-      return;
-    }
+  function replace(picked: readonly File[]) {
+    const [file] = takeReadable(picked);
 
-    if (!isReadableFile(file)) {
-      showErrorToast(t("Use a PDF, Word, PowerPoint, text or image file up to 20 MB."));
+    if (!file) {
       return;
     }
 
@@ -61,12 +61,9 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
 
   return document.origin === "upload" ? (
     <FileButton
-      accept={SOURCE_UPLOAD_CONTENT_TYPES.join(",")}
+      accept={SOURCE_UPLOAD_ACCEPT}
       disabled={pending || document.reading}
-      onChange={(event) => {
-        replace(event.target.files?.[0]);
-        event.target.value = "";
-      }}
+      onChange={(event) => replace(takeFiles(event.target))}
       size="bar"
     >
       {t({ description: "Puts a newer file in the place of this one.", message: "Replace" })}

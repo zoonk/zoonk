@@ -1,18 +1,12 @@
 import "server-only";
 import { companyPriceMessages } from "@zoonk/company-prices/messages";
-import { isJsonObject } from "@zoonk/utils/json";
+import { readCatalog } from "@zoonk/utils/message-catalog";
 
-async function appMessages(locale: string): Promise<Record<string, unknown>> {
-  const translations: unknown = await import(`../../messages/${locale}.po`);
-
-  if (!isJsonObject(translations) || !isJsonObject(translations.default)) {
-    throw new Error(`Could not load messages for locale "${locale}".`);
-  }
-
-  return translations.default;
+async function brandMessages(locale: string) {
+  return readCatalog(await import(`../../messages/${locale}.po`), `brand messages for "${locale}"`);
 }
 
 export async function getMessages(locale: string) {
-  const [prices, app] = await Promise.all([companyPriceMessages(locale), appMessages(locale)]);
+  const [prices, app] = await Promise.all([companyPriceMessages(locale), brandMessages(locale)]);
   return { ...prices, ...app };
 }

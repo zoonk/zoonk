@@ -1,8 +1,8 @@
-import { createHash } from "node:crypto";
 import { type PracticePage, practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { DbNull } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
+import { sha256 } from "@zoonk/utils/sha256";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -16,9 +16,7 @@ import { practiceTestSchema } from "./self-test";
 const channelSchema = z.enum(["phone", "chat"]);
 
 export function hashPage(page: PracticePage): string {
-  return createHash("sha256")
-    .update(JSON.stringify(practicePageSchema.parse(page)))
-    .digest("hex");
+  return sha256(JSON.stringify(practicePageSchema.parse(page)));
 }
 
 type Tested = { readyId: string | null; test: unknown; testedHash: string | null };

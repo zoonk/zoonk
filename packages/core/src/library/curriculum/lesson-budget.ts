@@ -1,4 +1,4 @@
-import { daysBetween } from "../../plans/path/plan-date";
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 
 const SHORT_EXAM_MAX_DAYS = 7;

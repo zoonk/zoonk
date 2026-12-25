@@ -1,7 +1,7 @@
 "use client";
 
 import { useCompany } from "@/components/app/company-context";
-import { hasSettings } from "@/lib/places";
+import { runsCompany } from "@/lib/places";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
@@ -188,7 +188,7 @@ function useDraft({
   return useState<Draft>(() => ({
     everyMonths: law?.everyMonths ?? null,
     everyone:
-      !group && !people && law?.everyone === true && mine !== undefined && hasSettings(mine),
+      !group && !people && law?.everyone === true && mine !== undefined && runsCompany(mine),
     groupIds: [],
     showOne: false,
     when: getFirstWhen({ law: people ? null : law, thing, today }),

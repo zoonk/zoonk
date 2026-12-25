@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { type SystemDb } from "../access/system-db";
 import { payloadSchema } from "../proposals/proposal-contract";
 import { toBrief } from "../trainings/brief";
-import { hashText } from "../trainings/points/point-pages";
 import { makeCourse } from "./teams-courses";
 
 const WORDS = "Above $2,000, a lead has to agree.";
@@ -79,7 +79,7 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
   const [other, point] = await Promise.all([
     db.teamsEdition.create({ data: { courseId: spanish.courseId, language: "es", trainingId } }),
     db.teamsPoint.create({
-      data: { key: "big-orders", page: 5, textHash: hashText(WORDS), trainingId, words: WORDS },
+      data: { key: "big-orders", page: 5, textHash: sha256(WORDS), trainingId, words: WORDS },
     }),
   ]);
 

@@ -1,13 +1,14 @@
-import "server-only";
 import { randomUUID } from "node:crypto";
+import "server-only";
 import { prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
+import { sha256 } from "@zoonk/utils/sha256";
 import { readChanges, submitChanges } from "../../brands/changes/_utils/submit-changes";
 import { type CompanyAuthor } from "../../companies/get-company-editor";
 import { PAGE_BREAK } from "../../library/sources/source-contract";
 import { openLessonsProposal, proposeToTeam } from "../proposals/propose";
 import { toBrief } from "../trainings/brief";
-import { hashText } from "../trainings/points/point-pages";
 import { type CompanyWriter } from "./write-company";
 
 type Course = Awaited<ReturnType<CompanyWriter["addCourse"]>>;
@@ -32,7 +33,7 @@ async function addDocument(
         create: {
           source: {
             create: {
-              contentHash: hashText(text),
+              contentHash: sha256(text),
               extractedText: text,
               fetchedAt: new Date(),
               identityKey: scopeCompanyKey({ key: `file:${id}`, organizationId, teamOnly: true }),
@@ -97,12 +98,12 @@ async function writeDraft(finch: CompanyWriter, course: Course): Promise<void> {
 
   await finch.db.teamsPoint.createMany({
     data: PACKING.map(({ lesson, page, words }) => ({
-      key: hashText(words),
+      key: sha256(words),
       lessonId: lesson === null ? null : (course.lessons[lesson]?.id ?? null),
       page,
       sourceId,
       state: lesson === null ? ("open" as const) : ("taught" as const),
-      textHash: hashText(`page ${page}`),
+      textHash: sha256(`page ${page}`),
       trainingId: course.trainingId,
       words,
     })),
@@ -125,11 +126,11 @@ async function changeGuide(finch: CompanyWriter, course: Course): Promise<void> 
   await finch.db.teamsPoint.create({
     data: {
       earlierWords: "Write back by 4 the same day.",
-      key: hashText(words),
+      key: sha256(words),
       lessonId: course.lessons[1]?.id ?? null,
       page: 2,
       sourceId,
-      textHash: hashText("page 2"),
+      textHash: sha256("page 2"),
       trainingId: course.trainingId,
       words,
     },
@@ -249,7 +250,7 @@ async function askFromTheirAi(finch: CompanyWriter): Promise<void> {
     input: {
       batchId,
       give: {
-        by: { day: finch.day(-16).toISOString().slice(0, "2027-01-15".length), kind: "day" },
+        by: { day: toIsoDay(finch.day(-16)), kind: "day" },
         everyMonths: null,
         to: { groupIds: warehouse ? [warehouse.id] : [], kind: "teams" },
         what: { kind: "newCourse" },

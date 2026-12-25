@@ -1,6 +1,5 @@
 "use server";
 
-import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { changeBuddy } from "@zoonk/core/teams/path/change-buddy";
 import { changePath } from "@zoonk/core/teams/path/change-path";
@@ -9,7 +8,7 @@ import { givePath, stopPath } from "@zoonk/core/teams/path/give-path";
 import { dropPath, makePath } from "@zoonk/core/teams/path/make-path";
 import { sayAway } from "@zoonk/core/teams/people/say-away";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { type Input, NOT_FOUND, changeFor } from "./change-for";
+import { type Input, changeFor, changeOwnFor } from "./change-for";
 
 export async function makePathAction(
   company: Unchecked<string>,
@@ -66,10 +65,7 @@ export async function answerForNewPersonAction(
   company: Unchecked<string>,
   input: Unchecked<Answering>,
 ): Promise<TeamsAnswer<{ isDone: boolean }>> {
-  return typeof company === "string"
-    ? // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability's own schema reads what was sent.
-      changeOwn(answerForNewPerson, { company, input: input as Answering })
-    : NOT_FOUND;
+  return changeOwnFor(answerForNewPerson, company, input);
 }
 
 export async function answerForWhoTheyLeadAction(

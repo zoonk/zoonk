@@ -8,6 +8,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { PeopleChecks } from "./people-checks";
@@ -24,7 +25,7 @@ function useNote() {
       return t({
         description: "At the end of a person's row: {day} is their first one at the company.",
         message: "starts {day}",
-        values: { day: formatDate(firstDay.toISOString().slice(0, "YYYY-MM-DD".length)) },
+        values: { day: formatDate(toIsoDay(firstDay)) },
       });
     }
 

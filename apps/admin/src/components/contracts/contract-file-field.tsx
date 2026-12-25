@@ -3,6 +3,7 @@
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { PaperclipIcon, XIcon } from "lucide-react";
@@ -73,10 +74,7 @@ export function ContractFileField({
       className="text-muted-foreground w-full justify-start border-dashed font-normal"
       disabled={sending}
       id={id}
-      onChange={(event) => {
-        send(event.target.files?.[0]);
-        event.target.value = "";
-      }}
+      onChange={(event) => send(takeFiles(event.target)[0])}
       size="lg"
     >
       {sending ? <Spinner /> : <PaperclipIcon aria-hidden="true" />}

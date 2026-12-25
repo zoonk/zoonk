@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts, holdsFor } from "../../requirements/applies-to";
@@ -15,7 +16,7 @@ import { toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { takesClass } from "./_utils/takes-class";
-import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { getCompanyDay } from "./_utils/today";
 import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";

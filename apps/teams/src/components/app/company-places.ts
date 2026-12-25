@@ -1,7 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
-import { PLACE_PATHS, type PlaceId, getPlaces, hasSettings } from "@/lib/places";
+import { PLACE_PATHS, type PlaceId, getPlaces, runsCompany } from "@/lib/places";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import {
   BookOpenIcon,
@@ -94,6 +94,6 @@ export function useCompanyPlaces(): { places: FramePlace[]; settings: FramePlace
 
   return {
     places: listed.map((id, index) => toPlace(id, index)),
-    settings: hasSettings(current) ? { ...toPlace("settings", 0), tab: false } : null,
+    settings: runsCompany(current) ? { ...toPlace("settings", 0), tab: false } : null,
   };
 }

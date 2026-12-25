@@ -1,12 +1,12 @@
 import "server-only";
 import { type Goal, type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { MISTAKE_PRACTICE_EVENT } from "../../mistakes/_utils/practice-runs";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
-import { addDays } from "../../plans/path/plan-date";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type MissionPick } from "./catalog";

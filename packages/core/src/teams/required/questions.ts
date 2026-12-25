@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange, defineOwnRead } from "../access/define-teams-capability";
@@ -7,8 +8,7 @@ import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { oweMessage } from "../messages/owe-message";
 import { answerFromColleague } from "../trainings/answer-question";
-import { addDays } from "../work/_utils/days";
-import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { getCompanyDay } from "./_utils/today";
 
 const MAX_WORDS = 2000;
 

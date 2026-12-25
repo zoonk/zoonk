@@ -1,6 +1,6 @@
 "use server";
 
-import { changeOwn, runOwnCapability } from "@zoonk/core/teams/access/run-own-capability";
+import { runOwnCapability } from "@zoonk/core/teams/access/run-own-capability";
 import { answerNote } from "@zoonk/core/teams/notes/answer-notes";
 import {
   openNotePhoto,
@@ -9,7 +9,7 @@ import {
 } from "@zoonk/core/teams/notes/say-its-wrong";
 import { sendItsWrong } from "@zoonk/core/teams/notes/send-its-wrong";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { type Input, NOT_FOUND } from "./change-for";
+import { type Input, NOT_FOUND, changeOwnFor } from "./change-for";
 
 export async function seeWhoKeepsAction(company: Unchecked<string>, givenId: Unchecked<string>) {
   if (typeof company !== "string") {
@@ -43,8 +43,5 @@ export async function answerNoteAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof answerNote>>,
 ) {
-  return typeof company === "string"
-    ? // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Its own schema reads what was sent.
-      changeOwn(answerNote, { company, input: input as Input<typeof answerNote> })
-    : NOT_FOUND;
+  return changeOwnFor(answerNote, company, input);
 }

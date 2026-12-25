@@ -1,13 +1,17 @@
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { everyMonthsSchema, givenBySchema } from "../giving/_utils/give-contract";
+import {
+  MAX_GROUPS,
+  THINGS_BY_ID,
+  everyMonthsSchema,
+  givenBySchema,
+  meetingSchema,
+  taskSchema,
+} from "../giving/_utils/give-contract";
 import { proposedPathSchema } from "../path/path-contract";
 
-const MAX_TASK = 300;
 const MAX_MESSAGE = 1000;
-const MAX_GROUPS = 200;
 const MAX_REASON = 1000;
 const MAX_KEY = 100;
 
@@ -26,19 +30,15 @@ const toSchema = z.discriminatedUnion("kind", [
 
 export type ProposedTo = z.output<typeof toSchema>;
 
-const taskWordsSchema = z.string().trim().min(1).max(MAX_TASK);
-
 const whatSchema = z.discriminatedUnion("kind", [
   z
     .strictObject({ kind: z.literal("newCourse") })
     .meta({
       description: "The course that batchId makes. Every lesson of it has to be sent whole",
     }),
-  z.strictObject({ kind: z.literal("training"), trainingId: uuidSchema() }),
-  z.strictObject({ kind: z.literal("situation"), situationId: uuidSchema() }),
-  z.strictObject({ kind: z.literal("language"), language: z.enum(SUPPORTED_LOCALES) }),
-  z.strictObject({ kind: z.literal("task"), words: taskWordsSchema }),
-  z.strictObject({ kind: z.literal("meeting"), words: taskWordsSchema }),
+  ...THINGS_BY_ID,
+  taskSchema,
+  meetingSchema,
 ]);
 
 const giveSchema = z.strictObject({

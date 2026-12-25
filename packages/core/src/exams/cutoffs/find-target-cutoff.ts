@@ -1,5 +1,6 @@
 import "server-only";
 import { findTargetCutoff } from "@zoonk/ai/tasks/research/find-target-cutoff";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type ResearchAnalytics } from "../../library/sources/research-analytics";
 import { findTargetCutoffLookup } from "./target-cutoff-research";
 
@@ -11,7 +12,7 @@ export async function researchTargetCutoff({
   goalId: string;
 }) {
   const now = new Date();
-  const today = now.toISOString().slice(0, "YYYY-MM-DD".length);
+  const today = toIsoDay(now);
   const lookup = await findTargetCutoffLookup({ goalId, year: now.getUTCFullYear() });
 
   if (!lookup) {

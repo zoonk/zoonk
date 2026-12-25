@@ -1,10 +1,10 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { generateLanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson-tip";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { isSameLanguage } from "@zoonk/utils/languages";
+import { sha256 } from "@zoonk/utils/sha256";
 import { done, skipped } from "../lessons/_utils/lesson-activity-stages";
 import { readStagedLessonVersion } from "../lessons/lesson-versions";
 import { toReviewProblems } from "../quality/lesson-review-problems";
@@ -70,9 +70,7 @@ async function readTipLesson(lessonId: string) {
     return { skip: staged ? "A new version is waiting to replace it." : "Not a language lesson." };
   }
 
-  const key = createHash("sha256")
-    .update(JSON.stringify([inputs.writerInput, lesson]))
-    .digest("hex");
+  const key = sha256(JSON.stringify([inputs.writerInput, lesson]));
 
   return { inputs, key: `tip:${key}`, lesson, previous: parsed.data, screen };
 }

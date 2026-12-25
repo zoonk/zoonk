@@ -1,7 +1,7 @@
 import "server-only";
+import { addMonths } from "@zoonk/utils/calendar-day";
 import { type PeopleDb } from "../../access/company-db";
 import { isAwayOn } from "../../people/_utils/is-away";
-import { addMonths } from "../../work/_utils/days";
 
 /**
  * `isAway`: they're out, from everything, until the day they're back or until somebody says so (null).

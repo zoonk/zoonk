@@ -1,7 +1,7 @@
 import { type ExportedPerson, openPeopleFile } from "@zoonk/core/brands/people/export-people";
 import { getLearnerClock } from "@zoonk/learner-web/lib/learner/learner-clock";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { toCsvLine } from "@zoonk/utils/csv";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 const HEADER = ["name", "email", "username", "learning", "lessons_finished", "follows", "since"];
 
@@ -13,9 +13,7 @@ function personLine(person: ExportedPerson, timeZone: string): string {
     person.learning ? (person.learning.title ?? "A personal plan") : "",
     String(person.lessons),
     person.follows ? "yes" : "no",
-    getDateInTimeZone({ date: person.joinedAt, timeZone })
-      .toISOString()
-      .slice(0, "2000-01-01".length),
+    getIsoDay({ now: person.joinedAt, timeZone }),
   ]);
 }
 

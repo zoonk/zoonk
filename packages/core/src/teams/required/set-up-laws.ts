@@ -8,7 +8,7 @@ import { findLawCard, lawCards } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { lockTraining } from "../trainings/lock-training";
+import { lockKeptTraining } from "../trainings/lock-training";
 import { keepText } from "../work/texts";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
@@ -171,10 +171,10 @@ export const saveLawPart = defineTeamsChange({
     { answererId, otherAnswererId, policy, technicalLead, trainingId, words = {} },
   ) => {
     // Held, so what somebody ticks at the same moment isn't written over.
-    const training = await lockTraining(tx, { organizationId, trainingId });
-    const card = training?.cardId ? findLawCard(training.cardId) : null;
+    const training = await lockKeptTraining(tx, { organizationId, trainingId });
+    const card = training.cardId ? findLawCard(training.cardId) : null;
 
-    if (!training || !card || training.state === "retired") {
+    if (!card) {
       return notThere();
     }
 

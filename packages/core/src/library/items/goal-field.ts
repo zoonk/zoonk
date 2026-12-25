@@ -1,19 +1,16 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type WorkFieldParams, classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { type WorkField, isWorkField } from "@zoonk/ai/tasks/items/work-fields";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { sha256 } from "@zoonk/utils/sha256";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type GoalFieldInput, getGoalField, getGoalFieldInput } from "./item-field";
 
 const FIELD_SOURCE_LENGTH = 16;
 
 function hashFieldInput(input: GoalFieldInput): string {
-  return createHash("sha256")
-    .update(JSON.stringify(input))
-    .digest("hex")
-    .slice(0, FIELD_SOURCE_LENGTH);
+  return sha256(JSON.stringify(input)).slice(0, FIELD_SOURCE_LENGTH);
 }
 
 async function saveGoalField({

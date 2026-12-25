@@ -32,7 +32,7 @@ function StartCourseForm({ onClose }: { onClose: () => void }) {
   return (
     <PartDrawer
       busy={adding}
-      footer={
+      actions={
         <div className="flex w-full items-center justify-between gap-2">
           <Toggle disabled={adding} onPressedChange={setTeamOnly} pressed={teamOnly}>
             <LockIcon aria-hidden="true" />
@@ -48,7 +48,7 @@ function StartCourseForm({ onClose }: { onClose: () => void }) {
       }
       onClose={onClose}
       onSubmit={() => {
-        if (isComplete && !adding) {
+        if (isComplete) {
           add({
             message: t("Course added"),
             onAdded: () => null,

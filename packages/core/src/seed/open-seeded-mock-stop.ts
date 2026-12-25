@@ -1,10 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { recordFollowUps } from "../follow-ups/owe-follow-ups";
 import { listPathBlocks } from "../plans/path/path-stages";
-import { addDays } from "../plans/path/plan-date";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,

@@ -46,14 +46,6 @@
   }
 }
 
-.teams-price {
-  align-items: flex-end;
-
-  &:not([data-long]) .st-price-per {
-    max-width: 11rem;
-  }
-}
-
 /* Both cards end on one line: the button on one, the month on the other. */
 .teams-plans {
   width: 100%;
@@ -65,6 +57,10 @@
 
   & .st-button {
     margin-top: auto;
+  }
+
+  & .st-price:not([data-long]) .st-price-per {
+    max-width: 11rem;
   }
 
   & .st-plan-lines {

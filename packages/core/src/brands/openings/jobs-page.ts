@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { readPageTags } from "../../library/products/page-tags";
@@ -151,7 +151,7 @@ export async function readJobsPage(
   }
 
   const listed = await listPostings({ domain, jobsUrl: site.jobsUrl });
-  const jobsHash = createHash("sha256").update(listed.toSorted().join("\n")).digest("hex");
+  const jobsHash = sha256(listed.toSorted().join("\n"));
   const jobsReadAt = new Date();
 
   if (listed.length === 0) {

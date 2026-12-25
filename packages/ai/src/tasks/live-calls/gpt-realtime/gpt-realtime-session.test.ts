@@ -18,6 +18,11 @@ function openAiSays(status: number, body = "", headers: Record<string, string> =
   vi.mocked(blockTestProviderFetch).mockResolvedValue(new Response(body, { headers, status }));
 }
 
+/** A plain field, from the bytes that go out. OpenAI skips a part with a file name, and says the model is missing. */
+function readField(wire: string, name: string): string | undefined {
+  return wire.split(`form-data; name="${name}"\r\n\r\n`)[1]?.split("\r\n--")[0];
+}
+
 describe("a GPT Realtime call", () => {
   beforeEach(() => {
     vi.mocked(blockTestProviderFetch).mockReset();
@@ -32,12 +37,11 @@ describe("a GPT Realtime call", () => {
     });
 
     const [, request] = vi.mocked(blockTestProviderFetch).mock.lastCall ?? [];
-    const form = await new Response(request?.body).formData();
-    const session = form.get("session");
+    const wire = await new Response(request?.body).text();
 
-    expect(form.get("sdp")).toBe("offer");
+    expect(readField(wire, "sdp")).toBe("offer");
 
-    expect(JSON.parse(session instanceof Blob ? await session.text() : "")).toMatchObject({
+    expect(JSON.parse(readField(wire, "session") ?? "{}")).toMatchObject({
       audio: {
         input: { turn_detection: { create_response: true, interrupt_response: true } },
         output: { voice: "marin" },

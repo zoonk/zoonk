@@ -1,17 +1,8 @@
 "use client";
 
 import { addAddressAction, addFileAction, openUploadAction } from "@/lib/actions/document-actions";
-import {
-  MAX_SOURCE_UPLOAD_BYTES,
-  SOURCE_UPLOAD_CONTENT_TYPES,
-  isSourceUploadContentType,
-} from "@zoonk/core/library/sources/source-limits";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
-import { showErrorToast } from "@zoonk/ui/components/toast";
-import { useExtracted } from "next-intl";
-
-/** Some systems know a Markdown file by its ending alone. */
-export const ACCEPTED_FILES = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
+import { sendToStorage } from "@zoonk/utils/send-to-storage";
 
 type Added = TeamsAnswer<{ documentId: string }>;
 
@@ -27,38 +18,14 @@ export async function sendFile({
   file: File;
   replaces?: string;
 }): Promise<Added> {
-  const place = await openUploadAction(company, file.name);
+  const pathname = await sendToStorage({
+    file,
+    openPlace: (fileName) => openUploadAction(company, fileName),
+  });
 
-  if (!place) {
-    return FAILED;
-  }
-
-  const stored = await fetch(place.url, { body: file, headers: place.headers, method: "PUT" });
-
-  return stored.ok
-    ? addFileAction(company, { fileName: file.name, pathname: place.pathname, replaces })
-    : FAILED;
+  return pathname ? addFileAction(company, { fileName: file.name, pathname, replaces }) : FAILED;
 }
 
 export function sendAddress({ company, url }: { company: string; url: string }): Promise<Added> {
   return addAddressAction(company, { url });
-}
-
-export function useReadableFiles() {
-  const t = useExtracted();
-
-  return function takeReadable(files: readonly File[]): File[] {
-    // Some systems give a file no type. Storage checks what it gets either way.
-    const readable = files.filter(
-      (file) =>
-        file.size <= MAX_SOURCE_UPLOAD_BYTES &&
-        (!file.type || isSourceUploadContentType(file.type)),
-    );
-
-    if (readable.length < files.length) {
-      showErrorToast(t("Use a PDF, Word, PowerPoint, text or image file up to 20 MB."));
-    }
-
-    return readable;
-  };
 }

@@ -1,12 +1,12 @@
 import "server-only";
 import { type prisma } from "@zoonk/db";
+import { latest } from "@zoonk/utils/calendar-day";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
 import { findPlaces } from "../../path/_utils/find-who";
 import { getCompanyDay } from "../../required/_utils/today";
 import { readPlacedCompany, toPersonFacts } from "../../required/law-facts";
 import { type WorkNeed, signatureSchema } from "../work-facts";
-import { latest } from "./days";
 import { type FinishedWork, listNeeds } from "./list-needs";
 
 export const WITH_ITS_RULES = {

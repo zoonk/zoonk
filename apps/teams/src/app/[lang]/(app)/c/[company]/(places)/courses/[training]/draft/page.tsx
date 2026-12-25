@@ -9,7 +9,7 @@ import { getTrainingPath } from "@/lib/lead-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getSituations } from "@/lib/my-practice";
 import { getDocuments, getPoints, getTraining, getWritingCost } from "@/lib/my-trainings";
-import { hasSettings, leadsPeople } from "@/lib/places";
+import { leadsPeople, runsCompany } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getRequirementPath } from "@/lib/required-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function openOurs({ params }: Pick<Props, "params">, trainingId: string): Promise<void> {
   const [mine, locale] = await Promise.all([getMyCompany(params), getAppLocale()]);
 
-  if (mine && hasSettings(mine)) {
+  if (mine && runsCompany(mine)) {
     redirect({ href: getRequirementPath(mine.address, trainingId), locale });
   }
 }

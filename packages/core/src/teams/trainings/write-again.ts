@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
+import { refuse } from "../access/teams-answer";
 import { findPayer, requestCourseWriting, requestWriting } from "../writing/request-writing";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
@@ -12,7 +12,7 @@ import {
   findTeachableCourse,
   listFirstLessons,
 } from "./find-teachable-course";
-import { lockTraining } from "./lock-training";
+import { lockKeptCourse } from "./lock-training";
 
 /** Of one of Zoonk's, what people get to first and what couldn't be written. The rest waits for whoever gets there. */
 async function listAsked(tx: TransactionClient, course: TeachableCourse | null): Promise<string[]> {
@@ -34,12 +34,7 @@ export const writeWhatFailed = defineTeamsChange({
   output: z.object({ lessons: z.int() }),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
-    const training = await lockTraining(tx, { organizationId, trainingId });
-    const [edition] = training?.editions ?? [];
-
-    if (!training || !edition || training.state === "retired") {
-      return notThere();
-    }
+    const { edition } = await lockKeptCourse(tx, { organizationId, trainingId });
 
     const { courseId } = edition;
     const course = await findTeachableCourse(tx, { ...edition, organizationId });

@@ -1,7 +1,7 @@
 import { type z } from "zod";
 import { type OwnCapability } from "../../teams/access/define-teams-capability";
 import { runOwnCapability } from "../../teams/access/run-own-capability";
-import { type TeamsAnswer } from "../../teams/access/teams-answer";
+import { type TeamsAnswer, typed } from "../../teams/access/teams-answer";
 import { runVisitorCapability } from "../../teams/try/run-visitor";
 import { VISITOR_PLACE } from "../../teams/try/visitor";
 
@@ -20,7 +20,5 @@ export async function runOwn<Output extends z.ZodType>({
 
   const outcome = await runOwnCapability({ capability, company, sent });
 
-  return outcome.status === "ready"
-    ? { data: capability.output.parse(outcome.data), status: "ready" }
-    : outcome;
+  return typed(capability, outcome);
 }

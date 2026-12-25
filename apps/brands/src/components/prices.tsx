@@ -1,6 +1,7 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
 import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
+import { SitePrice, SitePriceLines } from "@zoonk/ui/components/site-prices";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -47,21 +48,10 @@ function PriceCard() {
 
   return (
     <div className="st-card st-plan">
-      <p className="st-price" data-long={month.price.length > SHORT_PRICE || undefined}>
-        <span className="st-price-amount">
-          <b>{month.price}</b>
-        </span>
-        <span className="st-price-per">{month.per}</span>
-      </p>
-      <dl className="st-plan-lines">
-        {[lesson, ai].map((line) => (
-          <div key={line.name}>
-            <dt>{line.name}</dt>
-            <dd>{line.price}</dd>
-            <dd className="st-plan-note">{line.note}</dd>
-          </div>
-        ))}
-      </dl>
+      <SitePrice isLong={month.price.length > SHORT_PRICE} per={month.per}>
+        <b>{month.price}</b>
+      </SitePrice>
+      <SitePriceLines lines={[lesson, ai]} />
       <StartLink id={WEBSITE_AGAIN_ID}>
         {t({
           description:

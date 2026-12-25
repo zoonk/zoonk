@@ -1,5 +1,6 @@
 import "server-only";
 import { type TeamsWork, prisma } from "@zoonk/db";
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -14,7 +15,7 @@ import { findFeedback } from "../notes/find-notes";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { takesClass } from "../required/_utils/takes-class";
-import { daysBetween } from "../work/_utils/days";
+import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { signatureSchema } from "../work/work-facts";
 import { readTopics } from "./_utils/read-topics";
 import { countStates, toState, workStateSchema } from "./_utils/work-state";
@@ -79,10 +80,7 @@ async function isStillGoing(
 async function findTraining(db: PeopleDb, trainingId: string) {
   const training = await db.teamsTraining.findFirst({
     include: {
-      editions: {
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        where: { readyAt: { not: null } },
-      },
+      editions: { ...EDITIONS_IN_ORDER, where: { readyAt: { not: null } } },
       keeper: { select: { id: true, name: true } },
     },
     where: { id: trainingId },

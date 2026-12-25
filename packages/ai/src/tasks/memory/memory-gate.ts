@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type EvaluationRunDetails, evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import {
@@ -51,7 +52,7 @@ export const memoryGateClassifier = {
   },
   toInput: (candidate: MemoryGateCandidate) => ({
     EVIDENCE: candidate.evidence.trim() || "none",
-    ...(candidate.expiresAt && { EXPIRES: candidate.expiresAt.toISOString().slice(0, 10) }),
+    ...(candidate.expiresAt && { EXPIRES: toIsoDay(candidate.expiresAt) }),
     FACT: formatMemoryFact(candidate),
   }),
 } as const;

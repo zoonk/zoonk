@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -7,7 +8,6 @@ import { EXAM_FIXTURE_DATE } from "./_test-utils/read-plan-screen";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { changeGoalPath } from "./change-goal-plan";
 import { decidePathChange } from "./path/decide-path-change";
-import { addDays } from "./path/plan-date";
 import { parsePlanSettings } from "./path/plan-state";
 
 describe("undoing added exam strategy", () => {

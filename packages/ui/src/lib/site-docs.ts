@@ -1,4 +1,5 @@
 import { type Token, type Tokens, marked } from "marked";
+import { type Metadata } from "next";
 
 export const FIRST_DOC = "index";
 
@@ -26,10 +27,27 @@ export function findDocSlug<Slug extends string>(
   return findDocByPath(slugs, segments ? `/docs/${segments.join("/")}` : "/docs");
 }
 
-export function readDocHead(markdown: string): { lead: string; title: string } {
+/** A guide is in English in every language, so each page is one address in search. */
+export function getDocMetadata({
+  markdown,
+  site,
+  slug,
+}: {
+  markdown: string;
+  site: string;
+  slug: string;
+}): Metadata {
   const [, title = ""] = /^# (?<title>.+)$/mu.exec(markdown) ?? [];
   const [, lead = ""] = /^# .+\n+(?<lead>[^#\n].*)$/mu.exec(markdown) ?? [];
-  return { lead: lead.replaceAll(/[*`]|\[|\]\([^)]*\)/gu, ""), title };
+
+  return {
+    alternates: {
+      canonical: new URL(getDocPath(slug), site).toString(),
+      types: { "text/markdown": new URL(`/docs/${slug}.md`, site).toString() },
+    },
+    description: lead.replaceAll(/[*`]|\[|\]\([^)]*\)/gu, ""),
+    title,
+  };
 }
 
 function isHeading(token: Token): token is Tokens.Heading {

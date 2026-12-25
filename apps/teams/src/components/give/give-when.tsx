@@ -1,10 +1,10 @@
 "use client";
 
 import { useDateWords } from "@/components/given/day";
-import { toIsoDay } from "@/lib/days";
 import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

@@ -1,15 +1,6 @@
+import { addMonths } from "@zoonk/utils/calendar-day";
+
 const MONTHS_PER_YEAR = 12;
-
-function addMonths(from: Date, months: number): Date {
-  const day = Math.min(
-    from.getUTCDate(),
-    new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + months + 1, 0)).getUTCDate(),
-  );
-
-  const moved = new Date(from);
-  moved.setUTCMonth(from.getUTCMonth() + months, day);
-  return moved;
-}
 
 function countMonths(from: Date, to: Date): number {
   return (

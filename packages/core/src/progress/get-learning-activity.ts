@@ -1,8 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import {
   type ContributionCalendarDateRange,
-  getContributionCalendarDateKey,
   getContributionCalendarDateRangeFromEndDate,
   getContributionCalendarDates,
 } from "@zoonk/utils/contribution-calendar";
@@ -65,11 +65,11 @@ function buildLearningActivityDays({
   rows: LearningActivityRow[];
   startDate: Date;
 }): LearningActivityDay[] {
-  const learningDays = new Map(rows.map((row) => [getContributionCalendarDateKey(row.date), row]));
+  const learningDays = new Map(rows.map((row) => [toIsoDay(row.date), row]));
   const dates = getContributionCalendarDates({ endDate, startDate });
 
   return dates.map((date) =>
-    buildLearningActivityDay({ date, row: learningDays.get(getContributionCalendarDateKey(date)) }),
+    buildLearningActivityDay({ date, row: learningDays.get(toIsoDay(date)) }),
   );
 }
 

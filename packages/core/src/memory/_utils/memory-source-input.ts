@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 
 const MAX_CHAT_MESSAGES = 20;
@@ -80,7 +81,7 @@ export async function loadOnboardingInput({
   const lines = [
     `In their words: ${goal.prompt}`,
     `Goal: ${goal.title}`,
-    goal.targetDate && `Target date: ${goal.targetDate.toISOString().slice(0, 10)}`,
+    goal.targetDate && `Target date: ${toIsoDay(goal.targetDate)}`,
     ...formatDetails(goal.details),
   ].filter(Boolean);
 

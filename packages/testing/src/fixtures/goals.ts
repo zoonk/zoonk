@@ -6,6 +6,7 @@ import {
   type PlanItem,
   prisma,
 } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -307,10 +308,6 @@ export async function layOutPlanFixture(planId: string) {
 
 const UNDOABLE_KINDS = new Set(["edited", "testedOut"]);
 
-function toIsoDay(date: Date | null): string | null {
-  return date ? date.toISOString().slice(0, 10) : null;
-}
-
 async function snapshotPlan(planId: string) {
   const plan = await prisma.plan.findUniqueOrThrow({
     include: { goal: true, items: { orderBy: { position: "asc" } } },
@@ -335,7 +332,7 @@ async function snapshotPlan(planId: string) {
     })),
     sourceSkillIds: plan.sourceSkillIds,
     state: {
-      goal: { targetDate: toIsoDay(plan.goal.targetDate) },
+      goal: { targetDate: plan.goal.targetDate && toIsoDay(plan.goal.targetDate) },
       graph: plan.graph,
       settings: plan.settings,
     },

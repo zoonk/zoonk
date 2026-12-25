@@ -1,5 +1,6 @@
 "use server";
 
+import { INVALID } from "@/lib/actions/change-for";
 import { OWN_ZOONK_URL, getOwnGoalPath, toOwnZoonk } from "@/lib/own-zoonk";
 import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
@@ -8,8 +9,6 @@ import { seeAnswer, startLanguage, tickWork } from "@zoonk/core/teams/today/do-i
 import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
-
-const INVALID = { message: "Not what this takes", status: "invalid" } as const;
 
 const MAX_GOAL = 200;
 

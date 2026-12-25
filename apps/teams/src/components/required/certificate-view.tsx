@@ -2,19 +2,14 @@ import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type Certificate } from "@zoonk/core/teams/proof/read-certificate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { formatCertificateCode } from "@zoonk/utils/certificate-links";
 import { CheckIcon, HistoryIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLanguageName, useRecordDay } from "./record-words";
 import { useStudyTime } from "./use-study-time";
 
-const GROUP = 4;
-
 function strong(words: React.ReactNode) {
   return <strong>{words}</strong>;
-}
-
-function spell(code: string): string {
-  return (code.match(new RegExp(`.{1,${GROUP}}`, "gu")) ?? []).join("-");
 }
 
 /** What this country's law wants printed, and nothing that law didn't ask for. */
@@ -101,7 +96,7 @@ function StandingWords({
         description:
           "Over a certificate that a corrected one took the place of. {code} is its code.",
         message: "This one was corrected. The one that counts is {code}",
-        values: { code: spell(replacedBy) },
+        values: { code: formatCertificateCode(replacedBy) },
       })
     : t({
         description: "Over a certificate whose time passed. {day} is a date.",
@@ -155,7 +150,7 @@ export function CertificateView({ certificate }: { certificate: Certificate }) {
             <span className="font-semibold">{company.name}</span>
           </span>
           <span className="text-muted-foreground flex shrink-0 flex-col items-end font-mono text-xs leading-5">
-            <span>{spell(code)}</span>
+            <span>{formatCertificateCode(code)}</span>
             {version !== null && (
               <span>
                 {t({

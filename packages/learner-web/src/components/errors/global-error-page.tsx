@@ -1,8 +1,8 @@
 "use client";
 
-import { reportError } from "@zoonk/core/analytics/sentry-browser";
+import { useReportError } from "@zoonk/core/analytics/use-report-error";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import { getPageRetry } from "./page-retry";
 
 /**
@@ -21,9 +21,7 @@ export function GlobalErrorPage({
   retry: () => void;
   title?: string;
 }) {
-  useEffect(() => {
-    reportError(error);
-  }, [error]);
+  useReportError(error);
 
   return (
     <html lang={DEFAULT_LOCALE}>

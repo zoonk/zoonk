@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type PracticeRun } from "./practice-run";
 
 const DIGITS = 6;
@@ -9,7 +9,7 @@ const HEX_READ = 12;
 export const CODE_MS = MS_PER_HOUR;
 
 export function toColleagueCode(runId: string): string {
-  const digest = createHash("sha256").update(`colleague:${runId}`).digest("hex");
+  const digest = sha256(`colleague:${runId}`);
 
   return String(Number.parseInt(digest.slice(0, HEX_READ), 16) % 10 ** DIGITS).padStart(
     DIGITS,

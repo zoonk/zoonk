@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -142,7 +143,7 @@ function toPlanPrompt({
 }: Pick<FindOfficialSourcesParams, "plan" | "topic" | "unreadable">): string {
   return [
     topic && `TOPIC: ${topic}`,
-    `TODAY: ${new Date().toISOString().slice(0, 10)}`,
+    `TODAY: ${toIsoDay(new Date())}`,
     unreadable.length > 0 && `UNREADABLE:\n${unreadable.map((url) => `- ${url}`).join("\n")}`,
     `PLAN:\n${JSON.stringify(toSearchedFields(plan), null, 2)}`,
   ]

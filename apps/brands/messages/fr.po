@@ -492,11 +492,6 @@ msgid "So, what’s <em>your website?</em>"
 msgstr "Alors, quel est <em>ton site web ?</em>"
 
 #: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Pied de page"
@@ -538,11 +533,6 @@ msgid "How it works"
 msgstr "Comment ça marche"
 
 #: src/components/site-header.tsx
-msgctxt "tKMlOc"
-msgid "Menu"
-msgstr "Menu"
-
-#: src/components/site-header.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Se connecter"
@@ -551,6 +541,11 @@ msgstr "Se connecter"
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Fermer"
+
+#: src/components/site-header.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "Menu"
 
 #. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
 #: src/components/website-box.tsx

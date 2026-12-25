@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { currentFactsWhere } from "../../../memory/_utils/memory-fact-view";
 import { memorySourceSchema } from "../../../memory/memory-contract";
 import { readLessonPreferences } from "../../../profile/sayings/_utils/lesson-lens";
@@ -50,17 +50,15 @@ function hashContext({
   // Lines saved before learners could say where they live keep their key while they still haven't.
   const home = learnerHomeCountry ? { learnerHomeCountry } : {};
 
-  return createHash("sha256")
-    .update(
-      JSON.stringify({
-        goal,
-        ...home,
-        plainWords: false,
-        statements,
-        ...(preferences.length > 0 && { preferences }),
-      }),
-    )
-    .digest("hex");
+  return sha256(
+    JSON.stringify({
+      goal,
+      ...home,
+      plainWords: false,
+      statements,
+      ...(preferences.length > 0 && { preferences }),
+    }),
+  );
 }
 
 export async function loadExampleLineContext({

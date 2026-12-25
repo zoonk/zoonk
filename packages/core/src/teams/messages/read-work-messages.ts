@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { IN_NO_MONTH } from "../path/_utils/in-a-month";
@@ -107,9 +107,7 @@ export function toNudgeAbout({
   fromId: string;
   words: string;
 }): string {
-  return about
-    ? `${fromId}/${about.kind}/${about.id}`
-    : `${fromId}/words/${createHash("sha256").update(words).digest("hex")}`;
+  return about ? `${fromId}/${about.kind}/${about.id}` : `${fromId}/words/${sha256(words)}`;
 }
 
 export async function readNudge({

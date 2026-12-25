@@ -1,29 +1,14 @@
 "use client";
 
 import { safeAsync } from "@zoonk/utils/error";
+import { redrawPhoto } from "@zoonk/utils/redraw-photo";
 
 /** Long enough on its longest side for small print on a page to stay readable. */
 const MAX_SIDE = 2400;
-const QUALITY = 0.85;
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-function scaledSize({ height, width }: { height: number; width: number }) {
-  const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
-  return { height: Math.round(height * scale), width: Math.round(width * scale) };
-}
-
 async function redraw(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file);
-  const size = scaledSize(bitmap);
-  const canvas = document.createElement("canvas");
-  canvas.width = size.width;
-  canvas.height = size.height;
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, size.width, size.height);
-  bitmap.close();
-
-  const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, "image/jpeg", QUALITY);
-  });
+  const blob = await redrawPhoto({ file, longestSide: MAX_SIDE });
 
   if (!blob || blob.size >= file.size) {
     return file;

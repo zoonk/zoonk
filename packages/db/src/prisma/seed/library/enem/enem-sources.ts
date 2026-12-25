@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type PrismaClient } from "../../../../generated/prisma/client";
 import { libraryIds } from "../library-ids";
 import { type EnemEdition, formatDatePt } from "./enem-edition";
@@ -58,10 +58,6 @@ export const pastPaperPassages = {
     "A Primeira República e a Era Vargas estão entre os temas de História do Brasil mais cobrados.",
 } as const;
 
-function contentHash(text: string): string {
-  return createHash("sha256").update(text).digest("hex");
-}
-
 /** The source passages stay in Portuguese on both blueprints. */
 export async function writeEnemSources({
   edition,
@@ -74,7 +70,7 @@ export async function writeEnemSources({
 }): Promise<{ noticeHash: string }> {
   const noticeText = Object.values(getNoticePassages(edition)).join("\n\n");
   const surveyText = Object.values(pastPaperPassages).join("\n\n");
-  const noticeHash = contentHash(noticeText);
+  const noticeHash = sha256(noticeText);
   const noticeId = libraryIds.source("enem-notice");
   const surveyId = libraryIds.source("enem-past-papers");
 
@@ -93,7 +89,7 @@ export async function writeEnemSources({
   };
 
   const survey = {
-    contentHash: contentHash(surveyText),
+    contentHash: sha256(surveyText),
     extractedText: surveyText,
     fetchedAt: now,
     identityKey: "seed:enem-past-papers",
@@ -115,7 +111,7 @@ export async function writeEnemSources({
     }),
     ...Object.values(essayScoringSources).map(({ id, title, url }) => {
       const data = {
-        contentHash: contentHash(url),
+        contentHash: sha256(url),
         fetchedAt: now,
         identityKey: url.replace(/^https:\/\/(?:www\.)?/u, ""),
         kind: "official" as const,

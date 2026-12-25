@@ -1,4 +1,5 @@
 import { prisma, sql } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isCustomerSql, lessonEventsSeenBySql } from "../../_utils/team-only";
@@ -8,15 +9,13 @@ const WEEKS = 8;
 /** The seven days ending today, or the seven before them: on a Monday morning it's still a full week. */
 export type LearningWeek = { people: number; startsOn: string };
 
-function toDay(date: Date): string {
-  return date.toISOString().slice(0, "2000-01-01".length);
-}
-
 /** `timeZone` is where the person reading is, so the last day is their today. */
 type Counting = { now: Date; organizationId: string; timeZone?: string };
 
 function getDayBefore({ now, timeZone = "UTC" }: Pick<Counting, "now" | "timeZone">, days: number) {
-  return toDay(new Date(getDateInTimeZone({ date: now, timeZone }).getTime() - days * MS_PER_DAY));
+  return toIsoDay(
+    new Date(getDateInTimeZone({ date: now, timeZone }).getTime() - days * MS_PER_DAY),
+  );
 }
 
 /** Only what people do with the company: a goal of theirs on zoonk.com is never counted. */

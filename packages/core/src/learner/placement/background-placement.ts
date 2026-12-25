@@ -1,9 +1,9 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { judgeBackgroundPlacement } from "@zoonk/ai/tasks/profile/background-placement";
 import { type Goal, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
@@ -35,16 +35,13 @@ function getSource({
   evidence: WorkAndStudies;
   goal: Pick<Goal, "details" | "title">;
 }): string {
-  return createHash("sha256")
-    .update(
-      JSON.stringify({
-        evidence,
-        goal: toGoalWords(goal),
-        levelNote: getString(goal.details, "levelNote"),
-      }),
-    )
-    .digest("hex")
-    .slice(0, SOURCE_LENGTH);
+  return sha256(
+    JSON.stringify({
+      evidence,
+      goal: toGoalWords(goal),
+      levelNote: getString(goal.details, "levelNote"),
+    }),
+  ).slice(0, SOURCE_LENGTH);
 }
 
 type Due = { evidence: WorkAndStudies; source: string } | { evidence: null; source: null };

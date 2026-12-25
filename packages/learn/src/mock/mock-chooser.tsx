@@ -1,12 +1,13 @@
 "use client";
 
 import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
+import { daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { ClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { DetailContent } from "../_components/detail-page";
 import { PageSectionTitle } from "../_components/page";
-import { daysBetween, useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
+import { useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
 import { useGradingReturnsLine } from "../writing/writing-labels";
 import { ChooserLastMock } from "./mock-chooser-last-mock";
 import { ChooserBar, ChooserHeader, ChooserLayout } from "./mock-chooser-page";
@@ -87,7 +88,7 @@ function useTileLimit(status: MockChooserStatus) {
     }
 
     const day =
-      daysBetween(today, status.returnsOn) <= 1
+      daysBetweenIsoDays({ from: today, to: status.returnsOn }) <= 1
         ? t("Tomorrow")
         : date(status.returnsOn, "sentence");
 

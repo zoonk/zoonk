@@ -5,7 +5,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { listGivings } from "../giving/give-what-waited";
 import { changeBrief, dateLessons, forgetLost } from "../trainings/brief";
-import { lockTraining } from "../trainings/lock-training";
+import { lockKeptTraining } from "../trainings/lock-training";
 import { publishWaitingLessons } from "../trainings/publish-waiting-lessons";
 import {
   type LanguagePair,
@@ -33,10 +33,10 @@ export const approveEdition = defineTeamsChange({
   output: z.object({ language: z.string() }),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, db, now, tx }, { editionId, trainingId }) => {
-    const training = await lockTraining(tx, { organizationId, trainingId });
-    const edition = training?.editions.find(({ id }) => id === editionId);
+    const training = await lockKeptTraining(tx, { organizationId, trainingId });
+    const edition = training.editions.find(({ id }) => id === editionId);
 
-    if (!training || training.state === "retired" || !edition) {
+    if (!edition) {
       return notThere();
     }
 
