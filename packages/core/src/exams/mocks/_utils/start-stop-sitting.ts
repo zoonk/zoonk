@@ -5,8 +5,9 @@ import { findActiveSubscriptionForUser } from "../../../auth/subscription";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
 import { type OweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { readBlockPayload } from "../../../sessions/block-payload";
+import { findMockOption } from "../mock-options";
 import { listMockWrittenRequests } from "../written-parts";
-import { type AnytimeMockSetup, resolveAnytimeOption } from "./anytime-mock-setup";
+import { type AnytimeMockSetup } from "./anytime-mock-setup";
 import { writeMockSitting } from "./create-anytime-mock";
 import { hasStoredTimeRunOutAway } from "./owned-mock";
 
@@ -51,7 +52,7 @@ export async function startStopSitting({
   }
 
   const shape = { area: null, day: checkpoint.mockIdentity?.day ?? null, kind: "full" as const };
-  const option = setup && resolveAnytimeOption({ choice: { shape }, setup });
+  const option = setup && findMockOption({ options: setup.options, shape });
 
   if (!setup || !option) {
     return { status: "notFound" as const };

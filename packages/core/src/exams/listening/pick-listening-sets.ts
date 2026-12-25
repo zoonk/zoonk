@@ -79,7 +79,6 @@ export async function pickListeningSets({
   client = prisma,
   mockOnly = false,
   now,
-  exclude = [],
   examBlueprintId,
   parts,
   reuse = false,
@@ -90,7 +89,6 @@ export async function pickListeningSets({
   now?: Date;
   mockOnly?: boolean;
   examBlueprintId: string;
-  exclude?: readonly string[];
   client?: TransactionClient;
   parts: readonly ListeningPart[];
   reuse?: boolean;
@@ -133,7 +131,6 @@ export async function pickListeningSets({
                 OR: [
                   { mockUses: { some: blocked } },
                   ...(reuse ? [] : [{ attempts: { some: { userId } } }]),
-                  { id: { in: [...exclude] } },
                   { mockOnly: false },
                   { retiredAt: { not: null } },
                 ],

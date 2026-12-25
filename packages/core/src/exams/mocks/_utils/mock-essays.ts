@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Item, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type Item, prisma } from "@zoonk/db";
 import { type EssayContent, readEssayContent } from "../../essays/_utils/essay-content";
 import { readWritingPrompt, writtenAnswerSchema } from "../../essays/writing-contract";
 import { deliverWritingGrade } from "../../essays/writing-guide";
@@ -16,11 +16,9 @@ import { getEssayItemIds } from "./mock-sections";
 import { type MockSitting } from "./owned-mock";
 
 export async function loadMockEssays({
-  client = prisma,
   goal,
   userId,
 }: {
-  client?: TransactionClient;
   goal: Pick<Goal, "examBlueprintId" | "id">;
   userId: string;
 }): Promise<MockEssayCandidate[]> {
@@ -28,7 +26,7 @@ export async function loadMockEssays({
     return [];
   }
 
-  const bank = await loadUnseenWritingPrompts({ goalId: goal.id, tx: client, userId });
+  const bank = await loadUnseenWritingPrompts({ goalId: goal.id, tx: prisma, userId });
 
   return bank.map(({ id, writing }) => ({ itemId: id, taskKey: writing.taskKey }));
 }

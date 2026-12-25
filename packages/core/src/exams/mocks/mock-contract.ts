@@ -107,8 +107,6 @@ export const mockConditionsSchema = z.object({
   wrongPenalty: z.number().min(0).max(1),
 });
 
-export type { ExamDayChecklistItem } from "./mock-checklist";
-
 export type MockConditions = z.infer<typeof mockConditionsSchema>;
 
 export const mockTimeZoneInputSchema = z
@@ -245,8 +243,7 @@ export type MockView = {
   minutes: number;
   missionMoment: MissionMomentView | null;
   mistakes: { cause: MistakeCause | null; count: number }[];
-  /** The sitting itself, for a practice run of its mistakes; null before it starts. */
-  mockId: string | null;
+  mockId: string;
   number: number;
   pacing?: MockConditions["pacing"];
   passMarks: PassMarks | null;
@@ -272,7 +269,7 @@ export type MockView = {
   sizeSource: MockSizeSource;
   startTime: string | null;
   /** `handedIn` is a closed paper still waiting for a typed answer's verdict before its score. */
-  status: "expired" | "finished" | "handedIn" | "ready" | "running";
+  status: "expired" | "finished" | "handedIn" | "running";
   timeZone: string | null;
   trueFalseLabels: TrueFalseLabels;
   verdict: MockVerdict | null;
@@ -287,7 +284,7 @@ const anytimeMockChoiceSchema = z.object({
   ]),
 });
 
-export type AnytimeMockChoice = { shape: MockShape };
+type AnytimeMockChoice = { shape: MockShape };
 
 export const anytimeMockInputSchema = anytimeMockChoiceSchema
   .strict()

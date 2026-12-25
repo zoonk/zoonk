@@ -46,7 +46,6 @@ function getPaceMs({ mock, section }: { mock: GradedSitting; section: number }):
     : null;
 }
 
-/** What grading reads: the asked items with their keys, and their skills' names. */
 export async function loadMockGrading(mock: Pick<MockSitting, "conditions">) {
   const itemIds = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
 
@@ -164,7 +163,6 @@ export function toGradedAnswers({
   });
 }
 
-/** The sat questions as the learner's answers, each answered at the hand-in. */
 export function toLearnerAnswers({
   answeredAt,
   mock,

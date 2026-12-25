@@ -81,7 +81,6 @@ async function loadTopicNames(skillIds: string[]): Promise<Map<string, string>> 
   return new Map(skills.map((skill) => [skill.id, skill.name]));
 }
 
-/** Every question the learner sat, graded, in the paper's order. */
 export async function loadMockReview({
   areas,
   items: known,

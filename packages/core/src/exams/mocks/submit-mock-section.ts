@@ -7,7 +7,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { isStillAsked } from "../../library/items/item-image";
 import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { routeNextModule } from "../scoring/adaptive-routing";
-import { handInMock, wakeSettlement } from "./_utils/hand-in-mock";
+import { handInMock, toHandInStatus, wakeSettlement } from "./_utils/hand-in-mock";
 import { readHandInView } from "./_utils/hand-in-view";
 import { readMockAnswer } from "./_utils/mock-answers";
 import { gradeMockItem } from "./_utils/mock-item-grading";
@@ -89,7 +89,6 @@ function advanceConditions({
   };
 }
 
-/** A typed answer in the section just closed, which a model may need to grade. */
 function hasTypedAnswer({ mock, section }: { mock: MockSitting; section: number }): boolean {
   const asked = new Set(mock.conditions.sections[section]?.itemIds);
 
@@ -107,18 +106,9 @@ function refuseHandIn({
   mock: MockSitting | null;
   now: Date;
   section: number;
-}): "expired" | "finished" | "notRunning" | null {
-  if (mock?.status === "expired") {
-    return "expired";
-  }
-
-  if (mock?.status === "handedIn" || mock?.status === "finished") {
-    return "finished";
-  }
-
-  const running = mock?.status === "active" && mock.sectionIndex === section;
-
-  return running && mock.sectionStartedAt <= now ? null : "notRunning";
+}) {
+  const onBreak = mock !== null && mock.sectionStartedAt > now;
+  return toHandInStatus(mock, section) ?? (onBreak ? "notRunning" : null);
 }
 
 /** Scores and moves the section from the sitting read under the learner's lock, which saves take too. */
@@ -179,7 +169,6 @@ async function submitOwnSection({
     });
 
     await spendSection({
-      conditions,
       mockExamId: mock.id,
       now: nextStart,
       section: section + 1,

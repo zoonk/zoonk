@@ -15,7 +15,6 @@ export type MockListening = {
 export async function loadListeningCandidates({
   client = prisma,
   exam,
-  exclude,
   mix,
   now,
   reuse,
@@ -23,7 +22,6 @@ export async function loadListeningCandidates({
 }: {
   client?: TransactionClient;
   exam: ListeningExam | null;
-  exclude?: readonly string[];
   now?: Date;
   mix: readonly MockFormat[];
   reuse?: boolean;
@@ -36,7 +34,6 @@ export async function loadListeningCandidates({
   const picks = await pickListeningSets({
     client,
     examBlueprintId: exam.blueprintId,
-    exclude,
     language: exam.language,
     mockOnly: true,
     now,

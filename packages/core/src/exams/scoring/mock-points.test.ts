@@ -97,7 +97,6 @@ function markItems({
     day: null,
     fullLength: true,
     minutes: 0,
-    reused: 0,
     sections: [
       {
         essays: [],

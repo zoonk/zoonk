@@ -20,11 +20,12 @@ import {
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { settleHandedInMocks } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
-import { loadAnytimeMockSetup, resolveAnytimeOption } from "./_utils/anytime-mock-setup";
+import { loadAnytimeMockSetup } from "./_utils/anytime-mock-setup";
 import { createAnytimeMock } from "./_utils/create-anytime-mock";
 import { endMockBreak } from "./end-mock-break";
 import { finishMock } from "./finish-mock";
 import { mockConditionsSchema } from "./mock-contract";
+import { findMockOption } from "./mock-options";
 import { settleMock } from "./settle-mock";
 import { submitMockSection } from "./submit-mock-section";
 
@@ -52,22 +53,8 @@ describe("mock writes under the learner's lock", () => {
     const { blockId, user } = await scheduledMockSetup();
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
     await startStudyBlock({ blockId, input: {}, sessionId: block.sessionId });
-    const held = holdLearnerLock({ userId: user.id });
-    const pid = await held.pid;
-
-    const starts = Promise.all([
-      startMock({ blockId, input: {} }),
-      startMock({ blockId, input: {} }),
-    ]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-    } finally {
-      held.release();
-      await held.done;
-    }
-
-    await starts;
+    const start = () => startMock({ blockId, input: {} });
+    await inLockOrder(user.id, [start, start]);
     await startMock({ blockId, input: {} });
     const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
 
@@ -87,9 +74,9 @@ describe("mock writes under the learner's lock", () => {
     const { goal, user } = await scheduledMockSetup();
     const setup = await loadAnytimeMockSetup({ goal });
 
-    const option = resolveAnytimeOption({
-      choice: { shape: { area: null, day: null, kind: "full" } },
-      setup,
+    const option = findMockOption({
+      options: setup.options,
+      shape: { area: null, day: null, kind: "full" },
     });
 
     if (!option) {
@@ -98,19 +85,8 @@ describe("mock writes under the learner's lock", () => {
 
     const input = { goal, option, setup, userId: user.id };
 
-    const held = holdLearnerLock({ userId: user.id });
-
-    const pid = await held.pid;
-    const requests = Promise.all([createAnytimeMock(input), createAnytimeMock(input)]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-    } finally {
-      held.release();
-      await held.done;
-    }
-
-    const outcomes = await requests;
+    const create = () => createAnytimeMock(input);
+    const outcomes = await inLockOrder(user.id, [create, create]);
 
     expect(outcomes.map(({ status }) => status).toSorted()).toStrictEqual(["running", "started"]);
     await expect(createAnytimeMock(input)).resolves.toMatchObject({ status: "running" });
@@ -118,22 +94,8 @@ describe("mock writes under the learner's lock", () => {
 
   it("marks one section advance, then leaves duplicate submissions unchanged", async () => {
     const { mock, user } = await sittingFixture();
-    const held = holdLearnerLock({ userId: user.id });
-    const pid = await held.pid;
-
-    const requests = Promise.all([
-      submitMockSection({ blockId: mock.id, input: {}, section: 0 }),
-      submitMockSection({ blockId: mock.id, input: {}, section: 0 }),
-    ]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-    } finally {
-      held.release();
-      await held.done;
-    }
-
-    const outcomes = await requests;
+    const submit = () => submitMockSection({ blockId: mock.id, input: {}, section: 0 });
+    const outcomes = await inLockOrder(user.id, [submit, submit]);
 
     expect(outcomes.map(({ status }) => status).toSorted()).toStrictEqual(["next", "notRunning"]);
 
@@ -150,22 +112,8 @@ describe("mock writes under the learner's lock", () => {
       where: { id: mock.id },
     });
 
-    const held = holdLearnerLock({ userId: user.id });
-    const pid = await held.pid;
-
-    const requests = Promise.all([
-      endMockBreak({ blockId: mock.id }),
-      endMockBreak({ blockId: mock.id }),
-    ]);
-
-    try {
-      await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-    } finally {
-      held.release();
-      await held.done;
-    }
-
-    const outcomes = await requests;
+    const end = () => endMockBreak({ blockId: mock.id });
+    const outcomes = await inLockOrder(user.id, [end, end]);
 
     expect(outcomes.map(({ status }) => status).toSorted()).toStrictEqual([
       "notOnBreak",

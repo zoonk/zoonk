@@ -94,21 +94,15 @@ export async function spendSection({
   tx,
   mockExamId,
   section,
-  conditions,
   userId,
   now,
 }: {
   tx: TransactionClient;
   mockExamId: string;
   section: number;
-  conditions: MockConditions;
   userId: string;
   now: Date;
 }) {
-  if (!conditions.sections[section]) {
-    return;
-  }
-
   await tx.mockItemUse.updateMany({
     data: { spentAt: now },
     where: { mockExamId, section, userId },

@@ -139,20 +139,16 @@ export function getFormatFilter(typed: readonly ItemFormat[]) {
 export async function loadMockCandidates({
   client = prisma,
   goal,
-  itemIds,
-  plan,
   skillIds,
-  structure = null,
+  structure,
   userId,
   reuse = false,
   now = new Date(),
 }: {
   client?: TransactionClient;
-  goal: Pick<Goal, "examBlueprintId"> & { id: string | null };
-  itemIds: readonly string[] | null;
-  plan?: Parameters<typeof loadSkillAreas>[1];
+  goal: Pick<Goal, "examBlueprintId" | "id">;
   skillIds: readonly string[];
-  structure?: ExamStructure | null;
+  structure: ExamStructure | null;
   userId: string;
   reuse?: boolean;
   now?: Date;
@@ -161,7 +157,7 @@ export async function loadMockCandidates({
   const mix = getMockFormatMix(structure);
   const choices = getExamChoiceFormats(structure);
 
-  const blocked = itemIds ? null : await unavailableMockUse(client, userId, reuse, now);
+  const blocked = await unavailableMockUse(client, userId, reuse, now);
 
   const [items, areas] = await readDatabaseFacts(
     client,
@@ -181,24 +177,20 @@ export async function loadMockCandidates({
         },
         where: {
           ...getFormatFilter(typed),
-          ...(blocked && { mockUses: { none: blocked } }),
-          ...(itemIds
-            ? { id: { in: [...itemIds] } }
-            : {
-                NOT: { set: { is: { kind: "audio" } } },
-                examBlueprintId: goal.examBlueprintId,
-                mockOnly: true,
-                organizationId: null,
-                retiredAt: null,
-                skillId: { in: [...skillIds] },
-              }),
+          NOT: { set: { is: { kind: "audio" } } },
+          examBlueprintId: goal.examBlueprintId,
+          mockOnly: true,
+          mockUses: { none: blocked },
+          organizationId: null,
+          retiredAt: null,
+          skillId: { in: [...skillIds] },
         },
       }),
-    () => (goal.id ? loadSkillAreas(goal.id, plan, client) : new Map<string, string>()),
+    () => loadSkillAreas(goal.id, undefined, client),
   );
 
   return items
-    .filter((item) => itemIds || typed.includes(item.format) || fitsExamChoice({ choices, item }))
+    .filter((item) => typed.includes(item.format) || fitsExamChoice({ choices, item }))
     .map((item) => ({
       answered: Boolean(item.mockUses[0]?.spentAt),
       area: areas.get(item.skillId) ?? null,

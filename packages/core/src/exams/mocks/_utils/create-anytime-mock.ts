@@ -21,14 +21,11 @@ import {
   findRunningAnytimeMock,
   listMissingRecordings,
 } from "./anytime-mock-setup";
-import { isPaperComplete } from "./mock-complete";
 import { getExamStartTime } from "./mock-conditions";
 import { claimMockItems, releaseExpiredMockItems } from "./mock-item-uses";
 import { clearStartedPaperRequest, mockPaperKey, oweMockPaper } from "./mock-supply-request";
 import { findMockWriting } from "./mock-writing-supply";
-import { planFromBank } from "./plan-from-bank";
-
-export { planFromBank } from "./plan-from-bank";
+import { type BankPlan, planFromBank } from "./plan-from-bank";
 
 export type CreateAnytimeMockResult =
   | { id: string; status: "running" | "started" }
@@ -48,12 +45,12 @@ export function isCompleteMock({
   plan: MockPlan;
   writing?: boolean;
 }) {
-  return isPaperComplete({
-    missingRecordings: listMissingRecordings({ option, setup }).length,
-    plan,
-    questions: option.questions,
-    writing,
-  });
+  return (
+    plan.sections.length > 0 &&
+    countPlannedQuestions(plan) === option.questions &&
+    listMissingRecordings({ option, setup }).length === 0 &&
+    writing
+  );
 }
 
 export async function canReuseMockItems(
@@ -86,7 +83,7 @@ function toConditions({
   essays: readonly MockEssayCandidate[];
   goal: Goal;
   option: MockOption;
-  plan: MockPlan;
+  plan: BankPlan["plan"];
   setup: AnytimeMockSetup;
 }): MockConditions {
   const edition = setup.blueprint ? readLearnerExamContent(setup.blueprint).edition : null;
@@ -289,7 +286,6 @@ export async function writeMockSitting({
 
   const writing = await findMockWriting({
     goal,
-    goalId: goal.id,
     shape: option,
     structure: setup.structure,
     tx,

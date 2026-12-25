@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient } from "@zoonk/db";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { findWritingPrompts } from "../../essays/writing-supply";
 import { type MockShape } from "../mock-contract";
@@ -7,17 +7,15 @@ import { listMockWrittenRequests } from "../written-parts";
 
 export async function findMockWriting({
   goal,
-  goalId,
   shape,
   structure,
-  tx = prisma,
+  tx,
   userId,
 }: {
-  goal?: Goal;
-  goalId: string;
+  goal: Goal;
   shape: Pick<MockShape, "day" | "kind">;
   structure: ExamStructure | null;
-  tx?: TransactionClient;
+  tx: TransactionClient;
   userId: string;
 }) {
   const requests = listMockWrittenRequests({ shape, structure });
@@ -26,23 +24,10 @@ export async function findMockWriting({
     return { essays: [], status: "ready" as const };
   }
 
-  const found = await findWritingPrompts({ goal, goalId, requests, tx, userId });
+  const found = await findWritingPrompts({ goal, goalId: goal.id, requests, tx, userId });
 
   if (found.status === "missing") {
-    return {
-      requests: requests.filter((request) =>
-        found.requests.some((missing) => missing.taskKey === request.taskKey),
-      ),
-      status: "missing" as const,
-    };
-  }
-
-  const keys = requests.flatMap(({ count, taskKey }) =>
-    Array.from({ length: count }, () => taskKey),
-  );
-
-  if (new Set(found.itemIds).size !== keys.length || found.itemIds.length !== keys.length) {
-    throw new Error("The writing bank did not return one distinct prompt per mock task.");
+    return { status: "missing" as const };
   }
 
   let offset = 0;
