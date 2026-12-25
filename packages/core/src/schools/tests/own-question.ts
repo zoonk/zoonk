@@ -35,8 +35,8 @@ export function toQuestion({
   own,
   skillId,
 }: {
-  /** The teacher who adds it. */
-  byId: string;
+  /** The teacher who wrote it. Null for a colleague's, in a copy of their test. */
+  byId: string | null;
   language: string;
   own: z.output<typeof ownQuestionSchema>;
   skillId: string | null;
@@ -73,7 +73,7 @@ export function toQuestion({
 
   return {
     ...storedItemSchema.parse(stored),
-    byId,
+    ...(byId && { byId }),
     citation: null,
     id: newQuestionId(),
     itemId: null,

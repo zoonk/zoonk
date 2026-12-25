@@ -109,6 +109,18 @@ describe("a test somebody gave before", () => {
       "Grace’s question",
     ]);
 
+    // Giving it to the same class again at that school doesn't make it hers either.
+    const again = await ready(
+      copyOwnTest({ assignmentId, classSubjectId: from.subjectId("6A", "math") }),
+    );
+
+    await expect(textsOf(again.assignmentId)).resolves.toHaveLength(5);
+
+    await give(again.assignmentId);
+    const later = await ready(copyOwnTest({ assignmentId: again.assignmentId, classSubjectId }));
+
+    await expect(textsOf(later.assignmentId)).resolves.not.toContain("Omar’s question");
+
     const closed = async () => {
       await expect(listOwn()).resolves.toStrictEqual([]);
 

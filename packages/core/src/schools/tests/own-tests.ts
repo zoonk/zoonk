@@ -164,7 +164,10 @@ export const seeTestToCopy = defineSchoolList({
 
           const own = readOwnQuestion(question);
           const isTheirs = byId !== undefined && personIds.includes(byId);
-          return own ? [{ ask: { language, question: own, skillId }, askId, isTheirs }] : [];
+
+          return own
+            ? [{ ask: { isTheirs, language, question: own, skillId }, askId, isTheirs }]
+            : [];
         }),
         exam,
         schoolId: row.schoolId,

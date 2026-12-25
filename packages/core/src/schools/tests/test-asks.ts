@@ -15,6 +15,8 @@ export const versionsSchema = z.int().min(1).max(MOST_VERSIONS);
 export const askSchema = z.union([
   z.strictObject({ itemId: uuidSchema() }),
   z.strictObject({
+    /** Whoever makes the test wrote it. A colleague's is still theirs in a copy, and never leaves its school. */
+    isTheirs: z.boolean(),
     language: z.string(),
     question: ownQuestionSchema,
     skillId: uuidSchema().nullable(),
@@ -61,9 +63,9 @@ export function toGivenQuestions({
 }): GivenQuestion[] {
   return asks.flatMap((ask): GivenQuestion[] => {
     if (!("itemId" in ask)) {
-      const { language, question: own, skillId } = ask;
+      const { isTheirs, language, question: own, skillId } = ask;
       const known = skillId !== null && skillIds.has(skillId) ? skillId : null;
-      return [toQuestion({ byId, language, own, skillId: known })];
+      return [toQuestion({ byId: isTheirs ? byId : null, language, own, skillId: known })];
     }
 
     const { question } = copied.find((one) => one.question.itemId === ask.itemId) ?? {};
