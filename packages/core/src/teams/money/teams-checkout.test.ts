@@ -97,6 +97,31 @@ describe(openTeamsCheckout, () => {
     bank.mockRestore();
   });
 
+  it("leads a company whose card failed to its card, and never to a second plan", async () => {
+    const paying = await makeCompany();
+    const { organizationId } = paying;
+    const { id } = await startPaying(paying);
+
+    await prisma.organization.update({
+      data: { stripeCustomerId: "cus_failed" },
+      where: { id: organizationId },
+    });
+
+    await prisma.subscription.update({ data: { status: "past_due" }, where: { id } });
+
+    await prisma.brandPeriod.updateMany({
+      data: { pausedAt: new Date("2020-01-01") },
+      where: { organizationId },
+    });
+
+    await expect(ask(organizationId)).resolves.toStrictEqual({
+      returnTo: "https://portal.stripe.test/cus_failed",
+      status: "done",
+    });
+
+    expect(fake.rows.checkouts).toHaveLength(0);
+  });
+
   it("opens none beside a plan, or once the company closed", async () => {
     const paying = await makeCompany();
     await startPaying(paying);
@@ -131,6 +156,15 @@ describe(oweTeamsBillNotices, () => {
 
     await prisma.subscription.update({ data: { status: "past_due" }, where: { id } });
 
-    await expect(read()).resolves.toMatchObject({ currency: "usd", what: "paymentFailed" });
+    const closesAt = (pausedAt: Date) =>
+      prisma.brandPeriod.update({ data: { pausedAt }, where: { id: period.id } });
+
+    await closesAt(new Date("2999-01-01"));
+
+    await expect(read()).resolves.toMatchObject({ currency: "usd", isPaused: false });
+
+    await closesAt(new Date("2020-01-01"));
+
+    await expect(read()).resolves.toMatchObject({ isPaused: true, what: "paymentFailed" });
   });
 });
