@@ -12,8 +12,6 @@ export async function completeDrillBlock(
     block,
     brainPower,
     now,
-    settledBySkip,
-    startedAt,
     storyFacts,
     timeZone,
     userId,
@@ -21,8 +19,6 @@ export async function completeDrillBlock(
     block: StudySessionBlock;
     brainPower: number;
     now: Date;
-    settledBySkip?: true;
-    startedAt?: Date;
     storyFacts: StoryFacts;
     timeZone: string;
     userId: string;
@@ -30,7 +26,6 @@ export async function completeDrillBlock(
 ) {
   const payload = {
     ...readBlockPayload(block),
-    settledBySkip,
     storyFacts,
     timing: pausedBlockTiming({ block, now }),
   };
@@ -39,7 +34,7 @@ export async function completeDrillBlock(
     (
       await tx
         .update(tables.studySessionBlocks)
-        .set({ brainPower, completedAt: now, payload, startedAt, status: "completed" })
+        .set({ brainPower, completedAt: now, payload, status: "completed" })
         .where(matching.studySessionBlocks({ id: block.id, status: "active" }))
     ).rowCount ?? 0;
 
