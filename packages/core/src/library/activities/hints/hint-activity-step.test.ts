@@ -139,14 +139,21 @@ describe(hintActivityStep, () => {
     await expect(countAssists(learner.id)).resolves.toBe(1);
   });
 
-  it("drops a focus that points past the exercise", async () => {
+  it.each([
+    [["tea", "3", "milk", "1"], { index: 4, kind: "input" as const }],
+    [["tea"], null],
+  ])("points only at an input line the learner has in %j", async (lines, focus) => {
     await signInLearner();
     const step = await createCodeRunnerStep();
-    mockHint("Check what your program reads.", { index: 9, kind: "input" });
+    mockHint("Check what your program reads here.", { index: 4, kind: "input" });
 
-    await expect(
-      hintActivityStep({ input: codeWork("print(product)"), stepId: step.id }),
-    ).resolves.toMatchObject({ focus: null, status: "hinted" });
+    const { requestId, work } = codeWork("print(product)");
+    const input = { requestId, work: { ...work, input: lines, run: null } } as ActivityHintInput;
+
+    await expect(hintActivityStep({ input, stepId: step.id })).resolves.toMatchObject({
+      focus,
+      status: "hinted",
+    });
   });
 
   it("refuses edits to lines the learner can't change", async () => {

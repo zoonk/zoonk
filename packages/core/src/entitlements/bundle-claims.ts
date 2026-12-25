@@ -5,7 +5,7 @@ import { readUsageTotals } from "../learner/facts/usage-totals";
 import { getCompanyCostMicros } from "./_utils/admit-sponsor";
 import { type EntitlementViewer } from "./_utils/entitlement-viewer";
 import { type ClaimSubject } from "./_utils/find-sponsor";
-import { claimGuestSpend } from "./_utils/guest-spend-budget";
+import { claimGuestSpend, findGuestSiteId } from "./_utils/guest-spend-budget";
 import { recordBundle } from "./_utils/record-bundle";
 import { claimSponsoredBundle, loadSponsoredUsage } from "./_utils/sponsored-bundle";
 import { loadUsageTotals } from "./_utils/usage-counts";
@@ -99,13 +99,11 @@ export async function claimBundleInWrite({
   }
 
   const { now, viewer } = ledger;
+  const siteId = await findGuestSiteId({ transaction, viewer });
 
   const costMicros = decided.recorded.reduce(
     (sum, claim) =>
-      sum +
-      (viewer.isGuest && viewer.organizationId && !claim.existing
-        ? getCompanyCostMicros(claim)
-        : claim.costMicros),
+      sum + (siteId && !claim.existing ? getCompanyCostMicros(claim) : claim.costMicros),
     0,
   );
 
@@ -113,12 +111,7 @@ export async function claimBundleInWrite({
 
   if (
     takesGuestBudget &&
-    !(await claimGuestSpend({
-      costMicros,
-      now,
-      organizationId: viewer.organizationId,
-      transaction,
-    }))
+    !(await claimGuestSpend({ costMicros, now, organizationId: siteId, transaction }))
   ) {
     return { decision: { status: "signUpRequired" }, ledger };
   }

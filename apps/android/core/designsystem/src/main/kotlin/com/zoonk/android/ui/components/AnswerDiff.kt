@@ -206,6 +206,31 @@ private fun isKept(
 ): Boolean = right == wrong || right.isEmpty()
 
 /**
+ * The first place [wrong] stands on its own, not as the start of a contraction ("you" in "you're"), or the first at all when
+ * it's only ever part of a word.
+ */
+private fun String.placeOf(
+    wrong: String,
+    from: Int,
+): Int {
+    val places = generateSequence(indexOf(wrong, from)) { indexOf(wrong, it + 1) }.takeWhile { it != -1 }
+    return places.firstOrNull { !isInsideWord(it) && !isInsideWord(it + wrong.length) && !startsContraction(it + wrong.length) }
+        ?: places.firstOrNull()
+        ?: -1
+}
+
+private fun String.startsContraction(end: Int): Boolean = getOrNull(end) in listOf('\'', '’') && getOrNull(end + 1)?.isLetter() == true
+
+private val WORD_CHARACTER = Regex("[\\p{L}\\p{M}\\p{N}]")
+
+/** Whether the text runs on across [index], inside a word of a script that puts spaces between words. */
+private fun String.isInsideWord(index: Int): Boolean {
+    if (index <= 0 || index >= length) return false
+    val around = listOf(codePointBefore(index), codePointAt(index)).map { String(Character.toChars(it)) }
+    return around.all { WORD_CHARACTER.matches(it) && !it.isUnspaced() }
+}
+
+/**
  * Main's `placeCorrections`: a checker's corrections placed in the learner's own sentence, each wrong word followed by its fix:
  * a checker may correct a whole phrase, and only the words it changes beyond case and punctuation are struck. The punctuation
  * and spaces at a wrong part's ends stay the sentence's own, outside what is struck, unless the fix changes the punctuation.
@@ -219,7 +244,7 @@ fun placeCorrections(
     var from = 0
 
     corrections.forEach { correction ->
-        val start = if (correction.wrong.isEmpty()) -1 else answer.indexOf(correction.wrong, from)
+        val start = if (correction.wrong.isEmpty()) -1 else answer.placeOf(correction.wrong, from)
         if (start == -1) return null
         val written = correction.wrong.trim()
         val before = correction.wrong.takeWhile(Char::isWhitespace)

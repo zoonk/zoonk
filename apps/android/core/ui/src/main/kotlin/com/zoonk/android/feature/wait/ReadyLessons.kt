@@ -152,12 +152,14 @@ fun TryLessonEntry(
     if (open) ReadyLessonsSheet(lessons, onDismiss = { open = false })
 }
 
-/** A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. */
+/** A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. Gone once there are none. */
 @Composable
 fun PlayLessonNow(
     lessons: TryLessons,
     modifier: Modifier = Modifier,
 ) {
+    val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.goalId)].collectShown()
+    if (first.value?.lessons?.isEmpty() == true) return
     var open by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(
         onClick = { open = true },

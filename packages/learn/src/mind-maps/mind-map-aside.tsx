@@ -18,9 +18,10 @@ import { Surface } from "../_components/surface";
 import { useHeldSlot } from "../_utils/use-held-slot";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { useStateLines } from "./mind-map-copy";
+import { useRowWords } from "./mind-map-copy";
 import { MindMapDescription } from "./mind-map-description";
 import { MindMapOutline } from "./mind-map-outline";
+import { isMaking } from "./mind-map-row";
 import { type MindMapSave } from "./mind-map-save-button";
 import { MindMapThumbnail } from "./mind-map-thumbnail";
 import { MindMapDownloadLink, MindMapViewer } from "./mind-map-viewer";
@@ -97,11 +98,15 @@ function MindMapText({ outline }: { outline: Outline }) {
 }
 
 /** Drawn as the list rows beside it: the mark, then the title, its lines and its action on one edge. */
-function StateHeading({ children }: { children: React.ReactNode }) {
+function StateHeading({ children, making }: { children: React.ReactNode; making: boolean }) {
   return (
     <div className="flex items-baseline gap-3 py-2.75">
       <span className="flex w-4 shrink-0 justify-center">
-        <KindDot className="-translate-y-px" kind="mindMap" />
+        {making ? (
+          <Spinner className="text-muted-foreground size-4 translate-y-0.75" role="presentation" />
+        ) : (
+          <KindDot className="-translate-y-px" kind="mindMap" />
+        )}
       </span>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-3">{children}</div>
     </div>
@@ -122,18 +127,16 @@ function MapRequest({
   const { create, isPending, retry } = request;
   const { limit, shown } = useLiveRefusal(request, view.status);
   const slot = useHeldSlot<HTMLDivElement>(limit !== null && !isPending);
-  const { hint, line } = useStateLines({ place: "chapter", plus, shown, view });
-  const working = shown === "drawing" || shown === "writingLessons";
+  const { line, title } = useRowWords({ place: "chapter", plus, shown, view });
   const failure = shown === "failed" || shown === "unreachable";
   const canCreate = shown === "available" || (shown === "refused" && limit?.status === "slowDown");
 
   return (
     <div className="flex flex-col gap-4" data-slot="mind-map-request" ref={slot}>
-      <StateHeading>
+      <StateHeading making={isMaking(shown)}>
         <div aria-live="polite" className="flex flex-col gap-px">
-          <ListRowTitle>{t("Mind map")}</ListRowTitle>
+          <ListRowTitle>{title}</ListRowTitle>
           {line && <ListRowDescription>{line}</ListRowDescription>}
-          {hint && <ListRowDescription>{hint}</ListRowDescription>}
         </div>
 
         {(failure || canCreate) && (
@@ -142,14 +145,6 @@ function MapRequest({
           </Button>
         )}
       </StateHeading>
-
-      {working && (
-        <Spinner
-          aria-hidden="true"
-          className="text-muted-foreground mx-auto size-5"
-          role="presentation"
-        />
-      )}
 
       <StatusRegion>
         {limit && !isPending && (

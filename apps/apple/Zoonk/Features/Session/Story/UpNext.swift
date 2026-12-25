@@ -118,7 +118,7 @@ private struct WritingRing: View {
       .frame(width: isShort ? 64 : 96, height: isShort ? 64 : 96)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(name))
-      .accessibilityValue(Text(share, format: .percent.precision(.fractionLength(0))))
+      .accessibilityValue(Text(share, format: .share()))
     }
   }
 }

@@ -18,7 +18,7 @@ extension AccountFailure {
     switch self {
     case .signIn:
       .signIn
-    case .emailCodeDelivery, .accountDeletion:
+    case .emailCodeDelivery, .profileSave, .accountDeletion:
       .change
     case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .invalidCode,
       .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:

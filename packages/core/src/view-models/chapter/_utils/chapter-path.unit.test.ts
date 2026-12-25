@@ -27,6 +27,14 @@ describe(listChapterClosers, () => {
     ]);
   });
 
+  it("keeps a practice in sight once the lesson before it is skipped", () => {
+    const items = [lesson("a"), { ...lesson("b"), status: "skipped" as const }, closer("practice")];
+
+    expect(listChapterClosers({ chapterId: "ch", items })).toStrictEqual([
+      { afterLessonId: "a", kind: "practice", state: "todo" },
+    ]);
+  });
+
   it("leaves out a closer a test made needless", () => {
     const items = [lesson("a"), closer("practice", "testedOut")];
 

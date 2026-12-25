@@ -227,8 +227,7 @@ struct FocusTestFlow: View {
       context: analytics,
       onReport: { showsSaveReport = true },
       onAnswer: { answer in
-        let elapsed = shownAt.duration(to: .now).components
-        let durationMs = Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
+        let durationMs = shownAt.duration(to: .now).milliseconds
         send(FocusSubmission(asked, answer: answer, durationMs: durationMs), to: asked)
       },
       onStop: { send(FocusSubmission(asked), to: asked) },

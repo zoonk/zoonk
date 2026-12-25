@@ -1,11 +1,11 @@
 import "server-only";
+import { getActiveSubscriptionQuery, getUnpaidQuery } from "@zoonk/auth/active-subscription";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { type SubscriptionPlanName } from "@zoonk/utils/subscription";
 import { isUuid } from "@zoonk/utils/uuid";
-import { findUserActiveSubscription } from "../subscriptions/find-user-active-subscription";
 import { owePlusMocks } from "../subscriptions/owe-plus-mocks";
 import { approveStaffWrite } from "./staff-write-approval";
 import { type StaffWriteHold } from "./staff-write-hold";
@@ -146,10 +146,11 @@ export async function setAnalyticsDisabledForAdmin({
 }
 
 /**
- * A move to Free ends the paid interval instead of deleting it: conversion analytics need the
- * history, and no active support-managed row is left to block a self-serve Stripe upgrade. The
- * learner locks before their subscription rows, as in every writer, so the plan is read and
- * changed under that lock.
+ * A store's subscription changes in the store, one whose payment failed included, since the store
+ * may still collect it. A move to Free ends the paid interval instead of deleting it: conversion
+ * analytics need the history, and no active support-managed row is left to block a self-serve
+ * Stripe upgrade. The learner locks before their subscription rows, as in every writer, so the plan
+ * is read and changed under that lock.
  */
 export async function changePlanForAdmin({
   approval,
@@ -171,11 +172,15 @@ export async function changePlanForAdmin({
   return db.transaction(async (tx) => {
     await lockLearner(tx, { userId });
 
-    const subscriptions = await tx.query.subscriptions.findMany({ where: { referenceId: userId } });
-    const existing = findUserActiveSubscription(subscriptions);
     const changedAt = new Date();
 
-    if (existing && existing.provider !== "zoonk") {
+    const existing = await tx.query.subscriptions.findFirst(
+      getActiveSubscriptionQuery({ now: changedAt, userId }),
+    );
+
+    const billed = existing ?? (await tx.query.subscriptions.findFirst(getUnpaidQuery(userId)));
+
+    if (billed && billed.provider !== "zoonk") {
       return { status: "storeManaged" } as const;
     }
 

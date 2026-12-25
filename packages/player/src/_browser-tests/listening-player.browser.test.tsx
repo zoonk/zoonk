@@ -2,9 +2,17 @@ import { type ServedPlays } from "@zoonk/learn/listening/listening-player";
 import { ListeningStimulus } from "@zoonk/learn/listening/listening-stimulus";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { commands, page } from "vitest/browser";
 import { render } from "../_test-utils/render";
 import { wavClip } from "../_test-utils/speech-clips";
+
+declare module "vitest/browser" {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- Only an interface merges.
+  interface BrowserCommands {
+    dropRecording: (path: string) => Promise<void>;
+    serveRecording: (path: string, base64: string) => Promise<void>;
+  }
+}
 
 const PLAY_TIMEOUT = 5000;
 const REFUSAL = "You can’t play it again. A mock exam follows the real exam’s rules.";
@@ -125,9 +133,11 @@ describe("a recording in a mock", () => {
     expect(record).toHaveBeenCalledOnce();
   });
 
-  it("costs no play when the recording doesn't load, and can be tried again", async () => {
+  it("costs no play when the recording doesn't load, and plays once the connection is back", async () => {
     const record = vi.fn(async () => true);
-    render(<MockRecording limit={1} record={record} url="/missing-recording.mp3" />);
+    const url = `/dropped-recordings/${crypto.randomUUID()}.wav`;
+    await commands.dropRecording(url);
+    render(<MockRecording limit={1} record={record} url={url} />);
 
     await play().click();
 
@@ -135,7 +145,12 @@ describe("a recording in a mock", () => {
       .element(page.getByText("The recording didn’t load. Check your connection and try again."))
       .toBeVisible();
 
-    await expect.element(play()).toBeEnabled();
     expect(record).not.toHaveBeenCalled();
+
+    await commands.serveRecording(url, new Uint8Array(await wavClip(0.4).arrayBuffer()).toBase64());
+    await play().click();
+
+    await expect.element(again(), { timeout: PLAY_TIMEOUT }).toBeEnabled();
+    expect(record).toHaveBeenCalledOnce();
   });
 });

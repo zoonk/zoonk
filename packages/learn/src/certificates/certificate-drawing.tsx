@@ -24,7 +24,14 @@ export function DrawnCertificate({
   className?: string;
   facts: Pick<
     CertificateFacts,
-    "completedOn" | "courseLevel" | "kind" | "level" | "recipientName" | "targetLanguage" | "title"
+    | "audience"
+    | "completedOn"
+    | "courseLevel"
+    | "kind"
+    | "level"
+    | "recipientName"
+    | "targetLanguage"
+    | "title"
   >;
 }) {
   // Its own namespace, so a public page can draw it with only these words.

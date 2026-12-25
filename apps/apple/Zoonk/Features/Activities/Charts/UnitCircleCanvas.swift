@@ -86,7 +86,7 @@ struct UnitCircleCanvas: View {
     let target = Self.target(context.check, fields: fields)
     let angle = context.answer?.positions?["angle"] ?? fields.startAngle
     let start =
-      context.answer?.kind == "revealed"
+      context.answer?.kind == "revealed" || Self.answersTarget(context.answer, target, fields)
       ? target?.degrees ?? fields.degrees(angle) : fields.degrees(angle)
     let step = UnitCircleAngle.step(target.map { [start, $0.degrees] } ?? [start])
     _degrees = ActivityState(wrappedValue: UnitCircleAngle.snap(start, step: step), "degrees")
@@ -103,6 +103,18 @@ struct UnitCircleCanvas: View {
 
     let angle = inputs?.first { $0.name == "angle" }?.value ?? fields.startAngle
     return (fields.degrees(angle), trig)
+  }
+
+  /// A saved answer holds only the number the point gave. When it's the number the question's angle
+  /// gives, a reopened circle stands at that angle, so it agrees with the checked answer.
+  private static func answersTarget(
+    _ answer: ActivityAnswer?, _ target: (degrees: Double, output: UnitCircleFields.Trig)?,
+    _ fields: UnitCircleFields
+  ) -> Bool {
+    guard let number = answer?.number, let target,
+      let value = fields.value(target.output, degrees: target.degrees)
+    else { return false }
+    return abs(value - number) < 1e-9
   }
 
   private var target: (degrees: Double, output: UnitCircleFields.Trig)? {
@@ -138,8 +150,7 @@ struct UnitCircleCanvas: View {
   private func valueText(_ value: Double?) -> String {
     value.map {
       ActivityNumberFormat.format(
-        $0, digits: context.isPractice ? context.roundedAnswer?.places ?? 2 : 2,
-        rounding: .toNearestOrAwayFromZero)
+        $0, digits: context.isPractice ? context.roundedAnswer?.places ?? 2 : 2)
     }
       ?? String(
         localized: "undefined", table: "ActivitiesCharts")

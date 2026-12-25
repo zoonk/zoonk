@@ -1,4 +1,4 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -84,6 +84,17 @@ async function essayGoalFixture({ writes }: { writes: boolean }) {
 }
 
 describe("an essay between two blocks", () => {
+  it("never comes up once the learner skipped all the writing", async () => {
+    const { goal, nextLessonKey } = await essayGoalFixture({ writes: true });
+
+    await db
+      .update(tables.plans)
+      .set({ settings: { skippedAreas: ["Written test"] } })
+      .where(eq(tables.plans.goalId, goal.id));
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
+  });
+
   it("shows the written task's length before Start, asks for its prompt, then starts that task", async () => {
     const { goal, user } = await essayGoalFixture({ writes: true });
     const next = await readNext(goal.id);

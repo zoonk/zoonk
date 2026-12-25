@@ -14,7 +14,7 @@ import {
   type MockRunner,
   type MockStep,
 } from "./mock-context";
-import { isSavedQuestionExpired } from "./mock-deadline";
+import { hasExpiredFinalQuestion } from "./mock-deadline";
 import {
   getChangedAfterAnswer,
   getChargedPositions,
@@ -61,20 +61,6 @@ async function countPlay({
 
   setView((view) => withPlayed({ outcome, setId, view }));
   return outcome?.status !== "usedUp";
-}
-
-function hasExpiredFinalQuestion(view: MockView): boolean {
-  const current = view.current;
-
-  const navigation = view.sections.find(
-    (section) => section.index === current?.section,
-  )?.navigation;
-
-  return isSavedQuestionExpired({
-    drafts: current?.drafts ?? [],
-    itemId: current?.questions.at(-1)?.itemId,
-    seconds: navigation?.itemSeconds ?? null,
-  });
 }
 
 function useShownQuestion({

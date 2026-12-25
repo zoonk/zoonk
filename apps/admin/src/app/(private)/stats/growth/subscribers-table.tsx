@@ -16,7 +16,7 @@ export function SubscribersTable({ data }: { data: { plan: string; count: number
           data.map((sub) => (
             <AdminTableRow key={sub.plan}>
               <TableCell className="font-medium capitalize">{sub.plan}</TableCell>
-              <TableCell numeric>{sub.count.toLocaleString()}</TableCell>
+              <TableCell numeric>{sub.count.toLocaleString("en")}</TableCell>
             </AdminTableRow>
           ))
         ) : (

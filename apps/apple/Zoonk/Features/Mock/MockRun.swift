@@ -584,20 +584,22 @@ final class MockRun {
     if let shown, shown.itemId == itemId {
       let afterDeadline = max(0, current.map { now().timeIntervalSince($0.deadline) } ?? 0)
       let elapsed = max(.zero, (instant - shown.at) - .seconds(afterDeadline))
-      let elapsedMs =
-        Int(elapsed.components.seconds * 1000)
-        + Int(elapsed.components.attoseconds / 1_000_000_000_000_000)
       let limit = question?.format == .essay ? 24 * 60 * 60 * 1000 : 3_600_000
-      draft.durationMs = min(draft.durationMs + elapsedMs, limit)
+      draft.durationMs = min(draft.durationMs + elapsed.milliseconds, limit)
     }
 
     shown = (itemId, instant)
     return draft
   }
 
+  /// The last question's own limit, which a review lifts, ran out before the mock was closed.
   static func hasExpiredFinalQuestion(_ view: MockView) -> Bool {
     guard let current = view.current, let last = current.questions.last,
-      let seconds = view.currentSection?.navigation?.itemSeconds
+      let seconds = MockSectionMoves(
+        answered: false, changed: [], changesAllowed: nil,
+        navigation: view.currentSection?.navigation, position: current.resume,
+        reached: current.resume, total: current.questions.count
+      ).itemSeconds
     else {
       return false
     }

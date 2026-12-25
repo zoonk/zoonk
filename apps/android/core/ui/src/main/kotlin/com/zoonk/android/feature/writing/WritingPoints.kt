@@ -30,6 +30,7 @@ import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import java.util.Locale
@@ -47,7 +48,7 @@ fun pointsRange(
     headline: Boolean = false,
 ): String {
     val (from, to) = rangeEnds(low, high, decimals, currentLocale(), headline)
-    return if (from == to) from else stringResource(R.string.essay_range, from, to)
+    return rangeText(from, to)
 }
 
 /** What language errors take away, as a range like the rest: "−0.3 to −0.6", never "−0.3–0.6". */

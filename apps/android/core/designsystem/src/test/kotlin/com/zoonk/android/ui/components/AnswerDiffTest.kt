@@ -61,6 +61,10 @@ class AnswerDiffTest {
             listOf(part(Same, "Dois "), part(Wrong, "pão"), part(Same, " "), part(Right, "pães"), part(Same, ", por favor.")),
             placeCorrections("Dois pão, por favor.", listOf(AnswerFix(wrong = "pão", right = "pães"))),
         )
+        assertEquals(
+            listOf(part(Same, "I ate "), part(Wrong, "a"), part(Same, " "), part(Right, "an"), part(Same, " apple.")),
+            placeCorrections("I ate a apple.", listOf(AnswerFix(wrong = "a", right = "an"))),
+        )
     }
 
     @Test

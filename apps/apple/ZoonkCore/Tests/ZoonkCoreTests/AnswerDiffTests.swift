@@ -67,6 +67,10 @@ final class AnswerDiffTests: XCTestCase {
       ])
 
     XCTAssertNil(AnswerDiff.place(corrections: [correction("pao", "pães")], in: "Dois pão"))
+
+    XCTAssertEqual(
+      AnswerDiff.place(corrections: [correction("a", "an")], in: "I ate a apple."),
+      [same("I ate "), wrong("a"), right("an"), same(" apple.")])
   }
 
   func testAWideCorrectionStrikesOnlyTheWordsItChanges() {

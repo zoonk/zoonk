@@ -15,7 +15,7 @@ import { lockLearner, markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
 import { issueEarnedCertificates } from "../certificate-issuance";
 import { startOwedWork } from "../owed-work";
-import { type GuestLinkContext, moveKeyedRows } from "./_utils/merge-keyed-rows";
+import { moveKeyedRows } from "./_utils/merge-keyed-rows";
 import { mergeLanguageLevels } from "./_utils/merge-language-levels";
 import { mergeOnboardingMissions } from "./_utils/merge-onboarding-missions";
 import { mergeProfileAnswers } from "./_utils/merge-profile-answers";
@@ -28,6 +28,7 @@ import { mergeStudyReminder } from "./_utils/merge-study-reminder";
 import { moveFollowUps } from "./_utils/move-follow-ups";
 import { movePrivateCourses } from "./_utils/move-private-courses";
 import { movePrivateKeys } from "./_utils/move-private-keys";
+import { type GuestLinkContext } from "./_utils/move-rows";
 import { moveTutorThreads } from "./_utils/move-tutor-threads";
 import { loadGuestLinkSink } from "./guest-link-sink";
 
@@ -101,10 +102,6 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
       .where(matching.writingAdmissions(fromGuest)),
     transaction.update(tables.attempts).set(toAccount).where(matching.attempts(fromGuest)),
     transaction.update(tables.testOuts).set(toAccount).where(matching.testOuts(fromGuest)),
-    transaction
-      .update(tables.followUps)
-      .set({ ...toAccount, revision: sql`${tables.followUps.revision} + ${1}` })
-      .where(matching.followUps({ ...fromGuest, kind: "settleTestOutPlans" })),
     transaction.update(tables.mistakes).set(toAccount).where(matching.mistakes(fromGuest)),
     transaction.update(tables.memoryFacts).set(toAccount).where(matching.memoryFacts(fromGuest)),
     transaction
@@ -147,6 +144,19 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
           RAW: (row) => jsonAt(row.result, ["lessonRecordingKey"]).isNotNull(),
         }),
       ),
+    transaction
+      .update(tables.learnerCallScenarios)
+      .set(toAccount)
+      .where(matching.learnerCallScenarios(fromGuest)),
+    transaction
+      .update(tables.liveCallConnections)
+      .set(toAccount)
+      .where(matching.liveCallConnections(fromGuest)),
+    transaction
+      .update(tables.sourceUploads)
+      .set(toAccount)
+      .where(matching.sourceUploads(fromGuest)),
+    transaction.update(tables.workClaims).set(toAccount).where(matching.workClaims(fromGuest)),
     transaction.update(tables.mockExams).set(toAccount).where(matching.mockExams(fromGuest)),
     transaction.update(tables.examResults).set(toAccount).where(matching.examResults(fromGuest)),
     transaction

@@ -1,4 +1,5 @@
 import { aimForCharacters } from "@zoonk/utils/character-target";
+import { saysPhrase } from "@zoonk/utils/says-phrase";
 import { z } from "zod";
 import {
   idSchema,
@@ -49,12 +50,12 @@ const fields = z.strictObject({
 export const markTextTemplate = defineActivityTemplate({
   checks: ["interaction"],
   cueProblem: ({ fields: input, lines, prompt }) => {
-    const cues = [prompt, ...lines].map((line) => ` ${words(line)} `);
+    const cues = [prompt, ...lines].map((line) => words(line));
 
     for (const { target, text } of input.passages) {
       const phrase = words(text);
 
-      if (target && phrase && cues.some((line) => line.includes(` ${phrase} `))) {
+      if (target && cues.some((cue) => saysPhrase({ phrase, text: cue }))) {
         return "practice: Keep the words to mark out of the prompt, bridge and hints.";
       }
     }

@@ -64,9 +64,14 @@ export function ListeningPlayer({
       return;
     }
 
-    if (mock || audio.ended) {
-      audio.currentTime = 0;
+    const startAt = mock || audio.ended ? 0 : audio.currentTime;
+
+    // A failed recording stays failed until it's loaded again: `play` alone never asks for the file.
+    if (audio.error) {
+      audio.load();
     }
+
+    audio.currentTime = startAt;
 
     countedRef.current = false;
     setStatus("loading");
@@ -101,7 +106,7 @@ export function ListeningPlayer({
       <audio
         onError={() => setStatus("failed")}
         onLoadedMetadata={(event) => setTotalMs(event.currentTarget.duration * MS_PER_SECOND)}
-        onPause={() => setStatus("idle")}
+        onPause={() => setStatus((current) => (current === "failed" ? current : "idle"))}
         onPlaying={() => void handlePlaying()}
         onTimeUpdate={(event) => setElapsedMs(event.currentTarget.currentTime * MS_PER_SECOND)}
         preload="auto"

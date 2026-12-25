@@ -873,6 +873,9 @@
     "Getting the Trickster ready" : {},
     "You hadn’t answered any yet, so this one isn’t scored. Nothing is lost." : {
       "comment" : "Why a checkpoint without questions isn't scored."
+    },
+    "That didn’t load. Try again." : {
+      "comment" : "The list's next page didn't load"
     }
   },
   "version" : "1.0"
