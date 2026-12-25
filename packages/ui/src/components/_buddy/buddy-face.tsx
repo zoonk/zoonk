@@ -240,26 +240,7 @@ export const SLEEPY_EYES_OFFSET = 3;
 function SleepyFace({ snores }: { snores: boolean }) {
   return (
     <>
-      <Part name="eye-left" pivot={EYE_PIVOTS.left}>
-        <path
-          d="M37 58 Q44 63 51 58"
-          fill="none"
-          stroke={PUPIL}
-          strokeLinecap="round"
-          strokeWidth="3.2"
-          transform={`translate(0 ${SLEEPY_EYES_OFFSET})`}
-        />
-      </Part>
-      <Part name="eye-right" pivot={EYE_PIVOTS.right}>
-        <path
-          d="M69 58 Q76 63 83 58"
-          fill="none"
-          stroke={PUPIL}
-          strokeLinecap="round"
-          strokeWidth="3.2"
-          transform={`translate(0 ${SLEEPY_EYES_OFFSET})`}
-        />
-      </Part>
+      <ArcEyes left="M37 61 Q44 66 51 61" right="M69 61 Q76 66 83 61" width={3.2} />
       <Mouth>
         <ellipse cx="60" cy="82" fill={INK} rx="3.4" ry="2.6" />
       </Mouth>

@@ -121,7 +121,8 @@ export type BuddyProps = Omit<React.ComponentProps<"svg">, "children" | "viewBox
   view?: CharacterView;
 };
 
-export function BuddyFigure({
+/** Omit `label` only when adjacent text already names the buddy. */
+export function Buddy({
   beltColor,
   className,
   energy,
@@ -188,10 +189,3 @@ export function BuddyFigure({
     </svg>
   );
 }
-
-/** Omit `label` only when adjacent text already names the buddy. */
-function Buddy(props: BuddyProps) {
-  return <BuddyFigure {...props} />;
-}
-
-export { Buddy };
