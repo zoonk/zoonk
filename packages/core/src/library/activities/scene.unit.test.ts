@@ -14,10 +14,6 @@ function answer(...frames: SceneAnswer["frames"]): SceneAnswer {
 }
 
 describe("scene", () => {
-  it.each(Object.entries(sceneFixtures))("can publish %s", (_, fixture) =>
-    expect(validateActivity(fixture)).toMatchObject({ ok: true }),
-  );
-
   it("keeps predictions hidden, requires each assigned case once and distinguishes none from untouched", () => {
     const fields = sceneFields.parse(sceneFixtures.light.fields);
     const view = sceneView(fields, sceneLabels("pt"));

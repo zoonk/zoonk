@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
 import { prisma } from "@zoonk/db";
@@ -9,6 +8,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { mockLines } from "./_test-utils/example-line-results";
 import { toExampleLineClaimTarget } from "./_utils/lesson-example-lines";
 import { getStepExampleLine, requestStepExampleLine } from "./get-step-example-line";
 import {
@@ -22,25 +22,6 @@ const slotContent = {
   text: "`await` pauses only its own function until the result arrives.",
   title: "Await",
 };
-
-function mockLines(lines: (string | null)[]) {
-  vi.mocked(generateExampleLines).mockResolvedValueOnce({
-    data: { lines },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6.1-terra",
-      promptVersion: "test",
-      provider: "test",
-      requestedModel: "openai/gpt-6.1-terra",
-      runId: randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-}
 
 async function slotLesson({
   contentStatus = "completed",

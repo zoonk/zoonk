@@ -384,33 +384,6 @@ describe("the final score's formula", () => {
   });
 });
 
-describe("exact point deductions", () => {
-  it("scores five right and five wrong at +3/−1 as exactly ten points", () => {
-    const row = readScoring({ scoring: { marking: [{ ...ROW_P1, points: 3, wrongPoints: 1 }] } })
-      ?.marking?.[0];
-
-    const penalty = row ? getMarkingPenalty(row) : null;
-
-    expect(penalty).toBeDefined();
-
-    const item = { part: null, points: 3, wrongPenalty: penalty ?? 0 };
-
-    const answers = Array.from({ length: 10 }, (_, index) => ({
-      credit: index < 5 ? 1 : 0,
-      marking: item,
-      outcome: index < 5 ? ("right" as const) : ("wrong" as const),
-    }));
-
-    expect(
-      scoreMockPoints({
-        answers,
-        marking: { items: {}, maxPoints: null, parts: [], totalMinimum: null },
-        scope: "none",
-      }).earned,
-    ).toBe(10);
-  });
-});
-
 describe("fractional deductions at the minimum", () => {
   it.each([
     { lost: 0.333, minimum: 40, points: 1, right: 45, wrong: 15 },

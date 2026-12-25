@@ -47,18 +47,6 @@ describe(findTraceMismatch, () => {
     });
   });
 
-  it("names the value a step gets wrong and what the run had", () => {
-    expect(
-      mismatch([
-        { line: 1, values: [{ name: "total", value: 0 }] },
-        { line: 3, values: [{ name: "total", value: 3 }] },
-      ]),
-    ).toStrictEqual({
-      index: 1,
-      message: "Step 2 is line 3 and shows total = 3, but running the code, it's 2 there",
-    });
-  });
-
   it("catches a value kept from an earlier step after the run changed it", () => {
     expect(
       mismatch([

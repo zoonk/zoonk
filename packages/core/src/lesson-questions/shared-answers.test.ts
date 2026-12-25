@@ -128,34 +128,16 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     mockSession(null);
   });
 
-  it.each([
-    { hasShared: false, profile: "a condition" },
-    { hasShared: false, profile: "a saying" },
-  ] as const)(
-    "keeps a learner with $profile private when a shared row exists: $hasShared",
-    async ({ hasShared, profile }) => {
-      const [shared, personal, general] = await Promise.all([
-        sharedLesson(),
-        userFixture(),
-        userFixture(),
-      ]);
+  it.each(["a condition", "a saying"] as const)(
+    "keeps the answer to a learner with %s private",
+    async (profile) => {
+      const [shared, personal] = await Promise.all([sharedLesson(), userFixture()]);
 
       await (profile === "a condition"
         ? prisma.learnerCondition.create({ data: { condition: "dyslexia", userId: personal.id } })
         : prisma.learnerSaying.create({
             data: { source: "settings", text: "Use diagrams for me", userId: personal.id },
           }));
-
-      if (hasShared) {
-        const asked = await askOnScreen({
-          question: WORDS.simpler,
-          shared,
-          suggestion: "simpler",
-          userId: general.id,
-        });
-
-        await answerQuestion({ questionId: asked.id, text: "A general explanation." });
-      }
 
       const asked = await askOnScreen({
         question: WORDS.simpler,
@@ -186,11 +168,9 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
         prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.id } }),
       ).resolves.toMatchObject({ sharedAnswerId: null });
 
-      const rows = await prisma.tutorSharedAnswer.findMany({ where: { stepId: shared.step.id } });
-
-      expect(rows.map((row) => row.answer)).toStrictEqual(
-        hasShared ? ["A general explanation."] : [],
-      );
+      await expect(
+        prisma.tutorSharedAnswer.count({ where: { stepId: shared.step.id } }),
+      ).resolves.toBe(0);
 
       const reader = await userFixture();
 
@@ -201,11 +181,9 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
         userId: reader.id,
       });
 
-      expect(second.status).toBe(hasShared ? "completed" : "pending");
+      expect(second.status).toBe("pending");
 
-      if (!hasShared) {
-        await answerQuestion({ questionId: second.id, text: "A general explanation." });
-      }
+      await answerQuestion({ questionId: second.id, text: "A general explanation." });
 
       await expect(
         prisma.tutorSharedAnswer.findMany({ where: { stepId: shared.step.id } }),
