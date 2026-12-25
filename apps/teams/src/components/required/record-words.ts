@@ -1,3 +1,4 @@
+import { isOnlySigned } from "@/lib/record-kind";
 import { type ProofRecord } from "@zoonk/core/teams/proof/inspector";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -43,7 +44,9 @@ export function useRecordShows(): (record: ProofRecord) => string {
   const t = useExtracted();
   const day = useRecordDay();
 
-  return ({ confirmedBy, doneOn, fileName, source, taught }) => {
+  return (record) => {
+    const { confirmedBy, doneOn, fileName, source, taught } = record;
+
     if (source === "inPerson" || (source === "here" && taught?.by)) {
       // Its own column says that day already, unless this part was taught on another.
       if (!taught?.on || taught.on === doneOn) {
@@ -85,6 +88,14 @@ export function useRecordShows(): (record: ProofRecord) => string {
       });
     }
 
+    if (isOnlySigned(record)) {
+      return t({
+        description:
+          "What a record of training shows, about a document somebody read and signed on a screen, such as a code of conduct.",
+        message: "Read and signed here",
+      });
+    }
+
     return t({
       description: "What a record of training shows, about a course finished here.",
       message: "Every lesson finished here",
@@ -96,7 +107,7 @@ export function useSignedWords(): (record: ProofRecord) => string {
   const t = useExtracted();
   const day = useRecordDay();
 
-  return ({ signed }) => {
+  return ({ doneOn, sheetCameOn, signed }) => {
     if (!signed) {
       return "";
     }
@@ -109,11 +120,15 @@ export function useSignedWords(): (record: ProofRecord) => string {
         message: "{day}, by hand on a screen",
         values,
       }),
-      paper: t({
-        description: "How somebody signed a training: on paper, and its photo is kept.",
-        message: "{day}, on paper",
-        values,
-      }),
+      paper:
+        sheetCameOn === doneOn
+          ? t("On paper")
+          : t({
+              description:
+                "How somebody signed a training: on paper. Its photo was sent to us later, on {day}.",
+              message: "On paper, photo added {day}",
+              values: { day: day(sheetCameOn) },
+            }),
       tap: t({
         description: "How somebody signed a company's policy: with a tap on a button.",
         message: "{day}, with a tap",

@@ -1,5 +1,5 @@
 import "server-only";
-import { del, get, put, setTtl } from "@vercel/blob";
+import { get, put, setTtl } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import {
   getPrivateBlobPathname,
@@ -185,11 +185,6 @@ export async function keepSentFile({ url, ...whose }: Whose & { url: string }): 
 
   await setTtl(toPathname(file), { ttlDays: null, ...getPrivateBlobStore() });
   return true;
-}
-
-/** Call it once the change that forgot the file is saved. */
-export async function removeUnusedFile(url: string): Promise<void> {
-  await del(toPathname(url), getPrivateBlobStore());
 }
 
 /** Whoever calls it has checked that this person may open that record. */

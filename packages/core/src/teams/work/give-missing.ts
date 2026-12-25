@@ -152,13 +152,15 @@ async function planPeople(
   );
 
   const proofs = await db.teamsProof.findMany({
+    select: { doneOn: true, personId: true, trainingId: true, validUntil: true, workId: true },
     where: {
       correctedBy: { none: {} },
       personId: { in: people.map(({ id }) => id) },
       trainingId: { not: null },
-      workId: null,
     },
   });
+
+  const endOf = new Map(proofs.map(({ validUntil, workId }) => [workId, validUntil]));
 
   const plans = people.map((person) => {
     const stay = isArriving
@@ -174,8 +176,8 @@ async function planPeople(
         joinedOn,
       })),
       id: person.id,
-      proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil }) =>
-        personId === person.id && trainingId ? [{ doneOn, trainingId, validUntil }] : [],
+      proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil, workId }) =>
+        personId === person.id && trainingId && !workId ? [{ doneOn, trainingId, validUntil }] : [],
       ),
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
@@ -188,6 +190,7 @@ async function planPeople(
         ...work,
         language: assignment.language,
         row: work.round === IN_A_MONTH.round ? toHeldRow(rows.get(work.assignmentId)) : null,
+        validUntil: endOf.get(work.id) ?? null,
       })),
     };
 

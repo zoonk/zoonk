@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
@@ -133,6 +133,28 @@ function mockPictureCheck(passed: boolean) {
     data: { ...passedCheck.data, passed, problems: passed ? [] : ["wrong object"] },
   } as never);
 }
+
+describe("files a write forgot", () => {
+  it("are owed until the store has deleted them", async () => {
+    const { id: userId } = await userFixture();
+    const input = { files: ["https://store.example/logo.webp"], folders: [], publicFolders: [] };
+    const [key] = input.files;
+    const owed = { input, key: key ?? "", kind: "removeFiles" as const, userId };
+    const { id, revision } = await prisma.followUp.create({ data: owed });
+    const run = () => backgroundTaskWorkflow({ ...owed, id, revision });
+    const countOwed = () => prisma.followUp.count({ where: { id } });
+
+    vi.mocked(del).mockRejectedValueOnce(new Error("The store is down"));
+
+    await expect(run()).rejects.toThrow("The store is down");
+    await expect(countOwed()).resolves.toBe(1);
+
+    await run();
+
+    expect(vi.mocked(del).mock.lastCall).toStrictEqual([input.files]);
+    await expect(countOwed()).resolves.toBe(0);
+  });
+});
 
 describe("preparing media for a proposed content fix", () => {
   afterEach(() => vi.unstubAllGlobals());

@@ -53,6 +53,7 @@ function work(assignmentId: string, attrs: Partial<PlannedWork> = {}): PlannedWo
     startedOn: null,
     trainingId: "refunds",
     trainingVersion: null,
+    validUntil: null,
     ...attrs,
   };
 }
@@ -261,6 +262,21 @@ describe("next year", () => {
       ["yearly", "2027-04-08", 2],
     ]);
   });
+
+  it.each([
+    [24, "2027-03-09", "2027-04-08"],
+    [null, "2027-03-09", "2027-04-08"],
+    [6, "2026-09-10", "2026-10-08"],
+  ])(
+    "comes at the sooner of its certificate's end and every %s months",
+    (everyMonths, today, dueOn) => {
+      const works = [{ ...done, validUntil: day("2027-04-08") }];
+
+      expect(gets([given("yearly", { everyMonths })], { today: day(today), works })).toStrictEqual([
+        ["yearly", dueOn, 2],
+      ]);
+    },
+  );
 
   it("counts from last year's training somewhere else, by the day it's good until", () => {
     const proofs = [

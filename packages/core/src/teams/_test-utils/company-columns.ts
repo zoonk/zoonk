@@ -40,6 +40,7 @@ export const COMPANY_COLUMNS = {
     createdAt: "internal",
     currency: "internal",
     emailDomain: "internal",
+    filesToRemove: "internal",
     freeCourseById: "internal",
     freePracticeById: "internal",
     freeTrainingId: "internal",

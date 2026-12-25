@@ -92,6 +92,7 @@ export async function addOutsideProofs(
             code: createCertificateCode(),
             confirmedBy,
             importId,
+            isEndGiven: proof.validUntil !== null,
             keepUntil: getKeepUntil({ card, doneOn: proof.doneOn, facts, until: validUntil }),
             personId,
             personName: person.name,

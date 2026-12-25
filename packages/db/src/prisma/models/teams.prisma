@@ -160,6 +160,8 @@ model TeamsCompany {
   freeTrainingId    String?                 @map("free_training_id") @db.Uuid
   /// Once somebody proved theirs. Whoever has the domain next is offered this company.
   emailDomain       String?                 @map("email_domain")
+  /// What no record names anymore, until our storage has deleted it.
+  filesToRemove     String[]                @default([]) @map("files_to_remove")
   /// Everything can still be read after it, and nothing new starts.
   closedAt          DateTime?               @map("closed_at")
   createdAt         DateTime                @default(now()) @map("created_at")
@@ -675,6 +677,8 @@ model TeamsProof {
   fileName        String?          @map("file_name")
   confirmedBy     String?          @map("confirmed_by")
   validUntil      DateTime?        @map("valid_until") @db.Date
+  /// `validUntil` is the day on the paper, so no correction moves it. False: worked out from `doneOn`.
+  isEndGiven      Boolean          @default(false) @map("is_end_given")
   /// The last day a law might want it kept, as far as we knew the day it was made. Null: none that we knew.
   /// It's never deleted before it, and the company's morning asks the law's card again, as it and the company
   /// are that day, before it deletes one.

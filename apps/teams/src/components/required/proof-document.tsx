@@ -5,7 +5,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
 import { useLanguageName, useRecordDay } from "./record-words";
-import { RecordsTable } from "./records-table";
+import { RecordsTable, type TextNumbers } from "./records-table";
 import { useMissingGroups } from "./whats-left";
 
 type Training = InspectorFile["trainings"][number];
@@ -139,8 +139,10 @@ export function DoneDuties({ cardId, duties }: Pick<Training, "cardId" | "duties
 }
 
 function TrainingProof({
+  numberOf,
   training: { cardId, duties, law, missing, records, title },
 }: {
+  numberOf: TextNumbers;
   training: Training;
 }) {
   return (
@@ -158,7 +160,11 @@ function TrainingProof({
       </div>
       <Missing missing={missing} />
       <DoneDuties cardId={cardId} duties={duties} />
-      {records.length > 0 ? <RecordsTable name={title} records={records} /> : <NoRecords />}
+      {records.length > 0 ? (
+        <RecordsTable name={title} numberOf={numberOf} records={records} />
+      ) : (
+        <NoRecords />
+      )}
     </section>
   );
 }
@@ -180,6 +186,10 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
   const language = useLanguageName();
   const shows = useWhatRecordsShow();
   const { company, from, madeOn, to, trainings, words } = file;
+  // With only one, nobody has to ask which it was.
+  const numberOf = new Map(
+    words.length > 1 ? words.map(({ hash }, index) => [hash, index + 1]) : [],
+  );
 
   return (
     <div className="flex flex-col gap-12">
@@ -211,7 +221,7 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
       </header>
       {trainings.length === 0 && <NoRecords />}
       {trainings.map((training) => (
-        <TrainingProof key={training.id} training={training} />
+        <TrainingProof key={training.id} numberOf={numberOf} training={training} />
       ))}
       {words.length > 0 && (
         <PageSection className="gap-6">
@@ -224,6 +234,16 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
           {words.map(({ hash, language: written, title, words: text }) => (
             <article className="flex flex-col gap-3" key={hash}>
               <h3 className="text-sm font-medium">
+                {numberOf.has(hash) && (
+                  <span className="text-muted-foreground me-2">
+                    {t({
+                      description:
+                        "Over the exact words of a lesson or a policy. A record says which text somebody was shown by this number.",
+                      message: "Text {number, number}",
+                      values: { number: numberOf.get(hash) ?? 0 },
+                    })}
+                  </span>
+                )}
                 {[title, language(written)].filter(Boolean).join(", ")}
               </h3>
               <p className="max-w-prose text-sm whitespace-pre-line" lang={written}>

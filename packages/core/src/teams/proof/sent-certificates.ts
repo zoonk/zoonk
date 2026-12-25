@@ -3,6 +3,7 @@ import { DbNull, prisma } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   defineOwnChange,
   defineOwnRead,
@@ -228,7 +229,7 @@ export const answerCertificate = defineTeamsChange({
   }),
   name: "answerCertificate",
   needs: "runs",
-  output: z.object({ added: z.boolean(), unusedFile: z.string().nullable() }),
+  output: z.object({ added: z.boolean() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { certificateId, counts }) => {
     const [claimed] = await db.teamsImport.updateManyAndReturn({
@@ -285,13 +286,21 @@ export const answerCertificate = defineTeamsChange({
       });
     } else {
       await db.teamsImport.updateMany({ data: { rows: DbNull }, where: { id: certificateId } });
+
+      await oweFollowUps({
+        db: tx,
+        followUps: [
+          { input: { files: [file], folders: [], publicFolders: [] }, kind: "removeFiles" },
+        ],
+        userId: actor.userId,
+      });
     }
 
     return {
       aboutId: personId,
       after: counts ? { ...pickSaid(counts.said), counts: true } : { counts: false },
       before: null,
-      output: { added: counts !== null, unusedFile: counts ? null : file },
+      output: { added: counts !== null },
     };
   },
   tool: false,

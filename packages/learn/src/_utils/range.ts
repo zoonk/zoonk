@@ -1,5 +1,3 @@
-"use client";
-
 import { useExtracted } from "next-intl";
 
 /** A leading minus, as a number format or a deduction writes it. */

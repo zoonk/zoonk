@@ -21,13 +21,24 @@ export const proofRecordSchema = z.object({
   name: z.string(),
   number: z.string().nullable(),
   passed: z.boolean().nullable(),
-  signed: z.object({ how: z.enum(["drawn", "paper", "tap", "typed"]), on: daySchema }).nullable(),
+  /** The day its photo came to us, whenever they signed it. */
+  sheetCameOn: daySchema.nullable(),
+  /** Nobody says the day of one on paper, which is of the class and of no text. */
+  signed: z
+    .object({
+      how: z.enum(["drawn", "paper", "tap", "typed"]),
+      on: daySchema.nullable(),
+      textHash: z.string().nullable(),
+    })
+    .nullable(),
   signedInWith: z.string().nullable(),
   source: z.enum(["here", "inPerson", "elsewhere", "beforeZoonk"]),
   startedOn: daySchema.nullable(),
   taught: z
     .object({ at: z.string().nullable(), by: z.string().nullable(), on: daySchema.nullable() })
     .nullable(),
+  /** Of the words they were taught or signed, as the file has them. */
+  textHashes: z.array(z.string()),
   trainingVersion: z.int().nullable(),
   validUntil: daySchema.nullable(),
   withoutPractice: z.boolean(),
@@ -35,14 +46,19 @@ export const proofRecordSchema = z.object({
 
 export type ProofRecord = z.output<typeof proofRecordSchema>;
 
-function readSigned({ signature }: Pick<TeamsProof, "signature">): ProofRecord["signed"] {
-  const read = signatureSchema.safeParse(signature).data;
+function readSigned({
+  signature,
+}: Pick<TeamsProof, "signature">): Pick<ProofRecord, "sheetCameOn" | "signed"> {
+  const { policy, sheet } = signatureSchema.safeParse(signature).data ?? {};
 
-  if (read?.sheet) {
-    return { how: "paper", on: toIsoDay(new Date(read.sheet.at)) };
+  if (sheet) {
+    return { sheetCameOn: sheet.cameOn, signed: { how: "paper", on: null, textHash: null } };
   }
 
-  return read?.policy ? { how: read.policy.how, on: toIsoDay(new Date(read.policy.at)) } : null;
+  return {
+    sheetCameOn: null,
+    signed: policy ? { how: policy.how, on: policy.on, textHash: policy.textHash } : null,
+  };
 }
 
 export function toProofRecord(proof: TeamsProof): ProofRecord {
@@ -50,6 +66,7 @@ export function toProofRecord(proof: TeamsProof): ProofRecord {
 
   return {
     ...proof,
+    ...readSigned(proof),
     corrected: proof.why,
     doneOn: toIsoDay(proof.doneOn),
     hasFile: getProofFile(proof) !== null,
@@ -57,7 +74,6 @@ export function toProofRecord(proof: TeamsProof): ProofRecord {
     name: proof.personName,
     number: proof.personNumber,
     passed: result && result === "passed",
-    signed: readSigned(proof),
     startedOn: proof.startedOn && toIsoDay(proof.startedOn),
     taught:
       taughtBy || taughtOn

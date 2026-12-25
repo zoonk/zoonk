@@ -1,13 +1,10 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getCompanyCaller } from "../../companies/company-caller";
-import {
-  deleteFolders,
-  deletePublicFolder,
-  deleteStoredFiles,
-} from "../../files/delete-stored-files";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { findCompanyId } from "../access/find-company";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
@@ -86,7 +83,39 @@ async function listFiles(tx: TransactionClient, organizationId: string): Promise
   return [...media.map(({ url }) => url), ...sources.flatMap(({ blobUrl }) => blobUrl ?? [])];
 }
 
-/** Its files go before the write ends, so one that couldn't be deleted leaves the rows for another try. */
+/** Many at once would be one long row. */
+const FILES_EACH = 500;
+
+/** In the write that deletes its rows, so they go once those are gone, and again until they are. */
+async function oweFiles(
+  tx: TransactionClient,
+  { organizationId, userId }: { organizationId: string; userId: string },
+): Promise<void> {
+  const [files, logos] = await Promise.all([
+    listFiles(tx, organizationId),
+    // Each logo they ever sent is stored still, and its history goes with the rows.
+    systemDb(tx, organizationId).teamsHistory.count({ where: { what: changeLogo.name } }),
+  ]);
+
+  const folders = {
+    files: [],
+    folders: listCompanyFolders(organizationId),
+    publicFolders: logos > 0 ? [getPublicFolder(organizationId)] : [],
+  };
+
+  const alone = chunk(files, FILES_EACH).map((some) => ({
+    files: some,
+    folders: [],
+    publicFolders: [],
+  }));
+
+  await oweFollowUps({
+    db: tx,
+    followUps: [folders, ...alone].map((input) => ({ input, kind: "removeFiles" as const })),
+    userId,
+  });
+}
+
 export async function deleteCompany({
   company,
   name,
@@ -137,19 +166,8 @@ export async function deleteCompany({
         return { reason: "bill", status: "refused" };
       }
 
-      const [files, logos] = await Promise.all([
-        listFiles(tx, organizationId),
-        // Each logo they ever sent is stored still, and its history goes with the rows.
-        systemDb(tx, organizationId).teamsHistory.count({ where: { what: changeLogo.name } }),
-      ]);
-
+      await oweFiles(tx, { organizationId, userId: caller.userId });
       await deleteRows(tx, organizationId);
-      await deleteStoredFiles(files);
-      await deleteFolders(listCompanyFolders(organizationId));
-
-      if (logos > 0) {
-        await deletePublicFolder(getPublicFolder(organizationId));
-      }
 
       return { data: {}, status: "ready" };
     },

@@ -5,6 +5,7 @@ import { escapeHtml } from "@zoonk/utils/escape-html";
 import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type z } from "zod";
+import { isOnlySigned } from "./record-kind";
 
 type Proof = z.output<typeof listEveryProof.output>["proofs"][number];
 
@@ -80,9 +81,22 @@ export async function getProofPageWords(locale: SupportedLocale) {
     }),
   };
 
+  const onlySigned = t({
+    description:
+      "What a record of training shows, about a document somebody read and signed on a screen, such as a code of conduct.",
+    message: "Read and signed here",
+  });
+
+  const toShown = (proof: Proof) => {
+    if (proof.source === "here" && proof.taught?.by) {
+      return from.inPerson;
+    }
+
+    return isOnlySigned(proof) ? onlySigned : from[proof.source];
+  };
+
   const listFacts = (proof: Proof): [string, string | null][] => {
     const { confirmedBy, corrected, language, passed, signed, source, taught } = proof;
-    const isRoom = source === "here" && Boolean(taught?.by);
 
     return [
       [
@@ -97,7 +111,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
         t({ description: "Over the days a training is good until.", message: "Good until" }),
         day(proof.validUntil),
       ],
-      [t("What it shows"), isRoom ? from.inPerson : from[source]],
+      [t("What it shows"), toShown(proof)],
       [
         t({
           description: "Label of a field: the person who taught a training in a room.",
@@ -124,7 +138,14 @@ export async function getProofPageWords(locale: SupportedLocale) {
       ],
       [
         t({ description: "Over how and when people signed a training.", message: "Signed" }),
-        signed && `${day(signed.on)}. ${signedHow[signed.how]}`,
+        signed && [day(signed.on), signedHow[signed.how]].filter(Boolean).join(". "),
+      ],
+      [
+        t({
+          description: "Before the day the photo of a sheet signed on paper was sent to us.",
+          message: "Photo added",
+        }),
+        day(proof.sheetCameOn),
       ],
       [
         t({
