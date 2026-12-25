@@ -399,8 +399,7 @@ struct FormulaModelCanvas: View {
     let exactDigits = exactFractionDigitsFor(
       expected: answer, tolerance: tolerance, value: context.answer?.number)
     return ActivityNumberFormat.format(
-      reading ?? rounded?.value ?? answer, unit: unit, digits: rounded?.places ?? exactDigits,
-      rounding: .toNearestOrAwayFromZero)
+      reading ?? rounded?.value ?? answer, unit: unit, digits: rounded?.places ?? exactDigits)
   }
 
   private func legend(_ kind: FormulaModelView.BaselineKind, activeLabels: [String]) -> some View {
@@ -473,8 +472,7 @@ struct FormulaModelCanvas: View {
   private func formattedOutput(_ value: Double, view: FormulaModelView) -> String {
     view.charted.states?.first { $0.value == value }?.label
       ?? ActivityNumberFormat.format(
-        value, unit: view.charted.unit, digits: context.roundedAnswer?.places,
-        rounding: .toNearestOrAwayFromZero)
+        value, unit: view.charted.unit, digits: context.roundedAnswer?.places)
   }
 
   private func slider(_ variable: FormulaModelFields.Variable, view: FormulaModelView) -> some View

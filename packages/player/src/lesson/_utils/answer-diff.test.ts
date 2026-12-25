@@ -102,6 +102,31 @@ describe(placeCorrections, () => {
     ]);
   });
 
+  it("marks a short word where it stands alone, not inside another word", () => {
+    expect(
+      placeCorrections({ answer: "I ate a apple.", corrections: [{ right: "an", wrong: "a" }] }),
+    ).toStrictEqual([
+      { kind: "same", text: "I ate " },
+      { kind: "wrong", text: "a" },
+      { kind: "right", text: "an" },
+      { kind: "same", text: " apple." },
+    ]);
+
+    expect(
+      placeCorrections({
+        answer: "Say you’re late, so you job waits.",
+        corrections: [{ right: "your", wrong: "you" }],
+      }),
+    ).toContainEqual({ kind: "same", text: "Say you’re late, so " });
+
+    expect(
+      placeCorrections({
+        answer: "私は犬が好きです。",
+        corrections: [{ right: "猫", wrong: "犬" }],
+      }),
+    ).toContainEqual({ kind: "wrong", text: "犬" });
+  });
+
   it("leaves a wrong part's punctuation in the sentence unless the fix changes it", () => {
     expect(
       placeCorrections({

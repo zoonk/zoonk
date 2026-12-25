@@ -27,10 +27,13 @@ private struct SheetCanvas: View {
 
   private func format(_ amount: Double) -> String {
     if fields.unit == "number" {
-      return amount.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
+      return amount.formatted(
+        .number.locale(locale).precision(.fractionLength(0...2)).rounded(
+          rule: ActivityNumberFormat.halfUp))
     }
     return amount.formatted(
-      .currency(code: fields.unit).locale(locale).precision(.fractionLength(0...2)))
+      .currency(code: fields.unit).locale(locale).precision(.fractionLength(0...2)).rounded(
+        rule: ActivityNumberFormat.halfUp))
   }
 
   private func status(_ left: Double) -> String {

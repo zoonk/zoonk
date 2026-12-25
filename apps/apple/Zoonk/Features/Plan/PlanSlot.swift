@@ -375,9 +375,9 @@ struct PlanSuggestionSection: View {
   private var completeTitle: Text {
     let unclaimed = store.planEnd(goalId: context.goal.id).value?.certificates?.unclaimed ?? []
 
-    if let level = unclaimed.first?.courseLevel, unclaimed.count == 1 {
+    if let only = unclaimed.first, let level = only.courseLevel, unclaimed.count == 1 {
       return Text(
-        "\(String(localized: level.localizedTitle)) complete", tableName: "Plan",
+        "\(String(localized: level.title(audience: only.audience))) complete", tableName: "Plan",
         comment:
           "A Plan suggestion's title once every lesson and Trickster fight of a course level is done, such as \"Beginner complete\", before the plan's end"
       )

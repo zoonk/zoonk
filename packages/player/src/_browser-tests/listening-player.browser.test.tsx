@@ -2,9 +2,17 @@ import { ListeningPlayer } from "@zoonk/learn/listening/listening-player";
 import { ListeningStimulus } from "@zoonk/learn/listening/listening-stimulus";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { commands, page } from "vitest/browser";
 import { render } from "../_test-utils/render";
 import { wavClip } from "../_test-utils/speech-clips";
+
+declare module "vitest/browser" {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- Only an interface merges.
+  interface BrowserCommands {
+    dropRecording: (path: string) => Promise<void>;
+    serveRecording: (path: string, base64: string) => Promise<void>;
+  }
+}
 
 const PLAY_TIMEOUT = 5000;
 
@@ -77,9 +85,11 @@ describe("listening recordings", () => {
     expect(onPlayed).toHaveBeenCalledTimes(2);
   });
 
-  it("costs no play when the recording doesn't load, and can be tried again", async () => {
+  it("costs no play when the recording doesn't load, and plays once the connection is back", async () => {
     const onPlayed = vi.fn();
-    render(<Recording onPlayed={onPlayed} plays={1} url="/missing-recording.mp3" />);
+    const url = `/dropped-recordings/${crypto.randomUUID()}.wav`;
+    await commands.dropRecording(url);
+    render(<Recording onPlayed={onPlayed} plays={1} url={url} />);
 
     await page.getByRole("button", { name: "Play the recording" }).click();
 
@@ -87,8 +97,18 @@ describe("listening recordings", () => {
       .element(page.getByText("The recording didn’t load. Check your connection and try again."))
       .toBeVisible();
 
-    await expect.element(page.getByRole("button", { name: "Play the recording" })).toBeEnabled();
     expect(onPlayed).not.toHaveBeenCalled();
+
+    await commands.serveRecording(url, new Uint8Array(await wavClip(0.4).arrayBuffer()).toBase64());
+    await page.getByRole("button", { name: "Play the recording" }).click();
+
+    await expect
+      .element(page.getByText("You’ve used every play. Answer from what you heard."), {
+        timeout: PLAY_TIMEOUT,
+      })
+      .toBeVisible();
+
+    expect(onPlayed).toHaveBeenCalledOnce();
   });
 
   it("plays and pauses freely in review, without counting plays", async () => {

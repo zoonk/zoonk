@@ -126,7 +126,7 @@ function PlanRow({
   return (
     <AdminTableRow>
       <TableCell className="text-foreground font-medium">{PLAN_LABELS[billing]}</TableCell>
-      <TableCell numeric>{learners.length.toLocaleString()}</TableCell>
+      <TableCell numeric>{learners.length.toLocaleString("en")}</TableCell>
       <TableCell numeric>{formatPays(paysUsd, billing)}</TableCell>
       <TableCell numeric className="font-medium">
         {formatUsd(total)}
@@ -136,7 +136,7 @@ function PlanRow({
       <TableCell numeric>
         {billing === "trial" || billing === "granted"
           ? "—"
-          : learners.filter((learner) => isAbovePlan(learner)).length.toLocaleString()}
+          : learners.filter((learner) => isAbovePlan(learner)).length.toLocaleString("en")}
       </TableCell>
     </AdminTableRow>
   );
@@ -193,7 +193,7 @@ function LearnerRow({ learner }: { learner: PlusLearner }) {
       <TableCell>
         <LearnerGoals goals={learner.goals} />
       </TableCell>
-      <TableCell numeric>{learner.calls.toLocaleString()}</TableCell>
+      <TableCell numeric>{learner.calls.toLocaleString("en")}</TableCell>
       <TableCell
         className={cn("font-medium", isAbovePlan(learner) && "text-destructive-text")}
         numeric

@@ -240,6 +240,24 @@ describe("course certificates", () => {
     });
   });
 
+  it("keeps that the course was for professionals, even once the course is gone", async () => {
+    const fixture = await courseGoal({
+      course: { audience: "practitioner" },
+      items: [{ status: "done" }, { status: "done" }, WON_CHALLENGE],
+    });
+
+    await expect(readMapCertificates()).resolves.toMatchObject({
+      unclaimed: [{ audience: "practitioner", courseLevel: "beginner" }],
+    });
+
+    await claimCourseCertificate(fixture.goal.id);
+    await db.delete(tables.courses).where(eq(tables.courses.id, fixture.course.id));
+
+    await expect(listCurrentUserCertificates()).resolves.toMatchObject({
+      certificates: [{ audience: "practitioner", courseId: null, courseLevel: "beginner" }],
+    });
+  });
+
   it("dates it on the learner's day, not the server's", async () => {
     const fixture = await courseGoal();
 
@@ -568,7 +586,10 @@ describe(claimCourseCertificate, () => {
 
     await expect(readMapCertificates()).resolves.toStrictEqual({
       earned: [],
-      unclaimed: [{ courseLevel: "beginner" }, { courseLevel: "intermediate" }],
+      unclaimed: [
+        { audience: null, courseLevel: "beginner" },
+        { audience: null, courseLevel: "intermediate" },
+      ],
     });
 
     const claimed = await claimCourseCertificate(fixture.goal.id);
@@ -629,7 +650,7 @@ describe(claimCourseCertificate, () => {
 
     await expect(readMapCertificates()).resolves.toStrictEqual({
       earned: [],
-      unclaimed: [{ courseLevel: null }],
+      unclaimed: [{ audience: null, courseLevel: null }],
     });
 
     await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
@@ -688,6 +709,7 @@ describe("a certificate as anyone sees it", () => {
     );
 
     expect(Object.keys(facts ?? {}).toSorted()).toStrictEqual([
+      "audience",
       "canDo",
       "category",
       "code",

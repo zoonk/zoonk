@@ -31,7 +31,7 @@ function useNotices(): Record<Notice, string> {
     approvalRefused: t("That passkey wasn’t accepted. Use one of your own."),
     changed: t("This changed since you opened the page. Read it again, then confirm."),
     codeNotSent: t("We couldn’t send a code. Try again."),
-    codeTooSoon: t("Wait a minute, then ask for a new code."),
+    codeTooSoon: t("Wait a minute, then try again."),
     failed: t("That didn’t work. Try again."),
     forbidden: t("Your role on the team can’t approve this."),
     gone: t("There’s nothing left to approve here."),

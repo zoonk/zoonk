@@ -1176,7 +1176,7 @@ describe(lessonPlayerReducer, () => {
     expect([retried.checkIssue, failed.checkIssue]).toStrictEqual([null, null]);
   });
 
-  it('brings the explanation in front of a question with "Explain first" and marks it helped', () => {
+  it('brings the explanation in front of a question with "Explain first" and marks it helped until it starts over', () => {
     const steps = [
       checkStep("quiz"),
       explanationStep("e1"),
@@ -1188,6 +1188,19 @@ describe(lessonPlayerReducer, () => {
 
     expect(state.queue).toStrictEqual(["e1", "w", "quiz", "quiz2"]);
     expect([getCurrentStep(state)?.id, state.helped]).toStrictEqual(["e1", ["quiz"]]);
+
+    const retried = playOn(state, [
+      { type: "continue" },
+      { type: "continue" },
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("quiz", false),
+      { type: "continue" },
+      ...answerCheck("quiz2", true),
+      { type: "continue" },
+    ]);
+
+    expect([getCurrentStep(retried)?.id, retried.helped]).toStrictEqual(["quiz", []]);
 
     const noExplanation = play([checkStep("quiz"), checkStep("quiz2")], [{ type: "explainFirst" }]);
 

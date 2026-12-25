@@ -4,8 +4,8 @@ import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { QUESTION_READERS, questionPartProblem } from "./bank-item";
-import { ON_SCREEN, screenPartProblem } from "./company-removals";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
+import { ON_SCREEN, screenPartProblem } from "./screen-part";
 
 const model = "AnswerExplanation" as const;
 
