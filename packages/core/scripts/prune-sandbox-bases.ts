@@ -6,6 +6,8 @@ import { pathToFileURL } from "node:url";
 import { APIError, Sandbox, Snapshot } from "@vercel/sandbox";
 import { inWaves } from "@zoonk/utils/waves";
 import { z } from "zod";
+import { github, vercel } from "../../../scripts/deploy/api.mts";
+import { requiredEnv } from "../../../scripts/deploy/config.mts";
 import {
   type PruneFacts,
   ROLLBACK_RELEASES,
@@ -21,56 +23,21 @@ const PRODUCTION_DOMAIN = "api.zoonk.com";
 const STAGING_DOMAIN = "api.zoonk.dev";
 /** What a base's name is computed from; a commit is read only for this folder. */
 const PROGRAMS_DIR = "packages/core/src/library/activities/programs";
-const API_TIMEOUT_MS = 60_000;
 const PAGE_SIZE = 100;
 const HTTP_NOT_FOUND = 404;
 const MAX_CONCURRENT_LISTS = 16;
-
-function requiredEnv(name: string) {
-  const value = process.env[name];
-
-  if (!value) {
-    throw new Error(`Missing ${name}`);
-  }
-
-  return value;
-}
 
 const dryRun = process.argv.includes("--dry-run");
 const teamId = requiredEnv("VERCEL_ORG_ID");
 const projectId = requiredEnv("VERCEL_PROJECT_ID_API");
 const token = requiredEnv("VERCEL_TOKEN");
 const repository = requiredEnv("GITHUB_REPOSITORY");
-const githubToken = requiredEnv("GH_TOKEN");
 const credentials = { projectId, teamId, token };
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 
 function git(args: string[]) {
   return execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
-}
-
-async function getJson({ headers, url }: { headers: Record<string, string>; url: URL }) {
-  const response = await fetch(url, { headers, signal: AbortSignal.timeout(API_TIMEOUT_MS) });
-
-  if (!response.ok) {
-    throw new Error(`${url.hostname}${url.pathname}: HTTP ${response.status}`);
-  }
-
-  const data: unknown = await response.json();
-  return data;
-}
-
-function vercel(path: string, query: Record<string, string> = {}) {
-  const url = new URL(path, "https://api.vercel.com");
-  url.search = new URLSearchParams({ teamId, ...query }).toString();
-  return getJson({ headers: { authorization: `Bearer ${token}` }, url });
-}
-
-function github(path: string, query: Record<string, string>) {
-  const url = new URL(`/repos/${repository}/${path}`, "https://api.github.com");
-  url.search = new URLSearchParams(query).toString();
-  return getJson({ headers: { authorization: `Bearer ${githubToken}` }, url });
 }
 
 const deploymentSchema = z.object({
@@ -80,7 +47,10 @@ const deploymentSchema = z.object({
 
 /** The deployment a domain serves now, read from Vercel's alias, which follows promotions and rollbacks. */
 async function served(domain: string) {
-  const { createdAt, meta } = deploymentSchema.parse(await vercel(`/v13/deployments/${domain}`));
+  const { createdAt, meta } = deploymentSchema.parse(
+    await vercel({ path: `/v13/deployments/${domain}` }),
+  );
+
   return { commit: meta.githubCommitSha, createdAt, ref: meta.githubCommitRef };
 }
 
@@ -101,12 +71,15 @@ async function productionHistory(
   until?: number,
 ): Promise<PruneFacts["productionHistory"]> {
   const { deployments, pagination } = historySchema.parse(
-    await vercel("/v7/deployments", {
-      limit: String(PAGE_SIZE),
-      projectId,
-      state: "READY",
-      target: "production",
-      ...(until === undefined ? {} : { until: String(until) }),
+    await vercel({
+      path: "/v7/deployments",
+      query: {
+        limit: String(PAGE_SIZE),
+        projectId,
+        state: "READY",
+        target: "production",
+        ...(until === undefined ? {} : { until: String(until) }),
+      },
     }),
   );
 
@@ -134,7 +107,7 @@ const pullsSchema = z.array(
 
 async function openPullRequests(page = 1): Promise<{ commit: string; number: number }[]> {
   const pulls = pullsSchema.parse(
-    await github("pulls", { page: String(page), per_page: String(PAGE_SIZE), state: "open" }),
+    await github(`pulls?page=${page}&per_page=${PAGE_SIZE}&state=open`),
   );
 
   const own = pulls.flatMap((pull) =>
