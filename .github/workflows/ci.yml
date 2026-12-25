@@ -16,7 +16,9 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
 
 jobs:
+  # Only a tag can sit on a commit whose checks already passed, so a push to `main` waits for nothing.
   checks-needed:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     outputs:
       required: ${{ steps.check.outputs.required }}
@@ -38,14 +40,14 @@ jobs:
 
   quality:
     needs: checks-needed
-    if: needs.checks-needed.outputs.required == 'true'
+    if: ${{ !cancelled() && needs.checks-needed.outputs.required != 'false' }}
     uses: ./.github/workflows/code-quality.yml
     secrets: inherit
 
   # A called workflow's jobs can't ask for more than this; only its pull request comment writes.
   main-e2e:
     needs: checks-needed
-    if: needs.checks-needed.outputs.required == 'true'
+    if: ${{ !cancelled() && needs.checks-needed.outputs.required != 'false' }}
     permissions:
       actions: read
       contents: read
@@ -55,25 +57,25 @@ jobs:
 
   api-e2e:
     needs: checks-needed
-    if: needs.checks-needed.outputs.required == 'true'
+    if: ${{ !cancelled() && needs.checks-needed.outputs.required != 'false' }}
     uses: ./.github/workflows/e2e-api.yml
     secrets: inherit
 
   brands-e2e:
     needs: checks-needed
-    if: needs.checks-needed.outputs.required == 'true'
+    if: ${{ !cancelled() && needs.checks-needed.outputs.required != 'false' }}
     uses: ./.github/workflows/e2e-brands.yml
     secrets: inherit
 
   vitest:
     needs: checks-needed
-    if: needs.checks-needed.outputs.required == 'true'
+    if: ${{ !cancelled() && needs.checks-needed.outputs.required != 'false' }}
     uses: ./.github/workflows/vitest.yml
     secrets: inherit
 
   # The bases a deploy's API forks, so a release only has to wait for this run.
   sandbox-bases:
     needs: checks-needed
-    if: needs.checks-needed.outputs.required == 'true'
+    if: ${{ !cancelled() && needs.checks-needed.outputs.required != 'false' }}
     uses: ./.github/workflows/sandbox-bases.yml
     secrets: inherit

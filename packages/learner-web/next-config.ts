@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
@@ -104,6 +105,9 @@ export function createLearnerNextConfig({
       turbopackRustReactCompiler: true,
       turbopackSourceMaps: !isThrowawayBuild,
       typedEnv: true,
+      // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
+      // others, so one worker more than there are cores finishes sooner than Next's one fewer.
+      ...(isThrowawayBuild ? { cpus: availableParallelism() + 1 } : {}),
       ...localNextBuildExperimental(),
     },
     headers: getPublicAppSecurityHeaders,

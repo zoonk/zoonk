@@ -1,8 +1,8 @@
 name: E2E Tests (Main App)
 
-# Main's Playwright suite (`pnpm e2e:main`): on every PR that changes more than documentation and
-# agent instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls
-# this workflow.
+# Main's Playwright suite (`pnpm e2e:main`): on every pull request, and again on each push to `main`,
+# where `ci.yml` calls this workflow. A shard nothing in the change reaches replays its last pass from
+# turbo's cache.
 on:
   workflow_dispatch:
   workflow_call:
@@ -18,14 +18,13 @@ on:
 permissions:
   actions: read
   contents: read
-  pull-requests: read
 
 concurrency:
   group: e2e-main-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Parallel jobs build Main and the API into turbo's remote cache so they don't compete for one
-# runner's 4 vCPUs, and every suite restores both builds. Each app's build bakes in the other's
+# runner's 4 cores, and every suite restores both builds. Each app's build bakes in the other's
 # address, so every job runs them at the same fixed ones.
 env:
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
@@ -41,14 +40,9 @@ env:
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
   build:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
     name: e2e (build main)
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     outputs:
       first-load-changed: ${{ steps.first-load.outputs.changed }}
@@ -64,52 +58,43 @@ jobs:
         with:
           database: zoonk_e2e
 
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
+
+      - parallel:
+          - name: Migrate the database
+            run: pnpm --filter @zoonk/db db:setup:e2e
+          - name: Generate the Prisma client
+            run: pnpm --filter @zoonk/db db:generate
 
       # Main's build prerenders the catalog from the database. Through turbo's cache, so unchanged
       # inputs restore the last build. Main's Turbopack cache isn't restored: it saves less than its
       # download costs, and on a branch that moves many files it makes compiling many times slower.
       - name: Build Main
-        run: |
-          pnpm --filter @zoonk/db db:setup:e2e
-          /usr/bin/time -v -o "$RUNNER_TEMP/build-time.txt" \
-            pnpm turbo run build:e2e --filter main --env-mode=loose \
-              --log-order=stream --log-prefix=none
+        run: >-
+          /usr/bin/time -v -o "$RUNNER_TEMP/build-time.txt"
+          pnpm turbo run build:e2e --filter main --env-mode=loose
+          --log-order=stream --log-prefix=none
 
-      - name: Report the build's time and memory
-        run: pnpm perf:build-metrics --metrics "$RUNNER_TEMP/build-time.txt"
-
-      - name: Check Main's navigation pages are prerendered whole
-        run: pnpm perf:check
-
-      - name: Check Main's server functions ship only the files they read
-        run: pnpm perf:traces
-
-      - name: Check what each Main page blocks on and preloads
-        run: pnpm perf:styles --built main --dist apps/main/.next-e2e
-
-      # Every Turbopack build lists each page's first-load chunks, so this measures without a rebuild.
-      - name: Measure the JavaScript each Main page loads first
-        env:
-          REPORT: ${{ github.event_name == 'pull_request' && 'head' || 'main' }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/first-load-js"
-          pnpm perf:first-load-js measure --out "$RUNNER_TEMP/first-load-js/$REPORT.json"
+      - parallel:
+          - name: Report the build's time and memory
+            run: pnpm perf:build-metrics --metrics "$RUNNER_TEMP/build-time.txt"
+          - name: Check Main's navigation pages are prerendered whole
+            run: pnpm perf:check
+          - name: Check Main's server functions ship only the files they read
+            run: pnpm perf:traces
+          - name: Check what each Main page blocks on and preloads
+            run: pnpm perf:styles --built main --dist apps/main/.next-e2e
+          # Every Turbopack build lists each page's first-load chunks, so this measures without a rebuild.
+          - name: Measure the JavaScript each Main page loads first
+            env:
+              REPORT: ${{ github.event_name == 'pull_request' && 'head' || 'main' }}
+            run: |
+              mkdir -p "$RUNNER_TEMP/first-load-js"
+              pnpm perf:first-load-js measure --out "$RUNNER_TEMP/first-load-js/$REPORT.json"
 
       - name: Save the measurement for pull requests to compare with
         if: github.ref == 'refs/heads/main'
@@ -148,10 +133,8 @@ jobs:
           { echo "report<<FIRST_LOAD_REPORT"; cat "$directory/report.md"; echo "FIRST_LOAD_REPORT"; } >> "$GITHUB_OUTPUT"
 
   build-api:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
     name: e2e (build api)
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     steps:
       - name: Check out code
@@ -163,21 +146,12 @@ jobs:
         id: api-cache
         uses: ./.github/actions/last-build
         with:
-          name: nextjs-e2e-api
+          name: nextjs-e2e-api-${{ runner.arch }}
           path: apps/api/.next-e2e/cache
           fingerprint: ${{ hashFiles('pnpm-lock.yaml', 'apps/api/**/*.ts', 'apps/api/**/*.tsx', '!apps/api/e2e/**/*.test.ts', '!apps/api/e2e/**/*.spec.ts', 'packages/**/*.ts', 'packages/**/*.tsx') }}
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Build the API
         id: build
@@ -230,7 +204,7 @@ jobs:
   suites:
     name: e2e (${{ matrix.suite }})
     needs: [build, build-api]
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -257,31 +231,24 @@ jobs:
         with:
           database: zoonk_e2e
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
-
-      - name: Setup Playwright headless shell
-        uses: ./.github/actions/setup-playwright-browser
+      - parallel:
+          - name: Set up the workspace
+            uses: ./.github/actions/setup-workspace
+          - name: Setup Playwright headless shell
+            uses: ./.github/actions/setup-playwright-browser
 
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
-      # The build job's apps, from turbo's cache. A separate run, since turbo hashes a run's
-      # arguments into every task in it, and a shard's would miss the build job's entry.
-      - name: Restore Main and the API
-        run: |
-          pnpm --filter @zoonk/db db:setup:e2e
-          pnpm turbo run build:e2e --filter main --filter api --env-mode=loose \
-            --log-order=stream --log-prefix=none
+      - parallel:
+          - name: Migrate the database
+            run: pnpm --filter @zoonk/db db:setup:e2e
+          # The build jobs' apps, from turbo's cache. A separate run, since turbo hashes a run's
+          # arguments into every task in it, and a shard's would miss the build job's entry.
+          - name: Restore Main and the API
+            run: >-
+              pnpm turbo run build:e2e --filter main --filter api --env-mode=loose
+              --log-order=stream --log-prefix=none
 
       # Through turbo's cache: a shard whose inputs passed before replays that run. Streamed, since
       # turbo's CI default holds a task's output until it ends, and a hung task's never does.
@@ -314,16 +281,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The one check branch protection requires: it passes only when every part passed, or when the
-  # pull request changes nothing the suite reads.
+  # The one check branch protection requires: it passes only when every part passed.
   e2e-main:
     if: always()
-    needs: [changes, suites]
+    needs: suites
     runs-on: ubuntu-latest
     steps:
       - name: Every part passed
         env:
-          CHANGES: ${{ needs.changes.result }}
-          CODE: ${{ needs.changes.outputs.code }}
           SUITES: ${{ needs.suites.result }}
-        run: test "$SUITES" = success || { test "$CHANGES" = success && test "$CODE" = false; }
+        run: test "$SUITES" = success

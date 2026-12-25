@@ -1,8 +1,7 @@
 name: E2E Tests (API App)
 
-# The API's Playwright suite (`pnpm e2e:api`): on every PR that changes more than documentation and
-# agent instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls
-# this workflow.
+# The API's Playwright suite (`pnpm e2e:api`): on every pull request, and again on each push to
+# `main`, where `ci.yml` calls this workflow.
 on:
   workflow_dispatch:
   workflow_call:
@@ -18,7 +17,6 @@ on:
 permissions:
   actions: read
   contents: read
-  pull-requests: read
 
 concurrency:
   group: e2e-api-${{ github.event.pull_request.number || github.run_id }}
@@ -29,20 +27,15 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
 
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
   suite:
     name: e2e (api ${{ matrix.shard }})
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     strategy:
       fail-fast: false
       # A single Next.js server saturates at two workers, so horizontal sharding scales linearly.
       matrix:
-        shard: ["1/3", "2/3", "3/3"]
+        shard: ["1/2", "2/2"]
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
@@ -66,30 +59,19 @@ jobs:
       - name: Restore the API's build cache
         uses: ./.github/actions/last-build
         with:
-          name: nextjs-e2e-api
+          name: nextjs-e2e-api-${{ runner.arch }}
           path: apps/api/.next-e2e/cache
 
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: false
-
-      - name: Setup Playwright headless shell
-        uses: ./.github/actions/setup-playwright-browser
+      - parallel:
+          - name: Set up the workspace
+            uses: ./.github/actions/setup-workspace
+          - name: Setup Playwright headless shell
+            uses: ./.github/actions/setup-playwright-browser
 
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
-      # Build (or restore from turbo's cache) without shard arguments, so all three shards share one
+      # Build (or restore from turbo's cache) without shard arguments, so the shards share one
       # `build:e2e` entry, then run only this shard's tests through `e2e:suite`.
       - name: Run E2E tests
         run: |
@@ -123,16 +105,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The one check branch protection requires: it passes when the suite passed, or when the pull
-  # request changes nothing the suite reads.
+  # The one check branch protection requires: it passes only when every shard passed.
   e2e-api:
     if: always()
-    needs: [changes, suite]
+    needs: suite
     runs-on: ubuntu-latest
     steps:
       - name: The suite passed
         env:
-          CHANGES: ${{ needs.changes.result }}
-          CODE: ${{ needs.changes.outputs.code }}
           SUITE: ${{ needs.suite.result }}
-        run: test "$SUITE" = success || { test "$CHANGES" = success && test "$CODE" = false; }
+        run: test "$SUITE" = success

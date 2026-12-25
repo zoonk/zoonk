@@ -1,9 +1,9 @@
 name: Vitest
 
 # Every Vitest suite: unit tests, database and workflow integration tests against a fresh Postgres
-# migrated from scratch, and the player's browser tests. On every PR that changes more than
-# documentation and agent instructions (`code-changes.yml`), and again on each push to `main`, where
-# `ci.yml` calls this workflow.
+# migrated from scratch, and the player's browser tests. On every pull request, and again on each push
+# to `main`, where `ci.yml` calls this workflow. A suite nothing in the change reaches replays its
+# last pass from turbo's cache.
 on:
   workflow_dispatch:
   workflow_call:
@@ -18,7 +18,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: vitest-${{ github.event.pull_request.number || github.run_id }}
@@ -29,18 +28,13 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
 
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
   suites:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
     name: vitest (${{ matrix.part }})
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
-    # Runners of about the same length, each well under four minutes. Each has 4 vCPUs, which two
-    # suites at once keep busy; more at once only slowed every test down. The API's workflow runs
-    # mostly wait on durable retries and sleeps, so two shards run them in parallel.
+    # Runners of about the same length, each about two minutes. Each has 4 cores, which two suites at
+    # once keep busy. The API's workflow runs mostly wait on durable retries and sleeps, so they
+    # spread over three.
     strategy:
       fail-fast: false
       matrix:
@@ -71,10 +65,18 @@ jobs:
             task: test
             filter: "--filter=!@zoonk/core --filter=!api --filter=!@zoonk/player"
             args: ""
-          - part: api workflows
+          - part: api workflows 1 of 3
             task: test:workflow
             filter: "--filter=api"
-            args: ""
+            args: "-- --shard=1/3"
+          - part: api workflows 2 of 3
+            task: test:workflow
+            filter: "--filter=api"
+            args: "-- --shard=2/3"
+          - part: api workflows 3 of 3
+            task: test:workflow
+            filter: "--filter=api"
+            args: "-- --shard=3/3"
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test
@@ -91,21 +93,8 @@ jobs:
         with:
           database: zoonk_test
 
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      # Only runs on `main` save the store, and pull requests restore that one, so jobs don't fill
-      # the repository's cache with copies.
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Setup Playwright headless shell
         if: contains(matrix.part, 'player')
@@ -146,18 +135,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  # The one check branch protection requires: it passes only when every part passed, or when the
-  # pull request changes nothing a suite reads.
+  # The one check branch protection requires: it passes only when every part passed.
   vitest:
     if: always()
-    needs: [changes, suites]
+    needs: suites
     runs-on: ubuntu-latest
     steps:
       - name: Every part passed
         env:
-          CHANGES: ${{ needs.changes.result }}
-          CODE: ${{ needs.changes.outputs.code }}
           SUITES: ${{ needs.suites.result }}
-        run: >-
-          test "$SUITES" = success
-          || { test "$CHANGES" = success && test "$CODE" = false; }
+        run: test "$SUITES" = success
