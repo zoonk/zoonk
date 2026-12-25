@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/lesson-questions/contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { type ReactNode, useState, useTransition } from "react";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { OFFERED_CALL } from "../_test-utils/offered-call";
 import { render } from "../_test-utils/render";
@@ -149,10 +149,6 @@ describe("the buddy's conversation", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2027, 0, 1, 12));
 
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-
     const api = stubTutorApi({});
 
     const turn = (question: string, createdAt: Date) => ({
@@ -285,10 +281,6 @@ describe("the buddy's conversation", () => {
 
   it("follows an answer whose stream dropped until it's done, without a reload", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
-
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
 
     const api = stubTutorApi({ lesson: buildLesson([teachingStep("check")]) });
 

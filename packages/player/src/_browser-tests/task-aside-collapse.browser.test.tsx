@@ -29,7 +29,6 @@ function playQuestion() {
 describe("collapsing a task's sidebar", () => {
   afterEach(() => {
     document.documentElement.removeAttribute(SIDEBAR_STATE.end.attribute);
-    localStorage.removeItem(SIDEBAR_STATE.end.key);
   });
 
   it("moves what it holds into the lesson and remembers the choice", async () => {

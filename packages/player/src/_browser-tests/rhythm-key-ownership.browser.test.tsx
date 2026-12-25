@@ -1,5 +1,5 @@
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { focusOn } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
@@ -8,8 +8,6 @@ import { buildLesson } from "../preview/preview-lesson";
 import { activityStep } from "../preview/preview-steps";
 
 function openRhythm() {
-  localStorage.removeItem("zoonk:rhythm-device-delay");
-
   renderLessonPlayer({
     children: (
       <>
@@ -25,8 +23,6 @@ function openRhythm() {
 }
 
 describe("rhythm key ownership", () => {
-  afterEach(() => localStorage.removeItem("zoonk:rhythm-device-delay"));
-
   it("lets the learner type spaces in the buddy during the sound check", async () => {
     openRhythm();
     await page.getByRole("button", { exact: true, name: "Start the beat" }).click();
