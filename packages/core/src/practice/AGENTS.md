@@ -24,16 +24,19 @@ Somebody at work practices a hard conversation with a made-up person, by chat, b
 
 ## By phone
 
-She answers at once, and our rules hold the doors. Waiting for the marks took 3.8 s to her first word, and 1.3 s this way.
+She answers at once, and our rules hold the doors. Waiting for the marks took 3.8 s to her first word, and 1.8 s this way.
 
 - **The voice starts by itself,** in the mood the line before left her in ([speak-on-call.prompt.md](../../../ai/src/tasks/practice/speak-on-call.prompt.md)). It never holds what she hides or her limit, so it can't let them out. The same small model as in the chat marks the line meanwhile, and nothing quicker may: every quicker one tried was unfair to kind people who trip over their words.
-- **A yes or no to an offer, a goodbye and what she hides are doors** ([call/doors.ts](call/doors.ts)). When one opens, the chat's writer goes on from the words she started with, and she says that in the same breath.
-- **Somebody who stops to think is still in the same sentence.** She starts about 1.2 s after they stop, so a longer pause lets her in. When they go on before she was heard for 0.7 s, `goesOn` joins both halves into one line, marked again and whole ([claim-line.ts](claim-line.ts)). Weighed apart, half an offer doesn't fit and each half costs a turn.
+- **A goodbye, what she hides and anything after an offer are doors** ([call/doors.ts](call/doors.ts)). When one opens, the chat's writer goes on from the words she started with, and she says that in the same breath. With an offer on the table that's every line: now and then the voice starts with a small yes of its own ("tá", "alright"), and the writer takes it back. Left alone it stood as an answer our rules never gave, and nobody could answer a doubt she hadn't said.
+- **Somebody who stops to think is still in the same sentence.** She waits through most pauses. When they go on before she was heard for 0.7 s, or their words come late, `goesOn` joins both halves into one line, marked again and whole ([claim-line.ts](claim-line.ts)). Weighed apart, half an offer doesn't fit and each half costs a turn.
+- **It's the same GPT-Live as zoonk.com's language calls,** with the same provider, session and wire. What only a practice needs is in [gpt-live-lines.ts](../../../learn/src/live-call/gpt-live-lines.ts): when a line is over and what she answered so far.
+- **Known weakness:** our writer's words come about 1.5 s after she stops. Neither the order of our messages nor their length changes it (24 December 2026).
 - **What our writer hands her goes with one line.** Once the person has gone on it's dropped, never said over them or behind their next line. Only a goodbye or a yes waits and is always said.
 - **What the browser sends about a call is a claim.** The person's line is marked like a typed one, and hers is only kept as words. A door is opened again on our server, for the live connection, and paid for once.
+- **A call nobody is on ends by itself** in under a minute, for any call of ours ([watch-live-call.ts](../live-calls/watch-live-call.ts)), and is paid to when somebody was last on it. OpenAI bills a phone that vanished for about 29 seconds more, so the company does pay for those.
 - **A call goes on from our own saved lines** after a drop, never from what the browser remembers.
 - **Its money is the practice's.** What was set aside when it started pays for every connection, so nothing the company turns off cuts it, and the hold ends with the practice.
-- **A call is charged by the minute and billed to us by the token.** Five minutes a call and twenty a day keep the two close. There's no monthly limit of ours at OpenAI on purpose: once reached, it would stop every company's calls.
+- **A call is charged and billed by the second,** so a changed browser can't make it cost more, and it sends only the messages our server lists when the call starts. There's no monthly limit of ours at OpenAI on purpose: once reached, it would stop every company's calls.
 
 ## What a mark means
 

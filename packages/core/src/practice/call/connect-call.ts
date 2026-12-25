@@ -66,7 +66,8 @@ export async function redeemPracticeCallSdp({
 
   return redeemLiveCallSdp({
     connectionId,
-    input,
+    // The call so far is what our server saved, never what a browser says it was.
+    input: { sdp: input.sdp },
     owner: getPracticeCallOwner(call.runId, person.data),
     viewer: toViewer(person.data),
   });

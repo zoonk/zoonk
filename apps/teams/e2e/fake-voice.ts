@@ -15,7 +15,7 @@ type Heard = { door?: string; goalsDone: boolean[]; isDanger?: boolean; leaves?:
 export type CallPlan = { heard: Record<string, Heard>; starts: Record<string, string> };
 
 function toNote(words: string): string {
-  return `NOTE\n\nSay exactly this, all of it and nothing else: ${JSON.stringify(words)}`;
+  return `Read the following exactly: <say>${words}</say>`;
 }
 
 /**
@@ -34,13 +34,11 @@ function installVoice({ saysMs, starts }: { saysMs: number; starts: Record<strin
     label = "events";
     readyState = "connecting";
     private clock = 0;
-    private count = 0;
-    private note = "";
     private speaking = Promise.resolve();
 
     open() {
       this.readyState = "open";
-      this.emit({ type: "session.created" });
+      this.emit({ type: "session.started" });
     }
 
     emit(event: object) {
@@ -49,40 +47,21 @@ function installVoice({ saysMs, starts }: { saysMs: number; starts: Record<strin
       }
     }
 
+    /** A thought is only taken in; anything else is said. */
     send(data: string) {
-      const note = /"text":(?<text>"(?:[^"\\]|\\.)*")/u.exec(data)?.groups?.text;
-      this.note = note ? String(JSON.parse(note)) : this.note;
-
-      if (data.includes('"response.create"')) {
-        const words = /nothing else: (?<words>".*")/u.exec(this.note)?.groups?.words;
-        const typed = /They typed: (?<line>".*")/u.exec(this.note)?.groups?.line;
-        const own = typed ? starts[String(JSON.parse(typed))] : "Are you still there?";
-        const said = words ? String(JSON.parse(words)) : (own ?? "Hm.");
-        this.speaking = this.speaking.then(() => this.answer(said));
+      if (data.includes('"session.thinking.append"')) {
+        return;
       }
+
+      const given = /<say>(?<words>.*)<\/say>/u.exec(data)?.groups?.words;
+      const typed = /They typed: \\"(?<line>(?:[^"\\]|\\[^"])*)\\"/u.exec(data)?.groups?.line;
+      const own = typed ? starts[typed] : "Are you still there?";
+      this.say("output", given ? ` ${given}` : (own ?? "Hm."));
     }
 
     hear(text: string) {
-      this.count += 1;
-      const id = `item-${this.count}`;
-      const start = { audio_start_ms: this.clock, item_id: id };
-      this.clock += saysMs;
-      const stop = { audio_end_ms: this.clock, item_id: id };
-      this.emit({ ...start, type: "input_audio_buffer.speech_started" });
-
-      this.speaking = this.speaking
-        .then(() => wait(saysMs))
-        .then(() => {
-          this.emit({ ...stop, type: "input_audio_buffer.speech_stopped" });
-
-          this.emit({
-            item_id: id,
-            transcript: text,
-            type: "conversation.item.input_audio_transcription.completed",
-          });
-
-          return this.answer(starts[text] ?? "Hm.");
-        });
+      this.say("input", text);
+      this.say("output", starts[text] ?? "Hm.");
     }
 
     drop() {
@@ -90,17 +69,20 @@ function installVoice({ saysMs, starts }: { saysMs: number; starts: Record<strin
       this.dispatchEvent(new Event("close"));
     }
 
-    private async answer(words: string) {
-      this.count += 1;
-      const id = `response-${this.count}`;
-      this.emit({ response: { id }, type: "response.created" });
-      this.emit({ response_id: id, type: "output_audio_buffer.started" });
+    private say(side: "input" | "output", delta: string) {
+      this.speaking = this.speaking.then(async () => {
+        const start = this.clock;
+        this.clock += saysMs;
 
-      this.emit({ delta: words, response_id: id, type: "response.output_audio_transcript.delta" });
+        this.emit({
+          delta,
+          end_ms: this.clock,
+          start_ms: start,
+          type: `session.${side}_transcript.delta`,
+        });
 
-      this.emit({ response: { id, status: "completed" }, type: "response.done" });
-      await wait(saysMs);
-      this.emit({ response_id: id, type: "output_audio_buffer.stopped" });
+        await wait(saysMs);
+      });
     }
   }
 
@@ -235,7 +217,7 @@ export async function fakeVoice(
     route.fulfill(
       route.request().method() === "DELETE"
         ? { json: { status: "ended" } }
-        : { json: { protocol: "gpt-realtime", sdp: "v=0" }, status: 201 },
+        : { json: { protocol: "gpt-live", sdp: "v=0" }, status: 201 },
     ),
   );
 

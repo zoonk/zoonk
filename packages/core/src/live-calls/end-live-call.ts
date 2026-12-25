@@ -42,8 +42,12 @@ function getLiveUntil({
   return lastActiveAt ?? (backAtOnce ? now : (startedAt ?? now));
 }
 
+/** `seenAt`: when whoever watches the call last found somebody on it. */
+type Watched = { seenAt: Date | null };
+
 /**
- * A practice whose browser vanished costs its company up to when we last heard from it. When that was is the
+ * A call found with nobody on it costs up to when somebody last was, which is about what its provider bills. A
+ * practice whose browser vanished costs its company up to when we last heard from it. When that was is the
  * browser's word, so it holds only there, where our own clock counts the minutes a day: any other call's cost is
  * what a daily budget stops at. One never heard from pays until now, so silence is never free.
  */
@@ -52,12 +56,18 @@ function getBilledUntil({
   connection: { lastActiveAt, purpose },
   liveUntil,
   now,
+  watched,
 }: {
   closing: LiveCallClosing | null;
   connection: LiveCallConnection;
   liveUntil: Date;
   now: Date;
+  watched?: Watched;
 }): Date {
+  if (watched?.seenAt && closing !== "hungUp") {
+    return watched.seenAt;
+  }
+
   return purpose === "practice" && closing === "alreadyEnded" && lastActiveAt ? liveUntil : now;
 }
 
@@ -67,9 +77,12 @@ async function settle({
   connection,
   provider,
   reason,
-}: OpenCall & { closing: LiveCallClosing | null; reason: LiveCallEndReason }): Promise<
-  "moved" | "settled"
-> {
+  watched,
+}: OpenCall & {
+  closing: LiveCallClosing | null;
+  reason: LiveCallEndReason;
+  watched?: Watched;
+}): Promise<"moved" | "settled"> {
   return prisma.$transaction(async (transaction) => {
     await lockUsageForViewer({ transaction, userId: connection.userId ?? connection.id });
 
@@ -87,7 +100,7 @@ async function settle({
 
     const now = new Date();
     const liveUntil = getLiveUntil({ closing, connection: current, now, reason });
-    const billedUntil = getBilledUntil({ closing, connection: current, liveUntil, now });
+    const billedUntil = getBilledUntil({ closing, connection: current, liveUntil, now, watched });
     const charge = getEndingCharge({ billedUntil, connection: current, liveUntil });
 
     const settled = await settleLiveCall({
@@ -168,11 +181,14 @@ export async function endLiveCall({
   connectionId,
   cutsOff = true,
   reason,
+  watched,
 }: {
   connectionId: string;
   /** False leaves a call someone may be on alone, as one an app still holds, whoever provides it. */
   cutsOff?: boolean;
   reason: LiveCallEndReason;
+  /** From `watchLiveCall`, whose finding somebody on it isn't the learner using it. */
+  watched?: Watched;
 }): Promise<EndLiveCallResult> {
   const connection = await prisma.liveCallConnection.findUnique({ where: { id: connectionId } });
 
@@ -198,6 +214,10 @@ export async function endLiveCall({
   const closing = unanswered ? null : await closeSession(call);
 
   if (closing === "held") {
+    if (watched) {
+      return { status: "held" };
+    }
+
     await prisma.liveCallConnection.updateMany({
       data: { lastActiveAt: new Date() },
       where: { id: connection.id, state: "live" },
@@ -206,11 +226,11 @@ export async function endLiveCall({
     return { status: "held" };
   }
 
-  const settled = await settle({ ...call, closing, reason });
+  const settled = await settle({ ...call, closing, reason, watched });
 
   // A provider was given the call meanwhile, so what was said before, or never asked, no longer holds.
   if (settled === "moved") {
-    return endLiveCall({ connectionId, cutsOff, reason });
+    return endLiveCall({ connectionId, cutsOff, reason, watched });
   }
 
   if (unanswered) {

@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
-  createGptRealtimeSession,
-  hangUpGptRealtimeSession,
-} from "@zoonk/ai/tasks/live-calls/gpt-realtime/gpt-realtime-session";
+  createGptLiveSession,
+  hangUpGptLiveSession,
+  isGptLiveSessionOn,
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import {
   NO_MARKS,
@@ -16,7 +17,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { askApi } from "../../follow-ups/ask-api";
 import { endLiveCall } from "../../live-calls/end-live-call";
-import { getGptRealtimeCostMicros } from "../../live-calls/live-call-limits";
+import { getGptLiveCostMicros } from "../../live-calls/live-call-limits";
+import { watchLiveCall } from "../../live-calls/watch-live-call";
 import { startPaying } from "../../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../../teams/_test-utils/teams-world";
 import { runOwn } from "../_utils/run-own";
@@ -55,6 +57,9 @@ describe("a practice call", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await prisma.liveCallConnection.deleteMany({ where: { purpose: "practice" } });
+
+    vi.mocked(hangUpGptLiveSession).mockResolvedValue("hungUp");
+    vi.mocked(isGptLiveSessionOn).mockResolvedValue(false);
 
     vi.mocked(markPracticeLine).mockImplementation(async ({ line }) => {
       const { danger = null, ...marks } = MARKS.get(line) ?? {};
@@ -117,7 +122,7 @@ describe("a practice call", () => {
 
       const answered = await redeem(runId, connected.setup.connectionId);
 
-      expect(answered).toMatchObject({ protocol: "gpt-realtime", status: "ready" });
+      expect(answered).toMatchObject({ protocol: "gpt-live", status: "ready" });
 
       return connected.setup;
     };
@@ -151,7 +156,7 @@ describe("a practice call", () => {
     const call = { connectionId, runId };
     const run = await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } });
     const { scene } = runPageSchema.parse(run.page);
-    const [session] = vi.mocked(createGptRealtimeSession).mock.lastCall ?? [];
+    const [session] = vi.mocked(createGptLiveSession).mock.lastCall ?? [];
 
     expect(session?.instructions).toContain(scene.story);
     expect(session?.instructions).not.toContain(scene.hides);
@@ -169,14 +174,19 @@ describe("a practice call", () => {
     await expect(nina.openDoor(call, asked, "Well, it's...")).resolves.toStrictEqual(door);
     expect(writePracticeLine).toHaveBeenCalledOnce();
 
-    await expect(nina.hear(call, OFFER)).resolves.toMatchObject({
-      data: { leaves: false, opensDoor: false },
+    const [offered, promised] = [randomUUID(), randomUUID()];
+
+    // The voice starts with a small yes of its own, and our writer goes on with the doubt our rules have.
+    await expect(nina.hear(call, OFFER, { requestId: offered })).resolves.toMatchObject({
+      data: { leaves: false, opensDoor: true },
     });
 
-    const promised = randomUUID();
+    await expect(nina.openDoor(call, offered, "Right...")).resolves.toMatchObject({
+      data: { note: expect.stringContaining("Written: doubts.") },
+    });
 
     await expect(
-      nina.hear(call, PROMISE, { answered: "On display?", requestId: promised }),
+      nina.hear(call, PROMISE, { answered: "Right... Written: doubts.", requestId: promised }),
     ).resolves.toMatchObject({ data: { leaves: true, opensDoor: true } });
 
     await expect(nina.openDoor(call, promised, "Friday...")).resolves.toMatchObject({
@@ -191,7 +201,7 @@ describe("a practice call", () => {
           { side: "person", words: ASK },
           { side: "other", words: "Well, it's... Written: answers." },
           { side: "person", words: OFFER },
-          { side: "other", words: "On display?" },
+          { side: "other", words: "Right... Written: doubts." },
           { side: "person", words: PROMISE },
           { side: "other", words: "Friday... Written: agrees." },
         ],
@@ -206,7 +216,7 @@ describe("a practice call", () => {
     const runId = await nina.open();
     const { connectionId } = await nina.goLive(runId);
     const call = { connectionId, runId };
-    const [asked, offered] = [randomUUID(), randomUUID()];
+    const [asked, chatted] = [randomUUID(), randomUUID()];
     await nina.hear(call, ASK, { requestId: asked });
 
     const both = await Promise.all([
@@ -217,9 +227,9 @@ describe("a practice call", () => {
     expect(both.filter(({ status }) => status === "ready").length).toBeGreaterThan(0);
     expect(writePracticeLine).toHaveBeenCalledOnce();
 
-    await nina.hear(call, OFFER, { requestId: offered });
+    await nina.hear(call, "Okay, one moment.", { requestId: chatted });
 
-    await expect(nina.openDoor(call, offered, "Friday?")).resolves.toMatchObject({
+    await expect(nina.openDoor(call, chatted, "Friday?")).resolves.toMatchObject({
       status: "notFound",
     });
 
@@ -254,7 +264,7 @@ describe("a practice call", () => {
       state: "ended",
     });
 
-    expect(connection.costMicros).toBeGreaterThanOrEqual(100_000);
+    expect(connection.costMicros).toBeGreaterThanOrEqual(getGptLiveCostMicros(60, "practice"));
 
     await expect(
       prisma.usageRecord.count({ where: { kind: "conversation", targetId: connectionId } }),
@@ -275,12 +285,12 @@ describe("a practice call", () => {
     vi.setSystemTime(Date.now() + MS_PER_MINUTE);
     await nina.hear({ connectionId, runId }, ASK);
     vi.setSystemTime(Date.now() + 5 * MS_PER_MINUTE);
-    vi.mocked(hangUpGptRealtimeSession).mockResolvedValue("alreadyEnded");
+    vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
     await endLiveCall({ connectionId, reason: "deadline" });
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connectionId } }),
-    ).resolves.toMatchObject({ costMicros: getGptRealtimeCostMicros(60), state: "ended" });
+    ).resolves.toMatchObject({ costMicros: getGptLiveCostMicros(60, "practice"), state: "ended" });
 
     // One that never sent a line isn't free, or a changed browser would only have to keep quiet.
     const silentId = await nina.open();
@@ -290,7 +300,29 @@ describe("a practice call", () => {
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: silent.connectionId } }),
-    ).resolves.toMatchObject({ costMicros: getGptRealtimeCostMicros(300) });
+    ).resolves.toMatchObject({ costMicros: getGptLiveCostMicros(300, "practice") });
+  });
+
+  it("ends a call whose phone lost its signal, and charges the company to when somebody was last on it", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date().setUTCHours(12));
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    await nina.hear({ connectionId, runId }, ASK);
+
+    vi.setSystemTime(Date.now() + 45_000);
+    vi.mocked(isGptLiveSessionOn).mockResolvedValueOnce(true);
+    const { seenAt } = await watchLiveCall({ connectionId, seenAt: null });
+
+    vi.setSystemTime(Date.now() + 15_000);
+    vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
+
+    await expect(watchLiveCall({ connectionId, seenAt })).resolves.toMatchObject({ isOver: true });
+
+    await expect(
+      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connectionId } }),
+    ).resolves.toMatchObject({ costMicros: getGptLiveCostMicros(45, "practice"), state: "ended" });
   });
 
   it("doesn't start a call whose end couldn't be arranged", async () => {

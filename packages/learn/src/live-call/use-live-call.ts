@@ -248,6 +248,7 @@ export function useLiveCall({
     fail,
     handleEvent,
     hear: input.hear,
+    hearsLines: task.hearLine !== undefined,
     keepAudio: microphone.keep,
     keepSession,
     onMicrophoneProblem: setMicrophoneProblem,

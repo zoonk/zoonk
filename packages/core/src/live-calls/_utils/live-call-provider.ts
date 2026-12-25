@@ -42,7 +42,7 @@ export type LiveCallProvider = {
   delegates: boolean;
   /** What a call that went live cost us, for the write that settles it to save. */
   describeUsage: (usage: LiveCallUsage) => AiGeneration;
-  getCostMicros: (seconds: number) => number;
+  getCostMicros: (seconds: number, purpose: LiveCallPurpose) => number;
   isAvailable: () => boolean;
   /**
    * Where `close` cuts off whoever is on the call: whether someone may be, without touching it. Null
