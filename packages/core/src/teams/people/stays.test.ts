@@ -348,7 +348,7 @@ describe("somebody who comes and goes", () => {
 
     await client
       .update(tables.teamsPeople)
-      .set({ role: "writes" })
+      .set({ role: "writes", roleSince: new Date("2026-04-01") })
       .where(eq(tables.teamsPeople.id, personId));
 
     await client
@@ -384,6 +384,7 @@ describe("somebody who comes and goes", () => {
         leads: member?.leads,
         linkWorks: saved?.stoppedAt === null,
         role: person?.role,
+        since: person?.roleSince,
       };
     };
 

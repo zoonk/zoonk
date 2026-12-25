@@ -28,6 +28,7 @@
     "./email-deletion-contract": "./src/email-deletion-contract.ts",
     "./email-signup-contract": "./src/email-signup-contract.ts",
     "./errors": "./src/errors.ts",
+    "./forget-learner": "./src/forget-learner.ts",
     "./google/service-account": "./src/google/service-account.ts",
     "./guests/guest-link-sink": "./src/guests/guest-link-sink.ts",
     "./guests/link-guest-account": "./src/guests/link-guest-account.ts",

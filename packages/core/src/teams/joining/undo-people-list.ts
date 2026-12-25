@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
+import { hasOtherOwner } from "../people/_utils/owners";
 import { findToUndo } from "./_utils/dropped-list";
 import { madeSchema } from "./_utils/list-contract";
 import { oweListMove } from "./_utils/owe-list-move";
@@ -34,27 +35,19 @@ export const undoPeopleList = defineTeamsChange({
       ...left.map(({ personId }) => personId),
     ];
 
-    const [owners, otherOwners] = await Promise.all([
+    const [owners, isOwned] = await Promise.all([
       db.$count(
         tables.teamsPeople,
         matching.teamsPeople({ id: { in: [...touched] }, leftOn: { isNull: true }, role: "owns" }),
       ),
-      db.$count(
-        tables.teamsPeople,
-        matching.teamsPeople({
-          id: { notIn: [...touched] },
-          leftOn: { isNull: true },
-          role: "owns",
-          stays: { toDay: { isNull: true } },
-        }),
-      ),
+      hasOtherOwner(db, touched),
     ]);
 
     if (owners > 0 && actor.role !== "owns") {
       return refuse("ownersOnly");
     }
 
-    if (owners > 0 && otherOwners === 0) {
+    if (owners > 0 && !isOwned) {
       return refuse("lastOwner");
     }
 

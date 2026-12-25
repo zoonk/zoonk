@@ -33,8 +33,6 @@ export function describeNeed(need: TeamsNeed): string {
       return "AI paused at our ceiling";
     case "alone":
       return "Made a course, alone so far";
-    case "closedOwnerless":
-      return "Closed, nobody owns it";
     case "asked":
       return `Asked to talk ${daysAgo(need.since)}`;
     case "cardFailed":
@@ -45,6 +43,8 @@ export function describeNeed(need: TeamsNeed): string {
       return `Ends ${inDays(need.days)}`;
     case "late":
       return `Payment ${formatCount(need.days, "day")} late`;
+    case "ownerless":
+      return need.isClosed ? "Closed, nobody owns it" : "Nobody owns it";
     case "over":
       return `${need.people.toLocaleString("en")} more people than agreed`;
     case "trialEndsSoon":

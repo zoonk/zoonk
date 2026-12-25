@@ -16,6 +16,7 @@ import { giveMissing } from "../work/give-missing";
 import { findWhoHolds } from "./_utils/find-who-holds";
 import { handOver } from "./_utils/hand-over";
 import { lockCompany, lockStays } from "./_utils/lock-company";
+import { hasOtherOwner } from "./_utils/owners";
 import { readToday } from "./_utils/read-today";
 
 type OnePerson = { now: Date; organizationId: string; personId: string };
@@ -285,7 +286,7 @@ async function closeStays(
 
   await db
     .update(tables.teamsPeople)
-    .set({ leavesOn: null, leftOn, role: "learns" })
+    .set({ leavesOn: null, leftOn, role: "learns", roleSince: null })
     .where(matching.teamsPeople({ id: { in: [...personIds] } }));
 
   await inTurn(byDay.values(), async (stays) => {
@@ -338,17 +339,7 @@ export async function endStays(
 
   const ids = people.map(({ id }) => id);
 
-  const otherOwners = await db.$count(
-    tables.teamsPeople,
-    matching.teamsPeople({
-      id: { notIn: [...ids] },
-      leftOn: { isNull: true },
-      role: "owns",
-      stays: { toDay: { isNull: true } },
-    }),
-  );
-
-  if (people.some(({ role }) => role === "owns") && otherOwners === 0) {
+  if (people.some(({ role }) => role === "owns") && !(await hasOtherOwner(db, ids))) {
     return "lastOwner";
   }
 

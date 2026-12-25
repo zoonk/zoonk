@@ -1,20 +1,19 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { type BrandPeriod, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { inTurn } from "../../_utils/in-turn";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
-import { TEAMS_PLAN } from "../../teams/money/_utils/teams-plan";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
+import { listOwnerless } from "../../teams/people/_utils/owners";
+import { keepOwned } from "../../teams/people/keep-owned";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
 import { cancelNow, isCustomerGone } from "./_utils/ask-stripe-once";
 import { readBillLines } from "./_utils/bill-lines";
 import { readBillTerms } from "./_utils/bill-terms";
 import { closePeriod } from "./_utils/close-period";
-import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
 import { openContractMonths } from "./_utils/period";
 import { listPeriodsToBill } from "./_utils/periods-to-bill";
@@ -309,40 +308,6 @@ export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
   }
 }
 
-/** A checkout left open can be paid for a day. */
-const LATE_CHECKOUT_MS = 2 * MS_PER_DAY;
-
-/**
- * Every company with a plan, by card or by contract, and every one that ever went to Stripe, a checkout we never
- * heard of included. Whoever lost their page is here only until their plan ended and its last bill went out.
- */
-export async function listBilledCompanies(): Promise<string[]> {
-  const running = await db.query.subscriptions.findMany({
-    columns: { referenceId: true },
-    where: { endedAt: { isNull: true }, plan: { in: [COMPANY_PLAN.name, TEAMS_PLAN.name] } },
-  });
-
-  const companies = await db.query.organizations.findMany({
-    columns: { id: true },
-    where: {
-      OR: [
-        { id: { in: running.map((plan) => plan.referenceId) } },
-        { brandPeriods: { billedAt: { isNull: true } } },
-        {
-          OR: [
-            { brandSite: true },
-            { kind: "teams" },
-            { hiddenFrom: { createdAt: { gt: new Date(Date.now() - LATE_CHECKOUT_MS) } } },
-          ],
-          stripeCustomerId: { isNotNull: true },
-        },
-      ],
-    },
-  });
-
-  return companies.map(({ id }) => id);
-}
-
 async function syncWithStripe(organizationId: string): Promise<void> {
   const company = await db.query.organizations.findFirst({
     columns: { stripeCustomerId: true },
@@ -356,6 +321,15 @@ async function syncWithStripe(organizationId: string): Promise<void> {
     // One of a customer it had before is still theirs.
     await billEndedPeriods(organizationId);
     await checkUnpaid({ customer, organizationId });
+  }
+}
+
+/** Before what it owes is looked at: with nobody to own it, it closes, which ends its plan. */
+async function keepCompanyOwned(organizationId: string): Promise<void> {
+  const ownerless = await listOwnerless(db, [organizationId]);
+
+  if (ownerless.length > 0) {
+    await db.transaction((tx) => keepOwned(tx, { now: new Date(), organizationId }));
   }
 }
 
@@ -376,6 +350,7 @@ async function openMissedMonths(organizationId: string): Promise<void> {
  * owe comes first, so it never waits for Stripe to answer.
  */
 export async function reconcileCompanyBill(organizationId: string): Promise<void> {
+  await keepCompanyOwned(organizationId);
   await openMissedMonths(organizationId);
   await billContractPeriods(organizationId);
   await syncWithStripe(organizationId);

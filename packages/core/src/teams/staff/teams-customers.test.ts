@@ -9,9 +9,9 @@ import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { logAiCall } from "../../ai-calls/ai-call-log";
 import {
   handleCompanyEvent,
-  listBilledCompanies,
   reconcileCompanyBill,
 } from "../../brands/billing/handle-company-event";
+import { listBilledCompanies } from "../../brands/billing/list-billed-companies";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { makePlanWorld } from "../_test-utils/plan-world";

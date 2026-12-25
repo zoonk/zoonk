@@ -90,7 +90,12 @@ async function splitWhoCame(
     return new Map();
   }
 
-  await endStays(tx, { now, organizationId, personIds: came.map(({ id }) => id) });
+  const ended = await endStays(tx, { now, organizationId, personIds: came.map(({ id }) => id) });
+
+  // One of them owns it by now, and nobody else does, so they stay who they are.
+  if (ended === "lastOwner") {
+    return new Map();
+  }
 
   const back = await db
     .insert(tables.teamsPeople)

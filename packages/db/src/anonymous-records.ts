@@ -120,19 +120,6 @@ export async function anonymizeLearnerRecords({
       work_key = replace(work_key, user_id::text, gen_random_uuid()::text)
     WHERE user_id = ANY(${users})`);
 
-  // Whoever works at a company stays on its list until somebody takes them out, with no account behind the name.
-  // The free course and practice they used stay used.
-  await transaction.execute(sql`
-    UPDATE teams_people SET user_id = NULL WHERE user_id = ANY(${sql.param(users)})`);
-
-  await transaction.execute(sql`
-    UPDATE teams_companies SET free_course_by_id = gen_random_uuid()
-    WHERE free_course_by_id = ANY(${sql.param(users)})`);
-
-  await transaction.execute(sql`
-    UPDATE teams_companies SET free_practice_by_id = gen_random_uuid()
-    WHERE free_practice_by_id = ANY(${sql.param(users)})`);
-
   const byUser = { userId: { in: [...userIds] } } satisfies Filter<"attempts">;
 
   await transaction.delete(tables.attempts).where(matching.attempts(byUser));
@@ -148,4 +135,29 @@ export async function anonymizeLearnerRecords({
         OR: [byUser, ...emails.map((email) => ({ email: { ilike: escapeLike(email) } }))],
       }),
     );
+}
+
+/**
+ * Whoever works at a company stays on its list until somebody takes them out, with no account behind the name and
+ * owning nothing. The free course and practice they used stay used. Last in a deletion, once each company of theirs
+ * was left in order: it holds their row, which somebody changing the company may be waiting for.
+ */
+export async function forgetCompanyPeople(
+  transaction: TransactionClient,
+  userIds: readonly string[],
+): Promise<void> {
+  const users = sql`${sql.param([...userIds])}::uuid[]`;
+
+  await transaction.execute(sql`
+    UPDATE teams_people
+    SET user_id = NULL, role = CASE WHEN role = 'owns' THEN 'learns' ELSE role END
+    WHERE user_id = ANY(${users})`);
+
+  await transaction.execute(sql`
+    UPDATE teams_companies SET free_course_by_id = gen_random_uuid()
+    WHERE free_course_by_id = ANY(${users})`);
+
+  await transaction.execute(sql`
+    UPDATE teams_companies SET free_practice_by_id = gen_random_uuid()
+    WHERE free_practice_by_id = ANY(${users})`);
 }

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { findToChange } from "../people/_utils/find-to-change";
-import { isLastOwner } from "../people/_utils/is-last-owner";
+import { hasOtherOwner } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 
 /**
@@ -29,7 +29,7 @@ export const changeLastDay = defineTeamsChange({
       return refuse("passed");
     }
 
-    if (leavesOn && person.role === "owns" && (await isLastOwner(db, personId))) {
+    if (leavesOn && person.role === "owns" && !(await hasOtherOwner(db, [personId]))) {
       return refuse("lastOwner");
     }
 

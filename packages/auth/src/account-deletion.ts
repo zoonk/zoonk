@@ -1,8 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { db, eq, matching, tables } from "@zoonk/db";
-import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { normalizeEmailAddress } from "@zoonk/utils/string";
-import { leaveCompanies } from "./leave-companies";
+import { forgetLearner } from "./forget-learner";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
 import { reviewIdentifier } from "./store-review";
 import { stripeClient } from "./stripe/client";
@@ -17,9 +16,6 @@ const accountDeletionCleanup = new AsyncLocalStorage<AccountDeletionCleanup>();
 
 /** Stripe can't cancel these again. */
 const ENDED_STATUSES = ["canceled", "incomplete_expired"];
-
-/** Keeping a long-time learner's anonymous records copies all their answers, past the default. */
-const ANONYMIZE_TIMEOUT_MS = 60_000;
 
 /**
  * Better Auth ignores `beforeDelete`'s return value, so the request-local channel reports Apple's
@@ -104,13 +100,7 @@ async function deleteLocalUserDependencies({
     db
       .delete(tables.verifications)
       .where(matching.verifications({ identifier: { in: getEmailOTPIdentifiers(email) } })),
-    db.transaction(
-      async (transaction) => {
-        await leaveCompanies(transaction, userId);
-        await anonymizeLearnerRecords({ emails: [email], transaction, userIds: [userId] });
-      },
-      { timeoutMs: ANONYMIZE_TIMEOUT_MS },
-    ),
+    forgetLearner({ email, userId }),
   ]);
 }
 

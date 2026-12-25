@@ -11,7 +11,7 @@ export type TeamsNeed =
   | { kind: "aiNearCeiling" }
   | { kind: "aiPaused" }
   | { kind: "alone" }
-  | { kind: "closedOwnerless" }
+  | { isClosed: boolean; kind: "ownerless" }
   | { days: number; kind: "cardFailed" };
 
 export type TeamsCustomer = {
@@ -43,7 +43,8 @@ export type StoredTeamsCompany = {
   people: number;
   timeZone: string;
   trainings: number;
-  /** It closed because its only owner deleted their account. */
+  isClosed: boolean;
+  /** Nobody can stop what it pays. Our hourly job mends that, so one that stays open here needs us. */
   isOwnerless: boolean;
   /** Since when a bill of its card waits, the oldest. */
   unpaidSince: Date | null;
@@ -51,6 +52,7 @@ export type StoredTeamsCompany = {
 
 const NEED_ORDER: TeamsNeed["kind"][] = [
   "asked",
+  "ownerless",
   "late",
   "aiPaused",
   "cardFailed",
@@ -59,7 +61,6 @@ const NEED_ORDER: TeamsNeed["kind"][] = [
   "trialEndsSoon",
   "endsSoon",
   "over",
-  "closedOwnerless",
   "alone",
 ];
 
@@ -124,7 +125,9 @@ export function toTeamsCustomer({
   now: Date;
   plans: Plans;
 }): TeamsCustomer {
-  const { ceiling, isOwnerless, people, timeZone, trainings, unpaidSince, ...shown } = company;
+  const { ceiling, isClosed, isOwnerless, people, timeZone, trainings, unpaidSince, ...shown } =
+    company;
+
   const today = getIsoDay({ now, timeZone });
   const plan = toPlan(plans);
   const card = findCard(plans.cards);
@@ -138,7 +141,7 @@ export function toTeamsCustomer({
       ? [{ days: daysSince(unpaidSince, now), kind: "late" as const }]
       : []),
     ...(ceiling ? [CEILING_NEEDS[ceiling]] : []),
-    ...(isOwnerless ? [{ kind: "closedOwnerless" as const }] : []),
+    ...(isOwnerless ? [{ isClosed, kind: "ownerless" as const }] : []),
     ...(card?.status === "past_due"
       ? [{ days: daysSince(card.periodStart, now), kind: "cardFailed" as const }]
       : []),

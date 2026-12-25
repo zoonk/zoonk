@@ -9,6 +9,7 @@ import { readRequests } from "../../contracts/read-contracts";
 import { readPlans } from "../../contracts/read-plans";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { readTeamMonths } from "../money/_utils/read-team-month";
+import { listOwnerless } from "../people/_utils/owners";
 import {
   type ListedTeamsCustomer,
   type StoredTeamsCompany,
@@ -17,7 +18,7 @@ import {
   toTeamsCustomer,
   toTeamsRequest,
 } from "./customer-row";
-import { countTeams, listOwnedCompanies, readCompanies } from "./teams-customers-db";
+import { countTeams, readCompanies } from "./teams-customers-db";
 
 export const TEAMS_VIEWS = ["todo", "all", "alone", "active", "ended"] as const;
 export type TeamsView = (typeof TEAMS_VIEWS)[number];
@@ -91,7 +92,7 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
 
   const companies = await readCompanies(db);
 
-  const [organizations, requests, plans, counts, ceilings, unpaid, owners] = await Promise.all([
+  const [organizations, requests, plans, counts, ceilings, unpaid, nobodys] = await Promise.all([
     db.query.organizations.findMany({
       columns: { id: true, logo: true, name: true },
       where: { kind: "teams" },
@@ -109,10 +110,10 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
       orderBy: { unpaidSince: "desc" },
       where: { organization: { kind: "teams" }, unpaidSince: { isNotNull: true } },
     }),
-    listOwnedCompanies(db),
+    listOwnerless(db),
   ]);
 
-  const owned = new Set(owners.map(({ organizationId }) => organizationId));
+  const ownerless = new Set(nobodys.map(({ organizationId }) => organizationId));
 
   // The oldest of each is the last one written.
   const unpaidSince = new Map(unpaid.map((month) => [month.organizationId, month.unpaidSince]));
@@ -131,7 +132,8 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
                 color,
                 country,
                 id,
-                isOwnerless: closedAt !== null && !owned.has(id),
+                isClosed: closedAt !== null,
+                isOwnerless: ownerless.has(id),
                 learned: counts.learned.get(id) ?? 0,
                 logo: look.logo,
                 name: look.name,

@@ -6,6 +6,7 @@ import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { askTeams, changeTeams } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { joinByDomain } from "../joining/ask-to-join";
+import { leaveCompanies } from "../people/leave-with-account";
 import { changeCompanySettings, readCompanySettings } from "./change-company";
 import { getCompanyStart } from "./company-start";
 import { seeDayOne } from "./day-one";
@@ -156,14 +157,20 @@ describe("opening a company", () => {
 
     await expect(ask(colleague.id)).resolves.toStrictEqual({ status: "waits" });
 
-    await client
-      .update(tables.teamsPeople)
-      .set({ userId: null })
-      .where(eq(tables.teamsPeople.userId, owner.id));
+    // Closed, since nobody else ran it.
+    await db.transaction((tx) => leaveCompanies(tx, owner.id));
 
-    await expect(ask(former.id)).resolves.toStrictEqual({ status: "waits" });
+    await expect(ask(former.id)).resolves.toStrictEqual({ status: "ended" });
+    await expect(startAs(colleague.id)).resolves.toMatchObject({ opened: [{ address }] });
 
     await ask(colleague.id);
+
+    await expect(client.query.teamsCompanies.findFirst()).resolves.toMatchObject({
+      closedAt: null,
+      closings: [expect.any(Date), expect.any(Date)],
+    });
+
+    await expect(ask(former.id)).resolves.toStrictEqual({ status: "waits" });
 
     const asked = await query.teamsPeople.findMany({
       columns: { role: true, userId: true },

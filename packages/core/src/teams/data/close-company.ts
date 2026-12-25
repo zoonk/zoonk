@@ -12,7 +12,7 @@ import { readPlans } from "../../contracts/read-plans";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";
-import { addClosing } from "../money/_utils/teams-bill-settings";
+import { addClosing, openClosed } from "../money/_utils/teams-bill-settings";
 import { authorizePayer } from "../money/change-plan";
 
 export const seeClosing = defineTeamsRead({
@@ -74,10 +74,7 @@ export const openAgain = defineTeamsChange({
   output: z.object({}),
   reach: "company",
   run: async ({ db: client, now }) => {
-    await client
-      .update(tables.teamsCompanies)
-      .set({ closedAt: null, closings: addClosing(now) })
-      .where(matching.teamsCompanies({ closedAt: { isNotNull: true } }));
+    await openClosed(client, now);
 
     return { after: null, before: null, output: {} };
   },
