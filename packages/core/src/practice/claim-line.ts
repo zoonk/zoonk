@@ -1,12 +1,16 @@
 import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { markLiveCallActive } from "../live-calls/mark-live-call-active";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { closeRun } from "./_utils/close-run";
 import { COMING, LOST_MS } from "./_utils/when-free";
+import { saveSaid } from "./call/save-said";
 import { findSaidDanger } from "./danger/said-danger";
-import { type RunLine, lockRun } from "./practice-run";
+import { type PracticeRun, type RunLine, lockRun } from "./practice-run";
+import { practiceForModelSchema, toPracticeForModel } from "./see-run";
 
 const MAX_CHARACTERS = 1000;
 
@@ -31,18 +35,42 @@ function countWaiting(lines: readonly RunLine[], now: Date): number {
 }
 
 /**
- * Weighed as one, whole. What they said first stays in, so nobody takes a line back by going on. One that's
- * still waiting for its marks stays a line of its own, and so does one too long to join.
+ * Weighed as one, whole. What they said first stays in, so nobody takes a line back by going on. One that was
+ * still waiting for its marks is thrown away with them. One too long to join stays a line of its own.
  */
 function goOnFrom(lines: readonly RunLine[], text: string): { gone: RunLine[]; words: string } {
   const from = lines.findLastIndex(({ side }) => side === "person");
   const first = lines[from];
-  const words = `${first?.words ?? ""} ${text}`.trim();
+  const before = first?.words ?? "";
+  const words = text.startsWith(before) ? text : `${before} ${text}`;
   const isPast = (lines.at(-1)?.position ?? 0) >= LAST_POSITION;
 
-  return !first?.heard || isPast || words.length > MAX_CHARACTERS
+  return !first || isPast || words.length > MAX_CHARACTERS
     ? { gone: [], words: text }
     : { gone: lines.slice(from), words };
+}
+
+const callSchema = z.strictObject({ answered: z.string(), connectionId: uuidSchema() });
+
+/** A line of a call comes from whoever is on it, and any other from the chat. */
+async function maySay({
+  call,
+  run,
+  tx,
+  userId,
+}: {
+  call?: z.output<typeof callSchema>;
+  run: PracticeRun;
+  tx: TransactionClient;
+  userId: string;
+}): Promise<boolean> {
+  if (run.channel !== "phone" || !call) {
+    return run.channel === "chat" && !call;
+  }
+
+  const { connectionId } = call;
+  const live = { client: tx, connectionId, ownerId: run.id, userId };
+  return (await markLiveCallActive(live)) !== null;
 }
 
 /**
@@ -50,28 +78,27 @@ function goOnFrom(lines: readonly RunLine[], text: string): { gone: RunLine[]; w
  * `hearLine` alone.
  */
 export const claimPracticeLine = defineOwnChange({
-  input: practiceLineInput,
+  input: practiceLineInput.extend({ call: callSchema.optional() }),
   name: "claimPracticeLine",
   output: z.object({
     claimedAt: z.date(),
     danger: z.enum(PRACTICE_DANGERS).nullable(),
     needsMarks: z.boolean(),
+    practice: practiceForModelSchema,
   }),
-  run: async ({ actor: { organizationId }, db, now, tx }, { goesOn, requestId, runId, text }) => {
-    const open = await lockRun(db, runId);
-    const { lines, result, run } = open;
-    const same = lines.find((line) => line.requestId === requestId);
+  run: async ({ actor, db, now, tx }, { call, goesOn, requestId, runId, text }) => {
+    const found = await lockRun(db, runId);
+    const { result, run } = found;
 
-    if (run.channel === "colleague") {
+    if (!(await maySay({ call, run, tx, userId: actor.userId }))) {
       return notThere();
     }
 
-    if (result.danger) {
-      return { claimedAt: now, danger: result.danger, needsMarks: false };
-    }
+    const same = found.lines.find((line) => line.requestId === requestId);
+    const practice = toPracticeForModel(found, actor);
 
-    if (same?.heard) {
-      return { claimedAt: now, danger: null, needsMarks: false };
+    if (result.danger || same?.heard) {
+      return { claimedAt: now, danger: result.danger, needsMarks: false, practice };
     }
 
     if (run.endedAt) {
@@ -84,33 +111,38 @@ export const claimPracticeLine = defineOwnChange({
       }
 
       await db.practiceLine.updateMany({ data: { createdAt: now }, where: { id: same.id } });
-      return { claimedAt: now, danger: null, needsMarks: true };
+      return { claimedAt: now, danger: null, needsMarks: true, practice };
     }
 
+    const lines = call ? await saveSaid({ db, open: found, words: call.answered }) : found.lines;
     const last = lines.at(-1);
+    const { gone, words } = goesOn && call ? goOnFrom(lines, text) : { gone: [], words: text };
+    const kept = lines.filter((line) => !gone.includes(line));
 
     // On a call somebody goes on before the other person said anything, or after a line nobody heard.
-    if (last?.side === "person" && run.channel !== "phone") {
+    if ((last?.side === "person" && !call) || countWaiting(kept, now) >= MAX_WAITING) {
       return refuse("busy");
-    }
-
-    const { gone, words } =
-      goesOn && run.channel === "phone" ? goOnFrom(lines, text) : { gone: [], words: text };
-
-    if (countWaiting(lines, now) >= MAX_WAITING) {
-      return refuse("busy");
-    }
-
-    const danger = findSaidDanger(words);
-
-    if (danger) {
-      await closeRun({ db, ending: "danger", now, open, organizationId, result: { danger }, tx });
-      return { claimedAt: now, danger, needsMarks: false };
     }
 
     await db.practiceLine.deleteMany({ where: { id: { in: gone.map(({ id }) => id) } } });
 
-    await db.practiceLine.create({
+    const danger = findSaidDanger(words);
+
+    if (danger) {
+      await closeRun({
+        db,
+        ending: "danger",
+        now,
+        open: { ...found, lines: kept },
+        organizationId: actor.organizationId,
+        result: { danger },
+        tx,
+      });
+
+      return { claimedAt: now, danger, needsMarks: false, practice };
+    }
+
+    const line = await db.practiceLine.create({
       data: {
         createdAt: now,
         mood: run.mood,
@@ -122,7 +154,12 @@ export const claimPracticeLine = defineOwnChange({
       },
     });
 
-    return { claimedAt: now, danger: null, needsMarks: true };
+    return {
+      claimedAt: now,
+      danger: null,
+      needsMarks: true,
+      practice: toPracticeForModel({ ...found, lines: [...kept, { ...line, heard: null }] }, actor),
+    };
   },
 });
 

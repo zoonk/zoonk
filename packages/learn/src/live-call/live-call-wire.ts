@@ -17,10 +17,11 @@ export type LiveCallEvent =
   | { id: string; order: number; speaker: LiveCallSpeaker; text: string; type: "words" }
   /** The model has the `lastReply` note: what the character says next is its goodbye. */
   | { type: "lastReplyNext" }
-  /** Only on a call whose lines our server hears: what the character said so far to the latest one. */
-  | { text: string; type: "answered" }
-  /** The person's line, whole. `goesOn`: the rest of the one before it, which was barely answered. */
-  | { goesOn: boolean; text: string; type: "lineOver" }
+  /**
+   * Only on a call whose lines our server hears: the person's line, whole, and what the character said
+   * since the one before. `goesOn`: it takes that one's place, which they hadn't finished.
+   */
+  | { answered: string; goesOn: boolean; text: string; type: "lineOver" }
   | { type: "closed" };
 
 /** What the call hears, and what the model gets. */

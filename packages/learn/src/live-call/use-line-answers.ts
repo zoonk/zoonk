@@ -1,5 +1,6 @@
 "use client";
 
+import { safeAsync } from "@zoonk/utils/error";
 import { type RefObject, useCallback, useRef } from "react";
 import { type CallEndingEvent, type ExchangeCheck } from "./live-call-ending-event";
 import { type LiveCallSession } from "./live-call-session";
@@ -20,32 +21,20 @@ export type HearLine = (input: {
   /** What the character said since the line before. */
   answered: string;
   connectionId: string;
-  /** The rest of the line before, which they stopped in the middle of. */
+  /** It takes the place of the line before, which they stopped in the middle of. */
   goesOn: boolean;
   line: string;
-  /** The words the character starts this answer with, once they're written. */
-  started: Promise<string>;
-}) => Promise<LineAnswer | null>;
+}) => Promise<HeardLine | null>;
 
-type Line = {
-  answered: string;
-  goesOn: boolean;
-  settle: (started: string) => void;
-  started: Promise<string>;
-};
+/** Our server has the line, and works on its answer. */
+export type HeardLine = { answer: Promise<LineAnswer | null> };
 
-/** A line whose answer nobody wrote doesn't hold the ones after it. */
-const STARTED_WAIT_MS = 6000;
-
-function openLine({ answered, goesOn }: Pick<Line, "answered" | "goesOn">): Line {
-  const { promise, resolve } = Promise.withResolvers<string>();
-  setTimeout(() => resolve(""), STARTED_WAIT_MS);
-  return { answered, goesOn, settle: resolve, started: promise };
-}
+type LineOver = Extract<LiveCallEvent, { type: "lineOver" }>;
 
 /**
  * For a call whose rules live on our server: each line goes there as soon as it's over, one after the
- * other, and what comes back is what the character may say next. A line our server didn't hear is
+ * other, and what comes back is what the character may say next. One that goes on from the last only
+ * waits until our server has that one, which it then throws away. A line our server didn't hear is
  * dropped, and the character goes on by itself in the mood it had.
  */
 export function useLineAnswers({
@@ -62,12 +51,11 @@ export function useLineAnswers({
   hearLine?: HearLine;
   sessionRef: RefObject<LiveCallSession | null>;
 }) {
-  const answers = useRef<string[]>([]);
-  const current = useRef<Line | null>(null);
-  const last = useRef<Promise<void>>(Promise.resolve());
+  const current = useRef<LineOver | null>(null);
+  const sent = useRef<Promise<HeardLine | null>>(Promise.resolve(null));
 
   const apply = useCallback(
-    (found: LineAnswer, line: Line) => {
+    (found: LineAnswer, line: LineOver) => {
       const session = sessionRef.current;
 
       const leave = () =>
@@ -104,45 +92,46 @@ export function useLineAnswers({
     [checked, dispatch, sessionRef],
   );
 
-  const hear = useCallback(
-    async (text: string, line: Line) => {
-      const { answered, goesOn, started } = line;
+  const send = useCallback(
+    async (line: LineOver, before: Promise<HeardLine | null>): Promise<HeardLine | null> => {
+      const held = await before;
       const connectionId = getConnectionId();
 
-      if (hearLine && connectionId) {
-        const found = await hearLine({ answered, connectionId, goesOn, line: text, started }).catch(
-          () => null,
-        );
-
-        if (found) {
-          apply(found, line);
-        }
+      if (!line.goesOn) {
+        await held?.answer;
       }
+
+      if (!hearLine || !connectionId) {
+        return null;
+      }
+
+      const { answered, goesOn, text } = line;
+      const heard = await safeAsync(() => hearLine({ answered, connectionId, goesOn, line: text }));
+
+      if (!heard.data) {
+        return null;
+      }
+
+      const answer = heard.data.answer
+        .catch(() => null)
+        .then((found) => {
+          if (found) {
+            apply(found, line);
+          }
+
+          return found;
+        });
+
+      return { answer };
     },
     [apply, getConnectionId, hearLine],
   );
 
-  const onLine = useCallback(
-    (event: Extract<LiveCallEvent, { type: "answered" | "lineOver" }>) => {
-      if (!hearLine) {
-        return;
-      }
-
-      const { text } = event;
-
-      if (event.type === "answered") {
-        answers.current.push(text);
-        current.current?.settle(text);
-        return;
-      }
-
-      const line = openLine({ answered: answers.current.join(" "), goesOn: event.goesOn });
-      answers.current = [];
+  return useCallback(
+    (line: LineOver) => {
       current.current = line;
-      last.current = last.current.then(() => hear(text, line));
+      sent.current = send(line, sent.current);
     },
-    [hear, hearLine],
+    [send],
   );
-
-  return onLine;
 }

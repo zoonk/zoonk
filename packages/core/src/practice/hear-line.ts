@@ -5,58 +5,61 @@ import { type z } from "zod";
 import { type TeamsAnswer } from "../teams/access/teams-answer";
 import { runOwn } from "./_utils/run-own";
 import { whenFree } from "./_utils/when-free";
-import { claimPracticeLine, type practiceLineInput, releasePracticeLine } from "./claim-line";
+import { claimPracticeLine, releasePracticeLine } from "./claim-line";
 import { SILENCE } from "./practice-run";
-import { readPracticeForModel } from "./see-run";
+import { type PracticeForModel } from "./see-run";
 import { settlePracticeLine } from "./settle-line";
 
 export type HeardPractice = z.output<typeof settlePracticeLine.output>;
-type SentLine = z.input<typeof practiceLineInput> & { company: string };
+type SentLine = z.input<typeof claimPracticeLine.input> & { company: string };
+export type ClaimedLine = z.output<typeof claimPracticeLine.output>;
 
-async function markLine({ company, requestId, runId }: SentLine) {
-  const read = await runOwn({ capability: readPracticeForModel, company, sent: { runId } });
+export function claimLine({ company, ...sent }: SentLine): Promise<TeamsAnswer<ClaimedLine>> {
+  return whenFree(() => runOwn({ capability: claimPracticeLine, company, sent }));
+}
 
-  if (read.status !== "ready") {
-    return read;
-  }
-
-  const { holdId, lines, page, userId } = read.data;
+export function findLine(
+  { lines }: Pick<PracticeForModel, "lines">,
+  requestId: string,
+): { before: PracticeForModel["lines"]; words: string } {
   const index = lines.findIndex((line) => line.requestId === requestId);
-  const words = lines[index]?.words ?? "";
+  const before = lines.slice(0, Math.max(0, index)).filter(({ isDropped }) => !isDropped);
+  return { before, words: lines[index]?.words ?? "" };
+}
+
+async function markLine(practice: PracticeForModel, requestId: string) {
+  const { before, words } = findLine(practice, requestId);
 
   if (words === "") {
-    return { data: { danger: null, heard: SILENCE }, status: "ready" } as const;
+    return { danger: null, heard: SILENCE } as const;
   }
+
+  const { holdId, page, userId } = practice;
 
   const { data } = await markPracticeLine({
     analytics: { contentScope: "personal", distinctId: userId, holdId: holdId ?? undefined },
-    before: lines.slice(0, index).filter(({ isDropped }) => !isDropped),
+    before,
     line: words,
     scene: page.scene,
   });
 
-  return { data: { danger: data.danger, heard: data.marks }, status: "ready" } as const;
+  return { danger: data.danger, heard: data.marks };
 }
 
-/**
- * A small model says what the line did; our rules move the mood and decide whether the other person leaves. A
- * line sent again gets the same answer, and waits for it while the first try goes on.
- */
-export async function hearLine(sent: SentLine): Promise<TeamsAnswer<HeardPractice>> {
-  const { company, goesOn, requestId, runId, text } = sent;
-
-  const claimed = await whenFree(() =>
-    runOwn({ capability: claimPracticeLine, company, sent: { goesOn, requestId, runId, text } }),
-  );
-
-  if (claimed.status !== "ready") {
-    return claimed;
-  }
-
-  const { claimedAt, needsMarks } = claimed.data;
-
+/** Whoever claimed a line has it marked and weighed. */
+export async function hearClaimed({
+  claimed: { claimedAt, needsMarks, practice },
+  company,
+  requestId,
+  runId,
+}: {
+  claimed: ClaimedLine;
+  company: string;
+  requestId: string;
+  runId: string;
+}): Promise<TeamsAnswer<HeardPractice>> {
   const marked = needsMarks
-    ? await markLine(sent).catch(async (error: unknown) => {
+    ? await markLine(practice, requestId).catch(async (error: unknown) => {
         await safeAsync(() =>
           runOwn({
             capability: releasePracticeLine,
@@ -67,15 +70,20 @@ export async function hearLine(sent: SentLine): Promise<TeamsAnswer<HeardPractic
 
         throw error;
       })
-    : ({ data: { danger: null, heard: null }, status: "ready" } as const);
+    : { danger: null, heard: null };
 
-  if (marked.status !== "ready") {
-    return marked;
-  }
+  return runOwn({ capability: settlePracticeLine, company, sent: { ...marked, requestId, runId } });
+}
 
-  return runOwn({
-    capability: settlePracticeLine,
-    company,
-    sent: { ...marked.data, requestId, runId },
-  });
+/**
+ * A small model says what the line did; our rules move the mood and decide whether the other person leaves. A
+ * line sent again gets the same answer, and waits for it while the first try goes on.
+ */
+export async function hearLine(sent: Omit<SentLine, "call">): Promise<TeamsAnswer<HeardPractice>> {
+  const { company, requestId, runId } = sent;
+  const claimed = await claimLine(sent);
+
+  return claimed.status === "ready"
+    ? hearClaimed({ claimed: claimed.data, company, requestId, runId })
+    : claimed;
 }

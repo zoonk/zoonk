@@ -55,13 +55,11 @@ function useLearnerInput({
   dispatch,
   mutedRef,
   onLearnerWords,
-  onLine,
   record,
 }: {
   dispatch: (event: CallEndingEvent) => void;
   mutedRef: RefObject<boolean>;
   onLearnerWords: () => void;
-  onLine: ReturnType<typeof useLineAnswers>;
   record: (event: ReplyGapEvent) => void;
 }) {
   const spoken = useRef(NO_SPOKEN_TIME);
@@ -86,15 +84,11 @@ function useLearnerInput({
     onLearnerWords();
   }, [onLearnerWords]);
 
-  const onSent = useCallback(
-    (text: string) => {
-      onLearnerWords();
-      record({ type: "cue" });
-      dispatch({ at: Date.now(), type: "sent" });
-      onLine({ goesOn: false, text, type: "lineOver" });
-    },
-    [dispatch, onLearnerWords, onLine, record],
-  );
+  const onSent = useCallback(() => {
+    onLearnerWords();
+    record({ type: "cue" });
+    dispatch({ at: Date.now(), type: "sent" });
+  }, [dispatch, onLearnerWords, record]);
 
   const onTyping = useCallback(() => dispatch({ at: Date.now(), type: "typing" }), [dispatch]);
   const getSpokenMs = useCallback(() => spoken.current.spokenMs, []);
@@ -210,7 +204,6 @@ export function useLiveCall({
     dispatch: ending.dispatch,
     mutedRef,
     onLearnerWords: checks.onLearnerWords,
-    onLine,
     record: report.record,
   });
 

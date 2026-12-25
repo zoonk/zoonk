@@ -77,7 +77,6 @@ function aboutCall(more: Record<string, unknown> = {}): OwnCase {
 }
 
 export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
-  claimCallDoor: aboutCall({ requestId: SAID_ID, started: "Well, it's..." }),
   claimOwnSituation: { input: () => ({ runId: randomUUID() }), isAboutTheirs: false },
   claimPracticeAnswer: aboutRun(() => ({ requestId: SAID_ID })),
   claimPracticeLine: aboutRun(() => ({ requestId: randomUUID(), text: "When do you need it?" })),
@@ -99,7 +98,7 @@ export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
   goBackInPractice: aboutRun(() => ({ position: 1 })),
   // Whoever comes second hears it's taken, which only somebody who got in does.
   joinColleague: { input: ({ practice }) => ({ code: practice.code }), isAboutTheirs: false },
-  keepDoorWords: aboutCall({ requestId: SAID_ID, words: "Well, it's... Saturday." }),
+  keepGivenWords: aboutCall({ requestId: SAID_ID, words: "Saturday." }),
   listMyPractices: { input: () => ({}), isAboutTheirs: false },
   listMyShown: { input: () => ({}), isAboutTheirs: false },
   openColleagueCode: { input: ({ practice }) => ({ code: practice.code }), isAboutTheirs: false },

@@ -1,14 +1,15 @@
 import { createGptLiveWire } from "./gpt-live-wire";
 import { type LiveCallEvent, type LiveCallWire, type WireStep } from "./live-call-wire";
 
-/** Their words come in pieces, so a line is over once none came for this long and it's being answered. */
-const WORDS_SETTLED_MS = 600;
+/**
+ * Their words come in pieces, the last about a second after they stopped. A line goes to our server once
+ * none came for this long and it's being answered: three in ten had more to come (measured on 104), and
+ * those go again, whole.
+ */
+const WORDS_SETTLED_MS = 250;
 
 /** Now and then the character says nothing to a whole line, and our server hears that line too. */
 const UNANSWERED_MS = 2500;
-
-/** What the character started with is all there once its words stopped for this long. */
-const START_SETTLED_MS = 700;
 
 /** Somebody who talks again this soon after the character started was only thinking, in mid-sentence. */
 const BARELY_HEARD_MS = 700;
@@ -17,10 +18,11 @@ const BARELY_HEARD_MS = 700;
 const NO_WORDS_MS = 6000;
 
 /** It hands over what only our rules decide. They answer by themselves, once they heard the line. */
-const NOT_DECIDED = "Nothing is decided yet. Leave it hanging and wait.";
+const NOT_DECIDED = "Nothing is decided yet. Go on thinking out loud, then wait.";
 
 type Words = Extract<LiveCallEvent, { type: "words" }>;
 type Said = { at: number; id: string; text: string };
+type Line = Said & { answered: string; goesOn: boolean };
 
 export type LiveCallLines = LiveCallWire & {
   /**
@@ -28,6 +30,8 @@ export type LiveCallLines = LiveCallWire & {
    * gone on, since it answered an earlier line, unless it's the last thing the character says.
    */
   goOn: (text: string, options: { isLast: boolean }) => string | null;
+  /** A line they typed, and how the character is told of it. */
+  replyTo: (typed: string, cue: string) => WireStep;
   /** How the character takes what comes next, without a word about it. */
   tell: (text: string) => string | null;
 };
@@ -46,34 +50,40 @@ function addTo(said: Said | null, { id, text }: Words, at: number): Said {
 export function createGptLiveLines(): LiveCallLines {
   const wire = createGptLiveWire({ lookup: NOT_DECIDED });
   let clock = 0;
-  let line: (Said & { goesOn: boolean }) | null = null;
-  let hasLineBefore = false;
+  let line: Line | null = null;
+  let lineBefore: Said | null = null;
   /** Where its answer to their latest line starts, on the call's own timeline. */
   let answersAt: number | null = null;
+  /** What it said since their latest line. */
   let answer: Said | null = null;
   /** Our server's words: sent and not heard yet since `sentAt`, or being said. */
   let given: { sentAt: number | null } | null = null;
   let note: string | null = null;
 
-  const takeAnswer = (): LiveCallEvent[] => {
-    const text = answer?.text.trim();
+  const takeAnswer = (): string => {
+    const text = answer?.text.trim() ?? "";
     answer = null;
-    return text ? [{ text, type: "answered" }] : [];
+    return text;
   };
 
-  const hearPerson = (words: Words, at: number): LiveCallEvent[] => {
+  const hearPerson = (words: Words, at: number) => {
     if (line) {
       line = { ...line, ...addTo(line, words, at) };
-      return [];
+      return;
     }
 
     const isLate = answersAt !== null && words.order < answersAt;
     const isBarelyAnswered = answersAt !== null && words.order - answersAt < BARELY_HEARD_MS;
-    const goesOn = hasLineBefore && isBarelyAnswered;
-    line = { ...addTo(null, words, at), goesOn };
+    const goesOn = lineBefore !== null && isBarelyAnswered;
+
+    line = {
+      ...addTo(goesOn ? lineBefore : null, words, at),
+      // What the character was still saying belongs to the line before.
+      answered: goesOn ? "" : takeAnswer(),
+      goesOn,
+    };
+
     answersAt = isLate ? answersAt : null;
-    // What it was still saying belongs to the line before.
-    return goesOn ? [] : takeAnswer();
   };
 
   const hearCharacter = (words: Words, at: number) => {
@@ -90,28 +100,16 @@ export function createGptLiveLines(): LiveCallLines {
       return [];
     }
 
-    const { goesOn, text } = line;
+    const { answered, goesOn, text } = line;
+    lineBefore = line;
     line = null;
-    hasLineBefore = true;
-
-    return [
-      { goesOn, text: text.trim(), type: "lineOver" },
-      // So nobody waits for the words it starts with.
-      ...(isAnswered ? [] : [{ text: "", type: "answered" } as const]),
-    ];
+    return [{ answered, goesOn, text: text.trim(), type: "lineOver" }];
   };
 
   const settle = (at: number): LiveCallEvent[] => {
-    const over = takeLine(at);
-    const isStarted = answer !== null && !line && at - answer.at >= START_SETTLED_MS;
     const isLost = typeof given?.sentAt === "number" && at - given.sentAt >= NO_WORDS_MS;
     given = isLost ? null : given;
-
-    return [
-      ...over,
-      ...(isStarted ? takeAnswer() : []),
-      ...(isLost ? [{ type: "turnEnded" } as const] : []),
-    ];
+    return [...takeLine(at), ...(isLost ? [{ type: "turnEnded" } as const] : [])];
   };
 
   const takeNote = (): string[] => {
@@ -125,13 +123,9 @@ export function createGptLiveLines(): LiveCallLines {
 
     const followed = events.flatMap((event): LiveCallEvent[] => {
       if (event.type === "words") {
-        const before = event.speaker === "learner" ? hearPerson(event, at) : [];
-
-        if (event.speaker === "character") {
-          hearCharacter(event, at);
-        }
-
-        return [...before, event];
+        const hear = event.speaker === "learner" ? hearPerson : hearCharacter;
+        hear(event, at);
+        return [event];
       }
 
       if (event.type !== "turnEnded") {
@@ -162,10 +156,13 @@ export function createGptLiveLines(): LiveCallLines {
       return wire.instruct(text);
     },
     read: (message, at) => follow(wire.read(message, at), at),
-    reply: (text) => {
-      hasLineBefore = true;
+    replyTo: (typed, cue) => {
+      const { events, replies } = wire.reply(cue);
+      const said = { answered: takeAnswer(), goesOn: false, text: typed };
+      const over = { ...said, type: "lineOver" } as const;
+      lineBefore = { at: clock, id: "typed", text: typed };
       answersAt = null;
-      return wire.reply(text);
+      return { events: [...events, over], replies };
     },
     // Behind the words it goes with: right after them, a note that nothing is decided took them back.
     tell: (text) => {

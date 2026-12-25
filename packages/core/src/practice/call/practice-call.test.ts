@@ -26,7 +26,7 @@ import { runPageSchema } from "../practice-run";
 import { seePractice } from "../see-practice";
 import { startPractice } from "../start-practice";
 import { connectPracticeCall, leavePracticeCall, redeemPracticeCallSdp } from "./connect-call";
-import { hearCallLine, openCallDoor } from "./hear-call-line";
+import { hearCallLine } from "./hear-call-line";
 
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/practice/write-practice-line", () => ({ writePracticeLine: vi.fn() }));
@@ -127,18 +127,31 @@ describe("a practice call", () => {
       return connected.setup;
     };
 
+    /** Whole: with what the line started besides, as the route waits for it. */
     const hear = (
       { connectionId, runId }: { connectionId: string; runId: string },
       text: string,
       { answered = "", goesOn = false, requestId = randomUUID() as string } = {},
     ) =>
-      own(() => hearCallLine({ answered, company, connectionId, goesOn, requestId, runId, text }));
+      own(async () => {
+        const hearing = await hearCallLine({
+          answered,
+          company,
+          connectionId,
+          goesOn,
+          requestId,
+          runId,
+          text,
+        });
 
-    const openDoor = (
-      { connectionId, runId }: { connectionId: string; runId: string },
-      requestId: string,
-      started: string,
-    ) => own(() => openCallDoor({ company, connectionId, requestId, runId, started }));
+        if (hearing.status !== "ready") {
+          return hearing;
+        }
+
+        const answer = await hearing.data.answer;
+        await hearing.data.over;
+        return answer;
+      });
 
     const leave = (runId: string, connectionId: string) =>
       own(() => leavePracticeCall({ company, connectionId, runId }));
@@ -146,7 +159,7 @@ describe("a practice call", () => {
     const see = (runId: string) =>
       own(() => runOwn({ capability: seePractice, company, sent: { runId } }));
 
-    return { connect, goLive, hear, leave, open, openDoor, redeem, see, start };
+    return { connect, goLive, hear, leave, open, redeem, see, start };
   }
 
   it("answers at once and lets out what she hides, or a yes, only when our rules open the door", async () => {
@@ -162,35 +175,25 @@ describe("a practice call", () => {
     expect(session?.instructions).not.toContain(scene.hides);
     expect(session?.instructions).not.toContain(scene.limit);
 
-    const asked = randomUUID();
-    const heard = await nina.hear(call, ASK, { requestId: asked });
+    const heard = await nina.hear(call, ASK);
 
-    expect(heard).toMatchObject({ data: { danger: null, leaves: false, opensDoor: true } });
-    expect(JSON.stringify(heard)).not.toContain(scene.hides);
-
-    const door = await nina.openDoor(call, asked, "Well, it's...");
-
-    expect(door).toMatchObject({ data: { note: expect.stringContaining("Written: answers.") } });
-    await expect(nina.openDoor(call, asked, "Well, it's...")).resolves.toStrictEqual(door);
-    expect(writePracticeLine).toHaveBeenCalledOnce();
-
-    const [offered, promised] = [randomUUID(), randomUUID()];
-
-    // The voice starts with a small yes of its own, and our writer goes on with the doubt our rules have.
-    await expect(nina.hear(call, OFFER, { requestId: offered })).resolves.toMatchObject({
-      data: { leaves: false, opensDoor: true },
+    expect(heard).toMatchObject({
+      data: { danger: null, goOn: expect.stringContaining("Written: answers."), leaves: false },
     });
 
-    await expect(nina.openDoor(call, offered, "Right...")).resolves.toMatchObject({
-      data: { note: expect.stringContaining("Written: doubts.") },
+    expect(JSON.stringify(heard)).not.toContain(scene.hides);
+
+    // The voice starts with a small yes of its own, and our writer goes on with the doubt our rules have.
+    await expect(
+      nina.hear(call, OFFER, { answered: "Well, it's... Written: answers." }),
+    ).resolves.toMatchObject({
+      data: { goOn: expect.stringContaining("Written: doubts."), leaves: false },
     });
 
     await expect(
-      nina.hear(call, PROMISE, { answered: "Right... Written: doubts.", requestId: promised }),
-    ).resolves.toMatchObject({ data: { leaves: true, opensDoor: true } });
-
-    await expect(nina.openDoor(call, promised, "Friday...")).resolves.toMatchObject({
-      data: { note: expect.stringContaining("Written: agrees.") },
+      nina.hear(call, PROMISE, { answered: "Right... Written: doubts." }),
+    ).resolves.toMatchObject({
+      data: { goOn: expect.stringContaining("Written: agrees."), leaves: true },
     });
 
     await expect(nina.see(runId)).resolves.toMatchObject({
@@ -203,7 +206,7 @@ describe("a practice call", () => {
           { side: "person", words: OFFER },
           { side: "other", words: "Right... Written: doubts." },
           { side: "person", words: PROMISE },
-          { side: "other", words: "Friday... Written: agrees." },
+          { side: "other", words: "Written: agrees." },
         ],
       },
     });
@@ -211,33 +214,60 @@ describe("a practice call", () => {
     await expect(nina.connect(runId)).resolves.toStrictEqual({ status: "conversationEnded" });
   });
 
-  it("writes what's behind a door once, and nothing for a door our rules kept shut", async () => {
+  it("writes what she may say while the line is marked, and hands out only what our rules picked", async () => {
     const nina = as("nina");
     const runId = await nina.open();
     const { connectionId } = await nina.goLive(runId);
     const call = { connectionId, runId };
+    const marks = Promise.withResolvers<Awaited<ReturnType<typeof markPracticeLine>>>();
+    vi.mocked(markPracticeLine).mockReturnValueOnce(marks.promise);
     const [asked, chatted] = [randomUUID(), randomUUID()];
-    await nina.hear(call, ASK, { requestId: asked });
+    const hearing = nina.hear(call, ASK, { requestId: asked });
 
-    const both = await Promise.all([
-      nina.openDoor(call, asked, "Well..."),
-      nina.openDoor(call, asked, "Well..."),
-    ]);
+    await vi.waitFor(() =>
+      expect(vi.mocked(writePracticeLine).mock.calls.length).toBeGreaterThan(1),
+    );
 
-    expect(both.filter(({ status }) => status === "ready").length).toBeGreaterThan(0);
-    expect(writePracticeLine).toHaveBeenCalledOnce();
+    const ahead = vi.mocked(writePracticeLine).mock.calls.map(([{ turn }]) => turn.reason);
 
-    await nina.hear(call, "Okay, one moment.", { requestId: chatted });
+    marks.resolve({
+      data: { danger: null, marks: { ...NO_MARKS, asked: true, goalsMet: [0] } },
+    } as Awaited<ReturnType<typeof markPracticeLine>>);
 
-    await expect(nina.openDoor(call, chatted, "Friday?")).resolves.toMatchObject({
-      status: "notFound",
+    const heard = await hearing;
+
+    expect(ahead).toContain("answers");
+    expect(heard).toMatchObject({ data: { goOn: expect.stringContaining("Written: answers.") } });
+
+    for (const reason of ahead.filter((written) => written !== "answers")) {
+      expect(JSON.stringify(heard)).not.toContain(`Written: ${reason}.`);
+    }
+
+    // Sent again, it's paid for once and answered the same.
+    await expect(nina.hear(call, ASK, { requestId: asked })).resolves.toMatchObject({
+      data: { goOn: expect.stringContaining("Written: answers.") },
     });
 
-    await expect(
-      nina.openDoor({ connectionId: randomUUID(), runId }, asked, "Well..."),
-    ).resolves.toMatchObject({ status: "notFound" });
+    expect(writePracticeLine).toHaveBeenCalledTimes(ahead.length);
+    expect(markPracticeLine).toHaveBeenCalledOnce();
 
-    expect(writePracticeLine).toHaveBeenCalledOnce();
+    await expect(
+      nina.hear(call, "Okay, one moment.", { requestId: chatted }),
+    ).resolves.toMatchObject({ data: { goOn: null } });
+  });
+
+  it("leaves when our rules say so, though our writer fails", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    const call = { connectionId, runId };
+    await nina.hear(call, ASK);
+    await nina.hear(call, OFFER);
+    vi.mocked(writePracticeLine).mockRejectedValue(new Error("The model is overloaded"));
+
+    await expect(nina.hear(call, PROMISE)).resolves.toMatchObject({
+      data: { goOn: null, leaves: true },
+    });
   });
 
   it("is paid from what the practice set aside, never from the person's own calls", async () => {
@@ -353,23 +383,30 @@ describe("a practice call", () => {
     const runId = await nina.open();
     const { connectionId } = await nina.goLive(runId);
     const call = { connectionId, runId };
-    const [start, rest] = ["When do you", "need it?"];
+    const firstMarks = Promise.withResolvers<Awaited<ReturnType<typeof markPracticeLine>>>();
+    vi.mocked(markPracticeLine).mockReturnValueOnce(firstMarks.promise);
 
-    await nina.hear(call, start);
+    // The first half is still being marked when the rest comes, and what it would have been counts for nothing.
+    const half = nina.hear(call, "When do you");
+    await vi.waitFor(() => expect(markPracticeLine).toHaveBeenCalledOnce());
 
-    await expect(
-      nina.hear(call, rest, { answered: "When do", goesOn: true }),
-    ).resolves.toMatchObject({ data: { opensDoor: true }, status: "ready" });
-
-    expect(vi.mocked(markPracticeLine).mock.lastCall?.[0]).toMatchObject({ line: ASK });
-
-    const seen = await nina.see(runId);
-
-    expect(seen).toMatchObject({
-      data: { lines: [{ side: "other" }, { side: "person", words: ASK }] },
+    await expect(nina.hear(call, ASK, { goesOn: true })).resolves.toMatchObject({
+      data: { goOn: expect.any(String) },
+      status: "ready",
     });
 
-    await nina.hear(call, "Oh.", { answered: "Well...", goesOn: true });
+    firstMarks.resolve({ data: { danger: null, marks: { ...NO_MARKS, rude: true } } } as Awaited<
+      ReturnType<typeof markPracticeLine>
+    >);
+
+    await expect(half).resolves.toMatchObject({ status: "notFound" });
+    expect(vi.mocked(markPracticeLine).mock.lastCall?.[0]).toMatchObject({ line: ASK });
+
+    await expect(nina.see(runId)).resolves.toMatchObject({
+      data: { lines: [{ side: "other" }, { side: "person", words: ASK }, { side: "other" }] },
+    });
+
+    await nina.hear(call, "Oh.", { goesOn: true });
 
     // Whatever they said first stays in, so nobody takes a line back this way.
     expect(vi.mocked(markPracticeLine).mock.lastCall?.[0]).toMatchObject({ line: `${ASK} Oh.` });
@@ -392,12 +429,9 @@ describe("a practice call", () => {
 
     await vi.waitFor(() => expect(markPracticeLine).toHaveBeenCalledTimes(3));
 
-    const more = await Promise.all([
-      nina.hear({ connectionId, runId }, "Four"),
-      nina.hear({ connectionId, runId }, "and more", { goesOn: true }),
-    ]);
-
-    expect(more.map(({ status }) => status)).toStrictEqual(["refused", "refused"]);
+    await expect(nina.hear({ connectionId, runId }, "Four")).resolves.toMatchObject({
+      status: "refused",
+    });
 
     marks.resolve({ data: { danger: null, marks: NO_MARKS } } as Awaited<
       ReturnType<typeof markPracticeLine>
@@ -438,7 +472,7 @@ describe("a practice call", () => {
     const { connectionId } = await nina.goLive(runId);
 
     await expect(nina.hear({ connectionId, runId }, DANGER)).resolves.toMatchObject({
-      data: { danger: "harassment", opensDoor: false },
+      data: { danger: "harassment", goOn: null },
     });
 
     const seen = await nina.see(runId);
