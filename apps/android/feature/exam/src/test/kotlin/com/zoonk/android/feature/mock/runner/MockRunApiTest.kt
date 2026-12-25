@@ -4,6 +4,7 @@ import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.errorResponse
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.feature.maps.UnreachableBaseMaps
 import com.zoonk.android.feature.questions.Answer
@@ -90,7 +91,7 @@ class MockRunApiTest {
     @Test
     fun anAnswerTheServerWontKeepIsRefusedNotTriedAgain() =
         runTest {
-            server.enqueue(error(409, "SECTION_TIME_UP"))
+            server.enqueue(errorResponse(409, "SECTION_TIME_UP"))
 
             assertEquals(SaveOutcome.Refused, api.save(ana, RUN_BLOCK, MockDraft(ITEM_ONE, Answer.Choice(1))))
         }
@@ -98,7 +99,7 @@ class MockRunApiTest {
     @Test
     fun anAnswerTheServerCouldntFindStaysToBeSentAgain() =
         runTest {
-            server.enqueue(error(404, "NOT_FOUND"))
+            server.enqueue(errorResponse(404, "NOT_FOUND"))
 
             assertThrows(ApiException::class.java) {
                 runBlocking { api.save(ana, RUN_BLOCK, MockDraft(ITEM_ONE, Answer.Choice(1))) }
@@ -108,18 +109,8 @@ class MockRunApiTest {
     @Test
     fun aRecordingWithNoPlaysLeftIsUsedUp() =
         runTest {
-            server.enqueue(error(409, "MOCK_PLAYS_USED"))
+            server.enqueue(errorResponse(409, "MOCK_PLAYS_USED"))
 
             assertEquals(PlayOutcome.UsedUp, api.play(ana, RUN_BLOCK, ITEM_TWO))
         }
-
-    private fun error(
-        code: Int,
-        errorCode: String,
-    ) = MockResponse
-        .Builder()
-        .code(code)
-        .addHeader("Content-Type", "application/json")
-        .body("""{"error":{"code":"$errorCode","message":"No"}}""")
-        .build()
 }

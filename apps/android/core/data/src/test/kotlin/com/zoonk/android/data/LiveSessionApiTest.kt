@@ -25,14 +25,7 @@ class LiveSessionApiTest {
     @Test
     fun aRestoreKeyRegistrationProvesItsCredentialIdWithItsOwnChallenge() =
         runTest {
-            server.enqueue(
-                MockResponse
-                    .Builder()
-                    .code(201)
-                    .addHeader("Content-Type", "application/json")
-                    .body("""{"challenge":"ch-1"}""")
-                    .build(),
-            )
+            server.enqueue(jsonResponse("""{"challenge":"ch-1"}""", code = 201))
             server.enqueue(MockResponse.Builder().code(204).build())
             val integrity = IntegrityTokens { hash -> "play-token".also { hashes += hash } }
             val api = LiveSessionApi(ApiClients(server.url("/v1/"), apiHttpClient()), integrity)

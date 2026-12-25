@@ -3,6 +3,7 @@ package com.zoonk.android.feature.account
 import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.jsonResponse
 import com.zoonk.android.data.startOnLoopback
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -30,8 +31,8 @@ class LiveAccountApiTest {
     @Test
     fun deletingSendsTheBearerAndTheEmailCodeOnlyWhenThereIsOne() =
         runTest {
-            server.enqueue(json("""{"appleAuthorizationRevoked":null}"""))
-            server.enqueue(json("""{"appleAuthorizationRevoked":false}"""))
+            server.enqueue(jsonResponse("""{"appleAuthorizationRevoked":null}"""))
+            server.enqueue(jsonResponse("""{"appleAuthorizationRevoked":false}"""))
 
             assertNull(api.deleteAccount(ana, emailCode = null, email = "ana@zoonk.test"))
             assertEquals(false, api.deleteAccount(ana, emailCode = "123456", email = "ana@zoonk.test"))
@@ -47,9 +48,9 @@ class LiveAccountApiTest {
     @Test
     fun signInCallsSendNoProofOrChallengeAndKeepTheGuestsBearerForSignIn() =
         runTest {
-            server.enqueue(json("""{"token":"guest-token"}"""))
+            server.enqueue(jsonResponse("""{"token":"guest-token"}"""))
             server.enqueue(MockResponse.Builder().code(204).build())
-            server.enqueue(json("""{"token":"ana-token"}"""))
+            server.enqueue(jsonResponse("""{"token":"ana-token"}"""))
 
             assertEquals("guest-token", api.guest())
             api.sendEmailCode("Ana@zoonk.test")
@@ -73,12 +74,4 @@ class LiveAccountApiTest {
                 assertNull(request.headers["x-play-integrity-challenge"])
             }
         }
-
-    private fun json(body: String) =
-        MockResponse
-            .Builder()
-            .code(200)
-            .addHeader("Content-Type", "application/json")
-            .body(body)
-            .build()
 }

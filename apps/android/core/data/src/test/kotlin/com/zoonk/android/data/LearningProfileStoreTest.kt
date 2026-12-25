@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -244,14 +243,7 @@ class LearningProfileStoreTest {
         runTest {
             MockWebServer().use { server ->
                 server.startOnLoopback()
-                server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .code(200)
-                        .addHeader("Content-Type", "application/json")
-                        .body("""{"profile":$PROFILE}""")
-                        .build(),
-                )
+                server.enqueue(jsonResponse("""{"profile":$PROFILE}"""))
                 val api = LiveLearningProfileApi(ApiClients(server.url("/v1/"), apiHttpClient()))
 
                 api.update(

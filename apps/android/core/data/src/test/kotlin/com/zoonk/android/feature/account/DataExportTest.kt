@@ -3,10 +3,10 @@ package com.zoonk.android.feature.account
 import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.jsonResponse
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.data.unknownValuesInside
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,13 +30,7 @@ class DataExportTest {
             val ana = AuthenticatedSession("ana", "token-a", "local-a")
 
             for (data in unknownValuesInside("AccountDataExport").map { it.unknown }) {
-                server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .addHeader("Content-Type", "application/json")
-                        .body(data.toString())
-                        .build(),
-                )
+                server.enqueue(jsonResponse(data.toString()))
                 assertEquals(data, api.exportData(ana))
             }
         }

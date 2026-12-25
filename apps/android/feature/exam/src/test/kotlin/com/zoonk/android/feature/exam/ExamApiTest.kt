@@ -3,10 +3,10 @@ package com.zoonk.android.feature.exam
 import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.errorResponse
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.feature.mock.LiveMockApi
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertNull
@@ -30,20 +30,10 @@ class ExamApiTest {
     @Test
     fun aGoalThatIsntAnExamHasNoExamNorMocks() =
         runTest {
-            server.enqueue(error(422, "NOT_AN_EXAM"))
-            server.enqueue(error(404, "NOT_FOUND"))
+            server.enqueue(errorResponse(422, "NOT_AN_EXAM"))
+            server.enqueue(errorResponse(404, "NOT_FOUND"))
 
             assertNull(LiveExamApi(clients).exam(ana, GOAL, "UTC"))
             assertNull(LiveMockApi(clients).options(ana, GOAL))
         }
-
-    private fun error(
-        code: Int,
-        errorCode: String,
-    ) = MockResponse
-        .Builder()
-        .code(code)
-        .addHeader("Content-Type", "application/json")
-        .body("""{"error":{"code":"$errorCode","message":"No"}}""")
-        .build()
 }
