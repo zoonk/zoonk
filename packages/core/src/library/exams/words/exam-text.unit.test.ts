@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../_test-utils/exam-structure";
 import { type BlueprintContent } from "../blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "../empty-blueprint-content";
 import { findSubjectPartNumbers } from "../subject-membership";
 import { type ExamText, mapExamText } from "./exam-text";
 
@@ -13,20 +15,8 @@ const ENGLISH = new Map([
 ]);
 
 const content: BlueprintContent = {
-  edition: {
-    check: null,
-    citations: [],
-    dates: [],
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: "hash",
-    timeZone: null,
-    year: null,
-  },
-  structure: {
-    formats: [],
-    mock: null,
-    rules: [],
+  edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, sourceHash: "hash" },
+  structure: blueprintStructure({
     subjects: [
       {
         citation: { passage: "Fizik", sourceId: "guide" },
@@ -52,7 +42,7 @@ const content: BlueprintContent = {
         weight: null,
       },
     ],
-  },
+  }),
   topicFrequency: [],
 };
 

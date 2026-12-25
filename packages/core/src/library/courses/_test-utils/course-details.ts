@@ -4,6 +4,7 @@ import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 
 export const details = {
   categories: ["health" as const, "science" as const],
@@ -16,12 +17,7 @@ export const details = {
   },
 };
 
-export const provenance = {
-  generatedAt: "2026-09-27T12:00:00.000Z",
-  model: "openai/gpt-6-luna",
-  promptVersion: "details-test",
-  runId: "details-run-1",
-};
+export const provenance = generatedProvenance();
 
 export async function outlinedCourse(attrs?: Parameters<typeof courseFixture>[0]) {
   const course = await courseFixture({ title: "Immunology", ...attrs });

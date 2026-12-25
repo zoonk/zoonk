@@ -15,6 +15,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { republishLesson } from "../_test-utils/publish-lesson-version";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimUsage } from "../entitlements/claim-usage";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import {
@@ -26,6 +27,8 @@ import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
 import { toMemoryFactView } from "../memory/_utils/memory-fact-view";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
+import { askLesson, claimAnswer } from "./_test-utils/ask-question";
+import { storedSnapshot } from "./_test-utils/stored-snapshot";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import {
   claimLessonQuestionAnswer,
@@ -51,27 +54,6 @@ vi.mock("../entitlements/claim-usage", async (importOriginal) => {
 
 const MODEL = "openai/gpt-6-luna";
 
-async function ask({
-  context,
-  lessonId,
-  question = "Why a cloud?",
-}: {
-  context: LessonQuestionContextInput;
-  lessonId: string;
-  question?: string;
-}) {
-  const created = await createLessonQuestion({
-    input: { context, question, requestId: randomUUID() },
-    target: { kind: "lesson", lessonId },
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  return created.question;
-}
-
 function answerWith({ answer, questionId }: { answer: string; questionId: string }) {
   return db
     .update(tables.lessonQuestions)
@@ -81,25 +63,18 @@ function answerWith({ answer, questionId }: { answer: string; questionId: string
     .then(foundRow);
 }
 
-async function askAnswered({ answer, ...asked }: Parameters<typeof ask>[0] & { answer: string }) {
-  const question = await ask(asked);
+async function askAnswered({
+  answer,
+  ...asked
+}: Parameters<typeof askLesson>[0] & { answer: string }) {
+  const question = await askLesson(asked);
   await answerWith({ answer, questionId: question.id });
   return question;
 }
 
-async function storedSnapshot(questionId: string) {
-  const stored = foundRow(await db.query.lessonQuestions.findFirst({ where: { id: questionId } }));
-  return parseLessonQuestionContextSnapshot(stored.contextSnapshot);
-}
-
 async function claimedHistory(questionId: string) {
-  const claimed = await claimLessonQuestionAnswer({ questionId });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return claimed.claim.priorTurns;
+  const { priorTurns } = await claimAnswer(questionId);
+  return priorTurns;
 }
 
 describe("questions about a Library lesson", () => {
@@ -163,19 +138,21 @@ describe("questions about a Library lesson", () => {
       step: { content: { fields: activityContentFixtures.fillTable.fields } },
     });
 
-    const after = await ask({ context, lessonId: lesson.id });
+    const after = await askLesson({ context, lessonId: lesson.id });
 
     await expect(storedSnapshot(after.id)).resolves.toMatchObject({
       answer: { feedback: expect.stringContaining("11 → R$ 23"), isCorrect: false },
       step: { content: { fields: activityContentFixtures.fillTable.fields } },
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    const other = await signInLearner();
 
     await lessonRunFixture({ lessonId: lesson.id, startedAt: run.startedAt, userId: other.id });
 
-    const unchecked = await ask({ context: { ...screen, kind: "step" }, lessonId: lesson.id });
+    const unchecked = await askLesson({
+      context: { ...screen, kind: "step" },
+      lessonId: lesson.id,
+    });
 
     await expect(storedSnapshot(unchecked.id)).resolves.toMatchObject({
       step: { content: { fields: { grid: expect.any(Array) } } },
@@ -245,7 +222,7 @@ describe("questions about a Library lesson", () => {
         }),
       ).resolves.toMatchObject({ status: "checked" });
 
-      const question = await ask({
+      const question = await askLesson({
         context: { answer, kind: "answer", stepId, stepNumber: 1 },
         lessonId: lesson.id,
       });
@@ -268,7 +245,7 @@ describe("questions about a Library lesson", () => {
     const shown =
       playedCheck?.kind === "check" ? playedCheck.content.options.map(({ id }) => id) : [];
 
-    const question = await ask({
+    const question = await askLesson({
       context: { kind: "step", stepId: check.id, stepNumber: 3 },
       lessonId: lesson.id,
     });
@@ -288,7 +265,7 @@ describe("questions about a Library lesson", () => {
     const { lesson, steps } = await setupPlayableLesson();
     const check = stepOfKind(steps, "check");
 
-    const question = await ask({
+    const question = await askLesson({
       context: {
         answer: { kind: "check", optionId: "size" },
         kind: "answer",
@@ -331,7 +308,7 @@ describe("questions about a Library lesson", () => {
       .insert(tables.lessonSources)
       .values({ articles: ["Article 20"], lessonId: lesson.id, sourceId: law.id });
 
-    const question = await ask({
+    const question = await askLesson({
       context: { kind: "step", stepId: check.id, stepNumber: 3 },
       lessonId: lesson.id,
     });
@@ -373,7 +350,11 @@ describe("questions about a Library lesson", () => {
       question: "Why isn't it the size?",
     });
 
-    const hint = await ask({ context: onScreen, lessonId: lesson.id, question: "Another hint?" });
+    const hint = await askLesson({
+      context: onScreen,
+      lessonId: lesson.id,
+      question: "Another hint?",
+    });
 
     await expect(claimedHistory(hint.id)).resolves.toStrictEqual([
       { answer: "Think about what the cloud maps.", question: "Any hint?" },
@@ -381,7 +362,7 @@ describe("questions about a Library lesson", () => {
 
     await answerWith({ answer: "Where would you most often find it?", questionId: hint.id });
 
-    const afterRetry = await ask({
+    const afterRetry = await askLesson({
       context: answered("likely"),
       lessonId: lesson.id,
       question: "So it's about chances?",
@@ -411,7 +392,7 @@ describe("questions about a Library lesson", () => {
       userId: user.id,
     });
 
-    const question = await ask({
+    const question = await askLesson({
       context: {
         answer: { kind: "typedAnswer", text: "It spins around" },
         kind: "answer",
@@ -461,7 +442,7 @@ describe("questions about a Library lesson", () => {
       lessonId: lesson.id,
     });
 
-    const answered = await ask({
+    const answered = await askLesson({
       context: {
         answer: { kind: "check", optionId: "size" },
         kind: "answer",
@@ -523,7 +504,7 @@ describe("questions about a Library lesson", () => {
       ),
     });
 
-    const question = await ask({
+    const question = await askLesson({
       context: { kind: "step", stepId: check.id, stepNumber: 2 },
       lessonId: lesson.id,
     });
@@ -621,7 +602,7 @@ describe("questions about a Library lesson", () => {
 
   it("counts an asked question once, when it's asked, so its answer replays the claim", async () => {
     const { lesson, user } = await setupPlayableLesson();
-    const question = await ask({ context: { kind: "lesson" }, lessonId: lesson.id });
+    const question = await askLesson({ context: { kind: "lesson" }, lessonId: lesson.id });
 
     await expect(
       db.query.usageRecords.findMany({ where: { kind: "tutorMessage", userId: user.id } }),
@@ -671,7 +652,7 @@ describe("questions about a Library lesson", () => {
     const { lesson, user } = await setupPlayableLesson();
     await usageRecordsFixture({ count: 9, kind: "tutorMessage", userId: user.id });
 
-    const question = await ask({ context: { kind: "lesson" }, lessonId: lesson.id });
+    const question = await askLesson({ context: { kind: "lesson" }, lessonId: lesson.id });
 
     await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toMatchObject({
       status: "ready",
@@ -680,7 +661,7 @@ describe("questions about a Library lesson", () => {
 
   it("releases the claimed answer when the allowance check fails, so a retry can claim it", async () => {
     const { lesson } = await setupPlayableLesson();
-    const question = await ask({ context: { kind: "lesson" }, lessonId: lesson.id });
+    const question = await askLesson({ context: { kind: "lesson" }, lessonId: lesson.id });
     const outage = new Error("Database unavailable");
     vi.mocked(claimUsage).mockRejectedValueOnce(outage);
 
@@ -699,7 +680,7 @@ describe("questions about a Library lesson", () => {
   it("saves the answer first, then updates memory from the exchange for the notice", async () => {
     const { lesson, user } = await setupPlayableLesson();
 
-    const question = await ask({
+    const question = await askLesson({
       context: { kind: "lesson" },
       lessonId: lesson.id,
       question: "I need this for my nursing exam, where does it show up?",
@@ -734,8 +715,7 @@ describe("questions about a Library lesson", () => {
 
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(rememberLessonQuestionAnswer({ questionId: question.id })).resolves.toStrictEqual(
       [],

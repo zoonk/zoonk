@@ -8,6 +8,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
 import { cleanupVerifications } from "./helpers/db";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const TEST_RUN_ID = uniqueTag();
 const SESSION_DAYS = 30;
 const BANNED_EMAIL = `e2e-session-banned-${TEST_RUN_ID}@zoonk.test`;
@@ -15,7 +17,7 @@ const INVALID_CODE_EMAIL = `e2e-session-invalid-${TEST_RUN_ID}@zoonk.test`;
 const SESSION_EMAIL = `e2e-session-${TEST_RUN_ID}@zoonk.test`;
 const TEST_EMAILS = [BANNED_EMAIL, INVALID_CODE_EMAIL, SESSION_EMAIL];
 
-async function requestEmailCode({ baseURL, email }: { baseURL: string; email: string }) {
+async function requestEmailCode(email: string) {
   const apiContext = await request.newContext({ baseURL });
   const response = await apiContext.post("/v1/email-sign-in-codes", { data: { email } });
 
@@ -33,12 +35,6 @@ async function requestEmailCode({ baseURL, email }: { baseURL: string; email: st
 }
 
 test.describe("Native session API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test.afterAll(async () => {
     await Promise.all([
       ...TEST_EMAILS.map((email) => cleanupVerifications(email)),
@@ -47,7 +43,7 @@ test.describe("Native session API", () => {
   });
 
   test("creates, authorizes, and deletes a bearer session", async () => {
-    const code = await requestEmailCode({ baseURL, email: SESSION_EMAIL });
+    const code = await requestEmailCode(SESSION_EMAIL);
     const publicContext = await request.newContext({ baseURL });
 
     const sessionResponse = await publicContext.post("/v1/sessions/email-code", {
@@ -124,7 +120,7 @@ test.describe("Native session API", () => {
   });
 
   test("returns a stable error for an incorrect email code", async () => {
-    const code = await requestEmailCode({ baseURL, email: INVALID_CODE_EMAIL });
+    const code = await requestEmailCode(INVALID_CODE_EMAIL);
     const incorrectCode = code === "000000" ? "111111" : "000000";
     const apiContext = await request.newContext({ baseURL });
 
@@ -144,7 +140,7 @@ test.describe("Native session API", () => {
   test("returns a stable error when the account is disabled", async () => {
     const user = await userFixture({ email: BANNED_EMAIL });
     await db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, user.id));
-    const code = await requestEmailCode({ baseURL, email: BANNED_EMAIL });
+    const code = await requestEmailCode(BANNED_EMAIL);
     const apiContext = await request.newContext({ baseURL });
 
     const response = await apiContext.post("/v1/sessions/email-code", {

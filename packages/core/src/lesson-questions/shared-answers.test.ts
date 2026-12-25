@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { findMemoryForTask } from "../memory/get-memory-for-task";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
+import { claimAnswer } from "./_test-utils/ask-question";
 import {
   claimLessonQuestionAnswer,
   completeLessonQuestionAnswer,
@@ -90,18 +91,8 @@ async function askOnScreen({
   return created.question;
 }
 
-async function claimReady(questionId: string) {
-  const claimed = await claimLessonQuestionAnswer({ questionId });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a ready claim, received ${claimed.status}`);
-  }
-
-  return claimed.claim;
-}
-
 async function answerQuestion({ questionId, text }: { questionId: string; text: string }) {
-  const claim = await claimReady(questionId);
+  const claim = await claimAnswer(questionId);
 
   await completeLessonQuestionAnswer({
     ...answerRun(text),
@@ -208,7 +199,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       userId: learner.id,
     });
 
-    const claim = await claimReady(asked.id);
+    const claim = await claimAnswer(asked.id);
 
     expect(claim.shareAnswer).toBe(true);
     expect(claim.addressForm).toBeUndefined();
@@ -553,7 +544,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       userId: user.id,
     });
 
-    const claim = await claimReady(followUp.id);
+    const claim = await claimAnswer(followUp.id);
 
     expect(claim.priorTurns).toStrictEqual([
       { answer: "It's about orbits.", question: "What is this about?" },
@@ -578,7 +569,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     const claims = await Promise.all(
       questions.map(async (question, index) => {
         mockSession([first, second][index]?.id ?? null);
-        return claimReady(question.id);
+        return claimAnswer(question.id);
       }),
     );
 

@@ -9,6 +9,7 @@ import {
   cliTokenFixture,
   otherCliClientFixture,
 } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
+import { toCookieHeaders } from "../../../../../../packages/auth/src/_test-utils/cookie-headers";
 import { getAdminAccess } from "../../../../../../packages/core/src/users/get-admin-access";
 import { GET as getMe } from "../../v1/me/route";
 import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
@@ -104,11 +105,6 @@ describe("GET /staff/me", () => {
       returnHeaders: true,
     });
 
-    const cookie = signedIn.headers
-      .getSetCookie()
-      .map((setCookie) => setCookie.split(";")[0])
-      .join("; ");
-
     const bearer = `Bearer ${signedIn.response.token}`;
 
     sendStaffAuthorization(bearer);
@@ -118,7 +114,7 @@ describe("GET /staff/me", () => {
 
     const byBearer = await whoami(bearer);
 
-    vi.mocked(headers).mockResolvedValue(new Headers({ cookie }));
+    vi.mocked(headers).mockResolvedValue(toCookieHeaders(signedIn.headers));
     const byCookie = await getStaffMe();
 
     expect([byBearer.status, byCookie.status]).toStrictEqual([401, 401]);

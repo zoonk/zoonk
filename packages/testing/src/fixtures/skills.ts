@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  type ExamBlueprint,
   type Item,
   type ItemSet,
   type Skill,
@@ -123,6 +124,61 @@ export async function itemFixture(attrs: FixtureAttrs<Item, "content"> & Pick<It
       content: completeItemContent(content, format),
       format,
     })
+    .returning()
+    .then(foundRow);
+}
+
+/** Questions kept for an exam's mocks. */
+export function mockQuestionFixtures({
+  blueprintId,
+  count,
+  skillId,
+}: {
+  blueprintId: string;
+  count: number;
+  skillId: string;
+}) {
+  return Promise.all(
+    Array.from({ length: count }, () =>
+      itemFixture({
+        content: choiceItemContent(),
+        examBlueprintId: blueprintId,
+        mockOnly: true,
+        skillId,
+      }),
+    ),
+  );
+}
+
+export function examSkillGraphFixture({
+  blueprint,
+  ...attrs
+}: FixtureAttrs<typeof tables.examSkillGraphs.$inferSelect, "graph"> & {
+  blueprint: Pick<ExamBlueprint, "id" | "language">;
+  graph: object;
+}) {
+  return db
+    .insert(tables.examSkillGraphs)
+    .values({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      language: blueprint.language,
+      ...fixtureProvenance(),
+      ...attrs,
+    })
+    .returning()
+    .then(foundRow);
+}
+
+export function languageSkillGraphFixture(
+  attrs: FixtureAttrs<typeof tables.languageSkillGraphs.$inferSelect, "graph"> & {
+    graph: object;
+    promptKey: string;
+  },
+) {
+  return db
+    .insert(tables.languageSkillGraphs)
+    .values({ generatedAt: new Date(), ...fixtureProvenance(), ...attrs })
     .returning()
     .then(foundRow);
 }

@@ -228,8 +228,7 @@ describe(getMistakePractice, () => {
   });
 
   it("keeps a mistake's options in one order until its next miss, grades a retry in that order, and shows a new one after the miss", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-12T13:00:00Z"));
+    freezeClock(new Date("2026-11-12T13:00:00Z"));
     const timeZone = "UTC";
     const { skill, user } = await setup();
 
@@ -466,8 +465,7 @@ describe(answerMistakePractice, () => {
   });
 
   it("uses only the first of three wrong rehearsals in the day's skill signal", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-12T11:59:00Z"));
+    freezeClock(new Date("2026-11-12T11:59:00Z"));
 
     const { original, skill, user } = await setup();
 
@@ -570,8 +568,7 @@ describe(answerMistakePractice, () => {
   });
 
   it("keeps the day of a real miss when another device is already on tomorrow", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-11T01:00:00Z"));
+    freezeClock(new Date("2026-11-11T01:00:00Z"));
 
     const { original, skill, user } = await setup();
     const goal = await goalFixture({ timezone: "America/Sao_Paulo", userId: user.id });

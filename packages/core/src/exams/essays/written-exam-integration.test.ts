@@ -1,13 +1,19 @@
 import { gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
@@ -61,18 +67,7 @@ async function setup(structure = CGU) {
     userId: user.id,
   });
 
-  const graph = {
-    skills: [
-      {
-        area: "Writing",
-        lessons: 1,
-        name: writing.name,
-        round: 0,
-        skillId: writing.id,
-        weight: null,
-      },
-    ],
-  };
+  const graph = { skills: plannedSkills([{ ...writing, area: "Writing" }]) };
 
   const plan = await planFixture({ goalId: goal.id, graph, settings: { startDate: "2026-09-30" } });
   await planItemFixture({ kind: "lesson", planId: plan.id, skillId: writing.id, status: "done" });
@@ -581,8 +576,7 @@ describe("CGU written exam preparation", () => {
 
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(4);
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
   });

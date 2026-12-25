@@ -3,9 +3,9 @@ import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
 import { extractExamBlueprint } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { blueprintExtraction } from "../../../../../packages/core/src/library/exams/_test-utils/blueprint-extraction";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 
 describe(extractBlueprint, () => {

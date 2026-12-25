@@ -6,6 +6,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getExplanation } from "../../view-models/explain/get-explanation";
 import { marketExplanation } from "./_test-utils/market-explanation";
@@ -19,12 +20,7 @@ import {
   saveExplanationLesson,
 } from "./save-explanation";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "openai/gpt-6-luna",
-  promptVersion: "v1",
-  runId: "run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 async function explainGoal() {
   const user = await userFixture();

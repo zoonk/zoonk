@@ -1,16 +1,9 @@
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { analytics } from "../_test-utils/test-boundaries";
 import { updateMemorySettings } from "../memory/update-memory-settings";
 import { awardMilestones } from "../milestones/award-milestones";
-
-async function learner() {
-  const user = await userFixture();
-  mockSession(user.id);
-  return user;
-}
 
 describe("write outcome analytics", () => {
   beforeEach(() => {
@@ -18,7 +11,7 @@ describe("write outcome analytics", () => {
   });
 
   it("sends Memory Turned Off once for the transition", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     const flush = runDeferredWork();
     await updateMemorySettings({ enabled: false });
     await updateMemorySettings({ enabled: false });
@@ -30,7 +23,7 @@ describe("write outcome analytics", () => {
   });
 
   it("sends newly earned milestones once with legacy kind names", async () => {
-    const user = await learner();
+    const user = await signInLearner();
     const flush = runDeferredWork();
 
     const award = {

@@ -2,14 +2,15 @@ import {
   choiceItemContent,
   itemFixture,
   itemSetFixture,
+  mockQuestionFixtures,
   skillFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
-import { getMock } from "./get-mock";
-import { type MockView } from "./mock-contract";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { submitMockSection } from "./submit-mock-section";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -22,12 +23,8 @@ async function setsSetup() {
   const [user, blueprint, skill] = await Promise.all([
     userFixture(),
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             { day: null, kind: "objective", minutes: 12, name: SUBJECT, questions: QUESTIONS },
@@ -35,11 +32,10 @@ async function setsSetup() {
           timeLimitMinutes: 12,
           totalQuestions: QUESTIONS,
         },
-        rules: [],
         subjects: [
           { citation: CITATION, name: SUBJECT, questions: QUESTIONS, topics: [], weight: null },
         ],
-      },
+      }),
     }),
     skillFixture({ name: `${SUBJECT} ${crypto.randomUUID()}` }),
   ]);
@@ -69,32 +65,13 @@ async function setsSetup() {
     ),
   );
 
-  await Promise.all(
-    Array.from({ length: SINGLES }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: skill.id,
-      }),
-    ),
-  );
+  await mockQuestionFixtures({ blueprintId: blueprint.id, count: SINGLES, skillId: skill.id });
 
   return {
     id: await startFullMock(goal.id),
     setId: set.id,
     setItemIds: inSet.map((item) => item.id),
   };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 describe("a mock with questions that share a text", () => {

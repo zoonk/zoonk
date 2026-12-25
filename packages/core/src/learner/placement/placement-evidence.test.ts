@@ -92,8 +92,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
 
 describe("a finished Focus test after later study", () => {
   it("offers the missing proof after a slip only on a later study day", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-12-11T02:59:00Z"));
+    freezeClock(new Date("2026-12-11T02:59:00Z"));
 
     const { goal, items, skills, user } = await examTestGoalFixture({
       goal: { timezone: "America/Sao_Paulo" },

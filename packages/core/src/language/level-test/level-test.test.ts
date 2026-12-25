@@ -2,6 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   fixtureLanguageCode,
+  levelTestQuestions,
   storeLevelTestBankFixture,
 } from "@zoonk/testing/fixtures/level-tests";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -37,19 +38,7 @@ import { startLanguageLevelTest } from "./start-language-level-test";
 const TEST_LEVELS = CEFR_LEVELS;
 
 const BANK: LevelTestBank = {
-  questions: TEST_LEVELS.flatMap((level) =>
-    (["reading", "listening"] as const).flatMap((skill) =>
-      [0, 1].map((index) => ({
-        answerIndex: 1,
-        id: `${skill}-${level}-${index}`,
-        level,
-        options: ["a", "b", "c", "d"],
-        passage: `${skill} passage ${level}`,
-        question: "O que diz a mensagem?",
-        skill,
-      })),
-    ),
-  ),
+  questions: levelTestQuestions(TEST_LEVELS, { answerIndex: 1 }),
   speaking: TEST_LEVELS.map((level) => ({ level, sentence: `Say ${level}`, translation: "Diga" })),
 };
 
@@ -128,6 +117,16 @@ function readFinishState({ goalId, userId }: { goalId: string; userId: string })
     db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
     db.query.languageSkillLevels.findMany({ orderBy: { skill: "asc" }, where: { userId } }),
   ]);
+}
+
+/** Answers the first question right. */
+function answerFirst(goalId: string) {
+  const questionId = "reading-A2-0";
+
+  return answerLanguageLevelTest({
+    goalId,
+    input: { answerIndex: tapInLevelTest({ answerIndex: 1, goalId, questionId }), questionId },
+  });
 }
 
 describe("language level test", () => {
@@ -279,17 +278,7 @@ describe("language level test", () => {
       test: { answered: 0, next: { kind: "question", question: { id: "reading-A2-0" } } },
     });
 
-    const answered = await answerLanguageLevelTest({
-      goalId: goal.id,
-      input: {
-        answerIndex: tapInLevelTest({
-          answerIndex: 1,
-          goalId: goal.id,
-          questionId: "reading-A2-0",
-        }),
-        questionId: "reading-A2-0",
-      },
-    });
+    const answered = await answerFirst(goal.id);
 
     expect(answered).toMatchObject({
       status: "ready",
@@ -416,17 +405,7 @@ describe("language level test", () => {
     const cached = vi.spyOn(ownedGoalFact, "readOwnedGoal").mockResolvedValue(before);
 
     try {
-      await answerLanguageLevelTest({
-        goalId: goal.id,
-        input: {
-          answerIndex: tapInLevelTest({
-            answerIndex: 1,
-            goalId: goal.id,
-            questionId: "reading-A2-0",
-          }),
-          questionId: "reading-A2-0",
-        },
-      });
+      await answerFirst(goal.id);
 
       await expect(getLanguageLevelTest(goal.id)).resolves.toMatchObject({
         test: { answered: 1, next: { question: { id: "reading-B1-0" } } },
@@ -440,18 +419,7 @@ describe("language level test", () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
-    const answer = () =>
-      answerLanguageLevelTest({
-        goalId: goal.id,
-        input: {
-          answerIndex: tapInLevelTest({
-            answerIndex: 1,
-            goalId: goal.id,
-            questionId: "reading-A2-0",
-          }),
-          questionId: "reading-A2-0",
-        },
-      });
+    const answer = () => answerFirst(goal.id);
 
     const writer = holdLearnerLock({ userId: user.id });
     const pid = await writer.pid;

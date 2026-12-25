@@ -1,11 +1,17 @@
 import { type Item, type Skill, db, eq, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { onTestFinished, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { runPlanSetupTask } from "../../plans/plan-setup";
@@ -50,7 +56,7 @@ export const PLAN_SHOWN = {
 function concursoBlueprintFixture(subjects: readonly Pick<TestSubject, "name" | "questions">[]) {
   return examBlueprintFixture({
     name: "Concurso",
-    structure: {
+    structure: blueprintStructure({
       formats: [
         {
           citation: CITATION,
@@ -59,14 +65,12 @@ function concursoBlueprintFixture(subjects: readonly Pick<TestSubject, "name" | 
           options: null,
         },
       ],
-      mock: null,
       pastQuestions: {
         checkedAt: new Date().toISOString(),
         edition: null,
         source: { title: null, url: "https://example.com/exam" },
         subjects: subjects.map(({ name, questions }) => ({ name, questions })),
       },
-      rules: [],
       subjects: subjects.map(({ name }) => ({
         citation: CITATION,
         name,
@@ -74,7 +78,7 @@ function concursoBlueprintFixture(subjects: readonly Pick<TestSubject, "name" | 
         topics: [],
         weight: null,
       })),
-    },
+    }),
   });
 }
 
@@ -120,16 +124,7 @@ export async function examTestGoalFixture({
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: skills.map((skill) => ({
-        area: skill.area,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
+    graph: { skills: plannedSkills(skills) },
     placementPreparedAt: new Date(),
   });
 

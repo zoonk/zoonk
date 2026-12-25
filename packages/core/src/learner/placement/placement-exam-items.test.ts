@@ -5,6 +5,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { pickPlacementItemSkills } from "../../lookahead/placement-item-skills";
 import { askPlacement } from "../_test-utils/exam-test-goal";
 import { loadSkillEvidence } from "../_utils/load-skill-claims";
@@ -56,7 +57,7 @@ describe("placement questions for an exam goal", () => {
       db
         .update(tables.examBlueprints)
         .set({
-          structure: {
+          structure: blueprintStructure({
             formats: [
               {
                 citation: { passage: "Write an answer", sourceId: "notice" },
@@ -65,10 +66,7 @@ describe("placement questions for an exam goal", () => {
                 options: null,
               },
             ],
-            mock: null,
-            rules: [],
-            subjects: [],
-          },
+          }),
         })
         .where(eq(tables.examBlueprints.id, blueprint.id)),
       db
@@ -197,11 +195,10 @@ describe("placement questions for an exam goal", () => {
 
     const blueprint = await examBlueprintFixture({
       name: "OAB",
-      structure: {
+      structure: blueprintStructure({
         formats: [
           { citation, description: "Múltipla escolha", kind: "multipleChoice", options: null },
         ],
-        mock: null,
         pastQuestions: {
           checkedAt: new Date().toISOString(),
           edition: null,
@@ -211,9 +208,8 @@ describe("placement questions for an exam goal", () => {
             { name: "Ética Profissional", questions: 8 },
           ],
         },
-        rules: [],
         subjects: [subject("Direito Civil"), subject("Ética Profissional")],
-      },
+      }),
     });
 
     const goal = await goalFixture({
@@ -248,7 +244,7 @@ describe("placement questions for an exam goal", () => {
     await db
       .update(tables.examBlueprints)
       .set({
-        structure: {
+        structure: blueprintStructure({
           formats: [
             {
               citation: { passage: "Certo ou errado", sourceId: "notice" },
@@ -257,10 +253,7 @@ describe("placement questions for an exam goal", () => {
               options: null,
             },
           ],
-          mock: null,
-          rules: [],
-          subjects: [],
-        },
+        }),
       })
       .where(eq(tables.examBlueprints.id, blueprint.id));
 

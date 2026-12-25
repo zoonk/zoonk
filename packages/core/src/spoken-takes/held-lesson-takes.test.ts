@@ -10,6 +10,7 @@ import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../analytics/server";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
@@ -477,8 +478,7 @@ describe("held lesson takes", () => {
     assert(first && second);
 
     async function playLesson({ dispute }: { dispute: boolean }) {
-      const learner = await userFixture();
-      mockSession(learner.id);
+      const learner = await signInLearner();
       const run = await lessonRunFixture({ lessonId: lesson.id, userId: learner.id });
 
       if (dispute) {

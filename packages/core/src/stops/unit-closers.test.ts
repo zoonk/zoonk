@@ -1,5 +1,7 @@
 import { db, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { settleConversation } from "../language/conversations/_utils/settle-conversation";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
@@ -8,19 +10,6 @@ import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick, settleItems } from "./_test
 import { playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { getGoalNext } from "./get-goal-next";
 import { startStop } from "./start-stop";
-
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
-
-function subscribe(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-    .returning()
-    .then(foundRow);
-}
 
 async function studiedUnit({ plus, units = 2 }: { plus: boolean; units?: number }) {
   const fixture = await pathGoalFixture({
@@ -31,7 +20,7 @@ async function studiedUnit({ plus, units = 2 }: { plus: boolean; units?: number 
   });
 
   const { items, user } = fixture;
-  const subscription = plus ? await subscribe(user.id) : null;
+  const subscription = plus ? await subscriptionFixture({ referenceId: user.id }) : null;
   const unit = pick(fixture.chapters, 0).chapter;
   const [first, second] = items;
   const closer = pick(items, 2);
@@ -66,26 +55,20 @@ async function finishCall({
 }) {
   const reviewRunId = `wrun_${crypto.randomUUID()}`;
 
-  const { id } = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        chapterId,
-        goalId,
-        kind: blockId ? "checkpoint" : "practice",
-        language: "en",
-        level: "A2",
-        minutes: 1,
-        reviewRunId,
-        scenario: {},
-        startedAt: PATH_NOW,
-        studyBlockId: blockId,
-        targetLanguage: "es",
-        titleSnapshot: "At the café",
-        userId,
-      })
-      .returning(),
-  );
+  const { id } = await languageConversationFixture({
+    chapterId,
+    goalId,
+    kind: blockId ? "checkpoint" : "practice",
+    language: "en",
+    minutes: 1,
+    reviewRunId,
+    scenario: {},
+    startedAt: PATH_NOW,
+    studyBlockId: blockId,
+    targetLanguage: "es",
+    titleSnapshot: "At the café",
+    userId,
+  });
 
   const row = foundRow(
     await db.query.languageConversations.findFirst({
@@ -116,7 +99,7 @@ async function finishCall({
 
 describe("what closes a language unit", () => {
   it("is a practice for a learner without Plus, and a call with that practice beside it for one with it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { callKey, closer, goal, practiceKey, user } = await studiedUnit({ plus: false });
     const free = await readNext(goal.id);
 
@@ -128,7 +111,7 @@ describe("what closes a language unit", () => {
       practiceKey: null,
     });
 
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     const plus = await readNext(goal.id);
 
@@ -148,7 +131,7 @@ describe("what closes a language unit", () => {
   ])(
     "stays next after one of its lessons is skipped and the others finished (plus: $plus, skipped: $skipped)",
     async ({ plus, skipped }) => {
-      setClock();
+      freezeClock(PATH_NOW);
 
       const { chapters, goal, items, user } = await pathGoalFixture({
         chapters: ["At the café", "At the station"].map((title) => ({ lessons: 4, title })),
@@ -158,7 +141,7 @@ describe("what closes a language unit", () => {
       await db.insert(tables.userProgress).values({ userId: user.id });
 
       if (plus) {
-        await subscribe(user.id);
+        await subscriptionFixture({ referenceId: user.id });
       }
 
       const unit = pick(chapters, 0);
@@ -191,10 +174,10 @@ describe("what closes a language unit", () => {
   );
 
   it("never opens a call from a practice tapped before Plus began", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { closer, goal, practiceKey, user } = await studiedUnit({ plus: false });
 
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     const started = await startStop({ goalId: goal.id, stopKey: practiceKey, timeZone: PATH_ZONE });
 
@@ -211,7 +194,7 @@ describe("what closes a language unit", () => {
   });
 
   it("opens the call on its own screen once, and asks for Plus when it lapsed before it began", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { callKey, closer, goal, subscription, unit } = await studiedUnit({ plus: true });
     const start = () => startStop({ goalId: goal.id, stopKey: callKey, timeZone: PATH_ZONE });
     const [first] = await Promise.all([start(), start()]);
@@ -248,7 +231,7 @@ describe("what closes a language unit", () => {
   });
 
   it("is over once its call is finished, won or not, and stays over without Plus", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { callKey, closer, goal, subscription, unit, user } = await studiedUnit({ plus: true });
     const { opening } = await startedStop({ goalId: goal.id, stopKey: callKey });
 
@@ -284,7 +267,7 @@ describe("what closes a language unit", () => {
   });
 
   it("is over once the learner talks about its unit in a call of their own, which can finish the goal", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { callKey, goal, unit, user } = await studiedUnit({ plus: true, units: 1 });
 
@@ -313,7 +296,7 @@ describe("what closes a language unit", () => {
   });
 
   it("can be passed over, the call under way included", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { callKey, goal } = await studiedUnit({ plus: true, units: 1 });
 
     await startedStop({ goalId: goal.id, stopKey: callKey });
@@ -330,7 +313,7 @@ describe("what closes a language unit", () => {
   });
 
   it("earns the stage's glasses when passing over its last stop completes it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { callKey, goal, user } = await studiedUnit({ plus: true, units: 1 });
 
     await skippedStop({ goalId: goal.id, stopKey: callKey });

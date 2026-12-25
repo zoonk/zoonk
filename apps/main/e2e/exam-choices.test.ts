@@ -3,6 +3,7 @@ import { holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { isJsonObject } from "@zoonk/utils/json";
+import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { expect, test } from "./fixtures";
 import { createTap, deliverTap } from "./late-tap";
 import { asPersona } from "./learn-personas";
@@ -25,18 +26,16 @@ function choiceBlueprintFixture() {
   return examBlueprintFixture({
     language: "pt",
     name: "ENEM",
-    structure: {
+    structure: blueprintStructure({
       formats: [
         { citation, description: "Cinco alternativas", kind: "multipleChoice", options: 5 },
       ],
-      mock: null,
-      rules: [],
       subjects: [
         { citation, name: LANGUAGES, questions: 45, topics: ["Leitura"], weight: null },
         { ...option, name: ENGLISH, shortName: "Inglês", topics: ["Reading"] },
         { ...option, name: SPANISH, shortName: "Espanhol", topics: ["Lectura"] },
       ],
-    },
+    }),
   });
 }
 

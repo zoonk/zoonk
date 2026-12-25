@@ -1,12 +1,12 @@
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type SectionNavigation } from "../../library/exams/blueprint-contract";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { pick } from "./_test-utils/practice-sitting";
-import { getMock } from "./get-mock";
-import { type MockView } from "./mock-contract";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { saveMockAnswer } from "./save-mock-answer";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -23,12 +23,8 @@ async function navigationSetup(navigation: SectionNavigation) {
   const [user, blueprint, skill] = await Promise.all([
     userFixture(),
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -43,7 +39,6 @@ async function navigationSetup(navigation: SectionNavigation) {
           timeLimitMinutes: 12,
           totalQuestions: QUESTIONS,
         },
-        rules: [],
         subjects: [
           {
             citation: CITATION,
@@ -53,7 +48,7 @@ async function navigationSetup(navigation: SectionNavigation) {
             weight: null,
           },
         ],
-      },
+      }),
     }),
     skillFixture({ name: `Quantitative Reasoning ${crypto.randomUUID()}` }),
   ]);
@@ -64,30 +59,11 @@ async function navigationSetup(navigation: SectionNavigation) {
     userId: user.id,
   });
 
-  await Promise.all(
-    Array.from({ length: QUESTIONS }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: skill.id,
-      }),
-    ),
-  );
+  await mockQuestionFixtures({ blueprintId: blueprint.id, count: QUESTIONS, skillId: skill.id });
 
   const id = await startFullMock(goal.id);
   const mock = await readMock(id);
   return { id, itemIds: (mock.current?.questions ?? []).map((item) => item.itemId) };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 describe("a mock section that moves like the real exam's", () => {

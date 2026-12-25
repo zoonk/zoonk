@@ -2,7 +2,12 @@ import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { LEARNER_LOCK, holdPlanLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
+import {
+  LEARNER_LOCK,
+  holdLock,
+  holdPlanLock,
+  waitForBlockedStatement,
+} from "../_test-utils/learner-lock";
 import { recordGoalGeneration } from "../goals/record-goal-generation";
 import { markPlanWrite } from "./_utils/mark-plan-write";
 import { claimNoticeLanding, getNoticeWaitEnd } from "./notice-wait";
@@ -67,21 +72,12 @@ describe("notice writes that keep plan inputs, with the planner", () => {
 
   it("completes both writes when the notice reaches the learner lock first", async () => {
     const { goal, plan, user } = await setup();
-    const held = Promise.withResolvers<number>();
-    const release = Promise.withResolvers<null>();
 
-    const holder = db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`);
-
-      const {
-        rows: [backend],
-      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-      held.resolve(backend?.pid ?? 0);
-      await release.promise;
+    const holder = holdLock({
+      lock: (tx) => tx.execute(sql`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`),
     });
 
-    const holderPid = await held.promise;
+    const holderPid = await holder.pid;
     const notice = claimNoticeLanding({ goalId: goal.id, now: NOW });
 
     try {
@@ -99,13 +95,13 @@ describe("notice writes that keep plan inputs, with the planner", () => {
       });
 
       const settled = Promise.allSettled([planning, notice]);
-      release.resolve(null);
+      holder.release();
       const outcomes = await settled;
 
       expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
     } finally {
-      release.resolve(null);
-      await holder;
+      holder.release();
+      await holder.done;
       await notice;
     }
 

@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -7,6 +6,7 @@ import {
   playableMistakeFixture,
 } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -15,6 +15,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
 import { type MockConditions, type MockResult } from "../exams/mocks/mock-contract";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -22,9 +23,9 @@ import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { askBuddy, lookUp } from "./_test-utils/ask-buddy";
+import { askQuestion } from "./_test-utils/ask-question";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
-import { createLessonQuestion } from "./create-lesson-question";
 import { lookUpTutorData } from "./look-up-tutor-data";
 
 const MODEL = "openai/gpt-6-luna";
@@ -56,19 +57,10 @@ async function learnerWithEmptyPlan() {
   return { goal, user };
 }
 
-const MOCK_CONDITIONS: MockConditions = {
-  day: null,
-  examQuestions: null,
-  fullLength: true,
-  partialCredit: "allOrNothing",
-  purpose: "practice",
-  reused: 0,
-  scoring: "raw",
+const FULL_MOCK_CONDITIONS: MockConditions = {
+  ...MOCK_CONDITIONS,
   sections: [{ essays: [], itemIds: [], minutes: 20, name: null, questions: 10, routing: null }],
   shape: { area: null, day: null, kind: "full" },
-  startTime: null,
-  timeZone: null,
-  timedOutSections: [],
   wrongPenalty: 1,
 };
 
@@ -350,7 +342,7 @@ describe(lookUpTutorData, () => {
     });
 
     const finished = {
-      conditions: MOCK_CONDITIONS,
+      conditions: FULL_MOCK_CONDITIONS,
       finishedAt: new Date(),
       result: mockResult(),
       sectionStartedAt: new Date(),
@@ -381,10 +373,7 @@ describe(lookUpTutorData, () => {
     const user = await userFixture();
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "Conteúdo programático", sourceId: "notice" },
@@ -403,7 +392,7 @@ describe(lookUpTutorData, () => {
             weight: null,
           },
         ],
-      },
+      }),
     });
 
     const goal = await goalFixture({
@@ -532,9 +521,7 @@ async function oabLearner() {
   const citation = { passage: "Conteúdo programático", sourceId: "notice" };
 
   const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: null,
+    structure: blueprintStructure({
       pastQuestions: {
         checkedAt: new Date().toISOString(),
         edition: "44º Exame",
@@ -544,7 +531,6 @@ async function oabLearner() {
           { name: "Direito Civil", questions: 7 },
         ],
       },
-      rules: [],
       subjects: [
         {
           citation,
@@ -556,7 +542,7 @@ async function oabLearner() {
         },
         { citation, group: null, name: "Direito Civil", questions: null, topics: [], weight: null },
       ],
-    },
+    }),
   });
 
   const [goal, ethics, civil] = await Promise.all([
@@ -582,21 +568,14 @@ describe("the exam's question counts the buddy reads", () => {
   it("are the ones the app shows: the latest edition's when the notice gives none, with their source", async () => {
     const goal = await oabLearner();
 
-    const created = await createLessonQuestion({
-      input: {
-        context: { kind: "plan" },
-        question: "A Ética cai quanto?",
-        requestId: randomUUID(),
-      },
+    const created = await askQuestion({
+      context: { kind: "plan" },
+      question: "A Ética cai quanto?",
       target: buddyTarget(goal.id),
     });
 
-    if (created.status !== "created") {
-      throw new Error(`Expected a created question, received ${created.status}`);
-    }
-
     const [claimed, syllabus] = await Promise.all([
-      claimLessonQuestionAnswer({ questionId: created.question.id }),
+      claimLessonQuestionAnswer({ questionId: created.id }),
       getPathSyllabusView({ goalId: goal.id }),
     ]);
 

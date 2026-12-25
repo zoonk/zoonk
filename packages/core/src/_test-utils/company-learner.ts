@@ -3,6 +3,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { vi } from "vitest";
@@ -35,20 +36,13 @@ export async function payingCompany({ limit }: { limit?: number } = {}) {
   const organizationId = site.organization.id;
   const now = Date.now();
 
-  const subscription = foundRow(
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
-        periodStart: new Date(now - 10 * MS_PER_DAY),
-        plan: "company",
-        provider: "stripe",
-        referenceId: organizationId,
-        status: "active",
-        stripeSubscriptionId: `sub_${organizationId}`,
-      })
-      .returning(),
-  );
+  const subscription = await subscriptionFixture({
+    periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
+    periodStart: new Date(now - 10 * MS_PER_DAY),
+    plan: "company",
+    referenceId: organizationId,
+    stripeSubscriptionId: `sub_${organizationId}`,
+  });
 
   return { ...site, organizationId, subscription };
 }

@@ -8,10 +8,13 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { isJsonObject } from "@zoonk/utils/json";
+import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { planChangeResultSchema } from "../src/lib/openapi/schemas/plan-change-results";
 import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const FOREIGN = "Língua Estrangeira";
 const SPANISH = "Língua Espanhola";
@@ -27,15 +30,12 @@ async function createChoiceGoal(userId: string) {
     id,
     language: "pt",
     name: `Exam ${id}`,
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
+    structure: blueprintStructure({
       subjects: [
         { ...option, name: "Língua Inglesa", shortName: "Inglês" },
         { ...option, name: SPANISH, shortName: "Espanhol" },
       ],
-    },
+    }),
   });
 
   const goal = await goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId });
@@ -50,12 +50,6 @@ async function loadPicks(goalId: string): Promise<unknown> {
 }
 
 test.describe("Exam choices API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const apiContext = await request.newContext({ baseURL });
 

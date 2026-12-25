@@ -9,6 +9,7 @@ import {
   textSetContent,
 } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -292,17 +293,7 @@ describe("question sets in practice", () => {
 
       const block = await studySessionBlockFixture({
         kind: "checkpoint",
-        payload: {
-          checkpoint: {
-            kind: "boss",
-            mock: false,
-            passMark: 2,
-            rematch: false,
-            timeLimitMinutes: null,
-          },
-          itemIds,
-          skillIds: [skillId],
-        },
+        payload: { checkpoint: bossCheckpoint(2), itemIds, skillIds: [skillId] },
         sessionId: session.id,
         startedAt: SESSION_NOW,
         status: "active",

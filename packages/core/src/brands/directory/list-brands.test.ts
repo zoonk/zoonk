@@ -1,18 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { db, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { listBrands, searchBrands } from "./list-brands";
 
 const language = "en";
-
-async function subscribe(organizationId: string) {
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" });
-}
 
 async function listed(ids: string[]) {
   const brands = await listBrands({ language });
@@ -27,7 +21,7 @@ describe(listBrands, () => {
     ]);
 
     await Promise.all([
-      subscribe(company.organization.id),
+      subscriptionFixture({ plan: "brand", referenceId: company.organization.id }),
       courseFixture({ isPublished: true, language, organizationId: brand.id }),
     ]);
 
@@ -53,7 +47,7 @@ describe(listBrands, () => {
     ]);
 
     await Promise.all([
-      subscribe(removed.organization.id),
+      subscriptionFixture({ plan: "brand", referenceId: removed.organization.id }),
       courseFixture({ isPublished: true, language, organizationId: removed.organization.id }),
     ]);
 

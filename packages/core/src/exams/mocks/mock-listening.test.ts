@@ -6,7 +6,12 @@ import {
   listeningGoalFixture,
   listeningSetFixture,
 } from "@zoonk/testing/fixtures/listening";
-import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  choiceItemContent,
+  itemFixture,
+  mockQuestionFixtures,
+} from "@zoonk/testing/fixtures/skills";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
@@ -64,17 +69,12 @@ async function listeningSetup({
 
   await Promise.all([
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: reading.id }),
-    ...Array.from({ length: readingQuestions }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: reading.id,
-      }),
-    ),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+    mockQuestionFixtures({
+      blueprintId: blueprint.id,
+      count: readingQuestions,
+      skillId: reading.id,
+    }),
+    subscriptionFixture({ referenceId: user.id }),
   ]);
 
   mockSession(user.id);

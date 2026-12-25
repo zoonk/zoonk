@@ -11,6 +11,7 @@ import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getCurrentUserMemory } from "./get-current-user-memory";
 import { proposeOnboardingMemory, rememberMemoryCandidate } from "./memory-follow-ups";
 import { gateMemoryCandidate } from "./remember-candidate";
@@ -185,8 +186,7 @@ describe(updateMemoryFromActivity, () => {
   });
 
   it("replaces the fact a new one updates, and undo puts the old one back", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const medicine = await memoryFactFixture({ statement: "Wants Medicine", userId: user.id });
     mockExtraction([extracted({})]);
     mockReconcile({ action: "replace", index: 0 });

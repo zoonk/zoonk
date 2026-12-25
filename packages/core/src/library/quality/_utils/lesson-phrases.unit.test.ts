@@ -9,12 +9,14 @@ describe(findLessonPhrases, () => {
     expect(findLessonPhrases({ language, text }).framing).toStrictEqual([phrase]);
   });
 
-  it.each([["ko", "선생님이 레슨에서 배운 내용을 정리해요. 여기서 주목할 점은 분모예요."]])(
-    "leaves ordinary %s teaching alone",
-    (language, text) => {
-      expect(findLessonPhrases({ language, text })).toStrictEqual({ filler: [], framing: [] });
-    },
-  );
+  it("leaves ordinary Korean teaching alone", () => {
+    expect(
+      findLessonPhrases({
+        language: "ko",
+        text: "선생님이 레슨에서 배운 내용을 정리해요. 여기서 주목할 점은 분모예요.",
+      }),
+    ).toStrictEqual({ filler: [], framing: [] });
+  });
 
   it("finds Japanese filler written without spaces", () => {
     expect(

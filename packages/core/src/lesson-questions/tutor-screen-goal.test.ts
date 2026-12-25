@@ -24,6 +24,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/p
 import { createGoalPath } from "../plans/create-goal-plan";
 import { editSaying, removeSaying } from "../profile/sayings/change-saying";
 import { MAX_SAYINGS } from "../profile/sayings/saying-contract";
+import { askQuestion, claimAnswer } from "./_test-utils/ask-question";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { planRequest } from "./_test-utils/plan-request";
 import {
@@ -32,7 +33,6 @@ import {
   rememberLessonQuestionAnswer,
 } from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
-import { createLessonQuestion } from "./create-lesson-question";
 import { decideTeachingChange } from "./decide-teaching-change";
 import { finishTutorFigure } from "./figures/draw-tutor-figure";
 import { proposeTeachingChange } from "./figures/propose-teaching-change";
@@ -121,22 +121,11 @@ async function askAndClaim({
   question?: string;
   target: TutorTarget;
 }) {
-  const created = await createLessonQuestion({
-    input: { context, question, requestId: randomUUID() },
-    target,
-  });
+  const created = await askQuestion({ context, question, target });
 
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
+  const claimed = await claimAnswer(created.id);
 
-  const claimed = await claimLessonQuestionAnswer({ questionId: created.question.id });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return { claim: claimed.claim, questionId: created.question.id };
+  return { claim: claimed, questionId: created.id };
 }
 
 async function requestTable() {
@@ -893,16 +882,13 @@ describe("the buddy on a screen inside a goal", () => {
     const { chapter } = await plannedGoal(user.id);
     mockSession(user.id);
 
-    const created = await createLessonQuestion({
-      input: { context: { kind: "chapter" }, question: "And here?", requestId: randomUUID() },
+    const created = await askQuestion({
+      context: { kind: "chapter" },
+      question: "And here?",
       target: { chapterId: chapter.id, kind: "chapter" },
     });
 
-    if (created.status !== "created") {
-      throw new Error(`Expected a created question, received ${created.status}`);
-    }
-
-    const questionId = created.question.id;
+    const questionId = created.id;
 
     await db.execute(sql`
       UPDATE lesson_questions SET context_snapshot = context_snapshot - 'privateContent'

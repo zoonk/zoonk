@@ -6,6 +6,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { resolveNewGoalCountry } from "../../goals/_utils/goal-content-country";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { updatePathGoal } from "../../goals/update-path-goal";
@@ -14,8 +15,7 @@ import { getPathOnboarding } from "./get-onboarding";
 
 describe("content country question", () => {
   it("refuses skipping an exam's country, which says which exam it is", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: [], countryDependent: true },
@@ -29,38 +29,34 @@ describe("content country question", () => {
     ).resolves.toMatchObject({ status: "invalid" });
   });
 
-  it.each(["learn"] as const)(
-    "restores only the learner's latest explicit %s country",
-    async (kind) => {
-      const user = await userFixture();
-      mockSession(user.id);
+  it("restores only the learner's latest explicit country", async () => {
+    const user = await signInLearner();
 
-      const goal = await goalFixture({
-        details: { answered: [], countryDependent: true },
-        kind,
-        language: "en",
-        planRevealedAt: null,
-        userId: user.id,
-      });
+    const goal = await goalFixture({
+      details: { answered: [], countryDependent: true },
+      kind: "learn",
+      language: "en",
+      planRevealedAt: null,
+      userId: user.id,
+    });
 
-      const answer = async (country: string | null) => {
-        await saveAnswerInputs({ goal, input: { country, question: "contentCountry" } });
-        return getPathOnboarding({ goalId: goal.id });
-      };
+    const answer = async (country: string | null) => {
+      await saveAnswerInputs({ goal, input: { country, question: "contentCountry" } });
+      return getPathOnboarding({ goalId: goal.id });
+    };
 
-      await expect(answer("PT")).resolves.toMatchObject({
-        onboarding: { contentCountry: { picked: { code: "PT", name: "Portugal" } } },
-      });
+    await expect(answer("PT")).resolves.toMatchObject({
+      onboarding: { contentCountry: { picked: { code: "PT", name: "Portugal" } } },
+    });
 
-      await expect(answer("US")).resolves.toMatchObject({
-        onboarding: { contentCountry: { picked: { code: "US" } } },
-      });
+    await expect(answer("US")).resolves.toMatchObject({
+      onboarding: { contentCountry: { picked: { code: "US" } } },
+    });
 
-      await expect(answer(null)).resolves.toMatchObject({
-        onboarding: { contentCountry: { picked: null } },
-      });
-    },
-  );
+    await expect(answer(null)).resolves.toMatchObject({
+      onboarding: { contentCountry: { picked: null } },
+    });
+  });
 
   it("saves the first answer without changing home country or owing a second build", async () => {
     const user = await userFixture();

@@ -5,8 +5,11 @@ import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
@@ -18,7 +21,7 @@ import {
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
-import { taskResult } from "../../_test-utils/task-result";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { mockConditionsSchema } from "../../exams/mocks/mock-contract";
 import { listSpeakingPaperTasks, saveSpeakingPaper } from "../../exams/mocks/mock-speaking-paper";
 import { listCurrentUserMilestones } from "../../milestones/list-milestones";
@@ -104,13 +107,7 @@ async function deleLearner({ plus = true, title = "DELE B2" } = {}) {
       title,
       userId: user.id,
     }),
-    plus
-      ? db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-          .returning()
-          .then(foundRow)
-      : null,
+    plus ? subscriptionFixture({ referenceId: user.id }) : null,
   ]);
 
   mockSession(user.id);
@@ -132,13 +129,7 @@ function createSpeakingSitting(goal: { id: string; userId: string }) {
     .insert(tables.mockExams)
     .values({
       conditions: {
-        day: null,
-        examQuestions: null,
-        fullLength: true,
-        partialCredit: "allOrNothing",
-        purpose: "practice",
-        reused: 0,
-        scoring: "raw",
+        ...MOCK_CONDITIONS,
         sections: [
           {
             essays: [],
@@ -150,11 +141,6 @@ function createSpeakingSitting(goal: { id: string; userId: string }) {
             routing: null,
           },
         ],
-        shape: null,
-        startTime: null,
-        timeZone: null,
-        timedOutSections: [],
-        wrongPenalty: 0,
       },
       goalId: goal.id,
       sectionStartedAt: new Date(),
@@ -218,8 +204,7 @@ async function readView(conversationId: string) {
 
 describe("exam speaking tasks", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
 
     const photo = await sharp({
       create: { background: "#88aacc", channels: 3, height: 4, width: 6 },
@@ -273,11 +258,7 @@ describe("exam speaking tasks", () => {
         title: "Francês com a família",
         userId: user.id,
       }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-        .returning()
-        .then(foundRow),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     mockSession(user.id);
@@ -626,8 +607,7 @@ describe("exam speaking tasks", () => {
   it("keeps another learner's section from them", async () => {
     const { goal } = await deleLearner();
     const { section } = await sitSpeakingPaper(goal);
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getSpeakingSection(section.id)).resolves.toStrictEqual({ status: "notFound" });
   });

@@ -7,10 +7,11 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getGoalPath } from "../plans/get-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
@@ -27,11 +28,6 @@ import { expectStudy, playLesson, readNext, startedStop } from "./_test-utils/pl
 import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
-
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
 
 /**
  * A plan as an earlier release left it: its path saved before stages, a day whose first lesson is
@@ -85,7 +81,7 @@ async function earlierPlanFixture() {
 
 describe("a plan an earlier release saved", () => {
   it("reads its first block without writing, with the lesson under way", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { active, goal, lessons } = await earlierPlanFixture();
     const counts = await countDatabaseStatements(() => getGoalNext({ goalId: goal.id }));
     const next = expectStudy(counts.result.status === "ready" ? counts.result.next : undefined);
@@ -109,7 +105,7 @@ describe("a plan an earlier release saved", () => {
   });
 
   it("saves its path on the first start, going on with the lesson under way", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { active, goal, lessons, session } = await earlierPlanFixture();
     const stopKey = `lesson:${pick(lessons, 0).id}`;
     const { next, opening } = await startedStop({ goalId: goal.id, stopKey });
@@ -146,7 +142,7 @@ describe("a plan an earlier release saved", () => {
   });
 
   it("starts one block on one saved path when a start, a skip and the path's refresh arrive together", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons } = await earlierPlanFixture();
 
     const [started, skipped] = await Promise.all([
@@ -183,7 +179,7 @@ describe("a plan an earlier release saved", () => {
   });
 
   it("keeps its pending time change off the Plan before any write replaces it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal } = await earlierPlanFixture();
     const read = await getGoalPath(goal.id);
 
@@ -191,7 +187,7 @@ describe("a plan an earlier release saved", () => {
   });
 
   it("finishes the lesson the previous release started, and goes on to the next", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { active, chapters, goal, lessons } = await earlierPlanFixture();
     const lesson = pick(lessons, 0);
 
@@ -208,7 +204,7 @@ describe("a plan an earlier release saved", () => {
   });
 
   it("undoes a content change the previous release applied from its stored snapshot", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons, plan } = await earlierPlanFixture();
 
     await db
@@ -299,21 +295,18 @@ describe("a plan an earlier release saved", () => {
   });
 
   it("reads an exam's plan before the exam has words in the learner's language", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const citation = { passage: "Língua Estrangeira", sourceId: "notice" };
     const option = { choiceGroup: "Língua Estrangeira", citation, questions: 5, topics: [] };
 
     const blueprint = await examBlueprintFixture({
       language: "pt",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           { ...option, name: "Língua Inglesa", weight: null },
           { ...option, name: "Língua Espanhola", weight: null },
         ],
-      },
+      }),
     });
 
     const { goal } = await pathGoalFixture({
@@ -389,7 +382,7 @@ async function foughtBeforeStages({
 
 describe("fights a plan saved before stages", () => {
   it("leave a stage they both land on to do while either one is", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, readFights } = await foughtBeforeStages({
       chapters: [
@@ -414,7 +407,7 @@ describe("fights a plan saved before stages", () => {
   });
 
   it("give a stage they covered their result: won, or put off rather than sent back to", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const chapters = [
       { lessons: 9, title: "Basics" },
@@ -453,7 +446,7 @@ describe("fights a plan saved before stages", () => {
 
 describe("a practice an earlier release's set opened", () => {
   it("is owed next, before and after the path is saved", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, lessons } = await foughtBeforeStages({
       chapters: [{ lessons: 9, title: "How shares work" }],
@@ -492,7 +485,7 @@ describe("a practice an earlier release's set opened", () => {
 
 describe("a goal set up before its first lesson was saved", () => {
   it("opens on the lesson its learner began deep in the plan, while it waits to be written again", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, plan } = await pathGoalFixture({
       chapters: [

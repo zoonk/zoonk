@@ -4,9 +4,9 @@ import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { readMindMapRequest } from "@zoonk/ai/tasks/mind-maps/mind-map-request";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
-import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { PHOTOSYNTHESIS_MAP } from "@zoonk/testing/fixtures/mind-maps";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -14,7 +14,7 @@ import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../_test-utils/merged-upload";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { readOwnFile } from "../files/read-own-file";
 import { getMindMapIdentityKey } from "../library/identity/kinds/mind-map-identity";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
@@ -46,19 +46,6 @@ import {
 /** Words only the learner typed: none may reach anything shared. */
 const SENTINEL = "Zxqvlemon";
 
-const structure: MindMapStructure = {
-  branches: ["Light", "Chlorophyll", "Sugar"].map((title) => ({
-    drawing: "a leaf",
-    explanation: `${title} in one sentence.`,
-    points: [`A point on ${title}`],
-    title,
-  })),
-  centralIdea: "Plants turn light into food.",
-  comparison: null,
-  summary: "Leaves make sugar from light, water and air.",
-  title: "Photosynthesis",
-};
-
 const provenance = {
   generatedAt: "2026-12-10T12:00:00.000Z",
   latencyMs: 1000,
@@ -88,19 +75,6 @@ function readAs(reading: MindMapRequestReading) {
     usage: {} as never,
     userPrompt: "",
   });
-}
-
-async function signedIn() {
-  const user = await userFixture();
-  mockSession(user.id);
-  return user;
-}
-
-async function asGuest() {
-  const guest = await userFixture();
-  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-  mockGuestSession(guest.id);
-  return guest;
 }
 
 function analytics(runId = randomUUID()): MindMapAnalytics {
@@ -158,7 +132,7 @@ async function drawRun(mindMapId: string) {
 }
 
 async function privateMaterialMap(words: string) {
-  const user = await signedIn();
+  const user = await signInLearner();
   const source = await sourceFixture({ kind: "upload", ownerId: user.id, visibility: "private" });
   await learnerSourceFixture({ sourceId: source.id, userId: user.id });
 
@@ -203,7 +177,7 @@ describe("standalone mind maps", () => {
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
 
     vi.mocked(generateMindMapStructure).mockResolvedValue({
-      data: structure,
+      data: PHOTOSYNTHESIS_MAP,
       provenance,
       systemPrompt: "",
       usage: {} as never,
@@ -232,7 +206,7 @@ describe("standalone mind maps", () => {
   });
 
   it("makes one request for a submit sent twice at once, and refuses its key with other words", async () => {
-    const user = await signedIn();
+    const user = await signInLearner();
     const clientKey = randomUUID();
     const send = (words: string) => requestMindMap({ clientKey, language: "en", words });
 
@@ -250,7 +224,7 @@ describe("standalone mind maps", () => {
   });
 
   it("writes a shared topic map from its title alone: the learner's words reach no public row, prompt, slug or follow-up", async () => {
-    const user = await signedIn();
+    const user = await signInLearner();
     const title = `Photosynthesis ${randomUUID().slice(0, 8)}`;
     readAs(topicReading(title));
 
@@ -289,9 +263,9 @@ describe("standalone mind maps", () => {
     const title = `Cell division ${randomUUID().slice(0, 8)}`;
     readAs(topicReading(title));
 
-    const first = await signedIn();
+    const first = await signInLearner();
     const firstRequest = await submit("cell division");
-    const second = await signedIn();
+    const second = await signInLearner();
     const secondRequest = await submit("how cells divide");
 
     const admitted = await Promise.all([runRequest(firstRequest.id), runRequest(secondRequest.id)]);
@@ -314,12 +288,12 @@ describe("standalone mind maps", () => {
     const title = `Volcanoes ${randomUUID().slice(0, 8)}`;
     readAs(topicReading(title));
 
-    await signedIn();
+    await signInLearner();
     const first = await submit("volcanoes");
     const made = await runRequest(first.id);
     await drawRun(made.status === "linked" ? made.mindMapId : "");
 
-    const guest = await asGuest();
+    const guest = await signInLearner({ guest: true });
     await usageRecordsFixture({ count: 1, kind: "mindMap", userId: guest.id });
 
     const again = await submit("how volcanoes erupt");
@@ -348,7 +322,7 @@ describe("standalone mind maps", () => {
   });
 
   it("admits a guest's request for the account they sign in to while its run reads the words", async () => {
-    await asGuest();
+    await signInLearner({ guest: true });
 
     const reading: MindMapRequestReading = {
       ...topicReading(`My week ${randomUUID().slice(0, 8)}`),
@@ -396,7 +370,7 @@ describe("standalone mind maps", () => {
   });
 
   it("draws a new personal map for changed notes under the same title, and reopens one for the same notes", async () => {
-    await signedIn();
+    await signInLearner();
     readAs({ ...topicReading(`My study schedule ${randomUUID().slice(0, 8)}`), scope: "personal" });
 
     const first = await submitAndRun("Two hours on Mondays");
@@ -412,7 +386,7 @@ describe("standalone mind maps", () => {
   });
 
   it("joins an exact public title that is still drawing without spending a map", async () => {
-    const user = await signedIn();
+    const user = await signInLearner();
     const title = `Glaciers ${randomUUID().slice(0, 8)}`;
     vi.stubGlobal("zoonkMapRunReader", async () => "quiet");
 
@@ -437,7 +411,7 @@ describe("standalone mind maps", () => {
   });
 
   it("draws again the map an exact title names when its drawing stopped, instead of opening it failed", async () => {
-    const user = await signedIn();
+    const user = await signInLearner();
     const title = `Glaciers ${randomUUID().slice(0, 8)}`;
     readAs(topicReading(title));
 
@@ -473,7 +447,7 @@ describe("standalone mind maps", () => {
   });
 
   it("answers a submit sent again with its map after the upload it names was merged into a shared copy", async () => {
-    const user = await signedIn();
+    const user = await signInLearner();
     const { upload } = await uploadWithSharedCopyFixture(user.id);
 
     const input: MindMapRequestInput = {
@@ -495,7 +469,7 @@ describe("standalone mind maps", () => {
   });
 
   it("tries a failed map of a file again with that file under the claim it paid, and stops once the file is gone", async () => {
-    const user = await signedIn();
+    const user = await signInLearner();
     const { shared, upload } = await uploadWithSharedCopyFixture(user.id);
 
     const first = await requestMindMap({
@@ -552,7 +526,7 @@ describe("standalone mind maps", () => {
       mindMap: { status: "ready", visibility: "private" },
     });
 
-    const other = await signedIn();
+    const other = await signInLearner();
     const pathname = new URL(map.imageUrl ?? "").pathname.slice(1);
 
     await expect(getOwnMindMap(mindMap.id)).resolves.toStrictEqual({ status: "notFound" });
@@ -636,7 +610,7 @@ describe("standalone mind maps", () => {
     const title = `Tides ${randomUUID().slice(0, 8)}`;
     readAs(topicReading(title));
 
-    const user = await signedIn();
+    const user = await signInLearner();
     const requested = await submit("tides");
     const made = await runRequest(requested.id);
     await drawRun(made.status === "linked" ? made.mindMapId : "");

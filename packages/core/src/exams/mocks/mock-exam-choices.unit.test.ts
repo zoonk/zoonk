@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type ExamChoice, toChosenStructure } from "../choices/exam-choices";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { planOptionMock } from "./mock-option-plan";
 import { listMockOptions } from "./mock-options";
 import { type MockCandidate } from "./mock-plan";
@@ -21,12 +23,8 @@ function enemDay(optionQuestions: number | null): ExamStructure {
     weight: null,
   });
 
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: { description: "", method: "raw" },
       sections: [
         { day: 1, kind: "objective", minutes: 30, name: "Languages and Humanities", questions: 10 },
@@ -34,25 +32,19 @@ function enemDay(optionQuestions: number | null): ExamStructure {
       timeLimitMinutes: 30,
       totalQuestions: 10,
     },
-    rules: [],
     subjects: [
       { citation, name: LANGUAGES, questions: 5, shortName: "Languages", topics: [], weight: null },
       option("English"),
       option("Spanish"),
       { citation, name: "Humanities", questions: 5, topics: [], weight: null },
     ],
-  };
+  });
 }
 
 function bank(area: string, { count, skills }: { count: number; skills: number }) {
-  return Array.from({ length: count }, (_, index): MockCandidate => ({
-    answered: false,
-    area,
-    difficulty: null,
-    itemFormat: "multipleChoice",
-    itemId: `${area}#${index}`,
-    skillId: `${area}-skill-${index % skills}`,
-  }));
+  return Array.from({ length: count }, (_, index): MockCandidate =>
+    mockCandidate({ area, itemId: `${area}#${index}`, skillId: `${area}-skill-${index % skills}` }),
+  );
 }
 
 const CANDIDATES = [
@@ -163,8 +155,7 @@ describe("a mock of an exam whose general part changes by specialty", () => {
     weight: null,
   });
 
-  const tjpb: ExamStructure = {
-    formats: [],
+  const tjpb: ExamStructure = blueprintStructure({
     mock: {
       ...enemDay(1).mock!,
       sections: [
@@ -173,7 +164,6 @@ describe("a mock of an exam whose general part changes by specialty", () => {
       timeLimitMinutes: 180,
       totalQuestions: 60,
     },
-    rules: [],
     subjects: [
       { citation, name: "Português", questions: 10, topics: [], weight: null },
       { citation, name: "Ética", onlyFor: ["Judiciária"], questions: 10, topics: [], weight: null },
@@ -188,7 +178,7 @@ describe("a mock of an exam whose general part changes by specialty", () => {
       specialty("Judiciária"),
       specialty("Contabilidade"),
     ],
-  };
+  });
 
   const candidates = ["Português", "Ética", "Lógica", "Judiciária", "Contabilidade"].flatMap(
     (area) => bank(area, { count: 65, skills: 5 }),

@@ -9,15 +9,14 @@ import {
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimUsage } from "./claim-usage";
 
 const NOW = new Date("2026-11-13T12:00:00Z");
 const STARTED = new Date("2026-11-10T10:00:00Z");
 
 async function atLimit() {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
   const targetId = randomUUID();
 
   const claim = foundRow(

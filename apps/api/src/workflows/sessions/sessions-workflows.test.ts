@@ -22,12 +22,13 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { start } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -372,9 +373,7 @@ describe(sessionPreparationWorkflow, () => {
     const { checkpoints, goal, items, renting, user } = await languageGoalFixture();
 
     await Promise.all([
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
       db
         .update(tables.planItems)
         .set({ status: "done" })

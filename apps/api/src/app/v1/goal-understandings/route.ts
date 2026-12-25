@@ -12,8 +12,6 @@ import { goalUnderstandingInputSchema } from "@zoonk/core/view-models/onboarding
 import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
 import { type NextRequest, NextResponse } from "next/server";
 
-const CREATED = 201;
-
 /** A draft no run has recorded was paid for by its start; one whose run already ran is read again as a retry. */
 async function runDraft(draft: Parameters<typeof runSavedDraft>[0]) {
   if (draft.generationId === null) {
@@ -43,7 +41,7 @@ async function createGoalUnderstanding(request: NextRequest) {
   const headers = { Location: getUnderstandingLocation(result.draft.id) };
 
   if (result.status === "understood") {
-    return NextResponse.json(result.draft, { headers, status: CREATED });
+    return NextResponse.json(result.draft, { headers, status: httpStatus.created });
   }
 
   const run = await runDraft(result.draft);
@@ -57,7 +55,7 @@ async function createGoalUnderstanding(request: NextRequest) {
   }
 
   if (run.status === "understood") {
-    return NextResponse.json(run.draft, { headers, status: CREATED });
+    return NextResponse.json(run.draft, { headers, status: httpStatus.created });
   }
 
   return accessError(run.status);

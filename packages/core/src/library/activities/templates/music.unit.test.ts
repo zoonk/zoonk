@@ -3,9 +3,9 @@ import {
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
+import { issueCodes } from "../_test-utils/issue-codes";
 import { checkActivityAnswer } from "../activity-answers";
 import { activityContentSchema, getActivityTemplate } from "../activity-templates";
-import { validateActivity } from "../validate-activity";
 import { estimateDeviceDelay, rhythmTapOffsets, rhythmTapTimes } from "./_utils/music";
 import {
   displayChordRoot,
@@ -16,11 +16,6 @@ import {
 } from "./_utils/note-names";
 
 const fixtures = activityContentFixtures;
-
-function issueCodes(content: unknown): string[] {
-  const result = validateActivity(content);
-  return result.ok ? [] : result.issues.map((item) => item.code);
-}
 
 describe("rhythm timing", () => {
   const clave = { pattern: "x..x..x...x.x...", rounds: 2, stepsPerBeat: 4, tempo: 90 };

@@ -9,6 +9,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import {
   drawBlankImage,
   drawTestImage,
@@ -18,11 +19,7 @@ import {
   resetImageModels,
   testScene,
 } from "../media/_test-utils/image-mocks";
-import {
-  generatedMultipleChoice,
-  generatedProvenance,
-  generatedTypedItem,
-} from "./_test-utils/generated-items";
+import { generatedMultipleChoice, generatedTypedItem } from "./_test-utils/generated-items";
 import { createItems } from "./create-items";
 import { parseItemContent } from "./item-content";
 

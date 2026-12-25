@@ -7,7 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { mockSession } from "../_test-utils/mock-session";
-import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { asStoredJson } from "../_utils/stored-json";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
@@ -15,29 +15,11 @@ import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { refreshFixedMistakes } from "../mistakes/refresh-mistakes";
-import {
-  approve,
-  proposeFix,
-  publishedLesson,
-  question,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { applyChanges, publishedLesson, question } from "./_test-utils/content-fix-steps";
 
 const YESTERDAY = new Date(Date.now() - 86_400_000);
 const inlineProgram = "Two and two make: `const sum = 2 + 2; console.log(sum);`";
 const program = "Two and two make:\n\n```javascript\nconst sum = 2 + 2;\nconsole.log(sum);\n```";
-
-async function apply(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason: "Show the program as code" });
-  const { key } = await signInStaffWithPasskey();
-
-  await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-    fix: { status: "applied" },
-  });
-
-  return fix;
-}
 
 async function missedCheck() {
   const { check, lesson, reading } = await publishedLesson();
@@ -47,8 +29,7 @@ async function missedCheck() {
     .set({ content: { ...question, context: inlineProgram } })
     .where(eq(tables.steps.id, check.id));
 
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
   const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
   if (start.status !== "started") {
@@ -109,7 +90,7 @@ describe("an open mistake after staff correct its question", () => {
   it("replays the corrected screen through each lesson fix, graded again against the learner's pick", async () => {
     const { check, lesson, mistake, reading, user } = await missedCheck();
 
-    await apply([
+    await applyChanges([
       {
         id: lesson.id,
         model: "Lesson",
@@ -134,7 +115,7 @@ describe("an open mistake after staff correct its question", () => {
       throw new Error("Expected the fixed lesson's screens");
     }
 
-    await apply([
+    await applyChanges([
       {
         id: lesson.id,
         model: "Lesson",
@@ -190,7 +171,7 @@ describe("an open mistake after staff correct its question", () => {
       throw new Error("Expected two options");
     }
 
-    await apply([
+    await applyChanges([
       {
         id: check.id,
         model: "Step",
@@ -232,7 +213,7 @@ describe("an open mistake after staff correct its question", () => {
       question: "Which rule applies in this case?",
     };
 
-    await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
+    await applyChanges([{ id: item.id, model: "Item", set: { content: reworded } }]);
 
     await expect(
       db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
@@ -265,7 +246,7 @@ describe("an open mistake after staff correct its question", () => {
     });
 
     const reworded = { ...choice, question: "Which step comes first here?" };
-    await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
+    await applyChanges([{ id: item.id, model: "Item", set: { content: reworded } }]);
 
     await expect(
       db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
@@ -304,7 +285,7 @@ describe("an open mistake after staff correct its question", () => {
     });
 
     const reworded = { ...choice, question: "Which steps come first here?" };
-    await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
+    await applyChanges([{ id: item.id, model: "Item", set: { content: reworded } }]);
 
     await expect(
       db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
@@ -328,8 +309,7 @@ describe("an open mistake after staff correct its question", () => {
       position: 2,
     });
 
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
     if (start.status !== "started") {
@@ -349,7 +329,7 @@ describe("an open mistake after staff correct its question", () => {
     const mistake = foundRow(await db.query.mistakes.findFirst({ where: { userId: user.id } }));
     const prompt = "At 7 am it's −3 °C. By noon, it's 8 degrees warmer.";
 
-    await apply([
+    await applyChanges([
       {
         id: activity.id,
         model: "Step",

@@ -2,11 +2,11 @@ import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fi
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getContributionCalendarDateRange } from "@zoonk/utils/contribution-calendar";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { getEnergyData } from "./get-energy-data";
 import { getEnergyLevel } from "./get-energy-level";
-import { getRequestProgressDateContext } from "./get-request-date-context";
 
 const NOW = new Date("2025-01-10T12:00:00Z");
 
@@ -21,11 +21,7 @@ function mockEnergyRequest({
 }) {
   mockSession(userId);
 
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate,
-    currentInstant: NOW,
-    timeZone,
-  });
+  mockProgressDay(currentDate, timeZone);
 }
 
 describe(getEnergyData, () => {

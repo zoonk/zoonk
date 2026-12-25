@@ -13,7 +13,9 @@ import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { SPEECH_PROVENANCE, mockClipVoice, voicedClip } from "../audio/_test-utils/clip-voice";
+import { randomSerbianKey } from "../library/language/_test-utils/random-serbian-key";
 import {
+  applyFix,
   approve,
   optionsFor,
   proposeFix,
@@ -35,15 +37,6 @@ const OLD_CLIP = {
   audioRunId: "old-run",
   audioUrl: "https://blob.test/original.mp3",
 };
-
-const SERBIAN_LETTERS = "абвгдђежзијклљмнњопрстћуфхцчџш";
-
-function randomCyrillic(): string {
-  return Array.from(
-    crypto.getRandomValues(new Uint8Array(12)),
-    (byte) => SERBIAN_LETTERS[byte % SERBIAN_LETTERS.length],
-  ).join("");
-}
 
 async function pendingClip(fixId: string) {
   const pending = await listPendingFixMedia(fixId);
@@ -257,11 +250,7 @@ describe("word and sentence fixes", () => {
     mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
   });
 
   it("keeps approval gated until both clips are ready and leaves a completed clip alone on retry", async () => {
@@ -343,11 +332,7 @@ describe("word and sentence fixes", () => {
 
     expect(revert).toMatchObject({ mediaOwed: false });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: revert.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     await expect(
       db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
@@ -401,11 +386,7 @@ describe("word and sentence fixes", () => {
     expect(revert).toMatchObject({ mediaOwed: false });
     expect(revert.effects).not.toContainEqual(expect.objectContaining({ kind: "voiceOwed" }));
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: revert.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     await expect(
       db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
@@ -461,11 +442,7 @@ describe("word and sentence fixes", () => {
     expect(fix).toMatchObject({ media: [], mediaOwed: false });
     expect(fix.effects).not.toContainEqual(expect.objectContaining({ kind: "voiceOwed" }));
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.sentences.findFirst({ where: { id: sentence.id } }).then(foundRow),
@@ -560,7 +537,7 @@ describe("word and sentence fixes", () => {
 
   it("writes a Serbian word's romanization from its new text and refuses text in Latin letters", async () => {
     const { word } = await languageLessonFixture();
-    const suffix = randomCyrillic();
+    const suffix = randomSerbianKey();
 
     const serbian = await wordFixture({
       organizationId: word.organizationId,
@@ -946,11 +923,7 @@ describe("word and sentence fixes", () => {
     await signInProposer();
     const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: revert.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     const [revertedStep, revertedLink] = await readFixed();
 

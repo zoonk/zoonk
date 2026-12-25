@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listMockLeftOut } from "./mock-left-out";
 import { listMockOptions } from "./mock-options";
@@ -9,12 +10,9 @@ function format(kind: ExamStructure["formats"][number]["kind"]) {
   return { citation: CITATION, description: kind, kind, options: null };
 }
 
-const CERTIFICATE: ExamStructure = {
+const CERTIFICATE: ExamStructure = blueprintStructure({
   formats: [format("multipleChoice"), format("essay"), format("oral")],
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "scaled" },
     sections: [
       { day: null, kind: "objective", minutes: 60, name: "Reading", questions: 40 },
@@ -22,12 +20,9 @@ const CERTIFICATE: ExamStructure = {
       { day: null, kind: "written", minutes: 60, name: "Writing", questions: null },
       { day: null, kind: "speaking", minutes: 14, name: "Speaking", questions: null },
     ],
-    timeLimitMinutes: null,
-    totalQuestions: null,
   },
-  rules: [],
   subjects: [{ citation: CITATION, name: "English", questions: null, topics: [], weight: null }],
-};
+});
 
 describe(listMockLeftOut, () => {
   it("says each part of the exam day a full mock can't ask yet, and the bank's essays it can", () => {

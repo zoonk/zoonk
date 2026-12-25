@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { get, setTtl } from "@vercel/blob";
 import { db, eq, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import sharp from "sharp";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockUploadedFile } from "../../_test-utils/blob-uploads";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { registerSourceUpload } from "./register-upload";
 import { MAX_SOURCE_UPLOAD_BYTES } from "./source-limits";
@@ -16,8 +15,7 @@ function servePage(response: PageResponse) {
 }
 
 async function signedIn() {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
 
   return { pathname: (name: string) => `sources/${user.id}/${name}`, user };
 }

@@ -14,6 +14,7 @@ import {
   signInWithPassword,
 } from "../../../../auth/src/guests/_test-utils/guest-auth";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { createLibraryChapter } from "../chapters/create-library-chapter";
 import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
 import { setGoalPrimaryCourse } from "./goal-primary-course";
@@ -26,12 +27,7 @@ const PRIVATE_COURSE = {
   visibility: "private" as const,
 };
 
-const PROVENANCE = {
-  generatedAt: new Date("2026-09-01T00:00:00Z"),
-  model: "test",
-  promptVersion: "test",
-  runId: "test",
-};
+const PROVENANCE = generatedProvenance({ generatedAt: new Date("2026-09-01T00:00:00Z") });
 
 async function createPrivateCourse(ownerId: string) {
   return findOrCreateGoalCourse({

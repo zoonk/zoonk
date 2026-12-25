@@ -1,7 +1,8 @@
 import { toSetItem } from "@zoonk/ai/tasks/items/write-item-set";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { censoLiteracyTable, regionLiteracyChart } from "../quality/_test-utils/data-tables";
-import { generatedProvenance, writtenItemSet } from "./_test-utils/generated-items";
+import { writtenItemSet } from "./_test-utils/generated-items";
 import { prepareWrittenItemSet } from "./prepare-item-set";
 
 const SHARED = {

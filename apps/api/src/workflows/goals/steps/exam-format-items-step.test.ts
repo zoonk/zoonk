@@ -6,8 +6,8 @@ import { db, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { prepareSkillExamFormatItems } from "./exam-format-items-step";
 
 type WritingPick = Parameters<typeof prepareSkillExamFormatItems>[0]["pick"];

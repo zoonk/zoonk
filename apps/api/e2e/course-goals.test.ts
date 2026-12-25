@@ -20,6 +20,8 @@ import { goalStartResponseSchema } from "../src/lib/openapi/schemas/goals";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 async function createOutlinedCourse({
   everyBand = false,
   lessonsPerChapter = 2,
@@ -62,12 +64,6 @@ async function createOutlinedCourse({
 }
 
 test.describe("Course goals API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("needs a session", async () => {
     const [anonymous, { course }] = await Promise.all([
       request.newContext({ baseURL }),

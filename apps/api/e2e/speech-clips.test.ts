@@ -6,6 +6,8 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 function uniqueSentence() {
   return `Ciao, questa è la frase ${uniqueTag()}.`;
 }
@@ -21,12 +23,6 @@ function storedClip({ language, text }: { language: string; text: string }) {
 }
 
 test.describe("Speech clips API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const apiContext = await request.newContext({ baseURL });
 

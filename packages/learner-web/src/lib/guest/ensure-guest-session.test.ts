@@ -69,24 +69,21 @@ describe("ensureGuestSession", () => {
     await expect(ensureGuestSession()).resolves.toStrictEqual({ status: "failed" });
   });
 
-  it.each([["off", false]])(
-    "puts a visitor's usage data choice (%s) on the new guest before any learning",
-    async (cookie, share) => {
-      vi.stubGlobal("document", { cookie: `ZOONK_USAGE_DATA=${cookie}` });
-      auth.getSession.mockResolvedValue(NO_SESSION);
-      auth.signInAnonymously.mockResolvedValue(GUEST);
-      api.sendFromBrowser.mockResolvedValue(new Response(null, { status: 200 }));
-      const ensureGuestSession = await loadHelper();
+  it("puts a visitor's usage data choice on the new guest before any learning", async () => {
+    vi.stubGlobal("document", { cookie: "ZOONK_USAGE_DATA=off" });
+    auth.getSession.mockResolvedValue(NO_SESSION);
+    auth.signInAnonymously.mockResolvedValue(GUEST);
+    api.sendFromBrowser.mockResolvedValue(new Response(null, { status: 200 }));
+    const ensureGuestSession = await loadHelper();
 
-      await expect(ensureGuestSession()).resolves.toMatchObject({ status: "ready" });
+    await expect(ensureGuestSession()).resolves.toMatchObject({ status: "ready" });
 
-      expect(api.sendFromBrowser).toHaveBeenCalledExactlyOnceWith({
-        body: { shareUsageData: share },
-        method: "PATCH",
-        path: "/v1/me/learning-profile",
-      });
-    },
-  );
+    expect(api.sendFromBrowser).toHaveBeenCalledExactlyOnceWith({
+      body: { shareUsageData: false },
+      method: "PATCH",
+      path: "/v1/me/learning-profile",
+    });
+  });
 
   it("says no when the visitor's choice couldn't reach the new guest", async () => {
     vi.stubGlobal("document", { cookie: "ZOONK_USAGE_DATA=off" });

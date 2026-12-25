@@ -2,8 +2,8 @@ import {
   generateSkillGraphFrame,
   generateSkillGraphSection,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
+import { taskResult } from "@zoonk/testing/task-result";
 import { vi } from "vitest";
-import { taskResult } from "./recorded-outputs";
 
 export function mockNoticeSubjectWriter({
   area,

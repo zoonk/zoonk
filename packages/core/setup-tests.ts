@@ -4,6 +4,7 @@ import "@zoonk/testing/statement-counter";
 import { allowOneConnectionPerTransaction } from "@zoonk/testing/one-connection-per-transaction";
 import { skipAfterTimeout } from "@zoonk/testing/skip-after-timeout";
 import { afterAll, beforeEach, vi } from "vitest";
+import { restoreGlobalsAfterEach } from "./src/_test-utils/restore-globals";
 import { boundaries, resetBoundaries } from "./src/_test-utils/test-boundaries";
 
 vi.mock("next/cache", () =>
@@ -44,10 +45,9 @@ beforeEach(async () => {
   await resetBoundaries();
 });
 
-// Test files share workers, so restore their globals between files.
+restoreGlobalsAfterEach();
+
+// Test files share workers, and the reset above doesn't run after a file's last test.
 afterAll(() => {
   vi.restoreAllMocks();
-  vi.useRealTimers();
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
 });

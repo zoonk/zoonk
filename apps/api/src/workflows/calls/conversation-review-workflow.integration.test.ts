@@ -9,12 +9,21 @@ import { completeLanguageConversation } from "@zoonk/core/language/conversations
 import { prepareSpeakingMock } from "@zoonk/core/language/conversations/prepare-language-calls";
 import { getSession } from "@zoonk/core/users/get-session";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import {
+  RENTING_SCENARIO,
+  languageConversationFixture,
+  languageGoalFixture,
+} from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
+import {
+  CALL_FEEDBACK,
+  CALL_REVIEW,
+} from "../../../../../packages/core/src/language/conversations/_test-utils/call-feedback";
 import { conversationReviewWorkflow } from "./conversation-review-workflow";
 
 vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
@@ -35,27 +44,6 @@ vi.mock("@zoonk/ai/tasks/memory/memory-extraction", () => ({ extractMemoryFacts:
 vi.mock("@zoonk/ai/tasks/memory/memory-gate", () => ({ gateMemoryFact: vi.fn() }));
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 vi.mock("@zoonk/ai/tasks/language/speaking-score", () => ({ scoreSpeaking: vi.fn() }));
-
-const FEEDBACK = {
-  communication: "Você perguntou se o apartamento estava livre.",
-  corrections: [
-    {
-      occurrences: [{ better: "Is it available?", said: "It is available?" }],
-      why: "Em perguntas, o verbo vem antes do sujeito.",
-    },
-  ],
-  pronunciation: [],
-  strength: null,
-};
-
-/** The review names each quote's line; what a call keeps doesn't. */
-const REVIEW = {
-  ...FEEDBACK,
-  corrections: FEEDBACK.corrections.map((correction) => ({
-    ...correction,
-    occurrences: correction.occurrences.map((occurrence) => ({ ...occurrence, line: 2 })),
-  })),
-};
 
 const TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
@@ -82,22 +70,7 @@ async function liveCall() {
   const user = await userFixture();
   const startedAt = new Date();
 
-  const conversation = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        kind: "practice",
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        startedAt,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })
-      .returning(),
-  );
+  const conversation = await languageConversationFixture({ startedAt, userId: user.id });
 
   const connection = foundRow(
     await db
@@ -123,7 +96,7 @@ describe(conversationReviewWorkflow, () => {
   beforeEach(() => {
     vi.mocked(writeConversationFeedback)
       .mockReset()
-      .mockResolvedValue(taskResult({ ...REVIEW, understood: 1 }));
+      .mockResolvedValue(taskResult({ ...CALL_REVIEW, understood: 1 }));
 
     vi.mocked(extractMemoryFacts)
       .mockReset()
@@ -156,7 +129,7 @@ describe(conversationReviewWorkflow, () => {
     ]);
 
     expect(conversation).toMatchObject({
-      feedback: FEEDBACK,
+      feedback: CALL_FEEDBACK,
       reviewRunId: run.runId,
       status: "completed",
     });
@@ -268,9 +241,7 @@ describe(conversationReviewWorkflow, () => {
         .update(tables.goals)
         .set({ details: { level: "A2", reason: "Preciso do TOEFL", targetLevel: "B1+" } })
         .where(eq(tables.goals.id, goal.id)),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(

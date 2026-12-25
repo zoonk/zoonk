@@ -7,17 +7,17 @@ import {
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { db, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { skillGraphTestWorkflow } from "../_test-utils/skill-graph-workflow";
 
 vi.mock("@zoonk/ai/tasks/curriculum/skill-graph-calls", async (importOriginal) => ({
@@ -122,30 +122,23 @@ describe("skill graph retries and course resolution", () => {
       skillFixture({ name: `Classificar receitas públicas ${title}` }),
     ]);
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: otherBlueprint.id,
-        generatedAt: new Date(),
-        graph: {
-          skills: [
-            {
-              area: title,
-              courseIds: [listed.id],
-              lessons: 4,
-              name: taught.name,
-              round: 0,
-              skillId: taught.id,
-              topics: [],
-              weight: 1,
-            },
-          ],
-        },
-        language: otherBlueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
-      });
+    await examSkillGraphFixture({
+      blueprint: otherBlueprint,
+      graph: {
+        skills: [
+          {
+            area: title,
+            courseIds: [listed.id],
+            lessons: 4,
+            name: taught.name,
+            round: 0,
+            skillId: taught.id,
+            topics: [],
+            weight: 1,
+          },
+        ],
+      },
+    });
 
     vi.mocked(generateSkillGraphFrame).mockImplementation(async (params) => {
       const copied = params.libraryCourses?.find((course) => course.title === title)?.title;

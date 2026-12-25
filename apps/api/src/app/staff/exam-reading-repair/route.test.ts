@@ -4,16 +4,10 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { cliTokenFixture } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
-import { staffRequest } from "../_test-utils/requests";
-import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
+import { signInStaff, staffRequest } from "../_test-utils/requests";
 import { POST as postRepair } from "./route";
 
-async function staff(scopes = [STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]) {
-  const user = await userFixture({ role: "admin" });
-  const { accessToken } = await cliTokenFixture({ scopes, user });
-  sendStaffAuthorization(`Bearer ${accessToken}`);
-}
+const REPAIR_SCOPES = [STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE];
 
 function repair(examBlueprintId: string, apply = false) {
   return postRepair(
@@ -33,7 +27,7 @@ describe("exam reading repair", () => {
 
   it("names the exam for a read login and reads its notice again only with repair access", async () => {
     const shared = await exam();
-    await staff([STAFF_READ_SCOPE]);
+    await signInStaff({ scopes: [STAFF_READ_SCOPE] });
 
     const preview = await repair(shared.id);
 
@@ -44,7 +38,7 @@ describe("exam reading repair", () => {
     expect(refused.status).toBe(403);
     expect(start).not.toHaveBeenCalled();
 
-    await staff();
+    await signInStaff({ scopes: REPAIR_SCOPES });
     const applied = await repair(shared.id, true);
 
     await expect(applied.json()).resolves.toStrictEqual({
@@ -61,7 +55,7 @@ describe("exam reading repair", () => {
   it("never reads a learner's own exam again", async () => {
     const owner = await userFixture();
     const own = await exam({ ownerId: owner.id, visibility: "private" });
-    await staff();
+    await signInStaff({ scopes: REPAIR_SCOPES });
 
     const refused = await repair(own.id, true);
 

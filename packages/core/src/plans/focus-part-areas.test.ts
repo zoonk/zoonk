@@ -2,8 +2,9 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { findOwnedPlan } from "./_utils/owned-plan";
 import { applyChangeOperations } from "./_utils/part-areas";
@@ -25,19 +26,18 @@ async function loadContext(focusAreas: string[]) {
 
   const [blueprint, library] = await Promise.all([
     examBlueprintFixture({
-      structure: examStructureSchema.parse({
-        formats: [],
-        mock: null,
-        rules: [],
-        subjects: areas.map((name) => ({
-          citation,
-          name,
-          partOf: name === ENGLISH ? LANGUAGES : null,
-          questions: 10,
-          topics: [`${name}: fundamentos`],
-          weight: null,
-        })),
-      }),
+      structure: examStructureSchema.parse(
+        blueprintStructure({
+          subjects: areas.map((name) => ({
+            citation,
+            name,
+            partOf: name === ENGLISH ? LANGUAGES : null,
+            questions: 10,
+            topics: [`${name}: fundamentos`],
+            weight: null,
+          })),
+        }),
+      ),
     }),
     planLibraryFixture({ skills: areas.map((area) => ({ area, lessons: 2 })) }),
   ]);
@@ -78,11 +78,7 @@ describe("a focus on the subject the learner's foreign language is part of", () 
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date("2020-09-28T00:00:00Z"),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
+    mockProgressDay(NOW);
   });
 
   afterEach(() => {

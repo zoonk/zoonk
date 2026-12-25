@@ -44,16 +44,18 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook } from "workflow";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import { requestedUrl } from "../../../../../packages/core/src/_test-utils/served-pages";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { followWithOutdatedSummary, readFollowerDetails } from "../_test-utils/focus-test-follower";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import * as noticeReconcile from "../freshness/reconcile-exam-notice";
 import { goalContentWorkflow } from "../goals/goal-content-workflow";
 import { researchWorkflow } from "./research-workflow";
@@ -112,14 +114,6 @@ async function answerPdf() {
   return new PageResponse(new TextEncoder().encode("%PDF-1.7"), {
     headers: { "content-type": "application/pdf" },
   });
-}
-
-function requestedUrl(input: Parameters<typeof fetch>[0]): string {
-  if (typeof input === "string") {
-    return input;
-  }
-
-  return "href" in input ? input.href : input.url;
 }
 
 async function readFixture(name: string) {
@@ -1460,14 +1454,9 @@ describe(researchWorkflow, () => {
 
     const lastEdition = await examBlueprintFixture({
       edition: {
-        check: null,
-        citations: [],
-        dates: [],
-        noticeUrl: null,
-        questionCount: null,
+        ...EMPTY_BLUEPRINT_CONTENT.edition,
         sourceHash: "last-edition",
         sourceIds: [annexSource.id],
-        timeZone: null,
         year: 2024,
       },
       examDate: new Date(Date.now() - 300 * 86_400_000),

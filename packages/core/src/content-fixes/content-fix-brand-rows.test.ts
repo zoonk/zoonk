@@ -10,20 +10,13 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
+  applyChanges,
   approve,
-  proposeFix,
   proposedFix,
   revertFix,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
-
-async function approveFix(input: unknown) {
-  await signInProposer();
-  const fix = await proposeFix(input);
-  const { key } = await signInStaffWithPasskey();
-  return { decision: await approve({ fixId: fix.id, key }), fix };
-}
 
 async function revertAndApprove(fixId: string) {
   await signInProposer();
@@ -49,12 +42,11 @@ describe("course category fixes", () => {
     const course = await courseFixture({ visibility: "public" });
     await courseCategoryFixture({ category: "science", courseId: course.id });
 
-    const { decision, fix } = await approveFix({
-      changes: [{ id: course.id, model: "Course", setCategories: ["health", "tech"] }],
-      reason: "The course teaches health apps.",
-    });
+    const { fix } = await applyChanges(
+      [{ id: course.id, model: "Course", setCategories: ["health", "tech"] }],
+      "The course teaches health apps.",
+    );
 
-    expect(decision).toMatchObject({ fix: { status: "applied" } });
     await expect(categoriesOf(course.id)).resolves.toStrictEqual(["health", "tech"]);
 
     await expect(revertAndApprove(fix.id)).resolves.toMatchObject({ fix: { status: "applied" } });
@@ -64,10 +56,10 @@ describe("course category fixes", () => {
   it("files an uncategorized course, and its revert leaves it uncategorized again", async () => {
     const course = await courseFixture({ visibility: "public" });
 
-    const { fix } = await approveFix({
-      changes: [{ id: course.id, model: "Course", setCategories: ["tech"] }],
-      reason: "The course teaches an app.",
-    });
+    const { fix } = await applyChanges(
+      [{ id: course.id, model: "Course", setCategories: ["tech"] }],
+      "The course teaches an app.",
+    );
 
     await expect(revertAndApprove(fix.id)).resolves.toMatchObject({ fix: { status: "applied" } });
     await expect(categoriesOf(course.id)).resolves.toStrictEqual([]);
@@ -99,18 +91,16 @@ describe("product fixes", () => {
       organizationId: brand.id,
     });
 
-    const { decision } = await approveFix({
-      changes: [
+    await applyChanges(
+      [
         {
           id: product.id,
           model: "Product",
           set: { description: "A React framework for websites.", name: "Next.js" },
         },
       ],
-      reason: "The product writes its name with a dot.",
-    });
-
-    expect(decision).toMatchObject({ fix: { status: "applied" } });
+      "The product writes its name with a dot.",
+    );
 
     await expect(
       db.query.products.findFirst({ where: { id: product.id } }).then(foundRow),
@@ -147,18 +137,16 @@ describe("product release fixes", () => {
       releasedMonthOnly: true,
     });
 
-    const { decision, fix } = await approveFix({
-      changes: [
+    const { fix } = await applyChanges(
+      [
         {
           id: release.id,
           model: "ProductRelease",
           set: { releasedAt: "2025-10-21", releasedMonthOnly: false, supportEndsAt: "2027-10-21" },
         },
       ],
-      reason: "The release came out in October 2025.",
-    });
-
-    expect(decision).toMatchObject({ fix: { status: "applied" } });
+      "The release came out in October 2025.",
+    );
 
     await expect(
       db.query.productReleases.findFirst({ where: { id: release.id } }).then(foundRow),
@@ -184,18 +172,16 @@ describe("brand fixes", () => {
   it("fixes the facts research wrote about a brand", async () => {
     const brand = await brandFixture();
 
-    const { decision } = await approveFix({
-      changes: [
+    await applyChanges(
+      [
         {
           id: brand.id,
           model: "Organization",
           set: { description: "Makes tools for the web.", name: "Vercel" },
         },
       ],
-      reason: "The brand is Vercel.",
-    });
-
-    expect(decision).toMatchObject({ fix: { status: "applied" } });
+      "The brand is Vercel.",
+    );
 
     await expect(
       db.query.organizations.findFirst({ where: { id: brand.id } }).then(foundRow),

@@ -13,6 +13,8 @@ import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 import { privateUploadFixture } from "./helpers/sources";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 function uploadedFile(pathname: string) {
   return { kind: "file", language: "en", pathname };
 }
@@ -39,12 +41,6 @@ function pastedText(goalId: string | null) {
 }
 
 test.describe("Sources API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session for the learner's own material", async () => {
     const anonymous = await request.newContext({ baseURL });
 

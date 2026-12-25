@@ -1,30 +1,32 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  choiceItemContent,
+  itemFixture,
+  mockQuestionFixtures,
+  skillFixture,
+} from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { finishAndSettle, submitAndSettle } from "./_test-utils/settle-handed-in";
 import { endMockBreak } from "./end-mock-break";
-import { getMock } from "./get-mock";
-import { type MockView, mockConditionsSchema } from "./mock-contract";
+import { mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const UTC = "UTC";
 const AREAS = ["Physics", "Mathematics"] as const;
 
-const STRUCTURE = {
-  formats: [],
+const STRUCTURE = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: {
       description: "+4 for a right answer, -1 for a wrong one",
       method: "wrongCancelsRight",
@@ -52,7 +54,6 @@ const STRUCTURE = {
     timeLimitMinutes: 24,
     totalQuestions: 12,
   },
-  rules: [],
   subjects: AREAS.map((name) => ({
     citation: CITATION,
     name,
@@ -60,7 +61,7 @@ const STRUCTURE = {
     topics: [],
     weight: null,
   })),
-};
+});
 
 async function breakSetup() {
   const [user, blueprint, skills] = await Promise.all([
@@ -76,29 +77,12 @@ async function breakSetup() {
   });
 
   await Promise.all(
-    skills.flatMap((skill) =>
-      Array.from({ length: 6 }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
+    skills.map((skill) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: 6, skillId: skill.id }),
     ),
   );
 
   return { id: await startFullMock(goal.id), userId: user.id };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 async function answer({ id, right }: { id: string; right: number }) {

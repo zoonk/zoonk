@@ -1,3 +1,4 @@
+import { httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
@@ -5,8 +6,6 @@ import { studySessionError } from "@/lib/study-session-errors";
 import { addAreaPracticeBlock } from "@zoonk/core/sessions/add-area-practice-block";
 import { areaPracticeInputSchema } from "@zoonk/core/sessions/contract";
 import { type NextRequest, NextResponse } from "next/server";
-
-const CREATED = 201;
 
 async function createAreaPractice(
   request: NextRequest,
@@ -25,7 +24,7 @@ async function createAreaPractice(
 
   return NextResponse.json(
     { block: result.block, sessionId: result.sessionId },
-    { status: CREATED },
+    { status: httpStatus.created },
   );
 }
 

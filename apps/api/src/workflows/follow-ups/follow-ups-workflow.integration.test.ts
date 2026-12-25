@@ -12,13 +12,15 @@ import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getHookByToken, getRun } from "workflow/api";
 import { getWorld } from "workflow/runtime";
+import { MISTAKE_CAUSE } from "../../../../../packages/testing/src/fixtures/mistake-causes";
 import { startOnce } from "../_shared/run-token";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
 
 vi.mock("@zoonk/ai/tasks/mistakes/mistake-cause", () => ({ classifyMistakeCause: vi.fn() }));
@@ -40,15 +42,6 @@ vi.mock("@zoonk/core/language/level-test/prepare-level-test-audio", () => ({
 
 const WAIT = { interval: 200, timeout: 10_000 };
 
-const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
-
 function classified() {
   return taskResult({ cause: "trap" as const });
 }
@@ -60,7 +53,7 @@ async function owedCause() {
   await db
     .insert(tables.followUps)
     .values({
-      input: { cause: CAUSE, mistakeId: mistake.id },
+      input: { cause: MISTAKE_CAUSE, mistakeId: mistake.id },
       key: mistake.id,
       kind: "classifyMistakeCause",
       userId: user.id,
@@ -340,22 +333,11 @@ describe(followUpsWorkflow, () => {
         .insert(tables.mockExams)
         .values({
           conditions: {
-            day: null,
-            examQuestions: null,
-            fullLength: true,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
-            scoring: "raw",
+            ...MOCK_CONDITIONS,
             sections: [
               { ...reading, routing: null },
               { ...speaking, routing: null },
             ],
-            shape: null,
-            startTime: null,
-            timeZone: null,
-            timedOutSections: [],
-            wrongPenalty: 0,
           },
           goalId: goal.id,
           sectionStartedAt: new Date(),
@@ -431,13 +413,13 @@ describe(followUpsWorkflow, () => {
         .insert(tables.followUps)
         .values([
           {
-            input: { cause: CAUSE, mistakeId },
+            input: { cause: MISTAKE_CAUSE, mistakeId },
             key: mistakeId,
             kind: "classifyMistakeCause",
             userId,
           },
           {
-            input: { cause: CAUSE, mistakeId: later.id },
+            input: { cause: MISTAKE_CAUSE, mistakeId: later.id },
             key: later.id,
             kind: "classifyMistakeCause",
             userId,

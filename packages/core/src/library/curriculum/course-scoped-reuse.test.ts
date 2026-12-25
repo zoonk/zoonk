@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -15,17 +15,13 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { findUntaughtSkills } from "./course-outline-state";
 import { type OutlineChapter, saveOutlineChapter } from "./save-outline-chapter";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "openai/gpt-6-sol",
-  promptVersion: "v1",
-  runId: "run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 const scope = {
   generalGoal: "Passar em um concurso",
@@ -348,17 +344,9 @@ describe("planning a skill from its own course", () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: [
-          {
-            area: "Língua Portuguesa",
-            courseIds: [portuguese.id],
-            lessons: 2,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
+        skills: plannedSkills([
+          { ...skill, area: "Língua Portuguesa", courseIds: [portuguese.id], lessons: 2 },
+        ]),
       },
     });
 

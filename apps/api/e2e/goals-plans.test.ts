@@ -4,7 +4,12 @@ import { planChangedSinceSchema } from "@zoonk/core/plans/plan-changed-since-con
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -23,6 +28,8 @@ import {
 import { planLinkResponseSchema } from "../src/lib/openapi/schemas/plans";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const LESSONS = 12;
 
@@ -58,18 +65,7 @@ async function createPlannedGoal(userId: string) {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: "Markets",
-          lessons: LESSONS,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...skill, area: "Markets", lessons: LESSONS }]) },
   });
 
   await Promise.all([
@@ -94,12 +90,6 @@ async function createPlannedGoal(userId: string) {
 }
 
 test.describe("Goals and plans API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication for goals and plans", async () => {
     const apiContext = await request.newContext({ baseURL });
     const goalId = randomUUID();

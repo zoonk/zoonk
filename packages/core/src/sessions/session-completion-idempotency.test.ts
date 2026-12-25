@@ -1,4 +1,4 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { answerStudyQuestion } from "./answer-study-question";
 import { toBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
@@ -55,11 +56,6 @@ function finish({ block, session }: Awaited<ReturnType<typeof setup>>) {
   return finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id });
 }
 
-async function readVersions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
-}
-
 describe("settling a finished stop", () => {
   it("commits a single reward and completion follow-up across concurrent retries", async () => {
     const fixture = await setup();
@@ -68,10 +64,10 @@ describe("settling a finished stop", () => {
 
     expect([first.status, second.status]).toStrictEqual(["ready", "ready"]);
 
-    const versions = await readVersions(fixture);
+    const versions = await readPlanVersion(fixture);
 
     await expect(finish(fixture)).resolves.toMatchObject({ status: "ready" });
-    await expect(readVersions(fixture)).resolves.toStrictEqual(versions);
+    await expect(readPlanVersion(fixture)).resolves.toStrictEqual(versions);
 
     await expect(
       db.$count(

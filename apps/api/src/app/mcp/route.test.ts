@@ -7,8 +7,9 @@ import { Client as EarlierClient } from "@modelcontextprotocol/sdk/client/index.
 import { StreamableHTTPClientTransport as EarlierTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
-import { db, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -37,9 +38,7 @@ async function connected() {
   const site = await brandSiteFixture();
   const organizationId = site.organization.id;
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "company", referenceId: organizationId, status: "active" });
+  await subscriptionFixture({ plan: "company", referenceId: organizationId });
 
   const { accessToken } = await connectedToolFixture({ organizationId, user: site.owner });
   const requestInit = { headers: { authorization: `Bearer ${accessToken}` } };

@@ -7,11 +7,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
+import { askLesson } from "./_test-utils/ask-question";
 import {
   parseLessonQuestionContextSnapshot,
   toDatabaseLessonQuestionContextSnapshot,
 } from "./_utils/context-snapshot-schema";
-import { type LessonQuestionContextInput, createLessonQuestionInputSchema } from "./contract";
+import { createLessonQuestionInputSchema } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
 
@@ -24,27 +25,6 @@ async function createLesson(steps?: LessonSteps) {
   ]);
 
   return { lesson, steps: lessonSteps, user };
-}
-
-async function ask({
-  context,
-  lessonId,
-  question = "Can you summarize this?",
-}: {
-  context: LessonQuestionContextInput;
-  lessonId: string;
-  question?: string;
-}) {
-  const created = await createLessonQuestion({
-    input: { context, question, requestId: randomUUID() },
-    target: { kind: "lesson", lessonId },
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  return created.question;
 }
 
 function explanationSteps(count: number) {
@@ -246,7 +226,7 @@ describe(createLessonQuestion, () => {
 
     mockSession(user.id);
 
-    const created = await ask({
+    const created = await askLesson({
       context: { kind: "step", stepId: check.id, stepNumber: 1 },
       lessonId: lesson.id,
       question: "Keep this context for my history",
@@ -287,7 +267,7 @@ describe(getLessonQuestionThread, () => {
     const [{ lesson, user }, otherUser] = await Promise.all([createLesson(), userFixture()]);
     mockSession(user.id);
 
-    const privateQuestion = await ask({
+    const privateQuestion = await askLesson({
       context: { kind: "lesson" },
       lessonId: lesson.id,
       question: "Private learner question",
@@ -317,7 +297,7 @@ describe(getLessonQuestionThread, () => {
 
     mockSession(user.id);
 
-    const created = await ask({
+    const created = await askLesson({
       context: { kind: "step", stepId: firstStep.id, stepNumber: 1 },
       lessonId: lesson.id,
       question: "First step question",
@@ -396,7 +376,7 @@ describe(getLessonQuestionThread, () => {
     const { lesson, user } = await createLesson();
     mockSession(user.id);
 
-    const created = await ask({
+    const created = await askLesson({
       context: { kind: "lesson" },
       lessonId: lesson.id,
       question: "Question 1",

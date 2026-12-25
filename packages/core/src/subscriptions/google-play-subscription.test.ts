@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { SignJWT, exportJWK, exportPKCS8, generateKeyPair } from "jose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { hasActiveSubscription } from "../auth/subscription";
 import { checkGooglePlayRenewal, findGooglePlayRenewalCheckAt } from "./check-google-play-renewal";
 import { processGooglePlayNotification } from "./process-google-play-notification";
@@ -284,22 +286,16 @@ async function wakeAtCheckpoint(subscriptionId: string) {
 function claimDirectly({ purchaseToken, userId }: { purchaseToken: string; userId: string }) {
   const now = new Date();
 
-  return db
-    .insert(tables.subscriptions)
-    .values({
-      billingInterval: "month",
-      periodEnd: new Date(now.getTime() + 30 * MS_PER_DAY),
-      periodStart: now,
-      plan: "plus",
-      provider: "google",
-      providerSignedAt: now,
-      providerSubscriptionId: purchaseToken,
-      referenceId: userId,
-      status: "active",
-      userId,
-    })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    billingInterval: "month",
+    periodEnd: new Date(now.getTime() + 30 * MS_PER_DAY),
+    periodStart: now,
+    provider: "google",
+    providerSignedAt: now,
+    providerSubscriptionId: purchaseToken,
+    referenceId: userId,
+    userId,
+  });
 }
 
 function makePurchaseToken() {
@@ -472,8 +468,7 @@ describe("Google Play subscriptions", () => {
     });
 
     it("refuses a purchase token Google doesn't know", async () => {
-      const user = await userFixture();
-      mockSession(user.id);
+      await signInLearner();
 
       await expect(sync(makePurchaseToken())).rejects.toMatchObject({ reason: "invalidPurchase" });
     });

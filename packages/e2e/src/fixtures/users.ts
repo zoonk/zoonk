@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { db, foundRow, tables } from "@zoonk/db";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { getString } from "@zoonk/utils/json";
 import { uniqueTag } from "../unique-tag";
 import { getAiOrganization } from "./orgs";
@@ -51,16 +52,13 @@ export async function createE2EUser(
   }
 
   if (options?.withSubscription) {
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        id: randomUUID(),
-        plan: "plus",
-        referenceId: user.id,
-        status: "active",
-        stripeCustomerId: `cus_e2e_${uniqueId}`,
-        stripeSubscriptionId: `sub_e2e_${uniqueId}`,
-      });
+    await subscriptionFixture({
+      id: randomUUID(),
+      provider: "stripe",
+      referenceId: user.id,
+      stripeCustomerId: `cus_e2e_${uniqueId}`,
+      stripeSubscriptionId: `sub_e2e_${uniqueId}`,
+    });
   }
 
   if (options?.withProgress) {

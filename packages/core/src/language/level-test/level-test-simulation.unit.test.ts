@@ -1,3 +1,4 @@
+import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it } from "vitest";
 import { getCefrHours, getLanguageStartBand, getStartHours } from "../aims/language-aims";
@@ -40,19 +41,7 @@ const BANK: LevelTestBank = {
       })),
     ),
   ),
-  questions: SKILLS.flatMap((skill) =>
-    CEFR_LEVELS.flatMap((level) =>
-      Array.from({ length: 12 }, (_, index) => ({
-        answerIndex: 0,
-        id: `${skill}-${level}-${index}`,
-        level,
-        options: ["a", "b", "c", "d"],
-        passage: "",
-        question: "",
-        skill,
-      })),
-    ),
-  ),
+  questions: levelTestQuestions(CEFR_LEVELS, { count: 12 }),
   speaking: [],
 };
 

@@ -4,12 +4,13 @@ import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { readMindMapRequest } from "@zoonk/ai/tasks/mind-maps/mind-map-request";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
-import { uploadImage } from "@zoonk/core/images/upload-image";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getStartMock } from "../_test-utils/start-mock";
-import { TEST_IMAGE, imageProvenance } from "../images/_test-utils/image-results";
+import { imageProvenance } from "../images/_test-utils/image-results";
+import { mockImageUploads, serveStoredPictures } from "../images/_test-utils/mock-picture-models";
+import { answerChecks, drawnPicture } from "./_test-utils/map-checks";
 import { mindMapRequestWorkflow } from "./mind-map-request-workflow";
 import { standaloneMindMapWorkflow } from "./standalone-mind-map-workflow";
 import { startOwedMindMapRedraws } from "./start-owed-mind-map-redraws";
@@ -64,13 +65,11 @@ async function topicRequest(title: string) {
     .then(foundRow);
 }
 
-const drawnPicture = {
-  data: { image: TEST_IMAGE, mediaType: "image/webp" },
-  prompt: "",
-  provenance: imageProvenance,
-};
-
 const slip = { ...check(false), data: { ...check(false).data, passed: true } };
+
+function readMap(id: string) {
+  return db.query.mindMaps.findFirst({ where: { id } }).then(foundRow);
+}
 
 /** A topic's map, written and waiting for its drawing run. */
 async function drawnTopicMap(title: string) {
@@ -78,29 +77,6 @@ async function drawnTopicMap(title: string) {
 
   await mindMapRequestWorkflow({ learnerMapId: request.id });
   return db.query.mindMaps.findFirst({ where: { title } }).then(foundRow);
-}
-
-/** Answers each check in turn and records the picture the map held while it ran. */
-function answerChecks(
-  mindMapId: string,
-  answers: Awaited<ReturnType<typeof checkMindMapImage>>[],
-): (string | null)[] {
-  const shown: (string | null)[] = [];
-
-  vi.mocked(checkMindMapImage).mockImplementation(async () => {
-    const row = foundRow(await db.query.mindMaps.findFirst({ where: { id: mindMapId } }));
-    const answer = answers[shown.length];
-
-    shown.push(row.imageUrl);
-
-    if (!answer) {
-      throw new Error("Unexpected check");
-    }
-
-    return answer;
-  });
-
-  return shown;
 }
 
 function drawingStarts() {
@@ -123,14 +99,9 @@ describe(mindMapRequestWorkflow, () => {
     vi.mocked(generateMindMapImage).mockResolvedValue(drawnPicture);
     vi.mocked(checkMindMapImage).mockResolvedValue(check(true));
 
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
-    );
+    serveStoredPictures();
 
-    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-      Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
-    );
+    mockImageUploads();
   });
 
   afterEach(() => {
@@ -158,9 +129,7 @@ describe(mindMapRequestWorkflow, () => {
 
     await standaloneMindMapWorkflow({ mindMapId: map.id });
 
-    await expect(
-      db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
-    ).resolves.toMatchObject({
+    await expect(readMap(map.id)).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
       imageUrl: expect.any(String),
       status: "completed",
@@ -180,7 +149,7 @@ describe(mindMapRequestWorkflow, () => {
 
   it("replaces a picture that has one wrong word with a redraw that has none", async () => {
     const map = await drawnTopicMap(`Glaciers ${randomUUID().slice(0, 8)}`);
-    const shown = answerChecks(map.id, [slip, check(true)]);
+    const shown = answerChecks(() => readMap(map.id), [slip, check(true)]);
 
     await standaloneMindMapWorkflow({ mindMapId: map.id });
 
@@ -188,7 +157,7 @@ describe(mindMapRequestWorkflow, () => {
       corrections: slip.data.problems,
     });
 
-    const drawn = foundRow(await db.query.mindMaps.findFirst({ where: { id: map.id } }));
+    const drawn = await readMap(map.id);
 
     expect(shown[1]).toBe(shown[0]);
     expect(drawn.imageUrl).not.toBe(shown[0]);
@@ -203,9 +172,7 @@ describe(mindMapRequestWorkflow, () => {
 
     expect(generateMindMapImage).toHaveBeenCalledTimes(2);
 
-    await expect(
-      db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
-    ).resolves.toMatchObject({
+    await expect(readMap(map.id)).resolves.toMatchObject({
       imageCheckedAt: null,
       imageUrl: null,
       status: "completed",
@@ -220,9 +187,7 @@ describe(mindMapRequestWorkflow, () => {
 
     await expect(standaloneMindMapWorkflow({ mindMapId: map.id })).rejects.toThrow("draw failed");
 
-    await expect(
-      db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
-    ).resolves.toMatchObject({ status: "failed" });
+    await expect(readMap(map.id)).resolves.toMatchObject({ status: "failed" });
   });
 
   it("sweeps a fixed outline's owed redraw through the map's own run token", async () => {
@@ -267,9 +232,7 @@ describe(mindMapRequestWorkflow, () => {
       expect(outcome).toBe(fails ? "draw failed" : "drawn");
       expect(generateMindMapStructure).not.toHaveBeenCalled();
 
-      await expect(
-        db.query.mindMaps.findFirst({ where: { id: map.id } }).then(foundRow),
-      ).resolves.toMatchObject({
+      await expect(readMap(map.id)).resolves.toMatchObject({
         imageCheckedAt: checkedAt,
         redrawAttempts: 1,
         redrawOwedAt: null,

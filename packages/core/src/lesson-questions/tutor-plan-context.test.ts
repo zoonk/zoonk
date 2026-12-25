@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -10,9 +9,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
+import { askQuestion } from "./_test-utils/ask-question";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
-import { createLessonQuestion } from "./create-lesson-question";
 
 async function goalWithPlan(lessons = 4) {
   const user = await userFixture();
@@ -28,22 +27,13 @@ async function goalWithPlan(lessons = 4) {
 async function askAboutPlan({ goalId, userId }: { goalId: string; userId: string }) {
   mockSession(userId);
 
-  const created = await createLessonQuestion({
-    input: {
-      context: { kind: "plan" },
-      question: "Which lesson should I start?",
-      requestId: randomUUID(),
-    },
+  const created = await askQuestion({
+    context: { kind: "plan" },
+    question: "Which lesson should I start?",
     target: buddyTarget(goalId),
   });
 
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  const stored = foundRow(
-    await db.query.lessonQuestions.findFirst({ where: { id: created.question.id } }),
-  );
+  const stored = foundRow(await db.query.lessonQuestions.findFirst({ where: { id: created.id } }));
 
   return { raw: JSON.stringify(stored.contextSnapshot), snapshot: stored.contextSnapshot };
 }

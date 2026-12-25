@@ -1,15 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
-import { db, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { db, foundRow } from "@zoonk/db";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
-import { taskResult } from "../../_test-utils/task-result";
 import { writeTestCall } from "../../language/conversations/_test-utils/write-test-call";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { mockConditionsSchema } from "./mock-contract";
@@ -26,12 +33,8 @@ async function speakingSetup() {
     examBlueprintFixture({
       language: "pt",
       name: "DELE B2",
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -46,9 +49,7 @@ async function speakingSetup() {
           timeLimitMinutes: 32,
           totalQuestions: READING_QUESTIONS,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     }),
     skillFixture({ name: `Lectura ${randomUUID()}` }),
   ]);
@@ -65,33 +66,17 @@ async function speakingSetup() {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: "Lectura",
-          lessons: 1,
-          name: reading.name,
-          round: 0,
-          skillId: reading.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...reading, area: "Lectura" }]) },
   });
 
   await Promise.all([
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: reading.id }),
-    ...Array.from({ length: READING_QUESTIONS }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: reading.id,
-      }),
-    ),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+    mockQuestionFixtures({
+      blueprintId: blueprint.id,
+      count: READING_QUESTIONS,
+      skillId: reading.id,
+    }),
+    subscriptionFixture({ referenceId: user.id }),
   ]);
 
   mockSession(user.id);

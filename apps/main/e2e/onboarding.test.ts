@@ -8,6 +8,7 @@ import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understan
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { getString } from "@zoonk/utils/json";
 import { captureAnalytics } from "./analytics";
@@ -541,11 +542,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
     goalFixture({ timezone: "UTC", title: `Learn chemistry ${tag}`, userId: user.id }),
     playableLessonFixture({ lesson: { title: previousLesson }, steps: ["check"] }),
     goalUnderstandingFixture({ goal: words, result: QUANTUM, userId: user.id }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: user.id }),
   ]);
 
   await Promise.all([

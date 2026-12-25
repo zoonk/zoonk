@@ -4,19 +4,10 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { pickListeningSets } from "../exams/listening/pick-listening-sets";
 import { listItemSetsForSkills } from "../library/items/item-sets";
 import { LIBRARY_BANK } from "../library/items/question-bank";
-import { approve, proposeFix, signInProposer } from "./_test-utils/content-fix-steps";
-
-async function apply(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason: "Probe." });
-  const { key } = await signInStaffWithPasskey();
-  const decided = await approve({ fixId: fix.id, key });
-  return { decided, fix };
-}
+import { applyChanges } from "./_test-utils/content-fix-steps";
 
 describe("listening set corrections", () => {
   it("picks the replacement listening set for a new mock", async () => {
@@ -42,7 +33,7 @@ describe("listening set corrections", () => {
 
     const part = { count: 1, plays: 1 as const, sectionName: "Listening", task: content.task };
 
-    const { decided, fix } = await apply([
+    const { fix } = await applyChanges([
       {
         id: set.id,
         model: "ItemSet",
@@ -74,16 +65,11 @@ describe("listening set corrections", () => {
     });
 
     expect({
-      decided: "fix" in decided ? decided.fix?.status : decided.status,
       listed: listed.map((entry) => ({
         items: entry.items.length,
         which: entry.id === set.id ? "old" : "replacement",
       })),
       picked: picked?.setId,
-    }).toStrictEqual({
-      decided: "applied",
-      listed: [{ items: 1, which: "replacement" }],
-      picked: replacementId,
-    });
+    }).toStrictEqual({ listed: [{ items: 1, which: "replacement" }], picked: replacementId });
   });
 });

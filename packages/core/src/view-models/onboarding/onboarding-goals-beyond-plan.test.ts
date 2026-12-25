@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -19,19 +20,11 @@ async function useLearner({ plus = false } = {}) {
   const user = await userFixture();
 
   if (plus) {
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   mockAccountSession({ user });
   return user;
-}
-
-function subscribe(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-    .returning()
-    .then(foundRow);
 }
 
 type CardGoal = { subject: string; targetDate?: string; title: string };
@@ -191,7 +184,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       { input: { goals: [{ title: STATISTICS.title }] }, locked: true },
     ]);
 
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     await expect(readWaitingGoals()).resolves.toMatchObject([{ locked: false }]);
   });
@@ -200,7 +193,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
     const user = await useLearner();
     await follow(user.id, 2);
     await confirm(await readCard(user.id, [STATISTICS, CHEMISTRY]));
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     const waiting = await readWaitingGoals();
 

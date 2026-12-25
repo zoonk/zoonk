@@ -23,10 +23,11 @@ import {
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { NoObjectGeneratedError } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { courseReleaseWorkflow } from "./course-release-workflow";
@@ -207,9 +208,7 @@ describe(courseReleaseWorkflow, () => {
           previewKey: randomUUID(),
           state: "ready",
         }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "company", referenceId: organizationId, status: "active" }),
+      subscriptionFixture({ plan: "company", referenceId: organizationId }),
       db
         .update(tables.lessons)
         .set({ organizationId })

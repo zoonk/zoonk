@@ -5,8 +5,8 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { goalConnectionsWorkflow } from "./goal-connections-workflow";
 
 const GENERAL_GOAL = "Anemia in heart failure";

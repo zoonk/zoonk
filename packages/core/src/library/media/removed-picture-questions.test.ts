@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -131,15 +133,7 @@ describe("a question whose picture is removed after a failed check", () => {
   it("drops out of a checkpoint that hasn't asked it yet, which then finishes without it", async () => {
     const { answer, asset, ids, plain } = await heldQuestions({
       kind: "checkpoint",
-      payload: {
-        checkpoint: {
-          kind: "boss",
-          mock: false,
-          passMark: 1,
-          rematch: false,
-          timeLimitMinutes: null,
-        },
-      },
+      payload: { checkpoint: bossCheckpoint() },
     });
 
     await answer(plain.id);
@@ -176,13 +170,7 @@ describe("a question whose picture is removed after a failed check", () => {
         .insert(tables.mockExams)
         .values({
           conditions: {
-            day: null,
-            examQuestions: null,
-            fullLength: true,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
-            scoring: "raw",
+            ...MOCK_CONDITIONS,
             sections: [
               {
                 essays: [],
@@ -201,10 +189,6 @@ describe("a question whose picture is removed after a failed check", () => {
                 routing: null,
               },
             ],
-            shape: null,
-            startTime: null,
-            timeZone: null,
-            timedOutSections: [],
             wrongPenalty: 1,
           },
           sectionStartedAt: new Date(),
@@ -309,13 +293,7 @@ describe("a question whose picture is removed after a failed check", () => {
         .insert(tables.mockExams)
         .values({
           conditions: {
-            day: null,
-            examQuestions: null,
-            fullLength: true,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
-            scoring: "raw",
+            ...MOCK_CONDITIONS,
             sections: [
               { ...section, itemIds: [unasked.id, plain.id], questions: 2, routing: null },
               {
@@ -325,10 +303,6 @@ describe("a question whose picture is removed after a failed check", () => {
                 routing: { easier: [easier.id], harder: [harder.id] },
               },
             ],
-            shape: null,
-            startTime: null,
-            timeZone: null,
-            timedOutSections: [],
             wrongPenalty: 1,
           },
           sectionStartedAt: new Date(),

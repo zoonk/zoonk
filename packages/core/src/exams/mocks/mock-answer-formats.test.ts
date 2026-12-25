@@ -4,13 +4,13 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math-problems";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { modelVerdict } from "./_test-utils/practice-sitting";
+import { readMock } from "./_test-utils/scheduled-mock";
 import { submitAndSettle } from "./_test-utils/settle-handed-in";
-import { getMock } from "./get-mock";
 import { type MockAnswer } from "./mock-answer-contract";
-import { type MockView } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
@@ -67,7 +67,7 @@ async function formatsSetup() {
   const [user, blueprint, skill] = await Promise.all([
     userFixture(),
     examBlueprintFixture({
-      structure: {
+      structure: blueprintStructure({
         formats: [
           {
             citation: CITATION,
@@ -87,17 +87,13 @@ async function formatsSetup() {
           { citation: CITATION, description: "A word", kind: "shortAnswer", options: null },
         ],
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "wrongCancelsRight", wrongPenalty: 0.5 },
           sections: [{ day: null, kind: "objective", minutes: 12, name: SUBJECT, questions: 6 }],
           timeLimitMinutes: 12,
           totalQuestions: 6,
         },
-        rules: [],
         subjects: [{ citation: CITATION, name: SUBJECT, questions: 6, topics: [], weight: null }],
-      },
+      }),
     }),
     skillFixture({ name: `${SUBJECT} ${crypto.randomUUID()}` }),
   ]);
@@ -122,16 +118,6 @@ async function formatsSetup() {
 
   const [pick, number, word, miss] = items.map((item) => item.id);
   return { id: await startFullMock(goal.id), itemIds: { miss, number, pick, word } };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 function answer({ id, itemId, value }: { id: string; itemId?: string; value: MockAnswer }) {

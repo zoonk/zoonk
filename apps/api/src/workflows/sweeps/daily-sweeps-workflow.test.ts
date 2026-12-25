@@ -26,7 +26,11 @@ import {
   productFixture,
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
-import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  itemFixture,
+  languageSkillGraphFixture,
+  skillFixture,
+} from "@zoonk/testing/fixtures/skills";
 import {
   examBlueprintFixture,
   sourceFixture,
@@ -678,18 +682,10 @@ describe(dailySweepsWorkflow, () => {
         graph: { skills: plannedSkills([inGraph, levelOnly, tagged]) },
       }),
       planFixture({ goalId: learnGoal.id, graph: { skills: plannedSkills([learnOnly]) } }),
-      db
-        .insert(tables.languageSkillGraphs)
-        .values({
-          generatedAt: new Date(),
-          graph: { skills: plannedSkills([sharedOnly]) },
-          model: "test",
-          promptKey: randomUUID(),
-          promptVersion: "test",
-          runId: "test",
-        })
-        .returning()
-        .then(foundRow),
+      languageSkillGraphFixture({
+        graph: { skills: plannedSkills([sharedOnly]) },
+        promptKey: randomUUID(),
+      }),
     ]);
 
     await Promise.all(

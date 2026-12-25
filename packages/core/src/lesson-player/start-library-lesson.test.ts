@@ -11,6 +11,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -670,8 +671,7 @@ describe(startLibraryLesson, () => {
   });
 
   it("keeps concurrent starts of one lesson in their requested sessions", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    freezeClock(new Date("2026-11-08T12:00:00Z"));
     const { lesson, user } = await setupPlayableLesson();
 
     async function makeBlock() {
@@ -768,8 +768,7 @@ describe(startLibraryLesson, () => {
   });
 
   it("moves a lesson left open in one goal's session to the goal whose setup reopens it, and back", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    freezeClock(new Date("2026-11-08T12:00:00Z"));
     const { lesson, user } = await setupPlayableLesson();
 
     const [inSession, fromSetup] = await Promise.all([
@@ -1010,9 +1009,7 @@ describe(startLibraryLesson, () => {
     const { lesson, user } = await setupPlayableLesson();
 
     await Promise.all([
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
       usageRecordsFixture({ count: 200, kind: "lessonStart", userId: user.id }),
     ]);
 

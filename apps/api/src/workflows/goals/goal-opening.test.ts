@@ -35,6 +35,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { buildChapterIdentityKey } from "@zoonk/utils/identity-key";
 import { type FailureReport } from "@zoonk/utils/logger";
@@ -46,7 +47,7 @@ import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-g
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { openingCourseFixture } from "../../../../../packages/core/src/goals/_test-utils/opening-course";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import * as outlineSteps from "../courses/steps/course-outline-steps";

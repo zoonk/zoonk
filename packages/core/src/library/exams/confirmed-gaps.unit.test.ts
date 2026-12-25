@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent } from "./blueprint-contract";
 import { carryConfirmedGaps } from "./confirmed-gaps";
 import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
@@ -22,7 +23,7 @@ function reading({
       ...EMPTY_BLUEPRINT_CONTENT.edition,
       check: { checkedAt: "2026-10-31T00:00:00.000Z", problems },
     },
-    structure: { formats: [], mock: null, rules: [], subjects },
+    structure: blueprintStructure({ subjects }),
   };
 }
 

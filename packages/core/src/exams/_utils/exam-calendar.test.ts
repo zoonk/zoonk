@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type ExamBlueprint } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { getExamFormat } from "../view/_utils/exam-format";
 import { getExamCalendar, getGoalDateKind } from "./exam-calendar";
 
@@ -22,8 +24,7 @@ function examBlueprint({
     country: "BR",
     createdAt: generatedAt,
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: days.map((date, index) => ({
         citation,
         date,
@@ -31,9 +32,7 @@ function examBlueprint({
         label: `Day ${index + 1}`,
         startTime: "13:30",
       })),
-      noticeUrl: null,
       questionCount: 120,
-      sourceHash: null,
       timeZone: "America/Sao_Paulo",
       year,
     },
@@ -380,12 +379,8 @@ describe(getExamCalendar, () => {
           startTime: null,
         })),
       },
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" as const },
           sections: papers.map(([, name, day]) => ({
             day,
@@ -394,12 +389,8 @@ describe(getExamCalendar, () => {
             name,
             questions: null,
           })),
-          timeLimitMinutes: null,
-          totalQuestions: null,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     };
 
     const goal = { ...GOAL, createdAt: new Date("2026-02-01T15:00:00Z") };

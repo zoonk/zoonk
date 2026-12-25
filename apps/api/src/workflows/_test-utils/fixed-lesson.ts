@@ -3,9 +3,10 @@ import { type writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writ
 import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { taskResult } from "@zoonk/testing/task-result";
 import { writeLessonContent } from "../../../../../packages/core/src/_test-utils/write-lesson-content";
 import { recordedLessonFixture } from "./recorded-lesson";
-import { recordedOutput, taskResult } from "./recorded-outputs";
+import { recordedOutput } from "./recorded-outputs";
 
 type RecordedDraft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
 

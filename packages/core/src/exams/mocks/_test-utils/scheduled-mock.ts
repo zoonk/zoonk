@@ -5,13 +5,16 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { pickItemInMock } from "../../../_test-utils/shown-choice";
+import { blueprintStructure } from "../../../library/exams/_test-utils/exam-structure";
 import { sessionGoalFixture } from "../../../sessions/_test-utils/session-goal";
 import { toBlockPayload } from "../../../sessions/block-payload";
 import { getMock } from "../get-mock";
 import { getMockOptions } from "../get-mock-options";
+import { type MockView } from "../mock-contract";
 import { saveMockAnswer } from "../save-mock-answer";
 import { startAnytimeMock } from "../start-anytime-mock";
 
@@ -19,20 +22,14 @@ function mockStructure(
   method: "itemResponseTheory" | "raw" | "wrongCancelsRight",
   minutes: number,
 ) {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: { description: "How it's scored", method },
       sections: [{ day: null, kind: "objective", minutes, name: "Math", questions: 9 }],
       timeLimitMinutes: minutes,
       totalQuestions: 9,
     },
-    rules: [],
-    subjects: [],
-  };
+  });
 }
 
 const PAPER_MINUTES = 15;
@@ -61,9 +58,7 @@ export async function scheduledMockSetup(
     .set({ examBlueprintId: blueprint.id, mockOnly: true })
     .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+  await subscriptionFixture({ referenceId: user.id });
 
   // An older plan's mock block names a plan item that no longer exists.
   const planItemId = randomUUID();
@@ -93,14 +88,24 @@ export async function scheduledMockSetup(
   return { ...fixture, blockId: block.id, planItemId, user };
 }
 
-export async function runningMock(blockId: string) {
-  const result = await getMock(blockId);
+export async function readMock(id: string): Promise<MockView> {
+  const result = await getMock(id);
 
-  if (result.status !== "ready" || !result.mock.current) {
-    throw new Error("Expected a running mock");
+  if (result.status !== "ready") {
+    throw new Error("Expected the mock");
   }
 
   return result.mock;
+}
+
+export async function runningMock(blockId: string) {
+  const mock = await readMock(blockId);
+
+  if (!mock.current) {
+    throw new Error("Expected a running mock");
+  }
+
+  return mock;
 }
 
 export async function answerRight({ blockId, count }: { blockId: string; count: number }) {

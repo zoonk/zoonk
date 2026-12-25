@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { examResultResponseSchema, examViewResponseSchema } from "../src/lib/openapi/schemas/exams";
 import {
@@ -29,15 +30,11 @@ import {
 } from "./helpers/exams";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const REPORT = { maxScore: 12, passed: true, scale: "points", score: 10 } as const;
 
 test.describe("Exams API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
     const id = randomUUID();
@@ -71,19 +68,12 @@ test.describe("Exams API", () => {
         .insert(tables.mockExams)
         .values({
           conditions: {
-            day: null,
+            ...MOCK_CONDITIONS,
             examQuestions: 3,
             fullLength: false,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
             scoring: "irt",
             sections: [],
-            shape: null,
-            startTime: null,
             timeZone: "UTC",
-            timedOutSections: [],
-            wrongPenalty: 0,
           },
           finishedAt: new Date(),
           result: {

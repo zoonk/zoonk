@@ -23,6 +23,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 async function createCourseGoal({
   createdAt,
   statuses = ["done", "todo"],
@@ -80,12 +82,6 @@ async function createCourseGoal({
 }
 
 test.describe("Goal maps API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication and hides other learners' goals", async () => {
     const anonymous = await request.newContext({ baseURL });
     const goalId = randomUUID();

@@ -1,4 +1,3 @@
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { checkLevelTestQuestions } from "@zoonk/ai/tasks/language/check-level-test-questions";
@@ -7,6 +6,7 @@ import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
+import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-events";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -19,18 +19,6 @@ function mockWriter(passage: string) {
   );
 }
 
-function voicedAudio(): Awaited<ReturnType<typeof voiceClipWithModel>> {
-  return {
-    clip: {
-      audio: new Uint8Array([1, 2, 3]),
-      durationMs: 2400,
-      format: "mp3",
-      provenance: writtenLevel({ level: "A1", passage: "voice" }).provenance,
-    },
-    status: "voiced",
-  };
-}
-
 function freshPair() {
   return { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
 }
@@ -39,16 +27,7 @@ describe(levelTestBankWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateLevelTestBankPart).mockReset();
 
-    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedAudio());
-
-    vi.mocked(put).mockImplementation(async (pathname) => ({
-      contentDisposition: "inline",
-      contentType: "audio/mpeg",
-      downloadUrl: `https://blob.test/${pathname}`,
-      etag: "",
-      pathname,
-      url: `https://blob.test/${pathname}`,
-    }));
+    mockClipVoice();
   });
 
   it("writes the pair's questions once, saying so on its stream", async () => {

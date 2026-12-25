@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import cgu from "../choices/_test-utils/cgu-2026-structure.json";
 import { scoreMockPoints } from "../scoring/mock-points";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { markPlannedItems } from "./mock-marking";
 import { planOptionMock, toSubjectCandidates } from "./mock-option-plan";
 import { getSubjectShares, listMockOptions } from "./mock-options";
@@ -17,12 +19,8 @@ function sitting(name: string, questions: number, day: number | null = null): Se
 }
 
 function multiPart(sections: Section[]): ExamStructure {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "",
         finalShares: ["P1", "P2"].map((name) => ({ citation, parts: [name], share: 0.5 })),
@@ -48,7 +46,6 @@ function multiPart(sections: Section[]): ExamStructure {
       timeLimitMinutes: 30,
       totalQuestions: 30,
     },
-    rules: [],
     subjects: [
       {
         citation,
@@ -62,18 +59,19 @@ function multiPart(sections: Section[]): ExamStructure {
       },
       { citation, group: "P2", name: "Biology", questions: 15, topics: [], weight: null },
     ],
-  };
+  });
 }
 
 function bank(area: string, count: number): MockCandidate[] {
-  return Array.from({ length: count }, (_, index) => ({
-    answered: false,
-    area,
-    difficulty: index,
-    itemFormat: "trueFalse",
-    itemId: `${area}#${index}`,
-    skillId: area,
-  }));
+  return Array.from({ length: count }, (_, index) =>
+    mockCandidate({
+      area,
+      difficulty: index,
+      itemFormat: "trueFalse",
+      itemId: `${area}#${index}`,
+      skillId: area,
+    }),
+  );
 }
 
 function planAndMark(structure: ExamStructure, candidates: MockCandidate[], mockNumber = 0) {

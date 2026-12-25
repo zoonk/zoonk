@@ -2,7 +2,7 @@ import { type Filter, db, eq, foundRow, matching, sameAs, tables } from "@zoonk/
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { itemFixture, mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   TWO_AREAS,
   TWO_AREA_MOCK_STRUCTURE,
@@ -11,6 +11,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
@@ -18,15 +19,14 @@ import { awardMilestonesIn } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
 import { mockLearnerFixture } from "./_test-utils/mock-learner";
-import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { readMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { mockPaperKey } from "./_utils/mock-supply-request";
 import { adaptPlanFromMock } from "./adapt-plan-from-mock";
 import { finishMock } from "./finish-mock";
-import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
-import { type MockShape, type MockView, mockConditionsSchema } from "./mock-contract";
+import { type MockShape, mockConditionsSchema } from "./mock-contract";
 import { checkMockSupply, listDueMockGoals, listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
@@ -69,29 +69,12 @@ async function anytimeSetup({
   });
 
   await Promise.all(
-    skills.flatMap((skill) =>
-      Array.from({ length: itemsPerSkill }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
+    skills.map((skill) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: itemsPerSkill, skillId: skill.id }),
     ),
   );
 
   return { goal, plan, skills, user };
-}
-
-async function readMock(id: string): Promise<MockView> {
-  const result = await getMock(id);
-
-  if (result.status !== "ready") {
-    throw new Error("Expected the mock");
-  }
-
-  return result.mock;
 }
 
 async function answerSection({ id, rightOn }: { id: string; rightOn: ReadonlySet<string> }) {
@@ -507,12 +490,7 @@ describe("mocks taken any time", () => {
         },
       },
       identity,
-      provenance: {
-        generatedAt: new Date(),
-        model: "test/fixture",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
       sourceId: source.id,
     });
 

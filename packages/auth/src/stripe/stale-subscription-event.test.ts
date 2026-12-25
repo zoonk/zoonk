@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getActiveSubscriptionQuery } from "../active-subscription";
 import { signUp } from "../guests/_test-utils/guest-auth";
@@ -40,16 +41,14 @@ async function subscriber(live: State) {
   const { userId } = await signUp({ email: `stale-${randomUUID()}@example.test` });
   const id = `sub_${randomUUID()}`;
 
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      cancelAtPeriodEnd: live.cancelAtPeriodEnd ?? false,
-      plan: "plus",
-      referenceId: userId,
-      status: live.status,
-      stripeCustomerId: `cus_${id}`,
-      stripeSubscriptionId: id,
-    });
+  await subscriptionFixture({
+    cancelAtPeriodEnd: live.cancelAtPeriodEnd ?? false,
+    provider: "stripe",
+    referenceId: userId,
+    status: live.status,
+    stripeCustomerId: `cus_${id}`,
+    stripeSubscriptionId: id,
+  });
 
   stripe.retrieve.mockResolvedValue(stripeSubscription({ id, ...live }));
   return { id, userId };

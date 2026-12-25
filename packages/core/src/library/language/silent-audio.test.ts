@@ -4,6 +4,7 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import {
   findSilentAudio,
   listSilentAudio,
@@ -12,16 +13,7 @@ import {
 } from "./silent-audio";
 
 function candidate(url = "https://blob.test/clip.mp3") {
-  return {
-    durationMs: 900,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      model: "openai/gpt-voice",
-      promptVersion: "test",
-      runId: "speech-run",
-    },
-    url,
-  };
+  return { durationMs: 900, provenance: generatedProvenance({ runId: "speech-run" }), url };
 }
 
 describe(listSilentAudio, () => {

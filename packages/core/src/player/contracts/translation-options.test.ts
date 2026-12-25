@@ -36,25 +36,22 @@ describe(buildTranslationOptions, () => {
     ]);
   });
 
-  it.each([{ distractors: ["du", "ihr"], language: "de", word: "Sie" }])(
-    "shows $language option $word in the case it is spelled with",
-    ({ distractors, word }) => {
-      const options = buildTranslationOptions({
-        distractorLookup: new Map(),
-        kind: "translation",
-        word: {
-          audioUrl: null,
-          distractors,
-          id: "word-1",
-          romanization: null,
-          translation: "meaning",
-          word,
-        },
-      });
+  it("shows a German option in the case it is spelled with", () => {
+    const options = buildTranslationOptions({
+      distractorLookup: new Map(),
+      kind: "translation",
+      word: {
+        audioUrl: null,
+        distractors: ["du", "ihr"],
+        id: "word-1",
+        romanization: null,
+        translation: "meaning",
+        word: "Sie",
+      },
+    });
 
-      expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
-        anyOrder([word, ...distractors]),
-      );
-    },
-  );
+    expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
+      anyOrder(["Sie", "du", "ihr"]),
+    );
+  });
 });

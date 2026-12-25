@@ -14,13 +14,9 @@ import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Goal understandings API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session", async () => {
     const anonymous = await request.newContext({ baseURL });
     const path = `/v1/goal-understandings/${randomUUID()}`;

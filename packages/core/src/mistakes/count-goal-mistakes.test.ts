@@ -44,8 +44,7 @@ async function readCounts(goalId: string) {
 
 describe("goal mistake counts", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-15T12:00:00Z"));
+    freezeClock(new Date("2026-10-15T12:00:00Z"));
   });
 
   it("requires a session before reading the counts", async () => {

@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { toCookieHeaders } from "../../../auth/src/_test-utils/cookie-headers";
 import { getUserSessionCacheTag } from "../cache/tags";
 import { getCurrentUser, suggestCurrentUsername, updateCurrentUser } from "./current-user";
 
@@ -19,12 +20,7 @@ async function signIn(user: User & { password: string }) {
     returnHeaders: true,
   });
 
-  const cookie = signedIn.headers
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
-
-  const requestHeaders = new Headers({ cookie });
+  const requestHeaders = toCookieHeaders(signedIn.headers);
   vi.mocked(headers).mockResolvedValue(requestHeaders);
 
   return { headers: requestHeaders, token: signedIn.response.token };

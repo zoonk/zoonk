@@ -1,5 +1,10 @@
-import { db, foundRow, tables } from "@zoonk/db";
-import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import { db, foundRow } from "@zoonk/db";
+import {
+  choiceItemContent,
+  examSkillGraphFixture,
+  itemFixture,
+} from "@zoonk/testing/fixtures/skills";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
@@ -53,17 +58,7 @@ async function setup({ options = true }: { options?: boolean } = {}) {
       };
 
   if (!options) {
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: NOW,
-        graph: library.graph,
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      });
+    await examSkillGraphFixture({ blueprint, generatedAt: NOW, graph: library.graph });
   }
 
   await createGoalPath({ goalId: goal.id, graph });
@@ -238,9 +233,7 @@ describe("plans of an exam with choices of subject", () => {
           }),
         ),
       ),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     const started = await startAnytimeMock({

@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getDailySpendBudgetMicros } from "../../entitlements/limits";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { getProfileQuestions } from "../../profile/questions/get-profile-questions";
@@ -50,8 +51,7 @@ function draft(details: GoalDraft["details"] = {}, kind: "exam" | "learn" = "exa
 }
 
 async function startGoal(details: GoalDraft["details"] = {}, kind: "exam" | "learn" = "exam") {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
 
   const result = await confirmCardGoals({ goals: [draft(details, kind)] });
 
@@ -224,8 +224,7 @@ describe("a background in the goal's field", () => {
 
   it('writes the placement questions that "nothing yet" had skipped once the background covers the goal', async () => {
     mockVerdict(true);
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { answered: ["level"], level: "none" },
@@ -382,8 +381,7 @@ describe("the work answer a goal already gave", () => {
   });
 
   it("combines goals typed together: a school test and a job make one who works and studies", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await confirmCardGoals({
       goals: [draft({ classTest: true }), draft({ purpose: "work", role: "Cashier" })],

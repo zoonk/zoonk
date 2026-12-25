@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { subjectLabels } from "../_utils/subject-labels";
 import { getExamFormat } from "../view/_utils/exam-format";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { satBank, satStructure } from "./_test-utils/sat-structure";
 import { getMockFormatMix } from "./mock-format-mix";
 import { planOptionMock } from "./mock-option-plan";
@@ -17,12 +19,8 @@ function subject(name: string, questions: number | null, shortName: string | nul
   return { citation: CITATION, name, questions, shortName, topics: [], weight: null };
 }
 
-const TWO_DAYS: ExamStructure = {
-  formats: [],
+const TWO_DAYS: ExamStructure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "itemResponseTheory" },
     sections: [
       {
@@ -41,10 +39,8 @@ const TWO_DAYS: ExamStructure = {
         questions: 90,
       },
     ],
-    timeLimitMinutes: null,
     totalQuestions: 180,
   },
-  rules: [],
   subjects: [
     subject("Linguagens, Códigos e suas Tecnologias", 45, "Linguagens"),
     subject("Ciências Humanas e suas Tecnologias", 45, "Ciências Humanas"),
@@ -52,16 +48,12 @@ const TWO_DAYS: ExamStructure = {
     subject("Matemática e suas Tecnologias", 45, "Matemática"),
     subject("Redação", null),
   ],
-};
+});
 
 const GOAL_AREAS = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
-const OAB: ExamStructure = {
-  formats: [],
+const OAB: ExamStructure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [
       { day: null, kind: "objective", minutes: 300, name: "Prova objetiva", questions: 80 },
@@ -69,7 +61,6 @@ const OAB: ExamStructure = {
     timeLimitMinutes: 300,
     totalQuestions: 80,
   },
-  rules: [],
   subjects: [
     subject("Direito Civil", null),
     subject("Direito Processual Civil", null, "Processo Civil"),
@@ -80,7 +71,7 @@ const OAB: ExamStructure = {
       "Ética Profissional",
     ),
   ],
-};
+});
 
 const OAB_AREAS = [
   "Direito Civil",
@@ -90,14 +81,9 @@ const OAB_AREAS = [
 ];
 
 function candidates(area: string, count: number): MockCandidate[] {
-  return Array.from({ length: count }, (_, index) => ({
-    answered: false,
-    area,
-    difficulty: null,
-    itemFormat: "multipleChoice",
-    itemId: `${area}-${index}`,
-    skillId: `${area}-skill-${index % 3}`,
-  }));
+  return Array.from({ length: count }, (_, index) =>
+    mockCandidate({ area, itemId: `${area}-${index}`, skillId: `${area}-skill-${index % 3}` }),
+  );
 }
 
 describe(listMockOptions, () => {
@@ -371,12 +357,8 @@ describe(listMockOptions, () => {
 });
 
 describe("an exam with listening and speaking papers", () => {
-  const ielts: ExamStructure = {
-    formats: [],
+  const ielts: ExamStructure = blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: { description: "", method: "other" },
       sections: [
         {
@@ -399,11 +381,9 @@ describe("an exam with listening and speaking papers", () => {
         },
       ],
       timeLimitMinutes: 165,
-      totalQuestions: null,
     },
-    rules: [],
     subjects: ["Listening", "Reading", "Writing", "Speaking"].map((name) => subject(name, null)),
-  };
+  });
 
   const goalAreas = ["Listening", "Reading", "Writing", "Speaking"];
 
@@ -713,23 +693,19 @@ describe("an adaptive SAT with an empty bank", () => {
 
 describe("a subject whose skills can't write numbers", () => {
   it("leaves the numeric questions to the subjects that can, so writing fills the paper", () => {
-    const structure: ExamStructure = {
+    const structure: ExamStructure = blueprintStructure({
       formats: [
         { citation: CITATION, description: "", kind: "multipleChoice", options: 4 },
         { citation: CITATION, description: "", kind: "numeric", options: null },
       ],
       mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
         scoring: { description: "", method: "raw" },
         sections: [{ day: null, kind: "objective", minutes: 60, name: "Paper", questions: 12 }],
         timeLimitMinutes: 60,
         totalQuestions: 12,
       },
-      rules: [],
       subjects: ["Physics", "History"].map((name) => subject(name, null)),
-    };
+    });
 
     const full = listMockOptions({ goalAreas: ["Physics", "History"], structure }).find(
       (option) => option.kind === "full",
@@ -825,21 +801,15 @@ describe("a choice whose options a written test is also named after", () => {
   it("keeps asking the options' stated questions", () => {
     const option = { choiceGroup: "Language", group: "Objective", topics: [], weight: null };
 
-    const structure: ExamStructure = {
-      formats: [],
+    const structure: ExamStructure = blueprintStructure({
       mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
         scoring: { description: "", method: "raw" },
         sections: [
           { day: null, kind: "objective", minutes: 60, name: "Objective", questions: 40 },
           { day: null, kind: "written", minutes: 60, name: "Language", questions: null },
         ],
-        timeLimitMinutes: null,
         totalQuestions: 40,
       },
-      rules: [],
       subjects: [
         {
           citation: CITATION,
@@ -852,7 +822,7 @@ describe("a choice whose options a written test is also named after", () => {
         { ...option, citation: CITATION, name: "English", questions: 10 },
         { ...option, citation: CITATION, name: "French", questions: 10 },
       ],
-    };
+    });
 
     expect(getSubjectShares(structure).map((share) => share.name)).toStrictEqual([
       "Math",

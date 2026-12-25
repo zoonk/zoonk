@@ -6,10 +6,11 @@ import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { callContentWorkflow } from "./call-content-workflow";
 
 vi.mock("@zoonk/ai/tasks/language/conversation-scenario", () => ({
@@ -186,13 +187,7 @@ describe(callContentWorkflow, () => {
         .insert(tables.mockExams)
         .values({
           conditions: {
-            day: null,
-            examQuestions: null,
-            fullLength: true,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
-            scoring: "raw",
+            ...MOCK_CONDITIONS,
             sections: [
               {
                 essays: [],
@@ -204,11 +199,6 @@ describe(callContentWorkflow, () => {
                 routing: null,
               },
             ],
-            shape: null,
-            startTime: null,
-            timeZone: null,
-            timedOutSections: [],
-            wrongPenalty: 0,
           },
           goalId: goal.id,
           sectionStartedAt: new Date(),

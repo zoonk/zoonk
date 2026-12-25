@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
@@ -23,34 +23,21 @@ describe("website billing alongside a newer apple purchase", () => {
       const user = await userFixture();
       vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-      const website = foundRow(
-        await db
-          .insert(tables.subscriptions)
-          .values({
-            periodEnd: new Date(Date.now() + 86_400_000),
-            plan: "plus",
-            provider: "stripe",
-            referenceId: user.id,
-            status,
-            stripeSubscriptionId: `sub_${randomUUID()}`,
-          })
-          .returning(),
-      );
+      const website = await subscriptionFixture({
+        periodEnd: new Date(Date.now() + 86_400_000),
+        provider: "stripe",
+        referenceId: user.id,
+        status,
+        stripeSubscriptionId: `sub_${randomUUID()}`,
+      });
 
-      const store = foundRow(
-        await db
-          .insert(tables.subscriptions)
-          .values({
-            periodEnd: new Date(Date.now() + 86_400_000),
-            plan: "plus",
-            provider: "apple",
-            providerSubscriptionId: randomUUID(),
-            referenceId: user.id,
-            status: "active",
-            userId: user.id,
-          })
-          .returning(),
-      );
+      const store = await subscriptionFixture({
+        periodEnd: new Date(Date.now() + 86_400_000),
+        provider: "apple",
+        providerSubscriptionId: randomUUID(),
+        referenceId: user.id,
+        userId: user.id,
+      });
 
       await expect(getActiveSubscription()).resolves.toStrictEqual(store);
 
@@ -70,32 +57,21 @@ describe(getWebPlusSubscription, () => {
     const user = await userFixture();
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          cancelAtPeriodEnd: true,
-          periodEnd: new Date(Date.now() + 86_400_000),
-          plan: "plus",
-          provider: "stripe",
-          referenceId: user.id,
-          status: "active",
-          stripeSubscriptionId: `sub_${randomUUID()}`,
-        })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({
+      cancelAtPeriodEnd: true,
+      periodEnd: new Date(Date.now() + 86_400_000),
+      provider: "stripe",
+      referenceId: user.id,
+      stripeSubscriptionId: `sub_${randomUUID()}`,
+    });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: new Date(Date.now() + 86_400_000),
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: randomUUID(),
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      });
+    await subscriptionFixture({
+      periodEnd: new Date(Date.now() + 86_400_000),
+      provider: "apple",
+      providerSubscriptionId: randomUUID(),
+      referenceId: user.id,
+      userId: user.id,
+    });
 
     await expect(getWebPlusSubscription()).resolves.toStrictEqual({
       periodEnd: subscription.periodEnd,
@@ -111,17 +87,13 @@ describe(getWebPlusSubscription, () => {
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
     const cancelAt = new Date(Date.now() + 43_200_000);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        cancelAt,
-        periodEnd: new Date(Date.now() + 86_400_000),
-        plan: "plus",
-        provider: "stripe",
-        referenceId: user.id,
-        status: "active",
-        stripeSubscriptionId: `sub_${randomUUID()}`,
-      });
+    await subscriptionFixture({
+      cancelAt,
+      periodEnd: new Date(Date.now() + 86_400_000),
+      provider: "stripe",
+      referenceId: user.id,
+      stripeSubscriptionId: `sub_${randomUUID()}`,
+    });
 
     await expect(getWebPlusSubscription()).resolves.toStrictEqual({
       periodEnd: cancelAt,
@@ -136,29 +108,19 @@ describe(getWebPlusSubscription, () => {
     const user = await userFixture();
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-    const active = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          periodEnd: new Date(Date.now() + 86_400_000),
-          plan: "plus",
-          provider: "stripe",
-          referenceId: user.id,
-          status: "active",
-          stripeSubscriptionId: `sub_${randomUUID()}`,
-        })
-        .returning(),
-    );
+    const active = await subscriptionFixture({
+      periodEnd: new Date(Date.now() + 86_400_000),
+      provider: "stripe",
+      referenceId: user.id,
+      stripeSubscriptionId: `sub_${randomUUID()}`,
+    });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        plan: "plus",
-        provider: "stripe",
-        referenceId: user.id,
-        status: "past_due",
-        stripeSubscriptionId: `sub_${randomUUID()}`,
-      });
+    await subscriptionFixture({
+      provider: "stripe",
+      referenceId: user.id,
+      status: "past_due",
+      stripeSubscriptionId: `sub_${randomUUID()}`,
+    });
 
     await expect(countDatabaseStatements(getWebPlusSubscription)).resolves.toMatchObject({
       result: { periodEnd: active.periodEnd, state: "renewing", status: "ready" },

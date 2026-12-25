@@ -1,18 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { AutoRenewStatus, NotificationTypeV2, Status, Type } from "@apple/app-store-server-library";
+import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getAppleSubscriptionFromNotification,
   getAppleSubscriptionFromTransaction,
 } from "./apple-store";
-
-function encode(value: unknown) {
-  return Buffer.from(JSON.stringify(value)).toString("base64url");
-}
-
-function makeUnsignedXcodePayload(payload: unknown) {
-  return `${encode({ alg: "none" })}.${encode(payload)}.`;
-}
 
 function makeUnsignedXcodeTransaction({
   bundleId = "com.zoonk.dev",
@@ -36,7 +29,7 @@ function makeUnsignedXcodeTransaction({
     type: "Auto-Renewable Subscription",
   };
 
-  return makeUnsignedXcodePayload(payload);
+  return unsignedJwt(payload);
 }
 
 function allowXcodeTransactions() {
@@ -88,7 +81,7 @@ describe(getAppleSubscriptionFromNotification, () => {
   it("acknowledges CONSUMPTION_REQUEST without treating its transaction as an entitlement change", async () => {
     allowXcodeTransactions();
 
-    const signedPayload = makeUnsignedXcodePayload({
+    const signedPayload = unsignedJwt({
       data: {
         bundleId: "com.zoonk.dev",
         environment: "Xcode",
@@ -111,7 +104,7 @@ describe(getAppleSubscriptionFromNotification, () => {
     const originalTransactionId = randomUUID();
     const currentRenewalDate = now + 86_400_000;
 
-    const signedTransactionInfo = makeUnsignedXcodePayload({
+    const signedTransactionInfo = unsignedJwt({
       appAccountToken: accountToken,
       bundleId: "com.zoonk.dev",
       environment: "Xcode",
@@ -124,7 +117,7 @@ describe(getAppleSubscriptionFromNotification, () => {
       type: Type.AUTO_RENEWABLE_SUBSCRIPTION,
     });
 
-    const signedRenewalInfo = makeUnsignedXcodePayload({
+    const signedRenewalInfo = unsignedJwt({
       appAccountToken: accountToken,
       autoRenewStatus: AutoRenewStatus.ON,
       environment: "Xcode",
@@ -134,7 +127,7 @@ describe(getAppleSubscriptionFromNotification, () => {
       signedDate: now,
     });
 
-    const signedPayload = makeUnsignedXcodePayload({
+    const signedPayload = unsignedJwt({
       data: {
         bundleId: "com.zoonk.dev",
         environment: "Xcode",

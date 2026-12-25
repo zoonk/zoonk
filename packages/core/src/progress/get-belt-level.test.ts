@@ -1,13 +1,11 @@
 import { db, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getBeltLevel } from "./get-belt-level";
 
 describe("authenticated users", () => {
   it("returns belt level when user has progress record", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await db
       .insert(tables.userProgress)
@@ -28,8 +26,7 @@ describe("authenticated users", () => {
   });
 
   it("returns null for zeroed placeholder progress", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await db.insert(tables.userProgress).values({ totalBrainPower: BigInt(0), userId: user.id });
 

@@ -11,7 +11,9 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { moveLanguageGoalToExam } from "../../exams/move-language-goal";
+import { findDetails } from "../../goals/_test-utils/find-details";
 import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { createPathGoals } from "../../goals/create-goals";
 import { type GoalDraft } from "../../goals/goal-contract";
@@ -88,13 +90,6 @@ function readMaterialIds(goalId: string | undefined) {
   return loadGoalMaterial(goalId ?? "").then((sources) => sources.map((source) => source.id));
 }
 
-function findDetails(goalId: string | undefined) {
-  return db.query.goals
-    .findFirst({ columns: { details: true }, where: { id: foundRow(goalId) } })
-    .then(foundRow)
-    .then((goal) => goal.details);
-}
-
 function countClaims(userId: string) {
   return db.$count(tables.usageRecords, matching.usageRecords({ kind: "goal", userId }));
 }
@@ -121,8 +116,7 @@ describe(createPathGoals, () => {
   it("counts a card's date from one moment, so a confirm that crosses midnight still starts", async () => {
     const user = await userFixture();
     const card = await onboardingDraftFixture({ userId: user.id });
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-04T23:59:59.999Z"));
+    freezeClock(new Date("2026-11-04T23:59:59.999Z"));
     mockSession(user.id);
     const signedIn = vi.mocked(getSession).getMockImplementation();
 
@@ -622,8 +616,7 @@ describe(createPathGoals, () => {
   });
 
   it("keeps an exam goal from another country's exam, as research does", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
     const [american, international] = await Promise.all([
       examBlueprintFixture({ country: "US", name: "Private Pilot Certificate" }),
@@ -644,8 +637,7 @@ describe(createPathGoals, () => {
   });
 
   it("saves the first lesson the goal can start now, which a level answer moves until it's opened", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const { chapters, course } = await openingCourseFixture({
       chapters: [{}, { level: "advanced" }],
@@ -693,8 +685,7 @@ describe(createPathGoals, () => {
   });
 
   it("refuses a date no card gave", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    await signInLearner();
 
     const refusal = await createPathGoals({
       goals: [{ ...learnGoal({}), kind: "exam" }],

@@ -7,23 +7,24 @@ import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { owedRebuildFixture } from "@zoonk/testing/fixtures/follow-ups";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { MISTAKE_CAUSE } from "@zoonk/testing/fixtures/mistake-causes";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { createSetUpGoalPlan } from "../../../../../packages/core/src/plans/_test-utils/set-up-plan";
 import { stopStalledRun } from "../_shared/run-activity";
 import { startOnce } from "../_shared/run-token";
 import { heldInitialCurriculum } from "../_test-utils/held-initial-curriculum";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { getGoalContentToken } from "../goals/goal-content-workflow";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
 import {
-  CAUSE,
   WAIT,
   dispatch,
   editLevel,
@@ -68,7 +69,7 @@ describe("a learner's owed rebuild", () => {
     await db
       .insert(tables.followUps)
       .values({
-        input: { cause: CAUSE, mistakeId: mistake.id },
+        input: { cause: MISTAKE_CAUSE, mistakeId: mistake.id },
         key: mistake.id,
         kind: "classifyMistakeCause",
         userId: user.id,
@@ -394,17 +395,7 @@ describe("a learner's owed rebuild", () => {
 
       await planFixture({ goalId: goal.id });
 
-      const followUp = foundRow(
-        await db
-          .insert(tables.followUps)
-          .values({
-            input: { goalId: goal.id },
-            key: goal.id,
-            kind: "rebuildGoalCurriculum",
-            userId: user.id,
-          })
-          .returning(),
-      );
+      const followUp = await owedRebuildFixture(goal);
 
       const initialId = await startOnce(
         heldInitialCurriculum,

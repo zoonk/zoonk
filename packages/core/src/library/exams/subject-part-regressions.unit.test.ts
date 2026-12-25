@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { listExamChoiceViews } from "../../exams/choices/exam-choice-views";
 import { buildExamMap } from "../../exams/map/exam-map";
+import { mockCandidate } from "../../exams/mocks/_test-utils/mock-candidate";
 import { planOptionMock } from "../../exams/mocks/mock-option-plan";
 import { listMockOptions } from "../../exams/mocks/mock-options";
 import { type MockCandidate } from "../../exams/mocks/mock-plan";
@@ -12,14 +13,9 @@ import { listPlanShares, listSubjectShares } from "./subject-shares";
 const citation = { passage: "…", sourceId: "notice" };
 
 function bank(area: string, count: number): MockCandidate[] {
-  return Array.from({ length: count }, (_, index) => ({
-    answered: false,
-    area,
-    difficulty: index,
-    itemFormat: "multipleChoice",
-    itemId: `${area}#${index}`,
-    skillId: area,
-  }));
+  return Array.from({ length: count }, (_, index) =>
+    mockCandidate({ area, difficulty: index, itemId: `${area}#${index}`, skillId: area }),
+  );
 }
 
 const round = (shares: (number | null)[]) =>

@@ -7,6 +7,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { toCookieHeaders } from "../../../packages/auth/src/_test-utils/cookie-headers";
 import { auth } from "../../../packages/auth/src/testing";
 import { siteToken } from "./site-account";
 import { openCompany } from "./visited-company";
@@ -19,10 +20,7 @@ async function signIn(email: string) {
     returnHeaders: true,
   });
 
-  return headers
-    .getSetCookie()
-    .map((entry) => entry.split(";")[0])
-    .join("; ");
+  return toCookieHeaders(headers).get("cookie") ?? "";
 }
 
 type Company = Awaited<ReturnType<typeof openCompany>>;

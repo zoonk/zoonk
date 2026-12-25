@@ -179,17 +179,29 @@ export async function studiedLessonsFixture({
 
 const LEARN_KINDS = new Set<string>(["chapter", "lesson"]);
 
-export function plannedSkills(
-  skills: readonly { id: string; lessons?: number; name: string; round?: number }[],
-) {
-  return skills.map((skill) => ({
-    area: null,
-    lessons: skill.lessons ?? 1,
-    name: skill.name,
-    round: skill.round ?? 0,
-    skillId: skill.id,
-    weight: null,
-  }));
+type PlannedSkill = {
+  area?: string | null;
+  courseIds?: string[];
+  id: string;
+  lessons?: number;
+  name: string;
+  round?: number;
+  weight?: number | null;
+};
+
+/** The skills of a plan's graph, from the skills' own rows and what the plan says of each. */
+export function plannedSkills(skills: readonly PlannedSkill[]) {
+  return skills.map(
+    ({ area = null, courseIds, id, lessons = 1, name, round = 0, weight = null }) => ({
+      area,
+      ...(courseIds && { courseIds }),
+      lessons,
+      name,
+      round,
+      skillId: id,
+      weight,
+    }),
+  );
 }
 
 function graphFromItems({

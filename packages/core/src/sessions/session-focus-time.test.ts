@@ -20,8 +20,7 @@ import { startStudyBlock } from "./start-study-block";
 const NOW = new Date("2026-10-13T12:00:00Z");
 
 async function setup(durationMs = 5 * MS_PER_MINUTE) {
-  freezeClock();
-  vi.setSystemTime(NOW);
+  freezeClock(NOW);
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
   const session = await studySessionFixture({ userId: user.id });
 
@@ -212,8 +211,7 @@ describe("session focus time", () => {
   });
 
   it("pauses a session lesson's own ledger clock when the learner switches to practice", async () => {
-    freezeClock();
-    vi.setSystemTime(NOW);
+    freezeClock(NOW);
     const { lesson, user } = await setupPlayableLesson({ steps: ["explanation", "summary"] });
     const session = await studySessionFixture({ userId: user.id });
     const skill = await skillFixture();

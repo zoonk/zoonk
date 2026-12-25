@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
 import { getPathOnboarding } from "./get-onboarding";
 
@@ -24,13 +25,8 @@ describe(getPathOnboarding, () => {
 
     const blueprint = await examBlueprintFixture({
       edition: {
-        check: null,
-        citations: [],
+        ...EMPTY_BLUEPRINT_CONTENT.edition,
         dates: [{ citation, date: "2099-11-08", kind: "exam", label: "Test day", startTime: null }],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
         year: 2099,
       },
     });

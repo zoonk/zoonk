@@ -1,6 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { SESSION_NOW, reachedFightFixture } from "../sessions/_test-utils/session-goal";
 import { getChallenge } from "./get-challenge";
@@ -9,8 +9,7 @@ import { startChallenge } from "./start-challenge";
 
 describe("checkpoint render reads", () => {
   it("reads the due challenge before a session exists and the saved checkpoint without writing", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
+    freezeClock(SESSION_NOW);
     const { boss, goal } = await reachedFightFixture();
 
     const counts = await countDatabaseStatements(() => getChallenge({ planItemId: boss.id }));

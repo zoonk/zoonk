@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { auth } from "../../../../auth/src/testing";
 import { PREVIEW_COOKIE } from "../sites/request";
+import { ownersOf } from "./_test-utils/owners-of";
 import { beginBrandClaim, finishBrandClaim, finishProvenClaim } from "./claim";
 import {
   enterClaimCode,
@@ -109,13 +110,6 @@ function sessionFixture(user: Pick<User, "id">) {
 
 function wrong(code: string) {
   return code === "12345678" ? "87654321" : "12345678";
-}
-
-function ownersOf(organizationId: string) {
-  return db.query.members.findMany({
-    columns: { role: true, userId: true },
-    where: { organizationId },
-  });
 }
 
 describe("Claiming a page with no account", () => {

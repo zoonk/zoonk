@@ -2,15 +2,18 @@ import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversat
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanupTestCalls, connectTestCall } from "../../_test-utils/connect-test-call";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
-import { taskResult } from "../../_test-utils/task-result";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
+import { readyChallenge } from "../../checkpoints/_test-utils/ready-challenge";
 import { getChallenge } from "../../checkpoints/get-challenge";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
@@ -33,9 +36,7 @@ async function reachedCheckpointFixture({ speaking }: { speaking: number }) {
     throw new Error("Expected each unit's checkpoint");
   }
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+  await subscriptionFixture({ referenceId: user.id });
 
   const [session] = await Promise.all([
     studySessionFixture({ goalId: goal.id, userId: user.id }),
@@ -62,16 +63,7 @@ async function reachedCheckpointFixture({ speaking }: { speaking: number }) {
 
   const block = await studySessionBlockFixture({
     kind: "checkpoint",
-    payload: {
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: 0,
-        rematch: false,
-        timeLimitMinutes: null,
-      },
-      planItemId: boss.id,
-    },
+    payload: { checkpoint: bossCheckpoint(0), planItemId: boss.id },
     sessionId: session.id,
   });
 
@@ -112,8 +104,7 @@ async function waitingCheckpointFixture({
 
 describe("language checkpoint calls", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
 
     vi.mocked(generateConversationScenario).mockResolvedValue(taskResult(B1_SCENARIO));
   });
@@ -393,8 +384,7 @@ describe("language checkpoint calls", () => {
 
   it("keeps another learner's checkpoint closed", async () => {
     const { block } = await reachedCheckpointFixture({ speaking: 1 });
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
       status: "notFound",
@@ -416,9 +406,7 @@ async function upcomingCallFixture({ speaking }: { speaking: number }) {
   }
 
   await Promise.all([
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+    subscriptionFixture({ referenceId: user.id }),
     db
       .insert(tables.languageSkillLevels)
       .values({
@@ -434,20 +422,10 @@ async function upcomingCallFixture({ speaking }: { speaking: number }) {
   return { ...setup, boss };
 }
 
-async function introOf(planItemId: string) {
-  const result = await getChallenge({ planItemId });
-
-  if (result.status !== "ready") {
-    throw new Error(`Expected the challenge, got ${result.status}`);
-  }
-
-  return result.challenge;
-}
-
 describe("a language checkpoint's challenge intro", () => {
   it("describes the unit's call before its day, never a duel of questions", async () => {
     const { boss } = await upcomingCallFixture({ speaking: 1 });
-    const intro = await introOf(boss.id);
+    const intro = await readyChallenge(boss.id);
 
     expect(intro).toMatchObject({
       call: { level: "A2", minutes: 2, targetLanguage: "en", title: RENTING_SCENARIO.title },
@@ -473,7 +451,7 @@ describe("a language checkpoint's challenge intro", () => {
       .set({ score: 2 })
       .where(matching.languageSkillLevels({ skill: "speaking", userId: user.id }));
 
-    const intro = await introOf(boss.id);
+    const intro = await readyChallenge(boss.id);
 
     expect(intro).toMatchObject({
       call: { level: "A2", minutes: 2, targetLanguage: "en", title: RENTING_SCENARIO.title },
@@ -483,7 +461,7 @@ describe("a language checkpoint's challenge intro", () => {
 
   it("shows the unit and what it covers before its call is written", async () => {
     const { boss, renting } = await upcomingCallFixture({ speaking: 2 });
-    const intro = await introOf(boss.id);
+    const intro = await readyChallenge(boss.id);
 
     expect(intro).toMatchObject({
       call: {

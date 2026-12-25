@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type BlueprintContent, type ExamStructure } from "./blueprint-contract";
 import { mergeBlueprintContent } from "./blueprint-diff";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { keepStoredFacts } from "./stored-facts";
 
 type Mock = NonNullable<ExamStructure["mock"]>;
@@ -32,9 +33,8 @@ function content({
 }) {
   return {
     edition: {
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       annexHashes,
-      check: null,
-      citations: [],
       dates: dates.map((date) => ({
         citation: CITATION,
         date,
@@ -42,11 +42,8 @@ function content({
         label: "MCAT",
         startTime: null,
       })),
-      noticeUrl: null,
       oneDatePerCandidate,
-      questionCount: null,
       sourceHash,
-      timeZone: null,
       year: 2027,
     },
     structure: { formats, mock: conditions, rules: [], subjects },

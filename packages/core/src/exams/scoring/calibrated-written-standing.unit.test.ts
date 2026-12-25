@@ -90,22 +90,16 @@ describe(calibratedWrittenStanding, () => {
     },
   );
 
-  it.each(["offTopic"] as const)(
-    "widens a %s zero, which a model judged, like any other grade",
-    (zeroKind) => {
-      const zero = { ...grade(0, 0), zeroKind };
+  it("widens an off-topic zero, which a model judged, like any other grade", () => {
+    const zero = { ...grade(0, 0), zeroKind: "offTopic" as const };
 
-      const unmeasured = {
-        ...zero,
-        calibration: [rowCalibrationFixture({ residuals: UNMEASURED })],
-      };
+    const unmeasured = { ...zero, calibration: [rowCalibrationFixture({ residuals: UNMEASURED })] };
 
-      const strict = { max: 100, minimum: { unit: "points", value: 60 } } as const;
-      const low = { max: 100, minimum: { unit: "points", value: 2 } } as const;
+    const strict = { max: 100, minimum: { unit: "points", value: 60 } } as const;
+    const low = { max: 100, minimum: { unit: "points", value: 2 } } as const;
 
-      expect(calibratedWrittenStanding({ grades: [unmeasured], part: strict })).toBe("unmeasured");
-      expect(calibratedWrittenStanding({ grades: [zero], part: strict })).toBe("below");
-      expect(calibratedWrittenStanding({ grades: [zero], part: low })).toBe("overlaps");
-    },
-  );
+    expect(calibratedWrittenStanding({ grades: [unmeasured], part: strict })).toBe("unmeasured");
+    expect(calibratedWrittenStanding({ grades: [zero], part: strict })).toBe("below");
+    expect(calibratedWrittenStanding({ grades: [zero], part: low })).toBe("overlaps");
+  });
 });

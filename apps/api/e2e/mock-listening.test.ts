@@ -1,17 +1,30 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningContent, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  choiceItemContent,
+  itemFixture,
+  mockQuestionFixtures,
+  skillFixture,
+} from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { mockViewResponseSchema } from "../src/lib/openapi/schemas/mock-exam";
 import { mockPlayResponseSchema } from "../src/lib/openapi/schemas/mock-parts";
 import { anytimeMockResponseSchema } from "../src/lib/openapi/schemas/mocks";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const PARTS = ["Part 1: a conversation", "Part 2: a talk"];
 const READING_QUESTIONS = 2;
@@ -23,12 +36,8 @@ async function createListeningExamGoal(userId: string) {
     examBlueprintFixture({
       language: "en",
       name: `IELTS ${unique}`,
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "Bands", method: "scaled" },
           sections: [
             {
@@ -48,20 +57,13 @@ async function createListeningExamGoal(userId: string) {
               tasks: [],
             },
           ],
-          timeLimitMinutes: null,
           totalQuestions: 4 + READING_QUESTIONS,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     }),
     skillFixture({ name: `Note details heard ${unique}` }),
     skillFixture({ name: `Read for gist ${unique}` }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: userId }),
   ]);
 
   const goal = await goalFixture({
@@ -76,17 +78,12 @@ async function createListeningExamGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: [
-        { area: "Listening", skill },
-        { area: "Reading", skill: reading },
-      ].map((entry) => ({
-        area: entry.area,
-        lessons: 1,
-        name: entry.skill.name,
-        round: 0,
-        skillId: entry.skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        [
+          { area: "Listening", skill },
+          { area: "Reading", skill: reading },
+        ].map((entry) => ({ ...entry.skill, area: entry.area })),
+      ),
     },
   });
 
@@ -116,14 +113,11 @@ async function createListeningExamGoal(userId: string) {
         }),
       ),
     ),
-    ...Array.from({ length: READING_QUESTIONS }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: reading.id,
-      }),
-    ),
+    mockQuestionFixtures({
+      blueprintId: blueprint.id,
+      count: READING_QUESTIONS,
+      skillId: reading.id,
+    }),
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: reading.id }),
   ]);
 
@@ -131,12 +125,6 @@ async function createListeningExamGoal(userId: string) {
 }
 
 test.describe("Mock listening API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
 

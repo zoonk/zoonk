@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getGoalGenerationAccess } from "./goal-generation-access";
 
 async function learnerGoal({ built }: { built: boolean }) {
@@ -57,8 +58,7 @@ describe(getGoalGenerationAccess, () => {
 
   it("keeps another learner's goal hidden", async () => {
     const { goal } = await learnerGoal({ built: true });
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(
       getGoalGenerationAccess({ goalId: goal.id, withResearch: true }),

@@ -29,7 +29,8 @@ export function serveStoredFile(file: { data: Uint8Array; mediaType: string }) {
   return read;
 }
 
-function toGetResult({
+/** A stored file as the private store returns it. */
+export function toGetResult({
   bytes,
   contentType,
   pathname,

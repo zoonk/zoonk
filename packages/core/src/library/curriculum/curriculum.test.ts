@@ -3,7 +3,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -21,6 +21,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateTag } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../../cache/tags";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import {
@@ -42,12 +43,7 @@ import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
 import { type OutlineChapter, saveOutlineChapter } from "./save-outline-chapter";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "openai/gpt-6-sol",
-  promptVersion: "v1",
-  runId: "run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 const scope = {
   generalGoal: "Learn physics",
@@ -874,11 +870,7 @@ describe(replanGoalsWaitingOnSkills, () => {
 
     await createGoalPath({
       goalId: goal.id,
-      graph: {
-        skills: [
-          { area: null, lessons: 4, name: skill.name, round: 0, skillId: skill.id, weight: null },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, lessons: 4 }]) },
     });
 
     const course = await courseFixture({ outlineStatus: "running" });

@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, tables } from "@zoonk/db";
+import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
 import { type GenericEndpointContext } from "better-auth";
 import { betterAuth } from "better-auth/minimal";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { toCookieHeaders } from "./guests/_test-utils/guest-auth";
+import { toCookieHeaders } from "./_test-utils/cookie-headers";
 import { nameProviderAccount } from "./provider-username";
 import { baseAuthConfig, baseAuthPlugins } from "./server";
 
@@ -21,15 +22,11 @@ const providerAuth = betterAuth({
   },
 });
 
-function encodeJwtPart(value: object) {
-  return Buffer.from(JSON.stringify(value)).toString("base64url");
-}
-
 /** Google's sign-in reads the profile from the ID token without checking its signature. */
 function googleIdToken(email: string) {
   const profile = { email, email_verified: true, name: "Maria Silva", sub: email };
 
-  return `${encodeJwtPart({ alg: "none" })}.${encodeJwtPart(profile)}.`;
+  return unsignedJwt(profile);
 }
 
 async function signUpWithGoogleInBrowser(email: string) {

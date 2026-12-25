@@ -8,8 +8,8 @@ import {
   writeAlphabetLesson,
 } from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { vi } from "vitest";
-import { taskResult } from "./recorded-outputs";
 
 const CODE_LENGTH = 8;
 
@@ -40,7 +40,7 @@ export async function publishCyrillic() {
   const workflowRunId = randomUUID();
 
   vi.mocked(generateAlphabetLesson).mockResolvedValueOnce(
-    taskResult(CYRILLIC, "openai/gpt-6-luna"),
+    taskResult(CYRILLIC, { model: "openai/gpt-6-luna" }),
   );
 
   const written = await writeAlphabetLesson({

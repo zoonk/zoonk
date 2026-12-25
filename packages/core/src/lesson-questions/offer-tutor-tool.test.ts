@@ -9,6 +9,7 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
@@ -18,6 +19,7 @@ import { keepRequestReads } from "../_test-utils/keep-request-reads";
 import { mockSession } from "../_test-utils/mock-session";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
 import * as subscription from "../learner/facts/subscription";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { askBuddy } from "./_test-utils/ask-buddy";
@@ -82,12 +84,8 @@ const MOCK_QUESTIONS: Record<(typeof MOCK_AREAS)[number], number> = {
   Philosophy: 2,
 };
 
-const MOCK_STRUCTURE = {
-  formats: [],
+const MOCK_STRUCTURE = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: MOCK_AREAS.map((name) => ({
       day: null,
@@ -99,7 +97,6 @@ const MOCK_STRUCTURE = {
     timeLimitMinutes: 36,
     totalQuestions: 18,
   },
-  rules: [],
   subjects: MOCK_AREAS.map((name) => ({
     citation: { passage: "From the notice.", sourceId: "source" },
     name,
@@ -107,7 +104,7 @@ const MOCK_STRUCTURE = {
     topics: [],
     weight: null,
   })),
-};
+});
 
 async function examSetup({
   areas = MOCK_AREAS,
@@ -135,23 +132,12 @@ async function examSetup({
     planFixture({
       goalId: goal.id,
       graph: {
-        skills: skills.map((skill, index) => ({
-          area: areas[index] ?? "",
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          skills.map((skill, index) => ({ ...skill, area: areas[index] ?? "" })),
+        ),
       },
     }),
-    plus
-      ? db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-          .returning()
-          .then(foundRow)
-      : null,
+    plus ? subscriptionFixture({ referenceId: user.id }) : null,
   ]);
 
   mockSession(user.id);
@@ -313,12 +299,7 @@ describe("app tools the buddy offers", () => {
     await offerTutorTool({ ...asked, tool: "mockExam" });
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 
-    const membership = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" })
-        .returning(),
-    );
+    const membership = await subscriptionFixture({ referenceId: goal.userId });
 
     const kept = keepRequestReads(subscription.readActiveSubscription);
     const read = vi.spyOn(subscription, "readActiveSubscription").mockImplementation(kept);
@@ -508,12 +489,7 @@ describe("every feature the buddy can suggest", () => {
         })),
       );
 
-    const membership = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" })
-        .returning(),
-    );
+    const membership = await subscriptionFixture({ referenceId: goal.userId });
 
     const read = async () => {
       const result = await getLessonQuestionThread({ target: buddyTarget(goal.id) });

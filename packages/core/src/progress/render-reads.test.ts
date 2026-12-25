@@ -1,12 +1,12 @@
-import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
+import { studiedDayFixture } from "./_test-utils/studied-day";
 import { getCurrentUserProgress } from "./get-current-user-progress";
 import { getEnergyData } from "./get-energy-data";
 import { getLearningActivity } from "./get-learning-activity";
-import { getRequestProgressDateContext } from "./get-request-date-context";
 import { getScoreHistory } from "./get-score-history";
 import { getCurrentUserScorePatterns } from "./get-score-patterns";
 import { getStudiedToday } from "./get-studied-today";
@@ -24,33 +24,11 @@ describe("stats render reads", () => {
   ] as const)("reads %s without writing", async (_name, read) => {
     const user = await userFixture();
 
-    await Promise.all([
-      userProgressFixture({
-        currentEnergy: 80,
-        lastActiveAt: TODAY,
-        totalBrainPower: 15_000n,
-        userId: user.id,
-      }),
-      dailyProgressFixtureMany([
-        {
-          correctAnswers: 9,
-          date: TODAY,
-          energyAtEnd: 80,
-          incorrectAnswers: 3,
-          lessonsCompleted: 1,
-          timeSpentSeconds: 120,
-          userId: user.id,
-        },
-      ]),
-    ]);
+    await studiedDayFixture({ date: TODAY, userId: user.id });
 
     mockSession(user.id);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: TODAY,
-      currentInstant: TODAY,
-      timeZone: "UTC",
-    });
+    mockProgressDay(TODAY);
 
     const counts = await countDatabaseStatements(async () => read());
 

@@ -3,6 +3,7 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math-problems";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { mockPaperKey } from "./_utils/mock-supply-request";
@@ -14,7 +15,7 @@ const CITATION = { passage: "From the notice.", sourceId: "source" };
 const PAPER = "Paper 1";
 const FULL = { area: null, day: null, kind: "full" } as const;
 
-const STRUCTURE = {
+const STRUCTURE = blueprintStructure({
   formats: [
     { citation: CITATION, description: "One correct", kind: "multipleChoice", options: null },
     {
@@ -33,17 +34,12 @@ const STRUCTURE = {
     },
   ],
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [{ day: null, kind: "objective", minutes: 18, name: PAPER, questions: 9 }],
     timeLimitMinutes: 18,
     totalQuestions: 9,
   },
-  rules: [],
-  subjects: [],
-};
+});
 
 const NUMBER = {
   context: null,

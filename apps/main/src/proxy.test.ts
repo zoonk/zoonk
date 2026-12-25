@@ -44,23 +44,22 @@ describe("language in links", () => {
 });
 
 describe("catalog locale routing", () => {
-  it.each(["/b/zoonk/c/computer-science"])(
-    "applies the saved locale to unprefixed catalog path %s",
-    async (path) => {
-      const request = new NextRequest(`https://www.zoonk.com${path}?review=true`, {
-        headers: { "accept-language": "pt-BR", cookie: "ZOONK_LOCALE=de" },
-      });
+  it("applies the saved locale to an unprefixed catalog path", async () => {
+    const path = "/b/zoonk/c/computer-science";
 
-      const response = await proxy(request);
+    const request = new NextRequest(`https://www.zoonk.com${path}?review=true`, {
+      headers: { "accept-language": "pt-BR", cookie: "ZOONK_LOCALE=de" },
+    });
 
-      expect(response.status).toBe(307);
+    const response = await proxy(request);
 
-      expect(response.headers.get("location")).toBe(`https://www.zoonk.com/de${path}?review=true`);
+    expect(response.status).toBe(307);
 
-      expect(response.headers.get("set-cookie")).toBeNull();
-      expect(response.headers.get("link")).toBeNull();
-    },
-  );
+    expect(response.headers.get("location")).toBe(`https://www.zoonk.com/de${path}?review=true`);
+
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(response.headers.get("link")).toBeNull();
+  });
 
   it("opens an explicit course locale without changing the saved one", async () => {
     const response = await proxy(
@@ -242,8 +241,8 @@ describe("protected preview API proxy", () => {
     },
   );
 
-  it.each(["production"])("does not proxy API requests in %s", async (environment) => {
-    vi.stubEnv("VERCEL_ENV", environment);
+  it("does not proxy API requests in production", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
     const response = await proxy(new NextRequest("https://www.zoonk.com/v1/generations"));
 
     expect(response.status).toBe(404);

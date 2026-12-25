@@ -147,8 +147,7 @@ function getWeek(story: CompletionStory | undefined) {
 
 describe("the week's rings in a story", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(EVENING);
+    freezeClock(EVENING);
     vi.mocked(headers).mockResolvedValue(new Headers());
   });
 
@@ -308,8 +307,7 @@ describe("the week's rings in a story", () => {
 
 describe("the reminder ask in a lesson's story", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(EVENING);
+    freezeClock(EVENING);
     vi.mocked(headers).mockResolvedValue(new Headers());
   });
 

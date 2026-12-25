@@ -4,6 +4,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getCertificatesCacheTag, getUserSubscriptionCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
 import { getAppleSubscriptionProduct } from "./apple-products";
@@ -50,12 +51,6 @@ function makeAppleSubscription({
   };
 }
 
-async function authenticateUser() {
-  const user = await userFixture();
-  vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
-  return user;
-}
-
 describe(syncCurrentUserAppleSubscription, () => {
   beforeEach(() => {
     vi.mocked(getSession).mockResolvedValue(null);
@@ -70,7 +65,7 @@ describe(syncCurrentUserAppleSubscription, () => {
   });
 
   it("owes the first mock for an active exam goal when Plus starts", async () => {
-    const user = await authenticateUser();
+    const user = await signInLearner();
     const goal = await goalFixture({ kind: "exam", userId: user.id });
 
     vi.mocked(getAppleSubscriptionFromTransaction).mockResolvedValue(
@@ -87,7 +82,7 @@ describe(syncCurrentUserAppleSubscription, () => {
   });
 
   it("persists a verified monthly entitlement for the matching account", async () => {
-    const user = await authenticateUser();
+    const user = await signInLearner();
     const verifiedSubscription = makeAppleSubscription({ accountToken: user.id });
     vi.mocked(getAppleSubscriptionFromTransaction).mockResolvedValue(verifiedSubscription);
 
@@ -144,7 +139,7 @@ describe(syncCurrentUserAppleSubscription, () => {
   });
 
   it("rejects a verified transaction for an unsupported product", async () => {
-    const user = await authenticateUser();
+    const user = await signInLearner();
 
     vi.mocked(getAppleSubscriptionFromTransaction).mockResolvedValue(
       makeAppleSubscription({
@@ -159,7 +154,7 @@ describe(syncCurrentUserAppleSubscription, () => {
   });
 
   it("persists an inactive transaction so the native client can finish it durably", async () => {
-    const user = await authenticateUser();
+    const user = await signInLearner();
     const endedAt = new Date(Date.now() - 86_400_000);
 
     vi.mocked(getAppleSubscriptionFromTransaction).mockResolvedValue(
@@ -175,7 +170,7 @@ describe(syncCurrentUserAppleSubscription, () => {
   });
 
   it("updates the same original transaction idempotently and ignores older signed state", async () => {
-    const user = await authenticateUser();
+    const user = await signInLearner();
     const originalTransactionId = randomUUID();
     const newerSignedDate = new Date("2026-08-20T12:00:00.000Z");
     const newerExpirationDate = new Date(Date.now() + 172_800_000);

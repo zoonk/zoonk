@@ -1,17 +1,10 @@
 import { type BrandPageKind } from "@zoonk/ai/tasks/research/brand-page-kind";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { requestedUrl } from "../../_test-utils/served-pages";
 import { readJudgedPage } from "./inspected-page";
 import { type ProductSites, chooseProductSites, toPageKindKey } from "./product-proofs";
 import { inspectProductSites, isOfficialPage, needsOwnerJudgment } from "./product-sites";
-
-function requestedUrl(input: Parameters<typeof fetch>[0]): string {
-  if (typeof input === "string") {
-    return input;
-  }
-
-  return "href" in input ? input.href : input.url;
-}
 
 type Page = { links?: { name?: string; url: string }[]; shell?: boolean; title?: string };
 type Served = Page | string[] | { redirect: string } | "refused";
@@ -585,15 +578,12 @@ describe(isOfficialPage, () => {
     expect(isOfficialPage({ sites, url: `${repository}/wiki/Releases` })).toBe(false);
   });
 
-  it.each(["issues/123"])(
-    "refuses a %s page even when the product page links straight to it",
-    (path) => {
-      const link = `https://code.example/lumen/orbit/${path}`;
-      const linked = { ...sites, product: { ...sites.product, links: [link] } };
+  it("refuses an issue page even when the product page links straight to it", () => {
+    const link = "https://code.example/lumen/orbit/issues/123";
+    const linked = { ...sites, product: { ...sites.product, links: [link] } };
 
-      expect(isOfficialPage({ sites: linked, url: link })).toBe(false);
-    },
-  );
+    expect(isOfficialPage({ sites: linked, url: link })).toBe(false);
+  });
 
   it("accepts a release under a stored releases page", () => {
     const stored = {

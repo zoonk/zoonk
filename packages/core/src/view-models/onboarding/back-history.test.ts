@@ -1,7 +1,6 @@
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getPathOnboarding } from "./get-onboarding";
 import { type OnboardingAnswerInput } from "./onboarding-contract";
@@ -26,8 +25,7 @@ const cases: { details: Record<string, unknown>; input: OnboardingAnswerInput; n
 
 describe("onboarding's Back history", () => {
   it.each(cases)("leaves out $name, an answer the goal refuses", async ({ details, input }) => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       contentCountry: "BR",

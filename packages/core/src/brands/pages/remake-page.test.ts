@@ -7,6 +7,7 @@ import { productFixture } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyAcademy } from "../../_test-utils/company-academy";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getAcademy } from "../academy/get-academy";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { listCompanyProducts } from "../products/list-company-products";
@@ -42,7 +43,7 @@ function mockSite(domain: string, kind = "business") {
         },
       ],
     },
-    provenance: { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "again" },
+    provenance: generatedProvenance({ generatedAt: new Date() }),
     systemPrompt: "",
     usage: {},
     userPrompt: "",

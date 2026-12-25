@@ -2,6 +2,7 @@ import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -24,10 +25,7 @@ async function setup(kind: "checkpoint" | "practice" = "checkpoint") {
   const block = await studySessionBlockFixture({
     kind,
     payload: toBlockPayload({
-      checkpoint:
-        kind === "checkpoint"
-          ? { kind: "boss", mock: false, passMark: 1, rematch: false, timeLimitMinutes: null }
-          : null,
+      checkpoint: kind === "checkpoint" ? bossCheckpoint() : null,
       itemIds: [item.id],
     }),
     sessionId: session.id,

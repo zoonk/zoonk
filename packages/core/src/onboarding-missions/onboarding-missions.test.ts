@@ -14,8 +14,10 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { createPathGoals } from "../goals/create-goals";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
 import { ONBOARDING_STEP_KEYS, type OnboardingStepKey, isOnboardingMissionKey } from "./catalog";
@@ -120,8 +122,7 @@ const STEP_FACTS: [OnboardingStepKey, (userId: string) => Promise<unknown>][] = 
 
 describe("onboarding missions", () => {
   it("start with the first study goal, which checks its steps, and never for an account that had one", async () => {
-    const newcomer = await userFixture();
-    mockSession(newcomer.id);
+    const newcomer = await signInLearner();
     await createGoal("Byzantine history");
 
     await expect(readRecord(newcomer.id)).resolves.toMatchObject({
@@ -428,12 +429,8 @@ describe("onboarding missions", () => {
     const first = await settleLearnerOnboardingMissions({ userId: user.id });
 
     const written = await examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "How scored", method: "raw" },
           sections: [
             {
@@ -450,9 +447,7 @@ describe("onboarding missions", () => {
           timeLimitMinutes: 70,
           totalQuestions: 1,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     });
 
     const goal = await goalFixture({ examBlueprintId: written.id, kind: "exam", userId: user.id });

@@ -3,8 +3,10 @@ import { authorizeSite, siteLoginState } from "@zoonk/auth/site-login";
 import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
+import { toCookieHeaders } from "../../../../auth/src/_test-utils/cookie-headers";
 import { auth } from "../../../../auth/src/testing";
 import { findLiveSite } from "./get-site";
 import { SITE_COOKIE } from "./request";
@@ -22,15 +24,7 @@ async function companyWithDomain() {
     db
       .insert(tables.brandDomains)
       .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() }),
-    db
-      .insert(tables.subscriptions)
-      .values({
-        periodStart: new Date(),
-        plan: "brand",
-        provider: "stripe",
-        referenceId: organizationId,
-        status: "active",
-      }),
+    subscriptionFixture({ periodStart: new Date(), plan: "brand", referenceId: organizationId }),
   ]);
 
   const site = await findLiveSite(hostname);
@@ -48,12 +42,7 @@ async function signUp() {
     returnHeaders: true,
   });
 
-  const cookie = sent
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
-
-  return { headers: new Headers({ cookie }), userId: response.user.id };
+  return { headers: toCookieHeaders(sent), userId: response.user.id };
 }
 
 /** A code from the sign-in provider itself, as anyone who knew the site's client could get. */

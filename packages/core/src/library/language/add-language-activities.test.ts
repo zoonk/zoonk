@@ -27,6 +27,7 @@ import {
   languageConversation,
   languageLessonDraft,
   languagePatternTable,
+  uniqueDraft,
 } from "./_test-utils/language-lesson-draft";
 import { publishLanguageDraft } from "./_test-utils/publish-language-draft";
 import { buildLanguageLessonSteps } from "./_utils/language-lesson-steps";
@@ -45,25 +46,6 @@ const PROVENANCE = {
   runId: "writer-run",
   usage: {},
 };
-
-function uniqueDraft(): Draft {
-  const key = crypto.randomUUID();
-  const draft = languageLessonDraft();
-  const suffix = (text: string) => `${text} ${key}`;
-
-  return {
-    ...draft,
-    sentences: draft.sentences.map((sentence) => ({
-      ...sentence,
-      sentence: suffix(sentence.sentence),
-    })),
-    words: draft.words.map((word) => ({
-      ...word,
-      distractors: word.distractors.map(suffix),
-      word: suffix(word.word),
-    })),
-  };
-}
 
 async function publishedLesson(draft: Draft) {
   storeBlobUploads();

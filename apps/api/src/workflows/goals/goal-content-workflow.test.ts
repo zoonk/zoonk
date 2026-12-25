@@ -1,5 +1,4 @@
 import { setTimeout } from "node:timers/promises";
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   generateCourseOutline,
@@ -37,7 +36,7 @@ import { refreshGoalPath } from "@zoonk/core/plans/refresh-goal-path";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planItemFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -53,20 +52,25 @@ import {
   learnerSourceFixture,
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import * as logger from "@zoonk/utils/logger";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getWritable, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { z } from "zod";
+import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { loadPlacementPlan } from "../../../../../packages/core/src/learner/_utils/goal-skill-graph";
 import { loadPlacementState } from "../../../../../packages/core/src/learner/placement/_utils/load-placement-state";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { workflowWriteMock } from "../../../mocks/workflow";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
 import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-events";
-import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { solveAsKeyed, solveLikeTheKeys } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
 import { serveStoredFiles } from "../_test-utils/stored-files";
@@ -343,12 +347,10 @@ function runOutlinesInline() {
 const citation = { passage: "", sourceId: "notice" };
 
 function examStructure(topics: string[]) {
-  return {
+  return blueprintStructure({
     formats: [{ citation, description: "Multiple choice", kind: "multipleChoice", options: null }],
-    mock: null,
-    rules: [],
     subjects: [{ citation, name: "Immunology", questions: null, topics, weight: 1 }],
-  };
+  });
 }
 
 function missingAntibodies({ name, reference }: { name: string; reference: string }) {
@@ -370,7 +372,7 @@ function missingAntibodies({ name, reference }: { name: string; reference: strin
       ],
       placements: [],
     },
-    "google/gemini-3.8-flash",
+    { model: "google/gemini-3.8-flash" },
   );
 }
 
@@ -393,13 +395,8 @@ function inDays(days: number): string {
 
 function examDayEdition(date: string) {
   return {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: [{ citation, date, kind: "exam", label: "Exam day", startTime: null }],
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: null,
     year: Number(date.slice(0, 4)),
   };
 }
@@ -469,7 +466,7 @@ function listMissingSecond() {
           },
         ],
       },
-      "anthropic/claude-haiku-5.5",
+      { model: "anthropic/claude-haiku-5.5" },
     ),
   );
 }
@@ -486,7 +483,7 @@ describe(goalContentWorkflow, () => {
     getStartMock().mockImplementation(runPlacementInline);
 
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult(recordedSpecificity, "openai/gpt-6-luna"),
+      taskResult(recordedSpecificity, { model: "openai/gpt-6-luna" }),
     );
 
     const { data: frame, ...frameResult } = taskResult({ courses: [], phases: [], sections: [] });
@@ -514,7 +511,10 @@ describe(goalContentWorkflow, () => {
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
 
     vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult({ examWeights: [], missing: [], placements: [] }, "google/gemini-3.8-flash"),
+      taskResult(
+        { examWeights: [], missing: [], placements: [] },
+        { model: "google/gemini-3.8-flash" },
+      ),
     );
   });
 
@@ -1077,9 +1077,7 @@ describe(goalContentWorkflow, () => {
 
     const { goal, user } = await newGoal();
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
 
     await goalContentWorkflow({ goalId: goal.id });
 
@@ -1499,15 +1497,7 @@ describe(goalContentWorkflow, () => {
         .update(tables.plans)
         .set({
           graph: {
-            skills: skills.map((skill) => ({
-              area: null,
-              courseIds: [course.id],
-              lessons: 1,
-              name: skill.name,
-              round: 0,
-              skillId: skill.id,
-              weight: null,
-            })),
+            skills: plannedSkills(skills.map((skill) => ({ ...skill, courseIds: [course.id] }))),
           },
         })
         .where(eq(tables.plans.goalId, goal.id))
@@ -1573,21 +1563,7 @@ describe(goalContentWorkflow, () => {
     const plan = foundRow(
       await db
         .update(tables.plans)
-        .set({
-          graph: {
-            skills: [
-              {
-                area: null,
-                courseIds: [course.id],
-                lessons: 1,
-                name: skill.name,
-                round: 0,
-                skillId: skill.id,
-                weight: null,
-              },
-            ],
-          },
-        })
+        .set({ graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id] }]) } })
         .where(eq(tables.plans.goalId, goal.id))
         .returning(),
     );
@@ -1644,24 +1620,7 @@ describe(goalContentWorkflow, () => {
 
     serveStoredFiles();
 
-    vi.mocked(voiceClipWithModel).mockResolvedValue({
-      clip: {
-        audio: new Uint8Array([1, 2, 3]),
-        durationMs: 900,
-        format: "mp3",
-        provenance: taskResult(null, "google/gemini-3.8-flash-tts").provenance,
-      },
-      status: "voiced",
-    });
-
-    vi.mocked(put).mockImplementation(async (pathname) => ({
-      contentDisposition: "inline",
-      contentType: "audio/mpeg",
-      downloadUrl: `https://blob.test/${pathname}`,
-      etag: "",
-      pathname,
-      url: `https://blob.test/${pathname}`,
-    }));
+    mockClipVoice();
 
     vi.mocked(generateAlphabetLesson).mockResolvedValue(
       taskResult(
@@ -1684,7 +1643,7 @@ describe(goalContentWorkflow, () => {
           summary: ["Leia uma letra por vez."],
           title: "Primeiras letras russas",
         },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -1811,7 +1770,7 @@ describe(goalContentWorkflow, () => {
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
       taskResult(
         { generalGoal: null, personalDetails: ["My thesis"], privateCourse: true },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -1996,10 +1955,7 @@ describe(goalContentWorkflow, () => {
       language: "pt",
       name: "Prova de Imunologia",
       promptVersion: "older-instructions",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "Imunologia", sourceId: "notice" },
@@ -2009,7 +1965,7 @@ describe(goalContentWorkflow, () => {
             weight: 1,
           },
         ],
-      },
+      }),
     });
 
     const { goal } = await newGoal({ examBlueprintId: blueprint.id, kind: "exam" });
@@ -2180,7 +2136,7 @@ describe(goalContentWorkflow, () => {
             { area: "Immunology", key: reweighted?.key ?? "", topics: ["Immune recognition"] },
           ],
         },
-        "google/gemini-3.8-flash",
+        { model: "google/gemini-3.8-flash" },
       ),
     );
 
@@ -2346,20 +2302,15 @@ describe(goalContentWorkflow, () => {
           missing: [],
           placements: [{ area: "Immunology", key: vaccines?.key ?? "", topics: ["Vaccines"] }],
         },
-        "google/gemini-3.8-flash",
+        { model: "google/gemini-3.8-flash" },
       ),
     );
 
-    vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) => ({
-      data: topics.map(() => ({
-        description: "How the complement system clears pathogens.",
-        name,
-      })),
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    }));
+    vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) =>
+      taskResult(
+        topics.map(() => ({ description: "How the complement system clears pathogens.", name })),
+      ),
+    );
 
     researchEndsWhenAsked(async () => {
       await db
@@ -3418,7 +3369,7 @@ describe(goalContentWorkflow, () => {
 
     const blueprint = await examBlueprintFixture({
       name: "Enem",
-      structure: {
+      structure: blueprintStructure({
         formats: [
           {
             citation: { passage: "Duas alternativas.", sourceId: paper.id },
@@ -3427,10 +3378,7 @@ describe(goalContentWorkflow, () => {
             options: 2,
           },
         ],
-        mock: null,
-        rules: [],
-        subjects: [],
-      },
+      }),
       topicFrequency: [
         {
           appearances: 1,
@@ -3474,7 +3422,7 @@ describe(goalContentWorkflow, () => {
             },
           ],
         },
-        "google/gemini-3.8-flash",
+        { model: "google/gemini-3.8-flash" },
       ),
     );
 

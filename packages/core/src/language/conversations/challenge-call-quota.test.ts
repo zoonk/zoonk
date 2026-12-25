@@ -2,9 +2,11 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -55,25 +57,12 @@ async function reachedChallenge() {
       })
       .returning()
       .then(foundRow),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: user.id }),
   ]);
 
   const block = await studySessionBlockFixture({
     kind: "checkpoint",
-    payload: {
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: 0,
-        rematch: false,
-        timeLimitMinutes: null,
-      },
-      planItemId: item.id,
-    },
+    payload: { checkpoint: bossCheckpoint(0), planItemId: item.id },
     sessionId: session.id,
   });
 
@@ -89,8 +78,7 @@ async function reachedChallenge() {
 
 describe("Plus challenge call quota", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
   });
 
   afterEach(cleanupTestCalls);

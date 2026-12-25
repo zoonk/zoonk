@@ -4,7 +4,7 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { parsePlanSettings } from "../plans/path/plan-state";
@@ -29,8 +29,7 @@ function readRedos(goalId: string) {
 }
 
 async function secondBlockFixture() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   const fixture = await pathGoalFixture();
 

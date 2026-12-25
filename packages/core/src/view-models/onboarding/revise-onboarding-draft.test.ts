@@ -6,6 +6,8 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { isInputRangeError } from "../../plans/target-date-range";
@@ -20,16 +22,11 @@ async function createExam() {
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [
         { citation, date: "2099-11-08", kind: "exam", label: "Day 1", startTime: null },
         { citation, date: "2099-11-15", kind: "exam", label: "Day 2", startTime: null },
       ],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
       year: 2099,
     },
     identityKey: buildExamIdentityKey({ country: "BR", name: examName, ownerId: null, role: null }),
@@ -254,8 +251,7 @@ describe(reviseOnboardingDraft, () => {
   });
 
   it("sets or clears a language goal's country, only one its language lists", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const draft = await onboardingDraftFixture({
       understanding: {
@@ -286,8 +282,7 @@ describe(reviseOnboardingDraft, () => {
   });
 
   it("changes the script a Serbian goal's learner named, only to one Serbian is read in", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const draft = await onboardingDraftFixture({
       understanding: {
@@ -328,8 +323,7 @@ describe(reviseOnboardingDraft, () => {
   });
 
   it("can't fix a card still being read or already confirmed", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const [reading, confirmed] = await Promise.all([
       onboardingDraftFixture({ status: "understanding", userId: user.id }),

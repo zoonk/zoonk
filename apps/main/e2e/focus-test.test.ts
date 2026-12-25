@@ -3,10 +3,16 @@ import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-questio
 import { db, foundRow } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
@@ -44,14 +50,9 @@ async function mapExamGoal({
   const plan = await planFixture({
     goalId,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: SUBJECTS[index] ?? "",
-        lessons: 2,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({ ...skill, area: SUBJECTS[index] ?? "", lessons: 2 })),
+      ),
     },
     placementPreparedAt: written ? new Date() : null,
   });
@@ -78,12 +79,10 @@ async function createExamGoalAtFocusTest(
 ) {
   const blueprint = await examBlueprintFixture({
     name: `Analyst exam ${uniqueTag(6)}`,
-    structure: {
+    structure: blueprintStructure({
       formats: [
         { citation: CITATION, description: "Two options", kind: "multipleChoice", options: 2 },
       ],
-      mock: null,
-      rules: [],
       subjects: SUBJECTS.map((name, index) => ({
         citation: CITATION,
         name,
@@ -91,7 +90,7 @@ async function createExamGoalAtFocusTest(
         topics: [`${name} basics`],
         weight: null,
       })),
-    },
+    }),
   });
 
   const goal = await goalFixture({

@@ -4,7 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
@@ -17,11 +17,7 @@ const TODAY = "2020-09-28";
 function setNow(now: Date) {
   vi.setSystemTime(now);
 
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: new Date(`${TODAY}T00:00:00Z`),
-    currentInstant: now,
-    timeZone: "UTC",
-  });
+  mockProgressDay(now);
 }
 
 async function builtExam() {

@@ -4,6 +4,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
+import { GUESS_HOOK } from "@zoonk/testing/fixtures/guess-hook";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   catalogCourseFixture,
@@ -281,16 +282,6 @@ test.describe("Catalog resource API", () => {
 
     const [[told] = [], [guessed] = []] = lessons;
 
-    const guessHook = {
-      options: [
-        { id: "planet", isCorrect: false, text: "Yes, like a tiny planet" },
-        { id: "cloud", isCorrect: true, text: "No, it's more like a cloud" },
-      ],
-      question: "Does the electron circle the nucleus?",
-      reveal: "It's a cloud of chances.",
-      variant: "guess",
-    };
-
     const [privateLesson] = await Promise.all([
       libraryLessonFixture({
         contentStatus: "completed",
@@ -303,7 +294,7 @@ test.describe("Catalog resource API", () => {
         lessonId: told!.id,
         position: 0,
       }),
-      libraryStepFixture({ content: guessHook, kind: "hook", lessonId: guessed!.id, position: 0 }),
+      libraryStepFixture({ content: GUESS_HOOK, kind: "hook", lessonId: guessed!.id, position: 0 }),
       db
         .update(tables.lessons)
         .set({ summary: { ideas: [{ text: "The electron is a cloud." }] } })
@@ -354,7 +345,7 @@ test.describe("Catalog resource API", () => {
         { id: "planet", text: "Yes, like a tiny planet" },
         { id: "cloud", text: "No, it's more like a cloud" },
       ],
-      question: guessHook.question,
+      question: GUESS_HOOK.question,
     };
 
     const tryLesson = {

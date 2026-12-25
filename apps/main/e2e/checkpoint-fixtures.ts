@@ -8,6 +8,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -95,13 +96,7 @@ export async function createCheckpointLearner() {
     estimatedMinutes: CHECKPOINT_MINUTES,
     kind: "checkpoint",
     payload: {
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: CHECKPOINT_PASS_MARK,
-        rematch: false,
-        timeLimitMinutes: null,
-      },
+      checkpoint: bossCheckpoint(CHECKPOINT_PASS_MARK),
       itemIds: items.map((item) => item.id),
       planItemId: boss.id,
       skillIds: skills.map((skill) => skill.id),

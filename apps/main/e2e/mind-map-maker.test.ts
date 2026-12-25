@@ -2,7 +2,7 @@ import { type Page } from "@playwright/test";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { normalizeString } from "@zoonk/utils/string";
+import { drawnMindMapFixture } from "@zoonk/testing/fixtures/mind-maps";
 import { expect, test } from "./fixtures";
 import { pasteInto } from "./paste";
 
@@ -37,30 +37,15 @@ function structure(title: string) {
 }
 
 /** A public map someone already asked for, finished and checked, under the words a visitor types. */
-async function createPublicMap(title: string) {
-  const now = new Date();
-
-  return db
-    .insert(tables.mindMaps)
-    .values({
-      generatedAt: now,
-      identityKey: normalizeString(title),
-      imageCheckedAt: now,
-      imageHeight: 1,
-      imageUrl: PICTURE,
-      imageWidth: 1,
-      language: "en",
-      normalizedTitle: normalizeString(title),
-      scope: "How tides work",
-      slug: `tides-${uniqueTag(8).toLowerCase()}`,
-      status: "completed",
-      structure: structure(title),
-      thumbnailUrl: PICTURE,
-      title,
-      visibility: "public",
-    })
-    .returning()
-    .then(foundRow);
+function createPublicMap(title: string) {
+  return drawnMindMapFixture({
+    imageHeight: 1,
+    imageUrl: PICTURE,
+    imageWidth: 1,
+    structure: structure(title),
+    thumbnailUrl: PICTURE,
+    title,
+  });
 }
 
 async function makeMap(page: Page, words: string) {

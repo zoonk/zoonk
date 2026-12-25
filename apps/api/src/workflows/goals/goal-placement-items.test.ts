@@ -13,7 +13,6 @@ import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { listFollowUps } from "@zoonk/core/follow-ups/follow-up-rows";
-import { uploadImage } from "@zoonk/core/images/upload-image";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
@@ -26,18 +25,20 @@ import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test-utils/placement-tap-items";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { solveAsKeyed } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
-import { TEST_IMAGE, imageProvenance, sceneFor } from "../images/_test-utils/image-results";
+import { drawnImage, sceneFor } from "../images/_test-utils/image-results";
+import { mockImageUploads } from "../images/_test-utils/mock-picture-models";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
 import { preparePlanPlacement } from "./goal-placement-items";
 import { preparePlacementItems } from "./placement-items";
@@ -48,16 +49,13 @@ vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-ses
 
 const CITATION = { passage: "Conforme o edital.", sourceId: "notice" };
 
-const CEBRASPE_STRUCTURE = {
+const CEBRASPE_STRUCTURE = blueprintStructure({
   formats: [
     { citation: CITATION, description: "Itens Certo ou Errado.", kind: "trueFalse", options: null },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
-const MULTIPLE_CHOICE_STRUCTURE = {
+const MULTIPLE_CHOICE_STRUCTURE = blueprintStructure({
   formats: [
     {
       citation: CITATION,
@@ -66,10 +64,7 @@ const MULTIPLE_CHOICE_STRUCTURE = {
       options: null,
     },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
 const QUICK_ITEMS = {
   multipleChoice: {
@@ -313,15 +308,9 @@ describe(placementItemsWorkflow, () => {
       Promise.resolve({ data: sceneFor(request) } as never),
     );
 
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
+    vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
-    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-      Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
-    );
+    mockImageUploads();
 
     await expect(
       placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds }),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent } from "./blueprint-contract";
 import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { toMaterialContent } from "./material-topics";
@@ -56,10 +57,7 @@ ${PEDRO_ANNOUNCEMENT}`;
 function content(topics: string[]): BlueprintContent {
   return {
     ...EMPTY_BLUEPRINT_CONTENT,
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
+    structure: blueprintStructure({
       subjects: [
         {
           citation: CITATION,
@@ -71,7 +69,7 @@ function content(topics: string[]): BlueprintContent {
           weight: null,
         },
       ],
-    },
+    }),
   };
 }
 

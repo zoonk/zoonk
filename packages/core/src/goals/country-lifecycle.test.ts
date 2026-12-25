@@ -18,6 +18,7 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { LIBRARY_OWNER } from "../library/_utils/content-organization";
 import { toTextSearch } from "../library/identity/_utils/text-search-sql";
 import { getChapterIdentitySearch } from "../library/identity/kinds/chapter-identity";
@@ -173,8 +174,7 @@ describe("country onboarding lifecycle", () => {
   it.each([true, undefined])(
     "routes parallel revealed country answers through metadata with reading %s",
     async (countryDependent) => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       const goal = await goalFixture({
         details: countryDependent === undefined ? {} : { countryDependent },
@@ -354,8 +354,7 @@ describe("country rebuild continuity", () => {
   });
 
   it("a failed rebuild after reveal leaves the old plan ready", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { countryDependent: true },

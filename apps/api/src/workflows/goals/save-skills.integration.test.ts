@@ -3,9 +3,10 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { saveSkillsWorkflow } from "../_test-utils/save-skills-workflow";
 
 vi.mock("@zoonk/ai/tasks/identity/library-identity-decision", () => ({

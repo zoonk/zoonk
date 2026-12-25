@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { db, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,18 +44,15 @@ async function subscribedLearner(subscription: Stripe.Subscription) {
   const user = await userFixture();
   vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      cancelAt: subscription.cancel_at ? new Date(subscription.cancel_at * 1000) : null,
-      cancelAtPeriodEnd: subscription.cancel_at_period_end,
-      periodEnd: new Date(subscription.items.data[0]!.current_period_end * 1000),
-      plan: "plus",
-      provider: "stripe",
-      referenceId: user.id,
-      status: subscription.status,
-      stripeSubscriptionId: subscription.id,
-    });
+  await subscriptionFixture({
+    cancelAt: subscription.cancel_at ? new Date(subscription.cancel_at * 1000) : null,
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    periodEnd: new Date(subscription.items.data[0]!.current_period_end * 1000),
+    provider: "stripe",
+    referenceId: user.id,
+    status: subscription.status,
+    stripeSubscriptionId: subscription.id,
+  });
 
   stripe.retrieve.mockResolvedValue(subscription);
   stripe.cancel.mockResolvedValue({ ...subscription, status: "canceled" });
@@ -73,17 +71,13 @@ async function subscribedLearner(subscription: Stripe.Subscription) {
 }
 
 async function addNewerStorePlus(userId: string) {
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodEnd: new Date(Date.now() + 86_400_000),
-      plan: "plus",
-      provider: "apple",
-      providerSubscriptionId: randomUUID(),
-      referenceId: userId,
-      status: "active",
-      userId,
-    });
+  await subscriptionFixture({
+    periodEnd: new Date(Date.now() + 86_400_000),
+    provider: "apple",
+    providerSubscriptionId: randomUUID(),
+    referenceId: userId,
+    userId,
+  });
 }
 
 describe("website Plus cancellation", () => {

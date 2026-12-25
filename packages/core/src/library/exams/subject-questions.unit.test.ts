@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure, subject } from "./_test-utils/exam-structure";
 import { type ExamStructure } from "./blueprint-contract";
 import {
   getPastQuestionsSource,
@@ -9,16 +10,10 @@ import {
 const citation = { passage: "…", sourceId: "notice" };
 const NOW = new Date("2026-10-06T12:00:00.000Z");
 
-function subject(name: string, questions: number | null = null) {
-  return { citation, group: null, name, questions, shortName: null, topics: [], weight: null };
-}
-
-const oab: ExamStructure = {
+const oab: ExamStructure = blueprintStructure({
   formats: [{ citation, description: "Quatro opções", kind: "multipleChoice", options: 4 }],
-  mock: null,
-  rules: [],
   subjects: [subject("Direito Civil"), subject("Direito Processual Civil"), subject("Ética")],
-};
+});
 
 const looked: ExamStructure = {
   ...oab,
@@ -41,7 +36,7 @@ describe(getSubjectQuestions, () => {
     expect(civil && getSubjectQuestions({ structure: looked, subject: civil })).toBe(7);
     expect(process && getSubjectQuestions({ structure: looked, subject: process })).toBe(6);
 
-    const stated = { ...looked, subjects: [subject("Direito Civil", 10)] };
+    const stated = { ...looked, subjects: [subject("Direito Civil", { questions: 10 })] };
     const [own] = stated.subjects;
 
     expect(own && getSubjectQuestions({ structure: stated, subject: own })).toBe(10);
@@ -107,7 +102,10 @@ describe(needsPastQuestions, () => {
   });
 
   it("leaves exams the notice weighs, discursive-only exams and short lists alone", () => {
-    const weighed = { ...oab, subjects: [subject("A", 10), subject("B"), subject("C")] };
+    const weighed = {
+      ...oab,
+      subjects: [subject("A", { questions: 10 }), subject("B"), subject("C")],
+    };
 
     const essay = {
       ...oab,

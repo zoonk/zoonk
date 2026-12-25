@@ -1,6 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -11,6 +12,7 @@ import { runDeferredWork } from "../_test-utils/deferred-work";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../analytics/server";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
 import { answerStudyQuestion } from "./answer-study-question";
@@ -22,13 +24,7 @@ import { doneBeat } from "./story-facts";
 
 const NOTHING = { energy: null, level: null };
 
-const BOSS: BlockPayload["checkpoint"] = {
-  kind: "boss",
-  mock: false,
-  passMark: 1,
-  rematch: false,
-  timeLimitMinutes: null,
-};
+const BOSS: BlockPayload["checkpoint"] = bossCheckpoint();
 
 const PRACTICE_MISSION = { picks: [{ anchor: {}, kind: "practice", total: 1 }], version: 1 };
 
@@ -287,8 +283,7 @@ describe("finishing a block that already finished", () => {
 
   it("rejects another learner's completion ID and ignores claimed reward fields", async () => {
     const day = await setup(null);
-    const outsider = await userFixture();
-    mockSession(outsider.id);
+    await signInLearner();
 
     await expect(day.finish()).resolves.toStrictEqual({ status: "notFound" });
 

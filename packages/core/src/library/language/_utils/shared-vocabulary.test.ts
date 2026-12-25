@@ -1,16 +1,11 @@
-import { randomUUID } from "node:crypto";
 import { db } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { saveBankWords, saveSharedVocabulary } from "./shared-vocabulary";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "test",
-  promptVersion: "test",
-  runId: randomUUID(),
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 function serbianContent() {
   const draft = languageLessonDraft();

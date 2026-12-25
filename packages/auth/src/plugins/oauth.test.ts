@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { DEVICE_CODE_GRANT_TYPE } from "@better-auth/oauth-provider";
 import { db, eq, tables } from "@zoonk/db";
+import { encodeJwtPart } from "@zoonk/testing/unsigned-jwt";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
 import { browserRequest } from "../_test-utils/browser-request";
+import { toCookieHeaders } from "../_test-utils/cookie-headers";
 import { plainPasswords } from "../_test-utils/plain-passwords";
 import { CLI_CLIENT_ID, STAFF_READ_SCOPE } from "../cli-login-contract";
 import { BETTER_AUTH_BASE_PATH } from "../config";
@@ -53,10 +55,7 @@ async function signUp() {
 
   const { user } = await response.json();
 
-  const cookie = response.headers
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
+  const cookie = toCookieHeaders(response.headers).get("cookie") ?? "";
 
   return { cookie, userId: String(user.id) };
 }
@@ -127,10 +126,6 @@ async function isAccessTokenActive(accessToken: string): Promise<boolean> {
   return (await auth.api.verifyCliAccessToken({ body: { token: accessToken } })) !== null;
 }
 
-function base64url(value: unknown): string {
-  return Buffer.from(JSON.stringify(value)).toString("base64url");
-}
-
 /** An RFC 9449 proof for a fresh key, which asks the token endpoint to bind the new token to it. */
 async function dpopProof(): Promise<string> {
   const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
@@ -140,7 +135,7 @@ async function dpopProof(): Promise<string> {
 
   const jwk = await crypto.subtle.exportKey("jwk", keys.publicKey);
 
-  const signed = `${base64url({ alg: "ES256", jwk, typ: "dpop+jwt" })}.${base64url({
+  const signed = `${encodeJwtPart({ alg: "ES256", jwk, typ: "dpop+jwt" })}.${encodeJwtPart({
     htm: "POST",
     htu: `${ORIGIN}${BETTER_AUTH_BASE_PATH}/oauth2/token`,
     iat: Math.floor(Date.now() / 1000),

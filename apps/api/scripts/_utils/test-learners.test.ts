@@ -6,6 +6,7 @@ import {
   catalogCourseFixture,
   privateCourseFixture,
 } from "@zoonk/testing/fixtures/library-courses";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -93,11 +94,7 @@ describe(removeTestLearner, () => {
       goalFixture({ userId: learner.id }),
       usageRecordsFixture({ count: 2, userId: learner.id }),
       // No foreign key ties billing to the user, so only the account deletion's cleanup removes it.
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", referenceId: learner.id, status: "active" })
-        .returning()
-        .then(foundRow),
+      subscriptionFixture({ provider: "stripe", referenceId: learner.id }),
     ]);
 
     const plan = await planFixture({ goalId: goal.id });

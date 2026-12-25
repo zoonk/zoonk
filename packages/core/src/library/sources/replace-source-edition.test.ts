@@ -5,6 +5,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
 import { reconcileItemReviewFlags } from "./content-review-flags";
 import { replaceSourceEdition } from "./replace-source-edition";
@@ -12,12 +13,7 @@ import { replaceSourceEdition } from "./replace-source-edition";
 const NOTICE = {
   language: "en",
   message: "A newer edition of the guideline replaced the one lessons were written from.",
-  provenance: {
-    generatedAt: new Date().toISOString(),
-    model: "test/model",
-    promptVersion: "v1",
-    runId: "r1",
-  },
+  provenance: generatedProvenance({ model: "test/model", promptVersion: "v1", runId: "r1" }),
 };
 
 const FILLER = Array.from({ length: 40 }, () => "Background the lesson doesn't need.").join(" ");

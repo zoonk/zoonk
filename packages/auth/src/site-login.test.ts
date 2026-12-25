@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
-import { toCookieHeaders } from "./guests/_test-utils/guest-auth";
+import { toCookieHeaders } from "./_test-utils/cookie-headers";
 import {
   authorizeSite,
   endSiteLogins,

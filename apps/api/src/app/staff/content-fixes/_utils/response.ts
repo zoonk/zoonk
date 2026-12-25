@@ -3,8 +3,6 @@ import { type proposeContentFix } from "@zoonk/core/content-fixes/propose-conten
 import { type withdrawContentFixes } from "@zoonk/core/content-fixes/withdraw-content-fix";
 import { NextResponse } from "next/server";
 
-const CREATED = 201;
-
 export function loginRefusal(status: "forbidden" | "missingScope" | "unauthorized") {
   switch (status) {
     case "unauthorized":
@@ -30,7 +28,7 @@ export function proposalResponse(result: Awaited<ReturnType<typeof proposeConten
     case "proposed":
       return NextResponse.json(
         { batchId: result.batchId, fixes: result.fixes, reviewUrl: result.reviewUrl },
-        { status: CREATED },
+        { status: httpStatus.created },
       );
     case "unauthorized":
     case "forbidden":

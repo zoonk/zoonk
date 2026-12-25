@@ -1,6 +1,7 @@
 import { db, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getStructure } from "./anytime-mock-exams";
@@ -299,12 +300,7 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
     goal: { examBlueprintId: blueprint.id, kind: "exam" },
   });
 
-  await Promise.all([
-    seedMockStop(goal.id),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
-  ]);
+  await Promise.all([seedMockStop(goal.id), subscriptionFixture({ referenceId: user.id })]);
 
   const page = await openAs(browser, user);
   await page.goto("/today");
@@ -343,12 +339,7 @@ test("a mock the learner dated comes before their lessons, and Later keeps it fo
     goal: { examBlueprintId: blueprint.id, kind: "exam" },
   });
 
-  await Promise.all([
-    seedDatedMock(goal.id),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
-  ]);
+  await Promise.all([seedDatedMock(goal.id), subscriptionFixture({ referenceId: user.id })]);
 
   const page = await openAs(browser, user);
   await page.goto("/today");
@@ -411,12 +402,7 @@ test("Today opens the written day for a decision and moving it leaves the clock 
     goal: { examBlueprintId: blueprint.id, kind: "exam", title: "Public service exam" },
   });
 
-  await Promise.all([
-    seedMockStop(goal.id),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
-  ]);
+  await Promise.all([seedMockStop(goal.id), subscriptionFixture({ referenceId: user.id })]);
 
   const page = await openAs(browser, user);
 

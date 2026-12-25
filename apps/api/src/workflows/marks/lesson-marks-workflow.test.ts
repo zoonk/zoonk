@@ -1,13 +1,13 @@
-import { randomUUID } from "node:crypto";
 import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { uploadImage } from "@zoonk/core/images/upload-image";
 import { readSavedLessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import { db, foundRow } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getWorkflowMetadata } from "workflow";
+import { mockImageUploads } from "../images/_test-utils/mock-picture-models";
 import { drawnIcon, iconNeed, randomWord } from "./_test-utils/icon-results";
 import { lessonMarksWorkflow } from "./lesson-marks-workflow";
 
@@ -23,7 +23,7 @@ function uniqueName() {
 
 function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
   vi.mocked(tagLesson).mockImplementation(async ({ screens }) => ({
-    data: {
+    ...taskResult({
       ideas: [
         { about: "What the electron does", icon: iconNeed(cloud) },
         { about: "How to read the cloud", icon: iconNeed(nucleus) },
@@ -34,12 +34,8 @@ function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
         ideaIndex: 0,
         underline: null,
       })),
-    },
+    }),
     output: {} as never,
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
   }));
 }
 
@@ -77,9 +73,7 @@ describe(lessonMarksWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateLessonIconImage).mockResolvedValue(drawnIcon as never);
 
-    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-      Promise.resolve({ data: `https://blob.test/${randomUUID()}/${fileName}`, error: null }),
-    );
+    mockImageUploads();
   });
 
   it("tags a written lesson, draws each new icon once in its own step and links it to every screen and idea", async () => {

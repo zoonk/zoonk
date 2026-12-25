@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { getCurrentHold } from "@zoonk/ai/provenance/hold";
 import { readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
 import { db, eq, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   payingCompany,
   setAiPrice,
 } from "../../../../../../packages/core/src/_test-utils/company-learner";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { openingsWorkflow } from "./openings-workflow";
 
 vi.mock(import("undici"), async (importOriginal) => ({

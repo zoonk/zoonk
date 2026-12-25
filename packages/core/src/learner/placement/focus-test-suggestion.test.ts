@@ -7,6 +7,7 @@ import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { changeGoalPath } from "../../plans/change-goal-plan";
 import { decidePathChange } from "../../plans/path/decide-path-change";
 import * as proposals from "../../plans/path/edit-path";
+import { applyAndUndo } from "../_test-utils/apply-and-undo";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
@@ -261,22 +262,7 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
       goalId: goal.id,
     });
 
-    const edited = await changeGoalPath({
-      goalId: goal.id,
-      input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }] },
-    });
-
-    if (edited?.status !== "applied" || !edited.change) {
-      throw new Error(`Expected an applied change, received ${edited?.status}`);
-    }
-
-    await expect(
-      decidePathChange({
-        changeId: edited.change.id,
-        decision: { status: "undone" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ status: "updated" });
+    await applyAndUndo(goal.id);
 
     const areas = focus!.rows.flatMap((row) => row.areas);
     const restored = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));

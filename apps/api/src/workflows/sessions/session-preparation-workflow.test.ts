@@ -18,6 +18,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
@@ -325,22 +326,9 @@ describe("session preparation records admission for its children", () => {
       memoryFactFixture({ category: "routine", statement: "Cooks dinner", userId: user.id }),
     ]);
 
-    vi.mocked(generateExampleLines).mockResolvedValueOnce({
-      data: { lines: ["While the pasta water boils, you keep chopping."] },
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "openai/gpt-6.1-terra",
-        promptVersion: "test",
-        provider: "test",
-        requestedModel: "openai/gpt-6.1-terra",
-        runId: "run",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateExampleLines).mockResolvedValueOnce(
+      taskResult({ lines: ["While the pasta water boils, you keep chopping."] }),
+    );
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 

@@ -10,6 +10,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import {
@@ -17,7 +18,6 @@ import {
   languageLessonDraft,
   languagePatternTable,
 } from "../../../../../packages/core/src/library/language/_test-utils/language-lesson-draft";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { getLessonClipsToken, lessonClipsWorkflow } from "./lesson-clips-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 
@@ -37,13 +37,13 @@ const OUTLINE_MINUTES = 3;
 function review(issues: { problem: string; screen: number | null }[]) {
   return taskResult(
     { issues: issues.map((issue) => ({ ...issue, fix: "Use another form." })) },
-    "anthropic/claude-sonnet-5.5",
+    { model: "anthropic/claude-sonnet-5.5" },
   );
 }
 
 function fixWith(edit: (lesson: LanguageLessonContent) => LanguageLessonContent) {
   vi.mocked(fixLanguageLesson).mockImplementation(async ({ lesson }) =>
-    taskResult(edit(structuredClone(lesson)), "openai/gpt-6.1-terra"),
+    taskResult(edit(structuredClone(lesson)), { model: "openai/gpt-6.1-terra" }),
   );
 }
 
@@ -108,7 +108,9 @@ async function writeLanguageLesson(
     }),
   });
 
-  vi.mocked(generateLanguageLesson).mockResolvedValue(taskResult(DRAFT, "openai/gpt-6.1-terra"));
+  vi.mocked(generateLanguageLesson).mockResolvedValue(
+    taskResult(DRAFT, { model: "openai/gpt-6.1-terra" }),
+  );
 
   for (const draft of drafts) {
     vi.mocked(generateLanguageLesson).mockResolvedValueOnce(draft);
@@ -192,7 +194,7 @@ describe("a language lesson's review", () => {
     const { lessonId } = await writeLanguageLesson([
       taskResult(
         { ...DRAFT, conversation: languageConversation(), patternTable: languagePatternTable() },
-        "openai/gpt-6.1-terra",
+        { model: "openai/gpt-6.1-terra" },
       ),
     ]);
 
@@ -246,7 +248,7 @@ describe("a language lesson's review", () => {
     conversation.turns[1]!.reply.sentence = "Thanks!";
 
     const { lessonId, result } = await writeLanguageLesson([
-      taskResult({ ...DRAFT, conversation }, "openai/gpt-6.1-terra"),
+      taskResult({ ...DRAFT, conversation }, { model: "openai/gpt-6.1-terra" }),
     ]);
 
     expect(result).toStrictEqual({ lessonId, status: "ready" });
@@ -322,7 +324,7 @@ describe("a language lesson's review", () => {
     fixWith(() => withDepositOf({ amount: "five hundred", valor: "quinhentos" }));
 
     const { lessonId, result } = await writeLanguageLesson([
-      taskResult(withDepositOf({ amount: "500", valor: "500" }), "openai/gpt-6.1-terra"),
+      taskResult(withDepositOf({ amount: "500", valor: "500" }), { model: "openai/gpt-6.1-terra" }),
     ]);
 
     expect(result).toStrictEqual({ lessonId, status: "ready" });
@@ -358,7 +360,7 @@ describe("a language lesson's review", () => {
     });
 
     const { lessonId, result } = await writeLanguageLesson([
-      taskResult(withDepositOf({ amount: "500", valor: "500" }), "openai/gpt-6.1-terra"),
+      taskResult(withDepositOf({ amount: "500", valor: "500" }), { model: "openai/gpt-6.1-terra" }),
     ]);
 
     expect(result).toStrictEqual({ lessonId, status: "ready" });
@@ -466,8 +468,8 @@ describe("a language lesson's review", () => {
 
     fixWith((lesson) => ({ ...lesson, words: [] }));
 
-    const first = taskResult(DRAFT, "openai/gpt-6.1-terra");
-    const second = taskResult(DRAFT, "openai/gpt-6.1-terra");
+    const first = taskResult(DRAFT, { model: "openai/gpt-6.1-terra" });
+    const second = taskResult(DRAFT, { model: "openai/gpt-6.1-terra" });
     const { lessonId, result } = await writeLanguageLesson([first, second]);
 
     expect(result.status).toBe("ready");

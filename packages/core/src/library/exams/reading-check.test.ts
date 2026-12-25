@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent } from "./blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { findReadingProblems } from "./reading-check";
 
 const NOTICE = [
@@ -23,20 +25,8 @@ function noticeSubject(name: string, questions: number | null, extra: object = {
 
 function reading(subjects: { name: string; questions?: number | null }[]): BlueprintContent {
   return {
-    edition: {
-      check: null,
-      citations: [],
-      dates: [],
-      noticeUrl: null,
-      questionCount: 80,
-      sourceHash: "hash",
-      timeZone: null,
-      year: null,
-    },
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
+    edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, questionCount: 80, sourceHash: "hash" },
+    structure: blueprintStructure({
       subjects: subjects.map((subject) => ({
         citation: { passage: subject.name, sourceId: "notice" },
         group: null,
@@ -46,7 +36,7 @@ function reading(subjects: { name: string; questions?: number | null }[]): Bluep
         topics: [],
         weight: null,
       })),
-    },
+    }),
     topicFrequency: [],
   };
 }

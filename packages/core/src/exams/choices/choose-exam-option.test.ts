@@ -9,6 +9,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { replanWaitingGoal } from "../../library/curriculum/replan-waiting-goals";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import * as planChanges from "../../plans/_utils/read-plan-changes";
@@ -29,6 +30,7 @@ import {
   choiceBlueprintFixture,
   twoChoiceBlueprintFixture,
 } from "./_test-utils/choice-blueprint";
+import { loadChoices } from "./_test-utils/load-choices";
 import { choosePathExamOption } from "./choose-exam-option";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -63,11 +65,6 @@ async function setup({ built = true }: { built?: boolean } = {}) {
   mockSession(user.id);
 
   return { goal, library, plan, user };
-}
-
-async function loadChoices(planId: string) {
-  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
-  return parsePlanSettings(plan.settings).examChoices;
 }
 
 const spanish = { group: FOREIGN, subjects: [SPANISH], timeZone: TIME_ZONE };
@@ -276,8 +273,7 @@ describe("exam option choices", () => {
 
   it("never changes another learner's plan", async () => {
     const { goal } = await setup();
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(choosePathExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
       status: "notFound",

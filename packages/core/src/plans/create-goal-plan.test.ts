@@ -1,5 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
   chapterSkillFixture,
@@ -15,7 +16,7 @@ import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
@@ -24,11 +25,7 @@ import { getGoalPath } from "./get-goal-plan";
 const NOW = new Date("2020-09-28T12:00:00Z");
 
 function mockClock(day: string) {
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: new Date(`${day}T00:00:00Z`),
-    currentInstant: new Date(`${day}T12:00:00Z`),
-    timeZone: "UTC",
-  });
+  mockProgressDay(new Date(`${day}T12:00:00Z`));
 }
 
 async function setup({ day = "2020-09-28" }: { day?: string } = {}) {
@@ -159,16 +156,7 @@ describe(createGoalPath, () => {
 
     await createGoalPath({
       goalId: goal.id,
-      graph: {
-        skills: [described, correlations].map((skill) => ({
-          area: null,
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
-      },
+      graph: { skills: plannedSkills([described, correlations]) },
     });
 
     const items = await db.query.planItems.findMany({
@@ -219,14 +207,7 @@ describe(createGoalPath, () => {
       }),
     );
 
-    await createGoalPath({
-      goalId: goal.id,
-      graph: {
-        skills: [
-          { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
-        ],
-      },
-    });
+    await createGoalPath({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
 
     const items = await db.query.planItems.findMany({ where: { kind: "lesson", planId: plan.id } });
 
@@ -271,14 +252,9 @@ describe(createGoalPath, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: skills.map((skill, index) => ({
-          area: "Biology",
-          lessons: index + 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          skills.map((skill, index) => ({ ...skill, area: "Biology", lessons: index + 1 })),
+        ),
       },
     });
 
@@ -455,16 +431,7 @@ describe(createGoalPath, () => {
 
     await createGoalPath({
       goalId: goal.id,
-      graph: {
-        skills: [owning, holder, selling].map((skill) => ({
-          area: null,
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
-      },
+      graph: { skills: plannedSkills([owning, holder, selling]) },
     });
 
     const items = await db.query.planItems.findMany({

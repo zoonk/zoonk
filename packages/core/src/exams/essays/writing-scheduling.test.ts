@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { sessionGoalFixture } from "../../sessions/_test-utils/session-goal";
 import { writePrompt } from "../../stops/_test-utils/writing-prompt";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
@@ -12,12 +13,8 @@ import { findWritingPrompts } from "./writing-supply";
 // Substitute the model boundary, while the item write and prompt picker use the test database.
 vi.mock("@zoonk/ai/tasks/items/write-writing-prompt", () => ({ writeWritingPrompt: vi.fn() }));
 
-const structure = {
-  formats: [],
+const structure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [
       {
@@ -35,9 +32,7 @@ const structure = {
     timeLimitMinutes: 210,
     totalQuestions: 2,
   },
-  rules: [],
-  subjects: [],
-};
+});
 
 describe("writing with an empty prompt bank", () => {
   it("reserves a private class test's short written response without an essay item", async () => {
@@ -45,7 +40,7 @@ describe("writing with an empty prompt bank", () => {
 
     const blueprint = await examBlueprintFixture({
       ownerId: user.id,
-      structure: {
+      structure: blueprintStructure({
         formats: [
           {
             citation: { passage: "Write a short answer", sourceId: "worksheet" },
@@ -54,10 +49,7 @@ describe("writing with an empty prompt bank", () => {
             options: null,
           },
         ],
-        mock: null,
-        rules: [],
-        subjects: [],
-      },
+      }),
       visibility: "private",
     });
 

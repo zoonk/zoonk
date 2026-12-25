@@ -1,7 +1,9 @@
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getWritingSkillIds } from "../../learner/writing-skills";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
@@ -103,12 +105,7 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
     saveExamBlueprint({
       content: { ...readBlueprintContent(blueprint), structure },
       identity,
-      provenance: {
-        generatedAt: NOW,
-        model: "fixture",
-        promptVersion: "fixture",
-        runId: "fixture",
-      },
+      provenance: generatedProvenance({ generatedAt: NOW }),
       sourceId: source.id,
     });
 
@@ -330,9 +327,7 @@ describe("written preparation for the saved CGU notice", () => {
         choice ? { input: { taskKey: long.key }, status: "needsPrompt" } : { status: "notFound" },
       );
 
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+      await subscriptionFixture({ referenceId: user.id });
 
       await expect(
         startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),

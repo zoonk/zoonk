@@ -12,9 +12,12 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../library/exams/empty-blueprint-content";
 import {
   mockDecision,
   mockSearchTerms,
@@ -27,7 +30,6 @@ import { createGoalPath } from "../plans/create-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
 import { askBuddy } from "./_test-utils/ask-buddy";
 import { buddyTarget } from "./_test-utils/buddy-target";
-import { modelRun } from "./_test-utils/model-run";
 import { planRequest } from "./_test-utils/plan-request";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { completeLessonQuestionAnswer } from "./answer-lifecycle";
@@ -47,14 +49,13 @@ const ANSWER_RUN = {
 };
 
 function mockWords(data: Awaited<ReturnType<typeof interpretPlanEdit>>["data"]) {
-  vi.mocked(interpretPlanEdit).mockResolvedValue({ data, ...modelRun(NOW) });
+  vi.mocked(interpretPlanEdit).mockResolvedValue(taskResult(data));
 }
 
 function mockSkillNames(name: (topic: { description: string; name: string }) => TopicSkillName) {
-  vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) => ({
-    data: topics.map((topic) => name(topic)),
-    ...modelRun(NOW),
-  }));
+  vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) =>
+    taskResult(topics.map((topic) => name(topic))),
+  );
 }
 
 async function setup() {
@@ -538,8 +539,7 @@ describe("plan changes the buddy proposes", () => {
     const [blueprint, library] = await Promise.all([
       examBlueprintFixture({
         edition: {
-          check: null,
-          citations: [],
+          ...EMPTY_BLUEPRINT_CONTENT.edition,
           dates: [
             {
               citation,
@@ -552,20 +552,16 @@ describe("plan changes the buddy proposes", () => {
           ],
           noticeUrl: "https://exam.test/notice.pdf",
           questionCount: 80,
-          sourceHash: null,
-          timeZone: null,
           year: 2020,
         },
         name: "Bar exam",
-        structure: {
-          formats: [],
-          mock: null,
+        structure: blueprintStructure({
           rules: [{ citation, text: "Passing takes 40 of the 80 questions." }],
           subjects: [
             { citation, name: "Ethics", questions: 8, topics: [], weight: null },
             { citation, name: "Constitutional law", questions: 6, topics: [], weight: null },
           ],
-        },
+        }),
       }),
       planLibraryFixture({
         skills: [
@@ -653,25 +649,17 @@ describe("plan changes the buddy proposes", () => {
     const [material, library] = await Promise.all([
       examBlueprintFixture({
         edition: {
-          check: null,
-          citations: [],
+          ...EMPTY_BLUEPRINT_CONTENT.edition,
           dates: [
             { citation, date: "2020-10-02", kind: "exam", label: "Biology test", startTime: null },
           ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
           year: 2020,
         },
         name: "Biology test",
         ownerId: user.id,
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: [{ citation, name: "Cells", questions: null, topics: [], weight: null }],
-        },
+        }),
         visibility: "private",
       }),
       planLibraryFixture({ skills: [{ area: "Cells", lessons: 4 }] }),
@@ -713,7 +701,7 @@ describe("plan changes the buddy proposes", () => {
       examBlueprintFixture({
         name: "Biology test",
         ownerId: user.id,
-        structure: { formats: [], mock: null, rules: [], subjects: [] },
+        structure: blueprintStructure(),
         visibility: "private",
       }),
       planLibraryFixture({
@@ -783,7 +771,7 @@ describe("plan changes the buddy proposes", () => {
         language: "pt",
         name: "Teste de biologia",
         ownerId: user.id,
-        structure: { formats: [], mock: null, rules: [], subjects: [] },
+        structure: blueprintStructure(),
         visibility: "private",
       }),
       planLibraryFixture({
@@ -994,10 +982,7 @@ describe("plan changes the buddy proposes", () => {
     const user = await userFixture();
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: ["Math", "Biology"].map((name) => ({
           citation: { passage: "Conteúdo programático", sourceId: "notice" },
           name,
@@ -1005,7 +990,7 @@ describe("plan changes the buddy proposes", () => {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const library = await planLibraryFixture({

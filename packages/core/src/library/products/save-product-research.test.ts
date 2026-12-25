@@ -7,6 +7,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdProductLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { listGoalReferences } from "../curriculum/goal-references";
 import { countActiveSourceGoals } from "../exams/exam-learners";
@@ -18,12 +19,7 @@ import {
   saveProductResearch,
 } from "./save-product-research";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "google/gemini-3.8-flash",
-  promptVersion: "test-v1",
-  runId: "test-run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 async function research(attrs?: Partial<ProductResearch>): Promise<ProductResearch> {
   const key = randomUUID().slice(0, 8);

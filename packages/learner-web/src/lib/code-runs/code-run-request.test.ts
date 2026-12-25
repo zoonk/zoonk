@@ -102,12 +102,9 @@ describe("a program run on our servers", () => {
     });
   });
 
-  it.each([500])(
-    "counts a %i as a server error, since the request may still have run",
-    async (status) => {
-      respond("Bad Gateway", { status });
+  it("counts a 500 as a server error, since the request may still have run", async () => {
+    respond("Bad Gateway", { status: 500 });
 
-      await expect(run()).resolves.toMatchObject({ outcome: { status: "serverError" } });
-    },
-  );
+    await expect(run()).resolves.toMatchObject({ outcome: { status: "serverError" } });
+  });
 });

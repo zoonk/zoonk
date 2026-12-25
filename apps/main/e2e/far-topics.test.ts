@@ -5,7 +5,12 @@ import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -31,18 +36,17 @@ async function createLearner() {
     planFixture({
       goalId: goal.id,
       graph: {
-        skills: [
-          { area: "Charts", size: 2, skill: now },
-          { area: "Inference", size: 30, skill: far },
-        ].map(({ area, size, skill }) => ({
-          area,
-          courseIds: [course.id],
-          lessons: size,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          [
+            { area: "Charts", size: 2, skill: now },
+            { area: "Inference", size: 30, skill: far },
+          ].map(({ area, size, skill }) => ({
+            ...skill,
+            area,
+            courseIds: [course.id],
+            lessons: size,
+          })),
+        ),
       },
     }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),

@@ -11,14 +11,11 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { sortIds } from "../../_test-utils/sort-ids";
 import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { loadSkillLessons } from "./planner-lessons";
 
 const LEARN_GOAL = { examBlueprintId: null, kind: "learn", language: "en" } as const;
-
-function sortIds(ids: readonly string[]): string[] {
-  return ids.toSorted((a, b) => a.localeCompare(b));
-}
 
 async function linkInOrder({
   lessonIds,

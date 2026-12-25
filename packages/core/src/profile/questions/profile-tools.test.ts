@@ -1,9 +1,8 @@
 import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { listFollowUps } from "../../follow-ups/follow-up-rows";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { getProfileQuestions } from "./get-profile-questions";
@@ -11,8 +10,7 @@ import { profileAnswerInputSchema } from "./profile-question-contract";
 import { skipProfileQuestions } from "./skip-profile-questions";
 
 async function learner() {
-  const user = await userFixture();
-  mockSession(user.id);
+  const user = await signInLearner();
   return user.id;
 }
 

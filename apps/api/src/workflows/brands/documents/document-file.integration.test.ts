@@ -4,10 +4,11 @@ import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material
 import { listDocumentsOwingChecks } from "@zoonk/core/brands/documents/changed-pages";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun, start } from "workflow/api";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { brandDocumentCheckWorkflow } from "./document-workflow";
 import { startDocumentReading } from "./start-document-reading";
 
@@ -95,9 +96,7 @@ async function read(documentId: string, ask: { skipUnread?: boolean } = {}) {
 async function sendFile(url: string) {
   const { answer, organization } = await brandSiteFixture();
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "brand", referenceId: organization.id, status: "active" });
+  await subscriptionFixture({ plan: "brand", referenceId: organization.id });
 
   const { id } = foundRow(
     await db

@@ -3,11 +3,12 @@ import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model"
 import { fixAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
+import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { startOnce } from "../_shared/run-token";
 import { publishCyrillic } from "../_test-utils/published-alphabet-lesson";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
@@ -40,18 +41,6 @@ vi.mock("@vercel/blob", async (importOriginal) => ({
 
 const WAIT = { interval: 200, timeout: 10_000 };
 
-function voiced(): Awaited<ReturnType<typeof voiceClipWithModel>> {
-  return {
-    clip: {
-      audio: new Uint8Array([1, 2, 3]),
-      durationMs: 900,
-      format: "mp3",
-      provenance: taskResult(null, "google/gemini-3.8-flash-tts").provenance,
-    },
-    status: "voiced",
-  };
-}
-
 function review(screens: number[]) {
   return taskResult({
     issues: screens.map((screen) => ({
@@ -67,7 +56,7 @@ describe(alphabetReviewWorkflow, () => {
     serveStoredFiles();
     vi.mocked(checkLessonQuality).mockReset();
     vi.mocked(fixAlphabetLesson).mockReset();
-    vi.mocked(voiceClipWithModel).mockReset().mockResolvedValue(voiced());
+    vi.mocked(voiceClipWithModel).mockReset().mockResolvedValue(voicedClip());
   });
 
   it("runs the review a published lesson owes from its learner's follow-ups", async () => {
@@ -121,7 +110,7 @@ describe(alphabetReviewWorkflow, () => {
     const failing = new Set(["хо"]);
 
     vi.mocked(voiceClipWithModel).mockImplementation(async ({ text }) =>
-      failing.delete(text) ? { reason: "TTS failed", status: "rejected" } : voiced(),
+      failing.delete(text) ? { reason: "TTS failed", status: "rejected" } : voicedClip(),
     );
 
     const run = await start(alphabetReviewWorkflow, [{ lessonId, version: 1 }]);

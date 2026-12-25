@@ -5,9 +5,11 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
-import { generatedProvenance, generatedTypedItem } from "./_test-utils/generated-items";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
+import { generatedTypedItem } from "./_test-utils/generated-items";
 import { explainAnswer } from "./explain-answer";
 import { toStoredItem } from "./item-content";
 
@@ -54,8 +56,7 @@ async function createTypedAnswerStep(lesson: Parameters<typeof libraryLessonFixt
 
 describe(explainAnswer, () => {
   it("returns a failed explanation's assist and counts a successful retry once", async () => {
-    const learner = await userFixture();
-    mockSession(learner.id);
+    const learner = await signInLearner();
     const step = await createTypedAnswerStep();
     const explain = () => explainAnswer({ answer: "R$ 15", target: { stepId: step.id } });
     vi.mocked(explainWrongAnswer).mockRejectedValueOnce(new Error("offline"));

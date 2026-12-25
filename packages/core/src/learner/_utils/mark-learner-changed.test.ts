@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
+  holdPlanLock,
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { markLearnerChanged, markPlansChanged } from "./mark-learner-changed";
@@ -148,29 +149,15 @@ describe(markPlansChanged, () => {
     const [firstUser, secondUser] = await Promise.all([userFixture(), userFixture()]);
     const firstPlan = await plan(firstUser.id);
     const secondPlan = await plan(secondUser.id);
-    const locked = Promise.withResolvers<null>();
-    const continueFirst = Promise.withResolvers<null>();
-    const secondPID = Promise.withResolvers<number>();
 
-    const firstWriter = db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT id FROM plans WHERE id = ${firstPlan.id}::uuid FOR UPDATE`);
-      locked.resolve(null);
-      await continueFirst.promise;
-      return markLearnerChanged(tx, { planInputs: true, userId: firstUser.id });
+    const firstWriter = holdPlanLock({
+      beforeCommit: (tx) => markLearnerChanged(tx, { planInputs: true, userId: firstUser.id }),
+      planId: firstPlan.id,
     });
 
-    await locked.promise;
+    const pid = await firstWriter.pid;
 
     const secondWriter = db.transaction(async (tx) => {
-      const {
-        rows: [backend],
-      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid()::int AS pid`);
-
-      if (!backend) {
-        throw new Error("Expected transaction backend");
-      }
-
-      secondPID.resolve(backend.pid);
       await markPlansChanged(tx, { planIds: [secondPlan.id, firstPlan.id, firstPlan.id] });
 
       await tx
@@ -179,25 +166,13 @@ describe(markPlansChanged, () => {
         .where(eq(tables.plans.id, firstPlan.id));
     });
 
-    const pid = await secondPID.promise;
-
     try {
-      await expect
-        .poll(async () => {
-          const {
-            rows: [backend],
-          } = await db.execute<{ waiting: boolean }>(sql`
-          SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = ${pid}
-        `);
-
-          return backend?.waiting;
-        })
-        .toBe(true);
+      await waitForBlockedStatement(pid, /FROM plans/u);
     } finally {
-      continueFirst.resolve(null);
+      firstWriter.release();
     }
 
-    await Promise.all([firstWriter, secondWriter]);
+    await Promise.all([firstWriter.done, secondWriter]);
 
     await expect(
       db.query.plans.findMany({

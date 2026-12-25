@@ -12,6 +12,7 @@ import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mergeSkills } from "../../_test-utils/merge-skills";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { claimLibraryGeneration } from "../claims/generation-claim";
@@ -274,10 +275,7 @@ describe(ensureSecondTake, () => {
           kind: "check",
           mathItem: null,
           provenance: {
-            generatedAt: new Date(),
-            model: "fixture",
-            promptVersion: "fixture",
-            runId: workflowRunId,
+            ...generatedProvenance({ generatedAt: new Date(), runId: workflowRunId }),
             sources: [],
           },
           skillId: skill.id,

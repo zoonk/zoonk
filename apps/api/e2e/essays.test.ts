@@ -16,10 +16,14 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { essayViewResponseSchema } from "../src/lib/openapi/schemas/essays";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const DAILY_EXTRA_WRITES = 6;
 const MINUTES = 20;
@@ -52,12 +56,8 @@ async function createEssayBlock(userId: string) {
     examBlueprintFixture({
       identityKey: `enem-${randomUUID()}`,
       name: "ENEM",
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "Evaluate the written argument", method: "other" },
           sections: [
             {
@@ -70,11 +70,8 @@ async function createEssayBlock(userId: string) {
             },
           ],
           timeLimitMinutes: MINUTES,
-          totalQuestions: null,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
       visibility: "public",
     }),
     skillFixture({ name: `Redação ${randomUUID()}`, visibility: "public" }),
@@ -148,12 +145,6 @@ async function createEssayBlock(userId: string) {
 }
 
 test.describe("Essays API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session to start writing or submit a draft", async () => {
     const anonymous = await request.newContext({ baseURL });
     const path = `/v1/essays/${randomUUID()}`;
@@ -338,9 +329,7 @@ test.describe("Essays API", () => {
 
       await Promise.all([
         fillWritingAllowance({ localDate: today, userId }),
-        db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" }),
+        subscriptionFixture({ referenceId: userId }),
       ]);
 
       const refusal = await readBody({

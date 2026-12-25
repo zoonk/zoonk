@@ -1,5 +1,5 @@
 import { type Skill, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningExamFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
@@ -39,14 +39,9 @@ function setGraphAreas({
     .update(tables.plans)
     .set({
       graph: {
-        skills: skills.map(({ area, round = 0, skill }) => ({
-          area,
-          lessons: 1,
-          name: skill.name,
-          round,
-          skillId: skill.id,
-          weight: null,
-        })),
+        skills: plannedSkills(
+          skills.map(({ area, round = 0, skill }) => ({ ...skill, area, round })),
+        ),
       },
     })
     .where(eq(tables.plans.id, planId))

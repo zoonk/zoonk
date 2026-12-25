@@ -9,6 +9,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getPlanChangedSince } from "./get-plan-changed-since";
 
 const AFTER_READ_MS = 5000;
@@ -233,8 +234,7 @@ describe(getPlanChangedSince, () => {
 
   it("never answers about another learner's goal", async () => {
     const { goal, readAt } = await setup();
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(
       getPlanChangedSince({ goalId: goal.id, since: readAt, watch: "today" }),

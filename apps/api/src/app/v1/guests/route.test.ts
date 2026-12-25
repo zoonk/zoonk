@@ -1,23 +1,15 @@
-import { randomUUID } from "node:crypto";
+import { phoneHeaders } from "@/_test-utils/phone-headers";
 import { db, foundRow } from "@zoonk/db";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as createGuest } from "./route";
 
 vi.mock("@zoonk/auth", async () => {
-  const { createRequire } = await import("node:module");
-  /** Better Auth belongs to the auth workspace; don't add it to API just for this harness. */
-  const authRequire = createRequire(
-    new URL("../../../../../../packages/auth/package.json", import.meta.url),
-  );
+  const { authHarness } =
+    await import("../../../../../../packages/auth/src/_test-utils/auth-harness");
 
-  const { betterAuth } = await import(authRequire.resolve("better-auth/minimal"));
-  const { bearer } = await import(authRequire.resolve("better-auth/plugins"));
-
-  const { baseAuthConfig, baseAuthPlugins, signInDatabaseHooks } =
-    await import("../../../../../../packages/auth/src/server");
-
-  const { guestPlugin } = await import("../../../../../../packages/auth/src/plugins/guest");
+  const { baseAuthConfig, baseAuthPlugins, bearer, betterAuth, guestPlugin, signInDatabaseHooks } =
+    authHarness;
 
   return {
     auth: betterAuth({
@@ -32,17 +24,6 @@ vi.mock("@zoonk/auth", async () => {
 });
 
 const BASE_URL = "http://localhost:9002";
-
-/** Each test is its own phone, so Better Auth's per-IP limits don't carry over. */
-function phoneHeaders(extra: Record<string, string> = {}) {
-  const bytes = randomUUID().replaceAll("-", "");
-
-  return new Headers({
-    "content-type": "application/json",
-    "x-forwarded-for": `14.${Number.parseInt(bytes.slice(0, 2), 16)}.${Number.parseInt(bytes.slice(2, 4), 16)}.${Number.parseInt(bytes.slice(4, 6), 16)}`,
-    ...extra,
-  });
-}
 
 function createGuestRequest(headers: Headers) {
   return new NextRequest(`${BASE_URL}/v1/guests`, {

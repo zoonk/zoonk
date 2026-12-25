@@ -4,6 +4,8 @@ import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -14,7 +16,6 @@ import {
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
-import { taskResult } from "../../_test-utils/task-result";
 import { startWrittenCall, writeTestCall } from "./_test-utils/write-test-call";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { completeLanguageConversation } from "./complete-language-conversation";
@@ -72,9 +73,7 @@ async function examGoalFixture(reason: string) {
     .set({ details: { level: "A2", reason, targetLevel: "B1+" } })
     .where(eq(tables.goals.id, setup.goal.id));
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: setup.user.id, status: "active" });
+  await subscriptionFixture({ referenceId: setup.user.id });
 
   mockSession(setup.user.id);
   return setup;
@@ -94,8 +93,7 @@ async function startMock(goalId: string) {
 
 describe("speaking mocks", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
 
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(taskResult(TOEFL_SCENARIO));
 

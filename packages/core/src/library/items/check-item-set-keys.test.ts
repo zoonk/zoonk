@@ -3,9 +3,9 @@ import { db, eq, tables } from "@zoonk/db";
 import { listeningContent } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import {
   generatedMultipleChoice,
-  generatedProvenance,
   generatedTypedItem,
   writtenItemSet,
 } from "./_test-utils/generated-items";

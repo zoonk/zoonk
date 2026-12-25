@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut } from "../learner/_utils/known-skills";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { type PlanGraph } from "./path/plan-state";
@@ -14,7 +15,7 @@ import { refreshGoalPath } from "./refresh-goal-path";
 const PLACED_AT = new Date("2020-09-28T12:05:00Z");
 
 function toStructure(writtenSections: string[]) {
-  return {
+  return blueprintStructure({
     formats: [
       {
         citation: { passage: "", sourceId: "notice" },
@@ -24,10 +25,7 @@ function toStructure(writtenSections: string[]) {
         sections: writtenSections,
       },
     ],
-    mock: null,
-    rules: [],
-    subjects: [],
-  };
+  });
 }
 
 async function setup() {

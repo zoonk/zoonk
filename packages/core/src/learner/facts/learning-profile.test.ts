@@ -5,7 +5,8 @@ import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
+import { mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getActiveGoalId, getTestGoal } from "../../goals/get-active-goal-id";
 import { getActiveGoalPractice, getActiveGoalSettings } from "../../goals/get-active-goal-settings";
@@ -155,8 +156,7 @@ describe("learning profile request facts", () => {
 
     expect(visitor).toStrictEqual({ result: [null, null, null], statements: 0, writes: 0 });
 
-    const guest = await userFixture();
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
 
     await expect(getActiveGoalId()).resolves.toBeNull();
 

@@ -1,13 +1,9 @@
 import { db } from "@zoonk/db";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
+import { daysAgo } from "../_test-utils/days-ago";
 import { purgeMemoryFacts } from "./purge-memory-facts";
-
-function daysAgo(days: number): Date {
-  return new Date(Date.now() - days * MS_PER_DAY);
-}
 
 describe(purgeMemoryFacts, () => {
   it("purges facts deleted or expired more than 30 days ago with the facts they replaced", async () => {

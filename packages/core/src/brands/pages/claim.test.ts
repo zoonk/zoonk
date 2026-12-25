@@ -4,6 +4,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
@@ -12,6 +13,7 @@ import { signInAs } from "../../_test-utils/brand-member";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { getSession } from "../../users/get-session";
 import { getSite } from "../sites/get-site";
+import { ownersOf } from "./_test-utils/owners-of";
 import { proveWebsite, typedPage } from "./_test-utils/page-claims";
 import { beginBrandClaim, finishBrandClaim } from "./claim";
 import { listClaimDisputes, settleClaimDispute } from "./claim-disputes";
@@ -58,13 +60,6 @@ async function sessionOf(user: User) {
 }
 
 type User = Awaited<ReturnType<typeof userFixture>>;
-
-function ownersOf(organizationId: string) {
-  return db.query.members.findMany({
-    columns: { role: true, userId: true },
-    where: { organizationId },
-  });
-}
 
 describe("Page claims", () => {
   beforeEach(() => {
@@ -411,9 +406,7 @@ describe("Page claims", () => {
     const { organizationId } = page;
     await finishBrandClaim(await startEmail(page, owner));
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "company", referenceId: organizationId, status: "active" });
+    await subscriptionFixture({ plan: "company", referenceId: organizationId });
 
     await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
 

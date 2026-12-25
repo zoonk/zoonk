@@ -153,22 +153,19 @@ describe(questionBlockReducer, () => {
     });
   });
 
-  it.each([{ durationMs: 45_000, sender: "check" }] as const)(
-    "keeps the question open when an answer couldn't be saved, to send again as $sender sent it after $durationMs ms",
-    ({ durationMs, sender }) => {
-      const sent = { answer: { dontKnow: true }, durationMs, sender } as const;
-      const checking = reduce(start, { ...sent, type: "check" });
-      const failed = reduce(checking, { type: "answerFailed" });
+  it("keeps the question open when an answer couldn't be saved, to send again as it was first sent", () => {
+    const sent = { answer: { dontKnow: true }, durationMs: 45_000, sender: "check" } as const;
+    const checking = reduce(start, { ...sent, type: "check" });
+    const failed = reduce(checking, { type: "answerFailed" });
 
-      expect(failed.index).toBe(0);
-      expect(failed.phase).toStrictEqual({ ...sent, kind: "answerFailed" });
-      expect(failed.failures).toBe(1);
+    expect(failed.index).toBe(0);
+    expect(failed.phase).toStrictEqual({ ...sent, kind: "answerFailed" });
+    expect(failed.failures).toBe(1);
 
-      const failedAgain = reduce(reduce(failed, { ...sent, type: "check" }), {
-        type: "answerFailed",
-      });
+    const failedAgain = reduce(reduce(failed, { ...sent, type: "check" }), {
+      type: "answerFailed",
+    });
 
-      expect(failedAgain.failures).toBe(2);
-    },
-  );
+    expect(failedAgain.failures).toBe(2);
+  });
 });

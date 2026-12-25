@@ -7,6 +7,7 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -17,7 +18,6 @@ import { getGoalPath } from "../plans/get-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
 import { parsePlanSettings } from "../plans/path/plan-state";
 import { prepareDeepeningLesson } from "../plans/prepare-deepening-lesson";
-import { modelRun } from "./_test-utils/model-run";
 import { planRequest } from "./_test-utils/plan-request";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
 
@@ -32,10 +32,9 @@ const REFINE = "Tira de outras áreas que não são desenvolvimento de sistemas.
 function mockPlanWords(
   operations: Awaited<ReturnType<typeof interpretPlanEdit>>["data"]["operations"],
 ) {
-  vi.mocked(interpretPlanEdit).mockResolvedValueOnce({
-    data: { leftOut: [], operations, summary: TITLE, understood: true },
-    ...modelRun(NOW),
-  });
+  vi.mocked(interpretPlanEdit).mockResolvedValueOnce(
+    taskResult({ leftOut: [], operations, summary: TITLE, understood: true }),
+  );
 }
 
 function mockDeepening(payFrom?: string[]) {

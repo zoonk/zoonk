@@ -37,21 +37,18 @@ function counts(overrides: Partial<UsageCounts>): UsageCounts {
 }
 
 describe(evaluateUsage, () => {
-  it.each(["free"] as const)(
-    "allows a %s learner to run code after spending the day's AI budget",
-    (tier) => {
-      expect(
-        evaluateUsage({
-          costMicros: sandboxCostMicros("java"),
-          counts: counts({ spentTodayMicros: getDailySpendBudgetMicros(tier) + 1 }),
-          generated: false,
-          kind: "codeRun",
-          now: NOW,
-          tier,
-        }),
-      ).toStrictEqual({ status: "allowed" });
-    },
-  );
+  it("allows a free learner to run code after spending the day's AI budget", () => {
+    expect(
+      evaluateUsage({
+        costMicros: sandboxCostMicros("java"),
+        counts: counts({ spentTodayMicros: getDailySpendBudgetMicros("free") + 1 }),
+        generated: false,
+        kind: "codeRun",
+        now: NOW,
+        tier: "free",
+      }),
+    ).toStrictEqual({ status: "allowed" });
+  });
 
   it.each(TIERS)("bounds %s code run costs below the day's AI budget", (tier) => {
     const costs = SANDBOX_LANGUAGE_IDS.map((language) => sandboxCostMicros(language));

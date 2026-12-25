@@ -104,8 +104,7 @@ async function openBoard(goalId: string, next: Awaited<ReturnType<typeof readNex
 
 describe("word meanings", () => {
   it("offers a language Review for learned words alone and brings back a corrected word sooner", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { goal } = await studiedWords();
     const today = await readNext(goal.id);
 
@@ -192,8 +191,7 @@ describe("word meanings", () => {
   });
 
   it("omits words learned today and avoids matching two words to the same meaning", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { goal, lessonId } = await studiedWords();
 
     await db
@@ -212,8 +210,7 @@ describe("word meanings", () => {
   });
 
   it("leaves incomplete submissions open and returns every unknown word tomorrow", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { goal } = await studiedWords();
     const { board, ids } = await openBoard(goal.id, await readNext(goal.id));
     const input = { durationMs: 1000, itemId: board.itemId };

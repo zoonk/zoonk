@@ -5,12 +5,12 @@ import { oweGoalCurriculumRebuild } from "@zoonk/core/goals/goal-rebuild-follow-
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { createSetUpGoalPlan } from "../../../../../packages/core/src/plans/_test-utils/set-up-plan";
 import { startOnce } from "../_shared/run-token";
 import { heldInitialCurriculum } from "../_test-utils/held-initial-curriculum";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { getGoalContentToken } from "../goals/goal-content-workflow";
 import { dispatch, editLevel, goalRun, retry, savedGoal } from "./_test-utils/rebuild-follow-up";

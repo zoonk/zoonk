@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { waitForBlocked } from "./_test-utils/blocked-sessions";
 import {
@@ -397,9 +398,7 @@ describe("guest certificate linking", () => {
 
     await Promise.all([
       createCertificate({ key: "es:A1", userId: guestId }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", referenceId: accountId, status: "active", userId: accountId }),
+      subscriptionFixture({ provider: "stripe", referenceId: accountId, userId: accountId }),
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });

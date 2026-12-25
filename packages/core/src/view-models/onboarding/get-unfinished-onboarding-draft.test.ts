@@ -7,15 +7,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag, revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession, mockSiteSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { getUnfinishedOnboardingDraft } from "./get-unfinished-onboarding-draft";
 import { startGoalUnderstanding } from "./start-goal-understanding";
-
-async function signedInGuest() {
-  const user = await userFixture();
-  mockGuestSession(user.id);
-  return user;
-}
 
 const past = () => new Date(Date.now() - 60_000);
 
@@ -75,14 +70,14 @@ describe(getUnfinishedOnboardingDraft, () => {
   });
 
   it("leaves a card set aside for a newer goal, even an archived one or once signing up moves them", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
     const draft = await onboardingDraftFixture({ createdAt: past(), userId: user.id });
 
     await goalFixture({ status: "archived", userId: user.id });
 
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
 
-    const account = await signedInGuest();
+    const account = await signInLearner({ guest: true });
     const toAccount = { userId: account.id };
     await db.update(tables.goals).set(toAccount).where(eq(tables.goals.userId, user.id));
 
@@ -99,7 +94,7 @@ describe(getUnfinishedOnboardingDraft, () => {
   });
 
   it("expires with the learner's goals, since confirming the card supersedes it", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
     vi.mocked(cacheTag).mockClear();
 
     await getUnfinishedOnboardingDraft();
@@ -108,7 +103,7 @@ describe(getUnfinishedOnboardingDraft, () => {
   });
 
   it("offers the card the learner just typed, even after an earlier read", async () => {
-    const user = await signedInGuest();
+    const user = await signInLearner({ guest: true });
     const older = await onboardingDraftFixture({ prompt: "learn Spanish", userId: user.id });
 
     await db

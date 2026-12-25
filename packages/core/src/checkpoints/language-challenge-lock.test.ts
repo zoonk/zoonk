@@ -1,5 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getAllowance } from "../entitlements/get-allowance";
 import { PATH_NOW, pathGoalFixture, pick, settleItems } from "../stops/_test-utils/path-goal";
@@ -8,8 +9,7 @@ import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
 async function reachedUnitCall({ plus = false } = {}) {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   const fixture = await pathGoalFixture({
     chapters: [
@@ -24,9 +24,7 @@ async function reachedUnitCall({ plus = false } = {}) {
   await settleItems({ ids: items.slice(0, 2).map(({ id }) => id) });
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   return { ...fixture, call: pick(items, 2) };

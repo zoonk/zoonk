@@ -1,3 +1,5 @@
+import { blueprintStructure } from "../../_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../empty-blueprint-content";
 import { type ExamText } from "../exam-text";
 
 const citation = { passage: "", sourceId: "notice" };
@@ -7,26 +9,19 @@ export const EGE_PASS_MARK = "Минимальный балл: 27 из 100.";
 /** A Russian state exam, small enough to read whole and wide enough to carry every kind of name. */
 export const EGE: ExamText = {
   edition: {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: [
       { citation, date: "2027-06-01", kind: "exam", label: "Основной день", startTime: null },
     ],
-    noticeUrl: null,
     questionCount: 27,
-    sourceHash: null,
-    timeZone: null,
     year: 2027,
   },
   name: "ЕГЭ",
   role: "Профильная математика",
-  structure: {
+  structure: blueprintStructure({
     choiceGroups: [{ name: "Предмет по выбору", take: 2 }],
     formats: [{ citation, description: "Краткий ответ", kind: "shortAnswer", options: null }],
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "Первичные баллы переводятся в тестовые.",
         method: "scaled",
@@ -79,7 +74,7 @@ export const EGE: ExamText = {
         weight: null,
       },
     ],
-  },
+  }),
   topicFrequency: [
     {
       appearances: 5,

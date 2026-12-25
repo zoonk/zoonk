@@ -8,8 +8,8 @@ import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toMemoryFactView } from "../memory/_utils/memory-fact-view";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
+import { claimAnswer } from "./_test-utils/ask-question";
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
-import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import {
   finishTutorAnswer,
   isEndedByLearner,
@@ -59,13 +59,9 @@ function mockStoppedAnswer(reason: Error, wroteWords = true) {
 
 async function startClaimedAnswer() {
   const { question, user } = await createLessonQuestionFixture();
-  const claimed = await claimLessonQuestionAnswer({ questionId: question.id });
+  const claimed = await claimAnswer(question.id);
 
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return { questionId: question.id, run: startTutorAnswer(claimed.claim), user };
+  return { questionId: question.id, run: startTutorAnswer(claimed), user };
 }
 
 function readQuestion(id: string) {

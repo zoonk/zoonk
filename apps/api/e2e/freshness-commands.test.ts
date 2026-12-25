@@ -7,15 +7,11 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { createBearerStaff } from "./helpers/bearer";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const PATH = "/v1/freshness/commands";
 
 test.describe("Freshness commands API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("is for admins only", async () => {
     const [anonymous, { apiContext }, exam] = await Promise.all([
       request.newContext({ baseURL }),

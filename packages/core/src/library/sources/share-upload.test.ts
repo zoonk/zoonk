@@ -11,10 +11,11 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { Response as PageResponse, fetch } from "undici";
+import { fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
+import { servePage } from "../../_test-utils/served-pages";
 import { getOnboardingDraft } from "../../view-models/onboarding/get-onboarding-draft";
 import { linkGoalToResearchSources } from "../exams/exam-learners";
 import { getSource } from "./get-source";
@@ -29,18 +30,6 @@ const NOTICE_URL = "https://www.cebraspe.org.br/concursos/tj_ce_26/edital.md";
 
 function noticeText() {
   return `EDITAL Nº 1 – TJ-CE 2026. As provas serão aplicadas em 8 de julho. ${randomUUID()}`;
-}
-
-function servePublisherCopy(text: string) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(text, { headers: { "content-type": "text/markdown" } }),
-  );
-}
-
-function servePublisherImage(bytes: Uint8Array) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(bytes, { headers: { "content-type": "image/png" } }),
-  );
 }
 
 async function privateUploadFixture({ text, userId }: { text: string; userId: string }) {
@@ -88,7 +77,7 @@ describe(shareSourceUpload, () => {
     const user = await userFixture();
     const text = noticeText();
     const source = await privateUploadFixture({ text, userId: user.id });
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     await expect(shareNotice(source.id)).resolves.toStrictEqual({
       merged: false,
@@ -126,7 +115,7 @@ describe(shareSourceUpload, () => {
       userId: user.id,
     });
 
-    servePublisherCopy(notice);
+    servePage(notice, "text/markdown");
 
     await expect(shareNotice(source.id)).resolves.toBeNull();
 
@@ -158,12 +147,12 @@ describe(shareSourceUpload, () => {
 
     keepPrivateBlobsInMemory({ [blobUrl]: { bytes: learnerBytes, contentType: "image/png" } });
 
-    servePublisherImage(learnerBytes);
+    servePage(learnerBytes, "image/png");
 
     await expect(shareNotice(source.id)).resolves.toMatchObject({ merged: false });
 
     const publisherBytes = new TextEncoder().encode(`PNG ${randomUUID()}`);
-    servePublisherImage(publisherBytes);
+    servePage(publisherBytes, "image/png");
     const refresh = await refreshWebSource(source.id);
     const [document] = await loadSourceDocuments([source.id]);
 
@@ -176,7 +165,7 @@ describe(shareSourceUpload, () => {
   it("merges into the copy another learner shared first and removes the duplicate file", async () => {
     const [first, second, both] = await Promise.all([userFixture(), userFixture(), userFixture()]);
     const text = noticeText();
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);
@@ -206,7 +195,7 @@ describe(shareSourceUpload, () => {
   it("keeps a goal draft's material when the upload joins the copy another learner shared", async () => {
     const [first, second] = await Promise.all([userFixture(), userFixture()]);
     const text = noticeText();
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);
@@ -240,7 +229,7 @@ describe(shareSourceUpload, () => {
   it("moves what lessons read from the duplicate to the shared copy at the version they read", async () => {
     const [first, second] = await Promise.all([userFixture(), userFixture()]);
     const text = noticeText();
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);
@@ -279,15 +268,15 @@ describe(shareSourceUpload, () => {
   it("keeps an upload private when the copy first shared with its text moved to a newer edition", async () => {
     const [first, second] = await Promise.all([userFixture(), userFixture()]);
     const text = noticeText();
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);
-    servePublisherCopy(noticeText());
+    servePage(noticeText(), "text/markdown");
 
     await expect(refreshWebSource(shared.id)).resolves.toMatchObject({ status: "changed" });
 
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
     const late = await privateUploadFixture({ text, userId: second.id });
     vi.mocked(del).mockClear();
 
@@ -304,7 +293,7 @@ describe(shareSourceUpload, () => {
     const [first, learner] = await Promise.all([userFixture(), userFixture()]);
     const goal = await goalFixture({ userId: learner.id });
     const text = noticeText();
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);
@@ -341,7 +330,7 @@ describe(shareSourceUpload, () => {
     const [first, learner] = await Promise.all([userFixture(), userFixture()]);
     const goal = await goalFixture({ userId: learner.id });
     const text = noticeText();
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);
@@ -374,7 +363,7 @@ describe(shareSourceUpload, () => {
   it("lets a run handed the upload before the merge read the shared copy", async () => {
     const [first, learner] = await Promise.all([userFixture(), userFixture()]);
     const text = noticeText();
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);
@@ -390,7 +379,7 @@ describe(shareSourceUpload, () => {
     const [first, learner] = await Promise.all([userFixture(), userFixture()]);
     const goal = await goalFixture({ userId: learner.id });
     const text = noticeText();
-    servePublisherCopy(text);
+    servePage(text, "text/markdown");
 
     const shared = await privateUploadFixture({ text, userId: first.id });
     await shareNotice(shared.id);

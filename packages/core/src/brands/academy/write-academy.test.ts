@@ -11,6 +11,7 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { findOrCreateProductCourse } from "../../library/products/product-course";
 import { getBrandProfile } from "../directory/get-brand-profile";
 import { setBrandLanguage } from "../pages/manage";
@@ -24,7 +25,7 @@ import { getAcademy } from "./get-academy";
 import { endAcademyWork, listOwedAcademies, oweAcademy, takeAcademyWork } from "./owe-academy";
 import { saveTranslatedAcademy, translateAcademy } from "./translate-academy";
 
-const PROVENANCE = { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "test" };
+const PROVENANCE = generatedProvenance({ generatedAt: new Date() });
 
 const TEAM_ONLY = "zebra-payroll-secret";
 const HELP = "Reminders go out three days before an invoice is due.";

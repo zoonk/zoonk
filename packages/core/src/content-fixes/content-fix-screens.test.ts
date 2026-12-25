@@ -15,7 +15,13 @@ import { toScreenQuestion } from "../library/lessons/_utils/screen-question-item
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
 import { toCheckQuestion } from "../library/steps/_utils/check-question";
 import { toStepContent } from "../library/steps/written-screens";
-import { approve, proposeFix, question, signInProposer } from "./_test-utils/content-fix-steps";
+import {
+  applyFix,
+  approve,
+  proposeFix,
+  question,
+  signInProposer,
+} from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
 
 const fillBlank = playableStepContent.fillBlank;
@@ -155,11 +161,7 @@ describe("banked lesson checks", () => {
       reason: "Clarify the question.",
     });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.steps.findMany({ where: { lessonId: step.lessonId, version: step.version + 1 } }),

@@ -8,18 +8,18 @@ import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixture
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { stepOfKind } from "../lesson-player/_test-utils/playable-lesson-setup";
+import { startRun } from "../lesson-player/_test-utils/start-run";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
-import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { getWeeklyRecap } from "../milestones/get-weekly-recap";
 import { getCurrentUserLevel } from "../progress/get-belt-level";
 import { getCurrentUserProgress } from "../progress/get-current-user-progress";
 import { getCurrentUserEnergy } from "../progress/get-energy-data";
 import { getLearningActivity } from "../progress/get-learning-activity";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { getCurrentUserScore } from "../progress/get-score-history";
 import { getCurrentUserScorePatterns } from "../progress/get-score-patterns";
 import { getStudiedToday } from "../progress/get-studied-today";
@@ -60,13 +60,8 @@ async function createCourse() {
 
 async function playLesson({ lesson, steps }: Awaited<ReturnType<typeof createCourse>>) {
   const input = { timeZone: TIME_ZONE };
-  const started = await startLibraryLesson({ input, lessonId: lesson.id });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started run, got ${started.status}`);
-  }
-
-  const answer = { ...input, durationMs: 5000, runId: started.run.runId };
+  const { runId } = await startRun(lesson.id);
+  const answer = { ...input, durationMs: 5000, runId };
 
   await checkLessonStep({
     input: { ...answer, answer: { kind: "check", optionId: "likely" } },
@@ -87,11 +82,7 @@ describe("progress after content is deleted", () => {
     const now = new Date();
     mockSession(user.id);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
-      currentInstant: now,
-      timeZone: TIME_ZONE,
-    });
+    mockProgressDay(now, TIME_ZONE);
 
     await expect(playLesson(library)).resolves.toMatchObject({ status: "completed" });
 

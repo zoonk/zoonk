@@ -5,12 +5,19 @@ import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { skillOutlineGenerationSchema } from "../src/lib/openapi/schemas/skill-outlines";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const ACCEPTED = 202;
 
@@ -23,19 +30,7 @@ async function createFarGoal({ userId }: { userId: string }) {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: null,
-          courseIds: [course.id],
-          lessons: 12,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 12 }]) },
   });
 
   await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
@@ -48,12 +43,6 @@ function outlinePath({ goalId, skillId }: { goalId: string; skillId: string }) {
 }
 
 test.describe("Far topics' lesson plans API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication and hides other learners' goals", async () => {
     const anonymous = await request.newContext({ baseURL });
     const path = outlinePath({ goalId: randomUUID(), skillId: randomUUID() });

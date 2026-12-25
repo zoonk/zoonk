@@ -17,24 +17,17 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
+import { requestedUrl } from "../../../../../packages/core/src/_test-utils/served-pages";
 import { mockHookConflict } from "../../../mocks/workflow";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { readProductReleases } from "../products/product-releases";
 import { researchWorkflow } from "./research-workflow";
 
 const ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8"/></svg>`;
-
-function requestedUrl(input: Parameters<typeof fetch>[0]): string {
-  if (typeof input === "string") {
-    return input;
-  }
-
-  return "href" in input ? input.href : input.url;
-}
 
 type Site = { brand: string; brandName: string; product: string };
 

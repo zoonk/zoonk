@@ -7,6 +7,8 @@ import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixture
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { createBearerStaff } from "./helpers/bearer";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 async function openFlag() {
   const [source, skill] = await Promise.all([sourceFixture(), skillFixture()]);
 
@@ -23,12 +25,6 @@ async function openFlag() {
 }
 
 test.describe("Review flag rewrites API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("is for admins only", async () => {
     const [anonymous, { apiContext }, flag] = await Promise.all([
       request.newContext({ baseURL }),

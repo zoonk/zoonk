@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 
 const CIRCLE = `<circle cx="256" cy="256" r="160" fill="#F4B740" stroke="#000" stroke-width="16"/>`;
 
@@ -19,11 +20,6 @@ export function drawnImage(image: Buffer) {
   return {
     data: { image: { mediaType: "image/png", uint8Array: new Uint8Array(image) } },
     prompt: "test",
-    provenance: {
-      generatedAt: "2026-11-05T12:00:00.000Z",
-      model: "openai/gpt-image-2.5-flare",
-      promptVersion: "icon-style-v1-test",
-      runId: "test",
-    },
+    provenance: generatedProvenance({ model: "openai/gpt-image-2.5-flare", runId: "test" }),
   };
 }

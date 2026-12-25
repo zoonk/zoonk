@@ -2,9 +2,10 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
-import { companyWorld, subscribe } from "../../_test-utils/company-world";
+import { companyWorld } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { giveBrandPage } from "../pages/give-page";
 import { takeBackDomain } from "./drop-proofs";
@@ -172,7 +173,7 @@ describe("taking what a website brings", () => {
     const world = await connected();
     const taken = await take(world, ["Tidewater Cards"]);
     const { organizationId } = world;
-    await subscribe(organizationId);
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
 
     const page = foundRow(
       await db.query.brandPages.findFirst({ where: { language: "en", organizationId } }),
@@ -330,7 +331,7 @@ describe("a domain or a page that changes hands", () => {
       .where(eq(tables.brandDocuments.id, website.id));
 
     await take(world, ["Tidewater Cards"]);
-    await subscribe(organizationId);
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
 
     const product = foundRow(
       await db.query.products.findFirst({ where: { websiteDocumentId: website.id } }),

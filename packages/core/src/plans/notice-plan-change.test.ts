@@ -1,13 +1,14 @@
 import { type ExamBlueprint, db, eq, foundRow, tables } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { noticeSubjects } from "../library/curriculum/prune-notice-skills";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { examDay, examEdition } from "./_test-utils/exam-edition";
 import { followNoticeReading, noticeWaitFixture } from "./_test-utils/notice-landing";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -119,12 +120,9 @@ function setSubjects({
   return db
     .update(tables.examBlueprints)
     .set({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: subjects.map((subject) => ({ citation, questions: 1, weight: 1, ...subject })),
-      },
+      }),
     })
     .where(eq(tables.examBlueprints.id, blueprintId))
     .returning()
@@ -138,17 +136,7 @@ function saveSharedGraph({
   blueprint: Pick<ExamBlueprint, "id" | "language">;
   graph: PlanGraph;
 }) {
-  return db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-    });
+  return examSkillGraphFixture({ blueprint, graph });
 }
 
 async function readTargetDate(goalId: string): Promise<string | null> {
@@ -181,11 +169,7 @@ describe(proposeNoticeChange, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date(`${TODAY}T00:00:00Z`),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
+    mockProgressDay(NOW);
   });
 
   afterEach(() => {

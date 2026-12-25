@@ -18,6 +18,8 @@ import { playableLibraryLessonResponseSchema } from "../src/lib/openapi/schemas/
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const LESSON_STEPS = ["hook", "explanation", "check", "typedAnswer", "summary"] as const;
 const RIGHT_TYPED = "It shows where the electron is likely to be";
 const OVERNIGHT_MS = 36_000_000;
@@ -57,12 +59,6 @@ function check({
 }
 
 test.describe("Library lessons API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("shares the rolling lesson boundary across concurrent starts and returns its next eligible instant", async () => {
     const [{ api, userId }, first, second] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "rolling-lessons" }),

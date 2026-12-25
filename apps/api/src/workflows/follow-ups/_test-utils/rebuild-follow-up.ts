@@ -7,6 +7,7 @@ import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { chapterSkillFixture, courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { NextRequest } from "next/server";
 import { expect, vi } from "vitest";
 import { getRun } from "workflow/api";
@@ -14,19 +15,9 @@ import { mockSession } from "../../../../../../packages/core/src/_test-utils/moc
 import { createSetUpGoalPlan } from "../../../../../../packages/core/src/plans/_test-utils/set-up-plan";
 import { POST as retryGoal } from "../../../app/v1/goals/[goalId]/generations/route";
 import { startOnce } from "../../_shared/run-token";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups-workflow";
 
 export const WAIT = { timeout: 10_000 };
-
-export const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
 
 export async function savedGoal() {
   const user = await userFixture();

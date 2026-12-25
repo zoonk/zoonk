@@ -6,7 +6,8 @@ import {
   foundRow,
   tables,
 } from "@zoonk/db";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { RENTING_SCENARIO, languageConversationFixture } from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { onTestFinished } from "vitest";
 
@@ -24,9 +25,7 @@ export async function liveCallFixture({
   const conversation = await anotherLiveConversation({ kind, minutes, userId: user.id });
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   onTestFinished(async () => {
@@ -47,39 +46,33 @@ export function anotherLiveConversation({
   minutes?: number;
   userId: string;
 }) {
-  return db
-    .insert(tables.languageConversations)
-    .values({
-      kind,
-      language: "pt",
-      level: kind === "examSpeaking" ? "B2" : "A2",
-      minutes,
-      scenario:
-        kind === "examSpeaking"
-          ? {
-              ...RENTING_SCENARIO,
-              examTask: {
-                card: {
-                  instructions: ["Compare las propuestas."],
-                  photos: [],
-                  prompts: ["Alquilar una habitación", "Compartir un piso"],
-                  summary: "Compare the renting proposals.",
-                  table: null,
-                  text: null,
-                },
-                exam: "dele",
-                level: "B2",
-                task: "t1",
+  return languageConversationFixture({
+    kind,
+    level: kind === "examSpeaking" ? "B2" : "A2",
+    minutes,
+    scenario:
+      kind === "examSpeaking"
+        ? {
+            ...RENTING_SCENARIO,
+            examTask: {
+              card: {
+                instructions: ["Compare las propuestas."],
+                photos: [],
+                prompts: ["Alquilar una habitación", "Compartir un piso"],
+                summary: "Compare the renting proposals.",
+                table: null,
+                text: null,
               },
-              objectives: EXAM_TASK_PARTS,
-            }
-          : RENTING_SCENARIO,
-      targetLanguage: kind === "examSpeaking" ? "es" : "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
-    })
-    .returning()
-    .then(foundRow);
+              exam: "dele",
+              level: "B2",
+              task: "t1",
+            },
+            objectives: EXAM_TASK_PARTS,
+          }
+        : RENTING_SCENARIO,
+    targetLanguage: kind === "examSpeaking" ? "es" : "en",
+    userId,
+  });
 }
 
 export function liveCallHistoryFixture({

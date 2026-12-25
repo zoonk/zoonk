@@ -10,8 +10,13 @@ import {
 import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -24,6 +29,8 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { createdLessonQuestionResponseSchema } from "../src/lib/openapi/schemas/lesson-questions";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { MOCK_QUESTIONS, createExamGoal, startFullMock } from "./helpers/exams";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 const SUGGESTION = "Explain it more simply";
 
@@ -74,16 +81,10 @@ async function createModulesGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: [
-        {
-          area: "User research",
-          lessons: 1,
-          name: interview.name,
-          round: 0,
-          skillId: interview.id,
-        },
-        { area: "Prototyping", lessons: 1, name: prototype.name, round: 0, skillId: prototype.id },
-      ],
+      skills: plannedSkills([
+        { ...interview, area: "User research" },
+        { ...prototype, area: "Prototyping" },
+      ]),
     },
   });
 
@@ -105,41 +106,24 @@ function callQuestionsPath(conversationId: string) {
 }
 
 function callFixture({ status, userId }: { status: "completed" | "ready"; userId: string }) {
-  return db
-    .insert(tables.languageConversations)
-    .values({
-      feedback:
-        status === "completed"
-          ? {
-              communication: "You asked about the apartment.",
-              corrections: [],
-              kind: "call",
-              pronunciation: [],
-              strength: "Is it still available?",
-            }
-          : undefined,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      spoke: status === "completed",
-      status,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
-    })
-    .returning()
-    .then(foundRow);
+  return languageConversationFixture({
+    feedback:
+      status === "completed"
+        ? {
+            communication: "You asked about the apartment.",
+            corrections: [],
+            kind: "call",
+            pronunciation: [],
+            strength: "Is it still available?",
+          }
+        : undefined,
+    spoke: status === "completed",
+    status,
+    userId,
+  });
 }
 
 test.describe("Tutor threads beyond lessons", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session for every kind of thread", async () => {
     const anonymous = await request.newContext({ baseURL });
     const id = randomUUID();

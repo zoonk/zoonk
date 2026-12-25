@@ -10,6 +10,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
 import {
   listGoalChangeNotices,
@@ -135,12 +136,10 @@ const DOCS_NOTICE = {
   fields: ["text"],
   language: "en",
   message: "The documentation changed: version 5 removed the old API.",
-  provenance: {
+  provenance: generatedProvenance({
     generatedAt: "2026-09-26T12:00:00.000Z",
     model: "openai/gpt-6-luna",
-    promptVersion: "v1",
-    runId: "r1",
-  },
+  }),
 };
 
 describe(recordSourceChangeNotice, () => {

@@ -1,6 +1,6 @@
-import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { examSkillGraphFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,29 +30,23 @@ async function primaryAndNamedCourse() {
         name: `Public exam ${index}`,
       });
 
-      await db
-        .insert(tables.examSkillGraphs)
-        .values({
-          examBlueprintId: blueprint.id,
-          generatedAt: NOW,
-          graph: {
-            skills: bands.map((band) => ({
-              area: shared.title,
-              courseIds: [shared.id],
-              lessons: 1,
-              name: band.skill.name,
-              round: 0,
-              skillId: band.skill.id,
-              topics: [band.skill.name],
-              weight: 1,
-            })),
-          },
-          language: blueprint.language,
-          model: "fixture",
-          primaryCourseId,
-          promptVersion: "fixture",
-          runId: "fixture",
-        });
+      await examSkillGraphFixture({
+        blueprint,
+        generatedAt: NOW,
+        graph: {
+          skills: bands.map((band) => ({
+            area: shared.title,
+            courseIds: [shared.id],
+            lessons: 1,
+            name: band.skill.name,
+            round: 0,
+            skillId: band.skill.id,
+            topics: [band.skill.name],
+            weight: 1,
+          })),
+        },
+        primaryCourseId,
+      });
 
       return blueprint;
     }),

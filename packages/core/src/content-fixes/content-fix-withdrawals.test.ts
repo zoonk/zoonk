@@ -1,9 +1,8 @@
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { approve, rename, signInProposer } from "./_test-utils/content-fix-steps";
 import { getContentFixApprovalOptions } from "./decide-content-fix";
@@ -204,8 +203,7 @@ describe("rejecting a batch", () => {
     await signInProposer();
     const { batchId } = await proposeThree();
 
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(rejectContentFixBatch(batchId)).resolves.toStrictEqual({ status: "forbidden" });
 

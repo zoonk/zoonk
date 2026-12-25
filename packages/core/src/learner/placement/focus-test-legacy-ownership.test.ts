@@ -6,6 +6,7 @@ import { changeGoalPath } from "../../plans/change-goal-plan";
 import { decidePathChange } from "../../plans/path/decide-path-change";
 import { proposePathChange } from "../../plans/path/edit-path";
 import { parsePlanSettings } from "../../plans/path/plan-state";
+import { applyAndUndo } from "../_test-utils/apply-and-undo";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { readFocusTestRecord } from "./focus-test-state";
@@ -50,22 +51,7 @@ describe("a legacy Focus test's ownership", () => {
   it("derives ownership on the first sitting after an unrelated change and Undo", async () => {
     const { goal, plan, areas } = await legacyGoalFixture();
 
-    const edited = await changeGoalPath({
-      goalId: goal.id,
-      input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }] },
-    });
-
-    if (edited?.status !== "applied" || !edited.change) {
-      throw new Error(`Expected an applied change, received ${edited?.status}`);
-    }
-
-    await expect(
-      decidePathChange({
-        changeId: edited.change.id,
-        decision: { status: "undone" },
-        goalId: goal.id,
-      }),
-    ).resolves.toMatchObject({ status: "updated" });
+    await applyAndUndo(goal.id);
 
     const undone = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
     await startSitting(goal.id);

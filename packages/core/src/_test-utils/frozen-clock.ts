@@ -1,9 +1,6 @@
-import { onTestFinished, vi } from "vitest";
+import { vi } from "vitest";
 
-export function freezeClock(): void {
-  vi.useFakeTimers({ toFake: ["Date"] });
-
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+/** Stops the clock at `now` until the test ends, when the setup makes it real again. */
+export function freezeClock(now = new Date()): void {
+  vi.useFakeTimers({ now, toFake: ["Date"] });
 }

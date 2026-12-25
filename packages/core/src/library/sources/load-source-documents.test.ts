@@ -4,6 +4,7 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
+import { servePage } from "../../_test-utils/served-pages";
 import { loadSourceDocuments } from "./load-source-documents";
 import { parseDocument } from "./parse-document";
 import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "./source-limits";
@@ -19,12 +20,6 @@ async function publishedPdf(text: string) {
     mimeType: PDF_CONTENT_TYPE,
     url: `https://www.example.com/${randomUUID()}/edital.pdf`,
   });
-}
-
-function servePdf(bytes: Uint8Array) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(bytes, { headers: { "content-type": PDF_CONTENT_TYPE } }),
-  );
 }
 
 function refuseDownloads() {
@@ -118,7 +113,7 @@ describe(loadSourceDocuments, () => {
       keepPrivateBlobsInMemory();
       const bytes = await readFile(new URL("_test-fixtures/notice.pdf", import.meta.url));
 
-      servePdf(bytes);
+      servePage(bytes, PDF_CONTENT_TYPE);
 
       const source = await storeWebSource({
         ...notice,
@@ -138,10 +133,10 @@ describe(loadSourceDocuments, () => {
       const first = await readFile(new URL("_test-fixtures/notice.pdf", import.meta.url));
       const amended = await readFile(new URL("_test-fixtures/two-pages.pdf", import.meta.url));
 
-      servePdf(first);
+      servePage(first, PDF_CONTENT_TYPE);
       const source = await storeWebSource({ ...notice, url });
 
-      servePdf(amended);
+      servePage(amended, PDF_CONTENT_TYPE);
       await refreshWebSource(source.id);
 
       refuseDownloads();

@@ -36,23 +36,20 @@ describe("staff reads", () => {
     actor.mockResolvedValue({ clientId: "zoonk-cli", status: "ready", userId: "staff-fixture" });
   });
 
-  it.each(["forbidden"] as const)(
-    "checks the actor before validating or reading for %s",
-    async (status) => {
-      actor.mockResolvedValue({ status });
+  it("checks the actor before validating or reading", async () => {
+    actor.mockResolvedValue({ status: "forbidden" });
 
-      const outcomes = await Promise.all([
-        getStaffModels(),
-        getStaffRecord({ model: "Verification" }),
-        listStaffRecords({ model: "User" }),
-        countStaffRecords({ model: "User" }),
-        findStaffUser({ query: "private@example.test" }),
-        searchStaffUsers({ query: "private" }),
-      ]);
+    const outcomes = await Promise.all([
+      getStaffModels(),
+      getStaffRecord({ model: "Verification" }),
+      listStaffRecords({ model: "User" }),
+      countStaffRecords({ model: "User" }),
+      findStaffUser({ query: "private@example.test" }),
+      searchStaffUsers({ query: "private" }),
+    ]);
 
-      expect(outcomes).toStrictEqual(Array.from({ length: 6 }, () => ({ status })));
-    },
-  );
+    expect(outcomes).toStrictEqual(Array.from({ length: 6 }, () => ({ status: "forbidden" })));
+  });
 
   it("reads account facts without selecting credentials", async () => {
     const user = await userFixture();

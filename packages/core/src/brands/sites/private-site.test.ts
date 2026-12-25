@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
@@ -43,11 +44,7 @@ async function privateCompany(state: "draft" | "found") {
       .then(foundRow),
     // One Zoonk wrote about its product earlier, which lists the brand on its own.
     courseFixture({ isPublished: true, language, organizationId }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", referenceId: organizationId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ plan: "brand", referenceId: organizationId }),
   ]);
 
   return { ...world, host: `${slug}.zoonk.app`, opening, organizationId, slug };

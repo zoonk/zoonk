@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -6,6 +5,7 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -88,16 +88,12 @@ describe("a request that read the map as available, then waited at its claim", (
     const chapter = await writtenChapter();
     const [first, waiting] = await Promise.all([learnerOf(chapter), learnerOf(chapter)]);
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        [1, 2, 3].map(() => ({
-          generated: true,
-          kind: "mindMap" as const,
-          targetId: randomUUID(),
-          userId: waiting.userId,
-        })),
-      );
+    await usageRecordsFixture({
+      count: 3,
+      generated: true,
+      kind: "mindMap",
+      userId: waiting.userId,
+    });
 
     const result = await askHeldBack({
       meanwhile: async () => {

@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent, examStructureSchema } from "./blueprint-contract";
 import { type ExamIdentity } from "./exam-identity";
 import { previewExamBlueprintChanges, saveExamBlueprint } from "./save-exam-blueprint";
 
-const PROVENANCE = {
+const PROVENANCE = generatedProvenance({
   generatedAt: new Date("2026-11-24T12:00:00.000Z"),
-  model: "test/model",
-  promptVersion: "test-v1",
   runId: "run-1",
-};
+});
 
 const ESSAY_PASSAGE = "zawierające – odpowiednio – test oraz wypracowanie";
 
@@ -49,16 +49,14 @@ function stored({
       timeZone: "Europe/Warsaw",
       year: 2027,
     },
-    structure: {
+    structure: blueprintStructure({
       formats: [
         { citation, description: "Test historycznoliteracki", kind: "other", options: null },
         { citation, description: "Wypracowanie", kind: "essay", options: null },
         { citation, description: "Ustna", kind: "oral", options: null },
       ],
       mock: {
-        adaptive: false,
         citations: [citation],
-        order: null,
         scoring: { description: "Punkty", method: "raw" },
         sections: [
           { day: null, kind: "objective", minutes: 60, name: "Test", questions: 38 },
@@ -77,11 +75,10 @@ function stored({
         timeLimitMinutes: 110,
         totalQuestions: 38,
       },
-      rules: [],
       subjects: [
         { citation, name: "Język polski", questions: null, topics: ["Lektury"], weight: null },
       ],
-    },
+    }),
     topicFrequency: [],
   } satisfies BlueprintContent;
 }

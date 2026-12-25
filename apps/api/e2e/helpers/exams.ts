@@ -1,11 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { blueprintStructure } from "../../../../packages/core/src/library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { anytimeMockResponseSchema } from "../../src/lib/openapi/schemas/mocks";
 import { readBody } from "./response";
 
@@ -21,12 +28,9 @@ export function isoDayFromToday(days: number): string {
 
 export function examEdition(examDay: string) {
   return {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: [{ citation, date: examDay, kind: "exam", label: "Day 1", startTime: "08:00" }],
-    noticeUrl: null,
     questionCount: 12,
-    sourceHash: null,
     timeZone: "America/Sao_Paulo",
     year: 2026,
   };
@@ -37,12 +41,8 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
     examBlueprintFixture({
       edition: examEdition(isoDayFromToday(EXAM_IN_DAYS)),
       name: "Concurso Test",
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: {
             description: "A wrong answer cancels a right one.",
             method: "wrongCancelsRight",
@@ -51,17 +51,12 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
           timeLimitMinutes: 24,
           totalQuestions: 12,
         },
-        rules: [],
         subjects: [{ citation, name: "Law", questions: 12, topics: ["Statutes"], weight: 1 }],
-      },
+      }),
     }),
     skillFixture({ name: "Statutes" }),
     libraryLessonFixture({ title: "Statutes" }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: userId }),
   ]);
 
   const goal = await goalFixture({
@@ -72,14 +67,7 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
   });
 
   await Promise.all([
-    ...Array.from({ length: reserveQuestions }, () =>
-      itemFixture({
-        content: choiceItemContent(),
-        examBlueprintId: blueprint.id,
-        mockOnly: true,
-        skillId: skill.id,
-      }),
-    ),
+    mockQuestionFixtures({ blueprintId: blueprint.id, count: reserveQuestions, skillId: skill.id }),
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
     planFixture({
       goalId: goal.id,
@@ -98,12 +86,8 @@ export async function createBreakExamGoal(userId: string) {
   const [blueprint, skills] = await Promise.all([
     examBlueprintFixture({
       name: "Break Test",
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: BREAK_AREAS.map((name, index) => ({
             breakAfterMinutes: index === 0 ? 10 : null,
@@ -117,7 +101,6 @@ export async function createBreakExamGoal(userId: string) {
           timeLimitMinutes: 24,
           totalQuestions: BREAK_SECTION_QUESTIONS * BREAK_AREAS.length,
         },
-        rules: [],
         subjects: BREAK_AREAS.map((name) => ({
           citation,
           name,
@@ -125,14 +108,10 @@ export async function createBreakExamGoal(userId: string) {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     }),
     Promise.all(BREAK_AREAS.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: userId }),
   ]);
 
   const goal = await goalFixture({
@@ -145,14 +124,9 @@ export async function createBreakExamGoal(userId: string) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: BREAK_AREAS[index] ?? "",
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({ ...skill, area: BREAK_AREAS[index] ?? "" })),
+      ),
     },
   });
 
@@ -160,15 +134,12 @@ export async function createBreakExamGoal(userId: string) {
     ...skills.map((skill, position) =>
       planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
     ),
-    ...skills.flatMap((skill) =>
-      Array.from({ length: BREAK_SECTION_QUESTIONS }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
+    ...skills.map((skill) =>
+      mockQuestionFixtures({
+        blueprintId: blueprint.id,
+        count: BREAK_SECTION_QUESTIONS,
+        skillId: skill.id,
+      }),
     ),
   ]);
 

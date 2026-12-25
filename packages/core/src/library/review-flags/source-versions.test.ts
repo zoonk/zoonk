@@ -3,7 +3,12 @@ import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { type Source, db, eq, foundRow, sql, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -14,6 +19,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { assert, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
@@ -37,12 +43,7 @@ import { PDF_CONTENT_TYPE } from "../sources/source-limits";
 import { prepareFlaggedContent } from "./flagged-content";
 import { replaceFlaggedDrills } from "./rewrite-flagged-drills";
 
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  model: "test/model",
-  promptVersion: "v1",
-  runId: "r1",
-};
+const PROVENANCE = generatedProvenance({ model: "test/model", promptVersion: "v1", runId: "r1" });
 
 const FORECAST = "A forecast rise adds to the temperature, even below zero";
 
@@ -168,11 +169,7 @@ async function lawGoal() {
   await Promise.all([
     planFixture({
       goalId: goal.id,
-      graph: {
-        skills: [
-          { area: "Law", lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: 3 },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, area: "Law", weight: 3 }]) },
     }),
     learnerSourceFixture({
       goalId: goal.id,

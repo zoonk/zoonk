@@ -158,30 +158,29 @@ describe(getEarnedBeats, () => {
     ).toStrictEqual([]);
   });
 
-  it.each(["2026-12-02T09:00:00.000Z"])(
-    "carries the certificate acknowledgement from award fields (%s)",
-    (shownAt) => {
-      const certificate = { ...CERTIFICATE, shownAt };
+  it("carries the certificate acknowledgement from award fields", () => {
+    const shownAt = "2026-12-02T09:00:00.000Z";
 
-      expect(
-        getEarnedBeats({
-          ceremony: null,
-          certificates: [certificate],
-          id: "mock",
-          missions: null,
-          reached: NOTHING_REACHED,
-        }),
-      ).toStrictEqual([
-        {
-          certificate,
-          code: certificate.code,
-          id: `certificate:${certificate.code}`,
-          kind: "certificate",
-          shownAt,
-        },
-      ]);
-    },
-  );
+    const certificate = { ...CERTIFICATE, shownAt };
+
+    expect(
+      getEarnedBeats({
+        ceremony: null,
+        certificates: [certificate],
+        id: "mock",
+        missions: null,
+        reached: NOTHING_REACHED,
+      }),
+    ).toStrictEqual([
+      {
+        certificate,
+        code: certificate.code,
+        id: `certificate:${certificate.code}`,
+        kind: "certificate",
+        shownAt,
+      },
+    ]);
+  });
 });
 
 describe("a call's earned screens", () => {

@@ -6,6 +6,7 @@ import { itemFixture, itemSetFixture, textSetContent } from "@zoonk/testing/fixt
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { playBlock } from "../stops/_test-utils/play-stop";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
@@ -83,8 +84,7 @@ describe(addAreaPracticeBlock, () => {
       status: "unauthorized",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(addAreaPracticeBlock({ goalId: goal.id, input })).resolves.toStrictEqual({
       status: "notFound",

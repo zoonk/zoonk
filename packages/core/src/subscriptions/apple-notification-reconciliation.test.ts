@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { AutoRenewStatus, NotificationTypeV2, Status, Type } from "@apple/app-store-server-library";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { processAppleSubscriptionNotification } from "./process-apple-subscription-notification";
 import { endWebPlusBesideStore } from "./settle-store-plus";
@@ -26,14 +28,6 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
 
 vi.mock("@zoonk/mailer", () => ({ sendEmail: vi.fn().mockResolvedValue({ error: null }) }));
 
-function encode(value: unknown) {
-  return Buffer.from(JSON.stringify(value)).toString("base64url");
-}
-
-function makeUnsignedXcodePayload(payload: unknown) {
-  return `${encode({ alg: "none" })}.${encode(payload)}.`;
-}
-
 function makeTransaction({
   accountToken,
   expirationDate,
@@ -51,7 +45,7 @@ function makeTransaction({
   revocationDate?: Date;
   signedDate: Date;
 }) {
-  return makeUnsignedXcodePayload({
+  return unsignedJwt({
     appAccountToken: accountToken,
     bundleId: "com.zoonk.dev",
     environment: "Xcode",
@@ -79,7 +73,7 @@ function makeRenewalInfo({
   renewalDate: Date;
   signedDate: Date;
 }) {
-  return makeUnsignedXcodePayload({
+  return unsignedJwt({
     appAccountToken: accountToken,
     autoRenewStatus: AutoRenewStatus.ON,
     environment: "Xcode",
@@ -101,7 +95,7 @@ function makeNotification({
   signedRenewalInfo: string;
   signedTransactionInfo: string;
 }) {
-  return makeUnsignedXcodePayload({
+  return unsignedJwt({
     data: {
       bundleId: "com.zoonk.dev",
       environment: "Xcode",
@@ -256,16 +250,12 @@ async function addWebPlus(userId: string) {
     .set({ stripeCustomerId: "cus_plus" })
     .where(eq(tables.users.id, userId));
 
-  return db
-    .insert(tables.subscriptions)
-    .values({
-      plan: "plus",
-      referenceId: userId,
-      status: "incomplete",
-      stripeCustomerId: "cus_plus",
-    })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    provider: "stripe",
+    referenceId: userId,
+    status: "incomplete",
+    stripeCustomerId: "cus_plus",
+  });
 }
 
 function findOwedSettlements(userId: string) {
@@ -357,17 +347,13 @@ describe("an App Store purchase beside other Plus", () => {
     const originalTransactionId = randomUUID();
     const signedDate = new Date();
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: new Date(Date.now() + 30 * 86_400_000),
-        plan: "plus",
-        provider: "google",
-        providerSubscriptionId: randomUUID(),
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      });
+    await subscriptionFixture({
+      periodEnd: new Date(Date.now() + 30 * 86_400_000),
+      provider: "google",
+      providerSubscriptionId: randomUUID(),
+      referenceId: user.id,
+      userId: user.id,
+    });
 
     const subscribed = appStoreSubscribed({ originalTransactionId, signedDate, userId: user.id });
     const chain = await processAppleSubscriptionNotification({ signedPayload: subscribed });

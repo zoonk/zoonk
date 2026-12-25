@@ -1,9 +1,12 @@
 import { db, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getAnytimeMockAccess } from "../../exams/mocks/_utils/anytime-mock-access";
 import { findRunningAnytimeMock } from "../../exams/mocks/_utils/anytime-mock-setup";
@@ -19,13 +22,7 @@ async function runningMockFixture() {
   const goal = await goalFixture({ kind: "exam", timezone: "UTC", userId: user.id });
 
   const conditions = mockConditionsSchema.parse({
-    day: null,
-    examQuestions: null,
-    fullLength: true,
-    partialCredit: "allOrNothing",
-    purpose: "practice",
-    reused: 0,
-    scoring: "raw",
+    ...MOCK_CONDITIONS,
     sections: [
       {
         essays: [],
@@ -37,9 +34,7 @@ async function runningMockFixture() {
       },
     ],
     shape: { area: null, day: null, kind: "full" },
-    startTime: null,
     timeZone: "UTC",
-    timedOutSections: [],
     wrongPenalty: 1,
   });
 
@@ -75,9 +70,7 @@ describe("GET request instant", () => {
     const goal = await goalFixture({ kind, userId: user.id });
 
     if (tier === "plus") {
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+      await subscriptionFixture({ referenceId: user.id });
     }
 
     mockSession(tier === "visitor" ? null : user.id);
@@ -115,29 +108,19 @@ describe("GET request instant", () => {
     const { goal, user } = await runningMockFixture();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(INSTANT);
-    const ready = Promise.withResolvers<number>();
-    const release = Promise.withResolvers<null>();
 
-    const holding = db.transaction(
-      async (client) => {
+    const holder = holdLock({
+      lock: async (client) => {
         await client.execute(sql`SET LOCAL lock_timeout = '1s'`);
         await client.execute(sql`LOCK TABLE mock_exams IN ACCESS EXCLUSIVE MODE`);
-
-        const {
-          rows: [connection],
-        } = await client.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-        ready.resolve(connection?.pid ?? 0);
-        await release.promise;
       },
-      { timeoutMs: 12_000 },
-    );
+      timeoutMs: 12_000,
+    });
 
-    const held = Promise.allSettled([holding]);
-    void holding.catch(ready.reject);
+    const held = Promise.allSettled([holder.done]);
 
     try {
-      const holderPid = await ready.promise;
+      const holderPid = await holder.pid;
 
       const reading = Promise.allSettled([
         db.transaction(
@@ -151,29 +134,17 @@ describe("GET request instant", () => {
       ]);
 
       try {
-        await expect
-          .poll(
-            async () =>
-              db
-                .execute<{ pid: number }>(sql`
-              SELECT pid FROM pg_stat_activity
-              WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
-                AND query ~* 'mock_exams'
-            `)
-                .then(({ rows }) => rows),
-            { interval: 10, timeout: 4000 },
-          )
-          .not.toHaveLength(0);
+        await waitForBlockedStatement(holderPid, /mock_exams/u);
 
         vi.setSystemTime(new Date("2030-01-01T12:00:00Z"));
       } finally {
-        release.resolve(null);
+        holder.release();
         await reading;
       }
 
       await expect(reading).resolves.toStrictEqual([{ status: "fulfilled", value: null }]);
     } finally {
-      release.resolve(null);
+      holder.release();
       await held;
     }
 

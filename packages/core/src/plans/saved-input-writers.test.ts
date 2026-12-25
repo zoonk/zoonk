@@ -9,6 +9,7 @@ import { pickInPlacement } from "../_test-utils/shown-choice";
 import { findCourseWeightsLookup, recordCourseWeights } from "../goals/course-weights-research";
 import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
 import { takeTestOut } from "../learner/_test-utils/test-out";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { holdBackLessonDraft } from "../library/generation/hold-back-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
@@ -63,10 +64,7 @@ describe("saved input writers", () => {
     const citation = { passage: "Weights", sourceId: "notice" };
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: ["Math", "Science"].map((name) => ({
           citation,
           group: null,
@@ -76,7 +74,7 @@ describe("saved input writers", () => {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const { goal, read } = await setup(blueprint.id);

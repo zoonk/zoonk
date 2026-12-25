@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
   catalogCourseFixture,
@@ -15,7 +15,7 @@ import { startMock } from "../exams/mocks/_test-utils/start-mock-block";
 import { submitMockSection } from "../exams/mocks/submit-mock-section";
 import { SESSION_NOW, sessionGoalFixture } from "../sessions/_test-utils/session-goal";
 import { buddyTarget } from "./_test-utils/buddy-target";
-import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
+import { storedSnapshot } from "./_test-utils/stored-snapshot";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
 import { getLessonQuestion } from "./get-lesson-question";
@@ -41,11 +41,6 @@ async function askCreated(input: Parameters<typeof ask>[0]) {
   }
 
   return result.question;
-}
-
-async function storedSnapshot(questionId: string) {
-  const stored = foundRow(await db.query.lessonQuestions.findFirst({ where: { id: questionId } }));
-  return parseLessonQuestionContextSnapshot(stored.contextSnapshot);
 }
 
 describe("the tutor beyond lessons", () => {

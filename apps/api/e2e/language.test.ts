@@ -10,6 +10,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { createGuest } from "./helpers/bearer";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const RECORDING = {
   buffer: Buffer.from(ONE_SECOND_RECORDING),
   mimeType: "audio/webm",
@@ -38,12 +40,6 @@ async function createPrivateSpokenStep(ownerId: string) {
 }
 
 test.describe("Language API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication to speak an answer", async () => {
     const apiContext = await request.newContext({ baseURL });
 

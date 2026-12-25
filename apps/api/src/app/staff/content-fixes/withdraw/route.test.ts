@@ -1,26 +1,13 @@
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, eq, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { cliTokenFixture } from "../../../../../../../packages/auth/src/_test-utils/cli-tokens";
-import { staffRequest } from "../../_test-utils/requests";
+import { signInStaff, staffRequest } from "../../_test-utils/requests";
 import { sendStaffAuthorization } from "../../_test-utils/staff-authorization";
 import { POST as proposeFix } from "../route";
 import { POST as withdrawFix } from "./route";
 
-async function signInStaff(): Promise<string> {
-  const user = await userFixture({ role: "admin" });
-
-  const { accessToken } = await cliTokenFixture({
-    scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE],
-    user,
-  });
-
-  const authorization = `Bearer ${accessToken}`;
-  sendStaffAuthorization(authorization);
-  return authorization;
-}
+const PROPOSE_SCOPES = [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE];
 
 function withdraw(body: unknown) {
   return withdrawFix(staffRequest({ body, path: "/staff/content-fixes/withdraw" }));
@@ -29,7 +16,7 @@ function withdraw(body: unknown) {
 describe("POST /staff/content-fixes/withdraw", () => {
   it("withdraws the proposer's fix, and answers others and a fix past review with why", async () => {
     const lesson = await libraryLessonFixture({ contentStatus: "completed" });
-    const proposer = await signInStaff();
+    const { accessToken } = await signInStaff({ scopes: PROPOSE_SCOPES });
 
     const proposed = await proposeFix(
       staffRequest({
@@ -43,7 +30,7 @@ describe("POST /staff/content-fixes/withdraw", () => {
 
     const { batchId } = await proposed.json();
 
-    await signInStaff();
+    await signInStaff({ scopes: PROPOSE_SCOPES });
     const someoneElse = await withdraw({ batchId });
 
     expect(someoneElse.status).toBe(403);
@@ -53,7 +40,7 @@ describe("POST /staff/content-fixes/withdraw", () => {
     });
 
     const [fix] = await db.query.contentFixes.findMany({ where: { batchId } });
-    sendStaffAuthorization(proposer);
+    sendStaffAuthorization(`Bearer ${accessToken}`);
 
     const withdrawn = await withdraw({ batchId });
 

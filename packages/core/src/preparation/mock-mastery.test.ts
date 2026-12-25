@@ -3,6 +3,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { pickItemInMock } from "../_test-utils/shown-choice";
 import {
   answerRight,
@@ -13,8 +14,7 @@ import { finishAndSettle } from "../exams/mocks/_test-utils/settle-handed-in";
 import { startMock } from "../exams/mocks/_test-utils/start-mock-block";
 import { getMock } from "../exams/mocks/get-mock";
 import { saveMockAnswer } from "../exams/mocks/save-mock-answer";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
-import { SESSION_NOW, SESSION_TODAY } from "../sessions/_test-utils/session-goal";
+import { SESSION_NOW } from "../sessions/_test-utils/session-goal";
 import { getPathGoalPreparation } from "./get-goal-preparation";
 
 describe("mock answers in preparation's mastery evidence", () => {
@@ -22,11 +22,7 @@ describe("mock answers in preparation's mastery evidence", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: SESSION_TODAY,
-      currentInstant: SESSION_NOW,
-      timeZone: "UTC",
-    });
+    mockProgressDay(SESSION_NOW);
   });
 
   afterEach(() => {
@@ -137,11 +133,7 @@ describe("mock answers in preparation's mastery evidence", () => {
       userId: user.id,
     });
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: SESSION_TODAY,
-      currentInstant: new Date(SESSION_NOW.getTime() + 3000),
-      timeZone: "UTC",
-    });
+    mockProgressDay(new Date(SESSION_NOW.getTime() + 3000));
 
     const answered = await getPathGoalPreparation(goal.id);
 

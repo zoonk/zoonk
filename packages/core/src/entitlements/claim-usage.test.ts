@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimCall } from "./_test-utils/claim-call";
 import { claimUsage } from "./claim-usage";
 import {
@@ -16,19 +18,6 @@ import {
 
 const NOW = new Date("2026-09-15T12:00:00Z");
 const EARLIER_THIS_MONTH = new Date("2026-09-03T09:00:00Z");
-
-async function useLearner({ plus = false }: { plus?: boolean } = {}) {
-  const user = await userFixture();
-
-  if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
-  }
-
-  mockSession(user.id);
-  return user;
-}
 
 function startLesson({ generated = false, lessonId = randomUUID() } = {}) {
   return claimUsage({ generated, kind: "lessonStart", targetId: lessonId });
@@ -60,7 +49,7 @@ describe(claimUsage, () => {
   });
 
   it("counts every new lesson a free learner starts, reused or generated, up to 20 in thirty days", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     await expect(startLesson({ generated: false })).resolves.toStrictEqual({ status: "allowed" });
     await expect(startLesson({ generated: true })).resolves.toStrictEqual({ status: "allowed" });
@@ -84,7 +73,7 @@ describe(claimUsage, () => {
   });
 
   it("lets a learner restart a lesson they already started without counting it again", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const lessonId = randomUUID();
 
     await startLesson({ lessonId });
@@ -98,7 +87,7 @@ describe(claimUsage, () => {
   });
 
   it("counts the same start once when it is sent five times at once", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 19, createdAt: EARLIER_THIS_MONTH, userId: user.id });
     const lessonId = randomUUID();
     const decisions = await Promise.all(Array.from({ length: 5 }, () => startLesson({ lessonId })));
@@ -111,7 +100,7 @@ describe(claimUsage, () => {
   });
 
   it("keeps quick explanations out of the lesson allowance", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 20, createdAt: NOW, userId: user.id });
 
     await expect(
@@ -120,7 +109,7 @@ describe(claimUsage, () => {
   });
 
   it("gives Plus unlimited lessons but spaces them out above 200 a day", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
     const lastStart = new Date(NOW.getTime() - MS_PER_MINUTE);
 
     await usageRecordsFixture({ count: 200, createdAt: lastStart, userId: user.id });
@@ -136,7 +125,7 @@ describe(claimUsage, () => {
   });
 
   it("holds a call's length from the day's call time, priced as the whole reservation", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const targetId = randomUUID();
 
     await expect(claimCall({ seconds: 120, targetId })).resolves.toStrictEqual({
@@ -151,7 +140,7 @@ describe(claimUsage, () => {
   });
 
   it("gives Plus 20 minutes of calls a day: a call starts whole while any of it is left, then calls wait for tomorrow", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
 
     await usageRecordsFixture({
       count: 1,
@@ -174,7 +163,7 @@ describe(claimUsage, () => {
   });
 
   it("caps a month of Plus's calls too: a call starts whole while any of it is left, then calls wait for next month", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
 
     await usageRecordsFixture({
       count: 5,
@@ -203,7 +192,7 @@ describe(claimUsage, () => {
   it.each(FREE_CAPS)(
     "stops a free learner's $kind at $day a day and $month a month: no AI work is unlimited on the free plan",
     async ({ day, kind, month }) => {
-      const user = await useLearner();
+      const user = await signInLearner();
       await usageRecordsFixture({ count: day, createdAt: NOW, kind, userId: user.id });
 
       await expect(
@@ -213,7 +202,7 @@ describe(claimUsage, () => {
         status: "limitReached",
       });
 
-      const other = await useLearner();
+      const other = await signInLearner();
 
       await usageRecordsFixture({
         count: month,
@@ -238,7 +227,7 @@ describe(claimUsage, () => {
   );
 
   it("keeps fair use for Plus's small AI help and quick explanations, spacing them out instead of blocking", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
     const lastUse = new Date(NOW.getTime() - MS_PER_MINUTE);
 
     await Promise.all([
@@ -263,9 +252,7 @@ describe(claimUsage, () => {
       goalFixture({ userId: free.id }),
       goalFixture({ userId: free.id }),
       goalFixture({ userId: free.id }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: plus.id, status: "active" }),
+      subscriptionFixture({ referenceId: plus.id }),
       usageRecordsFixture({ count: 10, createdAt: NOW, kind: "goal", userId: plus.id }),
     ]);
 
@@ -283,7 +270,7 @@ describe(claimUsage, () => {
   });
 
   it("lets a free learner start the day's three new goals, a day of new lessons and mind maps within the AI budget", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     await Promise.all([
       usageRecordsFixture({
@@ -318,7 +305,7 @@ describe(claimUsage, () => {
   });
 
   it("stops generation for the day once the learner's AI budget is spent", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     await usageRecordsFixture({
       costMicros: getDailySpendBudgetMicros("free") - 10_000,

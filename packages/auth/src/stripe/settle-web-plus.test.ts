@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { guestAuth, signUp } from "../guests/_test-utils/guest-auth";
@@ -149,28 +150,23 @@ function addStorePlus({
   provider?: "apple" | "google";
   userId: string;
 }) {
-  return db
-    .insert(tables.subscriptions)
-    .values({
-      periodEnd,
-      plan: "plus",
-      provider,
-      providerSubscriptionId: randomUUID(),
-      referenceId: userId,
-      status: "active",
-      userId,
-    })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    periodEnd,
+    provider,
+    providerSubscriptionId: randomUUID(),
+    referenceId: userId,
+    userId,
+  });
 }
 
 /** Better Auth saves this row when a checkout starts, while the learner is free. */
 function addCheckoutRow(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", referenceId: userId, status: "incomplete", stripeCustomerId: CUSTOMER })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    provider: "stripe",
+    referenceId: userId,
+    status: "incomplete",
+    stripeCustomerId: CUSTOMER,
+  });
 }
 
 function deliverStripeEvent(event: { created?: number; data: { object: unknown }; type: string }) {
@@ -349,18 +345,12 @@ describe("one Plus per learner on the website", () => {
     const subscriptionId = stripeFake.add("active");
     const active = stripeFake.read(subscriptionId);
 
-    const row = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          referenceId: userId,
-          status: "active",
-          stripeCustomerId: CUSTOMER,
-          stripeSubscriptionId: subscriptionId,
-        })
-        .returning(),
-    );
+    const row = await subscriptionFixture({
+      provider: "stripe",
+      referenceId: userId,
+      stripeCustomerId: CUSTOMER,
+      stripeSubscriptionId: subscriptionId,
+    });
 
     await addStorePlus({ userId });
     await endWebPlusBesideStorePlus({ userId });
@@ -430,17 +420,11 @@ describe("one Plus per learner on the website", () => {
     const { userId } = await learner();
     const subscriptionId = stripeFake.add("canceled");
 
-    const row = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          referenceId: userId,
-          status: "active",
-          stripeSubscriptionId: subscriptionId,
-        })
-        .returning(),
-    );
+    const row = await subscriptionFixture({
+      provider: "stripe",
+      referenceId: userId,
+      stripeSubscriptionId: subscriptionId,
+    });
 
     const deleted = {
       data: { object: stripeFake.read(subscriptionId) },
@@ -568,15 +552,13 @@ describe("certificates on a website purchase", () => {
 
     await Promise.all([
       createCertificate({ userId }),
-      db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          referenceId: userId,
-          status: "past_due",
-          stripeCustomerId: CUSTOMER,
-          stripeSubscriptionId: subscriptionId,
-        }),
+      subscriptionFixture({
+        provider: "stripe",
+        referenceId: userId,
+        status: "past_due",
+        stripeCustomerId: CUSTOMER,
+        stripeSubscriptionId: subscriptionId,
+      }),
     ]);
 
     const delivered = await deliverStripeEvent({

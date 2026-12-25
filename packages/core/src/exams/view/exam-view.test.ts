@@ -4,7 +4,9 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { SESSION_NOW, sessionGoalFixture } from "../../sessions/_test-utils/session-goal";
 import { getExamView } from "./get-exam-view";
 
@@ -29,20 +31,15 @@ async function examSetup({
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [{ citation, date: examDay, kind: "exam", label: "Day 1", startTime: "13:30" }],
-      noticeUrl: null,
       questionCount: 90,
-      sourceHash: null,
       timeZone: "America/Sao_Paulo",
       year: 2026,
     },
     name: "ENEM",
-    structure: {
-      formats: [],
+    structure: blueprintStructure({
       mock,
-      rules: [],
       subjects: [
         {
           citation,
@@ -61,7 +58,7 @@ async function examSetup({
           weight: null,
         },
       ],
-    },
+    }),
     topicFrequency: [frequency("Percentages", "high"), frequency("Functions", "medium")],
   });
 

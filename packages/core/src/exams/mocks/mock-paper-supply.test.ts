@@ -1,9 +1,10 @@
-import { db, tables } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
 import { type MockQuestionWrites, listMockPrepWrites } from "./prepare-mock-questions";
@@ -16,54 +17,50 @@ const OBJECTIVE_SUBJECTS = ["Direito Administrativo", "Ética no Serviço Públi
 const WRITTEN = "Prova discursiva";
 
 function examStructure(writtenQuestions: number | null) {
-  return examStructureSchema.parse({
-    formats: [],
-    mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
-      scoring: { description: "Each right answer earns one point.", method: "raw" },
-      sections: [
-        {
-          day: 1,
-          kind: "objective",
-          minutes: 60,
-          name: "Provas objetivas",
-          questions: 20,
-          session: "Morning",
-        },
-        {
-          day: 1,
-          kind: "written",
-          minutes: 60,
-          name: WRITTEN,
-          questions: null,
-          session: "Afternoon",
-          tasks: [
-            {
-              count: 1,
-              description: "Short question",
-              grading: CGU_WRITTEN_GRADING,
-              key: "short",
-              lines: 30,
-              points: 100,
-            },
-          ],
-        },
-      ],
-      timeLimitMinutes: 120,
-      totalQuestions: null,
-    },
-    rules: [],
-    subjects: [...OBJECTIVE_SUBJECTS, WRITTEN].map((name) => ({
-      citation: CITATION,
-      group: null,
-      name,
-      questions: name === WRITTEN ? writtenQuestions : 10,
-      topics: [],
-      weight: null,
-    })),
-  });
+  return examStructureSchema.parse(
+    blueprintStructure({
+      mock: {
+        scoring: { description: "Each right answer earns one point.", method: "raw" },
+        sections: [
+          {
+            day: 1,
+            kind: "objective",
+            minutes: 60,
+            name: "Provas objetivas",
+            questions: 20,
+            session: "Morning",
+          },
+          {
+            day: 1,
+            kind: "written",
+            minutes: 60,
+            name: WRITTEN,
+            questions: null,
+            session: "Afternoon",
+            tasks: [
+              {
+                count: 1,
+                description: "Short question",
+                grading: CGU_WRITTEN_GRADING,
+                key: "short",
+                lines: 30,
+                points: 100,
+              },
+            ],
+          },
+        ],
+        timeLimitMinutes: 120,
+      },
+      subjects: [...OBJECTIVE_SUBJECTS, WRITTEN].map((name) => ({
+        citation: CITATION,
+        group: null,
+        name,
+        questions: name === WRITTEN ? writtenQuestions : 10,
+        topics: [],
+        weight: null,
+      })),
+    }),
+  );
 }
 
 const AREAS = [...OBJECTIVE_SUBJECTS, ...OBJECTIVE_SUBJECTS, WRITTEN, WRITTEN];
@@ -85,20 +82,11 @@ async function paperSetup() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: AREAS[index],
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(skills.map((skill, index) => ({ ...skill, area: AREAS[index] }))),
     },
   });
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+  await subscriptionFixture({ referenceId: user.id });
 
   const written = new Set(
     skills.flatMap((skill, index) => (AREAS[index] === WRITTEN ? [skill.id] : [])),

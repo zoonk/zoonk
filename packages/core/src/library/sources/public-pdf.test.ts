@@ -4,10 +4,10 @@ import { toDocumentParts } from "@zoonk/ai/tasks/research/research-documents";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { Response as PageResponse, fetch } from "undici";
 import { assert, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
-import { mockSession } from "../../_test-utils/mock-session";
+import { servePage } from "../../_test-utils/served-pages";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { loadSourceDocuments } from "./load-source-documents";
 import { refreshOlderExamPdfs } from "./refresh-older-exam-pdfs";
 import { registerSourceUpload } from "./register-upload";
@@ -16,12 +16,6 @@ import { PDF_CONTENT_TYPE } from "./source-limits";
 import { getOwedSourceChange } from "./unnoticed-changes";
 import { readUploadedBlob } from "./upload-blob";
 import { refreshWebSource, storeWebSource } from "./web-sources";
-
-function serve(bytes: Uint8Array, contentType = PDF_CONTENT_TYPE) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(bytes, { headers: { "content-type": contentType } }),
-  );
-}
 
 function notice() {
   return {
@@ -59,7 +53,7 @@ describe("public PDF readings", () => {
   it("keeps the scanned annex in the file a text-preferring research step gets", async () => {
     keepPrivateBlobsInMemory();
     const bytes = await pdf();
-    serve(bytes);
+    servePage(bytes, PDF_CONTENT_TYPE);
     const source = await storeWebSource(notice());
     const documents = await loadSourceDocuments([source.id], { preferText: true });
 
@@ -75,9 +69,9 @@ describe("public PDF readings", () => {
   it("notices changed pixels in an equally long scan once, including when all the pages are scans", async () => {
     keepPrivateBlobsInMemory();
     const bytes = await allScanPdf();
-    serve(bytes);
+    servePage(bytes, PDF_CONTENT_TYPE);
     const original = await storeWebSource(notice());
-    serve(amend(bytes));
+    servePage(amend(bytes), PDF_CONTENT_TYPE);
     const next = await refreshWebSource(original.id);
 
     expect(next?.status).toBe("changed");
@@ -97,7 +91,7 @@ describe("public PDF readings", () => {
   it("keeps page 41 in the research file when transcription stops at 40 pages", async () => {
     keepPrivateBlobsInMemory();
     const bytes = await readFile(new URL("_test-fixtures/long-scan.pdf", import.meta.url));
-    serve(bytes);
+    servePage(bytes, PDF_CONTENT_TYPE);
 
     const source = await storeWebSource({
       ...notice(),
@@ -114,7 +108,7 @@ describe("public PDF readings", () => {
 
   it("recovers a missing page on the next check without announcing a new edition", async () => {
     keepPrivateBlobsInMemory();
-    serve(await pdf());
+    servePage(await pdf(), PDF_CONTENT_TYPE);
     const source = await storeWebSource({ ...notice(), readScan: async () => [] });
 
     expect(source.readState).toBe("failed");
@@ -135,7 +129,7 @@ describe("public PDF readings", () => {
     keepPrivateBlobsInMemory();
     const bytes = await pdf();
     const input = notice();
-    serve(bytes);
+    servePage(bytes, PDF_CONTENT_TYPE);
     const source = await storeWebSource(input);
     const contentHash = createHash("sha256").update("Biology notes\f\fCell division").digest("hex");
 
@@ -153,7 +147,7 @@ describe("public PDF readings", () => {
       unnoticedChanges: null,
     });
 
-    serve(amend(bytes));
+    servePage(amend(bytes), PDF_CONTENT_TYPE);
     const changed = await storeWebSource(input);
 
     expect(getOwedSourceChange(changed)?.previousHash).toBe(upgraded.contentHash);
@@ -178,7 +172,7 @@ describe("public PDF readings", () => {
       [`public-sources/${source.id}/${contentHash}`]: { bytes, contentType: PDF_CONTENT_TYPE },
     });
 
-    serve(amend(bytes));
+    servePage(amend(bytes), PDF_CONTENT_TYPE);
     const changed = await refreshWebSource(source.id);
 
     expect(changed && getOwedSourceChange(changed.source)?.previousHash).toBe(contentHash);
@@ -210,7 +204,7 @@ describe("public PDF readings", () => {
       [`public-sources/${kept.id}/${contentHash}`]: { bytes, contentType: PDF_CONTENT_TYPE },
     });
 
-    serve(amend(bytes));
+    servePage(amend(bytes), PDF_CONTENT_TYPE);
     const readScan = vi.fn(async () => [{ index: 1, text: "Annex" }]);
     await refreshOlderExamPdfs([kept.id, downloaded.id], readScan);
     const documents = await loadSourceDocuments([kept.id, downloaded.id]);
@@ -248,7 +242,7 @@ describe("public PDF readings", () => {
     });
 
     keepPrivateBlobsInMemory();
-    serve(amend(scan));
+    servePage(amend(scan), PDF_CONTENT_TYPE);
     const readScan = vi.fn(async () => [{ index: 0, text: "Annex" }]);
     await refreshOlderExamPdfs([source.id], readScan);
 
@@ -273,7 +267,7 @@ describe("public PDF readings", () => {
     });
 
     keepPrivateBlobsInMemory();
-    serve(amend(scan));
+    servePage(amend(scan), PDF_CONTENT_TYPE);
     const readScan = vi.fn(async () => [{ index: 0, text: "Annex" }]);
     await refreshOlderExamPdfs([source.id], readScan);
     const [document] = await loadSourceDocuments([source.id]);
@@ -283,13 +277,12 @@ describe("public PDF readings", () => {
 
   it("keeps the exact scan behind a learner's octet-stream link for the private reading", async () => {
     keepPrivateBlobsInMemory();
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const bytes = await pdf();
-    serve(bytes, "application/octet-stream");
+    servePage(bytes, "application/octet-stream");
     const result = await registerSourceUpload({ kind: "link", language: "en", url: notice().url });
     assert(result.status === "ready" && result.source.blobUrl);
-    serve(amend(bytes));
+    servePage(amend(bytes), PDF_CONTENT_TYPE);
 
     expect(result.source).toMatchObject({
       mimeType: PDF_CONTENT_TYPE,
@@ -319,7 +312,7 @@ describe("public PDF readings", () => {
       visibility: "private",
     });
 
-    serve(amend(await pdf()));
+    servePage(amend(await pdf()), PDF_CONTENT_TYPE);
 
     await expect(shareSourceUpload({ ...notice(), sourceId: upload.id })).resolves.toBeNull();
   });

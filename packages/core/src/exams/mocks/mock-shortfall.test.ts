@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { examStructure } from "../../library/exams/_test-utils/exam-formats";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { mockCandidate } from "./_test-utils/mock-candidate";
 import { type MockFormat, getMockFormatMix } from "./mock-format-mix";
 import { type MockCandidate, type MockPlan } from "./mock-plan";
 import { getMockQuestionsShortfall } from "./mock-shortfall";
@@ -52,7 +54,7 @@ describe(getMockQuestionsShortfall, () => {
   it("writes a paper's format only for the subjects grouped under that paper", () => {
     const citation = { passage: "", sourceId: "notice" };
 
-    const structure: ExamStructure = {
+    const structure: ExamStructure = blueprintStructure({
       formats: [
         { citation, description: "Choose one", kind: "multipleChoice", options: 4 },
         {
@@ -64,9 +66,6 @@ describe(getMockQuestionsShortfall, () => {
         },
       ],
       mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
         scoring: { description: "", method: "raw" },
         sections: ["Paper 1", "Paper 2"].map((name) => ({
           day: null,
@@ -75,15 +74,12 @@ describe(getMockQuestionsShortfall, () => {
           name,
           questions: 6,
         })),
-        timeLimitMinutes: null,
-        totalQuestions: null,
       },
-      rules: [],
       subjects: [
         { citation, group: "Paper 1", name: "History", questions: 6, topics: [], weight: null },
         { citation, group: "Paper 2", name: "Mathematics", questions: 6, topics: [], weight: null },
       ],
-    };
+    });
 
     const writes = getMockQuestionsShortfall({
       candidates: [],
@@ -112,7 +108,7 @@ describe(getMockQuestionsShortfall, () => {
     const citation = { passage: "", sourceId: "notice" };
     const subjects = ["Verbal", "Quantitative"];
 
-    const structure: ExamStructure = {
+    const structure: ExamStructure = blueprintStructure({
       formats: [
         {
           citation,
@@ -123,9 +119,6 @@ describe(getMockQuestionsShortfall, () => {
         },
       ],
       mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
         scoring: { description: "", method: "raw" },
         sections: subjects.map((name) => ({
           day: null,
@@ -134,10 +127,7 @@ describe(getMockQuestionsShortfall, () => {
           name,
           questions: 6,
         })),
-        timeLimitMinutes: null,
-        totalQuestions: null,
       },
-      rules: [],
       subjects: subjects.map((name) => ({
         citation,
         name,
@@ -145,7 +135,7 @@ describe(getMockQuestionsShortfall, () => {
         topics: [],
         weight: null,
       })),
-    };
+    });
 
     const writes = getMockQuestionsShortfall({
       candidates: [],
@@ -167,14 +157,9 @@ describe(getMockQuestionsShortfall, () => {
   });
 
   it("requests enough fresh items for both routes", () => {
-    const candidates: MockCandidate[] = Array.from({ length: 4 }, (_, index) => ({
-      answered: false,
-      area: null,
-      difficulty: index,
-      itemFormat: "trueFalse" as const,
-      itemId: String(index),
-      skillId: "skill",
-    }));
+    const candidates: MockCandidate[] = Array.from({ length: 4 }, (_, index) =>
+      mockCandidate({ difficulty: index, itemFormat: "trueFalse", itemId: String(index) }),
+    );
 
     const plan: MockPlan = {
       day: null,
@@ -231,7 +216,7 @@ describe(getMockQuestionsShortfall, () => {
         option: { questions: 4 },
         plan,
         skills,
-        structure: {
+        structure: blueprintStructure({
           formats: [
             {
               citation: { passage: "", sourceId: "notice" },
@@ -249,8 +234,6 @@ describe(getMockQuestionsShortfall, () => {
               sections: ["Verbal Reasoning"],
             },
           ],
-          mock: null,
-          rules: [],
           subjects: ["Verbal Reasoning", "Quantitative Reasoning"].map((name) => ({
             citation: { passage: "", sourceId: "notice" },
             name,
@@ -258,7 +241,7 @@ describe(getMockQuestionsShortfall, () => {
             topics: [],
             weight: null,
           })),
-        },
+        }),
       }).flatMap((write) => write.skillIds);
 
     expect(shortfall(numbers(["Quantitative Reasoning"]))).toStrictEqual(["ratios"]);

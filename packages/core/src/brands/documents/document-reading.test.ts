@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type BrandDocumentAudience } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { subscribe } from "../../_test-utils/company-world";
 import { fakeSite, helpPage } from "./_test-utils/fake-site";
 import { finishDocumentReading, listDueDocuments, startDocumentReading } from "./document-reading";
 import { readDocumentAddress } from "./read-document-address";
@@ -16,7 +16,7 @@ async function documentOf({
   url: string;
 }) {
   const { organization } = await brandSiteFixture();
-  await subscribe(organization.id);
+  await subscriptionFixture({ plan: "brand", referenceId: organization.id });
 
   return db
     .insert(tables.brandDocuments)

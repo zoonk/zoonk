@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
@@ -54,19 +54,7 @@ describe("naming a goal from its resolved course edition", () => {
 
     await createGoalPath({
       goalId,
-      graph: {
-        skills: [
-          {
-            area: null,
-            courseIds: [edition.id],
-            lessons: 1,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...skill, courseIds: [edition.id] }]) },
       primaryCourseId: edition.id,
     });
 
@@ -185,19 +173,7 @@ describe("linking a resolved course edition", () => {
 
     const goalId = start.goal.id;
 
-    const graph = {
-      skills: [
-        {
-          area: null,
-          courseIds: [edition.id],
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    };
+    const graph = { skills: plannedSkills([{ ...skill, courseIds: [edition.id] }]) };
 
     const save = (initial: boolean) =>
       createGoalPath({

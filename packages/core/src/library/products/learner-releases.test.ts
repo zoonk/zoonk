@@ -1,4 +1,5 @@
 import { db, eq, matching, tables } from "@zoonk/db";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -243,14 +244,13 @@ describe("a product course the learner already started", () => {
         .update(tables.plans)
         .set({
           graph: {
-            skills: skills.map((skill, index) => ({
-              area: index === 0 ? "Foundations" : "Charts",
-              courseIds: index === 0 ? [] : [crypto.randomUUID(), courseId],
-              lessons: 1,
-              name: skill.name,
-              round: 0,
-              skillId: skill.id,
-            })),
+            skills: plannedSkills(
+              skills.map((skill, index) => ({
+                ...skill,
+                area: index === 0 ? "Foundations" : "Charts",
+                courseIds: index === 0 ? [] : [crypto.randomUUID(), courseId],
+              })),
+            ),
           },
         })
         .where(eq(tables.plans.id, plan.id)),

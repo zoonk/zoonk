@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { databaseSchema } from "@zoonk/db/database-schema";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
@@ -88,19 +89,12 @@ describe("staff record routes", () => {
 
     const session = foundRow(await db.query.sessions.findFirst({ where: { userId: user.id } }));
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          provider: "google",
-          providerSubscriptionId: secrets[3],
-          referenceId: user.id,
-          status: "active",
-          userId: user.id,
-        })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({
+      provider: "google",
+      providerSubscriptionId: secrets[3],
+      referenceId: user.id,
+      userId: user.id,
+    });
 
     const responses = await Promise.all([
       get({ id: account.id, model: "Account" }),

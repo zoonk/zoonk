@@ -1,17 +1,11 @@
-import { db, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 // oxlint-disable-next-line eslint/no-restricted-imports -- Spying on `io` takes the whole module; `refresh` isn't used.
 import * as nextCache from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getSession } from "../users/get-session";
 import { getActiveSubscription, hasActiveSubscription } from "./subscription";
-
-async function authenticateFixtureUser() {
-  const user = await userFixture();
-  vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
-
-  return user;
-}
 
 describe(getActiveSubscription, () => {
   beforeEach(() => {
@@ -23,14 +17,13 @@ describe(getActiveSubscription, () => {
   });
 
   it("returns the current learner's active subscription", async () => {
-    const user = await authenticateFixtureUser();
+    const user = await signInLearner();
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+    });
 
     await expect(getActiveSubscription()).resolves.toMatchObject({
       id: subscription.id,
@@ -42,15 +35,11 @@ describe(getActiveSubscription, () => {
   });
 
   it("accepts trialing subscriptions and ignores inactive subscriptions", async () => {
-    const user = await authenticateFixtureUser();
+    const user = await signInLearner();
 
     await Promise.all([
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "canceled" }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "trialing" }),
+      subscriptionFixture({ referenceId: user.id, status: "canceled" }),
+      subscriptionFixture({ referenceId: user.id, status: "trialing" }),
     ]);
 
     await expect(getActiveSubscription()).resolves.toMatchObject({
@@ -62,39 +51,31 @@ describe(getActiveSubscription, () => {
   });
 
   it("does not grant access after an Apple entitlement period expires", async () => {
-    const user = await authenticateFixtureUser();
+    const user = await signInLearner();
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: new Date(Date.now() - 60_000),
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: `expired-apple-${user.id}`,
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      });
+    await subscriptionFixture({
+      periodEnd: new Date(Date.now() - 60_000),
+      provider: "apple",
+      providerSubscriptionId: `expired-apple-${user.id}`,
+      referenceId: user.id,
+      userId: user.id,
+    });
 
     await expect(getActiveSubscription()).resolves.toBeNull();
     await expect(hasActiveSubscription()).resolves.toBe(false);
   });
 
   it("checks Apple expiry at the request's instant, after an IO suspension", async () => {
-    const user = await authenticateFixtureUser();
+    const user = await signInLearner();
     const beforeRequest = new Date("2026-10-13T12:00:00Z");
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: new Date("2026-10-13T12:01:00Z"),
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: `request-apple-${user.id}`,
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      });
+    await subscriptionFixture({
+      periodEnd: new Date("2026-10-13T12:01:00Z"),
+      provider: "apple",
+      providerSubscriptionId: `request-apple-${user.id}`,
+      referenceId: user.id,
+      userId: user.id,
+    });
 
     const entered = Promise.withResolvers<null>();
     const request = Promise.withResolvers<null>();
@@ -126,9 +107,7 @@ describe(getActiveSubscription, () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: otherUser.id, status: "active" });
+    await subscriptionFixture({ referenceId: otherUser.id });
 
     await expect(getActiveSubscription()).resolves.toBeNull();
     await expect(hasActiveSubscription()).resolves.toBe(false);

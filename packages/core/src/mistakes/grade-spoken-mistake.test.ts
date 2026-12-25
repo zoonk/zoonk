@@ -11,6 +11,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -91,22 +92,35 @@ function hearTarget() {
   vi.mocked(transcribeSpeech).mockResolvedValue(transcribed(TARGET_TEXT));
 }
 
+function spokenInput({
+  blockId,
+  mistake,
+  step,
+}: {
+  blockId?: string;
+  mistake: { id: string };
+  step: { id: string };
+}) {
+  return {
+    audio: AUDIO,
+    fields: {
+      attemptId: crypto.randomUUID(),
+      blockId,
+      durationMs: 2400,
+      mistakeId: mistake.id,
+      timeZone: "UTC",
+    },
+    stepId: step.id,
+  };
+}
+
 describe("Original notebook questions", () => {
   it("grades the saved spoken question after deletion and replays its recording without another model call", async () => {
     const { mistake, step, user } = await setup();
     await db.delete(tables.steps).where(eq(tables.steps.id, step.id));
     hearTarget();
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        durationMs: 2400,
-        mistakeId: mistake.id,
-        timeZone: "UTC",
-      },
-      stepId: step.id,
-    };
+    const input = spokenInput({ mistake, step });
 
     const first = await gradeSpokenAnswer(input);
     const second = await gradeSpokenAnswer(input);
@@ -233,16 +247,7 @@ describe("Original notebook questions", () => {
       return transcribed(TARGET_TEXT);
     });
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        durationMs: 2400,
-        mistakeId: mistake.id,
-        timeZone: "UTC",
-      },
-      stepId: step.id,
-    };
+    const input = spokenInput({ mistake, step });
 
     const first = gradeSpokenAnswer(input);
     await started.promise;
@@ -354,17 +359,7 @@ describe("Original notebook questions", () => {
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      gradeSpokenAnswer({
-        audio: AUDIO,
-        fields: {
-          attemptId: crypto.randomUUID(),
-          blockId: block.id,
-          durationMs: 2400,
-          mistakeId: mistake.id,
-          timeZone: "UTC",
-        },
-        stepId: step.id,
-      }),
+      gradeSpokenAnswer(spokenInput({ blockId: block.id, mistake, step })),
     ).resolves.toMatchObject({ grade: { isCorrect: false }, status: "graded" });
 
     expect(gradingTranscriptions()).toHaveLength(2);
@@ -419,28 +414,10 @@ describe("Original notebook questions", () => {
 
     const count = getUsageRule({ kind: "assist", tier: "free" }).day ?? 0;
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: count }, () => ({
-          kind: "assist" as const,
-          targetId: crypto.randomUUID(),
-          userId,
-        })),
-      );
+    await usageRecordsFixture({ count, kind: "assist", userId });
 
     await expect(
-      gradeSpokenAnswer({
-        audio: AUDIO,
-        fields: {
-          attemptId: crypto.randomUUID(),
-          blockId: block.id,
-          durationMs: 2400,
-          mistakeId: mistake.id,
-          timeZone: "UTC",
-        },
-        stepId: step.id,
-      }),
+      gradeSpokenAnswer(spokenInput({ blockId: block.id, mistake, step })),
     ).resolves.toMatchObject({ status: "limitReached" });
 
     expect(transcribeSpeech).not.toHaveBeenCalled();
@@ -489,16 +466,7 @@ describe("Original notebook questions", () => {
     const outage = new Error("Speech provider unavailable");
     vi.mocked(assessPronunciation).mockRejectedValueOnce(outage).mockRejectedValueOnce(outage);
 
-    const input = {
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        durationMs: 2400,
-        mistakeId: mistake.id,
-        timeZone: "UTC",
-      },
-      stepId: step.id,
-    };
+    const input = spokenInput({ mistake, step });
 
     await expect(gradeSpokenAnswer(input)).rejects.toThrow("Speech provider unavailable");
 

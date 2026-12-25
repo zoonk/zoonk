@@ -14,6 +14,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { areaPracticeResponseSchema } from "../src/lib/openapi/schemas/learn-views";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 async function createGoal(userId: string) {
   const [goal, chapter, skill] = await Promise.all([
     goalFixture({ title: "Percentages for the exam", userId }),
@@ -52,12 +54,6 @@ async function createGoal(userId: string) {
 }
 
 test.describe("Learning tab views API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication and hides other learners' goals", async () => {
     const anonymous = await request.newContext({ baseURL });
     const goalId = randomUUID();

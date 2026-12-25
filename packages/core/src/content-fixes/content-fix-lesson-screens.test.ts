@@ -11,11 +11,11 @@ import {
 } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { mockClipVoice } from "../audio/_test-utils/clip-voice";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
@@ -29,6 +29,8 @@ import { regionLiteracyChart } from "../library/quality/_test-utils/data-tables"
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
 import { drawWrittenVisual } from "../library/quality/_utils/drawn-visuals";
 import {
+  applyChanges,
+  applyFix,
   approve,
   intro,
   optionsFor,
@@ -61,18 +63,6 @@ function current(lessonId: string) {
     where: { lessonId, ...CURRENT_STEPS },
     with: { answerExplanations: true, item: true, sharedTutorAnswers: true },
   });
-}
-
-async function apply(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason });
-  const { key } = await signInStaffWithPasskey();
-
-  await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-    fix: { status: "applied" },
-  });
-
-  return { fix, key };
 }
 
 describe("publishing one reviewed lesson screen version", () => {
@@ -117,7 +107,7 @@ describe("publishing one reviewed lesson screen version", () => {
       tables: dataTables,
     });
 
-    await apply([
+    await applyChanges([
       change(lesson.id, [
         { id: reading.id },
         { content: { text: "Regional literacy rates vary.", visual }, kind: "explanation" },
@@ -197,7 +187,7 @@ describe("publishing one reviewed lesson screen version", () => {
       answerExplanationFixture({ stepId: edited.id }),
     ]);
 
-    const { fix, key } = await apply([
+    const { fix, key } = await applyChanges([
       change(lesson.id, [
         { content: { ...intro, title: "Numbers" }, id: edited.id },
         { id: reading.id },
@@ -304,11 +294,7 @@ describe("publishing one reviewed lesson screen version", () => {
         .returning(),
     );
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     const screens = await current(lesson.id);
     const next = screens.find(({ kind }) => kind === "check");
@@ -322,7 +308,10 @@ describe("publishing one reviewed lesson screen version", () => {
 
   it("reverts after a learner caches an explanation on the published fix", async () => {
     const { lesson, reading, check } = await publishedLesson();
-    const { fix, key } = await apply([change(lesson.id, [{ id: reading.id }, { id: check.id }])]);
+
+    const { fix, key } = await applyChanges([
+      change(lesson.id, [{ id: reading.id }, { id: check.id }]),
+    ]);
 
     const next = foundRow(
       await db.query.steps.findFirst({
@@ -349,7 +338,7 @@ describe("publishing one reviewed lesson screen version", () => {
   it("keeps a question's quote when the screen it quotes is replaced by one saying the same sentence", async () => {
     const { lesson, check } = await publishedLesson();
 
-    await apply([
+    await applyChanges([
       change(lesson.id, [
         { content: { ...intro, title: "Adding again" }, kind: "explanation" },
         { id: check.id },
@@ -449,7 +438,7 @@ describe("publishing one reviewed lesson screen version", () => {
       const { lesson, sentence, steps, word } = await languageLessonFixture();
       const wordChange = model === "LessonWord";
 
-      const { fix } = await apply([
+      const { fix } = await applyChanges([
         {
           id: wordChange
             ? { lessonId: lesson.id, wordId: word.id }
@@ -461,7 +450,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
       const translation = "Correção mais recente";
 
-      const { key } = await apply([
+      const { key } = await applyChanges([
         change(
           lesson.id,
           steps.map(({ id }) => ({ id })),
@@ -490,7 +479,7 @@ describe("publishing one reviewed lesson screen version", () => {
   it("refuses to restore a screen list after a newer lesson word correction", async () => {
     const { lesson, steps, word } = await languageLessonFixture();
 
-    const { fix } = await apply([
+    const { fix } = await applyChanges([
       change(
         lesson.id,
         steps.map(({ id }) => ({ id })),
@@ -500,7 +489,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     const translation = "Correção mais recente";
 
-    await apply([
+    await applyChanges([
       { id: { lessonId: lesson.id, wordId: word.id }, model: "LessonWord", set: { translation } },
     ]);
 
@@ -744,11 +733,7 @@ describe("publishing one reviewed lesson screen version", () => {
     expect(result).toMatchObject({ kind: "ideaIcon" });
 
     await recordFixMedia({ fixId: fix.id, key: media.key, result });
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
@@ -790,7 +775,7 @@ describe("publishing one reviewed lesson screen version", () => {
       .insert(tables.lessonSkills)
       .values({ createdAt: new Date("2026-01-01"), lessonId: lesson.id, skillId: first.id });
 
-    await apply([
+    await applyChanges([
       change(
         lesson.id,
         [
@@ -837,7 +822,7 @@ describe("publishing one reviewed lesson screen version", () => {
       thread: [{ speaker: "them", text: "Any questions?" }],
     };
 
-    await apply([
+    await applyChanges([
       change(lesson.id, [
         ...steps.map(({ id }) => ({ id })),
         { content, kind: "reply", sentence: sentence.id },
@@ -917,7 +902,7 @@ describe("publishing one reviewed lesson screen version", () => {
       throw new Error("missing numeric fixture");
     }
 
-    const { fix, key } = await apply([
+    const { fix, key } = await applyChanges([
       change(lesson.id, [
         { id: reading.id },
         {
@@ -963,8 +948,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     await db.delete(tables.lessonSentences).where(eq(tables.lessonSentences.lessonId, lesson.id));
 
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
     if (start.status !== "started") {
@@ -973,7 +957,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     const input = { durationMs: 3000, runId: start.run.runId, timeZone: "UTC" };
 
-    await apply([
+    await applyChanges([
       change(lesson.id, [{ content: { ...question, basis: null }, kind: "check" }], { words: [] }),
     ]);
 
@@ -1007,8 +991,7 @@ describe("publishing one reviewed lesson screen version", () => {
       throw new Error("missing translation");
     }
 
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
     if (start.status !== "started") {
@@ -1022,7 +1005,7 @@ describe("publishing one reviewed lesson screen version", () => {
       stepId: check.id,
     });
 
-    await apply([change(lesson.id, [{ id: check.id }], { sentences: [], words: [] })]);
+    await applyChanges([change(lesson.id, [{ id: check.id }], { sentences: [], words: [] })]);
     mockSession(user.id);
 
     await expect(

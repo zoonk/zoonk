@@ -1,6 +1,6 @@
-import { db, foundRow } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { answerStudyQuestion } from "./answer-study-question";
 import { toBlockPayload } from "./block-payload";
 
@@ -21,16 +22,7 @@ async function setup() {
 
   const block = await studySessionBlockFixture({
     kind: "checkpoint",
-    payload: toBlockPayload({
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: 1,
-        rematch: false,
-        timeLimitMinutes: null,
-      },
-      itemIds: [item.id],
-    }),
+    payload: toBlockPayload({ checkpoint: bossCheckpoint(), itemIds: [item.id] }),
     sessionId: session.id,
     startedAt: new Date(),
     status: "active",
@@ -53,15 +45,10 @@ async function setup() {
   return { answer, item, plan, session, user };
 }
 
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
-}
-
 describe("checkpoint answers cross the same lock boundary as other answers", () => {
   it("marks the answer once and leaves the input version unchanged on replay", async () => {
     const day = await setup();
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     await expect(day.answer()).resolves.toMatchObject({
       feedback: { isCorrect: true },
@@ -70,13 +57,13 @@ describe("checkpoint answers cross the same lock boundary as other answers", () 
 
     const recorded = { inputVersion: before.inputVersion + 1 };
 
-    await expect(versions(day)).resolves.toStrictEqual(recorded);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(recorded);
 
     await expect(day.answer()).resolves.toMatchObject({
       feedback: { isCorrect: true },
       status: "ready",
     });
 
-    await expect(versions(day)).resolves.toStrictEqual(recorded);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(recorded);
   });
 });

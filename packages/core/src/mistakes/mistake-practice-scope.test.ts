@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -36,8 +37,7 @@ async function questions(userId: string) {
 
 /** A run whose question another tab already missed: the miss reorders the options it showed. */
 async function staleTabRun(scope: "block" | "mock") {
-  freezeClock();
-  vi.setSystemTime(new Date("2026-11-12T13:00:00Z"));
+  freezeClock(new Date("2026-11-12T13:00:00Z"));
 
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
 
@@ -359,19 +359,9 @@ describe("Scoped mistake practice", () => {
         .insert(tables.mockExams)
         .values({
           conditions: mockConditionsSchema.parse({
-            day: null,
-            examQuestions: null,
-            fullLength: true,
-            partialCredit: "allOrNothing",
-            purpose: "practice",
-            reused: 0,
-            scoring: "raw",
+            ...MOCK_CONDITIONS,
             sections: [],
-            shape: null,
-            startTime: null,
             timeZone: "UTC",
-            timedOutSections: [],
-            wrongPenalty: 0,
           }),
           finishedAt: new Date(),
           goalId: goal.id,

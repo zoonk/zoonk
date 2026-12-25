@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { type ExamStructure } from "../library/exams/blueprint-contract";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
 import { pickExamFormatSkills } from "./exam-format-skills";
 
@@ -37,7 +39,7 @@ async function jeeGoal() {
     examBlueprintFixture({
       identityKey: `exam-${randomUUID()}`,
       name: "JEE Advanced",
-      structure: { formats: [...JEE_FORMATS], mock: null, rules: [], subjects: [] },
+      structure: blueprintStructure({ formats: [...JEE_FORMATS] }),
     }),
     Promise.all([1, 2, 3, 4, 5].map((index) => skillFixture({ name: `Unit ${index}` }))),
   ]);
@@ -48,14 +50,13 @@ async function jeeGoal() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: null,
-        lessons: 1,
-        name: skill.name,
-        round: index < 4 ? 0 : 1,
-        skillId: skill.id,
-        weight: weights[index] ?? null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({
+          ...skill,
+          round: index < 4 ? 0 : 1,
+          weight: weights[index] ?? null,
+        })),
+      ),
     },
   });
 
@@ -69,7 +70,7 @@ async function splitIntoSubjects({
   skills,
   subjects,
 }: Pick<Awaited<ReturnType<typeof jeeGoal>>, "blueprint" | "goal"> & {
-  formats: object[];
+  formats: ExamStructure["formats"];
   skills: { area: string; round: number; skill: { id: string; name: string }; weight: number }[];
   subjects: string[];
 }) {
@@ -77,10 +78,8 @@ async function splitIntoSubjects({
     db
       .update(tables.examBlueprints)
       .set({
-        structure: {
+        structure: blueprintStructure({
           formats,
-          mock: null,
-          rules: [],
           subjects: subjects.map((name) => ({
             citation,
             name,
@@ -88,21 +87,16 @@ async function splitIntoSubjects({
             topics: [],
             weight: null,
           })),
-        },
+        }),
       })
       .where(eq(tables.examBlueprints.id, blueprint.id)),
     db
       .update(tables.plans)
       .set({
         graph: {
-          skills: skills.map(({ area, round, skill, weight }) => ({
-            area,
-            lessons: 1,
-            name: skill.name,
-            round,
-            skillId: skill.id,
-            weight,
-          })),
+          skills: plannedSkills(
+            skills.map(({ area, round, skill, weight }) => ({ ...skill, area, round, weight })),
+          ),
         },
       })
       .where(eq(tables.plans.goalId, goal.id)),
@@ -271,7 +265,7 @@ describe(pickExamFormatSkills, () => {
       userFixture(),
       examBlueprintFixture({
         identityKey: `exam-${randomUUID()}`,
-        structure: { formats: [JEE_FORMATS[0]], mock: null, rules: [], subjects: [] },
+        structure: blueprintStructure({ formats: [JEE_FORMATS[0]] }),
       }),
     ]);
 

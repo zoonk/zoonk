@@ -11,11 +11,12 @@ import {
   heldBackDraftFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { heldBackDraft } from "../_test-utils/held-back-draft";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 
 type RecordedSpec = Awaited<ReturnType<typeof generateLessonSpec>>["data"];
@@ -31,7 +32,7 @@ function mockDrafts(held: number) {
   Array.from({ length: held }).forEach(() =>
     vi
       .mocked(writeLessonDraft)
-      .mockImplementationOnce(async (params) => taskResult(heldBackDraft, params.model)),
+      .mockImplementationOnce(async (params) => taskResult(heldBackDraft, { model: params.model })),
   );
 }
 
@@ -72,7 +73,7 @@ describe("lesson content redrafts", () => {
     vi.mocked(judgePicture).mockResolvedValue(true);
 
     vi.mocked(writeLessonDraft).mockImplementation(async (params) =>
-      taskResult(recordedDraft, params.model),
+      taskResult(recordedDraft, { model: params.model }),
     );
 
     vi.mocked(fixLessonDraft).mockResolvedValue(

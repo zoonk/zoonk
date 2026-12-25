@@ -15,11 +15,6 @@ import { loadGoalNext } from "./_utils/goal-agenda";
 
 const REMINDER_ENDS = new Date(PATH_NOW.getTime() + 3 * MS_PER_HOUR);
 
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
-
 async function readMissions(goalId: string) {
   const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   const next = await loadGoalNext({ goal, now: new Date() });
@@ -34,7 +29,7 @@ async function readMissions(goalId: string) {
 
 describe("the day's missions of a goal on a path", () => {
   it("are picked from the goal's real block, saved by its first start, and done by the lesson it finishes", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { chapters, goal, lessons } = await pathGoalFixture();
     const before = await readMissions(goal.id);
 
@@ -83,7 +78,7 @@ describe("the day's missions of a goal on a path", () => {
 
 describe("a study reminder for a goal on a path", () => {
   it("names the goal's real next stop, says to go on once it's started, and stays quiet after a lesson", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { chapters, goal, lessons, user } = await pathGoalFixture();
     const first = pick(lessons, 0);
     const claim = { endsAt: REMINDER_ENDS, localDate: PATH_TODAY };
@@ -126,7 +121,7 @@ describe("a study reminder for a goal on a path", () => {
 
 describe("a notebook run's Up next", () => {
   it("is what comes next in the run's goal, or the learner's open goal, once the run has ended", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons, skills, user } = await pathGoalFixture();
 
     const item = foundRow(

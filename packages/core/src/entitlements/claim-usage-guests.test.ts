@@ -5,19 +5,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { boundaries } from "../_test-utils/test-boundaries";
 import { claimUsageForViewer } from "./_utils/claim-usage-for-viewer";
 import { claimUsage } from "./claim-usage";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getEstimatedCostMicros } from "./limits";
-
-async function useGuest() {
-  const guest = await userFixture();
-  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-
-  mockGuestSession(guest.id);
-  return guest;
-}
 
 function startLesson({ generated = false } = {}) {
   return claimUsage({ generated, kind: "lessonStart", targetId: randomUUID() });
@@ -39,7 +32,7 @@ describe("guest usage", () => {
   });
 
   it("gives a guest five lessons, at most one of them newly generated", async () => {
-    const guest = await useGuest();
+    const guest = await signInLearner({ guest: true });
 
     await expect(startLesson({ generated: true })).resolves.toStrictEqual({ status: "allowed" });
 
@@ -59,7 +52,7 @@ describe("guest usage", () => {
   });
 
   it("lets a guest start one goal, two uploads and no tutor or AI conversations", async () => {
-    const guest = await useGuest();
+    const guest = await signInLearner({ guest: true });
 
     await Promise.all([
       usageRecordsFixture({ count: 1, kind: "goal", userId: guest.id }),
@@ -81,7 +74,7 @@ describe("guest usage", () => {
   });
 
   it("lets a guest start their goal after a day's small AI help, and use everything else they're allowed", async () => {
-    const guest = await useGuest();
+    const guest = await signInLearner({ guest: true });
 
     const used = (["assist", "explanation", "lessonStart", "mindMap"] as const).map((kind) => ({
       costMicros: getEstimatedCostMicros({ generated: true, kind }),
@@ -100,7 +93,7 @@ describe("guest usage", () => {
   });
 
   it("gives a guest one new mind map, while reading one that exists stays free", async () => {
-    await useGuest();
+    await signInLearner({ guest: true });
     const chapterId = randomUUID();
 
     await expect(
@@ -127,7 +120,7 @@ describe("guest usage", () => {
     async ({ day, kind, month }) => {
       vi.setSystemTime(new Date(Date.UTC(2300 + Math.floor(Math.random() * 1000), 0, 15, 12)));
       const now = new Date();
-      const guest = await useGuest();
+      const guest = await signInLearner({ guest: true });
 
       await usageRecordsFixture({ count: day, createdAt: now, kind, userId: guest.id });
 
@@ -136,7 +129,7 @@ describe("guest usage", () => {
         status: "limitReached",
       });
 
-      const other = await useGuest();
+      const other = await signInLearner({ guest: true });
       const earlier = new Date(now.getTime() - 10 * MS_PER_DAY);
       await usageRecordsFixture({ count: month, createdAt: earlier, kind, userId: other.id });
 
@@ -158,7 +151,7 @@ describe("guest usage", () => {
       .insert(tables.guestSpendDays)
       .values({ day: today(), spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
 
-    const guest = await useGuest();
+    const guest = await signInLearner({ guest: true });
     const signUpRequired = { status: "signUpRequired" };
 
     await expect(startLesson({ generated: true })).resolves.toStrictEqual(signUpRequired);
@@ -177,8 +170,7 @@ describe("guest usage", () => {
       db.$count(tables.usageRecords, eq(tables.usageRecords.userId, guest.id)),
     ).resolves.toBe(1);
 
-    const account = await userFixture();
-    mockSession(account.id);
+    await signInLearner();
 
     await expect(claimUsage({ kind: "goal", targetId: randomUUID() })).resolves.toStrictEqual({
       status: "allowed",
@@ -194,7 +186,7 @@ describe("guest usage", () => {
       .insert(tables.guestSpendDays)
       .values({ day: today(), spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
 
-    const guest = await useGuest();
+    const guest = await signInLearner({ guest: true });
 
     await usageRecordsFixture({
       count: 20,
@@ -234,7 +226,7 @@ describe("guest usage", () => {
   });
 
   it("takes each guest use's estimated cost from the budget all guests share, a goal weighing most", async () => {
-    await useGuest();
+    await signInLearner({ guest: true });
 
     await claimUsage({ generated: true, kind: "explanation", targetId: randomUUID() });
     await claimUsage({ kind: "goal", targetId: randomUUID() });
@@ -280,7 +272,7 @@ describe("guest usage", () => {
 
     await db.insert(tables.guestSpendDays).values({ day: today(), spentMicros: alertLine - 1 });
 
-    await useGuest();
+    await signInLearner({ guest: true });
     await claimUsage({ kind: "assist", targetId: randomUUID() });
     await claimUsage({ kind: "assist", targetId: randomUUID() });
 

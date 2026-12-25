@@ -1,14 +1,14 @@
 import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { db, foundRow, tables } from "@zoonk/db";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { db, tables } from "@zoonk/db";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { callMemoryWorkflow, getCallMemoryToken } from "./call-memory-workflow";
 
 vi.mock("@zoonk/ai/tasks/memory/memory-extraction", () => ({ extractMemoryFacts: vi.fn() }));
@@ -20,21 +20,7 @@ const NOTHING_TO_REMEMBER = taskResult({ facts: [] });
 async function settledCall() {
   const user = await userFixture();
 
-  const conversation = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        kind: "practice",
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })
-      .returning(),
-  );
+  const conversation = await languageConversationFixture({ userId: user.id });
 
   return {
     conversationId: conversation.id,

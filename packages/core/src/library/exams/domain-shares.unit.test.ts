@@ -1,5 +1,6 @@
 import { type DomainShareFinding } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent } from "./blueprint-contract";
 import { applyDomainShares } from "./domain-shares";
 import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
@@ -60,7 +61,7 @@ function content(
   subjects: Structure["subjects"],
   mock: Structure["mock"] = null,
 ): BlueprintContent {
-  return { ...EMPTY_BLUEPRINT_CONTENT, structure: { formats: [], mock, rules: [], subjects } };
+  return { ...EMPTY_BLUEPRINT_CONTENT, structure: blueprintStructure({ mock, subjects }) };
 }
 
 function percentFindings(rows: Row[]): DomainShareFinding[] {

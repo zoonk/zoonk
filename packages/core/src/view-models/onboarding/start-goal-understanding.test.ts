@@ -14,6 +14,7 @@ import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { createPathGoals } from "../../goals/create-goals";
 import { findGoalClarifications } from "../../goals/find-goal-clarifications";
@@ -110,8 +111,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("follows the draft an answer made when the same answer is sent again, and refuses another", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const pending = { choices: [], question: "What work do you do?" };
 
     const draft = await onboardingDraftFixture({
@@ -136,8 +136,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("keeps a clarified interview and its answers on the confirmed goal", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const prompt = "Study for a support role at Acme";
 
     const pending = {
@@ -255,8 +254,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("changes an earlier answer once the goals confirmed from it are released, never under a live one", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const turn = { answer: "Interview", choices: ["Interview", "New job"], question: "What for?" };
 
     const draft = await onboardingDraftFixture({
@@ -289,8 +287,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("changes an earlier answer while the next question is still being read", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const turn = { answer: "Nurse", choices: [], question: "What work do you do?" };
 
     const reading = await onboardingDraftFixture({
@@ -326,8 +323,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("understands words read today at once and keeps the card on the learner's draft", async () => {
-    const user = await userFixture();
-    mockGuestSession(user.id);
+    const user = await signInLearner({ guest: true });
     const goal = uniqueGoal("i want to understand quantum physics for work, 20 min a day");
 
     await goalUnderstandingFixture({
@@ -417,8 +413,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("reads the goal again when a cached card predates clarification", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const goal = uniqueGoal("Learn biology with twenty minutes after work");
 
     await goalUnderstandingFixture({
@@ -433,8 +428,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("reads an answer again when it differs from one read today only by its accents", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const prompt = uniqueGoal("Cozinhar como minha família");
     const pending = { choices: ["Avó", "Avô"], question: "Como quem?" };
 
@@ -465,8 +459,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("keeps what an unnamed exam needs when reopening a cached reading", async () => {
-    const user = await userFixture();
-    mockGuestSession(user.id);
+    const user = await signInLearner({ guest: true });
     const goal = "Help me prepare for my exam on December 10";
 
     await goalUnderstandingFixture({
@@ -486,8 +479,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("leaves dated study preferences off non-exam cards", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const year = new Date().getUTCFullYear();
     const dates = [`${year + 2}-03-31`, `${year + 11}-03-31`];
 
@@ -532,8 +524,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("leaves words read today that name an exam to a run, counted like new words, without a model call here", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const examName = `Test Exam ${randomUUID()}`;
     const goal = uniqueGoal("pass the exam in 2099");
 
@@ -569,8 +560,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("saves new words as a draft to read in a run, without calling the models here", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const goal = uniqueGoal("learn organic chemistry");
 
     const result = await startGoalUnderstanding({
@@ -610,8 +600,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("asks a guest whose one goal is taken to create an account before anything is read", async () => {
-    const guest = await userFixture();
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
     await usageRecordsFixture({ count: 1, createdAt: new Date(), kind: "goal", userId: guest.id });
     const known = uniqueGoal("learn to bake bread");
 
@@ -653,8 +642,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("still reads an account's new goal while another one is active", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 1, createdAt: new Date(), kind: "goal", userId: user.id });
 
     const result = await startGoalUnderstanding({
@@ -666,8 +654,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("keeps the learner's own material with the draft in the order sent, each once", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const [slides, notes] = await Promise.all([
       uploadFixture({ title: "Cell cycle.pdf", userId: user.id }),
@@ -727,8 +714,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("keeps an upload merged into a shared copy before the learner sent it", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const { shared, upload } = await uploadWithSharedCopyFixture(user.id);
     await mergeIntoSharedCopy(upload);
 
@@ -764,8 +750,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("lists a photo with no text among the material, which the goal is created with", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const [photo, notes] = await Promise.all([
       uploadFixture({ text: null, title: "board.jpg", userId: user.id }),
@@ -784,8 +769,7 @@ describe(startGoalUnderstanding, () => {
   });
 
   it("reads words sent with material in a run, even when the same words alone were read today", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const goal = uniqueGoal("learn biology");
     const notes = await uploadFixture({ title: "Mitosis notes", userId: user.id });
     await goalUnderstandingFixture({ goal, result: CACHED_READING, userId: user.id });
@@ -835,8 +819,7 @@ describe(startGoalUnderstanding, () => {
 
   describe("the same words sent again while they're still being read", () => {
     it("reads words sent twice at once only once, from two tabs or a double send", async () => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
       const input = { goal: uniqueGoal("learn chess openings"), language: "en" };
 
       const [first, second] = await Promise.all([
@@ -851,8 +834,7 @@ describe(startGoalUnderstanding, () => {
     });
 
     it("follows the draft still being read when the words come again after a lost response", async () => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
       const goal = uniqueGoal("learn chess openings");
 
       const first = await startGoalUnderstanding({ goal, language: "en" });
@@ -868,8 +850,7 @@ describe(startGoalUnderstanding, () => {
     });
 
     it("follows the draft once its reading is saved, before the draft is understood", async () => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
       const goal = uniqueGoal("learn chess openings");
 
       const first = await startGoalUnderstanding({ goal, language: "en" });
@@ -896,8 +877,7 @@ describe(startGoalUnderstanding, () => {
     });
 
     it("follows the same words only with the same material and choice", async () => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
       const goal = uniqueGoal("test on Friday");
 
       const [notes, slides] = await Promise.all([
@@ -927,8 +907,7 @@ describe(startGoalUnderstanding, () => {
     });
 
     it("reads them again once their reading failed, and apart in another language", async () => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
       const goal = uniqueGoal("learn chess openings");
 
       await startGoalUnderstanding({ goal, language: "en" });

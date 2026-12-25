@@ -10,12 +10,14 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   approve,
@@ -274,8 +276,7 @@ describe("chapter mind maps", () => {
       status: "ready",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(
       getChapterMindMap({ chapterId: finished, goalId: goal.id }),
@@ -478,18 +479,13 @@ describe("chapter mind maps", () => {
 
     const claimedAt = new Date();
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: 19 }, () => ({
-          countedAt: claimedAt,
-          createdAt: claimedAt,
-          generated: true,
-          kind: "lessonStart" as const,
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({
+      count: 19,
+      createdAt: claimedAt,
+      generated: true,
+
+      userId: user.id,
+    });
 
     await expect(
       requestChapterMindMap({ chapterId: current, goalId: goal.id }),
@@ -563,16 +559,7 @@ describe("chapter mind maps", () => {
     const { finished, goal, user } = await finishedChapter();
     const owed = { chapterId: finished, goalId: goal.id, userId: user.id };
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: 3 }, () => ({
-          generated: true,
-          kind: "mindMap" as const,
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({ count: 3, generated: true, kind: "mindMap", userId: user.id });
 
     await expect(requestChapterMindMapFor(owed)).resolves.toMatchObject({ status: "refused" });
 

@@ -12,16 +12,10 @@ vi.mock("../../../../../../../packages/auth/src/plugins/otp", () => ({
 }));
 
 vi.mock("@zoonk/auth", async () => {
-  const { createRequire } = await import("node:module");
-  /** Better Auth belongs to the auth workspace; don't add it to API just for this harness. */
-  const authRequire = createRequire(
-    new URL("../../../../../../../packages/auth/package.json", import.meta.url),
-  );
+  const { authHarness } =
+    await import("../../../../../../../packages/auth/src/_test-utils/auth-harness");
 
-  const { betterAuth } = await import(authRequire.resolve("better-auth/minimal"));
-
-  const { baseAuthConfig, baseAuthPlugins } =
-    await import("../../../../../../../packages/auth/src/server");
+  const { baseAuthConfig, baseAuthPlugins, betterAuth } = authHarness;
 
   const { createEmailOTPPlugin } =
     await import("../../../../../../../packages/auth/src/email-otp-plugin");

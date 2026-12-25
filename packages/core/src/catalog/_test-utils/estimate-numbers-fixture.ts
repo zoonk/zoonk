@@ -1,4 +1,3 @@
-import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -10,8 +9,9 @@ import {
   lessonSkillFixture,
   libraryLessonsFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 
 const NUMBERS_TODAY = "2020-09-28";
 export const NUMBERS_NOW = new Date(`${NUMBERS_TODAY}T12:00:00Z`);
@@ -27,18 +27,13 @@ export async function estimateNumbersFixture() {
   const [course, blueprint, skills] = await Promise.all([
     courseFixture({ format: "exam", isPublished: true, visibility: "public" }),
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "Raw points", method: "raw" },
           sections: [],
           timeLimitMinutes: 60,
           totalQuestions: 180,
         },
-        rules: [],
         subjects: SUBJECT_NAMES.map((name, index) => ({
           citation: { passage: "Exam subjects", sourceId: "notice" },
           name,
@@ -46,7 +41,7 @@ export async function estimateNumbersFixture() {
           topics: [name],
           weight: null,
         })),
-      },
+      }),
     }),
     Promise.all([...SUBJECT_NAMES, "Additional mathematics"].map((name) => skillFixture({ name }))),
   ]);
@@ -91,18 +86,12 @@ export async function estimateNumbersFixture() {
     })),
   };
 
-  await db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: NUMBERS_NOW,
-      graph,
-      language: blueprint.language,
-      model: "fixture",
-      primaryCourseId: course.id,
-      promptVersion: "fixture",
-      runId: "fixture",
-    });
+  await examSkillGraphFixture({
+    blueprint,
+    generatedAt: NUMBERS_NOW,
+    graph,
+    primaryCourseId: course.id,
+  });
 
   return { blueprint, chapters, course, graph, skills };
 }

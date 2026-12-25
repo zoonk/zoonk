@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import { withClassTestMock } from "./class-test-mock";
 
-const STRUCTURE = examStructureSchema.parse({ formats: [], mock: null, rules: [], subjects: [] });
+const STRUCTURE = examStructureSchema.parse(blueprintStructure());
 
 describe(withClassTestMock, () => {
   it("uses a ten-question, thirty-minute fallback for the learner's class test", () => {

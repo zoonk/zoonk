@@ -97,8 +97,7 @@ describe(getGoalPath, () => {
   });
 
   it("lists every stop of the path in its order, and starts where Today does", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { goal, items, plan } = await pathGoalFixture({
       chapters: [
@@ -166,8 +165,7 @@ describe(getGoalPath, () => {
   });
 
   it("counts a stage a test found known, and draws a lesson not written yet apart", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
       chapters: [
@@ -221,8 +219,7 @@ describe(getGoalPath, () => {
   });
 
   it("marks one place: a chapter while its practice is due, then the fight that ends the stage", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { goal, plan } = await pathGoalFixture({ chapters: [{ lessons: 9, title: "Stocks" }] });
     const saved = await listItems(plan.id);

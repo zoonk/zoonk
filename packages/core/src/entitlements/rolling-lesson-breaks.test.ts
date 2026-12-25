@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -9,8 +8,9 @@ import {
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { chapterMapClaims } from "../mind-maps/_utils/bulk-chapters";
+import { lessonAllowance } from "./_test-utils/lesson-allowance";
 import { type UsageLedger, decideBundle } from "./_utils/usage-ledger";
 import { claimUsage, claimUsageFor } from "./claim-usage";
 import { getAllowance } from "./get-allowance";
@@ -18,11 +18,6 @@ import { getAllowance } from "./get-allowance";
 const NOW = new Date("2026-11-13T12:00:00Z");
 const WINDOW_MS = 30 * MS_PER_DAY;
 const LIMIT = 20;
-
-async function lessonAllowance() {
-  const allowance = await getAllowance();
-  return allowance?.items.find((entry) => entry.kind === "lessonStart");
-}
 
 function freeLedger({ now, starts }: { now: Date; starts: readonly Date[] }): UsageLedger {
   const inWindow = starts
@@ -74,8 +69,7 @@ describe("admission against the database", () => {
   afterEach(() => vi.useRealTimers());
 
   it("refuses the 21st start when the 20th was stamped by a server whose clock is a second ahead", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await usageRecordsFixture({ count: 19, createdAt: NOW, userId: user.id });
 
@@ -91,8 +85,7 @@ describe("admission against the database", () => {
   });
 
   it("shows what lessons written ahead and never started do to the next start", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await Promise.all(
       Array.from({ length: LIMIT }, () =>
@@ -120,8 +113,7 @@ describe("admission against the database", () => {
   });
 
   it("counts a prepared lesson once from its first start, not its preparation date", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const targetId = randomUUID();
     vi.setSystemTime(new Date(NOW.getTime() - 40 * MS_PER_DAY));
 
@@ -156,8 +148,7 @@ describe("admission against the database", () => {
   });
 
   it("serializes a start and automatic preparation of the same lesson into one counted row", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const targetId = randomUUID();
     const held = holdLearnerLock({ userId: user.id });
     const pid = await held.pid;
@@ -187,8 +178,7 @@ describe("admission against the database", () => {
   });
 
   it("bounds automatic preparation by counted plus unstarted lessons without charging those lessons to the learner", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     await usageRecordsFixture({ count: 14, createdAt: NOW, userId: user.id });
 
     const decisions = await Promise.all(

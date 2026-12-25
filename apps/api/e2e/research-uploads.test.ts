@@ -12,6 +12,8 @@ import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 import { privateUploadFixture } from "./helpers/sources";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 function examGoalWaitingForNotice(userId: string) {
   return goalFixture({
     kind: "exam",
@@ -22,12 +24,6 @@ function examGoalWaitingForNotice(userId: string) {
 }
 
 test.describe("Research upload requests API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
     const path = `/v1/goals/${randomUUID()}/upload-request`;

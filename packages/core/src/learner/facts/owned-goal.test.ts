@@ -4,6 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getOwnedGoal } from "../get-owned-goal";
 import { readOwnedGoal } from "./owned-goal";
 
@@ -39,8 +40,7 @@ describe("owned goal request facts", () => {
 
     expect(visitor).toMatchObject({ result: { status: "unauthorized" }, statements: 0, writes: 0 });
 
-    const owner = await userFixture();
-    mockSession(owner.id);
+    await signInLearner();
     const malformed = await countDatabaseStatements(() => getOwnedGoal("not-a-goal"));
 
     expect(malformed).toMatchObject({ result: { status: "notFound" }, statements: 0, writes: 0 });

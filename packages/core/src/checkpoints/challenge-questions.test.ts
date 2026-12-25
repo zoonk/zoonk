@@ -1,8 +1,8 @@
 import { db } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { SESSION_NOW, reachedFightFixture } from "../sessions/_test-utils/session-goal";
 import { requestChallengeQuestions } from "./challenge-questions";
 
@@ -31,8 +31,7 @@ describe(requestChallengeQuestions, () => {
       status: "unauthorized",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(requestChallengeQuestions({ planItemId: boss.id })).resolves.toStrictEqual({
       status: "notFound",

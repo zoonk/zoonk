@@ -8,7 +8,12 @@ import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -112,18 +117,7 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
     userId: user.id,
   });
 
-  const graph = {
-    skills: [
-      {
-        area: "Written test",
-        lessons: 2,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      },
-    ],
-  };
+  const graph = { skills: plannedSkills([{ ...skill, area: "Written test", lessons: 2 }]) };
 
   const items = prompts
     ? await addWrittenExamPrompts({ blueprintId: blueprint.id, skillId: skill.id })

@@ -23,12 +23,14 @@ import { settleWithin } from "@zoonk/utils/timeout";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
+import { LEARNER_LOCK, holdLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
-import { generatedProvenance } from "../library/items/_test-utils/generated-items";
 import { readUploadedBlob } from "../library/sources/upload-blob";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
@@ -117,49 +119,16 @@ async function whileLearnerLocked<T>({
   waiters: number;
   writes: () => Promise<T>;
 }): Promise<T> {
-  const holder = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
+  const holder = holdLock({
+    lock: (tx) => tx.execute(sql`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`),
+    timeoutMs: 30_000,
+  });
 
-  const holding = db.transaction(
-    async (tx) => {
-      const { pid } = foundRow(
-        (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)).rows,
-      );
-
-      await tx.execute(sql`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`);
-      holder.resolve(pid);
-      await release.promise;
-    },
-    { timeoutMs: 30_000 },
-  );
-
-  const pid = await holder.promise;
+  const pid = await holder.pid;
   const result = writes();
-
-  await vi.waitFor(
-    async () => {
-      // PostgreSQL queues later row waiters behind the first, so traverse the full wait chain.
-      const { count } = foundRow(
-        (
-          await db.execute<{ count: number }>(sql`
-        WITH RECURSIVE waiting(pid) AS (
-          SELECT pid FROM pg_stat_activity WHERE ${pid}::int = ANY(pg_blocking_pids(pid))
-          UNION
-          SELECT activity.pid FROM pg_stat_activity AS activity
-          JOIN waiting ON waiting.pid = ANY(pg_blocking_pids(activity.pid))
-        )
-        SELECT count(*)::int AS count FROM waiting
-      `)
-        ).rows,
-      );
-
-      expect(count).toBe(waiters);
-    },
-    { interval: 20, timeout: 10_000 },
-  );
-
-  release.resolve(null);
-  await holding;
+  await waitForBlockedStatement(pid, LEARNER_LOCK, waiters);
+  holder.release();
+  await holder.done;
   return result;
 }
 
@@ -1380,8 +1349,7 @@ describe(checkLessonStep, () => {
     expect(otherLessonRun).toStrictEqual({ status: "notFound" });
     expect(finishedRun).toStrictEqual({ status: "runEnded" });
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(check({ answer, runId: run.id, stepId })).resolves.toStrictEqual({
       status: "notFound",
@@ -1544,8 +1512,7 @@ describe(checkLessonStep, () => {
       }),
     ).resolves.toStrictEqual({ status: "unauthorized" });
 
-    const learner = await userFixture();
-    mockSession(learner.id);
+    await signInLearner();
 
     await expect(
       check({ answer: { kind: "check", optionId: "a" }, runId: randomUUID(), stepId: "nope" }),

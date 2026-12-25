@@ -4,6 +4,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { addSkillsPrerequisites, createSkill } from "./create-skill";
 
 function skillInput(identityKey: string) {
@@ -15,12 +16,7 @@ function skillInput(identityKey: string) {
     level: null,
     name: "Calculate a percentage",
     ownerId: null,
-    provenance: {
-      generatedAt: new Date(),
-      model: "test/curriculum",
-      promptVersion: "v1",
-      runId: "r",
-    },
+    provenance: generatedProvenance({ generatedAt: new Date() }),
     targetLanguage: null,
     teamId: null,
   };
