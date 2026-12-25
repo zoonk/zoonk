@@ -7,11 +7,11 @@ export async function pickOrganizationSlug(
   brand: { domain: string; name: string },
 ): Promise<string> {
   const base = toSlug(brand.name) || toSlug(brand.domain);
-  const named = { select: { slug: true }, where: { slug: { startsWith: base } } };
+  const named = { columns: { slug: true }, where: { slug: { like: `${base}%` } } } as const;
 
   const [current, past] = await Promise.all([
-    tx.organization.findMany(named),
-    tx.brandPastAddress.findMany(named),
+    tx.query.organizations.findMany(named),
+    tx.query.brandPastAddresses.findMany(named),
   ]);
 
   return pickAvailableSlug({ base, taken: [...current, ...past].map(({ slug }) => slug) });

@@ -1,5 +1,5 @@
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import {
   languageLessonFixture,
   playableLessonFixture,
@@ -82,23 +82,26 @@ describe("GET /v1/library/lessons/{lessonId}", () => {
 
     const transcript = "How much is the hent?";
 
-    const take = await prisma.spokenTake.create({
-      data: {
-        audioSha256: "0".repeat(64),
-        context: { score: 0.5 },
-        id: crypto.randomUUID(),
-        language: "en",
-        lessonId: lesson.id,
-        mediaType: "audio/webm",
-        questionId: spoken.id,
-        surface: "lesson",
-        targetText: sentence.sentence,
-        transcript,
-        userId: learner.id,
-        userLanguage: "pt",
-        words: [],
-      },
-    });
+    const take = foundRow(
+      await db
+        .insert(tables.spokenTakes)
+        .values({
+          audioSha256: "0".repeat(64),
+          context: { score: 0.5 },
+          id: crypto.randomUUID(),
+          language: "en",
+          lessonId: lesson.id,
+          mediaType: "audio/webm",
+          questionId: spoken.id,
+          surface: "lesson",
+          targetText: sentence.sentence,
+          transcript,
+          userId: learner.id,
+          userLanguage: "pt",
+          words: [],
+        })
+        .returning(),
+    );
 
     const response = await getLesson(
       new Request(`http://localhost/v1/library/lessons/${lesson.id}`),
@@ -119,9 +122,11 @@ describe("GET /v1/library/lessons/{lessonId}", () => {
       status: "ready",
     });
 
-    await expect(prisma.attempt.count({ where: { userId: learner.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, learner.id))).resolves.toBe(
+      0,
+    );
 
-    await expect(prisma.spokenTake.findUnique({ where: { id: take.id } })).resolves.toStrictEqual(
+    await expect(db.query.spokenTakes.findFirst({ where: { id: take.id } })).resolves.toStrictEqual(
       take,
     );
   });

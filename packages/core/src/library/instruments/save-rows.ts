@@ -31,7 +31,8 @@ export async function saveRows<Item extends { key: string }>({
     }
   }
 
-  const created = await create(items.filter((item) => !known.has(keyOf(item))));
+  const missing = items.filter((item) => !known.has(keyOf(item)));
+  const created = missing.length > 0 ? await create(missing) : [];
   const rows = new Map([...saved, ...created].map((row) => [row.identityKey, row.id]));
 
   return items.flatMap((item) => {

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type CurriculumScope } from "./curriculum-scope";
@@ -23,12 +23,17 @@ export async function beginGoalCurriculum({
   const curriculumQuestions = getGraphQuestions({ inputs, scope });
 
   await writeLearnerChange({ userId: inputs.goal.userId }, async (tx) => {
-    const saved = await tx.goal.updateMany({
-      data: { curriculumQuestions },
-      where: { NOT: { curriculumQuestions: { equals: curriculumQuestions } }, id: inputs.goal.id },
-    });
+    const saved = await tx
+      .update(tables.goals)
+      .set({ curriculumQuestions })
+      .where(
+        matching.goals({
+          NOT: { curriculumQuestions: { eq: curriculumQuestions } },
+          id: inputs.goal.id,
+        }),
+      );
 
-    return saved.count > 0 ? null : unchanged(null);
+    return saved.rowCount ? null : unchanged(null);
   });
 
   // An earlier edit is in this read; a later edit sees the recorded questions and owes a rebuild.
@@ -38,9 +43,10 @@ export async function beginGoalCurriculum({
 export async function readGoalGraphState(
   goalId: string,
 ): Promise<"building" | "missing" | "saved"> {
-  const goal = await prisma.goal.findUnique({
-    select: { kind: true, plan: { select: { graph: true } } },
+  const goal = await db.query.goals.findFirst({
+    columns: { kind: true },
     where: { id: goalId },
+    with: { plan: { columns: { graph: true } } },
   });
 
   if (!goal || goal.kind === "explain") {

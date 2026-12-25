@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -86,7 +86,7 @@ async function planTarget({
     return isUnderWay(target) ? "resume" : planStopBlock({ ...input, target });
   }
 
-  const next = await buildGoalNext({ client: prisma, ...input });
+  const next = await buildGoalNext({ client: db, ...input });
   const review = next.status === "study" ? next.review : null;
 
   if (review?.status === "active") {

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { unplannedCheckpointFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -56,7 +56,7 @@ function markPlanWhileRead({ every = false, planId }: { every?: boolean; planId:
   const spy = vi.spyOn(plannerLessons, "loadGoalPlannerLessons");
 
   const marked = async (input: Parameters<typeof load>[0]) => {
-    await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
+    await db.transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
     return load(input);
   };
 
@@ -81,10 +81,10 @@ describe("parent-issued generation manifests", () => {
     const changed = lessonIds[0]!;
     vi.setSystemTime(new Date(WAITING_START.getTime() + 1000));
 
-    await prisma.lesson.update({
-      data: { description: "A revised outline" },
-      where: { id: changed },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ description: "A revised outline" })
+      .where(eq(tables.lessons.id, changed));
 
     await expect(admitPlanLessons({ goalId: goal.id, lessonIds, manifest })).resolves.toStrictEqual(
       lessonIds,
@@ -101,7 +101,7 @@ describe("parent-issued generation manifests", () => {
   it("a moved input epoch revalidates the queued targets without planning", async () => {
     const { goal, lessonIds, manifest, user } = await manifestFixture();
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       await markLearnerChanged(tx, { planInputs: true, userId: user.id });
     });
 
@@ -133,7 +133,7 @@ describe("parent-issued generation manifests", () => {
       [],
     );
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
     expect(plan.graph).toMatchObject({
       skills: [expect.objectContaining({ skillId: replacement.id })],
@@ -144,10 +144,10 @@ describe("parent-issued generation manifests", () => {
     const { goal, lessonIds, manifest, plan } = await manifestFixture();
     const settled = lessonIds[0]!;
 
-    await prisma.planItem.updateMany({
-      data: { status: "testedOut" },
-      where: { lessonId: settled, planId: plan.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "testedOut" })
+      .where(matching.planItems({ lessonId: settled, planId: plan.id }));
 
     await expect(admitPlanLessons({ goalId: goal.id, lessonIds, manifest })).resolves.toStrictEqual(
       lessonIds.slice(1),
@@ -158,7 +158,7 @@ describe("parent-issued generation manifests", () => {
 
   it("admits newly outlined lessons until placement settles their saved stand-in", async () => {
     const { goal, lessonIds, plan } = await outlinedWaitingGoal();
-    const saved = await prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } });
+    const saved = await db.query.planItems.findMany({ where: { kind: "lesson", planId: plan.id } });
 
     expect(saved.every((item) => item.lessonId === null)).toBe(true);
 
@@ -172,10 +172,10 @@ describe("parent-issued generation manifests", () => {
       lessonIds,
     );
 
-    await prisma.planItem.updateMany({
-      data: { status: "testedOut" },
-      where: { lessonId: null, planId: plan.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "testedOut" })
+      .where(matching.planItems({ lessonId: { isNull: true }, planId: plan.id }));
 
     await expect(admitPlanLessons({ goalId: goal.id, lessonIds, manifest })).resolves.toStrictEqual(
       [],
@@ -186,11 +186,11 @@ describe("parent-issued generation manifests", () => {
 
   it("issues the manifest from a fresh read when a content write marks the plan while it's read", async () => {
     const { goal, lessonIds, plan } = await outlinedWaitingGoal();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const reads = markPlanWhileRead({ planId: plan.id });
 
     const manifest = await createPlanGenerationManifest({ goalId: goal.id, lessonIds });
-    const current = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const current = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(current.inputVersion).toBeGreaterThan(before.inputVersion);
 

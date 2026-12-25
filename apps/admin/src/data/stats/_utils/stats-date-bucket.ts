@@ -1,7 +1,7 @@
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
-export function getStatsDateBucketSql({ date, period }: { date: Sql; period: HistoryPeriod }): Sql {
+export function getStatsDateBucketSql({ date, period }: { date: SQL; period: HistoryPeriod }): SQL {
   if (period === "all") {
     return sql`DATE_TRUNC('year', ${date})::date`;
   }
@@ -14,7 +14,7 @@ export function getStatsDateBucketSql({ date, period }: { date: Sql; period: His
 }
 
 /** A timestamp column's wall-clock time in a zone; the columns hold UTC without one. */
-export function getZonedTimestampSql({ column, timeZone }: { column: Sql; timeZone: string }): Sql {
+export function getZonedTimestampSql({ column, timeZone }: { column: SQL; timeZone: string }): SQL {
   return sql`(${column} AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone})`;
 }
 
@@ -27,9 +27,9 @@ export function getStatsTimestampBucketSql({
   period,
   timeZone,
 }: {
-  column: Sql;
+  column: SQL;
   period: HistoryPeriod;
   timeZone: string;
-}): Sql {
+}): SQL {
   return getStatsDateBucketSql({ date: getZonedTimestampSql({ column, timeZone }), period });
 }

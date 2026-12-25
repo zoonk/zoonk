@@ -1,6 +1,6 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { type Course, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type Course, type TransactionClient, db, sameAs, sql } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
@@ -11,27 +11,31 @@ import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
 
 type CourseTitleRequest = Pick<
   CourseIdentityRequest,
-  "audience" | "country" | "language" | "ownerId" | "targetLanguage" | "title"
+  "audience" | "country" | "format" | "language" | "ownerId" | "targetLanguage" | "title"
 >;
 
+/** A language's own course never holds an exam's prep for it, so neither is found for the other. */
 export async function findCourseByTitle(
   request: CourseTitleRequest,
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<Course | null> {
-  return client.course.findFirst({
-    orderBy: { createdAt: "asc" },
-    where: {
-      ...(request.ownerId
-        ? { userId: request.ownerId, visibility: "private" }
-        : { organization: { slug: AI_ORG_SLUG }, visibility: "public" }),
-      audience: request.audience ?? null,
-      country: getContentCountryScope(request),
-      instrument: null,
-      language: request.language,
-      normalizedTitle: normalizeString(request.title),
-      targetLanguage: request.targetLanguage,
-    },
-  });
+  return client.query.courses
+    .findFirst({
+      orderBy: { createdAt: "asc" },
+      where: {
+        ...(request.ownerId
+          ? { userId: request.ownerId, visibility: "private" }
+          : { organization: { slug: AI_ORG_SLUG }, visibility: "public" }),
+        audience: sameAs(request.audience ?? null),
+        country: sameAs(getContentCountryScope(request)),
+        format: request.format === "language" ? "language" : { ne: "language" },
+        instrument: { isNull: true },
+        language: request.language,
+        normalizedTitle: normalizeString(request.title),
+        targetLanguage: sameAs(request.targetLanguage),
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 async function findExactCourse(request: CourseIdentityRequest): Promise<string | null> {
@@ -46,7 +50,7 @@ async function findCourseCandidateIds({
   request: CourseIdentityRequest;
   search: TextSearch;
 }): Promise<string[]> {
-  const organization = await prisma.organization.findUnique({ where: { slug: AI_ORG_SLUG } });
+  const organization = await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } });
 
   if (!organization) {
     return [];
@@ -60,6 +64,7 @@ async function findCourseCandidateIds({
       AND c.language = ${request.language}
       AND c.visibility = 'public'
       AND c.instrument IS NULL
+      AND (c.format = 'language') = ${request.format === "language"}
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}`,
     search,
   });
@@ -68,7 +73,7 @@ async function findCourseCandidateIds({
 export async function loadCourseCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const courses = await prisma.course.findMany({ where: { id: { in: [...ids] } } });
+  const courses = await db.query.courses.findMany({ where: { id: { in: [...ids] } } });
 
   return courses.map((course) => ({
     id: course.id,

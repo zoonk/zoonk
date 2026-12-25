@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { headers } from "next/headers";
 import { vi } from "vitest";
 import { connectedToolFixture } from "../../../auth/src/_test-utils/brand-tools";
@@ -58,19 +58,23 @@ export async function customerFixture({
   user: { id: string };
 }) {
   const [draft] = await Promise.all([
-    prisma.onboardingDraft.create({
-      data: {
+    db
+      .insert(tables.onboardingDrafts)
+      .values({
         brandProblemId: problemId,
         language: "en",
         organizationId,
         prompt,
         timeZone: "UTC",
         userId: user.id,
-      },
-    }),
-    prisma.brandPerson.create({
-      data: { consentedAt, followedAt: new Date(), organizationId, userId: user.id },
-    }),
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.brandPeople)
+      .values({ consentedAt, followedAt: new Date(), organizationId, userId: user.id })
+      .returning()
+      .then(foundRow),
   ]);
 
   return draft;

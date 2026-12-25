@@ -1,9 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findPublishedCourseEditions } from "../courses/list-published-course-editions";
+import { findListedAsId } from "../courses/listed-course";
 import { getExamCalendarDay, getPlanExamDays } from "../exams/_utils/plan-exam-days";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -17,6 +18,7 @@ import { loadCourseExam } from "./_utils/course-exam";
 import { getCourseGoalKind } from "./_utils/course-goal-kind";
 import { loadCourseOutline } from "./_utils/course-outline";
 import { getCourseGoalIds } from "./_utils/find-course-goal";
+import { findStartableCourse } from "./_utils/startable-course";
 import { type CoursePathStartInput, coursePathStartInputSchema } from "./course-start-contract";
 import { type CourseStart } from "./course-start-details";
 import { type GoalRefusal } from "./create-goals";
@@ -30,31 +32,6 @@ type CourseGoalStartResult<View = GoalView> =
   | { status: "notFound" | "unauthorized" };
 
 export type CoursePathStartResult = CourseGoalStartResult<GoalPathView> | { status: "notExam" };
-
-function findStartableCourse({ courseId, userId }: { courseId: string; userId: string }) {
-  return prisma.course.findFirst({
-    select: {
-      audience: true,
-      country: true,
-      familyId: true,
-      format: true,
-      id: true,
-      instrument: true,
-      language: true,
-      targetLanguage: true,
-      title: true,
-      userId: true,
-      visibility: true,
-    },
-    where: {
-      OR: [
-        { isPublished: true, visibility: "public" },
-        { userId, visibility: "private" },
-      ],
-      id: courseId,
-    },
-  });
-}
 
 /** Code writes an instrument's course, so the learner's own language never waits for a model. */
 async function writeInstrumentEdition({
@@ -103,6 +80,35 @@ async function resolveStart({
   return { course: { ...course, instrument: source.instrument }, decision };
 }
 
+/**
+ * Old links still open a course the catalog lists as another, such as an exam's on a language, but
+ * starting there starts the listed one. Whoever already studies the opened course keeps it.
+ */
+async function toListedStart({
+  courseId,
+  input,
+  organizationId,
+  userId,
+}: {
+  courseId: string;
+  input: CoursePathStartInput;
+  organizationId: string | null;
+  userId: string;
+}): Promise<{ courseId: string; input: CoursePathStartInput }> {
+  const listedAsId = isUuid(courseId) ? await findListedAsId(courseId) : null;
+
+  if (!listedAsId) {
+    return { courseId, input };
+  }
+
+  const goals = await getCourseGoalIds(db, { organizationId, userId });
+
+  return {
+    courseId: goals.has(courseId) ? courseId : listedAsId,
+    input: { ...input, chapterId: undefined },
+  };
+}
+
 async function toExistingResult(goalId: string): Promise<CoursePathStartResult> {
   const { getPathOnboarding } = await import("../view-models/onboarding/get-onboarding");
   const result = await getPathOnboarding({ goalId });
@@ -115,7 +121,7 @@ async function toExistingResult(goalId: string): Promise<CoursePathStartResult> 
   return { goal, inOnboarding: !planRevealed, status: "existing" };
 }
 
-async function findCourseStart(
+export async function findCoursePathStart(
   courseId: string,
 ): Promise<{ goalId: string; inOnboarding: boolean; isActive: boolean } | null> {
   const session = await getLearnerSession();
@@ -124,7 +130,7 @@ async function findCourseStart(
     return null;
   }
 
-  const goals = await getCourseGoalIds(prisma, {
+  const goals = await getCourseGoalIds(db, {
     organizationId: session.site?.organizationId ?? null,
     userId: session.user.id,
   });
@@ -212,8 +218,8 @@ async function setDefaultExamDate({
 
   await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
     const [current, plan] = await Promise.all([
-      tx.goal.findUniqueOrThrow({ where: { id: goalId } }),
-      tx.plan.findUniqueOrThrow({ where: { goalId } }),
+      tx.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+      tx.query.plans.findFirst({ where: { goalId } }).then(foundRow),
     ]);
 
     const settings = isJsonObject(plan.settings) ? plan.settings : {};
@@ -223,12 +229,21 @@ async function setDefaultExamDate({
       return unchanged(null);
     }
 
-    await tx.goal.update({ data: { targetDate }, where: { id: goalId } });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({ targetDate })
+        .where(eq(tables.goals.id, goalId))
+        .returning({ id: tables.goals.id }),
+    );
 
-    await tx.plan.update({
-      data: { settings: { ...settings, noticeDate: day } },
-      where: { goalId },
-    });
+    foundRow(
+      await tx
+        .update(tables.plans)
+        .set({ settings: { ...settings, noticeDate: day } })
+        .where(eq(tables.plans.goalId, goalId))
+        .returning({ id: tables.plans.id }),
+    );
   });
 
   return { ...goal, examDate: day };
@@ -238,10 +253,7 @@ async function setDefaultExamDate({
  * Guests can start one. It counts against the goal limits, and the learner's goal already on the
  * course comes back instead of a second one.
  */
-async function startCourse({
-  courseId,
-  input,
-}: {
+async function startCourse(asked: {
   courseId: string;
   input: CoursePathStartInput;
 }): Promise<CoursePathStartResult> {
@@ -252,6 +264,13 @@ async function startCourse({
   }
 
   const userId = session.user.id;
+
+  const { courseId, input } = await toListedStart({
+    ...asked,
+    organizationId: session.site?.organizationId ?? null,
+    userId,
+  });
+
   const start = await resolveStart({ courseId, language: input.language, userId });
 
   if (!start) {
@@ -311,10 +330,6 @@ async function startCourse({
   return goal
     ? { goal: await setDefaultExamDate({ exam, goal, input, userId }), status: "created" }
     : { status: "notFound" };
-}
-
-export function findCoursePathStart(courseId: string) {
-  return findCourseStart(courseId);
 }
 
 export function startCoursePath({

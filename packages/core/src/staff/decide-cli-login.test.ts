@@ -1,6 +1,6 @@
 import { BRANDS_CLI_CLIENT_ID, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -119,7 +119,7 @@ describe(decideCliLogin, () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
-      prisma.deviceCode.findUnique({ where: { userCode: othersLogin.userCode } }),
+      db.query.deviceCodes.findFirst({ where: { userCode: othersLogin.userCode } }),
     ).resolves.toMatchObject({ status: "pending", userId: other.id });
   });
 

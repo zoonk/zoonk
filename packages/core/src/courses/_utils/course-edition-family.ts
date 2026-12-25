@@ -1,4 +1,4 @@
-import { type Course, type TransactionClient } from "@zoonk/db";
+import { type Course, type TransactionClient, foundRow, matching, sql, tables } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 
 type EditionCourse = Pick<
@@ -25,8 +25,8 @@ export async function readCourseEditionPair(
   db: TransactionClient,
   { courseId, editionId }: { courseId: string; editionId: string },
 ): Promise<CourseEditionPair | null> {
-  const courses = await db.course.findMany({
-    omit: { landingPage: true },
+  const courses = await db.query.courses.findMany({
+    columns: { landingPage: false },
     where: { id: { in: [courseId, editionId] } },
   });
 
@@ -74,7 +74,9 @@ async function hasConflictingMember(tx: TransactionClient, { course, edition }: 
     return false;
   }
 
-  await tx.$queryRaw`SELECT id FROM course_families WHERE id = ${familyId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(
+    sql`SELECT id FROM course_families WHERE id = ${familyId}::uuid FOR NO KEY UPDATE`,
+  );
 
   const languagesToJoin = new Set(
     [course, edition]
@@ -82,7 +84,10 @@ async function hasConflictingMember(tx: TransactionClient, { course, edition }: 
       .map((row) => courseContentLanguage(row.language)),
   );
 
-  const members = await tx.course.findMany({ select: { language: true }, where: { familyId } });
+  const members = await tx.query.courses.findMany({
+    columns: { language: true },
+    where: { familyId },
+  });
 
   return members.some((member) => languagesToJoin.has(courseContentLanguage(member.language)));
 }
@@ -93,10 +98,13 @@ export async function joinCourseEditionFamily(
   { course, edition }: CourseEditionPair,
 ) {
   const existing = course.familyId ?? edition.familyId;
-  const family = existing ? { id: existing } : await tx.courseFamily.create({ data: {} });
 
-  await tx.course.updateMany({
-    data: { familyId: family.id },
-    where: { familyId: null, id: { in: [course.id, edition.id] } },
-  });
+  const family = existing
+    ? { id: existing }
+    : foundRow(await tx.insert(tables.courseFamilies).values({}).returning());
+
+  await tx
+    .update(tables.courses)
+    .set({ familyId: family.id })
+    .where(matching.courses({ familyId: { isNull: true }, id: { in: [course.id, edition.id] } }));
 }

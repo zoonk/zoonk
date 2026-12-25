@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { toNameKey } from "@zoonk/core/library/products/product-keys";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
@@ -10,6 +10,7 @@ import {
   productFixture,
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
+import { getLanguageName } from "@zoonk/utils/languages";
 import { normalizeString } from "@zoonk/utils/string";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
@@ -122,7 +123,7 @@ describe(findGoalCourses, () => {
       findGoalCourses(input),
     ]);
 
-    const courses = await prisma.course.findMany({ where: { productId: product.id } });
+    const courses = await db.query.courses.findMany({ where: { productId: product.id } });
 
     expect(courses).toHaveLength(1);
     expect(first).toStrictEqual({ status: "fulfilled", value: { main: courses[0]?.id } });
@@ -166,5 +167,33 @@ describe(findGoalCourses, () => {
     expect(decideLibraryIdentity).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ candidates: [expect.objectContaining({ id: course.id })] }),
     );
+  });
+
+  it("teaches every goal for a language in its one course, whatever variety the graph titles it", async () => {
+    const organization = await aiOrganizationFixture();
+    // A language of its own, so the courses other tests save never show up here.
+    const scope = { ...sharedGoal.scope, language: "gl", targetLanguage: "is" };
+    const title = getLanguageName({ targetLanguage: "is", userLanguage: "gl" });
+
+    const course = await courseFixture({
+      format: "language",
+      language: "gl",
+      normalizedTitle: normalizeString(title),
+      organizationId: organization.id,
+      targetLanguage: "is",
+      title,
+    });
+
+    await expect(
+      findGoalCourses({
+        ...sharedGoal,
+        courses: [{ key: "main", title: `${title} (Reykjavik)` }],
+        goal: { kind: "language" },
+        product: null,
+        scope,
+      }),
+    ).resolves.toStrictEqual({ main: course.id });
+
+    expect(decideLibraryIdentity).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { readTestedLanguage } from "../../library/exams/blueprint-language";
 import {
   type LearnerExamBlueprint,
@@ -46,12 +46,13 @@ export function toListeningExam(goal: ListeningGoal): ListeningExam | null {
 
 export async function loadListeningExam(
   goalId: string,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
   wording?: "read" | "store",
 ): Promise<ListeningExam | null> {
-  const goal = await tx.goal.findUnique({
-    select: { examBlueprint: true, kind: true, language: true, targetLanguage: true },
+  const goal = await tx.query.goals.findFirst({
+    columns: { kind: true, language: true, targetLanguage: true },
     where: { id: goalId },
+    with: { examBlueprint: true },
   });
 
   return goal ? toListeningExam(await toLearnerExamGoal(goal, tx, wording)) : null;

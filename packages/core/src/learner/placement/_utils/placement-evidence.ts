@@ -1,5 +1,5 @@
 import "server-only";
-import { type ItemFormat, type TransactionClient, prisma } from "@zoonk/db";
+import { type ItemFormat, type TransactionClient, asc, db, matching, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { type PlacementEvidence } from "../placement-beliefs";
@@ -14,20 +14,22 @@ import {
 const MAX_EVIDENCE = 1000;
 
 const ATTEMPT_EVIDENCE_SELECT = {
-  answer: true,
-  answeredAt: true,
-  durationMs: true,
-  focusTestId: true,
-  fromLesson: true,
-  id: true,
-  isCorrect: true,
-  isPlacement: true,
-  item: { select: { content: true, format: true } },
-  itemId: true,
-  localDate: true,
-  mockExamId: true,
-  skillId: true,
-  studySessionId: true,
+  columns: {
+    answer: true,
+    answeredAt: true,
+    durationMs: true,
+    focusTestId: true,
+    fromLesson: true,
+    id: true,
+    isCorrect: true,
+    isPlacement: true,
+    itemId: true,
+    localDate: true,
+    mockExamId: true,
+    skillId: true,
+    studySessionId: true,
+  },
+  with: { item: { columns: { content: true, format: true } } },
 } as const;
 
 type AttemptRow = {
@@ -91,39 +93,41 @@ async function loadTestSkills({
   tx: TransactionClient;
   userId: string;
 }): Promise<TestSkillAnswers[]> {
-  return tx.$queryRaw<TestSkillAnswers[]>`
+  return tx
+    .execute<TestSkillAnswers>(sql`
     SELECT skill_id AS "skillId", COUNT(*)::int AS answered,
       COUNT(*) FILTER (WHERE is_correct)::int AS right,
       COUNT(*) FILTER (WHERE answer @> '{"dontKnow":true}'::jsonb)::int AS "dontKnow",
       COUNT(*) FILTER (WHERE ${SITTING_ANSWER_SQL} AND focus_test_id = ${sittingId}::uuid)::int AS "sittingAnswers"
     FROM attempts
-    WHERE user_id = ${userId}::uuid AND skill_id = ANY(${skillIds}::uuid[])
+    WHERE user_id = ${userId}::uuid AND skill_id = ANY(${sql.param(skillIds)}::uuid[])
       AND ${COVERAGE_ANSWER_SQL}
     GROUP BY skill_id
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 export async function loadSeenPlacementItems({
   itemIds,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   itemIds: string[];
   tx?: TransactionClient;
   userId: string;
 }): Promise<Set<string | null>> {
-  const answered = await tx.attempt.groupBy({
-    by: ["itemId"],
-    where: { itemId: { in: itemIds }, userId },
-  });
+  const answered = await tx
+    .selectDistinct({ itemId: tables.attempts.itemId })
+    .from(tables.attempts)
+    .where(matching.attempts({ itemId: { in: [...itemIds] }, userId }));
 
   return new Set(answered.map((attempt) => attempt.itemId));
 }
 
 export function loadCourseAnswers(attemptId: string, userId: string, tx: TransactionClient) {
-  return tx.attempt.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: ATTEMPT_EVIDENCE_SELECT,
+  return tx.query.attempts.findMany({
+    ...ATTEMPT_EVIDENCE_SELECT,
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: { ...SITTING_ANSWER_FILTER, focusTestId: attemptId, userId },
   });
 }
@@ -133,7 +137,7 @@ export async function loadEvidence({
   attemptId,
   skillIds,
   sittingId = null,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   attemptId?: string;
@@ -146,30 +150,30 @@ export async function loadEvidence({
     await readDatabaseFacts(
       tx,
       () =>
-        tx.attempt.findMany({
+        tx.query.attempts.findMany({
+          ...ATTEMPT_EVIDENCE_SELECT,
+          limit: MAX_EVIDENCE,
           orderBy: { answeredAt: "desc" },
-          select: ATTEMPT_EVIDENCE_SELECT,
-          take: MAX_EVIDENCE,
-          where: { skillId: { in: skillIds }, userId },
+          where: { skillId: { in: [...skillIds] }, userId },
         }),
       () => loadTestSkills({ sittingId, skillIds, tx, userId }),
       () =>
         sittingId
-          ? tx.attempt.findMany({
-              orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-              select: { answer: true, isCorrect: true },
+          ? tx.query.attempts.findMany({
+              columns: { answer: true, isCorrect: true },
+              orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
               where: { focusTestId: sittingId, ...SITTING_ANSWER_FILTER, userId },
             })
           : [],
       () =>
-        tx.attempt.findMany({
-          select: ATTEMPT_EVIDENCE_SELECT,
-          where: { ...COVERAGE_ANSWER_FILTER, skillId: { in: skillIds }, userId },
+        tx.query.attempts.findMany({
+          ...ATTEMPT_EVIDENCE_SELECT,
+          where: { ...COVERAGE_ANSWER_FILTER, skillId: { in: [...skillIds] }, userId },
         }),
       () =>
         attemptId
-          ? tx.attempt.findMany({
-              select: ATTEMPT_EVIDENCE_SELECT,
+          ? tx.query.attempts.findMany({
+              ...ATTEMPT_EVIDENCE_SELECT,
               where: { ...SITTING_ANSWER_FILTER, focusTestId: attemptId, userId },
             })
           : [],

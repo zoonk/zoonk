@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -23,7 +23,7 @@ async function farPlan({ beginner = 2, isAnonymous = false } = {}) {
   const user = await userFixture();
 
   if (isAnonymous) {
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
   }
 
   const [goal, course, skills, later] = await Promise.all([
@@ -66,7 +66,7 @@ function askOf(request: Awaited<ReturnType<typeof requestSkillOutline>>) {
 }
 
 function countOutlineUses(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "outline", userId } });
+  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "outline", userId }));
 }
 
 describe(requestSkillOutline, () => {
@@ -120,10 +120,10 @@ describe(requestSkillOutline, () => {
 
     await requestSkillOutline({ goalId: goal.id, skillId: second?.id ?? "" });
 
-    await prisma.skillOutlineAsk.updateMany({
-      data: { askedAt: new Date(Date.now() - 60 * 60 * 1000) },
-      where: { goalId: goal.id },
-    });
+    await db
+      .update(tables.skillOutlineAsks)
+      .set({ askedAt: new Date(Date.now() - 60 * 60 * 1000) })
+      .where(eq(tables.skillOutlineAsks.goalId, goal.id));
 
     await expect(
       getSkillOutline({ goalId: goal.id, skillId: second?.id ?? "" }),
@@ -135,7 +135,10 @@ describe(requestSkillOutline, () => {
     const [first] = skills;
     mockSession(user.id);
 
-    await prisma.course.update({ data: { outlineStatus: "running" }, where: { id: course.id } });
+    await db
+      .update(tables.courses)
+      .set({ outlineStatus: "running" })
+      .where(eq(tables.courses.id, course.id));
 
     await expect(
       getSkillOutline({ goalId: goal.id, skillId: first?.id ?? "" }),

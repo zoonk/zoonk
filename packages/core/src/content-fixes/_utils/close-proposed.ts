@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentFixWhereInput, prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { type FixScope, ofScope } from "./fix-scope";
 
 /**
@@ -16,18 +16,21 @@ export async function closeProposed({
   scope: FixScope;
   status: "rejected" | "withdrawn";
   userId: string;
-  where: ContentFixWhereInput;
+  where: Filter<"contentFixes">;
 }): Promise<number> {
-  const { count } = await prisma.contentFix.updateMany({
-    data: {
-      approvalChallenge: null,
-      approvalExpiresAt: null,
-      decidedAt: new Date(),
-      deciderId: userId,
-      status,
-    },
-    where: { AND: [where, { ...ofScope(scope), status: "proposed" }] },
-  });
+  const count =
+    (
+      await db
+        .update(tables.contentFixes)
+        .set({
+          approvalChallenge: null,
+          approvalExpiresAt: null,
+          decidedAt: new Date(),
+          deciderId: userId,
+          status,
+        })
+        .where(matching.contentFixes({ AND: [where, { ...ofScope(scope), status: "proposed" }] }))
+    ).rowCount ?? 0;
 
   return count;
 }

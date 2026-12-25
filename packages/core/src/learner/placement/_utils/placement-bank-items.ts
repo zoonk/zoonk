@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { getItemAudienceFilter } from "../../../library/items/item-field";
 import { type QuestionBank } from "../../../library/items/question-bank";
@@ -10,7 +10,7 @@ export async function loadPlacementItems({
   examBlueprintId,
   skillIds,
   userId,
-  tx = prisma,
+  tx = db,
 }: {
   bank: QuestionBank;
   examBlueprintId: string | null;
@@ -18,12 +18,12 @@ export async function loadPlacementItems({
   userId?: string;
   tx?: TransactionClient;
 }) {
-  const items = await tx.item.findMany({
+  const items = await tx.query.items.findMany({
+    columns: { content: true, difficulty: true, format: true, id: true, skillId: true },
     orderBy: { id: "asc" },
-    select: { content: true, difficulty: true, format: true, id: true, skillId: true },
     where: {
       format: { in: [...PLACEMENT_ITEM_FORMATS] },
-      skillId: { in: skillIds },
+      skillId: { in: [...skillIds] },
       ...(userId && { skill: libraryRowsVisibleTo(userId) }),
       ...getItemAudienceFilter({ bank, examBlueprintId }),
     },

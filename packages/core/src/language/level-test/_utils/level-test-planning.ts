@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getStartHours } from "../../aims/language-aims";
@@ -78,22 +78,28 @@ export async function saveLevelTestSkillLevels(
 
   const levels = listLevelTestLevels(scores);
 
-  await tx.languageSkillLevel.createMany({
-    data: levels.map(({ score, skill }) => ({ language, score, skill, startScore: score, userId })),
-    skipDuplicates: true,
-  });
+  if (levels.length > 0) {
+    await tx
+      .insert(tables.languageSkillLevels)
+      .values(
+        levels.map(({ score, skill }) => ({ language, score, skill, startScore: score, userId })),
+      )
+      .onConflictDoNothing();
+  }
 
   for (const { score, skill } of levels) {
     // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
-    await tx.languageSkillLevel.updateMany({
-      data: { score, startScore: score },
-      where: {
-        language,
-        raisedAt: null,
-        score: { equals: tx.languageSkillLevel.fields.startScore },
-        skill,
-        userId,
-      },
-    });
+    await tx
+      .update(tables.languageSkillLevels)
+      .set({ score, startScore: score })
+      .where(
+        matching.languageSkillLevels({
+          RAW: (row) => eq(row.score, row.startScore),
+          language,
+          raisedAt: { isNull: true },
+          skill,
+          userId,
+        }),
+      );
   }
 }

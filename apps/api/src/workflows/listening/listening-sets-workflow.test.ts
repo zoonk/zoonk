@@ -3,7 +3,7 @@ import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { type ListeningSet } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { listeningContentSchema } from "@zoonk/core/library/listening/listening-content";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningExamFixture } from "@zoonk/testing/fixtures/listening";
@@ -98,7 +98,7 @@ describe(listeningSetsWorkflow, () => {
       expect(params.providerOptions?.gateway).toStrictEqual({ disallowPromptTraining: true });
     }
 
-    const sets = await prisma.itemSet.findMany({
+    const sets = await db.query.itemSets.findMany({
       where: { examBlueprintId: exam.blueprint.id, kind: "audio" },
     });
 
@@ -138,7 +138,7 @@ describe(listeningSetsWorkflow, () => {
     expect(generateSpeech).not.toHaveBeenCalled();
 
     await expect(
-      prisma.itemSet.count({ where: { examBlueprintId: exam.blueprint.id } }),
+      db.$count(tables.itemSets, eq(tables.itemSets.examBlueprintId, exam.blueprint.id)),
     ).resolves.toBe(0);
   });
 
@@ -172,10 +172,10 @@ describe(listeningSetsWorkflow, () => {
 
     await listeningSetsWorkflow({ goalId: goal.id, wait: "later" });
 
-    const [heard] = await prisma.itemSet.findMany({
-      include: { items: true },
+    const [heard] = await db.query.itemSets.findMany({
       orderBy: { createdAt: "asc" },
       where: { examBlueprintId: exam.blueprint.id },
+      with: { items: true },
     });
 
     await attemptFixture({ itemId: heard?.items[0]?.id, userId: goal.userId });

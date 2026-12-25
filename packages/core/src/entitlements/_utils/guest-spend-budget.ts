@@ -75,9 +75,9 @@ export async function findGuestHome(
   transaction: TransactionClient,
   userId: string,
 ): Promise<string | null> {
-  const goal = await transaction.goal.findFirst({
+  const goal = await transaction.query.goals.findFirst({
+    columns: { organizationId: true },
     orderBy: { createdAt: "desc" },
-    select: { organizationId: true },
     where: { userId },
   });
 
@@ -97,8 +97,8 @@ export async function claimGuestShare({
   transaction: TransactionClient;
   userId: string;
 }): Promise<boolean> {
-  const user = await transaction.user.findUnique({
-    select: { isAnonymous: true },
+  const user = await transaction.query.users.findFirst({
+    columns: { isAnonymous: true },
     where: { id: userId },
   });
 

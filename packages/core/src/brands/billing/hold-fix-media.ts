@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { readAiPrice } from "./_utils/ai-price";
 import { holdCompanyWork } from "./hold-company-work";
@@ -16,8 +16,8 @@ const SMALL_MEDIA_MICROS = 10_000;
 export async function holdFixMedia(
   fixId: string,
 ): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
-  const fix = await prisma.contentFix.findUnique({
-    select: {
+  const fix = await db.query.contentFixes.findFirst({
+    columns: {
       media: true,
       mediaOwedAt: true,
       mediaUnconfirmed: true,

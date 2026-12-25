@@ -1,8 +1,9 @@
 import "server-only";
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, db, sql } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
 import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
+import { teachingLessonsFor } from "./_utils/teaching-lessons";
 import { readMistakeReplay } from "./mistake-replay";
 
 export type MistakeLesson = { id: string; title: string };
@@ -58,14 +59,14 @@ async function findNotebookTeachingLessons({
     return new Map();
   }
 
-  const rows = await prisma.lessonSkill.findMany({
-    include: {
-      lesson: { select: { contentStatus: true, id: true, organizationId: true, title: true } },
-    },
+  const rows = await db.query.lessonSkills.findMany({
     orderBy: { createdAt: "asc" },
     where: {
-      lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, setAsideAt: null },
+      lesson: { ...teachingLessonsFor(userId), setAsideAt: { isNull: true } },
       skillId: { in: [...skillIds] },
+    },
+    with: {
+      lesson: { columns: { contentStatus: true, id: true, organizationId: true, title: true } },
     },
   });
 
@@ -75,13 +76,15 @@ async function findNotebookTeachingLessons({
 
   const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
 
-  const completions = await prisma.$queryRaw<{ lessonId: string }[]>`
+  const completions = (
+    await db.execute<{ lessonId: string }>(sql`
     SELECT DISTINCT content_ids->>'lessonId' AS "lessonId"
     FROM learning_events
     WHERE user_id = ${userId}::uuid
       AND kind IN ('lesson', 'review')
       AND ended_at IS NOT NULL
-      AND content_ids->>'lessonId' = ANY(${lessonIds}::text[])`;
+      AND content_ids->>'lessonId' = ANY(${sql.param(lessonIds)}::text[])`)
+  ).rows;
 
   const finished = new Set(completions.map((row) => row.lessonId));
 
@@ -123,13 +126,13 @@ export async function findMistakeLessons({
     findNotebookTeachingLessons({ skillIds, userId }),
     loadMistakeOwners({ mistakeIds: places.map((place) => place.id), userId }),
     lessonIds.length > 0
-      ? prisma.lesson.findMany({
-          select: { id: true, title: true },
+      ? db.query.lessons.findMany({
+          columns: { id: true, title: true },
           where: {
             ...libraryRowsVisibleTo(userId),
             NOT: SECOND_TAKE_KEY_WHERE,
-            id: { in: lessonIds },
-            setAsideAt: null,
+            id: { in: [...lessonIds] },
+            setAsideAt: { isNull: true },
           },
         })
       : [],

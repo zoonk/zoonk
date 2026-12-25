@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getGoalStartLevel } from "../../library/curriculum/goal-course-level";
 import { goalOpeningSkillSchema } from "../../library/curriculum/opening-graph";
@@ -20,10 +20,14 @@ export async function markOpeningStarted(
   tx: TransactionClient,
   { goalId, lessonId, now }: { goalId: string; lessonId: string; now: Date },
 ): Promise<boolean> {
-  const { count } = await tx.goal.updateMany({
-    data: { openingStartedAt: now },
-    where: { id: goalId, openingLessonId: lessonId, openingStartedAt: null },
-  });
+  const { rowCount } = await tx
+    .update(tables.goals)
+    .set({ openingStartedAt: now })
+    .where(
+      matching.goals({ id: goalId, openingLessonId: lessonId, openingStartedAt: { isNull: true } }),
+    );
+
+  const count = rowCount ?? 0;
 
   return count > 0;
 }
@@ -33,18 +37,25 @@ export async function resolveReadyOpening(tx: TransactionClient, goal: OpeningGo
 
   return found?.ready
     ? { openingLessonId: found.lesson.id, openingSkill: found.skill }
-    : { openingLessonId: null, openingSkill: DbNull };
+    : { openingLessonId: null, openingSkill: null };
 }
 
 /** Nothing once the plan exists: saving its path settles the first lesson. */
 export async function refreshReadyOpening(tx: TransactionClient, goalId: string): Promise<void> {
-  const goal = await tx.goal.findUniqueOrThrow({
-    include: {
-      goalSources: { select: { sourceId: true }, take: 1, where: { origin: "upload" } },
-      plan: { select: { graph: true } },
-    },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await tx.query.goals.findFirst({
+      where: { id: goalId },
+      with: {
+        goalSources: {
+          columns: { sourceId: true },
+          limit: 1,
+          orderBy: (row) => [asc(row.goalId), asc(row.sourceId)],
+          where: { origin: "upload" },
+        },
+        plan: { columns: { graph: true } },
+      },
+    }),
+  );
 
   if (
     parsePlanGraph(goal.plan?.graph).skills.length > 0 ||
@@ -68,6 +79,12 @@ export async function refreshReadyOpening(tx: TransactionClient, goalId: string)
     saved?.skill.level === getGoalStartLevel({ details, kind: goal.kind });
 
   if (next.openingLessonId || !fits) {
-    await tx.goal.update({ data: next, where: { id: goalId } });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set(next)
+        .where(eq(tables.goals.id, goalId))
+        .returning({ id: tables.goals.id }),
+    );
   }
 }

@@ -1,19 +1,22 @@
 import "server-only";
+import { matchingAny } from "@/data/_utils/matching-any";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { ITEM_PROMPT_KEYS } from "@/lib/item-label";
-import { type ItemFormat, prisma } from "@zoonk/db";
+import { type Filter, type ItemFormat, db, desc, matching, sql, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
 /** A question's own words: its `question`, or the claim a true-or-false one states. */
 function promptContains(search: string) {
-  return ITEM_PROMPT_KEYS.map((key) => ({
-    content: { mode: "insensitive" as const, path: [key], string_contains: escapeLike(search) },
+  return ITEM_PROMPT_KEYS.map((key): Filter<"items"> => ({
+    RAW: (item) => sql`${item.content} ->> ${key}::text ILIKE ${`%${escapeLike(search)}%`}`,
   }));
 }
 
 function skillNameContains(search: string) {
-  return { skill: { normalizedName: { contains: escapeLike(normalizeString(search)) } } };
+  return {
+    skill: { normalizedName: { like: `%${escapeLike(normalizeString(search))}%` } },
+  } satisfies Filter<"items">;
 }
 
 async function cachedListItems(
@@ -27,23 +30,23 @@ async function cachedListItems(
   await requireAdminRouteAccess();
 
   const where = {
-    format,
-    language,
+    ...(format && { format }),
+    ...(language && { language }),
     ...(search ? { OR: [...promptContains(search), skillNameContains(search)] } : {}),
-  };
+  } satisfies Filter<"items">;
 
   const [items, total] = await Promise.all([
-    prisma.item.findMany({
-      include: {
-        examBlueprint: { select: { id: true, name: true } },
-        skill: { select: { id: true, name: true } },
-      },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: offset,
-      take: limit,
+    db.query.items.findMany({
+      limit,
+      offset,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where,
+      with: {
+        examBlueprint: { columns: { id: true, name: true } },
+        skill: { columns: { id: true, name: true } },
+      },
     }),
-    prisma.item.count({ where }),
+    db.$count(tables.items, matchingAny(matching.items, where)),
   ]);
 
   return { items, total };

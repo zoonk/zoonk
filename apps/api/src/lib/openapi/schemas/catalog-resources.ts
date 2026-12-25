@@ -128,6 +128,12 @@ export const courseResourceSchema = z
         description:
           "Every level the course covers, in order: a course on the path to mastery covers Beginner to Advanced, and `written` is false for a level with no chapter yet, written as learners reach it; empty until any chapter is written",
       }),
+    listedAsId: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "The course the catalog lists in this one's place, such as a language's own course for an exam's course on it: starting this one starts that one. Null when it's listed as itself",
+      }),
     organization: nullableOrganizationSummarySchema,
     quickTestMinutes: z
       .int()

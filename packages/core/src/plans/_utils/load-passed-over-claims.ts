@@ -1,5 +1,5 @@
 import "server-only";
-import { type Plan, prisma } from "@zoonk/db";
+import { type Plan, db } from "@zoonk/db";
 import { readSkillPrerequisiteMap } from "../../learner/_utils/plan-library-rows";
 import { type ClaimEvent } from "../../learner/_utils/skill-claims";
 import { listPassedOver } from "../path/graph-areas";
@@ -18,8 +18,8 @@ export async function loadPassedOverClaims({
 }): Promise<ClaimEvent[]> {
   const plan =
     known === undefined
-      ? await prisma.plan.findUnique({
-          select: { createdAt: true, graph: true, id: true, settings: true },
+      ? await db.query.plans.findFirst({
+          columns: { createdAt: true, graph: true, id: true, settings: true },
           where: { goalId },
         })
       : known;
@@ -33,7 +33,7 @@ export async function loadPassedOverClaims({
 
   const prerequisites = await readSkillPrerequisiteMap(
     graph.skills.map((skill) => skill.skillId),
-    known === undefined ? prisma : "shared",
+    known === undefined ? db : "shared",
   );
 
   const passed = listPassedOver({ graph, prerequisites, settings }).filter(
@@ -44,9 +44,9 @@ export async function loadPassedOverClaims({
     return [];
   }
 
-  const changes = await prisma.planChange.findMany({
+  const changes = await db.query.planChanges.findMany({
+    columns: { createdAt: true, payload: true },
     orderBy: { createdAt: "desc" },
-    select: { createdAt: true, payload: true },
     where: { planId: plan.id, status: "applied" },
   });
 

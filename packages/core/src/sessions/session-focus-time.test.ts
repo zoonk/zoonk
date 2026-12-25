@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -79,7 +79,10 @@ async function setup(durationMs = 5 * MS_PER_MINUTE) {
   };
 
   const seconds = async () => {
-    const progress = await prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } });
+    const progress = foundRow(
+      await db.query.dailyProgress.findFirst({ where: { userId: user.id } }),
+    );
+
     return progress.timeSpentSeconds;
   };
 
@@ -106,19 +109,19 @@ describe("session focus time", () => {
     await start(0);
     at(2);
 
-    await prisma.studySessionBlock.update({
-      data: { status: "skipped" },
-      where: { id: blocks[0]?.id },
-    });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ status: "skipped" })
+      .where(eq(tables.studySessionBlocks.id, foundRow(blocks[0]).id));
 
     at(4);
     await start(1);
     at(5);
 
-    await prisma.studySessionBlock.update({
-      data: { status: "active" },
-      where: { id: blocks[0]?.id },
-    });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ status: "active" })
+      .where(eq(tables.studySessionBlocks.id, foundRow(blocks[0]).id));
 
     at(7);
     await finish(0);
@@ -157,12 +160,12 @@ describe("session focus time", () => {
     await start(0);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: stopped.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: stopped.id } }).then(foundRow),
     ).resolves.toStrictEqual(stopped);
 
     expect(
       readBlockPayload(
-        await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: untimed.id } }),
+        foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: untimed.id } })),
       ).timing,
     ).toMatchObject({ activeAt: null, elapsedMs: 7 * MS_PER_MINUTE });
   });
@@ -176,15 +179,20 @@ describe("session focus time", () => {
       throw new Error("Missing second block");
     }
 
-    await prisma.studySessionBlock.update({
-      data: { sessionId: other.id },
-      where: { id: second.id },
-    });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ sessionId: other.id })
+      .where(eq(tables.studySessionBlocks.id, second.id));
 
-    await prisma.attempt.updateMany({
-      data: { studySessionId: other.id },
-      where: { itemId: { in: readBlockPayload(second).itemIds }, userId: user.id },
-    });
+    await db
+      .update(tables.attempts)
+      .set({ studySessionId: other.id })
+      .where(
+        matching.attempts({
+          itemId: { in: [...readBlockPayload(second).itemIds] },
+          userId: user.id,
+        }),
+      );
 
     await start(0);
     at(4);
@@ -272,7 +280,7 @@ describe("session focus time", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      db.query.dailyProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ timeSpentSeconds: 480 });
   });
 
@@ -287,7 +295,7 @@ describe("session focus time", () => {
 
     await expect(seconds()).resolves.toBe(600);
 
-    const ledger = await prisma.learningEvent.findMany({
+    const ledger = await db.query.learningEvents.findMany({
       where: { kind: "questions", userId: user.id },
     });
 

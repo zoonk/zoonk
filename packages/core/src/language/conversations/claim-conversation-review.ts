@@ -1,3 +1,4 @@
+import { desc, eq, tables } from "@zoonk/db";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 
@@ -24,9 +25,9 @@ export async function claimConversationReview({
     await lockUsageForViewer({ transaction, userId });
 
     const [conversation, latest] = await Promise.all([
-      transaction.languageConversation.findFirst({ where: { id: conversationId, userId } }),
-      transaction.liveCallConnection.findFirst({
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      transaction.query.languageConversations.findFirst({ where: { id: conversationId, userId } }),
+      transaction.query.liveCallConnections.findFirst({
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { conversationId, userId },
       }),
     ]);
@@ -53,10 +54,10 @@ export async function claimConversationReview({
       return unchanged({ runId: conversation.reviewRunId, status: "joined" as const });
     }
 
-    await transaction.languageConversation.update({
-      data: { reviewRunId: runId },
-      where: { id: conversationId },
-    });
+    await transaction
+      .update(tables.languageConversations)
+      .set({ reviewRunId: runId })
+      .where(eq(tables.languageConversations.id, conversationId));
 
     return { status: "owner" as const, test };
   });

@@ -585,6 +585,159 @@ const PAIR_CASES: LibraryIdentityDecisionTestCase[] = [
   }),
   pairCase({
     candidate: {
+      description:
+        "A contabilidade organiza os registros de uma empresa para mostrar o que ela tem, deve, recebe e gasta. Você vai passar dos registros de compras, pagamentos e estoques à preparação e à análise de relatórios, incluindo custos e tributos, para acompanhar os resultados e a situação da empresa.",
+      title: "Contabilidade",
+    },
+    id: "pt-course-accounting-general-name",
+    reuse: true,
+    subject: {
+      goal: "Concurso de analista de controle externo",
+      item: { title: "Contabilidade Geral" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description:
+        "O cálculo é a área da matemática que analisa variações, acumulações e relações entre grandezas por meio de limites, derivadas e integrais.",
+      title: "Cálculo",
+    },
+    id: "pt-course-calculus-long-name",
+    reuse: true,
+    subject: {
+      goal: "Prova de cálculo da faculdade",
+      item: { title: "Cálculo Diferencial e Integral" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Orçamento Público" },
+    id: "pt-course-public-budget-name",
+    reuse: true,
+    subject: {
+      goal: "Concurso de analista legislativo",
+      item: { title: "Administração Financeira e Orçamentária" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Data Analytics" },
+    id: "en-course-data-analytics-name",
+    reuse: true,
+    subject: {
+      goal: "Analyze data at work",
+      item: { title: "Data analysis" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description:
+        "A contabilidade organiza os registros de uma empresa para mostrar o que ela tem, deve, recebe e gasta. Você vai passar dos registros de compras, pagamentos e estoques à preparação e à análise de relatórios, incluindo custos e tributos, para acompanhar os resultados e a situação da empresa.",
+      title: "Contabilidade",
+    },
+    id: "pt-course-public-accounting",
+    reuse: false,
+    subject: {
+      goal: "Concurso de analista de controle externo",
+      item: { title: "Contabilidade Pública" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description:
+        "A contabilidade organiza os registros de uma empresa para mostrar o que ela tem, deve, recebe e gasta.",
+      title: "Contabilidade",
+    },
+    id: "pt-course-cost-accounting",
+    reuse: false,
+    subject: {
+      goal: "Trabalhar com custos na indústria",
+      item: { title: "Contabilidade de Custos" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description:
+        "O cálculo é a área da matemática que analisa variações, acumulações e relações entre grandezas por meio de limites, derivadas e integrais.",
+      title: "Cálculo",
+    },
+    id: "pt-course-numerical-calculus",
+    reuse: false,
+    subject: {
+      goal: "Prova da faculdade de engenharia",
+      item: { title: "Cálculo Numérico" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Contratos, família, sucessões, bens e responsabilidade civil.",
+      title: "Direito Civil",
+    },
+    id: "pt-course-civil-procedure",
+    reuse: false,
+    subject: {
+      goal: "Exame da OAB",
+      item: { title: "Direito Processual Civil" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Variables, equations, functions and polynomials.",
+      title: "Algebra",
+    },
+    id: "en-course-algebra-trigonometry",
+    reuse: false,
+    subject: {
+      goal: "Get ready for calculus",
+      item: { title: "Algebra and trigonometry" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Listening, playing, theory and the history of music.",
+      title: "Music",
+    },
+    id: "en-course-music-theory",
+    reuse: false,
+    subject: {
+      goal: "Understand the chords in the songs I play",
+      item: { title: "Music theory" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Events, conditional probability, random variables and distributions.",
+      title: "Probability",
+    },
+    id: "en-course-probability-statistics",
+    reuse: false,
+    subject: {
+      goal: "Engineering licensing exam",
+      item: { title: "Probability and Statistics" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
       publisher: "Presidência da República",
       title: "L13709 - Lei Geral de Proteção de Dados Pessoais (LGPD)",
       url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm",

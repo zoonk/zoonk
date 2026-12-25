@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { reply } from "./generation-run";
 
 /**
@@ -16,10 +16,12 @@ export async function confirmLessonWriter({
   runId: string | null;
 }) {
   await page.route(`**/v1/library/lessons/${lessonId}/readiness`, async (route) => {
-    const { contentStatus } = await prisma.lesson.findUniqueOrThrow({
-      select: { contentStatus: true },
-      where: { id: lessonId },
-    });
+    const { contentStatus } = foundRow(
+      await db.query.lessons.findFirst({
+        columns: { contentStatus: true },
+        where: { id: lessonId },
+      }),
+    );
 
     const written = contentStatus === "completed";
     const writing = !written && runId !== null;

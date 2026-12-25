@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext } from "@playwright/test";
 import { type SectionNavigation } from "@zoonk/core/library/exams/blueprint-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -58,9 +58,11 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
     }),
     skillFixture({ name: "Statutes" }),
     libraryLessonFixture({ title: "Statutes" }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
+      .returning()
+      .then(foundRow),
   ]);
 
   const goal = await goalFixture({
@@ -134,9 +136,11 @@ export async function createBreakExamGoal(
       },
     }),
     Promise.all(areas.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
+      .returning()
+      .then(foundRow),
   ]);
 
   const goal = await goalFixture({

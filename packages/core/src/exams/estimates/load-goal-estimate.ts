@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Goal, db, jsonAt, sql } from "@zoonk/db";
 import { examReportsSql } from "@zoonk/db/anonymous-records";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
@@ -83,13 +83,13 @@ async function loadReports({
 
   const scales = scale === "percent" ? ["percent", "points"] : [scale];
 
-  const rows = await prisma.$queryRaw<ReportRow[]>`
+  const { rows } = await db.execute<ReportRow>(sql`
     SELECT score, scale, max_score AS "maxScore", estimate_low AS "estimateLow",
       estimate_high AS "estimateHigh"
     FROM ${examReportsSql(examBlueprintId)} r
-    WHERE scale = ANY(${scales}::text[])
+    WHERE scale = ANY(${sql.param(scales)}::text[])
     ORDER BY reported_at DESC
-    LIMIT ${CALIBRATION_REPORTS}`;
+    LIMIT ${CALIBRATION_REPORTS}`);
 
   return rows.flatMap((row) => toReportedResult(row));
 }
@@ -100,25 +100,28 @@ async function loadExamScale(
 ): Promise<ExamScale | null> {
   const blueprint =
     knownBlueprint === undefined && goal.examBlueprintId
-      ? await prisma.examBlueprint.findUnique({
-          select: { identityKey: true, name: true },
+      ? await db.query.examBlueprints.findFirst({
+          columns: { identityKey: true, name: true },
           where: { id: goal.examBlueprintId },
         })
       : (knownBlueprint ?? null);
 
-  return getExamScale({ blueprint, goal });
+  return getExamScale({ blueprint: blueprint ?? null, goal });
 }
 
 function loadRecentMocks(goalId: string, completeObjective: boolean) {
-  return prisma.mockExam.findMany({
+  return db.query.mockExams.findMany({
+    columns: { conditions: true, finishedAt: true, result: true },
+    limit: RECENT_MOCKS,
     orderBy: { finishedAt: "desc" },
-    select: { conditions: true, finishedAt: true, result: true },
-    take: RECENT_MOCKS,
     where: {
       goalId,
-      result: { gt: 0, path: ["total"] },
       status: HANDED_IN,
-      ...(completeObjective && { conditions: { equals: true, path: ["fullLength"] } }),
+      ...(completeObjective && {
+        AND: [{ RAW: (row) => jsonAt(row.conditions, ["fullLength"]).eq(true) }],
+      }),
+      RAW: (row) =>
+        sql`jsonb_typeof(${row.result} -> 'total') = 'number' AND ${row.result} -> 'total' > '0'::jsonb`,
     },
   });
 }

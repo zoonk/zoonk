@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { NOT_PRIVATE } from "../sites/private-site";
 import { siteUrl } from "../sites/site-url";
 
@@ -10,10 +10,17 @@ type Preview = { previewKey: string; slug: string };
 
 /** The page a private link opens at this address, while nobody runs it. */
 export function findPreviewedPage({ previewKey, slug }: Preview) {
-  return prisma.brandSite.findUnique({
-    select: { state: true },
-    where: { claimedAt: null, organization: { slug }, previewKey, removedAt: null },
-  });
+  return db.query.brandSites
+    .findFirst({
+      columns: { state: true },
+      where: {
+        claimedAt: { isNull: true },
+        organization: { slug },
+        previewKey,
+        removedAt: { isNull: true },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 export async function checkBrandPreview(preview: Preview): Promise<boolean> {
@@ -25,13 +32,13 @@ export async function checkBrandPreview(preview: Preview): Promise<boolean> {
  * itself after its company claimed it.
  */
 export async function findPrivatePage(previewKey: string): Promise<string | null> {
-  const site = await prisma.brandSite.findUnique({
-    select: { claimedAt: true, organization: { select: { slug: true } } },
-    where: { ...NOT_PRIVATE, previewKey, removedAt: null },
+  const site = await db.query.brandSites.findFirst({
+    columns: { claimedAt: true },
+    where: { ...NOT_PRIVATE, previewKey, removedAt: { isNull: true } },
+    with: { organization: { columns: { slug: true } } },
   });
 
-  return (
-    site &&
-    siteUrl({ path: site.claimedAt ? "/" : `/open/${previewKey}`, slug: site.organization.slug })
-  );
+  return site
+    ? siteUrl({ path: site.claimedAt ? "/" : `/open/${previewKey}`, slug: site.organization.slug })
+    : null;
 }

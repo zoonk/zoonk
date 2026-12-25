@@ -1,5 +1,5 @@
 import "server-only";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type SQL, db, sql } from "@zoonk/db";
 
 export const PROMPT_OUTCOMES = [
   "goalCreated",
@@ -23,8 +23,8 @@ export function promptOutcomesSql({
   where,
 }: {
   page?: { limit: number; offset: number };
-  where: Sql;
-}): Sql {
+  where: SQL;
+}): SQL {
   const pageSql = page
     ? sql`ORDER BY d.created_at DESC, d.id DESC LIMIT ${page.limit} OFFSET ${page.offset}`
     : sql``;
@@ -62,22 +62,16 @@ export function promptOutcomesSql({
 /** Keeps the order of `rows`, which decided which prompts to show. */
 export async function loadPrompts(rows: PromptOutcomeRow[]) {
   const [drafts, goals] = await Promise.all([
-    prisma.onboardingDraft.findMany({
-      include: {
-        user: { select: { email: true, id: true, isAnonymous: true, name: true, username: true } },
-      },
+    db.query.onboardingDrafts.findMany({
       where: { id: { in: rows.map((row) => row.id) } },
-    }),
-    prisma.goal.findMany({
-      select: {
-        createdAt: true,
-        id: true,
-        kind: true,
-        primaryCourse: { select: { id: true, title: true } },
-        status: true,
-        title: true,
+      with: {
+        user: { columns: { email: true, id: true, isAnonymous: true, name: true, username: true } },
       },
+    }),
+    db.query.goals.findMany({
+      columns: { createdAt: true, id: true, kind: true, status: true, title: true },
       where: { id: { in: rows.flatMap((row) => row.goal_ids) } },
+      with: { primaryCourse: { columns: { id: true, title: true } } },
     }),
   ]);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, sum, tables } from "@zoonk/db";
 import { type RunsOf, findCountedGoals, lessonRunsWhere } from "./lesson-runs";
 
 /**
@@ -10,13 +10,13 @@ export async function findFirstOpening({
   lessonId,
   ...learner
 }: RunsOf & { lessonId: string }): Promise<Date | undefined> {
-  const goalIds = await findCountedGoals(prisma, learner);
+  const goalIds = await findCountedGoals(db, learner);
 
   const first =
     goalIds &&
-    (await prisma.learningEvent.findFirst({
+    (await db.query.learningEvents.findFirst({
+      columns: { startedAt: true },
       orderBy: { startedAt: "asc" },
-      select: { startedAt: true },
       where: lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
     }));
 
@@ -33,10 +33,16 @@ export async function sumBrainPower({
   localDate?: Date;
   userId: string;
 }): Promise<number> {
-  const earned = await prisma.learningEvent.aggregate({
-    _sum: { brainPower: true },
-    where: { goalId: { in: [...goalIds] }, localDate, userId },
-  });
+  const [earned] = await db
+    .select({ brainPower: sum(tables.learningEvents.brainPower).mapWith(Number) })
+    .from(tables.learningEvents)
+    .where(
+      matching.learningEvents({
+        goalId: { in: [...goalIds] },
+        ...(localDate && { localDate: { eq: localDate } }),
+        userId,
+      }),
+    );
 
-  return earned._sum.brainPower ?? 0;
+  return earned?.brainPower ?? 0;
 }

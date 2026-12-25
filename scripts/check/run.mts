@@ -10,7 +10,6 @@ type Check = { command: string; name: string };
 
 /** Each writes the fix for what it finds. They run in order, since several write the same files. */
 const FIXES: Check[] = [
-  { command: "pnpm db:generate", name: "Prisma client" },
   { command: "node scripts/check/export-lists.mts", name: "package exports" },
   { command: "pnpm openapi:generate", name: "API contracts" },
   { command: "pnpm i18n:extract", name: "web catalogs" },
@@ -26,6 +25,7 @@ const CHECKS: Check[][] = [
       command: "pnpm turbo typecheck --filter='./apps/*' --continue --output-logs=errors-only",
       name: "route types",
     },
+    { command: "node scripts/check/query-traps.mts", name: "query traps" },
   ],
   [
     { command: "pnpm knip", name: "unused code" },

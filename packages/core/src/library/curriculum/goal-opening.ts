@@ -2,7 +2,7 @@ import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { generateGoalOpening } from "@zoonk/ai/tasks/curriculum/goal-opening";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readGoalStartBand } from "../../goals/find-opening";
 import { findBandStart, withLibraryBand } from "../../goals/goal-opening";
@@ -41,12 +41,10 @@ export async function findReusableGoalOpening({
     return null;
   }
 
-  const goal = await prisma.goal.findUnique({
-    select: {
-      openingSkill: true,
-      primaryCourse: { select: { country: true, format: true, id: true, title: true } },
-    },
+  const goal = await db.query.goals.findFirst({
+    columns: { openingSkill: true },
     where: { id: inputs.goal.id },
+    with: { primaryCourse: { columns: { country: true, format: true, id: true, title: true } } },
   });
 
   const source = goal?.primaryCourse;
@@ -65,6 +63,7 @@ export async function findReusableGoalOpening({
 
   const matching = await findCourseByTitle({
     ...getGraphCourseScope({ course, scope }),
+    format: source.format,
     title: source.title,
   });
 
@@ -105,10 +104,12 @@ export function withGoalOpeningBand({
 }
 
 async function readLanguageOpening(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { details: true, kind: true, targetLanguage: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({
+      columns: { details: true, kind: true, targetLanguage: true, userId: true },
+      where: { id: goalId },
+    }),
+  );
 
   if (!goal.targetLanguage) {
     throw new Error("A language goal's opening needs the language it teaches.");

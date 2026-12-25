@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { gradeTypedItemAnswer } from "../../learner/_utils/typed-grading";
 import { gradeMockPaper, loadMockGrading, readMockVerdicts } from "./_utils/grade-mock";
@@ -14,7 +14,7 @@ function isFinal(mock: MockSitting, section: number): boolean {
 }
 
 async function findGradable({ mockId, userId }: { mockId: string; userId: string }) {
-  const mock = await findMockSitting(prisma, mockId);
+  const mock = await findMockSitting(db, mockId);
 
   return mock?.userId === userId && (mock.status === "handedIn" || mock.status === "active")
     ? mock
@@ -48,7 +48,10 @@ export async function listMockTypedAnswers(input: {
 
 async function loadPracticedLanguage(mock: MockSitting): Promise<string | null> {
   const goal = mock.goalId
-    ? await prisma.goal.findUnique({ select: { targetLanguage: true }, where: { id: mock.goalId } })
+    ? await db.query.goals.findFirst({
+        columns: { targetLanguage: true },
+        where: { id: mock.goalId },
+      })
     : null;
 
   return goal?.targetLanguage ?? null;
@@ -102,12 +105,12 @@ export async function gradeMockTypedAnswer({
     userId,
   });
 
-  await prisma.$executeRaw`
+  await db.execute(sql`
     UPDATE mock_exams
     SET verdicts = coalesce(verdicts, '{}'::jsonb) || jsonb_build_object(
       ${itemId}::text,
       jsonb_build_object('credit', ${Number(verdict.isCorrect)}::int, 'isCorrect', ${verdict.isCorrect}::boolean)
     )
     WHERE id = ${mockId}::uuid AND status IN ('active', 'handedIn')
-  `;
+  `);
 }

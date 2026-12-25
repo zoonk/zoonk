@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { normalizeString } from "@zoonk/utils/string";
@@ -174,18 +174,20 @@ describe(searchCourses, () => {
     const uniqueId = randomUUID().slice(0, 8);
     const searchTerm = `paginationtest${uniqueId}`;
 
-    await prisma.course.createMany({
-      data: Array.from({ length: 5 }, (_, i) => ({
-        description: `Pagination test course ${i}`,
-        imageUrl: "https://example.com/image.jpg",
-        isPublished: true,
-        language: "en",
-        normalizedTitle: `${searchTerm} course ${i}`,
-        organizationId: brandOrg.id,
-        slug: `pagination-test-${uniqueId}-${i}`,
-        title: `${searchTerm} Course ${i}`,
-      })),
-    });
+    await db
+      .insert(tables.courses)
+      .values(
+        Array.from({ length: 5 }, (_, i) => ({
+          description: `Pagination test course ${i}`,
+          imageUrl: "https://example.com/image.jpg",
+          isPublished: true,
+          language: "en",
+          normalizedTitle: `${searchTerm} course ${i}`,
+          organizationId: brandOrg.id,
+          slug: `pagination-test-${uniqueId}-${i}`,
+          title: `${searchTerm} Course ${i}`,
+        })),
+      );
 
     const firstPage = await searchCourses({ language: "en", limit: 2, query: searchTerm });
 
@@ -221,17 +223,19 @@ describe(searchCourses, () => {
     const uniqueId = randomUUID().slice(0, 8);
     const searchTerm = `largeoffset${uniqueId}`;
 
-    await prisma.course.createMany({
-      data: Array.from({ length: 140 }, (_, index) => ({
-        description: `Large offset course ${index}`,
-        isPublished: true,
-        language: "en",
-        normalizedTitle: `${searchTerm} course ${index}`,
-        organizationId: brandOrg.id,
-        slug: `large-offset-${uniqueId}-${index}`,
-        title: `${searchTerm} Course ${index}`,
-      })),
-    });
+    await db
+      .insert(tables.courses)
+      .values(
+        Array.from({ length: 140 }, (_, index) => ({
+          description: `Large offset course ${index}`,
+          isPublished: true,
+          language: "en",
+          normalizedTitle: `${searchTerm} course ${index}`,
+          organizationId: brandOrg.id,
+          slug: `large-offset-${uniqueId}-${index}`,
+          title: `${searchTerm} Course ${index}`,
+        })),
+      );
 
     const pageAt100 = await searchCourses({
       language: "en",
@@ -251,5 +255,42 @@ describe(searchCourses, () => {
     expect(pageAt120).toHaveLength(20);
     expect(pageAt100.map((course) => course.id)).not.toContain(pageAt120[0]?.id);
     expect(new Set([...pageAt100, ...pageAt120].map((course) => course.id)).size).toBe(40);
+  });
+
+  it("finds a course by the title of one the catalog lists as it, and never lists that one", async () => {
+    const word = `alias${randomUUID().slice(0, 8)}`;
+
+    const course = await courseFixture({
+      isPublished: true,
+      normalizedTitle: `${word} accounting`,
+      organizationId: brandOrg.id,
+      title: `${word} accounting`,
+    });
+
+    await courseFixture({
+      isPublished: true,
+      listedAsId: course.id,
+      normalizedTitle: `general bookkeeping ${word}`,
+      organizationId: brandOrg.id,
+      title: `General bookkeeping ${word}`,
+    });
+
+    const found = await Promise.all([
+      searchCourses({ language: "en", query: `General bookkeeping ${word}` }),
+      searchCourses({ language: "en", query: `bookkeeping ${word}` }),
+      searchCourses({ language: "en", query: word }),
+      searchCourses({ language: "en", query: `eeping ${word}` }),
+    ]);
+
+    expect(found.map((courses) => courses.map(({ id }) => id))).toStrictEqual([
+      [course.id],
+      [course.id],
+      [course.id],
+      [],
+    ]);
+
+    await expect(searchCourses({ language: "en", offset: 1, query: word })).resolves.toStrictEqual(
+      [],
+    );
   });
 });
