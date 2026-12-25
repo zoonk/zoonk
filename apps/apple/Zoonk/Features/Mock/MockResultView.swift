@@ -46,6 +46,10 @@ struct MockResultView: View {
   let run: MockRun
   let view: MockView
 
+  private static let practiceMistakes = LocalizedStringResource(
+    "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
+    comment: "Opens practice on the mistakes that are ready to fix.")
+
   /// A task's own result opens over the mock's, as main's link does, so its buddy can open over it.
   private func openTask(_ task: MockSpeaking.Task) {
     router.open(.conversation(conversationId: task.conversationId))
@@ -375,10 +379,7 @@ struct MockResultView: View {
       Button {
         router.open(.mistakePractice(.mock(mockId)))
       } label: {
-        Text(
-          LocalizedStringResource(
-            "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-            comment: "Opens practice on the mistakes that are ready to fix."))
+        Text(Self.practiceMistakes)
       }.buttonStyle(.outline)
     }
   }
@@ -396,10 +397,7 @@ struct MockResultView: View {
       Button {
         router.open(.mistakePractice(.mock(mockId)))
       } label: {
-        Text(
-          LocalizedStringResource(
-            "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-            comment: "Opens practice on the mistakes that are ready to fix."))
+        Text(Self.practiceMistakes)
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
@@ -426,11 +424,7 @@ struct MockResultView: View {
         dismiss()
       }
 
-      PracticeMainButton(
-        title: LocalizedStringResource(
-          "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-          comment: "Opens practice on the mistakes that are ready to fix.")
-      ) {
+      PracticeMainButton(title: Self.practiceMistakes) {
         router.open(.mistakePractice(.mock(mockId)))
       }
     } else {
@@ -1622,7 +1616,6 @@ private struct MockNotesSection: View {
     !view.leftOut.compactMap(MockLabels.leftOut).isEmpty || short != nil
       || view.sizeSource.pastEdition != nil
       || view.sizeSource.questions != .notice || view.sizeSource.time != .notice
-      || view.sizeSource.subjects == .even || view.sizeSource.formats == .even
   }
 
   private var short: String? {

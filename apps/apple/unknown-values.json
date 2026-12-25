@@ -78,7 +78,6 @@
   "MockExam.review.format",
   "MockLeftOut.part",
   "MockOption.kind",
-  "MockOption.pacing",
   "MockOption.sections.kind",
   "MockOptions.running.purpose",
   "MockResult.scoring",

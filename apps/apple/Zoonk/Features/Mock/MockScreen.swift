@@ -423,7 +423,7 @@ private struct MockBreakView: View {
       if let next = view.currentSection {
         Section {
           LabeledContent {
-            Text(MockLabels.duration(minutes: next.minutes)).monospacedDigit()
+            Text(studyDuration(minutes: next.minutes)).monospacedDigit()
           } label: {
             if let name = next.name {
               Text("Next: \(name)", tableName: "Mock", comment: "The section after the break")
@@ -530,14 +530,14 @@ private struct MockSpeakingView: View {
         BusyButton(isBusy: run.busy == .submit) {
           confirmsHandIn = true
         } label: {
-          handInLabel
+          view.handInLabel
         }
         .buttonStyle(left > 0 ? .outline : .mainAction)
         .disabled(run.pending(besides: .submit))
       }
     }
     .lonePage()
-    .alert(handInTitle, isPresented: $confirmsHandIn) {
+    .alert(view.handInTitle, isPresented: $confirmsHandIn) {
       Button(role: .cancel) {
       } label: {
         Text("Keep going", tableName: "Mock", comment: "Cancels handing in speaking")
@@ -599,18 +599,6 @@ private struct MockSpeakingView: View {
     }
     // The Done label would otherwise start the row's separator under its title.
     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-  }
-
-  private var handInLabel: Text {
-    view.isLastSectionCurrent
-      ? Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
-      : Text("Hand in section", tableName: "Mock", comment: "Hands in a section")
-  }
-
-  private var handInTitle: Text {
-    view.isLastSectionCurrent
-      ? Text("Hand in the mock exam?", tableName: "Mock", comment: "Confirms handing in a mock")
-      : Text("Hand in this section?", tableName: "Mock", comment: "Confirms handing in a section")
   }
 }
 
