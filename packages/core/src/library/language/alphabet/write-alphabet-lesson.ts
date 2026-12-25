@@ -4,7 +4,7 @@ import {
   type PublishedAlphabetLesson,
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isTTSSupportedLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
@@ -14,13 +14,12 @@ import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { claimLibraryGeneration, finishLibraryGeneration } from "../../claims/generation-claim";
-import { toStepData } from "../../lessons/_utils/step-data";
 import { createLibraryLesson } from "../../lessons/create-library-lesson";
-import { startLessonVersion } from "../../lessons/lesson-versions";
 import { recordLessonQualityDecision } from "../../quality/lesson-quality-decision";
 import { getAlphabetIdentityKey } from "./alphabet-identity";
 import { ALPHABET_LESSON_MINUTES } from "./alphabet-lesson-check";
-import { type AlphabetStepToSave, buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
+import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
+import { saveAlphabetVersion } from "./save-alphabet-version";
 
 type Analytics = Parameters<typeof generateAlphabetLesson>[0]["analytics"];
 
@@ -55,42 +54,6 @@ export function listAlphabetClips({
   return [...texts].filter((text) => text && !voiced.has(text));
 }
 
-export async function saveAlphabetVersion(
-  tx: TransactionClient,
-  {
-    lesson,
-    lessonId,
-    steps,
-  }: {
-    lesson: PublishedAlphabetLesson;
-    lessonId: string;
-    steps: readonly (AlphabetStepToSave & { provenance: LibraryProvenance })[];
-  },
-): Promise<number> {
-  await tx.lesson.update({
-    data: {
-      canDo: lesson.canDo,
-      description: lesson.description,
-      summary: { ideas: lesson.summary.map((text) => ({ text })) },
-      title: lesson.title,
-    },
-    where: { id: lessonId },
-  });
-
-  const version = await startLessonVersion(tx, lessonId);
-
-  await tx.step.createMany({
-    data: steps.map((step, position) => ({
-      ...toStepData({ content: step.content, kind: step.kind, provenance: step.provenance }),
-      lessonId,
-      position,
-      version,
-    })),
-  });
-
-  return version;
-}
-
 /** A lost save result can belong to a committed version, including one already retired. */
 export async function discardUnsavedAlphabetClips({
   lessonId,
@@ -99,8 +62,8 @@ export async function discardUnsavedAlphabetClips({
   lessonId: string;
   urls: readonly string[];
 }): Promise<void> {
-  const cards = await prisma.step.findMany({
-    select: { content: true },
+  const cards = await db.query.steps.findMany({
+    columns: { content: true },
     where: { kind: "alphabet", lessonId },
   });
 
@@ -134,7 +97,11 @@ export async function publishAlphabetLesson({
   userId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const claim = { contentRunId: workflowRunId, contentStatus: "running" as const, id: lessonId };
+  const claim = {
+    contentRunId: workflowRunId,
+    contentStatus: "running",
+    id: lessonId,
+  } satisfies Filter<"lessons">;
 
   const steps = buildAlphabetLessonSteps({
     audioUrls: new Map(Object.entries(audioUrls)),
@@ -142,13 +109,13 @@ export async function publishAlphabetLesson({
   });
 
   const { error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const claimed = await tx.lesson.updateMany({
-        data: { contentStatus: "completed", setAsideAt: null, ...toProvenanceData(provenance) },
-        where: claim,
-      });
+    db.transaction(async (tx) => {
+      const claimed = await tx
+        .update(tables.lessons)
+        .set({ contentStatus: "completed", setAsideAt: null, ...toProvenanceData(provenance) })
+        .where(matching.lessons(claim));
 
-      if (claimed.count === 0) {
+      if (!claimed.rowCount) {
         throw new AlphabetClaimLostError();
       }
 

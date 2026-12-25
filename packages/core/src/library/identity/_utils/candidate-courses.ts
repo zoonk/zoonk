@@ -3,13 +3,19 @@ type ChapterCourses = {
   courses: { course: { title: string } }[];
 };
 
-export const CHAPTER_COURSES_SELECT = {
+export const CHAPTER_COURSES_QUERY = {
+  columns: {},
   orderBy: { createdAt: "asc" },
-  select: {
+  with: {
     chapter: {
-      select: {
-        courses: { orderBy: { createdAt: "asc" }, select: { course: { select: { title: true } } } },
-        homeCourse: { select: { title: true } },
+      columns: {},
+      with: {
+        courses: {
+          columns: {},
+          orderBy: { createdAt: "asc" },
+          with: { course: { columns: { title: true } } },
+        },
+        homeCourse: { columns: { title: true } },
       },
     },
   },

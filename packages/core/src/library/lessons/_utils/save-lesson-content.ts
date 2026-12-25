@@ -1,10 +1,16 @@
 import "server-only";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { DbNull, type StepKind, type TransactionClient, prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
-import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
-import { getLibraryLessonCacheTag } from "../../../cache/tags";
+import {
+  type Filter,
+  type StepKind,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { owePublishedLessonFigures } from "../../../lesson-questions/figures/claim-figures";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import {
@@ -23,13 +29,10 @@ import {
 import { unmetCodeLanguages } from "./code-language-demand";
 import { readLessonRepairBase } from "./lesson-repair-base";
 import { lockPreparedScreens } from "./prepare-screens";
+import { LessonPublicationLostError, publishVersion } from "./publish-version";
 import { assertLessonSourcesReadable } from "./readable-sources";
 import { parseScreenQuestion, saveQuestionItems, toScreenQuestion } from "./screen-question-item";
 import { toStepData } from "./step-data";
-
-class LessonPublicationLostError extends Error {
-  override name = "LessonPublicationLostError";
-}
 
 export type ScreenProvenance = LibraryProvenance & { sources: readonly SourceRead[] };
 
@@ -75,26 +78,31 @@ async function writeScreens(
 
   const version = await startLessonVersion(tx, lessonId, { staged });
 
-  const steps = await tx.step.createManyAndReturn({
-    data: screens.map((screen, position) => ({
-      ...toStepData({
-        content: screen.content,
-        itemId: itemIds[position] ?? null,
-        kind: screen.kind,
-        mediaAssetId: screen.mediaAssetId ?? null,
-        provenance: screen.provenance,
-        skillId: screen.skillId,
-      }),
-      lessonId,
-      position,
-      sourceId: screen.citation?.sourceId ?? null,
-      sourcePage: screen.citation?.page ?? null,
-      staged,
-      stagedItem: staged ? (questions[position]?.question ?? undefined) : undefined,
-      version,
-    })),
-    select: { id: true, position: true },
-  });
+  const rows = screens.map((screen, position) => ({
+    ...toStepData({
+      content: screen.content,
+      itemId: itemIds[position] ?? null,
+      kind: screen.kind,
+      mediaAssetId: screen.mediaAssetId ?? null,
+      provenance: screen.provenance,
+      skillId: screen.skillId,
+    }),
+    lessonId,
+    position,
+    sourceId: screen.citation?.sourceId ?? null,
+    sourcePage: screen.citation?.page ?? null,
+    staged,
+    stagedItem: staged ? (questions[position]?.question ?? undefined) : undefined,
+    version,
+  }));
+
+  const steps =
+    rows.length > 0
+      ? await tx
+          .insert(tables.steps)
+          .values(rows)
+          .returning({ id: tables.steps.id, position: tables.steps.position })
+      : [];
 
   await saveStepSources(
     tx,
@@ -105,27 +113,6 @@ async function writeScreens(
 
   if (!staged) {
     await reconcileLessonReviewFlags(tx, lessonId);
-  }
-
-  return version;
-}
-
-async function publishVersion(
-  lessonId: string,
-  write: (tx: TransactionClient) => Promise<number | null>,
-): Promise<number | null> {
-  const { data: version, error } = await safeAsync(() => prisma.$transaction(write));
-
-  if (error instanceof LessonPublicationLostError) {
-    return null;
-  }
-
-  if (error) {
-    throw error;
-  }
-
-  if (version !== null) {
-    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return version;
@@ -155,8 +142,8 @@ export async function saveLessonContent({
   workflowRunId: string;
 }): Promise<number | null> {
   return publishVersion(lessonId, async (tx) => {
-    const lesson = await tx.lesson.findFirst({
-      select: { id: true },
+    const lesson = await tx.query.lessons.findFirst({
+      columns: { id: true },
       where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
     });
 
@@ -166,12 +153,14 @@ export async function saveLessonContent({
 
     const prepared = await lockPreparedScreens(tx, { lessonId, screens });
 
-    const claimed = await tx.lesson.updateMany({
-      data: { heldBackDrafts: [], spec, summary },
-      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-    });
+    const claimed = await tx
+      .update(tables.lessons)
+      .set({ heldBackDrafts: [], spec, summary })
+      .where(
+        matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
+      );
 
-    if (claimed.count === 0) {
+    if (!claimed.rowCount) {
       throw new LessonPublicationLostError();
     }
 
@@ -184,11 +173,13 @@ export async function saveLessonContent({
     if (version === 1) {
       await Promise.all(
         unmetCodeLanguages(screens).map((name) =>
-          tx.codeLanguageDemand.upsert({
-            create: { language: name, lessons: 1 },
-            update: { lessons: { increment: 1 } },
-            where: { language: name },
-          }),
+          tx
+            .insert(tables.codeLanguageDemands)
+            .values({ language: name, lessons: 1 })
+            .onConflictDoUpdate({
+              set: { lessons: sql`${tables.codeLanguageDemands.lessons} + ${1}` },
+              target: tables.codeLanguageDemands.language,
+            }),
         ),
       );
     }
@@ -217,8 +208,8 @@ export async function stageLessonVersion({
   summary: LessonMap;
 }): Promise<number | null> {
   return publishVersion(lessonId, async (tx) => {
-    const existing = await tx.step.findFirst({
-      select: { version: true },
+    const existing = await tx.query.steps.findFirst({
+      columns: { version: true },
       where: { lesson: { contentStatus: "completed" }, lessonId, ...CURRENT_STEPS },
     });
 
@@ -238,7 +229,14 @@ export async function stageLessonVersion({
       throw new LessonPublicationLostError();
     }
 
-    await tx.lesson.update({ data: { stagedSummary: summary }, where: { id: lessonId } });
+    foundRow(
+      await tx
+        .update(tables.lessons)
+        .set({ stagedSummary: summary })
+        .where(eq(tables.lessons.id, lessonId))
+        .returning({ id: tables.lessons.id }),
+    );
+
     return writeScreens(tx, { language, lessonId, screens: prepared, staged: true });
   });
 }
@@ -251,30 +249,36 @@ export async function publishStagedLessonVersion({
   lessonId: string;
   version: number;
 }): Promise<number | null> {
-  const staged = { lessonId, retiredAt: null, staged: true, version };
+  const staged = {
+    lessonId,
+    retiredAt: { isNull: true },
+    staged: true,
+    version,
+  } satisfies Filter<"steps">;
 
   return publishVersion(lessonId, async (tx) => {
     await lockCurrentLessonVersion(tx, lessonId);
 
-    const lesson = await tx.lesson.findUniqueOrThrow({
-      select: {
-        language: true,
-        stagedSummary: true,
-        steps: {
-          select: {
-            generatedAt: true,
-            id: true,
-            model: true,
-            promptVersion: true,
-            runId: true,
-            skillId: true,
-            stagedItem: true,
+    const lesson = foundRow(
+      await tx.query.lessons.findFirst({
+        columns: { language: true, stagedSummary: true },
+        where: { id: lessonId },
+        with: {
+          steps: {
+            columns: {
+              generatedAt: true,
+              id: true,
+              model: true,
+              promptVersion: true,
+              runId: true,
+              skillId: true,
+              stagedItem: true,
+            },
+            where: staged,
           },
-          where: staged,
         },
-      },
-      where: { id: lessonId },
-    });
+      }),
+    );
 
     if (lesson.steps.length === 0) {
       return null;
@@ -290,26 +294,43 @@ export async function publishStagedLessonVersion({
       })),
     });
 
-    await tx.step.updateMany({
-      data: { retiredAt: new Date() },
-      where: { lessonId, ...CURRENT_STEPS },
-    });
+    await tx
+      .update(tables.steps)
+      .set({ retiredAt: new Date() })
+      .where(matching.steps({ lessonId, ...CURRENT_STEPS }));
 
     await Promise.all(
       lesson.steps.flatMap((step, index) => {
         const itemId = itemIds[index];
-        return itemId ? [tx.step.update({ data: { itemId }, where: { id: step.id } })] : [];
+
+        return itemId
+          ? [
+              tx
+                .update(tables.steps)
+                .set({ itemId })
+                .where(eq(tables.steps.id, step.id))
+                .returning({ id: tables.steps.id })
+                .then(foundRow),
+            ]
+          : [];
       }),
     );
 
-    await tx.step.updateMany({ data: { staged: false, stagedItem: DbNull }, where: staged });
+    await tx
+      .update(tables.steps)
+      .set({ staged: false, stagedItem: null })
+      .where(matching.steps(staged));
+
     await retireUnaskedQuestions(tx, { lessonId });
     await reconcileLessonReviewFlags(tx, lessonId);
 
-    await tx.lesson.update({
-      data: { stagedSummary: DbNull, summary: lesson.stagedSummary ?? DbNull },
-      where: { id: lessonId },
-    });
+    foundRow(
+      await tx
+        .update(tables.lessons)
+        .set({ stagedSummary: null, summary: lesson.stagedSummary ?? null })
+        .where(eq(tables.lessons.id, lessonId))
+        .returning({ id: tables.lessons.id }),
+    );
 
     return version;
   });

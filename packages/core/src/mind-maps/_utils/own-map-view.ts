@@ -1,10 +1,10 @@
 import "server-only";
-import { type LearnerMindMap, type MindMap, prisma } from "@zoonk/db";
+import { type LearnerMindMap, type MindMap, db } from "@zoonk/db";
 import { type OwnMindMapView } from "../own-map-contract";
 import { toMindMapImage, toMindMapOutline } from "./mind-map-view";
 import { requestIsActive, resolveStandaloneMap } from "./standalone-map-run";
 
-export const ownMapInclude = { mindMap: true } as const;
+export const ownMapInclude = { with: { mindMap: true } } as const;
 
 export type OwnMapRow = LearnerMindMap & { mindMap: MindMap | null };
 
@@ -52,9 +52,9 @@ async function loadNearMatches(rows: readonly OwnMapRow[]) {
   const maps =
     ids.length === 0
       ? []
-      : await prisma.mindMap.findMany({
-          select: { id: true, imageCheckedAt: true, slug: true, thumbnailUrl: true, title: true },
-          where: { id: { in: ids }, slug: { not: null }, visibility: "public" },
+      : await db.query.mindMaps.findMany({
+          columns: { id: true, imageCheckedAt: true, slug: true, thumbnailUrl: true, title: true },
+          where: { id: { in: [...ids] }, slug: { isNotNull: true }, visibility: "public" },
         });
 
   return new Map(maps.map((map) => [map.id, map]));

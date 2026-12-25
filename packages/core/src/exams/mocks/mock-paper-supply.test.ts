@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -96,9 +96,9 @@ async function paperSetup() {
     },
   });
 
-  await prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
 
   const written = new Set(
     skills.flatMap((skill, index) => (AREAS[index] === WRITTEN ? [skill.id] : [])),

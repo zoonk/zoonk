@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
@@ -27,18 +27,18 @@ import {
 type Target = Extract<FollowUp, { kind: "placeExamSkills" }>["input"];
 
 export async function readPlacementTarget(
-  db: TransactionClient,
+  client: TransactionClient,
   { id, examBlueprintId, language, target }: Target,
   userId: string,
 ) {
   const row =
     target === "plan"
-      ? await db.plan.findFirst({
-          select: { graph: true },
+      ? await client.query.plans.findFirst({
+          columns: { graph: true },
           where: { goal: { OR: inLanguage(language), examBlueprintId, userId }, id },
         })
-      : await db.examSkillGraph.findFirst({
-          select: { graph: true },
+      : await client.query.examSkillGraphs.findFirst({
+          columns: { graph: true },
           where: { examBlueprintId, id, language },
         });
 
@@ -46,7 +46,11 @@ export async function readPlacementTarget(
     return null;
   }
 
-  const blueprint = await loadLearnerBlueprint({ examBlueprintId, language, wording: "store" }, db);
+  const blueprint = await loadLearnerBlueprint(
+    { examBlueprintId, language, wording: "store" },
+    client,
+  );
+
   return blueprint && { graph: row.graph, outline: toExamOutline(blueprint) };
 }
 
@@ -64,8 +68,8 @@ async function placeRemainingSkills(
     return [];
   }
 
-  const stored = await prisma.skill.findMany({
-    select: { description: true, id: true },
+  const stored = await db.query.skills.findMany({
+    columns: { description: true, id: true },
     where: { id: { in: skills.map((skill) => skill.key) } },
   });
 
@@ -97,7 +101,7 @@ async function placeRemainingSkills(
 
 /** Receives the target recorded in the wording transaction, never an id supplied by a client. */
 export async function placeStoredExamSkills(target: Target, userId: string) {
-  const snapshot = await readPlacementTarget(prisma, target, userId);
+  const snapshot = await readPlacementTarget(db, target, userId);
 
   if (!snapshot) {
     return;
@@ -110,7 +114,7 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
     return;
   }
 
-  const settled = await settleStoredAreas(prisma, { before: graph, graph, outline });
+  const settled = await settleStoredAreas(db, { before: graph, graph, outline });
 
   if (!isJsonObject(settled)) {
     return;
@@ -123,7 +127,7 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
     target.language,
   );
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     if (target.target === "plan") {
       await lockExamPlans(tx, { examBlueprintId: target.examBlueprintId, planId: target.id });
     } else {
@@ -147,41 +151,52 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
       placements,
     });
 
-    const change = {
-      data: { graph: z.record(z.string(), z.json()).parse(updated) },
-      where: { id: target.id },
-    };
+    const next = z.record(z.string(), z.json()).parse(updated);
 
     if (target.target === "plan") {
-      const kept = new Set(storedSkills(change.data.graph).map((skill) => skill.key));
+      const kept = new Set(storedSkills(next).map((skill) => skill.key));
       const removed = skills.flatMap((skill) => (kept.has(skill.key) ? [] : [skill.key]));
 
       if (removed.length > 0) {
-        await tx.planItem.deleteMany({
-          where: { planId: target.id, skillId: { in: removed }, status: "todo" },
-        });
+        await tx
+          .delete(tables.planItems)
+          .where(
+            matching.planItems({
+              planId: target.id,
+              skillId: { in: [...removed] },
+              status: "todo",
+            }),
+          );
       }
 
-      const { settings } = await tx.plan.findUniqueOrThrow({
-        select: { settings: true },
-        where: { id: target.id },
-      });
+      const { settings } = foundRow(
+        await tx.query.plans.findFirst({ columns: { settings: true }, where: { id: target.id } }),
+      );
 
       const areas = listSettledAreaNames({ after: updated, before: graph });
       const renamed = renameSettingNames(settings, areas);
       await renameLessonSubjects(tx, target.id, areas);
 
       // A new version retires the Undo of the change before, whose snapshot keeps the old groups.
-      await tx.plan.update({
-        ...change,
-        data: {
-          ...change.data,
-          settings: z.record(z.string(), z.json()).parse(renamed),
-          version: { increment: 1 },
-        },
-      });
+      foundRow(
+        await tx
+          .update(tables.plans)
+          .set({
+            graph: next,
+            settings: z.record(z.string(), z.json()).parse(renamed),
+            version: sql`${tables.plans.version} + 1`,
+          })
+          .where(eq(tables.plans.id, target.id))
+          .returning({ id: tables.plans.id }),
+      );
     } else {
-      await tx.examSkillGraph.update(change);
+      foundRow(
+        await tx
+          .update(tables.examSkillGraphs)
+          .set({ graph: next })
+          .where(eq(tables.examSkillGraphs.id, target.id))
+          .returning({ id: tables.examSkillGraphs.id }),
+      );
     }
   });
 

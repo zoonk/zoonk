@@ -1,5 +1,5 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Item, type TransactionClient, prisma } from "@zoonk/db";
+import { type Item, type TransactionClient, db, jsonAt, tables } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER } from "../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
@@ -71,16 +71,16 @@ async function storeBatch({
 }): Promise<Item[]> {
   const { answerFormat, contentOwner, format, provenance, skillId, source, ...shared } = rows;
 
-  return prisma.$transaction(async (transaction) => {
-    const existing = await transaction.item.findMany({
+  return db.transaction(async (transaction) => {
+    const existing = await transaction.query.items.findMany({
       orderBy: { id: "asc" },
       where: {
         format,
-        mediaAssetId: pictured ? { not: null } : null,
+        mediaAssetId: pictured ? { isNotNull: true } : { isNull: true },
         runId: provenance.runId,
         skillId,
         ...(format === "multipleChoice"
-          ? { content: { equals: answerFormat.select ?? 1, path: ["select"] } }
+          ? { RAW: (row) => jsonAt(row.content, ["select"]).eq(answerFormat.select ?? 1) }
           : {}),
       },
     });
@@ -101,18 +101,21 @@ async function storeBatch({
       })),
     });
 
-    const created = await transaction.item.createManyAndReturn({
-      data: entries.map(({ item, mediaAssetId }, index) => ({
-        ...toStoredItem(item, { ...answerFormat, citesSource: shared.sourceCitation !== null }),
-        ...shared,
-        ...contentOwner,
-        mediaAssetId,
-        skillId,
-        sourceHash: sources[index]?.contentHash ?? null,
-        sourceId: sources[index]?.sourceId ?? null,
-        ...toProvenanceData(provenance),
-      })),
-    });
+    const created = await transaction
+      .insert(tables.items)
+      .values(
+        entries.map(({ item, mediaAssetId }, index) => ({
+          ...toStoredItem(item, { ...answerFormat, citesSource: shared.sourceCitation !== null }),
+          ...shared,
+          ...contentOwner,
+          mediaAssetId,
+          skillId,
+          sourceHash: sources[index]?.contentHash ?? null,
+          sourceId: sources[index]?.sourceId ?? null,
+          ...toProvenanceData(provenance),
+        })),
+      )
+      .returning();
 
     await reconcileItemSources(
       transaction,
@@ -140,7 +143,7 @@ export async function storePlainItems({
   source = null,
   sourceCitation = null,
   optionLanguage = null,
-  tables = [],
+  tables: dataTables = [],
 }: ItemAnswerFormat &
   ItemsToStore & {
     analytics?: ImageAnalytics;
@@ -162,7 +165,7 @@ export async function storePlainItems({
   const answerFormat = { entry: entryMode, select };
 
   const checked = items.map((written, index) => {
-    const drawn = drawItemVisual({ item: written, tables });
+    const drawn = drawItemVisual({ item: written, tables: dataTables });
 
     const item = toCheckedItem({
       answerFormat,

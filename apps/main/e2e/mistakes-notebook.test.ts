@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -33,17 +33,17 @@ test.describe("Mistakes notebook", () => {
       userId: user.id,
     });
 
-    await prisma.mistake.update({
-      data: {
+    await db
+      .update(tables.mistakes)
+      .set({
         itemId: null,
         snapshot: {
           answer: "The electron's exact path",
           question: playableStepContent.check.question,
         },
         stepId: step.id,
-      },
-      where: { id: drill.mistake.id },
-    });
+      })
+      .where(eq(tables.mistakes.id, drill.mistake.id));
 
     const page = await openAs(browser, user);
     await page.goto("/mistakes");
@@ -77,11 +77,15 @@ test.describe("Mistakes notebook", () => {
     ).toBeVisible();
 
     await expect
-      .poll(() => prisma.attempt.count({ where: { stepId: step.id, userId: user.id } }))
+      .poll(() =>
+        db.$count(tables.attempts, matching.attempts({ stepId: step.id, userId: user.id })),
+      )
       .toBe(1);
 
     await expect
-      .poll(() => prisma.mistake.findUnique({ select: { status: true }, where: { id: other.id } }))
+      .poll(() =>
+        db.query.mistakes.findFirst({ columns: { status: true }, where: { id: other.id } }),
+      )
       .toStrictEqual({ status: "open" });
 
     const leave = page.getByRole("link", { exact: true, name: "Leave" });

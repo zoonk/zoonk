@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { placeCourse, placeProblem } from "../../brands/academy/place-course";
@@ -25,7 +25,10 @@ export const academyCourseSet = sharedRowHandler({
   audience: "everyone",
   fields: wordFields,
   load: async (db, id) => {
-    const course = await db.course.findUnique({ include: { academyCourse: true }, where: { id } });
+    const course = await db.query.courses.findFirst({
+      where: { id },
+      with: { academyCourse: true },
+    });
 
     return (
       course && {
@@ -38,20 +41,33 @@ export const academyCourseSet = sharedRowHandler({
   model: MODEL,
   rules:
     "A course on the company's page, by its course id: its title and the line under it, in its own language. Its address never changes, so a printed link keeps working. Its lessons change with Chapter and Lesson.",
-  table: sql`courses`,
+  table: "courses",
   write: async (tx, id, values) => {
     const { line, title } = z.object(wordFields).partial().parse(values);
 
-    await tx.course.update({
-      data: {
-        ...(title && { normalizedTitle: normalizeString(title), title }),
-        ...(line && { academyCourse: { update: { line } }, description: line }),
-        // No model's anymore, as for any part people wrote.
-        model: null,
-        promptVersion: null,
-      },
-      where: { id },
-    });
+    foundRow(
+      await tx
+        .update(tables.courses)
+        .set({
+          ...(title && { normalizedTitle: normalizeString(title), title }),
+          ...(line && { description: line }),
+          // No model's anymore, as for any part people wrote.
+          model: null,
+          promptVersion: null,
+        })
+        .where(eq(tables.courses.id, id))
+        .returning({ id: tables.courses.id }),
+    );
+
+    if (line) {
+      foundRow(
+        await tx
+          .update(tables.academyCourses)
+          .set({ line })
+          .where(eq(tables.academyCourses.courseId, id))
+          .returning({ courseId: tables.academyCourses.courseId }),
+      );
+    }
   },
 });
 
@@ -63,7 +79,7 @@ async function resolveShown<Operation extends Op>(
   db: TransactionClient,
   { id, op }: { id: string; op: Operation },
 ): Promise<Resolution<Shown<Operation>>> {
-  const course = await db.course.findUnique({ include: { academyCourse: true }, where: { id } });
+  const course = await db.query.courses.findFirst({ where: { id }, with: { academyCourse: true } });
 
   if (!course?.organizationId || course.archivedAt) {
     return refuse(`No course with id ${id}.`);
@@ -95,14 +111,20 @@ async function resolveShown<Operation extends Op>(
 function shownHandler<Operation extends Op>(op: Operation, rules: string) {
   return defineFixHandler<typeof MODEL, { id: string }, Shown<Operation>>({
     apply: async (tx, { id }, { now }) => {
-      const course = await tx.course.findUniqueOrThrow({
-        include: { academyCourse: true },
-        where: { id },
-      });
+      const course = foundRow(
+        await tx.query.courses.findFirst({ where: { id }, with: { academyCourse: true } }),
+      );
 
       if (course.academyCourse) {
         const hiddenAt = op === "hide" ? now : null;
-        await tx.academyCourse.update({ data: { hiddenAt }, where: { courseId: id } });
+
+        foundRow(
+          await tx
+            .update(tables.academyCourses)
+            .set({ hiddenAt })
+            .where(eq(tables.academyCourses.courseId, id))
+            .returning({ courseId: tables.academyCourses.courseId }),
+        );
       } else if (course.organizationId) {
         await placeCourse(tx, { ...course, organizationId: course.organizationId });
       }
@@ -119,7 +141,7 @@ function shownHandler<Operation extends Op>(op: Operation, rules: string) {
     resolve: (db, { id }) => resolveShown(db, { id, op }),
     revert: (db, { id }) => resolveShown(db, { id, op: op === "hide" ? "show" : "hide" }),
     stored: z.object({ id: idSchema, model: z.literal(MODEL), op: z.literal(op) }),
-    table: sql`courses`,
+    table: "courses",
     targets: ({ id }) => [{ id, model: MODEL, part: "hidden" }],
     toProposed: ({ id }) => ({ id }),
   });

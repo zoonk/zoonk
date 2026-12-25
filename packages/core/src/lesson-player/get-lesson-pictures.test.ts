@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -57,7 +57,11 @@ describe(getLessonPictures, () => {
     await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([]);
 
     const asset = await mediaAssetFixture({ height: 1024, width: 1536 });
-    await prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: step?.id } });
+
+    await db
+      .update(tables.steps)
+      .set({ mediaAssetId: asset.id })
+      .where(eq(tables.steps.id, foundRow(step).id));
 
     await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([
       {
@@ -74,7 +78,11 @@ describe(getLessonPictures, () => {
 
     const opened = steps[0]?.id ?? "";
     const [current, fixed] = await Promise.all([mediaAssetFixture(), mediaAssetFixture()]);
-    await prisma.step.update({ data: { mediaAssetId: current.id }, where: { id: opened } });
+
+    await db
+      .update(tables.steps)
+      .set({ mediaAssetId: current.id })
+      .where(eq(tables.steps.id, opened));
 
     const staged = await libraryStepFixture({
       content: check,
@@ -104,10 +112,10 @@ describe(getLessonPictures, () => {
       steps: [{ content: check, kind: "check" }],
     });
 
-    await prisma.step.update({
-      data: { generatedAt: new Date(Date.now() - 3_600_000) },
-      where: { id: steps[0]?.id },
-    });
+    await db
+      .update(tables.steps)
+      .set({ generatedAt: new Date(Date.now() - 3_600_000) })
+      .where(eq(tables.steps.id, foundRow(steps[0]).id));
 
     const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
 
@@ -161,9 +169,9 @@ describe(getLessonPictures, () => {
 
     const asset = await mediaAssetFixture();
 
-    await prisma.stepOptionPicture.create({
-      data: { mediaAssetId: asset.id, optionId: "gothic", stepId: steps[0]?.id ?? "" },
-    });
+    await db
+      .insert(tables.stepOptionPictures)
+      .values({ mediaAssetId: asset.id, optionId: "gothic", stepId: steps[0]?.id ?? "" });
 
     await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([]);
 
@@ -192,10 +200,10 @@ describe(getLessonPictures, () => {
 
     expect(fresh?.status === "ready" && fresh.lesson.steps).toHaveLength(3);
 
-    await prisma.step.updateMany({
-      data: { generatedAt: new Date(Date.now() - 3_600_000) },
-      where: { lessonId: lesson.id },
-    });
+    await db
+      .update(tables.steps)
+      .set({ generatedAt: new Date(Date.now() - 3_600_000) })
+      .where(eq(tables.steps.lessonId, lesson.id));
 
     const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
     const served = played?.status === "ready" ? played.lesson.steps : [];

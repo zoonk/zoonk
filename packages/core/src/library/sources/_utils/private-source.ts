@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type Source, type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { buildSourceIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type LearnerScope } from "../../../learner/_utils/learner-scope";
@@ -10,11 +10,12 @@ import { type SourceUploadInput } from "../register-upload";
 import { SOURCE_READ_VERSION } from "../source-contract";
 import { keepUploadedBlob } from "../upload-blob";
 import { documentStructure } from "./page-readings";
+import { SOURCE_COLUMNS } from "./source-columns";
 
 /** On a company's site, a copy they only have on zoonk.com is as if they had none. */
 export function findStoredCopy({
   content,
-  db = prisma,
+  db: client = db,
   learner: { organizationId, userId },
 }: {
   content: UploadContent;
@@ -22,21 +23,23 @@ export function findStoredCopy({
   learner: LearnerScope;
 }) {
   const own = {
-    kind: "upload" as const,
+    kind: "upload",
     ownerId: userId,
-    visibility: "private" as const,
-    ...(organizationId && { learnerSources: { some: { ...givenTo(organizationId), userId } } }),
-  };
+    visibility: "private",
+    ...(organizationId && { learnerSources: { ...givenTo(organizationId), userId } }),
+  } satisfies Filter<"sources">;
 
-  return db.source.findFirst({
-    omit: { extractedText: true },
-    orderBy: { createdAt: "asc" },
-    where: {
-      ...(content.parsed.visualPages ? own : { OR: [{ visibility: "public" as const }, own] }),
-      contentHash: content.hash,
-      organizationId: null,
-    },
-  });
+  return client.query.sources
+    .findFirst({
+      columns: { extractedText: false },
+      orderBy: { createdAt: "asc" },
+      where: {
+        ...(content.parsed.visualPages ? own : { OR: [{ visibility: "public" }, own] }),
+        contentHash: content.hash,
+        organizationId: { isNull: true },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 export async function createPrivateSource({
@@ -70,35 +73,37 @@ export async function createPrivateSource({
 
     const stored =
       scanned ??
-      (await tx.source.findUnique({
-        omit: { extractedText: true },
-        where: { languageIdentity: { identityKey, language: input.language } },
+      (await tx.query.sources.findFirst({
+        columns: { extractedText: false },
+        where: { identityKey, language: input.language },
       }));
 
     if (stored) {
       return unchanged({ created: false, source: stored });
     }
 
-    const source = await tx.source.create({
-      data: {
-        blobUrl: content.blobUrl,
-        contentHash: content.hash,
-        extractedText: content.parsed.text,
-        fetchedAt: new Date(),
-        identityKey,
-        kind: "upload",
-        language: input.language,
-        mimeType: content.contentType,
-        ownerId: userId,
-        readState: content.parsed.visualPages ? "owed" : null,
-        readVersion: SOURCE_READ_VERSION,
-        structure: documentStructure(content.parsed),
-        title,
-        url: content.url ?? null,
-        visibility: "private",
-      },
-      omit: { extractedText: true },
-    });
+    const source = foundRow(
+      await tx
+        .insert(tables.sources)
+        .values({
+          blobUrl: content.blobUrl,
+          contentHash: content.hash,
+          extractedText: content.parsed.text,
+          fetchedAt: new Date(),
+          identityKey,
+          kind: "upload",
+          language: input.language,
+          mimeType: content.contentType,
+          ownerId: userId,
+          readState: content.parsed.visualPages ? "owed" : null,
+          readVersion: SOURCE_READ_VERSION,
+          structure: documentStructure(content.parsed),
+          title,
+          url: content.url ?? null,
+          visibility: "private",
+        })
+        .returning(SOURCE_COLUMNS),
+    );
 
     await oweFollowUps({
       db: tx,

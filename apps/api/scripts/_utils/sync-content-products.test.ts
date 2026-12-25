@@ -6,7 +6,7 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { upsertProducts } from "../../../../packages/db/src/prisma/_sync-content/upserts";
+import { upsertProducts } from "../../../../packages/db/src/_sync-content/upserts";
 
 const PROVENANCE = { model: "test/model", prompt_version: "test-v1", run_id: "test-run" };
 

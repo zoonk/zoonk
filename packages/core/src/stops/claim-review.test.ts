@@ -1,4 +1,4 @@
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db, matching, tables } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -65,9 +65,10 @@ async function passedOverBasics() {
   expect(changed.status).toBe("applied");
 
   const onPath = (skill: Skill) =>
-    prisma.planItem.count({
-      where: { kind: "lesson", planId: plan.id, skillId: skill.id, status: "todo" },
-    });
+    db.$count(
+      tables.planItems,
+      matching.planItems({ kind: "lesson", planId: plan.id, skillId: skill.id, status: "todo" }),
+    );
 
   await expect(Promise.all([onPath(grammar), onPath(vocabulary)])).resolves.toStrictEqual([0, 0]);
 
@@ -77,7 +78,7 @@ async function passedOverBasics() {
 async function claimQuestions(goalId: string) {
   const { block, session } = await dailyReviewFixture(goalId);
 
-  const items = await prisma.item.findMany({
+  const items = await db.query.items.findMany({
     where: { id: { in: getBlockItemIds(readBlockPayload(block)) } },
   });
 
@@ -137,11 +138,17 @@ describe("a claim the plan rests on, asked in the day's Review", () => {
     await Promise.all([answer(grammar, false), answer(grammar, false)]);
 
     await expect(
-      prisma.attempt.count({ where: { skillId: grammar.id, studySessionId: block.sessionId } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ skillId: grammar.id, studySessionId: block.sessionId }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.planChange.count({ where: { kind: "relearn", plan: { goalId: goal.id } } }),
+      db.$count(
+        tables.planChanges,
+        matching.planChanges({ kind: "relearn", plan: { goalId: goal.id } }),
+      ),
     ).resolves.toBe(1);
   });
 });

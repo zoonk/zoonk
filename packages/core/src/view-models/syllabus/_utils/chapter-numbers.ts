@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, asc, db } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { hasSubjectPages } from "../subject-pages";
 import { buildSyllabus } from "./build-syllabus";
@@ -32,9 +32,9 @@ export async function loadCourseNumbers({
     return new Map();
   }
 
-  const placements = await prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: { chapterId: true },
+  const placements = await db.query.courseChapters.findMany({
+    columns: { chapterId: true },
+    orderBy: (row) => [asc(row.level), asc(row.position)],
     where: { chapter: libraryRowsVisibleTo(userId), courseId },
   });
 

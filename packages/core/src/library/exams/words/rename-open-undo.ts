@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { renameNamedValues, renameSettingNames } from "./rename-named-values";
@@ -33,8 +33,8 @@ export async function renameOpenUndo(
   planId: string,
   renames: readonly AreaNames[],
 ): Promise<void> {
-  const snapshots = await tx.planChangeSnapshot.findMany({
-    select: { id: true, plan: true },
+  const snapshots = await tx.query.planChangeSnapshots.findMany({
+    columns: { id: true, plan: true },
     where: { change: { planId } },
   });
 
@@ -46,10 +46,13 @@ export async function renameOpenUndo(
       );
 
       if (!isDeepStrictEqual(plan, snapshot.plan)) {
-        await tx.planChangeSnapshot.update({
-          data: { plan: z.record(z.string(), z.json()).parse(plan) },
-          where: { id: snapshot.id },
-        });
+        foundRow(
+          await tx
+            .update(tables.planChangeSnapshots)
+            .set({ plan: z.record(z.string(), z.json()).parse(plan) })
+            .where(eq(tables.planChangeSnapshots.id, snapshot.id))
+            .returning({ id: tables.planChangeSnapshots.id }),
+        );
       }
     }),
   );

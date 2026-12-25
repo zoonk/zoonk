@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import {
@@ -35,7 +35,7 @@ export const validateEmailBeforeOTP = createAuthMiddleware(async (context) => {
     return;
   }
 
-  const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+  const user = await db.query.users.findFirst({ where: { email: email.toLowerCase() } });
 
   if (!user) {
     throw disposableEmailError();

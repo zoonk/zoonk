@@ -1,5 +1,5 @@
 import { pickCompanyPages } from "@zoonk/ai/tasks/brands/pick-company-pages";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { type BrandDocumentAudience, type BrandDocumentTopic } from "@zoonk/db/enums";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -38,16 +38,14 @@ async function document({
     visibility: isTeam ? "private" : "public",
   });
 
-  await prisma.brandDocument.create({
-    data: {
-      audience,
-      organizationId,
-      origin: "upload",
-      sources: { create: { sourceId: source.id } },
-      title: text,
-      topic,
-    },
-  });
+  const { id: documentId } = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({ audience, organizationId, origin: "upload", title: text, topic })
+      .returning(),
+  );
+
+  await db.insert(tables.brandDocumentSources).values({ documentId, sourceId: source.id });
 }
 
 async function readFor(courseId: string): Promise<string[]> {
@@ -136,14 +134,14 @@ describe(pickAnswerPages, () => {
     expect(JSON.stringify(offered)).not.toContain(TEAM);
     await expect(readFor(answer.course.id)).resolves.toHaveLength(2);
 
-    await prisma.brandDocument.updateMany({
-      data: { archivedAt: new Date() },
-      where: { organizationId, sources: { some: { source: { title: second } } } },
-    });
+    await db
+      .update(tables.brandDocuments)
+      .set({ archivedAt: new Date() })
+      .where(matching.brandDocuments({ organizationId, sources: { source: { title: second } } }));
 
-    const left = await prisma.source.findFirstOrThrow({
-      where: { organizationId, title: thirteenth },
-    });
+    const left = foundRow(
+      await db.query.sources.findFirst({ where: { organizationId, title: thirteenth } }),
+    );
 
     await expect(readFor(answer.course.id)).resolves.toStrictEqual([left.extractedText]);
   });
@@ -169,16 +167,14 @@ describe(countUnreadDocuments, () => {
     const { answer, organization } = await brandSiteFixture();
     const added = { organizationId: organization.id, origin: "site" as const };
 
-    await prisma.brandDocument.createMany({
-      data: [
-        { ...added, title: "Just added" },
-        { ...added, state: "reading" as const, title: "Being read" },
-        { ...added, audience: "team" as const, title: "The team's" },
-        { ...added, readAt: new Date(), state: "reading" as const, title: "Read again" },
-        { ...added, state: "failed" as const, title: "Blocked" },
-        { ...added, createdAt: new Date(Date.now() - MS_PER_HOUR), title: "Stopped" },
-      ],
-    });
+    await db.insert(tables.brandDocuments).values([
+      { ...added, title: "Just added" },
+      { ...added, state: "reading", title: "Being read" },
+      { ...added, audience: "team", title: "The team's" },
+      { ...added, readAt: new Date(), state: "reading", title: "Read again" },
+      { ...added, state: "failed", title: "Blocked" },
+      { ...added, createdAt: new Date(Date.now() - MS_PER_HOUR), title: "Stopped" },
+    ]);
 
     await expect(countUnreadDocuments(answer.course.id)).resolves.toBe(2);
   });

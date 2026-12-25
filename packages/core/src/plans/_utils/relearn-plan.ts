@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanState } from "../path/plan-state";
 import { type PlanContext } from "./plan-context";
@@ -38,9 +38,9 @@ export async function findTestedOutItemIds({
 
   const taught =
     lessonIds.length > 0
-      ? await prisma.lessonSkill.findMany({
-          select: { lessonId: true },
-          where: { lessonId: { in: lessonIds }, skillId: { in: [...skillIds] } },
+      ? await db.query.lessonSkills.findMany({
+          columns: { lessonId: true },
+          where: { lessonId: { in: [...lessonIds] }, skillId: { in: [...skillIds] } },
         })
       : [];
 

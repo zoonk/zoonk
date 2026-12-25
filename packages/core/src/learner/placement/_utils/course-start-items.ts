@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
 
 export async function applyCourseStart({
@@ -24,46 +24,48 @@ export async function applyCourseStart({
 
   const items =
     ids.length > 0
-      ? await tx.planItem.updateManyAndReturn({
-          data: { completedAt: now, status: "testedOut" },
-          select: {
-            chapterId: true,
-            id: true,
-            kind: true,
-            lessonId: true,
-            lessons: true,
-            skillId: true,
-          },
-          where: {
-            kind: "lesson",
-            plan: { goalId },
-            status: "todo",
-            ...(exceptIds.length > 0 && { id: { notIn: [...exceptIds] } }),
-            AND: [
-              { OR: [{ skillId: null }, { skillId: { in: ids } }] },
-              {
-                OR: [
-                  { skillId: { in: ids } },
-                  { lesson: { skills: { some: { skillId: { in: ids } } } } },
-                ],
-              },
-              {
-                OR: [
-                  { lessonId: null },
-                  ...(kept
-                    ? [
-                        {
-                          lesson: { skills: { none: { skillId: { in: kept } } } },
-                          skillId: { in: ids },
-                        },
-                      ]
-                    : []),
-                  { lesson: { skills: { every: { skillId: { in: ids } } } } },
-                ],
-              },
-            ],
-          },
-        })
+      ? await tx
+          .update(tables.planItems)
+          .set({ completedAt: now, status: "testedOut" })
+          .where(
+            matching.planItems({
+              kind: "lesson",
+              plan: { goalId },
+              status: "todo",
+              ...(exceptIds.length > 0 && { id: { notIn: [...exceptIds] } }),
+              AND: [
+                { OR: [{ skillId: { isNull: true } }, { skillId: { in: [...ids] } }] },
+                {
+                  OR: [
+                    { skillId: { in: [...ids] } },
+                    { lesson: { skills: { skillId: { in: [...ids] } } } },
+                  ],
+                },
+                {
+                  OR: [
+                    { lessonId: { isNull: true } },
+                    ...(kept
+                      ? [
+                          {
+                            lesson: { NOT: { skills: { skillId: { in: [...kept] } } } },
+                            skillId: { in: [...ids] },
+                          },
+                        ]
+                      : []),
+                    { lesson: { NOT: { skills: { NOT: { skillId: { in: [...ids] } } } } } },
+                  ],
+                },
+              ],
+            }),
+          )
+          .returning({
+            chapterId: tables.planItems.chapterId,
+            id: tables.planItems.id,
+            kind: tables.planItems.kind,
+            lessonId: tables.planItems.lessonId,
+            lessons: tables.planItems.lessons,
+            skillId: tables.planItems.skillId,
+          })
       : [];
 
   return {

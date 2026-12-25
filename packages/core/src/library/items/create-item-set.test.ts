@@ -1,4 +1,4 @@
-import { type Item, prisma } from "@zoonk/db";
+import { type Item, db, eq, foundRow, tables } from "@zoonk/db";
 import { listeningContent } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -52,9 +52,9 @@ describe(createItemSet, () => {
       runId: provenance.runId,
     });
 
-    const stored = await prisma.item.findMany({
+    const stored = await db.query.items.findMany({
       orderBy: { setPosition: "asc" },
-      where: { setId: set?.id },
+      where: { setId: foundRow(set).id },
     });
 
     expect(
@@ -101,9 +101,9 @@ describe(createItemSet, () => {
       provenance: generatedProvenance(),
     });
 
-    const stored = await prisma.item.findMany({
+    const stored = await db.query.items.findMany({
       orderBy: { setPosition: "asc" },
-      where: { setId: set?.id },
+      where: { setId: foundRow(set).id },
     });
 
     expect(stored.map((item) => [item.setPosition, readQuestion(item)])).toStrictEqual([
@@ -129,8 +129,12 @@ describe(createItemSet, () => {
     const retried = await createItemSet(input);
 
     expect(retried?.id).toBe(first?.id);
-    await expect(prisma.itemSet.count({ where: { runId: provenance.runId } })).resolves.toBe(1);
-    await expect(prisma.item.count({ where: { setId: first?.id } })).resolves.toBe(3);
+
+    await expect(
+      db.$count(tables.itemSets, eq(tables.itemSets.runId, provenance.runId)),
+    ).resolves.toBe(1);
+
+    await expect(db.$count(tables.items, eq(tables.items.setId, first!.id))).resolves.toBe(3);
   });
 
   it("stores a second set a run writes as a set of its own", async () => {
@@ -142,6 +146,9 @@ describe(createItemSet, () => {
     const second = await createItemSet({ ...shared, content: listeningContent(), provenance });
 
     expect(second?.id).not.toBe(first?.id);
-    await expect(prisma.itemSet.count({ where: { runId: provenance.runId } })).resolves.toBe(2);
+
+    await expect(
+      db.$count(tables.itemSets, eq(tables.itemSets.runId, provenance.runId)),
+    ).resolves.toBe(2);
   });
 });

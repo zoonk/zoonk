@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { pathOnboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
@@ -18,10 +18,6 @@ test.describe("Onboarding API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires a session", async () => {
@@ -119,7 +115,7 @@ test.describe("Onboarding API", () => {
     expect(onboarding.goal.examDate).toBeNull();
 
     await expect(
-      prisma.goalSource.findMany({ select: { goalId: true }, where: { sourceId: notes.id } }),
+      db.query.goalSources.findMany({ columns: { goalId: true }, where: { sourceId: notes.id } }),
     ).resolves.toStrictEqual([{ goalId }]);
 
     const answered = await readBody({
@@ -204,7 +200,7 @@ test.describe("Onboarding API", () => {
 
     await expect.poll(readGenerationId).not.toBeNull();
 
-    await expect(prisma.goal.count({ where: { userId } })).resolves.toBe(1);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, userId))).resolves.toBe(1);
 
     await guestApi.dispose();
   });

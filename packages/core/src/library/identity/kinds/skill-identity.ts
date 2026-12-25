@@ -1,12 +1,12 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { buildSkillIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { contentIdentityKey, getContentCountryScope } from "../../content-country";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { getPrivateReaderId, toPrivateTo } from "../../private-to";
 import { findSurvivingSkill } from "../../skills/_utils/find-surviving-skill";
-import { CHAPTER_COURSES_SELECT, listChaptersCourses } from "../_utils/candidate-courses";
+import { CHAPTER_COURSES_QUERY, listChaptersCourses } from "../_utils/candidate-courses";
 import { type IdentityKindSearch, type SkillIdentityRequest } from "../_utils/identity-requests";
 import { SKILL_DOCUMENT } from "../_utils/search-documents";
 import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
@@ -22,9 +22,9 @@ async function findExactSkill({
   identityKey: string;
   request: SkillIdentityRequest;
 }): Promise<string | null> {
-  const skill = await prisma.skill.findUnique({
-    select: { id: true },
-    where: { languageIdentity: { identityKey, language: request.language } },
+  const skill = await db.query.skills.findFirst({
+    columns: { id: true },
+    where: { identityKey, language: request.language },
   });
 
   if (!skill) {
@@ -68,9 +68,9 @@ async function findSkillCandidateIds({
 export async function loadSkillCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const skills = await prisma.skill.findMany({
-    include: { chapters: CHAPTER_COURSES_SELECT },
+  const skills = await db.query.skills.findMany({
     where: { id: { in: [...ids] } },
+    with: { chapters: CHAPTER_COURSES_QUERY },
   });
 
   return skills.map((skill) => ({

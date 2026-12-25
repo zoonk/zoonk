@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -56,7 +56,7 @@ async function biologySkill() {
     courseCategoryFixture({ category: "science", courseId: course.id }),
   ]);
 
-  await prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } });
+  await db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: skill.id });
   return skill;
 }
 
@@ -157,10 +157,10 @@ describe(createItems, () => {
     expect(checkLessonImage).not.toHaveBeenCalled();
     expect(unchecked).toStrictEqual([created[1]?.mediaAssetId]);
 
-    const rows = await prisma.item.findMany({
-      include: { mediaAsset: true },
+    const rows = await db.query.items.findMany({
       orderBy: { createdAt: "asc" },
       where: { id: { in: created.map((item) => item.id) } },
+      with: { mediaAsset: true },
     });
 
     expect(
@@ -172,7 +172,9 @@ describe(createItems, () => {
 
     await createItems(input);
 
-    await expect(prisma.item.count({ where: { runId: provenance.runId } })).resolves.toBe(2);
+    await expect(db.$count(tables.items, eq(tables.items.runId, provenance.runId))).resolves.toBe(
+      2,
+    );
   });
 
   it("keeps a picture owing its check when the step that stored it fails before starting it and the retry reuses it", async () => {
@@ -193,13 +195,13 @@ describe(createItems, () => {
 
     const stored = await createItems(input);
     const retried = await createItems(input);
-    const assetId = stored.unchecked[0];
+    const assetId = foundRow(stored.unchecked);
 
     expect(retried.created.map((item) => item.mediaAssetId)).toStrictEqual([assetId]);
     expect(retried.unchecked).toStrictEqual([]);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: assetId } }),
+      db.query.mediaAssets.findFirst({ where: { id: assetId } }).then(foundRow),
     ).resolves.toMatchObject({ alt: figure.alt, checkOwedAt: expect.any(Date) });
   });
 
@@ -345,7 +347,7 @@ describe(createItems, () => {
     ]);
 
     expect(rejected.map((entry) => entry.index)).toStrictEqual([0, 1, 2]);
-    await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.items, eq(tables.items.skillId, skill.id))).resolves.toBe(1);
   });
 
   it("stores each format one run wrote for a skill, and still no copies on a retry", async () => {
@@ -371,8 +373,8 @@ describe(createItems, () => {
       stored.created.map((item) => item.id),
     );
 
-    const formats = await prisma.item.findMany({
-      select: { format: true },
+    const formats = await db.query.items.findMany({
+      columns: { format: true },
       where: { skillId: skill.id },
     });
 
@@ -419,8 +421,8 @@ describe(createItems, () => {
       stored.created.map((item) => item.id),
     );
 
-    const selects = await prisma.item.findMany({
-      select: { content: true },
+    const selects = await db.query.items.findMany({
+      columns: { content: true },
       where: { skillId: skill.id },
     });
 

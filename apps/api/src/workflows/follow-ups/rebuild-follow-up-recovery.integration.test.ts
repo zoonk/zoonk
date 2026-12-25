@@ -5,7 +5,7 @@ import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { oweGoalCurriculumRebuild } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { createSetUpGoalPlan } from "../../../../../packages/core/src/plans/_test-utils/set-up-plan";
@@ -75,7 +75,7 @@ describe("a learner's owed rebuild recovery", () => {
         };
       });
 
-      await prisma.$transaction((db) => oweGoalCurriculumRebuild({ db, goal }));
+      await db.transaction((client) => oweGoalCurriculumRebuild({ db: client, goal }));
       vi.mocked(requestGoalPlacement).mockRejectedValue(new Error("placement failed"));
       await dispatch(user.id);
       const failed = await goalRun(goal.id);
@@ -83,11 +83,14 @@ describe("a learner's owed rebuild recovery", () => {
       await expect(failed.returnValue).rejects.toThrow("placement failed");
       expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
 
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+      const saved = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
       expect(saved).toMatchObject({ buildFailedAt: expect.any(Date), generatedAt });
       expect(saved.graph).toMatchObject({ skills: [{ area: "Foundations" }] });
-      await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+      await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+        0,
+      );
 
       vi.mocked(requestGoalPlacement).mockReset();
       const retried = await retry(goal.id);
@@ -104,8 +107,8 @@ describe("a learner's owed rebuild recovery", () => {
     { timeout: 180_000 },
     async () => {
       const { goal, planGraph, user } = await savedGoal();
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-      await prisma.plan.update({ data: { graph: {} }, where: { id: saved.id } });
+      const saved = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
+      await db.update(tables.plans).set({ graph: {} }).where(eq(tables.plans.id, saved.id));
 
       const firstId = await startOnce(
         heldInitialCurriculum,
@@ -131,7 +134,7 @@ describe("a learner's owed rebuild recovery", () => {
         await expect(first.status).resolves.toBe("running");
 
         await expect(
-          prisma.plan.findUniqueOrThrow({ where: { id: saved.id } }),
+          db.query.plans.findFirst({ where: { id: saved.id } }).then(foundRow),
         ).resolves.toMatchObject({ buildFailedAt: null });
 
         await createSetUpGoalPlan({ goalId: goal.id, graph: planGraph });

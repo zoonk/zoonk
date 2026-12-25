@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { loadSkillSurvivorMap } from "../../learner/_utils/update-learner-skill";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
@@ -12,11 +12,11 @@ function listGraphSkills(graph: PlanGraph) {
   return [...graph.skills, ...(graph.extraSkills ?? []), ...(graph.optionSkills ?? [])];
 }
 
-async function readCompanyCourseRows(courseIds: string[], client: TransactionClient = prisma) {
+async function readCompanyCourseRows(courseIds: string[], client: TransactionClient = db) {
   return courseIds.length > 0
-    ? client.course.findMany({
-        select: { id: true, organizationId: true, visibility: true },
-        where: { id: { in: courseIds }, organization: { slug: { not: AI_ORG_SLUG } } },
+    ? client.query.courses.findMany({
+        columns: { id: true, organizationId: true, visibility: true },
+        where: { id: { in: [...courseIds] }, organization: { slug: { ne: AI_ORG_SLUG } } },
       })
     : [];
 }
@@ -28,7 +28,7 @@ async function getCompanyCourseRows(courseIds: string[]) {
 
 async function loadCompanyCourses(courseIds: string[], client: TransactionClient) {
   const rows =
-    client === prisma
+    client === db
       ? await getCompanyCourseRows(courseIds)
       : await readCompanyCourseRows(courseIds, client);
 
@@ -64,7 +64,7 @@ function byWriteOrder(main: ContentOwner) {
 export async function readQuestionBank({
   graph,
   primaryCourseId,
-  tx = prisma,
+  tx = db,
   viewerId,
 }: {
   graph: PlanGraph;
@@ -113,7 +113,7 @@ export async function readQuestionBank({
 export async function loadQuestionBank({
   goal,
   graph,
-  tx = prisma,
+  tx = db,
 }: {
   goal: Pick<Goal, "id" | "primaryCourseId" | "userId"> | null;
   graph?: PlanGraph;
@@ -125,7 +125,7 @@ export async function loadQuestionBank({
 
   const plan = graph
     ? null
-    : await tx.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } });
+    : await tx.query.plans.findFirst({ columns: { graph: true }, where: { goalId: goal.id } });
 
   return readQuestionBank({
     graph: graph ?? parsePlanGraph(plan?.graph),

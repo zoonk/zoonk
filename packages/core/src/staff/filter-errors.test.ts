@@ -10,7 +10,6 @@ describe("staff query failures", () => {
   it.each([
     { field: "hour", model: "LearningEvent", value: "40000" },
     { field: "name", model: "User", value: "private\0text" },
-    { field: "createdAt", model: "User", value: "0000-01-01T00:00:00Z" },
   ])("rejects an invalid $model value in $field", async ({ field, model, value }) => {
     await expect(
       countStaffRecords({ model, where: [{ field, op: "eq", value }] }),

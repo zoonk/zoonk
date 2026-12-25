@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -41,9 +41,9 @@ async function askAboutPlan({ goalId, userId }: { goalId: string; userId: string
     throw new Error(`Expected a created question, received ${created.status}`);
   }
 
-  const stored = await prisma.lessonQuestion.findUniqueOrThrow({
-    where: { id: created.question.id },
-  });
+  const stored = foundRow(
+    await db.query.lessonQuestions.findFirst({ where: { id: created.question.id } }),
+  );
 
   return { raw: JSON.stringify(stored.contextSnapshot), snapshot: stored.contextSnapshot };
 }
@@ -78,14 +78,14 @@ describe("the plan the buddy reads", () => {
     const { goal, user } = await goalWithPlan();
 
     await Promise.all([
-      prisma.goal.update({
-        data: { contentCountry: "PT", details: { countryDependent: true }, language: "pt" },
-        where: { id: goal.id },
-      }),
-      prisma.userLearningProfile.update({
-        data: { homeCountry: "DE" },
-        where: { userId: user.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ contentCountry: "PT", details: { countryDependent: true }, language: "pt" })
+        .where(eq(tables.goals.id, goal.id)),
+      db
+        .update(tables.userLearningProfiles)
+        .set({ homeCountry: "DE" })
+        .where(eq(tables.userLearningProfiles.userId, user.id)),
     ]);
 
     const { snapshot } = await askAboutPlan({ goalId: goal.id, userId: user.id });
@@ -99,14 +99,14 @@ describe("the plan the buddy reads", () => {
     const { goal, user } = await goalWithPlan();
 
     await Promise.all([
-      prisma.goal.update({
-        data: { kind: "language", language: "en", targetLanguage: "pl" },
-        where: { id: goal.id },
-      }),
-      prisma.userLearningProfile.update({
-        data: { homeCountry: "AU" },
-        where: { userId: user.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ kind: "language", language: "en", targetLanguage: "pl" })
+        .where(eq(tables.goals.id, goal.id)),
+      db
+        .update(tables.userLearningProfiles)
+        .set({ homeCountry: "AU" })
+        .where(eq(tables.userLearningProfiles.userId, user.id)),
     ]);
 
     const { snapshot } = await askAboutPlan({ goalId: goal.id, userId: user.id });
@@ -120,14 +120,14 @@ describe("the plan the buddy reads", () => {
     const [chosen, none] = await Promise.all([goalWithPlan(), goalWithPlan()]);
 
     await Promise.all([
-      prisma.goal.update({
-        data: { kind: "language", targetLanguage: "es", targetRegion: "AR" },
-        where: { id: chosen.goal.id },
-      }),
-      prisma.goal.update({
-        data: { kind: "language", targetLanguage: "es" },
-        where: { id: none.goal.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ kind: "language", targetLanguage: "es", targetRegion: "AR" })
+        .where(eq(tables.goals.id, chosen.goal.id)),
+      db
+        .update(tables.goals)
+        .set({ kind: "language", targetLanguage: "es" })
+        .where(eq(tables.goals.id, none.goal.id)),
     ]);
 
     const withVariety = await askAboutPlan({ goalId: chosen.goal.id, userId: chosen.user.id });
@@ -148,7 +148,7 @@ describe("the plan the buddy reads", () => {
       userFixture(),
     ]);
 
-    const item = await prisma.planItem.findFirst({
+    const item = await db.query.planItems.findFirst({
       orderBy: { position: "asc" },
       where: { kind: "lesson", plan: { goalId: goal.id } },
     });
@@ -157,7 +157,7 @@ describe("the plan the buddy reads", () => {
       throw new Error("Expected a planned lesson with its skill");
     }
 
-    const planned = await prisma.skill.findUniqueOrThrow({ where: { id: item.skillId } });
+    const planned = foundRow(await db.query.skills.findFirst({ where: { id: item.skillId } }));
 
     await Promise.all([
       lessonSkillFixture({ lessonId: item.lessonId, skillId: finer.id }),

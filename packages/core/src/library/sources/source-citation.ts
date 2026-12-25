@@ -19,11 +19,7 @@ export type ItemCitation = {
 type CitedSource = Pick<Source, "fetchedAt" | "publisher" | "structure" | "title" | "url">;
 
 export const citedSourceSelect = {
-  fetchedAt: true,
-  publisher: true,
-  structure: true,
-  title: true,
-  url: true,
+  columns: { fetchedAt: true, publisher: true, structure: true, title: true, url: true },
 } as const;
 
 export function toSourceCitation(source: CitedSource): SourceCitation {

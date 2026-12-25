@@ -1,15 +1,15 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 
 type FactResults<T extends readonly unknown[]> = { [Index in keyof T]: Awaited<T[Index]> };
 
-/** Pool reads can run together; a transaction has one connection. Keep sibling relation reads separate too: https://github.com/prisma/orm/issues/29407. */
+/** Pool reads can run together; a transaction has one connection. */
 export async function readDatabaseFacts<const T extends readonly unknown[]>(
   client: TransactionClient,
   ...reads: { [Index in keyof T]: () => T[Index] }
 ): Promise<FactResults<T>> {
   const values: unknown[] = [];
 
-  if (client === prisma) {
+  if (client === db) {
     const parallel = await Promise.all(reads.map((read) => read()));
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Promise.all preserves the input tuple's order and result types.
     return parallel as unknown as FactResults<T>;

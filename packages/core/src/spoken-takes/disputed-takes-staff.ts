@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { getStaffActor } from "../staff/get-staff-actor";
 import { type StaffResult, staffRead } from "../staff/read";
 import {
@@ -20,7 +20,7 @@ function gradableTakesWhere(now: Date) {
   return {
     ...listenableTakesWhere(now),
     label: { in: ["understandable" as const, "notUnderstandable" as const] },
-  };
+  } satisfies Filter<"spokenTakes">;
 }
 
 /**
@@ -35,9 +35,9 @@ export function listLabeledDisputedTakesForStaff(
     call: { verb: "listDisputedTakes" },
     input,
     run: async ({ cursor }) => {
-      const rows = await prisma.spokenTake.findMany({
+      const rows = await db.query.spokenTakes.findMany({
+        limit: PAGE_SIZE + 1,
         orderBy: { id: "asc" },
-        take: PAGE_SIZE + 1,
         where: { ...gradableTakesWhere(new Date()), ...(cursor && { id: { gt: cursor } }) },
       });
 

@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { toSerbianLatin } from "@zoonk/utils/reading-script";
 import { z } from "zod";
 import { isInStoredScript } from "../../library/language/_utils/romanization";
@@ -26,21 +26,25 @@ const RULES = {
 
 async function loadReferences(db: TransactionClient, model: VocabularyModel, id: string) {
   const where = model === "Word" ? { wordId: id } : { sentenceId: id };
-  const select = { lessonId: true } as const;
+  const select = { columns: { lessonId: true } } as const;
 
   const [steps, links, reviews, learners, guides, meanings] = await Promise.all([
-    db.step.findMany({
+    db.query.steps.findMany({
+      columns: { ...select.columns, id: true, kind: true },
       orderBy: { id: "asc" },
-      select: { ...select, id: true, kind: true },
       where,
     }),
     model === "Word"
-      ? db.lessonWord.findMany({ select, where: { wordId: id } })
-      : db.lessonSentence.findMany({ select, where: { sentenceId: id } }),
-    db.pronunciationReview.count({ where }),
-    model === "Word" ? db.learnerWord.count({ where: { wordId: id } }) : 0,
-    model === "Word" ? db.wordPronunciation.count({ where: { wordId: id } }) : 0,
-    model === "Word" ? db.wordMeaningReview.count({ where: { wordId: id } }) : 0,
+      ? db.query.lessonWords.findMany({ ...select, where: { wordId: id } })
+      : db.query.lessonSentences.findMany({ ...select, where: { sentenceId: id } }),
+    db.$count(tables.pronunciationReviews, matching.pronunciationReviews(where)),
+    model === "Word" ? db.$count(tables.learnerWords, eq(tables.learnerWords.wordId, id)) : 0,
+    model === "Word"
+      ? db.$count(tables.wordPronunciations, eq(tables.wordPronunciations.wordId, id))
+      : 0,
+    model === "Word"
+      ? db.$count(tables.wordMeaningReviews, eq(tables.wordMeaningReviews.wordId, id))
+      : 0,
   ]);
 
   return {
@@ -70,10 +74,22 @@ function defineMerge<Model extends VocabularyModel>(model: Model) {
     apply: async (tx, change) => {
       if (model === "Word") {
         await mergeWordReferences(tx, { ...change, text: change.targetText });
-        await tx.word.delete({ where: { id: change.id } });
+
+        foundRow(
+          await tx
+            .delete(tables.words)
+            .where(eq(tables.words.id, change.id))
+            .returning({ id: tables.words.id }),
+        );
       } else {
         await mergeSentenceReferences(tx, change);
-        await tx.sentence.delete({ where: { id: change.id } });
+
+        foundRow(
+          await tx
+            .delete(tables.sentences)
+            .where(eq(tables.sentences.id, change.id))
+            .returning({ id: tables.sentences.id }),
+        );
       }
     },
     lockIds: ({ id, mergeInto }) => [id, mergeInto],

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db, jsonAt } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { loadGoalSkillIds } from "../../../learner/_utils/goal-skill-graph";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
@@ -159,7 +159,7 @@ export function resolveAnytimeOption({
 }
 
 export async function findRunningAnytimeMock({
-  client = prisma,
+  client = db,
   goalId,
   now: requestInstant,
   userId,
@@ -169,16 +169,16 @@ export async function findRunningAnytimeMock({
   now?: Date | Promise<Date>;
   userId: string;
 }) {
-  const active = await client.mockExam.findMany({
-    include: { answers: { select: { answer: true } } },
+  const active = await client.query.mockExams.findMany({
     orderBy: { startedAt: "desc" },
     where: {
-      blockId: null,
-      conditions: { equals: "practice", path: ["purpose"] },
+      RAW: (row) => jsonAt(row.conditions, ["purpose"]).eq("practice"),
+      blockId: { isNull: true },
       goalId,
       status: "active",
       userId,
     },
+    with: { answers: { columns: { answer: true } } },
   });
 
   const instant = requestInstant === undefined ? undefined : await requestInstant;
@@ -188,11 +188,14 @@ export async function findRunningAnytimeMock({
 
 export async function loadMockSkillIds(
   goalId: string,
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<string[]> {
   const [plan, lessonSkillIds] = await readDatabaseFacts(
     client,
-    () => client.plan.findUnique({ select: { graph: true }, where: { goalId } }),
+    () =>
+      client.query.plans
+        .findFirst({ columns: { graph: true }, where: { goalId } })
+        .then((row) => row ?? null),
     () => loadGoalSkillIds(goalId, client),
   );
 

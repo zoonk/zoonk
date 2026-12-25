@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   heldBackDraftFixture,
@@ -129,7 +129,7 @@ async function redraft({ lessonId, workflowRunId }: { lessonId: string; workflow
 }
 
 function readLesson(lessonId: string) {
-  return prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+  return db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow);
 }
 
 describe("held-back lessons", () => {
@@ -187,14 +187,14 @@ describe("held-back lessons", () => {
     expect(setAside.heldBackDrafts).toHaveLength(3);
 
     const [item, otherItem, block, nextBlock, pastBlock] = await Promise.all([
-      prisma.planItem.findUnique({ where: { id: planned.item.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: planned.otherItem.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.block.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.nextBlock.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.pastBlock.id } }),
+      db.query.planItems.findFirst({ where: { id: planned.item.id } }),
+      db.query.planItems.findFirst({ where: { id: planned.otherItem.id } }).then(foundRow),
+      db.query.studySessionBlocks.findFirst({ where: { id: planned.block.id } }).then(foundRow),
+      db.query.studySessionBlocks.findFirst({ where: { id: planned.nextBlock.id } }).then(foundRow),
+      db.query.studySessionBlocks.findFirst({ where: { id: planned.pastBlock.id } }).then(foundRow),
     ]);
 
-    expect([item, otherItem.status]).toStrictEqual([null, "todo"]);
+    expect([item, otherItem.status]).toStrictEqual([undefined, "todo"]);
 
     expect([block.status, nextBlock.status, pastBlock.status]).toStrictEqual([
       "skipped",

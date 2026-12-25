@@ -1,5 +1,14 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Item, type ItemSet, type ItemSetKind, prisma } from "@zoonk/db";
+import {
+  type Item,
+  type ItemSet,
+  type ItemSetKind,
+  db,
+  foundRow,
+  jsonAt,
+  sameAs,
+  tables,
+} from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { type SourceVersion, reconcileItemReviewFlags } from "../sources/content-review-flags";
@@ -67,42 +76,44 @@ export async function createItemSet({
 
   const shared = { examBlueprintId, language, mockOnly };
 
-  return prisma.$transaction(async (transaction) => {
-    const existing = await transaction.itemSet.findFirst({
-      include: { items: { orderBy: { setPosition: "asc" } } },
+  return db.transaction(async (transaction) => {
+    const existing = await transaction.query.itemSets.findFirst({
       where: {
-        content: { equals: content },
-        examBlueprintId,
+        RAW: (row) => jsonAt(row.content).eq(content),
+        examBlueprintId: sameAs(examBlueprintId),
         kind,
         mockOnly,
         runId: provenance.runId,
       },
+      with: { items: { orderBy: { setPosition: "asc" } } },
     });
 
     if (existing) {
       return existing;
     }
 
-    const created = await transaction.itemSet.create({
-      data: {
-        ...shared,
-        content,
-        items: {
-          create: passing.map(({ item, skillId }, position) => ({
-            ...toStoredItem(item, {}),
-            ...shared,
-            setPosition: position,
-            skillId,
-            sourceHash: source?.contentHash ?? null,
-            sourceId: source?.sourceId ?? null,
-            ...toProvenanceData(provenance),
-          })),
-        },
-        kind,
-        ...toProvenanceData(provenance),
-      },
-      include: { items: { orderBy: { setPosition: "asc" } } },
-    });
+    const created = foundRow(
+      await transaction
+        .insert(tables.itemSets)
+        .values({ ...shared, content, kind, ...toProvenanceData(provenance) })
+        .returning(),
+    );
+
+    const createdItems = await transaction
+      .insert(tables.items)
+      .values(
+        passing.map(({ item, skillId }, position) => ({
+          ...toStoredItem(item, {}),
+          ...shared,
+          setId: created.id,
+          setPosition: position,
+          skillId,
+          sourceHash: source?.contentHash ?? null,
+          sourceId: source?.sourceId ?? null,
+          ...toProvenanceData(provenance),
+        })),
+      )
+      .returning();
 
     if (source) {
       // A set can be the only thing written from a guideline, so it keeps the guideline checked.
@@ -112,11 +123,11 @@ export async function createItemSet({
       });
 
       await reconcileItemReviewFlags(transaction, {
-        itemIds: created.items.map((item) => item.id),
+        itemIds: createdItems.map((item) => item.id),
         source,
       });
     }
 
-    return created;
+    return { ...created, items: createdItems };
   });
 }

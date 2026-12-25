@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import "server-only";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
@@ -35,8 +35,8 @@ async function listUngradedEssays({
     itemId,
   }));
 
-  const graded = await prisma.attempt.findMany({
-    select: { id: true },
+  const graded = await db.query.attempts.findMany({
+    columns: { id: true },
     where: { id: { in: asked.map(({ attemptId }) => attemptId) }, mockExamId: mock.id },
   });
 
@@ -178,7 +178,7 @@ export async function gradeOwedMockEssay({
   timeZone: string;
   userId: string;
 }) {
-  const mock = await findMockSitting(prisma, mockId);
+  const mock = await findMockSitting(db, mockId);
 
   if (!isHandedIn(mock) || mock.userId !== userId) {
     return;
@@ -191,7 +191,7 @@ export async function gradeOwedMockEssay({
   }
 
   const block = mock.blockId
-    ? await prisma.studySessionBlock.findUnique({ where: { id: mock.blockId } })
+    ? await db.query.studySessionBlocks.findFirst({ where: { id: mock.blockId } })
     : null;
 
   await gradeAdmitted({

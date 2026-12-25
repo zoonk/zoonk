@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -43,10 +43,10 @@ describe("today's practice", () => {
     );
 
     await Promise.all([
-      prisma.planItem.update({
-        data: { completedAt: daysAgo(4), status: "done" },
-        where: { id: planItems[0]?.id },
-      }),
+      db
+        .update(tables.planItems)
+        .set({ completedAt: daysAgo(4), status: "done" })
+        .where(eq(tables.planItems.id, foundRow(planItems[0]).id)),
       dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
       attemptFixture({
         answeredAt: new Date(SESSION_NOW.getTime() - 2 * MS_PER_HOUR),

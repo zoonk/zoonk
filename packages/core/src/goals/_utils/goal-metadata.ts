@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
@@ -72,7 +72,7 @@ export async function saveMetadataInTransaction(
     userId,
   }: { examDate?: Date; goal: Goal; input: GoalUpdateInput; userId: string },
 ) {
-  const current = await tx.goal.findFirstOrThrow({ where: { id: goal.id, userId } });
+  const current = foundRow(await tx.query.goals.findFirst({ where: { id: goal.id, userId } }));
 
   const limit =
     input.status === "active" && current.status !== "active"
@@ -89,10 +89,16 @@ export async function saveMetadataInTransaction(
   const changed = changesMetadata(current, input) || changedDate;
 
   const updated = changed
-    ? await tx.goal.update({
-        data: { ...goalMetadata({ current, input }), ...(changedDate && { targetDate: examDate }) },
-        where: { id: current.id },
-      })
+    ? foundRow(
+        await tx
+          .update(tables.goals)
+          .set({
+            ...goalMetadata({ current, input }),
+            ...(changedDate && { targetDate: examDate }),
+          })
+          .where(eq(tables.goals.id, current.id))
+          .returning(),
+      )
     : current;
 
   const ownCountry = getLanguageCountry(current.language);

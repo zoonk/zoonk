@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import {
   activityContentFixtures,
   engineModeFixtures,
@@ -115,10 +115,10 @@ describe(getPlayableLibraryLesson, () => {
     const { lesson, sentence } = await languageLessonFixture();
     const distractors = ["are", "many", "cost", "pay", "house", "flat"];
 
-    await prisma.lessonSentence.update({
-      data: { distractors },
-      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-    });
+    await db
+      .update(tables.lessonSentences)
+      .set({ distractors })
+      .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
 
     async function readTiles() {
       const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
@@ -392,9 +392,9 @@ describe(getPlayableLibraryLesson, () => {
     const steps = result?.status === "ready" ? result.lesson.steps : [];
     const questions = steps.filter((step) => step.kind === "hook" || step.kind === "check");
 
-    const stored = await prisma.step.findMany({
+    const stored = await db.query.steps.findMany({
+      columns: { marks: true },
       orderBy: { position: "asc" },
-      select: { marks: true },
       where: { kind: { in: ["hook", "check"] }, lessonId: lesson.id },
     });
 
@@ -484,13 +484,13 @@ describe(getPlayableLibraryLesson, () => {
   it("serves language screens with the pair's translation, note, sound tip and word banks", async () => {
     const { lesson, sentence, word } = await languageLessonFixture();
 
-    await prisma.lessonSentence.update({
-      data: {
+    await db
+      .update(tables.lessonSentences)
+      .set({
         otherSentenceOrders: ["The rent is how much?"],
         otherTranslationOrders: ["O aluguel é quanto?"],
-      },
-      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-    });
+      })
+      .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
 
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
     const steps = result?.status === "ready" ? result.lesson.steps : [];
@@ -556,15 +556,15 @@ describe(getPlayableLibraryLesson, () => {
     async ({ attempts, expected, ordersOwedAt }) => {
       const { lesson, sentence } = await languageLessonFixture();
 
-      await prisma.lessonSentence.update({
-        data: { ordersOwedAt },
-        where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-      });
+      await db
+        .update(tables.lessonSentences)
+        .set({ ordersOwedAt })
+        .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
 
-      await prisma.lesson.update({
-        data: { sentenceOrdersAttempts: attempts },
-        where: { id: lesson.id },
-      });
+      await db
+        .update(tables.lessons)
+        .set({ sentenceOrdersAttempts: attempts })
+        .where(eq(tables.lessons.id, lesson.id));
 
       const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
       const steps = result?.status === "ready" ? result.lesson.steps : [];
@@ -620,17 +620,17 @@ describe(getPlayableLibraryLesson, () => {
       }),
     ]);
 
-    await prisma.step.updateMany({
-      data: {
+    await db
+      .update(tables.steps)
+      .set({
         content: {
           cue: "Ask about the monthly price.",
           partner: "Landlord",
           thread: [{ speaker: "them", text: "What would you like to know?" }],
         },
         kind: "reply",
-      },
-      where: { kind: "reading", lessonId: silent.lesson.id },
-    });
+      })
+      .where(matching.steps({ kind: "reading", lessonId: silent.lesson.id }));
 
     const [heard, unheard] = await Promise.all([
       getPlayableLibraryLesson({ lessonId: ownLanguage.lesson.id }),
@@ -675,8 +675,9 @@ describe(getPlayableLibraryLesson, () => {
       ],
     });
 
-    await prisma.step.create({
-      data: {
+    await db
+      .insert(tables.steps)
+      .values({
         content: {},
         kind: "vocabulary",
         lessonId: lesson.id,
@@ -684,8 +685,7 @@ describe(getPlayableLibraryLesson, () => {
         position: 10,
         promptVersion: "test",
         runId: randomUUID(),
-      },
-    });
+      });
 
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
 
@@ -716,11 +716,14 @@ describe(getPlayableLibraryLesson, () => {
     ]);
 
     await Promise.all([
-      prisma.step.update({ data: { sourceId: law.id }, where: { id: steps[0]?.id } }),
-      prisma.step.update({
-        data: { sourceId: slides.id, sourcePage: 4 },
-        where: { id: steps[1]?.id },
-      }),
+      db
+        .update(tables.steps)
+        .set({ sourceId: law.id })
+        .where(eq(tables.steps.id, foundRow(steps[0]).id)),
+      db
+        .update(tables.steps)
+        .set({ sourceId: slides.id, sourcePage: 4 })
+        .where(eq(tables.steps.id, foundRow(steps[1]).id)),
     ]);
 
     mockSession(owner.id);
@@ -793,7 +796,10 @@ describe(getPlayableLibraryLesson, () => {
 
     const lessonId = answer.lessons[0]?.lesson.id ?? "";
 
-    await prisma.course.update({ data: { isPublished: false }, where: { id: answer.course.id } });
+    await db
+      .update(tables.courses)
+      .set({ isPublished: false })
+      .where(eq(tables.courses.id, answer.course.id));
 
     // One we wrote about its product, which people study whatever the company does with its page.
     const ours = await companyCourseFixture({ lessons: 1, organizationId: organization.id });
@@ -813,10 +819,10 @@ describe(getPlayableLibraryLesson, () => {
       status: "ready",
     });
 
-    await prisma.brandSite.update({
-      data: { state: "ready" },
-      where: { organizationId: organization.id },
-    });
+    await db
+      .update(tables.brandSites)
+      .set({ state: "ready" })
+      .where(eq(tables.brandSites.organizationId, organization.id));
 
     mockSession(stranger.id);
 

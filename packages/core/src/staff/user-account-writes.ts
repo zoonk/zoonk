@@ -1,7 +1,7 @@
 import "server-only";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { type SubscriptionPlanName } from "@zoonk/utils/subscription";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -17,7 +17,7 @@ export type UserAccountWriteResult =
 type Approved = { approval?: PasskeyAssertion; userId: string };
 
 async function userExists(userId: string): Promise<boolean> {
-  return isUuid(userId) && (await prisma.user.count({ where: { id: userId } })) > 0;
+  return isUuid(userId) && (await db.$count(tables.users, eq(tables.users.id, userId))) > 0;
 }
 
 /**
@@ -48,16 +48,23 @@ export async function banUserForAdmin({
     return { status: "notFound" };
   }
 
-  const banned = await prisma.$transaction(async (tx) => {
-    const { count } = await tx.user.updateMany({
-      data: { banExpires: expiresAt, banReason: reason, banned: true },
-      where: expiresAt
-        ? { OR: [{ role: { not: "admin" } }, { role: null }], id: userId }
-        : { id: userId },
-    });
+  const banned = await db.transaction(async (tx) => {
+    const count =
+      (
+        await tx
+          .update(tables.users)
+          .set({ banExpires: expiresAt, banReason: reason, banned: true })
+          .where(
+            matching.users(
+              expiresAt
+                ? { OR: [{ role: { ne: "admin" } }, { role: { isNull: true } }], id: userId }
+                : { id: userId },
+            ),
+          )
+      ).rowCount ?? 0;
 
     if (count === 1) {
-      await tx.session.deleteMany({ where: { userId } });
+      await tx.delete(tables.sessions).where(eq(tables.sessions.userId, userId));
     }
 
     return count === 1;
@@ -81,10 +88,18 @@ export async function unbanUserForAdmin({
     return { status: "notFound" };
   }
 
-  const { count } = await prisma.user.updateMany({
-    data: { banExpires: null, banReason: null, banned: false },
-    where: { OR: [{ role: { not: "admin" } }, { role: null }], id: userId },
-  });
+  const count =
+    (
+      await db
+        .update(tables.users)
+        .set({ banExpires: null, banReason: null, banned: false })
+        .where(
+          matching.users({
+            OR: [{ role: { ne: "admin" } }, { role: { isNull: true } }],
+            id: userId,
+          }),
+        )
+    ).rowCount ?? 0;
 
   return { status: count === 1 ? "done" : "adminProtected" };
 }
@@ -104,7 +119,7 @@ export async function revokeSessionsForAdmin({
     return { status: "notFound" };
   }
 
-  await prisma.session.deleteMany({ where: { userId } });
+  await db.delete(tables.sessions).where(eq(tables.sessions.userId, userId));
   return { status: "done" };
 }
 
@@ -123,11 +138,11 @@ export async function setAnalyticsDisabledForAdmin({
     return gate;
   }
 
-  const { count } = isUuid(userId)
-    ? await prisma.user.updateMany({ data: { analyticsDisabled }, where: { id: userId } })
-    : { count: 0 };
+  const saved =
+    isUuid(userId) &&
+    (await db.update(tables.users).set({ analyticsDisabled }).where(eq(tables.users.id, userId)));
 
-  return { status: count === 1 ? "done" : "notFound" };
+  return { status: saved && saved.rowCount === 1 ? "done" : "notFound" };
 }
 
 /**
@@ -153,10 +168,10 @@ export async function changePlanForAdmin({
     return { status: "notFound" };
   }
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockLearner(tx, { userId });
 
-    const subscriptions = await tx.subscription.findMany({ where: { referenceId: userId } });
+    const subscriptions = await tx.query.subscriptions.findMany({ where: { referenceId: userId } });
     const existing = findUserActiveSubscription(subscriptions);
     const changedAt = new Date();
 
@@ -165,30 +180,43 @@ export async function changePlanForAdmin({
     }
 
     if (plan === "free") {
-      await tx.subscription.updateMany({
-        data: {
+      await tx
+        .update(tables.subscriptions)
+        .set({
           canceledAt: changedAt,
           endedAt: changedAt,
           periodEnd: changedAt,
           status: "canceled",
-        },
-        where: { provider: "zoonk", referenceId: userId, status: { in: ["active", "trialing"] } },
-      });
+        })
+        .where(
+          matching.subscriptions({
+            provider: "zoonk",
+            referenceId: userId,
+            status: { in: ["active", "trialing"] },
+          }),
+        );
 
       return { status: "done" } as const;
     }
 
     await (existing
-      ? tx.subscription.update({ data: { plan, status: "active" }, where: { id: existing.id } })
-      : tx.subscription.create({
-          data: {
+      ? tx
+          .update(tables.subscriptions)
+          .set({ plan, status: "active" })
+          .where(eq(tables.subscriptions.id, existing.id))
+          .returning()
+          .then(foundRow)
+      : tx
+          .insert(tables.subscriptions)
+          .values({
             periodStart: changedAt,
             plan,
             provider: "zoonk",
             referenceId: userId,
             status: "active",
-          },
-        }));
+          })
+          .returning()
+          .then(foundRow));
 
     await issueEarnedCertificates(tx, { now: changedAt, plus: "check", userId });
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import {
   mistakesOf,
@@ -67,20 +67,17 @@ export async function lookUpMistakes({
 }): Promise<GoalTutorLookUpResult> {
   const skillIds = await loadSkillIds({ area, goal });
 
-  const rows = await prisma.mistake.findMany({
+  const rows = await db.query.mistakes.findMany({
+    columns: { cause: true, createdAt: true, snapshot: true, status: true },
+    limit: SEARCHED_MISTAKES,
     orderBy: { createdAt: "desc" },
-    select: {
-      cause: true,
-      createdAt: true,
-      skill: { select: { name: true } },
-      snapshot: true,
-      status: true,
-    },
-    take: SEARCHED_MISTAKES,
     where: {
       ...visibleMistakeWhere,
-      ...(area ? { ...mistakesOf(goal), skillId: { in: skillIds } } : notebookOf(goal, skillIds)),
+      ...(area
+        ? { ...mistakesOf(goal), skillId: { in: [...skillIds] } }
+        : notebookOf(goal, skillIds)),
     },
+    with: { skill: { columns: { name: true } } },
   });
 
   const mistakes = rows

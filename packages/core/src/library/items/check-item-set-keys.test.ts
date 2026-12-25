@@ -1,5 +1,5 @@
 import { type ItemSolution, solveItems } from "@zoonk/ai/tasks/items/solve-items";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { listeningContent } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,7 +76,9 @@ describe(checkItemSetKeys, () => {
     expect(checked.items).toHaveLength(1);
     await expect(createItemSet(checked)).resolves.toBeNull();
 
-    await expect(prisma.itemSet.count({ where: { runId: set.provenance.runId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.itemSets, eq(tables.itemSets.runId, set.provenance.runId)),
+    ).resolves.toBe(0);
   });
 
   it("solves a recording's choices from its script, keeping typed answers as written", async () => {

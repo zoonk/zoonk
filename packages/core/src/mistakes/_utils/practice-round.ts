@@ -1,5 +1,13 @@
 import "server-only";
-import { type MistakePracticeRound, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type MistakePracticeRound,
+  type TransactionClient,
+  db,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -53,14 +61,16 @@ export function openPracticeRound({
   localDate: Date;
   userId: string;
 }) {
-  return prisma.mistakePracticeRound.findFirst({
-    where: {
-      endedAt: null,
-      ...(!input.blockId && { localDate }),
-      scope: practiceScopeKey(input),
-      userId,
-    },
-  });
+  return db.query.mistakePracticeRounds
+    .findFirst({
+      where: {
+        endedAt: { isNull: true },
+        ...(!input.blockId && { localDate: { eq: localDate } }),
+        scope: practiceScopeKey(input),
+        userId,
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 export async function readRoundProgress(
@@ -72,14 +82,17 @@ export async function readRoundProgress(
 
   const steps = roundSteps(round);
   const ids = steps.flatMap((step) => step.answerId ?? []);
-  const where = { id: { in: ids }, userId: round.userId };
+  const where = { id: { in: [...ids] }, userId: round.userId } satisfies Filter<"attempts">;
 
   const [attempts, takes] =
     ids.length > 0
       ? await Promise.all([
-          prisma.attempt.findMany({ select: { answer: true, id: true, isCorrect: true }, where }),
-          prisma.spokenTake.findMany({
-            select: { disputedAt: true, id: true },
+          db.query.attempts.findMany({
+            columns: { answer: true, id: true, isCorrect: true },
+            where,
+          }),
+          db.query.spokenTakes.findMany({
+            columns: { disputedAt: true, id: true },
             where: { ...where, surface: "replay" },
           }),
         ])
@@ -130,8 +143,8 @@ export async function recordRoundStep(
     return true;
   }
 
-  const round = await tx.mistakePracticeRound.findFirst({
-    where: { endedAt: null, id: run.roundId, scope: practiceScopeKey(run), userId },
+  const round = await tx.query.mistakePracticeRounds.findFirst({
+    where: { endedAt: { isNull: true }, id: run.roundId, scope: practiceScopeKey(run), userId },
   });
 
   if (!round?.mistakeIds.includes(mistakeId)) {
@@ -145,17 +158,20 @@ export async function recordRoundStep(
     return prior.answerId === answerId;
   }
 
-  await tx.mistakePracticeRound.update({
-    data: { steps: [...steps, { answerId, mistakeId, ...(debrief && { debrief: true }) }] },
-    where: { userId_id: { id: round.id, userId } },
-  });
+  foundRow(
+    await tx
+      .update(tables.mistakePracticeRounds)
+      .set({ steps: [...steps, { answerId, mistakeId, ...(debrief && { debrief: true }) }] })
+      .where(matching.mistakePracticeRounds({ id: round.id, userId }))
+      .returning({ userId: tables.mistakePracticeRounds.userId }),
+  );
 
   return true;
 }
 
 export async function completionRound(input: MistakePracticeFinishInput, userId: string) {
   const round = input.roundId
-    ? await prisma.mistakePracticeRound.findFirst({
+    ? await db.query.mistakePracticeRounds.findFirst({
         where: { id: input.roundId, scope: practiceScopeKey(input), userId },
       })
     : null;
@@ -170,7 +186,7 @@ export async function completionRound(input: MistakePracticeFinishInput, userId:
 
   return { answerIds, round };
 }
-export async function closePracticeRound(round: MistakePracticeRound | null) {
+export async function closePracticeRound(round: MistakePracticeRound | null | undefined) {
   if (!round || round.endedAt) {
     return true;
   }
@@ -178,9 +194,9 @@ export async function closePracticeRound(round: MistakePracticeRound | null) {
   const { userId } = round;
 
   return writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.mistakePracticeRound.findUniqueOrThrow({
-      where: { userId_id: { id: round.id, userId } },
-    });
+    const current = foundRow(
+      await tx.query.mistakePracticeRounds.findFirst({ where: { id: round.id, userId } }),
+    );
 
     if (roundSteps(current).length !== roundSteps(round).length) {
       return unchanged(false);
@@ -190,10 +206,13 @@ export async function closePracticeRound(round: MistakePracticeRound | null) {
       return unchanged(true);
     }
 
-    await tx.mistakePracticeRound.update({
-      data: { endedAt: new Date() },
-      where: { userId_id: { id: round.id, userId } },
-    });
+    foundRow(
+      await tx
+        .update(tables.mistakePracticeRounds)
+        .set({ endedAt: new Date() })
+        .where(matching.mistakePracticeRounds({ id: round.id, userId }))
+        .returning({ userId: tables.mistakePracticeRounds.userId }),
+    );
 
     return true;
   });

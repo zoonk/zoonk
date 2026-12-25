@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -61,10 +61,10 @@ describe("placement on an exam whose listening is practiced only with recordings
     const { goal, listeningSkills, reading } = await setup();
     const listening = new Set(listeningSkills.map((skill) => skill.id));
 
-    await prisma.plan.update({
-      data: { placementPreparedAt: new Date() },
-      where: { goalId: goal.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ placementPreparedAt: new Date() })
+      .where(eq(tables.plans.goalId, goal.id));
 
     const { asked, status } = await answerEveryQuestion({ goalId: goal.id });
 
@@ -84,7 +84,7 @@ describe("placement on an exam whose listening is practiced only with recordings
     const listening = new Set(listeningSkills.map((skill) => skill.id));
 
     await Promise.all([
-      prisma.goal.update({ data: { examBlueprintId: null }, where: { id: goal.id } }),
+      db.update(tables.goals).set({ examBlueprintId: null }).where(eq(tables.goals.id, goal.id)),
       ...[reading, ...listeningSkills].map((skill) =>
         itemFixture({ content: choiceItemContent(), skillId: skill.id }),
       ),
@@ -97,12 +97,15 @@ describe("placement on an exam whose listening is practiced only with recordings
       status: "preparing",
     });
 
-    await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ examBlueprintId: blueprint.id })
+      .where(eq(tables.goals.id, goal.id));
 
-    await prisma.plan.update({
-      data: { placementPreparedAt: new Date() },
-      where: { goalId: goal.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ placementPreparedAt: new Date() })
+      .where(eq(tables.plans.goalId, goal.id));
 
     const { asked } = await answerEveryQuestion({ goalId: goal.id });
 

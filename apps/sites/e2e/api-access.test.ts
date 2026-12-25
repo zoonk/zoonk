@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { isLearnerOperation } from "../src/lib/learner-api";
 import { type Call, callAll, describeCalls } from "./call-api";
+import { forgetElsewhere } from "./forget-elsewhere";
 import { type Ids, type Operation, getPathNames, operations } from "./operations";
 import {
   addStudyElsewhere,
-  forgetElsewhere,
   listGoalIds,
   listTaughtIds,
   openCompany,
@@ -77,16 +77,18 @@ function namesLearnerRow({ ids, operation }: { ids: Ids; operation: Operation })
 }
 
 function readLearnerRows(goalId: string) {
-  return prisma.goal.findUniqueOrThrow({
-    include: {
-      languageConversations: { orderBy: { id: "asc" } },
-      mockExams: { include: { answers: { orderBy: { id: "asc" } } }, orderBy: { id: "asc" } },
-      plan: { include: { items: { orderBy: { id: "asc" } } } },
-      studySessions: { include: { blocks: { orderBy: { id: "asc" } } }, orderBy: { id: "asc" } },
-      tutorQuestions: { orderBy: { id: "asc" } },
-    },
-    where: { id: goalId },
-  });
+  return db.query.goals
+    .findFirst({
+      where: { id: goalId },
+      with: {
+        languageConversations: { orderBy: { id: "asc" } },
+        mockExams: { orderBy: { id: "asc" }, with: { answers: { orderBy: { id: "asc" } } } },
+        plan: { with: { items: { orderBy: { id: "asc" } } } },
+        studySessions: { orderBy: { id: "asc" }, with: { blocks: { orderBy: { id: "asc" } } } },
+        tutorQuestions: { orderBy: { id: "asc" } },
+      },
+    })
+    .then(foundRow);
 }
 
 const LEARNERS = [

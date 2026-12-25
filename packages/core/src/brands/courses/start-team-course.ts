@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
@@ -33,12 +33,14 @@ export type StartTeamCourseResult =
 async function keepForMembers(membership: { organizationId: string; userId: string }) {
   const { organizationId, userId } = membership;
 
-  return prisma.$transaction(async (tx) => {
-    const members = await tx.$queryRaw<{ id: string }[]>`
+  return db.transaction(async (tx) => {
+    const members = (
+      await tx.execute<{ id: string }>(sql`
       SELECT id FROM members
       WHERE organization_id = ${organizationId}::uuid AND user_id = ${userId}::uuid
       FOR SHARE
-    `;
+    `)
+    ).rows;
 
     if (members.length > 0) {
       return true;
@@ -53,9 +55,7 @@ async function keepForMembers(membership: { organizationId: string; userId: stri
 async function openPlan(place: { goalId: string; organizationId: string; userId: string }) {
   const { goalId, organizationId, userId } = place;
 
-  await prisma.$transaction((tx) =>
-    setActiveGoal(tx, { activeGoalId: goalId, organizationId, userId }),
-  );
+  await db.transaction((tx) => setActiveGoal(tx, { activeGoalId: goalId, organizationId, userId }));
 
   revalidateCacheTags([
     getAllowanceCacheTag(userId),
@@ -63,9 +63,7 @@ async function openPlan(place: { goalId: string; organizationId: string; userId:
     getLearningProfileCacheTag(userId),
   ]);
 
-  const person = await prisma.brandPerson.findUnique({
-    where: { organizationUser: { organizationId, userId } },
-  });
+  const person = await db.query.brandPeople.findFirst({ where: { organizationId, userId } });
 
   return !person?.consentedAt;
 }
@@ -96,12 +94,12 @@ export async function startTeamCourse({
   const [viewer, course] = await Promise.all([
     getEntitlementViewerFor(userId),
     isUuid(courseId)
-      ? prisma.course.findFirst({
+      ? db.query.courses.findFirst({
           where: {
             ...TEAM_COURSE,
-            archivedAt: null,
+            archivedAt: { isNull: true },
             id: courseId,
-            organization: { brandSite: { removedAt: null }, id: organizationId },
+            organization: { brandSite: { removedAt: { isNull: true } }, id: organizationId },
           },
         })
       : null,

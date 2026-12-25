@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -32,19 +32,23 @@ async function privateCompany(state: "draft" | "found") {
   const { id: organizationId, slug } = world.organization;
 
   const [opening] = await Promise.all([
-    prisma.brandOpening.create({
-      data: {
+    db
+      .insert(tables.brandOpenings)
+      .values({
         applyUrl: "https://jobs.example/baker",
         organizationId,
         slug: `baker-${randomUUID()}`,
         title: "Baker",
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
     // One Zoonk wrote about its product earlier, which lists the brand on its own.
     courseFixture({ isPublished: true, language, organizationId }),
-    prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "brand", referenceId: organizationId, status: "active" })
+      .returning()
+      .then(foundRow),
   ]);
 
   return { ...world, host: `${slug}.zoonk.app`, opening, organizationId, slug };
@@ -111,9 +115,9 @@ describe("a company that hasn't gone live", () => {
 
     const host = `learn-${randomUUID()}.example.com`;
 
-    await prisma.brandDomain.create({
-      data: { challenge: "test", hostname: host, organizationId, verifiedAt: new Date() },
-    });
+    await db
+      .insert(tables.brandDomains)
+      .values({ challenge: "test", hostname: host, organizationId, verifiedAt: new Date() });
 
     visitAs(stranger, { authorization: "Bearer anything", host });
 
@@ -123,7 +127,10 @@ describe("a company that hasn't gone live", () => {
     await expect(getLearnerSession()).resolves.toBeNull();
 
     // The same address works once it's live, so it was refused for being private.
-    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ state: "ready" })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     await expect(getSignInSite()).resolves.toMatchObject({ custom: true, organizationId });
   });
@@ -132,9 +139,16 @@ describe("a company that hasn't gone live", () => {
     const { host, organizationId, owner, slug } = await privateCompany("draft");
 
     // The dashboard reads the login itself, so it has to be a stored one.
-    const session = await prisma.session.create({
-      data: { expiresAt: new Date(Date.now() + MS_PER_DAY), token: randomUUID(), userId: owner.id },
-    });
+    const session = foundRow(
+      await db
+        .insert(tables.sessions)
+        .values({
+          expiresAt: new Date(Date.now() + MS_PER_DAY),
+          token: randomUUID(),
+          userId: owner.id,
+        })
+        .returning(),
+    );
 
     visitAs(owner, { host }, session.id);
 
@@ -149,9 +163,9 @@ describe("a company that hasn't gone live", () => {
     await expect(getRequestSite()).resolves.toBeNull();
 
     // Its courses start as a customer's do, who says yes to what a company that pays sees.
-    await prisma.brandPerson.create({
-      data: { consentedAt: new Date(), organizationId, userId: owner.id },
-    });
+    await db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), organizationId, userId: owner.id });
 
     const here = await getLearnerSession();
 
@@ -170,7 +184,11 @@ describe("a company that hasn't gone live", () => {
       userFixture(),
     ]);
 
-    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ state: "ready" })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
     visitAs(stranger, { host });
 
     await expect(getRequestSite()).resolves.toMatchObject({ claimed: true, slug });

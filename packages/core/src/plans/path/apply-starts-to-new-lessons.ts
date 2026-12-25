@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { applyCourseStart } from "../../learner/placement/_utils/course-start-items";
 import { loadCourseStarts } from "../_utils/course-starts";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
@@ -61,10 +61,9 @@ async function applyNewLessons({
   skillIds: string[];
   tx: TransactionClient;
 }) {
-  const change = await tx.planChange.findUniqueOrThrow({
-    select: { payload: true },
-    where: { id: changeId },
-  });
+  const change = foundRow(
+    await tx.query.planChanges.findFirst({ columns: { payload: true }, where: { id: changeId } }),
+  );
 
   const payload = parsePlanChangePayload(change.payload);
 
@@ -89,17 +88,20 @@ async function applyNewLessons({
   const planItemIds = [...payload.planItemIds, ...applied.testedOutPlanItemIds];
   const lessonsSkipped = (payload.lessonsSkipped ?? 0) + applied.partLessonsSkipped;
 
-  await tx.planChange.update({
-    data: {
-      payload: toPlanChangePayload({
-        ...payload,
-        lessonsSkipped,
-        planItemIds,
-        ...(canUndo && { versionAfter }),
-      }),
-    },
-    where: { id: changeId },
-  });
+  foundRow(
+    await tx
+      .update(tables.planChanges)
+      .set({
+        payload: toPlanChangePayload({
+          ...payload,
+          lessonsSkipped,
+          planItemIds,
+          ...(canUndo && { versionAfter }),
+        }),
+      })
+      .where(eq(tables.planChanges.id, changeId))
+      .returning({ id: tables.planChanges.id }),
+  );
 
   if (canUndo) {
     const updated = await loadPlanContext({
@@ -109,7 +111,10 @@ async function applyNewLessons({
     });
 
     if (updated) {
-      await tx.planChangeSnapshot.deleteMany({ where: { changeId } });
+      await tx
+        .delete(tables.planChangeSnapshots)
+        .where(eq(tables.planChangeSnapshots.changeId, changeId));
+
       await savePlanSnapshot({ changeId, context: updated, tx });
     }
   }

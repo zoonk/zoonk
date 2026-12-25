@@ -1,5 +1,5 @@
 import "server-only";
-import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { type Filter, type LibraryVisibility, db } from "@zoonk/db";
 import { listUnopened } from "../../brands/academy/list-unopened";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { type PrivateTo } from "../private-to";
@@ -49,9 +49,9 @@ export async function loadRowsViewer({
     return { id: viewerId };
   }
 
-  const members = await prisma.member.findMany({
-    select: { organizationId: true },
-    where: { organizationId: { in: organizationIds }, userId: viewerId },
+  const members = await db.query.members.findMany({
+    columns: { organizationId: true },
+    where: { organizationId: { in: [...organizationIds] }, userId: viewerId },
   });
 
   return { id: viewerId, memberOf: new Set(members.map((member) => member.organizationId)) };
@@ -59,32 +59,36 @@ export async function loadRowsViewer({
 
 /** Rows only one learner can own, such as an exam read from their uploads. */
 export function ownedRowsVisibleTo(viewerId: string | null) {
-  return viewerId
-    ? { OR: [{ visibility: "public" as const }, { ownerId: viewerId }] }
-    : { visibility: "public" as const };
+  return (
+    viewerId ? { OR: [{ visibility: "public" }, { ownerId: viewerId }] } : { visibility: "public" }
+  ) satisfies Filter<"examBlueprints">;
 }
 
 export function libraryRowsVisibleTo(viewerId: string | null) {
-  return viewerId
-    ? {
-        OR: [
-          { visibility: "public" as const },
-          { ownerId: viewerId },
-          { ownerId: null, ...teamRowsVisibleTo(viewerId) },
-        ],
-      }
-    : { visibility: "public" as const };
+  return (
+    viewerId
+      ? {
+          OR: [
+            { visibility: "public" },
+            { ownerId: viewerId },
+            { ownerId: { isNull: true }, ...teamRowsVisibleTo(viewerId) },
+          ],
+        }
+      : { visibility: "public" }
+  ) satisfies Filter<"chapters">;
 }
 
 /** The rows content written for these readers may be built from: everyone's and their own. */
 export function libraryRowsFor({ ownerId, teamId }: PrivateTo) {
-  const shared = { visibility: "public" as const };
+  const shared = { visibility: "public" } satisfies Filter<"lessons">;
 
   if (ownerId) {
-    return { OR: [shared, { ownerId }] };
+    return { OR: [shared, { ownerId }] } satisfies Filter<"lessons">;
   }
 
-  return teamId ? { OR: [shared, { organizationId: teamId, ownerId: null }] } : shared;
+  return (
+    teamId ? { OR: [shared, { organizationId: teamId, ownerId: { isNull: true } }] } : shared
+  ) satisfies Filter<"lessons">;
 }
 
 type OpenedRow = VisibleRow & { id: string };

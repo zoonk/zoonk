@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -26,9 +26,9 @@ async function useLearner({ plus = false } = {}) {
   const user = await userFixture();
 
   if (plus) {
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
   }
 
   mockSession(user.id);
@@ -70,14 +70,14 @@ describe(createPathGoals, () => {
       status: "created",
     });
 
-    const goalId = result.status === "created" ? result.goals[0]?.id : "";
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const goalId = result.status === "created" ? foundRow(result.goals).id : "";
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
 
     expect(plan.settings).not.toHaveProperty("weekdayMinutes");
 
-    const profile = await prisma.userLearningProfile.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
+    const profile = foundRow(
+      await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
+    );
 
     expect(profile.activeGoalId).toBe(goalId);
   });
@@ -98,8 +98,8 @@ describe(createPathGoals, () => {
       timeZone: "America/Sao_Paulo",
     });
 
-    const goalId = result.status === "created" ? result.goals[0]?.id : "";
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const goalId = result.status === "created" ? foundRow(result.goals).id : "";
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
 
     expect(plan.settings).toMatchObject({ stopsAtAim: true });
   });
@@ -124,8 +124,8 @@ describe(createPathGoals, () => {
     });
 
     await expect(
-      prisma.learnerLanguage.findMany({
-        select: { language: true, readingScript: true },
+      db.query.learnerLanguages.findMany({
+        columns: { language: true, readingScript: true },
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ language: "sr", readingScript: "Latn" }]);
@@ -152,8 +152,8 @@ describe(createPathGoals, () => {
     });
 
     await expect(
-      prisma.learnerLanguage.findMany({
-        select: { language: true, readingScript: true },
+      db.query.learnerLanguages.findMany({
+        columns: { language: true, readingScript: true },
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ language: "sr", readingScript: "Latn" }]);
@@ -162,9 +162,9 @@ describe(createPathGoals, () => {
   it("keeps the learner's script when a Serbian goal names none", async () => {
     const user = await useLearner({ plus: true });
 
-    await prisma.learnerLanguage.create({
-      data: { language: "sr", readingScript: "Latn", userId: user.id },
-    });
+    await db
+      .insert(tables.learnerLanguages)
+      .values({ language: "sr", readingScript: "Latn", userId: user.id });
 
     const input = goalCreateInputSchema.parse({
       goals: [
@@ -197,8 +197,8 @@ describe(createPathGoals, () => {
       ],
     });
 
-    const goalId = result.status === "created" ? result.goals[0]?.id : "";
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goalId = result.status === "created" ? foundRow(result.goals).id : "";
+    const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
 
     expect(goal.targetLanguage).toBe("es");
   });
@@ -240,7 +240,7 @@ describe(createPathGoals, () => {
     });
 
     const ids = result.status === "created" ? result.goals.map((goal) => goal.id) : [];
-    const goals = await prisma.goal.findMany({ where: { id: { in: ids } } });
+    const goals = await db.query.goals.findMany({ where: { id: { in: [...ids] } } });
 
     expect(
       Object.fromEntries(goals.map((goal) => [goal.title, goal.targetLanguage])),
@@ -261,7 +261,11 @@ describe(createPathGoals, () => {
     });
 
     const [first] = result.status === "created" ? result.goals : [];
-    await prisma.goal.update({ data: { status: "paused" }, where: { id: first?.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ status: "paused" })
+      .where(eq(tables.goals.id, foundRow(first).id));
 
     await expect(createPathGoals({ goals: [draft()] })).resolves.toMatchObject({
       refused: [
@@ -299,7 +303,11 @@ describe(listCurrentUserGoalPaths, () => {
     });
 
     const old = created.status === "created" ? created.goals.at(-1) : undefined;
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: old?.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ status: "archived" })
+      .where(eq(tables.goals.id, foundRow(old).id));
 
     const list = await listCurrentUserGoalPaths();
 
@@ -345,11 +353,14 @@ describe(listCurrentUserGoalPaths, () => {
     const [first] = created.status === "created" ? created.goals : [];
 
     await Promise.all([
-      prisma.goal.update({ data: { status: "paused" }, where: { id: first?.id } }),
-      prisma.userLearningProfile.update({
-        data: { activeGoalId: null },
-        where: { userId: user.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ status: "paused" })
+        .where(eq(tables.goals.id, foundRow(first).id)),
+      db
+        .update(tables.userLearningProfiles)
+        .set({ activeGoalId: null })
+        .where(eq(tables.userLearningProfiles.userId, user.id)),
     ]);
 
     const list = await listCurrentUserGoalPaths();

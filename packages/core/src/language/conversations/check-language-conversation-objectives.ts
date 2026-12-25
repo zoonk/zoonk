@@ -1,5 +1,5 @@
 import "server-only";
-import { type LanguageConversation, prisma } from "@zoonk/db";
+import { type LanguageConversation, db, foundRow, matching, sameAs, sql, tables } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getLearnerSession } from "../../users/get-session";
 import { readSavedScenario } from "./_utils/conversation-view";
@@ -37,19 +37,24 @@ async function checkNewTurns({
     return false;
   }
 
-  const { count } = await prisma.languageConversation.updateMany({
-    data: {
-      checkedConnectionId: connectionId,
-      checkedTurns: check.turns.length,
-      objectiveChecks: { increment: 1 },
-    },
-    where: {
-      checkedConnectionId: row.checkedConnectionId,
-      checkedTurns: row.checkedTurns,
-      id: row.id,
-      objectiveChecks: { lt: row.minutes * CHECKS_PER_CALL_MINUTE },
-    },
-  });
+  const count =
+    (
+      await db
+        .update(tables.languageConversations)
+        .set({
+          checkedConnectionId: connectionId,
+          checkedTurns: check.turns.length,
+          objectiveChecks: sql`${tables.languageConversations.objectiveChecks} + 1`,
+        })
+        .where(
+          matching.languageConversations({
+            checkedConnectionId: sameAs(row.checkedConnectionId),
+            checkedTurns: row.checkedTurns,
+            id: row.id,
+            objectiveChecks: { lt: row.minutes * CHECKS_PER_CALL_MINUTE },
+          }),
+        )
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return false;
@@ -99,11 +104,18 @@ export async function checkLanguageConversationObjectives({
     return { status: "invalid" };
   }
 
-  const [connection] = await prisma.liveCallConnection.updateManyAndReturn({
-    data: { lastActiveAt: new Date() },
-    select: { id: true },
-    where: { conversationId: row.id, id: input.connectionId, state: "live", userId },
-  });
+  const [connection] = await db
+    .update(tables.liveCallConnections)
+    .set({ lastActiveAt: new Date() })
+    .where(
+      matching.liveCallConnections({
+        conversationId: row.id,
+        id: input.connectionId,
+        state: "live",
+        userId,
+      }),
+    )
+    .returning({ id: tables.liveCallConnections.id });
 
   if (!connection) {
     return { status: "invalid" };
@@ -126,10 +138,12 @@ export async function checkLanguageConversationObjectives({
   const labels = finished.every((label) => row.objectivesMet.includes(label))
     ? row.objectivesMet
     : await writeLearnerChange({ userId }, async (tx) => {
-        const current = await tx.languageConversation.findUniqueOrThrow({
-          select: { objectivesMet: true, status: true },
-          where: { id: row.id },
-        });
+        const current = foundRow(
+          await tx.query.languageConversations.findFirst({
+            columns: { objectivesMet: true, status: true },
+            where: { id: row.id },
+          }),
+        );
 
         const fresh = finished.filter((label) => !current.objectivesMet.includes(label));
 
@@ -137,10 +151,15 @@ export async function checkLanguageConversationObjectives({
           return unchanged(current.objectivesMet);
         }
 
-        const { count } = await tx.languageConversation.updateMany({
-          data: { objectivesMet: { push: fresh } },
-          where: { id: row.id, status: "ready" },
-        });
+        const count =
+          (
+            await tx
+              .update(tables.languageConversations)
+              .set({
+                objectivesMet: sql`array_cat(${tables.languageConversations.objectivesMet}, ${sql.param(fresh)}::text[])`,
+              })
+              .where(matching.languageConversations({ id: row.id, status: "ready" }))
+          ).rowCount ?? 0;
 
         return count > 0 ? [...current.objectivesMet, ...fresh] : unchanged(current.objectivesMet);
       });

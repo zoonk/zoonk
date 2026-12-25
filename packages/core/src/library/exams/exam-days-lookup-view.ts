@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getAdminAccess } from "../../users/get-admin-access";
 import { type ExamEdition } from "./blueprint-contract";
@@ -96,9 +96,9 @@ export async function getExamDaysLookupForAdmin(
     return null;
   }
 
-  const blueprint = await prisma.examBlueprint.findUnique({
-    include: { source: { select: { url: true } } },
+  const blueprint = await db.query.examBlueprints.findFirst({
     where: { id: examBlueprintId },
+    with: { source: { columns: { url: true } } },
   });
 
   if (!blueprint) {

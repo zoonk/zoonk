@@ -20,7 +20,7 @@ import { findNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readNoticeAgainWorkflow } from "../freshness/read-notice-again-workflow";
@@ -206,7 +206,7 @@ async function storedExam({ extraction = reading("Discipline"), notice = NOTICE 
 }
 
 async function readStored(id: string) {
-  const row = await prisma.examBlueprint.findUniqueOrThrow({ where: { id } });
+  const row = foundRow(await db.query.examBlueprints.findFirst({ where: { id } }));
 
   return {
     edition: examEditionSchema.parse(row.edition),
