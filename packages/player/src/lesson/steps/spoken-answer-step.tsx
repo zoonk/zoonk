@@ -14,7 +14,7 @@ import {
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonHelpLimitNotice } from "../_components/help-limit-notice";
 import { splitQuestionData } from "../_utils/lesson-aside";
@@ -54,11 +54,8 @@ function RecordAnswer({ stepId }: { stepId: string }) {
   const { actions, state } = useLessonPlayer();
   const [micProblem, setMicProblem] = useState<MicrophoneProblem | null>(null);
 
-  const onRecorded = useCallback(
-    (recording: Recording) =>
-      actions.submitSpokenAnswer({ ...recording, attemptId: crypto.randomUUID(), stepId }),
-    [actions, stepId],
-  );
+  const onRecorded = (recording: Recording) =>
+    actions.submitSpokenAnswer({ ...recording, attemptId: crypto.randomUUID(), stepId });
 
   const recorder = useVoiceRecorder({ onRecorded });
   const isRecording = recorder.status === "recording";

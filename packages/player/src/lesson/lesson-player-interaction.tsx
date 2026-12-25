@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useMemo, useState } from "react";
+import { createContext, use, useState } from "react";
 import { PlayerInteractionContext } from "../player-context";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { useLessonPlayer } from "./lesson-player-context";
@@ -28,15 +28,12 @@ export function LessonInteractionProvider({ children }: { children: React.ReactN
     setExplained(null);
   }
 
-  const interaction = useMemo(
-    () => ({
-      explaining: explained === shown,
-      isPaused,
-      setExplaining: (explaining: boolean) => setExplained(explaining ? shown : null),
-      setPaused: setIsSheetOpen,
-    }),
-    [explained, isPaused, shown],
-  );
+  const interaction = {
+    explaining: explained === shown,
+    isPaused,
+    setExplaining: (explaining: boolean) => setExplained(explaining ? shown : null),
+    setPaused: setIsSheetOpen,
+  };
 
   return (
     <LessonInteractionContext value={interaction}>

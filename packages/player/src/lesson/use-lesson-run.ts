@@ -1,7 +1,7 @@
 "use client";
 
 import { received } from "@zoonk/learn/_components/help-limit-notice";
-import { type Dispatch, useCallback, useRef } from "react";
+import { type Dispatch, useRef } from "react";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters } from "./lesson-player-types";
 import {
@@ -46,20 +46,17 @@ export function useLessonRun({
     waits: state.placeWaits,
   });
 
-  const startRun = useCallback(
-    async (input?: { runId: string }) => {
-      const outcome = await adapters.startLesson(input);
+  const startRun = async (input?: { runId: string }) => {
+    const outcome = await adapters.startLesson(input);
 
-      if (outcome.reason === "started") {
-        runClock(outcome);
-      }
+    if (outcome.reason === "started") {
+      runClock(outcome);
+    }
 
-      return outcome.reason === "limitReached" ? received(outcome) : outcome;
-    },
-    [adapters, runClock],
-  );
+    return outcome.reason === "limitReached" ? received(outcome) : outcome;
+  };
 
-  const ensureRun = useCallback((): Promise<StartedRun | null> => {
+  const ensureRun = (): Promise<StartedRun | null> => {
     if (runRef.current) {
       return runRef.current;
     }
@@ -104,9 +101,9 @@ export function useLessonRun({
 
     runRef.current = run;
     return run;
-  }, [dispatch, lesson, replayPlaces, startRun]);
+  };
 
-  const keepPending = useCallback(<T>(request: Promise<T>): Promise<T> => {
+  const keepPending = <T>(request: Promise<T>): Promise<T> => {
     pendingRef.current.add(request);
 
     void request.then(
@@ -115,43 +112,43 @@ export function useLessonRun({
     );
 
     return request;
-  }, []);
+  };
 
   /** "I said it right" on its way, which the lesson's end waits for and every answer too. */
-  const keepDispute = useCallback(
-    <T>(request: Promise<T>): Promise<T> => {
-      disputesRef.current.add(request);
+  const keepDispute = <T>(request: Promise<T>): Promise<T> => {
+    disputesRef.current.add(request);
 
-      void request.then(
-        () => disputesRef.current.delete(request),
-        () => disputesRef.current.delete(request),
-      );
+    void request.then(
+      () => disputesRef.current.delete(request),
+      () => disputesRef.current.delete(request),
+    );
 
-      return keepPending(request);
-    },
-    [keepPending],
-  );
+    return keepPending(request);
+  };
 
   /** An answer counts the run's held takes, so a dispute still on its way reaches the server first. */
-  const ensureRunForAnswer = useCallback(async () => {
+  const ensureRunForAnswer = async () => {
     await Promise.allSettled(disputesRef.current);
     return ensureRun();
-  }, [ensureRun]);
+  };
 
-  const getQueue = useCallback((stepId: string): ScreenQueue => {
+  const getQueue = (stepId: string): ScreenQueue => {
     const queue = screensRef.current.get(stepId) ?? { last: Promise.resolve(), sending: null };
     screensRef.current.set(stepId, queue);
     return queue;
-  }, []);
+  };
 
-  const keepGrade = useCallback(
-    <T>({ request, stepId }: { request: Promise<T>; stepId: string }): Promise<T> => {
-      const queue = getQueue(stepId);
-      queue.last = Promise.allSettled([queue.last, request]);
-      return keepPending(request);
-    },
-    [getQueue, keepPending],
-  );
+  const keepGrade = <T>({
+    request,
+    stepId,
+  }: {
+    request: Promise<T>;
+    stepId: string;
+  }): Promise<T> => {
+    const queue = getQueue(stepId);
+    queue.last = Promise.allSettled([queue.last, request]);
+    return keepPending(request);
+  };
 
   const { hold, reopen, resendKept, resendUnsaved } = useHeldAnswers({
     adapters,
@@ -165,13 +162,13 @@ export function useLessonRun({
     resendClock,
   });
 
-  const flushUnsaved = useCallback(async (): Promise<boolean> => {
+  const flushUnsaved = async (): Promise<boolean> => {
     await Promise.allSettled(pendingRef.current);
     const saved = await resendKept();
     // The run's study time counts up to its clock's latest change, so that lands first.
     await flushClock();
     return saved;
-  }, [flushClock, resendKept]);
+  };
 
   return {
     closeClock,
