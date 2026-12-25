@@ -70,7 +70,7 @@ export async function listPlusLearnerCosts(timeZone: string) {
         SELECT DISTINCT ON (reference_id)
           reference_id AS id, billing_interval, provider, status
         FROM subscriptions
-        WHERE plan != 'free'
+        WHERE plan = ${PLUS_PLAN.name}
           AND ${matching.subscriptions(getActiveSubscriptionFilter(new Date()))}
         ORDER BY reference_id, id DESC
       )
