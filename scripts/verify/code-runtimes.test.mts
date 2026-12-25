@@ -56,6 +56,22 @@ describe("the iPhone's SQL worker", () => {
 });
 
 describe("the iPhone's program workers", () => {
+  it("runs JavaScript as the player's worker does, apart from where WebKit keeps an error's line", () => {
+    const [, player = ""] =
+      /JAVASCRIPT_WORKER_SOURCE = `(?<source>[^`]+)`/u.exec(read(PLAYER_SANDBOX)) ?? [];
+
+    const uncommented = squashed(read(APPLE_WORKERS).replaceAll(/^\s*\/\/.*$/gmu, ""));
+
+    const parts = player
+      .split("\n\n")
+      .slice(1)
+      .map((part) => squashed(part).trim())
+      .filter((part) => !part.startsWith("function lineOf"));
+
+    expect(parts.length).toBeGreaterThan(5);
+    expect(parts.filter((part) => !uncommented.includes(part))).toStrictEqual([]);
+  });
+
   it("give a program its input lines as core's checker and the player do", () => {
     const workers = squashed(read(APPLE_WORKERS));
 
