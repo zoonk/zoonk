@@ -257,6 +257,9 @@ enum class DateStyle(
     /** "Wed, Oct 28": Today's date line. */
     WeekdayDayShort("MMMEEEd", yearWhenAnotherYear = true),
 
+    /** "Sun, Jan 3": the same for a day that's always soon, so its year says nothing. */
+    WeekdayDayNoYear("MMMEEEd"),
+
     /** "Wed 28": a day of a plan's first week, which never needs its month (main's weekday and day). */
     WeekdayDayOfMonth("EEEd"),
 }
