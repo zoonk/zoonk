@@ -11,16 +11,13 @@ import {
 } from "../library/library-contract";
 import { nameItems } from "../library/name-items";
 import { getSharedPlan, listItemPlans, pickPlan } from "../library/shared-items";
-import { followsItem, readLibraryItem } from "../library/teaching-tracks";
+import { readLibraryItem } from "../library/teaching-tracks";
 import { type PlanChanges, comparePlans } from "./compare-plans";
-import { listTeaching } from "./list-teaching";
 import { type NewerPlan, findNewer } from "./newer-plan";
 import { type ClassContent, toClassContent, toOwnClass } from "./own-plan";
-import { type OwnVersion, listOwnVersions } from "./own-versions";
+import { type OwnVersion, readOwnVersions } from "./own-versions";
 import { type PlanClass, type SeenPlan, seeClassToPlan, seePlan } from "./see-plan";
-import { findFreeTime, getTeachingLanguage } from "./teaching-days";
-
-const DAYS_AHEAD = 21;
+import { getTeachingLanguage } from "./teaching-days";
 
 export type PlanPage = {
   changes: PlanChanges | null;
@@ -93,67 +90,12 @@ function readWait({
       });
 }
 
-/** A class of theirs that could have the same plan next. */
-export type NextClass = {
-  className: string;
-  classSubjectId: string;
-  /** Null for the whole class. */
-  gradeKey: string | null;
-  /** The version they made, when this plan is one. */
-  versionId: string | null;
-};
-
-async function listVersions(itemId: string): Promise<OwnVersion[]> {
-  const answer = await askSchool(listOwnVersions, { itemId });
-  return answer.status === "ready" ? answer.data.versions : [];
-}
-
-/** Whichever of their other classes needs this item and is free first, at any of their schools. */
-async function findNextClass({
-  item,
-  seen: { class: schoolClass, id, isMine, own },
-}: {
-  item: LibraryItem;
-  seen: SeenPlan;
-}): Promise<NextClass | null> {
-  if (!isMine) {
-    return null;
-  }
-
-  const [teaching, versions] = await Promise.all([
-    askSchool(listTeaching, { range: { days: DAYS_AHEAD, kind: "ahead" } }),
-    own ? listVersions(item.id) : [],
-  ]);
-
-  const [next] = (teaching.status === "ready" ? teaching.data.tracks : [])
-    .flatMap((track) => {
-      const time = findFreeTime(track);
-
-      const hasIt = track.planned.some(({ itemIds, taughtItemIds }) =>
-        [...itemIds, ...taughtItemIds].includes(item.id),
-      );
-
-      const isOther = track.classSubjectId !== schoolClass.classSubjectId;
-      return time && isOther && !hasIt && followsItem(item, track) ? [{ time, track }] : [];
-    })
-    .toSorted((a, b) => a.time.day.localeCompare(b.time.day));
-
-  return next
-    ? {
-        className: next.track.className,
-        classSubjectId: next.track.classSubjectId,
-        gradeKey: next.track.isOneOfSeveral ? next.track.gradeKey : null,
-        versionId: versions.some(({ sessionId }) => sessionId === id) ? id : null,
-      }
-    : null;
-}
-
 /** One planned class with everything its page shows. */
 export async function getPlan({
   sessionId,
 }: {
   sessionId: string;
-}): Promise<SchoolAnswer<PlanPage & { next: NextClass | null; seen: SeenPlan }>> {
+}): Promise<SchoolAnswer<PlanPage & { seen: SeenPlan }>> {
   "use cache: private";
 
   const answer = await askSchool(seePlan, { sessionId });
@@ -194,7 +136,6 @@ export async function getPlan({
       lessons,
       names,
       newer: findNewer({ latest, mine, plans, seenPlanId: seen.seenPlanId }),
-      next: await findNextClass({ item: item.data, seen }),
       otherLanguages: listOtherLanguages({ plans, shared }),
       own: null,
       seen,
@@ -274,7 +215,7 @@ export async function getPlanDraft({
     readLibraryItem({ itemId, schoolId: found.data.school.id }),
     listItemPlans(itemId),
     listItemLessons(itemId),
-    listVersions(itemId),
+    readOwnVersions(itemId),
   ]);
 
   if (item.status !== "ready") {

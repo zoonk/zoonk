@@ -11,6 +11,7 @@ import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan, getPlanDraft } from "./get-plan";
 import { getWeek } from "./get-week";
+import { getNextClass } from "./next-class";
 import { planOwnVersion } from "./own-versions";
 import { getPlanForSkill } from "./plan-for-skill";
 import { getPlanNews } from "./plan-news";
@@ -101,7 +102,9 @@ describe("a teacher's plans", () => {
   });
 
   it("offers her own version of a class wherever she plans it next, and to nobody else", async () => {
-    const { items, planOne, school, signInTeacher, teacher } = await makeMathTeacher();
+    const { classSubjectId, items, planOne, school, signInTeacher, teacher } =
+      await makeMathTeacher();
+
     const { curriculum, first: itemId } = items;
     const other = await makeOtherSchool({ curriculum, email: teacher.email });
     const at = { classSubjectId: other.classSubjectId, gradeKey: null, itemId };
@@ -111,9 +114,9 @@ describe("a teacher's plans", () => {
     await changeWords(versionId, { goal: "Fold it in three", revision: 0 });
 
     // Her plan for one class says which other class of hers could have it, at any school.
-    await expect(readPlan(versionId)).resolves.toMatchObject({
-      next: { className: "7B", classSubjectId: other.classSubjectId, versionId },
-    });
+    await expect(
+      getNextClass({ classSubjectId, itemId, schoolId: school.schoolId, sessionId: versionId }),
+    ).resolves.toMatchObject({ className: "7B", classSubjectId: other.classSubjectId, versionId });
 
     const draft = await getPlanDraft(at);
 

@@ -3,7 +3,7 @@ import { desc, sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { askSchoolNow, changeSchool } from "../access/run-school-capability";
+import { askSchool, askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { changeClassPlan } from "./change-plan";
 import { ownClassSchema, readOwnPlan } from "./own-plan";
@@ -56,6 +56,12 @@ export const listOwnVersions = defineSchoolList({
     };
   },
 });
+
+/** For a page's own cached read. */
+export async function readOwnVersions(itemId: string): Promise<OwnVersion[]> {
+  const answer = await askSchool(listOwnVersions, { itemId });
+  return answer.status === "ready" ? answer.data.versions : [];
+}
 
 export const plannedVersionSchema = placeSchema.extend({
   classSubjectId: uuidSchema(),

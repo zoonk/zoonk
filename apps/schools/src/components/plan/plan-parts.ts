@@ -1,5 +1,6 @@
 import { toMinutes } from "@zoonk/core/schools/day/clock-time";
-import { type NextClass, type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
+import { type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
+import { type NextClass } from "@zoonk/core/schools/teaching/next-class";
 import { type PlanClass, type SeenPlan } from "@zoonk/core/schools/teaching/see-plan";
 
 export type PlanTime = PlanClass["times"][number];
