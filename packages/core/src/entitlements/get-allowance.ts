@@ -22,11 +22,14 @@ export async function getAllowance(): Promise<Allowance | null> {
 
   cacheTag(getUserSubscriptionCacheTag(viewer.userId));
 
-  const [now, totals] = await Promise.all([
+  const { ownTier, sponsorId, tier, userId } = viewer;
+
+  const [now, ownTotals, totals] = await Promise.all([
     getRequestInstant(),
-    readUsageTotals(viewer.userId, viewer.sponsorId),
+    readUsageTotals(userId),
+    readUsageTotals(userId, sponsorId),
   ]);
 
-  const allowance = toAllowance({ now, tier: viewer.tier, totals });
+  const allowance = toAllowance({ now, own: { tier: ownTier, totals: ownTotals }, tier, totals });
   return viewer.organizationId ? toShownAllowance(allowance) : allowance;
 }

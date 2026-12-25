@@ -76,12 +76,15 @@ function toAllowanceItem({
   };
 }
 
+/** `own` leaves out a company that pays for them, which never pays for a call or a mock exam. */
 export function toAllowance({
   now,
   tier,
   totals,
+  own = { tier, totals },
 }: {
   now: Date;
+  own?: { tier: EntitlementTier; totals: UsageTotals };
   tier: EntitlementTier;
   totals: UsageTotals;
 }): Allowance {
@@ -89,12 +92,14 @@ export function toAllowance({
 
   return {
     activeGoals: { limit: getActiveGoalLimit(tier), used: totals.activeGoals },
-    examPrep: getExamPrepAccess(tier),
+    examPrep: getExamPrepAccess(own.tier),
     generatedLessons:
       generatedLimit === undefined
         ? null
         : { limit: generatedLimit, used: totals.kinds.get("lessonStart")?.generatedTotal ?? 0 },
-    items: Object.values(USAGE_KINDS).map((kind) => toAllowanceItem({ kind, now, tier, totals })),
+    items: Object.values(USAGE_KINDS).map((kind) =>
+      toAllowanceItem({ kind, now, ...(kind === "conversation" ? own : { tier, totals }) }),
+    ),
     resets: getUsageResets(now),
     tier,
   };
