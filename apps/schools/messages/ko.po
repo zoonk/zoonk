@@ -7140,6 +7140,7 @@ msgid "Nobody gets messages for {names}"
 msgstr "메시지를 받을 보호자가 없는 학생: {names}"
 
 #: src/components/messages/new-message.tsx
+#: src/components/messages/who-for.tsx
 msgctxt "nrTOOW"
 msgid "This class changed. Look at who it’s for again."
 msgstr "반이 바뀌었어요. 받는 사람을 다시 확인하세요."

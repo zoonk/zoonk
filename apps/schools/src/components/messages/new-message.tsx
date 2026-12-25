@@ -23,7 +23,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { KeptNote } from "./kept-note";
 import { useLanguageName } from "./use-language-name";
-import { ALL, type Recipients, SOME, WhoFor } from "./who-for";
+import { ALL, type Recipients, SOME, WhoFor, listChosen } from "./who-for";
 
 type Asks = "choice" | "file" | "nothing" | "signature" | "yesNo";
 
@@ -138,14 +138,13 @@ export function NewMessage({
   const router = useRouter();
   const askNames = useAskNames();
   const students = recipients?.students ?? [];
-  const groups = recipients?.groups ?? [];
 
   const { change, pending } = useChange({
     classChanged: t("This class changed. Look at who it’s for again."),
     nobodyToTell: t("None of these families gets messages yet."),
   });
 
-  const [who, setWho] = useState(forPersonId ? SOME : (groups[0]?.id ?? SOME));
+  const [who, setWho] = useState(forPersonId ? SOME : (recipients?.groups[0]?.id ?? SOME));
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(
     () => new Set(forPersonId ? [forPersonId] : []),
@@ -155,12 +154,7 @@ export function NewMessage({
   const [asks, setAsks] = useState<Asks>("nothing");
   const [options, setOptions] = useState<string[]>(["", ""]);
 
-  const group = groups.find(({ id }) => id === who);
-
-  const chosen = new Set(
-    who === ALL ? students.map(({ personId }) => personId) : (group?.personIds ?? [...picked]),
-  );
-
+  const chosen = recipients ? listChosen({ picked, recipients, who }) : picked;
   const people = students.filter(({ personId }) => chosen.has(personId));
   const given = options.map((option) => option.trim()).filter(Boolean);
 

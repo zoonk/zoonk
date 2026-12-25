@@ -13,6 +13,27 @@ type Group = Recipients["groups"][number];
 export const ALL = "all";
 export const SOME = "some";
 
+/** The students whose button is on, by the list as it is now: nobody once their group is gone. */
+export function listChosen({
+  picked,
+  recipients: { groups, students },
+  who,
+}: {
+  picked: ReadonlySet<string>;
+  recipients: Recipients;
+  who: string;
+}): ReadonlySet<string> {
+  if (who === SOME) {
+    return picked;
+  }
+
+  return new Set(
+    who === ALL
+      ? students.map(({ personId }) => personId)
+      : groups.find(({ id }) => id === who)?.personIds,
+  );
+}
+
 /** "15 in 7B who didn't answer “Bring a jar”", from what they have in common. */
 function useGroupName() {
   const t = useExtracted();
@@ -57,6 +78,7 @@ export function WhoFor({
 }) {
   const t = useExtracted();
   const nameGroup = useGroupName();
+  const isGone = who !== ALL && who !== SOME && groups.every(({ id }) => id !== who);
 
   const title = t({
     description: "Picks one or a few students whose families get a message.",
@@ -64,36 +86,48 @@ export function WhoFor({
   });
 
   return (
-    <Choices label={t("Who needs this?")}>
-      {groups.map((one) => (
+    <div className="flex flex-col gap-3">
+      <Choices label={t("Who needs this?")}>
+        {groups.map((one) => (
+          <Toggle
+            key={one.id}
+            onPressedChange={() => onWho(one.id)}
+            pressed={who === one.id}
+            className="max-w-full"
+            size="lg"
+            variant="outline"
+          >
+            <span className="truncate">{nameGroup(one)}</span>
+          </Toggle>
+        ))}
+        <PickStudents
+          active={who === SOME}
+          ids={[...picked]}
+          label={title}
+          onPick={(ids) => {
+            onPick(new Set(ids));
+            onWho(SOME);
+          }}
+          students={students.map(({ name, personId }) => ({ id: personId, name }))}
+        />
         <Toggle
-          key={one.id}
-          onPressedChange={() => onWho(one.id)}
-          pressed={who === one.id}
-          className="max-w-full"
+          onPressedChange={() => onWho(ALL)}
+          pressed={who === ALL}
           size="lg"
           variant="outline"
         >
-          <span className="truncate">{nameGroup(one)}</span>
+          {t({
+            description: "A message went to every family of one class, such as 7B.",
+            message: "All of {name}",
+            values: { name: className },
+          })}
         </Toggle>
-      ))}
-      <PickStudents
-        active={who === SOME}
-        ids={[...picked]}
-        label={title}
-        onPick={(ids) => {
-          onPick(new Set(ids));
-          onWho(SOME);
-        }}
-        students={students.map(({ name, personId }) => ({ id: personId, name }))}
-      />
-      <Toggle onPressedChange={() => onWho(ALL)} pressed={who === ALL} size="lg" variant="outline">
-        {t({
-          description: "A message went to every family of one class, such as 7B.",
-          message: "All of {name}",
-          values: { name: className },
-        })}
-      </Toggle>
-    </Choices>
+      </Choices>
+      {isGone && (
+        <p className="text-destructive-text text-sm" role="status">
+          {t("This class changed. Look at who it’s for again.")}
+        </p>
+      )}
+    </div>
   );
 }
