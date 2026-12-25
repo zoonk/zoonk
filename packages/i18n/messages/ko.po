@@ -3113,11 +3113,6 @@ msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "계획에 따라 레슨 {arg1}개마다 에세이를 연습하고, 초안마다 채점받아요."
 
-#. Opens the Focus test for a learner whose time doesn't cover the exam
-msgctxt "slmYqX"
-msgid "Take the Focus test"
-msgstr "집중 진단 받기"
-
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
 msgid "Couldn’t load this subject"

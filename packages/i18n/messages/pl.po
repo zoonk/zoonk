@@ -3113,11 +3113,6 @@ msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "Ćwiczenia odbywają się co {arg1} lekcji w twoim planie, a każda wersja jest oceniana."
 
-#. Opens the Focus test for a learner whose time doesn't cover the exam
-msgctxt "slmYqX"
-msgid "Take the Focus test"
-msgstr "Rozwiąż Test priorytetów"
-
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
 msgid "Couldn’t load this subject"

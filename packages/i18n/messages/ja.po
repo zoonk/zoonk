@@ -3113,11 +3113,6 @@ msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "学習計画では{arg1}レッスンごとに練習し、下書きは毎回採点されました。"
 
-#. Opens the Focus test for a learner whose time doesn't cover the exam
-msgctxt "slmYqX"
-msgid "Take the Focus test"
-msgstr "重点診断を受ける"
-
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
 msgid "Couldn’t load this subject"

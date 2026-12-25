@@ -2069,6 +2069,10 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "Previous week"
 
+msgctxt "Z77HOL"
+msgid "Ask {arg1} about this mock exam"
+msgstr "Ask {arg1} about this mock exam"
+
 #. In the goal box's paperclip menu: picks photos to add as material
 msgctxt "ZAWOGu"
 msgid "Photo Library"
@@ -3112,11 +3116,6 @@ msgstr "Start from this chapter"
 msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "Practiced every {arg1} lessons in your plan, each draft graded."
-
-#. Opens the Focus test for a learner whose time doesn't cover the exam
-msgctxt "slmYqX"
-msgid "Take the Focus test"
-msgstr "Take the Focus test"
 
 #. Title shown when a subject failed to load
 msgctxt "svMqus"

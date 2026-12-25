@@ -25,9 +25,7 @@ type AskedQuestion = NonNullable<Awaited<ReturnType<typeof findAnsweringQuestion
 function readLinkScope({ contextSnapshot }: AskedQuestion): LinkScope {
   const snapshot = parseLessonQuestionContextSnapshot(contextSnapshot);
 
-  return {
-    activeGoal: "selectedGoal" in snapshot && snapshot.selectedGoal === true,
-  };
+  return { activeGoal: "selectedGoal" in snapshot && snapshot.selectedGoal === true };
 }
 
 async function lookUp({
