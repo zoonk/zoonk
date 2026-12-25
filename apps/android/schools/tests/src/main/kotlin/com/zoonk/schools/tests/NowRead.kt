@@ -48,14 +48,14 @@ internal fun NowRead(
     model: PileViewModel,
     /** The camera is on and nothing else is being read. */
     isWaiting: Boolean,
-    unread: List<Owner>,
+    read: PileCount,
 ) {
     val name = asked?.let { book.findName(it) }
     val stranger = model.stranger
     val shown = model.shown
     when {
         asked != null && name == null -> {
-            AskOwner(asked.read.nameStrip, unread, model)
+            AskOwner(asked.read.nameStrip, read.unread, model)
         }
 
         asked != null && asked.isBlank -> {
@@ -77,7 +77,7 @@ internal fun NowRead(
         }
 
         isWaiting -> {
-            Heading(stringResource(R.string.school_tests_first))
+            Heading(stringResource(if (read.count > 0) R.string.school_tests_next else R.string.school_tests_first))
         }
     }
 }

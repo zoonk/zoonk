@@ -9,7 +9,6 @@ import com.zoonk.schools.api.models.EmailCodeSessionRequest
 import com.zoonk.schools.api.models.EmailSignInCodeRequest
 import com.zoonk.schools.api.models.FindClassInput
 import com.zoonk.schools.api.models.FindClassOutput
-import com.zoonk.schools.api.models.ProveSecondStepInput
 import com.zoonk.schools.api.models.SignInFamilyByAddressInput
 import com.zoonk.schools.api.models.SignInFamilyInput
 import com.zoonk.schools.api.models.SignInWithPicturesInput
@@ -78,14 +77,6 @@ interface WaysIn {
         session: AuthenticatedSession?,
         joinsAccount: Boolean,
     ): NewSession?
-
-    /** The address the second step's code went to. */
-    suspend fun secondStepCode(session: AuthenticatedSession): String
-
-    suspend fun proveSecondStep(
-        session: AuthenticatedSession,
-        code: String,
-    )
 }
 
 class LiveWaysIn(
@@ -164,16 +155,6 @@ class LiveWaysIn(
                 }
             }
         return started?.let { school(it.token, it.endsAt, sharedByClass = null) }
-    }
-
-    override suspend fun secondStepCode(session: AuthenticatedSession): String =
-        api.ask(session) { tasks.sendSecondStepCode(NOTHING_SENT) }.data.email
-
-    override suspend fun proveSecondStep(
-        session: AuthenticatedSession,
-        code: String,
-    ) {
-        api.ask(session) { tasks.proveSecondStep(ProveSecondStepInput(code)) }
     }
 
     private fun school(

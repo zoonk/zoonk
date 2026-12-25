@@ -151,7 +151,7 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
   seeAnswerFile: {
     can: [...WRITES_TO_FAMILIES, "helper"],
     canElsewhere: [],
-    input: (place, world) => ({ ...copyOf(place, world), which: "file" }),
+    input: (place, world) => ({ ...copyOf(place, world), place: 0, which: "paper" }),
   },
   seeFamily: onOwnChild,
   seeFamilyRequests: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { shrinkPhoto } from "@/lib/shrink-photo";
+import { fitFile } from "@/lib/fit-file";
 import { readTeacherFileAction, writeOwnLessonsAction } from "@/lib/teacher-file-actions";
 import { useChange } from "@/lib/use-change";
 import { type FileTopic, type ReadTeacherFile } from "@zoonk/core/schools/library/teacher-file";
@@ -32,8 +32,6 @@ import { useState, useTransition } from "react";
 import { ItemCode } from "./item-code";
 
 const ACCEPT = ".pdf,.docx,.pptx,.txt,.md,image/jpeg,image/png,image/webp";
-/** What one request to our servers can carry. */
-const MAX_FILE = 4_000_000;
 
 export type FileClass = {
   classSubjectId: string;
@@ -217,11 +215,11 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
   const read = (given: File) => {
     startReading(async () => {
       const { data } = await safeAsync(async () => {
-        const file = given.type.startsWith("image/") ? await shrinkPhoto(given) : given;
+        const file = await fitFile(given);
 
-        return file.size > MAX_FILE
-          ? ({ reason: "tooBig", status: "refused" } as const)
-          : readTeacherFileAction(classSubjectId, gradeKey, file);
+        return file
+          ? readTeacherFileAction(classSubjectId, gradeKey, file)
+          : ({ reason: "tooBig", status: "refused" } as const);
       });
 
       if (data?.status !== "ready") {

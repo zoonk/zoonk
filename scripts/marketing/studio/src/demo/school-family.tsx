@@ -104,6 +104,7 @@ export async function FamilyToday() {
         <div className="flex flex-col gap-10">
           <QuestionCard
             question={{
+              answer: words.answer,
               choices: [
                 { key: "yes", label: words.yes },
                 { key: "no", label: words.no },

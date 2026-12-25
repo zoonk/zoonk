@@ -126,7 +126,11 @@ export async function answerAs(
 export async function finishAs(
   { schoolId }: SchoolClass,
   given: Given,
-  { now = new Date(), workId }: { now?: Date; workId: string },
+  {
+    now = new Date(),
+    unplayableStepIds,
+    workId,
+  }: { now?: Date; unplayableStepIds?: string[]; workId: string },
 ) {
   const work = await asSchool(schoolId, (db) =>
     db.work.findUniqueOrThrow({ where: { id: workId } }),
@@ -138,5 +142,7 @@ export async function finishAs(
     throw new Error("Expected the given lesson to play.");
   }
 
-  return asSchool(schoolId, (db) => finishGivenLesson({ db, given, now, screens, workId }));
+  return asSchool(schoolId, (db) =>
+    finishGivenLesson({ db, given, now, screens, unplayableStepIds, workId }),
+  );
 }

@@ -119,7 +119,7 @@ internal fun PileScreen(
                     },
                     Arrangement.spacedBy(20.dp),
                 ) {
-                    NowRead(book, asked, model, isWaiting = !isAllRead && !model.isReadingFile, read.unread)
+                    NowRead(book, asked, model, isWaiting = !isAllRead && !model.isReadingFile, read)
                     if (asked == null) {
                         MissingPages(book, model.shown?.sheet)
                         Progress(

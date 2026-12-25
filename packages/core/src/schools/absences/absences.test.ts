@@ -1159,18 +1159,24 @@ describe("an absence nobody explained", () => {
     const { absences } = await readAll();
     const step = readStory(absences[0]?.story).findIndex((one) => one.file);
 
-    const openNote = (who: "homeroom" | "office", at: number | null) =>
-      world.as(who, () => askSchool(seeAnswerFile, { deliveryId, step: at, which: "file" }));
+    const openNote = (who: "homeroom" | "office", which: "file" | "paper") => {
+      const place = which === "file" ? step : 0;
+      return world.as(who, () => askSchool(seeAnswerFile, { deliveryId, place, which }));
+    };
 
-    await expect(openNote("office", null)).resolves.toMatchObject({ data: { pathname } });
-    await expect(openNote("office", step)).resolves.toMatchObject({ data: { pathname } });
-    await expect(openNote("homeroom", null)).resolves.toMatchObject({ data: { pathname: null } });
-    await expect(openNote("homeroom", step)).resolves.toMatchObject({ data: { pathname: null } });
+    await expect(openNote("office", "paper")).resolves.toMatchObject({ data: { pathname } });
+    await expect(openNote("office", "file")).resolves.toMatchObject({ data: { pathname } });
+
+    await expect(openNote("homeroom", "paper")).resolves.toMatchObject({
+      data: { pathname: null },
+    });
+
+    await expect(openNote("homeroom", "file")).resolves.toMatchObject({ data: { pathname: null } });
 
     await expect(
       world.as("homeroom", () => askSchool(seeThread, { deliveryId })),
     ).resolves.toMatchObject({
-      data: { messages: [{ answer: { hasFile: true, mayOpenFile: false } }] },
+      data: { messages: [{ answer: { mayOpenPapers: false, papers: ["paper-0.webp"] } }] },
     });
   });
 

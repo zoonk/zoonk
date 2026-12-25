@@ -353,7 +353,8 @@ export function getNewMessagePath({ classId, personId }: { classId: string; pers
 /** What a family sent with an answer, or a recording that came with their words. */
 export function getAnswerFilePath(
   deliveryId: string,
-  which: "file" | "said" | `${"file" | "voice"}-${number}`,
+  /** A paper's own name, or a place in the story of an absence. */
+  which: string,
 ) {
   return `/api/message-files/${deliveryId}/${which}` as const;
 }

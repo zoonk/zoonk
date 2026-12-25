@@ -33,14 +33,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.characters.BuddyExpression
-import com.zoonk.android.ui.characters.BuddyKind
-import com.zoonk.android.ui.characters.BuddyLook
-import com.zoonk.android.ui.characters.StandingBuddy
-import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
@@ -52,21 +46,8 @@ import com.zoonk.schools.data.MOST_TEAMS
 import com.zoonk.schools.data.RoomRun
 import com.zoonk.schools.data.splitTeams
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.TeamBuddy
 import com.zoonk.android.R as ZoonkR
-
-/** One for each table. They're the learner's own friends, so nobody is a color or a number. */
-private val TABLES = listOf(BuddyKind.Beep, BuddyKind.Noodle, BuddyKind.Zu, BuddyKind.Otto)
-
-@Composable
-private fun TableBuddy(
-    table: Int,
-    height: Dp,
-    isHappy: Boolean = false,
-) = StandingBuddy(
-    BuddyLook(TABLES[table], belt = Belt.Black),
-    height,
-    expression = if (isHappy) BuddyExpression.Cheer else BuddyExpression.Happy,
-)
 
 /** Each table with its buddy. A tap on a student takes them to the next one. */
 @Composable
@@ -125,7 +106,7 @@ private fun Table(
         MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(Modifier.padding(12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            Box(Modifier.width(56.dp), Alignment.Center) { TableBuddy(table, 56.dp) }
+            Box(Modifier.width(56.dp), Alignment.Center) { TeamBuddy(table, 56.dp) }
             content()
         }
     }
@@ -196,7 +177,7 @@ internal fun RaceTrack(
                 val share by animateFloatAsState((place / end).toFloat(), tween(700), label = "place")
                 Column(Modifier.clearAndSetSemantics { contentDescription = said }) {
                     Row(Modifier.offset { IntOffset((track * share).roundToPx(), 0) }, Arrangement.spacedBy(8.dp), Alignment.Bottom) {
-                        TableBuddy(table, height, isOver)
+                        TeamBuddy(table, height, isOver)
                         if (isOver && place == furthest && furthest > 0) {
                             Icon(painterResource(ZoonkR.drawable.ic_flag), contentDescription = null, Modifier.size(FLAG))
                         }

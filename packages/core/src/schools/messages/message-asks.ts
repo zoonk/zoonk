@@ -76,8 +76,8 @@ export function asksBack(asks: MessageAsks | null): asks is MessageAsks {
 const messageAnswerSchema = z.object({
   /** `sick`, `later` or `unknown`, `yes` or `no`, `signed`, `file`, or an option's place. */
   choice: z.string().max(MAX_OPTION).nullable(),
-  /** A photo or a paper they sent back, by its private path. */
-  file: z.string().nullable().default(null),
+  /** The photos and papers they sent back, in the order they came, by their private paths. */
+  papers: z.array(z.string()).default([]),
   /** Their own voice, kept for the office when it wasn't clear. By its private path. */
   voice: z.string().nullable().default(null),
   /** Sealed: what they wrote or said. */

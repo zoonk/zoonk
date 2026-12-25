@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -293,12 +294,16 @@ internal val LocalInTaskActions = compositionLocalOf { false }
 /** An action that takes a full line in [TaskActions] even next to just one other labeled button. */
 fun Modifier.taskOption(): Modifier = barItem(BarRole.OwnLine)
 
-/** Main's `TASK_COLUMN_CLASS`: a task's one column, centered at a readable measure with the page’s margins. */
+/** Main's `TASK_COLUMN_CLASS`: a task's one column, at a readable measure with the page’s margins. Its parent places it. */
 @Composable
 fun Modifier.taskColumn(): Modifier {
     val margin = pageMargin()
     return widthIn(max = TASK_COLUMN_WIDTH).fillMaxWidth().layoutPageMargin(margin).padding(horizontal = margin)
 }
+
+/** [taskColumn] in the middle of the whole width, for a page that holds nothing beside it. */
+@Composable
+fun Modifier.centeredTaskColumn(): Modifier = fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).taskColumn()
 
 /** [taskColumn] in a task's bottom bar, which keeps the column's sides itself: as wide as what the column holds. */
 @Composable

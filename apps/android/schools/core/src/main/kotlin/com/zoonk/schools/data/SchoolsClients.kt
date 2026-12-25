@@ -16,16 +16,13 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import java.io.IOException
 import java.net.HttpURLConnection.HTTP_ACCEPTED
+import kotlin.time.Duration.Companion.seconds
 import retrofit2.Response as Answer
 
-/**
- * The schools' operations, sent as whoever asks. A request always carries the token of the session that started it, and one that
- * needs its person to prove it's them asks for that by itself.
- */
+/** The schools' operations, sent as whoever asks. A request always carries the token of the session that started it. */
 class SchoolsClients(
     val baseUrl: HttpUrl,
     client: OkHttpClient,
-    private val secondStep: SecondStep,
 ) {
     val http: OkHttpClient = client.newBuilder().addInterceptor(::refuseHeld).build()
     private val anonymous by lazy { SchoolsServices(baseUrl, http) }
@@ -35,14 +32,23 @@ class SchoolsClients(
     suspend fun <T> ask(
         session: AuthenticatedSession?,
         operation: suspend SchoolsServices.() -> Answer<T>,
+    ): T = ask({ clients(session) }, operation)
+
+    /** For what a model may read before the school answers, such as a text in a student's own words. Throws [ApiException]. */
+    suspend fun <T> askSlowly(
+        session: AuthenticatedSession,
+        operation: suspend SchoolsServices.() -> Answer<T>,
+    ): T = ask({ SchoolsServices(baseUrl, http.signedBy(session).patient()) }, operation)
+
+    private suspend fun <T> ask(
+        services: () -> SchoolsServices,
+        operation: suspend SchoolsServices.() -> Answer<T>,
     ): T =
-        secondStep.around {
-            performed {
-                try {
-                    clients(session).operation()
-                } catch (_: HeldForOffice) {
-                    throw ApiException(ApiError.Unavailable, code = HELD)
-                }
+        performed {
+            try {
+                services().operation()
+            } catch (_: HeldForOffice) {
+                throw ApiException(ApiError.Unavailable, code = HELD)
             }
         }
 
@@ -52,6 +58,8 @@ class SchoolsClients(
         latest?.takeIf { it.first == session }?.let { return it.second }
         return SchoolsServices(baseUrl, http.signedBy(session)).also { latest = session to it }
     }
+
+    private fun OkHttpClient.patient() = newBuilder().readTimeout(SLOW).build()
 
     private fun OkHttpClient.signedBy(session: AuthenticatedSession) =
         newBuilder()
@@ -69,6 +77,7 @@ class SchoolsClients(
 
 private const val HELD = "HELD"
 private const val TOO_MANY_TRIES = "TOO_MANY_TRIES"
+private val SLOW = 120.seconds
 
 private class HeldForOffice : IOException()
 
@@ -100,6 +109,3 @@ val MutationResult.Failed.refusal: String?
 
 /** Too many wrong tries for one day. */
 val ApiException.isTooManyTries: Boolean get() = code == TOO_MANY_TRIES
-
-/** The person proves it's them first, and the same request goes again. */
-val ApiException.needsSecondStep: Boolean get() = code == "SECOND_STEP_NEEDED"

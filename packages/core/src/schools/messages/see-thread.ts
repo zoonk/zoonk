@@ -5,7 +5,6 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
-import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "./answer-choice";
 import { composeMessage } from "./compose-message";
@@ -18,33 +17,24 @@ import {
   showsMarks,
 } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
+import { listPapers } from "./message-files";
 import { getPastDay, pickLanguage } from "./read-message";
 
 const answerSchema = z
   .object({
     choice: z.string().nullable(),
-    /** The paper or the recording they sent, each opened by its own route. */
-    hasFile: z.boolean(),
-    hasVoice: z.boolean(),
-    /** False for a paper about a child's health, which a teacher only hears of. */
-    mayOpenFile: z.boolean(),
-    words: z.string().nullable(),
+    /** False for a paper about a child's health, which a teacher only hears of, and for the family that sent it. */
+    mayOpenPapers: z.boolean(),
+    /** The photos and papers they sent, in the order they came, each by the name that opens it. */
+    papers: z.array(z.string()),
   })
   .meta({ id: "FamilyAnswer" });
 
 function toAnswer(
   answer: MessageAnswer | null,
-  mayOpenFile = true,
+  mayOpenPapers = true,
 ): z.output<typeof answerSchema> | null {
-  return (
-    answer && {
-      choice: answer.choice,
-      hasFile: answer.file !== null,
-      hasVoice: answer.voice !== null,
-      mayOpenFile,
-      words: answer.words ? unseal(answer.words) : null,
-    }
-  );
+  return answer && { choice: answer.choice, mayOpenPapers, papers: listPapers(answer) };
 }
 
 const deliveryStates = z
@@ -193,7 +183,7 @@ export const seeThread = defineSchoolRead({
         return {
           answer: toAnswer(
             readAnswer(row.answer),
-            message.absenceId === null || mayOpenSickNotes(may),
+            !isFamily && (message.absenceId === null || mayOpenSickNotes(may)),
           ),
           at: message.createdAt.toISOString(),
           choices: composed.choices,

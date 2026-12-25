@@ -137,6 +137,11 @@ msgctxt "0pjBaX"
 msgid "{count, plural, one {Review: you can change # more answer.} other {Review: you can change # more answers.}}"
 msgstr "{count, plural, one {Gözden geçirme: # cevap daha değiştirebilirsin.} other {Gözden geçirme: # cevap daha değiştirebilirsin.}}"
 
+#. No app on this phone opens that kind of file, or it couldn't be had.
+msgctxt "0qKHCz"
+msgid "That file couldn’t be opened"
+msgstr "Bu dosya açılamadı"
+
 #. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
 msgctxt "0sGlTF"
 msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
@@ -623,6 +628,10 @@ msgstr "**{arg1}** / **{arg2}** doğru"
 msgctxt "8e8lRB"
 msgid "Baby"
 msgstr "Bebek"
+
+msgctxt "8eSOVL"
+msgid "10 files is the most"
+msgstr "En fazla 10 dosya"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -3093,6 +3102,10 @@ msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
 msgstr "Materyalini hedefinle birlikte göndermek için {arg1}."
 
+msgctxt "puhb2F"
+msgid "That file is too big. The most is 4 MB."
+msgstr "Bu dosya çok büyük. En fazla 4 MB olabilir."
+
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir."
@@ -3632,6 +3645,11 @@ msgctxt "yEE1eI"
 msgid "Reading the official documents"
 msgstr "Resmî belgeleri okuyoruz"
 
+#. %1$s is the test's title. Its time had ended when the answer arrived.
+msgctxt "yFCI7-"
+msgid "An answer in {arg1} couldn’t be saved."
+msgstr "{arg1}: bir cevap kaydedilemedi."
+
 #. [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done.
 msgctxt "yHbGwD"
 msgid "{count, plural, one {{arg1} of {arg2} done} other {{arg1} of {arg2} done}}"
@@ -3664,6 +3682,10 @@ msgstr "Profil oluşturmak için hesap aç. Planın ve ilerlemen hesabına taş�
 msgctxt "yjdjVz"
 msgid "This plan isn’t available"
 msgstr "Bu plan bulunamadı"
+
+msgctxt "ykMfqG"
+msgid "The microphone is off for this app"
+msgstr "Bu uygulama için mikrofon kapalı"
 
 #. A geometry board, for TalkBack.
 msgctxt "yltWTG"

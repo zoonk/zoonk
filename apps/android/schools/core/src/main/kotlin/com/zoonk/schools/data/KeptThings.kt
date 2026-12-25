@@ -44,7 +44,7 @@ data class Kept<T>(
 
 /**
  * What a phone holds for a room with no signal, sealed and two days at most, each for the one person who left it. First names,
- * marks, choices and what a student wrote on a test: no health, no notes, no family's words.
+ * marks, choices, a student's own day and what they wrote on a test: no health, no notes, no family's words.
  */
 class KeptThings(
     private val files: KeptFiles,

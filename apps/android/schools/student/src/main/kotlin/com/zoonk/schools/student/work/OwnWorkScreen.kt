@@ -1,0 +1,226 @@
+package com.zoonk.schools.student.work
+
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.schools.R
+import com.zoonk.schools.api.models.SeeHandInOutput
+import com.zoonk.schools.api.models.SeeHandInOutput.State
+import com.zoonk.schools.api.models.SeeOwnReplyOutput
+import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.data.OwnWork
+import com.zoonk.schools.navigation.LessonPage
+import com.zoonk.schools.navigation.OwnWorkPage
+import com.zoonk.schools.navigation.PracticePage
+import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.student.study.ReadPage
+import com.zoonk.schools.student.study.ToToday
+import com.zoonk.android.R as ZoonkR
+
+private const val MAX_TEXT = 20_000
+
+/** Something to hand in, or what a teacher wrote about what they did. */
+@Composable
+internal fun OwnWorkScreen(
+    page: OwnWorkPage,
+    app: SchoolsContainer,
+    navigator: SchoolNavigator,
+) {
+    val context = LocalContext.current
+    val work = app.ownWork.work(page.assignmentId)
+    val state by work.collectShown()
+    val model = viewModel { HandInViewModel(HandInViewModel.recorderFor(context), page.assignmentId, app.ownWork, app.drafts, app.sessions) }
+    val read = state.value
+    VisitOf(model.visit)
+    ActOn(model.trouble) { app.snackbars.show(it.words) }
+    LaunchedEffect(read) { (read as? OwnWork.ToHandIn)?.let { model.take(it.task) } }
+    LifecycleStartEffect(model) { onStopOrDispose { model.pause() } }
+
+    ReadPage(
+        page.title,
+        work,
+        onBack = { navigator.back() },
+        bottomBar = { shown ->
+            when (shown) {
+                is OwnWork.ToHandIn -> handInBar(model) { navigator.back() }
+                is OwnWork.Replied -> replyBar(shown.reply, page.assignmentId, navigator)
+            }
+        },
+    ) { shown ->
+        when (shown) {
+            is OwnWork.ToHandIn -> model.task?.let { HandIn(it, model, app) }
+            is OwnWork.Replied -> TeacherReply(shown.reply)
+        }
+    }
+}
+
+private fun handInBar(
+    model: HandInViewModel,
+    onLeave: () -> Unit,
+): (@Composable ColumnScope.() -> Unit)? =
+    when {
+        model.isOpen -> {
+            {
+                TaskActions { main ->
+                    Button(onClick = model::handIn, modifier = main, enabled = model.mayHandIn, busy = model.isSending) {
+                        Text(stringResource(R.string.school_work_hand_in))
+                    }
+                }
+            }
+        }
+
+        model.task?.state == State.HANDED_IN && model.task?.workId != null -> {
+            {
+                TaskActions { main ->
+                    OutlinedButton(
+                        onClick = model::takeBack,
+                        busy = model.isSending,
+                    ) { Text(stringResource(R.string.school_work_change_it)) }
+                    ToToday(onLeave, main)
+                }
+            }
+        }
+
+        else -> {
+            null
+        }
+    }
+
+private fun replyBar(
+    reply: SeeOwnReplyOutput,
+    assignmentId: String,
+    navigator: SchoolNavigator,
+): (@Composable ColumnScope.() -> Unit)? {
+    if (reply.isDone) return null
+    val again = if (reply.kind == SeeOwnReplyOutput.Kind.LESSON) LessonPage(assignmentId) else PracticePage(assignmentId)
+    return {
+        TaskActions { main ->
+            Button(onClick = { navigator.open(again) }, modifier = main) { Text(stringResource(R.string.school_study_start)) }
+        }
+    }
+}
+
+/** What was asked, what they've put in, and the teacher's words when they come. */
+@Composable
+private fun HandIn(
+    task: SeeHandInOutput,
+    model: HandInViewModel,
+    app: SchoolsContainer,
+) {
+    val isOpen = model.isOpen
+    val reply = task.reply
+    // Once it's checked point by point, the reply already shows the text.
+    val isInReply = task.state == State.CHECKED && !reply?.points.isNullOrEmpty()
+
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        if (reply != null && task.state != State.HANDED_IN) {
+            if (reply.words.isNotEmpty()) TeacherWords(reply.words)
+            if (reply.points.isNotEmpty()) TextReply(reply)
+        }
+        if (task.prompt.isNotEmpty()) Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
+        if (task.texts.isNotEmpty()) TextsFirst(task.texts, startsOpen = isOpen && task.text.isEmpty())
+        if (isOpen) task.readFor?.takeIf { it.isNotEmpty() }?.let { ReadFor(it) }
+        if (task.state == State.HANDED_IN) WithTeacher()
+        if (SeeHandInOutput.Accepts.TEXT in task.accepts && !isInReply) {
+            if (isOpen) {
+                WrittenAnswer(model)
+            } else if (task.text.isNotEmpty()) {
+                Text(task.text, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        if (isOpen) PageNote(model)
+        WorkFiles(task, model, app)
+    }
+}
+
+@Composable
+private fun WithTeacher() {
+    Row(
+        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        Arrangement.spacedBy(10.dp),
+        Alignment.CenterVertically,
+    ) {
+        DoneMark()
+        Text(stringResource(R.string.school_work_with_teacher), style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+private fun WrittenAnswer(model: HandInViewModel) {
+    val context = LocalContext.current
+    val label = stringResource(ZoonkR.string.questions_your_answer)
+    val watchPaste =
+        remember(model) {
+            InputTransformation {
+                repeat(changes.changeCount) { index ->
+                    val range = changes.getRange(index)
+                    if (range.length < LONG_PASTE) return@repeat
+                    // Dictation and corrections put in long pieces too. Only what's on the clipboard was pasted.
+                    val words = asCharSequence().substring(range.min, range.max)
+                    if (context.hasOnClipboard(words)) model.pasted(words, before = originalText.toString())
+                }
+            }
+        }
+    OutlinedTextField(
+        model.text,
+        Modifier.fillMaxWidth().semantics { contentDescription = label },
+        placeholder = { Text(stringResource(R.string.school_work_write_here)) },
+        maxLength = MAX_TEXT,
+        inputTransformation = watchPaste,
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 7),
+    )
+}
+
+private fun Context.hasOnClipboard(words: String): Boolean {
+    val clip = getSystemService(ClipboardManager::class.java).primaryClip ?: return false
+    return (0 until clip.itemCount).any { clip.getItemAt(it).coerceToText(this).contains(words) }
+}
+
+/** While a photo of a page becomes words, and after: they're the student's to put right. */
+@Composable
+private fun PageNote(model: HandInViewModel) {
+    val words =
+        when {
+            model.reading > 0 -> R.string.school_work_reading_page
+            model.isEnough -> R.string.school_work_type_page
+            model.wasRead -> R.string.school_work_check_page
+            else -> return
+        }
+    Text(
+        stringResource(words),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.titleSmall,
+    )
+}

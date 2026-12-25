@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<style>
+  html,
+  body,
+  iframe {
+    margin: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color-scheme: light;
+  }
+  /* As main lays it out. In percent it drew nothing on Android. */
+  iframe {
+    display: block;
+    width: 280px;
+    height: 392px;
+  }
+</style>
+<!-- With no origin of its own, the translator reads nothing around it. -->
+<iframe referrerpolicy="no-referrer" sandbox="allow-scripts" src="vlibras.html"></iframe>
+<script>
+  const frame = document.querySelector("iframe");
+  addEventListener("message", ({ data, source }) => {
+    if (source === frame.contentWindow) zoonkSigning.postMessage(String(data));
+  });
+  zoonkSigning.onmessage = ({ data }) => frame.contentWindow.postMessage(data, "*");
+  frame.addEventListener("load", () => zoonkSigning.postMessage("loaded"));
+</script>

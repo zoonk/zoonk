@@ -10,11 +10,8 @@
     <!-- A message's link opens nothing: it was taken back, or isn't theirs to read. -->
     <string name="school_family_message_gone">This message isn’t here anymore</string>
     <string name="school_family_file_not_sent">That file didn’t get through. Try again.</string>
-    <string name="school_family_send_file">Send a photo or a file</string>
-    <string name="school_family_send_another">Send another</string>
     <string name="school_family_voice">Answer by voice</string>
     <string name="school_family_voice_stop">Stop recording</string>
-    <string name="school_family_write_answer">Answer the school</string>
     <string name="school_family_meet_another">Another time</string>
     <!-- [button] Cancels a meeting with a teacher. -->
     <string name="school_family_meet_cancel">Can’t go</string>

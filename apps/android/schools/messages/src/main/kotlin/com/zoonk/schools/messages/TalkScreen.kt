@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
@@ -56,9 +55,10 @@ import com.zoonk.schools.api.models.DeliveryState
 import com.zoonk.schools.api.models.SeeThreadOutput
 import com.zoonk.schools.api.models.SeeThreadOutputMessagesInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
-import com.zoonk.schools.data.TalksStore
+import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.TheirFiles
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
@@ -79,13 +79,13 @@ class AskedInTalk(
 /** A talk between a family and one of the staff, by any message of it. Reading it here is what marks it as read. */
 @Composable
 fun TalkScreen(
-    store: TalksStore,
+    app: SchoolsContainer,
     deliveryId: UUID,
     schools: List<WhoAmIOutputSchoolsInner>,
-    output: AudioOutput,
     onBack: () -> Unit,
     asked: AskedInTalk? = null,
 ) {
+    val store = app.talks
     val resource = store.talk(deliveryId)
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
@@ -93,21 +93,20 @@ fun TalkScreen(
     ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { talk ->
         val unread = talk.messages.filter { !it.isMine && !it.isOpened }.map { UUID.fromString(it.deliveryId) }
         LaunchedEffect(unread) { if (unread.isNotEmpty()) store.read(UUID.fromString(talk.id), unread) }
-        Talk(store, deliveryId, talk, schools.firstOrNull { it.id == talk.schoolId }?.name.orEmpty(), output, onBack, asked)
+        Talk(app, deliveryId, talk, schools.firstOrNull { it.id == talk.schoolId }?.name.orEmpty(), onBack, asked)
     }
 }
 
 @Composable
 private fun Talk(
-    store: TalksStore,
+    app: SchoolsContainer,
     deliveryId: UUID,
     talk: SeeThreadOutput,
     schoolName: String,
-    output: AudioOutput,
     onBack: () -> Unit,
     asked: AskedInTalk?,
 ) {
-    val model = viewModel(key = deliveryId.toString()) { TalkViewModel(store, deliveryId, createSavedStateHandle()) }
+    val model = viewModel(key = deliveryId.toString()) { TalkViewModel(app.talks, deliveryId, createSavedStateHandle()) }
     val question = asked?.let { kind -> talk.messages.firstOrNull { !it.isMine && kind.asks(it) } }
     val said = talk.messages.filter { it.id != question?.id }
     // A question has its own place to write, under its answers.
@@ -135,9 +134,7 @@ private fun Talk(
                 PageHeader(title, listOfNotNull(children, talk.className).joinToString(", ").ifEmpty { null })
             }
             if (question != null) item(key = question.id, contentType = "question") { asked.content(question) }
-            items(said, key = { it.id }, contentType = { "said" }) { one ->
-                Said(one, talk.timeZone) { SaidAloud(output) { store.voice(UUID.fromString(one.deliveryId)) } }
-            }
+            items(said, key = { it.id }, contentType = { "said" }) { Said(app, it, talk.timeZone) }
             item(contentType = "kept") {
                 Text(
                     stringResource(R.string.school_messages_kept),
@@ -151,24 +148,30 @@ private fun Talk(
 
 @Composable
 private fun Said(
+    app: SchoolsContainer,
     said: SeeThreadOutputMessagesInner,
     timeZone: String,
-    aloud: @Composable () -> Unit,
 ) {
     var isOriginal by rememberSaveable(said.id) { mutableStateOf(false) }
     val original = said.original
     val shown = original?.takeIf { isOriginal }
     val words = shown?.words ?: said.words.ifEmpty { said.title }
-    val picked = said.choices.firstOrNull { it.key == said.answer?.choice }?.label
+    val answer = said.answer
+    val picked = said.choices.firstOrNull { it.key == answer?.choice }?.label
 
     Column(
         Modifier.fillMaxWidth(),
         Arrangement.spacedBy(6.dp),
         if (said.isMine) Alignment.End else Alignment.Start,
     ) {
+        // What came back is on the other side of what was asked.
+        val answered = Modifier.align(if (said.isMine) Alignment.Start else Alignment.End)
         if (words.isNotEmpty()) SaidBubble(words, shown?.language ?: said.language, isMine = said.isMine)
-        if (said.hasVoice) aloud()
-        picked?.let { SaidBubble(it, said.language, isMine = !said.isMine) }
+        if (said.hasVoice) SaidAloud(app.sound) { app.talks.voice(UUID.fromString(said.deliveryId)) }
+        picked?.let { SaidBubble(it, said.language, isMine = !said.isMine, answered) }
+        if (answer != null && answer.papers.isNotEmpty()) {
+            TheirFiles(app, said.deliveryId, answer.papers, answered, answer.mayOpenPapers)
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
@@ -196,10 +199,11 @@ private fun SaidBubble(
     words: String,
     language: String,
     isMine: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = Modifier.widthIn(max = 480.dp),
+        modifier = modifier.widthIn(max = 480.dp),
         shape =
             RoundedCornerShape(
                 topStart = 16.dp,

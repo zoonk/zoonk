@@ -8,6 +8,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 import { useExtracted } from "next-intl";
@@ -15,10 +16,12 @@ import { useState, useTransition } from "react";
 
 /** More than this and the answers read better on the message's own page. */
 const MOST_HERE = 3;
+/** Nobody agrees to words they haven't seen: a longer message is answered on its own page. */
+const MOST_WORDS_HERE = 240;
 
 /** One thing a school asks, answered where it's read. */
 export function QuestionCard({
-  question: { choices, deliveryId, language, title, words },
+  question: { answer: answerIt, choices, deliveryId, language, title, words },
 }: {
   question: FamilyQuestion;
 }) {
@@ -51,7 +54,8 @@ export function QuestionCard({
     });
   };
 
-  const isShort = choices.length > 0 && choices.length <= MOST_HERE;
+  const isAnsweredHere =
+    choices.length > 0 && choices.length <= MOST_HERE && words.length <= MOST_WORDS_HERE;
 
   return (
     <section
@@ -60,9 +64,13 @@ export function QuestionCard({
     >
       <div className="flex flex-col gap-1.5" dir={getTextDirection(language)} lang={language}>
         <h2 className="text-xl font-semibold tracking-tight text-balance wrap-anywhere">{title}</h2>
-        {words && <p className="line-clamp-4 text-base wrap-anywhere">{words}</p>}
+        {words && (
+          <p className={cn("text-base wrap-anywhere", !isAnsweredHere && "line-clamp-4")}>
+            {words}
+          </p>
+        )}
       </div>
-      {isShort ? (
+      {isAnsweredHere ? (
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap" role="group">
           {choices.map(({ key, label }) => (
             <Button
@@ -81,7 +89,9 @@ export function QuestionCard({
         </div>
       ) : (
         <EnterLink className="self-start" href={getTalkPath(deliveryId)} size="lg">
-          {t("Answer the school")}
+          <span dir={getTextDirection(language)} lang={language}>
+            {answerIt}
+          </span>
         </EnterLink>
       )}
     </section>

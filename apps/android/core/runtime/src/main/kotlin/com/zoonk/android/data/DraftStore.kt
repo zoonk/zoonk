@@ -1,5 +1,6 @@
 package com.zoonk.android.data
 
+import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
@@ -70,6 +71,14 @@ class DraftStore internal constructor(
         io: CoroutineDispatcher = Dispatchers.IO,
         debounce: Duration = DRAFT_DEBOUNCE,
     ) : this(directory, scope, io, debounce, LearnerDraftsSerializer)
+
+    /** Sealed on this device, for an app whose phone goes from one person to the next. */
+    constructor(
+        context: Context,
+        directory: File,
+        seal: SealedFile.Seal,
+        scope: CoroutineScope,
+    ) : this(directory, scope, Dispatchers.IO, DRAFT_DEBOUNCE, SealedSerializer(context, seal, LearnerDraftsSerializer))
 
     private val lock = Mutex()
     private var current: AccountDrafts? = null

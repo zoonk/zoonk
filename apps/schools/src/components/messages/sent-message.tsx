@@ -1,4 +1,4 @@
-import { getAnswerFilePath, getTalkPath } from "@/lib/school-paths";
+import { getTalkPath } from "@/lib/school-paths";
 import { type getSentMessage } from "@zoonk/core/schools/messages/get-messages";
 import {
   ListGroup,
@@ -17,7 +17,7 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { LanguagesIcon, TriangleAlertIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { Face } from "../class/face";
-import { TheirFile } from "./their-file";
+import { TheirFiles } from "./their-file";
 
 type Seen = Extract<Awaited<ReturnType<typeof getSentMessage>>, { status: "ready" }>["data"];
 type Family = Seen["families"][number];
@@ -65,7 +65,7 @@ async function FamilyRow({ choices, family }: { choices: Seen["choices"]; family
     </>
   );
 
-  if (answer?.hasFile) {
+  if (answer && answer.papers.length > 0) {
     return (
       <ListRow className="items-center">
         <ListRowLeading>
@@ -76,7 +76,7 @@ async function FamilyRow({ choices, family }: { choices: Seen["choices"]; family
           <ListRowDescription>{name}</ListRowDescription>
         </ListRowContent>
         <span className="text-sm font-medium">
-          <TheirFile href={getAnswerFilePath(deliveryId, "file")} />
+          <TheirFiles deliveryId={deliveryId} papers={answer.papers} />
         </span>
       </ListRow>
     );

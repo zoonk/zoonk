@@ -1,13 +1,26 @@
 import { randomUUID } from "node:crypto";
 import { type BrowserContext } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { type StudentPlace } from "../../../packages/core/scripts/write-student-keys";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import {
   SCHOOL_SESSION_COOKIE,
   digestToken,
 } from "../../../packages/core/src/schools/sessions/school-session-token";
+import { runInCore } from "./run-in-core";
 
 const FAR = new Date("2099-01-01");
+
+/** What a child's teacher shows them to get in with: the class's code and their own pictures. */
+export async function openStudentKeys(
+  student: StudentPlace,
+): Promise<{ code: string; pictures: string[] }> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The script's own answer.
+  return JSON.parse(await runInCore("write-student-keys.ts", student)) as {
+    code: string;
+    pictures: string[];
+  };
+}
 
 /** Two people answer when a student asks for someone, the teacher first, or no student gets in. */
 async function nameHelpers(schoolId: string): Promise<void> {

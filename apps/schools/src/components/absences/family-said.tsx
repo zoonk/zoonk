@@ -39,39 +39,46 @@ export function FamilySaid({
 
   return (
     <ul className="flex flex-col gap-3">
-      {heard.map(({ at, choice, deliveryId, hasFile, hasVoice, isUnsure, name, step, words }) => (
-        <li className="bg-muted/60 flex flex-col gap-1.5 rounded-xl p-4" key={step}>
-          {choice && <span className="text-base font-medium">{choices[choice]}</span>}
-          {words && <blockquote className="text-base wrap-anywhere">{words}</blockquote>}
-          {hasVoice && deliveryId && (
-            // oxlint-disable-next-line jsx-a11y/media-has-caption -- Somebody hears it because nobody could write it down.
-            <audio
-              aria-label={t("Their voice")}
-              className="w-full max-w-md"
-              controls
-              preload="none"
-              src={getAnswerFilePath(deliveryId, `voice-${step}`)}
-            />
-          )}
-          {hasFile && deliveryId && (
-            <TheirFile href={mayOpenFiles ? getAnswerFilePath(deliveryId, `file-${step}`) : null} />
-          )}
-          <span className="text-muted-foreground text-sm">
-            {[
-              name,
-              showTimeOfDay({ at, locale, timeZone }),
-              isUnsure &&
-                t({
-                  description:
-                    "Beside words a family texted while their child was away, when nobody can tell what they're about.",
-                  message: "May be about something else",
-                }),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        </li>
-      ))}
+      {heard.map(
+        ({ at, choice, deliveryId, file, hasVoice, isUnsure, name, step, words }, index) => (
+          <li className="bg-muted/60 flex flex-col gap-1.5 rounded-xl p-4" key={step}>
+            {choice && <span className="text-base font-medium">{choices[choice]}</span>}
+            {words && <blockquote className="text-base wrap-anywhere">{words}</blockquote>}
+            {hasVoice && deliveryId && (
+              // oxlint-disable-next-line jsx-a11y/media-has-caption -- Somebody hears it because nobody could write it down.
+              <audio
+                aria-label={t("Their voice")}
+                className="w-full max-w-md"
+                controls
+                preload="none"
+                src={getAnswerFilePath(deliveryId, `voice-${step}`)}
+              />
+            )}
+            {file && deliveryId && (
+              <TheirFile
+                deliveryId={deliveryId}
+                mayOpen={mayOpenFiles}
+                name={file}
+                number={heard.slice(0, index + 1).filter((one) => one.file).length}
+              />
+            )}
+            <span className="text-muted-foreground text-sm">
+              {[
+                name,
+                showTimeOfDay({ at, locale, timeZone }),
+                isUnsure &&
+                  t({
+                    description:
+                      "Beside words a family texted while their child was away, when nobody can tell what they're about.",
+                    message: "May be about something else",
+                  }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </li>
+        ),
+      )}
     </ul>
   );
 }

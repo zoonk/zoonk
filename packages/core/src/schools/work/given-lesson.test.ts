@@ -272,6 +272,16 @@ describe("a lesson given to a student", () => {
     await expect(answerAs(schoolClass, { ...press, attemptId })).resolves.toStrictEqual(said);
   });
 
+  it("never ends because a student says their app can't show its question", async () => {
+    const { lesson, schoolClass, stepOf } = await setUpLesson();
+    const given = await giveLesson(schoolClass, { lessonId: lesson.id });
+    const { work } = await startAs(schoolClass, given);
+
+    await expect(
+      finishAs(schoolClass, given, { unplayableStepIds: [stepOf("check").id], workId: work.id }),
+    ).resolves.toStrictEqual({ status: "incomplete" });
+  });
+
   it("changes nothing they did once the year is closed", async () => {
     const { lesson, schoolClass, stepOf } = await setUpLesson();
     const given = await giveLesson(schoolClass, { lessonId: lesson.id });

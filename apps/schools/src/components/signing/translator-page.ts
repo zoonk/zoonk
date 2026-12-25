@@ -37,6 +37,16 @@ const VLIBRAS_PAGE = `<!doctype html>
   let isReady = false;
   const sign = () => isReady && words && window.vlibras.translateAndPlay(words).catch(() => tell("failed"));
 
+  // It asks whoever opens it whether it may measure them. For a student the answer is no, and nobody is asked.
+  const kept = { "@vlibras-consent": JSON.stringify({ state: { status: "declined" }, version: 1 }) };
+  Object.defineProperty(window, "localStorage", {
+    value: {
+      getItem: (name) => kept[name] ?? null,
+      removeItem: (name) => delete kept[name],
+      setItem: (name, value) => (kept[name] = value),
+    },
+  });
+
   addEventListener("message", ({ data, source }) => {
     if (source === parent && typeof data === "string") {
       words = data;
@@ -51,7 +61,8 @@ const VLIBRAS_PAGE = `<!doctype html>
     window.VLibrasWidget.open();
     while (!window.vlibras) await wait(50);
 
-    for (let tries = 0; tries < 60 && window.vlibras.status !== "playing"; tries += 1) await wait(50);
+    const patience = window.vlibras.isPlayingWelcome ? 1200 : 60;
+    for (let tries = 0; tries < patience && window.vlibras.status !== "playing"; tries += 1) await wait(50);
 
     isReady = true;
     tell("signing");

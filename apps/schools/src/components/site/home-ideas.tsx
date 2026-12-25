@@ -20,7 +20,7 @@ export async function CodeIdea() {
       lead={t({
         description: "Under “Type the code. Get the class.”",
         message:
-          "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum. The first time anyone asks for a code, we write it for you.",
+          "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum, for students aged 8 and up. The first time anyone asks for a code, we write it for you.",
       })}
       scene={
         <Scene height={860} phone={640}>

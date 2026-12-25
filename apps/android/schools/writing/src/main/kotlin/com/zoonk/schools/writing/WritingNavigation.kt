@@ -19,6 +19,6 @@ fun EntryProviderScope<NavKey>.writingEntries(
     entry<NewMessagePage> {
         NewMessageScreen(it, app, viewModel { NewMessageViewModel(app.writing, createSavedStateHandle()) }, navigator, onTalk)
     }
-    entry<SentMessagePage> { SentMessageScreen(it, app.writing, onTalk, onBack = { navigator.back() }) }
+    entry<SentMessagePage> { SentMessageScreen(it, app, onTalk, onBack = { navigator.back() }) }
     entry<MeetingsPage> { MeetingsScreen(it, app, viewModel { MeetingsViewModel(app.writing) }, onBack = { navigator.back() }) }
 }

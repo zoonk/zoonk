@@ -19,10 +19,12 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.schools.api.models.AnswerMessageInput
 import com.zoonk.schools.api.models.AnswerMessageOutput
 import com.zoonk.schools.api.models.SendAnswerFileOutput
-import com.zoonk.schools.data.FamilyFile
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.data.SavedKey
 import com.zoonk.schools.data.refusal
+import com.zoonk.schools.files.FileToSend
+import com.zoonk.schools.files.PickedToSend
+import com.zoonk.schools.files.ReadToSend
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -35,8 +37,15 @@ data class HeardAnswer(
     val voice: SendAnswerFileOutput?,
 )
 
+/** A page that didn't get through and can go again. */
+class UnsentPaper(
+    val file: FileToSend,
+    /** Where the school put it, when only the answer that names it got lost. */
+    val stored: SendAnswerFileOutput? = null,
+)
+
 /** Why something they did isn't done, said where they are. */
-enum class AnswerProblem { NotSent, FileNotSent, TimeTaken, MicrophoneOff }
+enum class AnswerProblem { NotSent, FileNotSent, FileTooBig, FileUnreadable, TimeTaken, MicrophoneOff }
 
 /** One family answering one message: with a tap, in words, by voice, with a paper, or by taking a time. */
 @OptIn(SavedStateHandleSaveableApi::class)
@@ -57,6 +66,10 @@ class AnswerViewModel(
     var busy by mutableStateOf<String?>(null)
         private set
     var problem by mutableStateOf<AnswerProblem?>(null)
+        private set
+
+    /** A photo taken here is in nobody's gallery, so it waits on the page until the school has it. */
+    var unsent by mutableStateOf(emptyList<UnsentPaper>())
         private set
 
     val visit = Visit()
@@ -86,20 +99,51 @@ class AnswerViewModel(
         }
     }
 
-    fun sendPaper(file: FamilyFile) =
+    /** Each is kept as it arrives, in the order they were picked, so one that can't go takes no other page with it. */
+    fun sendPapers(picked: List<PickedToSend>) =
         ask(FILE) {
-            when (val stored = messages.sendFile(deliveryId, file)) {
+            picked.forEach { one ->
+                one.use { read ->
+                    when (read) {
+                        is ReadToSend.Ready -> sendPaper(UnsentPaper(read.file))
+                        ReadToSend.TooBig -> problem = AnswerProblem.FileTooBig
+                        ReadToSend.Unreadable -> problem = AnswerProblem.FileUnreadable
+                    }
+                }
+            }
+        }
+
+    fun sendAgain() =
+        ask(FILE) {
+            val left = unsent
+            unsent = emptyList()
+            left.forEach { sendPaper(it) }
+        }
+
+    internal suspend fun sendPaper(paper: UnsentPaper) {
+        val stored =
+            paper.stored ?: when (val sent = messages.sendFile(deliveryId, paper.file)) {
                 is MutationResult.Done -> {
-                    save(AnswerMessageInput(choice = null, deliveryId = deliveryId, words = null, file = stored.value))
+                    sent.value
                 }
 
                 is MutationResult.Failed -> {
-                    problem = AnswerProblem.FileNotSent
+                    if (sent.refusal == "unreadable") problem = AnswerProblem.FileUnreadable else keep(paper)
+                    return
                 }
 
-                MutationResult.Obsolete -> {}
+                MutationResult.Obsolete -> {
+                    return
+                }
             }
-        }
+        val isIn = save(AnswerMessageInput(choice = null, deliveryId = deliveryId, words = null, file = stored))
+        if (!isIn) keep(UnsentPaper(paper.file, stored))
+    }
+
+    private fun keep(paper: UnsentPaper) {
+        unsent += paper
+        problem = AnswerProblem.FileNotSent
+    }
 
     /** Null gives the time they had back. */
     fun book(slotId: String?) =
@@ -123,7 +167,7 @@ class AnswerViewModel(
     /** Kept and written down at once. When nobody could write it down, the school hears it. */
     private fun hear(recording: VoiceRecording) =
         ask(VOICE) {
-            val file = FamilyFile("voice.m4a", "audio/mp4", recording.audio)
+            val file = FileToSend("voice.m4a", "audio/mp4", recording.audio)
             val (stored, said) =
                 coroutineScope {
                     val stored = async { messages.sendFile(deliveryId, file) }

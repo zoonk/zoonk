@@ -52,6 +52,7 @@ import kotlin.time.toJavaInstant
 
 /** More than this and the answers read better on the message's own page. */
 private const val MOST_HERE = 3
+private const val MOST_WORDS_HERE = 240
 
 /** What asks for an answer, or came from the school itself, is read and answered in full inside its talk. */
 private val ASKS = setOf("absence", "choice", "file", "meeting", "report", "signature", "year", "yesNo")
@@ -122,6 +123,8 @@ fun QuestionCard(
     // What the school does now is on the message's own page.
     ActOn(model.looking) { onOpenTalk(question.deliveryId) }
 
+    // Nobody agrees to words they haven't seen: a long message is answered on its own page.
+    val isAnsweredHere = question.choices.size in 1..MOST_HERE && question.words.length <= MOST_WORDS_HERE
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), Arrangement.spacedBy(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -134,16 +137,18 @@ fun QuestionCard(
                     Text(
                         question.words,
                         Modifier.fillMaxWidth(),
-                        maxLines = 4,
+                        maxLines = if (isAnsweredHere) Int.MAX_VALUE else 4,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyLarge.writtenIn(question.language),
                     )
                 }
             }
-            if (question.choices.size in 1..MOST_HERE) {
+            if (isAnsweredHere) {
                 AnswerButtons(question.choices, chosen = null, question.language, model.busy, model::choose)
             } else {
-                Button(onClick = { onOpenTalk(question.deliveryId) }) { Text(stringResource(R.string.school_family_write_answer)) }
+                Button(onClick = { onOpenTalk(question.deliveryId) }) {
+                    Text(question.answer, style = MaterialTheme.typography.labelLarge.writtenIn(question.language))
+                }
             }
             model.problem?.let { InlineFailure(stringResource(it.words())) }
         }

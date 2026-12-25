@@ -6,6 +6,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FileTextIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useFileName } from "./use-file-name";
 
 /** A tile's shape: a page of paper. */
 export const TILE_CLASS =
@@ -75,23 +76,14 @@ export function WorkFiles({
   workId: string;
 }) {
   const t = useExtracted();
-
-  const nameOf = ({ kind }: ShownWorkFile, index: number) => {
-    const number = index + 1;
-
-    return {
-      file: t("File {number, number}", { number }),
-      photo: t("Photo {number, number}", { number }),
-      voice: t("Recording {number, number}", { number }),
-    }[kind];
-  };
+  const nameFile = useFileName();
 
   return files.map((file, index) => (
     <li className={TILE_CLASS} key={file.name}>
-      <WorkFile file={file} label={nameOf(file, index)} workId={workId} />
+      <WorkFile file={file} label={nameFile(file.kind, index + 1)} workId={workId} />
       {onRemove && (
         <Button
-          aria-label={t("Remove {name}", { name: nameOf(file, index) })}
+          aria-label={t("Remove {name}", { name: nameFile(file.kind, index + 1) })}
           className="hit-area bg-background absolute inset-e-2 top-2 rounded-full shadow"
           onClick={() => onRemove(file.name)}
           size="icon-sm"

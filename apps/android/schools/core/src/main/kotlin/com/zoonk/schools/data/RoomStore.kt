@@ -12,6 +12,7 @@ import com.zoonk.schools.api.models.RoomToAsk
 import com.zoonk.schools.api.models.SaveRoomInput
 import com.zoonk.schools.api.models.SaveRoomInputAskedInner
 import com.zoonk.schools.api.models.SaveRoomInputAskedInnerAnswersInner
+import com.zoonk.schools.api.models.SeeClassGoalInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -84,6 +85,20 @@ class RoomStore(
             val asked = OpenRoomInput(place.classId.id(), classSubjectId = place.classSubjectId?.id(), skillId = place.skillId?.id())
             api.ask(session) { tasks.openRoom(asked) }.data
         }
+
+    /** How far a class is this week with what it does together, right after a round. Null when it has no goal, or no signal. */
+    suspend fun goalOf(classId: String): Float? {
+        val session = cache.session.current ?: return null
+        return try {
+            api
+                .ask(session) { learning.seeClassGoal(SeeClassGoalInput(classId.id())) }
+                .data
+                ?.share
+                ?.toFloat()
+        } catch (_: ApiException) {
+            null
+        }
+    }
 
     /** What this phone was in the middle of asking there, or had ready for a room with no signal. */
     suspend fun restore(place: RoomPlace) {
