@@ -173,15 +173,10 @@ struct GuideScreen<Ask: View>: View {
     return BarBand(tone: verdict.tone, arrives: !play.isPast) {
       VerdictBar(tone: verdict.tone) {
         VerdictBarHeader(Text(verdict.title))
-        // On a phone the answers left the bar, so what the app answered is named here.
-        if !isWide, play.done.shown, let given = play.given {
-          VerdictBarReason {
-            if given.isCode {
-              Text(verbatim: given.text).typeStyle(.reading.weight(.semibold).monospaced())
-            } else {
-              LessonRichText(given.text).typeWeight(.semibold)
-            }
-          }
+        // On a phone the answers left the bar, so what the app answered is named here. Code shows
+        // in the line it went into.
+        if !isWide, play.done.shown, let given = play.given, !given.isCode {
+          VerdictBarReason { LessonRichText(given.text).typeWeight(.semibold) }
         }
         if let line = progress.line {
           VerdictBarReason { LessonRichText(line) }
