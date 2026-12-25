@@ -120,6 +120,7 @@ async function writeWords({
       error: withoutPayload(toError(error)),
       key: "practice",
     });
+
     return null;
   }
 }
