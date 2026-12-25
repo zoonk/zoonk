@@ -134,7 +134,6 @@ final class BuddyStore {
       return
     }
 
-    let revision = list.revision
     self[keyPath: progress] = .loading
     defer {
       if self[keyPath: progress] == .loading {
@@ -142,29 +141,17 @@ final class BuddyStore {
       }
     }
 
-    do {
-      let next = try await read(nextCursor, session.bearerToken)
-
-      guard list.revision == revision else {
-        return
+    let failure = await list.addPage(expiring: session) {
+      try await read(nextCursor, session.bearerToken)
+    } append: { page, next in
+      var shown = Set(page[keyPath: items].map { $0[keyPath: id] })
+      page[keyPath: items] += next[keyPath: items].filter {
+        shown.insert($0[keyPath: id]).inserted
       }
+      page[keyPath: cursor] = next[keyPath: cursor]
+    }
 
-      list.update { current in
-        var shown = Set(current[keyPath: items].map { $0[keyPath: id] })
-        var page = current
-        page[keyPath: items] += next[keyPath: items].filter {
-          shown.insert($0[keyPath: id]).inserted
-        }
-        page[keyPath: cursor] = next[keyPath: cursor]
-        return page
-      }
-    } catch APIError.unauthorized {
-      await cache.session.expire(session)
-    } catch {
-      guard list.revision == revision, !(error is CancellationError) else {
-        return
-      }
-
+    if failure != nil {
       self[keyPath: progress] = .failed
     }
   }

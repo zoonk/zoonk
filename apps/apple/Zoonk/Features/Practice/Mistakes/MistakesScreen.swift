@@ -434,22 +434,17 @@ private struct MistakeListSections: View {
       let identity = session.authenticatedSession
     else { return }
 
-    let revision = resource.revision
     isLoadingMore = true
     defer { isLoadingMore = false }
 
-    guard
-      let next = try? await practice.api.mistakes(
-        token: identity.bearerToken, goalId: goalId, status: status,
-        cursor: cursor),
-      resource.revision == revision
-    else { return }
-
-    resource.update { current in
+    _ = await resource.addPage {
+      try await practice.api.mistakes(
+        token: identity.bearerToken, goalId: goalId, status: status, cursor: cursor)
+    } append: { current, next in
       var merged = next
       merged.data = current.data + next.data
       merged.rules = MistakeListSections.joined(current.rules, next.rules)
-      return merged
+      current = merged
     }
   }
 }

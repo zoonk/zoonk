@@ -81,25 +81,20 @@ public final class BrandsStore {
   public func loadMore() async {
     guard !isLoadingMore, let cursor = list.value?.nextCursor else { return }
 
-    let revision = list.revision
     isLoadingMore = true
     failedCursor = nil
     defer { isLoadingMore = false }
 
-    do {
-      let next = try await api.list(language: language, query: nil, cursor: cursor)
+    let failure = await list.addPage {
+      try await api.list(language: language, query: nil, cursor: cursor)
+    } append: { current, next in
+      var shown = Set(current.brands.map(\.id))
+      current = BrandListPage(
+        brands: current.brands + next.brands.filter { shown.insert($0.id).inserted },
+        nextCursor: next.nextCursor)
+    }
 
-      guard list.revision == revision else { return }
-
-      list.update { current in
-        var shown = Set(current.brands.map(\.id))
-        return BrandListPage(
-          brands: current.brands + next.brands.filter { shown.insert($0.id).inserted },
-          nextCursor: next.nextCursor)
-      }
-    } catch {
-      guard list.revision == revision, !(apiError(from: error) is CancellationError) else { return }
-
+    if failure != nil {
       failedCursor = cursor
     }
   }
