@@ -1,5 +1,7 @@
 import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { reply } from "./generation-run";
 
 /**
@@ -35,4 +37,24 @@ export async function confirmLessonWriter({
       status: 200,
     });
   });
+}
+
+/** As the API's workflows do: from another app, whose cache revalidation never reaches this one. */
+export async function writeLessonElsewhere(lessonId: string) {
+  await Promise.all([
+    libraryStepFixture({
+      content: playableStepContent.explanation,
+      kind: "explanation",
+      lessonId,
+      position: 0,
+    }),
+    libraryStepFixture({
+      content: playableStepContent.check,
+      kind: "check",
+      lessonId,
+      position: 1,
+    }),
+  ]);
+
+  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
 }

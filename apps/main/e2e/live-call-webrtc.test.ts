@@ -1,9 +1,8 @@
 import { type JSHandle, type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { getString } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
-import { createLanguageLearner } from "./language-learner";
+import { createLanguageLearner, createPracticeCall } from "./language-learner";
 import { quietMicrophone } from "./live-peer";
 import { openAs } from "./study-flow";
 
@@ -146,23 +145,8 @@ function soundOf(native: JSHandle<NativePeer>) {
 test("a real WebRTC call carries sound both ways and hears the character, and End lets go of it", async ({
   browser,
 }) => {
-  const { goal, renting, user } = await createLanguageLearner({ withSubscription: true });
-
-  const call = await prisma.languageConversation.create({
-    data: {
-      chapterId: renting.id,
-      goalId: goal.id,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
-  });
+  const learner = await createLanguageLearner({ withSubscription: true });
+  const call = await createPracticeCall(learner);
 
   const peerContext = await browser.newContext();
   const peer = await peerContext.newPage();
@@ -170,7 +154,7 @@ test("a real WebRTC call carries sound both ways and hears the character, and En
   await peer.setContent("<button>Start test peer</button>");
   await peer.getByRole("button", { name: "Start test peer" }).click();
 
-  const page = await openAs(browser, user);
+  const page = await openAs(browser, learner.user);
   await quietMicrophone(page);
   await page.goto(`/conversation/${call.id}`);
 

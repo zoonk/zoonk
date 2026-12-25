@@ -5,29 +5,11 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
-import { createLanguageLearner } from "./language-learner";
+import { createLanguageLearner, createPracticeCall } from "./language-learner";
 import { CHARACTER_REPLY, CHARACTER_RESUME, answerLiveCalls } from "./live-peer";
 import { openAs } from "./study-flow";
 
 type Learner = Awaited<ReturnType<typeof createLanguageLearner>>;
-
-function createCall(learner: Learner) {
-  return prisma.languageConversation.create({
-    data: {
-      chapterId: learner.renting.id,
-      goalId: learner.goal.id,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: learner.user.id,
-    },
-  });
-}
 
 function connectionFor(conversationId: string) {
   return prisma.liveCallConnection.findFirstOrThrow({
@@ -182,40 +164,12 @@ async function holdMicrophone(page: Page) {
   });
 }
 
-async function microphoneSnapshot(page: Page) {
-  return page.evaluate(() => {
-    const read: unknown = Reflect.get(globalThis, "e2eHeldMicrophone");
-
-    const guard = {
-      isRead(value: unknown): value is () => unknown {
-        return typeof value === "function";
-      },
-    };
-
-    if (!guard.isRead(read)) {
-      throw new TypeError("Missing held platform microphone");
-    }
-
-    return read();
-  });
+function microphoneSnapshot(page: Page) {
+  return page.evaluate<unknown>("globalThis.e2eHeldMicrophone()");
 }
 
-async function releaseMicrophone(page: Page) {
-  await page.evaluate(async () => {
-    const release: unknown = Reflect.get(globalThis, "e2eReleaseMicrophone");
-
-    const guard = {
-      isRelease(value: unknown): value is () => Promise<void> {
-        return typeof value === "function";
-      },
-    };
-
-    if (!guard.isRelease(release)) {
-      throw new TypeError("Missing held microphone release");
-    }
-
-    await release();
-  });
+function releaseMicrophone(page: Page) {
+  return page.evaluate("globalThis.e2eReleaseMicrophone()");
 }
 
 async function openUnitCall({ learner, page }: { learner: Learner; page: Page }) {
@@ -292,7 +246,12 @@ test.describe("Live call states", () => {
     browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const [first, second] = await Promise.all([createCall(learner), createCall(learner)]);
+
+    const [first, second] = await Promise.all([
+      createPracticeCall(learner),
+      createPracticeCall(learner),
+    ]);
+
     const page = await openAs(browser, learner.user);
     const newTab = await page.context().newPage();
 
@@ -321,7 +280,7 @@ test.describe("Live call states", () => {
     browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall(learner);
+    const call = await createPracticeCall(learner);
     const page = await openAs(browser, learner.user);
     const requests = observeCall({ conversationId: call.id, page });
 
@@ -350,7 +309,7 @@ test.describe("Live call states", () => {
     browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall(learner);
+    const call = await createPracticeCall(learner);
     const page = await openAs(browser, learner.user);
     const requests = observeCall({ conversationId: call.id, page });
 
@@ -372,7 +331,7 @@ test.describe("Live call states", () => {
     browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall(learner);
+    const call = await createPracticeCall(learner);
     const page = await openAs(browser, learner.user);
     const requests = observeCall({ conversationId: call.id, page });
 
@@ -414,7 +373,7 @@ test.describe("Live call states", () => {
     browser,
   }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall(learner);
+    const call = await createPracticeCall(learner);
     const page = await openAs(browser, learner.user);
     const requests = observeCall({ conversationId: call.id, page });
 
@@ -466,7 +425,7 @@ test.describe("Live call states", () => {
 
   test("hiding a live call ends it and saves the learner's reply once", async ({ browser }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall(learner);
+    const call = await createPracticeCall(learner);
     const page = await openAs(browser, learner.user);
     const requests = observeCall({ conversationId: call.id, page });
 
@@ -498,7 +457,7 @@ test.describe("Live call states", () => {
 
   test("leaving while End is waiting still ends the call at once", async ({ browser }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall(learner);
+    const call = await createPracticeCall(learner);
     const page = await openAs(browser, learner.user);
     const requests = observeCall({ conversationId: call.id, page });
 
@@ -534,7 +493,7 @@ test.describe("Live call states", () => {
 
   test("closing the tab mid-call ends its connection at once", async ({ browser }) => {
     const learner = await createLanguageLearner({ withSubscription: true });
-    const call = await createCall(learner);
+    const call = await createPracticeCall(learner);
     const page = await openAs(browser, learner.user);
 
     await answerLiveCalls(page, "answers");

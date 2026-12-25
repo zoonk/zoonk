@@ -1,6 +1,7 @@
+import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
-import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 
 export async function createLanguageLearner({ withSubscription = false } = {}) {
@@ -10,4 +11,25 @@ export async function createLanguageLearner({ withSubscription = false } = {}) {
   await learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id });
 
   return { ...fixture, user };
+}
+
+export function createPracticeCall(
+  { goal, renting, user }: Awaited<ReturnType<typeof createLanguageLearner>>,
+  { minutes = 1 } = {},
+) {
+  return prisma.languageConversation.create({
+    data: {
+      chapterId: renting.id,
+      goalId: goal.id,
+      kind: "practice",
+      language: "pt",
+      level: "A2",
+      liveModel: "google/gemini-live-1",
+      minutes,
+      scenario: RENTING_SCENARIO,
+      targetLanguage: "en",
+      titleSnapshot: RENTING_SCENARIO.title,
+      userId: user.id,
+    },
+  });
 }

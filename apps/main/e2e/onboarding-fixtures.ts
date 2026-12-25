@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Locator, type Page, expect } from "@playwright/test";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
+import { type goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import {
   goalFixture,
   planFixture,
@@ -21,8 +22,29 @@ const ROUNDS = [
   ["Solving two-step equations", "Checking solutions"],
 ];
 
+export const BEFORE_ABOUT_YOU = ["level", "buddy"];
+
 /** The questions about the learner count as skipped, so these goals open past them. */
 export const ANSWERED = ["targetDate", "level", "buddy", ...PROFILE_QUESTIONS];
+
+export const QUANTUM: Parameters<typeof goalUnderstandingFixture>[0]["result"] = {
+  goals: [
+    {
+      countryDependent: false,
+      kind: "learn",
+      subject: "quantum physics",
+      subjectIsDiscipline: true,
+      title: "Understand quantum physics",
+    },
+  ],
+  route: "goals",
+};
+
+export async function sendGoal(page: Page, goal: string) {
+  await page.goto("/start");
+  await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+}
 
 export function testQuestion(page: Page, number: number, total?: number): Locator {
   return page
@@ -147,6 +169,19 @@ export async function createMappedGoal(userId: string, { exam = false } = {}) {
     ...(blueprint && { examBlueprintId: blueprint.id, kind: "exam" }),
     planRevealedAt: null,
     prompt: "learn algebra",
+    title: "Learn algebra",
+    userId,
+  });
+
+  await mapGoalSkills({ goalId: goal.id });
+  return goal;
+}
+
+export async function createGoalAtAboutYou(userId: string, answered: string[] = BEFORE_ABOUT_YOU) {
+  const goal = await goalFixture({
+    details: { answered, level: "none" },
+    planRevealedAt: null,
+    prompt: `learn algebra ${randomUUID()}`,
     title: "Learn algebra",
     userId,
   });

@@ -2,12 +2,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { expect, test } from "./fixtures";
 import { type StreamEvent } from "./generation-run";
+import { createLanguageChallenge } from "./language-challenge-fixtures";
 import { createLanguageLearner } from "./language-learner";
 import { answerLiveCalls } from "./live-peer";
 import { openAs } from "./study-flow";
@@ -15,9 +12,8 @@ import { openAs } from "./study-flow";
 const B1_SCORE = 2;
 const CONNECT_MS = 2500;
 
-async function createB1Learner() {
-  const learner = await createLanguageLearner({ withSubscription: true });
-  const { user } = learner;
+async function createUnwrittenCheckpoint() {
+  const { block, renting, user } = await createLanguageChallenge({ plus: true });
 
   await prisma.languageSkillLevel.create({
     data: {
@@ -27,29 +23,6 @@ async function createB1Learner() {
       startScore: B1_SCORE,
       userId: user.id,
     },
-  });
-
-  return learner;
-}
-
-async function createUnwrittenCheckpoint() {
-  const { checkpoints, goal, renting, user } = await createB1Learner();
-  const [, boss] = checkpoints;
-  const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
-
-  const block = await studySessionBlockFixture({
-    kind: "checkpoint",
-    payload: {
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: 0,
-        rematch: false,
-        timeLimitMinutes: null,
-      },
-      planItemId: boss?.id,
-    },
-    sessionId: session.id,
   });
 
   return { block, renting, user };
