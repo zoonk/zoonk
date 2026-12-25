@@ -1,13 +1,5 @@
 import "server-only";
-import {
-  type Filter,
-  type TransactionClient,
-  asc,
-  db,
-  foundRow,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, foundRow, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -16,6 +8,7 @@ import {
   defineOwnRead,
   defineTeamsChange,
 } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";

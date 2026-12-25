@@ -1,11 +1,12 @@
 import "server-only";
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { z } from "zod";
 import {
   type TeamsChange,
   defineTeamsChange,
   defineTeamsRead,
 } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { saveTeamsChange } from "../access/run-teams-capability";
 import { type TeamsActor } from "../access/teams-actor";
 import { refuse, stopWith } from "../access/teams-answer";

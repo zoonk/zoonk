@@ -1,4 +1,4 @@
-import { type TeamsProof, type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
+import { type TeamsProof, type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { addMonths, earliest, latest, monthsBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -7,6 +7,7 @@ import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { findEveryRow } from "../people/_utils/every-row";

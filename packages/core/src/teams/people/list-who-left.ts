@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db, desc } from "@zoonk/db";
+import { asc, db, desc, sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { searchByWords } from "@zoonk/utils/word-search";
 import { z } from "zod";
@@ -25,11 +25,38 @@ export const listWhoLeft = defineTeamsRead({
       readToday(client, now),
     ]);
 
-    const people = await client.query.teamsPeople.findMany({
-      columns: { approvedAt: true, id: true, leftOn: true, name: true, userId: true },
-      orderBy: (row) => [desc(row.leftOn), desc(row.createdAt), asc(row.id)],
-      where: { id: { in: kept.map(({ id }) => id) } },
-    });
+    const ids = kept.map(({ id }) => id);
+
+    const [found, here] = await Promise.all([
+      client.query.teamsPeople.findMany({
+        columns: {
+          approvedAt: true,
+          id: true,
+          leavesOn: true,
+          leftOn: true,
+          name: true,
+          userId: true,
+        },
+        orderBy: (row) => [
+          desc(sql`coalesce(${row.leftOn}, ${row.leavesOn})`),
+          desc(row.createdAt),
+          asc(row.id),
+        ],
+        where: { id: { in: ids } },
+      }),
+      client.query.teamsPeople.findMany({
+        columns: { id: true },
+        where: { id: { in: ids }, leftOn: { isNull: true } },
+      }),
+    ]);
+
+    // From the day after their last one, before our job ends their stay too.
+    const isHere = new Set(here.map(({ id }) => id));
+
+    const people = found.map(({ leavesOn, leftOn, ...person }) => ({
+      ...person,
+      leftOn: leftOn ?? (isHere.has(person.id) ? null : leavesOn),
+    }));
 
     // Somebody who joined again has a row for each time, and only the last one is theirs to come back to.
     const lastOf = new Map(people.toReversed().map(({ id, userId }) => [userId ?? id, id]));

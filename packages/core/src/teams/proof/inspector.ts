@@ -1,14 +1,15 @@
 import "server-only";
-import { db, desc, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, desc, foundRow, tables } from "@zoonk/db";
 import { dropNullCharacters } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { io } from "next/cache";
 import { z } from "zod";
 import { companyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
-import { makeLink, stopLink } from "../joining/_utils/links";
+import { makeLink, openLink, stopLink } from "../joining/_utils/links";
 import { digestToken } from "../joining/tokens";
 import { type InspectorFile, inspectorFileSchema, readFile, shownSchema } from "./_utils/read-file";
 
@@ -18,6 +19,14 @@ export type { InspectorFile } from "./_utils/read-file";
 const MAX_DAYS = 30;
 const MAX_NAME = 120;
 const OPENED = "openInspectorLink";
+
+/** While whoever made it still runs the company too. */
+const openInspection = (now: Date) =>
+  ({
+    ...openLink(now),
+    kind: "inspect",
+    madeBy: { leftOn: { isNull: true }, role: { in: ["runs", "owns"] } },
+  }) satisfies Filter<"teamsLinks">;
 
 export const readInspectorFile = defineTeamsRead({
   input: z.strictObject({ shown: shownSchema.prefault({}) }),
@@ -81,20 +90,25 @@ export const listInspectorLinks = defineTeamsRead({
   output: z.array(linkSchema),
   reach: "people",
   run: async ({ db: client, now }) => {
-    const links = await client.query.teamsLinks.findMany({
-      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: { kind: "inspect" },
-    });
+    const [links, open] = await Promise.all([
+      client.query.teamsLinks.findMany({
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        where: { kind: "inspect" },
+      }),
+      client.query.teamsLinks.findMany({ columns: { id: true }, where: openInspection(now) }),
+    ]);
+
+    const isOpen = new Set(open.map(({ id }) => id));
 
     const opened = await client.query.teamsHistories.findMany({
       orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { aboutId: { in: links.map(({ id }) => id) }, what: OPENED },
     });
 
-    return links.map(({ endsAt, id, stoppedAt }) => ({
+    return links.map(({ endsAt, id }) => ({
       endsAt,
       id,
-      isOpen: !stoppedAt && endsAt > now,
+      isOpen: isOpen.has(id),
       openedBy: opened
         .filter(({ aboutId }) => aboutId === id)
         .map(({ createdAt, personName }) => ({ at: createdAt, name: personName ?? "" })),
@@ -113,21 +127,13 @@ export const stopInspectorLink = defineTeamsChange({
   tool: false,
 });
 
-/** It works until its day, while nobody stopped it and whoever made it still runs the company. */
 async function findOpenLink(token: string, now: Date) {
   const link = await everyCompanyDb(db).query.teamsLinks.findFirst({
-    where: {
-      digest: digestToken(token),
-      endsAt: { gt: now },
-      kind: "inspect",
-      stoppedAt: { isNull: true },
-    },
-    with: { madeBy: { columns: { id: true, leftOn: true, role: true } } },
+    where: { ...openInspection(now), digest: digestToken(token) },
+    with: { madeBy: { columns: { id: true } } },
   });
 
-  const maker = link?.madeBy;
-  const isTheirs = maker && !maker.leftOn && (maker.role === "runs" || maker.role === "owns");
-  return link && isTheirs ? { ...link, makerId: maker.id } : null;
+  return link?.madeBy ? { ...link, makerId: link.madeBy.id } : null;
 }
 
 export async function readInspectorLink(token: string): Promise<{ company: string } | null> {

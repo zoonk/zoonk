@@ -1,4 +1,5 @@
-import { matching, tables } from "@zoonk/db";
+import { tables } from "@zoonk/db";
+import { matching } from "../../teams/access/matching";
 import { type OwnDb } from "../../teams/access/own-db";
 import { type TeamsActor } from "../../teams/access/teams-actor";
 

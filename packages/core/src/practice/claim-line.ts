@@ -1,16 +1,10 @@
 import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
-import {
-  type PracticeRun,
-  type TransactionClient,
-  eq,
-  foundRow,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type PracticeRun, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { markLiveCallActive } from "../live-calls/mark-live-call-active";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
+import { matching } from "../teams/access/matching";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { closeRun } from "./_utils/close-run";
 import { keepSignIn } from "./_utils/keep-sign-in";

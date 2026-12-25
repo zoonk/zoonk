@@ -1,13 +1,14 @@
 import "server-only";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
-import { asc, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { asc, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { insertChapters } from "../../content-fixes/handlers/company-outline-rows";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { readHouseWords } from "../company/house-words";
 import { giveWhatWaited } from "../giving/give-what-waited";

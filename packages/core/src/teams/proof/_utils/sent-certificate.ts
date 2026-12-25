@@ -1,6 +1,7 @@
-import { type Filter, type TeamsImport, jsonAt, matching, tables } from "@zoonk/db";
+import { type Filter, type TeamsImport, jsonAt, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { matching } from "../../access/matching";
 import { type Groups, type Reads } from "../../access/open-door";
 
 const MAX_TEXT = 200;

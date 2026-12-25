@@ -1,4 +1,4 @@
-import { type TeamsTraining, eq, matching, tables } from "@zoonk/db";
+import { type TeamsTraining, eq, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -7,6 +7,7 @@ import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard, lawCards } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { type Counts } from "../access/open-door";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";

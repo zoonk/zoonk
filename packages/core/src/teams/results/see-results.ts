@@ -1,9 +1,10 @@
-import { asc, matching, tables } from "@zoonk/db";
+import { asc, tables } from "@zoonk/db";
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { countLearners } from "./_utils/count-learners";

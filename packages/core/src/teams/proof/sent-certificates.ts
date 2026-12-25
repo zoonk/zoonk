@@ -1,5 +1,5 @@
 import "server-only";
-import { db, desc, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
+import { db, desc, eq, foundRow, jsonAt, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -10,6 +10,7 @@ import {
   defineTeamsChange,
   defineTeamsRead,
 } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";

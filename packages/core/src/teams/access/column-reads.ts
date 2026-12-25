@@ -1,6 +1,7 @@
 import { type Filter, type SQL } from "@zoonk/db";
 import { type TeamsColumn, type TeamsRow, type TeamsTable } from "@zoonk/db/teams-tables";
-import { type Args, type Runs, type TableOf, type Where, isPlain } from "./open-door";
+import { type Where, isPlain } from "./matching";
+import { type Args, type Runs, type TableOf } from "./open-door";
 
 /** Conditions on columns alone: one on a relation would answer questions about somebody else. */
 export type ColumnFilter<

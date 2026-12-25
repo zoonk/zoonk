@@ -1,6 +1,7 @@
 import "server-only";
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
 import { GIVE_LOT } from "../work/give-lot";
@@ -80,10 +81,7 @@ type InCompany = { organizationId: string };
 
 /** A lead's own door would count only their team. */
 export function countWhoWorksThere(tx: TransactionClient, { organizationId }: InCompany) {
-  return systemDb(tx, organizationId).$count(
-    tables.teamsStays,
-    matching.teamsStays({ toDay: { isNull: true } }),
-  );
+  return systemDb(tx, organizationId).countThere();
 }
 
 export function countTargets(

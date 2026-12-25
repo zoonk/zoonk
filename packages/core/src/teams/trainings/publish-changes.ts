@@ -1,7 +1,8 @@
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { holdsNeed } from "../access/teams-actor";
 import { refuse } from "../access/teams-answer";
 import { markBehind } from "../languages/language-pair";

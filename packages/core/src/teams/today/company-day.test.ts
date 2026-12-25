@@ -173,17 +173,25 @@ describe("a company's morning", () => {
       ),
     ]);
 
+    vi.setSystemTime(longAfter);
+
     await expect(listCompaniesAtDawn(longAfter)).resolves.toContainEqual({
       isClosed: true,
       organizationId,
     });
 
     await closeLastDays({ now: longAfter, organizationId });
+
+    // Its only owner too, at once, and whoever ran it owns it from then.
+    await expect(
+      client.query.teamsPeople.findFirst({ where: { id: people.victor.id } }),
+    ).resolves.toMatchObject({ leavesOn: null, leftOn: yesterday, role: "learns" });
+
     await closeLastDays({ now: longAfter, organizationId });
 
-    const [noah, victor, runs] = await Promise.all([
+    const [noah, maya, runs] = await Promise.all([
       client.query.teamsPeople.findFirst({ where: { id: people.noah.id } }),
-      client.query.teamsPeople.findFirst({ where: { id: people.victor.id } }),
+      client.query.teamsPeople.findFirst({ where: { id: people.maya.id } }),
       db.query.practiceRuns.findMany({
         columns: { organizationId: true },
         where: { userId: people.former.userId },
@@ -191,7 +199,7 @@ describe("a company's morning", () => {
     ]);
 
     expect(noah).toMatchObject({ leavesOn: null, leftOn: yesterday });
-    expect(victor?.leftOn).toBeNull();
+    expect(maya).toMatchObject({ leftOn: null, role: "owns" });
     expect(runs).toStrictEqual([{ organizationId: elsewhere.organizationId }]);
 
     await expect(

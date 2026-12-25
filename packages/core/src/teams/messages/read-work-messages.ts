@@ -1,8 +1,9 @@
-import { asc, matching, tables } from "@zoonk/db";
+import { asc, tables } from "@zoonk/db";
 import "server-only";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { sha256 } from "@zoonk/utils/sha256";
 import { type PeopleDb } from "../access/company-db";
+import { matching } from "../access/matching";
 import { type SystemDb } from "../access/system-db";
 import { IN_NO_MONTH } from "../path/_utils/in-a-month";
 import { hereOn } from "../people/_utils/is-away";

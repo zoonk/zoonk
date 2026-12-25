@@ -1,6 +1,7 @@
 import "server-only";
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { giveRole } from "./_utils/give-role";
 import { findOwners } from "./_utils/owners";
@@ -14,8 +15,8 @@ class CannotActError extends Error {
 }
 
 /**
- * All it takes to own a company, in the write that gives it to them: a yes, a day that came, the role and a place of
- * their own, whatever the plan, since they're who can pay for one.
+ * All it takes to own a company, in the write that gives it to them: a yes, a first day that came and no
+ * last one, the role and a place of their own, whatever the plan, since they're who can pay for one.
  */
 async function become(tx: TransactionClient, { now, organizationId, personId }: NewOwner) {
   const db = systemDb(tx, organizationId);
@@ -30,6 +31,11 @@ async function become(tx: TransactionClient, { now, organizationId, personId }: 
     .update(tables.teamsPeople)
     .set({ firstDay: today })
     .where(matching.teamsPeople({ firstDay: { gt: today }, id: personId }));
+
+  await db
+    .update(tables.teamsPeople)
+    .set({ leavesOn: null })
+    .where(matching.teamsPeople({ id: personId }));
 
   await giveRole(db, { now, personId, role: "owns" });
   await openStay(tx, { isOwner: true, now, organizationId, personId });

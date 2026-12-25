@@ -3,7 +3,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
-import { lockCompany } from "../people/_utils/lock-company";
+import { settle } from "../people/keep-owned";
 import { addLot } from "./_utils/add-lot";
 import { agreedSchema, madeSchema } from "./_utils/list-contract";
 import { undoLot } from "./_utils/undo-lot";
@@ -22,7 +22,7 @@ export async function movePeople({
   organizationId: string;
 }): Promise<{ isDone: boolean }> {
   const isDone = await db.transaction(async (tx) => {
-    await lockCompany(tx, organizationId);
+    await settle(tx, organizationId);
 
     const client = systemDb(tx, organizationId);
 

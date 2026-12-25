@@ -1,20 +1,12 @@
 import "server-only";
 import { askAboutCourse } from "@zoonk/ai/tasks/teams/ask-about-course";
 import { readDocumentPoints } from "@zoonk/ai/tasks/teams/read-document-points";
-import {
-  type Filter,
-  type TransactionClient,
-  asc,
-  db,
-  eq,
-  foundRow,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, eq, foundRow, tables } from "@zoonk/db";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../../library/generation/content-analytics";
+import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { changeBrief, settleOwed } from "../brief";
 import { readTrainingNeed } from "../training-need";

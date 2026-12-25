@@ -1,5 +1,6 @@
 import "server-only";
-import { type Filter, type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 
 export async function sendQuestion(

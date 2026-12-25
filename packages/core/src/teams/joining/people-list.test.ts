@@ -458,7 +458,12 @@ describe("bringing people from a list", () => {
     const world = await makeTeamsWorld();
     await givePlan(world);
     const company = world.address;
-    const { nina, victor } = world.people;
+    const { nina, noah, victor } = world.people;
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ role: "owns" })
+      .where(eq(tables.teamsPeople.id, noah.id));
 
     await world.db
       .update(tables.teamsPeople)

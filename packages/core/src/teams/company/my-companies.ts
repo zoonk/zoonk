@@ -1,11 +1,13 @@
 import "server-only";
 import { type TeamsPerson, asc, db } from "@zoonk/db";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
 import { isSessionOpen } from "../../users/is-session-open";
 import { getTeamsTag } from "../access/run-teams-capability";
+import { stillHere } from "../access/still-here";
 import { getNoticeVersion } from "../settings/notice-version";
 
 export type MyCompany = {
@@ -32,12 +34,17 @@ export type MyCompanies = {
   waiting: { color: string | null; logo: string | null; name: string; waitsFor: WaitsFor }[];
 };
 
-function whatFor({ approvedAt, firstDay }: Pick<TeamsPerson, "approvedAt" | "firstDay">): WaitsFor {
+/** Their first day too, until our job lets them in that morning: the company is set up, for all they know. */
+function whatFor(
+  { approvedAt, firstDay }: Pick<TeamsPerson, "approvedAt" | "firstDay">,
+  timeZone: string,
+): WaitsFor {
   if (!approvedAt) {
     return { for: "yes" };
   }
 
-  return firstDay && firstDay > new Date() ? { day: firstDay, for: "day" } : { for: "plan" };
+  const today = getDateInTimeZone({ date: new Date(), timeZone });
+  return firstDay && firstDay >= today ? { day: firstDay, for: "day" } : { for: "plan" };
 }
 
 /** Null for whoever isn't signed in, a guest included. It decides what a menu shows; each page asks for itself. */
@@ -56,9 +63,11 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
   const [open, people] = await Promise.all([
     isSessionOpen(session.session.id),
     db.query.teamsPeople.findMany({
-      where: { leftOn: { isNull: true }, userId },
+      where: { ...stillHere(), userId },
       with: {
-        company: { columns: { address: true, closedAt: true, color: true, noticeLine: true } },
+        company: {
+          columns: { address: true, closedAt: true, color: true, noticeLine: true, timeZone: true },
+        },
         groups: {
           columns: { groupId: true },
           limit: 1,
@@ -121,7 +130,7 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
         color: person.company.color,
         logo: person.look.logo,
         name: person.look.name,
-        waitsFor: whatFor(person),
+        waitsFor: whatFor(person, person.company.timeZone),
       })),
   };
 }
@@ -135,8 +144,8 @@ export async function listTeamsForTools({
 }) {
   const people = await db.query.teamsPeople.findMany({
     where: {
+      ...stillHere(),
       approvedAt: { isNotNull: true },
-      leftOn: { isNull: true },
       role: { ne: "learns" },
       stays: { toDay: { isNull: true } },
       userId,

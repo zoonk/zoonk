@@ -1,5 +1,6 @@
 import "server-only";
-import { type TransactionClient, asc, eq, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, asc, eq, sql, tables } from "@zoonk/db";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 
 type FreeCourse = { organizationId: string; trainingId: string };

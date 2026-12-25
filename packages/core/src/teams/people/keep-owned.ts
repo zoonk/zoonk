@@ -1,32 +1,45 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { endContractsOnClosing } from "../../contracts/end-contracts-on-closing";
 import { lockPlanDays } from "../../contracts/held-plans";
 import { writeZoonkHistory } from "../access/history";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
 import { addClosing } from "../money/_utils/teams-bill-settings";
 import { lockCompany } from "./_utils/lock-company";
 import { findWhoCanAct, listGone, listOwnerless } from "./_utils/owners";
 import { becomeOwner } from "./become-owner";
+import { endPassedDays } from "./end-passed-days";
 import { endStays } from "./stays";
 
 type Company = { now: Date; organizationId: string };
 
-/** Who has run it for the longest: since they got the role, or since they came when it was theirs from the start. */
+/**
+ * Whoever stays before whoever has a last day ahead, and then who has run it for the longest: since they got the role,
+ * or since they came when it was theirs from the start.
+ */
 async function listNextOwners(tx: TransactionClient, organizationId: string): Promise<string[]> {
   const people = await findWhoCanAct(tx, { organizationIds: [organizationId], roles: ["runs"] });
 
   return people
-    .flatMap(({ id, roleSince, stays: [stay] }) =>
+    .flatMap(({ id, leavesOn, roleSince, stays: [stay] }) =>
       stay
-        ? [{ came: stay.fromDay, id, since: latest(stay.fromDay, roleSince ?? stay.fromDay) }]
+        ? [
+            {
+              came: stay.fromDay,
+              id,
+              leaves: Number(leavesOn !== null),
+              since: latest(stay.fromDay, roleSince ?? stay.fromDay),
+            },
+          ]
         : [],
     )
     .toSorted(
       (a, b) =>
+        a.leaves - b.leaves ||
         Number(a.since) - Number(b.since) ||
         Number(a.came) - Number(b.came) ||
         a.id.localeCompare(b.id),
@@ -156,17 +169,21 @@ async function closeOwnerless(
 }
 
 /**
- * No company goes on without an owner: who has run it for the longest owns it from now, or else who was asked to and
- * waited for a place. With neither it closes, since nobody could stop what it pays: its plan is over at that moment,
- * and our hourly job ends its card in Stripe. Whatever finds one without an owner does this first and whole, so what
- * comes next is the same whoever finds it: once an account is gone, on our hourly job, or as somebody comes in.
+ * First in whatever changes who's there or who may do what, under the company's lock. Whoever's last day passed is out,
+ * and no company goes on without an owner: who has run it for the longest owns it from now, or else who was asked to
+ * and waited for a place. With neither it closes, since nobody could stop what it pays: its plan is over at that
+ * moment, and our hourly job ends its card in Stripe. It's done whole before what comes next, so that's the same
+ * whoever finds it: once an account is gone, on our jobs, or as somebody comes in or changes a role.
  */
-async function settleOwner(tx: TransactionClient, organizationId: string): Promise<void> {
+export async function settle(tx: TransactionClient, organizationId: string): Promise<void> {
   await lockCompany(tx, organizationId);
   // After the lock, so whoever came in while it waited came before it closed.
   const now = new Date();
-  const gone = await forgetGone(tx, organizationId);
+  // Whoever's last day passed doesn't own it, get it or cost it anything.
+  await endPassedDays(tx, { now, organizationId });
   const [ownerless] = await listOwnerless(tx, [organizationId]);
+  // After its owners are read, so an account that goes in between can't act in this write once somebody else has it.
+  const gone = await forgetGone(tx, organizationId);
 
   if (!ownerless) {
     return;
@@ -186,12 +203,12 @@ async function settleOwner(tx: TransactionClient, organizationId: string): Promi
   }
 }
 
-/**
- * Before anybody comes in: a company nobody runs anymore is handed over or closed first, so nobody gets one that still
- * pays for the plan of whoever left. It answers whether it's closed.
- */
-export async function settle(tx: TransactionClient, organizationId: string): Promise<boolean> {
-  await settleOwner(tx, organizationId);
+/** Before anybody comes in. Whether it's closed, by its owner or since nobody was left to own it. */
+export async function isClosedOnceSettled(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<boolean> {
+  await settle(tx, organizationId);
 
   const { closedAt } = foundRow(
     await systemDb(tx, organizationId).query.teamsCompanies.findFirst({
@@ -203,4 +220,4 @@ export async function settle(tx: TransactionClient, organizationId: string): Pro
 }
 
 export const keepOwned = (organizationId: string): Promise<void> =>
-  db.transaction((tx) => settleOwner(tx, organizationId));
+  db.transaction((tx) => settle(tx, organizationId));

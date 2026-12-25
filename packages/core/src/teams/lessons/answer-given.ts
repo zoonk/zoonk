@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import "server-only";
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
-import { matching, tables } from "@zoonk/db";
+import { tables } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -10,6 +10,7 @@ import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { defineOwnChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
 import { runOwnCapability } from "../access/run-own-capability";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";

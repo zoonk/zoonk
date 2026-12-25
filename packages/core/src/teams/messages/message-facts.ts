@@ -4,12 +4,12 @@ import {
   type TeamsPerson,
   type TransactionClient,
   asc,
-  matching,
   sameAs,
   tables,
 } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
+import { matching } from "../access/matching";
 import { type Reads } from "../access/open-door";
 import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";

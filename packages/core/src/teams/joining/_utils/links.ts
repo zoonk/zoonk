@@ -1,12 +1,21 @@
-import { type TeamsLink, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, type TeamsLink, foundRow, tables } from "@zoonk/db";
 import "server-only";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { type CompanyDb } from "../../access/company-db";
+import { matching } from "../../access/matching";
 import { refuse } from "../../access/teams-answer";
 import { digestToken, newToken } from "../tokens";
 
 type Made = Pick<TeamsLink, "kind" | "madeById"> &
   Partial<Pick<TeamsLink, "groupId" | "maxPeople">> & { shows?: object };
+
+/** Until its day, while nobody stopped it and whoever made it still works there. */
+export const openLink = (now: Date) =>
+  ({
+    endsAt: { gt: now },
+    madeBy: { leftOn: { isNull: true } },
+    stoppedAt: { isNull: true },
+  }) satisfies Filter<"teamsLinks">;
 
 /** Its token is told once, here, and only its digest is kept. */
 export async function makeLink(

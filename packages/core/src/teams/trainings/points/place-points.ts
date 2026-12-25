@@ -1,12 +1,13 @@
 import "server-only";
 import { type PlacedPoint, placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { stillTeaches } from "@zoonk/ai/tasks/teams/quoted-words";
-import { type TeamsPoint, type TransactionClient, asc, db, matching, tables } from "@zoonk/db";
+import { type TeamsPoint, type TransactionClient, asc, db, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../../library/generation/content-analytics";
+import { matching } from "../../access/matching";
 import { systemDb } from "../../access/system-db";
 import { readWaitedLessonId } from "../../writing/waiting-lessons";
 import { changeBrief, settleOwed } from "../brief";

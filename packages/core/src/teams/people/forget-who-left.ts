@@ -1,6 +1,7 @@
 import "server-only";
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
+import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { listWaitingCertificates, sentSchema } from "../proof/_utils/sent-certificate";
 import { forgetFiles } from "../proof/forgotten-files";

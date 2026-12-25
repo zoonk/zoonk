@@ -1,8 +1,9 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, tables } from "@zoonk/db";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { findCompanyId } from "./find-company";
+import { matching } from "./matching";
 import { findTeamsActor } from "./teams-actor";
 
 type Person = Pick<CompanyCaller, "organizationId" | "userId">;

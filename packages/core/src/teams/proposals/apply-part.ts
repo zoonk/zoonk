@@ -1,7 +1,8 @@
 import "server-only";
-import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, tables } from "@zoonk/db";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { type TeamsCapability } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { saveTeamsChange } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor } from "../access/teams-actor";

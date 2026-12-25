@@ -1,4 +1,4 @@
-import { foundRow, matching, tables } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import { type RequirementFacts, holdsFor, pickClause } from "../../requirements/
 import { type LawCard, type LawCardChange } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { readCoverage } from "./_utils/coverage";

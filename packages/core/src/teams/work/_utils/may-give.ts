@@ -1,4 +1,4 @@
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../../access/system-db";
 import { hasLivePlan } from "../../has-live-plan";
 
@@ -15,10 +15,5 @@ export async function mayGive(
     return true;
   }
 
-  const there = await systemDb(tx, organizationId).$count(
-    tables.teamsStays,
-    matching.teamsStays({ toDay: { isNull: true } }),
-  );
-
-  return there <= 1;
+  return (await systemDb(tx, organizationId).countThere()) <= 1;
 }

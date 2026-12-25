@@ -1,7 +1,8 @@
 import "server-only";
-import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { type z } from "zod";
 import { type CompanyCaller } from "../../companies/company-caller";
+import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { lockCompany } from "../people/_utils/lock-company";
 import { type Proposal, findNewCourse, findProposal } from "./find-proposal";

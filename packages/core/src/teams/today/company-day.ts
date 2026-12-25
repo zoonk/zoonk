@@ -1,17 +1,18 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
+import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { hasLateLanguage } from "../languages/language-on-its-way";
 import { oweMessages } from "../messages/owe-message";
 import { IN_NO_MONTH } from "../path/_utils/in-a-month";
 import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
-import { endLastDays } from "../people/end-last-days";
 import { forgetWhoLeft } from "../people/forget-who-left";
+import { keepOwned } from "../people/keep-owned";
 import { forgetProofs } from "../proof/forget-proofs";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { GIVE_LOT } from "../work/give-lot";
@@ -51,7 +52,7 @@ export async function listCompaniesAtDawn(
  * may still ask for.
  */
 export async function closeLastDays(company: OneCompany): Promise<void> {
-  await endLastDays(company);
+  await keepOwned(company.organizationId);
   await db.transaction((tx) => forgetWhoLeft(tx, company));
   await db.transaction((tx) => forgetProofs(tx, company));
 }

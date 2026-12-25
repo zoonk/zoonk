@@ -1,5 +1,6 @@
-import { type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, tables } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
+import { matching } from "../../access/matching";
 import { type TeamsActor, holdsNeed } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
 import { type GivenTo } from "./give-contract";

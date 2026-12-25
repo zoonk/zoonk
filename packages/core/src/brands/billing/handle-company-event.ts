@@ -6,7 +6,6 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { inTurn } from "../../_utils/in-turn";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { listGone, listOwnerless } from "../../teams/people/_utils/owners";
-import { endLastDays } from "../../teams/people/end-last-days";
 import { keepOwned } from "../../teams/people/keep-owned";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
 import { cancelNow, isCustomerGone } from "./_utils/ask-stripe-once";
@@ -90,7 +89,6 @@ async function billEndedPeriods(organizationId: string): Promise<void> {
     return;
   }
 
-  await endLastDays({ now: new Date(), organizationId });
   const { product } = await readBillTerms(db, organizationId);
   const plans = Map.groupBy(periods, ({ subscriptionId }) => subscriptionId);
 

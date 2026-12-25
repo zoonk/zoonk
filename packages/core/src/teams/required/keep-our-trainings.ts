@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
@@ -7,6 +7,7 @@ import { getAvailableCourseSlug } from "../../library/_utils/available-course-sl
 import { withSlugs } from "../../library/instruments/save-rows";
 import { lawCourses } from "../../requirements/course-hours";
 import { type Requirement } from "../../requirements/requirement-contract";
+import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
 import {

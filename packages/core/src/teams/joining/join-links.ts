@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
-import { makeLink, stopLink } from "./_utils/links";
+import { makeLink, openLink, stopLink } from "./_utils/links";
 
 const LINK_DAYS = 7;
 const MOST_PEOPLE = 5000;
@@ -67,7 +67,7 @@ export const listJoinLinks = defineTeamsRead({
     const [links, joined] = await Promise.all([
       db.query.teamsLinks.findMany({
         orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-        where: { endsAt: { gt: now }, kind: "join", stoppedAt: { isNull: true } },
+        where: { kind: "join", ...openLink(now) },
         with: { group: { columns: { name: true } }, madeBy: { columns: { id: true, name: true } } },
       }),
       db.countByLink(),

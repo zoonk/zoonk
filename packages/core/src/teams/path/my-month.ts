@@ -1,10 +1,11 @@
 import "server-only";
-import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { readTimeZone } from "../lessons/_utils/read-returns";
 import { toWeekday } from "../work/_utils/days";

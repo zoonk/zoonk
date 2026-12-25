@@ -1,11 +1,12 @@
 import "server-only";
-import { asc, eq, foundRow, matching, tables } from "@zoonk/db";
+import { asc, eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { changeTeams } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";

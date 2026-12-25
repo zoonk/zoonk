@@ -20,22 +20,23 @@ export const listGroups = defineTeamsRead({
   reach: "people",
   run: async ({ db }) => {
     const groups = await db.query.teamsGroups.findMany({
-      with: { people: { with: { person: { columns: { id: true, leftOn: true, name: true } } } } },
+      with: {
+        people: {
+          where: { person: { leftOn: { isNull: true } } },
+          with: { person: { columns: { id: true, name: true } } },
+        },
+      },
     });
 
-    return groups.toSorted(byName).map(({ id, name, people }) => {
-      const here = people.filter(({ person }) => !person.leftOn);
-
-      return {
-        id,
-        leads: here
-          .filter(({ leads }) => leads)
-          .map(({ person }) => person)
-          .toSorted(byName),
-        name,
-        people: here.length,
-      };
-    });
+    return groups.toSorted(byName).map(({ id, name, people }) => ({
+      id,
+      leads: people
+        .filter(({ leads }) => leads)
+        .map(({ person }) => person)
+        .toSorted(byName),
+      name,
+      people: people.length,
+    }));
   },
   tool: false,
 });

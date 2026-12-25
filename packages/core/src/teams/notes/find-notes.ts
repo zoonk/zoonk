@@ -1,13 +1,7 @@
 import "server-only";
-import {
-  type Filter,
-  type TeamsNote,
-  type TransactionClient,
-  asc,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type Filter, type TeamsNote, type TransactionClient, asc, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { readToday } from "../people/_utils/read-today";

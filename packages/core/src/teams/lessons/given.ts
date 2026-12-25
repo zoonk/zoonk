@@ -1,6 +1,7 @@
 import "server-only";
-import { type TeamsOwnPart, type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TeamsOwnPart, type TransactionClient, tables } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
 import { type Edition, getEditions } from "../trainings/get-edition";
 import { findMissed } from "./_utils/find-missed";

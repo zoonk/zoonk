@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
+import { vi } from "vitest";
 import { reconcileCompanyBill } from "../../brands/billing/handle-company-event";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { askTeams, runTeamsCapability } from "../access/run-teams-capability";
@@ -14,7 +15,6 @@ import { authorizePayer } from "../money/change-plan";
 import { listOwnerless } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { changeRole } from "../people/change-role";
-import { endLastDays } from "../people/end-last-days";
 import { endStay } from "../people/stays";
 import { deleteAccount, hasAccount } from "./delete-account";
 import { type Act, type Name, type OwnerCase, listTeam } from "./owner-cases";
@@ -36,12 +36,17 @@ async function actAs(userId: string, run: () => Promise<unknown>): Promise<void>
 }
 
 /** One company with these people, and what each of them can do about who owns it. */
-export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deletion" | "team">) {
+export async function makeOwnerWorld({
+  deletion,
+  passed,
+  team,
+}: Pick<OwnerCase, "deletion" | "passed" | "team">) {
   const { address, db: client, organizationId } = await makeCompany();
   const emailDomain = `${randomUUID()}.com`;
   await client.update(tables.teamsCompanies).set({ emailDomain });
   const zoe = await provenUser({ email: `zoe@${emailDomain}`, name: "Zoe" });
   const members = new Map<Name, Member>();
+  const { today } = await readToday(client, new Date());
 
   for (const name of [...listTeam(team), "Mo" as const]) {
     const { came, role, roleSince } = PEOPLE[name];
@@ -54,6 +59,7 @@ export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deleti
         .insert(tables.teamsPeople)
         .values({
           approvedAt: new Date(came ?? "2026-01-03"),
+          leavesOn: name === passed ? addDays(today, -1) : null,
           name,
           role,
           roleSince: roleSince ? new Date(roleSince) : null,
@@ -118,7 +124,6 @@ export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deleti
     } else if (what === "is taken out") {
       await db.transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
     } else if (what === "leaves tomorrow") {
-      const { today } = await readToday(client, new Date());
       await press(who, changeLastDay, { day: toIsoDay(addDays(today, 1)), personId });
     } else if (what === "steps down") {
       await press(who, changeRole, { personId, role: "learns" });
@@ -151,7 +156,7 @@ export async function makeOwnerWorld({ deletion, team }: Pick<OwnerCase, "deleti
 
       return answers.flat().toSorted();
     },
-    passLastDays: () => endLastDays({ now: addDays(new Date(), 3), organizationId }),
+    passLastDays: () => vi.useFakeTimers({ now: addDays(new Date(), 3), toFake: ["Date"] }),
     runJob: () => reconcileCompanyBill(organizationId),
   };
 }

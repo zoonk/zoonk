@@ -46,8 +46,8 @@ export async function findPlaces(
   const [people, checkers, leads] = await Promise.all([
     db.query.teamsPeople.findMany({
       columns: { id: true },
-      where: { id: { in: [...personIds] } },
-      with: { buddy: { columns: { id: true, leftOn: true, name: true } } },
+      where: { buddy: { leftOn: { isNull: true } }, id: { in: [...personIds] } },
+      with: { buddy: { columns: { id: true, name: true } } },
     }),
     db.query.teamsPeople.findMany({
       columns: { id: true, name: true },
@@ -72,8 +72,8 @@ export async function findPlaces(
       return { as: "person", ...named };
     }
 
-    if (who.kind === "buddy" && buddy && !buddy.leftOn) {
-      return { as: "buddy", id: buddy.id, name: buddy.name };
+    if (who.kind === "buddy" && buddy) {
+      return { as: "buddy", ...buddy };
     }
 
     return lead ? { as: "lead", ...lead } : null;

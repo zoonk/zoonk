@@ -1,8 +1,9 @@
 import "server-only";
-import { type Filter, db, matching, tables } from "@zoonk/db";
+import { type Filter, db, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { nameSome, readGiving } from "./_utils/read-giving";
 
 export const seeGiving = defineTeamsRead({

@@ -1,5 +1,5 @@
 import "server-only";
-import { foundRow, matching, tables } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { z } from "zod";
@@ -10,6 +10,7 @@ import { lockPlanDays } from "../../contracts/held-plans";
 import { readContracts } from "../../contracts/read-contracts";
 import { readPlans } from "../../contracts/read-plans";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";
 import { addClosing, openClosed } from "../money/_utils/teams-bill-settings";

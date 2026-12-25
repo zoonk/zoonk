@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type OwnerCase,
-  listOwnerCases,
-  listTeam,
-  nameOwnerCase,
-} from "../_test-utils/owner-cases";
+import { type OwnerCase, listOwnerCases, nameOwnerCase } from "../_test-utils/owner-cases";
 import { OwnerModel } from "../_test-utils/owner-model";
 import { type OwnerWorld, makeOwnerWorld } from "../_test-utils/owner-world";
 
@@ -25,10 +20,10 @@ const inOrder = ({ first, second, when }: OwnerCase) =>
 
 /** Everything it can end as: two at once are one after the other, and either can be the first. */
 function listEnds(one: OwnerCase) {
-  const { deletion, job, team, when } = one;
+  const { deletion, job, when } = one;
 
-  return inOrder(one).map((acts) => {
-    const model = new OwnerModel(team);
+  return inOrder(one).flatMap((acts) => {
+    const model = new OwnerModel(one);
     const isBetween = when === "after" && job === "on time";
 
     for (const act of acts) {
@@ -39,10 +34,13 @@ function listEnds(one: OwnerCase) {
       }
     }
 
-    model.passLastDays(listTeam(team));
+    model.passLastDays();
     const isLeft = model.listOwners().length === 0;
     model.keepOwned();
-    return { isClosed: model.isClosed, isLeft, owners: model.listOwners() };
+    const end = { isClosed: model.isClosed, isLeft, owners: model.listOwners() };
+
+    // An account that goes in the middle of its own press leaves it settled already.
+    return when === "at once" ? [end, { ...end, isLeft: false }] : [end];
   });
 }
 
@@ -63,7 +61,7 @@ async function walk({ first, job, second, when }: OwnerCase, world: OwnerWorld) 
     }
   }
 
-  await world.passLastDays();
+  world.passLastDays();
   const isLeft = await world.isOwnerless();
   await world.runJob();
 
