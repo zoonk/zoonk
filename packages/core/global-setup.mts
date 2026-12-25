@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { oncePerRun } from "@zoonk/testing/once-per-run";
 import { readLibrarySource } from "../../scripts/worktree/library-source.mts";
-import { setupSeededTestDatabase } from "../db/src/test-database";
+import { createTestDatabase } from "../db/src/test-database";
 
 function seedTestLibrary(url: string): void {
   const expected = decodeURIComponent(new URL(url).pathname.slice(1));
@@ -52,7 +52,7 @@ async function setupCoreDatabase(): Promise<() => Promise<void>> {
     new Date(),
   );
 
-  return setupSeededTestDatabase({ key: `${source}:${day}`, prepare: seedTestLibrary });
+  return createTestDatabase({ key: `${source}:${day}`, prepare: seedTestLibrary });
 }
 
 export default oncePerRun("core-database", setupCoreDatabase);

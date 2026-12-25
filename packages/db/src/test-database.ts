@@ -301,7 +301,7 @@ async function assertMigrationMatch({
 }
 
 /** Refuses a copy whose migrations differ from the repository's: tests never use an old schema. */
-async function setup(seed?: SeededTemplate): Promise<() => Promise<void>> {
+export async function createTestDatabase(seed?: SeededTemplate): Promise<() => Promise<void>> {
   const templateUrl = getTestEnvironment("test").DATABASE_URL_UNPOOLED;
   const copyUrl = getTestRunEnvironment().DATABASE_URL_UNPOOLED;
   const template = getDatabaseName(templateUrl);
@@ -346,10 +346,6 @@ async function setup(seed?: SeededTemplate): Promise<() => Promise<void>> {
   }
 }
 
-export function setupSeededTestDatabase(seed: SeededTemplate): Promise<() => Promise<void>> {
-  return setup(seed);
-}
-
 export default function setupTestDatabase(): Promise<() => Promise<void>> {
-  return setup();
+  return createTestDatabase();
 }
