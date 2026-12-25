@@ -6,11 +6,6 @@ name: E2E Tests (Brands App)
 on:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -41,8 +36,6 @@ jobs:
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

@@ -7,11 +7,6 @@ name: Vitest
 on:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -39,8 +34,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     # Runners of about the same length, each well under four minutes. Each has 4 vCPUs, which two
-    # suites at once keep busy; more at once only slowed every test down. The API's workflow runs
-    # mostly wait on durable retries and sleeps, so two shards run them in parallel.
+    # suites at once keep busy; more at once only slowed every test down.
     strategy:
       fail-fast: false
       matrix:
@@ -83,8 +77,6 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.ref || github.sha }}
 
       - name: Start Postgres
         uses: ./.github/actions/start-postgres
