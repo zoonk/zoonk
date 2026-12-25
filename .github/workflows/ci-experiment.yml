@@ -10,154 +10,103 @@ permissions:
 
 env:
   PNPM_CONFIG_RUNTIME: "false"
-  GRADLE_ARGUMENTS: --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
 
 jobs:
-  android-arm:
-    if: contains(github.event.head_commit.message, 'android arm')
-    name: android-arm (${{ matrix.build }})
-    strategy:
-      fail-fast: false
-      matrix:
-        build: [checks, tests-1]
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 20
+  lint-chain:
+    if: contains(github.event.head_commit.message, 'lint chain')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
-      - &checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-workspace
         with:
-          ref: main
-      - &node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-      - &pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          install: false
-      - &translations
-        run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
-      - &runner
-        name: What the runner has
-        run: |
-          lscpu | grep -E "Model name|^CPU\(s\)"; free -g | sed -n 2p; df -h / | tail -1
-          echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME" "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/licenses" || true
-          command -v aria2c zstd java || true
-      - name: Ubuntu's own JDK
-        run: |
-          ls /usr/lib/jvm "$RUNNER_TOOL_CACHE" || true
-          s=$(date +%s); sudo apt-get update -qq; sudo apt-get install -y -qq openjdk-25-jdk-headless > /dev/null; echo "apt took $(( $(date +%s) - s ))s"
-          echo "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-arm64" >> "$GITHUB_ENV"; echo "/usr/lib/jvm/java-25-openjdk-arm64/bin" >> "$GITHUB_PATH"
-      - uses: ./.github/actions/android-last-build
-        with:
-          build: ${{ matrix.build }}
-      - name: Lint, as its job runs it
-        if: matrix.build == 'checks'
-        env:
-          GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
-        run: |
-          make -C apps/android lint LINT_TASKS=":app:lintRelease" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" -Pandroid.experimental.lint.reservedMemoryPerTask=512m"
-      - name: Lint alone
-        if: matrix.build == 'checks'
-        env:
-          GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
-        run: |
-          find apps/android -type d -name "lint_partial_results" -path "*/build/*" -prune -print0 | xargs -0 rm -rf
-          make -C apps/android lint LINT_TASKS=":app:lintRelease" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" -Pandroid.experimental.lint.reservedMemoryPerTask=512m"
-      - name: What makes one module's analysis wait for another's
-        if: always() && matrix.build == 'checks'
-        run: |
-          jar=$(find ~/.gradle/caches/modules-2 -name "gradle-9*.jar" -path "*com.android.tools.build/gradle/*" | head -1)
-          mkdir -p /tmp/agp && cd /tmp/agp && unzip -q "$jar" 'com/android/build/gradle/internal/lint/*' 'com/android/build/gradle/options/*'
-          javap -c -p com/android/build/gradle/internal/lint/ArtifactInput.class > input.txt
-          awk '/^  [a-z].*\(/{if(keep)printf "%s",buf; buf="";keep=0} {buf=buf $0 "\n"} /LINT_PARTIAL_RESULTS/{keep=1} END{if(keep)printf "%s",buf}' input.txt | grep -E "^  [a-z]|: (if|goto|invoke|getstatic|iload|ldc)" | cut -c1-210 | head -260
-          echo "== options about lint"
-          javap -c -p -constants com/android/build/gradle/options/BooleanOption.class | grep -iE "ldc.*String android.*lint|ldc.*String [A-Z_]*LINT" | cut -c1-160
-          echo "== who sets them"
-          javap -c -p 'com/android/build/gradle/internal/lint/AndroidLintAnalysisTask$SingleVariantCreationAction.class' | grep -E "Option|initialize|^  [a-z]" | cut -c1-260 | head -40
-          javap -c -p 'com/android/build/gradle/internal/lint/AndroidLintAnalysisTask$VariantCreationAction.class' | grep -E "Option|initialize|^  [a-z]" | cut -c1-260 | head -40
-      - name: Test, as its job runs it
-        if: matrix.build == 'tests-1'
-        env:
-          GRADLE_OPTS: -Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8
-        run: |
-          tasks=$(node apps/android/scripts/test-shard-tasks.mts --shard 1/2)
-          make -C apps/android test TEST_TASKS="$tasks" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" -Pzoonk.testJvms=4 --continue"
-
-  android-r8:
-    if: contains(github.event.head_commit.message, 'android shrinker')
-    name: android-r8 (${{ matrix.variant }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - variant: today
-            runner: ubuntu-latest
-            jvm: -Xmx8g -XX:+UseParallelGC
-          - variant: more heap
-            runner: ubuntu-latest
-            jvm: -Xmx12g -Xmn7g -XX:+UseParallelGC -XX:+UseCompactObjectHeaders
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
-    steps:
-      - *checkout
-      - *node
-      - *pnpm
-      - *translations
-      - &java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+          package: "@zoonk/i18n"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
-      - *runner
       - uses: ./.github/actions/android-last-build
         with:
-          build: release
-      - name: Shrink the app again
-        env:
-          GRADLE_OPTS: ${{ matrix.jvm }} -Dfile.encoding=UTF-8 -Dcom.android.tools.r8.printtimes=1 -Xlog:gc*:file=/tmp/gc.txt
+          build: checks
+      - name: Who makes one analysis wait for another
+        run: |
+          jar=$(find ~/.gradle/caches/modules-2 -name "gradle-9*.jar" -path "*com.android.tools.build/gradle/*" | head -1)
+          mkdir -p /tmp/agp && cd /tmp/agp && unzip -q "$jar" 'com/android/build/gradle/internal/lint/*' 'com/android/build/gradle/options/BooleanOption.class'
+          echo "== classes that call it"
+          grep -l "initializeProjectDependencyLintArtifacts" -r . | sort
+          echo "== parameter names"
+          for c in ArtifactInput MainArtifactInput VariantInputs; do echo "-- $c"; javap -v -p com/android/build/gradle/internal/lint/$c.class | grep -oE '"[A-Za-z]{4,60}"' | sort -u | tr '\n' ' ' | cut -c1-3500; echo; done
+          echo "== calls"
+          for c in $(grep -l "initializeProjectDependencyLintArtifacts" -r . | sort); do
+            echo "-- $c"; javap -c -p "$c" | awk '/^  [a-z].*\(/{if(keep)printf "%s",buf; buf="";keep=0} {buf=buf $0 "\n"} /initializeProjectDependencyLintArtifacts/{keep=1} END{if(keep)printf "%s",buf}' | grep -E "^  [a-z]|: (if|goto|invoke|getstatic|iload|iconst|aload_0)" | grep -vE "checkNotNull|disallowChanges" | cut -c1-230 | head -160
+          done
+          echo "== who reads the option"
+          for c in $(grep -l "LINT_ANALYSIS_PER_COMPONENT" -r . | sort); do echo "-- $c"; javap -c -p "$c" | grep -B3 -A6 LINT_ANALYSIS_PER_COMPONENT | cut -c1-200 | head -30; done
+      - name: Seed mistakes, some seen only across modules
         run: |
           cd apps/android
-          ./gradlew $(eval echo "--no-daemon --console=plain --no-build-cache") -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="$GRADLE_OPTS" :app:minifyReleaseWithR8 --rerun
-      - name: Collections
-        if: always()
-        run: |
-          grep -cE "Pause Young" /tmp/gc.txt; grep -cE "Pause Full" /tmp/gc.txt
-          grep -E "Pause (Young|Full).*ms$" /tmp/gc.txt | sed -E 's/.*Pause (Young|Full).* ([0-9.]+)ms$/\1 \2/' | awk '{t[$1]+=$2;n[$1]++} END{for(k in t) printf "%s: %d pauses, %.1fs\n",k,n[k],t[k]/1000}'
-          grep -E "Pause Full" /tmp/gc.txt | tail -5
+          cat > core/data/src/main/kotlin/com/zoonk/android/data/LintSeedData.kt <<'K'
+          package com.zoonk.android.data
 
-  android-home:
-    if: contains(github.event.head_commit.message, 'android shrinker')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - *checkout
-      - *java
-      - name: Where the restore's time goes
+          import android.content.Context
+          import androidx.annotation.CheckResult
+          import androidx.annotation.RequiresApi
+          import androidx.annotation.StringRes
+
+          @RequiresApi(35)
+          fun lintSeedNewApi(): Int = 1
+
+          @CheckResult
+          fun lintSeedChecked(): Int = 2
+
+          fun lintSeedStringRes(@StringRes id: Int): Int = id
+
+          fun lintSeedPlatform(context: Context): Int = context.deviceId
+          K
+          cat > feature/today/src/main/kotlin/com/zoonk/android/feature/today/LintSeedToday.kt <<'K'
+          package com.zoonk.android.feature.today
+
+          import com.zoonk.android.data.lintSeedChecked
+          import com.zoonk.android.data.lintSeedNewApi
+          import com.zoonk.android.data.lintSeedStringRes
+
+          fun lintSeedToday(): Int {
+              lintSeedChecked()
+              return lintSeedNewApi() + lintSeedStringRes(42)
+          }
+          K
+          cat > core/designsystem/src/main/kotlin/com/zoonk/android/ui/components/LintSeedUi.kt <<'K'
+          package com.zoonk.android.ui.components
+
+          import androidx.compose.material3.Text
+          import androidx.compose.runtime.Composable
+
+          @Composable
+          fun lintSeedUi() {
+              Text("Hard coded")
+          }
+          K
+          echo '<resources><string name="lint_seed_unused">Unused</string></resources>' > core/resources/src/main/res/values/lint_seed.xml
+      - name: Time and compare both modes
+        env:
+          GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
         run: |
-          actions="repos/$GITHUB_REPOSITORY/actions"
-          artifact=$(gh api "$actions/artifacts?name=android-build-tests-2&per_page=50" --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].id')
-          link=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$actions/artifacts/$artifact/zip")
-          t() { local s; s=$(date +%s.%N); bash -c "$2"; printf '%-46s %6.1fs\n' "$1" "$(echo "$(date +%s.%N) - $s" | bc)"; }
-          cd /mnt 2>/dev/null && sudo chown "$USER" /mnt || cd /tmp
-          t "download" "aria2c -q -x 16 -s 16 -k 8M --file-allocation=none -o b.zip '$link'"; ls -l b.zip
-          t "unzip only" "unzip -p b.zip home.tar.zst > /dev/null"
-          t "unzip, decompress" "unzip -p b.zip home.tar.zst | zstd -dc > /dev/null"
-          mkdir -p one; t "unzip, decompress, write (today)" "unzip -p b.zip home.tar.zst | zstd -dc | tar -xf - -C one"
-          t "project folder" "unzip -p b.zip project.tar.zst | zstd -dc | tar -xf - -C $GITHUB_WORKSPACE/apps/android"
-          find one -type f | wc -l; du -sh one
-          du -h -d 4 one | sort -rh | head -40
-          echo "== biggest transforms"; du -d 1 one/.gradle/caches/*/transforms | sort -rn | head -12
-          cd one
-          ls .gradle/caches/*/transforms | cut -c1 | sort | uniq -c | tr '\n' ' '; echo
-          transforms=$(ls -d .gradle/caches/*/transforms)
-          pack() { tar -cf - "${@:2}" | zstd -T1 -q -o "../part-$1.zst"; }
-          s=$(date +%s.%N)
-          pack a "$transforms"/[0-3]* & pack b "$transforms"/[4-7]* & pack c "$transforms"/[8-b]* & pack d "$transforms"/[c-f]* & pack e --exclude="$transforms/[0-9a-f]*" . & wait
-          printf 'pack five parts at once %.1fs\n' "$(echo "$(date +%s.%N) - $s" | bc)"; ls -l ../part-*
-          cd .. && mkdir two
-          t "five parts at once" 'for p in part-*.zst; do zstd -dc $p | tar -xf - -C two & done; wait'
-          mv one/.gradle/caches "$HOME/.gradle/caches-restored" 2>/dev/null || { mkdir -p ~/.gradle; mv one/.gradle/caches ~/.gradle/caches-restored; }
+          lscpu | grep "Model name"
+          cd apps/android
+          lint() {
+            ./gradlew --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="$GRADLE_OPTS" \
+              -Pandroid.experimental.lint.reservedMemoryPerTask=512m "$@" --info :app:lintRelease 2>&1 | while IFS= read -r line; do printf '%(%T)T %s\n' -1 "$line"; done > /tmp/gradle.txt || true
+          }
+          lint; grep -E "BUILD|actionable|^.{9}e: " /tmp/gradle.txt | head
+          for turn in 1 2; do
+            for mode in true false; do
+              find . -type d -name "lint_partial_results" -path "*/build/*" -prune -print0 | xargs -0 rm -rf
+              start=$(date +%s)
+              lint -Pandroid.experimental.lint.analysisPerComponent=$mode
+              echo "== per component: $mode, turn $turn: $(( $(date +%s) - start ))s"
+              grep -E "lintAnalyze[A-Za-z]* .*started|BUILD|actionable|deprecated" /tmp/gradle.txt | sed -E 's/\(Thread.*//' | cut -c1-170
+              cp app/build/reports/lint-results-release.xml /tmp/report-$mode-$turn.xml || find . -name "lint-results-release*" | head
+            done
+          done
+          for f in /tmp/report-*.xml; do echo "$f: $(grep -c '<issue$\|<issue ' $f) issues"; grep -oE 'id="[A-Za-z]+"' $f | sort | uniq -c; done
+          diff /tmp/report-true-1.xml /tmp/report-false-1.xml && echo "the reports are the same"
