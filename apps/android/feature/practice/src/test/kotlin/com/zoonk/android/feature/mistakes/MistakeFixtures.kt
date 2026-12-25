@@ -90,19 +90,12 @@ internal fun practice(vararg entries: JsonObject): MistakePractice =
 
 internal fun practiceFeedback(
     isCorrect: Boolean = true,
-    fixed: Boolean = false,
-    fixedMistakeIds: List<String> = emptyList(),
     answerId: String = UUID.randomUUID().toString(),
-    requiresLaterDay: Boolean = false,
 ): MistakePracticeFeedback =
     decodeFixture(
         "mistake-practice-feedback",
         "answerId" to answerId,
         "isCorrect" to isCorrect,
-        "fixed" to fixed,
-        "fixedMistakeIds" to JsonArray(fixedMistakeIds.map(::JsonPrimitive)),
-        "mistakeStatus" to if (fixed) "fixed" else "open",
-        "requiresLaterDay" to requiresLaterDay,
     )
 
 internal fun completion(

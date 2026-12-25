@@ -50,7 +50,7 @@ class PlayBlockViewModelTest {
             val drafts = DraftStore(folder.root, backgroundScope, dispatcher)
             drafts.follow { DraftsChange(ANA) }
             val draft = drafts.open(session, "play", PlayWork.serializer())
-            val store = practiceStore(AppCache(FakeSession(session), backgroundScope), blockDetail(emptyList()))
+            val store = practiceStore(AppCache(FakeSession(session), backgroundScope), { blockDetail(emptyList()) })
             val viewModel = PlayBlockViewModel(practiceKey, store, draft)
 
             suspend fun keptAfter(
@@ -78,7 +78,7 @@ class PlayBlockViewModelTest {
         runTest(dispatcher) {
             suspend fun read(score: JsonElement): LoadState<*> {
                 val detail = blockDetail(emptyList()).copy(play = ApiJson.decodeFromJsonElement(PlayScore.serializer(), score))
-                val block = practiceStore(AppCache(FakeSession(session), backgroundScope), detail).blocks[practiceKey]
+                val block = practiceStore(AppCache(FakeSession(session), backgroundScope), { detail }).blocks[practiceKey]
                 block.load()
                 runCurrent()
                 return block.state.value

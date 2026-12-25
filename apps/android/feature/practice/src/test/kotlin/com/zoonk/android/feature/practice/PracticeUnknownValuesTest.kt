@@ -4,7 +4,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
 import com.zoonk.android.feature.completedlessons.title
-import com.zoonk.android.feature.mistakes.causeLabel
 import com.zoonk.android.feature.mistakes.toQuestions
 import com.zoonk.android.feature.practice.block.toTask
 import com.zoonk.api.models.CompletedLessonFilter

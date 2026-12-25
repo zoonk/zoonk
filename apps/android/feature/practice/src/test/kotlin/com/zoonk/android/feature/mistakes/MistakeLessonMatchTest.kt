@@ -149,19 +149,6 @@ class MistakeLessonMatchTest {
     }
 
     @Test
-    fun theLastPairOfALanguageMatchChecksItOnce() {
-        val api = replay(matchColumns)
-
-        tap("hola")
-        tap("hello")
-        assertEquals(0, api.rawAnswers.size)
-        tap("gato")
-        tap("cat")
-
-        assertEquals(1, api.rawAnswers.size)
-    }
-
-    @Test
     fun theLastPairOfAMatchPairsActivityChecksItOnce() {
         val api = replay(activity("matchPairs"))
 
