@@ -16,6 +16,8 @@ const idSchema = uuidSchema();
 
 const movedSchema = z.object({ id: idSchema, to: idSchema.nullable() });
 
+const givenBySchema = z.object({ dueInDays: z.int().nullable(), dueOn: z.iso.date().nullable() });
+
 const heldSchema = z.object({
   buddyOf: z.array(z.object({ id: idSchema, until: z.iso.date().nullable() })),
   checks: z.array(movedSchema),
@@ -32,6 +34,8 @@ const heldSchema = z.object({
       dueOn: z.iso.date().nullable(),
       excusedUntil: z.iso.date().nullable(),
       excusedWhy: z.string().nullable(),
+      /** When everybody given it had to have it done, so a day somebody chose since stays. */
+      givenBy: givenBySchema,
     }),
   ),
 });
@@ -70,6 +74,7 @@ export async function readHeld(
     db.query.teamsWorks.findMany({
       columns: { assignmentId: true, dueOn: true, excusedUntil: true, excusedWhy: true },
       where: { doneOn: { isNull: true }, personId, startedOn: { isNull: true } },
+      with: { assignment: { columns: { dueInDays: true, dueOn: true } } },
     }),
     db.query.teamsTrainings.findMany({
       where: {
@@ -144,10 +149,14 @@ export async function readHeld(
         notes: told.map(({ id, toId }) => ({ id, to: toId })),
         roleSince: person?.roleSince ? toIsoDay(person.roleSince) : null,
         stoppedAt: now.toISOString(),
-        works: works.map(({ dueOn, excusedUntil, ...work }) => ({
+        works: works.map(({ assignment, dueOn, excusedUntil, ...work }) => ({
           ...work,
           dueOn: dueOn && toIsoDay(dueOn),
           excusedUntil: excusedUntil && toIsoDay(excusedUntil),
+          givenBy: {
+            dueInDays: assignment.dueInDays,
+            dueOn: assignment.dueOn && toIsoDay(assignment.dueOn),
+          },
         })),
       };
     },
@@ -230,13 +239,17 @@ export async function giveBack(
     .set({ leavesOn: toDate(leavesOn) })
     .where(eq(tables.teamsPeople.id, personId));
 
-  await inTurn(works, ({ assignmentId, dueOn, excusedUntil, excusedWhy }) =>
+  await inTurn(works, ({ assignmentId, dueOn, excusedUntil, excusedWhy, givenBy }) =>
     db
       .update(tables.teamsWorks)
       .set({ dueOn: toDate(dueOn), excusedUntil: toDate(excusedUntil), excusedWhy })
       .where(
         matching.teamsWorks({
-          assignment: { updatedAt: { lte: new Date(stoppedAt) } },
+          assignment: {
+            dueInDays: sameAs(givenBy.dueInDays),
+            dueOn: sameAs(toDate(givenBy.dueOn)),
+            stoppedAt: { isNull: true },
+          },
           assignmentId,
           doneOn: { isNull: true },
           personId,
