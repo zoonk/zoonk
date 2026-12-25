@@ -44,6 +44,7 @@ import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.rememberWork
+import com.zoonk.android.feature.guide.LocalToolTaps
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.steps.StepMenuOption
 import com.zoonk.android.ui.components.OutlinedIconButton
@@ -210,6 +211,8 @@ private fun PianoBoard(
         } else {
             KeyboardFretboard.answeringMarks(pressed, board.start?.pitches.orEmpty())
         }
+    val wrong = LocalToolTaps.current?.wrong?.toIntOrNull()
+    val shownMarks = if (wrong == null) marks else marks + (KeyboardFretboard.KEYBOARD_FROM + wrong to NoteMarkKind.Wrong)
 
     fun update(next: List<Int>) {
         pressed = next
@@ -222,6 +225,8 @@ private fun PianoBoard(
         val pitch = midi % MusicNotes.OCTAVE
         val next = if (board.isMelody) pressed + pitch else KeyboardFretboard.toggle(pressed, pitch)
         update(next)
+        // A guide's turn sounds the keys that are down itself, once it knows whether the press fits.
+        if (props.preview) return
         if (pitch in next) audio.play(listOf(MusicSound(0.0, midi)), MusicInstrument.Piano) else audio.stop()
     }
 
@@ -257,7 +262,7 @@ private fun PianoBoard(
 
     PianoKeyboard(
         label = pianoLabel(props.isChecked, pressed.map(board.spell), labels),
-        marks = marks,
+        marks = shownMarks,
         nameOf = { labels.display(board.spell(it)) },
         spokenNameOf = { labels.spoken(board.spell(it)) },
         isPressed = if (board.isMelody) null else { midi -> midi % MusicNotes.OCTAVE in pressed },

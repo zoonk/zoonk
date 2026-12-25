@@ -20,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import com.zoonk.api.models.TutorActivitySqlPlaygroundFieldsExpectedRowsInnerInner as Cell
+import com.zoonk.api.models.QueryRowsRowsInnerInner as Cell
 import com.zoonk.api.models.TutorActivitySqlPlaygroundFieldsTablesInnerColumnsInner as Column
 
 // Replies are what main's sandbox returns: `ProgramRun`, `QueryRun` and `testRegex`'s results.

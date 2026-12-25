@@ -65,7 +65,7 @@ val sceneRenderer =
                                 f.none || f.marked.isNotEmpty()
                             }
                         }
-                PracticeReading(ready, Double.POSITIVE_INFINITY)
+                PracticeReading(ready)
             }),
     )
 
@@ -109,7 +109,7 @@ private fun SceneActivity(props: ActivityProps) {
             val frame = frames.getOrNull(i) ?: return@forEachIndexed
             val views = round.views.orEmpty()
             val view = views.firstOrNull { it.positions == frame.positions } ?: return@forEachIndexed
-            SceneRound(fields, frame, view, views, results?.getOrNull(i), props.isLocked) { next ->
+            SceneRound(fields, frame, view, views, results?.getOrNull(i), props.isLocked, props.preview) { next ->
                 val updated = frames.toMutableList().apply { set(i, next) }
                 val value =
                     LessonStepAnswerActivityAnswerScene(
@@ -130,6 +130,7 @@ private fun SceneRound(
     views: List<SceneView>,
     outcome: SceneOutcome?,
     locked: Boolean,
+    preview: Boolean,
     submit: (SceneFrame) -> Unit,
 ) {
     val labels = fields.labels ?: return
@@ -173,6 +174,16 @@ private fun SceneRound(
         }
 
         @Composable fun RowScope.target(i: Int) {
+            if (preview) {
+                Text(
+                    fields.things[i].name,
+                    Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                return
+            }
             val active = i.toLong() in frame.marked
             val correct = i.toLong() in outcome?.correct.orEmpty()
             Pick(fields.things[i].name, active, locked, if (outcome?.fair == true && active) correct else null) {
@@ -214,9 +225,11 @@ private fun SceneRound(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { fields.things.indices.forEach { target(it) } }
         }
-        Row {
-            Pick(labels.first(), frame.none, locked, outcome?.takeIf { frame.none && it.fair }?.correct?.isEmpty()) {
-                submit(frame.copy(none = !frame.none, marked = emptyList()))
+        if (!preview) {
+            Row {
+                Pick(labels.first(), frame.none, locked, outcome?.takeIf { frame.none && it.fair }?.correct?.isEmpty()) {
+                    submit(frame.copy(none = !frame.none, marked = emptyList()))
+                }
             }
         }
         if (fields.timing == SceneFields.Timing.OBSERVE) {

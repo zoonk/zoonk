@@ -83,6 +83,8 @@ const REASONS: Record<string, string> = {
     "Private: the view model's own work on its scope.",
   "feature/practice CheckpointViewModel.update(change)":
     "Private: the view model's own state change.",
+  "feature/practice MistakePracticeViewModel.turn(change)":
+    "Private: the notebook's own step to another turn, run at once.",
   "feature/practice MistakePracticeViewModel.updateRun(change)":
     "Private: the view model's own state change.",
   "feature/today TodayViewModel.answerExamOver(write)": "Private: the view model's own write.",

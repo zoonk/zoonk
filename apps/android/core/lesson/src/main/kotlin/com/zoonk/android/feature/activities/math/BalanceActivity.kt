@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -67,7 +66,6 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.LineMarker
-import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.components.OutlinedButton
@@ -135,7 +133,6 @@ private fun BlockBalance(
     val (left, right) = text(current)
     val steps = fields.steps.map { parseBalance(it.left, it.right, fields.variable) }
     val reached = reachedSteps(current, history, solution, steps)
-    PracticeProgress(reached, wrongMoves > 0)
     val hint = fields.hints.takeIf { it.isNotEmpty() }?.let { hints -> hints[(wrongMoves - 1 + hints.size).mod(hints.size)].hint }
     val update = { next: BalanceState, previous: List<BalanceState> ->
         current = next
@@ -172,6 +169,7 @@ private fun BlockBalance(
     )
     Equation(left, right, level = tilt == 0.0)
     if (tilt != 0.0 && hint != null) Hint(hint)
+    if (props.preview) return
     // Checked, the controls stay where they were, disabled, so nothing under them moves.
     BalanceControls(
         state = current,
@@ -226,7 +224,6 @@ private fun SymbolicBalance(
             ?.let(::isolatedValue)
     var reached by rememberWork("reached") { mutableIntStateOf(0) }
     var hint by rememberWork("hint") { mutableStateOf<String?>(null) }
-    PracticeProgress(reached, hint != null)
     val next = fields.steps.getOrNull(reached)
 
     Text(
@@ -238,7 +235,7 @@ private fun SymbolicBalance(
                 .copy(fontWeight = FontWeight.Medium),
         textAlign = TextAlign.Center,
     )
-    if (next != null && !props.isChecked) {
+    if (next != null && !props.isChecked && !props.preview) {
         val moves = (listOf(next.move) + fields.hints.map { it.move }.filter { it != next.move })
         val shift = reached % moves.size
         ActivitySelectGrid(

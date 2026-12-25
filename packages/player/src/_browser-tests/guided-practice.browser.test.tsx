@@ -2,7 +2,7 @@ import guides from "@zoonk/core/fixtures/practice-guides.json";
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type GuideTurn } from "@zoonk/core/library/activities/guide/guide-contract";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { commands, page } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { practiceStep } from "../_test-utils/practice-steps";
 import { buildAdapters, renderLessonPlayer, startedRun } from "../_test-utils/render-lesson-player";
@@ -98,6 +98,21 @@ describe("a practice left half way", () => {
 
     await expect.element(button("Wait")).toBeVisible();
     await expect.element(button("Water it")).toBeVisible();
+  });
+
+  it("lets the learner move the control it asks for, and takes where it comes to rest", async () => {
+    renderLessonPlayer({ lesson: buildLesson([practiceStep("formulaModel")]) });
+
+    await button(/^Continue/u).click();
+    const slider = page.getByRole("slider", { name: "Rate per year" });
+
+    await expect.element(slider).toBeEnabled();
+
+    slider.element().focus();
+    // Half a percent a press, from 5% to the 7% it asks for.
+    await userEvent.keyboard("{ArrowRight>4/}");
+
+    await expect.element(page.getByText("Correct!")).toBeVisible();
   });
 
   it("names the answer it gives a learner stuck on a phone, where the answers leave", async () => {

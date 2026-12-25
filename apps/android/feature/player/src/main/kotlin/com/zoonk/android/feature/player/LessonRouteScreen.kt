@@ -71,12 +71,12 @@ import com.zoonk.android.feature.mindmaps.item
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.isPlayedTurns
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
-import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.feature.session.StopRef
@@ -299,9 +299,10 @@ internal fun PlayingLesson(
         }
     val checkKey =
         result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
-    // The Solution a learner asked for is no miss to hear, though it counts as one.
-    val revealed = (active?.currentStep?.id?.let(active.answers::get) as? LessonAnswer.Activity)?.answer.isRevealed
-    val pickSound = rememberAnswerSounds(result?.isCorrect?.takeUnless { revealed || !result.checked }, checkKey)
+    // The Solution a learner asked for is no miss to hear, though it counts as one, and each press on a practice's turns was heard.
+    val answer = active?.currentStep?.id?.let(active.answers::get)
+    val isSilent = (answer as? LessonAnswer.Activity)?.answer.isRevealed || answer.isPlayedTurns
+    val pickSound = rememberAnswerSounds(result?.isCorrect?.takeUnless { isSilent || !result.checked }, checkKey)
     CompositionLocalProvider(
         LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,

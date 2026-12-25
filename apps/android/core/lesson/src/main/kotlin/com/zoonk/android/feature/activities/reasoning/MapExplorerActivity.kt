@@ -30,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -169,11 +168,13 @@ private fun MapExplorerActivity(props: ActivityProps) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Text(
-                stringResource(R.string.activities_reasoning_map_clues, visited.size, places.size),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-            )
+            if (!props.preview) {
+                Text(
+                    stringResource(R.string.activities_reasoning_map_clues, visited.size, places.size),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                )
+            }
         }
         MapView(
             map,
@@ -185,6 +186,7 @@ private fun MapExplorerActivity(props: ActivityProps) {
             references,
             question,
             enabled = !props.isLocked,
+            maxHeight = if (props.preview) MAX_ASKED_HEIGHT else MAX_MAP_HEIGHT,
             onSelect = ::select,
         )
         if (map.drawing.legend.isNotEmpty() || note != null) {
@@ -237,6 +239,7 @@ internal fun layoutPins(
     spots: List<ProjectedPlace>,
     places: List<Place>,
     width: Double,
+    maxHeight: Double = MAX_MAP_HEIGHT,
 ): MapLayout {
     val projected =
         places.withIndex().mapNotNull { (index, place) ->
@@ -250,8 +253,8 @@ internal fun layoutPins(
             projected.map {
                 it.second
             },
-            maxAspect = MAX_MAP_HEIGHT / width,
-            minAspect = if (drawing.streets.isEmpty()) null else MAP_MAX_ASPECT,
+            maxAspect = maxHeight / width,
+            minAspect = if (drawing.streets.isEmpty()) null else minOf(MAP_MAX_ASPECT, maxHeight / width),
         )
     val zoom = width / crop.width
     val height = floor(crop.height * zoom + 0.5)
@@ -281,12 +284,13 @@ private fun MapView(
     references: String,
     question: String,
     enabled: Boolean,
+    maxHeight: Double,
     onSelect: (String) -> Unit,
 ) {
     val description = pluralStringResource(R.plurals.activities_reasoning_map_description, places.size, name, places.size)
     BoxWithConstraints(Modifier.bleed(16.dp).fillMaxWidth()) {
         val width = maxWidth.value.toDouble()
-        val layout = remember(map, spots, places, width) { layoutPins(map.drawing, spots, places, width) }
+        val layout = remember(map, spots, places, width, maxHeight) { layoutPins(map.drawing, spots, places, width, maxHeight) }
         Box(
             Modifier
                 .fillMaxWidth()
@@ -552,6 +556,9 @@ internal fun baseMapLabel(key: String): Int? =
     }
 
 private const val MAX_MAP_HEIGHT = 440.0
+
+/** On a wide screen a question about the map sits under it, with its answers. */
+private const val MAX_ASKED_HEIGHT = 300.0
 private const val PIN_SPACING = 48.0
 private const val RING_ALPHA = 0.3f
 

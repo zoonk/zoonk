@@ -30,6 +30,7 @@ import com.zoonk.api.models.PlayableLibraryStepSpokenAnswerContent
 import com.zoonk.api.models.PlayableLibraryStepSummaryContent
 import com.zoonk.api.models.PlayableLibraryStepTypedAnswerContent
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContent
+import com.zoonk.api.models.PracticeGuide
 import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.StepMarks
 import kotlinx.serialization.json.JsonElement
@@ -95,7 +96,10 @@ data class StepImage(
 sealed interface StepContent {
     val kind: StepKind
 
-    /** [frame] is what every template shares; [content] is the template's own, for its renderer. */
+    /**
+     * [frame] is what every template shares; [content] is the template's own, for its renderer. [guide] is the turns a practice
+     * is played in; null for a question, and for a practice with screens of its own (an instrument's set, a sentence to say).
+     */
     data class Activity(
         val content: ActivityStepContent,
         val frame: ActivityFrame,
@@ -105,6 +109,7 @@ sealed interface StepContent {
         val minTolerance: ActivityTolerance? = null,
         val codeLanguage: CodeLanguageDescriptor? = null,
         val score: PlayScore? = null,
+        val guide: PracticeGuide? = null,
     ) : StepContent {
         override val kind get() = StepKind.Activity
     }

@@ -127,7 +127,6 @@ class PracticeTool(
 
 data class PracticeReading(
     val ready: Boolean,
-    val distance: Double,
     val turn: PracticeTurn? = null,
 )
 

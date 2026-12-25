@@ -54,7 +54,7 @@ private fun Fields.progress(pairs: Map<String, String>): PracticeReading {
                 .distinct()
                 .size
     val valid = pairs.size == parts.size && pairs.values.all { it.length <= WRITING_LIMIT }
-    return PracticeReading(valid && remaining == 0, remaining.toDouble())
+    return PracticeReading(valid && remaining == 0)
 }
 
 private val ActivityProps.feedback get() = (readings as? WritingResult)?.value?.feedback
@@ -103,30 +103,26 @@ private fun ShortWriting(props: ActivityProps) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(fields.situation, style = MaterialTheme.typography.bodyLarge)
-        val shown = fields.parts.filter { !props.preview || it.original != null }
-        if (shown.isEmpty()) return@Column
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val edits = mutableMapOf<String, String>()
-            shown.forEach { part ->
+            fields.parts.forEach { part ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Caption(part.label)
                     part.original?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                    if (!props.preview) {
-                        val state = rememberTextFieldState(pairs[part.id].orEmpty())
-                        val text = state.text.toString()
-                        if (text != pairs[part.id].orEmpty()) edits[part.id] = text
-                        OutlinedTextField(
-                            state,
-                            Modifier.fillMaxWidth().semantics { contentDescription = part.label },
-                            enabled = !props.isLocked,
-                            maxLength = WRITING_LIMIT,
-                        )
-                    }
+                    val state = rememberTextFieldState(pairs[part.id].orEmpty())
+                    val text = state.text.toString()
+                    if (text != pairs[part.id].orEmpty()) edits[part.id] = text
+                    OutlinedTextField(
+                        state,
+                        Modifier.fillMaxWidth().semantics { contentDescription = part.label },
+                        enabled = !props.isLocked,
+                        maxLength = WRITING_LIMIT,
+                    )
                 }
             }
             if (edits.isNotEmpty() && !props.isLocked) SideEffect { props.onAnswerChange(assignmentAnswer(pairs + edits)) }
         }
-        if (!props.preview && fields.parts.all { !pairs[it.id].isNullOrBlank() } && !fields.progress(pairs).ready) {
+        if (fields.parts.all { !pairs[it.id].isNullOrBlank() } && !fields.progress(pairs).ready) {
             Caption(stringResource(R.string.player_in_your_own_words), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }

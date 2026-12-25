@@ -95,6 +95,10 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.ReportProblemItem
+import com.zoonk.android.feature.guide.GuideActions
+import com.zoonk.android.feature.guide.GuideScreen
+import com.zoonk.android.feature.guide.GuideWork
+import com.zoonk.android.feature.guide.GuidedTurn
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -105,7 +109,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
-import com.zoonk.android.feature.player.engine.bridge
+import com.zoonk.android.feature.player.engine.guided
 import com.zoonk.android.feature.player.engine.hasWordBank
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
@@ -298,8 +302,6 @@ fun LessonPlayer(
             object : StepActions {
                 override fun engage() = viewModel.act()
 
-                override fun hint(stepId: String) = viewModel.dispatch(LessonAction.PracticeHint(stepId))
-
                 override fun editPractice(
                     stepId: String,
                     key: String,
@@ -466,7 +468,7 @@ fun LessonPlayer(
         screen?.step?.let { step -> step.fillsPage || lesson.appliedFigures.any { it.stepId.toString() == step.id } } == true
     // Ask or Explain takes the second page beside a screen that doesn't split, which keeps whole on the first.
     // A practice said, sketched again or played draws its own page.
-    val ownPage = spoken != null || deferred != null || playing != null
+    val ownPage = spoken != null || deferred != null || playing != null || state?.guided != null
     val keepsWhole = !fillsPage && !ownPage && (asking || explainOpen)
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
@@ -500,10 +502,9 @@ fun LessonPlayer(
                     {
                         answer,
                         attempt,
-                        helped,
                         retry,
                         ->
-                        viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt, retry)
+                        viewModel.submitPractice(exercise.id, null, deferred.runId, null, false, answer, attempt, retry)
                     },
                     { viewModel.uploadSketch(it, exercise.id, deferred.runId) },
                     exits::close,
@@ -538,6 +539,35 @@ fun LessonPlayer(
                     ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, items, isGenerated = false)
                 }
             }
+            return@SpreadScreen
+        }
+        val guided = remember(state) { state?.guided }
+        if (state != null && screen != null && exercise != null && guided != null && state.run !is LessonRun.Refused) {
+            val guide = remember(viewModel, exercise.id) { LessonGuideActions(viewModel, exercise.id) }
+            GuideScreen(
+                step = exercise,
+                shown = guided,
+                title = lesson.title,
+                draft = state.practiceWork,
+                isSending = state.phase == LessonPhase.Checking,
+                canLeaveBack = screen.canGoBack,
+                actions = guide,
+                navigator = navigator,
+                onClose = exits::close,
+                menu = {
+                    if (viewModel.hasUnsent) UnsavedAnswers()
+                    bookmark?.invoke()
+                    ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, stepMenuItem = null)
+                },
+                progress = { Segments(screen.segments, state) },
+                ask = askButton,
+                failure =
+                    if (state.checkFailed) {
+                        { Text(stringResource(R.string.player_practice_error), color = MaterialTheme.colorScheme.error) }
+                    } else {
+                        null
+                    },
+            )
             return@SpreadScreen
         }
         val feedback =
@@ -744,6 +774,34 @@ fun LessonPlayer(
     }
 }
 
+private class LessonGuideActions(
+    private val viewModel: LessonPlayerViewModel,
+    private val stepId: String,
+) : GuideActions {
+    override fun change(
+        waits: Boolean,
+        change: (GuidedTurn) -> GuideWork?,
+    ) {
+        val work =
+            viewModel.state.value
+                ?.guided
+                ?.let(change) ?: return
+        viewModel.dispatch(LessonAction.PracticeEdit(stepId, GuideWork.KEY, work.encode(), waits))
+    }
+
+    override fun edit(
+        name: String,
+        value: String,
+    ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, name, value, waits = true))
+
+    override fun back() = viewModel.dispatch(LessonAction.GoBack)
+
+    override fun next() {
+        val shown = viewModel.state.value?.guided ?: return
+        if (shown.isLast && !shown.isReviewing) viewModel.finishGuide() else viewModel.dispatch(LessonAction.Continue)
+    }
+}
+
 /** Main's `AnswerExplained` names: a step's kind and a verdict as the web spells them. */
 private fun Enum<*>.mainName(): String = name.replaceFirstChar { it.lowercase() }
 
@@ -876,7 +934,7 @@ private fun Content(
 
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
             var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
-            val screenKey = "${step.id}:${state.position}:${state.bridge}:${step.practice != null && state.phase == LessonPhase.Feedback}"
+            val screenKey = "${step.id}:${state.position}:${step.practice != null && state.phase == LessonPhase.Feedback}"
             // A screen arrives when Continue moves the lesson on to one not answered yet; a reopened lesson, Back or a
             // recreation shows it still.
             var furthest by rememberSaveable { mutableIntStateOf(state.position) }
@@ -980,9 +1038,7 @@ private fun Content(
                             .focusOnShow(screenKey)
                             .padding(vertical = STEP_PADDING),
                         spacing =
-                            if (step.practice != null && !state.bridge &&
-                                state.phase == LessonPhase.Playing
-                            ) {
+                            if (step.practice != null && state.phase == LessonPhase.Playing) {
                                 4.dp
                             } else {
                                 COLUMN_SPACING
@@ -1212,7 +1268,7 @@ private fun ActionBar(
         LessonStepActions(onBack, backEnabled, ask) { width ->
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
-            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
+            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.notebook) {
                 val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
                 SketchPhotoButton(chosen, state.phase == LessonPhase.Playing, { actions.uploadSketch(it, step.id) }) { answer ->
                     actions.select(

@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
@@ -144,22 +143,24 @@ private fun ChartReaderActivity(props: ActivityProps) {
                 )
             }
         }
-        ActivitySelectGrid(fields.spans, label = stringResource(R.string.activities_chart_spans)) { span ->
-            ActivityTile(
-                picked = span.id in selected,
-                result = null,
-                enabled = !props.isLocked,
-                onClick = { selected = if (span.id in selected) selected - span.id else selected + span.id },
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(span.label, textAlign = TextAlign.Center)
-                    Text(
-                        reading(pointAt(fields, span.from), locale, fields.yUnit) + " → " +
-                            reading(pointAt(fields, span.to), locale, fields.yUnit),
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        if (!props.preview) {
+            ActivitySelectGrid(fields.spans, label = stringResource(R.string.activities_chart_spans)) { span ->
+                ActivityTile(
+                    picked = span.id in selected,
+                    result = null,
+                    enabled = !props.isLocked,
+                    onClick = { selected = if (span.id in selected) selected - span.id else selected + span.id },
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(span.label, textAlign = TextAlign.Center)
+                        Text(
+                            reading(pointAt(fields, span.from), locale, fields.yUnit) + " → " +
+                                reading(pointAt(fields, span.to), locale, fields.yUnit),
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

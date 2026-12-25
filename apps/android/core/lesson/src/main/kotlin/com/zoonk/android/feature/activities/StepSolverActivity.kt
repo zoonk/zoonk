@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,10 +67,6 @@ val stepSolverRenderer =
 @Composable
 private fun StepSolverActivity(props: ActivityProps) {
     val content = (props.content as StepSolverContent).value
-    if (props.preview) {
-        RichText(content.fields.problem, style = MaterialTheme.typography.bodyLarge)
-        return
-    }
     val steps = content.fields.steps
     val solver = steps.map { step -> SolverStep(step.id, step.choices.firstOrNull { it.isCorrect }?.id) }
     val typed = props.answer as? NumericValue
@@ -83,8 +78,6 @@ private fun StepSolverActivity(props: ActivityProps) {
         )
     }
     val current = currentStepIndex(solver, picks)
-    val help = LocalPracticeHelp.current
-    LaunchedEffect(current, picks) { help?.progress?.invoke(current, !picks[steps.getOrNull(current)?.id].isNullOrEmpty()) }
     val maxValue = steps.maxOf { abs(it.value) }
     val numeric = content.check as? NumericCheckValue
     val target = numeric?.let { it.value.output ?: steps.last().id }

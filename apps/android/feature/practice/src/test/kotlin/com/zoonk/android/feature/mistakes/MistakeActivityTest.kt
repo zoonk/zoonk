@@ -8,13 +8,22 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.guide.GuideWork
+import com.zoonk.android.feature.guide.PracticeGuides
+import com.zoonk.android.feature.player.engine.guided
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.session.fixture
+import com.zoonk.api.models.GuideMove
+import com.zoonk.api.models.LessonStepAnswer
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerTurnsValue
 import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.MistakePracticeAnswerInput
+import com.zoonk.api.models.MistakePracticeAnswerInputStepAnswer.LessonStepAnswerValue
 import com.zoonk.api.models.MistakePracticePracticeInnerSubmitted
 import com.zoonk.api.models.MistakePracticeProgress
 import com.zoonk.api.models.MistakePracticeProgress.Verdict
+import com.zoonk.api.models.PlayedTurn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,14 +58,11 @@ class MistakeActivityTest {
             val id = requireNotNull(first.started().lesson?.currentStep).id
             val answer = controlAnswer(mapOf("R" to 20.0))
             first.selectLesson(LessonAnswer.Activity(answer))
-            first.showHint(id)
             shadowOf(Looper.getMainLooper()).idle()
             val draft = requireNotNull(api.places.last().draft)
-            assertEquals(2L, draft.revision)
             val resumed = read.practice.single().copy(draft = draft)
             val lessonState = practiceViewModel(cache(), FakeMistakesApi(read.copy(practice = listOf(resumed)))).started().lesson
             assertEquals(LessonAnswer.Activity(answer), lessonState?.answers?.get(id))
-            assertEquals(1, lessonState?.revealed?.get(id))
             val result =
                 LessonStepCheckResult(
                     checked = true,
@@ -92,5 +98,53 @@ class MistakeActivityTest {
             assertNull(finalApi.places.single().draft)
             assertEquals(read.roundId, finalApi.places.single().roundId)
             assertTrue(finalApi.rawAnswers.isEmpty())
+        }
+
+    @Test
+    fun aPracticePlayedInTurnsSendsItsPressesAndGoesOn() =
+        runTest {
+            val entry = fixture("mistake-practice-lesson-entry")
+            val lesson = entry.getValue("lesson").jsonObject
+            val played =
+                PracticeGuides.all
+                    .getValue("plants")
+                    .getValue("step")
+                    .jsonObject
+            val step = JsonObject(played + ("offersSolution" to JsonPrimitive(true)))
+            val api = FakeMistakesApi(practice(JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to step))))))
+            val viewModel =
+                practiceViewModel(
+                    AppCache(
+                        FakeSession(AuthenticatedSession(ANA, "token", "local")),
+                        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+                    ),
+                    api,
+                )
+            val opened = viewModel.started()
+            val id = requireNotNull(opened.lesson?.currentStep).id
+            var turns = 0
+            while (turns++ < 6) {
+                val shown =
+                    requireNotNull(
+                        viewModel.state.value
+                            ?.lesson
+                            ?.guided,
+                    )
+                (shown.turn.move as? GuideMove.GuidePickValue)?.value?.options?.first { it.isCorrect }?.let { option ->
+                    viewModel.editPractice(id, GuideWork.KEY, requireNotNull(shown.press(option.id)).encode())
+                }
+                viewModel.nextTurn()
+            }
+            shadowOf(Looper.getMainLooper()).idle()
+
+            val sent = (api.rawAnswers.single() as MistakePracticeAnswerInput.MistakePracticeAnswerInputStepValue).value.answer
+            val answer = ((sent as LessonStepAnswerValue).value as LessonStepAnswer.LessonStepAnswerActivityValue).value.answer
+            assertEquals(
+                listOf("case:fern", "case:basil", "case:ivy", "case:lily").zip(listOf("wait", "water", "water", "wait")) { turn, press ->
+                    PlayedTurn(turn, listOf(press), false)
+                },
+                (answer as LessonStepAnswerActivityAnswerTurnsValue).value.turns,
+            )
+            assertTrue(api.finishes.isNotEmpty())
         }
 }

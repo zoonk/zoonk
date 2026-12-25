@@ -28,6 +28,12 @@ val playSets =
         .file("../../packages/core/fixtures/play-sets.json")
         .asFile
 
+// A practice of every tool, turn by turn, as the API sends them.
+val practiceGuides =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/core/fixtures/practice-guides.json")
+        .asFile
+
 // The lessons the web's reducer tests play, which LessonScenarioTest replays.
 val lessonScenarios =
     isolated.rootProject.projectDirectory
@@ -37,4 +43,5 @@ val lessonScenarios =
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.lessonScenarios", lessonScenarios)
     fixturePath("zoonk.playSets", playSets)
+    fixturePath("zoonk.practiceGuides", practiceGuides)
 }
