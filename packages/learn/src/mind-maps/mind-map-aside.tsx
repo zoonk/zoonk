@@ -103,7 +103,11 @@ function StateHeading({ children, making }: { children: React.ReactNode; making:
     <div className="flex items-baseline gap-3 py-2.75">
       <span className="flex w-4 shrink-0 justify-center">
         {making ? (
-          <Spinner aria-hidden="true" className="text-muted-foreground size-4 translate-y-0.75" />
+          <Spinner
+            aria-hidden="true"
+            className="text-muted-foreground size-4 translate-y-0.75"
+            role="presentation"
+          />
         ) : (
           <KindDot className="-translate-y-px" kind="mindMap" />
         )}

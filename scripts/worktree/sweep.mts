@@ -87,10 +87,6 @@ function freeBytes(): number {
   return bavail * bsize;
 }
 
-function toGigabytes(bytes: number): string {
-  return (bytes / 1024 ** 3).toFixed(1);
-}
-
 /** The log's date is the last sweep's, so a dry run never writes to it. */
 function reporter({ dryRun }: { dryRun: boolean }): (line: string) => void {
   return (line) => {
@@ -140,6 +136,25 @@ function removeOldEvidence({
     }
   } catch (error) {
     report(`Kept what's left in ${folder}: ${String(error)}`);
+  }
+}
+
+function sweepReviewFolders({
+  isBusy,
+  ...options
+}: {
+  dryRun: boolean;
+  isBusy: (directory: string) => boolean;
+  now: number;
+  report: (line: string) => void;
+}): void {
+  const folders = readEntries(reviewDirectory)
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => path.join(reviewDirectory, name))
+    .filter((directory) => !isBusy(directory));
+
+  for (const folder of folders) {
+    removeOldEvidence({ ...options, folder });
   }
 }
 
@@ -232,14 +247,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     }
   }
 
-  const reviewFolders = readEntries(reviewDirectory)
-    .filter((entry) => entry.isDirectory())
-    .map(({ name }) => path.join(reviewDirectory, name));
-
-  for (const folder of reviewFolders.filter((directory) => !isBusy(directory))) {
-    removeOldEvidence({ dryRun, folder, now, report });
-  }
-
+  sweepReviewFolders({ dryRun, isBusy, now, report });
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
 
   for (const cache of SHARED_CACHES) {
@@ -257,7 +265,8 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     rmSync(trashDirectory, { force: true, recursive: true });
   }
 
-  report(`Sweep finished; free space changed by ${toGigabytes(freeBytes() - freeBefore)} GB.`);
+  const freed = (freeBytes() - freeBefore) / 1024 ** 3;
+  report(`Sweep finished; free space changed by ${freed.toFixed(1)} GB.`);
 }
 
 /** Runs the sweep apart from the caller, which doesn't wait for it; one sweep runs at a time. */
