@@ -150,8 +150,11 @@ private struct RollView: View {
         ToolbarItem(placement: .topBarTrailing) { dayButton }
       }
     }
-    // The page was left open past midnight, and these were yesterday's.
-    .onChange(of: roll.day) { model.forgetTaps() }
+    // The page was left open past midnight, or the school picked another lesson than this device did:
+    // these were said of the one before.
+    .onChange(of: RollPlace(classID: roll.classID, day: roll.day, slot: roll.slot?.slot)) {
+      model.forgetTaps()
+    }
     .sheet(isPresented: $isPickingDay) {
       PickDaySheet(
         title: Text("Another day", tableName: "Teacher"), day: roll.day,
