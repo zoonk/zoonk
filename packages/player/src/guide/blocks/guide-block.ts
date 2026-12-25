@@ -51,7 +51,7 @@ export const NO_TAPS: Tappable = {
 };
 
 export const TAPPABLE_CLASS =
-  "press ring-foreground/70 cursor-pointer rounded-lg ring-[1.5px] outline-none ring-inset focus-visible:ring-ring focus-visible:ring-[3px]";
+  "press ring-foreground/70 cursor-pointer rounded-lg ring-[1.5px] outline-none ring-inset focus-visible:ring-ring/50 focus-visible:ring-[3px]";
 
 /** What can be pressed swells once when nothing has been pressed for a while. */
 export const NUDGE_CLASS = "animate-pop [--pop-to:1.04]";

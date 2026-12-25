@@ -6,6 +6,9 @@ import { type BlockOf, HIGHLIGHT_CLASS } from "./guide-block";
 /** Room over the tallest bar, so the line's own words never sit on it. */
 const HEADROOM = 1.12;
 
+/** Beside the bars, for what the line is called. */
+const LIMIT_ROOM = "5rem";
+
 /** Each amount as a bar, against the one they're all compared with. */
 export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
   const format = useFormatNumber();
@@ -18,24 +21,22 @@ export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
     limit && state === "now" ? Math.min(value, limit.value) : value;
 
   const money = (value: number) => format(value, { unit: unit ?? undefined });
-  const columns = { gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))` };
+
+  const columns = {
+    gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))`,
+    marginInlineEnd: limit ? LIMIT_ROOM : undefined,
+  };
 
   return (
     <figure className="w-full select-none" data-slot="guide-amounts">
       <div className="border-foreground/30 relative h-[clamp(8.5rem,30dvh,15rem)] border-b">
-        <div
-          className={cn(
-            "absolute inset-y-0 inset-s-0 grid gap-4",
-            limit ? "inset-e-20" : "inset-e-0",
-          )}
-          style={columns}
-        >
+        <div className="absolute inset-0 grid gap-4" style={columns}>
           {bars.map((bar) => (
             <div className="relative" data-state={bar.state} key={bar.label}>
               <div
                 className={cn(
                   "bg-viz-accent absolute inset-x-0 bottom-0 mx-auto max-w-24",
-                  solid(bar) === bar.value && "rounded-t-md",
+                  solid(bar) === bar.value && "rounded-t-meter",
                 )}
                 style={{ height: share(solid(bar)) }}
               />
@@ -43,7 +44,7 @@ export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
                 <div
                   className={cn(
                     HIGHLIGHT_CLASS,
-                    "border-viz-highlight absolute inset-x-0 mx-auto max-w-24 rounded-t-md border-2 border-dashed",
+                    "border-viz-highlight rounded-t-meter absolute inset-x-0 mx-auto max-w-24 border-2 border-dashed",
                   )}
                   data-slot="guide-difference"
                   style={{
@@ -61,7 +62,7 @@ export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
             className="border-foreground absolute inset-x-0 border-t-2 border-dashed"
             style={{ bottom: `calc(${share(limit.value)} - 1px)` }}
           >
-            <p className="absolute inset-e-0 top-1.5 max-w-18 text-end text-sm leading-tight font-semibold tabular-nums">
+            <p className="absolute inset-e-0 top-1 w-18 text-end text-sm leading-tight font-semibold tabular-nums">
               <span className="text-muted-foreground block text-xs font-medium">
                 <LessonRichText text={limit.label} />
               </span>
@@ -71,7 +72,7 @@ export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
         )}
       </div>
 
-      <figcaption className={cn("mt-2.5 grid gap-4", limit && "me-20")} style={columns}>
+      <figcaption className="mt-2.5 grid gap-4" style={columns}>
         {bars.map((bar) => (
           <span className="text-center" key={bar.label}>
             <span className="block text-base leading-tight font-semibold tabular-nums">

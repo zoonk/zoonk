@@ -114,7 +114,7 @@ function ShowMe({ className, onPress }: { className?: string; onPress: () => voi
 
   return (
     <Button
-      className={cn("bg-background animate-in fade-in-0 motion-reduce:animate-none", className)}
+      className={cn("bg-background animate-in fade-in motion-reduce:animate-none", className)}
       data-slot="guide-show-me"
       onClick={onPress}
       variant="outline"
@@ -230,7 +230,7 @@ function TurnBar({
       tone={isJudged ? getTone(play) : undefined}
     >
       {canShow && (
-        <div className="absolute inset-e-(--page-gutter) bottom-full pb-4 lg:hidden">
+        <div className="absolute inset-e-0 bottom-full px-(--page-gutter) pb-4 lg:hidden">
           <ShowMe onPress={play.showMe} />
         </div>
       )}
@@ -304,7 +304,7 @@ export function GuideScreen({
           {/* Under the answers, so they hold still when a press adds to the drawing. */}
           <GuideScene
             {...drawing}
-            className="animate-in fade-in-0 -mt-2 motion-reduce:animate-none lg:mt-0"
+            className="animate-in fade-in -mt-2 motion-reduce:animate-none lg:mt-0"
             scene={progress.scene.slice(drawn)}
           />
           {step.content.template === "keyboardFretboard" && <KeyboardSound play={play} />}

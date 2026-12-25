@@ -34,7 +34,7 @@ const CHOICE_CLASS = {
   right:
     "border-success ring-success bg-success/9 text-foreground ring-1 ring-inset disabled:opacity-100",
   struck:
-    "border-destructive/50 text-destructive-text bg-transparent line-through decoration-[1.5px] disabled:opacity-100",
+    "border-destructive/60 text-destructive-text bg-transparent line-through decoration-2 disabled:opacity-100",
 } as const;
 
 /** Past these, answers side by side break into columns of single words. */
@@ -44,14 +44,15 @@ type Choice = { id: string; text: string };
 
 function Choices({
   choices,
-  className,
+  inRow,
   isCode,
   isNudged,
   play,
   usesUp = false,
 }: {
   choices: readonly Choice[];
-  className: string;
+  /** How each choice takes its share of a row. None puts one under another. */
+  inRow: string | null;
   isCode: boolean;
   isNudged: boolean;
   play: GuidePlay;
@@ -92,7 +93,11 @@ function Choices({
   });
 
   return (
-    <div className={cn("gap-2", className)} data-slot="guide-choices" role="group">
+    <div
+      className={cn("gap-2", inRow ? "flex flex-wrap" : "grid")}
+      data-slot="guide-choices"
+      role="group"
+    >
       {choices.map((choice) => {
         const state = look(choice);
 
@@ -101,6 +106,7 @@ function Choices({
             className={cn(
               OPTION_CLASS,
               CHOICE_CLASS[state],
+              inRow,
               isNudged && open.has(choice) && NUDGE_CLASS,
               usesUp && placed.includes(choice.id) && "invisible",
               isCode && "text-reading px-2.5 font-mono",
@@ -127,7 +133,7 @@ function Choices({
 function placeFor(options: readonly Choice[]) {
   const longest = Math.max(...options.map(({ text }) => text.length));
   const limit = options.length === 2 ? SHORT_ANSWER.pair : SHORT_ANSWER.few;
-  return longest <= limit ? "flex flex-wrap *:min-w-min *:flex-1" : "grid";
+  return longest <= limit ? "min-w-min flex-1" : null;
 }
 
 function PickAnswer({ isNudged, move, play }: AnswerProps<"pick">) {
@@ -136,7 +142,7 @@ function PickAnswer({ isNudged, move, play }: AnswerProps<"pick">) {
   return (
     <Choices
       choices={options}
-      className={placeFor(options)}
+      inRow={placeFor(options)}
       isCode={isCode}
       isNudged={isNudged}
       play={play}
@@ -148,7 +154,7 @@ function BuildAnswer({ isNudged, move, play }: AnswerProps<"build">) {
   return (
     <Choices
       choices={move.pieces}
-      className="flex flex-wrap *:min-w-0 *:grow"
+      inRow="min-w-0 grow"
       isCode
       isNudged={isNudged}
       play={play}

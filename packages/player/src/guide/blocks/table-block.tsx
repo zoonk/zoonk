@@ -82,7 +82,7 @@ function TableColumn({
               data-state={cellState}
             >
               <Room
-                className="grid-cols-[minmax(min-content,1fr)] *:min-w-auto"
+                keepsWords
                 others={laterText(cell.id).map((text) => (
                   <Words isCode={isCode} key={text} text={text} />
                 ))}
