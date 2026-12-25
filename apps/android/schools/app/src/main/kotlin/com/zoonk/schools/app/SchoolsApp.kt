@@ -33,7 +33,6 @@ import com.zoonk.schools.enter.EnterScreen
 import com.zoonk.schools.enter.EnterStep
 import com.zoonk.schools.enter.EnterViewModel
 import com.zoonk.schools.enter.SchoolLink
-import com.zoonk.schools.enter.SecondStepSheet
 import com.zoonk.schools.family.LinkedMessageScreen
 import com.zoonk.schools.family.ReportPage
 import com.zoonk.schools.navigation.rememberSchoolNavigator
@@ -185,7 +184,6 @@ private fun PersonApp(
     childToOpen: String?,
     onChildOpened: () -> Unit,
 ) {
-    val asksSecondStep by app.secondStep.isAsked.collectAsStateWithLifecycle()
     val leaving = rememberLeaving(app, signedIn.person.session)
     var isHelpOpen by rememberSaveable(signedIn.person.session.localId) { mutableStateOf(false) }
     OnlyFor(signedIn.person.session.localId) {
@@ -240,5 +238,4 @@ private fun PersonApp(
     }
     SaysWhatWasRefused(app.waiting)
     if (leaving.unsent.isNotEmpty()) NotSentYet(leaving.unsent, onStay = leaving::stay, onLogOut = leaving::leave)
-    if (asksSecondStep) OnlyFor("second-step") { SecondStepSheet(app.waysIn, app.secondStep, signedIn.person.session) }
 }

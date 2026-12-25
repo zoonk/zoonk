@@ -71,7 +71,6 @@ import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
 import com.zoonk.schools.data.SealedPeople
-import com.zoonk.schools.data.SecondStep
 import com.zoonk.schools.data.ServerClock
 import com.zoonk.schools.data.SheetKind
 import com.zoonk.schools.data.StudentStore
@@ -111,14 +110,13 @@ class SchoolsContainer(
 ) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val snackbars = AppSnackbars()
-    val secondStep = SecondStep()
     private val apiRoot = "$apiBaseUrl/v1/".toHttpUrl()
     private val http =
         apiHttpClient {
             reachesLocalApi()
             addNetworkInterceptor(ClientVersion(apiRoot, client, onAnswer = {}))
         }
-    private val api = SchoolsClients(apiRoot, http, secondStep)
+    private val api = SchoolsClients(apiRoot, http)
     val papers = PaperFiles(context)
     val images = PrivateImages(api.baseUrl, imageLoader(context, http), listOf("files", "schools/work-files", "schools/message-files"))
 
@@ -153,7 +151,7 @@ class SchoolsContainer(
     val familyMessages = FamilyMessages(LiveFamilyMessagesApi(api), cache)
 
     /** With a client of its own, so the link goes with the message. */
-    fun openLink(link: String): LinkedMessage = LinkedMessage(link, LiveFamilyMessagesApi(SchoolsClients(apiRoot, http, secondStep)), scope)
+    fun openLink(link: String): LinkedMessage = LinkedMessage(link, LiveFamilyMessagesApi(SchoolsClients(apiRoot, http)), scope)
 
     /** One sound at a time, for the whole app. */
     val sound: AudioOutput = ExoAudioOutput(context)

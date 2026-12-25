@@ -19,14 +19,10 @@ import java.net.HttpURLConnection.HTTP_ACCEPTED
 import kotlin.time.Duration.Companion.seconds
 import retrofit2.Response as Answer
 
-/**
- * The schools' operations, sent as whoever asks. A request always carries the token of the session that started it, and one that
- * needs its person to prove it's them asks for that by itself.
- */
+/** The schools' operations, sent as whoever asks. A request always carries the token of the session that started it. */
 class SchoolsClients(
     val baseUrl: HttpUrl,
     client: OkHttpClient,
-    private val secondStep: SecondStep,
 ) {
     val http: OkHttpClient = client.newBuilder().addInterceptor(::refuseHeld).build()
     private val anonymous by lazy { SchoolsServices(baseUrl, http) }
@@ -48,13 +44,11 @@ class SchoolsClients(
         services: () -> SchoolsServices,
         operation: suspend SchoolsServices.() -> Answer<T>,
     ): T =
-        secondStep.around {
-            performed {
-                try {
-                    services().operation()
-                } catch (_: HeldForOffice) {
-                    throw ApiException(ApiError.Unavailable, code = HELD)
-                }
+        performed {
+            try {
+                services().operation()
+            } catch (_: HeldForOffice) {
+                throw ApiException(ApiError.Unavailable, code = HELD)
             }
         }
 
@@ -115,6 +109,3 @@ val MutationResult.Failed.refusal: String?
 
 /** Too many wrong tries for one day. */
 val ApiException.isTooManyTries: Boolean get() = code == TOO_MANY_TRIES
-
-/** The person proves it's them first, and the same request goes again. */
-val ApiException.needsSecondStep: Boolean get() = code == "SECOND_STEP_NEEDED"
