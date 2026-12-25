@@ -55,10 +55,10 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.recodeOrNull
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.practice.AnsweredItemSet
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.feature.questions.ItemSet
-import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.RuleContrast
@@ -129,7 +129,7 @@ fun MistakesNotebookScreen(
             when {
                 read != null -> {
                     key(read.identity.userId, read.activeGoalId) {
-                        Notebook(read.activeGoalId, app.mistakesNotebook, navigator, read.nextChangeAt)
+                        Notebook(app, read.activeGoalId, app.mistakesNotebook, navigator, read.nextChangeAt)
                     }
                 }
 
@@ -148,6 +148,7 @@ fun MistakesNotebookScreen(
 
 @Composable
 internal fun Notebook(
+    app: AppContainer,
     goalId: UUID?,
     store: MistakesNotebookStore,
     navigator: AppNavigator,
@@ -185,6 +186,7 @@ internal fun Notebook(
             // The first list keeps its place either way, so what's open in it stays as the book opens or closes.
             Row(Modifier.fillMaxSize()) {
                 NotebookList(
+                    app = app,
                     goalId = goalId,
                     tab = if (fold == null) tab else NotebookTab.Open,
                     store = store,
@@ -200,6 +202,7 @@ internal fun Notebook(
                 )
                 if (fold != null) {
                     NotebookList(
+                        app = app,
                         goalId = goalId,
                         tab = if (history) NotebookTab.Unavailable else NotebookTab.Fixed,
                         store = store,
@@ -293,6 +296,7 @@ private class NotebookLessonViewModel(
 
 @Composable
 private fun NotebookList(
+    app: AppContainer,
     goalId: UUID?,
     tab: NotebookTab,
     store: MistakesNotebookStore,
@@ -357,6 +361,7 @@ private fun NotebookList(
             onRetry = { scope.launch { store.notebooks[key].refresh() } },
             onPracticeSkill = { navigator.open(AppRoute.MistakePractice(it.toString())) },
             lesson = lesson,
+            app = app,
             onMore = {
                 scope.launch {
                     loadingMore = true
@@ -434,6 +439,7 @@ private class NotebookActions(
     val onRetry: () -> Unit,
     val onPracticeSkill: (UUID) -> Unit,
     val lesson: NotebookLessonViewModel,
+    val app: AppContainer,
     val onMore: () -> Unit,
 )
 
@@ -700,7 +706,9 @@ private fun MistakeEntry(
                 style = MaterialTheme.zoonkType.data,
             )
         }
-        snapshot.set?.recodeOrNull<_, ItemSet>()?.let { ItemSetText(it, continued = continued) }
+        snapshot.set?.recodeOrNull<_, ItemSet>()?.let {
+            AnsweredItemSet(it, askedIn = "mistake:${mistake.id}", app = actions.app, continued = continued)
+        }
         ItemSupport(
             context = snapshot.context,
             image = snapshot.image?.recode(),

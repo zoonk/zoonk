@@ -68,8 +68,8 @@ import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.RecordingQuestions
 import com.zoonk.android.feature.questions.QuestionFormat
+import com.zoonk.android.feature.questions.RecordingQuestions
 import com.zoonk.android.feature.questions.ReviewedAnswerPair
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
@@ -370,7 +370,7 @@ private fun QuestionCard(
         onSubmit = viewModel::confirm,
         part = part,
     )
-    if (part.showsTurn) RecordingQuestions(question, read.questions)
+    if (part.showsTurn && feedback == null) RecordingQuestions(question, read.questions)
 }
 
 @Composable

@@ -35,10 +35,13 @@ export function RecordingQuestions({
   return (
     <section aria-label={t("Next questions")} className="flex flex-col gap-2 pt-2 text-sm">
       <h3 className="font-medium">{t("Next questions")}</h3>
-      <ol className="text-muted-foreground flex list-decimal flex-col gap-1.5 ps-5">
+      <ol className="text-muted-foreground grid grid-cols-[auto_1fr] gap-x-2 gap-y-1.5">
         {ahead.map((next) => (
-          <li key={next.itemId} value={next.set.position + 1}>
-            <ItemLine text={next.question} />
+          <li className="col-span-2 grid grid-cols-subgrid" key={next.itemId}>
+            <span className="tabular-nums">{next.set.position + 1}.</span>
+            <div className="min-w-0">
+              <ItemLine text={next.question} />
+            </div>
           </li>
         ))}
       </ol>

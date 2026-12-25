@@ -44,18 +44,21 @@ function Recording({
 
 const recording = () => page.getByRole("region", { name: "Recording" });
 
+/** The count shows on the time line, and a status says it again once the sound ends. */
+const playsLeft = (text: string) => recording().getByText(text).first();
+
 describe("listening recordings", () => {
   it("plays twice, never pausing, then has nothing left to play", async () => {
     const onPlayed = vi.fn();
     render(<Recording onPlayed={onPlayed} plays={2} url={toneUrl(0.5)} />);
 
     await expect.element(recording().getByText("Booking a hall")).toBeVisible();
-    await expect.element(page.getByText("2 plays left")).toBeVisible();
+    await expect.element(playsLeft("2 plays left")).toBeVisible();
 
     await page.getByRole("button", { name: "Play the recording" }).click();
 
     await expect.element(page.getByRole("button", { name: "Playing" })).toBeDisabled();
-    await expect.element(page.getByText("1 play left")).toBeVisible();
+    await expect.element(playsLeft("1 play left")).toBeVisible();
     expect(onPlayed).toHaveBeenCalledOnce();
 
     const again = page.getByRole("button", { name: "Play it again" });
@@ -64,7 +67,7 @@ describe("listening recordings", () => {
 
     await again.click();
 
-    await expect.element(page.getByText("No plays left")).toBeVisible();
+    await expect.element(playsLeft("No plays left")).toBeVisible();
     await expect.element(again, { timeout: PLAY_TIMEOUT }).toBeDisabled();
     expect(onPlayed).toHaveBeenCalledTimes(2);
   });
@@ -123,7 +126,7 @@ describe("a set's recording", () => {
 
     cutOff();
 
-    await expect.element(page.getByText("1 play left")).toBeVisible();
+    await expect.element(playsLeft("1 play left")).toBeVisible();
 
     await page.getByRole("button", { name: "Play the recording" }).click();
 
@@ -131,7 +134,7 @@ describe("a set's recording", () => {
 
     cutOff();
 
-    await expect.element(page.getByText(USED_UP)).toBeVisible();
+    await expect.element(playsLeft(USED_UP)).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
   });
 
@@ -147,7 +150,7 @@ describe("a set's recording", () => {
     unmount();
     render(<ListeningStimulus practice set={view} playsKey={playsKey} />);
 
-    await expect.element(page.getByText("1 play left")).toBeVisible();
+    await expect.element(playsLeft("1 play left")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Play the recording" })).toBeEnabled();
   });
 
@@ -162,13 +165,13 @@ describe("a set's recording", () => {
 
     cutOff();
 
-    await expect.element(page.getByText(USED_UP)).toBeVisible();
+    await expect.element(playsLeft(USED_UP)).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
 
     unmount();
     render(<ListeningStimulus set={view} playsKey={playsKey} />);
 
-    await expect.element(page.getByText(USED_UP)).toBeVisible();
+    await expect.element(playsLeft(USED_UP)).toBeVisible();
   });
 
   it("in a mock, opens with the plays another tab or device used", async () => {
@@ -182,7 +185,7 @@ describe("a set's recording", () => {
       />,
     );
 
-    await expect.element(page.getByText(USED_UP)).toBeVisible();
+    await expect.element(playsLeft(USED_UP)).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Play it again" })).toBeDisabled();
     expect(record).not.toHaveBeenCalled();
   });
@@ -200,7 +203,7 @@ describe("a set's recording", () => {
 
     await page.getByRole("button", { name: "Play the recording" }).click();
 
-    await expect.element(page.getByText(USED_UP), { timeout: PLAY_TIMEOUT }).toBeVisible();
+    await expect.element(playsLeft(USED_UP), { timeout: PLAY_TIMEOUT }).toBeVisible();
     expect(record).toHaveBeenCalledOnce();
   });
 
@@ -221,7 +224,7 @@ describe("a set's recording", () => {
       .element(page.getByRole("button", { name: "Play it again" }), { timeout: 1000 })
       .toBeDisabled();
 
-    await expect.element(page.getByText(USED_UP)).toBeVisible();
+    await expect.element(playsLeft(USED_UP)).toBeVisible();
     expect(record).toHaveBeenCalledOnce();
     expect(document.querySelector("audio")?.paused).toBe(true);
   });

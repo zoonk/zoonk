@@ -295,6 +295,7 @@ class MockRunnerViewModel(
                             }
 
                             PlayOutcome.UsedUp -> {
+                                run.update { it.copy(view = it.view.withPlayed(setId, Int.MAX_VALUE)) }
                                 false
                             }
                         }

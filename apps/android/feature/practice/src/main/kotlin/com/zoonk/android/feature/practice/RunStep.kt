@@ -73,7 +73,6 @@ import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.RecordingQuestions
 import com.zoonk.android.feature.questions.QuestionExplain
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionVerdict
@@ -440,7 +439,6 @@ internal fun RunQuestion(
             onSubmit = { controls.submit(question, it) },
             part = part,
         )
-        if (part.showsTurn && checked == null) RecordingQuestions(question, questions)
     }
 }
 

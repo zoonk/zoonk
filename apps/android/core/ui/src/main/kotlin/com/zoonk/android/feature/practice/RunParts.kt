@@ -30,6 +30,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
+import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ListeningStimulus
 import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TranscriptLine
@@ -260,6 +261,17 @@ fun ListeningSet(
             practice = practice,
         )
     }
+}
+
+/** What a question already answered was about, its recording free to hear again: a mock's review and the mistakes notebook. */
+@Composable
+fun AnsweredItemSet(
+    set: ItemSet,
+    askedIn: String,
+    app: AppContainer,
+    continued: Boolean = false,
+) {
+    if (set.listening != null) ListeningSet(set, askedIn, app, practice = true) else ItemSetText(set, continued = continued)
 }
 
 /** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */

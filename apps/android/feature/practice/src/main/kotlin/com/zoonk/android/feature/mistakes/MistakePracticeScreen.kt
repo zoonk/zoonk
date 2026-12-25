@@ -253,7 +253,7 @@ internal fun PracticeRun(
                 controls = viewModel,
                 words = state.read.words,
                 app = app,
-                askedIn = askedIn,
+                askedIn = "$askedIn:${it.itemId}",
                 navigator = navigator,
                 part = part,
                 inlineSet = inlineSet,

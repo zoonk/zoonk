@@ -7,6 +7,7 @@ import SwiftUI
 struct ItemSetStimulusView: View {
   let set: PracticeItemSet
   var continued = false
+  var showsPlace = true
   /// Where a recording's plays count (the block or mock it's asked in), so asking it again
   /// elsewhere starts with every play.
   var askedIn: String?
@@ -19,7 +20,7 @@ struct ItemSetStimulusView: View {
   var body: some View {
     if let listening = set.listening {
       VStack(alignment: .leading, spacing: 12) {
-        SetPlace(set: set)
+        if showsPlace { SetPlace(set: set) }
         ListeningPlayerView(
           listening: listening,
           playsKey: [askedIn, set.id].compactMap(\.self).joined(separator: ":"),
@@ -213,11 +214,11 @@ private final class SetRecordings {
       .store(in: &observers)
     // A phone call pauses the sound for good: nothing here resumes it.
     next.publisher(for: \.timeControlStatus)
-      .drop(while: { $0 != .playing })
+      .dropFirst()
       .filter { $0 == .paused }
       .receive(on: DispatchQueue.main)
       .sink { [weak self] _ in
-        guard let self, player == next, !hasEnded(item) else { return }
+        guard let self, player == next, item.status != .failed, !hasEnded(item) else { return }
         stop()
       }
       .store(in: &observers)
@@ -421,6 +422,8 @@ private struct ListeningPlayerView: View {
         Text("Play the recording", tableName: "Practice")
       }
     }
+    // Once it has played, the announcement says it instead.
+    .accessibilityValue(answered || played > 0 ? Text(verbatim: "") : Text(playsLeftLine))
     .disabled(listening.audio == nil || (!answered && (isPlaying || playsLeft == 0)))
   }
 

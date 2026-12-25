@@ -20,15 +20,25 @@ function formatClock(ms: number): string {
   return `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(rest).padStart(2, "0")}`;
 }
 
+function usePlaysLeft(left: number): string {
+  const t = useExtracted();
+
+  return left <= 0
+    ? t("No plays left")
+    : t({
+        description: "How many more times the learner can play an exam recording.",
+        message: "{count, plural, one {# play left} other {# plays left}}",
+        values: { count: left },
+      });
+}
+
 function RecordingTime({
+  children,
   elapsedMs,
-  left,
-  leftId,
   totalMs,
 }: {
+  children: React.ReactNode;
   elapsedMs: number;
-  left: number | null;
-  leftId: string;
   totalMs: number;
 }) {
   const t = useExtracted();
@@ -41,17 +51,7 @@ function RecordingTime({
           total: formatClock(totalMs),
         })}
       </span>
-      {left !== null && (
-        <span id={leftId}>
-          {left === 0
-            ? t("No plays left")
-            : t({
-                description: "How many more times the learner can play an exam recording.",
-                message: "{count, plural, one {# play left} other {# plays left}}",
-                values: { count: left },
-              })}
-        </span>
-      )}
+      {children}
     </p>
   );
 }
@@ -87,6 +87,7 @@ export function ListeningPlayer({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [totalMs, setTotalMs] = useState(durationMs ?? 0);
   const isReview = plays === null;
+  const playsLeft = usePlaysLeft((plays ?? 0) - played);
   const isUsedUp = !isReview && played >= plays;
 
   useEffect(() => {
@@ -208,14 +209,16 @@ export function ListeningPlayer({
             <MeterFill share={totalMs > 0 ? elapsedMs / totalMs : 0} />
           </Meter>
 
-          <RecordingTime
-            elapsedMs={elapsedMs}
-            left={isReview ? null : Math.max(0, plays - played)}
-            leftId={leftId}
-            totalMs={totalMs}
-          />
+          <RecordingTime elapsedMs={elapsedMs} totalMs={totalMs}>
+            {!isReview && <span id={leftId}>{playsLeft}</span>}
+          </RecordingTime>
         </div>
       </div>
+
+      {/* Said once the sound ends, never over the recording. */}
+      <p aria-live="polite" className="sr-only">
+        {!isReview && played > 0 && status === "idle" && playsLeft}
+      </p>
 
       {status === "failed" && (
         <p className="text-muted-foreground text-sm" role="alert">

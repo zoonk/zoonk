@@ -28,11 +28,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -247,8 +250,8 @@ private fun ListeningPlayer(
                             .size(48.dp)
                             .semantics {
                                 contentDescription = label
-                                // Never while it plays: TalkBack would read it over the recording.
-                                if (playsLeft != null && !playing) stateDescription = playsLeft
+                                // Once it has played, the live count says it instead.
+                                if (playsLeft != null && played == 0) stateDescription = playsLeft
                             },
                 ) {
                     Icon(
@@ -278,8 +281,20 @@ private fun ListeningPlayer(
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         val style = MaterialTheme.typography.labelSmall.withTabularFigures()
                         val color = MaterialTheme.colorScheme.onSurfaceVariant
-                        Text(stringResource(R.string.listening_elapsed, formatClock(elapsedMs), formatClock(total)), color = color, style = style)
-                        playsLeft?.let { Text(it, color = color, style = style) }
+                        Text(
+                            stringResource(R.string.listening_elapsed, formatClock(elapsedMs), formatClock(total)),
+                            color = color,
+                            style = style,
+                        )
+                        playsLeft?.let {
+                            // Silent until the sound ends, so TalkBack never reads it over the recording.
+                            val spoken =
+                                Modifier.clearAndSetSemantics {
+                                    if (!playing) text = AnnotatedString(it)
+                                    liveRegion = LiveRegionMode.Polite
+                                }
+                            Text(it, modifier = spoken, color = color, style = style)
+                        }
                     }
                 }
             }

@@ -113,7 +113,7 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
     <div className="flex flex-col gap-4" data-slot="checkpoint-question" ref={focusQuestion}>
       <QuestionLead question={question} withTitle={question.format !== "trueFalse"}>
         <DuelAnswer question={question} verdict={verdict} />
-        <RecordingQuestions question={question} questions={checkpoint.questions} />
+        {!verdict && <RecordingQuestions question={question} questions={checkpoint.questions} />}
       </QuestionLead>
     </div>
   );

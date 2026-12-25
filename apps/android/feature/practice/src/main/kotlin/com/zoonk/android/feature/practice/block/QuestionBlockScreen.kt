@@ -45,6 +45,7 @@ import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.RecordingQuestions
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
@@ -280,6 +281,7 @@ internal fun Runner(
                 onDraft = { answer -> saved = Draft(run.index, question.itemId, answer) },
                 netScore = netTally(questions, run) { isNetScored(it, detail) },
             )
+            if (part.showsTurn && run.phase !is RunPhase.Checked && run.stage != DrillStage.Ideas) RecordingQuestions(question, questions)
         }
     }
 }
