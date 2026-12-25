@@ -49,7 +49,6 @@ function splitLongSection(text: string): string[] {
   return [text.slice(0, end), ...splitLongSection(text.slice(end).trimStart())];
 }
 
-/** Which section each paragraph is in, by how much text comes before it. */
 function toSectionNumbers(paragraphs: readonly string[]): number[] {
   const numbers: number[] = [];
 
