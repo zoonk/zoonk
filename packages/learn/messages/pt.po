@@ -715,11 +715,11 @@ msgstr "No seu plano"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
 #: src/_components/lesson-not-written-notice.tsx
+#: src/_components/list-load-error.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
 #: src/checkpoints/checkpoint-duel-view.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
@@ -743,7 +743,6 @@ msgstr "No seu plano"
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
 #: src/today/today-action.tsx
-#: src/today/today-week-added.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
@@ -896,6 +895,12 @@ msgstr "Execuções de código"
 msgctxt "limits.ZMuAWH"
 msgid "Uploads"
 msgstr "Envios"
+
+#: src/_components/list-load-error.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
+msgctxt "eFuLTR"
+msgid "Couldn’t load the list."
+msgstr "Não deu para carregar a lista."
 
 #: src/_components/match-board.tsx
 msgctxt "hu7rTE"
@@ -3218,13 +3223,6 @@ msgstr "As aulas que você conclui aparecem aqui para você fazer de novo quando
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Carregando"
-
-#: src/completed-lessons/completed-lessons-view.tsx
-#: src/country/country-picker.tsx
-#: src/today/today-week-added.tsx
-msgctxt "eFuLTR"
-msgid "Couldn’t load the list."
-msgstr "Não deu para carregar a lista."
 
 #. [feedback-topic] A question the learner can send.
 #. [feedback-topic] A kind of message on the Help page: a question about Zoonk.

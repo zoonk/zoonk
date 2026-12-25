@@ -8,17 +8,18 @@ import { useExtracted } from "next-intl";
 import { Suspense, useId, useState } from "react";
 import { TheirChange } from "../changes/their-change";
 import { type BlocksProps, ContentBlocks } from "./content-blocks";
-import { type Edit, readText } from "./content-paths";
+import { type Edit } from "./content-paths";
 import { toScreenPlace } from "./draft-answers";
 import { type ScreenView } from "./draft-views";
-import { type ScreenChange } from "./draft-writes";
-import { type Block, findUntold, isBlank } from "./layout";
+import { type ScreenEdit } from "./draft-writes";
+import { type Block, findUntold, isAbsent } from "./layout";
 import { type LineMarks } from "./line-marks";
 import { type AnswersEdit, SavedAnswers } from "./saved-answers";
 import { readScreenBlocks } from "./screen-layout";
 import { ScreenMenu } from "./screen-menu";
 import { ScreenPicture } from "./screen-picture";
 import { ScreenSource, SourcePicker } from "./source-picker";
+import { useStaysOpen } from "./use-stays-open";
 
 /** Screens whose own words can sit beside a picture. */
 const PICTURE_KINDS: ReadonlySet<ScreenView["kind"]> = new Set([
@@ -35,18 +36,6 @@ function canHavePicture({ content, kind, picture }: ScreenView): boolean {
   // A picture its screen numbers the parts of is what the screen asks about.
   const hasOwn = picture === null || isJsonObject(content.image);
   return PICTURE_KINDS.has(kind) && !areShown && hasOwn;
-}
-
-/**
- * An optional line the screen doesn't have, neither live nor in what this person wrote. A new screen
- * shows its title's place, and most questions need nothing said before them.
- */
-function isAbsent(block: Block, live: JsonObject | null): boolean {
-  if (block.kind !== "line" || !block.line.isOptional || !isBlank(block.line)) {
-    return false;
-  }
-
-  return live ? readText(live, block.line.path).trim() === "" : block.line.hint === "context";
 }
 
 function toMissingLine(block: Block | undefined): "context" | "title" | null {
@@ -71,7 +60,7 @@ function withoutDrawing({ explore: _explore, visual: _visual, ...content }: Json
 /** The text of a screen that can have a frame and an underline, with the ones it has. */
 function toMarked(
   { beside, kind, live }: ScreenView,
-  onChange: (change: ScreenChange) => void,
+  onChange: (edit: ScreenEdit) => void,
 ): { marks: LineMarks; path: string } | undefined {
   const path = getHighlightField(kind);
 
@@ -81,7 +70,7 @@ function toMarked(
         marks: {
           example: beside.example,
           icon: beside.hasIcon ? (live?.icon ?? null) : null,
-          onChange: (marks) => onChange({ beside: { ...beside, ...marks } }),
+          onChange: (marks) => onChange((view) => ({ beside: { ...view.beside, ...marks } })),
           underline: beside.underline,
         },
         path,
@@ -96,7 +85,7 @@ function CardMenu({
 }: Omit<
   React.ComponentProps<typeof ScreenMenu>,
   "hasPicture" | "onPicture" | "onTakeIconOff" | "onTakeOff"
-> & { onChange: (change: ScreenChange) => void; onPicture: () => void; view: ScreenView }) {
+> & { onChange: (edit: ScreenEdit) => void; onPicture: () => void; view: ScreenView }) {
   const { beside, content, isDrawn, picture } = view;
   const hasDrawing = content.visual !== undefined || content.explore !== undefined;
 
@@ -107,9 +96,15 @@ function CardMenu({
         hasPicture={picture !== null || isDrawn}
         onPicture={canHavePicture(view) ? onPicture : undefined}
         onTakeIconOff={
-          beside.hasIcon ? () => onChange({ beside: { ...beside, hasIcon: false } }) : undefined
+          beside.hasIcon
+            ? () => onChange((now) => ({ beside: { ...now.beside, hasIcon: false } }))
+            : undefined
         }
-        onTakeOff={hasDrawing ? () => onChange({ content: withoutDrawing(content) }) : undefined}
+        onTakeOff={
+          hasDrawing
+            ? () => onChange((now) => ({ content: withoutDrawing(now.content) }))
+            : undefined
+        }
       />
     </div>
   );
@@ -172,6 +167,7 @@ export function ScreenCard({
   onDown,
   onTakeTheirs,
   onUp,
+  refusals,
   view,
 }: Pick<BlocksProps, "askFor" | "canEdit" | "language" | "missing"> & {
   answers: AnswersEdit;
@@ -179,22 +175,24 @@ export function ScreenCard({
   children?: React.ReactNode;
   lessonId: string;
   name: string;
-  onChange: (change: ScreenChange) => void;
+  onChange: (edit: ScreenEdit) => void;
   /** Shows what someone else changed on it meanwhile, in place of this person's. */
   onTakeTheirs: (paths: readonly string[][]) => void;
   onDelete: () => void;
   onDown?: () => void;
   onUp?: () => void;
+  /** How many times Publish was refused, so each one shows what's missing. */
+  refusals: number;
   view: ScreenView;
 }) {
   const id = useId();
-  const [picturing, setPicturing] = useState(false);
   const [isOpened, setIsOpened] = useState(false);
   const [isAnswering, setIsAnswering] = useState(false);
   const [isSourcing, setIsSourcing] = useState(false);
   const { content, conflicts, live } = view;
   const { absent, blocks } = readShownBlocks(view, isOpened);
   const isAltMissing = missing !== null && missing.kind !== "mark" && missing.path[0] === "image";
+  const [picturing, setPicturing] = useStaysOpen(isAltMissing && refusals);
 
   return (
     <article
@@ -233,7 +231,7 @@ export function ScreenCard({
             live={live?.content ?? null}
             marked={toMarked(view, onChange)}
             missing={missing}
-            onEdit={(edit: Edit) => onChange({ content: edit(content) })}
+            onEdit={(edit: Edit) => onChange((now) => ({ content: edit(now.content) }))}
             pictures={live?.optionPictures}
           />
         )}

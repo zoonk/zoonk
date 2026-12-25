@@ -257,9 +257,20 @@ msgstr "Wir erstellen diese Lektion…"
 
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr "Der Schritt mit dem Fehler"
+
+#: src/lesson/content-blocks.tsx
+#: src/lesson/row-mark.tsx
 msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "Richtige Antwort"
+
+#: src/lesson/content-blocks.tsx
+msgctxt "7B7RAP"
+msgid "Tap the circle beside the step with the mistake."
+msgstr "Wähle den Kreis neben dem Schritt mit dem Fehler aus."
 
 #: src/lesson/content-blocks.tsx
 msgctxt "qmYj4X"
@@ -407,11 +418,6 @@ msgstr "Es wurden {count, number} Fragen geändert. Veröffentlich sie und fahr 
 msgctxt "PmnsLm"
 msgid "Add a question"
 msgstr "Frage hinzufügen"
-
-#: src/lesson/row-mark.tsx
-msgctxt "KJ6_eq"
-msgid "The step with the mistake"
-msgstr "Der Schritt mit dem Fehler"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
@@ -611,6 +617,16 @@ msgid "Page (optional)"
 msgstr "Seite (optional)"
 
 #: src/lesson/source-picker.tsx
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "In deinen Quellen gibt es nichts mit diesem Namen."
+
+#: src/lesson/source-picker.tsx
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "Füg zuerst eine Quelle hinzu und gib dann hier ihren Namen ein."
+
+#: src/lesson/source-picker.tsx
 msgctxt "Cns1PS"
 msgid "Where does this screen come from?"
 msgstr "Woher stammt diese Seite?"
@@ -624,16 +640,6 @@ msgstr "Quellen durchsuchen"
 msgctxt "VcxM-8"
 msgid "Search…"
 msgstr "Suchen…"
-
-#: src/lesson/source-picker.tsx
-msgctxt "nhvNiV"
-msgid "Nothing in your sources has that name."
-msgstr "In deinen Quellen gibt es nichts mit diesem Namen."
-
-#: src/lesson/source-picker.tsx
-msgctxt "DY9_Im"
-msgid "Add a source first, then type its name here."
-msgstr "Füg zuerst eine Quelle hinzu und gib dann hier ihren Namen ein."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx
