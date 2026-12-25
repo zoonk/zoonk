@@ -71,13 +71,14 @@ internal fun BuddyStatus.look(): BuddyLook =
 internal fun BuddyHeader(
     look: BuddyLook,
     talked: Boolean,
+    modifier: Modifier = Modifier,
     face: BuddyActorState? = null,
     energy: (@Composable () -> Unit)? = null,
     nameMenu: @Composable () -> Unit,
 ) {
     if (!talked) {
         Column(
-            Modifier.fillMaxWidth().padding(top = 8.dp),
+            modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             StandingBuddy(look, STANDING_HEIGHT, Modifier.padding(bottom = 8.dp))
@@ -87,7 +88,7 @@ internal fun BuddyHeader(
         return
     }
 
-    Column(Modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         FlowRow(
             Modifier.fillMaxWidth().padding(bottom = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
