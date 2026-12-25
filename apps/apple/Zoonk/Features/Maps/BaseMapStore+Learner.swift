@@ -1,4 +1,5 @@
 import Foundation
+import HTTPTypes
 
 extension BaseMapStore {
   convenience init(cache: AppCache, api: BaseMapAPI) {
@@ -12,8 +13,12 @@ extension BaseMapStore {
 
 extension BaseMapAPI {
   init(clients: APIClientFactory, directory: URL = BaseMapAPI.defaultDirectory) {
-    self.init(directory: directory) { input in
-      try await clients.perform(token: nil) { try await $0.getBaseMap(input) }
+    self.init(directory: directory) { id, etag in
+      try await clients.perform(
+        token: nil, headers: etag.map { [.ifNoneMatch: $0] } ?? [:]
+      ) {
+        try await $0.getBaseMap(path: .init(baseMapId: id))
+      }
     }
   }
 }
