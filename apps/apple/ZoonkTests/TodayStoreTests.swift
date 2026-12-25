@@ -201,7 +201,7 @@ final class TodayStoreTests: XCTestCase {
     defer { store.today.endViewing() }
     await api.holdNextTodayRead()
     _ = await store.skip(request, kind: stop.kind)
-    await api.waitForHeldTodayRead()
+    try await api.heldTodayRead.waitUntilHeld()
 
     let skipped = await api.skipped
     XCTAssertEqual(skipped.map(\.stopKey), [stop.key])
@@ -210,7 +210,7 @@ final class TodayStoreTests: XCTestCase {
 
     await api.failTodayReads()
     store.today.invalidate()
-    await api.releaseTodayRead()
+    api.heldTodayRead.release()
     await store.today.refresh()
     XCTAssertEqual(store.today.freshState, .failed(.network))
     XCTAssertEqual(store.view?.next, after)
@@ -226,10 +226,10 @@ final class TodayStoreTests: XCTestCase {
 
     await api.holdNextTodayRead()
     let pull = Task { await store.today.refresh() }
-    await api.waitForHeldTodayRead()
+    try await api.heldTodayRead.waitUntilHeld()
     store.show(after, goalID: view.goal.id)
     store.show(.finished(FinishedNext()), goalID: "another-goal")
-    await api.releaseTodayRead()
+    api.heldTodayRead.release()
     await pull.value
 
     XCTAssertEqual(store.view?.next, after)

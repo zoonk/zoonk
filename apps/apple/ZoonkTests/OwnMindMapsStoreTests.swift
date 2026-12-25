@@ -46,9 +46,9 @@ final class OwnMindMapsStoreTests: XCTestCase {
 
     let visit = VisitRequest<Bool>()
     visit.run({ await store.delete(id: "map") }, then: { _ in XCTFail("The map's page is gone") })
-    try await waitForTestCondition("The map wasn't deleted") { await api.isHoldingDelete }
+    try await api.heldDelete.waitUntilHeld()
     visit.leave()
-    await api.releaseDelete()
+    api.heldDelete.release()
 
     try await waitForTestCondition("The deleted map is still listed") {
       store.list.value?.mindMaps.isEmpty != false
@@ -116,7 +116,7 @@ actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
   private(set) var deleted: [String] = []
   private let listed: [OwnMindMap]
   private var holdsDelete = false
-  private var heldDelete: TestContinuation<Void>?
+  let heldDelete = HeldReply()
   private let answer: OwnMindMap
   private var reads: [OwnMindMap]
   private var failsFirstMake: Bool
@@ -155,13 +155,9 @@ actor OwnMindMapsAPIStub: OwnMindMapsAPIClient {
 
   func holdDelete() { holdsDelete = true }
 
-  var isHoldingDelete: Bool { heldDelete != nil }
-
-  func releaseDelete() { heldDelete?.resume() }
-
   func delete(token: String, id: String) async throws {
     if holdsDelete {
-      await withTestVoidContinuation { heldDelete = $0 }
+      try await heldDelete.wait()
     }
 
     try Task.checkCancellation()

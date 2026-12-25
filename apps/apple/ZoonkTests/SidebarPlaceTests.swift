@@ -121,11 +121,8 @@ final class SidebarPlaceTests: XCTestCase {
     let json = DeleExamTransport.json
       .replacingOccurrences(of: DeleExamTransport.goalId, with: PageServer.goalID)
       .replacingOccurrences(of: #""daysEstimated":false"#, with: #""daysEstimated":true"#)
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: DeleExamTransport(json: json)),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .exam))
+    let dependencies = AppDependencies.hosted(
+      transport: DeleExamTransport(json: json), learnerSummaryAPI: OneGoalSummary(kind: .exam))
     await dependencies.learnerSummaryStore.summary.load()
     let router = AppRouter()
     let window = try show(
@@ -171,10 +168,7 @@ private struct DeleExamTransport: ClientTransport {
   ) async throws -> (HTTPResponse, HTTPBody?) {
     guard operationID == "getExam" else { return (HTTPResponse(status: .noContent), nil) }
 
-    return (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(json)
-    )
+    return jsonResponse(json)
   }
 
   static let json = #"""

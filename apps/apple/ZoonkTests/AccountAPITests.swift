@@ -66,10 +66,7 @@ final class AccountAPITests: XCTestCase {
   }
 
   func testCancelledURLRequestIsPreservedAsCancellation() async {
-    let api = AccountAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: CancelledURLTransport()))
+    let api = AccountAPI(clients: .test(CancelledURLTransport()))
 
     do {
       _ = try await api.getCurrentAccount(token: "test-session")
@@ -83,9 +80,8 @@ final class AccountAPITests: XCTestCase {
 
   private func refusing(_ code: String) -> AccountAPI {
     AccountAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: ContractServer(
+      clients: .test(
+        ContractServer(
           json: Data(#"{"error":{"code":"\#(code)","message":"No"}}"#.utf8), status: 400)))
   }
 }

@@ -83,16 +83,12 @@ private actor LostFinishServer: ClientTransport {
         throw URLError(.networkConnectionLost)
       }
 
-      var refused = HTTPResponse(status: .conflict)
-      refused.headerFields[.contentType] = "application/json"
-      return (refused, HTTPBody(#"{"error":{"code":"CONFLICT","message":"Conflict"}}"#))
+      return jsonResponse(#"{"error":{"code":"CONFLICT","message":"Conflict"}}"#, status: .conflict)
     default:
       return (HTTPResponse(status: .notFound), nil)
     }
 
-    var response = HTTPResponse(status: .ok)
-    response.headerFields[.contentType] = "application/json"
-    return (response, HTTPBody(payload))
+    return jsonResponse(payload)
   }
 
   private var over: String {

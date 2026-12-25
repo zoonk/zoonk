@@ -611,9 +611,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
 
   private func makeStore(_ transport: MockTransport, session: SessionStore) -> ExamStore {
     ExamStore(
-      api: ExamAPI(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
+      api: ExamAPI(clients: .test(transport)),
       cache: AppCache(session: session))
   }
 
@@ -697,18 +695,15 @@ private actor MockTransport: ClientTransport {
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    let json: HTTPFields = [.contentType: "application/json"]
-
     if sessionEnded {
-      return (
-        HTTPResponse(status: .unauthorized, headerFields: json),
-        HTTPBody(#"{"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}"#,
+        status: .unauthorized)
     }
 
     if operationID == "getMock" {
       fetches += 1
-      return (HTTPResponse(status: .ok, headerFields: json), HTTPBody(mockJSON()))
+      return jsonResponse(mockJSON())
     }
 
     if offline {

@@ -8,8 +8,7 @@ final class MockResultChangeTests: XCTestCase {
   @MainActor
   func testSharesTheNamedAttachmentWithoutLosingFieldsOrReformatting() async throws {
     let transport = MockAttachment()
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)
+    let clients = APIClientFactory.test(transport)
     let file = try await ExamAPI(clients: clients).exportMock(token: "test", blockId: "exam")
     XCTAssertEqual(file.url.lastPathComponent, transport.name)
     XCTAssertEqual(try Data(contentsOf: file.url), transport.bytes)

@@ -76,10 +76,7 @@ private final class TaskTransport: ClientTransport, Sendable {
     }
     let running = mockRuns[min(read, mockRuns.count) - 1]
 
-    return (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(try Self.task(running: running))
-    )
+    return jsonResponse(try Self.task(running: running))
   }
 
   private static func task(running: Bool) throws -> Data {

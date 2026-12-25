@@ -314,7 +314,6 @@ private final class Server {
   }
 }
 
-/// A dispute the server answers only when the test says.
 @MainActor
 final class HeldDispute {
   private var held: CheckedContinuation<MutationResult<SpokenTakeDispute.Answer>, Never>?

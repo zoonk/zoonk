@@ -12,6 +12,28 @@ enum FocusTestPress {
   case other
 }
 
+extension ScreenTasks {
+  /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
+  func save(
+    _ button: FocusTestPress, pressed: Binding<FocusTestPress?>, failed: Binding<Bool>,
+    _ action: @escaping () async throws -> Void
+  ) {
+    pressed.wrappedValue = button
+    failed.wrappedValue = false
+
+    run {
+      defer { pressed.wrappedValue = nil }
+
+      do {
+        try await action()
+      } catch is CancellationError {
+      } catch {
+        failed.wrappedValue = true
+      }
+    }
+  }
+}
+
 /// An exam goal's Focus test: its invitation, its questions, its resume screen and its checkpoint,
 /// the same in onboarding's placement step and on a plan. Each answer saves at once; core decides
 /// what to ask, how many and when a sitting is over, and the screen says it. Main's `FocusTestFlow`.
@@ -260,25 +282,12 @@ struct FocusTestFlow: View {
     .taskThroughPush(id: failure == nil ? waitRound : nil) { await waitForQuestions() }
   }
 
-  /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
   private func save(_ button: FocusTestPress, _ action: @escaping () async throws -> Void) {
     guard pressed == nil, !isAnswering else {
       return
     }
 
-    pressed = button
-    failed = false
-
-    tasks.run {
-      defer { pressed = nil }
-
-      do {
-        try await action()
-      } catch is CancellationError {
-      } catch {
-        failed = true
-      }
-    }
+    tasks.save(button, pressed: $pressed, failed: $failed, action)
   }
 
   /// Opens the next sitting; asked again, it answers with the one already open.

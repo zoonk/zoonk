@@ -14,7 +14,7 @@ final class ContentWritingTests: XCTestCase {
         "run-1": #"data: {"entityId":"run-2","status":"started","step":"joinRunningCall"}"#,
         "run-2": #"data: {"status":"completed","step":"callReady"}"#,
       ])
-    let ready = try await LiveCallAPI(clients: clients(transport)).prepare(
+    let ready = try await LiveCallAPI(clients: .test(transport)).prepare(
       Self.checkpoint, token: "learner-token")
     guard case .done = ready else { return XCTFail("the preview is ready to read") }
     let requests = await transport.requests
@@ -30,7 +30,8 @@ final class ContentWritingTests: XCTestCase {
       ])
     var answers: [Written<String>] = [.writing(generationID: "run-1"), .done("applied")]
 
-    let chosen = try await clients(transport).sendOnceWritten(token: "learner-token") {
+    let clients = APIClientFactory.test(transport)
+    let chosen = try await clients.sendOnceWritten(token: "learner-token") {
     } _: {
       answers.removeFirst()
     }
@@ -40,11 +41,6 @@ final class ContentWritingTests: XCTestCase {
   }
 
   private static let checkpoint = CallSource.checkpoint(blockId: "block-1").preparation
-
-  private func clients(_ transport: ContentWritingTransport) throws -> APIClientFactory {
-    APIClientFactory(
-      baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport)
-  }
 }
 
 private actor ContentWritingTransport: ClientTransport {
@@ -86,11 +82,7 @@ private actor ContentWritingTransport: ClientTransport {
       )
     default:
       XCTAssertEqual(operationID, "getGeneration")
-      headerFields[.contentType] = "application/json"
-      return (
-        HTTPResponse(status: .ok, headerFields: headerFields),
-        HTTPBody(#"{"id":"run","status":"completed"}"#)
-      )
+      return jsonResponse(#"{"id":"run","status":"completed"}"#)
     }
   }
 }

@@ -11,7 +11,7 @@ final class ExamOverVisitTests: XCTestCase {
     let tabs = Tabs()
     let window = try await showPlan(api: api, tabs: tabs)
     try await activate(String(localized: "Keep studying", table: "Plan"), in: window)
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     try await leaveAndComeBack(tabs, in: window)
     if spoken(in: window).contains(String(localized: "Keep studying", table: "Plan")) {
       try await activate(String(localized: "Keep studying", table: "Plan"), in: window)
@@ -28,7 +28,7 @@ final class ExamOverVisitTests: XCTestCase {
     let tabs = Tabs()
     let window = try await showPlan(api: api, tabs: tabs)
     try await activate(String(localized: "Keep studying", table: "Plan"), in: window)
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     tabs.selected = 1
     try await waitForTestCondition("The other tab did not appear: \(seen(tabs, in: window))") {
       !tabs.pageVisible && spoken(in: window).contains("Elsewhere")
@@ -50,7 +50,7 @@ final class ExamOverVisitTests: XCTestCase {
     let tabs = Tabs()
     let window = try await showPlan(api: api, tabs: tabs)
     try await archive(in: window)
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     tabs.selected = 1
     try await waitForTestCondition("The other tab did not appear: \(seen(tabs, in: window))") {
       !tabs.pageVisible && spoken(in: window).contains("Elsewhere")

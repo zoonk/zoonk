@@ -53,10 +53,7 @@ final class ProgressAPITests: XCTestCase {
 }
 
 private func makeProgressAPI(transport: any ClientTransport) -> ProgressAPI {
-  ProgressAPI(
-    clients: APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!,
-      transport: transport))
+  ProgressAPI(clients: .test(transport))
 }
 
 private struct ProgressResponseTransport: ClientTransport {
@@ -76,13 +73,7 @@ private struct ProgressResponseTransport: ClientTransport {
     XCTAssertEqual(request.headerFields[.authorization], "Bearer test-session")
     XCTAssertNotNil(request.headerFields[.acceptLanguage])
 
-    var headerFields = HTTPFields()
-    headerFields[.contentType] = "application/json"
-
-    return (
-      HTTPResponse(status: status, headerFields: headerFields),
-      HTTPBody(responseBody)
-    )
+    return jsonResponse(responseBody, status: status)
   }
 }
 

@@ -66,7 +66,6 @@ final class StudyRemindersStore {
     set { defaults.set(newValue, forKey: Self.tokenKey) }
   }
 
-  /// The system blocks Zoonk's notifications.
   func notificationsDenied() async -> Bool {
     await push.isDenied()
   }

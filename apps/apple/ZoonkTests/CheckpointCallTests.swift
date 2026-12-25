@@ -12,8 +12,7 @@ final class CheckpointCallTests: XCTestCase {
       #"{"challenge":"boss","status":"preparing","unitTitle":"At the café"}"#,
     ])
     let voice = VoiceServices(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport),
+      clients: .test(transport),
       cache: AppCache(session: .preview(account: .planTestAccount)))
 
     let first = voice.checkpointCall(blockId: Self.blockId)
@@ -47,9 +46,6 @@ private actor CheckpointCallTransport: ClientTransport {
     baseURL: URL,
     operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(bodies.removeFirst())
-    )
+    jsonResponse(bodies.removeFirst())
   }
 }

@@ -18,7 +18,7 @@ final class BaseMapStoreTests: XCTestCase {
 
   func testASavedDrawingIsAskedForByItsETagAndKeptOffline() async throws {
     let server = BaseMapServer()
-    let api = BaseMapAPI(clients: clients(server), directory: directory)
+    let api = BaseMapAPI(clients: .test(server), directory: directory)
 
     let first = try await api.getBaseMap(id: "brazil-regions")
     await server.answer(.notModified)
@@ -36,7 +36,7 @@ final class BaseMapStoreTests: XCTestCase {
   func testWithoutASavedDrawingAFailedLoadFails() async {
     let server = BaseMapServer()
     await server.answer(.offline)
-    let api = BaseMapAPI(clients: clients(server), directory: directory)
+    let api = BaseMapAPI(clients: .test(server), directory: directory)
 
     do {
       _ = try await api.getBaseMap(id: "brazil-regions")
@@ -48,7 +48,7 @@ final class BaseMapStoreTests: XCTestCase {
 
   func testAResponseNamingAMapArrivesOnceItsDrawingIsAsked() async {
     let server = BaseMapServer()
-    let factory = clients(server)
+    let factory = APIClientFactory.test(server)
     let loads = Loads()
     factory.baseMaps.connect { await loads.load($0) }
 
@@ -60,10 +60,6 @@ final class BaseMapStoreTests: XCTestCase {
 
     let loaded = await loads.ids
     XCTAssertEqual(loaded, [["brazil-states"]])
-  }
-
-  private func clients(_ server: BaseMapServer) -> APIClientFactory {
-    APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server)
   }
 }
 

@@ -66,9 +66,8 @@ final class BrandAnswersTests: XCTestCase {
   }
 
   private func refusing(_ status: Int, _ code: String) -> APIClientFactory {
-    APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!,
-      transport: ContractServer(
+    .test(
+      ContractServer(
         json: Data(#"{"error":{"code":"\#(code)","message":"No"}}"#.utf8), status: status))
   }
 

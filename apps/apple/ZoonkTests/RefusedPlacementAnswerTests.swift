@@ -58,16 +58,14 @@ private actor StoppedElsewhereServer: ClientTransport {
       payload = answers == 0 ? asking : stopped
     case "createPlacementAnswer":
       answers += 1
-      var refused = HTTPResponse(status: .unprocessableContent)
-      refused.headerFields[.contentType] = "application/json"
-      return (refused, HTTPBody(#"{"error":{"code":"INVALID_ITEM","message":"Invalid item"}}"#))
+      return jsonResponse(
+        #"{"error":{"code":"INVALID_ITEM","message":"Invalid item"}}"#,
+        status: .unprocessableContent)
     default:
       return (HTTPResponse(status: .notFound), nil)
     }
 
-    var response = HTTPResponse(status: .ok)
-    response.headerFields[.contentType] = "application/json"
-    return (response, HTTPBody(payload))
+    return jsonResponse(payload)
   }
 
   private var asking: String {

@@ -102,9 +102,7 @@ final class UnknownValueTests: XCTestCase {
   /// The learner's own data: a value or a field this version doesn't know stays in their file.
   func testTheDataExportKeepsWhatTheAPISent() async throws {
     let sent = #"{"addressForm":"notInThisBuild","newField":[1]}"#
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!,
-      transport: ContractServer(json: Data(sent.utf8), status: 200))
+    let clients = APIClientFactory.test(ContractServer(json: Data(sent.utf8), status: 200))
 
     let file = try await SettingsAPI(clients: clients).exportAccountData(token: "t")
 
@@ -156,9 +154,7 @@ final class UnknownValueTests: XCTestCase {
       func read(_ site: Contract.Site, _ change: Contract.Change?) async throws -> Answer {
         let made = contract.answer(answer.schema, site: site, change: change)
         let json = try JSONSerialization.data(withJSONObject: made, options: .fragmentsAllowed)
-        let clients = APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!,
-          transport: ContractServer(json: json, status: answer.status))
+        let clients = APIClientFactory.test(ContractServer(json: json, status: answer.status))
         return Answer(got: try await reader(clients), sent: json)
       }
 

@@ -9,7 +9,7 @@ final class GoalMenuVisitTests: XCTestCase {
     let menu = try await GoalMenu(in: self)
     try await menu.pick("Spanish")
     menu.router.open(.lesson(lessonId: "l1"))
-    await menu.api.answerSwitch()
+    menu.api.heldSwitch.release()
     try await waitForTestCondition("The goal didn't switch") {
       menu.learner.summary.value?.activeGoalID == TwoGoals.spanish
     }
@@ -51,11 +51,7 @@ private struct GoalMenu {
 
   init(in test: XCTestCase) async throws {
     try await test.readsWhatVoiceOverReads()
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport()),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: api)
+    let dependencies = AppDependencies.hosted(learnerSummaryAPI: api)
     learner = dependencies.learnerSummaryStore
     await learner.summary.load()
     window = try test.show(
@@ -66,7 +62,7 @@ private struct GoalMenu {
   func pick(_ goal: String) async throws {
     try await test.activate("Biology", in: window)
     try await test.pick(goal, in: window)
-    try await waitForTestCondition("The switch wasn't asked for") { await api.isAsked }
+    try await api.heldSwitch.waitUntilHeld()
   }
 }
 
@@ -75,16 +71,12 @@ private actor TwoGoals: LearnerSummaryAPIClient {
   static let spanish = "00000000-0000-4000-8000-000000000002"
 
   private var active = TwoGoals.biology
-  private var held: TestContinuation<Void>?
-
-  var isAsked: Bool { held != nil }
+  let heldSwitch = HeldReply()
 
   func start(_ goalID: String) { active = goalID }
 
-  func answerSwitch() { held?.resume(returning: ()) }
-
   func switchGoal(token: String, goalID: String) async throws {
-    try await withTestContinuation { held = $0 }
+    try await heldSwitch.wait()
     active = goalID
   }
 

@@ -23,14 +23,10 @@ struct PageVisit {
   ) async throws {
     let server = PageServer(holding: holding, accepting: accepting)
     let tabs = VisitTabs()
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!, transport: server)
-    let dependencies = AppDependencies(
-      clients: clients,
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(),
-      learnerSummaryAPI: OneGoalSummary(kind: kind, rebuildAPI: LearnerSummaryAPI(clients: clients))
-    )
+    let dependencies = AppDependencies.hosted(
+      transport: server,
+      learnerSummaryAPI: OneGoalSummary(
+        kind: kind, rebuildAPI: LearnerSummaryAPI(clients: .test(server))))
     // The app's shell reads the summary before any page, which takes its goal from it.
     await dependencies.learnerSummaryStore.summary.load()
 
@@ -104,7 +100,7 @@ actor PageServer: ClientTransport {
   private var completedWrites = 0
   private var holding: String?
   private let accepting: String?
-  private var held: TestContinuation<Void>?
+  let held = HeldReply()
 
   init(holding: String?, accepting: String? = nil) {
     self.holding = holding
@@ -115,19 +111,14 @@ actor PageServer: ClientTransport {
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     if let json = Self.reads[operationID] {
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(json)
-      )
+      return jsonResponse(json)
     }
 
     defer { completedWrites += 1 }
     writes.append(operationID)
     if operationID == holding {
       holding = nil
-      await withTestVoidContinuation { continuation in
-        held = continuation
-      }
+      try await held.wait()
     }
     if operationID == accepting {
       return (
@@ -140,17 +131,9 @@ actor PageServer: ClientTransport {
     throw APIError.network
   }
 
-  func waitForHeldRequest(file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await waitForTestCondition("The fixture never received its request", file: file, line: line)
-    { await self.isHeld }
-  }
-
-  private var isHeld: Bool { held != nil }
-
   func release() async throws {
     let before = completedWrites
-    held?.resume()
-    held = nil
+    held.release()
     try await waitForTestCondition("The released response never completed") {
       await self.completedWrites > before
     }

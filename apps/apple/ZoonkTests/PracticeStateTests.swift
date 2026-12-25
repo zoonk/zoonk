@@ -346,9 +346,7 @@ extension MistakePracticeStateTests {
   func testTheNextMistakeAnswerWaitsForTheDispute() async throws {
     let accountAPI = SwitchingAccountAPI()
     let session = await accountAPI.signedIn(as: "learner-a")
-    let api = PracticeAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport()))
+    let api = PracticeAPI(clients: .test(OfflineTransport()))
     let store = PracticeStore(api: api, cache: AppCache(session: session))
     let held = HeldDispute()
     let dispute = SpokenTakeDispute(takeId: "take", audio: Data([1]), requests: held.requests)

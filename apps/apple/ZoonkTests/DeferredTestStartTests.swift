@@ -102,9 +102,7 @@ private actor DeferredStartServer: ClientTransport {
       return (HTTPResponse(status: .notFound), nil)
     }
 
-    var response = HTTPResponse(status: .ok)
-    response.headerFields[.contentType] = "application/json"
-    return (response, HTTPBody(payload))
+    return jsonResponse(payload)
   }
 
   private func placement(status: String, opened: Bool) -> String {

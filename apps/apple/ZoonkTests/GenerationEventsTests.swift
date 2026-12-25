@@ -91,7 +91,7 @@ final class GenerationEventsTests: XCTestCase {
 
   func testAStoppedRunEndsItsStreamEvenWhenTheStreamStaysOpen() async throws {
     let transport = OpenStreamTransport(status: "failed")
-    let events = try clients(transport).generationEvents(
+    let events = clients(transport).generationEvents(
       id: "run-1", token: "learner-token", stopCheck: .milliseconds(10))
 
     let outcome = await outcome(of: events, within: .seconds(2))
@@ -106,7 +106,7 @@ final class GenerationEventsTests: XCTestCase {
     var isStopped = false
 
     do {
-      for try await event in try clients(EndedRunTransport()).generationEvents(
+      for try await event in clients(EndedRunTransport()).generationEvents(
         id: "run-1", token: "learner-token")
       {
         steps.append(event.step)
@@ -126,7 +126,7 @@ final class GenerationEventsTests: XCTestCase {
         checkedAgain.fulfill()
       }
     }
-    let events = try clients(transport).generationEvents(
+    let events = clients(transport).generationEvents(
       id: "run-1", token: "learner-token", stopCheck: .milliseconds(10))
 
     await fulfillment(of: [checkedAgain], timeout: 5)
@@ -246,7 +246,7 @@ final class GenerationEventsTests: XCTestCase {
       ]
     ])
 
-    let events = try clients(transport).generationEvents(id: "run-1", token: "t")
+    let events = clients(transport).generationEvents(id: "run-1", token: "t")
 
     let outcome = await outcome(of: events, within: .seconds(2))
     XCTAssertEqual(outcome, .stopped)
@@ -261,7 +261,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       statuses: ["/v1/generations/run-1": ["failed"]])
 
-    let events = try clients(transport).generationEvents(id: "run-1", token: "t")
+    let events = clients(transport).generationEvents(id: "run-1", token: "t")
 
     let outcome = await outcome(of: events, within: .seconds(2))
     XCTAssertEqual(outcome, .stopped)
@@ -276,7 +276,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       statuses: ["/v1/generations/run-1": ["notInThisBuild"]])
 
-    let events = try clients(transport).generationEvents(
+    let events = clients(transport).generationEvents(
       id: "run-1", token: "t", backoff: .milliseconds(1))
 
     let outcome = await outcome(of: events, within: .seconds(2))
@@ -329,9 +329,8 @@ final class GenerationEventsTests: XCTestCase {
     XCTAssertEqual(requests, ["/v1/generations/run-1/events?startIndex=0"])
   }
 
-  private func clients(_ transport: some ClientTransport) throws -> APIClientFactory {
-    APIClientFactory(
-      baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport)
+  private func clients(_ transport: some ClientTransport) -> APIClientFactory {
+    .test(transport)
   }
 
   private func collect(_ events: AsyncThrowingStream<GenerationEvent, Error>) async throws
@@ -385,7 +384,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       events: #"data: {"status":"started","step":"writeLesson"}"# + "\n\n"
         + #"data: {"entityId":"lesson-1","status":"completed","step":"lessonReady"}"# + "\n\n")
-    let api = try LessonPlayerAPI(clients: clients(transport))
+    let api = LessonPlayerAPI(clients: clients(transport))
 
     let lesson = try await api.followWriting(id: "lesson-1", run: nil, token: "learner-token")
 
@@ -408,7 +407,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       events: #"data: {"status":"started","step":"writeLesson"}"# + "\n\n"
         + #"data: {"status":"error","step":"workflowError"}"# + "\n\n")
-    let api = try LessonPlayerAPI(clients: clients(transport))
+    let api = LessonPlayerAPI(clients: clients(transport))
 
     let lesson = try await api.followWriting(id: "lesson-1", run: nil, token: "learner-token")
 
@@ -425,7 +424,7 @@ final class GenerationEventsTests: XCTestCase {
         #"{"alternative":null,"generationId":null,"setAside":false,"status":"failed"}"#,
       ],
       events: #"data: {"status":"error","step":"workflowError"}"# + "\n\n", nil)
-    let api = try LessonPlayerAPI(clients: clients(transport))
+    let api = LessonPlayerAPI(clients: clients(transport))
 
     let lesson = try await api.followWriting(
       id: "lesson-1", run: nil, token: "learner-token", tick: .milliseconds(1))
@@ -452,7 +451,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       events: nil,
       #"data: {"entityId":"lesson-1","status":"completed","step":"lessonReady"}"# + "\n\n")
-    let api = try LessonPlayerAPI(clients: clients(transport))
+    let api = LessonPlayerAPI(clients: clients(transport))
 
     let lesson = try await api.followWriting(
       id: "lesson-1", run: "run-1", token: "learner-token", tick: .seconds(60))
@@ -504,11 +503,7 @@ private actor OpenStreamTransport: ClientTransport {
     XCTAssertEqual(operationID, "getGeneration")
     statusChecks += 1
     statusChecked(statusChecks)
-    headerFields[.contentType] = "application/json"
-    return (
-      HTTPResponse(status: .ok, headerFields: headerFields),
-      HTTPBody(#"{"id":"run-1","status":"\#(status)"}"#)
-    )
+    return jsonResponse(#"{"id":"run-1","status":"\#(status)"}"#)
   }
 }
 
@@ -529,11 +524,7 @@ private actor EndedRunTransport: ClientTransport {
     var headerFields = HTTPFields()
 
     if operationID == "getGeneration" {
-      headerFields[.contentType] = "application/json"
-      return (
-        HTTPResponse(status: .ok, headerFields: headerFields),
-        HTTPBody(#"{"id":"run-1","status":"cancelled"}"#)
-      )
+      return jsonResponse(#"{"id":"run-1","status":"cancelled"}"#)
     }
 
     XCTAssertEqual(operationID, "streamGenerationEvents")
@@ -594,11 +585,7 @@ private actor RunsTransport: ClientTransport {
 
     XCTAssertEqual(operationID, "getGeneration")
     let status = Self.next(&statuses[path]) ?? "completed"
-    headerFields[.contentType] = "application/json"
-    return (
-      HTTPResponse(status: .ok, headerFields: headerFields),
-      HTTPBody(#"{"id":"run","status":"\#(status)"}"#)
-    )
+    return jsonResponse(#"{"id":"run","status":"\#(status)"}"#)
   }
 }
 
@@ -626,11 +613,8 @@ private actor LessonWritingTransport: ClientTransport {
       let stream = events.count > 1 ? events.removeFirst() : events.first ?? nil
 
       guard let stream else {
-        headerFields[.contentType] = "application/json"
-        return (
-          HTTPResponse(status: .notFound, headerFields: headerFields),
-          HTTPBody(#"{"error":{"code":"NOT_FOUND","message":"Not found"}}"#)
-        )
+        return jsonResponse(
+          #"{"error":{"code":"NOT_FOUND","message":"Not found"}}"#, status: .notFound)
       }
 
       headerFields[.contentType] = "text/event-stream"
@@ -638,16 +622,14 @@ private actor LessonWritingTransport: ClientTransport {
     }
 
     XCTAssertEqual(operationID, "getLibraryLessonReadiness")
-    headerFields[.contentType] = "application/json"
 
     guard let readiness = readiness.removeFirst() else {
-      return (
-        HTTPResponse(status: .serviceUnavailable, headerFields: headerFields),
-        HTTPBody(#"{"error":{"code":"SERVICE_UNAVAILABLE","message":"Try again"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"SERVICE_UNAVAILABLE","message":"Try again"}}"#,
+        status: .serviceUnavailable)
     }
 
-    return (HTTPResponse(status: .ok, headerFields: headerFields), HTTPBody(readiness))
+    return jsonResponse(readiness)
   }
 }
 
@@ -689,11 +671,8 @@ private actor GenerationEventsTransport: ClientTransport {
         HTTPBody(stream, length: .unknown, iterationBehavior: .single)
       )
     case .notFound:
-      headerFields[.contentType] = "application/json"
-      return (
-        HTTPResponse(status: .notFound, headerFields: headerFields),
-        HTTPBody(#"{"error":{"code":"notFound","message":"Generation not found"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"notFound","message":"Generation not found"}}"#, status: .notFound)
     }
   }
 }

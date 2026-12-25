@@ -97,7 +97,6 @@ struct ResultStepMoves: Equatable {
 /// the step after one whose own steps were walked goes back into the last of them, so it retraces
 /// the way the learner came (main's `useStepsPlace`).
 struct ResultStepsPlace: Equatable {
-  /// What a place needs of each step.
   struct Step: Equatable {
     let id: String
     var beside = false
@@ -133,7 +132,6 @@ struct ResultStepsPlace: Equatable {
     moves(steps, wide: wide).isLast && isInnerLast(steps, wide: wide)
   }
 
-  /// The step or own step shown, which a move leaves.
   func shownKey(_ steps: [Step], wide: Bool) -> String? {
     let current = moves(steps, wide: wide).current
     guard steps.indices.contains(current) else { return nil }
@@ -146,7 +144,6 @@ struct ResultStepsPlace: Equatable {
     return steps[current].id
   }
 
-  /// The dots: the steps', or the own steps' while they're open.
   func dots(_ steps: [Step], wide: Bool) -> (position: Int, total: Int, isOwn: Bool) {
     if let inner = inner(steps, wide: wide) {
       return (inner, ownSteps(steps, wide: wide).count, true)
@@ -202,7 +199,6 @@ struct ResultStepsPlace: Equatable {
     }
   }
 
-  /// Can Back move from here.
   func hasBack(_ steps: [Step], wide: Bool) -> Bool {
     inner(steps, wide: wide) != nil || moves(steps, wide: wide).back != nil
   }
