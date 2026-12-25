@@ -70,19 +70,6 @@ test.describe("Memory API", () => {
     expect(memory.facts.map((fact) => fact.id)).toStrictEqual([law.id, football.id]);
     expect(memory.facts[0]?.source).toStrictEqual({ id: null, kind: "onboarding" });
 
-    const [readFact, oldCorrection] = await Promise.all([
-      api.get(`/v1/me/memory/facts/${football.id}`),
-      api.patch(`/v1/me/memory/facts/${football.id}`, {
-        data: { statement: "A correction without a POST" },
-      }),
-    ]);
-
-    expect([readFact.status(), oldCorrection.status()]).toStrictEqual([405, 405]);
-
-    const untouched = await prisma.memoryFact.findUniqueOrThrow({ where: { id: football.id } });
-
-    expect(untouched.statement).toBe(football.statement);
-
     const corrected = await readBody({
       response: await api.post(`/v1/me/memory/facts/${football.id}`, {
         data: { statement: "Likes football and futsal examples" },

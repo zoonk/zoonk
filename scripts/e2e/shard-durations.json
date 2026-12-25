@@ -84,7 +84,6 @@
     "e2e/content-generation.test.ts": 6.7,
     "e2e/course-goals.test.ts": 2.8,
     "e2e/current-learning.test.ts": 0.4,
-    "e2e/email-signup-policy.test.ts": 0.2,
     "e2e/essays.test.ts": 3.4,
     "e2e/exam-choices.test.ts": 1.9,
     "e2e/example-lines.test.ts": 0.3,

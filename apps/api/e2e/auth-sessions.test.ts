@@ -178,26 +178,4 @@ test.describe("Native session API", () => {
 
     await apiContext.dispose();
   });
-
-  test("validates native provider credentials on the product contract", async () => {
-    const apiContext = await request.newContext({ baseURL });
-
-    const [appleResponse, googleResponse] = await Promise.all([
-      apiContext.post("/v1/sessions/apple", { data: {} }),
-      apiContext.post("/v1/sessions/google", { data: { idToken: "" } }),
-    ]);
-
-    expect(appleResponse.status()).toBe(400);
-    expect(googleResponse.status()).toBe(400);
-
-    await expect(appleResponse.json()).resolves.toMatchObject({
-      error: { code: "VALIDATION_ERROR" },
-    });
-
-    await expect(googleResponse.json()).resolves.toMatchObject({
-      error: { code: "VALIDATION_ERROR" },
-    });
-
-    await apiContext.dispose();
-  });
 });

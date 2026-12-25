@@ -1,11 +1,10 @@
-import { type APIRequestContext, type APIResponse, request } from "@playwright/test";
+import { type APIRequestContext, request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { type ZodType } from "zod";
 import {
   currentUserActivityResponseSchema,
   currentUserEnergyResponseSchema,
@@ -16,6 +15,7 @@ import {
 } from "../src/lib/openapi/schemas/current-user-progress";
 import { weeklyRecapResponseSchema } from "../src/lib/openapi/schemas/milestones";
 import { createAuthenticatedApiContext } from "./helpers/auth";
+import { readBody } from "./helpers/response";
 
 const PROGRESS_PATHS = [
   "/v1/me/progress",
@@ -42,23 +42,6 @@ const WEEKDAYS = [
 function getCurrentUtcDate(): Date {
   const current = new Date();
   return new Date(Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), current.getUTCDate()));
-}
-
-async function getSuccessfulBody<Body>({
-  response,
-  schema,
-}: {
-  response: APIResponse;
-  schema: ZodType<Body>;
-}): Promise<Body> {
-  expect(response.status()).toBe(200);
-
-  return schema.parse(await getResponseBody(response));
-}
-
-async function getResponseBody(response: APIResponse): Promise<unknown> {
-  const body: unknown = await response.json();
-  return body;
 }
 
 async function getProgressResponses(apiContext: APIRequestContext) {
@@ -166,7 +149,7 @@ test.describe("Learner Progress API", () => {
   test("requires authentication for every current-user progress resource", async () => {
     const apiContext = await request.newContext({ baseURL });
     const responses = await Promise.all(PROGRESS_PATHS.map((path) => apiContext.get(path)));
-    const bodies = await Promise.all(responses.map((response) => getResponseBody(response)));
+    const bodies = await Promise.all(responses.map((response) => response.json()));
 
     for (const [index, response] of responses.entries()) {
       expect(response.status()).toBe(401);
@@ -189,12 +172,12 @@ test.describe("Learner Progress API", () => {
 
     const [summaryBody, activityBody, energyBody, levelBody, scoreBody, patternsBody] =
       await Promise.all([
-        getSuccessfulBody({ response: summary, schema: currentUserProgressResponseSchema }),
-        getSuccessfulBody({ response: activity, schema: currentUserActivityResponseSchema }),
-        getSuccessfulBody({ response: energy, schema: currentUserEnergyResponseSchema }),
-        getSuccessfulBody({ response: level, schema: currentUserLevelResponseSchema }),
-        getSuccessfulBody({ response: score, schema: currentUserScoreResponseSchema }),
-        getSuccessfulBody({ response: patterns, schema: currentUserScorePatternsResponseSchema }),
+        readBody({ response: summary, schema: currentUserProgressResponseSchema }),
+        readBody({ response: activity, schema: currentUserActivityResponseSchema }),
+        readBody({ response: energy, schema: currentUserEnergyResponseSchema }),
+        readBody({ response: level, schema: currentUserLevelResponseSchema }),
+        readBody({ response: score, schema: currentUserScoreResponseSchema }),
+        readBody({ response: patterns, schema: currentUserScorePatternsResponseSchema }),
       ]);
 
     expect(summaryBody).toMatchObject({
@@ -217,7 +200,7 @@ test.describe("Learner Progress API", () => {
       timeSpentSeconds: 120,
     });
 
-    const recap = await getSuccessfulBody({
+    const recap = await readBody({
       response: await apiContext.get(`/v1/me/weekly-recap?weekStart=${date}&timeZone=UTC`),
       schema: weeklyRecapResponseSchema,
     });

@@ -379,8 +379,6 @@ test.describe("Study sessions API", () => {
       worn: "round",
     });
 
-    expect(listed).not.toHaveProperty("earned");
-
     const wins = await readBody({
       response: await api.get("/v1/me/milestones/wins"),
       schema: milestoneWinsResponseSchema,

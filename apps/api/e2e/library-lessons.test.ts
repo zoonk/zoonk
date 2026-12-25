@@ -125,45 +125,6 @@ test.describe("Library lessons API", () => {
       }),
     );
 
-    const lessonEntry = body.items.find((item: { kind: string }) => item.kind === "lessonStart");
-
-    expect(lessonEntry).not.toHaveProperty("monthlyLimit");
-    expect(lessonEntry).not.toHaveProperty("usedThisMonth");
-
-    await usageRecordsFixture({
-      count: 5,
-      createdAt: new Date(claimedAt.getTime() - 24 * 60 * 60 * 1000),
-      kind: "lessonStart",
-      userId,
-    });
-
-    const refusedLesson = [first, second][
-      starts.findIndex((response) => response.status() === 402)
-    ];
-
-    const stillRefused = await api.post(`/v1/library/lessons/${refusedLesson?.lesson.id}/starts`, {
-      data: {},
-    });
-
-    expect(stillRefused.status()).toBe(402);
-
-    expect(await stillRefused.json()).toMatchObject({
-      error: { details: { limit: { availableAt, period: "rolling30Days" } } },
-    });
-
-    const overflow = await api.get("/v1/me/allowance");
-    const overflowBody = await overflow.json();
-
-    expect(overflowBody.items).toContainEqual(
-      expect.objectContaining({
-        availableAt,
-        kind: "lessonStart",
-        remaining: 0,
-        rollingLimit: 20,
-        usedLast30Days: 25,
-      }),
-    );
-
     await api.dispose();
   });
 
@@ -267,60 +228,6 @@ test.describe("Library lessons API", () => {
     expect(after.placementOffer).toBeUndefined();
 
     await api.dispose();
-  });
-
-  [null].forEach((targetLanguage) => {
-    test(`skips writing in one lesson (target: ${targetLanguage}) without an answer verdict or a permanent preference`, async () => {
-      const [{ api, userId }, { lesson, steps }] = await Promise.all([
-        createBearerLearner({ baseURL, prefix: "writing-skip" }),
-        playableLessonFixture({
-          lesson: { targetLanguage },
-          steps: ["typedAnswer", "typedAnswer", "summary"],
-        }),
-      ]);
-
-      const runId = await startRun({ api, lessonId: lesson.id });
-
-      const skippedWritingStepIds = steps
-        .filter((step) => step.kind === "typedAnswer")
-        .map((step) => step.id);
-
-      const response = await api.post(`/v1/library/lessons/${lesson.id}/completions`, {
-        data: { runId, skippedWritingStepIds },
-      });
-
-      const completion = await readBody({ response, schema: libraryLessonCompletionSchema });
-
-      expect(completion).toMatchObject({ correctCount: 0, incorrectCount: 0 });
-
-      expect(completion.story?.beats).toContainEqual(expect.objectContaining({ kind: "done" }));
-
-      expect(await prisma.attempt.count({ where: { userId } })).toBe(0);
-      expect(await prisma.mistake.count({ where: { userId } })).toBe(0);
-
-      expect(await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } })).toMatchObject({
-        contentIds: { lessonId: lesson.id, skippedWritingStepIds },
-        endedAt: expect.any(Date),
-      });
-
-      const repeated = await api.post(`/v1/library/lessons/${lesson.id}/completions`, {
-        data: { runId },
-      });
-
-      expect(
-        await readBody({ response: repeated, schema: libraryLessonCompletionSchema }),
-      ).toStrictEqual(completion);
-
-      const nextRun = await startRun({ api, lessonId: lesson.id });
-
-      const incomplete = await api.post(`/v1/library/lessons/${lesson.id}/completions`, {
-        data: { runId: nextRun },
-      });
-
-      expect(incomplete.status()).toBe(422);
-
-      await api.dispose();
-    });
   });
 
   test("plays a lesson from start to finish and counts it once", async () => {

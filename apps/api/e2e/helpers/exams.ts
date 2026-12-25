@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext } from "@playwright/test";
-import { type SectionNavigation } from "@zoonk/core/library/exams/blueprint-contract";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -93,13 +92,7 @@ const BREAK_AREAS = ["Physics", "Mathematics"] as const;
 
 export const BREAK_SECTION_QUESTIONS = 4;
 
-export async function createBreakExamGoal(
-  userId: string,
-  {
-    areas = BREAK_AREAS,
-    navigation = null,
-  }: { areas?: readonly string[]; navigation?: SectionNavigation | null } = {},
-) {
+export async function createBreakExamGoal(userId: string) {
   const [blueprint, skills] = await Promise.all([
     examBlueprintFixture({
       name: "Break Test",
@@ -110,21 +103,20 @@ export async function createBreakExamGoal(
           citations: [],
           order: null,
           scoring: { description: "", method: "raw" },
-          sections: areas.map((name, index) => ({
+          sections: BREAK_AREAS.map((name, index) => ({
             breakAfterMinutes: index === 0 ? 10 : null,
             day: null,
             kind: "objective",
             minutes: 12,
             name,
-            navigation: index === 0 ? navigation : null,
             questions: BREAK_SECTION_QUESTIONS,
             tools: index === 0 ? "No calculator." : "Calculator allowed.",
           })),
           timeLimitMinutes: 24,
-          totalQuestions: BREAK_SECTION_QUESTIONS * areas.length,
+          totalQuestions: BREAK_SECTION_QUESTIONS * BREAK_AREAS.length,
         },
         rules: [],
-        subjects: areas.map((name) => ({
+        subjects: BREAK_AREAS.map((name) => ({
           citation,
           name,
           questions: BREAK_SECTION_QUESTIONS,
@@ -133,7 +125,7 @@ export async function createBreakExamGoal(
         })),
       },
     }),
-    Promise.all(areas.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
+    Promise.all(BREAK_AREAS.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
     prisma.subscription.create({
       data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
     }),
@@ -150,7 +142,7 @@ export async function createBreakExamGoal(
     goalId: goal.id,
     graph: {
       skills: skills.map((skill, index) => ({
-        area: areas[index] ?? "",
+        area: BREAK_AREAS[index] ?? "",
         lessons: 1,
         name: skill.name,
         round: 0,
