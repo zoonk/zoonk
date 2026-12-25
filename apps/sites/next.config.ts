@@ -4,9 +4,8 @@ import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type NextConfig } from "next";
+import { PHASE_PRODUCTION_SERVER } from "next/constants";
 import { writeSiteSheetSources } from "./site-sheet";
-
-writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
 
 /** The account covers every site, so what isn't about one company's lessons stays on zoonk.com, where any link to it leads. */
 const ACCOUNT_PAGES = [
@@ -53,7 +52,7 @@ const nextConfig: NextConfig = {
   redirects: async () => accountRedirects,
 };
 
-export default withSentryConfig(learner.withNextIntl(nextConfig), {
+const config = withSentryConfig(learner.withNextIntl(nextConfig), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",
@@ -61,3 +60,12 @@ export default withSentryConfig(learner.withNextIntl(nextConfig), {
   silent: true,
   widenClientFileUpload: true,
 });
+
+/** The sheet is compiled by then, and reading the app's code again held up the first request. */
+export default function getConfig(phase: string) {
+  if (phase !== PHASE_PRODUCTION_SERVER) {
+    writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
+  }
+
+  return config;
+}

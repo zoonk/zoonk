@@ -10,7 +10,7 @@ import { defineOwnChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { findKeepGoing } from "../library/find-keep-going";
-import { finishWork } from "../work/finish-work";
+import { finishWork, holdWork } from "../work/finish-work";
 import { keepText } from "../work/texts";
 import { WORK_NEEDS } from "../work/work-facts";
 import { type PartTally, reachesMark, tallyPart } from "./_utils/finish-part";
@@ -119,6 +119,10 @@ export const finishLesson = defineOwnChange({
 
     if (!loaded) {
       return notThere();
+    }
+
+    if (work) {
+      await holdWork(tx, { organizationId, workId: work.id });
     }
 
     const current = await holdOpenedPart({ actor, db, now, opened, tx, version });

@@ -11,6 +11,7 @@ import { oweMessages } from "../messages/owe-message";
 import { lockCompany } from "../people/_utils/lock-company";
 import { readToday } from "../people/_utils/read-today";
 import { type OpenedStay, openStay } from "../people/stays";
+import { countEarlier } from "../work/count-earlier";
 import { findWhoAnswers } from "./_utils/people-who-answer";
 import { type Account, readAccount } from "./_utils/read-account";
 import { digestToken } from "./tokens";
@@ -54,7 +55,7 @@ async function toJoined(
 /** They get in without a yes: the company named them itself. */
 async function findListed(
   tx: TransactionClient,
-  { account, organizationId }: Pick<Asking, "account" | "organizationId">,
+  { account, now, organizationId }: Pick<Asking, "account" | "now" | "organizationId">,
 ) {
   const client = systemDb(tx, organizationId);
 
@@ -79,7 +80,12 @@ async function findListed(
     )
     .returning();
 
-  return listed ?? null;
+  if (!listed) {
+    return null;
+  }
+
+  await countEarlier(tx, { now, organizationId, personId: listed.id, userId: account.id });
+  return listed;
 }
 
 async function join(
@@ -98,7 +104,7 @@ async function join(
   await lockCompany(tx, organizationId);
 
   const client = systemDb(tx, organizationId);
-  const listed = await findListed(tx, { account, organizationId });
+  const listed = await findListed(tx, { account, now, organizationId });
 
   if (listed) {
     const opened = await openStay(tx, { now, organizationId, personId: listed.id });

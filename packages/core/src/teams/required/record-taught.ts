@@ -47,9 +47,21 @@ async function sortWhoWasThere(
     trainingId,
   }: { personIds: readonly string[]; taughtOn: Date; trainingId: string },
 ): Promise<{ later: string[]; once: string[] }> {
+  const people = await db.query.teamsPeople.findMany({
+    columns: { id: true, userId: true },
+    where: { id: { in: [...personIds] } },
+  });
+
+  const nowOf = await db.findEarlier(people);
   const theirs = { personId: { in: [...personIds] }, trainingId } satisfies Filter<"teamsWorks">;
 
-  const [same, since] = await Promise.all([
+  const records = {
+    correctedBy: false,
+    personId: { in: [...personIds, ...nowOf.keys()] },
+    trainingId,
+  } satisfies Filter<"teamsProofs">;
+
+  const [same, before, since] = await Promise.all([
     db.query.teamsWorks.findMany({
       columns: { personId: true },
       where: {
@@ -60,14 +72,25 @@ async function sortWhoWasThere(
         ],
       },
     }),
+    // Their work goes a month after they leave, and its record stays.
     db.query.teamsProofs.findMany({
       columns: { personId: true },
-      where: { ...theirs, correctedBy: false, doneOn: { gt: taughtOn } },
+      where: {
+        ...records,
+        OR: [{ doneOn: { eq: taughtOn } }, { taughtOn: { eq: taughtOn } }],
+        personId: { in: [...nowOf.keys()] },
+        source: { in: ["here", "inPerson"] },
+      },
+    }),
+    db.query.teamsProofs.findMany({
+      columns: { personId: true },
+      where: { ...records, doneOn: { gt: taughtOn } },
     }),
   ]);
 
-  const has = new Set(same.map(({ personId }) => personId));
-  const tookSince = new Set(since.map(({ personId }) => personId));
+  const toNow = ({ personId }: { personId: string }) => nowOf.get(personId) ?? personId;
+  const has = new Set([...same, ...before].map((row) => toNow(row)));
+  const tookSince = new Set(since.map((row) => toNow(row)));
   const once = personIds.filter((id) => !has.has(id));
   return { later: once.filter((id) => tookSince.has(id)), once };
 }
@@ -272,7 +295,12 @@ export const addSignedSheet = defineTeamsChange({
       readToday(db, now),
       db.query.teamsWorks.findMany({
         orderBy: { personId: "asc" },
-        where: { doneOn: { isNull: true }, id: { in: [...workIds] }, kind: "training" },
+        where: {
+          doneOn: { isNull: true },
+          id: { in: [...workIds] },
+          kind: "training",
+          person: { leftOn: { isNull: true } },
+        },
       }),
     ]);
 

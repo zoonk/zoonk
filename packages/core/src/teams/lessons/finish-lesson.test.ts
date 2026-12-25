@@ -4,12 +4,13 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { describe, expect, it } from "vitest";
 import { answerScreen } from "../_test-utils/answer-screen";
 import { placeAt, playAs, writeCourse } from "../_test-utils/given-course";
-import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "./_utils/given-content";
 import { countAlone } from "./count-alone";
 
 const LAST = 2;
+const SUPPORT = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
 
 function play(world: TeamsWorld, index: number, round = 1) {
   const lesson = world.refunds.lessons[index];
@@ -40,6 +41,32 @@ const readWork = (world: TeamsWorld) =>
   world.db.query.teamsWorks
     .findFirst({ where: { id: world.refunds.workOf("nina") } })
     .then(foundRow);
+
+describe("the start of a lesson", () => {
+  it("answers everybody who opens it while a first screen begins the course", async () => {
+    const world = await makeTeamsWorld();
+    const [lesson] = world.refunds.lessons;
+    const place = placeAt(lesson?.steps[1]?.id ?? "");
+
+    const begin = async (persona: Persona) => {
+      const givenId = world.refunds.workOf(persona);
+      const { move, open } = playAs(world, persona, { givenId, lessonId: lesson?.id ?? "" });
+      const openTwice = () => open().then(open);
+      const opening = [openTwice(), openTwice(), openTwice()];
+      const moved = await Promise.all([move(place), move(place), move(place)]);
+      await Promise.all(opening);
+      return moved.filter((status) => status === "updated").length;
+    };
+
+    // One after another, since who's signed in is one person for the whole test.
+    const begun = await SUPPORT.reduce<Promise<number[]>>(
+      async (earlier, persona) => [...(await earlier), await begin(persona)],
+      Promise.resolve([]),
+    );
+
+    expect(begun).toStrictEqual(SUPPORT.map(() => 1));
+  });
+});
 
 describe("the end of a lesson", () => {
   it("ends the course once, whichever of two devices says it first", async () => {

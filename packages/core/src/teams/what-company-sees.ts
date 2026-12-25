@@ -4,13 +4,22 @@
  * neither can say less than the other.
  *
  * - `given`: what it gave, the day the person started and the day they finished.
+ * - `excused`: why somebody was excused from a course, which an inspector may read too.
  * - `tests`: "passed" or "not yet", on what it called a test.
  * - `minutes`: the course's paid minutes, the same for everyone who finishes.
  * - `proof`: signatures and certificates it asked for.
  * - `teamLevel`: how five people or more are doing, never who.
  * - `sent`: a question the person sent, or a practice they picked to show.
  */
-export const COMPANY_SEES = ["given", "tests", "minutes", "proof", "teamLevel", "sent"] as const;
+export const COMPANY_SEES = [
+  "given",
+  "excused",
+  "tests",
+  "minutes",
+  "proof",
+  "teamLevel",
+  "sent",
+] as const;
 
 export type CompanySees = (typeof COMPANY_SEES)[number];
 

@@ -23,7 +23,7 @@ export const excusePerson = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db }, { until, why, workId }) => {
     const work = await db.query.teamsWorks.findFirst({
-      where: { doneOn: { isNull: true }, id: workId },
+      where: { doneOn: { isNull: true }, id: workId, person: { leftOn: { isNull: true } } },
     });
 
     if (!work) {
@@ -40,7 +40,7 @@ export const excusePerson = defineTeamsChange({
 
     return {
       aboutId: work.personId,
-      after: { until, why: excusedWhy },
+      after: { trainingId: work.trainingId, until, why: excusedWhy },
       before: { until: work.excusedUntil?.toISOString() ?? null, why: work.excusedWhy },
       output: { workId },
     };

@@ -42,7 +42,7 @@ export async function readCoverage(
 
   const [people, inGroups, given, works, dated, undated] = await Promise.all([
     db.query.teamsPeople.findMany({
-      columns: { awayFrom: true, awayUntil: true, id: true, name: true },
+      columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
       where: {
         approvedAt: { isNotNull: true },
         leftOn: { isNull: true },
@@ -85,12 +85,27 @@ export async function readCoverage(
     ),
   ]);
 
+  const nowOf = await db.findEarlier(people);
+
+  const isNow = <Row extends { personId: string }>(row: Row): Row => ({
+    ...row,
+    personId: nowOf.get(row.personId) ?? row.personId,
+  });
+
   const personOf = new Map(people.map((person) => [person.id, person]));
   const placesOf = Map.groupBy(inGroups, ({ personId }) => personId);
   const givingsOf = Map.groupBy(given, ({ trainingId }) => trainingId);
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
-  const datedOf = Map.groupBy(dated, ({ trainingId }) => trainingId);
-  const undatedOf = Map.groupBy(undated, ({ trainingId }) => trainingId);
+
+  const datedOf = Map.groupBy(
+    dated.map((row) => isNow(row)),
+    ({ trainingId }) => trainingId,
+  );
+
+  const undatedOf = Map.groupBy(
+    undated.map((row) => isNow(row)),
+    ({ trainingId }) => trainingId,
+  );
 
   type Open = (typeof works)[number] | undefined;
 

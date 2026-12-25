@@ -19,12 +19,8 @@ import { type HeldRow } from "../path/_utils/month-start";
 import { isAwayOn } from "../people/_utils/is-away";
 import { lockPeople } from "./_utils/lock-people";
 import { mayGive } from "./_utils/may-give";
-import {
-  type MovedWork,
-  type PlannedAssignment,
-  type PlannedPerson,
-  planWorks,
-} from "./_utils/plan-works";
+import { type MovedWork, planWorks } from "./_utils/plan-works";
+import { type PlannedAssignment, type PlannedPerson } from "./_utils/planned";
 import { withoutWaiting } from "./_utils/without-waiting";
 
 type Returned = { awayFrom: Date; on: Date };
@@ -146,11 +142,18 @@ async function planPeople(
     people.flatMap(({ works }) => works.map(({ assignment }) => assignment)),
   );
 
+  const nowOf = await db.findEarlier(people);
+
   const proofs = await db.query.teamsProofs.findMany({
-    columns: { doneOn: true, personId: true, trainingId: true, validUntil: true, workId: true },
     where: {
+      OR: [
+        { personId: { in: people.map(({ id }) => id) } },
+        {
+          OR: [{ validUntil: { isNull: true } }, { validUntil: { gte: today } }],
+          personId: { in: [...nowOf.keys()] },
+        },
+      ],
       correctedBy: false,
-      personId: { in: people.map(({ id }) => id) },
       trainingId: { isNotNull: true },
     },
   });
@@ -171,9 +174,16 @@ async function planPeople(
         joinedOn,
       })),
       id: person.id,
-      proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil, workId }) =>
-        personId === person.id && trainingId && !workId ? [{ doneOn, trainingId, validUntil }] : [],
-      ),
+      proofs: proofs.flatMap((proof) => {
+        const { doneOn, personId, source, trainingId, trainingVersion, validUntil, workId } = proof;
+        const isEarlier = nowOf.get(personId) === person.id;
+        const isTheirs = isEarlier || (personId === person.id && !workId);
+        const isOurs = source === "here" || source === "inPerson";
+
+        return trainingId && isTheirs
+          ? [{ doneOn, isOurs, trainingId, validUntil, version: trainingVersion ?? undefined }]
+          : [];
+      }),
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
       stays: person.stays,

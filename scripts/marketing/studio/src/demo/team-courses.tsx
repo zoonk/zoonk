@@ -75,6 +75,7 @@ export function GivenCourses() {
             dueOn: new Date("2027-01-08"),
             givenId: toId(1),
             isDone: false,
+            isExcused: false,
             isRequired: false,
             lessons: 4,
             minutes: 17,
@@ -84,6 +85,7 @@ export function GivenCourses() {
             dueOn: new Date("2027-01-15"),
             givenId: toId(2),
             isDone: false,
+            isExcused: false,
             isRequired: true,
             lessons: law.lessons.length,
             minutes: law.lessons.length * LAW_LESSON_MINUTES,
@@ -94,6 +96,7 @@ export function GivenCourses() {
           ...course,
           dueOn: null,
           givenId: toId(index + open.length),
+          isExcused: false,
           isRequired: false,
           minutes: 0,
         }))}

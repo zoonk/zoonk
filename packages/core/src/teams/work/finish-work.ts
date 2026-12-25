@@ -59,10 +59,13 @@ async function findVersionToTake(tx: TransactionClient, work: TakenWork): Promis
   return ours.get(cardId)?.version ?? getVersionToday(work);
 }
 
-/** The person before the work, in the order whatever gives to them holds them. */
-async function holdWork(
+/**
+ * The person before the work, in the order whatever gives to them holds them. A lesson's version and then its part
+ * come after both.
+ */
+export async function holdWork(
   tx: TransactionClient,
-  { organizationId, workId }: Omit<InWork, "now">,
+  { organizationId, workId }: Pick<InWork, "organizationId" | "workId">,
 ): Promise<boolean> {
   const whose = await systemDb(tx, organizationId).query.teamsWorks.findFirst({
     columns: { personId: true },

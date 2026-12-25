@@ -77,6 +77,13 @@ export const seePerson = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }, { personId }) => {
+    const listed = await db.query.teamsPeople.findMany({
+      columns: { id: true, userId: true },
+      where: { id: personId, leftOn: { isNull: true } },
+    });
+
+    const earlier = await db.findEarlier(listed);
+
     const [person, works, shown, proofs, { today }] = await Promise.all([
       db.query.teamsPeople.findFirst({
         where: { id: personId, leftOn: { isNull: true } },
@@ -101,7 +108,13 @@ export const seePerson = defineTeamsRead({
       }),
       db.query.teamsProofs.findMany({
         orderBy: { doneOn: "desc" },
-        where: { correctedBy: false, personId, source: { in: ["elsewhere", "inPerson"] } },
+        where: {
+          OR: [
+            { personId, source: { in: ["elsewhere", "inPerson"] } },
+            { personId: { in: [...earlier.keys()] }, source: { ne: "beforeZoonk" } },
+          ],
+          correctedBy: false,
+        },
       }),
       readToday(db, now),
     ]);
@@ -115,7 +128,7 @@ export const seePerson = defineTeamsRead({
     return {
       awayUntil: person.awayUntil,
       certificates: good.map((proof) => ({
-        code: proof.source === "inPerson" ? proof.code : null,
+        code: proof.source === "elsewhere" ? null : proof.code,
         hasFile: getProofFile(proof) !== null,
         id: proof.id,
         title: proof.title,

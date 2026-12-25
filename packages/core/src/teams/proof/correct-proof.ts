@@ -8,6 +8,7 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
+import { findEveryRow } from "../people/_utils/every-row";
 import { getCompanyDay } from "../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
@@ -162,7 +163,8 @@ export const correctProof = defineTeamsChange({
     );
 
     if (dates) {
-      await lockPeople(tx, { organizationId, personIds: [proof.personId] });
+      const personIds = await findEveryRow(db, [proof.personId]);
+      await lockPeople(tx, { organizationId, personIds });
 
       if (proof.workId) {
         const { doneOn, startedOn, taughtOn } = dates;
@@ -173,8 +175,6 @@ export const correctProof = defineTeamsChange({
           .set({ doneOn, startedOn, taughtOn })
           .where(matching.teamsWorks({ doneOn: { isNotNull: true }, id: proof.workId }));
       }
-
-      const personIds = [proof.personId];
 
       if (proof.trainingId) {
         // The next round may be there already, by the wrong day.

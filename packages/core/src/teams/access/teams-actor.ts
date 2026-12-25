@@ -1,12 +1,13 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { type TeamsPerson, type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient, db } from "@zoonk/db";
 import {
   type CompanyCaller,
   type CompanyRefusal,
   DASHBOARD_CLIENT,
   getCompanyCaller,
 } from "../../companies/company-caller";
+import { openEarlierRows } from "./earlier-rows";
 import { type OwnScope } from "./own-db";
 import { type TeamsReach } from "./reach";
 
@@ -121,10 +122,20 @@ export async function findReach(
     return { kind: "nobody" };
   }
 
-  const people = await client
-    .selectDistinct({ personId: tables.teamsGroupPeople.personId })
-    .from(tables.teamsGroupPeople)
-    .where(matching.teamsGroupPeople({ groupId: { in: [...leads] }, organizationId }));
+  const people = await client.query.teamsPeople.findMany({
+    columns: { approvedAt: true, id: true, leftOn: true, userId: true },
+    where: { groups: { groupId: { in: [...leads] } }, organizationId },
+  });
 
-  return { groupIds: leads, kind: "teams", personIds: people.map(({ personId }) => personId) };
+  // Whoever joined again brings their certificates from before, whichever team they were in.
+  const earlier = await openEarlierRows(client, organizationId).findEarlier(
+    people.filter(({ approvedAt, leftOn }) => approvedAt && !leftOn),
+  );
+
+  return {
+    earlierIds: [...earlier.keys()],
+    groupIds: leads,
+    kind: "teams",
+    personIds: people.map(({ id }) => id),
+  };
 }

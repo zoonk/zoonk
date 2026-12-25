@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { TEAMS_COMPANY_TABLES, TEAMS_OWN_TABLES, type TeamsTable } from "@zoonk/db/teams-tables";
 import { type CountsTeam, openTeamCount } from "./count-team";
+import { type FindsEarlier, openEarlierRows } from "./earlier-rows";
 import {
   type Adds,
   type Changes,
@@ -21,6 +22,7 @@ export type SystemDb = Adds<TeamsTable> &
   Counts<TeamsTable> &
   CountsTeam &
   Deletes<TeamsTable> &
+  FindsEarlier &
   Groups<TeamsTable> &
   Reads<TeamsTable>;
 
@@ -36,7 +38,11 @@ export function systemDb(tx: TransactionClient, organizationId: string): SystemD
   );
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Every table its type names is in `rules`.
-  return { ...openDoor(tx, rules), ...openTeamCount(tx, organizationId) } as unknown as SystemDb;
+  return {
+    ...openDoor(tx, rules),
+    ...openEarlierRows(tx, organizationId),
+    ...openTeamCount(tx, organizationId),
+  } as unknown as SystemDb;
 }
 
 type EveryCompanyDb = Groups<TeamsTable> & Reads<TeamsTable>;

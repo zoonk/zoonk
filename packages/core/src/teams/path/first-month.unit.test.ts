@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type PlannedAssignment, type PlannedPerson, planWorks } from "../work/_utils/plan-works";
+import { planWorks } from "../work/_utils/plan-works";
+import { type PlannedAssignment, type PlannedPerson } from "../work/_utils/planned";
 import { moveByAway, toDate } from "./_utils/month-days";
 import { type PathThing } from "./path-contract";
 import { partOfDay, sortRows } from "./path-parts";
@@ -327,7 +328,12 @@ describe("a law's course in a first month", () => {
 
   it("comes as no part of the month for whoever took it somewhere else before", () => {
     const proofs = [
-      { doneOn: day("2025-06-01"), trainingId: "harassment", validUntil: day("2027-06-01") },
+      {
+        doneOn: day("2025-06-01"),
+        isOurs: false,
+        trainingId: "harassment",
+        validUntil: day("2027-06-01"),
+      },
     ];
 
     expect(comes(noah({ proofs }))).toStrictEqual([["course", "2027-06-01", 2]]);

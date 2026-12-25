@@ -19,7 +19,7 @@ import { BookmarkIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { Day } from "./day";
+import { Day, ExcusedMark } from "./day";
 import { GivenIcon } from "./given-icon";
 
 type Props = z.output<typeof seeMyCourses.output> & { company: string; today: Date };
@@ -28,7 +28,7 @@ const WORTH_SEARCHING = 9;
 
 function CourseRow({
   company,
-  course: { dueOn, givenId, isDone, isRequired, lessons, minutes, title },
+  course: { dueOn, givenId, isDone, isExcused, isRequired, lessons, minutes, title },
   isGiven = false,
   today,
 }: {
@@ -72,6 +72,7 @@ function CourseRow({
         )}
       </ListRowContent>
       <ListRowTrailing>
+        {isExcused && <ExcusedMark />}
         {isGiven ? dueOn && dueOn >= today && <Day day={dueOn} today={today} /> : count}
       </ListRowTrailing>
     </ListRowLink>

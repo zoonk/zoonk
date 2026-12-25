@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type SQL, db, eq, matching, sql, tables } from "@zoonk/db";
 import { relations } from "@zoonk/db/tables/relations";
 import { TEAMS_COMPANY_TABLES, TEAMS_OWN_TABLES } from "@zoonk/db/teams-tables";
@@ -47,6 +48,7 @@ describe("a door", () => {
 
   const openTeam = (...personas: Persona[]) =>
     openCompany({
+      earlierIds: [mine.people.carla.id],
       groupIds: [mine.groupId("Support"), mine.groupId("Warehouse")],
       kind: "teams",
       personIds: personas.map((persona) => mine.people[persona].id),
@@ -230,6 +232,44 @@ describe("a door", () => {
   });
 
   describe("to a company, for whoever leads a team", () => {
+    it("reaches the certificates of an earlier row of somebody theirs, and nothing else of it", async () => {
+      const { carla, elena, nina } = mine.people;
+      const doneOn = new Date("2026-02-02");
+
+      await mine.db
+        .insert(tables.teamsProofs)
+        .values(
+          [carla, elena, nina].map((person) => ({
+            code: randomUUID(),
+            confirmedBy: "Maya Torres",
+            doneOn,
+            personId: person.id,
+            personName: "Somebody",
+            source: "elsewhere" as const,
+            title: "First aid",
+          })),
+        );
+
+      const door = openTeam("nina");
+      const proofs = await door.query.teamsProofs.findMany({ where: { title: "First aid" } });
+      const others = { personId: { in: [carla.id, elena.id] } };
+      const ofElena = matching.teamsProofs({ personId: elena.id });
+      const ofBoth = matching.teamsProofs({ ...others, title: "First aid" });
+
+      expect(new Set(proofs.map(({ personId }) => personId))).toStrictEqual(
+        new Set([carla.id, nina.id]),
+      );
+
+      await expect(door.$count(tables.teamsProofs, ofBoth)).resolves.toBe(1);
+      await expect(door.$count(tables.teamsProofs, ofElena)).resolves.toBe(0);
+      await expect(door.query.teamsWorks.findMany({ where: others })).resolves.toStrictEqual([]);
+      await expect(door.query.teamsStays.findMany({ where: others })).resolves.toStrictEqual([]);
+
+      await expect(
+        door.query.teamsPeople.findMany({ where: { id: others.personId } }),
+      ).resolves.toStrictEqual([]);
+    });
+
     it("cuts what a read brings along, however deep, as if it were asked for alone", async () => {
       const door = openTeam("nina");
       const { nina } = mine.people;

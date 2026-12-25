@@ -6,6 +6,7 @@ import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
+import { excuseSchema, readExcuse } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 import { readDoneAlone } from "./count-alone";
 import { type Given, findGiven, getGivenId, openCourse } from "./given";
@@ -65,6 +66,7 @@ export const seeCourse = defineOwnRead({
     chapters: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     doneOn: z.date().nullable(),
     dueOn: z.date().nullable(),
+    excuse: excuseSchema.nullable(),
     givenBy: z.string().nullable(),
     givenId: uuidSchema(),
     isRequired: z.boolean(),
@@ -110,6 +112,7 @@ export const seeCourse = defineOwnRead({
       findGoing(db, { lessonIds: unwritten, now, organizationId }),
     ]);
 
+    const today = getDateInTimeZone({ date: now, timeZone });
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
 
     return {
@@ -117,6 +120,10 @@ export const seeCourse = defineOwnRead({
       chapters,
       doneOn: work?.doneOn ?? null,
       dueOn: work?.dueOn ?? null,
+      excuse:
+        work && !work.doneOn
+          ? await readExcuse({ organizationId, personId: actor.personId, today, work })
+          : null,
       givenBy: nameOf(assignment?.givenById),
       givenId: getGivenId(opened),
       isRequired: training.cardId !== null,
@@ -142,7 +149,7 @@ export const seeCourse = defineOwnRead({
         work,
       }),
       title: opened.title,
-      today: getDateInTimeZone({ date: now, timeZone }),
+      today,
       waitsFor: (work && needs.get(work.id)) ?? [],
     };
   },

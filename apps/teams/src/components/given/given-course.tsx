@@ -1,4 +1,3 @@
-import { ByDay, useDayWords } from "@/components/given/day";
 import { getNextPath, getPracticePath } from "@/lib/learn-paths";
 import { getFinishPath } from "@/lib/required-paths";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
@@ -12,55 +11,17 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { ClockIcon, FileSignatureIcon, type LucideIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { CountIt } from "./count-it";
+import { ExcuseRow } from "./course-facts";
 import { findNext, isBegun } from "./find-next";
 import { LessonMark, LessonRow, LessonsByChapter } from "./given-lessons";
 
 type SeenCourse = z.output<typeof seeCourse.output>;
 type InCompany = { company: string };
-
-export function CourseFacts({
-  doneOn,
-  dueOn,
-  givenBy,
-  lessons,
-  today,
-}: Pick<SeenCourse, "doneOn" | "dueOn" | "givenBy" | "lessons" | "today">) {
-  const t = useExtracted();
-  const words = useDayWords(today);
-  const toLength = useFormatDuration();
-  const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-
-  return (
-    <>
-      {givenBy && (
-        <span className="flex items-center gap-2">
-          <PersonAvatar person={{ name: givenBy }} />
-          {givenBy}
-        </span>
-      )}
-      {doneOn ? (
-        <span>
-          {t({
-            description:
-              "Under a course's title. {day} is when somebody finished it, such as Jan 5.",
-            message: "Finished {day}",
-            values: { day: words(doneOn) },
-          })}
-        </span>
-      ) : (
-        <ByDay day={dueOn} today={today} />
-      )}
-      {lessons.length > 0 && <span>{toLength(minutes)}</span>}
-    </>
-  );
-}
 
 const ASKED = [
   "time",
@@ -146,7 +107,7 @@ function PracticeRow({
 }
 
 export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
-  const { canCountAlone, chapters, givenId, lessons, practice, title, waitsFor } = course;
+  const { canCountAlone, chapters, excuse, givenId, lessons, practice, title, waitsFor } = course;
   const next = findNext(lessons);
   // It opens the course, until somebody goes on with the lessons first.
   const isPracticeNext = practice !== null && !practice.isDone && (!next || !isBegun(lessons));
@@ -159,6 +120,7 @@ export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
 
   return (
     <>
+      {excuse && <ExcuseRow excuse={excuse} />}
       {canCountAlone && <CountIt company={company} givenId={givenId} title={title} />}
       <ListGroup className="empty:hidden">
         {practice && <PracticeRow company={company} isNext={isPracticeNext} practice={practice} />}

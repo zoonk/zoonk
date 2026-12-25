@@ -38,6 +38,8 @@ export async function addTheirs(
   client: SystemDb,
   { now, works }: { now: Date; works: readonly WorkWithRules[] },
 ) {
+  const nowOf = await client.findEarlier(works.map(({ person }) => person));
+
   const [company, parts, proofs, places] = await Promise.all([
     readPlacedCompany(client),
     client.query.teamsOwnParts.findMany({
@@ -47,7 +49,7 @@ export async function addTheirs(
     client.query.teamsProofs.findMany({
       columns: { personId: true, trainingId: true, workId: true },
       where: {
-        personId: { in: works.map(({ personId }) => personId) },
+        personId: { in: [...works.map(({ personId }) => personId), ...nowOf.keys()] },
         trainingId: { in: works.flatMap(({ trainingId }) => trainingId ?? []) },
       },
     }),
@@ -72,7 +74,9 @@ export async function addTheirs(
     facts: toPersonFacts(company, { leads: work.person.groups.some(({ leads }) => leads) }),
     isFirstTime: !proofs.some(
       ({ personId, trainingId, workId }) =>
-        personId === work.personId && trainingId === work.trainingId && workId !== work.id,
+        (nowOf.get(personId) ?? personId) === work.personId &&
+        trainingId === work.trainingId &&
+        workId !== work.id,
     ),
     parts: parts.filter(({ workId }) => workId === work.id),
     today: getCompanyDay(company, now),

@@ -11,6 +11,7 @@ import {
 import { TEAMS_COMPANY_TABLES, type TeamsCompanyTable, listColumns } from "@zoonk/db/teams-tables";
 import { type ColumnReads, openColumns } from "./column-reads";
 import { type CountsTeam, openTeamCount } from "./count-team";
+import { type FindsEarlier, openEarlierRows } from "./earlier-rows";
 import {
   type Adds,
   type AnyTable,
@@ -101,6 +102,7 @@ export type PeopleDb = Adds<"teamsProofs" | PeopleTable> &
   CompanyDb &
   Counts<ReadTable> &
   Deletes<PeopleTable> &
+  FindsEarlier &
   Groups<ReadTable> &
   Reads<ReadTable> & { query: { teamsNotes: NoteReads } };
 
@@ -176,6 +178,7 @@ export function companyDb(tx: TransactionClient, scope: CompanyScope): PeopleDb 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Every table its type names is in `rules`.
   return {
     ...door,
+    ...openEarlierRows(tx, scope.organizationId),
     ...openTeamCount(tx, scope.organizationId),
     $count: (...asked: Parameters<typeof $count>) => {
       refuseNotes(asked[0]);

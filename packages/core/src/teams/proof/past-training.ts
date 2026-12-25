@@ -18,6 +18,7 @@ import {
   startedListOutput,
 } from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
+import { findEveryRow } from "../people/_utils/every-row";
 import { getCompanyDay } from "../required/_utils/today";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
@@ -296,7 +297,11 @@ export const undoPastTraining = defineTeamsChange({
       where: { correctedBy: false, importId: listId },
     });
 
-    const personIds = proofs.map(({ personId }) => personId);
+    const personIds = await findEveryRow(
+      db,
+      proofs.map(({ personId }) => personId),
+    );
+
     await system.delete(tables.teamsProofs).where(eq(tables.teamsProofs.importId, listId));
 
     await db
@@ -309,7 +314,11 @@ export const undoPastTraining = defineTeamsChange({
     await Promise.all(
       [...Map.groupBy(proofs, ({ trainingId }) => trainingId)].map(async ([trainingId, theirs]) => {
         if (trainingId) {
-          const whose = theirs.map(({ personId }) => personId);
+          const whose = await findEveryRow(
+            db,
+            theirs.map(({ personId }) => personId),
+          );
+
           await dropUnbegun(system, { personIds: whose, trainingId });
         }
       }),

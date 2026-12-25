@@ -63,6 +63,11 @@ function WhoSeesWhat() {
   const t = useExtracted();
 
   const company: Record<CompanySees, string> = {
+    excused: t({
+      description:
+        "In the list of what a company sees about each person: why they don't need to take a course for now.",
+      message: "Why somebody was excused from a course, which an inspector can read too",
+    }),
     given: t({
       description: "In the list of what a company sees about each person: the courses it gave.",
       message: "What each person was given, and the days they start and finish",

@@ -84,8 +84,9 @@ function ExcuseSheet({
         <FieldLabel htmlFor={`${id}-why`}>
           {t({
             description:
-              "Label of a field: why somebody hasn't taken a training yet, for an inspector who asks.",
-            message: "Why, in a few words. An inspector reads it.",
+              "Label of a field: why somebody hasn't taken a training yet, for an inspector who asks. {name} is that person.",
+            message: "Why, in a few words. {name} and an inspector can read it.",
+            values: { name: person.name },
           })}
         </FieldLabel>
         <Input

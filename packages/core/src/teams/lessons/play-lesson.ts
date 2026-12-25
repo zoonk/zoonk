@@ -52,29 +52,44 @@ export const openLesson = defineOwnChange({
   run: async ({ loaded, now, ...asking }, { version, ...named }) => {
     const { db, tx } = asking;
     const { lesson } = await openForChange(asking, { ...named, version });
+    const { part } = lesson;
 
-    if (lesson.part?.lessonVersion === null) {
-      await fixVersion({ db, now, tx }, { lesson, version });
-    }
-
-    const held = lesson.part && (await holdPart(tx, { db, partId: lesson.part.id }));
-
-    if (!loaded || (held && !isOnScreen(held, { lesson, version }))) {
+    if (!loaded) {
       return notThere();
     }
 
+    if (!part) {
+      return { run: null };
+    }
+
+    const isTheirs =
+      part.lessonVersion === null
+        ? await fixVersion({ db, now, tx }, { lesson, version })
+        : isOnScreen({ part }, { lesson, version });
+
+    if (!isTheirs) {
+      return notThere();
+    }
+
+    // A version is always held before the part that shows it, or two requests at once wait for each other.
+    await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
+    const held = await holdPart(tx, { db, partId: part.id });
+
     if (!held) {
       return { run: null };
+    }
+
+    if (!isOnScreen(held, { lesson, version })) {
+      return notThere();
     }
 
     if (!held.part.doneAt) {
       await db
         .update(tables.teamsOwnParts)
         .set({ lastSeenAt: now })
-        .where(eq(tables.teamsOwnParts.id, held.part.id));
+        .where(eq(tables.teamsOwnParts.id, part.id));
     }
 
-    await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
     return { run: await toOwnRun({ held, loaded }) };
   },
 });

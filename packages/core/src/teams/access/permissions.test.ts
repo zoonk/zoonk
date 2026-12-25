@@ -130,6 +130,8 @@ describe("who can do what at a company", () => {
       "carla's wrong",
     ]);
 
+    // Whatever the company wrote about them, they read too.
+    await expect(tell("nina", "seeCourse")).resolves.toStrictEqual(["nina's excuse"]);
     await expect(tell("nina", "seeLesson")).resolves.toContain("nina's hour");
     await expect(tell("nina", "listMyPractices")).resolves.toStrictEqual(["nina's own practice"]);
   });

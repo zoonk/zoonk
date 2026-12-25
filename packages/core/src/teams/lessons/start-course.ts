@@ -76,17 +76,13 @@ export async function fixVersion(
     return false;
   }
 
-  const count =
-    (
-      await db
-        .update(tables.teamsOwnParts)
-        .set({ createdAt: now, lessonVersion: version })
-        .where(matching.teamsOwnParts({ id: lesson.part.id, lessonVersion: { isNull: true } }))
-    ).rowCount ?? 0;
+  // Before the part, in the order whoever begins the course takes them.
+  await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
 
-  if (count > 0) {
-    await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
-  }
+  await db
+    .update(tables.teamsOwnParts)
+    .set({ createdAt: now, lessonVersion: version })
+    .where(matching.teamsOwnParts({ id: lesson.part.id, lessonVersion: { isNull: true } }));
 
   return true;
 }
@@ -274,7 +270,7 @@ async function findPart({
 
 /** One they finished may show newer screens than theirs, once those are gone. */
 export function isOnScreen(
-  { part }: HeldPart,
+  { part }: Pick<HeldPart, "part">,
   { lesson, version }: { lesson: GivenLesson; version: number },
 ): boolean {
   return part.lessonVersion === version || (part.doneAt !== null && lesson.version === version);

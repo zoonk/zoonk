@@ -4,13 +4,25 @@ import { type TeamsCompanyTable, isTeamsCompanyTable } from "@zoonk/db/teams-tab
 import { type Args, both, isPlain } from "./open-door";
 
 export type TeamsReach =
-  | { groupIds: readonly string[]; kind: "teams"; personIds: readonly string[] }
+  | {
+      /** The rows their people had before they left and joined again. */
+      earlierIds: readonly string[];
+      groupIds: readonly string[];
+      kind: "teams";
+      personIds: readonly string[];
+    }
   | { kind: "everyone" }
   | { kind: "nobody" };
 
 export type ReachScope = { personId: string; reach: TeamsReach };
 
-type Within = { groupIds: string[]; isLead: boolean; me: string; personIds: string[] };
+type Within = {
+  earlierIds: string[];
+  groupIds: string[];
+  isLead: boolean;
+  me: string;
+  personIds: string[];
+};
 
 const NONE = { organizationId: { in: [] } };
 
@@ -33,7 +45,7 @@ const CUTS: { [Name in TeamsCompanyTable]: ((within: Within) => Filter<Name> | n
   teamsPaths: null,
   teamsPeople: ({ personIds }) => ({ id: { in: personIds } }),
   teamsPoints: null,
-  teamsProofs: byPerson,
+  teamsProofs: ({ earlierIds, personIds }) => ({ personId: { in: [...personIds, ...earlierIds] } }),
   teamsProposals: null,
   teamsShownPractices: ({ me }) => ({ toId: me }),
   teamsSituations: null,
@@ -61,10 +73,11 @@ export function cutFor(
   }
 
   const isLead = reach.kind === "teams";
+  const earlierIds = isLead ? [...reach.earlierIds] : [];
   const groupIds = isLead ? [...reach.groupIds] : [];
   const personIds = isLead ? [...reach.personIds] : [];
 
-  return CUTS[name]?.({ groupIds, isLead, me, personIds }) ?? null;
+  return CUTS[name]?.({ earlierIds, groupIds, isLead, me, personIds }) ?? null;
 }
 
 const ABOUT_A_PERSON: ReadonlySet<string> = new Set<TeamsCompanyTable>([

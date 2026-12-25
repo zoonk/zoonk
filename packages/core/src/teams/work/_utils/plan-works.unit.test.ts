@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type PlannedAssignment, type PlannedPerson, planWorks } from "./plan-works";
+import { planWorks } from "./plan-works";
+import { type PlannedAssignment, type PlannedPerson } from "./planned";
 
 type PlannedWork = PlannedPerson["works"][number];
 
@@ -270,17 +271,26 @@ describe("next year", () => {
   ])(
     "comes at the sooner of its certificate's end and every %s months",
     (everyMonths, today, dueOn) => {
-      const works = [{ ...done, validUntil: day("2027-04-08") }];
+      const doneOn = day("2026-04-08");
+      const validUntil = day("2027-04-08");
+      const asks = [given("yearly", { everyMonths })];
+      const works = [{ ...done, validUntil }];
+      // The same one, once they left and joined again.
+      const proofs = [{ doneOn, isOurs: true, trainingId: "refunds", validUntil, version: 1 }];
 
-      expect(gets([given("yearly", { everyMonths })], { today: day(today), works })).toStrictEqual([
-        ["yearly", dueOn, 2],
-      ]);
+      expect(gets(asks, { today: day(today), works })).toStrictEqual([["yearly", dueOn, 2]]);
+      expect(gets(asks, { proofs, today: day(today) })).toStrictEqual([["yearly", dueOn, 1]]);
     },
   );
 
   it("counts from last year's training somewhere else, by the day it's good until", () => {
     const proofs = [
-      { doneOn: day("2025-06-01"), trainingId: "refunds", validUntil: day("2026-05-20") },
+      {
+        doneOn: day("2025-06-01"),
+        isOurs: false,
+        trainingId: "refunds",
+        validUntil: day("2026-05-20"),
+      },
     ];
 
     expect(gets([yearly], { proofs })).toStrictEqual([]);
@@ -290,8 +300,35 @@ describe("next year", () => {
     ]);
   });
 
+  it("counts one from before they left, unless everybody was asked again since", () => {
+    const proofs = [
+      { doneOn: GIVEN, isOurs: true, trainingId: "refunds", validUntil: null, version: 1 },
+    ];
+
+    const back = day("2026-06-01");
+
+    const again = {
+      proofs,
+      since: back,
+      stay: { fromDay: back, openedAt: back },
+      stays: [{ fromDay: back, toDay: null }],
+      today: back,
+    };
+
+    const asked = given("asked", {
+      givenOn: day("2026-04-01"),
+      newsVersion: 2,
+      whoeverJoins: false,
+    });
+
+    expect(gets([given("once")], again)).toStrictEqual([]);
+    expect(gets([given("once"), asked], again)).toStrictEqual([["once", null, 1]]);
+  });
+
   it("gives time to whoever's day passed long ago", () => {
-    const proofs = [{ doneOn: day("2024-01-10"), trainingId: "refunds", validUntil: null }];
+    const proofs = [
+      { doneOn: day("2024-01-10"), isOurs: false, trainingId: "refunds", validUntil: null },
+    ];
 
     expect(gets([given("yearly", { everyMonths: 12 })], { proofs })).toStrictEqual([
       ["yearly", "2026-04-01", 1],

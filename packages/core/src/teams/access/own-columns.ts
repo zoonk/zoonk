@@ -123,6 +123,7 @@ export const SHOWN = {
     "doneOn",
     "dueOn",
     "excusedUntil",
+    "excusedWhy",
     "id",
     "kind",
     "language",
