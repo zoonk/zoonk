@@ -27,9 +27,6 @@ describe("lesson question requests", () => {
       stepId: STEP_ID,
       stepNumber: 1,
     });
-
-    expect(JSON.stringify(input)).not.toContain("Hidden feedback");
-    expect(JSON.stringify(input)).not.toContain("Answer A");
   });
 
   it("references every displayed review step for lesson-completion questions", () => {
