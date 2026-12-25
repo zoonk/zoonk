@@ -69,7 +69,7 @@ async function askForMonth(tx: TransactionClient, period: BrandPeriod): Promise<
   });
 
   if (isLast) {
-    await endPayments(tx, { contractId, lastDay });
+    await endPayments(tx, { contractId, hasMonths: false, lastDay });
   }
 }
 

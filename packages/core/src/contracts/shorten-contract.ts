@@ -88,6 +88,11 @@ export async function shortenContract({
     where: { id: subscriptionId },
   });
 
-  await endPayments(tx, { contractId: contract.id, lastDay: toDay(endsOn) });
+  await endPayments(tx, {
+    contractId: contract.id,
+    hasMonths: endsOn >= startsOn,
+    lastDay: toDay(endsOn),
+  });
+
   return true;
 }
