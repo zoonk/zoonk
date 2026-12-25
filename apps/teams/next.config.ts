@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
     ...learner.nextConfig.experimental,
     // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
     globalNotFound: true,
+    // A new server read Today's code from 484 small files, now 280. Larger ones repeat more code:
+    // Main's functions would grow from 99 to 173 MB of Vercel's 250, so only Teams has them.
+    turbopackChunking: { maxMergeServerChunkSize: 200_000, minServerChunkSize: 20_000 },
   },
   // A still's file name carries its content's hash, so a browser keeps it for good.
   headers: async () => [
