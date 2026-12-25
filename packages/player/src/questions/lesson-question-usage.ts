@@ -1,10 +1,7 @@
+import { httpStatus } from "@zoonk/utils/http-status";
 import { type z } from "zod";
 import { type LessonQuestionApiError } from "./lesson-question-api";
 import { type usageLimitSchema } from "./lesson-question-refusal";
-
-export const HTTP_STATUS_PAYMENT_REQUIRED = 402;
-const HTTP_STATUS_FORBIDDEN = 403;
-const HTTP_STATUS_TOO_MANY_REQUESTS = 429;
 
 export type LessonQuestionUsageRefusal =
   | { kind: "signUpRequired" }
@@ -16,10 +13,10 @@ export type LessonQuestionUsageRefusal =
     }
   | ({ kind: "usageLimit"; receivedAt?: number } & z.infer<typeof usageLimitSchema>);
 
-const REFUSAL_STATUSES = new Set([
-  HTTP_STATUS_FORBIDDEN,
-  HTTP_STATUS_PAYMENT_REQUIRED,
-  HTTP_STATUS_TOO_MANY_REQUESTS,
+const REFUSAL_STATUSES = new Set<number>([
+  httpStatus.forbidden,
+  httpStatus.paymentRequired,
+  httpStatus.tooManyRequests,
 ]);
 
 const USAGE_REFUSAL_KINDS = new Set(["signUpRequired", "slowDown", "usageLimit"]);

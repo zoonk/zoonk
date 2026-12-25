@@ -3,7 +3,7 @@
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
-import { BuddySays, OnboardingBuddyProvider } from "@zoonk/learn/onboarding/buddy-says";
+import { BuddySays, OnboardingBuddyContext } from "@zoonk/learn/onboarding/buddy-says";
 import { type GuideStepRow, GuideSteps } from "@zoonk/learn/onboarding/guide-steps";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { usePersonalizeDetail } from "@zoonk/learn/onboarding/personalize-detail";
@@ -117,7 +117,7 @@ export function LessonOneEnd({ reveal }: { reveal: PlanReveal }) {
   const steps = useLessonOneSteps({ lessonTitle: lesson.title, reveal });
 
   return (
-    <OnboardingBuddyProvider buddy={buddy ?? null}>
+    <OnboardingBuddyContext value={buddy ?? null}>
       <div className="flex w-full flex-col gap-6 self-start" data-slot="lesson-one-end">
         <div className="flex flex-col gap-1">
           <h2 className="text-title outline-none">{t("Lesson 1 done")}</h2>
@@ -129,6 +129,6 @@ export function LessonOneEnd({ reveal }: { reveal: PlanReveal }) {
         </div>
         <GuideSteps steps={steps} />
       </div>
-    </OnboardingBuddyProvider>
+    </OnboardingBuddyContext>
   );
 }

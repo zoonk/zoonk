@@ -17,12 +17,7 @@ import { LearnLink } from "../learn-link";
 import { NoticeDatesCard } from "../plan/notice-day";
 import { LearnPageBar, LearnTitleEnd } from "../shell/learn-bar";
 import { ExamChecklist } from "./exam-checklist";
-import {
-  type ExamActions,
-  type ExamHrefs,
-  ExamScreenProvider,
-  useExamScreen,
-} from "./exam-context";
+import { type ExamActions, type ExamHrefs, ExamScreenContext, useExamScreen } from "./exam-context";
 import { ExamFormatList, useExamFormatRow } from "./exam-format-section";
 import { ExamHero } from "./exam-hero";
 import { ExamMapSection } from "./exam-map-section";
@@ -227,7 +222,7 @@ export function ExamScreen({
   const barAction = lastDays ? null : mockAction;
 
   return (
-    <ExamScreenProvider value={{ actions, exam, hrefs, openSpeakingTask }}>
+    <ExamScreenContext value={{ actions, exam, hrefs, openSpeakingTask }}>
       <DetailLayout
         aside={
           <div className="flex flex-col gap-8">
@@ -263,6 +258,6 @@ export function ExamScreen({
           <ExamSpeaking opens={opensAt === "speaking"} />
         </DetailContent>
       </DetailLayout>
-    </ExamScreenProvider>
+    </ExamScreenContext>
   );
 }

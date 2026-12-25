@@ -7,7 +7,7 @@ import { useEscapeCancel } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { createContext, use, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createContext, use, useEffect, useId, useRef, useState } from "react";
 import { ListRowButton, ListRowContent, ListRowTitle } from "./list-group";
 import { QuestionActions, QuestionBack } from "./question-actions";
 import { SheetHeader } from "./sheet-header";
@@ -58,35 +58,32 @@ export function VerdictExplain({
   const beside = useTaskAsideShown() && hasAside;
   const open = controlled ?? own;
 
-  const state = useMemo<VerdictExplainState>(
-    () => ({
-      beside,
-      docked: open && beside,
-      open,
-      panelId,
-      rowRef,
-      setOpen: (next) => {
-        if (next) {
-          setHasAside(Boolean(rowRef.current?.closest("[data-aside]")));
-        }
+  const state: VerdictExplainState = {
+    beside,
+    docked: open && beside,
+    open,
+    panelId,
+    rowRef,
+    setOpen: (next) => {
+      if (next) {
+        setHasAside(Boolean(rowRef.current?.closest("[data-aside]")));
+      }
 
-        setOwn(next);
-        onOpenChange?.(next);
-      },
-    }),
-    [beside, onOpenChange, open, panelId],
-  );
+      setOwn(next);
+      onOpenChange?.(next);
+    },
+  };
 
   return <VerdictExplainContext value={state}>{children}</VerdictExplainContext>;
 }
 
 /** The verdict bar's one row, which opens everything the bar leaves out. */
-export function VerdictExplainRow({ className }: { className?: string }) {
+export function VerdictExplainRow() {
   const t = useExtracted();
   const { open, panelId, rowRef, setOpen } = useVerdictExplain();
 
   return (
-    <VerdictBarDoor className={className}>
+    <VerdictBarDoor>
       <ListRowButton
         aria-controls={open ? panelId : undefined}
         aria-expanded={open}

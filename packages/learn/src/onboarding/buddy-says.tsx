@@ -6,17 +6,7 @@ import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 
 /** The learner's buddy, whose face says each screen's one sentence; null is the default one. */
-const OnboardingBuddyContext = createContext<LearnBuddy | null>(null);
-
-export function OnboardingBuddyProvider({
-  buddy,
-  children,
-}: {
-  buddy: LearnBuddy | null;
-  children: ReactNode;
-}) {
-  return <OnboardingBuddyContext value={buddy}>{children}</OnboardingBuddyContext>;
-}
+export const OnboardingBuddyContext = createContext<LearnBuddy | null>(null);
 
 export function useOnboardingBuddy(): LearnBuddy | null {
   return use(OnboardingBuddyContext);

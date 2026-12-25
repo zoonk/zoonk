@@ -21,11 +21,7 @@ import {
   viewScreens,
 } from "./draft-views";
 import { listLines } from "./layout";
-import {
-  LessonActionsProvider,
-  type LessonEditorActions,
-  useLessonActions,
-} from "./lesson-actions";
+import { LessonActionsContext, type LessonEditorActions, useLessonActions } from "./lesson-actions";
 import { LessonHistory } from "./lesson-history";
 import { LessonTopics } from "./lesson-topics";
 import { OtherWays } from "./other-ways";
@@ -278,7 +274,7 @@ export function LessonEditor({
   );
 
   return (
-    <LessonActionsProvider actions={actions}>
+    <LessonActionsContext value={actions}>
       <Editor
         canEdit={canEdit}
         coursePath={coursePath}
@@ -286,6 +282,6 @@ export function LessonEditor({
         lesson={lesson}
         started={kept ?? NO_DRAFT}
       />
-    </LessonActionsProvider>
+    </LessonActionsContext>
   );
 }

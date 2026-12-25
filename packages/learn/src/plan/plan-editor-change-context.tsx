@@ -1,7 +1,7 @@
 "use client";
 
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
-import { createContext, use, useMemo, useState } from "react";
+import { createContext, use, useState } from "react";
 
 type EditorChange = { change: PathChangeView; undone: boolean };
 
@@ -35,25 +35,22 @@ export function PlanEditorChangeProvider({
 
   const { change: latest, count } = opening;
 
-  const value = useMemo<EditorChangeValue>(
-    () => ({
-      latest,
-      // Setting back by hand what the latest change set is its Undo: the change comes back undone.
-      report: (change) =>
-        setOpening((current) =>
-          current.count === count
-            ? { ...current, change: { change, undone: change.status === "undone" } }
-            : current,
-        ),
-      undo: (changeId) =>
-        setOpening((current) =>
-          current.change?.change.id === changeId
-            ? { ...current, change: { ...current.change, undone: true } }
-            : current,
-        ),
-    }),
-    [count, latest],
-  );
+  const value: EditorChangeValue = {
+    latest,
+    // Setting back by hand what the latest change set is its Undo: the change comes back undone.
+    report: (change) =>
+      setOpening((current) =>
+        current.count === count
+          ? { ...current, change: { change, undone: change.status === "undone" } }
+          : current,
+      ),
+    undo: (changeId) =>
+      setOpening((current) =>
+        current.change?.change.id === changeId
+          ? { ...current, change: { ...current.change, undone: true } }
+          : current,
+      ),
+  };
 
   return <EditorChangeContext value={value}>{children}</EditorChangeContext>;
 }

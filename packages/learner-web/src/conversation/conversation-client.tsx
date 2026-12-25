@@ -11,7 +11,7 @@ import {
 import { AskCallTutorButton } from "@zoonk/player/questions/ask-call-tutor-button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { useRouter } from "../i18n/navigation";
 import { type CallOrigin } from "../lib/language/call-href";
@@ -129,10 +129,7 @@ export function ConversationClient({
     [id, locale],
   );
 
-  const ask = useCallback(
-    (call: LanguageConversationView) => <ConversationTutor call={call} viewer={tutor} />,
-    [tutor],
-  );
+  const ask = (call: LanguageConversationView) => <ConversationTutor call={call} viewer={tutor} />;
 
   return (
     <ConversationScreen

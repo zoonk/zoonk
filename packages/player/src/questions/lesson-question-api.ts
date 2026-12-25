@@ -43,13 +43,8 @@ export type LessonQuestionApiResult<Value> =
   | { data: Value; status: "success" }
   | { error: LessonQuestionApiError; status: "error" };
 
-const HTTP_STATUS_BAD_REQUEST = 400;
-const HTTP_STATUS_UNAUTHORIZED = 401;
-const HTTP_STATUS_NOT_FOUND = 404;
-const HTTP_STATUS_UNPROCESSABLE_ENTITY = 422;
-
 export async function getApiError(response: Response): Promise<LessonQuestionApiError> {
-  if (response.status === HTTP_STATUS_UNAUTHORIZED) {
+  if (response.status === httpStatus.unauthorized) {
     return { kind: "authentication" };
   }
 
@@ -58,7 +53,7 @@ export async function getApiError(response: Response): Promise<LessonQuestionApi
     return refusal ? refusal.getRefusalError(response) : { kind: "unknown" };
   }
 
-  if (response.status === HTTP_STATUS_NOT_FOUND) {
+  if (response.status === httpStatus.notFound) {
     return { kind: "unavailable" };
   }
 
@@ -67,8 +62,8 @@ export async function getApiError(response: Response): Promise<LessonQuestionApi
   }
 
   if (
-    response.status === HTTP_STATUS_BAD_REQUEST ||
-    response.status === HTTP_STATUS_UNPROCESSABLE_ENTITY
+    response.status === httpStatus.badRequest ||
+    response.status === httpStatus.unprocessableEntity
   ) {
     return { kind: "invalid" };
   }

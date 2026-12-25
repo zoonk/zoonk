@@ -7,7 +7,6 @@ import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { MockEntryButton, getMockEntryTarget } from "@zoonk/learn/mock/mock-entry";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
 import { callHref } from "../lib/language/call-href";
 import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
 import { changePlanAction } from "../plan/journey-actions";
@@ -24,19 +23,14 @@ export function ExamScreenClient({
   const searchParams = useSearchParams();
   const hear = useHearMissions();
 
-  const actions = useMemo<ExamActions>(
-    () => ({
-      report: (input) => reportExamResultAction(goalId, input, getLocalTimeZone()),
-      setDate: async (targetDate) => {
-        const outcome = await hear(
-          changePlanAction(goalId, [{ kind: "setTargetDate", targetDate }]),
-        );
+  const actions: ExamActions = {
+    report: (input) => reportExamResultAction(goalId, input, getLocalTimeZone()),
+    setDate: async (targetDate) => {
+      const outcome = await hear(changePlanAction(goalId, [{ kind: "setTargetDate", targetDate }]));
 
-        return outcome?.status === "applied";
-      },
-    }),
-    [goalId, hear],
-  );
+      return outcome?.status === "applied";
+    },
+  };
 
   const hrefs: ExamHrefs = {
     back: "/plan",

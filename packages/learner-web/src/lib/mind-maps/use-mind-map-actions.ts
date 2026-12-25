@@ -21,8 +21,6 @@ import { useMemo } from "react";
 import { getFromBrowser, postFromBrowser } from "../api/browser-api";
 import { readLimitResource, readRefusedLimit } from "../api/refused-limit";
 
-const HTTP_UNPROCESSABLE = 422;
-
 function goalPath(goalId: string) {
   return `/v1/goals/${encodeURIComponent(goalId)}` as const;
 }
@@ -49,7 +47,7 @@ async function requestMindMap(target: {
     return { limit: { ...limit, resource: readLimitResource(body) }, status: "refused" };
   }
 
-  if (response.status === HTTP_UNPROCESSABLE) {
+  if (response.status === httpStatus.unprocessableEntity) {
     return { status: "unavailable" };
   }
 

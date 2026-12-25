@@ -36,8 +36,7 @@ export async function sendCompanyRequest(ask: {
   return data ?? FAILED;
 }
 
-const UNAUTHORIZED = 401;
-const GONE_STATUSES = new Set<number>([UNAUTHORIZED, httpStatus.notFound]);
+const GONE_STATUSES = new Set<number>([httpStatus.unauthorized, httpStatus.notFound]);
 
 /** Null when it isn't this person's anymore, such as after they logged out. Throws when it couldn't be read. */
 export async function readCompanyRequest(requestId: string): Promise<BrandRequestView | null> {

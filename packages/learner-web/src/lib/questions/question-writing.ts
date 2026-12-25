@@ -1,5 +1,6 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { postFromBrowser } from "../api/browser-api";
 import { readRefusedLimit } from "../api/refused-limit";
@@ -13,7 +14,6 @@ export type QuestionWriting =
   | { choiceGroups: string[]; status: "needsChoice" }
   | { status: "failed" | "plusRequired" | "preparing" | "ready" };
 
-const HTTP_TOO_MANY_REQUESTS = 429;
 const EXAM_CHOICE_REQUIRED = "EXAM_CHOICE_REQUIRED";
 
 function readChoiceGroups(body: unknown): string[] | null {
@@ -33,7 +33,7 @@ function readReturnsOn({ body, status }: { body: unknown; status: number }): str
   const error = isJsonObject(body) ? body.error : null;
 
   if (
-    status !== HTTP_TOO_MANY_REQUESTS ||
+    status !== httpStatus.tooManyRequests ||
     getString(error, "code") !== LESSON_PLAYER_ERROR_CODES.usageLimitReached
   ) {
     return null;

@@ -32,20 +32,10 @@ export type LessonEditorActions = ChangeActions & {
   suggestLine: (ask: LineAsk) => ReturnType<typeof suggestLine>;
 };
 
-const ActionsContext = createContext<LessonEditorActions | null>(null);
-
-export function LessonActionsProvider({
-  actions,
-  children,
-}: {
-  actions: LessonEditorActions;
-  children: React.ReactNode;
-}) {
-  return <ActionsContext value={actions}>{children}</ActionsContext>;
-}
+export const LessonActionsContext = createContext<LessonEditorActions | null>(null);
 
 export function useLessonActions(): LessonEditorActions {
-  const actions = use(ActionsContext);
+  const actions = use(LessonActionsContext);
 
   if (!actions) {
     throw new Error("The lesson editor needs its app's actions");

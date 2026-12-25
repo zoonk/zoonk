@@ -37,7 +37,6 @@ export function MindMapsClient({
     <MindMapsScreen
       actions={actions}
       hrefs={HREFS}
-      listed
       mindMaps={mindMaps}
       subject={query.get("subject")}
       tab={readMindMapsPageTab(query.get("tab"))}

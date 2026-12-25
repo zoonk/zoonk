@@ -45,7 +45,6 @@ export type MistakePracticeActions = {
   }) => Promise<MistakePracticeSummary | "stale" | null>;
 };
 
-/** Records a take once the run's disputes still on their way have landed. */
 function afterDisputes(
   disputes: ReturnType<typeof useSpokenDisputes>,
   record: RecordMistakeAction,

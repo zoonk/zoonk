@@ -95,7 +95,7 @@ async function MindMapsSkeleton() {
 
   return (
     <div aria-busy="true" className="flex flex-col gap-8">
-      <JourneyPageBar listed root />
+      <JourneyPageBar root />
       <div
         className={cn(
           PAGE_COLUMN_CLASS,

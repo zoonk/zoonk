@@ -3,6 +3,7 @@
 import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { isBot } from "@zoonk/utils/bot";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { NEWSLETTER_SECRET_HEADER } from "@zoonk/utils/shared-secret";
@@ -10,9 +11,6 @@ import { type Unchecked } from "@zoonk/utils/unchecked";
 import { API_URL } from "@zoonk/utils/url";
 import { checkBotId } from "botid/server";
 import { headers } from "next/headers";
-
-const NO_CONTENT = 204;
-const BAD_REQUEST = 400;
 
 export async function subscribeToNewsletterAction(email: Unchecked<string>): Promise<boolean> {
   const secret = process.env.NEWSLETTER_SIGNUP_SECRET?.trim();
@@ -43,11 +41,11 @@ export async function subscribeToNewsletterAction(email: Unchecked<string>): Pro
   );
 
   // An address the API refuses is the reader's typo, not a failure to report.
-  if (data?.status === BAD_REQUEST) {
+  if (data?.status === httpStatus.badRequest) {
     return false;
   }
 
-  if (error || data.status !== NO_CONTENT) {
+  if (error || data.status !== httpStatus.noContent) {
     reportFailure("Blog newsletter signup failed", { details: data?.status, error });
     return false;
   }

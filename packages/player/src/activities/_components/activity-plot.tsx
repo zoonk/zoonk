@@ -109,10 +109,8 @@ export function ActivityPlot({
 export function ActivityPlotGridY({
   format,
   ticks,
-  align = "end",
 }: {
   format: (value: number) => string;
-  align?: "start" | "end";
   ticks: readonly number[];
 }) {
   const { x, y } = usePlotScales();
@@ -131,9 +129,9 @@ export function ActivityPlotGridY({
           <text
             className="fill-muted-foreground"
             dominantBaseline="middle"
-            x={align === "start" ? 0 : left - TICK_GAP}
+            x={left - TICK_GAP}
             y={y.toPixel(tick)}
-            textAnchor={align}
+            textAnchor="end"
           >
             {format(tick)}
           </text>

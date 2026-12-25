@@ -236,10 +236,6 @@ function SkipAllDialog({
   );
 }
 
-/**
- * The missions sheet, open on the current mission: its steps, the next one tinted, then the other
- * missions one row each. Skipping a mission sits at its foot; a step and all of them in ⋯.
- */
 export function OnboardingMissionsSheet({
   buddy,
   links,

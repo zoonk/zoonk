@@ -224,7 +224,6 @@ function showTab(tab: MindMapsPageTab) {
 export function MindMapsScreen({
   actions,
   hrefs,
-  listed,
   mindMaps,
   subject,
   tab,
@@ -233,8 +232,6 @@ export function MindMapsScreen({
 }: {
   actions: MindMapLibraryActions;
   hrefs: MindMapsHrefs;
-  /** The learner's sidebar lists the page (`places.mindMaps`), so from `lg` it has no way back. */
-  listed: boolean;
   mindMaps: MindMapsPage;
   /** The subject the page was opened from, whose maps start unfolded. */
   subject: string | null;
@@ -267,14 +264,7 @@ export function MindMapsScreen({
       aside={notMade.length > 0 && <NotMadeYet chapters={notMade} library={library} tier={tier} />}
       asideClassName={current === "chapters" ? undefined : "max-[72rem]:hidden"}
       asideLabel={t("Chapters with no map yet")}
-      bar={
-        <LearnPageBar
-          back={{ href: hrefs.back }}
-          listed={listed ? "learner" : undefined}
-          root
-          title={t("Mind maps")}
-        />
-      }
+      bar={<LearnPageBar back={{ href: hrefs.back }} root title={t("Mind maps")} />}
       bottomBar={
         study && (
           <BottomBar>

@@ -9,9 +9,8 @@ import {
   type SpokenRecordingOutcome,
   type SpokenTakeRequests,
 } from "@zoonk/learn/speech/spoken-dispute";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { postFromBrowser, sendFromBrowser } from "../api/browser-api";
-
-const NOT_FOUND = 404;
 
 function takePath(takeId: string, action: "dispute" | "recording") {
   return `/v1/spoken-takes/${encodeURIComponent(takeId)}/${action}` as const;
@@ -34,7 +33,7 @@ async function requestSpokenDispute(takeId: string): Promise<SpokenDisputeOutcom
     path: takePath(takeId, "dispute"),
   });
 
-  if (response?.status === NOT_FOUND) {
+  if (response?.status === httpStatus.notFound) {
     return { status: "counted" };
   }
 

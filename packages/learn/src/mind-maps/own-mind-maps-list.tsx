@@ -166,7 +166,7 @@ export function OwnMindMapsScreen({
 
   return (
     <DetailLayout
-      bar={<LearnPageBar back={{ href: back }} listed="learner" root title={t("Mind maps")} />}
+      bar={<LearnPageBar back={{ href: back }} root title={t("Mind maps")} />}
       data-slot="own-mind-maps"
     >
       <MindMapsTitle maker={maker} newMap={maps.length > 0} />

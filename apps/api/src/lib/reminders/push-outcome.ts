@@ -1,4 +1,5 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { httpStatus } from "@zoonk/utils/http-status";
 
 export type PushOutcome =
   | { status: "gone" }
@@ -25,13 +26,6 @@ function parseRetryAfter(value: string | null): number {
   return Number.isNaN(at) ? DEFAULT_RETRY_MS : Math.max(0, at - Date.now());
 }
 
-const OK = 200;
-const BAD_REQUEST = 400;
-const NOT_FOUND = 404;
-const GONE = 410;
-const TOO_MANY_REQUESTS = 429;
-const UNAVAILABLE = 503;
-
 const GONE_APNS_REASONS = new Set(["BadDeviceToken", "DeviceTokenNotForTopic", "Unregistered"]);
 
 /**
@@ -47,15 +41,18 @@ export function classifyApnsAnswer({
   retryAfter: string | null;
   status: number;
 }): PushOutcome {
-  if (status === OK) {
+  if (status === httpStatus.ok) {
     return { status: "sent" };
   }
 
-  if (status === GONE || (status === BAD_REQUEST && reason && GONE_APNS_REASONS.has(reason))) {
+  if (
+    status === httpStatus.gone ||
+    (status === httpStatus.badRequest && reason && GONE_APNS_REASONS.has(reason))
+  ) {
     return { status: "gone" };
   }
 
-  if (status === TOO_MANY_REQUESTS) {
+  if (status === httpStatus.tooManyRequests) {
     return { retryAfterMs: parseRetryAfter(retryAfter), status: "retry" };
   }
 
@@ -73,15 +70,15 @@ export function classifyFcmAnswer({
   retryAfter: string | null;
   status: number;
 }): PushOutcome {
-  if (status === OK) {
+  if (status === httpStatus.ok) {
     return { status: "sent" };
   }
 
-  if (status === NOT_FOUND) {
+  if (status === httpStatus.notFound) {
     return { status: "gone" };
   }
 
-  if (status === TOO_MANY_REQUESTS || status === UNAVAILABLE) {
+  if (status === httpStatus.tooManyRequests || status === httpStatus.serviceUnavailable) {
     return { retryAfterMs: parseRetryAfter(retryAfter), status: "retry" };
   }
 

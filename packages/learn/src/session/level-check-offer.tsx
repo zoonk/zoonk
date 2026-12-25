@@ -3,12 +3,11 @@
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
-import { useChangeSaveFailed } from "../_components/save-error";
+import { useState } from "react";
 import { Surface } from "../_components/surface";
 import { TASK_WRAPPING_ACTION_CLASS } from "../_components/task-layout";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { LearnLink } from "../learn-link";
 
 export type LevelCheckOffer = NonNullable<LibraryLessonCompletion["placementOffer"]>;
@@ -37,30 +36,15 @@ export function LevelCheckOfferCard({
   onDismiss: () => Promise<boolean>;
 }) {
   const t = useExtracted();
-  const saveFailed = useChangeSaveFailed();
   const [dismissed, setDismissed] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const { isPending, run } = useOptimisticSave();
   const level = offer.kind === "levelTestOut" ? offer.level : null;
 
   if (dismissed) {
     return null;
   }
 
-  const dismiss = () =>
-    startTransition(async () => {
-      const saved = await untilNavigation(onDismiss()).catch(() => false);
-
-      if (saved === LEFT) {
-        return;
-      }
-
-      if (saved) {
-        setDismissed(true);
-        return;
-      }
-
-      saveFailed();
-    });
+  const dismiss = () => run(null, onDismiss, () => setDismissed(true));
 
   return (
     <Surface className="flex flex-col gap-4 p-4" data-slot="level-check-offer">

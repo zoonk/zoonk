@@ -6,16 +6,15 @@ import {
   type SayingView,
 } from "@zoonk/core/profile/sayings/saying-contract";
 import { RowPlus } from "@zoonk/ui/components/row-chevron";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { MessageCircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useState } from "react";
 import { EditTextDialog } from "../_components/edit-text-dialog";
 import { ListRow, ListRowButton } from "../_components/list-group";
-import { useChangeSaveFailed } from "../_components/save-error";
 import { TextItemRow } from "../_components/text-item-row";
 import { type FocusTarget, useKeepFocus } from "../_utils/use-keep-focus";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
+import { useSheetSave } from "../_utils/use-sheet-save";
 
 export type SayingActions = {
   addSaying: (text: string) => Promise<boolean>;
@@ -75,25 +74,15 @@ export function useSayings({
   /** The control focus moves to once the last sentence goes. */
   whenEmpty: FocusTarget;
 }) {
-  const saveFailed = useChangeSaveFailed();
+  const saveSheet = useSheetSave();
   const [sayings, editSayings] = useOptimistic(saved, applyEdit);
   const { run } = useOptimisticSave();
   const keepFocus = useKeepFocus(sayings, whenEmpty);
 
   // The sheet's save runs in a transition, which useOptimistic needs to keep the new text showing.
-  const saveFromSheet = async (edit: SayingEdit, save: () => Promise<boolean>) => {
+  const saveFromSheet = (edit: SayingEdit, save: () => Promise<boolean>) => {
     editSayings(edit);
-    const done = await untilNavigation(save());
-
-    if (done === LEFT) {
-      return false;
-    }
-
-    if (!done) {
-      saveFailed();
-    }
-
-    return done;
+    return saveSheet(save);
   };
 
   return {

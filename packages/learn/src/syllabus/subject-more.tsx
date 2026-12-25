@@ -10,8 +10,8 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowIcon,
+  ListRowIconLink,
   ListRowLeading,
-  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
@@ -92,16 +92,7 @@ export function SubjectMore({
   return (
     <ListGroup className="empty:hidden" data-slot="subject-more">
       {mindMapsHref && (
-        <ListRowLink href={mindMapsHref}>
-          <ListRowLeading>
-            <ListRowIcon>
-              <NetworkIcon />
-            </ListRowIcon>
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{t("Mind maps")}</ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
+        <ListRowIconLink href={mindMapsHref} icon={<NetworkIcon />} title={t("Mind maps")} />
       )}
       {subject.topics.length > 0 && (
         <TopicsRow chapterHref={chapterHref} fromMaterial={fromMaterial} subject={subject} />

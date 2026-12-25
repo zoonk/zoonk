@@ -2,6 +2,7 @@ import "server-only";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PathLinkStartInput } from "@zoonk/core/plans/plan-link-contract";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { z } from "zod";
 import { postAsLearner } from "../api/learner-api";
 import { sentOnboardingMissionsSchema } from "../onboarding-missions/sent-onboarding-missions";
@@ -11,8 +12,6 @@ const startSchema = z.object({
   goal: z.object({ id: z.string() }),
   onboardingMissions: sentOnboardingMissionsSchema,
 });
-
-const CREATED = 201;
 
 export type PlanLinkStart =
   | {
@@ -52,7 +51,7 @@ export async function startPlanLinkGoal({
 
   return {
     goalId: goal.id,
-    isNew: response.status === CREATED,
+    isNew: response.status === httpStatus.created,
     onboardingMissions,
     status: "started",
   };

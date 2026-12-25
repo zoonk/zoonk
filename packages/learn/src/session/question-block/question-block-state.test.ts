@@ -1,36 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { question } from "../_test-utils/question";
 import { type StudyAnswerFeedback, type StudyBlockDetail } from "../session-types";
 import {
   type QuestionBlockState,
   createQuestionBlockState,
   questionBlockReducer,
 } from "./question-block-state";
-
-function question(itemId: string, answered: { blank: boolean; isCorrect: boolean } | null = null) {
-  return {
-    answered,
-    capsuleKey: null,
-    citation: null,
-    context: null,
-    drill: null,
-    entry: null,
-    format: "multipleChoice" as const,
-    image: null,
-    itemId,
-    key: null,
-    left: null,
-    mistakeId: null,
-    options: ["A", "B"],
-    question: `Question ${itemId}?`,
-    quoted: false,
-    right: null,
-    select: 1 as const,
-    set: null,
-    skillId: "skill",
-    unit: null,
-    visual: null,
-  };
-}
 
 const BLOCK: StudyBlockDetail["block"] = {
   answered: 0,

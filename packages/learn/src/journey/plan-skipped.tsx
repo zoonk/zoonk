@@ -9,9 +9,7 @@ import {
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
 import {
   LIST_ROW_CLASS,
   LIST_ROW_INTERACTIVE_CLASS,
@@ -25,6 +23,7 @@ import {
 } from "../_components/list-group";
 import { PageSection } from "../_components/page";
 import { ChangeSaveError } from "../_components/save-error";
+import { useSave } from "../_components/use-save";
 import { usePlanScreen } from "../plan/plan-context";
 import { useLessonCount } from "../plan/use-bases-texts";
 import { usePathStageName } from "./path-stage-row";
@@ -34,22 +33,16 @@ type SkippedRow = PlanPathFields["skipped"]["rows"][number];
 function AddBackButton({ itemKey }: { itemKey: string }) {
   const t = useExtracted();
   const { actions, keepFocus } = usePlanScreen();
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const { failed, isPending, save } = useSave();
 
-  const addBack = () =>
-    startTransition(async () => {
-      keepFocus();
-      const added = await untilNavigation(actions.addBack(itemKey)).catch(() => null);
-
-      if (added !== LEFT) {
-        setFailed(added === null);
-      }
-    });
+  const addBack = () => {
+    keepFocus();
+    save(() => actions.addBack(itemKey));
+  };
 
   return (
     <span className="flex shrink-0 flex-col items-end gap-1 self-center">
-      <Button busy={pending} onClick={addBack} size="sm" variant="outline">
+      <Button busy={isPending} onClick={addBack} size="sm" variant="outline">
         {t("Add back")}
       </Button>
       {failed && <ChangeSaveError className="text-end" />}

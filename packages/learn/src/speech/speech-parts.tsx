@@ -2,7 +2,6 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { cn } from "@zoonk/ui/lib/utils";
 import { RotateCcwIcon, SquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
@@ -12,25 +11,17 @@ import { SaidLine } from "../_components/subscribe-gate";
 import { useSentenceSpace } from "../_utils/locale";
 import { type SpokenAudioState } from "./use-spoken-audio";
 
-export function SpeechStatusIcon({
-  className,
-  idle,
-  state,
-}: {
-  className?: string;
-  idle: ReactNode;
-  state: SpokenAudioState;
-}) {
+export function SpeechStatusIcon({ idle, state }: { idle: ReactNode; state: SpokenAudioState }) {
   if (state.status === "loading") {
-    return <Spinner aria-hidden="true" className={className} />;
+    return <Spinner aria-hidden="true" />;
   }
 
   if (state.status === "playing") {
-    return <SquareIcon aria-hidden="true" className={cn("fill-current", className)} />;
+    return <SquareIcon aria-hidden="true" className="fill-current" />;
   }
 
   if (state.status === "failed") {
-    return <RotateCcwIcon aria-hidden="true" className={className} />;
+    return <RotateCcwIcon aria-hidden="true" />;
   }
 
   return idle;
@@ -64,14 +55,12 @@ function LimitTitle({ limit }: { limit: HelpLimit }) {
 }
 
 export function SpeechFailedNote({
-  className,
   language,
   limit,
   onRetry,
   retryLabel,
   text,
 }: {
-  className?: string;
   language: string;
   limit: HelpLimit | null;
   /** Absent where the screen's own play control is the retry. */
@@ -84,7 +73,7 @@ export function SpeechFailedNote({
   const space = useSentenceSpace();
 
   return (
-    <div className={cn("flex flex-col items-start gap-2 text-sm", className)} role="status">
+    <div className="flex flex-col items-start gap-2 text-sm" role="status">
       {limit && <LimitTitle limit={limit} />}
 
       {(text || !limit) && (

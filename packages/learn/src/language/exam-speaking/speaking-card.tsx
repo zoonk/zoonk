@@ -82,12 +82,10 @@ function CardTable({ table }: { table: NonNullable<SpeakingCardData["table"]> })
 
 export function SpeakingCard({
   card,
-  className,
   compact = false,
   language,
 }: {
   card: SpeakingCardData;
-  className?: string;
   compact?: boolean;
   language: string;
 }) {
@@ -96,7 +94,7 @@ export function SpeakingCard({
   return (
     <section
       aria-label={t("Your card")}
-      className={cn(SURFACE_CLASS, "flex flex-col gap-4 p-4 sm:p-5", className)}
+      className={cn(SURFACE_CLASS, "flex flex-col gap-4 p-4 sm:p-5")}
       data-slot="speaking-card"
       lang={language}
     >

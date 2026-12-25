@@ -22,7 +22,6 @@ const FIREBASE_MESSAGING: ServiceAccountConfig = {
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const TOKEN_LIFETIME_SECONDS = 3600;
 const TOKEN_EXPIRY_MARGIN_MS = 60_000;
-const HTTP_UNAUTHORIZED = 401;
 
 export type GoogleApiErrorReason = "configuration" | "unavailable";
 
@@ -160,7 +159,7 @@ async function callWithServiceAccount({
   );
 
   /** A revoked or rotated key invalidates the cached token. */
-  if (response.status === HTTP_UNAUTHORIZED) {
+  if (response.status === httpStatus.unauthorized) {
     cachedAccessTokens.delete(config.envVar);
   }
 

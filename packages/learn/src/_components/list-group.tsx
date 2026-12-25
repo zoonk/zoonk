@@ -107,6 +107,29 @@ export function ListRowLink({
   );
 }
 
+export function ListRowIconLink({
+  className,
+  href,
+  icon,
+  title,
+}: {
+  className?: string;
+  href: string;
+  icon: React.ReactNode;
+  title: string;
+}) {
+  return (
+    <ListRowLink className={className} href={href}>
+      <ListRowLeading>
+        <ListRowIcon>{icon}</ListRowIcon>
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+      </ListRowContent>
+    </ListRowLink>
+  );
+}
+
 /** A row that opens something, with its own button at its end, outside the link. */
 export function ListRowLinkWithAction({
   action,
@@ -114,14 +137,12 @@ export function ListRowLinkWithAction({
   className,
   href,
   lessonWritten,
-  prefetch,
 }: {
   action: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   href: string;
   lessonWritten?: boolean;
-  prefetch?: LearnLinkComponentProps["prefetch"];
 }) {
   return (
     <div className="flex items-center gap-1" data-slot="list-row-with-action">
@@ -129,7 +150,6 @@ export function ListRowLinkWithAction({
         className={cn(LIST_ROW_INTERACTIVE_CLASS, "min-w-0 flex-1", className)}
         href={href}
         lessonWritten={lessonWritten}
-        prefetch={prefetch}
       >
         {children}
       </LearnLink>

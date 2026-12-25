@@ -67,11 +67,11 @@ function LegendItem({ state }: { state: CoverageState }) {
   );
 }
 
-export function CoverageLegend({ className }: { className?: string }) {
+export function CoverageLegend() {
   return (
     <span
       aria-hidden="true"
-      className={cn("text-muted-foreground text-2xs flex items-center gap-3", className)}
+      className="text-muted-foreground text-2xs flex items-center gap-3"
       data-slot="coverage-legend"
     >
       {STATES.map((state) => (

@@ -82,17 +82,7 @@ type TodayScreenValue = {
   today: GoalTodayView;
 };
 
-const TodayScreenContext = createContext<TodayScreenValue | null>(null);
-
-export function TodayScreenProvider({
-  children,
-  value,
-}: {
-  children: React.ReactNode;
-  value: TodayScreenValue;
-}) {
-  return <TodayScreenContext value={value}>{children}</TodayScreenContext>;
-}
+export const TodayScreenContext = createContext<TodayScreenValue | null>(null);
 
 export function useTodayScreen(): TodayScreenValue {
   const value = use(TodayScreenContext);

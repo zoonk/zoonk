@@ -3,7 +3,7 @@
 import { type StepOpens } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type MissionLinks, type MissionStop } from "@zoonk/learn/missions/mission-links";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { switchGoal } from "../../frame/switch-goal";
 import { useRouter } from "../../i18n/navigation";
 import { getGoalFocusTestHref } from "../focus-test/focus-test-href";
@@ -127,39 +127,36 @@ export function useMissionLinks({
 }): MissionLinks {
   const router = useRouter();
 
-  return useMemo(
-    () => ({
-      hrefs: {
-        areaPractice: (areaId) => `/content/chapters/${areaId}`,
-        buddy: "/buddy",
-        call: (chapterId) => `/content/units/${chapterId}`,
-        mistakePractice: "/mistakes/practice",
-        mockChooser: MOCK_ENTRY_HREFS.choose,
-        pronunciation: `/pronunciation?goal=${goalId}`,
+  return {
+    hrefs: {
+      areaPractice: (areaId) => `/content/chapters/${areaId}`,
+      buddy: "/buddy",
+      call: (chapterId) => `/content/units/${chapterId}`,
+      mistakePractice: "/mistakes/practice",
+      mockChooser: MOCK_ENTRY_HREFS.choose,
+      pronunciation: `/pronunciation?goal=${goalId}`,
+    },
+    onboarding: {
+      restore: async (key) => {
+        const saved = await restoreOnboardingMissionAction(key);
+
+        if (saved) {
+          router.refresh();
+        }
+
+        return saved;
       },
-      onboarding: {
-        restore: async (key) => {
-          const saved = await restoreOnboardingMissionAction(key);
+      skip: async (keys) => {
+        const saved = await skipOnboardingMissionsAction(keys);
 
-          if (saved) {
-            router.refresh();
-          }
+        if (saved) {
+          router.refresh();
+        }
 
-          return saved;
-        },
-        skip: async (keys) => {
-          const saved = await skipOnboardingMissionsAction(keys);
-
-          if (saved) {
-            router.refresh();
-          }
-
-          return saved;
-        },
-        targetOf: (opens) => getStepTarget({ goalId, openStop, opens, router }),
+        return saved;
       },
-      openStop,
-    }),
-    [goalId, openStop, router],
-  );
+      targetOf: (opens) => getStepTarget({ goalId, openStop, opens, router }),
+    },
+    openStop,
+  };
 }

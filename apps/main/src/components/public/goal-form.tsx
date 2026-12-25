@@ -37,13 +37,11 @@ function findGoalField(formId: string): HTMLTextAreaElement | null {
 }
 
 export function GoalExampleLink({
-  active,
   children,
   className,
   formId,
   words,
 }: {
-  active?: boolean;
   children?: ReactNode;
   className: string;
   formId: string;
@@ -52,7 +50,6 @@ export function GoalExampleLink({
   return (
     <Link
       className={className}
-      data-on={active || undefined}
       href={getGoalStartHref(words)}
       prefetch={false}
       onClick={(event) => {

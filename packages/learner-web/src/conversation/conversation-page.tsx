@@ -1,12 +1,9 @@
-import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
-import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
@@ -15,6 +12,7 @@ import { StoryHostView } from "../components/session/story-host-view";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
 import { getTutorAsker } from "../lib/learn/tutor-viewer";
+import { tagStudyRead } from "../lib/session/tag-study-read";
 import { ConversationClient } from "./conversation-client";
 
 type Props = RouteProps<"conversationId">;
@@ -42,11 +40,7 @@ function ConversationSkeleton() {
 async function loadGradedConversation(conversationId: string) {
   "use cache: private";
 
-  const session = await getLearnerSession();
-
-  if (session) {
-    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
-  }
+  await tagStudyRead();
 
   const result = await getLanguageConversation(conversationId);
 

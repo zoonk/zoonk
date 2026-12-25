@@ -153,17 +153,14 @@ function PreviewVisit(props: PreviewProps) {
     [uncheckedReason],
   );
 
-  const routes = useMemo(
-    () => ({
-      exit: exitHref,
-      exitTo: null,
-      mistakes: exitHref,
-      nextLesson: null,
-      seePlan: () => exitHref,
-      signUp: exitHref,
-    }),
-    [exitHref],
-  );
+  const routes = {
+    exit: exitHref,
+    exitTo: null,
+    mistakes: exitHref,
+    nextLesson: null,
+    seePlan: () => exitHref,
+    signUp: exitHref,
+  };
 
   return (
     <UntrackedLearnProvider>

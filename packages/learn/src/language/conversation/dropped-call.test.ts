@@ -7,7 +7,6 @@ describe(getDroppedCall, () => {
   it.each([
     // Also a reconnect the learner cancelled while it rang.
     ["dropped", { reason: null, retry: "callAgain" }],
-    // Paused for everyone: calling again now can't work.
     ["callsPaused", { reason: "callsPaused", retry: null }],
     ["callInProgress", { reason: "callInProgress", retry: "callAgain" }],
     ["limit", { reason: "limit", retry: null }],

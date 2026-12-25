@@ -49,7 +49,6 @@ type MistakeGroup = {
   rule: MistakeRule | null;
 };
 
-/** The rules several mistakes share, each over them, then the rest by skill. */
 function groupMistakes({ mistakes, rules }: Pick<Notebook, "mistakes" | "rules">): MistakeGroup[] {
   const ruled = new Set(rules.flatMap((rule) => rule.mistakeIds));
 
@@ -242,9 +241,7 @@ export function MistakesNotebookBar() {
   const t = useExtracted();
   const { today } = useLearnRoutes();
 
-  return (
-    <LearnPageBar back={{ href: today }} listed="learner" root title={t("Mistakes notebook")} />
-  );
+  return <LearnPageBar back={{ href: today }} root title={t("Mistakes notebook")} />;
 }
 
 export function MistakesNotebook({

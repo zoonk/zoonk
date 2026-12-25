@@ -183,10 +183,7 @@ function ExplainRun({
 }) {
   const router = useRouter();
 
-  const endingSlots = useMemo(
-    () => createExplainEnding({ buddy: tutor.buddy, explanation }),
-    [explanation, tutor.buddy],
-  );
+  const endingSlots = createExplainEnding({ buddy: tutor.buddy, explanation });
 
   const routing = useMemo(
     () => ({ exit: getHomeHref(explanation), exitTo: null, nextLesson: null }),

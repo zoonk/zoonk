@@ -218,15 +218,13 @@ export function TaskAsideContent({ className, ...props }: React.ComponentProps<"
 
 export function TaskAsideSection({
   children,
-  className,
   title,
 }: {
   children: React.ReactNode;
-  className?: string;
   title?: React.ReactNode;
 }) {
   return (
-    <section className={cn("flex flex-col gap-2", className)} data-slot="task-aside-section">
+    <section className="flex flex-col gap-2" data-slot="task-aside-section">
       {title && <PageSectionTitle>{title}</PageSectionTitle>}
       {children}
     </section>

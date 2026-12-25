@@ -152,9 +152,9 @@ function Labeled({ children, label }: { children: React.ReactNode; label: string
   );
 }
 
-function ExplainHead({ asked, shown }: { asked: boolean; shown: ShownVerdict }) {
+function ExplainHead({ shown }: { shown: ShownVerdict }) {
   const { result, step } = shown;
-  const question = asked ? null : getQuestion(step);
+  const question = getQuestion(step);
   const answer = getBarAnswer(shown);
   const right = result.checked && !result.isCorrect ? result.correctAnswer : null;
 
@@ -206,14 +206,11 @@ function ExplainHead({ asked, shown }: { asked: boolean; shown: ShownVerdict }) 
  * Everything a verdict leaves out of the bar, for Explain's panel: the answer in full, the whole
  * reason, the points a written answer made and missed, the pairs first confused, the word's hints,
  * why this answer misses, the lesson's own screen and its source. The buddy's ask stays the bar's.
- * `asked` is the question in sight right above it, which it then doesn't repeat.
  */
 export function LessonExplain({
-  asked = false,
   boardMisses,
   shown,
 }: {
-  asked?: boolean;
   boardMisses: React.ReactNode;
   shown: ShownVerdict;
 }) {
@@ -228,7 +225,7 @@ export function LessonExplain({
 
   return (
     <>
-      <ExplainHead asked={asked} shown={shown} />
+      <ExplainHead shown={shown} />
 
       {result.spelling && (
         <div className="text-reading leading-relaxed">

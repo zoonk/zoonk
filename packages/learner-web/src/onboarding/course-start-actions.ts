@@ -6,6 +6,7 @@ import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onb
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalLimit, type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
 import { parseFormField } from "@zoonk/utils/form";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -19,9 +20,6 @@ import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "../lib/goals/go
 import { sentOnboardingMissionsSchema } from "../lib/onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "../lib/refused-input";
 import { readFirstLessonAction } from "./first-lesson-action";
-
-const CREATED = 201;
-const UNAUTHORIZED = 401;
 
 const startSchema = z.object({
   goal: z.object({ id: z.string() }),
@@ -71,7 +69,7 @@ export async function startCourseAction(
   });
 
   if (!response.ok) {
-    return response.status === UNAUTHORIZED
+    return response.status === httpStatus.unauthorized
       ? { status: "signInRequired" }
       : toGoalStartFailure(response.json);
   }
@@ -84,7 +82,7 @@ export async function startCourseAction(
 
   const { goal, onboardingMissions } = started;
 
-  if (response.status === CREATED) {
+  if (response.status === httpStatus.created) {
     const { firstLesson, required } = await readFirstLessonAction(goal.id);
 
     return {

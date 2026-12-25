@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  getSecondaryStartControlClassName,
-  getStartControlClassName,
-} from "@/components/public/public-start";
+import { getStartControlClassName } from "@/components/public/public-start";
 import { type LearnerSummaryGoal } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { switchGoal } from "@zoonk/learner-web/frame/switch-goal";
 import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -134,15 +131,12 @@ export function CourseContinueLink({
   children,
   className,
   courseId,
-  secondary = false,
 }: {
   /** What follows the label, such as the public site's chevron. */
   children?: ReactNode;
   /** In place of the app's start control, as the public site's bar draws its button. */
   className?: string;
   courseId: string;
-  /** Beside the page's own main action, such as a lesson's start. */
-  secondary?: boolean;
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -155,9 +149,7 @@ export function CourseContinueLink({
   }
 
   const label = t("Continue your plan");
-
-  const controlClassName =
-    className ?? (secondary ? getSecondaryStartControlClassName() : getStartControlClassName());
+  const controlClassName = className ?? getStartControlClassName();
 
   if (goal.isSettingUp || goal.isActive) {
     return (
@@ -187,13 +179,7 @@ export function CourseContinueLink({
   };
 
   return (
-    <Button
-      busy={isPending}
-      className={controlClassName}
-      onClick={continueGoal}
-      size="lg"
-      variant={secondary ? "outline" : "default"}
-    >
+    <Button busy={isPending} className={controlClassName} onClick={continueGoal} size="lg">
       {label}
       {children}
     </Button>

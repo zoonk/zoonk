@@ -25,17 +25,7 @@ type ExamScreenValue = {
   openSpeakingTask: string | null;
 };
 
-const ExamScreenContext = createContext<ExamScreenValue | null>(null);
-
-export function ExamScreenProvider({
-  children,
-  value,
-}: {
-  children: React.ReactNode;
-  value: ExamScreenValue;
-}) {
-  return <ExamScreenContext value={value}>{children}</ExamScreenContext>;
-}
+export const ExamScreenContext = createContext<ExamScreenValue | null>(null);
 
 export function useExamScreen(): ExamScreenValue {
   const value = use(ExamScreenContext);

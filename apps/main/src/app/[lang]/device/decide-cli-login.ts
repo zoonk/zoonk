@@ -1,5 +1,6 @@
 import { authClient } from "@zoonk/auth/client/device";
 import { type CliLoginAccess } from "@zoonk/core/staff/decide-cli-login";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { decideCliLoginAction } from "./decide-cli-login-action";
 
 export type CliLoginDecision = "approve" | "deny";
@@ -16,11 +17,8 @@ export type CliLoginState =
 
 type AuthError = { error?: unknown; status: number };
 
-const TOO_MANY_REQUESTS = 429;
-const BAD_REQUEST = 400;
-
 function getCheckFailure(error: AuthError): CliLoginFailure {
-  if (error.status === TOO_MANY_REQUESTS) {
+  if (error.status === httpStatus.tooManyRequests) {
     return "tooMany";
   }
 
@@ -28,7 +26,7 @@ function getCheckFailure(error: AuthError): CliLoginFailure {
     return "expired";
   }
 
-  return error.status === BAD_REQUEST ? "wrong" : "failed";
+  return error.status === httpStatus.badRequest ? "wrong" : "failed";
 }
 
 /**

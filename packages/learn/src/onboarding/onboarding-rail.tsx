@@ -3,17 +3,7 @@
 import { type ReactNode, createContext, use } from "react";
 import { PageSectionTitle } from "../_components/page";
 
-const OnboardingRailContext = createContext<ReactNode>(null);
-
-export function OnboardingRailProvider({
-  children,
-  rail,
-}: {
-  children: ReactNode;
-  rail: ReactNode;
-}) {
-  return <OnboardingRailContext value={rail}>{children}</OnboardingRailContext>;
-}
+export const OnboardingRailContext = createContext<ReactNode>(null);
 
 export function useOnboardingRail(): ReactNode {
   return use(OnboardingRailContext);

@@ -16,6 +16,7 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
+  ListRowIconLink,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -73,18 +74,7 @@ function CallRow({ unit, href, lengths }: { unit: UnitCall; href: string; length
 function SituationLink({ href, saved, title }: { href: string; saved?: boolean; title: string }) {
   const Icon = saved ? PhoneIcon : PencilIcon;
 
-  return (
-    <ListRowLink href={href}>
-      <ListRowLeading>
-        <ListRowIcon>
-          <Icon />
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-      </ListRowContent>
-    </ListRowLink>
-  );
+  return <ListRowIconLink href={href} icon={<Icon />} title={title} />;
 }
 
 function Choices({ calls, preview }: { calls: UnitCalls; preview: Preview }) {
@@ -180,7 +170,7 @@ export function SpeakingPracticeScreen({
       }
     >
       <article className="flex min-w-0 flex-col">
-        <LearnPageBar back={{ href: backHref }} listed="learner" root title={t("Speaking")} />
+        <LearnPageBar back={{ href: backHref }} root title={t("Speaking")} />
         <Page>
           <PageTitle>{t("Speaking")}</PageTitle>
           {!call.paused && call.limit && <CallLimitReason limit={call.limit} />}

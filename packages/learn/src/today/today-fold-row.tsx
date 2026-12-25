@@ -2,7 +2,6 @@
 
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { ListRowTitle } from "../_components/list-group";
-import { DoneMark } from "../_components/status-mark";
 
 /** Opened rows land above the fold row, so focus moves to the first of them. */
 export function focusRevealedRow(row: Element | null | undefined) {
@@ -21,24 +20,16 @@ export function focusRevealedRow(row: Element | null | undefined) {
   row.focus();
 }
 
-/**
- * `mark` stands for what the fold hides, in the mark column, and moves the chevron after the label;
- * without one the chevron takes the mark column.
- */
 export function FoldRow({
   controls,
   label,
-  mark,
   onToggle,
   open,
-  ref,
 }: {
   controls: string;
   label: string;
-  mark?: "done" | "rail";
   onToggle: () => void;
   open: boolean;
-  ref?: React.Ref<HTMLButtonElement>;
 }) {
   return (
     <button
@@ -46,16 +37,13 @@ export function FoldRow({
       aria-expanded={open}
       className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mx-bleed ps-bleed flex min-h-11 w-[calc(100%+2*var(--spacing-bleed))] items-center gap-3 rounded-lg pe-1 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
       onClick={onToggle}
-      ref={ref}
       type="button"
     >
       <span aria-hidden="true" className="flex w-4 shrink-0 justify-center">
-        {mark === "done" && <DoneMark className="size-3.5" />}
-        {!mark && <FoldChevron inline />}
+        <FoldChevron inline />
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5 font-medium">
         <ListRowTitle className="min-w-0">{label}</ListRowTitle>
-        {mark && <FoldChevron inline />}
       </span>
     </button>
   );

@@ -15,7 +15,7 @@ import { OnboardingBarRow } from "./onboarding-bar";
 import {
   NO_BAR,
   type OnboardingBar,
-  OnboardingScreenProvider,
+  OnboardingScreenContext,
   useOnboardingHost,
   useOnboardingScreen,
 } from "./onboarding-host";
@@ -44,9 +44,7 @@ export function OnboardingFrame({
 
   if (host) {
     return (
-      <OnboardingScreenProvider value={{ bar, failure, notice }}>
-        {children}
-      </OnboardingScreenProvider>
+      <OnboardingScreenContext value={{ bar, failure, notice }}>{children}</OnboardingScreenContext>
     );
   }
 
@@ -57,9 +55,9 @@ export function OnboardingFrame({
     >
       <OnboardingBarRow bar={bar} className={cn(STANDALONE_COLUMN_CLASS, "pt-3 sm:pt-4")} />
       {notice}
-      <OnboardingScreenProvider value={{ bar, failure, notice: null }}>
+      <OnboardingScreenContext value={{ bar, failure, notice: null }}>
         {children}
-      </OnboardingScreenProvider>
+      </OnboardingScreenContext>
     </div>
   );
 }

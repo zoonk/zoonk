@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { OnboardingBuddyProvider } from "./buddy-says";
+import { OnboardingBuddyContext } from "./buddy-says";
 import { DraftScreen } from "./entry/draft-screen";
 import { type GoalStart } from "./entry/draft-start";
 import { GoalStartEntry } from "./entry/goal-attachments";
@@ -248,7 +248,7 @@ function GoalStartFlow({
   });
 
   return (
-    <OnboardingBuddyProvider buddy={buddy ?? null}>
+    <OnboardingBuddyContext value={buddy ?? null}>
       <OnboardingFrame bar={bar} notice={state.kind === "entry" && entryNotice}>
         {state.kind === "entry" && (
           <GoalStartEntry
@@ -305,6 +305,6 @@ function GoalStartFlow({
           />
         )}
       </OnboardingFrame>
-    </OnboardingBuddyProvider>
+    </OnboardingBuddyContext>
   );
 }
