@@ -36,22 +36,26 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.buddy.MissionsRing
 import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
@@ -251,6 +255,9 @@ class OnboardingMissionActions(
     val skip: (List<String>) -> Unit,
     val restore: (String) -> Unit,
     val busy: Boolean,
+    /** The last skip or restore of this [visit] to the sheet didn't save. */
+    val failed: Boolean,
+    val visit: Visit,
 )
 
 /**
@@ -316,6 +323,7 @@ fun OnboardingMissionsSheet(
         onDismiss()
         actions.open(target)
     }
+    VisitOf(actions.visit)
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = SHEET_MARGIN, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -326,6 +334,13 @@ fun OnboardingMissionsSheet(
                     onSkipAll = { actions.skip(missions.missions.map { it.key.value }) },
                 )
                 CloseButton(onClick = onDismiss, label = stringResource(R.string.close_sheet))
+            }
+            if (actions.failed) {
+                InlineFailure(
+                    stringResource(R.string.suggestion_save_failed),
+                    Modifier.padding(horizontal = SHEET_MARGIN),
+                    politeness = LiveRegionMode.Assertive,
+                )
             }
             Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(rememberScrollState()).padding(horizontal = SHEET_MARGIN)) {
                 missions.missions.forEachIndexed { index, mission ->

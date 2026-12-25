@@ -122,11 +122,10 @@ private fun usedUp(
 fun mindMapFileName(title: String): String {
     val words =
         WORD
-            .findAll(Normalizer.normalize(title, Normalizer.Form.NFD).replace(MARK, "").lowercase())
+            .findAll(Normalizer.normalize(title, Normalizer.Form.NFC).lowercase())
             .map { it.value }
             .toList()
     return "${words.ifEmpty { listOf("mind-map") }.joinToString("-")}.png"
 }
 
-private val MARK = Regex("\\p{M}")
-private val WORD = Regex("[\\p{L}\\p{N}]+")
+private val WORD = Regex("[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}]*")

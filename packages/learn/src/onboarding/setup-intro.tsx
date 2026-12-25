@@ -1,7 +1,9 @@
 "use client";
 
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
+import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ChangeSaveError } from "../_components/save-error";
 import { type GenerationFirstLesson } from "../generation/generation-run";
 import { usePlayMissionDone } from "../missions/mission-done-context";
 import { type FlowState } from "./_utils/answered-step";
@@ -47,7 +49,9 @@ export function useSetupIntro({
   shown: FlowState;
   state: FlowState;
 }): React.ReactNode {
+  const t = useExtracted();
   const [overviewPress, setOverviewPress] = useState<GoalOverviewPress | null>(null);
+  const [startFailed, setStartFailed] = useState(false);
   const [aboutYouOpened, setAboutYouOpened] = useState(false);
 
   /**
@@ -72,6 +76,7 @@ export function useSetupIntro({
 
     if (outcome.status !== "saved") {
       setOverviewPress(null);
+      setStartFailed(true);
       return;
     }
 
@@ -86,11 +91,16 @@ export function useSetupIntro({
         kind={state.view.goal.kind}
         onPress={(press) => {
           setOverviewPress(press);
+          setStartFailed(false);
           void chooseStart(press);
         }}
         pressed={overviewPress}
         title={state.view.goal.displayName}
-      />
+      >
+        {startFailed && (
+          <ChangeSaveError>{t("That didn’t go through. Try again in a moment.")}</ChangeSaveError>
+        )}
+      </GoalOverview>
     );
   }
 

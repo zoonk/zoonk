@@ -325,8 +325,7 @@ struct SpeakingMockSteps {
   static func band(low: Double, high: Double) -> String {
     let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1)).locale(
       .appLanguage)
-    return low == high
-      ? low.formatted(format) : "\(low.formatted(format))–\(high.formatted(format))"
+    return rangeText(low.formatted(format), high.formatted(format))
   }
 }
 
@@ -463,21 +462,17 @@ enum SpeakingEstimateText {
     switch estimate {
     case .SpeakingEstimateUnknown: return ""
     case .SpeakingLetterEstimate(let letter):
-      return span(letter.high, letter.low)
+      return rangeText(letter.high, letter.low)
     case .SpeakingPointsEstimate(let points):
       return String(
         localized:
-          "\(span(points.low.formatted(number), points.high.formatted(number))) of \(points.max.formatted(number)) points",
+          "\(rangeText(points.low.formatted(number), points.high.formatted(number))) of \(points.max.formatted(number)) points",
         table: "Voice")
     case .SpeakingBandEstimate(let band):
       return String(
         localized:
-          "\(span(band.low.formatted(number), band.high.formatted(number))) of \(band.max.formatted(number))",
+          "\(rangeText(band.low.formatted(number), band.high.formatted(number))) of \(band.max.formatted(number))",
         table: "Voice")
     }
-  }
-
-  private static func span(_ low: String, _ high: String) -> String {
-    low == high ? low : "\(low)–\(high)"
   }
 }
