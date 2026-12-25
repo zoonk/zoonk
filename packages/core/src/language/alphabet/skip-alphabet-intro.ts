@@ -22,25 +22,10 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
   }
 
   const { goal, userId } = owned;
-  const scripts = await loadReadingScripts(userId);
-
-  if (
-    goal.kind !== "language" ||
-    !goal.targetLanguage ||
-    !readsNonLatinScript({ language: goal.targetLanguage, scripts })
-  ) {
-    return { status: "notLanguage" };
-  }
 
   const result = await writeLearnerChange<SkipAlphabetIntroResult>(
     { planInputs: true, userId },
     async (tx) => {
-      const admitted = await tx.goal.findFirst({ where: { id: goal.id, userId } });
-
-      if (!admitted) {
-        return unchanged({ status: "notFound" } as const);
-      }
-
       await tx.$queryRaw`
       SELECT id FROM goals WHERE id = ${goal.id}::uuid AND user_id = ${userId}::uuid FOR UPDATE
     `;
