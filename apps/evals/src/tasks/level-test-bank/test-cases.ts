@@ -29,18 +29,8 @@ export const TEST_CASES: TestCase<unknown, LevelTestBankInput>[] = [
     userInput: { learnerLanguage: "pt", targetLanguage: "en" },
   },
   {
-    expectations: PT_EN_EXPECTATIONS,
-    id: "pt-en-second",
-    userInput: { learnerLanguage: "pt", targetLanguage: "en" },
-  },
-  {
     expectations: EN_PT_EXPECTATIONS,
     id: "en-pt",
-    userInput: { learnerLanguage: "en", targetLanguage: "pt" },
-  },
-  {
-    expectations: EN_PT_EXPECTATIONS,
-    id: "en-pt-second",
     userInput: { learnerLanguage: "en", targetLanguage: "pt" },
   },
   {
