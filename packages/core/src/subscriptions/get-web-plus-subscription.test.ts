@@ -16,7 +16,7 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: { subscriptions: { retrieve: stripe.retrieve } },
 }));
 
-describe.each(["apple"] as const)("website billing alongside a newer %s purchase", (provider) => {
+describe("website billing alongside a newer apple purchase", () => {
   it.each(["active", "past_due"])(
     "returns the saved %s website plan without asking Stripe",
     async (status) => {
@@ -38,7 +38,7 @@ describe.each(["apple"] as const)("website billing alongside a newer %s purchase
         data: {
           periodEnd: new Date(Date.now() + 86_400_000),
           plan: "plus",
-          provider,
+          provider: "apple",
           providerSubscriptionId: randomUUID(),
           referenceId: user.id,
           status: "active",

@@ -18,9 +18,9 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
   },
 }));
 
-function stripeSubscription(interval: "month" | "year" = "month", cancelAtPeriodEnd = false) {
+function stripeSubscription(cancelAtPeriodEnd = false) {
   const start = Math.floor(Date.now() / 1000) - 86_400;
-  const end = start + (interval === "year" ? 365 : 30) * 86_400;
+  const end = start + 30 * 86_400;
 
   return {
     cancel_at: cancelAtPeriodEnd ? end : null,
@@ -31,7 +31,7 @@ function stripeSubscription(interval: "month" | "year" = "month", cancelAtPeriod
         {
           current_period_end: end,
           current_period_start: start,
-          price: { recurring: { interval } },
+          price: { recurring: { interval: "month" } },
         },
       ],
     },
@@ -91,57 +91,51 @@ describe("website Plus cancellation", () => {
     vi.mocked(getSession).mockResolvedValue(null);
   });
 
-  it.each(["month"] as const)(
-    "keeps the paid %s until its end and persists the stopped renewal",
-    async (interval) => {
-      const subscription = stripeSubscription(interval);
-      const user = await subscribedLearner(subscription);
-      const endsAt = new Date(subscription.items.data[0]!.current_period_end * 1000);
+  it("keeps the paid month until its end and persists the stopped renewal", async () => {
+    const subscription = stripeSubscription();
+    const user = await subscribedLearner(subscription);
+    const endsAt = new Date(subscription.items.data[0]!.current_period_end * 1000);
 
-      await expect(getWebPlusSubscription()).resolves.toStrictEqual({
-        periodEnd: endsAt,
-        state: "renewing",
-        status: "ready",
-      });
+    await expect(getWebPlusSubscription()).resolves.toStrictEqual({
+      periodEnd: endsAt,
+      state: "renewing",
+      status: "ready",
+    });
 
-      await expect(cancelWebPlus()).resolves.toStrictEqual({ endsAt, status: "canceled" });
+    await expect(cancelWebPlus()).resolves.toStrictEqual({ endsAt, status: "canceled" });
 
-      expect(stripe.update).toHaveBeenCalledExactlyOnceWith(subscription.id, {
-        cancel_at_period_end: true,
-      });
+    expect(stripe.update).toHaveBeenCalledExactlyOnceWith(subscription.id, {
+      cancel_at_period_end: true,
+    });
 
-      expect(stripe.cancel).not.toHaveBeenCalled();
+    expect(stripe.cancel).not.toHaveBeenCalled();
 
-      await expect(
-        prisma.subscription.findFirst({ where: { referenceId: user.id } }),
-      ).resolves.toMatchObject({ cancelAt: endsAt, cancelAtPeriodEnd: true, status: "active" });
-    },
-  );
+    await expect(
+      prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+    ).resolves.toMatchObject({ cancelAt: endsAt, cancelAtPeriodEnd: true, status: "active" });
+  });
 
-  it.each(["past_due"] as const)(
-    "ends a %s renewal immediately to stop charge retries",
-    async (status) => {
-      const subscription = { ...stripeSubscription("month", true), status };
-      const user = await subscribedLearner(subscription);
-      const before = new Date();
-      const outcome = await cancelWebPlus();
+  it("ends a past_due renewal immediately to stop charge retries", async () => {
+    const subscription = { ...stripeSubscription(true), status: "past_due" as const };
+    const user = await subscribedLearner(subscription);
+    const before = new Date();
+    const outcome = await cancelWebPlus();
 
-      expect(outcome).toMatchObject({ endsAt: expect.any(Date), status: "canceled" });
+    expect(outcome).toMatchObject({ endsAt: expect.any(Date), status: "canceled" });
 
-      if (outcome?.status !== "canceled") {
-        throw new Error("Expected cancellation");
-      }
+    if (outcome?.status !== "canceled") {
+      throw new Error("Expected cancellation");
+    }
 
-      expect(outcome.endsAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
-      expect(outcome.endsAt.getTime()).toBeLessThanOrEqual(Date.now());
-      expect(stripe.cancel).toHaveBeenCalledExactlyOnceWith(subscription.id, { prorate: false });
-      expect(stripe.update).not.toHaveBeenCalled();
+    expect(outcome.endsAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
+    expect(outcome.endsAt.getTime()).toBeLessThanOrEqual(Date.now());
+    expect(stripe.cancel).toHaveBeenCalledExactlyOnceWith(subscription.id, { prorate: false });
+    expect(stripe.update).not.toHaveBeenCalled();
 
-      await expect(
-        prisma.subscription.findFirst({ where: { referenceId: user.id } }),
-      ).resolves.toMatchObject({ status: "canceled" });
-    },
-  );
+    await expect(
+      prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+    ).resolves.toMatchObject({ status: "canceled" });
+  });
 
   it("finds website Plus even when a store purchase is newer", async () => {
     const subscription = stripeSubscription();
@@ -160,7 +154,7 @@ describe("website Plus cancellation", () => {
   });
 
   it("keeps Plus by turning its renewal back on", async () => {
-    const subscription = stripeSubscription("month", true);
+    const subscription = stripeSubscription(true);
     const user = await subscribedLearner(subscription);
 
     await expect(getWebPlusSubscription()).resolves.toStrictEqual({
@@ -178,7 +172,7 @@ describe("website Plus cancellation", () => {
   });
 
   it("resumes when Stripe keeps only the period-end flag", async () => {
-    const subscription = { ...stripeSubscription("month", true), cancel_at: null };
+    const subscription = { ...stripeSubscription(true), cancel_at: null };
     await subscribedLearner(subscription);
 
     await expect(keepWebPlus()).resolves.toStrictEqual({ status: "kept" });
@@ -189,7 +183,7 @@ describe("website Plus cancellation", () => {
   });
 
   it("does not cancel an already stopped renewal or resume one still renewing", async () => {
-    await subscribedLearner(stripeSubscription("month", true));
+    await subscribedLearner(stripeSubscription(true));
 
     await expect(cancelWebPlus()).resolves.toStrictEqual({ status: "unavailable" });
 
@@ -238,7 +232,7 @@ describe("website Plus cancellation", () => {
   ] as const)(
     "reconciles $operation against live $liveStatus / ending=$liveEnding before answering",
     async ({ operation, savedEnding, liveEnding, liveStatus, expected }) => {
-      const saved = stripeSubscription("month", savedEnding);
+      const saved = stripeSubscription(savedEnding);
       const user = await subscribedLearner(saved);
       const periodEnd = new Date(saved.items.data[0]!.current_period_end * 1000);
 
