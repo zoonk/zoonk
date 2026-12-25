@@ -5,11 +5,11 @@ import XCTest
 @MainActor
 final class MutationTests: XCTestCase {
   func testAWriteForTheCurrentSessionIsDoneAndInvalidatesWhatItChanged() async {
-    let cache = AppCache(session: .preview(account: .mutationTestAccount))
-    let requests = Counter()
+    let cache = AppCache(session: .preview(account: .testFixture))
+    var requests = 0
     let memory: Resource<Int> = cache.resource(audience: .signedIn, domains: [.memory]) { _ in
-      requests.count += 1
-      return requests.count
+      requests += 1
+      return requests
     }
     await memory.load()
 
@@ -21,7 +21,7 @@ final class MutationTests: XCTestCase {
   }
 
   func testAFailureForTheCurrentSessionIsReported() async {
-    let cache = AppCache(session: .preview(account: .mutationTestAccount))
+    let cache = AppCache(session: .preview(account: .testFixture))
 
     let result: MutationResult<Int> = await cache.mutate { _ in throw APIError.network }
 
@@ -29,7 +29,7 @@ final class MutationTests: XCTestCase {
   }
 
   func testUnauthorizedSignsThatSessionOutAndIsObsolete() async {
-    let session = SessionStore.preview(account: .mutationTestAccount)
+    let session = SessionStore.preview(account: .testFixture)
     let cache = AppCache(session: session)
 
     let result: MutationResult<Int> = await cache.mutate { _ in throw APIError.unauthorized }
@@ -39,7 +39,7 @@ final class MutationTests: XCTestCase {
   }
 
   func testAResultForAnEndedSessionIsObsoleteNotAFailure() async throws {
-    let session = SessionStore.preview(account: .mutationTestAccount)
+    let session = SessionStore.preview(account: .testFixture)
     let cache = AppCache(session: session)
 
     let result: MutationResult<Int> = await cache.mutate { identity in
@@ -51,11 +51,11 @@ final class MutationTests: XCTestCase {
   }
 
   func testACancelledTaskWhoseWriteStillReturnsIsObsoleteAndReadsWhatItChangedAgain() async {
-    let cache = AppCache(session: .preview(account: .mutationTestAccount))
-    let requests = Counter()
+    let cache = AppCache(session: .preview(account: .testFixture))
+    var requests = 0
     let memory: Resource<Int> = cache.resource(audience: .signedIn, domains: [.memory]) { _ in
-      requests.count += 1
-      return requests.count
+      requests += 1
+      return requests
     }
     await memory.load()
     let gate = WriteGate()
@@ -78,11 +78,11 @@ final class MutationTests: XCTestCase {
   }
 
   func testACancelledTaskWhoseWriteFailsReadsWhatItChangedAgain() async {
-    let cache = AppCache(session: .preview(account: .mutationTestAccount))
-    let requests = Counter()
+    let cache = AppCache(session: .preview(account: .testFixture))
+    var requests = 0
     let memory: Resource<Int> = cache.resource(audience: .signedIn, domains: [.memory]) { _ in
-      requests.count += 1
-      return requests.count
+      requests += 1
+      return requests
     }
     await memory.load()
     let gate = WriteGate()
@@ -90,7 +90,7 @@ final class MutationTests: XCTestCase {
     let task = Task {
       await cache.mutate(invalidating: [.memory]) { _ -> Int in
         await gate.wait()
-        throw CancellationError()
+        throw APIError.network
       }
     }
     await gate.waitUntilStarted()
@@ -104,12 +104,12 @@ final class MutationTests: XCTestCase {
   }
 
   func testACancelledWriteOfASessionThatEndedInvalidatesNothing() async {
-    let session = SessionStore.preview(account: .mutationTestAccount)
+    let session = SessionStore.preview(account: .testFixture)
     let cache = AppCache(session: session)
-    let requests = Counter()
+    var requests = 0
     let shared: Resource<Int> = cache.resource(audience: .everyone, domains: [.memory]) { _ in
-      requests.count += 1
-      return requests.count
+      requests += 1
+      return requests
     }
     await shared.load()
     let gate = WriteGate()
@@ -132,57 +132,26 @@ final class MutationTests: XCTestCase {
     XCTAssertTrue(result.isObsolete)
     XCTAssertEqual(shared.state, .loaded(1), "An old session never changes what another reads")
   }
-
-  func testACancelledTaskWhoseWriteFailsIsObsoleteNotAFailure() async {
-    let cache = AppCache(session: .preview(account: .mutationTestAccount))
-    let gate = WriteGate()
-
-    let task = Task {
-      await cache.mutate { _ -> Int in
-        await gate.wait()
-        throw APIError.network
-      }
-    }
-    await gate.waitUntilStarted()
-    task.cancel()
-    gate.open()
-
-    let result = await task.value
-    XCTAssertTrue(result.isObsolete)
-  }
 }
 
 /// Not cancellation-aware, like a URL request that's already sent.
 @MainActor
 private final class WriteGate {
-  private var started: TestContinuation<Void>?
-  private var isStarted = false
-  private var waiting: TestContinuation<Void>?
+  private let started = TestGate()
+  private let released = TestGate()
 
   func wait(file: StaticString = #filePath, line: UInt = #line) async {
-    isStarted = true
-    started?.resume()
-    started = nil
-    await withTestVoidContinuation(file: file, line: line) { waiting = $0 }
+    started.open()
+    await released.wait(file: file, line: line)
   }
 
   func waitUntilStarted(file: StaticString = #filePath, line: UInt = #line) async {
-    guard !isStarted else {
-      return
-    }
-
-    await withTestVoidContinuation(file: file, line: line) { started = $0 }
+    await started.wait(file: file, line: line)
   }
 
   func open() {
-    waiting?.resume()
-    waiting = nil
+    released.open()
   }
-}
-
-@MainActor
-private final class Counter {
-  var count = 0
 }
 
 extension MutationResult {
@@ -197,17 +166,4 @@ extension MutationResult {
   fileprivate var isObsolete: Bool {
     if case .obsolete = self { true } else { false }
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let mutationTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "mutation-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }

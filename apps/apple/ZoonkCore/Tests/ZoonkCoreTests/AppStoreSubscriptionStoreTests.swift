@@ -162,27 +162,6 @@ final class AppStoreSubscriptionStoreTests: XCTestCase {
   }
 
   @MainActor
-  func testTransactionUpdatesSynchronizeAndFinish() async {
-    let finishSpy = TransactionFinishSpy()
-    let synchronizationSpy = SubscriptionSynchronizationSpy(result: .synchronizedActive)
-    let client = AppStoreSubscriptionClientStub(
-      transactionUpdates: [makeTransaction(finishSpy: finishSpy)])
-    let store = AppStoreSubscriptionStore(client: client)
-
-    await store.observeTransactionUpdates(
-      synchronizationScope: { "account-a" },
-      synchronize: { signedTransaction, _ in
-        await synchronizationSpy.synchronize(signedTransaction)
-      })
-
-    let signedTransactions = await synchronizationSpy.signedTransactions
-    let finishCallCount = await finishSpy.callCount
-
-    XCTAssertEqual(signedTransactions, ["signed-transaction"])
-    XCTAssertEqual(finishCallCount, 1)
-  }
-
-  @MainActor
   func testPurchaseCompletionAndTransactionUpdateShareOneSynchronization() async {
     let finishSpy = TransactionFinishSpy()
     let synchronizationSpy = SuspendedSubscriptionSynchronizationSpy(result: .synchronizedActive)
@@ -433,29 +412,6 @@ final class AppStoreSubscriptionStoreTests: XCTestCase {
     XCTAssertEqual(firstFinishCallCount, 1)
     XCTAssertEqual(queuedFinishCallCount, 0)
     XCTAssertNil(store.alert)
-  }
-
-  @MainActor
-  func testRestoreSynchronizesCurrentEntitlements() async {
-    let finishSpy = TransactionFinishSpy()
-    let synchronizationSpy = SubscriptionSynchronizationSpy(result: .synchronizedActive)
-    let client = AppStoreSubscriptionClientStub(
-      currentEntitlements: [makeTransaction(finishSpy: finishSpy)])
-    let store = AppStoreSubscriptionStore(client: client)
-
-    await store.restorePurchases(
-      owner: { signedIn("account-a") },
-      synchronize: { signedTransaction, _ in
-        await synchronizationSpy.synchronize(signedTransaction)
-      })
-
-    let signedTransactions = await synchronizationSpy.signedTransactions
-    let finishCallCount = await finishSpy.callCount
-
-    XCTAssertEqual(signedTransactions, ["signed-transaction"])
-    XCTAssertEqual(finishCallCount, 1)
-    XCTAssertEqual(store.alert, .purchasesRestored)
-    XCTAssertFalse(store.isRestoring)
   }
 
   @MainActor

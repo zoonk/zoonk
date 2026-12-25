@@ -117,7 +117,7 @@ final class BrandsStoreTests: XCTestCase {
 
   private func makeStore(api: BrandsAPIStub) -> BrandsStore {
     BrandsStore(
-      api: api, language: "en", cache: AppCache(session: .preview(account: .brandsTestAccount)))
+      api: api, language: "en", cache: AppCache(session: .preview(account: .testFixture)))
   }
 }
 
@@ -213,13 +213,4 @@ private actor BrandsAPIStub: BrandsAPIClient {
       brand: brand, productNames: [], news: .init(title: "Fit the new rack", courseID: nil),
       isNew: !seen.contains(brand.id))
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let brandsTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "brands-test-user", image: nil, name: "Learner",
-      username: "learner"))
 }

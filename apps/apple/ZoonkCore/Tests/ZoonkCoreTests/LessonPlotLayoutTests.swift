@@ -40,9 +40,9 @@ final class LessonPlotLayoutTests: XCTestCase {
     XCTAssertEqual(Set(visitors.xTicks.map(\.label)).count, visitors.xTicks.count)
   }
 
-  private func layout(_ plot: LessonPlot, width: Double? = nil) -> LessonPlotLayout {
+  private func layout(_ plot: LessonPlot) -> LessonPlotLayout {
     LessonPlotLayout(
-      plot, width: width ?? plotWidthOnAPhone, measure: measure,
+      plot, width: plotWidthOnAPhone, measure: measure,
       locale: Locale(identifier: "en_US"))
   }
 
@@ -57,14 +57,10 @@ final class LessonPlotLayoutTests: XCTestCase {
     ]
   }
 
-  private func plot(
-    series: [[String: Any]], references: [(String, Double)] = [], yUnit: String? = nil
-  ) throws -> LessonPlot {
+  private func plot(series: [[String: Any]]) throws -> LessonPlot {
     let json: [String: Any] = [
       "title": "Title", "xLabel": "X", "xUnit": NSNull(), "yLabel": "Y",
-      "yUnit": yUnit.map { $0 as Any } ?? NSNull(),
-      "source": NSNull(), "series": series,
-      "references": references.map { ["label": $0.0, "y": $0.1] },
+      "yUnit": NSNull(), "source": NSNull(), "series": series, "references": [],
     ]
 
     return try JSONDecoder().decode(
