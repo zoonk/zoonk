@@ -150,17 +150,13 @@ export function StopWords({
 
         {(isReady || stop.kind === "mock") && <StopFacts facts={stop.facts} />}
 
-        {failed && (
-          <p className={LINE_CLASS} role="status">
-            {stop.lessonId
-              ? t("We couldn’t get this lesson ready")
-              : t("We couldn’t get this ready")}
-          </p>
-        )}
-
         {isReady && stop.about}
         {isReady && extra}
-        <StatusRegion className="sr-only">
+        <StatusRegion className={failed ? LINE_CLASS : "sr-only"}>
+          {failed &&
+            (stop.lessonId
+              ? t("We couldn’t get this lesson ready")
+              : t("We couldn’t get this ready"))}
           {written && (stop.lessonId ? t("Your lesson is ready.") : t("Ready to start."))}
         </StatusRegion>
         {children}

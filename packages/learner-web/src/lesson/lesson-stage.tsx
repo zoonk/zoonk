@@ -4,7 +4,6 @@ import { Stage, StageObject } from "@zoonk/learn/_components/stage";
 import { StopTile } from "@zoonk/learn/_components/stop-tile";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
-import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
 import { type StopWritingProgress, WritingSteps } from "@zoonk/learn/session/next-stop-steps";
 import { StopWords } from "@zoonk/learn/session/next-stop-words";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
@@ -118,24 +117,12 @@ export function LessonStage({
           }}
           written={state === "written"}
         >
-          {state === "writing" && run && <Writing onWriting={setProgress} run={run} />}
+          {state === "writing" && run && (
+            <WritingSteps kind="lesson" onWriting={setProgress} run={run} stopKind="lesson" />
+          )}
           {children}
         </StopWords>
       </Stage>
     </TaskFrame>
-  );
-}
-
-function Writing({
-  onWriting,
-  run,
-}: {
-  onWriting: (writing: StopWritingProgress | null) => void;
-  run: GenerationRun;
-}) {
-  return run.status === "failed" ? (
-    <GenerationFailureNotice failure={run.failure ?? "connection"} retry={run.retry} />
-  ) : (
-    <WritingSteps kind="lesson" onWriting={onWriting} run={run} stopKind="lesson" />
   );
 }
