@@ -94,8 +94,7 @@ async function startMock(goalId: string) {
 
 describe("speaking mocks", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
 
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(taskResult(TOEFL_SCENARIO));
 

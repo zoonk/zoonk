@@ -670,8 +670,7 @@ describe(startLibraryLesson, () => {
   });
 
   it("keeps concurrent starts of one lesson in their requested sessions", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    freezeClock(new Date("2026-11-08T12:00:00Z"));
     const { lesson, user } = await setupPlayableLesson();
 
     async function makeBlock() {
@@ -768,8 +767,7 @@ describe(startLibraryLesson, () => {
   });
 
   it("moves a lesson left open in one goal's session to the goal whose setup reopens it, and back", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    freezeClock(new Date("2026-11-08T12:00:00Z"));
     const { lesson, user } = await setupPlayableLesson();
 
     const [inSession, fromSetup] = await Promise.all([

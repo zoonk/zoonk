@@ -1,5 +1,5 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
 import { changeGoalPath } from "../plans/change-goal-plan";
@@ -16,11 +16,6 @@ import {
 import { playBlock, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { requestFightQuestionsFor } from "./fight-questions";
 import { startStop } from "./start-stop";
-
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
 
 async function reachedFight() {
   const fixture = await pathGoalFixture({
@@ -89,7 +84,7 @@ function readStatus(id: string) {
 
 describe("a stage's fight", () => {
   it("asks seven questions on what the stage taught and completes it when it's won", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { fight, goal, skills, stopKey } = await reachedFight();
     const { completion, payload, stop } = await play({ goalId: goal.id, right: true, stopKey });
     const taught = new Set(skills.slice(0, 9).map(({ id }) => id));
@@ -123,7 +118,7 @@ describe("a stage's fight", () => {
   });
 
   it("goes on after a loss, stays open to win and pays its win once", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { fight, goal, stopKey } = await reachedFight();
     const lost = await play({ goalId: goal.id, right: false, stopKey });
 
@@ -154,7 +149,7 @@ describe("a stage's fight", () => {
   });
 
   it("counts only its own answers, not the stage's practice or the fight a rematch follows", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
       chapters: [{ lessons: 8, title: "How shares work" }],
@@ -210,7 +205,7 @@ describe("a stage's fight", () => {
   });
 
   it("can be put off and won early, before the stage's lessons are over", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, items } = await pathGoalFixture();
     const fight = pick(items, items.length - 1);
     const stopKey = `boss:${fight.stage}`;
@@ -229,7 +224,7 @@ describe("a stage's fight", () => {
   });
 
   it("stays won when the subject its stage ended with leaves the plan", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
       chapters: ["History", "Law", "Ethics"].map((title) => ({ area: title, lessons: 3, title })),
@@ -251,7 +246,7 @@ describe("a stage's fight", () => {
   });
 
   it("opens an attempt under way by its block, whichever device started it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, stopKey } = await reachedFight();
     const start = () => startedStop({ goalId: goal.id, stopKey });
     const [first, second] = await Promise.all([start(), start()]);
@@ -263,7 +258,7 @@ describe("a stage's fight", () => {
 
 describe(requestFightQuestionsFor, () => {
   it("asks once for the questions the coming fight is short of, before the learner reaches it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { fight, goal, skills } = await reachedFight();
     const ask = () => requestFightQuestionsFor({ goalId: goal.id, userId: goal.userId });
 
@@ -293,7 +288,7 @@ describe(requestFightQuestionsFor, () => {
 
 describe("a fight saved before stages", () => {
   it("keeps its row and its attempt as the end of the stage its lessons landed in", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, plan } = await pathGoalFixture({ saved: false });
 
     const rows = await listItems(plan.id);

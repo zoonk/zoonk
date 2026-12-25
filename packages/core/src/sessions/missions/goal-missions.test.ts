@@ -117,8 +117,7 @@ async function read(goal: Goal) {
 
 describe("a goal's missions", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(NOON);
+    freezeClock(NOON);
   });
 
   it("are the same before and after the day's record saves them, and reading saves nothing", async () => {

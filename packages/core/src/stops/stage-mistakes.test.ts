@@ -21,11 +21,6 @@ import { readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
 
-function setClock(now = PATH_NOW) {
-  freezeClock();
-  vi.setSystemTime(now);
-}
-
 /**
  * A goal at the start of its second stage: the first one is over, and the learner finished a lesson
  * yesterday. `key` names the second stage's mistakes.
@@ -137,7 +132,7 @@ async function answerFirst(blockId: string) {
 
 describe("a stage's mistakes", () => {
   it("come first at the start of a stage, sized only once started, with the oldest ten and one per topic first", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key } = fixture;
 
@@ -184,7 +179,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("asks only the goal's own mistakes from before today, never one from before it began or from another goal", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key, skills, user } = fixture;
     const other = await goalFixture({ createdAt: goal.createdAt, userId: user.id });
@@ -249,7 +244,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("isn't offered without a mistake to fix, before the goal's first finished lesson, or once the stage is touched", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key, stageItems } = fixture;
 
@@ -290,7 +285,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("isn't offered at a stage's start before the goal has a finished lesson", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture();
     const { goal, items, lessons } = fixture;
 
@@ -311,7 +306,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("passes over an unstarted offer once a lesson of the stage starts, and after that lesson is skipped", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, stageItems } = fixture;
     const stopKey = `lesson:${pick(stageItems, 0).lessonId}`;
@@ -328,7 +323,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("makes one run when two starts arrive together, and refuses a key for another stage", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, items, key } = fixture;
 
@@ -359,7 +354,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("is gone once skipped, and stays gone for that stage", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key, stageItems } = fixture;
 
@@ -388,7 +383,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("stays for the stage when a skip arrives with no mistake to fix", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key } = fixture;
 
@@ -404,7 +399,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("keeps a started run after the stage moves on, and finishes it days later without asking again", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key, stageItems, user } = fixture;
 
@@ -466,7 +461,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("counts only its own answers, never one given to its mistake in the notebook", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key } = fixture;
 
@@ -523,7 +518,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("plays on under its own goal while the learner has another goal open", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key, user } = fixture;
     const other = await goalFixture({ createdAt: goal.createdAt, userId: user.id });
@@ -575,7 +570,7 @@ describe("a stage's mistakes", () => {
   });
 
   it("earns nothing from a run whose every mistake couldn't be shown", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await stageTwoFixture();
     const { goal, key, user } = fixture;
 

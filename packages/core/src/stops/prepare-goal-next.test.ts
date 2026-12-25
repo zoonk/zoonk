@@ -9,8 +9,7 @@ import { prepareGoalNext } from "./prepare-goal-next";
 
 describe(prepareGoalNext, () => {
   it("asks for the next lessons once they aren't outlined, and answers with what's next otherwise", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { goal, items, lessons, plan } = await pathGoalFixture();
     const input = { goalId: goal.id, timeZone: PATH_ZONE };
 
@@ -47,8 +46,7 @@ describe(prepareGoalNext, () => {
   });
 
   it("gives every request the ask that's being worked on, and a new one once nobody is", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { goal, items } = await pathGoalFixture();
     const input = { goalId: goal.id, timeZone: PATH_ZONE };
 

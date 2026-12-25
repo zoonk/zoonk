@@ -89,8 +89,7 @@ async function reachedChallenge() {
 
 describe("Plus challenge call quota", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
   });
 
   afterEach(cleanupTestCalls);

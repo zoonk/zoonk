@@ -29,8 +29,7 @@ import {
 const NOW = new Date("2026-09-30T12:00:00Z");
 
 async function startLearner() {
-  freezeClock();
-  vi.setSystemTime(NOW);
+  freezeClock(NOW);
   const { goal, user } = await startInstrumentGoal();
   await db.update(tables.goals).set({ planRevealedAt: NOW }).where(eq(tables.goals.id, goal.id));
   return { goalId: goal.id, userId: user.id };

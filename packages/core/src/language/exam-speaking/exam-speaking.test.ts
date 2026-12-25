@@ -218,8 +218,7 @@ async function readView(conversationId: string) {
 
 describe("exam speaking tasks", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
 
     const photo = await sharp({
       create: { background: "#88aacc", channels: 3, height: 4, width: 6 },

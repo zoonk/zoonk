@@ -27,8 +27,7 @@ function at(minutes: number) {
 }
 
 async function setup() {
-  freezeClock();
-  vi.setSystemTime(NOW);
+  freezeClock(NOW);
   const { lesson, user } = await setupPlayableLesson({ steps: ["explanation", "summary"] });
   const session = await studySessionFixture({ userId: user.id });
 

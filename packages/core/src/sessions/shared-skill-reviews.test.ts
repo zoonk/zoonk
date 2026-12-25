@@ -22,8 +22,7 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 const TODAY = new Date("2020-09-28");
 
 async function setup() {
-  freezeClock();
-  vi.setSystemTime(NOW);
+  freezeClock(NOW);
 
   const [user, shared, remaining] = await Promise.all([
     userFixture(),

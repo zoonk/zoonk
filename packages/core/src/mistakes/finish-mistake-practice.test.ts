@@ -95,8 +95,7 @@ function loadRuns(userId: string) {
 
 describe(finishMistakePractice, () => {
   it("keeps a traveler's first practice answer and midnight finish on their local dates", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-12-12T23:50:00Z"));
+    freezeClock(new Date("2026-12-12T23:50:00Z"));
     const { mistake, original, user } = await setup();
     const goal = await goalFixture({ timezone: "America/New_York", userId: user.id });
     const answerId = await answer({ itemId: original.id, mistakeId: mistake.id });
@@ -241,8 +240,7 @@ describe(finishMistakePractice, () => {
   });
 
   it("keeps a run's part before midnight on its day and files what follows under the next", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-10T23:59:00Z"));
+    freezeClock(new Date("2026-11-10T23:59:00Z"));
 
     const { extra, mistake, original, user } = await setup();
     const first = await answer({ itemId: original.id, mistakeId: mistake.id });

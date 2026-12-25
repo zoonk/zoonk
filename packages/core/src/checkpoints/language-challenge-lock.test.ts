@@ -1,5 +1,5 @@
 import { db, eq, tables } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getAllowance } from "../entitlements/get-allowance";
 import { PATH_NOW, pathGoalFixture, pick, settleItems } from "../stops/_test-utils/path-goal";
@@ -8,8 +8,7 @@ import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
 async function reachedUnitCall({ plus = false } = {}) {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   const fixture = await pathGoalFixture({
     chapters: [

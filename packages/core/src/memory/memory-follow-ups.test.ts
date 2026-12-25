@@ -121,8 +121,7 @@ describe(proposeCallMemory, () => {
   });
 
   it("dates what it reads in the goal's time zone, else in the one the call ended in", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-04T01:30:00Z"));
+    freezeClock(new Date("2026-11-04T01:30:00Z"));
 
     const [goalCall, libraryCall] = await Promise.all([
       practiceCall(),

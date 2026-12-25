@@ -36,8 +36,7 @@ async function questions(userId: string) {
 
 /** A run whose question another tab already missed: the miss reorders the options it showed. */
 async function staleTabRun(scope: "block" | "mock") {
-  freezeClock();
-  vi.setSystemTime(new Date("2026-11-12T13:00:00Z"));
+  freezeClock(new Date("2026-11-12T13:00:00Z"));
 
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
 

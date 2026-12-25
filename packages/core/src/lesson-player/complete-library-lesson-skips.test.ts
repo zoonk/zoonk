@@ -11,7 +11,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
@@ -85,8 +85,7 @@ describe("non-language open-answer skips", () => {
   });
 
   it("keeps a skipped screen on a run that finished its day's block", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-09-30T15:00:00Z"));
+    freezeClock(new Date("2026-09-30T15:00:00Z"));
     const setup = await setupPlayableLesson({ steps: ["typedAnswer", "summary"] });
     const goal = await goalFixture({ timezone: TIME_ZONE, userId: setup.user.id });
 

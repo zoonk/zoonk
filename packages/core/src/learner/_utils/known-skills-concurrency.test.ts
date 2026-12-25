@@ -15,8 +15,7 @@ import * as knownSkills from "./known-skills";
 const TODAY = "2020-09-28";
 
 async function placedGoal() {
-  freezeClock();
-  vi.setSystemTime(new Date(`${TODAY}T12:00:00Z`));
+  freezeClock(new Date(`${TODAY}T12:00:00Z`));
 
   const user = await userFixture();
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 1 }] });

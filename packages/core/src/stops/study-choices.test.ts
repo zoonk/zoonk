@@ -9,8 +9,7 @@ const THURSDAY = new Date("2026-10-01T12:00:00Z");
 
 /** Three blocks of three lessons of one chapter: practice, practice, then the stage's fight. */
 async function threeBlocks() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   return pathGoalFixture({ chapters: [{ lessons: 9, title: "Algebra" }] });
 }

@@ -5,7 +5,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   brandMemberFixture,
   openBrandAction,
@@ -261,8 +261,7 @@ describe("what a company reads about its learners", () => {
   });
 
   it("ends the last week on the reader's own day, not on tomorrow in UTC", async () => {
-    freezeClock();
-    vi.setSystemTime("2026-12-23T02:00:00Z");
+    freezeClock(new Date("2026-12-23T02:00:00Z"));
     const company = await companyFixture();
     const { organizationId } = company.site;
     await signInAs(company.owner);

@@ -121,8 +121,7 @@ describe(createPathGoals, () => {
   it("counts a card's date from one moment, so a confirm that crosses midnight still starts", async () => {
     const user = await userFixture();
     const card = await onboardingDraftFixture({ userId: user.id });
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-04T23:59:59.999Z"));
+    freezeClock(new Date("2026-11-04T23:59:59.999Z"));
     mockSession(user.id);
     const signedIn = vi.mocked(getSession).getMockImplementation();
 

@@ -28,14 +28,9 @@ import {
 import { getGoalNext } from "./get-goal-next";
 import { startStop } from "./start-stop";
 
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
-
 describe(startStop, () => {
   it("starts a stop once when two starts arrive together", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons } = await pathGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
     const start = () => startStop({ goalId: goal.id, stopKey, timeZone: PATH_ZONE });
@@ -56,7 +51,7 @@ describe(startStop, () => {
   });
 
   it("counts lesson 1 finished on its own as its block's first stop", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { chapters, goal, lessons } = await pathGoalFixture();
     const [first, second, third] = lessons.map(({ id }) => `lesson:${id}`);
 
@@ -82,7 +77,7 @@ describe(startStop, () => {
   });
 
   it("counts lesson 1 played on its own in its block's Brain Power", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { chapters, goal, lessons } = await pathGoalFixture({
       chapters: [
@@ -141,7 +136,7 @@ describe(startStop, () => {
   });
 
   it("starts a lesson as a block of the day's record and reads it as under way", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, items, lessons } = await pathGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
     const { next, opening, stop } = await startedStop({ goalId: goal.id, stopKey });
@@ -185,7 +180,7 @@ describe(startStop, () => {
   });
 
   it("starts any stop on the path that isn't over, and leaves what comes next where it was", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons } = await pathGoalFixture();
     const later = `lesson:${pick(lessons, 7).id}`;
     const { next, stop } = await startedStop({ goalId: goal.id, stopKey: later });
@@ -195,7 +190,7 @@ describe(startStop, () => {
   });
 
   it("answers changed with what's there for a stop the goal no longer holds", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, items, lessons } = await pathGoalFixture();
     const nextKey = `lesson:${lessons[1]?.id}`;
     const stale = { goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}`, timeZone: PATH_ZONE };
@@ -224,7 +219,7 @@ describe(startStop, () => {
   });
 
   it("asks for a lesson that isn't written before it claims or creates anything", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons } = await pathGoalFixture();
 
     await db
@@ -249,7 +244,7 @@ describe(startStop, () => {
   });
 
   it("takes a withdrawn lesson still on the path off it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons, plan } = await pathGoalFixture();
 
     await db
@@ -267,7 +262,7 @@ describe(startStop, () => {
   });
 
   it("starts nothing for another learner, or for a goal that isn't active", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons } = await pathGoalFixture();
     const other = await userFixture();
     const input = { goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}`, timeZone: PATH_ZONE };
@@ -289,7 +284,7 @@ describe(startStop, () => {
 
 describe("a lesson's ring", () => {
   it("fills with the answers of the lesson's own run, never with another lesson's from the same session", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { chapters, goal, lessons } = await pathGoalFixture();
     const [first, second] = [pick(lessons, 0), pick(lessons, 1)];
     const steps = (index: number) => pick(pick(chapters, 0).rows, index).steps;
@@ -368,7 +363,7 @@ async function studyLessons({
 
 describe("finishing a lesson", () => {
   it("marks its stop done with the day it was finished on, and fills its part of the stage", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { chapters, goal, items, lessons } = await pathGoalFixture();
     const block = await studyLessons({ chapters, goalId: goal.id, indexes: [0] });
 
@@ -408,7 +403,7 @@ describe("finishing a lesson", () => {
   });
 
   it("ends a block whose practice was skipped first, and says what comes next while that is prepared", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { chapters, goal, items } = await pathGoalFixture();
     const [practice, later] = [pick(items, 3), pick(items, 4)];
 
@@ -443,7 +438,7 @@ describe("finishing a lesson", () => {
   });
 
   it("completes a stage whose fight was already won, and finishes the goal with it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { chapters, goal, items } = await pathGoalFixture({
       chapters: [{ lessons: 1, title: "One" }],
@@ -470,7 +465,7 @@ describe("finishing a lesson", () => {
 
 describe("a day's record", () => {
   it("is made with the day's missions by the first start, and a lesson finished the next day counts for that day", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { chapters, goal, lessons } = await pathGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
     const { opening } = await startedStop({ goalId: goal.id, stopKey });
@@ -536,7 +531,7 @@ async function finishFirstLesson({ capped }: { capped: boolean }) {
 
 describe("a finish's Up next", () => {
   it("says the lesson cap holds the next lesson once a free learner's lesson starts are used up", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const free = await finishFirstLesson({ capped: false });
 

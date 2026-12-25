@@ -9,8 +9,7 @@ import { todayViewSchema } from "./today-contract";
 
 describe(getToday, () => {
   it("reads what's next, the day's missions, the week and the goal's measure without writing", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { chapters, goal, lessons } = await pathGoalFixture();
     const before = await countDatabaseStatements(() => getToday({ goalId: goal.id }));
 
@@ -62,8 +61,7 @@ describe(getToday, () => {
   });
 
   it("shows onboarding missions instead of the day's, and says the day's start tomorrow once they end", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { goal } = await pathGoalFixture();
     await db.insert(tables.onboardingMissions).values({ done: ["goal"], userId: goal.userId });
 
@@ -97,8 +95,7 @@ describe(getToday, () => {
   });
 
   it("answers preparing while the plan isn't built, and nothing for a goal that isn't the learner's", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
     const { goal, plan } = await pathGoalFixture();
     const other = await pathGoalFixture({ signIn: false });
 

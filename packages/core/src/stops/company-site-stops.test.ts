@@ -7,7 +7,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSiteSession } from "../_test-utils/mock-session";
 import { getChallenge } from "../checkpoints/get-challenge";
@@ -304,8 +304,7 @@ async function readScreen(opening: StudyBlockOpening) {
 
 describe("a plan studied on a company's site", () => {
   it.each(Object.entries(REACHED))("starts and opens a %s", async (kind, reach) => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { fixture, stopKey } = await reach();
     await openOnSite(fixture);

@@ -4,7 +4,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { writingPromptRunFixture } from "../exams/essays/_test-utils/writing-prompt-run";
 import { readBlockPayload } from "../sessions/block-payload";
@@ -41,8 +41,7 @@ const written = {
  * weekly essay is due.
  */
 async function essayGoalFixture({ writes }: { writes: boolean }) {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   const sections = writes ? [objective, written] : [objective];
 

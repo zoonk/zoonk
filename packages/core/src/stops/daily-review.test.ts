@@ -31,11 +31,6 @@ const REVIEW_KEY = "review:2026-09-30";
 
 type Fixture = Awaited<ReturnType<typeof pathGoalFixture>>;
 
-function setClock(now = PATH_NOW) {
-  freezeClock();
-  vi.setSystemTime(now);
-}
-
 /** Mistakes from before today on the goal's questions, oldest first, and one skill due for review. */
 async function reviewFixture({ mistakes = 1 }: { mistakes?: number } = {}) {
   const fixture = await pathGoalFixture();
@@ -91,7 +86,7 @@ function reviewBlocks(goalId: string) {
 
 describe("the day's Review", () => {
   it("isn't offered before a goal's first finished lesson, then comes next with the skills due and none of the goal's mistakes", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal, lessons, missed, skills } = fixture;
     const before = await readNext(goal.id);
@@ -135,7 +130,7 @@ describe("the day's Review", () => {
   });
 
   it("still plays and finishes a Review saved with mistakes before they left it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal, missed } = fixture;
     const mistake = pick(missed, 0);
@@ -179,7 +174,7 @@ describe("the day's Review", () => {
   });
 
   it("is claimed once when two starts arrive together", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal } = fixture;
 
@@ -202,7 +197,7 @@ describe("the day's Review", () => {
   });
 
   it("is gone for the day once skipped, and offered again the next local day", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal, lessons } = fixture;
 
@@ -242,7 +237,7 @@ describe("the day's Review", () => {
   });
 
   it("comes first on a day whose lesson a limit holds, instead of waiting for it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal, lessons, user } = fixture;
 
@@ -275,7 +270,7 @@ describe("the day's Review", () => {
   });
 
   it("waits behind the day's lesson with its questions on Today, and the summary counts the same missions", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal, lessons, user } = fixture;
 
@@ -307,7 +302,7 @@ describe("the day's Review", () => {
   });
 
   it("has no place beside a long task, and comes back with the lessons that follow it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items, lessons, skills, user } = await pathGoalFixture({
       goal: { kind: "exam" },
@@ -363,7 +358,7 @@ describe("the day's Review", () => {
   });
 
   it("asks a question on each claim still to confirm before the skills due", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await reviewFixture({ mistakes: 0 });
     const { goal, plan, skills } = fixture;
     const [first, second] = [pick(skills, 6), pick(skills, 7)];
@@ -394,7 +389,7 @@ describe("the day's Review", () => {
   });
 
   it("is offered for claims alone, but only after the goal's first finished lesson", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture();
     const { goal, lessons, plan, skills } = fixture;
 
@@ -420,7 +415,7 @@ describe("the day's Review", () => {
   });
 
   it("leaves out a claim whose questions aren't written yet, and holds nothing back for it", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture();
     const { goal, lessons, plan, skills } = fixture;
     const unwritten = pick(skills, 6);

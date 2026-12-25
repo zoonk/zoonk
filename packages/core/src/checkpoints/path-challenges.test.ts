@@ -1,5 +1,5 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
@@ -50,8 +50,7 @@ async function answerFirst({ blockId, sessionId }: { blockId: string; sessionId:
 }
 
 async function fightFixture() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
+  freezeClock(PATH_NOW);
 
   const { goal, items } = await pathGoalFixture();
   return { fight: pick(items, items.length - 1), goal };

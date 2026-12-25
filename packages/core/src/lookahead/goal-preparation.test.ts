@@ -1,16 +1,11 @@
 import { db, eq, matching, tables } from "@zoonk/db";
 import { studiedLessonsFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { PATH_NOW, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
 import { startedStop } from "../stops/_test-utils/play-stop";
 import { listGoalPreparation } from "./goal-preparation";
-
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
 
 function unwrite(lessonIds: string[]) {
   return db
@@ -21,7 +16,7 @@ function unwrite(lessonIds: string[]) {
 
 describe(listGoalPreparation, () => {
   it("writes the open block's lessons now and the first lesson of each of the next two blocks later", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({
       chapters: [
@@ -48,7 +43,7 @@ describe(listGoalPreparation, () => {
   });
 
   it("asks for the outline of a topic the next blocks hold before its lessons exist", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items, skills } = await pathGoalFixture({
       chapters: [{ lessons: 5, title: "One" }],
@@ -79,7 +74,7 @@ describe(listGoalPreparation, () => {
   });
 
   it("gets a mock's paper written while the block before it is still open", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const blueprint = await examBlueprintFixture();
 
     const { goal, user } = await pathGoalFixture({
@@ -108,7 +103,7 @@ describe(listGoalPreparation, () => {
   });
 
   it("prepares a guest's one next lesson, and nothing for a goal that isn't the learner's own", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, lessons, user } = await pathGoalFixture();
     const other = await pathGoalFixture({ signIn: false });
 

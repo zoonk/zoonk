@@ -17,8 +17,7 @@ const NO_MISSIONS = { picks: [], version: 1 };
 
 describe("Buddy request facts", () => {
   beforeEach(() => {
-    freezeClock();
-    vi.setSystemTime(NOW);
+    freezeClock(NOW);
     mockSession(null);
   });
 

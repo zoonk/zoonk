@@ -4,7 +4,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
@@ -20,8 +20,7 @@ import { decidePathChange } from "./path/decide-path-change";
 const NOW = new Date("2020-09-28T12:00:00Z");
 
 async function setup() {
-  freezeClock();
-  vi.setSystemTime(NOW);
+  freezeClock(NOW);
   const user = await userFixture();
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 2 }] });
 

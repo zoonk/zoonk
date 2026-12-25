@@ -131,8 +131,7 @@ function deleteLevelOnceWriterWaits(levelId: string) {
 
 describe("language conversations", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
 
     vi.mocked(checkCallGoodbye).mockResolvedValue(goodbyeAnswer(false));
 

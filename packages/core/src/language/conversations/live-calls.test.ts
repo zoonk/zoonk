@@ -170,8 +170,7 @@ function pendingCreation() {
 
 describe("live calls", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2031-01-02T12:00:00Z"));
+    freezeClock(new Date("2031-01-02T12:00:00Z"));
     vi.mocked(isGeminiLiveAvailable).mockReturnValue(true);
     // One provider here; `live-call-fallback.test.ts` has both.
     vi.mocked(isGptLiveAvailable).mockReturnValue(false);

@@ -19,14 +19,9 @@ function inDays(days: number): Date {
   return new Date(PATH_NOW.getTime() + days * 24 * 60 * 60 * 1000);
 }
 
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
-
 describe(getGoalNext, () => {
   it("reads the block at hand, its stage and the block that follows from the path, without writing", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, items, lessons } = await pathGoalFixture();
     const counts = await countDatabaseStatements(() => getGoalNext({ goalId: goal.id }));
     const next = await readNext(goal.id);
@@ -83,7 +78,7 @@ describe(getGoalNext, () => {
   });
 
   it("reads the same stops for a plan saved before stages, which the first write saves", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, plan } = await pathGoalFixture({ saved: false });
     const before = await readNext(goal.id);
 
@@ -110,7 +105,7 @@ describe(getGoalNext, () => {
   });
 
   it("ends a stage with the Trickster, then goes on to the next one", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
       chapters: [
@@ -149,7 +144,7 @@ describe(getGoalNext, () => {
   });
 
   it("counts the lessons the block that follows will hold, before they're outlined too", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
       chapters: [
@@ -172,7 +167,7 @@ describe(getGoalNext, () => {
   });
 
   it("follows only the next topic’s writer and notices it ending without a plan write", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const [first, later] = await Promise.all([
       courseFixture({ outlineRunId: "slow", outlineStatus: "running" }),
@@ -238,7 +233,7 @@ describe(getGoalNext, () => {
   });
 
   it("reads preparing while the next lesson isn't outlined, and finished with its offer", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items, plan } = await pathGoalFixture({
       chapters: [{ lessons: 2, title: "One" }],
@@ -292,7 +287,7 @@ describe(getGoalNext, () => {
   });
 
   it("is finished with a lost fight still open to win, which its answer lists", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({ chapters: [{ lessons: 2, title: "One" }] });
     const fight = pick(items, items.length - 1);
@@ -312,7 +307,7 @@ describe(getGoalNext, () => {
   });
 
   it("shows an exam's name and days left only in its last 30 days", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const exam = { kind: "exam" as const, title: "Bar exam" };
 
     const [far, near, learn] = await Promise.all([
@@ -337,7 +332,7 @@ describe(getGoalNext, () => {
   });
 
   it("keeps the exam's line while its next lessons are prepared and once every lesson is done", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items, plan } = await pathGoalFixture({
       chapters: [{ lessons: 2, title: "One" }],
@@ -366,7 +361,7 @@ describe(getGoalNext, () => {
   });
 
   it("holds a new lesson in its place once the free lesson starts are used up, never one already started", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { lessons, goal, user } = await pathGoalFixture();
     const started = pick(lessons, 1);
 
@@ -400,7 +395,7 @@ describe(getGoalNext, () => {
   });
 
   it("answers only the goal's own learner, and only for an active goal with a plan", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const { goal, plan } = await pathGoalFixture();
     const other = await userFixture();
 

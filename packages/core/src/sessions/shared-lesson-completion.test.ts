@@ -5,7 +5,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import {
   LEARNER_LOCK,
@@ -20,8 +20,7 @@ import { toBlockPayload } from "./block-payload";
 const NOW = new Date("2020-09-28T12:00:00Z");
 
 async function setup() {
-  freezeClock();
-  vi.setSystemTime(NOW);
+  freezeClock(NOW);
   const { lesson, user } = await setupPlayableLesson({ steps: ["explanation", "summary"] });
   const stranger = await userFixture();
 

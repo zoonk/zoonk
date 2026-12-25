@@ -104,8 +104,7 @@ describe(completeLibraryLesson, () => {
   it.each(["standalone", "session"])(
     "excludes an unattended %s opening from Statistics on finish and retry",
     async (origin) => {
-      freezeClock();
-      vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+      freezeClock(new Date("2026-11-08T12:00:00Z"));
       const { lesson, steps, user } = await setupPlayableLesson({ steps: [...LESSON] });
       const session = origin === "session" ? await studySessionFixture({ userId: user.id }) : null;
 

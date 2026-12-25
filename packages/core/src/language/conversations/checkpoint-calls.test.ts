@@ -112,8 +112,7 @@ async function waitingCheckpointFixture({
 
 describe("language checkpoint calls", () => {
   beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+    freezeClock(new Date("2026-10-13T12:00:00Z"));
 
     vi.mocked(generateConversationScenario).mockResolvedValue(taskResult(B1_SCENARIO));
   });

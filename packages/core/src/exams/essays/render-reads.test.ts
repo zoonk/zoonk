@@ -8,7 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW, sessionGoalFixture } from "../../sessions/_test-utils/session-goal";
@@ -16,8 +16,7 @@ import { getEssay } from "./get-essay";
 
 describe("essay render reads", () => {
   it("reads a scheduled essay's prompt and drafts without writing", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
+    freezeClock(SESSION_NOW);
     const user = await userFixture();
 
     const blueprint = await examBlueprintFixture({

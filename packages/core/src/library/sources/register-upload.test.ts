@@ -904,8 +904,7 @@ describe(registerSourceUpload, () => {
   });
 
   it("rechecks the cap before reading a file registered after its token expired", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-10-15T12:00:00Z"));
+    freezeClock(new Date("2026-10-15T12:00:00Z"));
     const user = await userFixture();
     mockSession(user.id);
     const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });

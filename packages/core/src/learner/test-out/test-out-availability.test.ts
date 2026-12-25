@@ -16,8 +16,7 @@ import { placementItemBank } from "../_test-utils/placement-tap-items";
 import { takeTestOut } from "../_test-utils/test-out";
 
 async function setup() {
-  freezeClock();
-  vi.setSystemTime(new Date("2026-10-13T04:00:00Z"));
+  freezeClock(new Date("2026-10-13T04:00:00Z"));
   const [fixture, library] = await Promise.all([signedInCourseGoal(), aiOrganizationFixture()]);
 
   await db
