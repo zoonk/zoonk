@@ -86,7 +86,9 @@ final class SchoolDependencies {
   static func live() -> SchoolDependencies {
     let dependencies = SchoolDependencies(
       client: .live(baseURL: apiBaseURL), people: KeychainPeople(), files: SealedFolder.live)
-    let wake = SignalWake(asking: apiBaseURL)
+    let wake = SignalWake(asking: apiBaseURL) { [weak dependencies] in
+      await dependencies?.sendBeforeStopping()
+    }
     dependencies.waiting.whenWaiting = wake.follow
     return dependencies
   }
