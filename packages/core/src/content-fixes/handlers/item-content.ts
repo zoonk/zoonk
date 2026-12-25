@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -19,7 +19,7 @@ import {
 import { checkItemContent } from "./item-content-rules";
 import { findAskingScreen, resolveScreenItemSet } from "./numeric-screen";
 
-export const ITEMS = sql`items`;
+export const ITEMS = "items";
 
 type SetStored = { fields: FieldChange[]; id: string; model: "Item"; op: "set" };
 
@@ -69,9 +69,10 @@ async function resolveItemSet(
     return checked;
   }
 
-  const explanations = await db.answerExplanation.count({
-    where: { itemId: id, model: { not: COMPANY_WRITER } },
-  });
+  const explanations = await db.$count(
+    tables.answerExplanations,
+    matching.answerExplanations({ itemId: id, model: { ne: COMPANY_WRITER } }),
+  );
 
   const effects: ContentFixEffect[] =
     explanations > 0 ? [{ count: explanations, itemId: id, kind: "itemExplanationsDeleted" }] : [];
@@ -91,11 +92,17 @@ async function resolveItemSet(
 
 export const itemSet = defineFixHandler({
   apply: async (tx, stored) => {
-    await tx.item.update({ data: { content: contentOf(stored.fields) }, where: { id: stored.id } });
+    foundRow(
+      await tx
+        .update(tables.items)
+        .set({ content: contentOf(stored.fields) })
+        .where(eq(tables.items.id, stored.id))
+        .returning({ id: tables.items.id }),
+    );
 
-    await tx.answerExplanation.deleteMany({
-      where: { itemId: stored.id, model: { not: COMPANY_WRITER } },
-    });
+    await tx
+      .delete(tables.answerExplanations)
+      .where(matching.answerExplanations({ itemId: stored.id, model: { ne: COMPANY_WRITER } }));
   },
   audience: "everyone",
   model: "Item",

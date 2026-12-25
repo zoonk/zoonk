@@ -1,5 +1,5 @@
 import "server-only";
-import { type LanguageConversation, prisma } from "@zoonk/db";
+import { type Filter, type LanguageConversation, db, desc } from "@zoonk/db";
 import { outsideRunningMock } from "../../exams/mocks/_utils/running-mock";
 import {
   type LanguageViewGoalResult,
@@ -55,17 +55,17 @@ export async function listCalls({
   const { goal, userId } = loaded.context;
 
   const where = {
-    endedAt: { not: null },
+    endedAt: { isNotNull: true },
     goalId: goal.id,
-    startedAt: { not: null },
-    status: "completed" as const,
+    startedAt: { isNotNull: true },
+    status: "completed",
     userId,
     ...(await outsideRunningMock(userId)),
-  };
+  } satisfies Filter<"languageConversations">;
 
   const anchor = cursor
-    ? await prisma.languageConversation.findFirst({
-        select: { endedAt: true, id: true },
+    ? await db.query.languageConversations.findFirst({
+        columns: { endedAt: true, id: true },
         where: { ...where, id: cursor },
       })
     : null;
@@ -74,9 +74,9 @@ export async function listCalls({
     return { status: "notFound" };
   }
 
-  const rows = await prisma.languageConversation.findMany({
-    orderBy: [{ endedAt: "desc" }, { id: "desc" }],
-    take: PAGE_SIZE + 1,
+  const rows = await db.query.languageConversations.findMany({
+    limit: PAGE_SIZE + 1,
+    orderBy: (row) => [desc(row.endedAt), desc(row.id)],
     where: {
       ...where,
       ...(anchor?.endedAt && {
@@ -84,7 +84,7 @@ export async function listCalls({
           {
             OR: [
               { endedAt: { lt: anchor.endedAt } },
-              { endedAt: anchor.endedAt, id: { lt: anchor.id } },
+              { endedAt: { eq: anchor.endedAt }, id: { lt: anchor.id } },
             ],
           },
         ],

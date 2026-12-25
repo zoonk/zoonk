@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
 import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -96,9 +96,9 @@ async function resumeBlock(
   tx: TransactionClient,
   { blockId, facts, start }: { blockId: string; facts: PathFacts; start: StopStart },
 ): Promise<StopStartOutcome> {
-  const block = await tx.studySessionBlock.findUnique({
-    include: { session: { include: STUDY_SESSION_INCLUDE } },
+  const block = await tx.query.studySessionBlocks.findFirst({
     where: { id: blockId },
+    with: { session: { ...STUDY_SESSION_INCLUDE } },
   });
 
   if (!block || block.status !== "active") {
@@ -247,7 +247,13 @@ export async function startDailyReview(
     return { status: "changed" };
   }
 
-  await tx.studySession.update({ data: { reviewClaimedAt: now }, where: { id: day.id } });
+  foundRow(
+    await tx
+      .update(tables.studySessions)
+      .set({ reviewClaimedAt: now })
+      .where(eq(tables.studySessions.id, day.id))
+      .returning({ id: tables.studySessions.id }),
+  );
 
   const record = await appendBlock(tx, { block: plan.block, record: day });
   const blockId = record.blocks.at(-1)?.id ?? "";
@@ -285,17 +291,20 @@ export async function startDatedMock(
   const { blockId, record } = await createBlock(tx, { facts, plan, start });
   const afterLessons = countStudied(facts.items);
 
-  await tx.plan.update({
-    data: {
-      inputVersion: { increment: 1 },
-      settings: withTurn({
-        change: (saved) => ({ ...saved, afterLessons, blockId }),
-        settings: facts.settings,
-        turnId: turn.id,
-      }),
-    },
-    where: { id: facts.planId },
-  });
+  foundRow(
+    await tx
+      .update(tables.plans)
+      .set({
+        inputVersion: sql`${tables.plans.inputVersion} + 1`,
+        settings: withTurn({
+          change: (saved) => ({ ...saved, afterLessons, blockId }),
+          settings: facts.settings,
+          turnId: turn.id,
+        }),
+      })
+      .where(eq(tables.plans.id, facts.planId))
+      .returning({ id: tables.plans.id }),
+  );
 
   const next = facts.turns.find((other) => other.id !== turn.id && other.status !== "over");
 

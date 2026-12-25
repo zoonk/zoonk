@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { suggestUsername } from "./username-rules";
 import { isUsernameAllowed } from "./username-validator";
 
@@ -19,9 +19,9 @@ export async function findAvailableUsername(email: string): Promise<string | nul
     ),
   ].filter((candidate) => isUsernameAllowed(candidate));
 
-  const taken = await prisma.user.findMany({
-    select: { username: true },
-    where: { username: { in: candidates } },
+  const taken = await db.query.users.findMany({
+    columns: { username: true },
+    where: { username: { in: [...candidates] } },
   });
 
   const takenUsernames = new Set(taken.map((user) => user.username));

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { createLibraryLesson } from "../library/lessons/create-library-lesson";
 import { getDeepeningLessonIdentityKey } from "../library/lessons/deepening-lesson-identity";
 import { findDeepenLessons, loadDeepenAnchor } from "./_utils/deepen-library";
@@ -79,11 +79,11 @@ async function placeLesson({
   return writePlanMetadata({
     context,
     write: async (tx) => {
-      const slot = await tx.planItem.findFirst({
-        select: { id: true },
+      const slot = await tx.query.planItems.findFirst({
+        columns: { id: true },
         where: {
           kind: "lesson",
-          lessonId: null,
+          lessonId: { isNull: true },
           planId: context.plan.id,
           skillId: entry.skillId,
           status: "todo",
@@ -96,19 +96,25 @@ async function placeLesson({
 
       await markPlanWrite(tx, context.plan);
 
-      await tx.planItem.update({
-        data: { lessonId: lesson.id, titleSnapshot: lesson.title },
-        where: { id: slot.id },
-      });
+      foundRow(
+        await tx
+          .update(tables.planItems)
+          .set({ lessonId: lesson.id, titleSnapshot: lesson.title })
+          .where(eq(tables.planItems.id, slot.id))
+          .returning({ id: tables.planItems.id }),
+      );
 
       const deepenings = context.state.settings.deepenings?.map((stored) =>
         stored.id === entry.id ? { ...stored, lessonIds: [lesson.id], write: false } : stored,
       );
 
-      await tx.plan.update({
-        data: { settings: { ...context.state.settings, deepenings } },
-        where: { id: context.plan.id },
-      });
+      foundRow(
+        await tx
+          .update(tables.plans)
+          .set({ settings: { ...context.state.settings, deepenings } })
+          .where(eq(tables.plans.id, context.plan.id))
+          .returning({ id: tables.plans.id }),
+      );
 
       return lesson.id;
     },
@@ -135,8 +141,8 @@ export async function prepareDeepeningLesson({
 
   const change =
     entry &&
-    (await prisma.planChange.findFirst({
-      select: { payload: true },
+    (await db.query.planChanges.findFirst({
+      columns: { payload: true },
       where: { id: changeId, planId: context.plan.id, status: "applied" },
     }));
 

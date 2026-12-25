@@ -1,5 +1,5 @@
 import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type MindMap, type TransactionClient, sql } from "@zoonk/db";
+import { type MindMap, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { after as afterResponse } from "next/server";
 import { z } from "zod";
@@ -61,7 +61,7 @@ const setSchema = z.strictObject({
 });
 
 async function loadMap(db: TransactionClient, id: string) {
-  const row = await db.mindMap.findUnique({ where: { id } });
+  const row = await db.query.mindMaps.findFirst({ where: { id } });
 
   if (!row) {
     return { problem: `No ${MODEL} with id ${id}.` };
@@ -93,9 +93,9 @@ async function findTitleProblem({
   language: string;
   title: string;
 }): Promise<string | null> {
-  const holder = await db.mindMap.findUnique({
-    select: { id: true },
-    where: { languageIdentity: { identityKey: getMindMapIdentityKey(title), language } },
+  const holder = await db.query.mindMaps.findFirst({
+    columns: { id: true },
+    where: { identityKey: getMindMapIdentityKey(title), language },
   });
 
   return holder && holder.id !== id
@@ -172,26 +172,29 @@ async function apply(tx: TransactionClient, stored: Stored, context: FixContext)
   const restored = stored.picture?.after;
   const redraw = stored.picture !== null && !restored;
 
-  await tx.mindMap.update({
-    data: {
-      ...(title !== undefined && {
-        identityKey: getMindMapIdentityKey(title),
-        normalizedTitle: normalizeString(title),
-        title,
-      }),
-      ...(stored.picture && {
-        ...(restored
-          ? toPictureColumns(restored, context.now)
-          : { ...NO_PICTURE, imageCheckedAt: null }),
-        redrawAttempts: 0,
-        redrawOwedAt: redraw ? context.now : null,
-        runId: null,
-        status: "completed",
-        structure: mindMapStructureSchema.parse(field("structure")),
-      }),
-    },
-    where: { id: stored.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.mindMaps)
+      .set({
+        ...(title !== undefined && {
+          identityKey: getMindMapIdentityKey(title),
+          normalizedTitle: normalizeString(title),
+          title,
+        }),
+        ...(stored.picture && {
+          ...(restored
+            ? toPictureColumns(restored, context.now)
+            : { ...NO_PICTURE, imageCheckedAt: null }),
+          redrawAttempts: 0,
+          redrawOwedAt: redraw ? context.now : null,
+          runId: null,
+          status: "completed",
+          structure: mindMapStructureSchema.parse(field("structure")),
+        }),
+      })
+      .where(eq(tables.mindMaps.id, stored.id))
+      .returning({ id: tables.mindMaps.id }),
+  );
 
   if (redraw) {
     afterResponse(() => startMindMapRedraw({ mindMapId: stored.id }));
@@ -212,7 +215,7 @@ export const standaloneMindMapSet = defineFixHandler({
   revert: (db, stored) =>
     resolve(db, { ...toRevertedSet(stored), restoredPicture: stored.picture?.before }),
   stored: storedSchema,
-  table: sql`mind_maps`,
+  table: "mind_maps",
   targets: (stored) => [
     ...fieldTargets(stored),
     ...(stored.picture ? [{ id: stored.id, model: MODEL, part: "picture" }] : []),

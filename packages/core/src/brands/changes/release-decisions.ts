@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { z } from "zod";
 import { releaseMoveSchema } from "../../content-fixes/handlers/course-release";
 import { findBrandSubscription } from "../sites/subscription";
@@ -26,10 +26,10 @@ export async function findReleaseDecisions({
     return null;
   }
 
-  const fixes = await prisma.contentFix.findMany({
-    select: { batchId: true, changes: true, status: true },
+  const fixes = await db.query.contentFixes.findMany({
+    columns: { batchId: true, changes: true, status: true },
     where: {
-      changes: { array_contains: [{ op: "moveToRelease" }] },
+      RAW: (row) => jsonAt(row.changes).contains([{ op: "moveToRelease" }]),
       organizationId,
       unit: "course",
       unitId: courseId,

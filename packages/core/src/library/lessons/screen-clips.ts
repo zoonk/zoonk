@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, desc, matching, tables } from "@zoonk/db";
 import { getReadingScripts, inReadingScript } from "@zoonk/utils/reading-script";
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
 import { replyContentSchema } from "../steps/contract/language-exercises";
@@ -32,19 +32,19 @@ export function owedClipsData(content: unknown): {
 /** A private lesson's lines are voiced only when its learner taps one, so none is stored unasked. */
 const owesClips = {
   clipFailures: { lt: CLIP_FAILURES },
-  clipsOwedAt: { not: null },
-  lesson: { ownerId: null },
-  retiredAt: null,
-};
+  clipsOwedAt: { isNotNull: true },
+  lesson: { ownerId: { isNull: true } },
+  retiredAt: { isNull: true },
+} satisfies Filter<"steps">;
 
 /** Internal bridge for the daily sweep: lessons with a screen whose lines are still owed, newest first. */
 export async function listLessonsOwingClips(): Promise<string[]> {
-  const lessons = await prisma.step.groupBy({
-    by: ["lessonId"],
-    orderBy: { lessonId: "desc" },
-    take: LESSONS_PER_SWEEP,
-    where: owesClips,
-  });
+  const lessons = await db
+    .selectDistinct({ lessonId: tables.steps.lessonId })
+    .from(tables.steps)
+    .where(matching.steps(owesClips))
+    .orderBy(desc(tables.steps.lessonId))
+    .limit(LESSONS_PER_SWEEP);
 
   return lessons.map((lesson) => lesson.lessonId);
 }
@@ -54,15 +54,10 @@ export type OwedClipStep = { clipFailures: number; clipsOwedAt: Date; id: string
 type OwedStepRow = OwedClipStep & { content: unknown; lesson: { targetLanguage: string | null } };
 
 async function readOwedSteps(lessonId: string): Promise<OwedStepRow[]> {
-  const steps = await prisma.step.findMany({
-    select: {
-      clipFailures: true,
-      clipsOwedAt: true,
-      content: true,
-      id: true,
-      lesson: { select: { targetLanguage: true } },
-    },
+  const steps = await db.query.steps.findMany({
+    columns: { clipFailures: true, clipsOwedAt: true, content: true, id: true },
     where: { ...owesClips, lessonId },
+    with: { lesson: { columns: { targetLanguage: true } } },
   });
 
   return steps.flatMap(({ clipsOwedAt, ...step }) =>
@@ -117,10 +112,16 @@ async function settleStep({
     return;
   }
 
-  await prisma.step.updateMany({
-    data: silent.length === 0 ? { clipsOwedAt: null } : { clipFailures: owed.clipFailures + 1 },
-    where: { clipFailures: owed.clipFailures, clipsOwedAt: owed.clipsOwedAt, id: owed.id },
-  });
+  await db
+    .update(tables.steps)
+    .set(silent.length === 0 ? { clipsOwedAt: null } : { clipFailures: owed.clipFailures + 1 })
+    .where(
+      matching.steps({
+        clipFailures: owed.clipFailures,
+        clipsOwedAt: { eq: owed.clipsOwedAt },
+        id: owed.id,
+      }),
+    );
 }
 
 /**

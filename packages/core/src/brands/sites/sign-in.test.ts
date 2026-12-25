@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { authorizeSite, siteLoginState } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { headers } from "next/headers";
@@ -19,18 +19,18 @@ async function companyWithDomain() {
   const hostname = `learn.${randomUUID()}.example`;
 
   await Promise.all([
-    prisma.brandDomain.create({
-      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() },
-    }),
-    prisma.subscription.create({
-      data: {
+    db
+      .insert(tables.brandDomains)
+      .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() }),
+    db
+      .insert(tables.subscriptions)
+      .values({
         periodStart: new Date(),
         plan: "brand",
         provider: "stripe",
         referenceId: organizationId,
         status: "active",
-      },
-    }),
+      }),
   ]);
 
   const site = await findLiveSite(hostname);
@@ -92,9 +92,11 @@ describe("Signing in on a company's own address", () => {
 
     await expect(completeSiteSignIn(await askProvider({ client, person }))).resolves.toBeNull();
 
-    await expect(prisma.oauthAccessToken.count({ where: { userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.oauthAccessTokens, eq(tables.oauthAccessTokens.userId, userId)),
+    ).resolves.toBe(0);
 
-    await prisma.brandPerson.create({ data: { consentedAt: new Date(), organizationId, userId } });
+    await db.insert(tables.brandPeople).values({ consentedAt: new Date(), organizationId, userId });
 
     await expect(completeSiteSignIn(await askProvider({ client, person }))).resolves.toStrictEqual(
       expect.any(String),
@@ -109,7 +111,7 @@ describe("Signing in on a company's own address", () => {
 
     const { userId } = person;
 
-    await prisma.brandPerson.create({ data: { consentedAt: new Date(), organizationId, userId } });
+    await db.insert(tables.brandPeople).values({ consentedAt: new Date(), organizationId, userId });
 
     visit(hostname);
     const guest = await siteGuest();
@@ -128,7 +130,7 @@ describe("Signing in on a company's own address", () => {
     visit(hostname, guest.token);
     await completeSiteSignIn(await askProvider({ client, person }));
 
-    await expect(prisma.goal.findMany({ where: { userId } })).resolves.toMatchObject([
+    await expect(db.query.goals.findMany({ where: { userId } })).resolves.toMatchObject([
       { id: plan.id, organizationId },
     ]);
   });

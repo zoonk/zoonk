@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
@@ -41,7 +41,7 @@ async function reviewFixture({ mistakes = 1 }: { mistakes?: number } = {}) {
   const fixture = await pathGoalFixture();
   const { goal, skills } = fixture;
 
-  const items = await prisma.item.findMany({
+  const items = await db.query.items.findMany({
     orderBy: { id: "asc" },
     where: { skillId: { in: skills.slice(1, 6).map((skill) => skill.id) } },
   });
@@ -71,10 +71,12 @@ async function finishFirstLesson({ chapters, goal, lessons }: Fixture) {
 
 /** The learner said they know these topics' basics, so the plan passed over them still to confirm. */
 function passOver({ planId, skillIds }: { planId: string; skillIds: string[] }) {
-  return prisma.plan.update({
-    data: { settings: { baseChoices: skillIds.map((skillId) => ({ choice: "skip", skillId })) } },
-    where: { id: planId },
-  });
+  return db
+    .update(tables.plans)
+    .set({ settings: { baseChoices: skillIds.map((skillId) => ({ choice: "skip", skillId })) } })
+    .where(eq(tables.plans.id, planId))
+    .returning()
+    .then(foundRow);
 }
 
 async function startedReview(goalId: string) {
@@ -84,7 +86,7 @@ async function startedReview(goalId: string) {
 }
 
 function reviewBlocks(goalId: string) {
-  return prisma.studySessionBlock.findMany({ where: { kind: "review", session: { goalId } } });
+  return db.query.studySessionBlocks.findMany({ where: { kind: "review", session: { goalId } } });
 }
 
 describe("the day's Review", () => {
@@ -128,7 +130,7 @@ describe("the day's Review", () => {
     expect(done.nextKey).toBe(`lesson:${lessons[1]?.id}`);
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: missed[0]?.id } }),
+      db.query.mistakes.findFirst({ where: { id: foundRow(missed).id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "open" });
   });
 
@@ -157,10 +159,10 @@ describe("the day's Review", () => {
       mistakeId: mistake.id,
     };
 
-    await prisma.studySessionBlock.update({
-      data: { payload: { ...saved, drills: [drill] } },
-      where: { id: block.id },
-    });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ payload: { ...saved, drills: [drill] } })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       nextKey: REVIEW_KEY,
@@ -172,7 +174,7 @@ describe("the day's Review", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ review: { status: "done" } });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "fixed" });
   });
 
@@ -247,15 +249,17 @@ describe("the day's Review", () => {
     await finishFirstLesson(fixture);
     vi.setSystemTime(new Date(PATH_NOW.getTime() + MS_PER_DAY));
 
-    await prisma.usageRecord.createMany({
-      data: Array.from({ length: FREE_LESSON_LIMIT }, () => ({
-        countedAt: PATH_NOW,
-        createdAt: PATH_NOW,
-        kind: "lessonStart" as const,
-        targetId: crypto.randomUUID(),
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.usageRecords)
+      .values(
+        Array.from({ length: FREE_LESSON_LIMIT }, () => ({
+          countedAt: PATH_NOW,
+          createdAt: PATH_NOW,
+          kind: "lessonStart" as const,
+          targetId: crypto.randomUUID(),
+          userId: user.id,
+        })),
+      );
 
     const next = await readNext(goal.id);
 
@@ -311,7 +315,9 @@ describe("the day's Review", () => {
 
     const secondBlock = pick(items, 4);
 
-    const item = await prisma.item.findFirstOrThrow({ where: { skillId: pick(skills, 1).id } });
+    const item = foundRow(
+      await db.query.items.findFirst({ where: { skillId: pick(skills, 1).id } }),
+    );
 
     const session = await studySessionFixture({
       goalId: goal.id,
@@ -332,10 +338,10 @@ describe("the day's Review", () => {
       settleItems({
         ids: items.flatMap((row) => (row.position < secondBlock.position ? [row.id] : [])),
       }),
-      prisma.goal.update({
-        data: { targetDate: new Date(PATH_TODAY.getTime() + 20 * MS_PER_DAY) },
-        where: { id: goal.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ targetDate: new Date(PATH_TODAY.getTime() + 20 * MS_PER_DAY) })
+        .where(eq(tables.goals.id, goal.id)),
     ]);
 
     // The learner has no mock exams, so the all-topic test is the long task that's due.
@@ -381,7 +387,7 @@ describe("the day's Review", () => {
       [pick(skills, 8).id],
     ]);
 
-    const secondItem = await prisma.item.findUniqueOrThrow({ where: { id: pick(asked, 1) } });
+    const secondItem = foundRow(await db.query.items.findFirst({ where: { id: pick(asked, 1) } }));
 
     expect(written.map(({ item }) => item.id)).toContain(asked[0]);
     expect(secondItem.skillId).toBe(second.id);
@@ -419,7 +425,7 @@ describe("the day's Review", () => {
     const { goal, lessons, plan, skills } = fixture;
     const unwritten = pick(skills, 6);
 
-    await prisma.item.deleteMany({ where: { skillId: unwritten.id } });
+    await db.delete(tables.items).where(eq(tables.items.skillId, unwritten.id));
     await passOver({ planId: plan.id, skillIds: [unwritten.id] });
     await finishFirstLesson(fixture);
 

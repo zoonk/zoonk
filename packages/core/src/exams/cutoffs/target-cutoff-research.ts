@@ -1,6 +1,6 @@
 import "server-only";
 import { type TargetCutoffFinding } from "@zoonk/ai/tasks/research/find-target-cutoff";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { requireExamWording } from "../../library/exams/words/exam-publication";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { formatExamName } from "../exam-name";
@@ -20,9 +20,10 @@ export async function findTargetCutoffLookup({
   goalId: string;
   year: number;
 }): Promise<TargetCutoffLookup | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { details: true, examBlueprint: true, kind: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { details: true, kind: true },
     where: { id: goalId },
+    with: { examBlueprint: true },
   });
 
   const blueprint = goal?.examBlueprint;
@@ -37,9 +38,9 @@ export async function findTargetCutoffLookup({
     return null;
   }
 
-  const done = await prisma.targetCutoff.findUnique({
-    select: { id: true },
-    where: { blueprintTargetYear: { examBlueprintId: blueprint.id, targetKey: target.key, year } },
+  const done = await db.query.targetCutoffs.findFirst({
+    columns: { id: true },
+    where: { examBlueprintId: blueprint.id, targetKey: target.key, year },
   });
 
   return done
@@ -59,7 +60,7 @@ export async function recordTargetCutoff({
   lookup: TargetCutoffLookup;
   provenance: { model: string; promptVersion: string; runId: string };
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockSourceBlueprint(tx, lookup.examBlueprintId);
 
     if (finding.status === "found") {
@@ -71,8 +72,9 @@ export async function recordTargetCutoff({
       });
     }
 
-    await tx.targetCutoff.createMany({
-      data: {
+    await tx
+      .insert(tables.targetCutoffs)
+      .values({
         edition: finding.edition,
         examBlueprintId: lookup.examBlueprintId,
         maxScore: finding.maxScore,
@@ -86,8 +88,7 @@ export async function recordTargetCutoff({
         status: finding.status,
         targetKey: lookup.key,
         year: lookup.year,
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
   });
 }

@@ -5,8 +5,7 @@ export function clampQueryItems(count: number): number {
 }
 
 /**
- * Prisma hands `contains`, `startsWith`, `endsWith`, JSON `string_contains` and a case-insensitive
- * `equals` to Postgres `LIKE` or `ILIKE` as written, where `_` matches any character and `%` any
+ * `like` and `ilike` read their text as a pattern, where `_` matches any character and `%` any
  * run of them. Text from outside goes through this first, so "ana_maria" finds only itself.
  */
 export function escapeLike(text: string): string {

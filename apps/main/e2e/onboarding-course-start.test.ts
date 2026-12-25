@@ -1,5 +1,5 @@
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -121,7 +121,9 @@ test.describe("Starting a course from its page", () => {
     await expect(page.getByRole("textbox", { name: "I want to" })).toBeHidden();
     await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeHidden();
 
-    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.goals, eq(tables.goals.primaryCourseId, course.id)),
+    ).resolves.toBe(0);
 
     const session = await page.request.get("/api/auth/get-session");
 
@@ -151,18 +153,21 @@ test.describe("Starting a course from its page", () => {
     // The buddy picked on the way is saved before the goal is read as it was left.
     await expect
       .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+        const saved = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
         return isJsonObject(saved.details) ? saved.details.answered : null;
       })
       .toContain("buddy");
 
-    const beforeLeaving = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const beforeLeaving = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
     await page.goto("/");
 
     await expect(page).toHaveURL(/\/today$/u);
 
     await expect(page.getByRole("heading", { level: 1, name: "Your plan is ready" })).toBeVisible();
-    await expect(prisma.studySession.count({ where: { goalId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.studySessions, eq(tables.studySessions.goalId, goalId)),
+    ).resolves.toBe(0);
 
     await page.getByRole("button", { name: "Tailor my plan" }).click();
 
@@ -174,7 +179,9 @@ test.describe("Starting a course from its page", () => {
 
     await expect(page.getByRole("heading", { name: level })).toBeHidden();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    ).resolves.toMatchObject({
       details: beforeLeaving.details,
       targetDate: beforeLeaving.targetDate,
     });
@@ -186,12 +193,14 @@ test.describe("Starting a course from its page", () => {
 
     await expect
       .poll(async () => {
-        const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+        const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
         return isJsonObject(goal.details) ? goal.details.answered : null;
       })
       .toStrictEqual(["level", "buddy", ...PROFILE_QUESTIONS]);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    ).resolves.toMatchObject({
       details: {
         answered: ["level", "buddy", ...PROFILE_QUESTIONS],
         courseStart: { chapterId: null },
@@ -231,7 +240,8 @@ test.describe("Starting a course from its page", () => {
 
     await expect(page.getByRole("radio")).toHaveCount(5);
 
-    const profile = () => prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } });
+    const profile = () =>
+      db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow);
 
     await expect(profile()).resolves.toMatchObject({ activeGoalId: goal.id });
 
@@ -246,9 +256,9 @@ test.describe("Starting a course from its page", () => {
 
     await expect.poll(profile).toMatchObject({ activeGoalId: goal.id });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      goalId: goal.id,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ goalId: goal.id });
   });
 
   test("a learner at the goal limit sees how to make room before choosing a level", async ({
@@ -296,7 +306,10 @@ test.describe("Starting a course from its page", () => {
 
     expect(followed).toBe(false);
     await expect(page).toHaveURL((url) => url.pathname === coursePath);
-    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.goals, eq(tables.goals.primaryCourseId, course.id)),
+    ).resolves.toBe(1);
   });
 });
 
@@ -305,7 +318,10 @@ test.describe("Starting a course in another language", () => {
     page,
   }) => {
     const { course, coursePath } = await createOutlinedCourse();
-    const chapter = await prisma.courseChapter.findFirstOrThrow({ where: { courseId: course.id } });
+
+    const chapter = foundRow(
+      await db.query.courseChapters.findFirst({ where: { courseId: course.id } }),
+    );
 
     await page.goto(`/pt/start/course/${course.id}?chapter=${chapter.chapterId}`);
 
@@ -324,11 +340,9 @@ test.describe("Starting a course in another language", () => {
 
     const goalId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
-      language: "pt",
-      primaryCourseId: null,
-      sourceCourseId: course.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    ).resolves.toMatchObject({ language: "pt", primaryCourseId: null, sourceCourseId: course.id });
 
     await page.goto(coursePath);
     const resume = page.getByRole("link", { name: "Continue your plan" }).first();

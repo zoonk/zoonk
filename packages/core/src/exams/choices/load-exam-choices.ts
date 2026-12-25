@@ -1,4 +1,4 @@
-import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Goal, type TransactionClient, db } from "@zoonk/db";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import "server-only";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
@@ -13,9 +13,9 @@ import { type ExamPicks, findPartAreas, readExamPicks } from "./exam-choices";
 
 export async function loadExamPicks(
   goalId: string,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<ExamPicks> {
-  const plan = await tx.plan.findUnique({ select: { settings: true }, where: { goalId } });
+  const plan = await tx.query.plans.findFirst({ columns: { settings: true }, where: { goalId } });
   return readExamPicks(plan?.settings);
 }
 

@@ -4,7 +4,7 @@ import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { describe, expect, it, vi } from "vitest";
@@ -116,9 +116,9 @@ describe("a fixed lesson version", () => {
 
     await expect(run.returnValue).resolves.toMatchObject({ status: "republished" });
 
-    const steps = await prisma.step.findMany({
+    const steps = await db.query.steps.findMany({
       orderBy: { position: "asc" },
-      where: { lessonId: lesson.id, retiredAt: null },
+      where: { lessonId: lesson.id, retiredAt: { isNull: true } },
     });
 
     expect(steps.every((step) => step.version === 2 && !step.staged)).toBe(true);

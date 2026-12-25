@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { startFreshnessCheck } from "@/lib/freshness";
 import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-change-notice";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -71,6 +71,8 @@ describe("freshness check starts", () => {
     expect(second).toBe(first);
     expect(generateSourceChangeNotice).toHaveBeenCalledOnce();
 
-    await expect(prisma.sourceChangeNotice.count({ where: { sourceId: law.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.sourceChangeNotices, eq(tables.sourceChangeNotices.sourceId, law.id)),
+    ).resolves.toBe(1);
   });
 });

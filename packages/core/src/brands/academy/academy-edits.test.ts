@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
@@ -16,7 +16,9 @@ async function team({ paid = false }: { paid?: boolean } = {}) {
   const { organizationId } = world;
 
   if (!paid) {
-    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+    await db
+      .delete(tables.subscriptions)
+      .where(eq(tables.subscriptions.referenceId, organizationId));
   }
 
   const { user } = await brandMemberFixture({ organizationId, role: "member" });
@@ -83,7 +85,7 @@ async function write({
 
   const place = { language: "en", organizationId };
 
-  const groups = await prisma.$transaction((tx) =>
+  const groups = await db.transaction((tx) =>
     openAcademy(tx, {
       ...place,
       academy: { example: "", howTo: [], promise: "", shelves: [{ courses, for: "Freelancers" }] },
@@ -97,7 +99,7 @@ async function write({
   }
 
   const save = () =>
-    prisma.$transaction((tx) =>
+    db.transaction((tx) =>
       saveAcademyGroup(tx, {
         ...place,
         group,
@@ -221,7 +223,9 @@ describe("a company putting its page right", () => {
       status: "subscriptionNeeded",
     });
 
-    await expect(prisma.contentFix.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.contentFixes, eq(tables.contentFixes.organizationId, organizationId)),
+    ).resolves.toBe(0);
   });
 
   it("is refused to someone who isn't on the team", async () => {
@@ -235,14 +239,21 @@ describe("a company putting its page right", () => {
 
   it("puts a course it already wrote last in the first group, and never the team's own", async () => {
     const { change, courseId, organizationId, show, undo } = await team();
-    await prisma.course.update({ data: { visibility: "private" }, where: { id: courseId } });
+
+    await db
+      .update(tables.courses)
+      .set({ visibility: "private" })
+      .where(eq(tables.courses.id, courseId));
 
     await expect(change(display(courseId))).resolves.toMatchObject({ status: "invalid" });
 
-    const { title } = await prisma.course.update({
-      data: { visibility: "public" },
-      where: { id: courseId },
-    });
+    const { title } = foundRow(
+      await db
+        .update(tables.courses)
+        .set({ visibility: "public" })
+        .where(eq(tables.courses.id, courseId))
+        .returning(),
+    );
 
     const shown = await change(display(courseId));
 
@@ -255,7 +266,7 @@ describe("a company putting its page right", () => {
     await expect(show()).resolves.toMatchObject({ hidden: ["Raise your price", title] });
 
     await expect(
-      prisma.academyCourse.count({ where: { course: { organizationId } } }),
+      db.$count(tables.academyCourses, matching.academyCourses({ course: { organizationId } })),
     ).resolves.toBe(5);
   });
 });

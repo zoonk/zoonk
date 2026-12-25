@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { listSeedPersonas } from "../../../db/src/prisma/seed/learners/seed-personas";
-import { getSeedAnswerEvidence } from "../../../db/src/prisma/seed/learners/write-learning";
+import { listSeedPersonas } from "../../../db/src/seed/learners/seed-personas";
+import { getSeedAnswerEvidence } from "../../../db/src/seed/learners/write-learning";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";
 
 const FRIDAY = new Date("2026-10-16T20:52:12Z");

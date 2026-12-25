@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import {
   type LevelTestBank,
@@ -109,7 +109,10 @@ async function resolveBankSet(
     return refuse("A LanguageLevelTest fix sets only content, the whole bank as JSON.");
   }
 
-  const row = await db.languageLevelTest.findUnique({ select: { content: true }, where: { id } });
+  const row = await db.query.languageLevelTests.findFirst({
+    columns: { content: true },
+    where: { id },
+  });
 
   if (!row) {
     return refuse(`No LanguageLevelTest with id ${id}.`);
@@ -159,10 +162,13 @@ async function resolveBankSet(
 
 export const levelTestSet = defineFixHandler({
   apply: async (tx, stored) => {
-    await tx.languageLevelTest.update({
-      data: { content: contentOf(stored.fields) },
-      where: { id: stored.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.languageLevelTests)
+        .set({ content: contentOf(stored.fields) })
+        .where(eq(tables.languageLevelTests.id, stored.id))
+        .returning({ id: tables.languageLevelTests.id }),
+    );
   },
   model: "LanguageLevelTest",
   op: "set",
@@ -185,7 +191,7 @@ export const levelTestSet = defineFixHandler({
     op: z.literal("set"),
     parts: z.array(z.string()),
   }),
-  table: sql`language_level_tests`,
+  table: "language_level_tests",
   targets: ({ id }) => [{ id, model: "LanguageLevelTest", part: "content" }],
   toProposed: (stored) => toSetProposal(stored),
 });

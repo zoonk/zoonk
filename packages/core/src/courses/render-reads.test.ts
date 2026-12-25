@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
@@ -24,7 +24,7 @@ describe("public catalog render reads", () => {
     "lesson home",
   ] as const)("reads %s without writing", async (name) => {
     const language = randomUUID().slice(0, 10);
-    const family = await prisma.courseFamily.create({ data: {} });
+    const family = foundRow(await db.insert(tables.courseFamilies).values({}).returning());
 
     const { chapters, course, organization, lessons } = await catalogCourseFixture({
       familyId: family.id,

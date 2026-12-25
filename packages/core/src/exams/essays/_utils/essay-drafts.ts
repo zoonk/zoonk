@@ -1,5 +1,5 @@
 import "server-only";
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt, db, sameAs } from "@zoonk/db";
 import { type z } from "zod";
 import { type EssayDraft } from "../essay-contract";
 import { type SavedWritingResult, writtenAnswerSchema } from "../writing-contract";
@@ -39,10 +39,10 @@ export async function findPreviousGrade({
     return null;
   }
 
-  const previous = await prisma.attempt.findFirst({
+  const previous = await db.query.attempts.findFirst({
+    columns: { answer: true },
     orderBy: { answeredAt: "desc" },
-    select: { answer: true },
-    where: { answeredAt: { lt: answeredAt }, itemId, studySessionId, userId },
+    where: { answeredAt: { lt: answeredAt }, itemId: sameAs(itemId), studySessionId, userId },
   });
 
   return writtenAnswerSchema.safeParse(previous?.answer).data?.grade ?? null;
@@ -68,9 +68,9 @@ export async function loadEssayDrafts({
   sessionId: string;
   userId: string;
 }): Promise<EssayDraft[]> {
-  const attempts = await prisma.attempt.findMany({
+  const attempts = await db.query.attempts.findMany({
+    columns: { answer: true, answeredAt: true, id: true },
     orderBy: { answeredAt: "desc" },
-    select: { answer: true, answeredAt: true, id: true },
     where: { itemId, studySessionId: sessionId, userId },
   });
 

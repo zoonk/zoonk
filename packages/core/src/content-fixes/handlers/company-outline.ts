@@ -1,4 +1,4 @@
-import { type CourseLevel, sql } from "@zoonk/db";
+import { type CourseLevel, desc, eq, foundRow, matching, max, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
@@ -72,8 +72,8 @@ export const courseCreate = createHandler({
   ],
   prepare: async (db, { allocated, fields, scope }) => {
     const product = fields.productId
-      ? await db.product.findUnique({
-          select: { archivedAt: true },
+      ? await db.query.products.findFirst({
+          columns: { archivedAt: true },
           where: { id: fields.productId },
         })
       : null;
@@ -105,7 +105,7 @@ export const courseCreate = createHandler({
   },
   row: courseFields.extend({ chapters: z.array(chapterRow).min(1) }),
   rules: `create: { title, description, language, chapters, audience?, problemId?, productId? } adds a course of up to 20 chapters with up to 10 lessons each. People pick it on the company's page by its title, so say what they'll be able to do, as they'd say it: "Get paid on time". ${outlineRules}`,
-  table: sql`courses`,
+  table: "courses",
   toFields: ({ chapters, ...course }) => ({
     ...course,
     chapters: chapters.map((chapter) => toChapterFields(chapter)),
@@ -118,10 +118,15 @@ export const courseCreate = createHandler({
     const { language } = row;
 
     // Zoonk.com lists it like any other course, so before the academy is live only the company sees it.
-    const isLive = (await tx.brandSite.count({ where: { organizationId, state: "ready" } })) > 0;
+    const isLive =
+      (await tx.$count(
+        tables.brandSites,
+        matching.brandSites({ organizationId, state: "ready" }),
+      )) > 0;
 
-    await tx.course.create({
-      data: {
+    await tx
+      .insert(tables.courses)
+      .values({
         ...companyProvenance(context),
         description: row.description,
         format: "core",
@@ -139,8 +144,7 @@ export const courseCreate = createHandler({
         }),
         title: row.title,
         visibility,
-      },
-    });
+      });
 
     await insertChapters(tx, {
       chapters: row.chapters,
@@ -168,7 +172,7 @@ export const chapterCreate = createHandler({
   named: ({ courseId, ...chapter }) => [courseId, rowsNamedInChapter(chapter)],
   planRoots: ({ courseId }) => ({ courseIds: [courseId] }),
   prepare: async (db, { allocated, fields, scope }) => {
-    const course = await db.course.findUnique({ where: { id: fields.courseId } });
+    const course = await db.query.courses.findFirst({ where: { id: fields.courseId } });
 
     if (!course || course.archivedAt) {
       return { problem: "That course is archived. Restore it before adding a chapter." };
@@ -185,7 +189,7 @@ export const chapterCreate = createHandler({
   },
   row: newChapterFields.extend({ lessons: z.array(lessonRow).min(1) }),
   rules: `create: { courseId, title, description, lessons } adds a chapter at the end of a course; Course.setChapters moves it. ${outlineRules}`,
-  table: sql`library_chapters`,
+  table: "library_chapters",
   toFields: ({ lessons, ...chapter }) => ({
     ...chapter,
     lessons: lessons.map((lesson) => toLessonFields(lesson)),
@@ -194,9 +198,9 @@ export const chapterCreate = createHandler({
   unit: (id) => ({ id, kind: "chapter" }),
   write: async (tx, { id, organizationId, row }, context) => {
     const [course, last] = [
-      await tx.course.findUniqueOrThrow({ where: { id: row.courseId } }),
-      await tx.courseChapter.findFirst({
-        orderBy: [{ level: "desc" }, { position: "desc" }],
+      foundRow(await tx.query.courses.findFirst({ where: { id: row.courseId } })),
+      await tx.query.courseChapters.findFirst({
+        orderBy: (place) => [desc(place.level), desc(place.position)],
         where: { courseId: row.courseId },
       }),
     ];
@@ -226,7 +230,7 @@ export const lessonCreate = createHandler({
   planRoots: ({ chapterId }) => ({ chapterIds: [chapterId] }),
   prepare: async (db, { allocated, fields: { chapterId, ...lesson }, id, scope }) => {
     const [chapter, [skillId]] = [
-      await db.chapter.findUniqueOrThrow({ where: { id: chapterId } }),
+      foundRow(await db.query.chapters.findFirst({ where: { id: chapterId } })),
       allocated ? [allocated.skillId] : await newRowIds(db, 1),
     ];
 
@@ -242,16 +246,19 @@ export const lessonCreate = createHandler({
   },
   row: newLessonRow,
   rules: `create: { chapterId, ...lesson } adds a lesson at the end of a chapter; Chapter.setLessons moves it. ${outlineRules}`,
-  table: sql`library_lessons`,
+  table: "library_lessons",
   toFields: ({ chapterId, ...lesson }) => ({ chapterId, ...toLessonFields(lesson) }),
   undo: lessonArchive.undoCreate,
   unit: (id) => ({ id, kind: "lesson" }),
   write: async (tx, { id, organizationId, row }, context) => {
     const { chapterId, ...lesson } = row;
 
-    const [chapter, last] = [
-      await tx.chapter.findUniqueOrThrow({ where: { id: chapterId } }),
-      await tx.chapterLesson.aggregate({ _max: { position: true }, where: { chapterId } }),
+    const [chapter, [last]] = [
+      foundRow(await tx.query.chapters.findFirst({ where: { id: chapterId } })),
+      await tx
+        .select({ position: max(tables.chapterLessons.position) })
+        .from(tables.chapterLessons)
+        .where(eq(tables.chapterLessons.chapterId, chapterId)),
     ];
 
     await insertLessons(tx, {
@@ -261,8 +268,8 @@ export const lessonCreate = createHandler({
       lessons: [{ ...lesson, id }],
     });
 
-    await tx.chapterLesson.create({
-      data: { chapterId, lessonId: id, position: (last._max.position ?? -1) + 1 },
-    });
+    await tx
+      .insert(tables.chapterLessons)
+      .values({ chapterId, lessonId: id, position: (last?.position ?? -1) + 1 });
   },
 });

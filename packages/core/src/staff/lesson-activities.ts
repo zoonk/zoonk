@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, asc, count, db, eq, gte, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
@@ -50,7 +50,7 @@ function lessonsKey(lessonIds: readonly string[]): string {
 
 /** What a day's limit refuses, with when the lessons asked for fit again. */
 async function readLimit({
-  db,
+  db: client,
   lessons,
   since,
 }: {
@@ -58,13 +58,15 @@ async function readLimit({
   lessons: number;
   since: Date;
 }): Promise<string | null> {
-  const recent = await db.staffJob.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { _count: { select: { items: true } }, createdAt: true },
-    where: { createdAt: { gte: since } },
-  });
+  const recent = await client
+    .select({ createdAt: tables.staffJobs.createdAt, items: count(tables.staffJobItems.targetId) })
+    .from(tables.staffJobs)
+    .leftJoin(tables.staffJobItems, eq(tables.staffJobItems.jobId, tables.staffJobs.id))
+    .where(gte(tables.staffJobs.createdAt, since))
+    .groupBy(tables.staffJobs.id)
+    .orderBy(asc(tables.staffJobs.createdAt));
 
-  const claimed = recent.reduce((sum, job) => sum + job._count.items, 0);
+  const claimed = recent.reduce((sum, job) => sum + job.items, 0);
   const over = claimed + lessons - LESSONS_PER_DAY;
 
   if (over <= 0) {
@@ -74,7 +76,7 @@ async function readLimit({
   let freed = 0;
 
   const opens = recent.find((job) => {
-    freed += job._count.items;
+    freed += job.items;
     return freed >= over;
   });
 
@@ -97,16 +99,18 @@ function admit({
   return admitStaffJob({
     key: `${kind === "tip" ? TIP_JOB_PREFIX : ""}${lessonsKey(lessonIds)}`,
     proposerId,
-    reserve: async (db, jobId) => {
-      const limit = await readLimit({ db, lessons: lessonIds.length, since });
+    reserve: async (client, jobId) => {
+      const limit = await readLimit({ db: client, lessons: lessonIds.length, since });
 
       if (limit) {
         return limit;
       }
 
-      await db.staffJobItem.createMany({
-        data: lessonIds.map((targetId, position) => ({ jobId, position, targetId })),
-      });
+      if (lessonIds.length > 0) {
+        await client
+          .insert(tables.staffJobItems)
+          .values(lessonIds.map((targetId, position) => ({ jobId, position, targetId })));
+      }
 
       return null;
     },
@@ -245,8 +249,8 @@ async function readSkippedFindings(items: { source: string | null; targetId: str
     return new Map<string, unknown[]>();
   }
 
-  const drafts = await prisma.lessonActivityDraft.findMany({
-    select: { draft: true, lessonId: true },
+  const drafts = await db.query.lessonActivityDrafts.findMany({
+    columns: { draft: true, lessonId: true },
     where: { OR: sources },
   });
 
@@ -269,9 +273,9 @@ export function readLessonActivitiesJob(input: unknown) {
       }
 
       const unfinished = job.endedAt
-        ? await prisma.staffJobItem.findMany({
+        ? await db.query.staffJobItems.findMany({
+            columns: { reason: true, source: true, status: true, targetId: true },
             orderBy: { position: "asc" },
-            select: { reason: true, source: true, status: true, targetId: true },
             where: { jobId, status: { in: ["skipped", "failed"] } },
           })
         : [];

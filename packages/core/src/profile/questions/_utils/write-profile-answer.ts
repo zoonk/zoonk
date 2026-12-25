@@ -1,4 +1,4 @@
-import { type MemoryOrigin, type TransactionClient } from "@zoonk/db";
+import { type Filter, type MemoryOrigin, type TransactionClient, eq, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import {
@@ -12,15 +12,18 @@ import { oweProfileTools } from "./owe-profile-tools";
 import { type ProfileQuestionState, getQuestionFacts } from "./profile-question-state";
 import { replaceProfileFacts } from "./save-profile-facts";
 
-const SUPPORT_SAYING = { source: "onboarding", sourceRef: "learningSupport" } as const;
+const SUPPORT_SAYING = {
+  source: "onboarding",
+  sourceRef: "learningSupport",
+} satisfies Filter<"learnerSayings">;
 
 async function saveSupportSaying(
   tx: TransactionClient,
   { text, userId }: { text: string | null; userId: string },
 ) {
-  const saved = await tx.learnerSaying.findFirst({
-    select: { id: true },
-    where: { ...SUPPORT_SAYING, removedAt: null, userId },
+  const saved = await tx.query.learnerSayings.findFirst({
+    columns: { id: true },
+    where: { ...SUPPORT_SAYING, removedAt: { isNull: true }, userId },
   });
 
   if (saved) {
@@ -40,12 +43,14 @@ async function saveSettings({
   input: ProfileAnswerInput;
 }) {
   if (input.question === "conditions") {
-    await tx.learnerCondition.deleteMany({ where: { userId } });
+    await tx.delete(tables.learnerConditions).where(eq(tables.learnerConditions.userId, userId));
 
     if (!input.answer.declined && input.answer.conditions.length > 0) {
-      await tx.learnerCondition.createMany({
-        data: input.answer.conditions.map((condition) => ({ ...condition, userId })),
-      });
+      const rows = input.answer.conditions.map((condition) => ({ ...condition, userId }));
+
+      if (rows.length > 0) {
+        await tx.insert(tables.learnerConditions).values(rows);
+      }
     }
   }
 
@@ -56,11 +61,10 @@ async function saveSettings({
   if (input.question === "addressForm") {
     const data = { addressForm: input.answer.declined ? null : input.answer.form };
 
-    await tx.userLearningProfile.upsert({
-      create: { userId, ...data },
-      update: data,
-      where: { userId },
-    });
+    await tx
+      .insert(tables.userLearningProfiles)
+      .values({ userId, ...data })
+      .onConflictDoUpdate({ set: data, target: tables.userLearningProfiles.userId });
   }
 }
 
@@ -104,11 +108,13 @@ export async function writeProfileAnswer({
     version: PROFILE_QUESTION_VERSIONS[input.question],
   };
 
-  await tx.profileAnswer.upsert({
-    create: { question: input.question, userId, ...data },
-    update: data,
-    where: { userId_question: { question: input.question, userId } },
-  });
+  await tx
+    .insert(tables.profileAnswers)
+    .values({ question: input.question, userId, ...data })
+    .onConflictDoUpdate({
+      set: data,
+      target: [tables.profileAnswers.userId, tables.profileAnswers.question],
+    });
 
   if (changesAudienceAnswers([input.question])) {
     await oweAudienceJudgments({ tx, userId });

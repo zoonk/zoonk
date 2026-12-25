@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -23,14 +23,14 @@ async function createLearnGoal(userId: string, { onboarding = false } = {}) {
   const goal = await createMappedGoal(userId);
 
   if (!onboarding) {
-    await prisma.goal.update({
-      data: {
+    await db
+      .update(tables.goals)
+      .set({
         details: { answered: [...ANSWERED, "placement"], subject: "algebra" },
         planRevealedAt: new Date(),
         timezone: "UTC",
-      },
-      where: { id: goal.id },
-    });
+      })
+      .where(eq(tables.goals.id, goal.id));
   }
 
   await addOrderQuestions(goal.id);
@@ -59,7 +59,7 @@ async function answerRight(page: Page) {
 }
 
 const skippedLessons = (goalId: string) =>
-  prisma.planItem.count({ where: { plan: { goalId }, status: "testedOut" } });
+  db.$count(tables.planItems, matching.planItems({ plan: { goalId }, status: "testedOut" }));
 
 async function finishTest(page: Page) {
   await page.getByRole("button", { exact: true, name: "Start" }).click();
@@ -199,22 +199,22 @@ test.describe("Testing what you know from the plan", () => {
         skillId: skill.id,
         userId: noProgressUser.id,
       }),
-      prisma.goal.update({
-        data: {
+      db
+        .update(tables.goals)
+        .set({
           details: { answered: [...ANSWERED, "placement"], level: "B1" },
           planRevealedAt: new Date(),
-        },
-        where: { id: goal.id },
-      }),
-      prisma.testOut.create({
-        data: {
+        })
+        .where(eq(tables.goals.id, goal.id)),
+      db
+        .insert(tables.testOuts)
+        .values({
           goalId: goal.id,
           id: attemptId,
           level: "B2",
           questions: [{ id: item.id, skillId: skill.id }],
           userId: noProgressUser.id,
-        },
-      }),
+        }),
     ]);
 
     await page.goto("/level-test");
@@ -230,11 +230,11 @@ test.describe("Testing what you know from the plan", () => {
 
     await expect(page.getByRole("heading", { name: "Your next lessons" })).toBeVisible();
 
-    const finished = await prisma.testOut.findUniqueOrThrow({ where: { id: attemptId } });
+    const finished = foundRow(await db.query.testOuts.findFirst({ where: { id: attemptId } }));
 
     expect(finished.finishedAt).toBeInstanceOf(Date);
 
-    expect(await prisma.attempt.count({ where: { focusTestId: attemptId } })).toBe(1);
+    expect(await db.$count(tables.attempts, eq(tables.attempts.focusTestId, attemptId))).toBe(1);
   });
 });
 

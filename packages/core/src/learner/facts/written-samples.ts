@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { z } from "zod";
 import { getLearnerModelCacheTag } from "../../cache/tags";
@@ -65,7 +65,7 @@ type SampleScope = { goalId: string } | { examBlueprintId: string | null; firstD
 
 export async function loadWrittenSamples({
   scope,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   scope: SampleScope;
@@ -81,7 +81,7 @@ export async function loadWrittenSamples({
       : sql`AND a.answer ->> 'examBlueprintId' IS NOT DISTINCT FROM ${scope.examBlueprintId}::uuid::text
       AND a.answer #>> '{conditions,version}' = 'firstDraft'`;
 
-  const attempts = await tx.$queryRaw<SampleRow[]>(sql`
+  const { rows: attempts } = await tx.execute<SampleRow>(sql`
     SELECT a.id, a.answer ->> 'itemId' AS "itemId", a.answered_at AS "answeredAt", a.local_date AS "localDate",
            a.duration_ms AS "durationMs", a.mock_exam_id AS "mockExamId",
            a.study_session_id AS "studySessionId", a.answer -> 'conditions' AS conditions,

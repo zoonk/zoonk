@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { resolvePlanInputDependents } from "./plan-input-dependencies";
 
 /**
@@ -17,12 +17,12 @@ export async function stopReplacingLessons(
 
   const planIds = await resolvePlanInputDependents(tx, { skillIds });
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     WITH company_courses AS (
       SELECT id FROM courses
-      WHERE id = ANY(${[...courseIds]}::uuid[]) AND organization_id IS NOT NULL
+      WHERE id = ANY(${sql.param([...courseIds])}::uuid[]) AND organization_id IS NOT NULL
     ), untaught AS (
-      SELECT unnest(${[...skillIds]}::uuid[]) AS id
+      SELECT unnest(${sql.param([...skillIds])}::uuid[]) AS id
       EXCEPT
       SELECT taught.skill_id FROM lesson_skills AS taught
       JOIN chapter_lessons AS lesson ON lesson.lesson_id = taught.lesson_id
@@ -41,7 +41,7 @@ export async function stopReplacingLessons(
       JOIN goals AS goal ON goal.id = plan.goal_id
       CROSS JOIN LATERAL jsonb_array_elements(plan.graph->'skills')
         WITH ORDINALITY AS entry(skill, position)
-      WHERE plan.id = ANY(${planIds}::uuid[])
+      WHERE plan.id = ANY(${sql.param(planIds)}::uuid[])
     ), graphs AS (
       SELECT id, jsonb_agg(
         CASE WHEN settled THEN skill || '{"outlined": true}' ELSE skill END ORDER BY position
@@ -51,5 +51,5 @@ export async function stopReplacingLessons(
     UPDATE plans
     SET graph = jsonb_set(plans.graph, '{skills}', graphs.skills), input_version = input_version + 1
     FROM graphs WHERE plans.id = graphs.id
-  `;
+  `);
 }

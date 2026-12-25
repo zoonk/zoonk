@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type Goal, type StudySessionBlock, db } from "@zoonk/db";
 import {
   type BlockCheckpoint,
   isCallCheckpoint,
@@ -40,8 +40,8 @@ async function findBlockChapter({ checkpoint, planItemId }: ReturnType<typeof re
     return chapterId;
   }
 
-  const item = await prisma.planItem.findUnique({
-    select: { chapterId: true },
+  const item = await db.query.planItems.findFirst({
+    columns: { chapterId: true },
     where: { id: planItemId },
   });
 
@@ -58,9 +58,9 @@ export async function findLanguageCheckpointBlock({
   | { block: StudySessionBlock; goal: Goal; status: "ready"; unit: LanguageUnit }
   | { status: "notFound" | "notLanguage" }
 > {
-  const block = await prisma.studySessionBlock.findFirst({
-    include: { session: { include: { goal: true } } },
+  const block = await db.query.studySessionBlocks.findFirst({
     where: { id: blockId, kind: "checkpoint", session: { userId } },
+    with: { session: { with: { goal: true } } },
   });
 
   if (!block) {

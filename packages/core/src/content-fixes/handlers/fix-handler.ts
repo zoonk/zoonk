@@ -1,4 +1,4 @@
-import { type Sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type COMPANY_WRITER, type STAFF_WRITER } from "../../library/courses/whole-course";
@@ -67,7 +67,7 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
   };
   stored: z.ZodType<Stored>;
   /** Where the rows this handler writes live, so approval locks them before checking them. */
-  table: Sql;
+  table: string;
   resolve: (
     db: TransactionClient,
     proposed: Proposed,
@@ -98,7 +98,7 @@ export type FixHandler<Model extends string = string, Stored = unknown> = {
   apply: (tx: TransactionClient, stored: unknown, context: FixContext) => Promise<void>;
   audience: FixAudience;
   linkedSince: (stored: unknown, fresh: unknown) => string[] | null;
-  lockRows: (stored: unknown) => { ids: string[]; table: Sql };
+  lockRows: (stored: unknown) => { ids: string[]; table: string };
   model: Model;
   op: string;
   planRoots: (stored: unknown) => PlanRoots;

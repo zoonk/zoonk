@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { bearer } from "better-auth/plugins";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,20 +33,24 @@ const auth = betterAuth({
 async function learner() {
   const token = randomUUID();
 
-  const user = await prisma.user.create({
-    data: {
+  const user = await db
+    .insert(tables.users)
+    .values({
       email: `native-reauthentication-${randomUUID()}@example.test`,
       emailVerified: true,
       name: "Native Learner",
-      sessions: {
-        create: {
-          createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-          token,
-        },
-      },
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
+
+  await db
+    .insert(tables.sessions)
+    .values({
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      token,
+      userId: user.id,
+    });
 
   return { ...user, token };
 }
@@ -93,7 +97,7 @@ describe("native email reauthentication without sign-in attestation", () => {
 
   it("sends a code for the stale bearer owner's email without refreshing or creating a session", async () => {
     const user = await learner();
-    const session = await prisma.session.findUniqueOrThrow({ where: { token: user.token } });
+    const session = foundRow(await db.query.sessions.findFirst({ where: { token: user.token } }));
 
     const response = await nativePost({
       body: { email: user.email.toUpperCase(), type: "sign-in" },
@@ -102,10 +106,10 @@ describe("native email reauthentication without sign-in attestation", () => {
 
     expect(response.status).toBe(200);
     expect(sendVerificationOTP).toHaveBeenCalledOnce();
-    await expect(prisma.session.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.sessions, eq(tables.sessions.userId, user.id))).resolves.toBe(1);
 
     await expect(
-      prisma.session.findUniqueOrThrow({ where: { token: user.token } }),
+      db.query.sessions.findFirst({ where: { token: user.token } }).then(foundRow),
     ).resolves.toMatchObject({ createdAt: session.createdAt, expiresAt: session.expiresAt });
   });
 

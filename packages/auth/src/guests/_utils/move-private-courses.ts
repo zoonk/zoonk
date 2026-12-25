@@ -1,4 +1,4 @@
-import { type Course } from "@zoonk/db";
+import { type Course, eq, foundRow, tables } from "@zoonk/db";
 import { pickAvailableSlug } from "@zoonk/utils/string";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
@@ -34,8 +34,8 @@ function allocateTransfer({
  * hold it while waiting for the guest's user row.
  */
 export async function movePrivateCourses({ guestUserId, transaction, userId }: GuestLinkContext) {
-  const courses = await transaction.course.findMany({
-    omit: { landingPage: true },
+  const courses = await transaction.query.courses.findMany({
+    columns: { landingPage: false },
     orderBy: { id: "asc" },
     where: { userId: guestUserId },
   });
@@ -44,8 +44,8 @@ export async function movePrivateCourses({ guestUserId, transaction, userId }: G
     return;
   }
 
-  const accountCourses = await transaction.course.findMany({
-    select: { slug: true },
+  const accountCourses = await transaction.query.courses.findMany({
+    columns: { slug: true },
     where: { userId },
   });
 
@@ -59,7 +59,12 @@ export async function movePrivateCourses({ guestUserId, transaction, userId }: G
 
   await Promise.all(
     transfers.map((course) =>
-      transaction.course.update({ data: { slug: course.slug, userId }, where: { id: course.id } }),
+      transaction
+        .update(tables.courses)
+        .set({ slug: course.slug, userId })
+        .where(eq(tables.courses.id, course.id))
+        .returning()
+        .then(foundRow),
     ),
   );
 }

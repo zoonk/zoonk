@@ -25,7 +25,7 @@ export async function claimSayItGrade(found: FoundSayIt) {
       userId,
     });
 
-    const block = await tx.studySessionBlock.findUnique({ where: { id: found.block.id } });
+    const block = await tx.query.studySessionBlocks.findFirst({ where: { id: found.block.id } });
     const sayIt = block && readBlockPayload(block).sayIt;
 
     if (!block || !sayIt || block.status !== "active") {
@@ -34,10 +34,10 @@ export async function claimSayItGrade(found: FoundSayIt) {
 
     if (
       sayIt.attemptId ||
-      (await tx.attempt.findFirst({
+      (await tx.query.attempts.findFirst({
         where: {
           fromLesson: false,
-          itemId: { in: sayIt.replacesItemIds },
+          itemId: { in: [...sayIt.replacesItemIds] },
           studySessionId: found.session.id,
           userId,
         },

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { SECOND_TAKE_KEY_WHERE } from "../../../library/second-takes/second-take-identity";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
@@ -13,17 +13,17 @@ export function findOtherWays({
   lessonId: string;
   skillIds: string[];
 }): Promise<{ id: string; title: string }[]> {
-  return prisma.lesson.findMany({
+  return db.query.lessons.findMany({
+    columns: { id: true, title: true },
     orderBy: { id: "asc" },
-    select: { id: true, title: true },
     where: {
       AND: [SECOND_TAKE_KEY_WHERE, contentSeenBy(actor)],
       contentStatus: "completed",
-      id: { not: lessonId },
+      id: { ne: lessonId },
       organizationId: actor.organizationId,
-      ownerId: null,
-      setAsideAt: null,
-      skills: { some: { skillId: { in: skillIds } } },
+      ownerId: { isNull: true },
+      setAsideAt: { isNull: true },
+      skills: { skillId: { in: [...skillIds] } },
     },
   });
 }

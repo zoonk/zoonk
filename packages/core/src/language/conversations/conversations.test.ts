@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
@@ -123,7 +123,7 @@ function checkGoals({ connectionId, conversationId }: PracticeCall, turns: Conve
   return checkLanguageConversationObjectives({ conversationId, input: { connectionId, turns } });
 }
 
-const CONVERSATION_UPDATE = /UPDATE "public"\."language_conversations"/u;
+const CONVERSATION_UPDATE = /^update "language_conversations"/u;
 const SPEAKING_LEVEL_LOCK = /FROM "language_skill_levels"[\s\S]+FOR UPDATE/u;
 
 /** Holds the call's row, so checks that read it wait at their claim in the order they were sent. */
@@ -131,9 +131,13 @@ function holdConversationRow(conversationId: string) {
   const held = Promise.withResolvers<number>();
   const released = Promise.withResolvers<null>();
 
-  const done = prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM language_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`;
-    const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+  const done = db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT id FROM language_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`,
+    );
+
+    const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)).rows;
+
     held.resolve(backend?.pid ?? 0);
     await released.promise;
   });
@@ -146,12 +150,16 @@ function deleteLevelOnceWriterWaits(levelId: string) {
   const held = Promise.withResolvers<number>();
   const released = Promise.withResolvers<null>();
 
-  const done = prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM language_skill_levels WHERE id = ${levelId}::uuid FOR UPDATE`;
-    const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+  const done = db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT id FROM language_skill_levels WHERE id = ${levelId}::uuid FOR UPDATE`,
+    );
+
+    const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)).rows;
+
     held.resolve(backend?.pid ?? 0);
     await released.promise;
-    await tx.languageSkillLevel.delete({ where: { id: levelId } });
+    await tx.delete(tables.languageSkillLevels).where(eq(tables.languageSkillLevels.id, levelId));
   });
 
   done.catch((error: unknown) => held.reject(error));
@@ -188,13 +196,14 @@ describe("language conversations", () => {
       calls: { call: { limit: null }, current: { chapterId: arriving.id }, earlier: [] },
     });
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { chapterId: arriving.id, planId: plan.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(matching.planItems({ chapterId: arriving.id, planId: plan.id }));
 
-    await prisma.usageRecord.create({
-      data: {
+    await db
+      .insert(tables.usageRecords)
+      .values({
         costMicros: 1,
         createdAt: new Date(),
         generated: false,
@@ -202,8 +211,7 @@ describe("language conversations", () => {
         seconds: 120,
         targetId: randomUUID(),
         userId: user.id,
-      },
-    });
+      });
 
     await expect(getCalls()).resolves.toMatchObject({
       calls: {
@@ -230,10 +238,10 @@ describe("language conversations", () => {
     ];
 
     async function meanings(pairs?: typeof hintPairs) {
-      await prisma.languageConversation.update({
-        data: { scenario: { ...RENTING_SCENARIO, hints, ...(pairs && { hintPairs: pairs }) } },
-        where: { id },
-      });
+      await db
+        .update(tables.languageConversations)
+        .set({ scenario: { ...RENTING_SCENARIO, hints, ...(pairs && { hintPairs: pairs }) } })
+        .where(eq(tables.languageConversations.id, id));
 
       const read = await getLanguageConversation(id);
 
@@ -269,7 +277,7 @@ describe("language conversations", () => {
       throw new Error("Missing preview");
     }
 
-    await prisma.goal.update({ data: { targetRegion: "GB" }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ targetRegion: "GB" }).where(eq(tables.goals.id, goal.id));
 
     await expect(
       startLanguageConversation({ ...input, minutes: 2, previewId: result.page.previewId }),
@@ -284,9 +292,9 @@ describe("language conversations", () => {
       writing: { targetRegion: "GB" },
     });
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
 
     expect(generateConversationScenario).not.toHaveBeenCalled();
   });
@@ -295,10 +303,10 @@ describe("language conversations", () => {
     const { goal, user } = await languageGoalFixture();
     mockSession(user.id);
 
-    await prisma.goal.update({
-      data: { details: { examName: "DELE" }, targetLanguage: "es", title: "DELE B2" },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { examName: "DELE" }, targetLanguage: "es", title: "DELE B2" })
+      .where(eq(tables.goals.id, goal.id));
 
     const task = { goalId: goal.id, kind: "examSpeaking", task: "t1" } as const;
 
@@ -314,9 +322,9 @@ describe("language conversations", () => {
 
     await expect(prepareCall(task)).resolves.toMatchObject({ status: "plusRequired" });
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("pages past calls once each when they finished together", async () => {
@@ -328,23 +336,27 @@ describe("language conversations", () => {
       .toSorted()
       .toReversed();
 
-    await prisma.languageConversation.createMany({
-      data: ids.map((id) => ({
-        endedAt,
-        goalId: goal.id,
-        id,
-        kind: "practice" as const,
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        startedAt: endedAt,
-        status: "completed" as const,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })),
-    });
+    if (ids.length > 0) {
+      await db
+        .insert(tables.languageConversations)
+        .values(
+          ids.map((id) => ({
+            endedAt,
+            goalId: goal.id,
+            id,
+            kind: "practice" as const,
+            language: "pt",
+            level: "A2",
+            minutes: 2,
+            scenario: RENTING_SCENARIO,
+            startedAt: endedAt,
+            status: "completed" as const,
+            targetLanguage: "en",
+            titleSnapshot: RENTING_SCENARIO.title,
+            userId: user.id,
+          })),
+        );
+    }
 
     const first = await listCalls({ goalId: goal.id });
 
@@ -410,9 +422,9 @@ describe("language conversations", () => {
       status: "ready",
     });
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
 
     const started = await startLanguageConversation({ ...source, minutes: 2 });
 
@@ -425,7 +437,7 @@ describe("language conversations", () => {
     });
 
     await expect(
-      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toMatchObject([{ generated: true, seconds: 0, targetId: first.writing.draftId }]);
 
     await expect(listCalls({ goalId: goal.id })).resolves.toMatchObject({ history: { items: [] } });
@@ -459,8 +471,9 @@ describe("language conversations", () => {
       status: "notFound",
     });
 
-    await prisma.usageRecord.create({
-      data: {
+    await db
+      .insert(tables.usageRecords)
+      .values({
         costMicros:
           getDailySpendBudgetMicros("free") -
           getEstimatedCostMicros({ generated: true, kind: "conversation" }),
@@ -469,8 +482,7 @@ describe("language conversations", () => {
         kind: "assist",
         targetId: randomUUID(),
         userId: user.id,
-      },
-    });
+      });
 
     const first = await prepareCall(input);
 
@@ -510,23 +522,25 @@ describe("language conversations", () => {
       const { goal, user } = await languageGoalFixture();
 
       if (tier === "plus") {
-        await prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-        });
+        await db
+          .insert(tables.subscriptions)
+          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
       }
 
       mockSession(user.id);
 
-      await prisma.usageRecord.createMany({
-        data: Array.from({ length: cap - 1 }, () => ({
-          costMicros: getEstimatedCostMicros({ generated: true, kind: "conversation" }),
-          createdAt: new Date(),
-          generated: true,
-          kind: "conversation" as const,
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      });
+      await db
+        .insert(tables.usageRecords)
+        .values(
+          Array.from({ length: cap - 1 }, () => ({
+            costMicros: getEstimatedCostMicros({ generated: true, kind: "conversation" }),
+            createdAt: new Date(),
+            generated: true,
+            kind: "conversation" as const,
+            targetId: randomUUID(),
+            userId: user.id,
+          })),
+        );
 
       const requests = ["Order breakfast", "Rent a bicycle"].map((situation) => ({
         goalId: goal.id,
@@ -553,12 +567,12 @@ describe("language conversations", () => {
 
       await expect(prepareCall(request)).resolves.toStrictEqual(results[admitted]);
 
-      await expect(prisma.learnerCallScenario.count({ where: { userId: user.id } })).resolves.toBe(
-        1,
-      );
+      await expect(
+        db.$count(tables.learnerCallScenarios, eq(tables.learnerCallScenarios.userId, user.id)),
+      ).resolves.toBe(1);
 
       const totals = await loadUsageTotals({
-        client: prisma,
+        client: db,
         includeReservations: true,
         now: new Date(),
         userId: user.id,
@@ -587,23 +601,25 @@ describe("language conversations", () => {
 
     mockSession(user.id);
 
-    await prisma.usageRecord.create({
-      data: {
+    await db
+      .insert(tables.usageRecords)
+      .values({
         costMicros: getDailySpendBudgetMicros("free") - 1,
         createdAt: new Date(),
         generated: true,
         kind: "assist",
         targetId: randomUUID(),
         userId: user.id,
-      },
-    });
+      });
 
     await expect(prepareCall(input)).resolves.toMatchObject({
       limit: { resource: "aiSpend" },
       status: "limitReached",
     });
 
-    await expect(prisma.learnerCallScenario.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learnerCallScenarios, eq(tables.learnerCallScenarios.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("sets the call in the goal's country when lessons teach another, and shares the language's own call otherwise", async () => {
@@ -618,10 +634,10 @@ describe("language conversations", () => {
       userPrompt: "",
     });
 
-    await prisma.goal.update({ data: { targetRegion: "US" }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ targetRegion: "US" }).where(eq(tables.goals.id, goal.id));
     const shared = await getLanguageConversation(await startPractice(renting.id));
 
-    await prisma.goal.update({ data: { targetRegion: "GB" }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ targetRegion: "GB" }).where(eq(tables.goals.id, goal.id));
     const input = { chapterId: renting.id, kind: "practice", minutes: 2 } as const;
     const asked = await startLanguageConversation(input);
 
@@ -647,10 +663,11 @@ describe("language conversations", () => {
     mockSession(user.id);
 
     await Promise.all([
-      prisma.goal.update({ data: { targetRegion: "GB" }, where: { id: goal.id } }),
+      db.update(tables.goals).set({ targetRegion: "GB" }).where(eq(tables.goals.id, goal.id)),
       learningProfileFixture({ addressForm: "feminine", userId: user.id }),
-      prisma.conversationScenario.create({
-        data: {
+      db
+        .insert(tables.conversationScenarios)
+        .values({
           chapterId: renting.id,
           content: RENTING_SCENARIO,
           level: "A2",
@@ -658,12 +675,11 @@ describe("language conversations", () => {
           promptVersion: "test",
           runId: "test",
           targetRegion: "GB",
-        },
-      }),
+        }),
     ]);
 
     const { conversationId } = await connectPractice(renting.id);
-    await prisma.goal.update({ data: { targetRegion: null }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ targetRegion: null }).where(eq(tables.goals.id, goal.id));
 
     vi.setSystemTime(new Date(Date.now() + 30_000));
     const { setup } = await connectTestCall(conversationId);
@@ -809,9 +825,9 @@ describe("language conversations", () => {
     const notConnected = await startPractice(renting.id);
     await reserveTestCall(notConnected);
 
-    const reservation = await prisma.liveCallConnection.findFirstOrThrow({
-      where: { conversationId: notConnected },
-    });
+    const reservation = foundRow(
+      await db.query.liveCallConnections.findFirst({ where: { conversationId: notConnected } }),
+    );
 
     await expect(
       checkGoals({ connectionId: reservation.id, conversationId: notConnected }, TURNS),
@@ -887,9 +903,9 @@ describe("language conversations", () => {
     expect(writeConversationFeedback).toHaveBeenCalledOnce();
 
     const [events, speaking] = await Promise.all([
-      prisma.learningEvent.findMany({ where: { kind: "conversation", userId: user.id } }),
-      prisma.languageSkillLevel.findUnique({
-        where: { userLanguageSkill: { language: "en", skill: "speaking", userId: user.id } },
+      db.query.learningEvents.findMany({ where: { kind: "conversation", userId: user.id } }),
+      db.query.languageSkillLevels.findFirst({
+        where: { language: "en", skill: "speaking", userId: user.id },
       }),
     ]);
 
@@ -905,7 +921,7 @@ describe("language conversations", () => {
     expect(speaking).toMatchObject({ windowCorrect: 3, windowTotal: 3 });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversationId } }),
+      db.query.languageConversations.findFirst({ where: { id: conversationId } }).then(foundRow),
     ).resolves.toMatchObject({
       feedback: { kind: "call" },
       objectivesMet: [],
@@ -980,9 +996,12 @@ describe("language conversations", () => {
     mockSession(user.id);
     const { conversationId } = await connectPractice(renting.id);
 
-    const level = await prisma.languageSkillLevel.create({
-      data: { language: "en", score: 2, skill: "speaking", startScore: 2, userId: user.id },
-    });
+    const level = foundRow(
+      await db
+        .insert(tables.languageSkillLevels)
+        .values({ language: "en", score: 2, skill: "speaking", startScore: 2, userId: user.id })
+        .returning(),
+    );
 
     const deletion = deleteLevelOnceWriterWaits(level.id);
     const pid = await deletion.pid;
@@ -1003,9 +1022,12 @@ describe("language conversations", () => {
     ).resolves.toMatchObject({ status: "completed" });
 
     const [events, speaking] = await Promise.all([
-      prisma.learningEvent.count({ where: { kind: "conversation", userId: user.id } }),
-      prisma.languageSkillLevel.findUnique({
-        where: { userLanguageSkill: { language: "en", skill: "speaking", userId: user.id } },
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ kind: "conversation", userId: user.id }),
+      ),
+      db.query.languageSkillLevels.findFirst({
+        where: { language: "en", skill: "speaking", userId: user.id },
       }),
     ]);
 
@@ -1013,7 +1035,7 @@ describe("language conversations", () => {
     expect(speaking).toMatchObject({ windowCorrect: 3, windowTotal: 3 });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversationId } }),
+      db.query.languageConversations.findFirst({ where: { id: conversationId } }).then(foundRow),
     ).resolves.toMatchObject({
       feedback: { kind: "call" },
       objectivesMet: [],
@@ -1026,9 +1048,9 @@ describe("language conversations", () => {
     const { checkpoints, goal, renting, user } = await languageGoalFixture();
     const closer = pick(checkpoints, 1);
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    });
+    await db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
 
     mockSession(user.id);
     const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
@@ -1069,9 +1091,11 @@ describe("language conversations", () => {
     });
 
     const [savedBlock, item, event] = await Promise.all([
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: closer.id } }),
-      prisma.learningEvent.findFirstOrThrow({ where: { kind: "checkpoint", userId: user.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
+      db.query.planItems.findFirst({ where: { id: closer.id } }).then(foundRow),
+      db.query.learningEvents
+        .findFirst({ where: { kind: "checkpoint", userId: user.id } })
+        .then(foundRow),
     ]);
 
     expect(savedBlock.status).toBe("completed");
@@ -1094,9 +1118,9 @@ describe("language conversations", () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
 
-    await prisma.onboardingMissions.create({
-      data: { done: ["languageGoal", "pronunciation", "levelTest"], userId: user.id },
-    });
+    await db
+      .insert(tables.onboardingMissions)
+      .values({ done: ["languageGoal", "pronunciation", "levelTest"], userId: user.id });
 
     const { conversationId } = await connectPractice(renting.id);
 
@@ -1106,9 +1130,9 @@ describe("language conversations", () => {
       runs: reviewRunsInline,
     });
 
-    const { reviewRunId } = await prisma.languageConversation.findUniqueOrThrow({
-      where: { id: conversationId },
-    });
+    const { reviewRunId } = foundRow(
+      await db.query.languageConversations.findFirst({ where: { id: conversationId } }),
+    );
 
     expect(completed).toMatchObject({ onboardingMissions: { finished: ["languages"] } });
 

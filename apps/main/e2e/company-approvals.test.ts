@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { type E2EUser } from "@zoonk/e2e/fixtures/users";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -26,21 +26,24 @@ async function company(owner: E2EUser) {
   const site = await brandSiteFixture({ name: "Papertrail Ledger" });
   const organizationId = site.organization.id;
 
-  const page = await prisma.brandPage.update({
-    data: { line: "Invoices for people who work for themselves." },
-    where: { id: site.page.id },
-  });
+  const page = foundRow(
+    await db
+      .update(tables.brandPages)
+      .set({ line: "Invoices for people who work for themselves." })
+      .where(eq(tables.brandPages.id, site.page.id))
+      .returning(),
+  );
 
   await Promise.all([
-    prisma.member.create({ data: { organizationId, role: "owner", userId: owner.id } }),
-    prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
-    }),
-    prisma.user.update({ data: { name: "Leo Costa" }, where: { id: site.owner.id } }),
-    prisma.user.update({
-      data: { emailVerified: true, name: "Mira Okafor" },
-      where: { id: owner.id },
-    }),
+    db.insert(tables.members).values({ organizationId, role: "owner", userId: owner.id }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "brand", referenceId: organizationId, status: "active" }),
+    db.update(tables.users).set({ name: "Leo Costa" }).where(eq(tables.users.id, site.owner.id)),
+    db
+      .update(tables.users)
+      .set({ emailVerified: true, name: "Mira Okafor" })
+      .where(eq(tables.users.id, owner.id)),
   ]);
 
   return { ...site, organizationId, page };
@@ -50,12 +53,13 @@ async function proposeLine({ organizationId, owner, page }: Awaited<ReturnType<t
   const batchId = randomUUID();
   const clientId = `claude-${batchId}`;
 
-  await prisma.oauthClient.create({
-    data: { clientId, name: "Claude", redirectUris: ["https://claude.example/callback"] },
-  });
+  await db
+    .insert(tables.oauthClients)
+    .values({ clientId, name: "Claude", redirectUris: ["https://claude.example/callback"] });
 
-  await prisma.contentFix.create({
-    data: {
+  await db
+    .insert(tables.contentFixes)
+    .values({
       batchId,
       changes: [
         {
@@ -74,8 +78,7 @@ async function proposeLine({ organizationId, owner, page }: Awaited<ReturnType<t
       reason: "Visitors ask about unpaid invoices more than slow ones.",
       unit: "brandPage",
       unitId: page.id,
-    },
-  });
+    });
 
   return batchId;
 }
@@ -109,7 +112,7 @@ test.describe("Approving for a company", () => {
     await page.waitForURL(dashboard);
 
     await expect(
-      prisma.brandPage.findUniqueOrThrow({ where: { id: brand.page.id } }),
+      db.query.brandPages.findFirst({ where: { id: brand.page.id } }).then(foundRow),
     ).resolves.toMatchObject({ line: "Invoices that get paid on time." });
 
     await page.goto(`/approve/changes/${batchId}`);
@@ -142,7 +145,7 @@ test.describe("Approving for a company", () => {
     await page.getByRole("button", { name: "Create passkey" }).click();
 
     await expect(page.getByRole("heading", { name: "Publish this change?" })).toBeVisible();
-    await expect(prisma.passkey.count({ where: { userId: owner.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.passkeys, eq(tables.passkeys.userId, owner.id))).resolves.toBe(1);
     await expect(getOTPForEmail(email, 1)).resolves.toBeNull();
   });
 });

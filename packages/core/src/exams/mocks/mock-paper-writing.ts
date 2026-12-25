@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { followUpSchema } from "../../follow-ups/follow-up-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { mockPaperKey, readMockSupplyRequest } from "./_utils/mock-supply-request";
@@ -17,9 +17,9 @@ async function isPaperOwed({
   paper: string;
   userId: string;
 }): Promise<boolean> {
-  const ask = await prisma.followUp.findFirst({
-    select: { input: true, kind: true },
-    where: { failedAt: null, key: goalId, kind: "prepareMockSupply", userId },
+  const ask = await db.query.followUps.findFirst({
+    columns: { input: true, kind: true },
+    where: { failedAt: { isNull: true }, key: goalId, kind: "prepareMockSupply", userId },
   });
 
   const owed = followUpSchema.safeParse(ask).data;

@@ -1,4 +1,4 @@
-import { DbNull, sql } from "@zoonk/db";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { refreshBlueprintWritingSkills } from "../../learner/writing-skills";
@@ -30,7 +30,7 @@ const blueprintFields = {
 export const blueprintSet = sharedRowHandler({
   fields: blueprintFields,
   load: async (db, id, scope) => {
-    const row = await db.examBlueprint.findUnique({ where: { id } });
+    const row = await db.query.examBlueprints.findFirst({ where: { id } });
 
     return (
       row && {
@@ -51,7 +51,7 @@ export const blueprintSet = sharedRowHandler({
   model: "ExamBlueprint",
   rules:
     "Public blueprints with no owner. Canonical blueprint schemas apply. Existing mock exams keep their scoring snapshot; future planning reads corrected facts.",
-  table: sql`exam_blueprints`,
+  table: "exam_blueprints",
   validate: async (_row, next, { db }) => {
     const scoring = examStructureSchema.parse(next.structure).mock?.scoring;
 
@@ -97,9 +97,10 @@ export const blueprintSet = sharedRowHandler({
     }
 
     if (ids.size > 0) {
-      const found = await db.source.count({
-        where: { id: { in: [...ids] }, ownerId: null, visibility: "public" },
-      });
+      const found = await db.$count(
+        tables.sources,
+        matching.sources({ id: { in: [...ids] }, ownerId: { isNull: true }, visibility: "public" }),
+      );
 
       if (found !== ids.size) {
         return "Every blueprint citation must name an existing public source with no owner.";
@@ -109,48 +110,51 @@ export const blueprintSet = sharedRowHandler({
     return null;
   },
   write: async (tx, id, values) => {
-    const before = await tx.examBlueprint.findUniqueOrThrow({ where: { id } });
+    const before = foundRow(await tx.query.examBlueprints.findFirst({ where: { id } }));
 
-    const updated = await tx.examBlueprint.update({
-      data: {
-        ...z
-          .object({ board: text.nullable(), name: text, role: text.nullable() })
-          .partial()
-          .parse(values),
-        ...(values.edition === undefined
-          ? {}
-          : {
-              edition: values.edition === null ? DbNull : examEditionSchema.parse(values.edition),
-              ...toDateColumns({
-                edition:
-                  values.edition === null
-                    ? {
-                        check: null,
-                        citations: [],
-                        dates: [],
-                        noticeUrl: null,
-                        questionCount: null,
-                        sourceHash: null,
-                        timeZone: null,
-                        year: null,
-                      }
-                    : examEditionSchema.parse(values.edition),
+    const updated = foundRow(
+      await tx
+        .update(tables.examBlueprints)
+        .set({
+          ...z
+            .object({ board: text.nullable(), name: text, role: text.nullable() })
+            .partial()
+            .parse(values),
+          ...(values.edition === undefined
+            ? {}
+            : {
+                edition: values.edition === null ? null : examEditionSchema.parse(values.edition),
+                ...toDateColumns({
+                  edition:
+                    values.edition === null
+                      ? {
+                          check: null,
+                          citations: [],
+                          dates: [],
+                          noticeUrl: null,
+                          questionCount: null,
+                          sourceHash: null,
+                          timeZone: null,
+                          year: null,
+                        }
+                      : examEditionSchema.parse(values.edition),
+                }),
               }),
-            }),
-        ...(values.topicFrequency === undefined
-          ? {}
-          : {
-              topicFrequency:
-                values.topicFrequency === null
-                  ? DbNull
-                  : topicFrequencySchema.parse(values.topicFrequency),
-            }),
-        ...(values.structure === undefined
-          ? {}
-          : { structure: examStructureSchema.parse(values.structure) }),
-      },
-      where: { id },
-    });
+          ...(values.topicFrequency === undefined
+            ? {}
+            : {
+                topicFrequency:
+                  values.topicFrequency === null
+                    ? null
+                    : topicFrequencySchema.parse(values.topicFrequency),
+              }),
+          ...(values.structure === undefined
+            ? {}
+            : { structure: examStructureSchema.parse(values.structure) }),
+        })
+        .where(eq(tables.examBlueprints.id, id))
+        .returning(),
+    );
 
     if (values.structure !== undefined) {
       await renamePublishedSubjects(tx, {
@@ -180,9 +184,9 @@ const cutoffFields = {
 export const cutoffSet = sharedRowHandler({
   fields: cutoffFields,
   load: async (db, id, scope) => {
-    const row = await db.targetCutoff.findUnique({
-      include: { examBlueprint: { select: { ownerId: true, visibility: true } } },
+    const row = await db.query.targetCutoffs.findFirst({
       where: { id },
+      with: { examBlueprint: { columns: { ownerId: true, visibility: true } } },
     });
 
     return (
@@ -204,7 +208,7 @@ export const cutoffSet = sharedRowHandler({
   model: "TargetCutoff",
   rules:
     "Public blueprint with no owner. Found cutoffs need a score, scale and source; goal snapshots already saved keep their copy.",
-  table: sql`target_cutoffs`,
+  table: "target_cutoffs",
   validate: (_row, next) => {
     if (
       next.status === "found" &&
@@ -221,7 +225,12 @@ export const cutoffSet = sharedRowHandler({
       : null;
   },
   write: (tx, id, values) =>
-    tx.targetCutoff.update({ data: z.object(cutoffFields).partial().parse(values), where: { id } }),
+    tx
+      .update(tables.targetCutoffs)
+      .set(z.object(cutoffFields).partial().parse(values))
+      .where(eq(tables.targetCutoffs.id, id))
+      .returning()
+      .then(foundRow),
 });
 
 const weightsFields = {
@@ -234,9 +243,9 @@ const weightsFields = {
 export const weightsSet = sharedRowHandler({
   fields: weightsFields,
   load: async (db, id, scope) => {
-    const row = await db.examCourseWeights.findUnique({
-      include: { examBlueprint: { select: { ownerId: true, visibility: true } } },
+    const row = await db.query.examCourseWeights.findFirst({
       where: { id },
+      with: { examBlueprint: { columns: { ownerId: true, visibility: true } } },
     });
 
     return (
@@ -256,7 +265,7 @@ export const weightsSet = sharedRowHandler({
   model: "ExamCourseWeights",
   rules:
     "Public blueprint with no owner. Positive subject weights with a source. Existing goals and plans keep their saved weights; future research reads the fix.",
-  table: sql`exam_course_weights`,
+  table: "exam_course_weights",
   validate: (_row, next) => {
     const subjects = courseWeightSubjectsSchema.parse(next.subjects);
 
@@ -274,8 +283,10 @@ export const weightsSet = sharedRowHandler({
       : null;
   },
   write: (tx, id, values) =>
-    tx.examCourseWeights.update({
-      data: z.object(weightsFields).partial().parse(values),
-      where: { id },
-    }),
+    tx
+      .update(tables.examCourseWeights)
+      .set(z.object(weightsFields).partial().parse(values))
+      .where(eq(tables.examCourseWeights.id, id))
+      .returning()
+      .then(foundRow),
 });

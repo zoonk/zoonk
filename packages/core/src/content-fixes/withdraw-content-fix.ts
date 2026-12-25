@@ -1,6 +1,6 @@
 import "server-only";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { type ContentFixStatus, prisma } from "@zoonk/db";
+import { type ContentFixStatus, type Filter, db } from "@zoonk/db";
 import { getStaffActor } from "../staff/get-staff-actor";
 import { readStaffInput } from "../staff/input";
 import { closeProposed } from "./_utils/close-proposed";
@@ -67,8 +67,8 @@ function nothingWaits({
 async function withdraw({ target, userId }: { target: Target; userId: string }) {
   const where = {
     ...ofScope(STAFF_SCOPE),
-    ...(target.fixId ? { id: target.fixId } : { batchId: target.batchId }),
-  };
+    ...(target.fixId ? { id: target.fixId } : { batchId: target.batchId ?? "" }),
+  } satisfies Filter<"contentFixes">;
 
   const withdrawn = await closeProposed({
     scope: STAFF_SCOPE,
@@ -77,9 +77,9 @@ async function withdraw({ target, userId }: { target: Target; userId: string }) 
     where: { AND: [where, { proposerId: userId }] },
   });
 
-  const fixes = await prisma.contentFix.findMany({
+  const fixes = await db.query.contentFixes.findMany({
+    columns: { batchId: true, id: true, proposerId: true, status: true },
     orderBy: { id: "asc" },
-    select: { batchId: true, id: true, proposerId: true, status: true },
     where,
   });
 

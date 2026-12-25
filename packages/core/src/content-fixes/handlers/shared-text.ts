@@ -1,4 +1,4 @@
-import { CourseLevel, type TransactionClient, sql } from "@zoonk/db";
+import { CourseLevel, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
@@ -37,7 +37,7 @@ export const skillSet = sharedRowHandler({
   },
   fields: skillFields,
   load: async (db, id, scope) => {
-    const row = await db.skill.findUnique({ where: { id } });
+    const row = await db.query.skills.findFirst({ where: { id } });
 
     return (
       row && {
@@ -59,7 +59,7 @@ export const skillSet = sharedRowHandler({
   model: "Skill",
   rules:
     "What a lesson teaches, as review and progress name it. Public unmerged skills with no owner. Identity stays; plans refresh on their next write. A new level is the band the skill is taught in from then on; its chapters in other bands keep it until a Chapter and Lesson setSkills fix takes it off them.",
-  table: sql`skills`,
+  table: "skills",
   validate: (row, next, { scope }) =>
     scope.kind === "company" && changesField({ next, row }, "level")
       ? "level stays: it decides who gets the lesson."
@@ -67,19 +67,21 @@ export const skillSet = sharedRowHandler({
   write: (tx, id, values) => {
     const data = z.object(skillFields).partial().parse(values);
 
-    return tx.skill.update({
-      data: { ...data, ...(data.name ? { normalizedName: normalizeString(data.name) } : {}) },
-      where: { id },
-    });
+    return tx
+      .update(tables.skills)
+      .set({ ...data, ...(data.name ? { normalizedName: normalizeString(data.name) } : {}) })
+      .where(eq(tables.skills.id, id))
+      .returning()
+      .then(foundRow);
   },
 });
 
 export const scenarioSet = sharedRowHandler({
   fields: { content: conversationScenarioSchema },
   load: async (db, id, scope) => {
-    const row = await db.conversationScenario.findUnique({
-      include: { chapter: { select: { ownerId: true, visibility: true } } },
+    const row = await db.query.conversationScenarios.findFirst({
       where: { id },
+      with: { chapter: { columns: { ownerId: true, visibility: true } } },
     });
 
     return (
@@ -93,30 +95,28 @@ export const scenarioSet = sharedRowHandler({
   model: "ConversationScenario",
   rules:
     "Public chapters with no owner. Existing conversations keep their scenario snapshot; future conversations read the fix.",
-  table: sql`conversation_scenarios`,
+  table: "conversation_scenarios",
   write: (tx, id, values) =>
-    tx.conversationScenario.update({
-      data: { content: conversationScenarioSchema.parse(values.content) },
-      where: { id },
-    }),
+    tx
+      .update(tables.conversationScenarios)
+      .set({ content: conversationScenarioSchema.parse(values.content) })
+      .where(eq(tables.conversationScenarios.id, id))
+      .returning()
+      .then(foundRow),
 });
 
 export const tutorAnswerSet = sharedRowHandler({
   audience: "everyone",
   fields: { answer: text },
   load: async (db, id, scope) => {
-    const row = await db.tutorSharedAnswer.findUnique({
-      include: {
+    const row = await db.query.tutorSharedAnswers.findFirst({
+      where: { id },
+      with: {
         step: {
-          select: {
-            lesson: { select: { ownerId: true, visibility: true } },
-            lessonId: true,
-            retiredAt: true,
-            staged: true,
-          },
+          columns: { lessonId: true, retiredAt: true, staged: true },
+          with: { lesson: { columns: { ownerId: true, visibility: true } } },
         },
       },
-      where: { id },
     });
 
     return (
@@ -134,19 +134,21 @@ export const tutorAnswerSet = sharedRowHandler({
   model: "TutorSharedAnswer",
   rules:
     "What the buddy answers on a current screen of a published lesson when someone taps one of its suggestions. Saved learner questions keep their own answer.",
-  table: sql`tutor_shared_answers`,
+  table: "tutor_shared_answers",
   write: (tx, id, values, { writer }) =>
-    tx.tutorSharedAnswer.update({
-      data: { answer: text.parse(values.answer), model: writer },
-      where: { id },
-    }),
+    tx
+      .update(tables.tutorSharedAnswers)
+      .set({ answer: text.parse(values.answer), model: writer })
+      .where(eq(tables.tutorSharedAnswers.id, id))
+      .returning()
+      .then(foundRow),
 });
 
 export const mediaAltSet = sharedRowHandler({
   fields: { alt: text.nullable() },
   load: async (db, id, scope) => {
-    const row = await db.mediaAsset.findUnique({
-      select: { alt: true, ownerId: true, visibility: true },
+    const row = await db.query.mediaAssets.findFirst({
+      columns: { alt: true, ownerId: true, visibility: true },
       where: { id },
     });
 
@@ -161,7 +163,12 @@ export const mediaAltSet = sharedRowHandler({
   model: "MediaAsset",
   rules:
     "Public assets with no owner. Corrects the stored picture-check alt text. Learner-facing alt text lives in screen and item content and is fixed there; pixels stay.",
-  table: sql`media_assets`,
+  table: "media_assets",
   write: (tx, id, values) =>
-    tx.mediaAsset.update({ data: { alt: text.nullable().parse(values.alt) }, where: { id } }),
+    tx
+      .update(tables.mediaAssets)
+      .set({ alt: text.nullable().parse(values.alt) })
+      .where(eq(tables.mediaAssets.id, id))
+      .returning()
+      .then(foundRow),
 });

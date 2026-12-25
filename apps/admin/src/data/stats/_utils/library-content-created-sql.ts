@@ -1,7 +1,7 @@
 import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 
-function createdDaySql({ column, timeZone }: { column: Sql; timeZone: string }): Sql {
+function createdDaySql({ column, timeZone }: { column: SQL; timeZone: string }): SQL {
   return sql`${getZonedTimestampSql({ column, timeZone })}::date`;
 }
 
@@ -17,7 +17,7 @@ export function getLibraryContentCreatedSql({
   end: Date;
   start: Date;
   timeZone: string;
-}): Sql {
+}): SQL {
   return sql`
     SELECT ${createdDaySql({ column: sql`courses.created_at`, timeZone })} AS date, 'courses' AS type, COUNT(*) AS count
     FROM courses

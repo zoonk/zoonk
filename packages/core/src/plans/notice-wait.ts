@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { revalidatePlanTags } from "./_utils/replan";
 import { type PlanView } from "./plan-view-contract";
@@ -24,8 +24,8 @@ export function isNoticeLandingExpiredError(error: unknown): boolean {
  * writes the plan.
  */
 export async function checkNoticeLanding(tx: TransactionClient, planId: string): Promise<void> {
-  const plan = await tx.plan.findUnique({
-    select: { noticeWaitUntil: true },
+  const plan = await tx.query.plans.findFirst({
+    columns: { noticeWaitUntil: true },
     where: { id: planId },
   });
 
@@ -53,7 +53,7 @@ export function getNoticeWaitEnd(now: Date): Date {
 }
 
 async function revalidateGoalPlan(goalId: string) {
-  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
+  const goal = await db.query.goals.findFirst({ columns: { userId: true }, where: { id: goalId } });
 
   if (goal) {
     revalidatePlanTags(goal.userId);
@@ -67,9 +67,9 @@ export async function claimNoticeLanding({
   goalId: string;
   now?: Date;
 }): Promise<boolean> {
-  const goal = await prisma.goal.findUnique({
-    include: { plan: { select: { id: true } } },
+  const goal = await db.query.goals.findFirst({
     where: { id: goalId },
+    with: { plan: { columns: { id: true } } },
   });
 
   if (!goal?.plan) {
@@ -79,7 +79,7 @@ export async function claimNoticeLanding({
   const planId = goal.plan.id;
 
   return writeLearnerChange({ lockPlanIds: [planId], userId: goal.userId }, async (tx) => {
-    const plan = await tx.plan.findUnique({ where: { id: planId } });
+    const plan = await tx.query.plans.findFirst({ where: { id: planId } });
 
     if (!plan?.noticeWaitUntil || plan.noticeWaitUntil <= now) {
       return unchanged(false);
@@ -91,15 +91,22 @@ export async function claimNoticeLanding({
       return unchanged(true);
     }
 
-    await tx.plan.update({ data: { noticeWaitUntil: until }, where: { id: plan.id } });
+    foundRow(
+      await tx
+        .update(tables.plans)
+        .set({ noticeWaitUntil: until })
+        .where(eq(tables.plans.id, plan.id))
+        .returning({ id: tables.plans.id }),
+    );
+
     return true;
   });
 }
 
 export async function endNoticeWait(goalId: string): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    include: { plan: { select: { id: true } } },
+  const goal = await db.query.goals.findFirst({
     where: { id: goalId },
+    with: { plan: { columns: { id: true } } },
   });
 
   if (!goal?.plan) {
@@ -111,12 +118,12 @@ export async function endNoticeWait(goalId: string): Promise<void> {
   const count = await writeLearnerChange(
     { lockPlanIds: [planId], userId: goal.userId },
     async (tx) => {
-      const updated = await tx.plan.updateMany({
-        data: { noticeWaitEndedAt: new Date(), noticeWaitUntil: null },
-        where: { id: planId, noticeWaitUntil: { not: null } },
-      });
+      const { rowCount } = await tx
+        .update(tables.plans)
+        .set({ noticeWaitEndedAt: new Date(), noticeWaitUntil: null })
+        .where(matching.plans({ id: planId, noticeWaitUntil: { isNotNull: true } }));
 
-      return updated.count > 0 ? updated.count : unchanged(0);
+      return rowCount || unchanged(0);
     },
   );
 

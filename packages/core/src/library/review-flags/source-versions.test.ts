@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -60,15 +60,14 @@ function lawText(days: string) {
 async function changeSource(source: Pick<Source, "id" | "language">, text: string) {
   const contentHash = `hash-${randomUUID()}`;
 
-  const { contentHash: previousHash } = await prisma.source.findUniqueOrThrow({
-    select: { contentHash: true },
-    where: { id: source.id },
-  });
+  const { contentHash: previousHash } = foundRow(
+    await db.query.sources.findFirst({ columns: { contentHash: true }, where: { id: source.id } }),
+  );
 
-  await prisma.source.update({
-    data: { contentHash, extractedText: text },
-    where: { id: source.id },
-  });
+  await db
+    .update(tables.sources)
+    .set({ contentHash, extractedText: text })
+    .where(eq(tables.sources.id, source.id));
 
   const owed = await unnoticedSourceChangeFixture({ previousHash, sourceId: source.id });
 
@@ -143,7 +142,7 @@ async function sharedLessonWithSource() {
 }
 
 function listOpenFlags(target: { itemId: string } | { lessonId: string }) {
-  return prisma.contentReviewFlag.findMany({ where: { ...target, status: "open" } });
+  return db.query.contentReviewFlags.findMany({ where: { ...target, status: "open" } });
 }
 
 async function lawGoal() {
@@ -259,10 +258,10 @@ describe("content written while its source changes", () => {
 
     const rewriteRunId = randomUUID();
 
-    await prisma.lesson.update({
-      data: { contentRunId: null, contentStatus: "failed" },
-      where: { id: lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentRunId: null, contentStatus: "failed" })
+      .where(eq(tables.lessons.id, lesson.id));
 
     await claimLibraryGeneration({
       id: lesson.id,
@@ -289,7 +288,7 @@ describe("content written while its source changes", () => {
 
     await expect(write()).resolves.toBe(1);
 
-    const item = await prisma.item.findFirstOrThrow({ where: { sourceId: law.id } });
+    const item = foundRow(await db.query.items.findFirst({ where: { sourceId: law.id } }));
 
     await expect(listOpenFlags({ itemId: item.id })).resolves.toHaveLength(1);
   });
@@ -299,9 +298,12 @@ describe("content written while its source changes", () => {
     const { write } = await writeDrill({ days: "trinta", goalId: goal.id });
     await write();
 
-    const item = await prisma.item.findFirstOrThrow({ where: { sourceId: law.id } });
+    const item = foundRow(await db.query.items.findFirst({ where: { sourceId: law.id } }));
     const first = await changeSource(law, lawText("quinze"));
-    const flag = await prisma.contentReviewFlag.findFirstOrThrow({ where: { noticeId: first.id } });
+
+    const flag = foundRow(
+      await db.query.contentReviewFlags.findFirst({ where: { noticeId: first.id } }),
+    );
 
     const {
       drillGroups: [group],
@@ -412,16 +414,25 @@ describe("content written while its source changes", () => {
     const held = Promise.withResolvers<number>();
     const released = Promise.withResolvers<null>();
 
-    const noticing = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM sources WHERE id = ${guidance.id}::uuid FOR NO KEY UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const noticing = db.transaction(async (tx) => {
+      await tx.execute(
+        sql`SELECT id FROM sources WHERE id = ${guidance.id}::uuid FOR NO KEY UPDATE`,
+      );
+
+      const {
+        rows: [backend],
+      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
+
       held.resolve(backend?.pid ?? 0);
       await released.promise;
 
-      const { contentHash } = await tx.source.update({
-        data: { contentHash: `hash-${randomUUID()}` },
-        where: { id: guidance.id },
-      });
+      const { contentHash } = foundRow(
+        await tx
+          .update(tables.sources)
+          .set({ contentHash: `hash-${randomUUID()}` })
+          .where(eq(tables.sources.id, guidance.id))
+          .returning(),
+      );
 
       return createSourceChangeNotice({
         data: {

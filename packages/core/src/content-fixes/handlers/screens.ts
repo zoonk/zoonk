@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type Filter, type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -96,7 +96,7 @@ function resolveContent({
   before,
   id,
   step,
-  tables,
+  tables: dataTables,
 }: {
   after: Json;
   before: Json;
@@ -109,7 +109,7 @@ function resolveContent({
     content: toJson(normalizeStepContentValue(sent)),
     kind: step.kind,
     language: step.lesson.targetLanguage,
-    tables,
+    tables: dataTables,
   });
 
   if (problem) {
@@ -156,13 +156,13 @@ function resolveContent({
 }
 
 /** What a model wrote from a screen goes with its old words. What a company wrote is its own to change. */
-const BY_MODEL = { model: { not: COMPANY_WRITER } };
+const BY_MODEL = { model: { ne: COMPANY_WRITER } } satisfies Filter<"answerExplanations">;
 
 /** What a screen fix deletes: answers explained and tutor answers shared, written from the old screen. */
 export async function writtenFromScreen(db: TransactionClient, stepId: string) {
   const [explanations, tutorAnswers] = await Promise.all([
-    db.answerExplanation.count({ where: { ...BY_MODEL, stepId } }),
-    db.tutorSharedAnswer.count({ where: { ...BY_MODEL, stepId } }),
+    db.$count(tables.answerExplanations, matching.answerExplanations({ ...BY_MODEL, stepId })),
+    db.$count(tables.tutorSharedAnswers, matching.tutorSharedAnswers({ ...BY_MODEL, stepId })),
   ]);
 
   return [
@@ -179,9 +179,14 @@ export async function deleteWrittenFromScreens(
   tx: TransactionClient,
   stepIds: readonly string[],
 ): Promise<void> {
-  const where = { ...BY_MODEL, stepId: { in: [...stepIds] } };
-  await tx.answerExplanation.deleteMany({ where });
-  await tx.tutorSharedAnswer.deleteMany({ where });
+  const where = {
+    ...BY_MODEL,
+    stepId: { in: [...stepIds] },
+  } satisfies Filter<"answerExplanations">;
+
+  await tx.delete(tables.answerExplanations).where(matching.answerExplanations(where));
+
+  await tx.delete(tables.tutorSharedAnswers).where(matching.tutorSharedAnswers(where));
 }
 
 async function resolveStepContent(
@@ -194,9 +199,10 @@ async function resolveStepContent(
     return refuse(fieldIssue);
   }
 
-  const step = await db.step.findUnique({
-    select: { ...screenSelect, content: true },
+  const step = await db.query.steps.findFirst({
+    columns: { ...screenSelect.columns, content: true },
     where: { id },
+    with: { ...screenSelect.with },
   });
 
   if (!step) {
@@ -210,9 +216,15 @@ async function resolveStepContent(
   }
 
   const before = toJson(step.content);
-  const tables = await loadLessonDataTables(step.lessonId, db);
+  const dataTables = await loadLessonDataTables(step.lessonId, db);
 
-  const resolved = resolveContent({ after: set.content ?? null, before, id, step, tables });
+  const resolved = resolveContent({
+    after: set.content ?? null,
+    before,
+    id,
+    step,
+    tables: dataTables,
+  });
 
   if (!resolved.ok) {
     return resolved;
@@ -237,10 +249,13 @@ export const stepSet = defineFixHandler({
     const marks = await remarkedStep(tx, { content, id: stored.id, media: context.media });
     await redrawScreenReads(tx, { content, stepId: stored.id });
 
-    const step = await tx.step.update({
-      data: { content, ...owedClipsData(content), ...(marks && { marks }) },
-      where: { id: stored.id },
-    });
+    const step = foundRow(
+      await tx
+        .update(tables.steps)
+        .set({ content, ...owedClipsData(content), ...(marks && { marks }) })
+        .where(eq(tables.steps.id, stored.id))
+        .returning(),
+    );
 
     await syncStepCheckQuestion(tx, step);
     await deleteWrittenFromScreens(tx, [stored.id]);
@@ -259,7 +274,7 @@ export const stepSet = defineFixHandler({
   resolve: (db, proposed) => resolveStepContent(db, proposed),
   revert: (db, stored) => resolveStepContent(db, toRevertedSet(stored)),
   stored: contentStored,
-  table: sql`library_steps`,
+  table: "library_steps",
   targets: (stored) => fieldTargets(stored),
   toProposed: (stored) => toSetProposal(stored),
 });

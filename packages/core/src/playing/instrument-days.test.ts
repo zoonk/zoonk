@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -32,14 +32,14 @@ async function startLearner() {
   freezeClock();
   vi.setSystemTime(NOW);
   const { goal, user } = await startInstrumentGoal();
-  await prisma.goal.update({ data: { planRevealedAt: NOW }, where: { id: goal.id } });
+  await db.update(tables.goals).set({ planRevealedAt: NOW }).where(eq(tables.goals.id, goal.id));
   return { goalId: goal.id, userId: user.id };
 }
 
 /** Someone who opened a friend's plan and started it. */
 async function startFromLink() {
   const friend = await startLearner();
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: friend.goalId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: friend.goalId } }));
   const user = await userFixture();
   mockSession(user.id);
 
@@ -75,14 +75,14 @@ async function passLessons({ goalId, played }: { goalId: string; played: number 
   const items = await listPathLessons(goalId);
   const lessons = items.flatMap((item) => (item.kind === "lesson" && item.lessonId) || []);
   const last = lessons.pop() ?? "";
-  const { userId } = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const { userId } = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
 
-  await prisma.planItem.updateMany({
-    data: { completedAt: NOW, status: "done" },
-    where: { lessonId: { in: lessons }, plan: { goalId } },
-  });
+  await db
+    .update(tables.planItems)
+    .set({ completedAt: NOW, status: "done" })
+    .where(matching.planItems({ lessonId: { in: [...lessons] }, plan: { goalId } }));
 
-  const skills = await prisma.lessonSkill.findMany({
+  const skills = await db.query.lessonSkills.findMany({
     where: { lessonId: { in: lessons.slice(lessons.length - Math.max(0, played - 1)) } },
   });
 
@@ -94,19 +94,21 @@ async function startNextSet({ goalId, kind }: { goalId: string; kind: "practice"
   const { nextKey } = await readNext(goalId);
   await startedStop({ goalId, stopKey: nextKey ?? "" });
 
-  const block = await prisma.studySessionBlock.findFirstOrThrow({
-    where: { kind, session: { goalId }, status: "active" },
-  });
+  const block = foundRow(
+    await db.query.studySessionBlocks.findFirst({
+      where: { kind, session: { goalId }, status: "active" },
+    }),
+  );
 
   return { ...block, blockId: block.id, fields: await findPlaySet(block.id) };
 }
 
 async function readProgress(userId: string) {
   const [attempts, mistakes, progress, skills] = await Promise.all([
-    prisma.attempt.count({ where: { userId } }),
-    prisma.mistake.count({ where: { userId } }),
-    prisma.userProgress.findUnique({ where: { userId } }),
-    prisma.learnerSkill.findMany({ orderBy: { skillId: "asc" }, where: { userId } }),
+    db.$count(tables.attempts, eq(tables.attempts.userId, userId)),
+    db.$count(tables.mistakes, eq(tables.mistakes.userId, userId)),
+    db.query.userProgress.findFirst({ where: { userId } }),
+    db.query.learnerSkills.findMany({ orderBy: { skillId: "asc" }, where: { userId } }),
   ]);
 
   return {
@@ -161,7 +163,7 @@ describe("an instrument from day to day", () => {
     const items = await listPathLessons(goalId);
     const lessons = items.filter((item) => item.kind === "lesson");
 
-    const taught = await prisma.lesson.findMany({
+    const taught = await db.query.lessons.findMany({
       where: { id: { in: lessons.slice(0, 4).flatMap((item) => item.lessonId ?? []) } },
     });
 
@@ -202,21 +204,21 @@ describe("an instrument from day to day", () => {
 
   it("opens the plan a learner already plays from a friend's link", async () => {
     const { goalId, start, userId } = await startFromLink();
-    await prisma.goal.update({ data: { sourcePlanId: null }, where: { id: goalId } });
+    await db.update(tables.goals).set({ sourcePlanId: null }).where(eq(tables.goals.id, goalId));
 
     await expect(start()).resolves.toMatchObject({
       goal: { id: goalId, isActive: true },
       status: "existing",
     });
 
-    await expect(prisma.goal.count({ where: { userId } })).resolves.toBe(1);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, userId))).resolves.toBe(1);
   });
 
   it("certifies the whole path from its lessons, which no challenge follows", async () => {
     const { goalId, userId } = await startLearner();
     await passLessons({ goalId, played: 13 });
 
-    await expect(prisma.certificate.findMany({ where: { userId } })).resolves.toMatchObject([
+    await expect(db.query.certificates.findMany({ where: { userId } })).resolves.toMatchObject([
       { details: { lessonsStudied: 13 }, key: goalId, title: "Guitar" },
     ]);
   });
@@ -257,7 +259,7 @@ describe("an instrument from day to day", () => {
 
     expect(finished.status).toBe("ready");
 
-    const skills = await prisma.learnerSkill.findMany({ where: { userId } });
+    const skills = await db.query.learnerSkills.findMany({ where: { userId } });
 
     expect(skills.some((skill) => skill.lapses > 0)).toBe(true);
     await expect(readProgress(userId)).resolves.toMatchObject({ mistakes: 0 });
@@ -283,7 +285,7 @@ describe("what no written question or picture can do for an instrument", () => {
     });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "makeChapterMindMap", userId } }),
+      db.$count(tables.followUps, matching.followUps({ kind: "makeChapterMindMap", userId })),
     ).resolves.toBe(0);
   });
 });
@@ -294,7 +296,10 @@ describe("a build that can't play a set", () => {
     await passLessons({ goalId, played: 0 });
 
     await expect(claimCourseCertificate(goalId)).resolves.toStrictEqual({ status: "notFinished" });
-    await expect(prisma.certificate.count({ where: { userId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.certificates, eq(tables.certificates.userId, userId)),
+    ).resolves.toBe(0);
   });
 
   it("goes from a block's last lesson to the next block when none of its sets was played", async () => {
@@ -347,9 +352,11 @@ describe("a build that can't play a set", () => {
 
     await startedStop({ goalId, stopKey: practiceKey ?? "" });
 
-    const later = await prisma.studySessionBlock.findFirstOrThrow({
-      where: { kind: "practice", session: { goalId }, status: "active" },
-    });
+    const later = foundRow(
+      await db.query.studySessionBlocks.findFirst({
+        where: { kind: "practice", session: { goalId }, status: "active" },
+      }),
+    );
 
     const fields = await findPlaySet(later.id);
     const set = { blockId: later.id, sessionId: later.sessionId };
@@ -409,7 +416,7 @@ describe("what a device says it heard", () => {
 
   it("credits a lesson's set once, sent twice at once, and nothing for playing it again", async () => {
     const { userId } = await startLearner();
-    const lesson = await prisma.goal.findFirstOrThrow({ where: { userId } });
+    const lesson = foundRow(await db.query.goals.findFirst({ where: { userId } }));
     const lessonId = lesson.openingLessonId ?? "";
     const { fields, stepId } = await findLessonSet(lessonId);
     const runId = await openLesson(lessonId);

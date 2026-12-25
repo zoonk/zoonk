@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type GenericEndpointContext } from "better-auth";
 
 /**
@@ -15,7 +15,7 @@ export async function findRequestGuest(context: GenericEndpointContext) {
     return null;
   }
 
-  const session = await prisma.session.findUnique({ include: { user: true }, where: { token } });
+  const session = await db.query.sessions.findFirst({ where: { token }, with: { user: true } });
 
   if (!session || session.expiresAt <= new Date() || !session.user.isAnonymous) {
     return null;

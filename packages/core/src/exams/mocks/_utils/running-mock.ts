@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { cacheTag, io } from "next/cache";
 import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
@@ -36,9 +36,8 @@ export async function findRunningMockId({
 }
 
 async function runningMocks(userId: string, now: number) {
-  const mocks = await prisma.mockExam.findMany({
-    select: {
-      answers: { select: { answer: true } },
+  const mocks = await db.query.mockExams.findMany({
+    columns: {
       blockId: true,
       conditions: true,
       id: true,
@@ -47,6 +46,7 @@ async function runningMocks(userId: string, now: number) {
       status: true,
     },
     where: { status: "active", userId },
+    with: { answers: { columns: { answer: true } } },
   });
 
   return mocks.flatMap((mock) => {
@@ -68,7 +68,9 @@ export async function outsideRunningMock(userId: string) {
     conditions.sections.flatMap((section) => section.speakingSectionId ?? []),
   );
 
-  return sections.length > 0
-    ? { OR: [{ sectionId: null }, { sectionId: { notIn: sections } }] }
-    : {};
+  return (
+    sections.length > 0
+      ? { OR: [{ sectionId: { isNull: true } }, { sectionId: { notIn: sections } }] }
+      : {}
+  ) satisfies Filter<"languageConversations">;
 }

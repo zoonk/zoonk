@@ -1,4 +1,4 @@
-import { USAGE_KINDS, prisma } from "@zoonk/db";
+import { USAGE_KINDS, db } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -13,7 +13,7 @@ describe(loadRollingUsage, () => {
       kinds.map((kind) => usageRecordsFixture({ count: 1, kind, seconds: 1, userId: user.id })),
     );
 
-    const usage = await loadRollingUsage({ client: prisma, now: new Date(), userId: user.id });
+    const usage = await loadRollingUsage({ client: db, now: new Date(), userId: user.id });
 
     expect(Object.fromEntries(kinds.map((kind) => [kind, usage.get(kind)?.count]))).toStrictEqual(
       Object.fromEntries(kinds.map((kind) => [kind, 1])),

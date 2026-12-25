@@ -39,9 +39,14 @@ export async function loadRollingUsage({
 
   const cutoff = new Date(now.getTime() - USAGE_WINDOW_MS);
 
-  const rows = await client.$queryRaw<
-    { kind: RollingKind; at: Date; seconds: number; count: bigint; totalSeconds: bigint }[]
-  >(sql`
+  const rows = (
+    await client.execute<{
+      kind: RollingKind;
+      at: Date;
+      seconds: number;
+      count: bigint;
+      totalSeconds: bigint;
+    }>(sql`
  WITH caps(kind,cap) AS (VALUES ${caps.reduce((joined, cap, index) => (index === 0 ? cap : sql`${joined},${cap}`))}), records AS (
  SELECT CASE kind::text WHEN 'lesson_start' THEN CASE WHEN counted_at IS NULL THEN 'lessonPreparation' ELSE 'lessonStart' END WHEN 'mind_map' THEN 'mindMap' WHEN 'tutor_message' THEN 'tutorMessage' WHEN 'code_run' THEN 'codeRun' ELSE kind::text END AS kind,
  CASE WHEN kind='lesson_start' THEN COALESCE(counted_at,created_at) ELSE created_at END AS at, seconds, id
@@ -57,7 +62,8 @@ export async function loadRollingUsage({
  ) SELECT ranked.kind, at, seconds, count, "totalSeconds" FROM ranked JOIN caps USING(kind)
  WHERE position<=cap AND (kind<>'conversation' OR seconds>0 OR position=1)
  ORDER BY at DESC
- `);
+ `)
+  ).rows;
 
   const result = new Map<RollingKind, RollingUsage>();
 

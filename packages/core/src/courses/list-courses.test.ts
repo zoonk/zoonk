@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import {
@@ -159,20 +159,22 @@ describe(listCoursesPage, () => {
 
     const ids = Array.from({ length: 5 }, () => randomUUID()).toSorted();
 
-    await prisma.course.createMany({
-      data: ids.map((id, index) => ({
-        createdAt: new Date(index === 4 ? "2026-04-01T00:00:00Z" : "2026-04-02T00:00:00Z"),
-        description: `Paged course ${index}`,
-        id,
-        imageUrl: null,
-        isPublished: true,
-        language,
-        normalizedTitle: `paged course ${index}`,
-        organizationId: organization.id,
-        slug: `paged-${randomUUID()}-${index}`,
-        title: `Paged Course ${index}`,
-      })),
-    });
+    await db
+      .insert(tables.courses)
+      .values(
+        ids.map((id, index) => ({
+          createdAt: new Date(index === 4 ? "2026-04-01T00:00:00Z" : "2026-04-02T00:00:00Z"),
+          description: `Paged course ${index}`,
+          id,
+          imageUrl: null,
+          isPublished: true,
+          language,
+          normalizedTitle: `paged course ${index}`,
+          organizationId: organization.id,
+          slug: `paged-${randomUUID()}-${index}`,
+          title: `Paged Course ${index}`,
+        })),
+      );
 
     const [firstPage, secondPage] = await Promise.all([
       listCoursesPage({ language, limit: 3 }),

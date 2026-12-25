@@ -1,9 +1,9 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 
-/** Raw SQL, since Prisma's `@updatedAt` would move `updated_at` on every read. */
+/** Raw SQL, since the table's `$onUpdate` would move `updated_at` on every read. */
 export async function markMemoryFactsUsed({
-  client = prisma,
+  client = db,
   ids,
   now,
   userId,
@@ -17,7 +17,7 @@ export async function markMemoryFactsUsed({
     return;
   }
 
-  await client.$executeRaw`
+  await client.execute(sql`
     UPDATE memory_facts SET last_used_at = ${now}
-    WHERE user_id = ${userId}::uuid AND id::text = ANY(${[...ids]}::text[])`;
+    WHERE user_id = ${userId}::uuid AND id::text = ANY(${sql.param([...ids])}::text[])`);
 }

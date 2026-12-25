@@ -67,7 +67,7 @@ jobs:
           # The 549 packages this needs download faster than the full store's cache restores.
           cache: false
           install: false
-      - name: Install the deploy scripts and Prisma
+      - name: Install the deploy scripts and database tools
         run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db
       # Code runner bases are built and checked in that CI run, so only the store check after this
       # can fail on something CI didn't check.

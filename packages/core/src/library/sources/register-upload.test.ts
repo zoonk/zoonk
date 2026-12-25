@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { del, get, issueSignedToken, setTtl } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -159,10 +159,12 @@ describe(registerSourceUpload, () => {
 
     expect(result).toMatchObject({ checkVisibility: true, status: "ready" });
 
-    const source = await prisma.source.findFirstOrThrow({
-      include: { learnerSources: true },
-      where: { ownerId: user.id },
-    });
+    const source = foundRow(
+      await db.query.sources.findFirst({
+        where: { ownerId: user.id },
+        with: { learnerSources: true },
+      }),
+    );
 
     expect(source).toMatchObject({
       blobUrl: url,
@@ -206,9 +208,9 @@ describe(registerSourceUpload, () => {
       status: "ready",
     });
 
-    await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { kind: "checkUploadVisibility" },
-    ]);
+    await expect(
+      db.query.followUps.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([{ kind: "checkUploadVisibility" }]);
   });
 
   it("keeps a mixed PDF private with its scanned transcript even when its text layer matches a publisher copy", async () => {
@@ -234,9 +236,9 @@ describe(registerSourceUpload, () => {
 
     const sourceId = result.source.id;
 
-    await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { input: { sourceId }, kind: "readUpload" },
-    ]);
+    await expect(
+      db.query.followUps.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([{ input: { sourceId }, kind: "readUpload" }]);
 
     await saveUploadReading({
       failed: false,
@@ -245,7 +247,9 @@ describe(registerSourceUpload, () => {
     });
 
     await expect
-      .soft(prisma.followUp.findMany({ where: { kind: "checkUploadVisibility", userId: user.id } }))
+      .soft(
+        db.query.followUps.findMany({ where: { kind: "checkUploadVisibility", userId: user.id } }),
+      )
       .resolves.toStrictEqual([]);
 
     const publisherText = "Biology notes\f\fCell division";
@@ -256,7 +260,7 @@ describe(registerSourceUpload, () => {
     const transcript = "Biology notes\fScanned drawing\fCell division";
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: sourceId } }),
+      db.query.sources.findFirst({ where: { id: sourceId } }).then(foundRow),
     ).resolves.toMatchObject({
       extractedText: transcript,
       readState: "read",
@@ -295,12 +299,12 @@ describe(registerSourceUpload, () => {
     });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ readState: "owed", structure: { visualPages: [0] } });
 
-    await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { input: { sourceId: source.id }, kind: "readUpload" },
-    ]);
+    await expect(
+      db.query.followUps.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([{ input: { sourceId: source.id }, kind: "readUpload" }]);
   });
 
   it("keeps the adopted file when the same new photo of a pre-reading copy is registered twice at once", async () => {
@@ -330,7 +334,7 @@ describe(registerSourceUpload, () => {
     ]);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ blobUrl: newUrl, readState: "owed" });
 
     expect(del).not.toHaveBeenCalledWith(newUrl, expect.anything());
@@ -382,12 +386,12 @@ describe(registerSourceUpload, () => {
 
     expect(result.source.id).not.toBe(source.id);
 
-    await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { input: { sourceId: result.source.id }, kind: "readUpload" },
-    ]);
+    await expect(
+      db.query.followUps.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([{ input: { sourceId: result.source.id }, kind: "readUpload" }]);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ blobUrl: source.blobUrl, contentHash, readState: null });
 
     expect(del).not.toHaveBeenCalled();
@@ -411,10 +415,10 @@ describe(registerSourceUpload, () => {
       { source: { readStatus: "reading" }, status: "ready" },
     ]);
 
-    await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.sources, eq(tables.sources.ownerId, user.id))).resolves.toBe(1);
 
     await expect(
-      prisma.followUp.count({ where: { kind: "readUpload", userId: user.id } }),
+      db.$count(tables.followUps, matching.followUps({ kind: "readUpload", userId: user.id })),
     ).resolves.toBe(1);
   });
 
@@ -438,8 +442,8 @@ describe(registerSourceUpload, () => {
       }
 
       const sourceId = first.source.id;
-      await prisma.source.update({ data: { readState }, where: { id: sourceId } });
-      await prisma.followUp.deleteMany({ where: { userId: user.id } });
+      await db.update(tables.sources).set({ readState }).where(eq(tables.sources.id, sourceId));
+      await db.delete(tables.followUps).where(eq(tables.followUps.userId, user.id));
       const nextPath = `sources/${user.id}/${randomUUID()}-notes.pdf`;
       mockUploadedFile({ bytes, contentType: "application/pdf", pathname: nextPath });
 
@@ -451,7 +455,9 @@ describe(registerSourceUpload, () => {
         status: "ready",
       });
 
-      await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject(
+      await expect(
+        db.query.followUps.findMany({ where: { userId: user.id } }),
+      ).resolves.toMatchObject(
         readState === "failed" ? [{ input: { sourceId }, kind: "readUpload" }] : [],
       );
     },
@@ -473,10 +479,10 @@ describe(registerSourceUpload, () => {
     }
 
     async function failReading() {
-      await prisma.source.updateMany({
-        data: { readState: "failed" },
-        where: { ownerId: user.id },
-      });
+      await db
+        .update(tables.sources)
+        .set({ readState: "failed" })
+        .where(eq(tables.sources.ownerId, user.id));
     }
 
     await expect(sendScan()).resolves.toMatchObject({ status: "ready" });
@@ -485,7 +491,7 @@ describe(registerSourceUpload, () => {
     await Promise.all([sendScan(), sendScan()]);
 
     await expect(
-      prisma.source.findFirstOrThrow({ where: { ownerId: user.id } }),
+      db.query.sources.findFirst({ where: { ownerId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ readState: "owed" });
 
     await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 1, usedToday: 2 });
@@ -509,7 +515,7 @@ describe(registerSourceUpload, () => {
       "Blob storage is unavailable",
     );
 
-    await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.sources, eq(tables.sources.ownerId, user.id))).resolves.toBe(0);
     await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 3 });
 
     await expect(
@@ -517,7 +523,7 @@ describe(registerSourceUpload, () => {
     ).resolves.toMatchObject({ checkVisibility: true, status: "ready" });
 
     await expect(
-      prisma.source.findFirstOrThrow({ where: { ownerId: user.id } }),
+      db.query.sources.findFirst({ where: { ownerId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ blobUrl: url });
   });
 
@@ -539,10 +545,10 @@ describe(registerSourceUpload, () => {
       throw new Error("The first upload should be stored.");
     }
 
-    await prisma.source.update({
-      data: { ownerId: null, visibility: "public" },
-      where: { id: created.source.id },
-    });
+    await db
+      .update(tables.sources)
+      .set({ ownerId: null, visibility: "public" })
+      .where(eq(tables.sources.id, created.source.id));
 
     mockSession(user.id);
     const second = uploadNotice({ text, userId: user.id });
@@ -562,7 +568,7 @@ describe(registerSourceUpload, () => {
     expect(del).toHaveBeenCalledWith(second.url, PRIVATE_STORE);
 
     await expect(
-      prisma.learnerSource.findMany({ where: { sourceId: created.source.id } }),
+      db.query.learnerSources.findMany({ where: { sourceId: created.source.id } }),
     ).resolves.toHaveLength(2);
   });
 
@@ -607,7 +613,10 @@ describe(registerSourceUpload, () => {
     }
 
     expect(second.source.id).toBe(first.source.id);
-    await expect(prisma.learnerSource.count({ where: { userId: user.id } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.learnerSources, eq(tables.learnerSources.userId, user.id)),
+    ).resolves.toBe(1);
   });
 
   it("asks for one visibility check when the same file is registered twice at once", async () => {
@@ -627,15 +636,18 @@ describe(registerSourceUpload, () => {
     ).toHaveLength(1);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "upload", userId: user.id })),
     ).resolves.toBe(2);
 
     await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 2 });
 
-    const source = await prisma.source.findFirstOrThrow({ where: { ownerId: user.id } });
+    const source = foundRow(await db.query.sources.findFirst({ where: { ownerId: user.id } }));
 
     await expect(
-      prisma.followUp.findMany({ select: { input: true, kind: true }, where: { userId: user.id } }),
+      db.query.followUps.findMany({
+        columns: { input: true, kind: true },
+        where: { userId: user.id },
+      }),
     ).resolves.toStrictEqual([{ input: { sourceId: source.id }, kind: "checkUploadVisibility" }]);
   });
 
@@ -720,9 +732,9 @@ describe(registerSourceUpload, () => {
     ).resolves.toMatchObject({ source: { id: shared.id }, status: "ready" });
 
     const [links, attached] = await Promise.all([
-      prisma.learnerSource.findMany({ select: { origin: true }, where: { userId: user.id } }),
-      prisma.goalSource.findMany({
-        select: { goalId: true, origin: true },
+      db.query.learnerSources.findMany({ columns: { origin: true }, where: { userId: user.id } }),
+      db.query.goalSources.findMany({
+        columns: { goalId: true, origin: true },
         where: { sourceId: shared.id },
       }),
     ]);
@@ -758,7 +770,7 @@ describe(registerSourceUpload, () => {
     await Promise.all([registerSourceUpload(link), registerSourceUpload(link)]);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "upload", userId: user.id })),
     ).resolves.toBe(2);
 
     await expect(uploadAllowance()).resolves.toMatchObject({
@@ -768,7 +780,7 @@ describe(registerSourceUpload, () => {
       usedTotal: 1,
     });
 
-    await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.sources, eq(tables.sources.ownerId, user.id))).resolves.toBe(1);
   });
 
   it("answers a link it already stored without downloading or charging it again", async () => {
@@ -791,7 +803,7 @@ describe(registerSourceUpload, () => {
     expect(fetch).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "upload", userId: user.id })),
     ).resolves.toBe(1);
 
     await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 2 });
@@ -877,10 +889,10 @@ describe(registerSourceUpload, () => {
     });
 
     const [links, attached] = await Promise.all([
-      prisma.learnerSource.count({ where: { userId: user.id } }),
-      prisma.goalSource.findMany({
-        select: { goalId: true },
-        where: { source: { learnerSources: { some: { userId: user.id } } } },
+      db.$count(tables.learnerSources, eq(tables.learnerSources.userId, user.id)),
+      db.query.goalSources.findMany({
+        columns: { goalId: true },
+        where: { source: { learnerSources: { userId: user.id } } },
       }),
     ]);
 
@@ -911,9 +923,9 @@ describe(registerSourceUpload, () => {
     const sourceId = upload.status === "ready" ? upload.source.id : "";
 
     await expect(
-      prisma.goalSource.findMany({
+      db.query.goalSources.findMany({
+        columns: { goalId: true, origin: true },
         orderBy: { goalId: "asc" },
-        select: { goalId: true, origin: true },
         where: { sourceId },
       }),
     ).resolves.toStrictEqual(
@@ -941,12 +953,12 @@ describe(registerSourceUpload, () => {
     });
 
     expect(get).not.toHaveBeenCalled();
-    await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.sources, eq(tables.sources.ownerId, user.id))).resolves.toBe(0);
   });
 
   it("doesn't download a link once a guest's uploads are used", async () => {
     const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     await usageRecordsFixture({ count: 2, kind: "upload", userId: guest.id });
     mockGuestSession(guest.id);
     serveLinkedPage();
@@ -962,9 +974,9 @@ describe(registerSourceUpload, () => {
     const user = await userFixture();
 
     await Promise.all([
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
       usageRecordsFixture({ count: 30, kind: "upload", userId: user.id }),
     ]);
 
@@ -1074,7 +1086,7 @@ describe(registerSourceUpload, () => {
 
   it("refuses a guest's two-page PDF whole, keeps nothing, and accepts their photo", async () => {
     const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     mockGuestSession(guest.id);
 
     const pdfPath = `sources/${guest.id}/${randomUUID()}.pdf`;
@@ -1092,7 +1104,7 @@ describe(registerSourceUpload, () => {
 
     expect(del).toHaveBeenCalledWith(pdfUrl, PRIVATE_STORE);
     await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 2 });
-    await expect(prisma.source.count({ where: { ownerId: guest.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.sources, eq(tables.sources.ownerId, guest.id))).resolves.toBe(0);
 
     const photoPath = `sources/${guest.id}/${randomUUID()}.png`;
     const photo = await readFile(new URL("_test-fixtures/diagram.png", import.meta.url));
@@ -1105,7 +1117,7 @@ describe(registerSourceUpload, () => {
 
   it("refuses a guest's pasted text past 12,000 characters instead of cutting it", async () => {
     const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     mockGuestSession(guest.id);
 
     await expect(
@@ -1117,7 +1129,7 @@ describe(registerSourceUpload, () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: guest.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "upload", userId: guest.id })),
     ).resolves.toBe(1);
   });
 
@@ -1131,10 +1143,12 @@ describe(registerSourceUpload, () => {
     ).resolves.toMatchObject({ checkVisibility: false, status: "ready" });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "upload", userId: user.id })),
     ).resolves.toBe(3);
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
   });
 
   it("refuses pasted text past its limit whole instead of keeping a cut copy", async () => {
@@ -1145,6 +1159,6 @@ describe(registerSourceUpload, () => {
       registerSourceUpload({ kind: "text", language: "pt", text: "a".repeat(200_001) }),
     ).resolves.toStrictEqual({ status: "unsupported" });
 
-    await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.sources, eq(tables.sources.ownerId, user.id))).resolves.toBe(0);
   });
 });

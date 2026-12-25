@@ -1,9 +1,10 @@
 import "server-only";
-import { type CourseGetPayload, getListedCourseWhere, prisma } from "@zoonk/db";
+import { db, desc, getListedCourseWhere } from "@zoonk/db";
 import { clampQueryItems } from "@zoonk/db/utils";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
+import { MAIN_SUBJECT } from "./_utils/saved-subjects";
 import { getCoursePromise } from "./course-landing-page";
 
 export const LIST_COURSES_LIMIT = 20;
@@ -15,27 +16,7 @@ type ListCoursesInput = {
   offset?: number;
 };
 
-const COURSE_CARD_SELECT = {
-  audience: true,
-  categories: {
-    orderBy: { createdAt: "asc" },
-    select: { category: true, createdAt: true },
-    take: 1,
-  },
-  description: true,
-  id: true,
-  imageUrl: true,
-  instrument: true,
-  landingPage: true,
-  language: true,
-  listsCourses: { select: { title: true } },
-  organization: { select: { id: true, logo: true, name: true, slug: true } },
-  slug: true,
-  targetLanguage: true,
-  title: true,
-} as const;
-
-type CourseListRow = CourseGetPayload<{ select: typeof COURSE_CARD_SELECT }>;
+type CourseListRow = Awaited<ReturnType<typeof findCourseCards>>[number];
 
 type PublishedBrandCourse = Omit<CourseListRow, "organization"> & {
   organization: NonNullable<CourseListRow["organization"]>;
@@ -65,8 +46,8 @@ async function findAudienceTwins({
   const sharing =
     titles.length === 0
       ? []
-      : await prisma.course.findMany({
-          select: { audience: true, title: true },
+      : await db.query.courses.findMany({
+          columns: { audience: true, title: true },
           where: getListedCourseWhere({ language, title: { in: titles } }),
         });
 
@@ -86,7 +67,7 @@ async function findAudienceTwins({
   );
 }
 
-async function findCourses({
+function findCourseCards({
   category,
   language,
   offset,
@@ -97,18 +78,34 @@ async function findCourses({
   offset?: number;
   take: number;
 }) {
-  const courses = await prisma.course.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    ...(offset !== undefined && { skip: Math.max(Math.trunc(offset), 0) }),
-    select: COURSE_CARD_SELECT,
-    take,
-    where: getListedCourseWhere({
-      language,
-      ...(category && { categories: { some: { category } } }),
-    }),
+  return db.query.courses.findMany({
+    columns: {
+      audience: true,
+      description: true,
+      id: true,
+      imageUrl: true,
+      instrument: true,
+      landingPage: true,
+      language: true,
+      slug: true,
+      targetLanguage: true,
+      title: true,
+    },
+    limit: take,
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+    ...(offset !== undefined && { offset: Math.max(Math.trunc(offset), 0) }),
+    where: getListedCourseWhere({ language, ...(category && { categories: { category } }) }),
+    with: {
+      categories: MAIN_SUBJECT,
+      listsCourses: { columns: { title: true } },
+      organization: { columns: { id: true, logo: true, name: true, slug: true } },
+    },
   });
+}
 
-  const twins = await findAudienceTwins({ courses, language });
+async function findCourses(page: Parameters<typeof findCourseCards>[0]) {
+  const courses = await findCourseCards(page);
+  const twins = await findAudienceTwins({ courses, language: page.language });
 
   return courses
     .filter((course) => hasBrandOrganization(course))

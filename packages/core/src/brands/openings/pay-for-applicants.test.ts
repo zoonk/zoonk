@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, pressAsOwner, signInAs } from "../../_test-utils/brand-member";
@@ -25,7 +25,7 @@ async function hiringCompany({ pays = false }: { pays?: boolean } = {}) {
 }
 
 async function readPays(organizationId: string) {
-  const site = await prisma.brandSite.findUniqueOrThrow({ where: { organizationId } });
+  const site = foundRow(await db.query.brandSites.findFirst({ where: { organizationId } }));
   return site.paysJobPrep;
 }
 

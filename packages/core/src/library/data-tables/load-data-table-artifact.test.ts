@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
@@ -83,9 +83,9 @@ describe(loadDataTableArtifact, () => {
       lessonDataTableFixture({ dataTableId: table.id, lessonId: lesson.id }),
     ]);
 
-    await prisma.stepSource.create({
-      data: { contentHash: sourceHash, sourceId, stepId: step.id },
-    });
+    await db
+      .insert(tables.stepSources)
+      .values({ contentHash: sourceHash, sourceId, stepId: step.id });
 
     await expect(refreshWebSource(sourceId)).resolves.toMatchObject({
       source: { contentHash: sourceHash, unnoticedChangedAt: null },
@@ -126,8 +126,8 @@ describe(loadDataTableArtifact, () => {
     assert(notice);
 
     await expect(
-      prisma.contentReviewFlag.findMany({
-        select: { itemId: true, lessonId: true },
+      db.query.contentReviewFlags.findMany({
+        columns: { itemId: true, lessonId: true },
         where: { noticeId: notice.id },
       }),
     ).resolves.toStrictEqual(

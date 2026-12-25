@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { writeSentReply } from "../../player/contracts/sent-reply";
@@ -27,14 +27,14 @@ export async function loadSentReplies({
 }): Promise<ReadonlyMap<string, string>> {
   const since = await loadProgressSince({ lessonId: row.lessonId, organizationId, until, userId });
 
-  const rights = await prisma.attempt.findMany({
+  const rights = await db.query.attempts.findMany({
+    columns: { answer: true, stepId: true },
     orderBy: { answeredAt: "asc" },
-    select: { answer: true, stepId: true },
     where: {
       ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
       isCorrect: true,
-      step: { id: { not: row.id }, kind: "reply", lessonId: row.lessonId },
+      step: { id: { ne: row.id }, kind: "reply", lessonId: row.lessonId },
       userId,
     },
   });

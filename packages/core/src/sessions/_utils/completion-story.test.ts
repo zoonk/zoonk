@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import {
   studySessionBlockFixture,
@@ -20,13 +20,19 @@ async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
     userId: user.id,
   });
 
-  await prisma.plan.update({ data: { inputsKey: "stages:saved" }, where: { id: plan.id } });
+  await db
+    .update(tables.plans)
+    .set({ inputsKey: "stages:saved" })
+    .where(eq(tables.plans.id, plan.id));
+
   const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+
   const completedAt = new Date();
   const block = await studySessionBlockFixture({ sessionId: session.id });
 
-  await prisma.studySessionBlock.update({
-    data: {
+  await db
+    .update(tables.studySessionBlocks)
+    .set({
       completedAt,
       finishedOn: session.localDate,
       payload: toBlockPayload({
@@ -44,9 +50,8 @@ async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
         },
       }),
       status: "completed",
-    },
-    where: { id: block.id },
-  });
+    })
+    .where(eq(tables.studySessionBlocks.id, block.id));
 
   mockSession(user.id);
   return { block, completedAt, goal, user };

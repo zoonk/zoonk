@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, db, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 
@@ -57,8 +57,9 @@ export async function onboardingDraftFixture({
   const status = attrs.status ?? "understood";
   const card = understanding ?? learnUnderstanding(prompt);
 
-  return prisma.onboardingDraft.create({
-    data: {
+  return db
+    .insert(tables.onboardingDrafts)
+    .values({
       language: "en",
       timeZone: "UTC",
       ...attrs,
@@ -67,6 +68,7 @@ export async function onboardingDraftFixture({
       status,
       understanding:
         status === "understood" ? withOnboardingId({ id, understanding: card }) : undefined,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

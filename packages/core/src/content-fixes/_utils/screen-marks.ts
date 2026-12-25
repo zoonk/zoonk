@@ -1,6 +1,6 @@
 import "server-only";
 import { isExampleQuote, isUnderlineQuote } from "@zoonk/ai/tasks/lesson-marks/mark-quotes";
-import { type StepKind, type TransactionClient } from "@zoonk/db";
+import { type StepKind, type TransactionClient, foundRow } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   type SavedStepMarks,
@@ -119,21 +119,18 @@ export async function stepMarksNeed(
   db: TransactionClient,
   { after, before, id }: { after: Json; before: Json; id: string },
 ): Promise<ContentFixMediaNeed[]> {
-  const step = await db.step.findUniqueOrThrow({
-    select: {
-      kind: true,
-      lesson: {
-        select: {
-          language: true,
-          steps: { select: { marks: true }, where: CURRENT_STEPS },
-          targetLanguage: true,
-          title: true,
+  const step = foundRow(
+    await db.query.steps.findFirst({
+      columns: { kind: true, marks: true },
+      where: { id },
+      with: {
+        lesson: {
+          columns: { language: true, targetLanguage: true, title: true },
+          with: { steps: { columns: { marks: true }, where: CURRENT_STEPS } },
         },
       },
-      marks: true,
-    },
-    where: { id },
-  });
+    }),
+  );
 
   const target = toMarksNeedScreen({ content: after, kind: step.kind });
   const rewritten = toMarksNeedScreen({ content: before, kind: step.kind })?.text !== target?.text;
@@ -177,10 +174,9 @@ export async function remarkedStep(
     return null;
   }
 
-  const step = await tx.step.findUniqueOrThrow({
-    select: { kind: true, marks: true },
-    where: { id },
-  });
+  const step = foundRow(
+    await tx.query.steps.findFirst({ columns: { kind: true, marks: true }, where: { id } }),
+  );
 
   const text = toMarksNeedScreen({ content, kind: step.kind })?.text;
 

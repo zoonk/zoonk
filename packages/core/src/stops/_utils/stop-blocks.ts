@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getPassMark } from "../../checkpoints/checkpoint-rules";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
@@ -41,19 +41,15 @@ async function loadLessonBlock({
   lessonId: string;
   toPayload: (lesson: { skills: { skillId: string }[]; title: string }) => BlockPayload;
 }): Promise<StopBlockPlan> {
-  const lesson = await prisma.lesson.findFirst({
-    select: {
-      canDo: true,
-      estimatedMinutes: true,
-      skills: { select: { skillId: true } },
-      title: true,
-    },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { canDo: true, estimatedMinutes: true, title: true },
     where: { ...startableLessonWhere(goal.userId), id: lessonId },
+    with: { skills: { columns: { skillId: true } } },
   });
 
   if (!lesson) {
-    const row = await prisma.lesson.findUnique({
-      select: { setAsideAt: true },
+    const row = await db.query.lessons.findFirst({
+      columns: { setAsideAt: true },
       where: { id: lessonId },
     });
 
@@ -174,7 +170,7 @@ async function planPractice({
     goal.kind === "language"
       ? buildUnitPractice({ ...input, lessons })
       : buildBlockPractice({ facts, goal, now, readBlueprint, skillIds }),
-    loadBlockTitle({ block, client: prisma, facts }),
+    loadBlockTitle({ block, client: db, facts }),
   ]);
 
   return practice
