@@ -85,12 +85,10 @@ export function AboutYouQuestionSkeleton({
 
 export function AboutYouQuestionScreen({
   canSkip = false,
-  memoryEnabled,
   onSave,
   question,
 }: {
   canSkip?: boolean;
-  memoryEnabled: boolean;
   /** Resolves whether it saved; the host leaves the page once it has. */
   onSave: (input: ProfileAnswerInput) => Promise<boolean>;
   question: ProfileQuestionView;
@@ -143,7 +141,6 @@ export function AboutYouQuestionScreen({
           draft={draft}
           from={from}
           label={title}
-          memoryEnabled={memoryEnabled}
           onChange={setDraft}
           question={question}
         />
