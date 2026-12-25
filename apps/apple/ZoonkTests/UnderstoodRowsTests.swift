@@ -117,11 +117,10 @@ final class UnderstoodRowsTests: XCTestCase {
   private func understoodGoal(
     draft: [String: Any],
     examDates: [[String: Any]] = [],
-    contentCountry: [String: Any]? = nil,
     scriptChoices: [[String: Any]] = []
   ) throws -> Components.Schemas.PathUnderstoodGoal {
     try decode([
-      "contentCountry": contentCountry ?? NSNull(), "cutoff": NSNull(), "draft": draft,
+      "contentCountry": NSNull(), "cutoff": NSNull(), "draft": draft,
       "examDates": examDates, "instrumentChoices": [], "regionChoices": [],
       "scriptChoices": scriptChoices, "subjectIsDiscipline": false, "suggested": [],
     ])

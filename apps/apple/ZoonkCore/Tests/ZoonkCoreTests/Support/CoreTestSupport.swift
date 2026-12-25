@@ -111,45 +111,21 @@ final class TestContinuation<Value: Sendable>: Sendable {
   }
 }
 
+/// Holds test work until `open()`, and fails the test instead of hanging when it never opens.
 @MainActor
 final class TestGate {
   private var isOpen = false
-  private var waiters: [CheckedContinuation<Bool, Never>] = []
 
-  func open() {
-    guard !isOpen else { return }
-    isOpen = true
-    let pending = waiters
-    waiters = []
-    for waiter in pending {
-      waiter.resume(returning: true)
-    }
-  }
+  func open() { isOpen = true }
 
+  /// Waits even when the task waiting is canceled, as work already sent keeps going.
   func wait(file: StaticString = #filePath, line: UInt = #line) async {
-    guard !isOpen else { return }
-
-    let timeoutTask = Task { @MainActor in
-      try? await Task.sleep(for: .seconds(10))
-      guard !self.isOpen else { return }
-      let pending = self.waiters
-      self.waiters = []
-      for waiter in pending {
-        waiter.resume(returning: false)
+    let opened = Task { @MainActor in
+      try await waitForTestCondition("The gate was never opened", file: file, line: line) {
+        self.isOpen
       }
     }
-    defer { timeoutTask.cancel() }
-
-    let opened = await withCheckedContinuation { continuation in
-      if isOpen {
-        continuation.resume(returning: true)
-      } else {
-        waiters.append(continuation)
-      }
-    }
-    if !opened {
-      XCTFail("The gate was never opened", file: file, line: line)
-    }
+    _ = try? await opened.value
   }
 }
 
@@ -177,14 +153,6 @@ func withTestVoidContinuation(
   _ register: (TestContinuation<Void>) -> Void
 ) async {
   _ = try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
-}
-
-func withTestOptionalContinuation<Value: Sendable>(
-  isolation: isolated (any Actor)? = #isolation,
-  file: StaticString = #filePath, line: UInt = #line,
-  _ register: (TestContinuation<Value?>) -> Void
-) async -> Value? {
-  try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
 }
 
 private struct UnimplementedAccountAPI: AccountAPIClient {
@@ -231,36 +199,6 @@ extension SessionStore {
   }
 }
 
-extension ActivityNumberFormat {
-  static func guess(_ value: Double, unit: String?, digits: Int? = nil) -> String {
-    guess(value, unit: unit, digits: digits, locale: testEnglishLocale)
-  }
-
-  static func format(
-    _ value: Double,
-    unit: String? = nil,
-    signed: Bool = false,
-    digits: Int? = nil,
-    minimumFractionDigits: Int? = nil,
-    grouping: Bool = true,
-    compact: Bool = false,
-    rounding: FloatingPointRoundingRule = .toNearestOrEven
-  ) -> String {
-    format(
-      value, unit: unit, signed: signed, digits: digits,
-      minimumFractionDigits: minimumFractionDigits, grouping: grouping, compact: compact,
-      rounding: rounding, locale: testEnglishLocale)
-  }
-
-  static func unitLeads(_ unit: String) -> Bool {
-    unitLeads(unit, locale: testEnglishLocale)
-  }
-
-  static func moneySignGap(_ sign: String) -> String? {
-    moneySignGap(sign, locale: testEnglishLocale)
-  }
-}
-
 extension LessonGrading {
   static func grade(
     _ answer: LessonAnswer,
@@ -268,23 +206,5 @@ extension LessonGrading {
     gradeActivity: ((ActivityStepContent, ActivityAnswer) -> Bool)? = nil
   ) -> LocalGrade? {
     grade(answer, step: step, locale: testEnglishLocale, gradeActivity: gradeActivity)
-  }
-}
-
-extension LessonVisualValue {
-  static func format(_ value: Double, unit: String? = nil, grouping: Bool = true) -> String {
-    format(value, unit: unit, grouping: grouping, locale: testEnglishLocale)
-  }
-}
-
-extension LessonPlotLayout {
-  init(_ plot: LessonPlot, width: Double, measure: Measure) {
-    self.init(plot, width: width, measure: measure, locale: testEnglishLocale)
-  }
-
-  static func scale(
-    _ plot: LessonPlot, text: Double, width: Double, measure: Measure
-  ) -> Double {
-    scale(plot, text: text, width: width, measure: measure, locale: testEnglishLocale)
   }
 }
