@@ -34,7 +34,7 @@ export async function hasProof({
     return (await region.locator("[aria-busy=true]").filter({ visible: true }).count()) === 1;
   }
 
-  const fill = scenario.reach?.find((step) => "fill" in step && step.fill.value === scenario.proof);
+  const fill = scenario.reach.find((step) => "fill" in step && step.fill.value === scenario.proof);
 
   if (fill && "fill" in fill) {
     const field = scenarioField(page, fill.fill.field).filter({ visible: true });

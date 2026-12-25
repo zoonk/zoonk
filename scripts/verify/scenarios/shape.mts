@@ -1,11 +1,9 @@
 /** A scenario's shape: where a screen is, who sees it, how it's reached and what it shows. */
-type Pointer = "keys" | "touch";
+import { type ViewportName } from "../viewports.mts";
 
 /** Where the screen is and who sees it. `persona` is `pnpm dev:persona`'s name and flags. */
 export type Prerequisites = {
   persona: { flags?: string[]; name: string } | "visitor";
-  /** A state no persona or step reaches yet: what has to be seeded first. */
-  seed?: string;
   fixture?: string;
   /** A named state written on the persona's copy (`SCENARIO_STATES` in core's seed). */
   state?: string;
@@ -37,8 +35,8 @@ export type Scenario = {
   /** The page the steps start from, where it isn't the screen (a tap that opens the screen). */
   from?: string;
   prerequisites: Prerequisites;
-  /** The steps after the screen loads; null when the web can't reach it yet. */
-  reach: Step[] | null;
+  /** The steps after the screen loads. */
+  reach: Step[];
   /** Words on the screen that prove this state is showing. */
   proof: string;
   /** The state's own region when its exact proof text also appears elsewhere on the page. */
@@ -55,7 +53,7 @@ export type Scenario = {
    * absent); `textScale` sets the browser's default text size to that multiple of 16 px, as a
    * learner's text-size setting does (Android's font scale, Apple's Dynamic Type).
    */
-  sizes: { locale?: string; pointer: Pointer; size: string; textScale?: number }[];
+  sizes: { locale?: string; size: ViewportName; textScale?: number }[];
   anchors: Anchor[];
   /**
    * The scenario this one is the other half of, and the anchors allowed to change between them.
@@ -67,7 +65,4 @@ export type Scenario = {
 
 export const PINNED_ACTION: Anchor = { id: "pinned-action", web: "[data-slot=bottom-bar]" };
 
-export const PHONE_AND_LAPTOP: Scenario["sizes"] = [
-  { pointer: "touch", size: "phone" },
-  { pointer: "keys", size: "laptop" },
-];
+export const PHONE_AND_LAPTOP: Scenario["sizes"] = [{ size: "phone" }, { size: "laptop" }];

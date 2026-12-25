@@ -14,7 +14,7 @@ export type { Prerequisites, Scenario } from "./shape.mts";
  * to the registry.
  */
 /** A laptop at twice the default text: large-text learners on the web, otherwise unmeasured. */
-const LAPTOP_TEXT_2X: Scenario["sizes"][number] = { pointer: "keys", size: "laptop", textScale: 2 };
+const LAPTOP_TEXT_2X: Scenario["sizes"][number] = { size: "laptop", textScale: 2 };
 
 const SHEET_FRAME: Anchor = {
   id: "sheet-frame",
@@ -22,7 +22,6 @@ const SHEET_FRAME: Anchor = {
 };
 
 export const SCENARIOS: Scenario[] = [
-  // The states the owner's catches needed.
   {
     anchors: [],
     id: "plan.path",
@@ -32,12 +31,12 @@ export const SCENARIOS: Scenario[] = [
     screen: "/plan",
     sizes: [
       ...PHONE_AND_LAPTOP,
-      { pointer: "touch", size: "tablet" },
-      { locale: "de", pointer: "touch", size: "phone" },
-      { locale: "ja", pointer: "touch", size: "phone" },
-      { pointer: "touch", size: "phone", textScale: 2 },
-      { locale: "fr", pointer: "touch", size: "phone", textScale: 2 },
-      { locale: "ja", pointer: "touch", size: "phone", textScale: 2 },
+      { size: "tablet" },
+      { locale: "de", size: "phone" },
+      { locale: "ja", size: "phone" },
+      { size: "phone", textScale: 2 },
+      { locale: "fr", size: "phone", textScale: 2 },
+      { locale: "ja", size: "phone", textScale: 2 },
       LAPTOP_TEXT_2X,
     ],
   },
@@ -58,7 +57,7 @@ export const SCENARIOS: Scenario[] = [
     proofWithin: SHEET_FRAME.web,
     reach: [{ click: "Your path" }],
     screen: "/today",
-    sizes: [{ pointer: "touch", size: "phone" }],
+    sizes: [{ size: "phone" }],
   },
   {
     anchors: [],
@@ -67,7 +66,7 @@ export const SCENARIOS: Scenario[] = [
     proof: "Something else",
     reach: [],
     screen: "/settings/about-you/conditions",
-    sizes: [...PHONE_AND_LAPTOP, { pointer: "touch", size: "tablet" }],
+    sizes: [...PHONE_AND_LAPTOP, { size: "tablet" }],
   },
   {
     anchors: [],
@@ -85,7 +84,7 @@ export const SCENARIOS: Scenario[] = [
     proof: "Example courses",
     reach: [],
     screen: "/courses",
-    sizes: [{ pointer: "keys", size: "laptop" }],
+    sizes: [{ size: "laptop" }],
   },
   // The catalog at a phone's text x2: its subject glyphs and chips, for a large-text learner.
   {
@@ -95,7 +94,7 @@ export const SCENARIOS: Scenario[] = [
     proof: "Example courses",
     reach: [],
     screen: "/courses",
-    sizes: [{ pointer: "touch", size: "phone", textScale: 2 }],
+    sizes: [{ size: "phone", textScale: 2 }],
   },
   {
     anchors: [],
@@ -106,7 +105,7 @@ export const SCENARIOS: Scenario[] = [
     proofWithin: "[data-slot=onboarding-title]",
     reach: [],
     screen: "/start",
-    sizes: [{ pointer: "keys", size: "laptop" }],
+    sizes: [{ size: "laptop" }],
   },
   {
     anchors: [],
@@ -117,7 +116,7 @@ export const SCENARIOS: Scenario[] = [
     proofWithin: "[data-slot=onboarding-title]",
     reach: [],
     screen: "/start",
-    sizes: [{ pointer: "keys", size: "laptop" }],
+    sizes: [{ size: "laptop" }],
   },
   {
     anchors: [],
@@ -136,7 +135,7 @@ export const SCENARIOS: Scenario[] = [
     proofWithin: SHEET_FRAME.web,
     reach: [{ click: "Adjust plan" }],
     screen: "/plan",
-    sizes: [{ pointer: "touch", size: "phone" }],
+    sizes: [{ size: "phone" }],
   },
   {
     anchors: [SHEET_FRAME],
@@ -149,8 +148,6 @@ export const SCENARIOS: Scenario[] = [
     screen: "/plan",
     sizes: PHONE_AND_LAPTOP,
   },
-  // A notice under a pinned action (case 9), and a failed lesson's two actions (case 12): reached
-  // from a state written on the copy, or listed by what it needs so a run can't skip it unnoticed.
   {
     anchors: [PINNED_ACTION],
     id: "lesson.limit-notice",

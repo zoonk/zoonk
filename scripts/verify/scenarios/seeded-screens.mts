@@ -125,7 +125,7 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
       proof: "Beat the Trickster",
       screen: "/challenge/[challenge]",
     }),
-    sizes: [{ pointer: "keys", size: "laptop" }],
+    sizes: [{ size: "laptop" }],
   },
   {
     ...seeded({
@@ -136,7 +136,7 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
       proof: "Practice call",
       screen: "/conversation/[conversation]",
     }),
-    sizes: [{ locale: "pt", pointer: "keys", size: "laptop" }],
+    sizes: [{ locale: "pt", size: "laptop" }],
   },
   seeded({
     evidence: [
