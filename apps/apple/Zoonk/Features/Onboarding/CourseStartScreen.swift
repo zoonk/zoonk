@@ -43,24 +43,31 @@ struct CourseStartScreen: View {
   }
 
   private var existingGoal: LearnerGoal? {
-    learner.summary.value?.goals.first { $0.opens(for: courseId) }
+    learner.summary.value?.goals.first {
+      $0.opens(for: courseId) || $0.opens(for: openedID)
+    }
   }
 
-  /// The course opened; a start in the app's language may use another version of it.
+  /// The course opened, or the one the catalog lists in its place.
+  private var openedID: String {
+    catalog.course(id: courseId).value?.course.listedAsID ?? courseId
+  }
+
+  /// A start in the app's language may use another version of the course.
   private var startLanguage: CourseStartLanguage {
-    catalog.course(id: courseId).value?.course.startLanguage(in: catalog.language) ?? .same
+    catalog.course(id: openedID).value?.course.startLanguage(in: catalog.language) ?? .same
   }
 
   /// The course the start uses: its version in the app's language when there is one, so the
   /// learner never sees the other language's.
   private var startCourseID: String {
-    if case .edition(let edition) = startLanguage { edition.id } else { courseId }
+    if case .edition(let edition) = startLanguage { edition.id } else { openedID }
   }
 
-  /// A version in another language has other chapters, and a plan in the app's language doesn't
+  /// Another course or a version in another language has other chapters, and a plan in the app's language doesn't
   /// follow this course's.
   private var startChapterID: String? {
-    startLanguage == .same ? chapterId : nil
+    openedID == courseId && startLanguage == .same ? chapterId : nil
   }
 
   private var title: Text {
@@ -169,7 +176,7 @@ struct CourseStartScreen: View {
   /// Main's: a course with no version in the app's language says the lessons will be in it.
   private var languageNote: Text? {
     guard case .learnerLanguage(let language) = startLanguage,
-      let course = catalog.course(id: courseId).value?.course
+      let course = catalog.course(id: openedID).value?.course
     else {
       return nil
     }

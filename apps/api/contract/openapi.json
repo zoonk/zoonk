@@ -41594,6 +41594,13 @@
             },
             "description": "Every level the course covers, in order: a course on the path to mastery covers Beginner to Advanced, and `written` is false for a level with no chapter yet, written as learners reach it; empty until any chapter is written"
           },
+          "listedAsId": {
+            "nullable": true,
+            "description": "The course the catalog lists in this one's place, such as a language's own course for an exam's course on it: starting this one starts that one. Null when it's listed as itself",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "organization": {
             "nullable": true,
             "description": "Null for a learner's private course, which has no organization or public page",
@@ -41659,6 +41666,7 @@
           "language",
           "languageFlag",
           "levels",
+          "listedAsId",
           "organization",
           "quickTestMinutes",
           "slug",
