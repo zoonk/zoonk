@@ -5,11 +5,11 @@ import { ShownWords } from "@/components/practice/shown-words";
 import { TakeBackButton } from "@/components/practice/take-back-button";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyShown } from "@/lib/my-practice";
+import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { EyeIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/practice/shown/[shown]">;
@@ -23,7 +23,7 @@ async function findShown({ params }: Pick<Props, "params">) {
   const { company, shown: shownId } = await params;
   const mine = await getMyShown(company);
   const found = mine.status === "ready" ? mine.data.shown.find(({ id }) => id === shownId) : null;
-  return found ? { company, ...found } : notFound();
+  return found ? { company, ...found } : missing();
 }
 
 async function Title({ params }: Pick<Props, "params">) {

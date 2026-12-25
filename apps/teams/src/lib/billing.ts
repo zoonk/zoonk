@@ -6,7 +6,7 @@ import { seeOffer } from "@zoonk/core/teams/money/see-offer";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { io } from "next/cache";
-import { notFound } from "next/navigation";
+import { readyOrMissing } from "./ready-or-missing";
 
 async function readBill(company: string) {
   "use cache: private";
@@ -27,19 +27,19 @@ async function readOffer(company: string) {
 export async function getBill(params: Promise<{ company: string }>) {
   const { company } = await params;
   const answer = await readBill(company);
-  return answer.status === "ready" ? answer.data : notFound();
+  return readyOrMissing(answer);
 }
 
 export async function getAi(params: Promise<{ company: string }>) {
   const { company } = await params;
   const answer = await readAi(company);
-  return answer.status === "ready" ? answer.data : notFound();
+  return readyOrMissing(answer);
 }
 
 export async function getOffer(params: Promise<{ company: string }>) {
   const { company } = await params;
   const answer = await readOffer(company);
-  return answer.status === "ready" ? answer.data : notFound();
+  return readyOrMissing(answer);
 }
 
 /** A page that needs Stripe draws what we know when it doesn't answer. */

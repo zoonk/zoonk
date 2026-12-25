@@ -4,10 +4,10 @@ import { NewPeople } from "@/components/path/new-people";
 import { MyTeam } from "@/components/results/my-team";
 import { getMyTeam } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
+import { missing } from "@/lib/ready-or-missing";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/team">;
@@ -22,7 +22,7 @@ async function Team({ params }: Pick<Props, "params">) {
   const seen = await getMyTeam(address);
 
   if (seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   return (

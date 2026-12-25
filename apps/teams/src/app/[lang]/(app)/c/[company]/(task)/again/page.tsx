@@ -2,13 +2,13 @@ import { FreshVisit } from "@/components/app/fresh-visit";
 import { LazyReturns } from "@/components/lesson/lazy-returns";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getReturns } from "@/lib/my-learning";
+import { missing } from "@/lib/ready-or-missing";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/again">;
@@ -29,7 +29,7 @@ async function Returns({ params }: Pick<Props, "params">) {
   const [locale, seen] = await Promise.all([getAppLocale(), getReturns(company)]);
 
   if (seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   if (seen.data.questions.length === 0) {

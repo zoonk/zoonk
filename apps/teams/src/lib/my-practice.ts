@@ -10,7 +10,7 @@ import { listSituations, seeSituationPage } from "@zoonk/core/practice/situation
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { isUuid } from "@zoonk/utils/uuid";
-import { notFound } from "next/navigation";
+import { missing } from "./ready-or-missing";
 
 export async function getMyPractices(company: string) {
   "use cache: private";
@@ -44,7 +44,7 @@ export async function getSituationToPractice({
 
   return found.status === "ready"
     ? { company, situation: found.data, situationId, workId }
-    : notFound();
+    : missing();
 }
 
 export async function getPractice({ company, runId }: { company: string; runId: string }) {

@@ -2,9 +2,9 @@ import { CompanyChildPage } from "@/components/app/company-child-page";
 import { Hours } from "@/components/hours/hours";
 import { getWorkingHours } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
+import { missing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/c/[company]/settings/hours">;
 
@@ -26,7 +26,7 @@ async function HoursOfCompany({ params }: Pick<Props, "params">) {
   const seen = await getWorkingHours(address);
 
   if (seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   const { company: hours, groups } = seen.data;

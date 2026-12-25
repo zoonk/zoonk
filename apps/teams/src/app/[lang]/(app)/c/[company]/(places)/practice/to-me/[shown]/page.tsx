@@ -3,10 +3,10 @@ import { AnswerShown } from "@/components/practice/answer-shown";
 import { getCompanyPath } from "@/lib/company-paths";
 import { SHOWN_FROM_PARAM, getPersonPath } from "@/lib/lead-paths";
 import { getShownPractice } from "@/lib/my-practice";
+import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/practice/to-me/[shown]">;
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function findShown({ params }: Pick<Props, "params">) {
   const { company, shown: shownId } = await params;
   const found = await getShownPractice({ company, shownId });
-  return found.status === "ready" ? { company, shown: found.data } : notFound();
+  return found.status === "ready" ? { company, shown: found.data } : missing();
 }
 
 async function Title({ params }: Pick<Props, "params">) {

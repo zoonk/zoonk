@@ -2,9 +2,9 @@ import { FreshVisit } from "@/components/app/fresh-visit";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { ShowScreen } from "@/components/practice/show-screen";
 import { getPractice, getWhoToShow } from "@/lib/my-practice";
+import { missing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/practice/run/[run]/show">;
@@ -23,7 +23,7 @@ async function Show({ params }: Props) {
   ]);
 
   if (practice.status !== "ready" || !practice.data.end || who.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   return (

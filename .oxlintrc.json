@@ -289,6 +289,58 @@
       }
     },
     {
+      "files": ["apps/teams/src/app/*/*/c/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/font/google",
+                "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
+              },
+              {
+                "name": "next/font/local",
+                "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
+              },
+              {
+                "name": "next-intl",
+                "importNames": ["useLocale"],
+                "allowTypeImports": true,
+                "message": "Use useAppLocale from @zoonk/learn/_utils/locale for routing and content. next-intl's locale is for formatting."
+              },
+              {
+                "name": "lucide-react",
+                "importNames": ["LucideSend", "Send", "SendIcon"],
+                "message": "Use SendIcon from @zoonk/ui/components/send-icon: it centers Lucide's paper plane, which sits half a unit low in its box."
+              },
+              {
+                "name": "next-intl/server",
+                "importNames": ["getLocale"],
+                "allowTypeImports": true,
+                "message": "Use getAppLocale from @zoonk/learner-web/i18n/locale for routing and content. next-intl's locale is for formatting."
+              },
+              {
+                "name": "@sentry/nextjs",
+                "importNames": ["captureException", "captureMessage"],
+                "message": "Report a failure with reportFailure from @zoonk/utils/logger: it opens one Sentry issue per operation and key, in the browser and on the server."
+              },
+              {
+                "name": "next/cache",
+                "importNames": ["refresh"],
+                "message": "Use showChange from @zoonk/core/cache/show-change: refresh keeps what the browser prefetched, so a page that reads `use cache: private` goes on showing what it did before the press."
+              },
+              {
+                "name": "next/navigation",
+                "importNames": ["notFound"],
+                "message": "Use missing from @/lib/ready-or-missing: it asks whoever's session ended to log in, where notFound says the page doesn't exist."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/main/src/components/marketing/**", "apps/main/src/lib/public/**"],
       "rules": {
         "eslint/no-restricted-imports": [

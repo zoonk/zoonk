@@ -12,12 +12,12 @@ const NAME_WIDTH = 34;
 type Asked = { command: CompanyCommand; group: Group };
 
 export function describeUsage({ command: asked, group }: Asked): string {
-  const { arguments: named, command, file, options } = asked;
+  const { arguments: named, command, options, request } = asked;
 
   return [
     `zoonk ${group.name} ${command}`,
     ...named.map((name) => `<${name}>`),
-    file && "<file.json>",
+    request && "<file.json>",
     options.length > 0 && "[options]",
   ]
     .filter(Boolean)
@@ -45,6 +45,9 @@ export function describeCommand({ command, group }: Asked): string {
     ...command.options.map((option) => describeOption(option)),
     `  ${`--${group.name} <name>`.padEnd(NAME_WIDTH)}Which company, when you're in several`,
     "",
+    ...(command.request
+      ? ["The file, where ? is a field you can leave out:", "", command.request, ""]
+      : []),
   ].join("\n");
 }
 

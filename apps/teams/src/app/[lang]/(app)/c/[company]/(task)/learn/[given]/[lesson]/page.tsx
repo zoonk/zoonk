@@ -1,11 +1,11 @@
 import { LazyGivenLesson } from "@/components/lesson/lazy-given-lesson";
 import { LessonToCome } from "@/components/lesson/lesson-to-come";
 import { getGivenCourse, getGivenLesson } from "@/lib/my-learning";
+import { missing } from "@/lib/ready-or-missing";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/learn/[given]/[lesson]">;
@@ -31,7 +31,7 @@ async function ToCome({
     course.status === "ready" ? course.data.lessons.find(({ id }) => id === lessonId) : null;
 
   if (course.status !== "ready" || !lesson || lesson.isWritten) {
-    notFound();
+    return missing();
   }
 
   return (

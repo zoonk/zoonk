@@ -1,9 +1,9 @@
 import { CompanyChildPage } from "@/components/app/company-child-page";
 import { MyMonth } from "@/components/path/my-month";
 import { getMyMonth } from "@/lib/my-paths";
+import { missing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/c/[company]/first-month">;
 
@@ -24,7 +24,7 @@ async function Month({ params }: Pick<Props, "params">) {
   const mine = await getMyMonth(company);
 
   if (mine.status !== "ready" || mine.data.items.length === 0) {
-    notFound();
+    return missing();
   }
 
   return <MyMonth {...mine.data} />;

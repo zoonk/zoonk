@@ -16,6 +16,7 @@ import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
+import { missing } from "@/lib/ready-or-missing";
 import { getDraftPath, getTaughtPath } from "@/lib/training-paths";
 import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -26,7 +27,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]">;
@@ -201,7 +201,7 @@ async function Training({ params }: Pick<Props, "params">) {
   const lessonsHref = getDraftPath({ company, trainingId });
 
   if (answer.status !== "ready") {
-    return making ? redirect({ href: lessonsHref, locale: await getAppLocale() }) : notFound();
+    return making ? redirect({ href: lessonsHref, locale: await getAppLocale() }) : missing();
   }
 
   const seen = answer.data;

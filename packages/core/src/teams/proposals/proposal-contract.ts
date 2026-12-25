@@ -118,7 +118,8 @@ export const proposalInput = z
     message: messageSchema
       .optional()
       .meta({
-        description: "Goes to whoever in those teams still has it to do, in their working hours",
+        description:
+          "A reminder about one course or conversation. Goes to whoever in those teams still has it to do, in their working hours, so you never need to know who that is",
       }),
     path: proposedPathSchema
       .optional()

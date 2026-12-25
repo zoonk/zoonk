@@ -13,11 +13,11 @@ export type CompanyCommand = {
   arguments: string[];
   command: string;
   description: string;
-  /** Its request comes from a JSON file. */
-  file: boolean;
   method: string;
   options: CompanyOption[];
   path: string;
+  /** How its JSON file is written, for one that needs a file. */
+  request: string | null;
   summary: string;
 };
 
