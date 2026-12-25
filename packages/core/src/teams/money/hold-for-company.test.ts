@@ -171,20 +171,25 @@ describe("a company's money for AI", () => {
 });
 
 describe(hasLivePlan, () => {
-  it("gives a failed card a week, and nothing new starts after it", async () => {
+  it("keeps a failed card's plan until it closes, and nothing new starts after it", async () => {
     const { organizationId, subscription } = await payingTeam();
 
-    const failedFor = (days: number) =>
-      prisma.subscription.update({
-        data: { periodStart: new Date(Date.now() - days * MS_PER_DAY), status: "past_due" },
-        where: { id: subscription.id },
+    await prisma.subscription.update({
+      data: { status: "past_due" },
+      where: { id: subscription.id },
+    });
+
+    const closesIn = (days: number) =>
+      prisma.brandPeriod.updateMany({
+        data: { pausedAt: new Date(Date.now() + days * MS_PER_DAY) },
+        where: { organizationId },
       });
 
-    await failedFor(6);
+    await closesIn(1);
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
 
-    await failedFor(8);
+    await closesIn(-1);
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(false);
 

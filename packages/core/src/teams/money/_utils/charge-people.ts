@@ -6,7 +6,7 @@ import { getChargedDays, listCompanyPlans } from "./plan-days";
 import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
 
 export function toMonthPeople({
-  days: { charged, month },
+  days: { charged, closed, month },
   period: { organizationId, personCents },
   stays,
 }: {
@@ -19,6 +19,7 @@ export function toMonthPeople({
   }
 
   const personDays = countPersonDays({
+    closed,
     days: charged,
     stays: stays
       .filter((stay) => stay.organizationId === organizationId)
@@ -43,7 +44,13 @@ export async function chargePeople(tx: TransactionClient, period: BrandPeriod): 
     listTeamsBillSettings(tx, [period.organizationId]),
   ]);
 
-  const days = getChargedDays({ period, plans, timeZone: company?.timeZone ?? "UTC" });
+  const days = getChargedDays({
+    now: new Date(),
+    period,
+    plans,
+    timeZone: company?.timeZone ?? "UTC",
+  });
+
   const cents = toMonthPeople({ days, period, stays });
 
   if (cents > 0) {

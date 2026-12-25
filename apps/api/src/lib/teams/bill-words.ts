@@ -13,11 +13,13 @@ export async function writeBill({
   const spent = formatPrice(facts.aiCents, facts.currency, locale);
   const limit = formatPrice(facts.limitCents ?? 0, facts.currency, locale);
 
-  const day = new Intl.DateTimeFormat(getFormattingLocale(locale), {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(facts.until);
+  const day =
+    facts.until &&
+    new Intl.DateTimeFormat(getFormattingLocale(locale), {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    }).format(facts.until);
 
   const said = {
     limitNear: {
@@ -47,12 +49,19 @@ export async function writeBill({
       }),
     },
     paymentFailed: {
-      line: t({
-        description: "Email to a company's owner. {day} is a day, such as December 29.",
-        message:
-          "Update your card by {day}. After that, nothing new starts until it’s paid. Everybody keeps what they already have.",
-        values: { day },
-      }),
+      line:
+        facts.isPaused || !day
+          ? t({
+              description: "Email to a company's owner, once its card failed for a week.",
+              message:
+                "Update your card to start again. Nobody is charged until then, and everybody keeps what they already have.",
+            })
+          : t({
+              description: "Email to a company's owner. {day} is a day, such as December 29.",
+              message:
+                "Update your card by {day}. After that, nothing new starts until it’s paid. Everybody keeps what they already have.",
+              values: { day },
+            }),
       subject: t({
         description: "Email subject. {company} is a company's name.",
         message: "{company}’s payment didn’t go through",

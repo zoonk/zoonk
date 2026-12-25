@@ -5,6 +5,7 @@ import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { openLateMonth, pauseCard, resumeCard } from "../../companies/money/card-pause";
 import { findLivePlan } from "../../companies/money/find-live-plan";
 import { lockPlanDays } from "../../contracts/claim-plan-days";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
@@ -152,7 +153,7 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
     await fixTeamsCurrency(tx, { currency: subscription.currency, organizationId });
   }
 
-  await (saved
+  const { id: subscriptionId } = await (saved
     ? tx.subscription.update({ data: row, where: { id: saved.id } })
     : tx.subscription.create({
         data: {
@@ -165,13 +166,29 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
         },
       }));
 
+  const now = new Date();
+  const unpaid = isUnpaid(subscription);
+  const isTeams = terms.product === "teams";
+  const card = { now, startsAt: row.periodStart, status: row.status, subscriptionId };
+  const isPaid = row.status === "active" || row.status === "trialing";
+  const hasReopened = isTeams && isPaid && (await resumeCard(tx, card));
+
   const period = await openPeriod(tx, {
-    now: new Date(),
+    // It had the plan as the month began, however late we hear that it failed.
+    now: isTeams && unpaid ? row.periodStart : now,
     organizationId,
     personCents: readPersonCents(subscription),
   });
 
-  if (period && isUnpaid(subscription)) {
+  if (hasReopened) {
+    await openLateMonth(tx, card);
+  }
+
+  if (isTeams && unpaid) {
+    await pauseCard(tx, card);
+  }
+
+  if (period && unpaid) {
     await tx.brandBillNotice.createMany({
       data: [{ kind: "paymentFailed", periodId: period.id }],
       skipDuplicates: true,
@@ -180,8 +197,7 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
 
   return {
     // An unpaid plan stops counting a week later with no event to say so, so each hourly look counts.
-    changed:
-      !saved || saved.status !== row.status || row.endedAt !== null || isUnpaid(subscription),
+    changed: !saved || saved.status !== row.status || row.endedAt !== null || unpaid,
     organizationId,
     subscription,
   };

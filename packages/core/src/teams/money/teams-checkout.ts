@@ -108,16 +108,19 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
   }
 
   // Paid in another tab, before Stripe's event reached us: a second checkout would make a second plan.
+  const hasSettled = await settleUnsavedCheckout(organizationId, latest);
+
+  // A contract is a plan too, and our team is who ends one.
   if (
-    (await findCardPlan(organizationId)) ||
-    (await settleUnsavedCheckout(organizationId, latest))
+    hasSettled ||
+    (await findLivePlan(prisma, { now: new Date(), organizationId, planName: TEAMS_PLAN.name }))
   ) {
     return SUBSCRIBED;
   }
 
-  // A contract is a plan too, and our team is who ends one.
-  if (await findLivePlan(prisma, { now: new Date(), organizationId, planName: TEAMS_PLAN.name })) {
-    return SUBSCRIBED;
+  // Its card failed and closed the plan: another plan wouldn't pay for that month, and a new card does.
+  if (await findCardPlan(organizationId)) {
+    return openTeamsPortal(organizationId);
   }
 
   const customer = await ensureCustomer(asked);

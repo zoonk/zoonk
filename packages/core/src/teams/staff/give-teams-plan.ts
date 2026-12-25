@@ -62,7 +62,7 @@ async function findPaidUntil(
   ]);
 
   const days = periods
-    .map((period) => getChargedDays({ period, plans, timeZone }).charged)
+    .map((period) => getChargedDays({ now: new Date(), period, plans, timeZone }).charged)
     .filter(({ from, to }) => from <= to);
 
   return days.length > 0 ? latest(...days.map(({ to }) => to)) : null;

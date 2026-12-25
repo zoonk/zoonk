@@ -260,7 +260,7 @@ describe("messages of a company", () => {
         await prisma.subscription.update({ data: { status: "past_due" }, where: { id } });
 
         await prisma.brandPeriod.updateMany({
-          data: { settledMicros: 500_000_000n },
+          data: { pausedAt: new Date("2999-01-01"), settledMicros: 500_000_000n },
           where: { organizationId: world.organizationId },
         });
       }

@@ -450,8 +450,13 @@ describe("who pays for what somebody learns alone", () => {
     const { subscription, user } = await coveredLearner();
 
     await prisma.subscription.update({
-      data: { periodStart: new Date(Date.now() - 8 * MS_PER_DAY), status: "past_due" },
+      data: { status: "past_due" },
       where: { id: subscription.id },
+    });
+
+    await prisma.brandPeriod.updateMany({
+      data: { pausedAt: new Date(Date.now() - MS_PER_DAY) },
+      where: { subscriptionId: subscription.id },
     });
 
     await ask({ userId: user.id });

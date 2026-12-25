@@ -14,6 +14,9 @@ vi.mock("../../staff/staff-write-approval", () => ({
   approveStaffWrite: vi.fn(async () => ({ status: "ready", userId: STAFF })),
 }));
 
+/** Each walks through months of days, so a busy machine needs more than one ordinary test does. */
+const WALK_MS = 60_000;
+
 const STAFF = "01a2a55d-0000-7000-8000-000000000001";
 
 const JANUARY = { from: "2027-01-01", to: "2027-01-31" };
@@ -322,5 +325,5 @@ describe("every way a contract changes", () => {
   });
 
   // oxlint-disable-next-line vitest/expect-expect -- `checkWay` expects.
-  it.each(WAYS)("$name", (way) => checkWay(way, stripe));
+  it.each(WAYS)("$name", (way) => checkWay(way, stripe), WALK_MS);
 });

@@ -31,6 +31,7 @@ function toMonth(
 
   return {
     ai: { cents: ai, kinds: null, owedCents: ai },
+    closedDays: null,
     currency,
     firstDay: new Date(from),
     fixedCents: 0,

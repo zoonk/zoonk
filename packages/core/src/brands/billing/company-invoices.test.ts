@@ -512,6 +512,11 @@ describe("a company's invoices", () => {
 
     expect(notices.flat()).toMatchObject([{ kind: "paymentFailed" }]);
 
+    // Only a company that trains its people has days to leave out: a page's month was paid at once.
+    await expect(
+      prisma.brandPeriod.count({ where: { organizationId, pausedAt: { not: null } } }),
+    ).resolves.toBe(0);
+
     await prisma.subscription.updateMany({
       data: { periodStart: new Date(Date.now() - 8 * MS_PER_DAY) },
       where: { referenceId: organizationId },
