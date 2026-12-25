@@ -13,13 +13,13 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.Pressed
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.attemptId
 import com.zoonk.android.feature.onboarding.setup.LevelTestOffer
 import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.PlanAttempt
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -134,7 +134,7 @@ private fun ColumnScope.LanguageSetup(
     val vm = viewModel(key = "setup-level-test:$goalId") { LevelTestPlanViewModel(goalId, store, createSavedStateHandle()) }
     VisitOf(vm.visit)
     val opened by store.levelTest(goalId, null).collectShown()
-    val attempt = vm.attemptId ?: opened.value?.openAttemptId
+    val attempt = vm.attemptId ?: opened.value?.attemptId
 
     if (attempt != null) {
         LevelTestSteps(
@@ -156,8 +156,6 @@ private fun ColumnScope.LanguageSetup(
                         result = result,
                         targetLanguage = targetLanguage,
                         testOutLevel = null,
-                        pressed = vm.pressed,
-                        failed = vm.failed,
                         action = stringResource(R.string.onboarding_continue),
                         onAction = { end.continueWith(null) },
                         onTestOut = {},

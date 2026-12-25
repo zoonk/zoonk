@@ -145,7 +145,7 @@ internal fun TestTask(
             }
         }
     }
-    TestWaysOut(sitting, waysOut) {
+    TestWaysOut(sitting?.asking?.stop, waysOut) {
         waysOut.value = false
         leave()
     }
@@ -343,8 +343,6 @@ internal fun ColumnScope.PlacementTestFlow(
                 },
                 undo = undo,
                 busy = onboarding?.saving == true,
-                pressed = vm.pressed,
-                failed = vm.failed,
             )
         }
     }
