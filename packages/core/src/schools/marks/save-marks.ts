@@ -98,6 +98,18 @@ export function sayTyped(scale: Scale | null, typed: TypedMark): number | string
   return (level && Object.values(level.label)[0]) ?? typed.value;
 }
 
+/** A grade in the history: whose place in the class, and what its column was called that day. */
+export function toHistoryMark(
+  {
+    column: { id: columnId, title },
+    enrollmentId,
+    scale,
+  }: { column: Pick<BookColumn, "id" | "title">; enrollmentId: string; scale: Scale | null },
+  typed: TypedMark,
+) {
+  return { columnId, enrollmentId, mark: sayTyped(scale, typed), title };
+}
+
 export async function writeMarks({
   actorId,
   classId,
@@ -183,34 +195,15 @@ export const saveMarks = defineSchoolChange({
       !isSameMark(before, was) && !isSameMark(before, typed);
 
     const kept = fitted.filter((mark) => !isTheirs(mark) && !isSameMark(mark.before, mark.typed));
-    const [first] = kept;
 
-    if (first) {
+    if (kept.length > 0) {
       await writeMarks({ actorId: actor.personId, classId: book.classId, db, marks: kept, now });
       await endAskedWork({ db, marks: kept, now });
     }
 
-    const one = first && kept.length === 1 ? first : null;
-
     return {
-      after: {
-        marks: kept.map(({ columnId, enrollmentId, scale, typed }) => ({
-          columnId,
-          enrollmentId,
-          mark: sayTyped(scale, typed),
-        })),
-        student: one?.student.name.full ?? null,
-        value: one && sayTyped(one.scale, one.typed),
-      },
-      before: {
-        marks: kept.map(({ before, columnId, enrollmentId, scale }) => ({
-          columnId,
-          enrollmentId,
-          mark: sayTyped(scale, before),
-        })),
-        student: one?.student.name.full ?? null,
-        value: one && sayTyped(one.scale, one.before),
-      },
+      after: { marks: kept.map((mark) => toHistoryMark(mark, mark.typed)) },
+      before: { marks: kept.map((mark) => toHistoryMark(mark, mark.before)) },
       output: {
         changedMeanwhile: fitted
           .filter((mark) => isTheirs(mark))

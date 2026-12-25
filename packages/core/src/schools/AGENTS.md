@@ -38,7 +38,7 @@ One question judges every change here: can one school's child ever show up anywh
 
 **Nobody gives what they don't have,** and somebody who signs in can always change roles ([role-rules.ts](roles/role-rules.ts)). A change to `settings.roles` or to who has a role takes `holdRoles` first.
 
-**The history shows what reads by itself.** A name, a mark or a word in `before` and `after` is shown as it changed, and a private area only says it was opened. Name your capability in `use-history-words.ts` in the schools app, or its row says only which part of the records it was.
+**The history shows what reads by itself.** A name, a mark or a word in `before` and `after` is shown as it changed, and a private area only says it was opened. A change made in a class says whose it is with ids, never a name: `enrollmentId` for one student, or `marks` for several ([student-changes.ts](history/student-changes.ts)), so the page names them for who may open a student, and a search finds them. Name your capability in `use-history-words.ts` in the schools app, or its row says only which part of the records it was.
 
 **What somebody types in the box on every page** is matched by our own code, never a model ([ask/](ask)): people by `findPeople`, topics by `findTopics`, and classes, days and pages by the words people use for them. A row only opens a page with what was said filled in. "Plan fractions for 7B on Tuesday" opens the draft, which the teacher saves. It never sends, prints or changes anything, and a page is offered only where its own read would answer (`getMyClassAreas`). What somebody types may be a child's name, so no address holds it: it goes in a request's body, or stays in memory on its way to Help.
 

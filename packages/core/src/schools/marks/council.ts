@@ -286,11 +286,10 @@ export const decideYear = defineSchoolChange({
     });
 
     await shareYearAgain({ db, enrollmentIds: [enrollmentId], now, school });
-    const student = end.student.name.full;
 
     return {
-      after: { decision, present: present.join(", "), student, why },
-      before: { decision: end.saved?.decided ?? end.result.outcome, student },
+      after: { decision, enrollmentId, present: present.join(", "), why },
+      before: { decision: end.saved?.decided ?? end.result.outcome, enrollmentId },
       output: {},
     };
   },

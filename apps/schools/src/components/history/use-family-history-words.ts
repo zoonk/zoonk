@@ -8,7 +8,10 @@ export function useFamilyHistoryWords(): Partial<Record<string, string>> {
 
   return {
     addOwnContact: t("Family added a phone or email"),
-    announceAbsence: t("Family said they’ll be away"),
+    announceAbsence: t({
+      description: "[button] Says ahead that a child won't come to school, or comes later.",
+      message: "Away or late",
+    }),
     answerFamilyRequest: t("Answered a family’s request"),
     answerMessage: t("Family answered"),
     askForAdult: t("Family asked to change who picks up"),
@@ -27,7 +30,7 @@ export function useFamilyHistoryWords(): Partial<Record<string, string>> {
     sendMessage: t("Message sent"),
     sendToSchool: t("Message to the whole school"),
     stopMessages: t("Family stopped messages"),
-    takeBackAbsence: t("Family said they’ll come after all"),
+    takeBackAbsence: t("Coming after all"),
     takeBackMessage: t("Message taken back"),
     tellAboutReading: t("Families told about reading aloud"),
     writeInTalk: t("Message sent"),

@@ -8,12 +8,14 @@ import { type SchoolsDb } from "../access/in-schools";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { FILE_ANSWERS } from "../work/file-answers";
 import { toJson } from "../work/to-json";
+import { findCellScale } from "./book-cell";
 import { COUNTS_FOR_NOTHING } from "./cell";
 import { findTerm, holdSubject, isTermClosed } from "./hold-subject";
 import { type BookColumn, toHomeworkKey } from "./mark-columns";
 import { type MarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
-import { isYearClosed } from "./save-marks";
+import { isYearClosed, toHistoryMark } from "./save-marks";
+import { toTypedMark } from "./typed-mark";
 import { isInClosedTerm } from "./work-columns";
 
 const MAX_TITLE = 60;
@@ -183,11 +185,11 @@ export const removeMarkColumn = defineSchoolChange({
       return refuse("termClosed");
     }
 
-    const { column } = held;
+    const { book, column } = held;
 
     const marks = await db.query.marks.findMany({
-      columns: { enrollmentId: true, isExcused: true, level: true, number: true },
       where: { columnId },
+      with: { enrollment: true },
     });
 
     await db.delete(tables.marks).where(eq(tables.marks.columnId, columnId));
@@ -201,7 +203,15 @@ export const removeMarkColumn = defineSchoolChange({
 
     return {
       after: { marks: [], title: null },
-      before: { marks, title: column.title },
+      before: {
+        marks: marks.map(({ enrollment, enrollmentId, ...mark }) =>
+          toHistoryMark(
+            { column, enrollmentId, scale: findCellScale(book.rules, enrollment, column) },
+            toTypedMark(mark),
+          ),
+        ),
+        title: column.title,
+      },
       output: {},
     };
   },
