@@ -289,7 +289,6 @@
   --color-belt-red: var(--belt-red);
   --color-belt-gray: var(--belt-gray);
   --color-belt-black: var(--belt-black);
-  --animate-breathe: breathe 2s ease-in-out infinite;
 }
 
 /*
