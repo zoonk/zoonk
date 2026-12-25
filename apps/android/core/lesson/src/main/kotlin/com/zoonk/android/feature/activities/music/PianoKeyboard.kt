@@ -57,12 +57,10 @@ private class PianoKey(
 
 private fun PianoKey.center(whiteWidth: Dp): Dp = if (isBlack) whiteWidth * whiteIndex else whiteWidth * (whiteIndex + HALF)
 
-private fun layoutKeys(
-    from: Int,
-    to: Int,
-): List<PianoKey> =
-    (from..to).map { midi ->
-        PianoKey(midi, MusicNotes.isBlackKey(midi), whiteIndex = (from until midi).count { !MusicNotes.isBlackKey(it) })
+private fun layoutKeys(): List<PianoKey> =
+    (KeyboardFretboard.KEYBOARD_FROM..KeyboardFretboard.KEYBOARD_TO).map { midi ->
+        val whiteIndex = (KeyboardFretboard.KEYBOARD_FROM until midi).count { !MusicNotes.isBlackKey(it) }
+        PianoKey(midi, MusicNotes.isBlackKey(midi), whiteIndex)
     }
 
 /**
@@ -81,10 +79,8 @@ fun PianoKeyboard(
     onPress: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    from: Int = KeyboardFretboard.KEYBOARD_FROM,
-    to: Int = KeyboardFretboard.KEYBOARD_TO,
 ) {
-    val keys = layoutKeys(from, to)
+    val keys = layoutKeys()
     val whiteCount = keys.count { !it.isBlack }
     val openingMarks = remember { marks.keys }
     val density = LocalDensity.current

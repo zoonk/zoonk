@@ -30,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,7 +115,7 @@ private fun MapExplorerActivity(props: ActivityProps) {
                 ""
             }
         }
-    val references = mapLabelReferences(content)
+    val references = mapLabelReferences(content, question)
     val maps = LocalBaseMaps.current
     val baseMap = props.baseMap
     val id = fields.baseMapId
@@ -197,24 +196,12 @@ private fun MapExplorerActivity(props: ActivityProps) {
     }
 }
 
-internal fun mapLabelReferences(content: com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorer): String {
-    val checkReferences =
-        when (val check = content.check) {
-            is com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue -> {
-                check.value.question +
-                    " " +
-                    check.value.options.joinToString(" ") { it.text }
-            }
-
-            is com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue -> {
-                check.value.question
-            }
-
-            else -> {
-                ""
-            }
-        }
-    return (listOf(checkReferences) + content.fields.places.map { it.label }).joinToString(" ")
+private fun mapLabelReferences(
+    content: com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorer,
+    question: String,
+): String {
+    val options = (content.check as? com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue)?.value?.options.orEmpty()
+    return (listOf(question) + options.map { it.text } + content.fields.places.map { it.label }).joinToString(" ")
 }
 
 internal class PinSpot(
@@ -446,7 +433,9 @@ private fun PlaceNumber(
             "$number",
             color = content,
             style =
-                mapPinNumberStyle(),
+                MaterialTheme.typography.labelLarge
+                    .withTabularFigures()
+                    .copy(fontWeight = FontWeight.SemiBold),
         )
     }
 }
@@ -560,9 +549,3 @@ private val TRUE_SPOT = 3.5.dp
 private val RING = 4.dp
 private val PIN_SHADOW = 4.dp
 private val PIN_FACE = 32.dp
-
-@Composable
-private fun mapPinNumberStyle() =
-    MaterialTheme.typography.labelLarge
-        .withTabularFigures()
-        .copy(fontWeight = FontWeight.SemiBold)

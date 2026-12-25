@@ -439,7 +439,7 @@ class MindMapStore(
 }
 
 /** Main's wording for what ran out: the lessons a map writes first, lessons, or help for the day's AI spend. */
-private val String?.limitSubject: LimitSubject
+val String?.limitSubject: LimitSubject
     get() =
         when (this) {
             "chapterLessons" -> LimitSubject.MapLessons

@@ -442,12 +442,39 @@ private fun SamplingSimulation(
 private fun RandomSimulationExplain(checked: ActivityChecked) {
     val fields = ((checked.content as RandomSimulationContent).value.fields as? SamplingMode)?.value ?: return
     val locale = currentLocale()
-    ExpectedSpread(
-        fields,
-        fields.sampleSizes.map { it.toInt() },
-        isShare = fields.population is ProportionPopulation,
-        formatSize = { formatAmount(it.toDouble(), locale) },
-    )
+    val sizes = fields.sampleSizes.map { it.toInt() }
+    val isShare = fields.population is ProportionPopulation
+    val formatSize = { size: Int -> formatAmount(size.toDouble(), locale) }
+    val smallest = sizes.firstOrNull() ?: 1
+    val largest = sizes.lastOrNull() ?: smallest
+    val error = { size: Int -> standardError(fields.population, size) }
+    val style = MaterialTheme.typography.bodyMedium.withTabularFigures()
+
+    Surface(
+        shape = RoundedCornerShape(ZoonkRadius.xl),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.activities_math_sampling_math), style = style.copy(fontWeight = FontWeight.Medium))
+            sizes.forEach { size ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(formatSize(size), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
+                    Text(marginText(error(size) * MIDDLE_95, isShare, fields.unit), style = style.copy(fontWeight = FontWeight.Medium))
+                }
+            }
+            Text(
+                stringResource(
+                    R.string.activities_math_sampling_shrinks,
+                    formatSize(smallest),
+                    formatSize(largest),
+                    formatAmount(error(largest) / error(smallest) * PERCENT, locale, "%", maximumFractionDigits = 1),
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = style,
+            )
+        }
+    }
 }
 
 @Composable
@@ -636,46 +663,6 @@ private fun SizeStops(
                     }
                 placeable.placeRelative(x, 0)
             }
-        }
-    }
-}
-
-@Composable
-private fun ExpectedSpread(
-    fields: PlayableLibraryStepActivityContentRandomSimulationFieldsSampling,
-    sizes: List<Int>,
-    isShare: Boolean,
-    formatSize: (Int) -> String,
-) {
-    val locale = currentLocale()
-    val smallest = sizes.firstOrNull() ?: 1
-    val largest = sizes.lastOrNull() ?: smallest
-    val error = { size: Int -> standardError(fields.population, size) }
-    val style = MaterialTheme.typography.bodyMedium.withTabularFigures()
-
-    Surface(
-        shape = RoundedCornerShape(ZoonkRadius.xl),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.activities_math_sampling_math), style = style.copy(fontWeight = FontWeight.Medium))
-            sizes.forEach { size ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(formatSize(size), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
-                    Text(marginText(error(size) * MIDDLE_95, isShare, fields.unit), style = style.copy(fontWeight = FontWeight.Medium))
-                }
-            }
-            Text(
-                stringResource(
-                    R.string.activities_math_sampling_shrinks,
-                    formatSize(smallest),
-                    formatSize(largest),
-                    formatAmount(error(largest) / error(smallest) * PERCENT, locale, "%", maximumFractionDigits = 1),
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = style,
-            )
         }
     }
 }

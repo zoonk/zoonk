@@ -17,10 +17,6 @@
     <string name="plan_date_estimate">~%1$s</string>
     <!-- [date-estimate] Read by TalkBack for an estimated day, such as about November 20. -->
     <string name="plan_date_estimate_spoken">About %1$s</string>
-    <!-- [year-estimate] Read by TalkBack for an estimated year, such as about 2031. -->
-    <string name="plan_year_estimate_spoken">About %1$s</string>
-    <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
-    <string name="plan_month_estimate_spoken">About %1$s</string>
 
     <string name="plan_no_goal_description">Tell us what you want to learn, and we’ll plan your lessons until you get there.</string>
     <string name="plan_continue">Continue</string>
@@ -45,8 +41,6 @@
     <string name="plan_archive_title">Archive your %1$s goal?</string>
     <string name="plan_archive_description">It leaves your goals and its plan stops. What you learned stays in your progress.</string>
     <string name="plan_archive">Archive</string>
-    <string name="plan_resume_title">Resume your %1$s goal?</string>
-    <string name="plan_resume_effect">Your plan picks up from today, starting with the lessons planned for the days you paused.</string>
     <string name="plan_resume">Resume</string>
     <string name="plan_cancel">Cancel</string>
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
@@ -129,10 +123,6 @@
     <!-- At the end of a test's row on the plan: the test's result opens from the row. -->
     <string name="plan_test_result">Result</string>
     <string name="plan_choose">Choose</string>
-    <!-- On the plan, which option of an exam's choice it follows. %1$s is the choice's group, such as Foreign language; %2$s is the option or options picked, such as Inglês. -->
-    <string name="plan_choice_picked">%1$s: %2$s</string>
-    <!-- Opens the plan's settings to change the option of an exam's choice it follows. -->
-    <string name="plan_choice_change">Change</string>
     <string name="plan_activity_vocabulary">New words</string>
     <string name="plan_activity_listening">Listening</string>
     <string name="plan_activity_writing">Writing</string>
@@ -349,12 +339,10 @@
     <string name="plan_remove_focus">Remove focus</string>
     <string name="plan_apply">Change my plan</string>
     <string name="plan_extra_offer_title">Study exam strategy too?</string>
-    <string name="plan_not_now">Not now</string>
     <plurals name="plan_suggestion_more">
         <item quantity="one">%d more</item>
         <item quantity="other">%d more</item>
     </plurals>
-    <string name="plan_updated_sentence">Your plan is updated.</string>
     <string name="plan_finished_title">You finished your plan</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->
     <string name="plan_course_complete">Course complete</string>

@@ -31,18 +31,18 @@ typealias MultipleChoiceContent = LessonExerciseMultipleChoiceContent
 typealias ReplyContent = LessonExerciseReplyContent
 typealias ReplyLine = LessonExerciseReplyContentThreadInner
 
-/** What every language screen carries, with its kind's own content; the generated union has eight copies. */
+/** A language screen's content, with the shared fields its kind reads; the generated union has a copy of them for each kind. */
 @Immutable
 data class Exercise(
-    val word: ExerciseWord?,
-    val sentence: ExerciseSentence?,
-    val translationOptions: List<TranslationOption>,
-    val fillBlankOptions: List<WordBankOption>,
-    val wordBankOptions: List<WordBankOption>,
-    val sentenceWordOptions: List<WordBankOption>,
-    val readingPromptWords: List<ReadingPromptWord>,
-    val matchColumnsRightItems: List<String>,
     val content: ExerciseContent,
+    val word: ExerciseWord? = null,
+    val sentence: ExerciseSentence? = null,
+    val translationOptions: List<TranslationOption> = emptyList(),
+    val fillBlankOptions: List<WordBankOption> = emptyList(),
+    val wordBankOptions: List<WordBankOption> = emptyList(),
+    val sentenceWordOptions: List<WordBankOption> = emptyList(),
+    val readingPromptWords: List<ReadingPromptWord> = emptyList(),
+    val matchColumnsRightItems: List<String> = emptyList(),
 )
 
 @Immutable
@@ -77,147 +77,67 @@ sealed interface ExerciseContent {
 fun LanguageExercise.toExercise(): Exercise? =
     when (this) {
         is LessonExercise.LessonExerciseAlphabetValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.Alphabet(content),
-                )
-            }
+            Exercise(ExerciseContent.Alphabet(value.content))
         }
 
         is LessonExercise.LessonExerciseFillBlankValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.FillBlank(content),
-                )
-            }
+            Exercise(
+                ExerciseContent.FillBlank(value.content),
+                fillBlankOptions = value.fillBlankOptions,
+            )
         }
 
         is LessonExercise.LessonExerciseListeningValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.Shared,
-                )
-            }
+            Exercise(
+                ExerciseContent.Shared,
+                sentence = value.sentence,
+                wordBankOptions = value.wordBankOptions,
+            )
         }
 
         is LessonExercise.LessonExerciseMatchColumnsValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.MatchColumns(content.pairs, content.question),
-                )
-            }
+            Exercise(
+                ExerciseContent.MatchColumns(value.content.pairs, value.content.question),
+                matchColumnsRightItems = value.matchColumnsRightItems,
+            )
         }
 
         is LessonExercise.LessonExerciseMultipleChoiceValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.MultipleChoice(content),
-                )
-            }
+            Exercise(ExerciseContent.MultipleChoice(value.content))
         }
 
         is LessonExercise.LessonExerciseReadingValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.Shared,
-                )
-            }
+            Exercise(
+                ExerciseContent.Shared,
+                sentence = value.sentence,
+                wordBankOptions = value.wordBankOptions,
+                sentenceWordOptions = value.sentenceWordOptions,
+                readingPromptWords = value.readingPromptWords,
+            )
         }
 
         is LessonExercise.LessonExerciseReplyValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.Reply(content, id.toString()),
-                )
-            }
+            Exercise(
+                ExerciseContent.Reply(value.content, value.id.toString()),
+                sentence = value.sentence,
+                wordBankOptions = value.wordBankOptions,
+                sentenceWordOptions = value.sentenceWordOptions,
+            )
         }
 
         is LessonExercise.LessonExerciseTranslationValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.Shared,
-                )
-            }
+            Exercise(
+                ExerciseContent.Shared,
+                word = value.word,
+                translationOptions = value.translationOptions,
+            )
         }
 
         is LessonExercise.LessonExerciseVocabularyValue -> {
-            with(value) {
-                Exercise(
-                    word,
-                    sentence,
-                    translationOptions,
-                    fillBlankOptions,
-                    wordBankOptions,
-                    sentenceWordOptions,
-                    readingPromptWords,
-                    matchColumnsRightItems,
-                    ExerciseContent.Shared,
-                )
-            }
+            Exercise(
+                ExerciseContent.Shared,
+                word = value.word,
+            )
         }
 
         else -> {

@@ -15,21 +15,19 @@ fun isInAnotherYear(
 
 /**
  * A day in the plan as main's `formatPlanDate` writes it: "Nov 3", with the year when it's in another
- * year; [month] for a date standing for its month ("Nov"), [year] for one standing for its year ("2031"), [weekday]
+ * year; [year] for one standing for its year ("2031"), [weekday]
  * for an exam's day ("Sat, Nov 8").
  */
 fun formatPlanDate(
     date: LocalDate,
     today: LocalDate,
     locale: Locale,
-    month: Boolean = false,
     weekday: Boolean = false,
     year: Boolean = false,
 ): String {
     if (year) return formatDay(date, "y", locale)
-    val yearPart = if (month || isInAnotherYear(date, today)) "y" else ""
-    val day = if (month) "MMM" else "MMMd"
-    return formatDay(date, yearPart + (if (weekday) "EEE" else "") + day, locale)
+    val yearPart = if (isInAnotherYear(date, today)) "y" else ""
+    return formatDay(date, yearPart + (if (weekday) "EEE" else "") + "MMMd", locale)
 }
 
 /** A calendar day carries no time zone, so it's formatted as a UTC instant in UTC. */

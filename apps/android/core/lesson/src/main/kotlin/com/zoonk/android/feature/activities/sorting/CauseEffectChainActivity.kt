@@ -328,7 +328,6 @@ private fun LinkList(
                     .clip(shape)
                     .then(
                         when {
-                            state == LinkState.Missed -> Modifier.dashedOutline(colors.outline)
                             tone != null -> Modifier.background(tone.container).border(tone.border, shape)
                             else -> Modifier.border(1.dp, colors.outlineVariant, shape)
                         },
@@ -336,23 +335,15 @@ private fun LinkList(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val note =
-                    when (state) {
-                        LinkState.Incorrect -> R.string.activities_sorting_not_a_link
-                        LinkState.Missed -> R.string.activities_sorting_missed_link
-                        else -> null
-                    }?.let { stringResource(it) }
+                val note = if (state == LinkState.Incorrect) stringResource(R.string.activities_sorting_not_a_link) else null
                 Column(
                     Modifier.weight(1f).padding(vertical = 8.dp).semantics(mergeDescendants = true) {
                         // Once checked, the mark says it; a reader still hears it.
-                        if (remove == RemoveRoom.Held && note != null) stateDescription = note
+                        if (note != null) stateDescription = note
                     },
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     LinkLine(labelOf(link.from), labelOf(link.to), ledTo)
-                    note?.takeIf { remove != RemoveRoom.Held }?.let {
-                        Text(it, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                    }
                     why(link)?.takeIf { showWhy && state != LinkState.Incorrect }?.let {
                         RichText(it, style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant))
                     }
@@ -454,8 +445,7 @@ private fun StateIcon(state: LinkState) {
         when (state) {
             LinkState.Correct -> R.drawable.ic_check to colors.tertiary
             LinkState.Incorrect -> R.drawable.ic_close to colors.error
-            LinkState.Missed -> R.drawable.ic_radio_button_unchecked to colors.tertiary
-            LinkState.Made -> return
+            LinkState.Made, LinkState.Missed -> return
         }
     LineMarker(MaterialTheme.typography.bodyMedium) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp), tint = tint)

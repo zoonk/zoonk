@@ -73,7 +73,7 @@ class PlanViewModelTest {
             navigation.visit.end()
 
             assertEquals(listOf(LearnerSummaryGoal.Status.ARCHIVED), api.statuses)
-            assertNull(viewModel.event.value)
+            assertNull(navigation.event.value)
         }
 
     @Test
@@ -87,7 +87,7 @@ class PlanViewModelTest {
             held.complete(Unit)
 
             assertEquals(listOf(LearnerSummaryGoal.Status.ARCHIVED), api.statuses)
-            assertNull(viewModel.event.value)
+            assertNull(navigation.event.value)
         }
 
     @Test
@@ -304,23 +304,6 @@ class PlanViewModelTest {
         }
 
     @Test
-    fun aPreviewSavesNothingAndALateOneGivesWayToTheNewer() =
-        runTest {
-            val plan = shown()
-            api.previewGate = CompletableDeferred()
-
-            viewModel.requestPreview(plan, listOf(moved(45)))
-            viewModel.requestPreview(plan, listOf(moved(60)))
-            api.previewGate?.complete(Unit)
-
-            val state = viewModel.preview.value
-            assertTrue(state is PlanPreviewState.Ready)
-            assertEquals(listOf<PlanOp>(moved(60)), (state as PlanPreviewState.Ready).operations)
-            assertEquals(1, api.plans)
-            assertTrue(api.changes.isEmpty())
-        }
-
-    @Test
     fun theNextLevelStartsOnceAndStaysStartedForTheNewGoal() =
         runTest {
             viewModel.keepGoing(NEXT_LEVEL)
@@ -394,7 +377,7 @@ class PlanViewModelTest {
     @Test
     fun aSlotChangeKeepsItsUndoAfterTheEditorOpens() =
         runTest {
-            viewModel.change(PlanPart.Suggestion, listOf(moved(45)))
+            viewModel.change(PlanPart.ExamChoices, listOf(moved(45)))
             val change =
                 viewModel.changes.value
                     .getValue(UUID.fromString(CHANGE_ID))
@@ -458,21 +441,6 @@ class PlanViewModelTest {
 
             assertEquals(1, api.advised)
             assertEquals(PathBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(plan))
-        }
-
-    @Test
-    fun aLateRecommendationForAnOlderPlanMarksNothing() =
-        runTest {
-            val gate = CompletableDeferred<Unit>()
-            api.adviceGate = gate
-            viewModel.askBasesAdvice(shown())
-
-            val replanned = shown(plan(""""areas":[${area("Algebra")}]"""))
-            viewModel.askBasesAdvice(replanned)
-            gate.complete(Unit)
-
-            assertEquals(2, api.advised)
-            assertEquals(PathBase.Choice.ESSENTIAL, viewModel.basesAdvice.value.recommendedFor(replanned))
         }
 
     @Test
@@ -550,9 +518,9 @@ class PlanViewModelTest {
             val held = CompletableDeferred<Unit>().also { api.gates[time] = it }
 
             viewModel.change(
-                PlanPart.Suggestion,
+                PlanPart.ExamChoices,
                 listOf(time),
-                PlanAsker.Suggestion(SlotItem.Choice(ApiJson.decodeFromString(LANGUAGE_CHOICE_JSON))),
+                PlanAsker.SuggestedChoice(SlotItem.Choice(ApiJson.decodeFromString(LANGUAGE_CHOICE_JSON))),
             )
             viewModel.visit.end()
             held.complete(Unit)

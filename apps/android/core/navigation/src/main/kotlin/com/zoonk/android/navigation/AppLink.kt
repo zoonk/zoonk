@@ -420,7 +420,7 @@ object AppLink {
                     }
 
                     first == "start" && second == "course" -> {
-                        courseStart(third, query)
+                        AppRoute.CourseStart(courseId = third, chapterId = query["chapter"])
                     }
 
                     else -> {
@@ -477,14 +477,6 @@ object AppLink {
             else -> null
         }
     }
-
-    private fun courseStart(
-        courseId: String,
-        query: Map<String, String>,
-    ) = AppRoute.CourseStart(
-        courseId = courseId,
-        chapterId = query["chapter"],
-    )
 
     /** The first value of each parameter, without empty ones (main reads `?goal=` as no goal). */
     private fun query(rawQuery: String?): Map<String, String> =

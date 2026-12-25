@@ -87,10 +87,10 @@ internal fun slotItems(
     }
 }
 
-/** What a suggestion the learner answered changed, shown with its Undo for a moment; no change when it saved without one. */
+/** What a suggestion the learner answered changed, shown with its Undo for a moment. */
 internal class SlotResult(
     val item: SlotItem,
-    val change: PlanChange?,
+    val change: PlanChange,
 )
 
 /**
@@ -99,35 +99,19 @@ internal class SlotResult(
  */
 @Stable
 internal class SlotState(
-    position: Int = 0,
-    dismissed: List<String> = emptyList(),
     private val visit: Visit = Visit(),
 ) {
     private val shownResult = visit.outcome<SlotResult>()
-    private val failure = visit.outcome<String>()
 
-    var position by mutableIntStateOf(position)
-
-    /** Keys put off with Not now until the Plan is opened again. */
-    var dismissed by mutableStateOf(dismissed)
+    var position by mutableIntStateOf(0)
 
     /** What the slot's save did, on the Plan's visit that asked. */
     var result: SlotResult?
         get() = shownResult.value
         set(value) = if (value == null) shownResult.clear() else shownResult.send(visit.number, value)
 
-    /** The key of the item whose change didn't save, on the Plan's visit that asked. */
-    var failed: String?
-        get() = failure.value
-        set(value) = if (value == null) failure.clear() else failure.send(visit.number, value)
-
     /** The result shows until it's undone. */
-    fun answered(edits: PlanEdits): SlotResult? = result?.takeIf { result -> result.change?.let { edits.changes[it.id]?.undone } != true }
-
-    /** What one item asked, which paging away drops, as main's items keyed by their key do. */
-    fun resetItem() {
-        failed = null
-    }
+    fun answered(edits: PlanEdits): SlotResult? = result?.takeIf { edits.changes[it.change.id]?.undone != true }
 }
 
 /** What the slot reads beside the plan: a finished goal's start of its next level, and the certificates it earned. */
@@ -172,44 +156,23 @@ internal class Slot(
         index: Int,
         count: Int,
     ) {
-        leave()
         focus.next = false
         state.position = (index + 1) % count
     }
-
-    fun dismiss(item: SlotItem) {
-        leave()
-        focus.next = true
-        state.dismissed += item.key
-    }
-
-    /** Saves [operations] from [item], whose answer then shows with Undo. */
-    fun apply(
-        item: SlotItem,
-        operations: List<PlanOp>,
-    ) {
-        state.failed = null
-        edits.change(PlanPart.Suggestion, operations, PlanAsker.Suggestion(item))
-    }
-
-    private fun leave() {
-        state.resetItem()
-    }
 }
 
-/** The items to page through, without those put off with Not now. */
+/** The items to page through. */
 @Composable
 private fun slotItemsLeft(
     page: PlanPageState,
     host: SlotHost,
-    state: SlotState,
 ): List<SlotItem> {
     val courseComplete =
         host.certificates
             ?.unclaimed
             .orEmpty()
             .isNotEmpty()
-    return slotItems(page, courseComplete).filter { it.key !in state.dismissed }
+    return slotItems(page, courseComplete)
 }
 
 /** Whether the slot shows anything, so a page leaves no room for it when it doesn't. */
@@ -219,7 +182,7 @@ internal fun hasSlotItem(
     edits: PlanEdits,
     host: SlotHost,
     state: SlotState,
-): Boolean = state.answered(edits) != null || slotItemsLeft(page, host, state).isNotEmpty()
+): Boolean = state.answered(edits) != null || slotItemsLeft(page, host).isNotEmpty()
 
 /**
  * Main's suggestion slot: one item at a time with a pager, as a line on narrow pages and a panel
@@ -236,7 +199,7 @@ internal fun PlanSuggestionSlot(
     state: SlotState = remember { SlotState() },
     examPicks: Map<String, MutableState<List<String>>> = emptyMap(),
 ) {
-    val items = slotItemsLeft(page, host, state)
+    val items = slotItemsLeft(page, host)
     val focus = remember { SlotFocus() }
     val slot = Slot(page, edits, links, host, state, layout, focus, examPicks)
     val answered = slot.answered
@@ -245,7 +208,7 @@ internal fun PlanSuggestionSlot(
     val moveFocus = rememberMoveFocus()
     val timeout =
         LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(RESULT_MILLIS, containsControls = true) ?: RESULT_MILLIS
-    val undo = answered?.change?.let { edits.changes[it.id] }
+    val undo = answered?.let { edits.changes[it.change.id] }
     val holding by rememberUpdatedState(focus.focused || undo?.undoing == true || undo?.undoFailed == true)
 
     LaunchedEffect(item?.key, answered == null) {
@@ -353,18 +316,18 @@ private fun SlotPager(
  */
 internal class SlotAnswer(
     val text: String,
-    private val change: PlanChange?,
+    private val change: PlanChange,
     private val edits: PlanEdits,
     private val onUndo: () -> Unit,
 ) {
-    private val tracked: EditorChange? get() = change?.let { edits.changes[it.id] }
+    private val tracked: EditorChange? get() = edits.changes[change.id]
 
     /** Undo didn't save: a line reads the save error in place of [text], with no done mark. */
     val failed: Boolean get() = tracked?.undoFailed == true
 
     @Composable
     fun Undo() {
-        val change = change?.takeIf { it.canUndo && tracked?.undoRefused != true } ?: return
+        if (!change.canUndo || tracked?.undoRefused == true) return
         SuggestionAction(
             text = stringResource(if (failed) R.string.load_failed_try_again else R.string.plan_undo),
             onClick = {
@@ -391,8 +354,7 @@ internal class SlotAnswer(
 @Composable
 internal fun Slot.shownAnswer(item: SlotItem): SlotAnswer? {
     val answer = answer(item) ?: return null
-    val text = answer.change?.let { planChangeSentence(it) } ?: stringResource(R.string.plan_updated_sentence)
-    return SlotAnswer(text, answer.change, edits) { focus.next = true }
+    return SlotAnswer(planChangeSentence(answer.change), answer.change, edits) { focus.next = true }
 }
 
 private const val RESULT_MILLIS = 8_000L

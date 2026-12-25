@@ -102,7 +102,5 @@ class TracerStepsTest {
         assertEquals(listOf(now, ahead), inputLineStates(2, readByStep, step = 0))
         assertEquals(listOf(read, now), inputLineStates(2, readByStep, step = 1))
         assertEquals(listOf(read, read), inputLineStates(2, readByStep, step = 2))
-        // Stepping back takes the marks back with it.
-        assertEquals(listOf(now, ahead), inputLineStates(2, readByStep, step = 0))
     }
 }

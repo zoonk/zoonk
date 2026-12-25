@@ -117,8 +117,6 @@ class PlanLinks(
         sessionId: String,
     ) = open(AppRoute.Checkpoint(blockId, sessionId))
 
-    fun subscribe() = open(AppRoute.Subscription)
-
     fun exam() = open(AppRoute.Exam())
 
     fun course(courseId: String) = open(AppRoute.CatalogCourse(courseId))
@@ -126,8 +124,6 @@ class PlanLinks(
     fun buddy() = open(AppRoute.Buddy())
 
     fun subject(key: String) = open(AppRoute.Subject(key))
-
-    fun today() = open(AppRoute.Today)
 
     fun speaking() = open(AppRoute.Speaking())
 
@@ -258,7 +254,6 @@ internal fun PlanPage(
                     { PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(test.opensLevelTest) } }
                 },
         structure = syllabus.value?.takeIf { it.hasSubjectPages },
-        resume = Resume.Plain,
         links = links,
         isSaving = isSaving,
         onSetStatus = viewModel::setStatus,
@@ -349,16 +344,12 @@ private const val ADJUST_AUDIENCE = "audience"
 
 private const val CHOOSE_FOCUS = "choose"
 
-/** Whether resuming asks first, which waits for the preview of what resuming changes; a failed preview asks. */
-internal enum class Resume { Plain, Confirm, Pending }
-
 @Composable
 internal fun PlanContent(
     page: PlanPageState,
     standing: Standing?,
     structure: PathSyllabus?,
     links: PlanLinks,
-    resume: Resume,
     isSaving: Boolean,
     onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
     resumeFailure: ResumeFailure? = null,
@@ -421,7 +412,7 @@ internal fun PlanContent(
                             PlanHeader(
                                 page = page,
                                 links = links,
-                                resume = if (resumeFailure == ResumeFailure.GoalLimit) Resume.Pending else resume,
+                                atGoalLimit = resumeFailure == ResumeFailure.GoalLimit,
                                 isSaving = isSaving,
                                 onSetStatus = onSetStatus,
                                 rename = rename,
@@ -530,7 +521,6 @@ internal fun PlanContent(
                     ResumeGoalBar(
                         goals = page.summary.goals,
                         onSwitchGoal = onSwitchGoal,
-                        enabled = resume != Resume.Pending,
                         busy = isSaving,
                         failure = resumeFailure,
                         noteRoom = noteRoom,
@@ -664,7 +654,6 @@ private fun ExamOverBar(
 private fun ResumeGoalBar(
     goals: List<LearnerSummaryGoal>,
     onSwitchGoal: (LearnerSummaryGoal) -> Unit,
-    enabled: Boolean,
     busy: Boolean,
     failure: ResumeFailure?,
     noteRoom: BarNoteRoom,
@@ -685,7 +674,7 @@ private fun ResumeGoalBar(
             if (failure == ResumeFailure.GoalLimit) {
                 ActiveGoalsMenu(goals, onSwitchGoal, main)
             } else {
-                Button(onClick = onResume, modifier = main, enabled = enabled, busy = busy) { Text(stringResource(R.string.plan_resume)) }
+                Button(onClick = onResume, modifier = main, busy = busy) { Text(stringResource(R.string.plan_resume)) }
             }
         }
     }

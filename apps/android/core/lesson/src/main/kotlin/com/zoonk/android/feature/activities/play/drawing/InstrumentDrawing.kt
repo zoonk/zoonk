@@ -51,7 +51,7 @@ internal class MarkInk(
 
 /**
  * Where the hands go, on the instrument itself: main's `InstrumentPosition`. A singer's is the line they sing on, drawn by the
- * set. It has no semantics: the screen says the same in words ([rememberPositionWords]).
+ * set. It has no semantics: the screen says the same in words.
  */
 @Composable
 internal fun InstrumentPosition(

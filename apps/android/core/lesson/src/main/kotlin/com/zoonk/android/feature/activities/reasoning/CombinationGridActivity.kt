@@ -42,8 +42,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -77,6 +75,7 @@ import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.ui.components.OptionKey
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.optionKeysShown
 import com.zoonk.android.ui.components.reservesRoom
@@ -349,40 +348,21 @@ private fun widestText(
 private fun gridDescription(grid: CombinationGrid): String {
     val rows = grid.rows
     val columns = grid.columns
-    return when (grid.rule) {
-        GridRule.Alleles -> {
-            stringResource(
-                R.string.activities_reasoning_grid_punnett,
-                grid.title,
-                rows.label,
-                rows.values.joinToString(""),
-                columns.label,
-                columns.values.joinToString(""),
-            )
+    val sentence =
+        when (grid.rule) {
+            GridRule.Alleles -> R.string.activities_reasoning_grid_punnett
+            GridRule.Sum -> R.string.activities_reasoning_grid_sums
+            GridRule.Product -> R.string.activities_reasoning_grid_products
         }
-
-        GridRule.Sum -> {
-            stringResource(
-                R.string.activities_reasoning_grid_sums,
-                grid.title,
-                rows.label,
-                rows.values.joinToString(", "),
-                columns.label,
-                columns.values.joinToString(", "),
-            )
-        }
-
-        GridRule.Product -> {
-            stringResource(
-                R.string.activities_reasoning_grid_products,
-                grid.title,
-                rows.label,
-                rows.values.joinToString(", "),
-                columns.label,
-                columns.values.joinToString(", "),
-            )
-        }
-    }
+    val separator = if (grid.rule == GridRule.Alleles) "" else ", "
+    return stringResource(
+        sentence,
+        grid.title,
+        rows.label,
+        rows.values.joinToString(separator),
+        columns.label,
+        columns.values.joinToString(separator),
+    )
 }
 
 /** Main's `GridHeader`: a label, not a box, so only the asked square is highlighted and answer tiles never read as table heads. */
@@ -431,6 +411,7 @@ private fun RowScope.CellButton(
     val colors = MaterialTheme.colorScheme
     val accent = MaterialTheme.zoonk.vizAccent
     val activeFill = MaterialTheme.zoonk.vizAccentSoft
+    val shape = RoundedCornerShape(cellCorner(compact))
     val description =
         if (value == null) {
             stringResource(R.string.activities_reasoning_grid_square_empty, number, place.row, place.column)
@@ -444,38 +425,24 @@ private fun RowScope.CellButton(
             .fillMaxHeight()
             .heightIn(min = if (compact) 48.dp else ROOMY_HEIGHT)
             .drawBehind {
-                val corner = cellCorner(compact).toPx()
                 if (active) {
                     val ring = RING.toPx()
                     drawRoundRect(
                         accent.copy(alpha = RING_ALPHA),
                         topLeft = Offset(-ring, -ring),
                         size = Size(size.width + 2 * ring, size.height + 2 * ring),
-                        cornerRadius = CornerRadius(corner + ring),
+                        cornerRadius = CornerRadius(cellCorner(compact).toPx() + ring),
                     )
                 }
-                drawRoundRect(if (active) activeFill else colors.surface, cornerRadius = CornerRadius(corner))
-                val line = if (active) 2.dp.toPx() else 1.dp.toPx()
-                drawRoundRect(
-                    if (active) accent else colors.outline,
-                    topLeft = Offset(line / 2, line / 2),
-                    size = Size(size.width - line, size.height - line),
-                    cornerRadius = CornerRadius(corner - line / 2),
-                    style =
-                        Stroke(
-                            line,
-                            pathEffect =
-                                if (value == null &&
-                                    !active
-                                ) {
-                                    PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH.toPx()))
-                                } else {
-                                    null
-                                },
-                        ),
-                )
-            }.clip(RoundedCornerShape(cellCorner(compact)))
-            .selectable(selected = active, role = Role.Button, onClick = onClick)
+            }.clip(shape)
+            .background(if (active) activeFill else colors.surface)
+            .then(
+                when {
+                    active -> Modifier.border(2.dp, accent, shape)
+                    value == null -> Modifier.dashedBorder(1.dp, colors.outline, shape)
+                    else -> Modifier.border(1.dp, colors.outline, shape)
+                },
+            ).selectable(selected = active, role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description }
             .padding(horizontal = 4.dp, vertical = if (compact) 4.dp else 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
@@ -724,7 +691,6 @@ private val GAP = 8.dp
 private fun cellCorner(compact: Boolean) = if (compact) ZoonkRadius.lg else ZoonkRadius.xl
 
 private val RING = 4.dp
-private val DASH = 4.dp
 private val UNDERLINE = 2.dp
 private const val RING_ALPHA = 0.25f
 private const val MARK_ALPHA = 0.6f

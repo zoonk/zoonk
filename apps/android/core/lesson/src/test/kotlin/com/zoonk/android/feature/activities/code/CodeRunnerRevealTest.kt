@@ -24,10 +24,7 @@ import org.robolectric.annotation.Config
  * A missed run, then the Solution and back to the learner's code. Checked, the screen has no Run and no input reset, so
  * no note may ask for either.
  */
-internal fun ComposeContentTestRule.revealAfterOwnRun(
-    changeInput: Boolean,
-    showYours: Boolean = true,
-) {
+internal fun ComposeContentTestRule.revealAfterOwnRun(changeInput: Boolean) {
     var phase by mutableStateOf(ActivityPhase.Answering)
     var answer by mutableStateOf<ActivityAnswer?>(null)
     val runs = ScriptedCodeRuns(listOf(ScriptedCodeRuns.ended(ScriptedCodeRuns.printed("4950\n"))))
@@ -42,7 +39,6 @@ internal fun ComposeContentTestRule.revealAfterOwnRun(
     answer = revealedAnswer()
     phase = ActivityPhase.Checked
     waitForIdle()
-    if (!showYours) return
     onNodeWithText(appString(R.string.activities_code_show_yours)).performClick()
     waitForIdle()
 }

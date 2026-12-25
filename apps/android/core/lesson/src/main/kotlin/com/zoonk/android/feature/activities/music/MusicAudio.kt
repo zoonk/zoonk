@@ -35,8 +35,7 @@ data class MusicSound(
         fun together(
             midis: List<Int>,
             gap: Double = 0.0,
-            at: Double = 0.0,
-        ): List<MusicSound> = midis.mapIndexed { index, midi -> MusicSound(at + index * gap, midi) }
+        ): List<MusicSound> = midis.mapIndexed { index, midi -> MusicSound(index * gap, midi) }
     }
 }
 
@@ -96,7 +95,6 @@ class MusicAudio(
     fun play(
         sounds: List<MusicSound>,
         instrument: MusicInstrument,
-        duration: Double = NOTE_DURATION,
         from: Double? = null,
     ) {
         val soonest = soonestHeardTime() ?: return
@@ -108,7 +106,7 @@ class MusicAudio(
                 MusicInstrument.Held -> MusicRenderer.Voice.Held
             }
 
-        output?.schedule(sounds.map { MusicRenderer.Event(first + it.at, voice, it.midi, it.duration ?: duration) })
+        output?.schedule(sounds.map { MusicRenderer.Event(first + it.at, voice, it.midi, it.duration ?: NOTE_DURATION) })
     }
 
     fun click(clicks: List<ScheduledClick>) {

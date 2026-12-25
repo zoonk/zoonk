@@ -85,7 +85,6 @@ sealed interface AppRoute : NavKey {
         val codes: List<String>,
     ) : AppRoute
 
-    /** One of the learner's certificates by its code, as main's `/c/<code>` shows it to its owner. */
     @Serializable
     data class Certificate(
         val code: String,
@@ -150,7 +149,6 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object StatsPatterns : AppRoute
 
-    /** The brands the learner follows, and more to follow. */
     @Serializable
     data object Brands : AppRoute
 
@@ -159,14 +157,12 @@ sealed interface AppRoute : NavKey {
         val slug: String,
     ) : AppRoute
 
-    /** One of the courses on a company's page, by its address there. */
     @Serializable
     data class BrandCourse(
         val brandSlug: String,
         val slug: String,
     ) : AppRoute
 
-    /** One of a company's jobs: apply, or a plan to get ready for it. */
     @Serializable
     data class Job(
         val brandSlug: String,
@@ -377,7 +373,6 @@ sealed interface AppRoute : NavKey {
         @Transient val rewriteAdmissionId: String? = null,
     ) : AppRoute
 
-    /** A past written answer, read as its result was. */
     @Serializable
     data class WritingAnswer(
         val attemptId: String,

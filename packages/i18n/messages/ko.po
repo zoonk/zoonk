@@ -815,7 +815,6 @@ msgid "Not in the official guide"
 msgstr "공식 안내서에 없는 내용"
 
 #. Under the mind map maker box when the learner can't make another map yet
-#. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "지금은 새 마인드맵을 더 만들 수 없어요."
@@ -2075,10 +2074,6 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "이전 주"
 
-msgctxt "Z7WZxf"
-msgid "Resume your {arg1} goal?"
-msgstr "{arg1} 목표를 이어갈까요?"
-
 #. In the goal box's paperclip menu: picks photos to add as material
 msgctxt "ZAWOGu"
 msgid "Photo Library"
@@ -2545,11 +2540,6 @@ msgctxt "eyD_ha"
 msgid "Half of day {arg1}"
 msgstr "{arg1}일 차 절반"
 
-#. [year-estimate] Read by TalkBack for an estimated year, such as about 2031.
-msgctxt "f2I5Iv"
-msgid "About {arg1}"
-msgstr "{arg1}쯤"
-
 #. A minimum share of points this mock couldn't check
 #. A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%".
 msgctxt "f3cOYP"
@@ -2650,10 +2640,6 @@ msgctxt "gUyQwO"
 msgid "{arg1} and {arg2}: {arg3}."
 msgstr "{arg1}와(과) {arg2}: {arg3}."
 
-msgctxt "gVTl59"
-msgid "Your plan is updated."
-msgstr "계획을 수정했어요."
-
 #. For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G."
 msgctxt "gXK4zI"
 msgid "A piano keyboard from {arg1} to {arg2}. Pressed: {arg3}."
@@ -2751,11 +2737,6 @@ msgstr "옵션 더 보기"
 msgctxt "iWhv8i"
 msgid "{count, plural, one {{arg1} of {arg2}} other {{arg1} of {arg2}}}"
 msgstr "{count, plural, other {오답 {arg1}/{arg2}개}}"
-
-#. [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027.
-msgctxt "ifwM3J"
-msgid "About {arg1}"
-msgstr "{arg1}쯤"
 
 msgctxt "igjdKc"
 msgid "Opens the chat"
@@ -3092,10 +3073,6 @@ msgstr "오늘의 에세이로 이동"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "웹사이트에서 관리하기"
-
-msgctxt "rHPLsX"
-msgid "Your plan picks up from today, starting with the lessons planned for the days you paused."
-msgstr "오늘부터 계획을 이어 가요. 일시 중지한 기간에 예정됐던 레슨부터 시작해요."
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
