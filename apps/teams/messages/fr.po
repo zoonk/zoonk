@@ -2759,11 +2759,6 @@ msgctxt "2jS-29"
 msgid "{document}, page {page}"
 msgstr "{document}, page {page}"
 
-#: src/components/courses/send-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "Utilise un fichier PDF, Word, PowerPoint, texte ou image de 20 Mo maximum."
-
 #. A lesson teaches this rule.
 #: src/components/courses/settled-point.tsx
 msgctxt "tWvRiy"

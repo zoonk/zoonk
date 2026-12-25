@@ -1,15 +1,14 @@
 "use client";
 
-import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { FileButton } from "@zoonk/ui/components/file-button";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { cn } from "@zoonk/ui/lib/utils";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type Material } from "./send-document";
-import { useReadableFiles } from "./use-readable-files";
-
-const ACCEPTED = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
 
 /** A file dropped or chosen. */
 export function FileDrop({ onPick }: { onPick: (material: Material) => void }) {
@@ -17,11 +16,11 @@ export function FileDrop({ onPick }: { onPick: (material: Material) => void }) {
   const [over, setOver] = useState(false);
   const readFiles = useReadableFiles();
 
-  function take(file: File | undefined) {
-    const [material] = readFiles(file ? [file] : []);
+  function take(files: readonly File[]) {
+    const [file] = readFiles(files.slice(0, 1));
 
-    if (material) {
-      onPick(material);
+    if (file) {
+      onPick({ file, kind: "file" });
     }
   }
 
@@ -39,17 +38,11 @@ export function FileDrop({ onPick }: { onPick: (material: Material) => void }) {
       onDrop={(event) => {
         event.preventDefault();
         setOver(false);
-        take(event.dataTransfer.files[0]);
+        take([...event.dataTransfer.files]);
       }}
     >
       <UploadIcon aria-hidden="true" className="text-muted-foreground size-5" />
-      <FileButton
-        accept={ACCEPTED}
-        onChange={(event) => {
-          take(event.target.files?.[0]);
-          event.target.value = "";
-        }}
-      >
+      <FileButton accept={SOURCE_UPLOAD_ACCEPT} onChange={(event) => take(takeFiles(event.target))}>
         {t("Choose a file")}
       </FileButton>
     </div>

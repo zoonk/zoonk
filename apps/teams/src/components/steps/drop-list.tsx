@@ -12,15 +12,14 @@ import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { cn } from "@zoonk/ui/lib/utils";
+import { MAX_REQUEST_FILE_BYTES } from "@zoonk/utils/upload";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 
 type OnSend = (form: FormData) => void;
-
-/** What one request to our servers can carry. */
-const MAX_BYTES = 4_000_000;
 
 const ACCEPT = ".csv,.tsv,.txt,.xlsx,.ods,.docx,.pdf";
 
@@ -43,7 +42,7 @@ function useSendFile(onSend: OnSend): (file: File | undefined) => void {
       return;
     }
 
-    if (file.size > MAX_BYTES) {
+    if (file.size > MAX_REQUEST_FILE_BYTES) {
       showErrorToast(t("That file is over 4 MB. Leave only the list in it."));
       return;
     }
@@ -53,12 +52,6 @@ function useSendFile(onSend: OnSend): (file: File | undefined) => void {
     form.set("file", new File([file], file.name, { type: TYPES[ending] ?? file.type }));
     onSend(form);
   };
-}
-
-function takeFile({ target }: React.ChangeEvent<HTMLInputElement>): File | undefined {
-  const [file] = target.files ?? [];
-  target.value = "";
-  return file;
 }
 
 export function DropList({ onSend, reading }: { onSend: OnSend; reading: boolean }) {
@@ -98,7 +91,7 @@ export function DropList({ onSend, reading }: { onSend: OnSend; reading: boolean
         <>
           <UploadIcon aria-hidden="true" className="text-muted-foreground size-6" />
           <span className="text-lg font-semibold">{t("Drop any list")}</span>
-          <FileButton accept={ACCEPT} onChange={(event) => sendFile(takeFile(event))}>
+          <FileButton accept={ACCEPT} onChange={(event) => sendFile(takeFiles(event.target)[0])}>
             {t("Choose a file")}
           </FileButton>
         </>
@@ -129,7 +122,7 @@ export function PickList({ onSend, reading }: { onSend: OnSend; reading: boolean
         accept={ACCEPT}
         className="sr-only"
         disabled={reading}
-        onChange={(event) => sendFile(takeFile(event))}
+        onChange={(event) => sendFile(takeFiles(event.target)[0])}
         type="file"
       />
     </label>

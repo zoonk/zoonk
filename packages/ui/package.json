@@ -45,6 +45,7 @@
     "./lib/shortcuts": "./src/lib/shortcuts.ts",
     "./lib/site-docs": "./src/lib/site-docs.ts",
     "./lib/sounds": "./src/lib/sounds.ts",
+    "./lib/take-files": "./src/lib/take-files.ts",
     "./lib/utils": "./src/lib/utils.ts",
     "./patterns/buttons/submit-button": "./src/patterns/buttons/submit-button.tsx",
     "./patterns/company-page/company-card": "./src/patterns/company-page/company-card.tsx",

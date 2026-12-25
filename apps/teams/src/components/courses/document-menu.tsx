@@ -6,8 +6,11 @@ import { useChange } from "@/components/use-change";
 import { readAgainAction, skipUnreadAction, takeOutAction } from "@/lib/actions/document-actions";
 import { askToSignAction } from "@/lib/actions/training-actions";
 import { getDraftPath } from "@/lib/training-paths";
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import {
   FileMinusIcon,
   FileSignatureIcon,
@@ -17,7 +20,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
-import { ACCEPTED_FILES, sendFile, useReadableFiles } from "./send-files";
+import { sendFile } from "./send-files";
 import { useCourseRefusals } from "./use-refusals";
 
 type MenuDocument = {
@@ -48,12 +51,11 @@ export function DocumentMenu({
   return (
     <>
       <input
-        accept={ACCEPTED_FILES}
+        accept={SOURCE_UPLOAD_ACCEPT}
         aria-label={t("Choose a file")}
         className="sr-only"
         onChange={(event) => {
-          const [file] = takeReadable([...(event.target.files ?? [])]);
-          event.target.value = "";
+          const [file] = takeReadable(takeFiles(event.target));
 
           if (file) {
             change(() => sendFile({ company, file, replaces: documentId }), { refusals });

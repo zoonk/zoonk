@@ -14,11 +14,13 @@ import {
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
+import { MAX_REQUEST_FILE_BYTES } from "@zoonk/utils/upload";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { MAX_TICKET_BYTES, useTicketFailureWords } from "../dashboard/ticket-import";
+import { useTicketFailureWords } from "../dashboard/ticket-import";
 
 /** What customers ask, typed one on each line or as their help desk exports it. */
 export function AddQuestions({ onClose }: { onClose: () => void }) {
@@ -87,14 +89,13 @@ export function AddQuestions({ onClose }: { onClose: () => void }) {
               accept=".csv,text/csv"
               disabled={reading}
               onChange={(event) => {
-                const [file] = event.target.files ?? [];
-                event.target.value = "";
+                const [file] = takeFiles(event.target);
 
                 if (!file) {
                   return;
                 }
 
-                if (file.size > MAX_TICKET_BYTES) {
+                if (file.size > MAX_REQUEST_FILE_BYTES) {
                   setFailure(t("That file is over 4 MB. Export one month at a time."));
                   return;
                 }

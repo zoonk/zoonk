@@ -18,7 +18,9 @@ import { Label } from "@zoonk/ui/components/label";
 import { Switch } from "@zoonk/ui/components/switch";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
+import { sendToStorage } from "@zoonk/utils/send-to-storage";
 import { CameraIcon, FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
@@ -27,17 +29,6 @@ const MAX_WORDS = 1000;
 const MAX_PHOTO_BYTES = 20_000_000;
 
 type Place = { company: string; givenId: string; lessonId: string };
-
-async function sendPhoto(company: string, photo: File): Promise<string | null> {
-  const place = await openPhotoAction(company, photo.name);
-
-  if (!place) {
-    return null;
-  }
-
-  const stored = await fetch(place.url, { body: photo, headers: place.headers, method: "PUT" });
-  return stored.ok ? place.pathname : null;
-}
 
 export function ItsWrongSheet({
   company,
@@ -66,7 +57,12 @@ export function ItsWrongSheet({
   const send = () =>
     startTransition(async () => {
       const { data: sent } = await safeAsync(async () => {
-        const pathname = photo ? await sendPhoto(company, photo) : undefined;
+        const pathname = photo
+          ? await sendToStorage({
+              file: photo,
+              openPlace: (fileName) => openPhotoAction(company, fileName),
+            })
+          : undefined;
 
         return pathname === null
           ? null
@@ -117,8 +113,7 @@ export function ItsWrongSheet({
             accept="image/*"
             className="self-start"
             onChange={(event) => {
-              const [file] = event.target.files ?? [];
-              event.target.value = "";
+              const [file] = takeFiles(event.target);
 
               if (file && file.size <= MAX_PHOTO_BYTES) {
                 setPhoto(file);

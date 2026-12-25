@@ -103,6 +103,7 @@
     "./_components/task-meta": "./src/_components/task-meta.tsx",
     "./_components/title-row": "./src/_components/title-row.tsx",
     "./_components/use-match-board": "./src/_components/use-match-board.ts",
+    "./_components/use-readable-files": "./src/_components/use-readable-files.ts",
     "./_components/verdict-bar": "./src/_components/verdict-bar.tsx",
     "./_components/verdict-bar-end": "./src/_components/verdict-bar-end.tsx",
     "./_components/verdict-explain": "./src/_components/verdict-explain.tsx",

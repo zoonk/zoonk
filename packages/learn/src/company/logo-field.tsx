@@ -4,13 +4,12 @@ import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
+import { MAX_REQUEST_FILE_BYTES } from "@zoonk/utils/upload";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
-
-/** What one request to our servers can carry. */
-const MAX_BYTES = 4_000_000;
 
 export function LogoField({
   color,
@@ -29,7 +28,7 @@ export function LogoField({
   const [saving, startTransition] = useTransition();
 
   function change(file: File | null) {
-    if (file && file.size > MAX_BYTES) {
+    if (file && file.size > MAX_REQUEST_FILE_BYTES) {
       showErrorToast(t("That picture is over 4 MB. Choose a smaller one."));
       return;
     }
@@ -55,8 +54,7 @@ export function LogoField({
           accept="image/png,image/jpeg,image/svg+xml,image/webp"
           disabled={saving}
           onChange={(event) => {
-            const [file] = event.target.files ?? [];
-            event.target.value = "";
+            const [file] = takeFiles(event.target);
 
             if (file) {
               change(file);

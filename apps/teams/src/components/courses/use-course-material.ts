@@ -1,7 +1,8 @@
 "use client";
 
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { useState } from "react";
-import { sendAddress, sendFile, useReadableFiles } from "./send-files";
+import { sendAddress, sendFile } from "./send-files";
 
 export type Picked = { id: string; title: string };
 
