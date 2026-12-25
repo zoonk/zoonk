@@ -17,7 +17,6 @@ const screens = [
   "lesson-guitar-hold",
   "lesson-light",
   "lesson-map",
-  "lesson-piano",
   "lesson-rods",
   "lesson-sketch",
   "lesson-speech",

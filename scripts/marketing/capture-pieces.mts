@@ -90,7 +90,7 @@ async function captureScreen({
   const throughBox = through ? await page.locator(through).first().boundingBox() : null;
   const contentHeight = await measureContentHeight(page);
   const lines = await measureLines(page);
-  const { marks } = await measureMarks(page);
+  const marks = await measureMarks(page);
 
   const natural = Math.min(
     contentHeight ?? box.height,

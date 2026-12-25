@@ -20,7 +20,6 @@ import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
 import { getGuitarHoldLesson, getGuitarLesson } from "./demo-guitar-story";
 import {
   getMapLesson,
-  getPianoLesson,
   getRodsLesson,
   getSketchLesson,
   getSpeechLesson,
@@ -166,7 +165,6 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-guitar-hold": async () => lessonStory(await getGuitarHoldLesson()),
   "lesson-light": async () => lessonStory(await getLightLesson()),
   "lesson-map": async () => lessonStory(await getMapLesson(), { answered: "selected" }),
-  "lesson-piano": async () => lessonStory(await getPianoLesson()),
   "lesson-rods": async () => lessonStory(await getRodsLesson(), { answered: "selected" }),
   "lesson-sketch": async () => lessonStory(await getSketchLesson()),
   "lesson-speech": async () => lessonStory(await getSpeechLesson()),
