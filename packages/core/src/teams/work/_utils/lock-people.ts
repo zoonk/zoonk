@@ -1,5 +1,5 @@
 import "server-only";
-import { sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 
 /** Held while somebody's list is worked out, so two writes that give at once don't both add to it. */
 export async function lockPeople(
@@ -20,11 +20,9 @@ export async function lockWork(
   tx: TransactionClient,
   { organizationId, workId }: { organizationId: string; workId: string },
 ): Promise<boolean> {
-  const rows = (
-    await tx.execute<unknown>(sql`
-    SELECT 1 FROM teams_works
-    WHERE organization_id = ${organizationId}::uuid AND id = ${workId}::uuid FOR NO KEY UPDATE`)
-  ).rows;
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT id FROM teams_works
+    WHERE organization_id = ${organizationId}::uuid AND id = ${workId}::uuid FOR NO KEY UPDATE`);
 
   return rows.length > 0;
 }

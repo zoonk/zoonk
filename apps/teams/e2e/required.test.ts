@@ -1,8 +1,7 @@
 import { type BrowserContext } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { db } from "../../../packages/db/src/index";
+import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 
@@ -16,9 +15,11 @@ async function openShop({
   context: BrowserContext;
 }): Promise<string> {
   const email = await signInNewPerson({ baseURL, context, name: "Maya Torres" });
+
   const user = foundRow(
     await db.query.users.findFirst({ columns: { id: true }, where: { email } }),
   );
+
   const address = `finch-${uniqueTag()}`;
   const joined = { approvedAt: FIRST_DAY, firstDay: FIRST_DAY };
 

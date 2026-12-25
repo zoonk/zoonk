@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, tables, type TeamsPerson, type TransactionClient } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient, desc, eq, tables } from "@zoonk/db";
 import { addDays, daysBetween, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
@@ -28,8 +28,8 @@ export async function wasSaid(
     return false;
   }
 
-  const last = await systemDb(tx, organizationId).teamsHistory.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  const last = await systemDb(tx, organizationId).query.teamsHistories.findFirst({
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { aboutId: person.id, what: "sayAway" },
   });
 
@@ -51,14 +51,14 @@ export async function comeBack(
 
   const [person, { timeZone, today }] = await Promise.all([
     db.query.teamsPeople.findFirst({
+      where: { id: personId, leftOn: { isNull: true } },
       with: {
         ...CLOCK.with,
         works: {
-          with: { assignment: { columns: { pathId: true } } },
           where: { doneOn: { isNull: true }, dueOn: { isNotNull: true } },
+          with: { assignment: { columns: { pathId: true } } },
         },
       },
-      where: { id: personId, leftOn: { isNull: true } },
     }),
     readToday(db, now),
   ]);
@@ -76,10 +76,12 @@ export async function comeBack(
       // Each day of a first month is one they work, so it moves by the days of work they missed.
       if (dueOn && isInAMonth({ assignment, round })) {
         const moved = moveByAway(dueOn, { awayFrom, back, days });
+
         await db
           .update(tables.teamsWorks)
           .set({ dueOn: moved })
           .where(eq(tables.teamsWorks.id, id));
+
         return;
       }
 

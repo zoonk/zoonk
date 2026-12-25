@@ -61,7 +61,7 @@ function readTopics(words: string | undefined): Record<string, string>[] {
 export async function readCertificate(typed: string): Promise<Certificate | null> {
   await io();
   const code = normalizeCertificateCode(typed);
-  const proof = code && (await everyCompanyDb(db).teamsProof.findFirst({ where: { code } }));
+  const proof = code && (await everyCompanyDb(db).query.teamsProofs.findFirst({ where: { code } }));
 
   if (!proof || (proof.source !== "here" && proof.source !== "inPerson")) {
     return null;

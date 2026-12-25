@@ -166,13 +166,13 @@ export async function findAnsweringCompany(courseId: string): Promise<CourseRead
   }
 
   const teamCourse = await db.query.courses.findFirst({
-    with: { organization: { columns: { kind: true } } },
     where: {
       id: courseId,
       organizationId: { isNotNull: true },
       userId: { isNull: true },
       visibility: "private",
     },
+    with: { organization: { columns: { kind: true } } },
   });
 
   if (teamCourse?.organizationId) {

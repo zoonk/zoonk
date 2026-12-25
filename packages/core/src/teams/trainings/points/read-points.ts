@@ -1,7 +1,16 @@
 import "server-only";
 import { askAboutCourse } from "@zoonk/ai/tasks/teams/ask-about-course";
 import { readDocumentPoints } from "@zoonk/ai/tasks/teams/read-document-points";
-import { db, eq, type Filter, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type TransactionClient,
+  asc,
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import {
   type ContentAnalytics,
   toContentAnalytics,
@@ -24,11 +33,11 @@ export async function findPointCourse(courseId: string): Promise<PointCourse | n
     return null;
   }
 
-  const edition = await systemDb(db, organizationId).teamsEdition.findFirst({
+  const edition = await systemDb(db, organizationId).query.teamsEditions.findFirst({
     where: { courseId },
   });
 
-  return edition && { courseId, organizationId, trainingId: edition.trainingId };
+  return edition ? { courseId, organizationId, trainingId: edition.trainingId } : null;
 }
 
 function toAnalytics({
@@ -47,6 +56,7 @@ async function findNeed({ courseId, organizationId }: PointCourse) {
   const { language, title } = foundRow(
     await db.query.courses.findFirst({ where: { id: courseId } }),
   );
+
   const need = await readTrainingNeed(db, { id: courseId, organizationId, title });
   return { language, need: need.summary };
 }
@@ -156,6 +166,7 @@ async function savePointsInWrite(
   const known = await client.query.teamsPoints.findMany({
     where: { sourceId: { isNotNull: true }, trainingId },
   });
+
   const same = new Map(unchanged.map((page) => [`${page.sourceId}:${page.textHash}`, page]));
   const onSamePage = known.filter((point) => same.has(`${point.sourceId}:${point.textHash}`));
   const missed = new Map(unread.map((page) => [`${page.sourceId}:${page.page}`, page.textHash]));
@@ -224,8 +235,8 @@ export async function askQuestions({
 }: PointsRun & { course: PointCourse }): Promise<void> {
   const { organizationId, trainingId } = course;
 
-  const points = await systemDb(db, organizationId).teamsPoint.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const points = await systemDb(db, organizationId).query.teamsPoints.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { trainingId },
   });
 

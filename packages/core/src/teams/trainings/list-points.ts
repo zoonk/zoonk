@@ -35,14 +35,14 @@ export const listPoints = defineTeamsRead({
   reach: "company",
   run: async ({ actor: { organizationId, seesNames }, db: client }, { trainingId }) => {
     const [training, points] = await Promise.all([
-      client.teamsTraining.findFirst({
-        include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
+      client.query.teamsTrainings.findFirst({
         where: { id: trainingId },
+        with: { editions: { ...EDITIONS_IN_ORDER, limit: 1 } },
       }),
       client.query.teamsPoints.findMany({
-        with: { settledBy: { columns: { id: true, name: true } } },
         orderBy: POINTS_IN_ORDER,
         where: { trainingId },
+        with: { settledBy: { columns: { id: true, name: true } } },
       }),
     ]);
 
@@ -53,13 +53,13 @@ export const listPoints = defineTeamsRead({
     const [sources, lessons] = await Promise.all([
       db.query.sources.findMany({
         columns: { id: true, title: true },
+        where: { id: { in: points.flatMap(({ sourceId }) => sourceId ?? []) } },
         with: {
           brandDocuments: {
             columns: { documentId: true },
             where: { document: { archivedAt: { isNull: true }, organizationId } },
           },
         },
-        where: { id: { in: points.flatMap(({ sourceId }) => sourceId ?? []) } },
       }),
       db.query.lessons.findMany({
         columns: { id: true, title: true },

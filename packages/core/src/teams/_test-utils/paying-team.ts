@@ -17,7 +17,7 @@ export async function setMoney(): Promise<void> {
 
   await db
     .insert(tables.exchangeRates)
-    .values([{ currency: "brl", day: new Date("2999-01-01"), rate: REAIS_PER_DOLLAR }])
+    .values([{ currency: "brl", day: new Date("2999-01-01"), rate: String(REAIS_PER_DOLLAR) }])
     .onConflictDoNothing();
 }
 

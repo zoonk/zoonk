@@ -1,6 +1,5 @@
-import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { db } from "../../../packages/db/src/index";
+import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { HEAVY, openShop } from "./_test-utils/shop";
 
 test("whoever keeps a course right is asked on their Today, reads it again and says it still is", async ({

@@ -1,3 +1,4 @@
+import { asc } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
@@ -8,8 +9,8 @@ import { listedSchema } from "./list-contract";
 /** `isFixed`: an owner's own name, email and number change by an owner's hand alone, whoever brings the list. */
 async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Promise<KnownPerson[]> {
   const people = await db.query.teamsPeople.findMany({
-    with: { groups: { with: { group: { columns: { name: true } } } } },
     where: { approvedAt: { isNotNull: true }, leftOn: { isNull: true } },
+    with: { groups: { with: { group: { columns: { name: true } } } } },
   });
 
   return people.map(({ firstDay, groups, importId, ...person }) => ({

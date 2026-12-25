@@ -1,13 +1,13 @@
 import "server-only";
 import {
+  type TeamsEdition,
+  type TransactionClient,
   asc,
   desc,
   eq,
   foundRow,
   matching,
   tables,
-  type TeamsEdition,
-  type TransactionClient,
 } from "@zoonk/db";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { getCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
@@ -29,24 +29,24 @@ export async function findCourseTest(
 ): Promise<{ id: string; isPlaced: boolean; isWritten: boolean; title: string } | null> {
   const test = await tx.query.lessons.findFirst({
     columns: { contentStatus: true, id: true, title: true },
+    where: { identityKey: getCourseTestKey({ id: courseId, organizationId }), organizationId },
     with: {
       chapters: {
         columns: { chapterId: true },
-        orderBy: (row) => [asc(row.chapterId), asc(row.lessonId)],
         limit: 1,
+        orderBy: (row) => [asc(row.chapterId), asc(row.lessonId)],
       },
     },
-    where: { identityKey: getCourseTestKey({ id: courseId, organizationId }), organizationId },
   });
 
-  return (
-    test && {
-      id: test.id,
-      isPlaced: test.chapters.length > 0,
-      isWritten: test.contentStatus === "completed",
-      title: test.title,
-    }
-  );
+  return test
+    ? {
+        id: test.id,
+        isPlaced: test.chapters.length > 0,
+        isWritten: test.contentStatus === "completed",
+        title: test.title,
+      }
+    : null;
 }
 
 /** Whoever began a course with an earlier test finishes it, so it only gives its name up. */
@@ -72,11 +72,11 @@ async function readTested(
 
   const [rows, points] = [
     await tx.query.lessons.findMany({
-      with: { skills: { with: { skill: true }, orderBy: { createdAt: "asc" }, limit: 1 } },
       where: { id: { in: lessons.map(({ id }) => id) } },
+      with: { skills: { limit: 1, orderBy: { createdAt: "asc" }, with: { skill: true } } },
     }),
-    await systemDb(tx, edition.organizationId).teamsPoint.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    await systemDb(tx, edition.organizationId).query.teamsPoints.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { state: "taught", trainingId: edition.trainingId },
     }),
   ];
@@ -193,9 +193,9 @@ export async function placeCourseTest(tx: TransactionClient, of: OfCourse): Prom
 
   const chapter = foundRow(
     await tx.query.courseChapters.findFirst({
-      with: { chapter: { with: { lessons: { orderBy: { position: "asc" } } } } },
       orderBy: (row) => [desc(row.level), desc(row.position)],
       where: { courseId: of.courseId },
+      with: { chapter: { with: { lessons: { orderBy: { position: "asc" } } } } },
     }),
   );
 

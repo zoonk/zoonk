@@ -67,12 +67,19 @@ export function toMicros(cents: number): bigint {
   return BigInt(cents) * BigInt(MICROS_PER_CENT);
 }
 
+const RATE_DECIMALS = 8;
+const RATE_SCALE = 10n ** BigInt(RATE_DECIMALS);
+
+/** A rate comes from the database as text with eight decimals, and money is never counted in floating point. */
+function readRate(rate: string): bigint {
+  const [whole = "", decimals = ""] = rate.split(".");
+  return BigInt(whole + decimals.padEnd(RATE_DECIMALS, "0"));
+}
+
 /**
  * Dollars of AI as finished cents of the month's own currency, rounded down. Every page, notice and invoice turns
  * them here, once for each sum, so they show the same number.
  */
 export function toMonthCents(micros: bigint, { usdRate }: Pick<BrandPeriod, "usdRate">): number {
-  return usdRate === null
-    ? toCents(micros)
-    : Number(usdRate.mul(micros.toString()).div(MICROS_PER_CENT).floor());
+  return usdRate === null ? toCents(micros) : toCents((micros * readRate(usdRate)) / RATE_SCALE);
 }

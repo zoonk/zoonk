@@ -29,7 +29,7 @@ function listRunning(now: Date, organizationIds?: string[]): Promise<BrandPeriod
       closedAt: { isNull: true },
       endsAt: { gt: now },
       organization: { kind: "teams" },
-      organizationId: organizationIds && { in: organizationIds },
+      ...(organizationIds && { organizationId: { in: organizationIds } }),
       startsAt: { lte: now },
     },
   });
@@ -99,10 +99,10 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
       where: { kind: "teams" },
     }),
     db.query.organizationContracts.findMany({
+      where: { product: "teams", state: { ne: "declined" } },
       with: {
         payments: { columns: { dueOn: true, paidOn: true }, where: { paidOn: { isNull: true } } },
       },
-      where: { product: "teams", state: { ne: "declined" } },
     }),
     db.query.subscriptions.findMany({
       orderBy: { periodStart: "desc" },

@@ -1,4 +1,4 @@
-import { asc, db } from "@zoonk/db";
+import { asc, db, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -88,17 +88,21 @@ export const seeTraining = defineTeamsRead({
 
     const [company, training, left, points] = await Promise.all([
       readPlacedCompany(client),
-      client.teamsTraining.findFirst({
-        include: {
-          editions: EDITIONS_IN_ORDER,
-          keeper: { select: { id: true, name: true } },
-          policy: true,
-          situation: { select: { id: true, state: true, title: true } },
-        },
+      client.query.teamsTrainings.findFirst({
         where: { id: trainingId },
+        with: {
+          editions: EDITIONS_IN_ORDER,
+          keeper: { columns: { id: true, name: true } },
+          policy: true,
+          situation: { columns: { id: true, state: true, title: true } },
+        },
       }),
       findWhatsLeft(db, { organizationId, trainingId }),
-      client.teamsPoint.groupBy({ _count: true, by: ["state"], where: { trainingId } }),
+      client.$groups(
+        tables.teamsPoints,
+        { by: ["state"] },
+        eq(tables.teamsPoints.trainingId, trainingId),
+      ),
     ]);
 
     if (!training || !left) {
@@ -156,7 +160,7 @@ export const seeTraining = defineTeamsRead({
 
     const untoldWords = new Map(untoldPoints.map((point) => [point.key, point.words]));
 
-    const counts = new Map(points.map(({ _count, state }) => [state, _count]));
+    const counts = new Map(points.map(({ count, state }) => [state, count]));
     const { cardId, id, isOpen, keeper, situation, state, title, version } = training;
 
     return {
@@ -201,7 +205,7 @@ export const seeTraining = defineTeamsRead({
       notYet: findNotYet(left),
       official: words !== "" && documents.length === 0 ? official : null,
       points: {
-        all: points.reduce((sum, { _count }) => sum + _count, 0),
+        all: points.reduce((sum, { count }) => sum + count, 0),
         leftOut: counts.get("leftOut") ?? 0,
       },
       policy: training.cardId ? null : await readPolicy({ ...training, organizationId }),

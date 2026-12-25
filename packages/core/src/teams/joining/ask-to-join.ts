@@ -1,5 +1,5 @@
 import "server-only";
-import { db, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { io } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -42,9 +42,11 @@ async function toJoined(
   tx: TransactionClient,
   { opened, organizationId }: { opened: OpenedStay; organizationId: string },
 ): Promise<Joined> {
-  const { address } = await systemDb(tx, organizationId).teamsCompany.findFirstOrThrow({
-    select: { address: true },
-  });
+  const { address } = foundRow(
+    await systemDb(tx, organizationId).query.teamsCompanies.findFirst({
+      columns: { address: true },
+    }),
+  );
 
   return opened === "opened" ? { address, status: "in" } : { status: "waits" };
 }
@@ -130,6 +132,7 @@ async function join(
 
   if (groupId) {
     const { today } = await readToday(client, now);
+
     await client
       .insert(tables.teamsGroupPeople)
       .values({ groupId, joinedOn: today, personId: person.id });
@@ -149,16 +152,18 @@ function changed(organizationId: string, account: Account) {
 }
 
 async function findLink(token: string, now: Date) {
-  return everyCompanyDb(db).teamsLink.findFirst({
-    include: { company: { select: { color: true } } },
-    where: {
-      company: { closedAt: null },
-      digest: digestToken(token),
-      endsAt: { gt: now },
-      kind: "join",
-      stoppedAt: null,
-    },
-  });
+  return everyCompanyDb(db)
+    .query.teamsLinks.findFirst({
+      where: {
+        company: { closedAt: { isNull: true } },
+        digest: digestToken(token),
+        endsAt: { gt: now },
+        kind: "join",
+        stoppedAt: { isNull: true },
+      },
+      with: { company: { columns: { color: true } } },
+    })
+    .then((row) => row ?? null);
 }
 
 /** All a stranger with a link learns: whose it is. Null once it ended, like one that never was. */
@@ -225,15 +230,24 @@ async function isAbandoned(
   tx: TransactionClient,
   { account, organizationId }: Pick<Asking, "account" | "organizationId">,
 ): Promise<boolean> {
-  const { teamsPerson } = systemDb(tx, organizationId);
+  const door = systemDb(tx, organizationId);
 
   const [whoRuns, takenOut] = await Promise.all([
-    teamsPerson.count({
-      where: { leftOn: null, role: { in: ["runs", "owns"] }, userId: { not: null } },
-    }),
-    teamsPerson.count({
-      where: { OR: [{ userId: account.id }, { email: account.email }], leftOn: { not: null } },
-    }),
+    door.$count(
+      tables.teamsPeople,
+      matching.teamsPeople({
+        leftOn: { isNull: true },
+        role: { in: ["runs", "owns"] },
+        userId: { isNotNull: true },
+      }),
+    ),
+    door.$count(
+      tables.teamsPeople,
+      matching.teamsPeople({
+        OR: [{ userId: account.id }, { email: account.email }],
+        leftOn: { isNotNull: true },
+      }),
+    ),
   ]);
 
   return whoRuns === 0 && takenOut === 0;
@@ -261,8 +275,8 @@ export async function joinByDomain({
   const company =
     account.workDomain === null
       ? null
-      : await everyCompanyDb(db).teamsCompany.findFirst({
-          where: { address, closedAt: null, emailDomain: account.workDomain },
+      : await everyCompanyDb(db).query.teamsCompanies.findFirst({
+          where: { address, closedAt: { isNull: true }, emailDomain: account.workDomain },
         });
 
   if (!company) {
@@ -279,10 +293,11 @@ export async function joinByDomain({
       return asked;
     }
 
-    const [person] = await systemDb(tx, organizationId).teamsPerson.updateManyAndReturn({
-      data: { approvedAt: now, role: "owns" },
-      where: { leftOn: null, userId: account.id },
-    });
+    const [person] = await systemDb(tx, organizationId)
+      .update(tables.teamsPeople)
+      .set({ approvedAt: now, role: "owns" })
+      .where(matching.teamsPeople({ leftOn: { isNull: true }, userId: account.id }))
+      .returning();
 
     if (!person) {
       return asked;

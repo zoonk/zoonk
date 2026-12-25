@@ -63,9 +63,9 @@ export async function describeRows<Row extends Pick<SavedRow, "thing">>(
   const ids = idsOf(rows);
 
   const [trainings, situations, people] = await Promise.all([
-    client.teamsTraining.findMany({
-      include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
+    client.query.teamsTrainings.findMany({
       where: { id: { in: ids.trainings } },
+      with: { editions: { ...EDITIONS_IN_ORDER, limit: 1 } },
     }),
     client.query.teamsSituations.findMany({ where: { id: { in: [...ids.situations] } } }),
     client.names.findMany({ where: { id: { in: ids.people } } }),
@@ -111,6 +111,7 @@ export const listPaths = defineTeamsRead({
     const paths = await client.query.teamsPaths.findMany({
       orderBy: (row) => [asc(row.title), asc(row.id)],
     });
+
     const system = systemDb(db, organizationId);
 
     return Promise.all(

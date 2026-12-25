@@ -3,7 +3,7 @@ import {
   type LessonCompanyContext,
   type LessonScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { asc, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc } from "@zoonk/db";
 import { getScreenSteps, toStepContext } from "../../../lesson-player/_utils/step-context";
 import { getStepSampleAnswer } from "../../../lesson-player/_utils/step-sample-answer";
 import { toStoredAnswer } from "../../../lesson-player/_utils/stored-answer";
@@ -24,8 +24,8 @@ export async function readCompanyContext(
 ): Promise<LessonCompanyContext> {
   const [points, keeper] = await Promise.all([
     db.query.teamsPoints.findMany({
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       limit: MOST_RULES,
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { trainingId },
     }),
     keeperId ? db.names.findFirst({ where: { id: keeperId } }) : null,

@@ -1,3 +1,4 @@
+import { tables } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -60,8 +61,8 @@ export const seeAnswer = defineOwnChange({
   name: "seeAnswer",
   output: z.object({ isSeen: z.boolean() }),
   run: async ({ db, now }, { id, kind }) => {
-    const table = kind === "note" ? db.teamsNote : db.teamsShownPractice;
-    const { count } = await table.updateMany({ data: { answerSeenAt: now }, where: { id } });
-    return count > 0 ? { isSeen: true } : notThere();
+    const table = kind === "note" ? tables.teamsNotes : tables.teamsShownPractices;
+    const { rowCount } = await db.update(table).set({ answerSeenAt: now }).where({ id });
+    return rowCount ? { isSeen: true } : notThere();
   },
 });

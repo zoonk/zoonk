@@ -1,5 +1,5 @@
 import "server-only";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type ClaimSubject } from "../entitlements/_utils/find-sponsor";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { type Cover } from "../teams/cover/find-covers";

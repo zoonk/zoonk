@@ -1,5 +1,12 @@
 import "server-only";
-import { type BrandChargeWork, type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandChargeWork,
+  type BrandPeriod,
+  type TransactionClient,
+  matching,
+  sum,
+  tables,
+} from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { toCents, toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
@@ -26,7 +33,7 @@ export type TeamMonth = {
 /** Each use rounds down alone, so the cents that are left go on the largest one. */
 function splitKinds(sums: readonly { cents: number; work: BrandChargeWork }[], total: number) {
   const [largest, ...others] = sums.toSorted((a, b) => b.cents - a.cents);
-  const rest = others.reduce((sum, { cents }) => sum + cents, 0);
+  const rest = others.reduce((added, { cents }) => added + cents, 0);
 
   return Object.fromEntries([
     ...others.map(({ cents, work }) => [work, cents] as const),
@@ -76,7 +83,7 @@ function toTeamMonth({
   sums: readonly AiSum[];
 }): TeamMonth {
   const aiCents = toMonthCents(
-    sums.reduce((sum, { micros }) => sum + micros, 0n),
+    sums.reduce((total, { micros }) => total + micros, 0n),
     period,
   );
 
@@ -111,11 +118,15 @@ export async function readTeamMonths(
   const subscriptionIds = [...new Set(periods.map(({ subscriptionId }) => subscriptionId))];
 
   const [sums, peopleLines, stays, plans, contracts] = await Promise.all([
-    tx.brandCharge.groupBy({
-      _sum: { amountMicros: true },
-      by: ["periodId", "work"],
-      where: { kind: "ai", periodId: { in: periodIds } },
-    }),
+    tx
+      .select({
+        micros: sum(tables.brandCharges.amountMicros),
+        periodId: tables.brandCharges.periodId,
+        work: tables.brandCharges.work,
+      })
+      .from(tables.brandCharges)
+      .where(matching.brandCharges({ kind: "ai", periodId: { in: periodIds } }))
+      .groupBy(tables.brandCharges.periodId, tables.brandCharges.work),
     tx.query.brandCharges.findMany({
       columns: { amountMicros: true, periodId: true },
       where: { kind: "people", periodId: { in: [...periodIds] } },
@@ -149,8 +160,8 @@ export async function readTeamMonths(
             contract: contractOf.get(period.subscriptionId) ?? null,
             people: toPeople({ charged, now, period, plan, stays }),
             period,
-            sums: (sumsOf.get(period.id) ?? []).map(({ _sum, work }) => ({
-              micros: _sum.amountMicros ?? 0n,
+            sums: (sumsOf.get(period.id) ?? []).map(({ micros, work }) => ({
+              micros: BigInt(micros ?? 0),
               work,
             })),
           }),

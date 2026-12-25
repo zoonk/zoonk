@@ -102,6 +102,7 @@ async function practiceFirst(world: TeamsWorld, trainingId: string): Promise<Pra
     .update(tables.teamsWorks)
     .set({ practicedOn: READY })
     .where(eq(tables.teamsWorks.id, work.id));
+
   const [, missed] = lessons;
 
   await client
@@ -170,9 +171,9 @@ describe("the courses on somebody's list", () => {
       openOne(world, { languages: ["en", "es"], title: "Closing the shop" }),
       openOne(world, { languages: [], title: "Not written yet" }),
 
-      world.db.teamsTraining.create({
-        data: { cardId: YORK, isOpen: true, state: "ready", title: "Harassment at work" },
-      }),
+      world.db
+        .insert(tables.teamsTrainings)
+        .values({ cardId: YORK, isOpen: true, state: "ready", title: "Harassment at work" }),
 
       openOne(world, { languages: ["en"], title: "Given alone" }).then((id) => giveNina(world, id)),
     ]);
@@ -255,6 +256,7 @@ describe("the courses on somebody's list", () => {
       .update(tables.courses)
       .set({ title: "Abrir la tienda" })
       .where(eq(tables.courses.id, courseId));
+
     await get(world, { as: "priya", capability: pickLanguage, sent: { language: "es" } });
 
     const titleFor = async (as: "noah" | "priya") => {

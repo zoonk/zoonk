@@ -10,7 +10,7 @@ import { readToday } from "../people/_utils/read-today";
 const whoSchema = z.enum(["everyone", "someGroups", "nobody"]);
 const MAX_GROUPS = 500;
 
-async function read(db: Pick<CompanyDb, "teamsCompany" | "teamsGroup">) {
+async function read(db: CompanyDb) {
   const [{ ownCourses }, groups] = await Promise.all([
     db.query.teamsCompanies.findFirst({ columns: { ownCourses: true } }).then(foundRow),
     db.query.teamsGroups.findMany({ columns: { hasOwnCourses: true, id: true, name: true } }),
@@ -82,7 +82,7 @@ export const changeWhoLearnsAlone = defineTeamsChange({
         .where(matching.teamsGroups({ id: { notIn: [...picked] } }));
     }
 
-    await db.teamsCompany.updateMany({ data: { ownCourses: who }, where: {} });
+    await db.update(tables.teamsCompanies).set({ ownCourses: who });
     const after = await read(db);
 
     return { after: toHistory(after), before: toHistory(before), output: { saved: true as const } };

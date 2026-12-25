@@ -22,7 +22,6 @@ async function listPages({
 }): Promise<Page[]> {
   const links = await db.query.brandDocumentSources.findMany({
     columns: {},
-    with: { source: { columns: { id: true, kind: true, title: true, url: true } } },
     orderBy: (row) => [asc(row.createdAt), asc(row.sourceId)],
     where: {
       document: { archivedAt: { isNull: true }, id: { in: [...documentIds] }, organizationId },
@@ -32,6 +31,7 @@ async function listPages({
         replacedById: { isNull: true },
       },
     },
+    with: { source: { columns: { id: true, kind: true, title: true, url: true } } },
   });
 
   return [...new Map(links.map(({ source }) => [source.id, source])).values()];
@@ -81,7 +81,7 @@ export async function linkPickedDocuments(input: {
   const { courseId, organizationId, trainingId } = input.course;
 
   const [training, chapter] = await Promise.all([
-    systemDb(db, organizationId).teamsTraining.findFirst({ where: { id: trainingId } }),
+    systemDb(db, organizationId).query.teamsTrainings.findFirst({ where: { id: trainingId } }),
     db.query.chapters.findFirst({
       orderBy: { createdAt: "asc" },
       where: { homeCourseId: courseId },
@@ -104,18 +104,23 @@ export async function linkPickedDocuments(input: {
 
   const sourceIds = [...files, ...web].map(({ id }) => id);
 
-  await db.$transaction([
-    db
+  await db.transaction(async (tx) => {
+    await tx
       .delete(tables.chapterSources)
       .where(
         matching.chapterSources({
           chapter: { homeCourseId: courseId },
-          sourceId: { notIn: [...sourceIds] },
+          sourceId: { notIn: sourceIds },
         }),
-      ),
-    db.chapterSource.createMany({
-      data: sourceIds.map((sourceId, position) => ({ chapterId: chapter.id, position, sourceId })),
-      skipDuplicates: true,
-    }),
-  ]);
+      );
+
+    if (sourceIds.length > 0) {
+      await tx
+        .insert(tables.chapterSources)
+        .values(
+          sourceIds.map((sourceId, position) => ({ chapterId: chapter.id, position, sourceId })),
+        )
+        .onConflictDoNothing();
+    }
+  });
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { db, sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { everyCompanyDb } from "../access/system-db";
 
@@ -7,8 +7,8 @@ const LEARNED_DAYS = 30;
 
 /** Its settings and how many people, never who. */
 export function readCompanies(client: TransactionClient) {
-  return everyCompanyDb(client).teamsCompany.findMany({
-    select: {
+  return everyCompanyDb(client).query.teamsCompanies.findMany({
+    columns: {
       address: true,
       aiCeilingEndedAt: true,
       closedAt: true,
@@ -56,18 +56,18 @@ export async function countTeams(
 }
 
 export async function findTeamsSigner(organizationId: string) {
-  const company = await everyCompanyDb(db).teamsCompany.findFirst({
-    select: { country: true, currency: true, timeZone: true },
+  const company = await everyCompanyDb(db).query.teamsCompanies.findFirst({
+    columns: { country: true, currency: true, timeZone: true },
     where: { organizationId },
   });
 
-  return (
-    company && {
-      country: company.country,
-      currency: company.currency,
-      headId: organizationId,
-      memberIds: [organizationId],
-      timeZone: company.timeZone,
-    }
-  );
+  return company
+    ? {
+        country: company.country,
+        currency: company.currency,
+        headId: organizationId,
+        memberIds: [organizationId],
+        timeZone: company.timeZone,
+      }
+    : null;
 }

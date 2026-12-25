@@ -1,5 +1,5 @@
 import "server-only";
-import { db, desc } from "@zoonk/db";
+import { db, desc, matching, sum, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
@@ -20,12 +20,17 @@ async function readAiCosts(
 ): Promise<Map<string, number>> {
   const costs = await Promise.all(
     months.map(async ({ endsAt, id, startsAt }) => {
-      const { _sum } = await db.aiCall.aggregate({
-        _sum: { costUsd: true },
-        where: { createdAt: { gte: startsAt, lt: endsAt }, payerOrganizationId: organizationId },
-      });
+      const [spent] = await db
+        .select({ dollars: sum(tables.aiCalls.costUsd).mapWith(Number) })
+        .from(tables.aiCalls)
+        .where(
+          matching.aiCalls({
+            createdAt: { gte: startsAt, lt: endsAt },
+            payerOrganizationId: organizationId,
+          }),
+        );
 
-      return [id, _sum.costUsd ?? 0] as const;
+      return [id, spent?.dollars ?? 0] as const;
     }),
   );
 
@@ -34,8 +39,8 @@ async function readAiCosts(
 
 async function readUse(organizationId: string, now: Date) {
   const periods = await db.query.brandPeriods.findMany({
-    orderBy: { startsAt: "desc" },
     limit: MONTHS_SHOWN,
+    orderBy: { startsAt: "desc" },
     where: { organizationId },
   });
 

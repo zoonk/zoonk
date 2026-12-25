@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, type GenerationStatus } from "@zoonk/db";
+import { type GenerationStatus, db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,

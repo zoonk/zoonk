@@ -1,4 +1,5 @@
 import { type PracticePage, type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
+import { matching, tables } from "@zoonk/db";
 import { type PracticeReads, findUnspoken } from "./_utils/find-unspoken";
 import { pickOtherName } from "./_utils/other-names";
 import { pickScene } from "./scene";
@@ -62,7 +63,12 @@ export async function countTimes(
 ): Promise<number> {
   const unspoken = await findUnspoken(reads, which);
 
-  return reads.db.practiceRun.count({
-    where: { ...which, copiedFromId: null, ...(unspoken && { id: { not: unspoken.id } }) },
-  });
+  return reads.db.$count(
+    tables.practiceRuns,
+    matching.practiceRuns({
+      ...which,
+      copiedFromId: { isNull: true },
+      ...(unspoken && { id: { ne: unspoken.id } }),
+    }),
+  );
 }

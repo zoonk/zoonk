@@ -26,9 +26,9 @@ type Asked = { organizationId: string; trainingId: string };
 type Training = NonNullable<Awaited<ReturnType<typeof findTraining>>>;
 
 function findTraining(db: SystemDb, trainingId: string) {
-  return db.teamsTraining.findFirst({
-    include: { editions: EDITIONS_IN_ORDER, situation: { select: { state: true } } },
+  return db.query.teamsTrainings.findFirst({
     where: { id: trainingId },
+    with: { editions: EDITIONS_IN_ORDER, situation: { columns: { state: true } } },
   });
 }
 

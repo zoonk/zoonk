@@ -1,6 +1,7 @@
+import { type PracticeRun } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { type PracticeRun, runResultSchema } from "./practice-run";
+import { runResultSchema } from "./practice-run";
 
 const DAYS_LATER = 3;
 const DAYS_WAITING = 14;

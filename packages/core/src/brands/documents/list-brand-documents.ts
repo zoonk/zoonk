@@ -12,7 +12,6 @@ import { isOwnWebsite } from "../websites/own-websites";
 import { countSources } from "./_utils/count-sources";
 import { getMainLanguage } from "./_utils/main-language";
 import { type DocumentUse, isWebsite, toDocumentUse } from "./contract";
-import { readAgain, skipUnread } from "./register-document";
 
 export type DocumentSummary = Pick<
   BrandDocument,

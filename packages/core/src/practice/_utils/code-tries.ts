@@ -1,5 +1,5 @@
 import "server-only";
-import { sql, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 
 const MOST_WRONG = 5;

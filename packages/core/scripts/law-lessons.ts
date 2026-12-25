@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { db } from "@zoonk/db";
+import { closeDatabase } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getDatabaseUrl, isLocalDevelopmentDatabase } from "../../db/src/local-database";
 import { findRequirement } from "../src/requirements/requirements";
@@ -150,5 +150,5 @@ if (error) {
   process.stderr.write(`${error.message}\n`);
 }
 
-await db.$disconnect();
+await closeDatabase();
 process.exitCode = isDone ? 0 : 1;

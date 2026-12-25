@@ -11,7 +11,7 @@ export async function saveExchangeRates(): Promise<void> {
     .map(({ currency, perDollar }) => ({
       currency,
       day: new Date(`${day}T00:00:00Z`),
-      rate: perDollar,
+      rate: String(perDollar),
     }));
 
   if (rows.length > 0) {

@@ -1,5 +1,5 @@
 import "server-only";
-import { db, desc, type Filter, matching, tables, type TeamsWork } from "@zoonk/db";
+import { type Filter, type TeamsWork, db, desc, matching, tables } from "@zoonk/db";
 import { daysBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -12,6 +12,7 @@ import { type GivenTo } from "../giving/_utils/give-contract";
 import { lawGivingSchema, readLawGiving } from "../giving/_utils/law-giving";
 import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
+import { BY_NAME, whoIsAfter } from "../people/_utils/after-person";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { takesClass } from "../required/_utils/takes-class";
@@ -39,13 +40,13 @@ async function isStillGoing(
   { now, trainingId }: { now: Date; trainingId: string },
 ): Promise<boolean> {
   const given = await client.query.teamsAssignments.findMany({
-    with: { targets: true },
     where: {
       createdAt: { gt: new Date(now.getTime() - GOING_MINUTES * MS_PER_MINUTE) },
       pathId: { isNull: true },
       stoppedAt: { isNull: true },
       trainingId,
     },
+    with: { targets: true },
   });
 
   if (given.length === 0) {
@@ -77,12 +78,12 @@ async function isStillGoing(
 }
 
 async function findTraining(client: PeopleDb, trainingId: string) {
-  const training = await client.teamsTraining.findFirst({
-    include: {
-      editions: { ...EDITIONS_IN_ORDER, where: { readyAt: { not: null } } },
-      keeper: { select: { id: true, name: true } },
-    },
+  const training = await client.query.teamsTrainings.findFirst({
     where: { id: trainingId },
+    with: {
+      editions: { ...EDITIONS_IN_ORDER, where: { readyAt: { isNotNull: true } } },
+      keeper: { columns: { id: true, name: true } },
+    },
   });
 
   return training ?? notThere();
@@ -241,20 +242,21 @@ export const listProgress = defineTeamsRead({
 
     const given = news ? { assignmentId: news.id } : { kind: "training" as const, trainingId };
 
-    const isOpen = { ...given, doneOn: null };
+    const isOpen = { ...given, doneOn: { isNull: true as const } };
 
-    const where = {
-      done: { none: isOpen, some: { ...given, doneOn: { not: null } } },
-      notYet: { some: { ...isOpen, startedOn: null } },
-      started: { some: { ...isOpen, startedOn: { not: null } } },
+    const where: Record<NonNullable<typeof state>, Filter<"teamsPeople">> = {
+      done: { NOT: { works: isOpen }, works: { ...given, doneOn: { isNotNull: true } } },
+      notYet: { works: { ...isOpen, startedOn: { isNull: true } } },
+      started: { works: { ...isOpen, startedOn: { isNotNull: true } } },
     };
 
-    const found = await client.teamsPerson.findMany({
-      include: { works: { orderBy: [{ round: "desc" }, { createdAt: "desc" }], where: given } },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: PAGE_SIZE + 1,
-      where: { leftOn: null, works: state ? where[state] : { some: given } },
-      ...(after && { cursor: { id: after }, skip: 1 }),
+    const next = await whoIsAfter(client, after);
+
+    const found = await client.query.teamsPeople.findMany({
+      limit: PAGE_SIZE + 1,
+      orderBy: BY_NAME,
+      where: { AND: [state ? where[state] : { works: given }, next], leftOn: { isNull: true } },
+      with: { works: { orderBy: (row) => [desc(row.round), desc(row.createdAt)], where: given } },
     });
 
     const people = found.slice(0, PAGE_SIZE);

@@ -1,3 +1,4 @@
+import { asc, desc } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -78,30 +79,25 @@ export const seePerson = defineTeamsRead({
   run: async ({ db, now }, { personId }) => {
     const [person, works, shown, proofs, { today }] = await Promise.all([
       db.query.teamsPeople.findFirst({
-        with: { groups: { with: { group: { columns: { id: true, name: true } } } } },
         where: { id: personId, leftOn: { isNull: true } },
+        with: { groups: { with: { group: { columns: { id: true, name: true } } } } },
       }),
-      db.teamsWork.findMany({
-        include: {
-          assignment: {
-            select: {
-              forEveryone: true,
-              language: true,
-              pathId: true,
-              targets: { where: { personId } },
-              words: true,
-            },
-          },
-          situation: { select: { title: true } },
-          training: { select: { cardId: true, title: true } },
-        },
-        orderBy: [{ doneOn: { nulls: "first", sort: "desc" } }, { dueOn: "asc" }, { id: "asc" }],
+      db.query.teamsWorks.findMany({
+        orderBy: (row) => [desc(row.doneOn), asc(row.dueOn), asc(row.id)],
         where: { personId },
+        with: {
+          assignment: {
+            columns: { forEveryone: true, language: true, pathId: true, words: true },
+            with: { targets: { where: { personId } } },
+          },
+          situation: { columns: { title: true } },
+          training: { columns: { cardId: true, title: true } },
+        },
       }),
       db.query.teamsShownPractices.findMany({
-        with: { situation: { columns: { title: true } } },
         orderBy: { createdAt: "desc" },
         where: { personId, until: { gt: now } },
+        with: { situation: { columns: { title: true } } },
       }),
       db.query.teamsProofs.findMany({
         orderBy: { doneOn: "desc" },

@@ -1,8 +1,7 @@
 import { type BrowserContext, type Page } from "@playwright/test";
-import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { sofaArrivedTorn } from "../../../packages/core/src/practice/ready/sofa-arrived-torn";
-import { db } from "../../../packages/db/src/index";
+import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 import { type CallPlan, fakeVoice } from "./fake-voice";
 
@@ -42,25 +41,23 @@ async function openCall({
     ...scene
   } = sofaArrivedTorn.page;
 
-  const run = await db.practiceRun.create({
-    data: {
-      channel: "phone",
-      lines: {
-        create: {
-          mood: 3,
-          organizationId,
-          position: 0,
-          side: "other",
-          userId: userId ?? "",
-          words: scene.opening,
-        },
-      },
-      mood: 3,
-      organizationId,
-      page: { isHard: false, language: "en", scene: { ...scene, ...secret } },
-      userId: userId ?? "",
-    },
-  });
+  const whose = { organizationId, userId: userId ?? "" };
+
+  const run = foundRow(
+    await db
+      .insert(tables.practiceRuns)
+      .values({
+        ...whose,
+        channel: "phone",
+        mood: 3,
+        page: { isHard: false, language: "en", scene: { ...scene, ...secret } },
+      })
+      .returning(),
+  );
+
+  await db
+    .insert(tables.practiceLines)
+    .values({ ...whose, mood: 3, position: 0, runId: run.id, side: "other", words: scene.opening });
 
   return `/c/${company}/practice/run/${run.id}`;
 }

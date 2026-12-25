@@ -3,11 +3,10 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { type Page } from "@playwright/test";
-import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getString } from "@zoonk/utils/json";
 import { passkeyFixture } from "../../../packages/auth/src/passkeys/_test-utils/passkey-authenticator";
-import { db } from "../../../packages/db/src/index";
+import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 
 const ASK_BY_TOOL = fileURLToPath(new URL("_test-utils/ask-by-tool.mts", import.meta.url));

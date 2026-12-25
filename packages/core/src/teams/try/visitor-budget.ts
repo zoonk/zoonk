@@ -1,5 +1,5 @@
 import "server-only";
-import { sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { countOnceToday } from "../../brands/_utils/daily-count";
 import { claimCompanyDay } from "../../entitlements/_utils/company-day";
 

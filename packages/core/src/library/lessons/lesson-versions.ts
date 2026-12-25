@@ -143,7 +143,7 @@ export async function deleteRetiredSteps({
   await db.transaction((tx) => retireUnaskedQuestions(tx, { retiredAt: { lt: before } }));
   await db.delete(tables.lessonPins).where(matching.lessonPins({ until: { lt: now } }));
 
-  const { rowCount } = await db.execute(sql`
+  const { rowCount } = await db.execute<Record<string, never>>(sql`
     DELETE FROM library_steps step
     WHERE step.retired_at < ${before} AND NOT EXISTS (
       SELECT 1 FROM lesson_pins pin

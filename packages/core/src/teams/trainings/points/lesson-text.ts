@@ -12,15 +12,15 @@ export async function readLessonTexts(
 ): Promise<LessonText[]> {
   const lessons = await db.query.lessons.findMany({
     columns: { id: true, title: true },
+    where: { id: { in: [...lessonIds] } },
     with: {
       steps: {
         columns: { content: true },
-        with: { item: { columns: { content: true } } },
         orderBy: { position: "asc" },
         where: CURRENT_STEPS,
+        with: { item: { columns: { content: true } } },
       },
     },
-    where: { id: { in: [...lessonIds] } },
   });
 
   const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));

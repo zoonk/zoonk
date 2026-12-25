@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { db, foundRow, sql, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, sql, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { toSlug } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -59,9 +59,9 @@ export async function findAddress(
   await tx.execute(sql`SELECT pg_advisory_xact_lock(51886, 0)::text`);
   const base = toAddress(name) || toAddress(domain?.split(".")[0] ?? "") || "company";
 
-  const taken = await everyCompanyDb(tx).teamsCompany.findMany({
-    select: { address: true },
-    where: { address: { startsWith: base } },
+  const taken = await everyCompanyDb(tx).query.teamsCompanies.findMany({
+    columns: { address: true },
+    where: { address: { like: `${base}%` } },
   });
 
   const used = new Set(taken.map(({ address }) => address));
@@ -78,9 +78,9 @@ async function findJustOpened(
   tx: TransactionClient,
   { name, userId }: { name: string; userId: string },
 ): Promise<string | null> {
-  const owned = await everyCompanyDb(tx).teamsPerson.findMany({
-    include: { company: { select: { address: true, createdAt: true } } },
-    where: { leftOn: null, role: "owns", userId },
+  const owned = await everyCompanyDb(tx).query.teamsPeople.findMany({
+    where: { leftOn: { isNull: true }, role: "owns", userId },
+    with: { company: { columns: { address: true, createdAt: true } } },
   });
 
   const recent = owned.filter(

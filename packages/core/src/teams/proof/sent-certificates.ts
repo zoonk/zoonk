@@ -65,8 +65,8 @@ export const sendCertificate = defineOwnChange({
     const { company, ...person } = foundRow(
       await client.query.teamsPeople.findFirst({
         columns: { timeZone: true },
-        with: { company: { columns: { timeZone: true } } },
         where: { id: personId },
+        with: { company: { columns: { timeZone: true } } },
       }),
     );
 
@@ -82,8 +82,8 @@ export const sendCertificate = defineOwnChange({
       client.$count(
         tables.teamsImports,
         matching.teamsImports({
-          kind: "proofs",
           RAW: (row) => jsonAt(row.rows, ["file"]).eq(file),
+          kind: "proofs",
         }),
       ),
     ]);
@@ -95,10 +95,10 @@ export const sendCertificate = defineOwnChange({
     const waiting = await client.$count(
       tables.teamsImports,
       matching.teamsImports({
+        RAW: (row) => jsonAt(row.rows, ["personId"]).eq(actor.personId),
         appliedAt: { isNull: true },
         kind: "proofs",
         undoneAt: { isNull: true },
-        RAW: (row) => jsonAt(row.rows, ["personId"]).eq(actor.personId),
       }),
     );
 
@@ -107,9 +107,11 @@ export const sendCertificate = defineOwnChange({
     }
 
     const sent: Sent = { file, kind: "certificate", personId: actor.personId, said };
+
     const { id } = foundRow(
       await client.insert(tables.teamsImports).values({ kind: "proofs", rows: sent }).returning(),
     );
+
     return { id };
   },
 });
@@ -159,13 +161,13 @@ export const seeMyCertificates = defineOwnRead({
   run: async ({ actor, db: client }) => {
     const [proofs, sent] = await Promise.all([
       readOwnProofs(client, actor.organizationId),
-      systemDb(db, actor.organizationId).teamsImport.findMany({
+      systemDb(db, actor.organizationId).query.teamsImports.findMany({
         orderBy: { createdAt: "desc" },
         where: {
-          appliedAt: null,
+          RAW: (row) => jsonAt(row.rows, ["personId"]).eq(actor.personId),
+          appliedAt: { isNull: true },
           kind: "proofs",
-          rows: { equals: actor.personId, path: ["personId"] },
-          undoneAt: null,
+          undoneAt: { isNull: true },
         },
       }),
     ]);
@@ -261,6 +263,7 @@ export const answerCertificate = defineTeamsChange({
         tables.teamsImports,
         matching.teamsImports({ id: certificateId, kind: "proofs" }),
       );
+
       return answered > 0 ? refuse("alreadyAnswered") : notThere();
     }
 

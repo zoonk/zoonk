@@ -68,6 +68,7 @@ const saveSaidOnCall = defineOwnChange({
           .update(tables.practiceLines)
           .set({ words })
           .where(eq(tables.practiceLines.id, last.id));
+
         return { isSaved: true };
       }
 

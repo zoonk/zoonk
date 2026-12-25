@@ -1,13 +1,14 @@
 import "server-only";
 import {
+  type TeamsAssignment,
+  type TeamsAssignmentTarget,
+  type TeamsPath,
+  type TransactionClient,
   asc,
   foundRow,
   matching,
   tables,
-  type TeamsAssignment,
-  type TransactionClient,
 } from "@zoonk/db";
-import { type TeamsRow } from "@zoonk/db/teams-models";
 import { latest } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
@@ -21,9 +22,7 @@ import { BEFORE_DAY_ONE, sortRows } from "../path-parts";
 import { addWorkingDays } from "./month-days";
 import { readRows } from "./month-rows";
 
-export type TeamsPath = TeamsRow<"TeamsPath">;
-
-type LiveAssignment = TeamsAssignment & { targets: TeamsRow<"TeamsAssignmentTarget">[] };
+type LiveAssignment = TeamsAssignment & { targets: TeamsAssignmentTarget[] };
 
 export type Giving = {
   createdAt: Date;
@@ -54,9 +53,9 @@ function keyOf({ createdAt, from, groupIds, personIds }: Giving): string {
 
 export async function readGivings(db: SystemDb, path: Pick<TeamsPath, "id" | "rows">) {
   const assignments = await db.query.teamsAssignments.findMany({
-    with: { targets: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { pathId: path.id, stoppedAt: { isNull: true } },
+    with: { targets: true },
   });
 
   const placeOf = new Map(
@@ -191,17 +190,16 @@ export async function saveRows(
 type OneMonth = { pathId: string; today: Date };
 
 export async function findWhoIsInIt(db: SystemDb, { pathId, today }: OneMonth): Promise<string[]> {
-  const works = await db
-    .selectDistinct({ personId: tables.teamsWorks.personId })
-    .from(tables.teamsWorks)
-    .where(
-      matching.teamsWorks({
-        assignment: { pathId },
-        dueOn: { gte: today },
-        person: { leftOn: { isNull: true } },
-        round: 1,
-      }),
-    );
+  const works = await db.$groups(
+    tables.teamsWorks,
+    { by: ["personId"] },
+    matching.teamsWorks({
+      assignment: { pathId },
+      dueOn: { gte: today },
+      person: { leftOn: { isNull: true } },
+      round: 1,
+    }),
+  );
 
   return works.map(({ personId }) => personId);
 }
@@ -214,15 +212,15 @@ export async function holdWhoHasIt(
   tx: TransactionClient,
   { organizationId, pathId, today }: OneMonth & { organizationId: string },
 ): Promise<string[]> {
-  const works = await systemDb(tx, organizationId).teamsWork.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: {
-      OR: [{ doneOn: null }, { dueOn: { gte: today } }],
+  const works = await systemDb(tx, organizationId).$groups(
+    tables.teamsWorks,
+    { by: ["personId"] },
+    matching.teamsWorks({
+      OR: [{ doneOn: { isNull: true } }, { dueOn: { gte: today } }],
       assignment: { pathId },
-      person: { leftOn: null },
-    },
-  });
+      person: { leftOn: { isNull: true } },
+    }),
+  );
 
   const personIds = works.map(({ personId }) => personId);
   await lockPeople(tx, { organizationId, personIds });
@@ -251,13 +249,13 @@ export async function moveRow(
   const db = systemDb(tx, organizationId);
 
   const works = await db.query.teamsWorks.findMany({
-    with: { person: { ...CLOCK } },
     where: {
       assignmentId: { in: before.given.map(({ assignmentId }) => assignmentId) },
       doneOn: { isNull: true },
       round: 1,
       startedOn: { isNull: true },
     },
+    with: { person: { ...CLOCK } },
   });
 
   const toNewDay = ({ dueOn, person }: (typeof works)[number]) =>

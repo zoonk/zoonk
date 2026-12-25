@@ -149,9 +149,7 @@ export const changeTraining = defineTeamsChange({
       trainingId,
     });
 
-    const keepers = change.keeperId ? await db.names.count({ where: { id: change.keeperId } }) : 1;
-
-    if (keepers === 0) {
+    if (change.keeperId && !(await db.names.findFirst({ where: { id: change.keeperId } }))) {
       return notThere();
     }
 

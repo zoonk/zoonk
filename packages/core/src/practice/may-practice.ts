@@ -1,4 +1,4 @@
-import { eq, tables, type TransactionClient } from "@zoonk/db";
+import { type PracticeRun, type TransactionClient, eq, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { type TeamsActor } from "../teams/access/teams-actor";
@@ -9,7 +9,6 @@ import { claimVisitorChat } from "../teams/try/visitor-budget";
 import { claimFreePractice } from "./_utils/claim-free-practice";
 import { type InPractice } from "./_utils/close-run";
 import { HOLD_REASONS } from "./_utils/hold-reasons";
-import { type PracticeRun } from "./practice-run";
 
 /** So nobody's day, or a script, empties their company's month. It never touches a call that's on. */
 const TALK_MINUTES_A_DAY = 20;
@@ -85,6 +84,7 @@ export async function payForRun({
       .update(tables.practiceRuns)
       .set({ holdId: held.holdId })
       .where(eq(tables.practiceRuns.id, id));
+
     return;
   }
 

@@ -1,4 +1,4 @@
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -31,25 +31,31 @@ describe("a document people read and sign", () => {
       visibility: "private",
     });
 
-    const document = await db.brandDocument.create({
-      data: {
-        audience: "team",
-        organizationId,
-        origin: "upload",
-        readAt: new Date(),
-        sources: { create: { sourceId: source.id } },
-        state: "ready",
-        title: "Code of conduct",
-        url: `sources/${source.id}.pdf`,
-      },
-    });
+    const document = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({
+          audience: "team",
+          organizationId,
+          origin: "upload",
+          readAt: new Date(),
+          state: "ready",
+          title: "Code of conduct",
+          url: `sources/${source.id}.pdf`,
+        })
+        .returning(),
+    );
+
+    await db
+      .insert(tables.brandDocumentSources)
+      .values({ documentId: document.id, sourceId: source.id });
 
     return { documentId: document.id, sourceId: source.id };
   }
 
   const findOpen = async (persona: Persona, trainingId: string) =>
-    world.db.teamsWork.findFirst({
-      where: { doneOn: null, personId: world.people[persona].id, trainingId },
+    world.db.query.teamsWorks.findFirst({
+      where: { doneOn: { isNull: true }, personId: world.people[persona].id, trainingId },
     });
 
   const sign = async (persona: Persona, workId: string) => {
@@ -86,17 +92,17 @@ describe("a document people read and sign", () => {
       },
     });
 
-    await world.db.teamsHistory.create({
-      data: { aboutId: documentId, by: "person", what: "skipUnreadPages" },
-    });
+    await world.db
+      .insert(tables.teamsHistories)
+      .values({ aboutId: documentId, by: "person", what: "skipUnreadPages" });
 
     await expect(
       ask(world, { capability: setCoursePolicy, sent: { documentId, trainingId } }),
     ).resolves.toMatchObject({ reason: "documentUnread" });
 
-    await world.db.teamsHistory.create({
-      data: { aboutId: documentId, by: "person", what: "addDocumentFile" },
-    });
+    await world.db
+      .insert(tables.teamsHistories)
+      .values({ aboutId: documentId, by: "person", what: "addDocumentFile" });
 
     const work = await findOpen("nina", trainingId);
     const today = await get(world, { as: "nina", capability: seeToday });
@@ -118,10 +124,10 @@ describe("a document people read and sign", () => {
 
     expect(seen.policy).toMatchObject({ isOld: true, words: FIRST });
 
-    await world.db.teamsTraining.updateMany({
-      data: { keeperId: null },
-      where: { id: trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ keeperId: null })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await expect(
       ask(world, { as: "writer", capability: setCoursePolicy, sent: { documentId, trainingId } }),
@@ -131,7 +137,7 @@ describe("a document people read and sign", () => {
 
     const again = await findOpen("nina", trainingId);
 
-    const ofNoah = await world.db.teamsWork.findMany({
+    const ofNoah = await world.db.query.teamsWorks.findMany({
       where: { personId: world.people.noah.id, trainingId },
     });
 
@@ -139,14 +145,14 @@ describe("a document people read and sign", () => {
     expect(again?.id).not.toBe(work?.id);
 
     await expect(sign("nina", again?.id ?? "")).resolves.toStrictEqual({ isDone: true });
-    await expect(findOpen("nina", trainingId)).resolves.toBeNull();
+    await expect(findOpen("nina", trainingId)).resolves.toBeUndefined();
 
-    const proofs = await world.db.teamsProof.findMany({
+    const proofs = await world.db.query.teamsProofs.findMany({
       orderBy: { createdAt: "asc" },
       where: { personId: world.people.nina.id, trainingId },
     });
 
-    const texts = await world.db.teamsText.findMany({
+    const texts = await world.db.query.teamsTexts.findMany({
       where: { hash: { in: proofs.flatMap(({ textHashes }) => textHashes) } },
     });
 
@@ -194,7 +200,7 @@ describe("a document people read and sign", () => {
     const again = await findOpen("marcus", trainingId);
     await sign("marcus", again?.id ?? "");
 
-    await expect(findOpen("marcus", trainingId)).resolves.toBeNull();
+    await expect(findOpen("marcus", trainingId)).resolves.toBeUndefined();
   });
 
   it("is one more part of a course, for whoever hasn't finished it", async () => {

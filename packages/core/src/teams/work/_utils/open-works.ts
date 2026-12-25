@@ -1,5 +1,4 @@
 import "server-only";
-import { type db, db } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
@@ -17,21 +16,21 @@ export const WITH_ITS_RULES = {
   },
 } as const;
 
-type WorkWithRules = Awaited<
-  ReturnType<typeof db.teamsWork.findMany<{ include: typeof WITH_ITS_RULES }>>
->[number];
+function findOpenWorks(client: SystemDb, workIds: readonly string[]) {
+  return client.query.teamsWorks.findMany({
+    ...WITH_ITS_RULES,
+    orderBy: { id: "asc" },
+    where: { id: { in: [...workIds] } },
+  });
+}
+
+type WorkWithRules = Awaited<ReturnType<typeof findOpenWorks>>[number];
 
 export async function readOpenWorks(
   client: SystemDb,
   { now, workIds }: { now: Date; workIds: readonly string[] },
 ) {
-  const works = await client.query.teamsWorks.findMany({
-    ...WITH_ITS_RULES,
-    orderBy: { id: "asc" },
-    where: { id: { in: [...workIds] } },
-  });
-
-  return addTheirs(client, { now, works });
+  return addTheirs(client, { now, works: await findOpenWorks(client, workIds) });
 }
 
 /** How far each person is, which only our own code reads. */

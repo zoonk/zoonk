@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
 import { stepContentSchemas } from "../../library/steps/contract/step-contract";
@@ -13,9 +13,12 @@ import { seeCourse } from "./see-course";
 const TITLE = "Closing the shop";
 
 async function openCourse(world: TeamsWorld) {
-  const { id: trainingId } = await world.db.teamsTraining.create({
-    data: { isOpen: true, state: "ready", title: TITLE },
-  });
+  const { id: trainingId } = foundRow(
+    await world.db
+      .insert(tables.teamsTrainings)
+      .values({ isOpen: true, state: "ready", title: TITLE })
+      .returning(),
+  );
 
   const made = await Promise.all(
     [1, 2].map(() => playableLessonFixture({ steps: ["check", "explanation"] })),
@@ -72,6 +75,7 @@ describe("a course somebody began by themselves", () => {
     await expect(isListed("carla")).resolves.toBe(true);
 
     await get(world, { capability: retireTraining, sent: { trainingId } });
+
     await db
       .update(tables.courses)
       .set({ archivedAt: new Date() })
@@ -85,12 +89,20 @@ describe("a course somebody began by themselves", () => {
       .update(tables.courses)
       .set({ archivedAt: null })
       .where(eq(tables.courses.id, courseId));
+
     const open = { isOpen: true, state: "ready" as const };
-    await world.db.teamsTraining.updateMany({ data: open, where: { id: trainingId } });
+
+    await world.db
+      .update(tables.teamsTrainings)
+      .set(open)
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await expect(opened()).resolves.toStrictEqual(before);
 
-    await world.db.teamsTraining.updateMany({ data: { isOpen: false }, where: { id: trainingId } });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ isOpen: false })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await expect(first?.finish()).resolves.toMatchObject({ next: { id: lessons[1]?.id } });
 

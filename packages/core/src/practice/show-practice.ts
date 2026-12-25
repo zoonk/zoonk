@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { asc, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -47,7 +47,7 @@ export const seeWhoToShow = defineOwnRead({
   run: async ({ actor, db }, { runId }) => {
     const { run } = await readRun(db, runId);
     const assignment = await findAssignment({ db, workId: run.workId });
-    const known = await db.colleagues.findMany({ orderBy: [{ name: "asc" }, { id: "asc" }] });
+    const known = await db.colleagues.findMany({ orderBy: (row) => [asc(row.name), asc(row.id)] });
     const others = known.filter(({ id }) => id !== actor.personId);
     const isGiver = ({ id }: { id: string }) => id === assignment?.givenById;
 
@@ -122,11 +122,8 @@ export const takePracticeBack = defineOwnChange({
   output: z.object({ shownId: uuidSchema() }),
   run: async ({ db }, { shownId }) => {
     const count =
-      (
-        await db
-          .delete(tables.teamsShownPractices)
-          .where(eq(tables.teamsShownPractices.id, shownId))
-      ).rowCount ?? 0;
+      (await db.delete(tables.teamsShownPractices).where({ id: shownId })).rowCount ?? 0;
+
     return count === 0 ? notThere() : { shownId };
   },
 });

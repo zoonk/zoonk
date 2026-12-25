@@ -1,12 +1,12 @@
 import "server-only";
 import {
   type BrandPeriod,
+  type TransactionClient,
   eq,
   foundRow,
   matching,
   sql,
   tables,
-  type TransactionClient,
 } from "@zoonk/db";
 import { chargePeople } from "../../../teams/money/_utils/charge-people";
 import { getHeldLeft } from "../holds";
@@ -26,7 +26,7 @@ export async function closePeriod(tx: TransactionClient, period: BrandPeriod): P
     (
       await tx
         .update(tables.brandPeriods)
-        .set({ closedAt: now, reservedMicros: 0 })
+        .set({ closedAt: now, reservedMicros: 0n })
         .where(matching.brandPeriods({ closedAt: { isNull: true }, id: period.id }))
     ).rowCount ?? 0;
 

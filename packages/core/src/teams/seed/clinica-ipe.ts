@@ -1,5 +1,6 @@
-import "server-only";
 import { type PracticePage } from "@zoonk/ai/tasks/practice/practice-page";
+import "server-only";
+import { foundRow, tables } from "@zoonk/db";
 import { hashPage } from "../../practice/situations";
 import { type SeededCompany, writeCompany } from "./write-company";
 
@@ -71,18 +72,21 @@ export async function seedClinicaIpe(now: Date): Promise<void> {
     return;
   }
 
-  const celia = await ipe.db.teamsSituation.create({
-    data: {
-      channels: ["phone", "chat"],
-      isOpen: true,
-      language: "pt",
-      page: DONA_CELIA,
-      state: "ready",
-      test: PASSED,
-      testedHash: hashPage(DONA_CELIA),
-      title: DONA_CELIA.title,
-    },
-  });
+  const celia = foundRow(
+    await ipe.db
+      .insert(tables.teamsSituations)
+      .values({
+        channels: ["phone", "chat"],
+        isOpen: true,
+        language: "pt",
+        page: DONA_CELIA,
+        state: "ready",
+        test: PASSED,
+        testedHash: hashPage(DONA_CELIA),
+        title: DONA_CELIA.title,
+      })
+      .returning(),
+  );
 
   const confirming = await ipe.addCourse("confirming", {
     keeper: "Paula Nunes",

@@ -79,7 +79,7 @@ export async function getToolCaller(
 }
 
 export function isActive(
-  user: { banned: boolean | null; isAnonymous: boolean | null } | null,
+  user: { banned: boolean | null; isAnonymous: boolean | null } | null | undefined,
 ): boolean {
   return Boolean(user && !user.banned && !user.isAnonymous);
 }
@@ -91,8 +91,8 @@ async function getPersonCaller(organizationId?: string): Promise<CompanyRefusal 
     request &&
     (await db.query.sessions.findFirst({
       columns: { expiresAt: true, impersonatedBy: true, userId: true },
-      with: { user: true },
       where: { id: request.sessionId },
+      with: { user: true },
     }));
 
   return session &&

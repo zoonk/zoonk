@@ -1,7 +1,7 @@
 import { type ColumnsOf } from "./columns";
 
 export const PEOPLE_COLUMNS = {
-  TeamsAssignmentTarget: {
+  teamsAssignmentTargets: {
     assignmentId: "internal",
     createdAt: "internal",
     groupId: "internal",
@@ -10,7 +10,7 @@ export const PEOPLE_COLUMNS = {
     personId: "internal",
     updatedAt: "internal",
   },
-  TeamsGroupPerson: {
+  teamsGroupPeople: {
     createdAt: "internal",
     groupId: "internal",
     joinedOn: "internal",
@@ -19,7 +19,7 @@ export const PEOPLE_COLUMNS = {
     personId: "internal",
     updatedAt: "internal",
   },
-  TeamsMessage: {
+  teamsMessages: {
     about: "internal",
     createdAt: "internal",
     day: "internal",
@@ -32,7 +32,7 @@ export const PEOPLE_COLUMNS = {
     updatedAt: "internal",
     words: "internal",
   },
-  TeamsNote: {
+  teamsNotes: {
     answer: "sent",
     answerBy: "sent",
     answerSeenAt: "internal",
@@ -51,7 +51,7 @@ export const PEOPLE_COLUMNS = {
     updatedAt: "internal",
     words: "sent",
   },
-  TeamsPerson: {
+  teamsPeople: {
     approvedAt: "internal",
     awayFrom: "internal",
     awayUntil: "internal",
@@ -80,7 +80,7 @@ export const PEOPLE_COLUMNS = {
     updatedAt: "internal",
     userId: "internal",
   },
-  TeamsProof: {
+  teamsProofs: {
     cardHash: "proof",
     cardId: "proof",
     code: "proof",
@@ -118,7 +118,7 @@ export const PEOPLE_COLUMNS = {
     withoutPractice: "proof",
     workId: "internal",
   },
-  TeamsShownPractice: {
+  teamsShownPractices: {
     answer: "sent",
     answerLine: "sent",
     answerSeenAt: "internal",
@@ -134,7 +134,7 @@ export const PEOPLE_COLUMNS = {
     updatedAt: "internal",
     words: "sent",
   },
-  TeamsStay: {
+  teamsStays: {
     createdAt: "internal",
     fromDay: "internal",
     id: "internal",
@@ -143,7 +143,7 @@ export const PEOPLE_COLUMNS = {
     toDay: "internal",
     updatedAt: "internal",
   },
-  TeamsTopics: {
+  teamsTopics: {
     createdAt: "internal",
     groupId: "teamLevel",
     id: "internal",
@@ -153,7 +153,7 @@ export const PEOPLE_COLUMNS = {
     trainingId: "teamLevel",
     week: "teamLevel",
   },
-  TeamsWork: {
+  teamsWorks: {
     assignmentId: "given",
     confirmedById: "given",
     createdAt: "internal",
@@ -182,14 +182,14 @@ export const PEOPLE_COLUMNS = {
     updatedAt: "internal",
   },
 } as const satisfies ColumnsOf<
-  | "TeamsAssignmentTarget"
-  | "TeamsGroupPerson"
-  | "TeamsMessage"
-  | "TeamsNote"
-  | "TeamsPerson"
-  | "TeamsProof"
-  | "TeamsShownPractice"
-  | "TeamsStay"
-  | "TeamsTopics"
-  | "TeamsWork"
+  | "teamsAssignmentTargets"
+  | "teamsGroupPeople"
+  | "teamsMessages"
+  | "teamsNotes"
+  | "teamsPeople"
+  | "teamsProofs"
+  | "teamsShownPractices"
+  | "teamsStays"
+  | "teamsTopics"
+  | "teamsWorks"
 >;

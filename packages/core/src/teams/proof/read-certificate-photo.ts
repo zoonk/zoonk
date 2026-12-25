@@ -37,8 +37,8 @@ const startReadingPhoto = defineOwnChange({
     const file = toOwnProofFile(actor, url);
 
     const [company, person] = await Promise.all([
-      db.teamsCompany.findFirst(),
-      db.teamsPerson.findFirst(),
+      db.query.teamsCompanies.findFirst(),
+      db.query.teamsPeople.findFirst(),
     ]);
 
     if (!file || !company || !person) {

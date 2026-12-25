@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type LiveCallConnection, matching, tables } from "@zoonk/db";
+import { type LiveCallConnection, db, matching, tables } from "@zoonk/db";
 
 /**
  * An app on the call just asked about it, which is when a call whose app then vanishes stops being

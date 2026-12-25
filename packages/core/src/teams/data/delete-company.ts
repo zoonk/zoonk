@@ -1,5 +1,5 @@
 import "server-only";
-import { db, eq, type Filter, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getCompanyCaller } from "../../companies/company-caller";
@@ -54,10 +54,10 @@ async function deleteRows(tx: TransactionClient, organizationId: string): Promis
   const openers = aiCeilingEndedAt ? null : await findOpeners(tx, [organizationId]);
   const openedById = openers?.get(organizationId);
 
-  await client.teamsOwnPart.deleteMany({ where: {} });
-  await client.practiceRun.deleteMany({ where: {} });
+  await client.delete(tables.teamsOwnParts);
+  await client.delete(tables.practiceRuns);
   // Its proof and its history can only go with the whole company, so it goes in one statement.
-  await client.teamsCompany.deleteMany({ where: {} });
+  await client.delete(tables.teamsCompanies);
 
   await tx.delete(tables.courses).where(matching.courses(where));
   await tx.delete(tables.chapters).where(matching.chapters(where));
@@ -133,7 +133,7 @@ export async function deleteCompany({
 
       const [organization, { closedAt }] = await Promise.all([
         tx.query.organizations.findFirst({ where: { id: organizationId } }).then(foundRow),
-        systemDb(tx, organizationId).teamsCompany.findFirstOrThrow(),
+        systemDb(tx, organizationId).query.teamsCompanies.findFirst().then(foundRow),
       ]);
 
       if (!closedAt) {
@@ -151,7 +151,10 @@ export async function deleteCompany({
       const [files, logos] = await Promise.all([
         listFiles(tx, organizationId),
         // Each logo they ever sent is stored still, and its history goes with the rows.
-        systemDb(tx, organizationId).teamsHistory.count({ where: { what: changeLogo.name } }),
+        systemDb(tx, organizationId).$count(
+          tables.teamsHistories,
+          eq(tables.teamsHistories.what, changeLogo.name),
+        ),
       ]);
 
       await deleteRows(tx, organizationId);

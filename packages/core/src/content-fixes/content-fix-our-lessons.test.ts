@@ -59,14 +59,13 @@ async function nameOurCourse() {
 
   const lessons = await db.query.lessons.findMany({
     orderBy: { identityKey: "asc" },
-    where: { identityKey: { like: `${`teams-law:${cardId}:`}%` } },
+    where: { identityKey: { like: `teams-law:${cardId}:%` } },
   });
 
   const readTraining = () =>
-    systemDb(db, organizationId).teamsTraining.findFirstOrThrow({
-      include: { editions: true },
-      where: { cardId },
-    });
+    systemDb(db, organizationId)
+      .query.teamsTrainings.findFirst({ where: { cardId }, with: { editions: true } })
+      .then(foundRow);
 
   return { lessonIds: lessons.map(({ id }) => id), readTraining };
 }
@@ -149,7 +148,10 @@ describe("the lessons staff write for our own company's courses", () => {
     const { organizationId } = await makeTeamsWorld();
     const { lessonIds } = await nameOurCourse();
 
-    const theirs = foundRow(await db.query.lessons.findFirst({ where: { id: lessonIds[0] } }));
+    const theirs = foundRow(
+      await db.query.lessons.findFirst({ where: { id: foundRow(lessonIds) } }),
+    );
+
     await courseOf([theirs], { organizationId });
     await db.update(tables.lessons).set({ organizationId }).where(eq(tables.lessons.id, theirs.id));
 

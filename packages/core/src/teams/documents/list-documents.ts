@@ -1,4 +1,4 @@
-import { asc, type BrandDocument, db, desc, type Filter } from "@zoonk/db";
+import { type BrandDocument, type Filter, asc, db, desc } from "@zoonk/db";
 import { BrandDocumentProblem } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -49,8 +49,8 @@ export const listDocuments = defineTeamsRead({
     const [rows, trainings] = await Promise.all([
       db.query.brandDocuments.findMany({
         ...WITH_SIZE,
-        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         limit: MAX_DOCUMENTS,
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { ...KEPT_DOCUMENTS, organizationId },
       }),
       client.query.teamsTrainings.findMany({

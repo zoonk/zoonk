@@ -12,7 +12,7 @@ export type KeepGoing = { chapterId: string | null; courseId: string };
  * reads.
  */
 export async function findKeepGoing(
-  { db, tx }: { db: Pick<OwnDb, "teamsEdition">; tx: TransactionClient },
+  { db, tx }: { db: OwnDb; tx: TransactionClient },
   {
     language,
     now,

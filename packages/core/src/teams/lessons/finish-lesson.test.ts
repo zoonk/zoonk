@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
 import { answerScreen } from "../_test-utils/answer-screen";
@@ -37,7 +37,9 @@ function play(world: TeamsWorld, index: number, round = 1) {
 }
 
 const readWork = (world: TeamsWorld) =>
-  world.db.teamsWork.findFirstOrThrow({ where: { id: world.refunds.workOf("nina") } });
+  world.db.query.teamsWorks
+    .findFirst({ where: { id: world.refunds.workOf("nina") } })
+    .then(foundRow);
 
 describe("the end of a lesson", () => {
   it("ends the course once, whichever of two devices says it first", async () => {
@@ -51,7 +53,7 @@ describe("the end of a lesson", () => {
 
     const [work, proofs] = await Promise.all([
       readWork(world),
-      world.db.teamsProof.findMany({ where: { workId: world.refunds.workOf("nina") } }),
+      world.db.query.teamsProofs.findMany({ where: { workId: world.refunds.workOf("nina") } }),
     ]);
 
     expect(one).toMatchObject({ next: null, passed: true, proofId: proofs[0]?.id, waitsFor: [] });
@@ -182,7 +184,7 @@ describe("a course they took alone before somebody gave it", () => {
         .set({ lessonVersion })
         .where(
           matching.teamsOwnParts({
-            lessonId: first?.id,
+            lessonId: foundRow(first).id,
             trainingId: refunds.trainingId,
             workId: { isNull: true },
           }),

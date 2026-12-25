@@ -1,5 +1,5 @@
 import "server-only";
-import { db, eq, type Filter, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type z } from "zod";
 import { type CompanyCaller } from "../../companies/company-caller";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -237,10 +237,17 @@ export async function withdrawProposal({
   userId: string;
 }): Promise<boolean> {
   return db.transaction(async (tx) => {
-    const [withdrawn] = await systemDb(tx, organizationId).teamsProposal.updateManyAndReturn({
-      data: { decidedAt: new Date(), state: "withdrawn" },
-      where: { OR: [{ id }, { batchId: id }], askedById: userId, state: "waiting" },
-    });
+    const [withdrawn] = await systemDb(tx, organizationId)
+      .update(tables.teamsProposals)
+      .set({ decidedAt: new Date(), state: "withdrawn" })
+      .where(
+        matching.teamsProposals({
+          OR: [{ id }, { batchId: id }],
+          askedById: userId,
+          state: "waiting",
+        }),
+      )
+      .returning();
 
     if (withdrawn?.batchId) {
       await tx

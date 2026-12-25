@@ -1,15 +1,16 @@
 import "server-only";
 import {
+  type TeamsCompany,
+  type TeamsWork,
+  type TransactionClient,
   asc,
   foundRow,
   matching,
   tables,
-  type TeamsCompany,
-  type TeamsWork,
-  type TransactionClient,
 } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { inTurn } from "../../_utils/in-turn";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { pickWorkingHours } from "../messages/working-hours";
@@ -47,7 +48,6 @@ async function listAssignments(
   { groupIds, personIds, timeZone }: { groupIds: string[]; personIds: string[]; timeZone: string },
 ): Promise<PlannedAssignment[]> {
   const live = await db.query.teamsAssignments.findMany({
-    with: { targets: true, training: { columns: { state: true } } },
     where: {
       OR: [
         { forEveryone: true },
@@ -59,6 +59,7 @@ async function listAssignments(
       ],
       stoppedAt: { isNull: true },
     },
+    with: { targets: true, training: { columns: { state: true } } },
   });
 
   const rows = await readGivenRows(db, live);
@@ -86,14 +87,6 @@ function listPeople(
   { isArriving, personIds, today }: { isArriving: boolean; personIds: string[]; today: Date },
 ) {
   return db.query.teamsPeople.findMany({
-    with: {
-      groups: {
-        with: { group: { columns: { workingHours: true } } },
-        orderBy: (row) => [asc(row.joinedOn), asc(row.groupId)],
-      },
-      stays: { orderBy: { fromDay: "asc" } },
-      works: { with: { assignment: { columns: { language: true, pathId: true } } } },
-    },
     where: {
       ...(!isArriving && {
         OR: [{ firstDay: { gt: today } }, { stays: { toDay: { isNull: true } } }],
@@ -101,6 +94,14 @@ function listPeople(
       approvedAt: { isNotNull: true },
       id: { in: [...personIds] },
       leftOn: { isNull: true },
+    },
+    with: {
+      groups: {
+        orderBy: (row) => [asc(row.joinedOn), asc(row.groupId)],
+        with: { group: { columns: { workingHours: true } } },
+      },
+      stays: { orderBy: { fromDay: "asc" } },
+      works: { with: { assignment: { columns: { language: true, pathId: true } } } },
     },
   });
 }
@@ -118,7 +119,11 @@ async function mayGive(
     return true;
   }
 
-  const there = await systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
+  const there = await systemDb(tx, organizationId).$count(
+    tables.teamsStays,
+    matching.teamsStays({ toDay: { isNull: true } }),
+  );
+
   return there <= 1;
 }
 
@@ -267,7 +272,10 @@ export async function giveMissing(
       }),
     );
 
-  await Promise.all(plans.flatMap(({ move }) => move.map((work) => moveWork(db, work))));
+  await inTurn(
+    plans.flatMap(({ move }) => move),
+    (work) => moveWork(db, work),
+  );
 
   const missing = await withoutWaiting(db, {
     missing: plans.flatMap(({ create }) => create),
@@ -276,7 +284,7 @@ export async function giveMissing(
   });
 
   return missing.length > 0 && (await mayGive(tx, { closedAt, now, organizationId }))
-    ? db.teamsWork.createManyAndReturn({ data: missing, skipDuplicates: true })
+    ? db.insert(tables.teamsWorks).values(missing).onConflictDoNothing().returning()
     : [];
 }
 
@@ -314,8 +322,8 @@ export async function findWhatWaits(
 
 export async function findReachedPeople(db: SystemDb, assignmentId: string): Promise<string[]> {
   const assignment = await db.query.teamsAssignments.findFirst({
-    with: { targets: true },
     where: { id: assignmentId },
+    with: { targets: true },
   });
 
   if (!assignment) {

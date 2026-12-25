@@ -1,6 +1,6 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
-import { db, eq, foundRow, matching, tables, type TeamsPerson } from "@zoonk/db";
+import { type TeamsPerson, asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { io } from "next/cache";
 import { headers } from "next/headers";
@@ -35,25 +35,27 @@ export type UsedInvitation =
   | { status: "signIn" };
 
 async function findInvited(token: string, now: Date) {
-  return everyCompanyDb(db).teamsPerson.findFirst({
-    include: {
-      company: { select: { address: true, color: true } },
-      groups: {
-        include: { group: { select: { name: true } } },
-        orderBy: [{ joinedOn: "asc" }, { groupId: "asc" }],
-        take: 1,
+  return everyCompanyDb(db)
+    .query.teamsPeople.findFirst({
+      where: {
+        approvedAt: { isNotNull: true },
+        company: { closedAt: { isNull: true } },
+        inviteDigest: digestToken(token),
+        inviteEndsAt: { gt: now },
+        inviteUsedAt: { isNull: true },
+        leftOn: { isNull: true },
+        userId: { isNull: true },
       },
-    },
-    where: {
-      approvedAt: { not: null },
-      company: { closedAt: null },
-      inviteDigest: digestToken(token),
-      inviteEndsAt: { gt: now },
-      inviteUsedAt: null,
-      leftOn: null,
-      userId: null,
-    },
-  });
+      with: {
+        company: { columns: { address: true, color: true } },
+        groups: {
+          limit: 1,
+          orderBy: (row) => [asc(row.joinedOn), asc(row.groupId)],
+          with: { group: { columns: { name: true } } },
+        },
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 type Invited = NonNullable<Awaited<ReturnType<typeof findInvited>>>;
@@ -62,9 +64,9 @@ async function findOwn(token: string): Promise<string | null> {
   const account = await readAccount();
 
   const person = account
-    ? await everyCompanyDb(db).teamsPerson.findFirst({
-        include: { company: { select: { address: true } } },
-        where: { inviteDigest: digestToken(token), leftOn: null, userId: account.id },
+    ? await everyCompanyDb(db).query.teamsPeople.findFirst({
+        where: { inviteDigest: digestToken(token), leftOn: { isNull: true }, userId: account.id },
+        with: { company: { columns: { address: true } } },
       })
     : null;
 
@@ -139,6 +141,7 @@ async function findUserId(person: Pick<TeamsPerson, "email" | "name">): Promise<
     .update(tables.users)
     .set({ name })
     .where(matching.users({ id: userId, name: "" }));
+
   return userId;
 }
 
@@ -161,11 +164,12 @@ export async function acceptInvitation(
 
   const { company, id: personId, organizationId } = invited;
 
-  const used = await db.transaction(async (tx) => {
+  const used = await db.transaction(async (tx): Promise<UsedInvitation> => {
     const now = new Date();
     await lockCompany(tx, organizationId);
 
     const client = systemDb(tx, organizationId);
+
     const mine = await client.query.teamsPeople.findFirst({
       where: { leftOn: { isNull: true }, userId },
     });

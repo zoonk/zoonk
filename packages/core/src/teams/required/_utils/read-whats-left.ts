@@ -1,6 +1,5 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
-import { type TeamsWhere } from "@zoonk/db/teams-models";
+import { type Filter, asc, db } from "@zoonk/db";
 import { PAPER_CARD_IDS } from "../../../requirements/certificate-fields";
 import { type PeopleDb } from "../../access/company-db";
 import { systemDb } from "../../access/system-db";
@@ -14,7 +13,7 @@ export async function readWhatsLeft(
     now,
     organizationId,
     trainings,
-  }: { now: Date; organizationId: string; trainings: TeamsWhere<"TeamsTraining"> },
+  }: { now: Date; organizationId: string; trainings: Filter<"teamsTrainings"> },
 ): Promise<ReadonlyMap<string, WhatsLeft>> {
   const works = await client.query.teamsWorks.findMany({
     ...WITH_ITS_RULES,

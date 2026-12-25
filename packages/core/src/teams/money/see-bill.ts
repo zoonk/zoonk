@@ -1,7 +1,7 @@
 import "server-only";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { type BrandPeriod, db, desc, type Subscription } from "@zoonk/db";
+import { type BrandPeriod, type Subscription, db, desc } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
@@ -102,8 +102,8 @@ async function readPlan(organizationId: string, now: Date): Promise<Plan> {
 
 async function readMonths(organizationId: string, now: Date): Promise<TeamMonth[]> {
   const periods = await db.query.brandPeriods.findMany({
-    orderBy: { startsAt: "desc" },
     limit: BILLS_SHOWN,
+    orderBy: { startsAt: "desc" },
     where: { organizationId },
   });
 
@@ -203,7 +203,7 @@ export const seeAi = defineTeamsRead({
       aiCents: month?.ai.cents ?? 0,
       ceiling,
       currency: company.currency ?? getBillCurrency(company.country),
-      isLimitFull: period !== null && isFull(period, terms),
+      isLimitFull: period !== undefined && isFull(period, terms),
       kinds: month?.ai.kinds ?? null,
       limitCents: company.aiLimitMicros === null ? null : toCents(company.aiLimitMicros),
       monthStartsAt: month?.startsAt ?? null,

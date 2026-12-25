@@ -138,6 +138,7 @@ describe("a company our team looks after", () => {
 
     const { organizationId } = opened;
     const database = systemDb(db, organizationId);
+
     const waiting = foundRow(
       await database
         .insert(tables.teamsPeople)
@@ -158,6 +159,7 @@ describe("a company our team looks after", () => {
     });
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
+
     await expect(
       database.$count(tables.teamsStays, eq(tables.teamsStays.personId, waiting.id)),
     ).resolves.toBe(1);
@@ -207,7 +209,7 @@ describe("a company our team looks after", () => {
     await db
       .update(tables.subscriptions)
       .set({ periodEnd: over })
-      .where(eq(tables.subscriptions.id, subscriptionId ?? undefined));
+      .where(eq(tables.subscriptions.id, subscriptionId ?? ""));
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
 
@@ -298,7 +300,7 @@ describe("a company our team looks after", () => {
 
   it("comes first on our list when it made a course and is still alone", async () => {
     const alone = await makeCompany({ name: "Olive Table" });
-    await alone.db.teamsTraining.create({ data: { title: "Allergens" } });
+    await alone.db.insert(tables.teamsTrainings).values({ title: "Allergens" });
     const paying = await makeCompany({ name: "Olive Paying" });
     await startPaying(paying);
 

@@ -43,6 +43,7 @@ const markClosed = defineTeamsChange({
       .update(tables.teamsCompanies)
       .set({ closedAt: now })
       .where(matching.teamsCompanies({ closedAt: { isNull: true } }));
+
     return { after: null, before: null, output: {} };
   },
   tool: false,
@@ -55,7 +56,7 @@ export const openAgain = defineTeamsChange({
   output: z.object({}),
   reach: "company",
   run: async ({ db: client }) => {
-    await client.teamsCompany.updateMany({ data: { closedAt: null }, where: {} });
+    await client.update(tables.teamsCompanies).set({ closedAt: null });
     return { after: null, before: null, output: {} };
   },
   tool: false,

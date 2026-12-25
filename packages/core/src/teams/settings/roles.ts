@@ -1,4 +1,4 @@
-import { asc, matching, tables } from "@zoonk/db";
+import { type Filter, asc, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -14,11 +14,14 @@ const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 const MOST_FACES = 4;
 const MOST_PEOPLE = 200;
 
-const HERE = { approvedAt: { not: null }, leftOn: null };
+const HERE = {
+  approvedAt: { isNotNull: true },
+  leftOn: { isNull: true },
+} satisfies Filter<"teamsPeople">;
 
-function whereRole(role: RoleRow) {
+function whereRole(role: RoleRow): Filter<"teamsPeople"> {
   return role === "leads"
-    ? { ...HERE, groups: { some: { leads: true } } }
+    ? { ...HERE, groups: { leads: true } }
     : { ...HERE, ...(role !== "learns" && { role }) };
 }
 
@@ -44,8 +47,8 @@ export const listRoles = defineTeamsRead({
           role === "learns"
             ? []
             : db.query.teamsPeople.findMany({
-                orderBy: (row) => [asc(row.name), asc(row.id)],
                 limit: MOST_FACES,
+                orderBy: (row) => [asc(row.name), asc(row.id)],
                 where,
               }),
         ]);
@@ -63,16 +66,16 @@ export const listRolePeople = defineTeamsRead({
   output: z.array(namedSchema.extend({ teams: z.array(namedSchema) })),
   reach: "people",
   run: async ({ db }, { role }) => {
-    const people = await db.teamsPerson.findMany({
-      include: {
+    const people = await db.query.teamsPeople.findMany({
+      limit: MOST_PEOPLE,
+      orderBy: (row) => [asc(row.name), asc(row.id)],
+      where: whereRole(role),
+      with: {
         groups: {
-          include: { group: { select: { id: true, name: true } } },
           ...(role === "leads" && { where: { leads: true } }),
+          with: { group: { columns: { id: true, name: true } } },
         },
       },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: MOST_PEOPLE,
-      where: whereRole(role),
     });
 
     return people.map(({ groups, id, name }) => ({

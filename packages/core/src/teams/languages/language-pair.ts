@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type Brief, readBrief } from "../trainings/brief";
 import {
@@ -30,9 +30,9 @@ export async function findLanguagePair(
   db: TransactionClient,
   { courseId, organizationId, trainingId }: PointCourse,
 ): Promise<LanguagePair | null> {
-  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
-    include: { editions: EDITIONS_IN_ORDER },
+  const training = await systemDb(db, organizationId).query.teamsTrainings.findFirst({
     where: { id: trainingId },
+    with: { editions: EDITIONS_IN_ORDER },
   });
 
   const [main, ...others] = training?.editions ?? [];
@@ -175,8 +175,8 @@ export async function findFirstLessonId(
 ): Promise<string> {
   const lesson = await db.query.lessons.findFirst({
     columns: { identityKey: true },
-    with: { homeChapter: { columns: { homeCourseId: true } } },
     where: { id: lessonId, organizationId },
+    with: { homeChapter: { columns: { homeCourseId: true } } },
   });
 
   const courseId = lesson?.homeChapter?.homeCourseId;
@@ -215,9 +215,9 @@ export async function markBehind(
         .flatMap((lesson) => [lesson.id, lesson.version?.id]),
     );
 
-    await systemDb(tx, organizationId).teamsEdition.updateMany({
-      data: { behindSince: at, readLessonIds: readLessonIds.filter((read) => !theirs.has(read)) },
-      where: { id },
-    });
+    await systemDb(tx, organizationId)
+      .update(tables.teamsEditions)
+      .set({ behindSince: at, readLessonIds: readLessonIds.filter((read) => !theirs.has(read)) })
+      .where(eq(tables.teamsEditions.id, id));
   }, Promise.resolve());
 }

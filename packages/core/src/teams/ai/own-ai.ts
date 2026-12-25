@@ -1,7 +1,7 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { db, foundRow } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { type CompanyRefusal } from "../../companies/company-caller";
@@ -26,7 +26,6 @@ export const seeOwnAi = defineTeamsRead({
     const [{ aiProposes, aiSeesNames }, used] = await Promise.all([
       database.query.teamsCompanies.findFirst().then(foundRow),
       db.query.oauthRefreshTokens.findFirst({
-        with: { client: { columns: { name: true } } },
         orderBy: { createdAt: "desc" },
         where: {
           expiresAt: { gt: now },
@@ -34,13 +33,14 @@ export const seeOwnAi = defineTeamsRead({
           revoked: { isNull: true },
           userId: actor.userId,
         },
+        with: { client: { columns: { name: true } } },
       }),
     ]);
 
     return {
       canAllowNames: holdsNeed(actor, "owns"),
       canChange: holdsNeed(actor, "runs"),
-      connected: used && (used.client.name ?? used.clientId),
+      connected: used ? (used.client.name ?? used.clientId) : null,
       proposes: aiProposes,
       seesNames: aiSeesNames,
     };
@@ -56,7 +56,7 @@ export const letAiPropose = defineTeamsChange({
   reach: "company",
   run: async ({ db: database }, { allowed }) => {
     const { aiProposes } = foundRow(await database.query.teamsCompanies.findFirst());
-    await database.teamsCompany.updateMany({ data: { aiProposes: allowed }, where: {} });
+    await database.update(tables.teamsCompanies).set({ aiProposes: allowed });
 
     return {
       after: { proposes: allowed },
@@ -74,7 +74,7 @@ export const hideNamesFromAi = defineTeamsChange({
   output: z.object({ seesNames: z.boolean() }),
   reach: "company",
   run: async ({ db: database }) => {
-    await database.teamsCompany.updateMany({ data: { aiSeesNames: false }, where: {} });
+    await database.update(tables.teamsCompanies).set({ aiSeesNames: false });
 
     return {
       after: { seesNames: false },
@@ -93,7 +93,7 @@ const showNames = defineTeamsChange({
   output: z.object({ seesNames: z.boolean() }),
   reach: "company",
   run: async ({ db: database }) => {
-    await database.teamsCompany.updateMany({ data: { aiSeesNames: true }, where: {} });
+    await database.update(tables.teamsCompanies).set({ aiSeesNames: true });
 
     return {
       after: { seesNames: true },

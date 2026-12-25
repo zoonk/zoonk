@@ -1,4 +1,4 @@
-import { asc, desc, type Filter } from "@zoonk/db";
+import { type Filter, asc, desc, sameAs } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor } from "../../access/teams-actor";
 import { hardTopicsSchema, helpedTopicsSchema } from "./topics-contract";
@@ -21,7 +21,7 @@ export async function readTopics(
     db.query.teamsTopics
       .findFirst({
         orderBy: (row) => [desc(row.week), asc(row.id)],
-        where: { ...whose(actor), kind, trainingId },
+        where: { ...whose(actor), kind, trainingId: sameAs(trainingId) },
       })
       .then((row) => row ?? null);
 

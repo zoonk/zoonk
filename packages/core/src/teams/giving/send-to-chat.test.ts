@@ -78,6 +78,7 @@ describe("sending something to a group chat", () => {
 
   it("still gives whoever joins what the team was given before for its people alone", async () => {
     const { asOwner, company, db, listGiven, send, what } = await openAlone();
+
     const { id: groupId } = foundRow(
       await db.insert(tables.teamsGroups).values({ name: "Shop" }).returning(),
     );
@@ -128,7 +129,7 @@ describe("sending something to a group chat", () => {
   it("never picks a team for a company with several", async () => {
     const world = await makeTeamsWorld();
     const { refunds } = world;
-    const before = await world.db.teamsAssignment.count();
+    const before = await world.db.$count(tables.teamsAssignments);
 
     await expect(get(world, { capability: seeChat })).resolves.toStrictEqual({ isOpen: false });
 
@@ -143,6 +144,6 @@ describe("sending something to a group chat", () => {
       }),
     ).resolves.toStrictEqual({ reason: "severalTeams", status: "refused" });
 
-    await expect(world.db.teamsAssignment.count()).resolves.toBe(before);
+    await expect(world.db.$count(tables.teamsAssignments)).resolves.toBe(before);
   });
 });

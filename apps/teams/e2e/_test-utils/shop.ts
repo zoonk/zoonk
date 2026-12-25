@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
-import { db, foundRow, matching, tables } from "@zoonk/db";
 import { expect } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { courseOf } from "../../../../packages/core/src/teams/_test-utils/course-of";
-import { db } from "../../../../packages/db/src/index";
+import { db, foundRow, matching, tables } from "../../../../packages/db/src/index";
 import { organizationFixture } from "../../../../packages/testing/src/fixtures/orgs";
 import { playableLessonFixture } from "../../../../packages/testing/src/fixtures/playable-lessons";
 import { signInNewPerson } from "../account";

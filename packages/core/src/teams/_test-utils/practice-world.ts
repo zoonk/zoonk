@@ -1,5 +1,5 @@
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
-import { foundRow, tables } from "@zoonk/db";
+import { type PracticeRun, foundRow, tables } from "@zoonk/db";
 import { toColleagueCode } from "../../practice/colleague-code";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { pickScene } from "../../practice/scene";
@@ -43,6 +43,41 @@ async function askToShow({
       })),
     )
     .returning();
+}
+
+async function sayLines(
+  db: SystemDb,
+  { opening, runs }: { opening: string; runs: readonly PracticeRun[] },
+): Promise<void> {
+  await db
+    .insert(tables.practiceLines)
+    .values(
+      runs.flatMap(({ channel, id: runId, userId }) => [
+        { mood: 3, position: 0, runId, side: "other" as const, userId, words: opening },
+        {
+          marks: { ...NO_MARKS, asked: true, goalsMet: [0] },
+          mood: 4,
+          position: 1,
+          requestId: SAID_ID,
+          runId,
+          side: "person" as const,
+          userId,
+          words: "When do you need it by?",
+        },
+        ...(channel === "phone"
+          ? [
+              {
+                mood: 4,
+                position: 2,
+                runId,
+                side: "other" as const,
+                userId,
+                words: "Well, it's... By Saturday.",
+              },
+            ]
+          : []),
+      ]),
+    );
 }
 
 export async function makePractices({
@@ -102,35 +137,7 @@ export async function makePractices({
     )
     .returning();
 
-  await db
-    .insert(tables.practiceLines)
-    .values(
-      [...runs, ...byPhone].flatMap(({ channel, id: runId, userId }) => [
-        { mood: 3, position: 0, runId, side: "other", userId, words: scene.opening },
-        {
-          marks: { ...NO_MARKS, asked: true, goalsMet: [0] },
-          mood: 4,
-          position: 1,
-          requestId: SAID_ID,
-          runId,
-          side: "person",
-          userId,
-          words: "When do you need it by?",
-        },
-        ...(channel === "phone"
-          ? [
-              {
-                mood: 4,
-                position: 2,
-                runId,
-                side: "other",
-                userId,
-                words: "Well, it's... By Saturday.",
-              },
-            ]
-          : []),
-      ]),
-    );
+  await sayLines(db, { opening: scene.opening, runs: [...runs, ...byPhone] });
 
   const shown = await db
     .insert(tables.teamsShownPractices)
@@ -142,7 +149,7 @@ export async function makePractices({
         until: new Date("2099-01-01"),
         words: {
           how: "personLeft",
-          lines: [{ side: "person", words: "When do you need it by?" }],
+          lines: [{ side: "person" as const, words: "When do you need it by?" }],
           other: scene.person.name,
           title: scene.title,
         },

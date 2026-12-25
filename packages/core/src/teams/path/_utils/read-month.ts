@@ -50,14 +50,14 @@ export async function readMonths(
   { personIds, today }: { personIds: readonly string[]; today: Date },
 ): Promise<Map<string, Month>> {
   const works = await db.query.teamsWorks.findMany({
+    orderBy: { id: "asc" },
+    where: { ...IN_A_MONTH, personId: { in: [...personIds] } },
     with: {
       assignment: true,
       person: { ...CLOCK },
       situation: { columns: { title: true } },
       training: { columns: { cardId: true, title: true } },
     },
-    orderBy: { id: "asc" },
-    where: { ...IN_A_MONTH, personId: { in: [...personIds] } },
   });
 
   const places = await findPlaces(db, works);

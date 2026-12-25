@@ -83,7 +83,7 @@ export async function planSituationTest({
   organizationId,
   situationId,
 }: AskedTest): Promise<(ReturnType<typeof planSelfTest> & { language: string }) | null> {
-  const situation = await systemDb(db, organizationId).teamsSituation.findFirst({
+  const situation = await systemDb(db, organizationId).query.teamsSituations.findFirst({
     where: { id: situationId },
   });
 

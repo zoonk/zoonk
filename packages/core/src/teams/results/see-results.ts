@@ -38,33 +38,33 @@ export const seeResults = defineTeamsRead({
     const since = new Date(today.getTime() - (MONTH_DAYS - 1) * MS_PER_DAY);
 
     const [required, [learned = 0], paid, latest] = await Promise.all([
-      db
-        .selectDistinct({ personId: tables.teamsWorks.personId })
-        .from(tables.teamsWorks)
-        .where(
-          matching.teamsWorks({
-            doneOn: { isNull: true },
-            person: { leftOn: { isNull: true } },
-            training: { cardId: { isNotNull: true } },
-          }),
-        ),
+      db.$groups(
+        tables.teamsWorks,
+        { by: ["personId"] },
+        matching.teamsWorks({
+          doneOn: { isNull: true },
+          person: { leftOn: { isNull: true } },
+          training: { cardId: { isNotNull: true } },
+        }),
+      ),
       countLearners(db, { periodDays: MONTH_DAYS, periods: 1, today }),
-      db.teamsWork.aggregate({
-        _sum: { plannedMinutes: true },
-        where: { doneOn: { gte: since }, dueOn: { not: null } },
-      }),
+      db.$groups(
+        tables.teamsWorks,
+        { by: ["organizationId"], sum: "plannedMinutes" },
+        matching.teamsWorks({ doneOn: { gte: since }, dueOn: { isNotNull: true } }),
+      ),
       db.query.teamsTopics.findFirst({ orderBy: { week: "desc" }, where: { kind: "knows" } }),
     ]);
 
     const topics = latest
       ? await db.query.teamsTopics.findMany({
-          with: { group: { columns: { id: true, name: true } } },
           where: {
             groupId: { isNotNull: true },
             kind: "knows",
             trainingId: { isNull: true },
             week: { eq: latest.week },
           },
+          with: { group: { columns: { id: true, name: true } } },
         })
       : [];
 
@@ -79,14 +79,14 @@ export const seeResults = defineTeamsRead({
 
     const courses = await db.query.teamsTrainings.findMany({
       columns: { id: true, title: true },
-      orderBy: (row) => [asc(row.title), asc(row.id)],
       limit: MOST_COURSES,
+      orderBy: (row) => [asc(row.title), asc(row.id)],
       where: { id: { in: [...known] } },
     });
 
     return {
       learned,
-      minutes: paid._sum.plannedMinutes ?? 0,
+      minutes: paid[0]?.sum ?? 0,
       rows: courses.map(({ id, title }) => ({
         steps: teams.map(
           ({ steps }) => steps.find(({ trainingId }) => trainingId === id)?.step ?? null,

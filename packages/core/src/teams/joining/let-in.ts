@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { type Filter, asc, db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
@@ -17,20 +17,21 @@ async function keepPaid(organizationIds: readonly string[], now: Date): Promise<
 
 export async function listCompaniesToOpen(now: Date): Promise<string[]> {
   // The nearest first day of each company, since tomorrow in London is already today in Tokyo.
-  const people = await everyCompanyDb(db).teamsPerson.findMany({
-    distinct: ["organizationId"],
-    orderBy: [{ organizationId: "asc" }, { firstDay: { nulls: "first", sort: "asc" } }],
-    select: { company: { select: { timeZone: true } }, firstDay: true, organizationId: true },
+  const people = await everyCompanyDb(db).query.teamsPeople.findMany({
+    columns: { firstDay: true, organizationId: true },
+    orderBy: (row, { sql }) => [asc(row.organizationId), sql`${row.firstDay} asc nulls first`],
     where: {
-      approvedAt: { not: null },
-      company: { closedAt: null },
-      leftOn: null,
-      stays: { none: { toDay: null } },
+      NOT: { stays: { toDay: { isNull: true } } },
+      approvedAt: { isNotNull: true },
+      company: { closedAt: { isNull: true } },
+      leftOn: { isNull: true },
     },
+    with: { company: { columns: { timeZone: true } } },
   });
 
   return keepPaid(
     people
+      .filter(({ organizationId }, index) => organizationId !== people[index - 1]?.organizationId)
       .filter(({ company, firstDay }) => !firstDay || firstDay <= getCompanyDay(company, now))
       .map(({ organizationId }) => organizationId),
     now,
@@ -44,38 +45,38 @@ const MOST_AT_ONCE = 5000;
 const FIRST_INVITATION = "start";
 
 const UNINVITED = {
-  approvedAt: { not: null },
-  company: { closedAt: null },
-  email: { not: null },
-  leftOn: null,
-  messages: { none: { kind: "invite" } },
-  userId: null,
-};
+  NOT: { messages: { kind: "invite" } },
+  approvedAt: { isNotNull: true },
+  company: { closedAt: { isNull: true } },
+  email: { isNotNull: true },
+  leftOn: { isNull: true },
+  userId: { isNull: true },
+} satisfies Filter<"teamsPeople">;
 
 async function findStarting(now: Date) {
-  const { teamsPerson } = everyCompanyDb(db);
+  const everywhere = everyCompanyDb(db);
 
   const where = {
     ...UNINVITED,
+    NOT: { OR: [UNINVITED.NOT, { stays: { toDay: { isNull: true } } }] },
     firstDay: { gt: toUTCMidnight(now), lte: new Date(now.getTime() + AHEAD_DAYS * MS_PER_DAY) },
-    stays: { none: { toDay: null } },
-  };
+  } satisfies Filter<"teamsPeople">;
 
-  const companies = await teamsPerson.findMany({
-    distinct: ["organizationId"],
-    select: { organizationId: true },
-    where,
-  });
+  const companies = await everywhere.$groups(
+    tables.teamsPeople,
+    { by: ["organizationId"] },
+    matching.teamsPeople(where),
+  );
 
   const paid = await keepPaid(
     companies.map(({ organizationId }) => organizationId),
     now,
   );
 
-  const people = await teamsPerson.findMany({
-    include: CLOCK,
-    orderBy: [{ firstDay: "asc" }, { id: "asc" }],
-    take: MOST_AT_ONCE,
+  const people = await everywhere.query.teamsPeople.findMany({
+    ...CLOCK,
+    limit: MOST_AT_ONCE,
+    orderBy: (row) => [asc(row.firstDay), asc(row.id)],
     where: { ...where, organizationId: { in: paid } },
   });
 
@@ -92,10 +93,10 @@ async function findStarting(now: Date) {
  */
 export async function oweFirstInvitations(now: Date): Promise<number> {
   const [there, starting] = await Promise.all([
-    everyCompanyDb(db).teamsPerson.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: MOST_AT_ONCE,
-      where: { ...UNINVITED, stays: { some: { toDay: null } } },
+    everyCompanyDb(db).query.teamsPeople.findMany({
+      limit: MOST_AT_ONCE,
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { ...UNINVITED, stays: { toDay: { isNull: true } } },
     }),
     findStarting(now),
   ]);

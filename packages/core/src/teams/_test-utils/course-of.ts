@@ -1,4 +1,4 @@
-import { db, eq, foundRow, type Lesson, tables } from "@zoonk/db";
+import { type Lesson, db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,

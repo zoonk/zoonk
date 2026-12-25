@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { streamPracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { get } from "../teams/_test-utils/ask-teams";
@@ -129,13 +130,13 @@ describe("the other person's answer", () => {
     modelSays(Promise.withResolvers<string>().promise);
     await answer();
 
-    const run = await world.db.practiceRun.findFirstOrThrow({ where: { id: runId } });
+    const run = foundRow(await world.db.query.practiceRuns.findFirst({ where: { id: runId } }));
     const { answering } = run.result as { answering: { at: number; requestId: string } };
 
-    await world.db.practiceRun.updateMany({
-      data: { result: { answering: { ...answering, at: answering.at - 21 * MS_PER_SECOND } } },
-      where: { id: runId },
-    });
+    await world.db
+      .update(tables.practiceRuns)
+      .set({ result: { answering: { ...answering, at: answering.at - 21 * MS_PER_SECOND } } })
+      .where(eq(tables.practiceRuns.id, runId));
 
     modelSays(Promise.resolve("By Saturday."));
 

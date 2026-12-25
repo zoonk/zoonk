@@ -1,4 +1,4 @@
-import { eq, tables } from "@zoonk/db";
+import { eq, sameAs, tables } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -28,7 +28,7 @@ export const sayItHelped = defineOwnChange({
     const last = trainingId
       ? await db.query.teamsOwnParts.findFirst({
           orderBy: { position: "desc" },
-          where: { trainingId, workId },
+          where: { trainingId, workId: sameAs(workId) },
         })
       : null;
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { earliest } from "@zoonk/utils/calendar-day";
 import { systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
@@ -64,8 +64,8 @@ async function holdWork(
   tx: TransactionClient,
   { organizationId, workId }: Omit<InWork, "now">,
 ): Promise<boolean> {
-  const whose = await systemDb(tx, organizationId).teamsWork.findFirst({
-    select: { personId: true },
+  const whose = await systemDb(tx, organizationId).query.teamsWorks.findFirst({
+    columns: { personId: true },
     where: { id: workId },
   });
 
@@ -134,10 +134,10 @@ async function saveFinished(
   const startedOn = earliest(saved.startedOn, doneOn);
   const finished = { ...saved, doneOn, recordedOn: today, startedOn, trainingVersion };
 
-  await systemDb(tx, organizationId).teamsWork.updateMany({
-    data: finished,
-    where: { id: workId },
-  });
+  await systemDb(tx, organizationId)
+    .update(tables.teamsWorks)
+    .set(finished)
+    .where(eq(tables.teamsWorks.id, workId));
 
   const proof =
     work.kind === "training"
@@ -187,6 +187,7 @@ export async function finishWork(
     const proof = await db.query.teamsProofs.findFirst({
       where: { correctsId: { isNull: true }, workId },
     });
+
     return { proofId: proof?.id ?? null, status: "done" };
   }
 

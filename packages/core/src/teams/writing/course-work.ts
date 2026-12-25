@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import {
   type Brief,
@@ -27,17 +27,14 @@ type AskKind = "lessons" | "look" | "test";
 export type Look = keyof Brief["owed"];
 
 function findEdition(tx: TransactionClient, { courseId, organizationId }: Course) {
-  return systemDb(tx, organizationId).teamsEdition.findFirst({
-    include: {
+  return systemDb(tx, organizationId).query.teamsEditions.findFirst({
+    where: { courseId },
+    with: {
       training: {
-        select: {
-          brief: true,
-          editions: { ...EDITIONS_IN_ORDER, select: { courseId: true } },
-          state: true,
-        },
+        columns: { brief: true, state: true },
+        with: { editions: { ...EDITIONS_IN_ORDER, columns: { courseId: true } } },
       },
     },
-    where: { courseId },
   });
 }
 
@@ -61,7 +58,7 @@ export async function isPutAway(tx: TransactionClient, course: Course): Promise<
 /** Whoever asked, its money is set aside already. The caller holds the training's lock. */
 export async function isAtWork(tx: TransactionClient, course: Course): Promise<boolean> {
   const edition = await findEdition(tx, course);
-  return edition !== null && isGoing(readBrief(edition.training.brief), course.courseId);
+  return edition !== undefined && isGoing(readBrief(edition.training.brief), course.courseId);
 }
 
 /** In the write that asks, so it shows from the press on. */

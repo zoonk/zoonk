@@ -193,8 +193,8 @@ async function changedCourse() {
   const readTraining = async () => {
     const { brief, points } = foundRow(
       await db.query.teamsTrainings.findFirst({
-        with: { points: true },
         where: { id: trainingId },
+        with: { points: true },
       }),
     );
 
@@ -531,6 +531,7 @@ describe(teamsJobWorkflow, () => {
       const { brief } = foundRow(
         await db.query.teamsTrainings.findFirst({ where: { organizationId } }),
       );
+
       return readBrief(brief);
     };
 

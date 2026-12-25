@@ -1,5 +1,5 @@
 import "server-only";
-import { db, desc, matching, tables } from "@zoonk/db";
+import { db, desc, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { io } from "next/cache";
 import { z } from "zod";
@@ -114,9 +114,14 @@ export const stopInspectorLink = defineTeamsChange({
 
 /** It works until its day, while nobody stopped it and whoever made it still runs the company. */
 async function findOpenLink(token: string, now: Date) {
-  const link = await everyCompanyDb(db).teamsLink.findFirst({
-    include: { madeBy: { select: { id: true, leftOn: true, role: true } } },
-    where: { digest: digestToken(token), endsAt: { gt: now }, kind: "inspect", stoppedAt: null },
+  const link = await everyCompanyDb(db).query.teamsLinks.findFirst({
+    where: {
+      digest: digestToken(token),
+      endsAt: { gt: now },
+      kind: "inspect",
+      stoppedAt: { isNull: true },
+    },
+    with: { madeBy: { columns: { id: true, leftOn: true, role: true } } },
   });
 
   const maker = link?.madeBy;
@@ -158,9 +163,12 @@ export async function openInspectorLink({
     return null;
   }
 
-  const visit = await systemDb(db, link.organizationId).teamsHistory.create({
-    data: { aboutId: link.id, by: "person", personName: visitor.data, what: OPENED },
-  });
+  const visit = foundRow(
+    await systemDb(db, link.organizationId)
+      .insert(tables.teamsHistories)
+      .values({ aboutId: link.id, by: "person", personName: visitor.data, what: OPENED })
+      .returning(),
+  );
 
   return { visitId: visit.id };
 }
@@ -183,7 +191,7 @@ export async function readInspectorVisit({
 
   const { endsAt, id, makerId, organizationId, shows } = link;
 
-  const visit = await systemDb(db, organizationId).teamsHistory.findFirst({
+  const visit = await systemDb(db, organizationId).query.teamsHistories.findFirst({
     where: { aboutId: id, id: visitId, what: OPENED },
   });
 
@@ -198,5 +206,6 @@ export async function readInspectorVisit({
     organizationId,
     shown: shownSchema.parse(shows ?? {}),
   });
+
   return { ...inspectorFileSchema.parse(file), endsAt };
 }

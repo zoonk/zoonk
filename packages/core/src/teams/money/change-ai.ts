@@ -1,3 +1,4 @@
+import { foundRow, tables } from "@zoonk/db";
 import "server-only";
 import { z } from "zod";
 import { toCents, toMicros } from "../../brands/billing/_utils/bill-amounts";
@@ -29,8 +30,8 @@ export const switchUse = defineTeamsChange({
 
     const { organizationId, userId } = actor;
     await lockBill(tx, organizationId);
-    const { [COLUMN[what]]: was } = await db.teamsCompany.findFirstOrThrow();
-    await db.teamsCompany.updateMany({ data: { [COLUMN[what]]: on }, where: {} });
+    const { [COLUMN[what]]: was } = await db.query.teamsCompanies.findFirst().then(foundRow);
+    await db.update(tables.teamsCompanies).set({ [COLUMN[what]]: on });
 
     // A course that waits only for its practice is done once nobody can practice.
     if (!on && what !== "help") {
@@ -59,10 +60,9 @@ export const setAiLimit = defineTeamsChange({
       return refuse("ownersOnly");
     }
 
-    await db.teamsCompany.updateMany({
-      data: { aiLimitMicros: limitCents === null ? null : toMicros(limitCents) },
-      where: {},
-    });
+    await db
+      .update(tables.teamsCompanies)
+      .set({ aiLimitMicros: limitCents === null ? null : toMicros(limitCents) });
 
     await noteNewLimit(tx, { now, organizationId });
 

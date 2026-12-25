@@ -1,18 +1,14 @@
 import "server-only";
 import {
+  type TeamsAssignment,
+  type TeamsCompany,
+  type TeamsPerson,
   db,
   eq,
   foundRow,
   tables,
-  type TeamsAssignment,
-  type TeamsCompany,
-  type TeamsPerson,
 } from "@zoonk/db";
-import {
-  type SeedTeamsCourse,
-  type SeededTeamsCourse,
-  writeSeedTeamsCourse,
-} from "@zoonk/db/prisma/seed";
+import { type SeedTeamsCourse, type SeededTeamsCourse, writeSeedTeamsCourse } from "@zoonk/db/seed";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
@@ -90,10 +86,13 @@ export class CompanyWriter {
   }
 
   async addPeople(people: readonly SeededPerson[], groupNames: readonly string[]): Promise<void> {
-    const groups = await this.db
-      .insert(tables.teamsGroups)
-      .values(groupNames.map((name) => ({ name })))
-      .returning();
+    const groups =
+      groupNames.length > 0
+        ? await this.db
+            .insert(tables.teamsGroups)
+            .values(groupNames.map((name) => ({ name })))
+            .returning()
+        : [];
 
     await people.reduce<Promise<void>>(async (earlier, seeded) => {
       await earlier;
@@ -107,11 +106,12 @@ export class CompanyWriter {
   ): Promise<void> {
     const groupId = group && groupIds.get(group);
 
-    const user = await db.user.upsert({
-      create: { email, emailVerified: true, name, username: email.split("@")[0] },
-      update: {},
-      where: { email },
-    });
+    await db
+      .insert(tables.users)
+      .values({ email, emailVerified: true, name, username: email.split("@")[0] })
+      .onConflictDoNothing();
+
+    const user = foundRow(await db.query.users.findFirst({ where: { email } }));
 
     const joined = this.day(firstDay);
 
@@ -232,6 +232,7 @@ export class CompanyWriter {
     const [team] = group
       ? await this.db.query.teamsGroups.findMany({ where: { name: group } })
       : [];
+
     const target = team ? { groupId: team.id } : to && { personId: this.person(to).id };
 
     if (target) {
@@ -382,8 +383,8 @@ export class CompanyWriter {
   async #keepLesson({ id, language }: { id: string; language: string }): Promise<string> {
     const lesson = foundRow(
       await db.query.lessons.findFirst({
-        with: { steps: { orderBy: { position: "asc" }, where: { retiredAt: { isNull: true } } } },
         where: { id },
+        with: { steps: { orderBy: { position: "asc" }, where: { retiredAt: { isNull: true } } } },
       }),
     );
 
@@ -483,7 +484,7 @@ export async function writeCompany(
     timeZone: company.timeZone,
   });
 
-  await writer.db.teamsCompany.create({ data: company });
+  await writer.db.insert(tables.teamsCompanies).values(company);
 
   await db
     .insert(tables.subscriptions)

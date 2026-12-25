@@ -38,9 +38,9 @@ async function publish(world: TeamsWorld, change: unknown, persona: Persona = "w
 
 async function readTraining({ db: client }: TeamsWorld, title = "Refund a late order") {
   return client.query.teamsTrainings.findFirst({
-    with: { editions: { orderBy: { language: "asc" } } },
     orderBy: { createdAt: "desc" },
     where: { editions: true, title },
+    with: { editions: { orderBy: { language: "asc" } } },
   });
 }
 
@@ -91,7 +91,7 @@ describe("a team's course, changed through the engine every company shares", () 
     ]);
 
     expect(answers.map(({ status }) => status)).toStrictEqual(["invalid", "invalid", "invalid"]);
-    await expect(readTraining(world)).resolves.toBeNull();
+    await expect(readTraining(world)).resolves.toBeUndefined();
   });
 
   it("joins the training it says in another language, once, and never another company's", async () => {
@@ -117,9 +117,9 @@ describe("a team's course, changed through the engine every company shares", () 
       { behindSince: null, language: "es" },
     ]);
 
-    await expect(world.db.teamsTraining.count({ where: { title: spanish.title } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      world.db.$count(tables.teamsTrainings, eq(tables.teamsTrainings.title, spanish.title)),
+    ).resolves.toBe(0);
   });
 
   it("marks the other languages when one changes", async () => {
@@ -148,8 +148,8 @@ describe("a team's course, changed through the engine every company shares", () 
     const world = await payingWorld();
     const { db: client, people } = world;
     await publish(world, toCourse());
-    const training = await readTraining(world);
-    const trainingId = training?.id;
+    const training = foundRow(await readTraining(world));
+    const trainingId = training.id;
     const archive = { archive: true, id: training?.editions[0]?.courseId, model: "Course" };
 
     await client
@@ -163,6 +163,7 @@ describe("a team's course, changed through the engine every company shares", () 
         .values({ kind: "training", trainingId })
         .returning(),
     );
+
     const given = { assignmentId: assignment.id };
 
     await client

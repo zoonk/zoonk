@@ -2,12 +2,12 @@ import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import {
   type ContractProduct,
-  db,
   type Filter,
+  type TransactionClient,
+  db,
   foundRow,
   matching,
   tables,
-  type TransactionClient,
 } from "@zoonk/db";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
@@ -162,7 +162,7 @@ async function saveContract({
         .then(foundRow));
 
   const rows = listPayments(terms).map(({ amount, dueOn }) => ({
-    amount,
+    amount: amount === null ? null : BigInt(amount),
     contractId: id,
     dueOn: toDay(dueOn),
   }));

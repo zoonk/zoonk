@@ -29,9 +29,11 @@ async function findUnmarked(
   { attemptId, stepId }: Pick<Marking, "attemptId" | "stepId">,
 ) {
   await holdPart(tx, { db, partId });
+
   const row = await db.query.teamsOwnAnswers.findFirst({
     where: { id: attemptId, partId, stepId },
   });
+
   const saved = row && readSavedAnswer(row);
   return saved?.verdict === "unmarked" && saved.answer ? { answer: saved.answer, saved } : null;
 }

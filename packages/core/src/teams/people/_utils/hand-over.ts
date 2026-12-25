@@ -1,5 +1,6 @@
 import "server-only";
-import { eq, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
+import { inTurn } from "../../../_utils/in-turn";
 import { type SystemDb } from "../../access/system-db";
 import { oweMessage } from "../../messages/owe-message";
 import { findLeadsOf } from "./find-leads";
@@ -17,9 +18,6 @@ export async function handOver(
   const [next] = leads.get(personId) ?? [];
   const nextId = next?.id ?? null;
 
-  const mine = { where: { answererId: personId } };
-  const other = { where: { otherAnswererId: personId } };
-
   await db
     .update(tables.teamsTrainings)
     .set({ keeperId: nextId })
@@ -32,8 +30,10 @@ export async function handOver(
     .set({ answererId: nextId })
     .where(
       matching.teamsTrainings({
-        ...mine.where,
-        OR: [{ otherAnswererId: { isNull: true } }, { otherAnswererId: { ne: nextId } }],
+        answererId: personId,
+        ...(nextId && {
+          OR: [{ otherAnswererId: { isNull: true } }, { otherAnswererId: { ne: nextId } }],
+        }),
       }),
     );
 
@@ -42,13 +42,20 @@ export async function handOver(
     .set({ otherAnswererId: nextId })
     .where(
       matching.teamsTrainings({
-        ...other.where,
-        OR: [{ answererId: { isNull: true } }, { answererId: { ne: nextId } }],
+        otherAnswererId: personId,
+        ...(nextId && { OR: [{ answererId: { isNull: true } }, { answererId: { ne: nextId } }] }),
       }),
     );
 
-  await db.teamsTraining.updateMany({ data: { answererId: null }, ...mine });
-  await db.teamsTraining.updateMany({ data: { otherAnswererId: null }, ...other });
+  await db
+    .update(tables.teamsTrainings)
+    .set({ answererId: null })
+    .where(eq(tables.teamsTrainings.answererId, personId));
+
+  await db
+    .update(tables.teamsTrainings)
+    .set({ otherAnswererId: null })
+    .where(eq(tables.teamsTrainings.otherAnswererId, personId));
 
   await db
     .update(tables.teamsAssignments)
@@ -73,8 +80,8 @@ export async function handOver(
     .where(matching.teamsNotes({ answeredAt: { isNull: true }, kind: "question", toId: personId }))
     .returning();
 
-  await Promise.all(
-    asked.map(({ fromId, id }) => oweMessage(tx, { about: id, kind: "answer", personId: fromId })),
+  await inTurn(asked, ({ fromId, id }) =>
+    oweMessage(tx, { about: id, kind: "answer", personId: fromId }),
   );
 
   await db

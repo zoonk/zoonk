@@ -1,5 +1,5 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { asc, db, desc, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -80,10 +80,10 @@ export const seeQuestionsToMe = defineOwnRead({
   name: "seeQuestionsToMe",
   output: z.object({ questions: z.array(questionSchema) }),
   run: async ({ actor }) => {
-    const notes = await systemDb(db, actor.organizationId).teamsNote.findMany({
-      include: { from: { select: { name: true } }, training: { select: { title: true } } },
-      orderBy: [{ answeredAt: { nulls: "first", sort: "desc" } }, { createdAt: "asc" }],
-      where: { kind: "question", toId: actor.personId, trainingId: { not: null } },
+    const notes = await systemDb(db, actor.organizationId).query.teamsNotes.findMany({
+      orderBy: (row) => [desc(row.answeredAt), asc(row.createdAt)],
+      where: { kind: "question", toId: actor.personId, trainingId: { isNotNull: true } },
+      with: { from: { columns: { name: true } }, training: { columns: { title: true } } },
     });
 
     return {

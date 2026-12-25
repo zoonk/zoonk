@@ -1,3 +1,4 @@
+import { asc } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -41,25 +42,26 @@ export const seeGroup = defineTeamsRead({
   run: async ({ db, now }, { groupId }) => {
     const [group, assignments, paths, { today }] = await Promise.all([
       db.query.teamsGroups.findFirst({
+        where: { id: groupId },
         with: {
           people: {
-            with: { person: { columns: { id: true, leftOn: true, name: true } } },
+            // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
             orderBy: { leads: "desc", person: { name: "asc" }, personId: "asc" },
+            with: { person: { columns: { id: true, leftOn: true, name: true } } },
           },
         },
-        where: { id: groupId },
       }),
-      db.teamsAssignment.findMany({
-        include: {
-          situation: { select: { title: true } },
-          training: { select: { cardId: true, title: true } },
-        },
-        orderBy: [{ dueInDays: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
+      db.query.teamsAssignments.findMany({
+        orderBy: (row) => [asc(row.dueInDays), asc(row.createdAt)],
         where: {
-          OR: [{ forEveryone: true }, { targets: { some: { groupId } } }],
-          kind: { not: "news" },
-          pathId: null,
-          stoppedAt: null,
+          OR: [{ forEveryone: true }, { targets: { groupId } }],
+          kind: { ne: "news" },
+          pathId: { isNull: true },
+          stoppedAt: { isNull: true },
+        },
+        with: {
+          situation: { columns: { title: true } },
+          training: { columns: { cardId: true, title: true } },
         },
       }),
       db.query.teamsPaths.findMany({

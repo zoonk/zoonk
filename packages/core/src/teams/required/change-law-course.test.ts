@@ -22,9 +22,11 @@ async function findOurFirstLesson(): Promise<string> {
     await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } }),
   );
 
-  const edition = await systemDb(db, id).teamsEdition.findFirstOrThrow({
-    where: { language: "en", training: { cardId: YORK } },
-  });
+  const edition = foundRow(
+    await systemDb(db, id).query.teamsEditions.findFirst({
+      where: { language: "en", training: { cardId: YORK } },
+    }),
+  );
 
   const lesson = foundRow(
     await db.query.lessons.findFirst({
@@ -114,7 +116,7 @@ describe("a law’s course a company changes", () => {
 
     expect(required).toMatchObject({ cardId: YORK, isOwnCourse: true, untaughtIds: [] });
 
-    const points = await world.db.teamsPoint.findMany({ where: { trainingId } });
+    const points = await world.db.query.teamsPoints.findMany({ where: { trainingId } });
 
     const taught = (findRequirement(YORK)?.asks ?? []).filter(
       ({ by, id }) => by === "lesson" && required.askIds.includes(id),
@@ -129,7 +131,9 @@ describe("a law’s course a company changes", () => {
       reopenUntaughtPoints(tx, { lessonIds: [copiedId], organizationId: world.organizationId }),
     );
 
-    const open = await world.db.teamsPoint.findMany({ where: { state: "open", trainingId } });
+    const open = await world.db.query.teamsPoints.findMany({
+      where: { state: "open", trainingId },
+    });
 
     expect(open.length).toBeGreaterThan(0);
     expect(open.every(({ lessonId }) => lessonId === copiedId)).toBe(true);

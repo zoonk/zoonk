@@ -1,4 +1,4 @@
-import { asc, type Filter } from "@zoonk/db";
+import { type Filter, asc } from "@zoonk/db";
 import "server-only";
 import { type SystemDb } from "../../access/system-db";
 import { byName } from "./by-name";
@@ -17,7 +17,7 @@ type Named = { id: string; name: string };
 export async function whereTheyMayLead(
   db: SystemDb,
   { personId, runs }: { personId: string; runs: boolean },
-) {
+): Promise<Filter<"teamsPeople">> {
   const leads = await db.query.teamsGroupPeople.findMany({
     columns: { groupId: true, personId: true },
     where: { leads: true, person: STILL_THERE },
@@ -27,10 +27,10 @@ export async function whereTheyMayLead(
 
   return {
     OR: [
-      { groups: { some: { groupId: { in: theirs.map(({ groupId }) => groupId) } } } },
+      { groups: { groupId: { in: theirs.map(({ groupId }) => groupId) } } },
       ...(runs
         ? [
-            { groups: { none: { groupId: { in: leads.map(({ groupId }) => groupId) } } } },
+            { NOT: { groups: { groupId: { in: leads.map(({ groupId }) => groupId) } } } },
             { id: { in: leads.map((lead) => lead.personId) } },
           ]
         : []),
@@ -46,12 +46,12 @@ export async function findLeadsOf(
 
   const [leads, members, runners] = await Promise.all([
     db.query.teamsGroupPeople.findMany({
-      with: { person: { columns: { id: true, name: true } } },
       where: {
         group: { people: { personId: { in: [...ids] } } },
         leads: true,
         person: STILL_THERE,
       },
+      with: { person: { columns: { id: true, name: true } } },
     }),
     db.query.teamsGroupPeople.findMany({ where: { personId: { in: [...ids] } } }),
     db.query.teamsPeople.findMany({

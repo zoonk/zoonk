@@ -29,11 +29,15 @@ async function openTeamPeriod(
     readPersonCents(tx, { agreed, plan }),
   ]);
 
-  return tx.brandPeriod.upsert({
-    create: { currency, endsAt, organizationId, personCents, startsAt, subscriptionId, usdRate },
-    update: {},
-    where,
-  });
+  const [made] = await tx
+    .insert(tables.brandPeriods)
+    .values({ currency, endsAt, organizationId, personCents, startsAt, subscriptionId, usdRate })
+    .onConflictDoNothing({
+      target: [tables.brandPeriods.subscriptionId, tables.brandPeriods.startsAt],
+    })
+    .returning();
+
+  return made ?? foundRow(await tx.query.brandPeriods.findFirst({ where }));
 }
 
 type Opening = {

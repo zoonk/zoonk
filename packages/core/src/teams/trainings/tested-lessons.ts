@@ -27,9 +27,9 @@ export async function readTestedLessons({
     return undefined;
   }
 
-  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
-    include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
-    where: { editions: { some: { courseId } } },
+  const training = await systemDb(db, organizationId).query.teamsTrainings.findFirst({
+    where: { editions: { courseId } },
+    with: { editions: { ...EDITIONS_IN_ORDER, limit: 1 } },
   });
 
   const course = await findTeachableCourse(db, {

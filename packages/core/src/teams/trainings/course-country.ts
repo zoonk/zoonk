@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { getContentCountryScope } from "../../library/content-country";
 import { type CompanyDb } from "../access/company-db";
 

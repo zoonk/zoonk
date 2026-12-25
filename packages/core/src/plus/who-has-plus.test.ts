@@ -1,4 +1,4 @@
-import { db, eq, foundRow, type Goal, tables, type User } from "@zoonk/db";
+import { type Goal, type User, db, eq, foundRow, tables } from "@zoonk/db";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -317,13 +317,16 @@ describe("who has Plus, in every place that asks", () => {
     const company = await coveredLearner({ ownCourses: "someGroups", user: inside.user });
     await coveredLearner({ company, ownCourses: "someGroups", user: outside.user });
 
-    const group = await company.db.teamsGroup.create({
-      data: { hasOwnCourses: true, name: "Support" },
-    });
+    const group = foundRow(
+      await company.db
+        .insert(tables.teamsGroups)
+        .values({ hasOwnCourses: true, name: "Support" })
+        .returning(),
+    );
 
-    await company.db.teamsGroupPerson.create({
-      data: { groupId: group.id, joinedOn: TODAY, personId: company.personId },
-    });
+    await company.db
+      .insert(tables.teamsGroupPeople)
+      .values({ groupId: group.id, joinedOn: TODAY, personId: company.personId });
 
     await expect(plusOf(inside)).resolves.toMatchObject({ kind: "company" });
     await expect(plusOf(outside)).resolves.toBeNull();

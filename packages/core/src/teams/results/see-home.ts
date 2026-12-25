@@ -65,7 +65,7 @@ export type Decision = z.output<typeof decisionSchema>;
 async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   const works = await db.query.teamsWorks.findMany({
     columns: { doneOn: true, dueOn: true, personId: true, startedOn: true },
-    with: { training: { columns: { id: true, title: true } } },
+    // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
     orderBy: { dueOn: "asc", training: { title: "asc" }, id: "asc" },
     where: {
       doneOn: { isNull: true },
@@ -74,6 +74,7 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
       training: { cardId: { isNotNull: true } },
       ...notExcusedOn(today),
     },
+    with: { training: { columns: { id: true, title: true } } },
   });
 
   return [...Map.groupBy(works, ({ training }) => training?.id ?? "").values()].flatMap((them) => {
@@ -122,9 +123,9 @@ async function readDecisions(
     }),
     readWaitingProposals(db, { organizationId, take: MOST_PROPOSALS }),
     db.query.teamsTrainings.findMany({
-      with: { editions: { columns: { id: true } }, keeper: { columns: { id: true, name: true } } },
       orderBy: (row) => [desc(row.updatedAt), asc(row.id)],
       where: { OR: [{ state: "draft" }, { askKeeperOn: { lte: today }, state: "ready" }] },
+      with: { editions: { columns: { id: true } }, keeper: { columns: { id: true, name: true } } },
     }),
     db.query.teamsNotes.findMany({
       orderBy: { createdAt: "asc" },

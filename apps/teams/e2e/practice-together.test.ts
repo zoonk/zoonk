@@ -1,8 +1,7 @@
 import { type Page } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { sofaArrivedTorn } from "../../../packages/core/src/practice/ready/sofa-arrived-torn";
-import { db } from "../../../packages/db/src/index";
+import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 
 test.use({ viewport: { height: 844, width: 390 } });

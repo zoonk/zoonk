@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
 import { type FixUnit } from "../../content-fixes/_utils/resolved-change";
 import { systemDb } from "../access/system-db";
 import { markBehind } from "../languages/language-pair";
@@ -43,9 +43,9 @@ async function readWholeTrainings(
     return [];
   }
 
-  const trainings = await systemDb(tx, organizationId).teamsTraining.findMany({
-    include: { editions: true },
-    where: { editions: { some: { courseId: { in: courseIds } } } },
+  const trainings = await systemDb(tx, organizationId).query.teamsTrainings.findMany({
+    where: { editions: { courseId: { in: [...courseIds] } } },
+    with: { editions: true },
   });
 
   const there = await tx.query.courses.findMany({
@@ -79,23 +79,24 @@ async function followArchive(tx: TransactionClient, whole: Whole): Promise<void>
 
   const restored = await readWholeTrainings(tx, { ...whole, op: "restore" });
 
-  await systemDb(tx, organizationId).teamsTraining.updateMany({
-    data: { state: "draft" },
-    where: { id: { in: restored.map(({ id }) => id) }, state: "retired" },
-  });
+  await systemDb(tx, organizationId)
+    .update(tables.teamsTrainings)
+    .set({ state: "draft" })
+    .where(matching.teamsTrainings({ id: { in: restored.map(({ id }) => id) }, state: "retired" }));
 }
 
 function findChangedEditions(
   tx: TransactionClient,
   { courseIds, organizationId }: { courseIds: string[]; organizationId: string },
 ) {
-  return systemDb(tx, organizationId).teamsEdition.findMany({
-    include: {
+  return systemDb(tx, organizationId).query.teamsEditions.findMany({
+    where: { courseId: { in: courseIds } },
+    with: {
       training: {
-        select: { editions: { ...EDITIONS_IN_ORDER, select: { courseId: true }, take: 1 } },
+        columns: { id: true },
+        with: { editions: { ...EDITIONS_IN_ORDER, columns: { courseId: true }, limit: 1 } },
       },
     },
-    where: { courseId: { in: courseIds } },
   });
 }
 

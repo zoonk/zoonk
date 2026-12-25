@@ -1,3 +1,4 @@
+import { asc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../teams/access/define-teams-capability";
@@ -24,19 +25,19 @@ export const seeTeamPractice = defineTeamsRead({
   run: async ({ db, now }) => {
     const [works, topics, trainings, { today }] = await Promise.all([
       db.query.teamsWorks.findMany({
-        with: { situation: { columns: { title: true } } },
         where: { kind: "situation", person: { leftOn: { isNull: true } } },
+        with: { situation: { columns: { title: true } } },
       }),
       db.query.teamsTopics.findMany({
-        with: { group: { columns: { name: true } } },
         orderBy: { week: "desc" },
         where: { groupId: { isNotNull: true }, kind: "hardPractice" },
+        with: { group: { columns: { name: true } } },
       }),
       db.query.teamsTrainings.findMany({
         columns: { id: true },
-        with: { situation: { columns: { title: true } } },
         orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: { situationId: { isNotNull: true }, state: "ready" },
+        with: { situation: { columns: { title: true } } },
       }),
       readToday(db, now),
     ]);

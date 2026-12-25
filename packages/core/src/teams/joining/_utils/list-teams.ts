@@ -1,4 +1,5 @@
 import { matching, tables } from "@zoonk/db";
+import { inTurn } from "../../../_utils/in-turn";
 import { type SystemDb } from "../../access/system-db";
 import { normalizeHeader } from "../list/column-words";
 import { type Member } from "./list-contract";
@@ -15,9 +16,13 @@ async function findTeams(db: SystemDb, names: readonly string[]) {
       .map((name) => [normalizeHeader(name), name]),
   );
 
-  const made = await db.teamsGroup.createManyAndReturn({
-    data: [...missing.values()].map((name) => ({ name })),
-  });
+  const made =
+    missing.size === 0
+      ? []
+      : await db
+          .insert(tables.teamsGroups)
+          .values([...missing.values()].map((name) => ({ name })))
+          .returning();
 
   return {
     idOf: new Map([...existing, ...made].map(({ id, name }) => [normalizeHeader(name), id])),
@@ -138,18 +143,16 @@ export async function setLeads(
   db: SystemDb,
   { leads, members }: { leads: boolean; members: readonly Member[] },
 ): Promise<void> {
-  await Promise.all(
-    [...Map.groupBy(members, ({ groupId }) => groupId)].map(([groupId, together]) =>
-      db
-        .update(tables.teamsGroupPeople)
-        .set({ leads })
-        .where(
-          matching.teamsGroupPeople({
-            groupId,
-            personId: { in: together.map(({ personId }) => personId) },
-          }),
-        ),
-    ),
+  await inTurn([...Map.groupBy(members, ({ groupId }) => groupId)], ([groupId, together]) =>
+    db
+      .update(tables.teamsGroupPeople)
+      .set({ leads })
+      .where(
+        matching.teamsGroupPeople({
+          groupId,
+          personId: { in: together.map(({ personId }) => personId) },
+        }),
+      ),
   );
 }
 
@@ -172,10 +175,8 @@ export async function moveTo(
     .filter(({ personId }) => joined.some((member) => member.personId === personId))
     .map(({ groupId, leads, personId }) => ({ groupId, leads, personId }));
 
-  await Promise.all(
-    left.map(({ groupId, personId }) =>
-      db.delete(tables.teamsGroupPeople).where(matching.teamsGroupPeople({ groupId, personId })),
-    ),
+  await inTurn(left, ({ groupId, personId }) =>
+    db.delete(tables.teamsGroupPeople).where(matching.teamsGroupPeople({ groupId, personId })),
   );
 
   return left;

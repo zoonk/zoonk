@@ -37,6 +37,7 @@ export async function signedInAs<T>(userId: string | null, run: () => Promise<T>
 
 export async function provenUser({ email, name = "" }: { email: string; name?: string }) {
   const { id } = await userFixture({ email, name });
+
   return db
     .update(tables.users)
     .set({ emailVerified: true })

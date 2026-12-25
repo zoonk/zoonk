@@ -1,7 +1,6 @@
 import { PRACTICE_DANGERS, practiceMarksSchema } from "@zoonk/ai/tasks/practice/practice-marks";
 import { practiceSceneSchema } from "@zoonk/ai/tasks/practice/practice-page";
-import { eq, tables } from "@zoonk/db";
-import { type TeamsRow } from "@zoonk/db/teams-models";
+import { type PracticeLine, type PracticeRun, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnDb } from "../teams/access/own-db";
@@ -20,9 +19,6 @@ export const runPageSchema = z.object({
 
 export type RunPage = z.infer<typeof runPageSchema>;
 export type PracticeSide = NonNullable<RunPage["side"]>;
-
-type PracticeLine = TeamsRow<"PracticeLine">;
-export type PracticeRun = TeamsRow<"PracticeRun">;
 
 export const SILENCE = "silence";
 export const heardSchema = z.union([z.literal(SILENCE), practiceMarksSchema]);

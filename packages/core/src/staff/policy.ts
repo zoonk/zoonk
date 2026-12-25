@@ -1,4 +1,10 @@
-import { TEAMS_COMPANY_MODELS, TEAMS_OWN_MODELS } from "@zoonk/db/teams-models";
+import { databaseSchema } from "@zoonk/db/database-schema";
+import { isTeamsTable } from "@zoonk/db/teams-tables";
+
+/** What people do at a company that trains them is theirs and the company's. Our staff see its counts in Admin. */
+const teamsModels = databaseSchema.models
+  .filter(({ table }) => isTeamsTable(table))
+  .map(({ name }) => name);
 
 const excludedModels: readonly string[] = [
   "Verification",
@@ -15,9 +21,7 @@ const excludedModels: readonly string[] = [
   // A learner's spoken takes and the recordings they chose to send: staff open them only through
   // the disputed-recordings tools, which keep retention and log every read.
   "SpokenTake",
-  // What people do at a company that trains them is theirs and the company's. Our staff see its counts in Admin.
-  ...TEAMS_COMPANY_MODELS,
-  ...TEAMS_OWN_MODELS,
+  ...teamsModels,
 ];
 
 const strippedFields: Readonly<Record<string, readonly string[]>> = {

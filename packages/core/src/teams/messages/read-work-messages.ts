@@ -40,7 +40,7 @@ export async function readStillRight({
     where: { askKeeperOn: { lte: today }, id: trainingId, keeperId: person.id, state: "ready" },
   });
 
-  return training && { path: `/courses/${training.id}/still-right`, title: training.title };
+  return training ? { path: `/courses/${training.id}/still-right`, title: training.title } : null;
 }
 
 export async function readGiven({
@@ -49,8 +49,8 @@ export async function readGiven({
   person,
 }: MessageGiven<SystemDb>): Promise<GivenFacts | null> {
   const work = await db.query.teamsWorks.findFirst({
-    with: { assignment: { with: { givenBy: true } }, situation: true, training: true },
     where: { assignmentId, doneOn: { isNull: true }, personId: person.id },
+    with: { assignment: { with: { givenBy: true } }, situation: true, training: true },
   });
 
   if (!work || work.assignment.givenById === person.id) {
@@ -80,7 +80,6 @@ export async function readDueSoon({
   const { today } = await readToday(db, now);
 
   const works = await db.query.teamsWorks.findMany({
-    with: { assignment: true, situation: true, training: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
       AND: [IN_NO_MONTH],
@@ -89,6 +88,7 @@ export async function readDueSoon({
       personId: person.id,
       ...notExcusedOn(today),
     },
+    with: { assignment: true, situation: true, training: true },
   });
 
   const titles = works.flatMap(
@@ -123,12 +123,16 @@ export async function readNudge({
 }: MessageGiven<SystemDb>): Promise<NudgeFacts | null> {
   const { from, kind, thing } = NUDGE.exec(about)?.groups ?? {};
 
+  if (!from || !thing) {
+    return null;
+  }
+
   const sender = await db.query.teamsPeople.findFirst({
     where: { id: from, leftOn: { isNull: true } },
   });
 
   if (kind === "words") {
-    return sender && { from: sender.name, title: null };
+    return sender ? { from: sender.name, title: null } : null;
   }
 
   const found = await (kind === "training"
@@ -144,16 +148,15 @@ async function listLedPeople(
 ): Promise<string[]> {
   const { today } = await readToday(db, now);
 
-  const people = await db
-    .selectDistinct({ personId: tables.teamsGroupPeople.personId })
-    .from(tables.teamsGroupPeople)
-    .where(
-      matching.teamsGroupPeople({
-        group: { people: { leads: true, personId } },
-        person: { leftOn: { isNull: true }, ...hereOn(today) },
-        personId: { ne: personId },
-      }),
-    );
+  const people = await db.$groups(
+    tables.teamsGroupPeople,
+    { by: ["personId"] },
+    matching.teamsGroupPeople({
+      group: { people: { leads: true, personId } },
+      person: { leftOn: { isNull: true }, ...hereOn(today) },
+      personId: { ne: personId },
+    }),
+  );
 
   return people.map((person) => person.personId);
 }
@@ -171,7 +174,6 @@ export async function readLeadWeek({
   const monday = new Date(about);
 
   const works = await db.query.teamsWorks.findMany({
-    with: { assignment: true, situation: true, training: true },
     orderBy: (row) => [asc(row.dueOn), asc(row.id)],
     where: {
       AND: [IN_NO_MONTH],
@@ -180,6 +182,7 @@ export async function readLeadWeek({
       personId: { in: await listLedPeople(db, { now, personId: person.id }) },
       ...notExcusedOn(monday),
     },
+    with: { assignment: true, situation: true, training: true },
   });
 
   const byTitle = Map.groupBy(

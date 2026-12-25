@@ -1,3 +1,4 @@
+import { type Filter, matching, tables } from "@zoonk/db";
 import "server-only";
 import { addMonths } from "@zoonk/utils/calendar-day";
 import { type PeopleDb } from "../../access/company-db";
@@ -37,7 +38,7 @@ export async function readCoverage(
 ): Promise<(trainingId: string) => Coverage> {
   const ids = [...trainingIds];
 
-  const where = { correctedBy: { none: {} }, trainingId: { in: ids } };
+  const where = { correctedBy: false, trainingId: { in: ids } } satisfies Filter<"teamsProofs">;
 
   const [people, inGroups, given, works, dated, undated] = await Promise.all([
     db.query.teamsPeople.findMany({
@@ -51,13 +52,13 @@ export async function readCoverage(
     db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
     db.query.teamsAssignments.findMany({
       columns: { forEveryone: true, trainingId: true },
-      with: { targets: { columns: { groupId: true, personId: true } } },
       where: {
         kind: "training",
         newsVersion: { isNull: true },
         stoppedAt: { isNull: true },
         trainingId: { in: [...ids] },
       },
+      with: { targets: { columns: { groupId: true, personId: true } } },
     }),
     db.query.teamsWorks.findMany({
       columns: {
@@ -69,19 +70,19 @@ export async function readCoverage(
         startedOn: true,
         trainingId: true,
       },
-      with: { assignment: { columns: { everyMonths: true } } },
       where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
+      with: { assignment: { columns: { everyMonths: true } } },
     }),
-    db.teamsProof.groupBy({
-      _max: { validUntil: true },
-      by: ["trainingId", "personId"],
-      where: { ...where, validUntil: { not: null } },
-    }),
-    db.teamsProof.groupBy({
-      _max: { doneOn: true },
-      by: ["trainingId", "personId"],
-      where: { ...where, validUntil: null },
-    }),
+    db.$groups(
+      tables.teamsProofs,
+      { by: ["trainingId", "personId"], max: "validUntil" },
+      matching.teamsProofs({ ...where, validUntil: { isNotNull: true } }),
+    ),
+    db.$groups(
+      tables.teamsProofs,
+      { by: ["trainingId", "personId"], max: "doneOn" },
+      matching.teamsProofs({ ...where, validUntil: { isNull: true } }),
+    ),
   ]);
 
   const personOf = new Map(people.map((person) => [person.id, person]));
@@ -134,11 +135,8 @@ export async function readCoverage(
     const openOf = new Map(open.map((work) => [work.personId, work]));
 
     const proofs = [
-      ...(datedOf.get(trainingId) ?? []).map(({ _max, personId }) => ({
-        personId,
-        until: _max.validUntil,
-      })),
-      ...(undatedOf.get(trainingId) ?? []).map(({ _max: { doneOn }, personId }) => {
+      ...(datedOf.get(trainingId) ?? []).map(({ max: until, personId }) => ({ personId, until })),
+      ...(undatedOf.get(trainingId) ?? []).map(({ max: doneOn, personId }) => {
         const every = openOf.get(personId)?.assignment.everyMonths;
         return { personId, until: doneOn && every ? addMonths(doneOn, every) : null };
       }),

@@ -1,4 +1,4 @@
-import { matching, sql, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { everyCompanyDb, systemDb } from "../../teams/access/system-db";
 
 const FREE_RUNS = 3;
@@ -17,8 +17,8 @@ export async function claimFreePractice(
 
   const [company, elsewhere, runs] = await Promise.all([
     db.query.teamsCompanies.findFirst(),
-    everyCompanyDb(tx).teamsCompany.findFirst({
-      where: { freePracticeById: userId, organizationId: { not: organizationId } },
+    everyCompanyDb(tx).query.teamsCompanies.findFirst({
+      where: { freePracticeById: userId, organizationId: { ne: organizationId } },
     }),
     db.$count(tables.practiceRuns, matching.practiceRuns({ channel: { ne: "colleague" } })),
   ]);

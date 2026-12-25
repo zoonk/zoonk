@@ -16,7 +16,7 @@ export const readCallPerson = defineOwnRead({
     userId: z.string(),
   }) satisfies z.ZodType<OwnScope>,
   run: async ({ actor, db }, { runId }) => {
-    const run = await db.practiceRun.findFirst({ where: { channel: "phone", id: runId } });
+    const run = await db.query.practiceRuns.findFirst({ where: { channel: "phone", id: runId } });
     return run ? actor : notThere();
   },
 });

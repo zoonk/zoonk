@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { saveTeamsChange } from "../access/run-teams-capability";
@@ -30,8 +30,8 @@ async function findNewTraining(
   { courseId, organizationId }: { courseId: string | null; organizationId: string },
 ) {
   return courseId
-    ? systemDb(tx, organizationId).teamsTraining.findFirst({
-        where: { editions: { some: { courseId } } },
+    ? systemDb(tx, organizationId).query.teamsTrainings.findFirst({
+        where: { editions: { courseId } },
       })
     : null;
 }
@@ -74,18 +74,18 @@ async function toMessage(
 
   const { about, to, words } = message;
 
-  const works = await systemDb(tx, organizationId).teamsWork.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: {
-      doneOn: null,
+  const works = await systemDb(tx, organizationId).$groups(
+    tables.teamsWorks,
+    { by: ["personId"] },
+    matching.teamsWorks({
+      doneOn: { isNull: true },
       person: {
-        leftOn: null,
-        ...(to.kind === "teams" && { groups: { some: { groupId: { in: to.groupIds } } } }),
+        leftOn: { isNull: true },
+        ...(to.kind === "teams" && { groups: { groupId: { in: [...to.groupIds] } } }),
       },
       ...(about.kind === "training" ? { trainingId: about.id } : { situationId: about.id }),
-    },
-  });
+    }),
+  );
 
   const personIds = works.map(({ personId }) => personId);
 
@@ -122,10 +122,15 @@ export async function applyPart(applying: Applying): Promise<string | null> {
     .transaction(async (tx) => {
       await shareCompany(tx, organizationId);
 
-      const { count } = await systemDb(tx, organizationId).teamsProposal.updateMany({
-        data: { appliedParts: index + 1 },
-        where: { appliedParts: index, id: proposalId, state: "approved" },
-      });
+      const count =
+        (
+          await systemDb(tx, organizationId)
+            .update(tables.teamsProposals)
+            .set({ appliedParts: index + 1 })
+            .where(
+              matching.teamsProposals({ appliedParts: index, id: proposalId, state: "approved" }),
+            )
+        ).rowCount ?? 0;
 
       const steps = count > 0 ? await toSteps(tx, applying) : [];
 

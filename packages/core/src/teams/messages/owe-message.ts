@@ -1,6 +1,8 @@
 import "server-only";
-import { asc, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, tables } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { ROWS_A_WRITE, inTurn } from "../../_utils/in-turn";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { type TeamsMessageKind } from "./message-facts";
 import { getWorkingMoment, pickWorkingHours } from "./working-hours";
@@ -18,8 +20,11 @@ export const CLOCK = {
     company: { columns: { closedAt: true, timeZone: true, workingHours: true } },
     groups: {
       columns: {},
+      orderBy: (row: Pick<typeof tables.teamsGroupPeople, "groupId" | "joinedOn">) => [
+        asc(row.joinedOn),
+        asc(row.groupId),
+      ],
       with: { group: { columns: { workingHours: true } } },
-      orderBy: (row) => [asc(row.joinedOn), asc(row.groupId)],
     },
   },
 } as const;
@@ -78,9 +83,13 @@ export async function oweMessages(
     words,
   }: Owed & { personIds: readonly string[] },
 ): Promise<void> {
-  const people = await everyCompanyDb(tx).teamsPerson.findMany({
-    include: CLOCK,
-    where: { approvedAt: { not: null }, id: { in: [...personIds] }, leftOn: null },
+  const people = await everyCompanyDb(tx).query.teamsPeople.findMany({
+    ...CLOCK,
+    where: {
+      approvedAt: { isNotNull: true },
+      id: { in: [...personIds] },
+      leftOn: { isNull: true },
+    },
   });
 
   const [first] = people;
@@ -89,22 +98,26 @@ export async function oweMessages(
     return;
   }
 
-  await systemDb(tx, first.organizationId).teamsMessage.createMany({
-    data: people.map((person) => {
-      const moment = getMessageMoment(person, notBefore) ?? notBefore;
-      const { timeZone } = readClock(person);
+  const owed = people.map((person) => {
+    const moment = getMessageMoment(person, notBefore) ?? notBefore;
+    const { timeZone } = readClock(person);
 
-      return {
-        about,
-        day: getDateInTimeZone({ date: moment, timeZone }),
-        kind,
-        notBefore: moment,
-        personId: person.id,
-        words,
-      };
-    }),
-    skipDuplicates: true,
+    return {
+      about,
+      day: getDateInTimeZone({ date: moment, timeZone }),
+      kind,
+      notBefore: moment,
+      personId: person.id,
+      words,
+    };
   });
+
+  await inTurn(chunk(owed, ROWS_A_WRITE), (some) =>
+    systemDb(tx, first.organizationId)
+      .insert(tables.teamsMessages)
+      .values(some)
+      .onConflictDoNothing(),
+  );
 }
 
 export function oweMessage(

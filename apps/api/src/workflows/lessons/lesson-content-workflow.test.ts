@@ -199,6 +199,7 @@ describe(lessonContentWorkflow, () => {
     });
 
     expect(vi.mocked(writeLessonDraft)).not.toHaveBeenCalledTimes(0);
+
     await expect(
       db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId)),
     ).resolves.toBe(0);

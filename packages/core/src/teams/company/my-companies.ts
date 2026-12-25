@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db, type TeamsPerson } from "@zoonk/db";
+import { type TeamsPerson, asc, db } from "@zoonk/db";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { cacheTag } from "next/cache";
 import { getUserSessionCacheTag } from "../../cache/tags";
@@ -53,22 +53,22 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
   cacheTag(getUserSessionCacheTag(userId));
 
   const people = await db.query.teamsPeople.findMany({
+    where: { leftOn: { isNull: true }, userId },
     with: {
       company: { columns: { address: true, closedAt: true, color: true, noticeLine: true } },
       groups: {
         columns: { groupId: true },
-        orderBy: (row) => [asc(row.groupId), asc(row.personId)],
         limit: 1,
+        orderBy: (row) => [asc(row.groupId), asc(row.personId)],
         where: { leads: true },
       },
       stays: {
         columns: { id: true },
-        orderBy: { id: "asc" },
         limit: 1,
+        orderBy: { id: "asc" },
         where: { toDay: { isNull: true } },
       },
     },
-    where: { leftOn: { isNull: true }, userId },
   });
 
   // Somebody else lets them in, takes them out and changes what they are there.
@@ -125,7 +125,6 @@ export async function listTeamsForTools({
   userId: string;
 }) {
   const people = await db.query.teamsPeople.findMany({
-    with: { company: { columns: { address: true } } },
     where: {
       approvedAt: { isNotNull: true },
       leftOn: { isNull: true },
@@ -134,6 +133,7 @@ export async function listTeamsForTools({
       userId,
       ...(organizationId && { organizationId }),
     },
+    with: { company: { columns: { address: true } } },
   });
 
   const named = await db.query.organizations.findMany({

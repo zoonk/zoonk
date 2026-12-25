@@ -1,9 +1,8 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
-import { db, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { db } from "../../../packages/db/src/index";
+import { db, foundRow, matching, tables } from "../../../packages/db/src/index";
 import { HEAVY, giveCourse, openShop } from "./_test-utils/shop";
 
 async function openCompany({

@@ -1,4 +1,4 @@
-import { foundRow, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 
 export async function sendQuestion(
@@ -20,12 +20,14 @@ export async function sendQuestion(
   }
 
   const { toId, trainingId, words } = note;
+
   const same = {
     answeredAt: { isNull: true },
     kind: "question",
     trainingId,
     words,
   } satisfies Filter<"teamsNotes">;
+
   const asked = await db.query.teamsNotes.findFirst({ where: { ...same, toId } });
 
   if (asked) {
@@ -33,12 +35,14 @@ export async function sendQuestion(
   }
 
   await db.delete(tables.teamsNotes).where(matching.teamsNotes(same));
+
   const { id } = foundRow(
     await db
       .insert(tables.teamsNotes)
       .values({ ...note, kind: "question" })
       .returning(),
   );
+
   return { isNew: true, noteId: id, to: to.name };
 }
 
@@ -46,9 +50,9 @@ export async function readAsked(
   db: TransactionClient,
   { noteIds, organizationId }: { noteIds: readonly string[]; organizationId: string },
 ): Promise<Map<string, string>> {
-  const notes = await systemDb(db, organizationId).teamsNote.findMany({
-    include: { to: { select: { name: true } } },
-    where: { answeredAt: null, id: { in: [...noteIds] } },
+  const notes = await systemDb(db, organizationId).query.teamsNotes.findMany({
+    where: { answeredAt: { isNull: true }, id: { in: [...noteIds] } },
+    with: { to: { columns: { name: true } } },
   });
 
   return new Map(notes.flatMap(({ id, to }) => (to ? [[id, to.name] as const] : [])));

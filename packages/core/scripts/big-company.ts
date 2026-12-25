@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { db, sql, tables, type TeamsProof, type TeamsWork } from "@zoonk/db";
+import { type TeamsProof, type TeamsWork, db, sql, tables } from "@zoonk/db";
 import {
   type CompanyWriter,
   type SeededCompany,

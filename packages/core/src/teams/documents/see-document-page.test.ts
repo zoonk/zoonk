@@ -1,4 +1,4 @@
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -37,10 +37,10 @@ async function worldWithPolicy() {
     .insert(tables.brandDocumentSources)
     .values({ documentId: document.id, sourceId: source.id });
 
-  await world.db.teamsPoint.updateMany({
-    data: { page: 3, sourceId: source.id },
-    where: { id: world.draft.pointId },
-  });
+  await world.db
+    .update(tables.teamsPoints)
+    .set({ page: 3, sourceId: source.id })
+    .where(eq(tables.teamsPoints.id, world.draft.pointId));
 
   return { documentId: document.id, world };
 }

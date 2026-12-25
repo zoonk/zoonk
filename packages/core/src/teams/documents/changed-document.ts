@@ -4,14 +4,13 @@ import { findProduct } from "../../companies/get-company-editor";
 import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { changeBrief, readBrief } from "../trainings/brief";
+import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { type PointCourse } from "../trainings/points/read-points";
 
-const IN_ORDER = [{ createdAt: "asc" as const }, { id: "asc" as const }];
-
 function listTrainings(organizationId: string) {
-  return systemDb(db, organizationId).teamsTraining.findMany({
-    include: { editions: { orderBy: IN_ORDER, take: 1 } },
-    where: { state: { not: "retired" } },
+  return systemDb(db, organizationId).query.teamsTrainings.findMany({
+    where: { state: { ne: "retired" } },
+    with: { editions: { ...EDITIONS_IN_ORDER, limit: 1 } },
   });
 }
 

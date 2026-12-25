@@ -188,13 +188,13 @@ export const listPastLists = defineTeamsRead({
     const recent = await listRecent(db, { kind: "proofs", now });
     const lists = recent.filter(({ undoneAt }) => !undoneAt);
 
-    const counts = await db.teamsProof.groupBy({
-      _count: true,
-      by: ["importId"],
-      where: { importId: { in: lists.map(({ id }) => id) } },
-    });
+    const counts = await db.$groups(
+      tables.teamsProofs,
+      { by: ["importId"] },
+      matching.teamsProofs({ importId: { in: lists.map(({ id }) => id) } }),
+    );
 
-    const recordsOf = new Map(counts.map(({ _count, importId }) => [importId, _count]));
+    const recordsOf = new Map(counts.map(({ count, importId }) => [importId, count]));
 
     return lists.flatMap(({ appliedAt, fileName, id }) => {
       const records = recordsOf.get(id);
@@ -297,7 +297,10 @@ export const undoPastTraining = defineTeamsChange({
     });
 
     const personIds = proofs.map(({ personId }) => personId);
-    const { count } = await system.teamsProof.deleteMany({ where: { importId: listId } });
+
+    const count =
+      (await system.delete(tables.teamsProofs).where(eq(tables.teamsProofs.importId, listId)))
+        .rowCount ?? 0;
 
     await db
       .update(tables.teamsImports)

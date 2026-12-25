@@ -10,7 +10,7 @@ import {
   type PracticeMarks,
 } from "@zoonk/ai/tasks/practice/practice-marks";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
-import { db, eq, type Filter, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
@@ -54,6 +54,7 @@ describe("a practice call", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+
     await db
       .delete(tables.liveCallConnections)
       .where(eq(tables.liveCallConnections.purpose, "practice"));
@@ -391,6 +392,7 @@ describe("a practice call", () => {
     await nina.leave(runId, connectionId);
 
     const where = { organizationId: world.organizationId } satisfies Filter<"teamsCompanies">;
+
     await db
       .update(tables.teamsCompanies)
       .set({ callsOn: false })
@@ -398,6 +400,7 @@ describe("a practice call", () => {
 
     const back = await nina.connect(runId);
     const again = await as("priya").start();
+
     await db
       .update(tables.teamsCompanies)
       .set({ callsOn: true })

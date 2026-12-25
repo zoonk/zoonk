@@ -1,3 +1,4 @@
+import { tables } from "@zoonk/db";
 import "server-only";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
@@ -48,7 +49,7 @@ export const markNoticeRead = defineOwnChange({
 
     await keepText(theirs, { kind: "notice", language, title: version, words });
 
-    await db.teamsPerson.updateMany({ data: { noticeHash: version, noticeReadOn: today } });
+    await db.update(tables.teamsPeople).set({ noticeHash: version, noticeReadOn: today });
 
     return { hasRead: true as const };
   },

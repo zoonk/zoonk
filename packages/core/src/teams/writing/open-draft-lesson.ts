@@ -22,8 +22,8 @@ export async function openDraftLesson({
 
   const lesson = foundRow(
     await db.query.lessons.findFirst({
-      with: { homeChapter: { columns: { homeCourseId: true } } },
       where: { id: lessonId },
+      with: { homeChapter: { columns: { homeCourseId: true } } },
     }),
   );
 

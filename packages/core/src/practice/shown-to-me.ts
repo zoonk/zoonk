@@ -21,9 +21,9 @@ export const listShownToMe = defineTeamsRead({
   reach: "people",
   run: async ({ actor, db, now }) => {
     const shown = await db.query.teamsShownPractices.findMany({
-      with: { person: { columns: { name: true } } },
       orderBy: { createdAt: "desc" },
       where: { toId: actor.personId, until: { gt: now } },
+      with: { person: { columns: { name: true } } },
     });
 
     return {
@@ -53,8 +53,8 @@ export const seeShownPractice = defineTeamsRead({
   reach: "people",
   run: async ({ actor, db, now }, { shownId }) => {
     const shown = await db.query.teamsShownPractices.findFirst({
-      with: { person: { columns: { name: true } } },
       where: { id: shownId, toId: actor.personId, until: { gt: now } },
+      with: { person: { columns: { name: true } } },
     });
 
     if (!shown) {
@@ -92,6 +92,7 @@ export const answerShownPractice = defineTeamsChange({
       toId: actor.personId,
       until: { gt: now },
     } satisfies Filter<"teamsShownPractices">;
+
     const shown = await db.query.teamsShownPractices.findFirst({ where });
 
     if (!shown || !shownWordsSchema.parse(shown.words).lines[line]) {

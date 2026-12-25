@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables, type TeamsPerson } from "@zoonk/db";
+import { type TeamsPerson, db, eq, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type SystemDb, systemDb } from "../access/system-db";

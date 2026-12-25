@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 
@@ -11,16 +11,20 @@ import { findTeachableCourse } from "../trainings/find-teachable-course";
 export async function settleLibraryEditions(lessonIds: readonly string[]): Promise<void> {
   const placed = await db.query.chapterLessons.findMany({
     columns: {},
-    with: { chapter: { columns: {}, with: { courses: { columns: { courseId: true } } } } },
     where: { lessonId: { in: [...lessonIds] } },
+    with: { chapter: { columns: {}, with: { courses: { columns: { courseId: true } } } } },
   });
 
   const courseIds = placed.flatMap(({ chapter }) =>
     chapter.courses.map(({ courseId }) => courseId),
   );
 
-  const waiting = await everyCompanyDb(db).teamsEdition.findMany({
-    where: { courseId: { in: courseIds }, readyAt: null, training: { state: "ready" } },
+  const waiting = await everyCompanyDb(db).query.teamsEditions.findMany({
+    where: {
+      courseId: { in: [...courseIds] },
+      readyAt: { isNull: true },
+      training: { state: "ready" },
+    },
   });
 
   await Promise.all(
@@ -28,10 +32,10 @@ export async function settleLibraryEditions(lessonIds: readonly string[]): Promi
       const course = await findTeachableCourse(db, { chapterIds, courseId, organizationId });
 
       if (course && !course.isOwn && course.lessons.every(({ isWritten }) => isWritten)) {
-        await systemDb(db, organizationId).teamsEdition.updateMany({
-          data: { readyAt: new Date() },
-          where: { id, readyAt: null },
-        });
+        await systemDb(db, organizationId)
+          .update(tables.teamsEditions)
+          .set({ readyAt: new Date() })
+          .where(matching.teamsEditions({ id, readyAt: { isNull: true } }));
       }
     }),
   );

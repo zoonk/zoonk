@@ -207,8 +207,8 @@ describe("a plan given by contract", () => {
 
     const kept = foundRow(
       await db.query.organizationContracts.findFirst({
-        with: { payments: { orderBy: { dueOn: "asc" } } },
         where: { organizationId: place },
+        with: { payments: { orderBy: { dueOn: "asc" } } },
       }),
     );
 

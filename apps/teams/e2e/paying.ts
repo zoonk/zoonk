@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { db } from "../../../packages/db/src/index";
+import { db, foundRow, tables } from "../../../packages/db/src/index";
 
 const DAYS_IN = 10;
 const DAYS_LEFT = 20;

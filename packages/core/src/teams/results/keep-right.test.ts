@@ -20,10 +20,10 @@ async function makeKept(keeper: Persona) {
   const world = await makeTeamsWorld();
   const { trainingId } = world.refunds;
 
-  await world.db.teamsTraining.updateMany({
-    data: { askKeeperOn: DAY, keeperId: world.people[keeper].id },
-    where: { id: trainingId },
-  });
+  await world.db
+    .update(tables.teamsTrainings)
+    .set({ askKeeperOn: DAY, keeperId: world.people[keeper].id })
+    .where(eq(tables.teamsTrainings.id, trainingId));
 
   return { trainingId, world };
 }
@@ -59,7 +59,7 @@ describe("a course that's half a year old", () => {
 
       await expect(list()).resolves.toStrictEqual([]);
 
-      const training = await world.db.teamsTraining.findFirst({ where: { id: trainingId } });
+      const training = await world.db.query.teamsTrainings.findFirst({ where: { id: trainingId } });
 
       expect(training?.askKeeperOn).toStrictEqual(getKeeperDay(new Date()));
 
@@ -150,6 +150,7 @@ describe("a course that's half a year old", () => {
       .update(tables.teamsMessages)
       .set({ sentAt: null })
       .where(eq(tables.teamsMessages.kind, "stillRight"));
+
     await get(world, { as: "maya", capability: sayStillRight, sent: { trainingId } });
 
     await expect(take()).resolves.toBeNull();

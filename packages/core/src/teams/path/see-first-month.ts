@@ -34,13 +34,13 @@ export const seeFirstMonth = defineTeamsRead({
   run: async ({ actor: { organizationId, personId: me }, db: client, now }, { personId }) => {
     const [person, shown, { today }] = await Promise.all([
       client.query.teamsPeople.findFirst({
-        with: { buddy: { columns: { id: true, name: true } } },
         where: { id: personId, leftOn: { isNull: true } },
+        with: { buddy: { columns: { id: true, name: true } } },
       }),
       client.query.teamsShownPractices.findMany({
-        with: { situation: { columns: { title: true } } },
         orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: { answeredAt: { isNull: true }, personId, until: { gt: now } },
+        with: { situation: { columns: { title: true } } },
       }),
       readToday(client, now),
     ]);

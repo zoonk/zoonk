@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type LiveCallConnection } from "@zoonk/db";
+import { type LiveCallConnection, db } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";

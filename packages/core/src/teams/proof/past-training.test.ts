@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -40,9 +40,12 @@ async function start(world: TeamsWorld, rows = ROWS) {
 async function giveForklifts(world: TeamsWorld) {
   const { trainingId } = world.forklifts;
 
-  const assignment = await world.db.teamsAssignment.create({
-    data: { everyMonths: 36, forEveryone: true, kind: "training", trainingId },
-  });
+  const assignment = foundRow(
+    await world.db
+      .insert(tables.teamsAssignments)
+      .values({ everyMonths: 36, forEveryone: true, kind: "training", trainingId })
+      .returning(),
+  );
 
   const personIds = await findReachedPeople(world.db, assignment.id);
 
@@ -71,7 +74,7 @@ describe("last year's training", () => {
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
 
-    const proofs = await world.db.teamsProof.findMany({
+    const proofs = await world.db.query.teamsProofs.findMany({
       orderBy: { personName: "asc" },
       where: { importId: listId },
     });
@@ -93,9 +96,13 @@ describe("last year's training", () => {
     ]);
 
     await expect(
-      world.db.teamsWork.count({
-        where: { personId: { in: [world.people.nina.id, world.people.noah.id] }, trainingId },
-      }),
+      world.db.$count(
+        tables.teamsWorks,
+        matching.teamsWorks({
+          personId: { in: [world.people.nina.id, world.people.noah.id] },
+          trainingId,
+        }),
+      ),
     ).resolves.toBe(0);
 
     const { trainings } = await get(world, { capability: listRequired });
@@ -116,10 +123,10 @@ describe("last year's training", () => {
       { id: listId, records: 3 },
     ]);
 
-    await world.db.teamsImport.updateMany({
-      data: { appliedAt: new Date(NOW.getTime() - 31 * 86_400_000) },
-      where: { id: listId },
-    });
+    await world.db
+      .update(tables.teamsImports)
+      .set({ appliedAt: new Date(NOW.getTime() - 31 * 86_400_000) })
+      .where(eq(tables.teamsImports.id, listId));
 
     await expect(get(world, { capability: listPastLists })).resolves.toStrictEqual([]);
 
@@ -127,22 +134,25 @@ describe("last year's training", () => {
       ask(world, { capability: undoPastTraining, sent: { listId } }),
     ).resolves.toStrictEqual({ reason: "tooLate", status: "refused" });
 
-    await world.db.teamsImport.updateMany({ data: { appliedAt: NOW }, where: { id: listId } });
+    await world.db
+      .update(tables.teamsImports)
+      .set({ appliedAt: NOW })
+      .where(eq(tables.teamsImports.id, listId));
 
-    const { id: assignmentId } = await world.db.teamsAssignment.findFirstOrThrow({
-      where: { trainingId },
-    });
+    const { id: assignmentId } = foundRow(
+      await world.db.query.teamsAssignments.findFirst({ where: { trainingId } }),
+    );
 
     // The license in the file was about to end, so another round came.
-    await world.db.teamsWork.create({
-      data: {
+    await world.db
+      .insert(tables.teamsWorks)
+      .values({
         assignmentId,
         dueOn: new Date(`${YEAR + 2}-10-04`),
         kind: "training",
         personId: world.people.nina.id,
         trainingId,
-      },
-    });
+      });
 
     await expect(
       get(world, { capability: undoPastTraining, sent: { listId } }),
@@ -150,8 +160,8 @@ describe("last year's training", () => {
 
     // Asked of her like of everybody who never took it: this one has no day.
     await expect(
-      world.db.teamsWork.findMany({
-        select: { dueOn: true },
+      world.db.query.teamsWorks.findMany({
+        columns: { dueOn: true },
         where: { personId: world.people.nina.id, trainingId },
       }),
     ).resolves.toStrictEqual([{ dueOn: null }]);

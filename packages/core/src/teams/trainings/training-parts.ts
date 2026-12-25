@@ -1,4 +1,4 @@
-import { db, type GenerationStatus, type TransactionClient } from "@zoonk/db";
+import { type GenerationStatus, type TransactionClient, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";

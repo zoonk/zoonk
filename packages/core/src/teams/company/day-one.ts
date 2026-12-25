@@ -1,4 +1,4 @@
-import { asc, desc, type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, asc, desc, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { listCompanyLaws } from "../../requirements/company-laws";
@@ -39,8 +39,8 @@ export const seeDayOne = defineTeamsRead({
       readPlacedCompany(db),
       db.query.teamsHistories.findFirst({ where: { what: "openCompany" } }),
       db.query.teamsTrainings.findMany({
-        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         limit: 1,
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { cardId: { isNull: true }, state: { ne: "retired" } },
       }),
       db.$count(tables.teamsTrainings, matching.teamsTrainings({ cardId: { isNotNull: true } })),
@@ -50,8 +50,8 @@ export const seeDayOne = defineTeamsRead({
       }),
       db.query.teamsPeople.findMany({
         columns: { name: true },
-        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         limit: FACES,
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: others,
       }),
       db.$count(tables.teamsPeople, matching.teamsPeople(others)),
@@ -68,7 +68,7 @@ export const seeDayOne = defineTeamsRead({
       laws: listCompanyLaws(facts).filter(({ card }) => isTaughtHere(card, facts)).length,
       need: openedSchema.safeParse(opened?.after).data?.need ?? null,
       others: { names: names.map(({ name }) => name), total },
-      situation: situation && { id: situation.id, title: situation.title },
+      situation: situation ? { id: situation.id, title: situation.title } : null,
     };
   },
   tool: false,

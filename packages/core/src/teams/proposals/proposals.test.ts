@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { db, eq, type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import {
   passkeyFixture,
@@ -182,8 +182,8 @@ async function sign(waiting: Waiting, persona: Persona = "victor") {
 
 function findTraining({ db: client }: TeamsWorld) {
   return client.query.teamsTrainings.findFirst({
-    with: { works: true },
     where: { title: "Refund a late order" },
+    with: { works: true },
   });
 }
 
@@ -220,7 +220,7 @@ describe("what a company's AI asks for", () => {
     await openAll();
     const signed = await sign(waiting);
 
-    await expect(findTraining(world)).resolves.toBeNull();
+    await expect(findTraining(world)).resolves.toBeUndefined();
     await expect(signed()).resolves.toStrictEqual({ status: "applied" });
 
     const training = await findTraining(world);
@@ -256,9 +256,11 @@ describe("what a company's AI asks for", () => {
     await askFor(world, { batchId, give: toSupport(world, { kind: "newCourse" }) });
 
     await expect(make("writer")).resolves.toStrictEqual({ status: "forbidden" });
+
     await expect(
       db.$count(tables.contentFixes, matching.contentFixes({ batchId, ...waits })),
     ).resolves.toBe(1);
+
     await expect(make("victor")).resolves.toStrictEqual({ status: "started" });
   });
 
@@ -280,7 +282,7 @@ describe("what a company's AI asks for", () => {
     await get(world, { as: "victor", capability: openProposalPart, sent: added });
 
     await expect(signed()).resolves.toStrictEqual({ status: "changed" });
-    await expect(findTraining(world)).resolves.toBeNull();
+    await expect(findTraining(world)).resolves.toBeUndefined();
   });
 
   it("isn't approved by somebody who stops running the company as they press", async () => {
@@ -301,7 +303,7 @@ describe("what a company's AI asks for", () => {
       }),
     ).resolves.toStrictEqual({ status: "changed" });
 
-    await expect(findTraining(world)).resolves.toBeNull();
+    await expect(findTraining(world)).resolves.toBeUndefined();
   });
 
   it("isn't approved on a public page's way in, by whoever only writes, or by somebody from outside", async () => {
@@ -338,7 +340,7 @@ describe("what a company's AI asks for", () => {
       ),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(findTraining(world)).resolves.toBeNull();
+    await expect(findTraining(world)).resolves.toBeUndefined();
   });
 
   it("can't give a course whose lessons aren't there, somebody by name, or another company's", async () => {
@@ -391,18 +393,21 @@ describe("what a company's AI asks for", () => {
       title: "First month in Support",
     });
 
-    await expect(world.db.teamsPath.count({ where: {} })).resolves.toBe(0);
+    await expect(world.db.$count(tables.teamsPaths)).resolves.toBe(0);
 
     const signed = await sign({ proposalId, see, world });
 
     await expect(signed()).resolves.toMatchObject({ status: "applied" });
 
-    await expect(world.db.teamsPath.findMany({ where: {} })).resolves.toMatchObject([
+    await expect(world.db.query.teamsPaths.findMany()).resolves.toMatchObject([
       { title: "First month in Support" },
     ]);
 
     await expect(
-      world.db.teamsAssignment.count({ where: { pathId: { not: null } } }),
+      world.db.$count(
+        tables.teamsAssignments,
+        matching.teamsAssignments({ pathId: { isNotNull: true } }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -421,7 +426,7 @@ describe("what a company's AI asks for", () => {
 
     await expect(signed()).resolves.toMatchObject({ reason: "closed" });
     await expect(see()).resolves.toMatchObject({ state: "declined", why: sent.why });
-    await expect(findTraining(world)).resolves.toBeNull();
+    await expect(findTraining(world)).resolves.toBeUndefined();
   });
 
   it("goes with its lessons when their AI takes them back", async () => {
@@ -436,10 +441,10 @@ describe("what a company's AI asks for", () => {
     const world = await payingWorld();
     const { trainingId } = world.refunds;
 
-    await world.db.teamsAssignment.updateMany({
-      data: { stoppedAt: new Date() },
-      where: { trainingId },
-    });
+    await world.db
+      .update(tables.teamsAssignments)
+      .set({ stoppedAt: new Date() })
+      .where(eq(tables.teamsAssignments.trainingId, trainingId));
 
     const asked = await askFor(world, {
       give: {
@@ -468,21 +473,26 @@ describe("what a company's AI asks for", () => {
     await expect(see()).resolves.toMatchObject({ state: "approved" });
 
     const count = () =>
-      world.db.teamsAssignment.count({ where: { trainingId: world.draft.trainingId } });
+      world.db.$count(
+        tables.teamsAssignments,
+        eq(tables.teamsAssignments.trainingId, world.draft.trainingId),
+      );
 
     await expect(count()).resolves.toBe(0);
 
-    await world.db.teamsPoint.deleteMany({ where: { trainingId: world.draft.trainingId } });
+    await world.db
+      .delete(tables.teamsPoints)
+      .where(eq(tables.teamsPoints.trainingId, world.draft.trainingId));
 
-    await world.db.teamsTraining.updateMany({
-      data: { brief: {}, state: "ready" },
-      where: { id: world.draft.trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ brief: {}, state: "ready" })
+      .where(eq(tables.teamsTrainings.id, world.draft.trainingId));
 
-    await world.db.teamsEdition.updateMany({
-      data: { readyAt: new Date() },
-      where: { trainingId: world.draft.trainingId },
-    });
+    await world.db
+      .update(tables.teamsEditions)
+      .set({ readyAt: new Date() })
+      .where(eq(tables.teamsEditions.trainingId, world.draft.trainingId));
 
     const resume = () =>
       world.as("victor", () => resumeProposal({ company: world.address, proposalId }));
@@ -510,21 +520,24 @@ describe("a course nobody said yes to", () => {
       reason: "notReady",
     });
 
-    await world.db.teamsTraining.updateMany({
-      data: { state: "ready" },
-      where: { id: trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
-    await world.db.teamsEdition.updateMany({
-      data: { readyAt: new Date() },
-      where: { trainingId },
-    });
+    await world.db
+      .update(tables.teamsEditions)
+      .set({ readyAt: new Date() })
+      .where(eq(tables.teamsEditions.trainingId, trainingId));
 
     await expect(ask(world, { as: "victor", capability: give, sent })).resolves.toMatchObject({
       reason: "openPoints",
     });
 
-    await expect(world.db.teamsWork.count({ where: { trainingId } })).resolves.toBe(0);
+    await expect(
+      world.db.$count(tables.teamsWorks, eq(tables.teamsWorks.trainingId, trainingId)),
+    ).resolves.toBe(0);
+
     expect(stopGiving.tool).toBe(false);
   });
 });

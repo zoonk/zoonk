@@ -3,7 +3,7 @@ import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { db, eq, foundRow, type Subscription, tables } from "@zoonk/db";
+import { type Subscription, db, eq, foundRow, tables } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";

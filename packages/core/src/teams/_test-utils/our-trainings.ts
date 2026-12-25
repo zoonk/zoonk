@@ -1,4 +1,4 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { findRequirement } from "../../requirements/requirements";
 import { systemDb } from "../access/system-db";
 import { keepOurTrainings } from "../required/keep-our-trainings";
@@ -12,9 +12,9 @@ export async function writeOurTrainings(...cardIds: readonly string[]): Promise<
     await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } }),
   );
 
-  const trainings = await systemDb(db, id).teamsTraining.findMany({
-    include: { editions: true },
+  const trainings = await systemDb(db, id).query.teamsTrainings.findMany({
     where: { cardId: { in: [...cardIds] } },
+    with: { editions: true },
   });
 
   const courseIds = trainings.flatMap(({ editions }) => editions.map(({ courseId }) => courseId));
@@ -32,8 +32,8 @@ export async function moveOurVersion(cardId: string): Promise<void> {
     await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } }),
   );
 
-  await systemDb(db, id).teamsTraining.updateMany({
-    data: { version: { increment: 1 } },
-    where: { cardId },
-  });
+  await systemDb(db, id)
+    .update(tables.teamsTrainings)
+    .set({ version: sql`${tables.teamsTrainings.version} + ${1}` })
+    .where(eq(tables.teamsTrainings.cardId, cardId));
 }

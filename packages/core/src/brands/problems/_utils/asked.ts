@@ -168,7 +168,6 @@ async function readCulture(
 /** Its name is what the team asked for, kept on the course so no list of what customers ask has it. */
 async function readTeamCourse(id: string, client: TransactionClient): Promise<Asked | null> {
   const course = await client.query.courses.findFirst({
-    with: { organization: { columns: { kind: true } } },
     where: {
       archivedAt: { isNull: true },
       id,
@@ -176,6 +175,7 @@ async function readTeamCourse(id: string, client: TransactionClient): Promise<As
       userId: { isNull: true },
       visibility: "private",
     },
+    with: { organization: { columns: { kind: true } } },
   });
 
   return course?.organizationId

@@ -1,17 +1,17 @@
 import "server-only";
-import { matching, tables, type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
+import { type TeamsOwnPart, type TransactionClient, matching, tables } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type OwnDb } from "../access/own-db";
 import { type Edition, getEditions } from "../trainings/get-edition";
 import { findMissed } from "./_utils/find-missed";
 import { getRound } from "./_utils/own-part";
 
-type Row<Table extends "teamsTraining" | "teamsWork"> = NonNullable<
-  Awaited<ReturnType<OwnDb[Table]["findFirst"]>>
+type Row<Table extends "teamsTrainings" | "teamsWorks"> = NonNullable<
+  Awaited<ReturnType<OwnDb["query"][Table]["findFirst"]>>
 >;
 
-type ShownTraining = Row<"teamsTraining">;
-export type ShownWork = Row<"teamsWork">;
+type ShownTraining = Row<"teamsTrainings">;
+export type ShownWork = Row<"teamsWorks">;
 
 export type Given = { training: ShownTraining; work: ShownWork | null };
 
@@ -55,11 +55,11 @@ export async function findGiven(db: OwnDb, givenId: string): Promise<Given | nul
   }
 
   const canTake =
-    open !== null ||
+    open !== undefined ||
     (training.isOpen && training.state === "ready") ||
     (await hasBegunAlone(db, trainingId));
 
-  return canTake ? { training, work: open } : null;
+  return canTake ? { training, work: open ?? null } : null;
 }
 
 type OutlinedLesson = {
@@ -250,11 +250,10 @@ export async function openCourse(scope: Scope, given: Given): Promise<OpenedCour
 
   const current =
     fresh.length > 0
-      ? await scope.client.step.findMany({
-          distinct: ["lessonId"],
-          select: { lessonId: true, version: true },
-          where: { lessonId: { in: fresh.map(({ id }) => id) }, ...CURRENT_STEPS },
-        })
+      ? await scope.client
+          .selectDistinct({ lessonId: tables.steps.lessonId, version: tables.steps.version })
+          .from(tables.steps)
+          .where(matching.steps({ lessonId: { in: fresh.map(({ id }) => id) }, ...CURRENT_STEPS }))
       : [];
 
   const versions = new Map(current.map(({ lessonId, version }) => [lessonId, version]));
@@ -301,8 +300,8 @@ async function toPlayable(
 
   const current = (await hasScreens(scope, part))
     ? null
-    : await scope.client.step.findFirst({
-        select: { version: true },
+    : await scope.client.query.steps.findFirst({
+        columns: { version: true },
         where: { lessonId: lesson.id, ...CURRENT_STEPS },
       });
 

@@ -177,7 +177,7 @@ async function endLateContract({
       await tx
         .update(tables.subscriptions)
         .set({ canceledAt: new Date(), periodEnd: endsAt })
-        .where(eq(tables.subscriptions.id, subscriptionId ?? undefined))
+        .where(eq(tables.subscriptions.id, foundRow(subscriptionId)))
         .returning({ id: tables.subscriptions.id }),
     );
   });

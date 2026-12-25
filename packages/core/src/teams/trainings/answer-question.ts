@@ -1,4 +1,4 @@
-import { matching, tables, type TeamsNote, type TransactionClient } from "@zoonk/db";
+import { type TeamsNote, type TransactionClient, matching, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -57,7 +57,9 @@ async function findAskedQuestion(
   { id: noteId, organizationId, trainingId }: AskedNote,
 ): Promise<BriefQuestion | null> {
   const training = trainingId
-    ? await systemDb(db, organizationId).teamsTraining.findFirst({ where: { id: trainingId } })
+    ? await systemDb(db, organizationId).query.teamsTrainings.findFirst({
+        where: { id: trainingId },
+      })
     : null;
 
   const asked = readBrief(training?.brief).questions.find((one) => one.noteId === noteId);

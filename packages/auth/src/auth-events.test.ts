@@ -94,9 +94,9 @@ describe("sign-in events", () => {
       signInAsGuest(),
     ]);
 
-    const sessions = await db.session.findMany({
-      orderBy: { signedInWith: { nulls: "last", sort: "asc" } },
-      select: { signedInWith: true, userId: true },
+    const sessions = await db.query.sessions.findMany({
+      columns: { signedInWith: true, userId: true },
+      orderBy: { signedInWith: "asc" },
       where: { userId: { in: [withCode, guestId] } },
     });
 

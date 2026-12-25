@@ -85,9 +85,11 @@ export const seeMyCourses = defineOwnRead({
     ]);
 
     const given = courses.flatMap((course) => course?.work?.assignmentId ?? []);
+
     const assignments = await database.query.teamsAssignments.findMany({
       where: { id: { in: [...given] } },
     });
+
     const timeOf = new Map(assignments.map(({ atTime, id }) => [id, atTime]));
 
     const doneTrainings = new Set(done.map(({ trainingId }) => trainingId));

@@ -1,7 +1,7 @@
 import "server-only";
 import { type PlacedPoint, placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { stillTeaches } from "@zoonk/ai/tasks/teams/quoted-words";
-import { db, matching, tables, type TeamsPoint, type TransactionClient } from "@zoonk/db";
+import { type TeamsPoint, type TransactionClient, asc, db, matching, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import {
   type ContentAnalytics,
@@ -25,20 +25,19 @@ export async function listPointsToPlace({
 }: PointCourse): Promise<{ lots: Point[][]; startedAt: string }> {
   const startedAt = new Date().toISOString();
 
-  const points = await systemDb(db, organizationId).teamsPoint.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, words: true },
-    // A page that stopped saying something leaves the point with no words: only a person says what to do then.
-    where: { settledById: null, trainingId, words: { not: "" } },
+  const points = await systemDb(db, organizationId).query.teamsPoints.findMany({
+    columns: { id: true, words: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { settledById: { isNull: true }, trainingId, words: { ne: "" } },
   });
 
   return { lots: chunk(points, RULES_IN_A_CALL), startedAt };
 }
 
 async function readPractice({ organizationId, trainingId }: PointCourse) {
-  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
-    include: { situation: true },
+  const training = await systemDb(db, organizationId).query.teamsTrainings.findFirst({
     where: { id: trainingId },
+    with: { situation: true },
   });
 
   const situation = training?.situation;
@@ -150,10 +149,15 @@ export async function endCheck({
       trainingId,
     });
 
-    await systemDb(tx, organizationId).teamsPoint.updateMany({
-      data: { situationId: null, state: "open", why: null },
-      where: { id: { in: unjudged.map(({ id }) => id) }, settledById: null },
-    });
+    await systemDb(tx, organizationId)
+      .update(tables.teamsPoints)
+      .set({ situationId: null, state: "open", why: null })
+      .where(
+        matching.teamsPoints({
+          id: { in: unjudged.map(({ id }) => id) },
+          settledById: { isNull: true },
+        }),
+      );
   });
 }
 

@@ -1,4 +1,4 @@
-import { asc, type Filter } from "@zoonk/db";
+import { type Filter, asc } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -87,6 +87,8 @@ export const listRequired = defineTeamsRead({
     const [company, trainings] = await Promise.all([
       readPlacedCompany(db),
       db.query.teamsTrainings.findMany({
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+        where: REQUIRED_TRAININGS,
         with: {
           assignments: {
             columns: { everyMonths: true },
@@ -94,8 +96,6 @@ export const listRequired = defineTeamsRead({
             where: { stoppedAt: { isNull: true } },
           },
         },
-        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-        where: REQUIRED_TRAININGS,
       }),
     ]);
 

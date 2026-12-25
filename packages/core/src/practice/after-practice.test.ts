@@ -1,6 +1,6 @@
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
-import { db, eq, type Filter, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../teams/_test-utils/ask-teams";
@@ -64,10 +64,12 @@ describe("after a practice", () => {
     );
 
     const runId = practice.runOf("nina");
+
     await client
       .update(tables.practiceRuns)
       .set({ workId: work.id })
       .where(eq(tables.practiceRuns.id, runId));
+
     const before = await today("nina");
 
     // Short of the four lines that count, so the work itself is moved by hand.
@@ -180,6 +182,7 @@ describe("after a practice", () => {
     ]);
 
     const answer = messages.find(({ kind }) => kind === "shownAnswer");
+
     const person = foundRow(
       await client.query.teamsPeople.findFirst({ where: { id: people.marcus.id } }),
     );
@@ -219,6 +222,7 @@ describe("after a practice", () => {
     const message = foundRow(
       await client.query.teamsMessages.findFirst({ where: { about: shownId } }),
     );
+
     const person = foundRow(await client.query.teamsPeople.findFirst({ where: { id: toId } }));
     const facts = await readShown({ db: client, message, now: new Date(), person });
 
@@ -226,8 +230,10 @@ describe("after a practice", () => {
       .update(tables.teamsPeople)
       .set({ leftOn: new Date() })
       .where(eq(tables.teamsPeople.id, toId));
+
     const offeredLater = await findPeople();
     const shownLater = await ask(world, show);
+
     await client
       .update(tables.teamsPeople)
       .set({ leftOn: null })

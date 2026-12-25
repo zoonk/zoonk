@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
-import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { db } from "../../../packages/db/src/index";
+import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { organizationFixture } from "../../../packages/testing/src/fixtures/orgs";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
@@ -15,11 +14,12 @@ test.use({ viewport: PHONE });
 
 /** Its courses come from a daily run of the API's. */
 async function keepOurCompany(): Promise<string> {
-  const { id } = await db.organization.upsert({
-    create: { kind: "teams", name: "Zoonk", slug: OURS },
-    update: {},
-    where: { slug: OURS },
-  });
+  await db
+    .insert(tables.organizations)
+    .values({ kind: "teams", name: "Zoonk", slug: OURS })
+    .onConflictDoNothing();
+
+  const { id } = foundRow(await db.query.organizations.findFirst({ where: { slug: OURS } }));
 
   await db
     .insert(tables.teamsCompanies)
@@ -175,8 +175,8 @@ test("an owner answers a customer first, then has it in their group chat and see
   );
 
   const given = await db.query.teamsWorks.findMany({
-    with: { person: { columns: { name: true } } },
     where: { organizationId },
+    with: { person: { columns: { name: true } } },
   });
 
   expect(given.map(({ person }) => person.name).toSorted()).toStrictEqual([

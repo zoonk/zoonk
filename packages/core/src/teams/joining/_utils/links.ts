@@ -1,12 +1,9 @@
-import { foundRow, matching, tables } from "@zoonk/db";
+import { type TeamsLink, foundRow, matching, tables } from "@zoonk/db";
 import "server-only";
-import { type TeamsRow } from "@zoonk/db/teams-models";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { type CompanyDb } from "../../access/company-db";
 import { refuse } from "../../access/teams-answer";
 import { digestToken, newToken } from "../tokens";
-
-type TeamsLink = TeamsRow<"TeamsLink">;
 
 type Made = Pick<TeamsLink, "kind" | "madeById"> &
   Partial<Pick<TeamsLink, "groupId" | "maxPeople">> & { shows?: object };

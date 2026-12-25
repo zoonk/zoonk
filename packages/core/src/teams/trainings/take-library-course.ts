@@ -66,6 +66,7 @@ export const takeLibraryCourse = defineTeamsChange({
     }
 
     const { editionId, trainingId } = made;
+
     await db
       .update(tables.teamsTrainings)
       .set({ state: "ready" })

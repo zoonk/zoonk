@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { findLivePlan } from "../companies/money/find-live-plan";
 import { listTeamsBillSettings } from "./money/_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "./money/_utils/teams-plan";

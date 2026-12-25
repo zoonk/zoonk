@@ -1,3 +1,4 @@
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -17,14 +18,15 @@ describe("a course's page", () => {
   });
 
   const finish = async (persona: Persona, { on, words }: { on: number; words?: string }) => {
-    await world.db.teamsWork.updateMany({
-      data: { doneOn: day(on), startedOn: day(on), trainingVersion: 1 },
-      where: { id: world.refunds.workOf(persona) },
-    });
+    await world.db
+      .update(tables.teamsWorks)
+      .set({ doneOn: day(on), startedOn: day(on), trainingVersion: 1 })
+      .where(eq(tables.teamsWorks.id, world.refunds.workOf(persona)));
 
     if (words) {
-      await world.db.teamsNote.create({
-        data: {
+      await world.db
+        .insert(tables.teamsNotes)
+        .values({
           createdAt: new Date(day(on).getTime() + 15 * 60 * 60 * 1000),
           fromId: world.people[persona].id,
           kind: "feedback",
@@ -32,8 +34,7 @@ describe("a course's page", () => {
           toId: world.people.writer.id,
           trainingId,
           words,
-        },
-      });
+        });
     }
   };
 
@@ -67,26 +68,31 @@ describe("a course's page", () => {
     await finish("nina", { on: 6 });
     await finish("noah", { on: 6 });
 
-    const news = await world.db.teamsAssignment.create({
-      data: {
-        createdAt: TOLD,
-        forEveryone: true,
-        kind: "news",
-        newsVersion: 2,
-        trainingId,
-        words: "Credit now lasts until day 180",
-      },
-    });
+    const news = foundRow(
+      await world.db
+        .insert(tables.teamsAssignments)
+        .values({
+          createdAt: TOLD,
+          forEveryone: true,
+          kind: "news",
+          newsVersion: 2,
+          trainingId,
+          words: "Credit now lasts until day 180",
+        })
+        .returning(),
+    );
 
-    await world.db.teamsWork.createMany({
-      data: (["nina", "noah"] as const).map((persona) => ({
-        assignmentId: news.id,
-        doneOn: persona === "nina" ? day(14) : null,
-        kind: "news" as const,
-        personId: world.people[persona].id,
-        trainingId,
-      })),
-    });
+    await world.db
+      .insert(tables.teamsWorks)
+      .values(
+        (["nina", "noah"] as const).map((persona) => ({
+          assignmentId: news.id,
+          doneOn: persona === "nina" ? day(14) : null,
+          kind: "news",
+          personId: world.people[persona].id,
+          trainingId,
+        })),
+      );
 
     const read = () => get(world, { capability: seeProgress, sent: { trainingId } });
 
@@ -101,10 +107,10 @@ describe("a course's page", () => {
       }),
     ).resolves.toMatchObject({ people: [{ name: "Noah Fischer" }] });
 
-    await world.db.teamsWork.updateMany({
-      data: { doneOn: day(17) },
-      where: { assignmentId: news.id, doneOn: null },
-    });
+    await world.db
+      .update(tables.teamsWorks)
+      .set({ doneOn: day(17) })
+      .where(matching.teamsWorks({ assignmentId: news.id, doneOn: { isNull: true } }));
 
     await expect(read()).resolves.toMatchObject({ news: { days: 4, done: 2, people: 2 } });
 

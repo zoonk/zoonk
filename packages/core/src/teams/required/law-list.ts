@@ -1,3 +1,4 @@
+import { tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts } from "../../requirements/applies-to";
@@ -159,7 +160,7 @@ export const answerLawQuestion = defineTeamsChange({
       ...(answer.kind === "people" && answer.at === "company" && { size: answer.count }),
     };
 
-    await db.teamsCompany.updateMany({ data: changed, where: {} });
+    await db.update(tables.teamsCompanies).set(changed);
 
     return {
       after: { answer: z.json().parse(answer) },

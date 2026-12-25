@@ -1,5 +1,5 @@
 import "server-only";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import {
   type TeamsChange,
@@ -66,8 +66,8 @@ export const sendToChat = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db, tx }, { maxPeople, teamName, what }) => {
     const [first, second] = await db.query.teamsGroups.findMany({
-      orderBy: { id: "asc" },
       limit: 2,
+      orderBy: { id: "asc" },
     });
 
     if (second) {

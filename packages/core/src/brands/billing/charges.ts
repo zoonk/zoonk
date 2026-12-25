@@ -108,7 +108,7 @@ export async function chargeHold(
         .insert(tables.brandCharges)
         .values([
           {
-            amountMicros,
+            amountMicros: BigInt(amountMicros),
             kind,
             lessonId: lessonId ?? hold.lessonId,
             occurredAt,

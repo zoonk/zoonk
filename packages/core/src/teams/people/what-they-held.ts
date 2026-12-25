@@ -1,17 +1,19 @@
 import "server-only";
 import {
+  type Filter,
+  type TransactionClient,
   desc,
   eq,
-  type Filter,
   foundRow,
   matching,
+  sameAs,
   tables,
-  type TransactionClient,
 } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { inTurn } from "../../_utils/in-turn";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
 
@@ -88,8 +90,8 @@ export async function readHeld(
       where: { buddyId: personId },
     }),
     db.query.teamsGroupPeople.findMany({
-      with: { group: { with: { people: { where: { leads: true } } } } },
       where: { leads: true, personId },
+      with: { group: { with: { people: { where: { leads: true } } } } },
     }),
     db.query.teamsLinks.findMany({
       columns: { id: true },
@@ -214,6 +216,10 @@ async function giveBackTeams(
   return back.map(({ groupId }) => groupId);
 }
 
+function toDate(text: string | null): Date | null {
+  return text ? new Date(text) : null;
+}
+
 /** Only where nobody chose again since. It answers which teams they lead. */
 export async function giveBack(
   tx: TransactionClient,
@@ -222,69 +228,71 @@ export async function giveBack(
   const db = systemDb(tx, organizationId);
   const { buddyOf, checks, courses, leavesOn, links, notes, stoppedAt, works } = held;
 
-  await Promise.all([
+  await db
+    .update(tables.teamsPeople)
+    .set({ leavesOn: toDate(leavesOn) })
+    .where(eq(tables.teamsPeople.id, personId));
+
+  await inTurn(works, ({ assignmentId, dueOn, excusedUntil, excusedWhy }) =>
     db
-      .update(tables.teamsPeople)
-      .set({ leavesOn: leavesOn && new Date(leavesOn) })
-      .where(eq(tables.teamsPeople.id, personId)),
-    ...works.map(({ assignmentId, dueOn, excusedUntil, excusedWhy }) =>
-      db
-        .update(tables.teamsWorks)
-        .set({
-          dueOn: dueOn && new Date(dueOn),
-          excusedUntil: excusedUntil && new Date(excusedUntil),
-          excusedWhy,
-        })
-        .where(
-          matching.teamsWorks({
-            assignment: { updatedAt: { lte: new Date(stoppedAt) } },
-            assignmentId,
-            doneOn: { isNull: true },
-            personId,
-            startedOn: { isNull: true },
-          }),
-        ),
-    ),
-    ...checks.map(({ id, to }) =>
-      db
-        .update(tables.teamsAssignments)
-        .set({ checkerId: personId })
-        .where(matching.teamsAssignments({ checkerId: to, id })),
-    ),
-    ...notes.map(({ id, to }) =>
-      db
-        .update(tables.teamsNotes)
-        .set({ toId: personId })
-        .where(matching.teamsNotes({ answeredAt: { isNull: true }, id, toId: to })),
-    ),
-    ...buddyOf.map(({ id, until }) =>
-      db
-        .update(tables.teamsPeople)
-        .set({ buddyId: personId, buddyUntil: until && new Date(until) })
-        .where(matching.teamsPeople({ buddyId: { isNull: true }, id, leftOn: { isNull: true } })),
-    ),
-    db
-      .update(tables.teamsLinks)
-      .set({ stoppedAt: null })
+      .update(tables.teamsWorks)
+      .set({ dueOn: toDate(dueOn), excusedUntil: toDate(excusedUntil), excusedWhy })
       .where(
-        matching.teamsLinks({ id: { in: [...links] }, stoppedAt: { eq: new Date(stoppedAt) } }),
-      ),
-    // Whoever asked them something was to hear they left, which isn't so anymore.
-    db
-      .delete(tables.teamsMessages)
-      .where(
-        matching.teamsMessages({
-          about: { in: notes.map(({ id }) => id) },
-          kind: "answer",
-          sentAt: { isNull: true },
+        matching.teamsWorks({
+          assignment: { updatedAt: { lte: new Date(stoppedAt) } },
+          assignmentId,
+          doneOn: { isNull: true },
+          personId,
+          startedOn: { isNull: true },
         }),
       ),
-  ]);
+  );
+
+  await inTurn(checks, ({ id, to }) =>
+    db
+      .update(tables.teamsAssignments)
+      .set({ checkerId: personId })
+      .where(matching.teamsAssignments({ checkerId: sameAs(to), id })),
+  );
+
+  await inTurn(notes, ({ id, to }) =>
+    db
+      .update(tables.teamsNotes)
+      .set({ toId: personId })
+      .where(matching.teamsNotes({ answeredAt: { isNull: true }, id, toId: sameAs(to) })),
+  );
+
+  await inTurn(buddyOf, ({ id, until }) =>
+    db
+      .update(tables.teamsPeople)
+      .set({ buddyId: personId, buddyUntil: toDate(until) })
+      .where(matching.teamsPeople({ buddyId: { isNull: true }, id, leftOn: { isNull: true } })),
+  );
+
+  await db
+    .update(tables.teamsLinks)
+    .set({ stoppedAt: null })
+    .where(matching.teamsLinks({ id: { in: [...links] }, stoppedAt: { eq: new Date(stoppedAt) } }));
+
+  // Whoever asked them something was to hear they left, which isn't so anymore.
+  await db
+    .delete(tables.teamsMessages)
+    .where(
+      matching.teamsMessages({
+        about: { in: notes.map(({ id }) => id) },
+        kind: "answer",
+        sentAt: { isNull: true },
+      }),
+    );
 
   // One course may be theirs in two ways, so one write at a time.
   await courses.reduce<Promise<unknown>>(async (earlier, { as, id, to }) => {
     await earlier;
-    return db.teamsTraining.updateMany({ data: { [as]: personId }, where: { [as]: to, id } });
+
+    return db
+      .update(tables.teamsTrainings)
+      .set({ [as]: personId })
+      .where(matching.teamsTrainings({ [as]: sameAs(to), id }));
   }, Promise.resolve());
 
   return giveBackTeams(db, { held, personId });

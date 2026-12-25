@@ -1,4 +1,4 @@
-import { eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
@@ -36,7 +36,7 @@ describe("giving", () => {
     });
 
   const setAway = ({ id }: { id: string }, awayFrom: Date | null) =>
-    world.db.teamsPerson.updateMany({ data: { awayFrom }, where: { id } });
+    world.db.update(tables.teamsPeople).set({ awayFrom }).where(eq(tables.teamsPeople.id, id));
 
   beforeAll(async () => {
     world = await makeTeamsWorld({ isPaid: false });
@@ -72,16 +72,21 @@ describe("giving", () => {
   });
 
   it("can't be stopped by somebody who leads only some of whom it's for", async () => {
-    const assignment = await world.db.teamsAssignment.create({
-      data: { kind: "task", words: "Read the new price list" },
-    });
+    const assignment = foundRow(
+      await world.db
+        .insert(tables.teamsAssignments)
+        .values({ kind: "task", words: "Read the new price list" })
+        .returning(),
+    );
 
-    await world.db.teamsAssignmentTarget.createMany({
-      data: [world.people.nina.id, world.people.carla.id].map((personId) => ({
-        assignmentId: assignment.id,
-        personId,
-      })),
-    });
+    await world.db
+      .insert(tables.teamsAssignmentTargets)
+      .values(
+        [world.people.nina.id, world.people.carla.id].map((personId) => ({
+          assignmentId: assignment.id,
+          personId,
+        })),
+      );
 
     const sent = { assignmentId: assignment.id };
 
@@ -263,6 +268,7 @@ describe("giving", () => {
     await db
       .insert(tables.teamsAssignments)
       .values({ forEveryone: true, kind: "training", trainingId });
+
     await db
       .update(tables.teamsWorks)
       .set({ startedOn: new Date() })
@@ -287,18 +293,21 @@ describe("giving", () => {
   });
 
   it("writes to each person it reaches once, and gives nothing twice", async () => {
-    const training = await world.db.teamsTraining.create({
-      data: { state: "ready", title: "Our woods and fabrics" },
-    });
+    const training = foundRow(
+      await world.db
+        .insert(tables.teamsTrainings)
+        .values({ state: "ready", title: "Our woods and fabrics" })
+        .returning(),
+    );
 
-    await world.db.teamsEdition.create({
-      data: {
+    await world.db
+      .insert(tables.teamsEditions)
+      .values({
         courseId: world.refunds.courseId,
         language: "en",
         readyAt: new Date(),
         trainingId: training.id,
-      },
-    });
+      });
 
     const what = { kind: "training", trainingId: training.id };
 
@@ -308,11 +317,11 @@ describe("giving", () => {
     ]);
 
     const [works, people] = await Promise.all([
-      world.db.teamsWork.findMany({ where: { trainingId: training.id } }),
-      world.db.teamsStay.count({ where: { toDay: null } }),
+      world.db.query.teamsWorks.findMany({ where: { trainingId: training.id } }),
+      world.db.$count(tables.teamsStays, matching.teamsStays({ toDay: { isNull: true } })),
     ]);
 
-    const messages = await world.db.teamsMessage.findMany({
+    const messages = await world.db.query.teamsMessages.findMany({
       where: { about: { in: works.map(({ assignmentId }) => assignmentId) }, kind: "given" },
     });
 
@@ -327,23 +336,26 @@ describe("giving", () => {
   });
 
   it("never gives a conversation with no page that passed its test, alone or in a course", async () => {
-    const situation = await world.db.teamsSituation.create({
-      data: {
-        channels: ["chat"],
-        language: "en",
-        page: { ...sofaArrivedTorn.page, offer: "Changed since it was tested." },
-        readyId: sofaArrivedTorn.id,
-        state: "draft",
-        title: "The sofa arrived torn",
-      },
-    });
+    const situation = foundRow(
+      await world.db
+        .insert(tables.teamsSituations)
+        .values({
+          channels: ["chat"],
+          language: "en",
+          page: { ...sofaArrivedTorn.page, offer: "Changed since it was tested." },
+          readyId: sofaArrivedTorn.id,
+          state: "draft",
+          title: "The sofa arrived torn",
+        })
+        .returning(),
+    );
 
     const { trainingId } = world.refunds;
 
-    await world.db.teamsTraining.updateMany({
-      data: { situationId: situation.id },
-      where: { id: trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ situationId: situation.id })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     const to = some({ groupIds: [world.groupId("Support")] });
 

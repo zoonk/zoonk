@@ -14,15 +14,15 @@ const MAX_PATH = 400;
 async function findLessonIds(pathname: string): Promise<string[]> {
   const pictures = await db.query.mediaAssets.findMany({
     columns: {},
+    where: { url: { like: `%/${escapeLike(pathname)}` } },
     with: {
       stepOptions: {
         columns: {},
-        with: { step: { columns: { lessonId: true } } },
         where: { step: { staged: false } },
+        with: { step: { columns: { lessonId: true } } },
       },
       steps: { columns: { lessonId: true }, where: { staged: false } },
     },
-    where: { url: { like: `%${`/${escapeLike(pathname)}`}` } },
   });
 
   return pictures.flatMap(({ stepOptions, steps }) => [
@@ -78,7 +78,8 @@ const seeLessonFile = defineOwnRead({
     });
 
     return {
-      isTheirs: part !== null || (await isInTheirCourse(client, { lessonIds, organizationId })),
+      isTheirs:
+        part !== undefined || (await isInTheirCourse(client, { lessonIds, organizationId })),
     };
   },
 });

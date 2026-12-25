@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { type RequirementFacts } from "../../../requirements/applies-to";
 import { findLawCard } from "../../../requirements/requirements";
-import { type TeamsReads } from "../../access/door-table";
+import { type Reads } from "../../access/open-door";
 import { getLawDates } from "../../required/law-dates";
 import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
 
@@ -29,9 +29,7 @@ export function getLawGiving(cardId: string | null, facts: RequirementFacts): La
   };
 }
 
-type LawsDb = Parameters<typeof readPlacedCompany>[0] & {
-  teamsTraining: Pick<TeamsReads<"TeamsTraining">, "findFirst">;
-};
+type LawsDb = Parameters<typeof readPlacedCompany>[0] & Reads<"teamsTrainings">;
 
 export async function readLawGiving(db: LawsDb, cardId: string | null): Promise<LawGiving> {
   return cardId ? getLawGiving(cardId, toRequirementFacts(await readPlacedCompany(db))) : null;

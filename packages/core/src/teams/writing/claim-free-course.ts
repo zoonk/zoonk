@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, sql, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, eq, matching, sql, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 
 type FreeCourse = { organizationId: string; trainingId: string };
@@ -9,8 +9,8 @@ async function findFirstCourseId(
   tx: TransactionClient,
   { organizationId, trainingId }: FreeCourse,
 ): Promise<string | null> {
-  const first = await systemDb(tx, organizationId).teamsEdition.findFirst({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const first = await systemDb(tx, organizationId).query.teamsEditions.findFirst({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { trainingId },
   });
 
@@ -22,9 +22,10 @@ export async function findFreeCourseId(
   tx: TransactionClient,
   { organizationId, trainingId }: FreeCourse,
 ): Promise<string | null> {
-  const count = await systemDb(tx, organizationId).teamsCompany.count({
-    where: { freeTrainingId: trainingId },
-  });
+  const count = await systemDb(tx, organizationId).$count(
+    tables.teamsCompanies,
+    eq(tables.teamsCompanies.freeTrainingId, trainingId),
+  );
 
   return count > 0 ? findFirstCourseId(tx, { organizationId, trainingId }) : null;
 }
@@ -62,10 +63,13 @@ export async function claimFreeCourse(
     return false;
   }
 
-  const { count } = await systemDb(tx, organizationId).teamsCompany.updateMany({
-    data: { freeCourseById: userId, freeTrainingId: trainingId },
-    where: { freeCourseById: null },
-  });
+  const count =
+    (
+      await systemDb(tx, organizationId)
+        .update(tables.teamsCompanies)
+        .set({ freeCourseById: userId, freeTrainingId: trainingId })
+        .where(matching.teamsCompanies({ freeCourseById: { isNull: true } }))
+    ).rowCount ?? 0;
 
   return count > 0;
 }

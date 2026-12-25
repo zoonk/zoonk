@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, matching, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
@@ -23,6 +23,7 @@ async function named(course: Awaited<ReturnType<typeof makeCourse>>, title: stri
     .update(tables.chapters)
     .set({ title })
     .where(matching.chapters({ id: { in: [...course.chapterIds] } }));
+
   return course;
 }
 
@@ -116,12 +117,16 @@ describe("zoonk's courses, for a company", () => {
     const { trainingId } = await take(world, ours);
 
     const { trainingId: ownTraining } = world.refunds;
-    await world.db.teamsTraining.updateMany({ data: { isOpen: true }, where: { id: trainingId } });
 
-    await world.db.teamsEdition.updateMany({
-      data: { courseId: own.courseId },
-      where: { trainingId: ownTraining },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ isOpen: true })
+      .where(eq(tables.teamsTrainings.id, trainingId));
+
+    await world.db
+      .update(tables.teamsEditions)
+      .set({ courseId: own.courseId })
+      .where(eq(tables.teamsEditions.trainingId, ownTraining));
 
     const next = (id: string) =>
       findKeepGoing(

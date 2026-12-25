@@ -1,4 +1,4 @@
-import { sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { getUsagePeriodStarts } from "./usage-periods";
 
 type Spend = {
@@ -22,7 +22,7 @@ export async function claimCompanyDay({
 
   // One statement, so two guests can't both take the last of the day.
   const spent = (
-    await transaction.execute<unknown>(sql`
+    await transaction.execute<{ spent_micros: number }>(sql`
     INSERT INTO brand_guest_spend_days (organization_id, day, spent_micros)
     VALUES (${organizationId}::uuid, ${getUsagePeriodStarts(now).day}::date, ${costMicros})
     ON CONFLICT (organization_id, day) DO UPDATE

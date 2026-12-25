@@ -1,6 +1,8 @@
 import "server-only";
-import { tables, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { type TeamsProof, type TransactionClient, tables } from "@zoonk/db";
 import { addDays, addMonths } from "@zoonk/utils/calendar-day";
+import { chunk } from "@zoonk/utils/chunk";
+import { ROWS_A_WRITE, inTurn } from "../../../_utils/in-turn";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
 import { pickClause } from "../../../requirements/applies-to";
 import { findLawCard } from "../../../requirements/requirements";
@@ -106,9 +108,8 @@ export async function addOutsideProofs(
       : [];
   });
 
-  if (rows.length > 0) {
-    await db.insert(tables.teamsProofs).values(rows);
-  }
+  await inTurn(chunk(rows, ROWS_A_WRITE), (some) => db.insert(tables.teamsProofs).values(some));
+
   const personIds = rows.map(({ personId }) => personId);
   await lockPeople(tx, { organizationId, personIds });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type TransactionClient, asc, db } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, type tables } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import {
   CURRENT_STEPS,
@@ -222,7 +222,10 @@ function stepRelations(userId: string | null) {
         planItems: ownExplanationItems(userId),
         skills: {
           columns: { skillId: true },
-          orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+          orderBy: (row: Pick<typeof tables.lessonSkills, "createdAt" | "skillId">) => [
+            asc(row.createdAt),
+            asc(row.skillId),
+          ],
         },
       },
     },

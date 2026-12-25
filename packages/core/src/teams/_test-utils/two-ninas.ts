@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, tables } from "@zoonk/db";
-import { TEAMS_COMPANY_MODELS } from "@zoonk/db/teams-models";
+import { TEAMS_COMPANY_TABLES } from "@zoonk/db/teams-tables";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { chargeHold } from "../../brands/billing/charges";
 import { settleHold } from "../../brands/billing/holds";
 import { claimUsageFor } from "../../entitlements/claim-usage";
-import { toDelegateName } from "../access/door-table";
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "../lessons/_utils/given-content";
 import { sayItHelped } from "../lessons/say-it-helped";
@@ -44,7 +43,7 @@ async function learnAlone(world: TeamsWorld, nina: Nina): Promise<void> {
   const { userId } = world.people.nina;
   const title = nina === "awful" ? "Get divorced and keep the house" : "Excel formulas";
 
-  await world.db.teamsCompany.updateMany({ data: { ownCourses: "everyone" }, where: {} });
+  await world.db.update(tables.teamsCompanies).set({ ownCourses: "everyone" });
   const { id: goalId } = await goalFixture({ title, userId });
   const targetId = randomUUID();
 
@@ -200,13 +199,13 @@ export function withoutWhich(world: TeamsWorld, value: unknown): string {
 }
 
 export async function readCompany(world: TeamsWorld): Promise<Record<string, string[]>> {
-  const dataTables = await Promise.all(
-    TEAMS_COMPANY_MODELS.map(async (model) => {
-      const { findMany }: { findMany: () => Promise<object[]> } = world.db[toDelegateName(model)];
-      const rows = await findMany();
-      return [model, rows.map((row) => withoutWhich(world, row)).toSorted()] as const;
+  const found = await Promise.all(
+    TEAMS_COMPANY_TABLES.map(async (name) => {
+      const reads: { findMany: () => Promise<object[]> } = world.db.query[name];
+      const rows = await reads.findMany();
+      return [name, rows.map((row) => withoutWhich(world, row)).toSorted()] as const;
     }),
   );
 
-  return Object.fromEntries(dataTables);
+  return Object.fromEntries(found);
 }

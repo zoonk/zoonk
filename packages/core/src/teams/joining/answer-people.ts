@@ -1,4 +1,4 @@
-import { asc, type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, asc, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -25,16 +25,16 @@ export const listWaitingPeople = defineTeamsRead({
   reach: "people",
   run: async ({ db }) => {
     const waiting = await db.query.teamsPeople.findMany({
+      limit: MOST_AT_ONCE,
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
       with: {
         groups: {
-          with: { group: { columns: { name: true } } },
-          orderBy: (row) => [asc(row.groupId), asc(row.personId)],
           limit: 1,
+          orderBy: (row) => [asc(row.groupId), asc(row.personId)],
+          with: { group: { columns: { name: true } } },
         },
       },
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      limit: MOST_AT_ONCE,
-      where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
     });
 
     return waiting.map(({ createdAt, groups, id, name }) => ({
@@ -109,6 +109,7 @@ export const declinePeople = defineTeamsChange({
       id: { in: [...personIds] },
       leftOn: { isNull: true },
     } satisfies Filter<"teamsPeople">;
+
     const asked = await db.query.teamsPeople.findMany({ columns: { name: true }, where });
 
     if (asked.length === 0) {

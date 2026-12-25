@@ -1,5 +1,5 @@
 import "server-only";
-import { db, DbNull } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { UNDO_DAYS } from "./_utils/list-contract";
@@ -9,25 +9,25 @@ export async function forgetOldLists({ now }: { now: Date }): Promise<number> {
   const before = addDays(now, -UNDO_DAYS);
 
   const old = {
-    OR: [{ appliedAt: { lt: before } }, { appliedAt: null, createdAt: { lt: before } }],
-    kind: "people" as const,
-    rows: { not: DbNull },
-  };
+    OR: [{ appliedAt: { lt: before } }, { appliedAt: { isNull: true }, createdAt: { lt: before } }],
+    kind: "people",
+    rows: { isNotNull: true },
+  } satisfies Filter<"teamsImports">;
 
-  const companies = await everyCompanyDb(db).teamsImport.findMany({
-    distinct: ["organizationId"],
-    select: { organizationId: true },
-    where: old,
-  });
+  const companies = await everyCompanyDb(db).$groups(
+    tables.teamsImports,
+    { by: ["organizationId"] },
+    matching.teamsImports(old),
+  );
 
   const forgotten = await Promise.all(
     companies.map(({ organizationId }) =>
-      systemDb(db, organizationId).teamsImport.updateMany({
-        data: { made: DbNull, rows: DbNull },
-        where: old,
-      }),
+      systemDb(db, organizationId)
+        .update(tables.teamsImports)
+        .set({ made: null, rows: null })
+        .where(matching.teamsImports(old)),
     ),
   );
 
-  return forgotten.reduce((total, { count }) => total + count, 0);
+  return forgotten.reduce((total, { rowCount }) => total + (rowCount ?? 0), 0);
 }

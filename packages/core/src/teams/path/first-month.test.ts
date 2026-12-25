@@ -1,4 +1,4 @@
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -54,13 +54,13 @@ const LEAD = { kind: "lead" } as const;
 const BUDDY = { kind: "buddy" } as const;
 
 async function addCourse(world: TeamsWorld, title = "How we answer customers"): Promise<string> {
-  const { id: trainingId } = await world.db.teamsTraining.create({
-    data: { state: "ready", title },
-  });
+  const { id: trainingId } = foundRow(
+    await world.db.insert(tables.teamsTrainings).values({ state: "ready", title }).returning(),
+  );
 
-  await world.db.teamsEdition.create({
-    data: { courseId: world.refunds.courseId, language: "en", readyAt: new Date(), trainingId },
-  });
+  await world.db
+    .insert(tables.teamsEditions)
+    .values({ courseId: world.refunds.courseId, language: "en", readyAt: new Date(), trainingId });
 
   return trainingId;
 }
@@ -91,13 +91,16 @@ async function hire(
 ) {
   const user = await userFixture({ name });
 
-  const person = await world.db.teamsPerson.create({
-    data: { approvedAt: new Date(), firstDay: new Date(firstDay), name, userId: user.id },
-  });
+  const person = foundRow(
+    await world.db
+      .insert(tables.teamsPeople)
+      .values({ approvedAt: new Date(), firstDay: new Date(firstDay), name, userId: user.id })
+      .returning(),
+  );
 
-  await world.db.teamsGroupPerson.create({
-    data: { groupId: world.groupId(group), joinedOn: new Date(), personId: person.id },
-  });
+  await world.db
+    .insert(tables.teamsGroupPeople)
+    .values({ groupId: world.groupId(group), joinedOn: new Date(), personId: person.id });
 
   const as = async (capability: OwnCapability, sent: object = {}) => {
     const outcome = await signedInAs(user.id, () =>
@@ -122,13 +125,15 @@ async function hire(
 }
 
 function workOf(world: TeamsWorld, { personId, title }: { personId: string; title: string }) {
-  return world.db.teamsWork.findFirstOrThrow({
-    where: {
-      OR: [{ assignment: { words: title } }, { training: { title } }, { situation: { title } }],
-      doneOn: null,
-      personId,
-    },
-  });
+  return world.db.query.teamsWorks
+    .findFirst({
+      where: {
+        OR: [{ assignment: { words: title } }, { training: { title } }, { situation: { title } }],
+        doneOn: { isNull: true },
+        personId,
+      },
+    })
+    .then(foundRow);
 }
 
 const listDays = async (world: TeamsWorld, personId: string) => {
@@ -175,7 +180,7 @@ describe("somebody's first month", () => {
     await prepareFirstDays(ahead);
     await oweNewPeopleNotes(ahead);
 
-    const [note] = await world.db.teamsMessage.findMany({ where: { kind: "newPeople" } });
+    const [note] = await world.db.query.teamsMessages.findMany({ where: { kind: "newPeople" } });
     const atNine = setDay("2026-05-26");
 
     await expect(takeMessage({ id: note?.id ?? "", now: atNine })).resolves.toMatchObject({
@@ -368,10 +373,10 @@ describe("somebody's first month", () => {
 
     await expect(forLeo()).resolves.toStrictEqual([]);
 
-    await world.db.teamsWork.updateMany({
-      data: { doneOn: new Date("2026-06-03"), practicedOn: new Date("2026-06-03") },
-      where: { kind: "situation", personId: theo.id },
-    });
+    await world.db
+      .update(tables.teamsWorks)
+      .set({ doneOn: new Date("2026-06-03"), practicedOn: new Date("2026-06-03") })
+      .where(matching.teamsWorks({ kind: "situation", personId: theo.id }));
 
     await expect(forLeo()).resolves.toStrictEqual(["Ready for calls?"]);
     await expect(answer("Ready for calls?", "notYet")).resolves.toStrictEqual({ isDone: false });
@@ -387,7 +392,10 @@ describe("somebody's first month", () => {
     await Promise.all([forTheLead(), forTheLead()]);
 
     await expect(
-      world.db.teamsHistory.count({ where: { what: "answerForWhoTheyLead" } }),
+      world.db.$count(
+        tables.teamsHistories,
+        eq(tables.teamsHistories.what, "answerForWhoTheyLead"),
+      ),
     ).resolves.toBe(1);
 
     setDay("2026-06-17");
@@ -450,9 +458,10 @@ describe("somebody's first month", () => {
       ["Talk about the week", "2026-06-10"],
     ]);
 
-    const veterans = await world.db.teamsWork.count({
-      where: { assignment: { pathId }, personId: { notIn: [early.id, late.id] } },
-    });
+    const veterans = await world.db.$count(
+      tables.teamsWorks,
+      matching.teamsWorks({ assignment: { pathId }, personId: { notIn: [early.id, late.id] } }),
+    );
 
     expect(veterans).toBe(0);
   });
@@ -463,15 +472,17 @@ describe("somebody's first month", () => {
 
     const pathId = await makeMonth(world, "First month", [learn(held, 1)]);
 
-    await world.db.teamsPoint.createMany({
-      data: [held, other].map((trainingId) => ({
-        key: trainingId,
-        state: "open" as const,
-        textHash: "changed",
-        trainingId,
-        words: "Write back the same day.",
-      })),
-    });
+    await world.db
+      .insert(tables.teamsPoints)
+      .values(
+        [held, other].map((trainingId) => ({
+          key: trainingId,
+          state: "open",
+          textHash: "changed",
+          trainingId,
+          words: "Write back the same day.",
+        })),
+      );
 
     const { rows } = await get(world, { capability: seePath, sent: { pathId } });
     const [row] = rows;
@@ -576,7 +587,7 @@ describe("somebody's first month", () => {
       ["Day two", "2026-06-08"],
     ]);
 
-    const messages = await world.db.teamsMessage.findMany({ where: { personId: nina.id } });
+    const messages = await world.db.query.teamsMessages.findMany({ where: { personId: nina.id } });
 
     expect(messages.map(({ kind }) => kind)).toStrictEqual(["firstMonth"]);
 
@@ -586,13 +597,16 @@ describe("somebody's first month", () => {
       sent: { from: { kind: "person", personId: nina.id }, pathId },
     });
 
-    await expect(world.db.teamsWork.count({ where: { assignment: { pathId } } })).resolves.toBe(0);
+    await expect(
+      world.db.$count(tables.teamsWorks, matching.teamsWorks({ assignment: { pathId } })),
+    ).resolves.toBe(0);
   });
 
   it("asks for a law's course again a year later, like any other, and starts no month again", async () => {
     const world = await makeTeamsWorld();
     const { db: client, organizationId } = world;
     const trainingId = await addCourse(world, "Harassment at work");
+
     await client
       .update(tables.teamsTrainings)
       .set({ cardId: YORK })
@@ -694,27 +708,34 @@ describe("somebody's first month", () => {
     const pathId = await makeMonth(world, "First month", things);
     await get(world, { capability: givePath, sent: { pathId, to: { kind: "everyone" } } });
 
-    const people = await world.db.teamsPerson.createManyAndReturn({
-      data: Array.from({ length: size }, (_, index) => ({
-        approvedAt: new Date(),
-        firstDay: new Date("2026-06-03"),
-        name: `Person ${index}`,
-      })),
-    });
+    const people = await world.db
+      .insert(tables.teamsPeople)
+      .values(
+        Array.from({ length: size }, (_, index) => ({
+          approvedAt: new Date(),
+          firstDay: new Date("2026-06-03"),
+          name: `Person ${index}`,
+        })),
+      )
+      .returning();
 
-    await world.db.teamsGroupPerson.createMany({
-      data: people.map(({ id }) => ({
-        groupId: world.groupId("Support"),
-        joinedOn: new Date("2026-05-25"),
-        personId: id,
-      })),
-    });
+    if (people.length > 0) {
+      await world.db
+        .insert(tables.teamsGroupPeople)
+        .values(
+          people.map(({ id }) => ({
+            groupId: world.groupId("Support"),
+            joinedOn: new Date("2026-05-25"),
+            personId: id,
+          })),
+        );
+    }
 
     const now = setDay("2026-06-03", DAWN);
     await Promise.all([letWaitingIn(organizationId), letWaitingIn(organizationId)]);
     await oweNewPeopleNotes({ now, organizationId });
 
-    const works = await world.db.teamsWork.findMany({ where: { assignment: { pathId } } });
+    const works = await world.db.query.teamsWorks.findMany({ where: { assignment: { pathId } } });
 
     expect(works).toHaveLength(size * things.length);
     expect(new Set(works.map(({ personId }) => personId)).size).toBe(size);
@@ -723,7 +744,9 @@ describe("somebody's first month", () => {
       new Set(works.map(({ assignmentId, dueOn }) => `${assignmentId} ${toIso(dueOn)}`)).size,
     ).toBe(things.length);
 
-    const messages = await world.db.teamsMessage.findMany({ where: { kind: { not: "invite" } } });
+    const messages = await world.db.query.teamsMessages.findMany({
+      where: { kind: { ne: "invite" } },
+    });
 
     expect(messages.map(({ kind, personId }) => [kind, personId])).toStrictEqual([
       ["newPeople", world.people.leo.id],
@@ -734,17 +757,28 @@ describe("somebody's first month", () => {
     // Two of them have nobody else: one in no team, and one who leads theirs. They're Maya's to greet, behind
     // everybody Leo has.
     const alone = people.slice(-2).map(({ id }) => id);
-    const { id: groupId } = await world.db.teamsGroup.create({ data: { name: "Night shift" } });
-    await world.db.teamsGroupPerson.deleteMany({ where: { personId: { in: alone } } });
 
-    await world.db.teamsGroupPerson.create({
-      data: { groupId, joinedOn: now, leads: true, personId: alone[0] ?? "" },
-    });
+    const { id: groupId } = foundRow(
+      await world.db.insert(tables.teamsGroups).values({ name: "Night shift" }).returning(),
+    );
 
-    await world.db.teamsWork.updateMany({
-      data: { dueOn: new Date("2026-06-03") },
-      where: { assignment: { pathId, words: "Say hello" }, personId: { in: alone } },
-    });
+    await world.db
+      .delete(tables.teamsGroupPeople)
+      .where(matching.teamsGroupPeople({ personId: { in: [...alone] } }));
+
+    await world.db
+      .insert(tables.teamsGroupPeople)
+      .values({ groupId, joinedOn: now, leads: true, personId: alone[0] ?? "" });
+
+    await world.db
+      .update(tables.teamsWorks)
+      .set({ dueOn: new Date("2026-06-03") })
+      .where(
+        matching.teamsWorks({
+          assignment: { pathId, words: "Say hello" },
+          personId: { in: [...alone] },
+        }),
+      );
 
     const { rows: forMaya } = await get(world, { as: "maya", capability: seeNewPeopleToMe });
 

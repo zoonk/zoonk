@@ -1,5 +1,5 @@
 import "server-only";
-import { foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
@@ -145,8 +145,8 @@ export const recordTaught = defineTeamsChange({
         matching.teamsPeople({ id: { in: [...ids] }, leftOn: { isNull: true } }),
       ),
       db.query.teamsTrainings.findFirst({
-        with: { editions: { columns: { id: true } } },
         where: { id: trainingId, state: "ready" },
+        with: { editions: { columns: { id: true } } },
       }),
     ]);
 

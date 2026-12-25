@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";

@@ -1,11 +1,11 @@
 import "server-only";
 import {
-  asc,
   type Filter,
-  matching,
-  tables,
   type TeamsNote,
   type TransactionClient,
+  asc,
+  matching,
+  tables,
 } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { systemDb } from "../access/system-db";
@@ -28,10 +28,14 @@ export async function findNotes(
   tx: TransactionClient,
   { actor, noteId }: { actor: Asker; noteId?: string },
 ): Promise<OpenedNote[]> {
-  const notes = await systemDb(tx, actor.organizationId).teamsNote.findMany({
-    include: { from: { select: { name: true } }, to: { select: { name: true } } },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { ...WRONG, toId: actor.personId, ...(noteId ? { id: noteId } : { answeredAt: null }) },
+  const notes = await systemDb(tx, actor.organizationId).query.teamsNotes.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: {
+      ...WRONG,
+      toId: actor.personId,
+      ...(noteId ? { id: noteId } : { answeredAt: { isNull: true } }),
+    },
+    with: { from: { columns: { name: true } }, to: { columns: { name: true } } },
   });
 
   return notes.map(({ from, fromId: _fromId, to, ...note }) => ({
@@ -102,7 +106,7 @@ export async function findNotePhoto(
 ): Promise<string | null> {
   const { organizationId, personId } = actor;
 
-  const note = await systemDb(tx, organizationId).teamsNote.findFirst({
+  const note = await systemDb(tx, organizationId).query.teamsNotes.findFirst({
     where: { OR: [{ fromId: personId }, { toId: personId }], id: noteId },
   });
 
@@ -123,10 +127,13 @@ export async function saveWrongNote(
     words: string;
   },
 ): Promise<boolean> {
-  const { count } = await systemDb(tx, organizationId).teamsNote.createMany({
-    data: [{ ...note, ...WRONG }],
-    skipDuplicates: true,
-  });
+  const count =
+    (
+      await systemDb(tx, organizationId)
+        .insert(tables.teamsNotes)
+        .values([{ ...note, ...WRONG }])
+        .onConflictDoNothing()
+    ).rowCount ?? 0;
 
   return count > 0;
 }
@@ -150,7 +157,9 @@ export async function saveNoteAnswer(
         .where(matching.teamsNotes({ ...WRONG, answeredAt: { isNull: true }, id: noteId }))
     ).rowCount ?? 0;
 
-  return count > 0 ? db.query.teamsNotes.findFirst({ where: { id: noteId } }) : null;
+  const saved = count > 0 ? await db.query.teamsNotes.findFirst({ where: { id: noteId } }) : null;
+
+  return saved ?? null;
 }
 
 export async function findKeeper(
@@ -158,6 +167,7 @@ export async function findKeeper(
   { keeperId, organizationId }: { keeperId: string | null; organizationId: string },
 ): Promise<{ id: string; name: string } | null> {
   const db = systemDb(tx, organizationId);
+
   const working = {
     approvedAt: { isNotNull: true },
     leftOn: { isNull: true },
@@ -167,11 +177,12 @@ export async function findKeeper(
     ? await db.query.teamsPeople.findFirst({ where: { ...working, id: keeperId } })
     : null;
 
-  return (
-    keeper ??
-    db.query.teamsPeople.findFirst({
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: { ...working, role: "owns" },
-    })
-  );
+  const owner = keeper
+    ? null
+    : await db.query.teamsPeople.findFirst({
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+        where: { ...working, role: "owns" },
+      });
+
+  return keeper ?? owner ?? null;
 }

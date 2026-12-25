@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db, type Filter, getListedCourseWhere } from "@zoonk/db";
+import { type Filter, asc, db, getListedCourseWhere } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { toTerms } from "../../library/sources/material-pages";
@@ -18,7 +18,7 @@ export type LibraryChapter = {
 /** Only a chapter whose lessons are named, so whoever gives it knows what's in it. */
 const GIVEN = {
   homeCourse: {
-    ...getListedCourseWhere({ targetLanguage: null }),
+    ...getListedCourseWhere({ targetLanguage: { isNull: true } }),
     organization: { slug: AI_ORG_SLUG },
   },
   lessons: true,
@@ -26,8 +26,8 @@ const GIVEN = {
   visibility: "public",
 } satisfies Filter<"chapters">;
 
-function whereGiven({ language, term }: { language: string; term: string }) {
-  const contains = { contains: escapeLike(term), mode: "insensitive" as const };
+function whereGiven({ language, term }: { language: string; term: string }): Filter<"chapters"> {
+  const contains = { ilike: `%${escapeLike(term)}%` };
 
   return {
     ...GIVEN,
@@ -35,7 +35,7 @@ function whereGiven({ language, term }: { language: string; term: string }) {
       { title: contains },
       { description: contains },
       { homeCourse: { title: contains } },
-      { lessons: { some: { lesson: { title: contains } } } },
+      { lessons: { lesson: { title: contains } } },
     ],
     language,
   };
@@ -47,19 +47,19 @@ const CHAPTER_SELECT = {
     homeCourse: { columns: { id: true, title: true } },
     lessons: {
       columns: {},
+      orderBy: { position: "asc" },
       with: {
         lesson: { columns: { contentStatus: true, estimatedMinutes: true, id: true, title: true } },
       },
-      orderBy: { position: "asc" },
     },
   },
 } as const;
 
-function findMatches(where: ReturnType<typeof whereGiven>) {
+function findMatches(where: Filter<"chapters">) {
   return db.query.chapters.findMany({
     ...CHAPTER_SELECT,
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     limit: MATCHES_PER_TERM,
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where,
   });
 }
@@ -97,10 +97,12 @@ export async function loadLibraryChapters({
   courseIds: readonly string[];
   language?: string;
 }): Promise<LibraryChapter[]> {
+  const given = { ...GIVEN, ...(language && { language }) } satisfies Filter<"chapters">;
+
   const starts = await db.query.courseChapters.findMany({
     columns: { chapterId: true, courseId: true },
     orderBy: (row) => [asc(row.level), asc(row.position)],
-    where: { chapter: { ...GIVEN, language }, courseId: { in: [...courseIds] } },
+    where: { chapter: given, courseId: { in: [...courseIds] } },
   });
 
   const byCourse = Map.groupBy(starts, ({ courseId }) => courseId);
@@ -114,7 +116,7 @@ export async function loadLibraryChapters({
 
   const found = await db.query.chapters.findMany({
     ...CHAPTER_SELECT,
-    where: { ...GIVEN, id: { in: [...ids] }, language },
+    where: { ...given, id: { in: ids } },
   });
 
   const byId = new Map(found.map((chapter) => [chapter.id, chapter]));

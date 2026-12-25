@@ -1,8 +1,9 @@
-import { asc, type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, asc, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { BY_NAME, whoIsAfter } from "./_utils/after-person";
 import { WORKS_THERE, findPeopleByName } from "./_utils/find-by-name";
 import { readToday } from "./_utils/read-today";
 
@@ -22,15 +23,18 @@ const personSchema = z.object({
 });
 
 const OWN_GROUPS = {
-  include: { group: { select: { id: true, name: true } } },
-  orderBy: [{ joinedOn: "asc" as const }, { groupId: "asc" as const }],
-};
+  orderBy: (row: Pick<typeof tables.teamsGroupPeople, "groupId" | "joinedOn">) => [
+    asc(row.joinedOn),
+    asc(row.groupId),
+  ],
+  with: { group: { columns: { id: true, name: true } } },
+} as const;
 
 function findGroupLeads(db: PeopleDb, groupIds: readonly string[]) {
   return db.query.teamsGroupPeople.findMany({
-    with: { person: { columns: { id: true, name: true } } },
     orderBy: (row) => [asc(row.joinedOn), asc(row.personId)],
     where: { groupId: { in: [...groupIds] }, leads: true, person: { leftOn: { isNull: true } } },
+    with: { person: { columns: { id: true, name: true } } },
   });
 }
 
@@ -57,13 +61,17 @@ export const listPeople = defineTeamsRead({
       ...(named && { id: { in: named.map(({ id }) => id) } }),
     } satisfies Filter<"teamsPeople">;
 
+    const next = await whoIsAfter(db, after);
+
     const [found, total] = await Promise.all([
-      db.teamsPerson.findMany({
-        include: { _count: { select: { works: { where: { doneOn: null } } } }, groups: OWN_GROUPS },
-        orderBy: [{ name: "asc" }, { id: "asc" }],
-        take: PAGE_SIZE + 1,
-        where,
-        ...(after && { cursor: { id: after }, skip: 1 }),
+      db.query.teamsPeople.findMany({
+        limit: PAGE_SIZE + 1,
+        orderBy: BY_NAME,
+        where: { AND: [where, next] },
+        with: {
+          groups: OWN_GROUPS,
+          works: { columns: { id: true }, where: { doneOn: { isNull: true } } },
+        },
       }),
       db.$count(tables.teamsPeople, matching.teamsPeople(where)),
     ]);
@@ -83,7 +91,7 @@ export const listPeople = defineTeamsRead({
 
     return {
       next: found.length > PAGE_SIZE ? (people.at(-1)?.id ?? null) : null,
-      people: people.map(({ _count, email, firstDay, groups, id, name, role, userId }) => ({
+      people: people.map(({ email, firstDay, groups, id, name, role, userId, works }) => ({
         firstDay: firstDay && firstDay > today ? firstDay : null,
         groups: groups.map(({ group, leads: isLead }) => ({ ...group, leads: isLead })),
         hasCome: userId !== null,
@@ -92,7 +100,7 @@ export const listPeople = defineTeamsRead({
         lead: findLead(id, groups),
         name,
         role,
-        toGo: _count.works,
+        toGo: works.length,
       })),
       total,
     };

@@ -23,10 +23,14 @@ export async function listPeriodsToBill(organizationId: string): Promise<BrandPe
       billedAt: { isNull: true },
       organizationId,
       subscription: { provider: "stripe" },
-      NOT: live.map(({ id, periodStart }) => ({
-        startsAt: periodStart ?? undefined,
-        subscriptionId: id,
-      })),
+      ...(live.length > 0 && {
+        NOT: {
+          OR: live.map(({ id, periodStart }) => ({
+            ...(periodStart && { startsAt: { eq: periodStart } }),
+            subscriptionId: id,
+          })),
+        },
+      }),
     },
   });
 }
@@ -42,7 +46,7 @@ export async function listContractPeriodsToBill(organizationId: string): Promise
       billedAt: { isNull: true },
       organizationId,
       subscription: { provider: "zoonk" },
-      NOT: live ? { startsAt: { eq: live.startsAt }, subscriptionId: live.id } : undefined,
+      ...(live && { NOT: { startsAt: { eq: live.startsAt }, subscriptionId: live.id } }),
     },
   });
 }

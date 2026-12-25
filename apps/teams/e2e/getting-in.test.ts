@@ -1,9 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { type Page } from "@playwright/test";
-import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { db } from "../../../packages/db/src/index";
+import { db, eq, tables } from "../../../packages/db/src/index";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 

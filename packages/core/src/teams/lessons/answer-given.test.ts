@@ -58,12 +58,15 @@ describe("an answer only a reader could judge", () => {
   });
 
   it("is paid for once, however many times it's sent", async () => {
-    await world.db.teamsTraining.updateMany({
-      data: { mark: null },
-      where: { id: world.refunds.trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ mark: null })
+      .where(eq(tables.teamsTrainings.id, world.refunds.trainingId));
 
-    await world.db.teamsOwnPart.deleteMany({ where: { workId: world.refunds.workOf("nina") } });
+    await world.db
+      .delete(tables.teamsOwnParts)
+      .where(eq(tables.teamsOwnParts.workId, world.refunds.workOf("nina")));
+
     const { start } = await answerInWords(world);
     const answers = await Promise.all([start(), start()]);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { reachedWhere } from "../giving/_utils/reach-people";
 import { byName } from "../people/_utils/by-name";
@@ -12,18 +12,23 @@ export async function countTeams(
   const db = systemDb(tx, organizationId);
   const works = reachedWhere({ kind: "everyone" });
 
-  const [people, groups] = await Promise.all([
+  const [people, groups, counts] = await Promise.all([
     db.$count(tables.teamsPeople, matching.teamsPeople(works)),
-    db.teamsGroup.findMany({
-      include: { _count: { select: { people: { where: { person: works } } } } },
-    }),
+    db.query.teamsGroups.findMany(),
+    db.$groups(
+      tables.teamsGroupPeople,
+      { by: ["groupId"] },
+      matching.teamsGroupPeople({ person: works }),
+    ),
   ]);
+
+  const peopleIn = new Map(counts.map(({ count, groupId }) => [groupId, count]));
 
   return {
     people,
     teams: groups
       .toSorted(byName)
-      .map(({ _count, id, name }) => ({ id, name, people: _count.people })),
+      .map(({ id, name }) => ({ id, name, people: peopleIn.get(id) ?? 0 })),
   };
 }
 
@@ -31,9 +36,12 @@ export async function countInTeams(
   tx: TransactionClient,
   { groupIds, organizationId }: { groupIds: string[] | null; organizationId: string },
 ): Promise<number> {
-  return systemDb(tx, organizationId).teamsPerson.count({
-    where: reachedWhere(
-      groupIds === null ? { kind: "everyone" } : { groupIds, kind: "some", personIds: [] },
+  return systemDb(tx, organizationId).$count(
+    tables.teamsPeople,
+    matching.teamsPeople(
+      reachedWhere(
+        groupIds === null ? { kind: "everyone" } : { groupIds, kind: "some", personIds: [] },
+      ),
     ),
-  });
+  );
 }

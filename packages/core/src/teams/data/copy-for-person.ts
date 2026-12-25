@@ -1,18 +1,21 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
+import { type AnyPgColumn, asc, db } from "@zoonk/db";
 import { runPageSchema, runResultSchema } from "../../practice/practice-run";
 import { shownWordsSchema } from "../../practice/show-practice";
 import { everyCompanyDb } from "../access/system-db";
 
-const byCreation = [{ createdAt: "asc" as const }, { id: "asc" as const }];
+const byCreation = (row: { createdAt: AnyPgColumn; id: AnyPgColumn }) => [
+  asc(row.createdAt),
+  asc(row.id),
+];
 
 async function readAnswers(userId: string) {
   const client = everyCompanyDb(db);
 
   const parts = await client.query.teamsOwnParts.findMany({
-    with: { answers: { orderBy: byCreation } },
     orderBy: byCreation,
     where: { userId },
+    with: { answers: { orderBy: byCreation } },
   });
 
   const trainings = await client.query.teamsTrainings.findMany({
@@ -40,10 +43,10 @@ async function readAnswers(userId: string) {
 }
 
 async function readPractices(userId: string) {
-  const runs = await everyCompanyDb(db).practiceRun.findMany({
-    include: { lines: { orderBy: { position: "asc" } } },
+  const runs = await everyCompanyDb(db).query.practiceRuns.findMany({
     orderBy: byCreation,
     where: { userId },
+    with: { lines: { orderBy: { position: "asc" } } },
   });
 
   return runs.flatMap(({ channel, createdAt, lines, organizationId, page, result }) => {
@@ -70,13 +73,10 @@ async function readPractices(userId: string) {
 
 /** By whoever they are on each company's list, since what they sent is the company's to read too. */
 async function readSent(userId: string) {
-  const people = await everyCompanyDb(db).teamsPerson.findMany({
-    select: {
-      notes: { orderBy: byCreation },
-      organizationId: true,
-      shows: { orderBy: byCreation },
-    },
+  const people = await everyCompanyDb(db).query.teamsPeople.findMany({
+    columns: { organizationId: true },
     where: { userId },
+    with: { notes: { orderBy: byCreation }, shows: { orderBy: byCreation } },
   });
 
   return people.map(({ notes, organizationId, shows }) => ({

@@ -1,5 +1,5 @@
 import "server-only";
-import { db, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
@@ -18,7 +18,7 @@ import {
   readWords,
 } from "./_utils/law-lessons";
 
-const LEVEL = "beginner";
+const LEVEL = "beginner" as const;
 
 const USUAL_MARK = 80;
 const PERCENT = 100;
@@ -52,12 +52,12 @@ async function findOurCompany(tx: TransactionClient): Promise<string> {
     }),
   );
 
-  await systemDb(tx, id).teamsCompany.createMany({
-    data: [
+  await systemDb(tx, id)
+    .insert(tables.teamsCompanies)
+    .values([
       { address: ZOONK_TEAMS_SLUG, country: "US", languages: [DEFAULT_LOCALE], timeZone: "UTC" },
-    ],
-    skipDuplicates: true,
-  });
+    ])
+    .onConflictDoNothing();
 
   return id;
 }
@@ -76,18 +76,23 @@ async function saveSkills(
     lessons: readonly LawLesson[];
   },
 ): Promise<void> {
-  const skills = await tx.skill.createManyAndReturn({
-    data: lessons.map(({ covers, identityKey, title }) => ({
-      ...FROM_CARD,
-      ...home,
-      description: covers,
-      identityKey,
-      level: LEVEL,
-      name: title,
-      normalizedName: normalizeString(title),
-    })),
-    select: { id: true, identityKey: true },
-  });
+  const skills =
+    lessons.length === 0
+      ? []
+      : await tx
+          .insert(tables.skills)
+          .values(
+            lessons.map(({ covers, identityKey, title }) => ({
+              ...FROM_CARD,
+              ...home,
+              description: covers,
+              identityKey,
+              level: LEVEL,
+              name: title,
+              normalizedName: normalizeString(title),
+            })),
+          )
+          .returning({ id: tables.skills.id, identityKey: tables.skills.identityKey });
 
   const rows = skills.flatMap(({ id: skillId, identityKey }) => {
     const lessonId = idOf.get(identityKey);
@@ -147,21 +152,26 @@ async function saveOutline(
 
   const lessons = withSlugs(listLawLessons({ card, language }), []);
 
-  const saved = await tx.lesson.createManyAndReturn({
-    data: lessons.map(({ covers, identityKey, minutes, slug, title: lessonTitle }) => ({
-      ...FROM_CARD,
-      ...home,
-      ...named(lessonTitle),
-      canDo: covers,
-      description: covers,
-      estimatedMinutes: minutes,
-      homeChapterId: chapter.id,
-      identityKey,
-      level: LEVEL,
-      slug,
-    })),
-    select: { id: true, identityKey: true },
-  });
+  const saved =
+    lessons.length === 0
+      ? []
+      : await tx
+          .insert(tables.lessons)
+          .values(
+            lessons.map(({ covers, identityKey, minutes, slug, title: lessonTitle }) => ({
+              ...FROM_CARD,
+              ...home,
+              ...named(lessonTitle),
+              canDo: covers,
+              description: covers,
+              estimatedMinutes: minutes,
+              homeChapterId: chapter.id,
+              identityKey,
+              level: LEVEL,
+              slug,
+            })),
+          )
+          .returning({ id: tables.lessons.id, identityKey: tables.lessons.identityKey });
 
   const idOf = new Map(saved.map(({ id, identityKey }) => [identityKey, id]));
 
@@ -220,9 +230,9 @@ async function listMissing(
   organizationId: string,
   cards: readonly Requirement[],
 ): Promise<Outline[]> {
-  const kept = await systemDb(db, organizationId).teamsTraining.findMany({
-    include: { editions: { select: { language: true } } },
+  const kept = await systemDb(db, organizationId).query.teamsTrainings.findMany({
     where: { cardId: { in: cards.map(({ id }) => id) } },
+    with: { editions: { columns: { language: true } } },
   });
 
   return cards.flatMap((card) => {
@@ -242,6 +252,7 @@ async function findWritten(tx: TransactionClient, client: SystemDb) {
   });
 
   const courses = await tx.query.courses.findMany({
+    where: { id: { in: waiting.map(({ courseId }) => courseId) } },
     with: {
       courseChapters: {
         with: {
@@ -254,7 +265,6 @@ async function findWritten(tx: TransactionClient, client: SystemDb) {
         },
       },
     },
-    where: { id: { in: waiting.map(({ courseId }) => courseId) } },
   });
 
   const written = new Set(

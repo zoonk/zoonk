@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db, foundRow } from "@zoonk/db";
+import { type Filter, type TeamsProof, asc, db, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -30,15 +30,15 @@ export const listCourseWords = defineTeamsRead({
   reach: "company",
   run: async ({ actor: { organizationId } }, { after }) => {
     const [course, following] = await db.query.courses.findMany({
+      limit: 2,
+      orderBy: { id: "asc" },
+      where: { organizationId, ...(after && { id: { gt: after } }) },
       with: {
         courseChapters: {
-          with: { chapter: { with: { lessons: { orderBy: { position: "asc" } } } } },
           orderBy: (row) => [asc(row.level), asc(row.position)],
+          with: { chapter: { with: { lessons: { orderBy: { position: "asc" } } } } },
         },
       },
-      orderBy: { id: "asc" },
-      limit: 2,
-      where: { organizationId, ...(after && { id: { gt: after } }) },
     });
 
     if (!course) {
@@ -58,6 +58,22 @@ export const listCourseWords = defineTeamsRead({
   },
   tool: false,
 });
+
+function comesAfter({
+  doneOn,
+  id,
+  personId,
+  personName,
+}: Pick<TeamsProof, "doneOn" | "id" | "personId" | "personName">): Filter<"teamsProofs"> {
+  return {
+    OR: [
+      { personName: { gt: personName } },
+      { personId: { gt: personId }, personName },
+      { doneOn: { gt: doneOn }, personId, personName },
+      { doneOn: { eq: doneOn }, id: { gt: id }, personId, personName },
+    ],
+  };
+}
 
 /** Corrected ones and whoever left included, since it all goes when the company does. */
 export const listEveryProof = defineTeamsRead({
@@ -85,11 +101,15 @@ export const listEveryProof = defineTeamsRead({
       client.organization.read(),
     ]);
 
-    const found = await client.teamsProof.findMany({
-      include: { correctedBy: { select: { id: true } } },
-      orderBy: [{ personName: "asc" }, { personId: "asc" }, { doneOn: "asc" }, { id: "asc" }],
-      take: PROOFS_AT_ONCE + 1,
-      ...(after && { cursor: { id: after }, skip: 1 }),
+    const last = after
+      ? foundRow(await client.query.teamsProofs.findFirst({ where: { id: after } }))
+      : null;
+
+    const found = await client.query.teamsProofs.findMany({
+      limit: PROOFS_AT_ONCE + 1,
+      orderBy: (row) => [asc(row.personName), asc(row.personId), asc(row.doneOn), asc(row.id)],
+      where: last ? comesAfter(last) : {},
+      with: { correctedBy: { columns: { id: true } } },
     });
 
     const proofs = found.slice(0, PROOFS_AT_ONCE);

@@ -1,7 +1,5 @@
-import { type TeamsReads } from "../../access/door-table";
+import { type Reads } from "../../access/open-door";
 import { type SavedRow, savedRowsSchema } from "../path-contract";
-
-type PathDb = { teamsPath: Pick<TeamsReads<"TeamsPath">, "findMany"> };
 
 export type GivenRow = { from: Date | null; index: number; pathId: string; row: SavedRow };
 
@@ -10,7 +8,7 @@ export function readRows(path: { rows: unknown }): SavedRow[] {
 }
 
 export async function readGivenRows(
-  db: PathDb,
+  db: Reads<"teamsPaths">,
   assignments: readonly { pathId: string | null }[],
 ): Promise<Map<string, GivenRow>> {
   const ids = [...new Set(assignments.flatMap(({ pathId }) => pathId ?? []))];

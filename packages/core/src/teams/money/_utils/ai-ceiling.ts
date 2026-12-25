@@ -1,5 +1,5 @@
 import "server-only";
-import { sql, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { MICROS_PER_DOLLAR } from "../../../brands/billing/_utils/bill-amounts";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 import { findOpeners, listUnpaidOpened } from "./opened-by";
@@ -31,25 +31,27 @@ async function readCameIn(
   db: TransactionClient,
   { sharing, single }: { sharing: string[]; single: string[] },
 ) {
-  const cameIn = { approvedAt: { not: null }, leftOn: null, userId: { not: null } };
+  const cameIn = {
+    approvedAt: { isNotNull: true },
+    leftOn: { isNull: true },
+    userId: { isNotNull: true },
+  } satisfies Filter<"teamsPeople">;
 
   const [counts, accounts] = await Promise.all([
-    everyCompanyDb(db).teamsPerson.groupBy({
-      _count: { id: true },
-      by: ["organizationId"],
-      where: { ...cameIn, organizationId: { in: single } },
-    }),
+    everyCompanyDb(db).$groups(
+      tables.teamsPeople,
+      { by: ["organizationId"] },
+      matching.teamsPeople({ ...cameIn, organizationId: { in: single } }),
+    ),
     sharing.length > 0
-      ? everyCompanyDb(db).teamsPerson.findMany({
-          select: { organizationId: true, userId: true },
-          where: { ...cameIn, organizationId: { in: sharing } },
+      ? everyCompanyDb(db).query.teamsPeople.findMany({
+          columns: { organizationId: true, userId: true },
+          where: { ...cameIn, organizationId: { in: [...sharing] } },
         })
       : [],
   ]);
 
-  const byCompany = new Map(
-    counts.map(({ _count, organizationId }) => [organizationId, _count.id]),
-  );
+  const byCompany = new Map(counts.map(({ count, organizationId }) => [organizationId, count]));
 
   /** Each account once, since whoever opened five companies is in all of them. */
   return (organizationIds: readonly string[]): number => {
@@ -149,10 +151,13 @@ export async function endAiCeiling(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<boolean> {
-  const { count } = await systemDb(tx, organizationId).teamsCompany.updateMany({
-    data: { aiCeilingEndedAt: now },
-    where: { aiCeilingEndedAt: null },
-  });
+  const count =
+    (
+      await systemDb(tx, organizationId)
+        .update(tables.teamsCompanies)
+        .set({ aiCeilingEndedAt: now })
+        .where(matching.teamsCompanies({ aiCeilingEndedAt: { isNull: true } }))
+    ).rowCount ?? 0;
 
   return count > 0;
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -31,8 +31,8 @@ export async function readThing(
     const { trainingId } = thing;
 
     const training = await db.query.teamsTrainings.findFirst({
-      with: { editions: { columns: { id: true } }, situation: true },
       where: { id: trainingId },
+      with: { editions: { columns: { id: true } }, situation: true },
     });
 
     if (!training) {

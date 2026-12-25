@@ -56,8 +56,8 @@ export const seeLawChange = defineTeamsRead({
     const [company, training, ours] = await Promise.all([
       readPlacedCompany(db),
       db.query.teamsTrainings.findFirst({
-        with: { editions: { columns: { id: true } } },
         where: { id: trainingId, state: { ne: "retired" } },
+        with: { editions: { columns: { id: true } } },
       }),
       findOurTrainings(),
     ]);

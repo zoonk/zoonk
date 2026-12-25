@@ -1,6 +1,5 @@
 import "server-only";
-import { db, tables } from "@zoonk/db";
-import { type TeamsRow } from "@zoonk/db/teams-models";
+import { type PracticeLine, type PracticeRun, db, eq, tables } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../teams/access/system-db";
 import { FEWEST_PEOPLE, type PersonScores, findHardest } from "../teams/work/same-without-anyone";
@@ -12,7 +11,7 @@ const DAYS_KEPT = 365;
 const TOPICS_SHOWN = 3;
 const MONDAY = 1;
 
-type EndedRun = TeamsRow<"PracticeRun"> & { lines: TeamsRow<"PracticeLine">[] };
+type EndedRun = PracticeRun & { lines: PracticeLine[] };
 
 function scorePerson(runs: readonly EndedRun[]): PersonScores {
   const tries = runs.flatMap((run) => {
@@ -56,8 +55,8 @@ async function writeForGroup({
   const client = systemDb(db, organizationId);
 
   const members = await client.query.teamsGroupPeople.findMany({
-    with: { person: { columns: { userId: true } } },
     where: { groupId, person: { leftOn: { isNull: true } } },
+    with: { person: { columns: { userId: true } } },
   });
 
   const userIds = members.flatMap(({ person }) => person.userId ?? []);
@@ -67,13 +66,13 @@ async function writeForGroup({
   }
 
   const runs = await client.query.practiceRuns.findMany({
-    with: { lines: { orderBy: { position: "asc" } } },
     where: {
       createdAt: { gte: new Date(now.getTime() - DAYS_READ * MS_PER_DAY) },
       endedAt: { isNotNull: true },
       situationId: { isNotNull: true },
       userId: { in: [...userIds] },
     },
+    with: { lines: { orderBy: { position: "asc" } } },
   });
 
   const people = [...Map.groupBy(runs, ({ userId }) => userId).values()].map((ofPerson) =>
@@ -115,8 +114,8 @@ export async function writeTeamTopics({ now }: { now: Date }): Promise<number> {
     return 0;
   }
 
-  const groups = await everyCompanyDb(db).teamsGroup.findMany({
-    select: { id: true, organizationId: true },
+  const groups = await everyCompanyDb(db).query.teamsGroups.findMany({
+    columns: { id: true, organizationId: true },
   });
 
   const written = await groups.reduce<Promise<number>>(
@@ -126,14 +125,16 @@ export async function writeTeamTopics({ now }: { now: Date }): Promise<number> {
   );
 
   await everyCompanyDb(db)
-    .teamsTopics.findMany({
-      select: { id: true, organizationId: true },
+    .query.teamsTopics.findMany({
+      columns: { id: true, organizationId: true },
       where: { week: { lt: new Date(now.getTime() - DAYS_KEPT * MS_PER_DAY) } },
     })
     .then((old) =>
       Promise.all(
         old.map(({ id, organizationId }) =>
-          systemDb(db, organizationId).teamsTopics.deleteMany({ where: { id } }),
+          systemDb(db, organizationId)
+            .delete(tables.teamsTopics)
+            .where(eq(tables.teamsTopics.id, id)),
         ),
       ),
     );

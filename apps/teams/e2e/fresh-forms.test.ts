@@ -1,15 +1,14 @@
 import { type Page } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { db } from "../../../packages/db/src/index";
+import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 
 async function addColleagues(company: string, names: readonly string[]): Promise<void> {
   const { groups, organizationId } = foundRow(
     await db.query.teamsCompanies.findFirst({
-      with: { groups: true },
       where: { address: company },
+      with: { groups: true },
     }),
   );
 

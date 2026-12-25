@@ -78,10 +78,10 @@ async function addZephyrs({ db: client, groupId, organizationId, people, refunds
         { archivedAt: DAY, title: "Zephyr old handbook" },
       ].map((document) => ({
         ...document,
-        audience: "team",
+        audience: "team" as const,
         organizationId,
-        origin: "site",
-        state: "ready",
+        origin: "site" as const,
+        state: "ready" as const,
         url: `https://finch.example/${randomUUID()}`,
       })),
     ),
@@ -222,11 +222,13 @@ describe(searchCompany, () => {
   });
 
   it("keeps a few of each kind, so a common word in one leaves room for the rest", async () => {
-    await world.db.teamsPerson.createMany({
-      data: Array.from({ length: 9 }, (_, index) => ({ approvedAt: DAY, name: `Quill ${index}` })),
-    });
+    await world.db
+      .insert(tables.teamsPeople)
+      .values(
+        Array.from({ length: 9 }, (_, index) => ({ approvedAt: DAY, name: `Quill ${index}` })),
+      );
 
-    await world.db.teamsTraining.create({ data: { state: "ready", title: "Quill pens" } });
+    await world.db.insert(tables.teamsTrainings).values({ state: "ready", title: "Quill pens" });
 
     await expect(find("victor", "quill")).resolves.toStrictEqual({
       ...NOTHING,

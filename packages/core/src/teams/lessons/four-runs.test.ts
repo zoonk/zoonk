@@ -177,6 +177,7 @@ describe("a lesson they left for over a year", () => {
     const { trainingId } = refunds;
     const givenId = refunds.workOf("nina");
     await writeCourse(world, { lessons: [done, begun], trainingId });
+
     await client
       .update(tables.teamsTrainings)
       .set({ mark: null })
@@ -242,13 +243,14 @@ describe("a lesson nobody gave them", () => {
     const { refunds } = world;
     await writeCourse(world, { lessons: [lesson], trainingId: refunds.trainingId });
 
-    const [closed, foreign, somebodys] = await world.db.teamsTraining.createManyAndReturn({
-      data: [
+    const [closed, foreign, somebodys] = await world.db
+      .insert(tables.teamsTrainings)
+      .values([
         { state: "ready", title: "Nobody gave it, and it isn't open" },
         { isOpen: true, state: "ready", title: "Names another company's course" },
         { isOpen: true, state: "ready", title: "Names a public one of a brand" },
-      ],
-    });
+      ])
+      .returning();
 
     const brand = await organizationFixture({ kind: "brand" });
 
@@ -257,18 +259,11 @@ describe("a lesson nobody gave them", () => {
       courseOf([lesson], { isOurs: true, organizationId: brand.id }),
     ]);
 
-    await world.db.teamsEdition.createMany({
-      data: [
-        { courseId: theirs.id, language: "en", readyAt: new Date(), trainingId: closed?.id ?? "" },
-        { courseId: theirs.id, language: "en", readyAt: new Date(), trainingId: foreign?.id ?? "" },
-        {
-          courseId: brands.id,
-          language: "en",
-          readyAt: new Date(),
-          trainingId: somebodys?.id ?? "",
-        },
-      ],
-    });
+    await world.db.insert(tables.teamsEditions).values([
+      { courseId: theirs.id, language: "en", readyAt: new Date(), trainingId: closed?.id ?? "" },
+      { courseId: theirs.id, language: "en", readyAt: new Date(), trainingId: foreign?.id ?? "" },
+      { courseId: brands.id, language: "en", readyAt: new Date(), trainingId: somebodys?.id ?? "" },
+    ]);
 
     const open = (givenId: string, lessonId = lesson.id) =>
       playAs(world, "nina", { givenId, lessonId }).open();

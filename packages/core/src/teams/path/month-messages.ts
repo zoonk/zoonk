@@ -30,10 +30,10 @@ export async function prepareFirstDays({ now, organizationId }: OneCompany): Pro
     columns: { id: true },
     orderBy: { id: "asc" },
     where: {
+      NOT: { stays: { toDay: { isNull: true } } },
       approvedAt: { isNotNull: true },
       firstDay: { gt: today, lte: addDays(today, AHEAD_DAYS) },
       leftOn: { isNull: true },
-      NOT: { stays: { toDay: { isNull: true } } },
     },
   });
 
@@ -51,7 +51,6 @@ async function findWhoToTell({ now, organizationId }: OneCompany): Promise<strin
   const { today } = await readToday(client, now);
 
   const works = await client.query.teamsWorks.findMany({
-    with: { assignment: { columns: { checkerId: true, pathId: true } } },
     where: {
       OR: [
         { dueOn: { eq: today } },
@@ -62,6 +61,7 @@ async function findWhoToTell({ now, organizationId }: OneCompany): Promise<strin
       kind: { in: ["meeting", "task"] },
       person: { leftOn: { isNull: true } },
     },
+    with: { assignment: { columns: { checkerId: true, pathId: true } } },
   });
 
   const places = await findPlaces(client, works);
@@ -80,13 +80,13 @@ async function findMeetings({ now, organizationId }: OneCompany) {
   const { today: companyDay } = await readToday(client, now);
 
   const people = await client.query.teamsPeople.findMany({
-    with: { ...CLOCK.with, buddy: { ...CLOCK } },
     where: {
       buddyId: { isNotNull: true },
       leftOn: { isNull: true },
       stays: { toDay: { isNull: true } },
       ...hereOn(companyDay),
     },
+    with: { ...CLOCK.with, buddy: { ...CLOCK } },
   });
 
   return people.flatMap(({ buddy, buddyUntil, id }) => {
@@ -143,13 +143,13 @@ export async function readFirstMonth({
   const [month, giving] = await Promise.all([
     readMonth(client, { personId: person.id, today }),
     client.query.teamsAssignments.findFirst({
-      with: { givenBy: { columns: { name: true } } },
       orderBy: { createdAt: "desc" },
       where: {
         pathId: { isNotNull: true },
         stoppedAt: { isNull: true },
         targets: { personId: person.id },
       },
+      with: { givenBy: { columns: { name: true } } },
     }),
   ]);
 
@@ -189,5 +189,5 @@ export async function readBuddy({
     where: { buddyId: person.id, id: about, leftOn: { isNull: true }, ...hereOn(today) },
   });
 
-  return found && { name: found.name };
+  return found ? { name: found.name } : null;
 }

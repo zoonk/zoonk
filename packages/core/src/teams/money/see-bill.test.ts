@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type BrandChargeWork, db, eq, foundRow, tables } from "@zoonk/db";
+import { type BrandChargeWork, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -29,7 +29,10 @@ async function payingWorld() {
   return world;
 }
 
-async function use(organizationId: string, uses: Partial<Record<BrandChargeWork, bigint>>) {
+async function use(
+  organizationId: string,
+  uses: readonly { amountMicros: bigint; work: BrandChargeWork }[],
+) {
   const { id: periodId } = foundRow(
     await db.query.brandPeriods.findFirst({ where: { organizationId } }),
   );
@@ -37,14 +40,13 @@ async function use(organizationId: string, uses: Partial<Record<BrandChargeWork,
   await db
     .insert(tables.brandCharges)
     .values(
-      Object.entries(uses).map(([work, amountMicros]) => ({
-        amountMicros,
-        kind: "ai",
+      uses.map((used) => ({
+        ...used,
+        kind: "ai" as const,
         occurredAt: new Date(),
         organizationId,
         periodId,
         sourceKey: randomUUID(),
-        work,
       })),
     );
 }
@@ -53,12 +55,12 @@ describe("what a company pays", () => {
   it("shows one number for the AI on the bill and where AI is, whose parts add up to it", async () => {
     const world = await payingWorld();
     // Each of the first three is worth a fraction of a cent more than it shows.
-    await use(world.organizationId, {
-      call: 99_999n,
-      chat: 9999n,
-      help: 9999n,
-      newLesson: 600_000n,
-    });
+    await use(world.organizationId, [
+      { amountMicros: 99_999n, work: "call" },
+      { amountMicros: 9999n, work: "chat" },
+      { amountMicros: 9999n, work: "help" },
+      { amountMicros: 600_000n, work: "newLesson" },
+    ]);
 
     const [bill, ai] = await Promise.all([
       run({ as: "victor", capability: seeBill, world }),
@@ -77,11 +79,15 @@ describe("what a company pays", () => {
 
   it("doesn't say what AI was for below five people", async () => {
     const world = await payingWorld();
-    await use(world.organizationId, { chat: 10_000n });
+    await use(world.organizationId, [{ amountMicros: 10_000n, work: "chat" }]);
 
-    await world.db.teamsStay.deleteMany({
-      where: { personId: { notIn: [world.people.victor.id, world.people.nina.id] } },
-    });
+    await world.db
+      .delete(tables.teamsStays)
+      .where(
+        matching.teamsStays({
+          personId: { notIn: [world.people.victor.id, world.people.nina.id] },
+        }),
+      );
 
     await expect(run({ as: "victor", capability: seeBill, world })).resolves.toMatchObject({
       data: { month: { ai: { cents: 5, kinds: null } } },
@@ -90,7 +96,7 @@ describe("what a company pays", () => {
 
   it("adds only the AI that goes past what a contract has inside its price", async () => {
     const world = await payingWorld();
-    await use(world.organizationId, { newLesson: 1_000_000n });
+    await use(world.organizationId, [{ amountMicros: 1_000_000n, work: "newLesson" }]);
 
     const period = foundRow(
       await db.query.brandPeriods.findFirst({ where: { organizationId: world.organizationId } }),
@@ -189,9 +195,11 @@ describe(finishWaiting, () => {
 
     const readDone = async () => {
       await finishWaiting({ organizationId });
+
       const works = await client.query.teamsWorks.findMany({
         where: { doneOn: { isNotNull: true } },
       });
+
       return works.map(({ id }) => id);
     };
 

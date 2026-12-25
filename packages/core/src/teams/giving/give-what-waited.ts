@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { giveLot, listLots } from "./give-out";
 
@@ -9,10 +9,10 @@ export async function listGivings(
   tx: TransactionClient,
   { organizationId, trainingId }: OneTraining,
 ): Promise<string[]> {
-  const live = await systemDb(tx, organizationId).teamsAssignment.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true },
-    where: { kind: "training", stoppedAt: null, trainingId },
+  const live = await systemDb(tx, organizationId).query.teamsAssignments.findMany({
+    columns: { id: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { kind: "training", stoppedAt: { isNull: true }, trainingId },
   });
 
   return live.map(({ id }) => id);

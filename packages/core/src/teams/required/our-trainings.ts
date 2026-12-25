@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
@@ -16,12 +16,14 @@ export async function findOurTrainings(
   });
 
   const trainings = ours
-    ? await systemDb(tx, ours.id).teamsTraining.findMany({
-        include: { editions: { select: { language: true }, where: { readyAt: { not: null } } } },
+    ? await systemDb(tx, ours.id).query.teamsTrainings.findMany({
         where: {
-          cardId: cardIds ? { in: [...cardIds] } : { not: null },
-          editions: { some: { readyAt: { not: null } } },
+          cardId: cardIds ? { in: [...cardIds] } : { isNotNull: true },
+          editions: { readyAt: { isNotNull: true } },
           state: "ready",
+        },
+        with: {
+          editions: { columns: { language: true }, where: { readyAt: { isNotNull: true } } },
         },
       })
     : [];

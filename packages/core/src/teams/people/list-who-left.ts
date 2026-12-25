@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { asc, db, desc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { searchByWords } from "@zoonk/utils/word-search";
 import { z } from "zod";
@@ -25,9 +25,9 @@ export const listWhoLeft = defineTeamsRead({
       readToday(client, now),
     ]);
 
-    const people = await client.teamsPerson.findMany({
-      orderBy: [{ leftOn: { nulls: "first", sort: "desc" } }, { createdAt: "desc" }, { id: "asc" }],
-      select: { approvedAt: true, id: true, leftOn: true, name: true, userId: true },
+    const people = await client.query.teamsPeople.findMany({
+      columns: { approvedAt: true, id: true, leftOn: true, name: true, userId: true },
+      orderBy: (row) => [desc(row.leftOn), desc(row.createdAt), asc(row.id)],
       where: { id: { in: kept.map(({ id }) => id) } },
     });
 

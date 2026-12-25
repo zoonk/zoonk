@@ -1,6 +1,5 @@
 import "server-only";
-import { asc, foundRow, type TeamsTraining } from "@zoonk/db";
-import { type TeamsWhere } from "@zoonk/db/teams-models";
+import { type Filter, type TeamsTraining, asc, desc, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -86,10 +85,10 @@ async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown 
 
   const [coverage, proofs] = await Promise.all([
     readCoverage(db, { today, trainingIds: ids }),
-    db.teamsProof.findMany({
-      orderBy: [{ personName: "asc" }, { doneOn: "desc" }],
+    db.query.teamsProofs.findMany({
+      orderBy: (row) => [asc(row.personName), desc(row.doneOn)],
       where: {
-        correctedBy: { none: {} },
+        correctedBy: false,
         doneOn: { ...(from && { gte: new Date(from) }), ...(to && { lte: new Date(to) }) },
         trainingId: { in: ids },
       },
@@ -141,7 +140,7 @@ async function readTicked(
   );
 }
 
-function whichTrainings({ trainingIds }: Shown): TeamsWhere<"TeamsTraining"> {
+function whichTrainings({ trainingIds }: Shown): Filter<"teamsTrainings"> {
   return trainingIds.length > 0
     ? { id: { in: [...trainingIds] } }
     : { cardId: { isNotNull: true }, state: { ne: "retired" } };

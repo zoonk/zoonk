@@ -1,4 +1,4 @@
-import { db, eq, type Filter, foundRow, matching, sql, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,7 +43,11 @@ function pay(organizationId: string, attrs: { endedAt?: Date } = {}) {
 async function addPerson(company: Awaited<ReturnType<typeof makeCompany>>, name: string) {
   const user = await userFixture({ name });
 
-  return company.db.teamsPerson.create({ data: { approvedAt: NOW, name, userId: user.id } });
+  return company.db
+    .insert(tables.teamsPeople)
+    .values({ approvedAt: NOW, name, userId: user.id })
+    .returning()
+    .then(foundRow);
 }
 
 describe("a company's first people", () => {
@@ -116,7 +120,7 @@ describe("somebody who comes and goes", () => {
     );
 
   const worksOf = (persona: Persona) =>
-    world.db.teamsWork.findMany({ where: { personId: world.people[persona].id } });
+    world.db.query.teamsWorks.findMany({ where: { personId: world.people[persona].id } });
 
   it("gets what a team was given when they join it, and keeps only what they started when they go", async () => {
     const { db: client, groupId, lifting, people, refunds } = world;
@@ -248,10 +252,12 @@ describe("somebody who comes and goes", () => {
     };
 
     const leavesOn = new Date("2099-03-31");
+
     await client
       .update(tables.teamsWorks)
       .set(theirs)
       .where(eq(tables.teamsWorks.id, refunds.workOf("noah")));
+
     await client
       .update(tables.teamsPeople)
       .set({ leavesOn })
@@ -301,6 +307,7 @@ describe("somebody who comes and goes", () => {
 
     const longAgo = new Date("2026-01-05");
     const { id: personId } = people.former;
+
     await client
       .update(tables.teamsPeople)
       .set({ leftOn: longAgo })
@@ -326,9 +333,11 @@ describe("somebody who comes and goes", () => {
     await expect(
       client.$count(tables.teamsStays, eq(tables.teamsStays.personId, soon.id)),
     ).resolves.toBe(0);
+
     await expect(
       client.$count(tables.teamsMessages, eq(tables.teamsMessages.personId, soon.id)),
     ).resolves.toBe(0);
+
     await expect(listLeft()).resolves.toMatchObject([{ name: "Noah Fischer" }]);
   });
 
@@ -417,6 +426,7 @@ describe("somebody who comes and goes", () => {
     const leads = await client.query.teamsGroupPeople.findMany({
       where: { groupId: support, leads: true },
     });
+
     const said = await client.$count(
       tables.teamsHistories,
       eq(tables.teamsHistories.what, "bringBackPerson"),
@@ -437,11 +447,14 @@ describe("somebody who comes and goes", () => {
       .update(tables.teamsTrainings)
       .set({ keeperId: leo })
       .where(matching.teamsTrainings(course));
+
     await run(takeOutPerson, { personId: leo });
+
     await client
       .update(tables.teamsTrainings)
       .set({ keeperId: people.nina.id })
       .where(matching.teamsTrainings(course));
+
     await run(changeGroupPeople, { groups: [{ groupId: support, leads: [people.marcus.id] }] });
 
     await expect(run(bringBackPerson, { personId: leo })).resolves.toMatchObject({
@@ -464,6 +477,7 @@ describe("somebody who comes and goes", () => {
       .update(tables.teamsPeople)
       .set({ role: "owns" })
       .where(eq(tables.teamsPeople.id, noah));
+
     await run(takeOutPerson, { personId: noah }, "victor");
 
     await expect(run(bringBackPerson, { personId: noah })).resolves.toMatchObject({
@@ -503,6 +517,7 @@ describe("somebody who comes and goes", () => {
       .update(tables.teamsPeople)
       .set({ role: "writes" })
       .where(eq(tables.teamsPeople.id, personId));
+
     await run(takeOutPerson, { personId });
 
     vi.useFakeTimers({ now: Date.now() + 3 * MS_PER_DAY, toFake: ["Date"] });
@@ -543,6 +558,7 @@ describe("somebody who comes and goes", () => {
     const { db: client, organizationId, people } = world;
     const { id: personId } = people.noah;
     const lastDay = new Date("2026-05-01");
+
     await client
       .update(tables.teamsPeople)
       .set({ leavesOn: lastDay })
@@ -567,7 +583,9 @@ describe("somebody who comes and goes", () => {
       .update(tables.teamsPeople)
       .set({ number: "1042" })
       .where(eq(tables.teamsPeople.id, personId));
+
     await run(takeOutPerson, { personId });
+
     await client
       .update(tables.teamsPeople)
       .set({ number: "1042" })
@@ -699,9 +717,12 @@ describe("somebody who comes and goes", () => {
     ]);
 
     expect(answers.filter(({ status }) => status === "ready")).toHaveLength(1);
-    await expect(world.db.teamsPerson.count({ where: { role: "owns" } })).resolves.toBe(1);
 
-    const [owner] = await world.db.teamsPerson.findMany({ where: { role: "owns" } });
+    await expect(
+      world.db.$count(tables.teamsPeople, eq(tables.teamsPeople.role, "owns")),
+    ).resolves.toBe(1);
+
+    const [owner] = await world.db.query.teamsPeople.findMany({ where: { role: "owns" } });
 
     await expect(
       db.transaction((tx) =>

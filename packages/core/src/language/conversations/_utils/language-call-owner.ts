@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type LanguageConversation, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type LanguageConversation, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { getStoredScript } from "@zoonk/utils/reading-script";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
@@ -123,7 +123,7 @@ export function getLanguageCallOwner({
         where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
       });
 
-      return row && toOwnedCall(row, userId);
+      return row ? toOwnedCall(row, userId) : null;
     },
     onLive: async ({ liveModel, startedAt, transaction }) => {
       await transaction

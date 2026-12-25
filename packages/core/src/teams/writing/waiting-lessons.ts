@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { CURRENT_STEPS, startLessonVersion } from "../../library/lessons/lesson-versions";
 
@@ -52,29 +52,36 @@ export async function openWaitingLessons(
   await dropWaitingLessons(tx, { lessonIds, organizationId });
 
   const lessons = await tx.query.lessons.findMany({
-    with: { skills: true },
     where: { id: { in: [...lessonIds] }, organizationId },
+    with: { skills: true },
   });
 
-  const made = await tx.lesson.createManyAndReturn({
-    data: lessons.map((lesson) => ({
-      canDo: lesson.canDo,
-      description: lesson.description,
-      estimatedMinutes: lesson.estimatedMinutes,
-      homeChapterId: lesson.homeChapterId,
-      identityKey: toWaitingKey({ lessonId: lesson.id, organizationId }),
-      language: lesson.language,
-      level: lesson.level,
-      model: lesson.model,
-      normalizedTitle: lesson.normalizedTitle,
-      organizationId,
-      promptVersion: lesson.promptVersion,
-      runId: lesson.runId,
-      slug: `${lesson.slug}-${lesson.id}`,
-      title: lesson.title,
-      visibility: lesson.visibility,
-    })),
-  });
+  if (lessons.length === 0) {
+    return [];
+  }
+
+  const made = await tx
+    .insert(tables.lessons)
+    .values(
+      lessons.map((lesson) => ({
+        canDo: lesson.canDo,
+        description: lesson.description,
+        estimatedMinutes: lesson.estimatedMinutes,
+        homeChapterId: lesson.homeChapterId,
+        identityKey: toWaitingKey({ lessonId: lesson.id, organizationId }),
+        language: lesson.language,
+        level: lesson.level,
+        model: lesson.model,
+        normalizedTitle: lesson.normalizedTitle,
+        organizationId,
+        promptVersion: lesson.promptVersion,
+        runId: lesson.runId,
+        slug: `${lesson.slug}-${lesson.id}`,
+        title: lesson.title,
+        visibility: lesson.visibility,
+      })),
+    )
+    .returning({ id: tables.lessons.id, identityKey: tables.lessons.identityKey });
 
   const byKey = new Map(made.map(({ id, identityKey }) => [identityKey, id]));
 
@@ -120,6 +127,7 @@ export async function publishWaitingLesson(
     .where(matching.steps({ lessonId: id, ...CURRENT_STEPS }));
 
   await tx.delete(tables.lessonSources).where(eq(tables.lessonSources.lessonId, lessonId));
+
   await tx
     .update(tables.lessonSources)
     .set({ lessonId })

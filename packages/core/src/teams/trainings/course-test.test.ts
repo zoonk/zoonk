@@ -21,6 +21,7 @@ import { setCourseMark, writeCourseTest } from "./set-course-test";
 
 async function writeQuestions(lessonId: string) {
   await libraryStepFixture({ kind: "check", lessonId });
+
   await db
     .update(tables.lessons)
     .set({ contentStatus: "completed" })
@@ -41,10 +42,9 @@ describe("the test at the end of a company's own course", () => {
     const sent = { trainingId };
     const houseWords = { avoids: ["client"], uses: ["guest"] };
 
-    await world.db.teamsCompany.updateMany({
-      data: { wordsItAvoids: houseWords.avoids, wordsItUses: houseWords.uses },
-      where: {},
-    });
+    await world.db
+      .update(tables.teamsCompanies)
+      .set({ wordsItAvoids: houseWords.avoids, wordsItUses: houseWords.uses });
 
     await expect(
       get(world, { as: "writer", capability: writeCourseTest, sent }),
@@ -56,7 +56,7 @@ describe("the test at the end of a company's own course", () => {
     expect(editions[0]?.lessons.at(-1)?.id).toBe(test?.id);
     expect(notYet).toBe("unwritten");
 
-    const lesson = foundRow(await db.query.lessons.findFirst({ where: { id: test?.id } }));
+    const lesson = foundRow(await db.query.lessons.findFirst({ where: { id: foundRow(test).id } }));
     const spec = parseStoredLessonSpec(lesson.spec);
 
     expect(spec?.screens.map(({ kind }) => kind)).toStrictEqual(
@@ -77,9 +77,11 @@ describe("the test at the end of a company's own course", () => {
   it("is added to a language the course got after it, with nobody translating it", async () => {
     const { db: client, draft, organizationId } = world;
     const { spanishId, trainingId } = draft;
+
     const spanish = foundRow(
       await client.query.teamsEditions.findFirst({ where: { id: spanishId } }),
     );
+
     const { courseId } = spanish;
     const course = { courseId, organizationId, trainingId };
 
@@ -118,10 +120,12 @@ describe("the test at the end of a company's own course", () => {
     const now = new Date();
 
     await client.delete(tables.teamsEditions).where(eq(tables.teamsEditions.id, spanishId));
+
     await client
       .update(tables.teamsEditions)
       .set({ readyAt: now })
       .where(eq(tables.teamsEditions.id, editionId));
+
     await client
       .update(tables.teamsTrainings)
       .set({ state: "ready" })
@@ -216,7 +220,7 @@ describe("the test at the end of a company's own course", () => {
       );
 
     const readWork = () =>
-      systemDb(db, organizationId).teamsWork.findFirst({ where: { id: workId } });
+      systemDb(db, organizationId).query.teamsWorks.findFirst({ where: { id: workId } });
 
     await db.transaction((tx) =>
       finishWork(tx, {

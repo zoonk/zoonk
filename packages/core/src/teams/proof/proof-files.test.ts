@@ -1,6 +1,6 @@
 import { put, setTtl } from "@vercel/blob";
 import { readCertificatePhoto } from "@zoonk/ai/tasks/teams/read-certificate-photo";
-import { db } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { certificateOf, sheetOf } from "../_test-utils/files-of";
 import { readMonth, setMoney, startPaying } from "../_test-utils/paying-team";
@@ -81,10 +81,7 @@ describe("the photo of a sheet or a certificate", () => {
 
     await expect(read(noah.id)).resolves.toStrictEqual({ status: "notFound" });
 
-    await systemDb(db, organizationId).teamsCompany.updateMany({
-      data: { helpOn: false },
-      where: {},
-    });
+    await systemDb(db, organizationId).update(tables.teamsCompanies).set({ helpOn: false });
 
     await expect(read(nina.id)).resolves.toStrictEqual({ reason: "off", status: "refused" });
     expect(readCertificatePhoto).not.toHaveBeenCalled();

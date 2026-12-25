@@ -6,6 +6,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { type Adds } from "../access/open-door";
 import { notThere, refuse } from "../access/teams-answer";
 import { checkThings } from "./_utils/check-things";
 import { type PathThing, pathThingsSchema, pathTitleSchema } from "./path-contract";
@@ -18,6 +19,7 @@ async function readLanguage(db: CompanyDb): Promise<SupportedLocale> {
   const { languages } = foundRow(
     await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
   );
+
   const [main] = languages;
   return main && isValidLocale(main) ? main : "en";
 }
@@ -38,7 +40,7 @@ async function findFreeTitle(db: CompanyDb, title: string): Promise<string> {
 }
 
 export async function savePath(
-  db: Pick<CompanyDb, "teamsPath">,
+  db: Adds<"teamsPaths">,
   { things, title }: { things: readonly PathThing[]; title: string },
 ) {
   const rows = sortRows(things.map((thing) => ({ given: [], id: randomUUID(), thing })));

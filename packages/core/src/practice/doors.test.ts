@@ -146,6 +146,7 @@ describe("the doors to a practice", () => {
       tables.practiceLines,
       matching.practiceLines({ runId: { in: [runId, theirs] } }),
     );
+
     const late = await ask(world, { as: "priya", capability: joinColleague, sent: { code } });
 
     expect(invite).toMatchObject({

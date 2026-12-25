@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -18,6 +18,7 @@ export const seeGiving = defineTeamsRead({
   reach: "people",
   run: async ({ actor, db: client }, { assignmentId }) => {
     const { forEveryone, to } = await readGiving({ actor, db: client, tx: db }, assignmentId);
+
     const open = {
       assignmentId,
       doneOn: { isNull: true },

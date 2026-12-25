@@ -1,10 +1,11 @@
+import { type PracticeRun, asc } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
-import { type PracticeRun, runPageSchema, runResultSchema } from "./practice-run";
+import { runPageSchema, runResultSchema } from "./practice-run";
 
 /** What was said is kept for as long, so later there's nothing left to show. */
 const DAYS_ASKED = 30;

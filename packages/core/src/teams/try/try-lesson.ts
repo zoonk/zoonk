@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isUuid } from "@zoonk/utils/uuid";
 import {
@@ -19,9 +19,12 @@ async function listOurCourseIds(): Promise<string[]> {
   const organizationId = await findVisitorPlace();
 
   const editions = organizationId
-    ? await systemDb(db, organizationId).teamsEdition.findMany({
-        select: { courseId: true },
-        where: { readyAt: { not: null }, training: { cardId: { not: null }, state: "ready" } },
+    ? await systemDb(db, organizationId).query.teamsEditions.findMany({
+        columns: { courseId: true },
+        where: {
+          readyAt: { isNotNull: true },
+          training: { cardId: { isNotNull: true }, state: "ready" },
+        },
       })
     : [];
 
@@ -50,8 +53,10 @@ export async function openTriedLesson(lessonId: string): Promise<LessonPreview |
   }
 
   const id = lessonId.toLowerCase();
+
   const isOpen =
     (await db.$count(tables.lessons, matching.lessons({ AND: [{ id }, await whereOpen()] }))) > 0;
+
   const loaded = isOpen ? await getLoadedPlayableLesson(id) : null;
 
   return loaded && toLessonPreview({ loaded, reader: READER });

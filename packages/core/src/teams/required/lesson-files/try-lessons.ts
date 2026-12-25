@@ -17,12 +17,12 @@ type PackedCourse = {
 
 async function writeCourse({ card, language, lessons }: PackedCourse, deciderId: string) {
   const rows = await db.query.lessons.findMany({
-    with: { steps: { orderBy: { version: "desc" }, limit: 1 } },
     where: {
       identityKey: { in: lessons.map(({ identityKey }) => identityKey) },
       language,
       organization: { slug: ZOONK_TEAMS_SLUG },
     },
+    with: { steps: { limit: 1, orderBy: { version: "desc" } } },
   });
 
   const proposals = lessons.map(({ identityKey, ...screens }) => {

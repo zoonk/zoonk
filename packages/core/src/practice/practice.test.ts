@@ -269,6 +269,7 @@ describe("a practice", () => {
 
     const marked = await priya.open();
     const second = await priya.say(marked, "my boss does this to me too");
+
     const kept = await db.query.practiceLines.findMany({
       where: { runId: { in: [listed, marked] } },
     });
@@ -320,8 +321,11 @@ describe("a practice", () => {
     const runId = await writer.open();
     await writer.talk(runId, "When do you need it?");
     await writer.talk(runId, RUDE);
-    const ofRun = { where: { runId } };
-    await db.practiceLine.updateMany({ data: { createdAt: said }, ...ofRun });
+
+    await db
+      .update(tables.practiceLines)
+      .set({ createdAt: said })
+      .where(eq(tables.practiceLines.runId, runId));
 
     const goBack = async () => {
       const back = await writer.own(() =>
@@ -335,7 +339,7 @@ describe("a practice", () => {
       const copyId = back.status === "ready" ? back.data.runId : "";
 
       return db.query.practiceRuns
-        .findFirst({ with: { lines: true }, where: { id: copyId } })
+        .findFirst({ where: { id: copyId }, with: { lines: true } })
         .then(foundRow);
     };
 
@@ -484,8 +488,10 @@ describe("a practice", () => {
     const noah = as("noah");
     const runId = await noah.open();
     const run = foundRow(await db.query.practiceRuns.findFirst({ where: { id: runId } }));
+
     const hold = () =>
       db.query.brandHolds.findFirst({ where: { id: run.holdId ?? "" } }).then(foundRow);
+
     const open = await hold();
 
     await noah.talk(runId, RUDE);
@@ -524,7 +530,7 @@ describe("a practice", () => {
       return alone.as("victor", () => hearLine(said));
     };
 
-    await alone.db.practiceRun.deleteMany({ where: {} });
+    await alone.db.delete(tables.practiceRuns);
     const refused = { reason: "noPlan", status: "refused" };
 
     await expect(start("nina")).resolves.toStrictEqual(refused);
@@ -533,7 +539,7 @@ describe("a practice", () => {
     await expect(practice()).resolves.toMatchObject({ status: "ready" });
     await expect(start("victor")).resolves.toStrictEqual(refused);
 
-    const runs = await alone.db.practiceRun.findMany();
+    const runs = await alone.db.query.practiceRuns.findMany();
 
     await Promise.all(
       runs
@@ -545,7 +551,7 @@ describe("a practice", () => {
         ),
     );
 
-    const left = await alone.db.practiceLine.findMany();
+    const left = await alone.db.query.practiceLines.findMany();
 
     expect(new Set(left.map(({ runId }) => runId)).size).toBe(1);
     await expect(start("victor")).resolves.toStrictEqual(refused);
@@ -556,7 +562,7 @@ describe("a practice", () => {
     const { address: company, practice } = alone;
     const { situationId } = practice;
     const victor = <T>(run: () => Promise<T>) => alone.as("victor", run);
-    await alone.db.practiceRun.deleteMany({ where: {} });
+    await alone.db.delete(tables.practiceRuns);
 
     const start = () =>
       victor(() =>
@@ -578,7 +584,7 @@ describe("a practice", () => {
     const later = await start();
     const runId = first.status === "ready" ? first.data.runId : "";
 
-    await expect(alone.db.practiceRun.count()).resolves.toBe(1);
+    await expect(alone.db.$count(tables.practiceRuns)).resolves.toBe(1);
     expect([atOnce, later]).toStrictEqual([first, first]);
     await expect(nameNext()).resolves.toStrictEqual(before);
 
@@ -587,7 +593,7 @@ describe("a practice", () => {
 
     expect(back).toMatchObject({ status: "ready" });
     expect(again).toStrictEqual(back);
-    await expect(alone.db.practiceRun.count()).resolves.toBe(2);
+    await expect(alone.db.$count(tables.practiceRuns)).resolves.toBe(2);
     await expect(nameNext()).resolves.not.toStrictEqual(before);
   });
 
@@ -596,19 +602,25 @@ describe("a practice", () => {
     await startPaying(full, { limit: 0.000001 });
     const { practice } = full;
 
-    const assignment = await full.db.teamsAssignment.create({
-      data: { kind: "situation", situationId: practice.situationId },
-    });
+    const assignment = foundRow(
+      await full.db
+        .insert(tables.teamsAssignments)
+        .values({ kind: "situation", situationId: practice.situationId })
+        .returning(),
+    );
 
-    const work = await full.db.teamsWork.create({
-      data: {
-        assignmentId: assignment.id,
-        dueOn: new Date("2027-01-08"),
-        kind: "situation",
-        personId: full.people.carla.id,
-        situationId: practice.situationId,
-      },
-    });
+    const work = foundRow(
+      await full.db
+        .insert(tables.teamsWorks)
+        .values({
+          assignmentId: assignment.id,
+          dueOn: new Date("2027-01-08"),
+          kind: "situation",
+          personId: full.people.carla.id,
+          situationId: practice.situationId,
+        })
+        .returning(),
+    );
 
     const start = (workId: string | null) =>
       full.as("carla", () =>
@@ -624,12 +636,12 @@ describe("a practice", () => {
     await expect(start(null)).resolves.toStrictEqual(refused);
     await expect(start(work.id)).resolves.toMatchObject({ status: "ready" });
 
-    await full.db.practiceRun.updateMany({ data: { endedAt: new Date() }, where: {} });
+    await full.db.update(tables.practiceRuns).set({ endedAt: new Date() });
 
-    await full.db.teamsWork.updateMany({
-      data: { practicedOn: new Date("2026-12-23") },
-      where: { id: work.id },
-    });
+    await full.db
+      .update(tables.teamsWorks)
+      .set({ practicedOn: new Date("2026-12-23") })
+      .where(eq(tables.teamsWorks.id, work.id));
 
     await expect(start(work.id)).resolves.toStrictEqual(refused);
   });
@@ -651,7 +663,7 @@ describe("a practice", () => {
 
     await Promise.all([make(), make()]);
     const again = await make();
-    const drafts = await maker.db.teamsSituation.findMany({ where: { state: "draft" } });
+    const drafts = await maker.db.query.teamsSituations.findMany({ where: { state: "draft" } });
 
     expect(writePracticeSituation).toHaveBeenCalledOnce();
     expect(again).toStrictEqual({ reason: "busy", status: "refused" });
@@ -664,10 +676,10 @@ describe("a practice", () => {
     const { situationId } = tested.practice;
     const page = { ...sofaArrivedTorn.page, offer: "The one on display, on Friday." };
 
-    await tested.db.teamsSituation.updateMany({
-      data: { page, state: "draft" },
-      where: { id: situationId },
-    });
+    await tested.db
+      .update(tables.teamsSituations)
+      .set({ page, state: "draft" })
+      .where(eq(tables.teamsSituations.id, situationId));
 
     const askTest = () =>
       tested.as("writer", () =>
@@ -700,13 +712,13 @@ describe("a practice", () => {
     const team = await makeTeamsWorld();
     const monday = new Date("2026-12-28T09:00:00Z");
 
-    const topics = () => team.db.teamsTopics.findMany();
+    const topics = () => team.db.query.teamsTopics.findMany();
     const members = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
 
-    await team.db.practiceRun.updateMany({
-      data: { endedAt: new Date("2026-12-23") },
-      where: { endedAt: null },
-    });
+    await team.db
+      .update(tables.practiceRuns)
+      .set({ endedAt: new Date("2026-12-23") })
+      .where(matching.practiceRuns({ endedAt: { isNull: true } }));
 
     await writeTeamTopics({ now: new Date("2026-12-29T09:00:00Z") });
     const onTuesday = await topics();
@@ -715,11 +727,15 @@ describe("a practice", () => {
     await writeTeamTopics({ now: monday });
     const written = await topics();
 
-    await team.db.teamsTopics.deleteMany({ where: {} });
+    await team.db.delete(tables.teamsTopics);
 
-    await team.db.practiceRun.deleteMany({
-      where: { userId: { in: members.slice(0, 2).map((name) => team.people[name].userId) } },
-    });
+    await team.db
+      .delete(tables.practiceRuns)
+      .where(
+        matching.practiceRuns({
+          userId: { in: members.slice(0, 2).map((name) => team.people[name].userId) },
+        }),
+      );
 
     await writeTeamTopics({ now: monday });
 
@@ -833,7 +849,7 @@ describe("a practice", () => {
     expect(twice.filter(({ status }) => status === "fulfilled")).not.toHaveLength(0);
     expect(made).toMatchObject({ person: { name: "Diane" }, situationId: null });
     expect(layoff).toMatchObject({ data: { stop: "layoff" } });
-    expect(layoffRun).toBeNull();
+    expect(layoffRun).toBeUndefined();
   });
 
   it("forgets what was said after 30 days, and keeps how it ended", async () => {
@@ -852,6 +868,7 @@ describe("a practice", () => {
     // Only this one is made old, since the clean-up goes over every company at once.
     // Its first line alone is what its review goes with.
     const createdAt = new Date(Date.now() - DAYS_AGO * MS_PER_DAY);
+
     await db
       .update(tables.practiceLines)
       .set({ createdAt })
@@ -887,10 +904,7 @@ describe("a practice", () => {
 
       const runId = await carla.open();
 
-      await other.db.teamsCompany.updateMany({
-        data: { callsOn: false, chatsOn: false },
-        where: {},
-      });
+      await other.db.update(tables.teamsCompanies).set({ callsOn: false, chatsOn: false });
 
       await expect(carla.talk(runId, "When do you need it?")).resolves.toMatchObject({
         status: "ready",

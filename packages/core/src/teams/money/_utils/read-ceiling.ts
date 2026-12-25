@@ -26,8 +26,8 @@ export async function readShownCeiling(
   const [terms, months] = await Promise.all([
     readBillTerms(db, organizationId),
     db.query.brandPeriods.findMany({
-      orderBy: { startsAt: "desc" },
       limit: 2,
+      orderBy: { startsAt: "desc" },
       where: { organizationId },
     }),
   ]);

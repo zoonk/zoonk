@@ -77,7 +77,7 @@ describe(openTeamsCheckout, () => {
     const paying = await makeCompany();
     await startPaying(paying);
     const closed = await makeCompany();
-    await closed.db.teamsCompany.updateMany({ data: { closedAt: new Date() }, where: {} });
+    await closed.db.update(tables.teamsCompanies).set({ closedAt: new Date() });
 
     await expect(ask(paying.organizationId)).resolves.toMatchObject({ status: "refused" });
     await expect(ask(closed.organizationId)).resolves.toMatchObject({ status: "refused" });

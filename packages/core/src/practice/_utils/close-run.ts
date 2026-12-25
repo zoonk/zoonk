@@ -1,17 +1,10 @@
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type PracticeRun, type TransactionClient, matching, tables } from "@zoonk/db";
 import { settleHoldInWrite } from "../../brands/billing/holds";
 import { type OwnDb } from "../../teams/access/own-db";
 import { startByPractice } from "../../teams/lessons/start-course";
 import { finishWork } from "../../teams/work/finish-work";
 import { countsAsPracticed } from "../mood";
-import {
-  type OpenRun,
-  type PracticeRun,
-  type RunResult,
-  lastState,
-  playRun,
-  runResultSchema,
-} from "../practice-run";
+import { type OpenRun, type RunResult, lastState, playRun, runResultSchema } from "../practice-run";
 
 export type InPractice = { db: OwnDb; now: Date; organizationId: string; tx: TransactionClient };
 

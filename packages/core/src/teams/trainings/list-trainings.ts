@@ -1,4 +1,4 @@
-import { db, type Filter, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCourse } from "../../requirements/course-hours";
@@ -33,13 +33,10 @@ export async function measureCourses(
   client: TransactionClient,
   editions: readonly { chapterIds: string[]; courseId: string }[],
 ): Promise<Map<string, number>> {
-  const placed = await client.courseChapter.findMany({
-    select: {
-      chapter: { select: { _count: { select: { lessons: true } } } },
-      chapterId: true,
-      courseId: true,
-    },
+  const placed = await client.query.courseChapters.findMany({
+    columns: { chapterId: true, courseId: true },
     where: { courseId: { in: editions.map(({ courseId }) => courseId) } },
+    with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
   });
 
   const picked = new Map(editions.map(({ chapterIds, courseId }) => [courseId, chapterIds]));
@@ -48,7 +45,7 @@ export async function measureCourses(
     const some = picked.get(courseId) ?? [];
 
     return some.length === 0 || some.includes(chapterId)
-      ? sizes.set(courseId, (sizes.get(courseId) ?? 0) + chapter._count.lessons)
+      ? sizes.set(courseId, (sizes.get(courseId) ?? 0) + chapter.lessons.length)
       : sizes;
   }, new Map<string, number>());
 }
@@ -60,15 +57,15 @@ export const listTrainings = defineTeamsRead({
   output: z.array(trainingSchema),
   reach: "company",
   run: async ({ actor: { seesNames }, db: client }) => {
-    const trainings = await client.teamsTraining.findMany({
-      include: {
-        _count: { select: { points: { where: { state: "open" } } } },
-        editions: EDITIONS_IN_ORDER,
-        keeper: { select: { id: true, name: true } },
-      },
-      orderBy: [{ title: "asc" }, { id: "asc" }],
-      take: MAX_TRAININGS,
+    const trainings = await client.query.teamsTrainings.findMany({
+      limit: MAX_TRAININGS,
+      orderBy: (row) => [asc(row.title), asc(row.id)],
       where: KEPT_TRAININGS,
+      with: {
+        editions: EDITIONS_IN_ORDER,
+        keeper: { columns: { id: true, name: true } },
+        points: { columns: { id: true }, where: { state: "open" } },
+      },
     });
 
     const sizes = await measureCourses(
@@ -77,7 +74,7 @@ export const listTrainings = defineTeamsRead({
     );
 
     return trainings.map((training) => {
-      const { _count, cardId, editions, id, keeper, state, title } = training;
+      const { cardId, editions, id, keeper, points, state, title } = training;
       const brief = readBrief(training.brief);
       const { documentIds, questions } = brief;
       const courseId = editions[0]?.courseId ?? "";
@@ -94,7 +91,7 @@ export const listTrainings = defineTeamsRead({
         languages: editions.map(({ language }) => language),
         lessons: ours ? ours.lessons.length + 1 : (sizes.get(courseId) ?? 0),
         open:
-          _count.points +
+          points.length +
           questions.filter(({ answer }) => answer === null).length +
           (card && state === "draft" ? countMissing(card, training) : 0),
         state: state === "ready" ? ("ready" as const) : ("draft" as const),

@@ -18,8 +18,8 @@ export const changeBuddy = defineTeamsChange({
   run: async ({ db, now }, { buddy, personId }) => {
     const [person, named, { today }] = await Promise.all([
       db.query.teamsPeople.findFirst({
-        with: { buddy: { columns: { id: true, name: true } } },
         where: { id: personId, leftOn: { isNull: true } },
+        with: { buddy: { columns: { id: true, name: true } } },
       }),
       buddy ? db.names.findFirst({ where: { id: buddy.id } }) : null,
       readToday(db, now),

@@ -22,8 +22,8 @@ export async function findReadingCompanies(
 ): Promise<Set<string>> {
   const companies = await db.query.organizations.findMany({
     columns: { id: true, kind: true },
-    with: { brandSite: { columns: { removedAt: true } } },
     where: { id: { in: [...organizationIds] } },
+    with: { brandSite: { columns: { removedAt: true } } },
   });
 
   const teams = companies.filter(({ kind }) => kind === "teams");

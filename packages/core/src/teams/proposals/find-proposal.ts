@@ -1,11 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type ContentFix, type TransactionClient } from "@zoonk/db";
+import { type ContentFix, type TeamsProposal, type TransactionClient } from "@zoonk/db";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
-import { type SystemDb, systemDb } from "../access/system-db";
+import { systemDb } from "../access/system-db";
 import { type ProposalPayload, payloadSchema } from "./proposal-contract";
 
-type Row = NonNullable<Awaited<ReturnType<SystemDb["teamsProposal"]["findFirst"]>>>;
 type ReadFix = Omit<ContentFix, "changes"> & { changes: StoredChange[] };
 
 type Part = {
@@ -16,7 +15,7 @@ type Part = {
   title: string | null;
 };
 
-export type Proposal = Omit<Row, "payload"> & {
+export type Proposal = Omit<TeamsProposal, "payload"> & {
   fixes: ReadFix[];
   parts: Part[];
   payload: ProposalPayload;
@@ -44,7 +43,7 @@ function listFixParts({ changes, id }: ReadFix): Part[] {
   return [...new Map(parts.map((part) => [part.id, part])).values()];
 }
 
-function toProposal(row: Row, stored: readonly ContentFix[]): Proposal {
+function toProposal(row: TeamsProposal, stored: readonly ContentFix[]): Proposal {
   const fixes = stored.map((fix) => ({
     ...fix,
     changes: contentFixChangesSchema.parse(fix.changes),
@@ -76,7 +75,7 @@ function toProposal(row: Row, stored: readonly ContentFix[]): Proposal {
 
 export async function readProposals(
   tx: TransactionClient,
-  { organizationId, rows }: { organizationId: string; rows: readonly Row[] },
+  { organizationId, rows }: { organizationId: string; rows: readonly TeamsProposal[] },
 ): Promise<Proposal[]> {
   const batchIds = rows.flatMap(({ batchId }) => batchId ?? []);
 
@@ -96,7 +95,7 @@ export async function findProposal(
   tx: TransactionClient,
   { id, organizationId }: { id: string; organizationId: string },
 ): Promise<Proposal | null> {
-  const row = await systemDb(tx, organizationId).teamsProposal.findFirst({
+  const row = await systemDb(tx, organizationId).query.teamsProposals.findFirst({
     where: { OR: [{ id }, { batchId: id }] },
   });
 

@@ -40,7 +40,7 @@ export async function readVisitor(): Promise<Visitor | null> {
   }
 
   const [session, organizationId] = await Promise.all([
-    db.query.sessions.findFirst({ with: { user: true }, where: { token } }),
+    db.query.sessions.findFirst({ where: { token }, with: { user: true } }),
     findVisitorPlace(),
   ]);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { db, desc, eq, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, desc, eq, tables } from "@zoonk/db";
 import { TeamsProposalState } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -223,8 +223,8 @@ export async function readWaitingProposals(
   { organizationId, take }: { organizationId: string; take: number },
 ) {
   const rows = await client.query.teamsProposals.findMany({
-    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     limit: take,
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { state: "waiting" },
   });
 
@@ -247,8 +247,8 @@ export const listProposals = defineTeamsRead({
   reach: "company",
   run: async ({ actor: { organizationId }, db: client }) => {
     const rows = await client.query.teamsProposals.findMany({
-      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       limit: MAX_LISTED,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { state: { in: ["approved", "waiting"] } },
     });
 

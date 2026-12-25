@@ -12,8 +12,8 @@ export const seeLeaving = defineOwnRead({
   }),
   run: async ({ db }) => {
     const [person, proofs] = await Promise.all([
-      db.teamsPerson.findFirst(),
-      db.teamsProof.findMany(),
+      db.query.teamsPeople.findFirst(),
+      db.query.teamsProofs.findMany(),
     ]);
 
     const leavesOn = person?.leavesOn ?? null;

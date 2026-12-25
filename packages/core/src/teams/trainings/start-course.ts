@@ -1,4 +1,4 @@
-import { eq, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -23,6 +23,7 @@ async function pickLanguage(db: CompanyDb, language?: string): Promise<string> {
   const { languages } = foundRow(
     await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
   );
+
   return language ?? languages[0] ?? "en";
 }
 
@@ -120,7 +121,7 @@ async function findStarted(
 ): Promise<Started | null> {
   await lockCourseHome({ homeId: organizationId, transaction: tx });
   const edition = await db.query.teamsEditions.findFirst({ where: { courseId } });
-  return edition && { courseId, trainingId: edition.trainingId };
+  return edition ? { courseId, trainingId: edition.trainingId } : null;
 }
 
 /** From the documents picked for it and no others. The press that calls it showed its price. */

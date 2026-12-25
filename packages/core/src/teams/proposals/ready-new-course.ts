@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 
@@ -13,8 +13,8 @@ export async function readyNewCourse({
 }): Promise<void> {
   const course = await findTeachableCourse(db, { courseId, organizationId });
 
-  await systemDb(db, organizationId).teamsEdition.updateMany({
-    data: { readLessonIds: course?.lessons.map(({ id }) => id) ?? [] },
-    where: { courseId, readLessonIds: { isEmpty: true } },
-  });
+  await systemDb(db, organizationId)
+    .update(tables.teamsEditions)
+    .set({ readLessonIds: course?.lessons.map(({ id }) => id) ?? [] })
+    .where(matching.teamsEditions({ courseId, readLessonIds: { eq: [] } }));
 }

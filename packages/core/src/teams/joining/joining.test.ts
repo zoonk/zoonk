@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, tables, type TeamsPerson } from "@zoonk/db";
+import { type TeamsPerson, db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
@@ -71,15 +71,15 @@ describe("a link in a group chat", () => {
 
     expect(new Set(joined.map(({ status }) => status))).toStrictEqual(new Set(["waits"]));
 
-    const waiting = await world.db.teamsPerson.findMany({
-      where: { approvedAt: null, linkId: { not: null } },
+    const waiting = await world.db.query.teamsPeople.findMany({
+      where: { approvedAt: { isNull: true }, linkId: { isNotNull: true } },
     });
 
     expect(waiting.map(({ email, name }) => ({ email, name }))).toStrictEqual(
       expect.arrayContaining(NAMES.map((name) => ({ email: null, name }))),
     );
 
-    const messages = await world.db.teamsMessage.findMany({ where: { kind: "asked" } });
+    const messages = await world.db.query.teamsMessages.findMany({ where: { kind: "asked" } });
     const { leo, maya, victor } = world.people;
 
     expect(messages.map(({ personId }) => personId).toSorted()).toStrictEqual(
@@ -127,7 +127,7 @@ describe("a link in a group chat", () => {
       await expect(getMyCompanies()).resolves.toMatchObject({ companies: [] });
     });
 
-    const asked = await world.db.teamsPerson.findMany({ where: { userId: stranger.id } });
+    const asked = await world.db.query.teamsPeople.findMany({ where: { userId: stranger.id } });
 
     expect(asked).toHaveLength(1);
 
@@ -138,7 +138,9 @@ describe("a link in a group chat", () => {
       }),
     );
 
-    await expect(world.db.teamsPerson.count({ where: { userId: stranger.id } })).resolves.toBe(0);
+    await expect(
+      world.db.$count(tables.teamsPeople, eq(tables.teamsPeople.userId, stranger.id)),
+    ).resolves.toBe(0);
   });
 
   it("stops at as many people as whoever made it said, at its day and when it's stopped", async () => {
@@ -154,10 +156,10 @@ describe("a link in a group chat", () => {
 
     expect(joined.filter(({ status }) => status === "ended")).toHaveLength(1);
 
-    await world.db.teamsLink.updateMany({
-      data: { endsAt: new Date("2026-01-01") },
-      where: { digest: digestToken(token) },
-    });
+    await world.db
+      .update(tables.teamsLinks)
+      .set({ endsAt: new Date("2026-01-01") })
+      .where(eq(tables.teamsLinks.digest, digestToken(token)));
 
     await expect(readJoinLink(token)).resolves.toBeNull();
   });
@@ -168,9 +170,9 @@ describe("a link in a group chat", () => {
     const token = await makeLink(world);
     const email = `noah-${randomUUID()}@finch.example`;
 
-    await world.db.teamsPerson.create({
-      data: { approvedAt: new Date(), email, name: "Noah Fischer" },
-    });
+    await world.db
+      .insert(tables.teamsPeople)
+      .values({ approvedAt: new Date(), email, name: "Noah Fischer" });
 
     const [noah, pretender] = await Promise.all([provenUser({ email }), userFixture()]);
 
@@ -209,16 +211,19 @@ describe("a link in a group chat", () => {
 async function invite(world: TeamsWorld, attrs: Partial<TeamsPerson> = {}) {
   const token = newToken();
 
-  const person = await world.db.teamsPerson.create({
-    data: {
-      approvedAt: new Date(),
-      email: `noah-${randomUUID()}@finch.example`,
-      inviteDigest: digestToken(token),
-      inviteEndsAt: new Date("2099-01-01"),
-      name: "Noah Fischer",
-      ...attrs,
-    },
-  });
+  const person = foundRow(
+    await world.db
+      .insert(tables.teamsPeople)
+      .values({
+        approvedAt: new Date(),
+        email: `noah-${randomUUID()}@finch.example`,
+        inviteDigest: digestToken(token),
+        inviteEndsAt: new Date("2099-01-01"),
+        name: "Noah Fischer",
+        ...attrs,
+      })
+      .returning(),
+  );
 
   return { person, token };
 }
@@ -258,7 +263,10 @@ describe("an invitation", () => {
       status: "ended",
     });
 
-    const { userId } = await world.db.teamsPerson.findFirstOrThrow({ where: { id: person.id } });
+    const { userId } = foundRow(
+      await world.db.query.teamsPeople.findFirst({ where: { id: person.id } }),
+    );
+
     const forwarded = await userFixture();
 
     await expect(signedInAs(userId, () => readInvitation(token))).resolves.toStrictEqual({
@@ -289,17 +297,10 @@ describe("an invitation", () => {
       whoeverJoins: true,
     };
 
-    await world.db.teamsAssignment.createMany({
-      data: [
-        { ...forWhoeverJoins, dueInDays: 1, kind: "task", words: "Get your headset from Ruth" },
-        {
-          ...forWhoeverJoins,
-          dueInDays: 5,
-          kind: "training",
-          trainingId: world.refunds.trainingId,
-        },
-      ],
-    });
+    await world.db.insert(tables.teamsAssignments).values([
+      { ...forWhoeverJoins, dueInDays: 1, kind: "task", words: "Get your headset from Ruth" },
+      { ...forWhoeverJoins, dueInDays: 5, kind: "training", trainingId: world.refunds.trainingId },
+    ]);
 
     const { person, token } = await invite(world);
     const opened = await signedInAs(null, () => readInvitation(token));
@@ -309,7 +310,9 @@ describe("an invitation", () => {
       who: null,
     });
 
-    await expect(world.db.teamsWork.count({ where: { personId: person.id } })).resolves.toBe(0);
+    await expect(
+      world.db.$count(tables.teamsWorks, eq(tables.teamsWorks.personId, person.id)),
+    ).resolves.toBe(0);
   });
 
   it("never opens an account its email already has, only its own sign-in does", async () => {

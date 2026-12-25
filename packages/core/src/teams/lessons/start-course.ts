@@ -1,5 +1,13 @@
 import "server-only";
-import { eq, matching, sql, tables, type TeamsOwnPart, type TransactionClient } from "@zoonk/db";
+import {
+  type TeamsOwnPart,
+  type TransactionClient,
+  eq,
+  matching,
+  sameAs,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type OwnDb } from "../access/own-db";
 import { type TeamsActor } from "../access/teams-actor";
@@ -149,7 +157,7 @@ async function startCourse({
 
   return db.query.teamsOwnParts
     .findFirst({
-      where: { lessonId: onScreen.id, trainingId: training.id, workId: work?.id ?? null },
+      where: { lessonId: onScreen.id, trainingId: training.id, workId: sameAs(work?.id ?? null) },
     })
     .then((row) => row ?? null);
 }
@@ -220,7 +228,7 @@ async function beginAgain(
   }
 
   return db.query.teamsOwnParts
-    .findFirst({ where: { lessonId, trainingId, workId } })
+    .findFirst({ where: { lessonId, trainingId, workId: sameAs(workId) } })
     .then((row) => row ?? null);
 }
 

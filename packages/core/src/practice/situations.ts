@@ -1,14 +1,13 @@
 import { type PracticePage, practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { DbNull, eq, foundRow, tables } from "@zoonk/db";
-import { type TeamsRow } from "@zoonk/db/teams-models";
+import { type TeamsSituation, eq, foundRow, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../teams/access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
-import { type SystemDb } from "../teams/access/system-db";
+import { type Changes, type Reads } from "../teams/access/open-door";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { READY_SITUATIONS, getReadyPage } from "./ready/ready-situations";
 import { practiceTestSchema } from "./self-test";
@@ -21,25 +20,24 @@ export function hashPage(page: PracticePage): string {
 
 type Tested = { readyId: string | null; test: unknown; testedHash: string | null };
 
-type Situation = TeamsRow<"TeamsSituation">;
-
-export function readWritten({ editedPage, page }: Pick<Situation, "editedPage" | "page">) {
+export function readWritten({ editedPage, page }: Pick<TeamsSituation, "editedPage" | "page">) {
   return practicePageSchema.parse(editedPage ?? page);
 }
 
 export function putInUse(page: PracticePage) {
-  return { editedPage: DbNull, page, state: "ready" as const, title: page.title };
+  return { editedPage: null, page, state: "ready" as const, title: page.title };
 }
 
 /** Held to the end of the write, so an edit and a test that ends never undo each other. */
 export async function lockSituation(
-  db: Pick<SystemDb, "teamsSituation">,
+  db: Changes<"teamsSituations"> & Reads<"teamsSituations">,
   { id, now }: { id: string; now: Date },
-): Promise<Situation | null> {
+): Promise<TeamsSituation | null> {
   await db
     .update(tables.teamsSituations)
     .set({ updatedAt: now })
     .where(eq(tables.teamsSituations.id, id));
+
   return db.query.teamsSituations.findFirst({ where: { id } }).then((row) => row ?? null);
 }
 
@@ -64,6 +62,7 @@ async function readCosts(db: CompanyDb): Promise<z.output<typeof costsSchema>> {
   const { callsOn, chatsOn, country, currency } = foundRow(
     await db.query.teamsCompanies.findFirst(),
   );
+
   return { callsOn, chatsOn, currency: currency ?? getBillCurrency(country) };
 }
 
@@ -109,6 +108,7 @@ export async function copyReady(db: CompanyDb, readyId: string) {
   const { languages } = foundRow(
     await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
   );
+
   const { language, page } = getReadyPage(ready, languages[0]);
   const earlier = await db.query.teamsSituations.findFirst({ where: { readyId } });
 
@@ -177,9 +177,11 @@ export const seeSituationPage = defineTeamsRead({
     }
 
     const { channels, editedPage, id, isOpen, language, state } = situation;
+
     const { timeZone } = foundRow(
       await db.query.teamsCompanies.findFirst({ columns: { timeZone: true } }),
     );
+
     const page = readWritten(situation);
 
     return {
@@ -202,7 +204,7 @@ export const seeSituationPage = defineTeamsRead({
  * A page nobody had yet is still a draft. Once people have one, theirs stays as it is until the new one
  * passes, so fixing a word never takes a practice away from anybody.
  */
-function placePage({ page, situation }: { page: PracticePage; situation: Situation }) {
+function placePage({ page, situation }: { page: PracticePage; situation: TeamsSituation }) {
   if (hasPassed({ ...situation, page })) {
     return putInUse(page);
   }
@@ -212,7 +214,7 @@ function placePage({ page, situation }: { page: PracticePage; situation: Situati
   }
 
   const isAsBefore = hashPage(practicePageSchema.parse(situation.page)) === hashPage(page);
-  return { editedPage: isAsBefore ? DbNull : page };
+  return { editedPage: isAsBefore ? null : page };
 }
 
 export const saveSituationPage = defineTeamsChange({

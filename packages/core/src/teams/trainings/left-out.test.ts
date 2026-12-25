@@ -92,18 +92,24 @@ async function addDocument(
     visibility: "private",
   });
 
-  const document = await db.brandDocument.create({
-    data: {
-      audience: "team",
-      organizationId,
-      origin: "upload",
-      readAt: new Date(),
-      sources: { create: { sourceId: source.id } },
-      state: "ready",
-      title,
-      url: `sources/${randomUUID()}.pdf`,
-    },
-  });
+  const document = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({
+        audience: "team",
+        organizationId,
+        origin: "upload",
+        readAt: new Date(),
+        state: "ready",
+        title,
+        url: `sources/${randomUUID()}.pdf`,
+      })
+      .returning(),
+  );
+
+  await db
+    .insert(tables.brandDocumentSources)
+    .values({ documentId: document.id, sourceId: source.id });
 
   return document.id;
 }
@@ -123,9 +129,11 @@ async function ask(
 
 async function writeLessons(world: TeamsWorld, courseId: string) {
   const { organizationId } = world;
+
   const chapter = foundRow(
     await db.query.chapters.findFirst({ where: { homeCourseId: courseId } }),
   );
+
   const taught = RULES.filter((rule) => !REMOVED.includes(rule));
 
   const lessons = await Promise.all(
@@ -171,6 +179,7 @@ async function writeLessons(world: TeamsWorld, courseId: string) {
     .update(tables.courses)
     .set({ outlineStatus: "completed" })
     .where(eq(tables.courses.id, courseId));
+
   return lessons;
 }
 
@@ -222,12 +231,15 @@ async function writtenCourse({ hasDocument = true, words = "wait the right days"
 }
 
 async function readTrainingBrief(world: TeamsWorld, trainingId: string) {
-  const { brief } = await world.db.teamsTraining.findFirstOrThrow({ where: { id: trainingId } });
+  const { brief } = foundRow(
+    await world.db.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
+  );
+
   return readBrief(brief);
 }
 
 function listOpen(world: TeamsWorld, trainingId: string) {
-  return world.db.teamsPoint.findMany({
+  return world.db.query.teamsPoints.findMany({
     orderBy: { words: "asc" },
     where: { state: "open", trainingId },
   });
@@ -259,17 +271,17 @@ describe("what a course leaves out of its documents", () => {
 
     await expect(giving()).resolves.toBe("notReady");
 
-    await world.db.teamsTraining.updateMany({
-      data: { state: "ready" },
-      where: { id: trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await expect(giving()).resolves.toBe("openPoints");
 
-    await world.db.teamsTraining.updateMany({
-      data: { state: "draft" },
-      where: { id: trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ state: "draft" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await ask(world, settlePoints, {
       as: "leftOut",
@@ -304,9 +316,9 @@ describe("what a course leaves out of its documents", () => {
 
     await expect(giving()).resolves.toBeNull();
 
-    const settled = await world.db.teamsPoint.findMany({
-      include: { settledBy: { select: { id: true, name: true } } },
+    const settled = await world.db.query.teamsPoints.findMany({
       where: { state: "leftOut", trainingId },
+      with: { settledBy: { columns: { id: true, name: true } } },
     });
 
     expect(settled).toHaveLength(3);
@@ -344,8 +356,8 @@ describe("what a course leaves out of its documents", () => {
 
     const lesson = foundRow(
       await db.query.lessons.findFirst({
+        where: { id: foundRow(lessonIds[1]) },
         with: { homeChapter: { with: { homeCourse: true } } },
-        where: { id: lessonIds[1] },
       }),
     );
 
@@ -385,7 +397,7 @@ describe("what a course leaves out of its documents", () => {
     await db
       .update(tables.lessons)
       .set({ contentStatus: "pending" })
-      .where(eq(tables.lessons.id, lessonIds[1]));
+      .where(eq(tables.lessons.id, lessonIds[1] ?? ""));
 
     await expect(readWriting()).resolves.toStrictEqual(["written", "failed"]);
 
@@ -399,10 +411,10 @@ describe("what a course leaves out of its documents", () => {
     const since = "2026-01-01T00:00:00.000Z";
     const died = { by: "its run", pointIds: [], since, work: courseId };
 
-    await world.db.teamsTraining.updateMany({
-      data: { brief: toBrief({ ...brief, going: [died] }) },
-      where: { id: trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ brief: toBrief({ ...brief, going: [died] }) })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await expect(readWriting()).resolves.toStrictEqual(["written", "failed"]);
   });
@@ -466,7 +478,10 @@ describe("what a course leaves out of its documents", () => {
     // Nobody knows that it stopped saying the others, and a person decides on the page itself.
     expect(open).toHaveLength(4);
     expect(itself).toHaveLength(1);
-    await expect(world.db.teamsPoint.count({ where: { trainingId, words: "" } })).resolves.toBe(0);
+
+    await expect(
+      world.db.$count(tables.teamsPoints, matching.teamsPoints({ trainingId, words: "" })),
+    ).resolves.toBe(0);
 
     const pointIds = itself.map(({ id }) => id);
     await ask(world, settlePoints, { as: "leftOut", pointIds, trainingId });
@@ -508,9 +523,9 @@ describe("what a course leaves out of its documents", () => {
     await expect(look("first")).resolves.toBeNull();
     await expect(look("second")).resolves.toBe("check");
 
-    const taught = await world.db.teamsPoint.findFirstOrThrow({
-      where: { state: "taught", trainingId },
-    });
+    const taught = foundRow(
+      await world.db.query.teamsPoints.findFirst({ where: { state: "taught", trainingId } }),
+    );
 
     // No model could judge that one, so what an earlier version taught doesn't count.
     await endCheck({ ...course, startedAt: new Date().toISOString(), unjudged: [taught] });
@@ -578,7 +593,7 @@ describe("what a course leaves out of its documents", () => {
 
     await place();
 
-    const points = await world.db.teamsPoint.findMany({ where: { trainingId } });
+    const points = await world.db.query.teamsPoints.findMany({ where: { trainingId } });
     const states = points.map(({ state }) => state);
 
     expect(states.filter((state) => state === "leftOut")).toHaveLength(1);

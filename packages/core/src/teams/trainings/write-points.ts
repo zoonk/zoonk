@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asc, db, eq, foundRow, tables, type TeamsPoint, type TransactionClient } from "@zoonk/db";
+import { type TeamsPoint, type TransactionClient, asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -247,6 +247,7 @@ export const changeInWords = defineTeamsChange({
       { actor, db: client, now, tx },
       { points: [point], trainingId },
     );
+
     const { isRepeat, lessons } = written;
 
     return { aboutId: trainingId, after: { words }, before: null, isRepeat, output: { lessons } };

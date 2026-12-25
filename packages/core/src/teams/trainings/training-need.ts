@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { readBrief } from "./brief";
 
@@ -9,8 +9,8 @@ export async function readTrainingNeed(
   client: TransactionClient,
   { id, organizationId, title }: TrainingCourse,
 ): Promise<{ summary: string; title: string }> {
-  const training = await systemDb(client, organizationId).teamsTraining.findFirst({
-    where: { editions: { some: { courseId: id } } },
+  const training = await systemDb(client, organizationId).query.teamsTrainings.findFirst({
+    where: { editions: { courseId: id } },
   });
 
   const { questions, words } = readBrief(training?.brief);
@@ -26,10 +26,10 @@ export async function listCourseRules(
   { organizationId }: { organizationId: string },
   courseId: string,
 ): Promise<{ id: string; words: string }[]> {
-  const points = await systemDb(db, organizationId).teamsPoint.findMany({
-    include: { training: { select: { brief: true } } },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { settledById: null, training: { editions: { some: { courseId } } } },
+  const points = await systemDb(db, organizationId).query.teamsPoints.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { settledById: { isNull: true }, training: { editions: { courseId } } },
+    with: { training: { columns: { brief: true } } },
   });
 
   return points.flatMap(({ id, key, training, words }) =>
@@ -46,7 +46,7 @@ export async function listPickedDocuments({
   organizationId: string;
   trainingId: string;
 }): Promise<string[]> {
-  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
+  const training = await systemDb(db, organizationId).query.teamsTrainings.findFirst({
     where: { id: trainingId },
   });
 

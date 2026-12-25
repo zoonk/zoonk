@@ -58,7 +58,7 @@ export const changeNoticeLine = defineTeamsChange({
   run: async ({ db }, { line }) => {
     const { noticeLine } = foundRow(await db.query.teamsCompanies.findFirst());
     const saved = line || null;
-    await db.teamsCompany.updateMany({ data: { noticeLine: saved }, where: {} });
+    await db.update(tables.teamsCompanies).set({ noticeLine: saved });
     return { after: { line: saved }, before: { line: noticeLine }, output: { line: saved } };
   },
   tool: false,

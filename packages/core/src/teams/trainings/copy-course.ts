@@ -1,7 +1,9 @@
 import "server-only";
-import { type CourseGetPayload, foundRow, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
+import { chunk } from "@zoonk/utils/chunk";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
+import { ROWS_A_WRITE, inTurn } from "../../_utils/in-turn";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 
@@ -10,12 +12,12 @@ const LESSON = {
     dataTables: { columns: { dataTableId: true } },
     sources: { columns: { articles: true, searchTerms: true, sourceId: true } },
     steps: {
+      orderBy: { position: "asc" },
+      where: CURRENT_STEPS,
       with: {
         optionPictures: { columns: { mediaAssetId: true, optionId: true } },
         sources: { columns: { contentHash: true, sourceId: true } },
       },
-      orderBy: { position: "asc" },
-      where: CURRENT_STEPS,
     },
   },
 } as const;
@@ -23,17 +25,21 @@ const LESSON = {
 const COURSE = {
   with: {
     courseChapters: {
+      orderBy: { position: "asc" },
       with: {
         chapter: {
-          with: { lessons: { with: { lesson: { ...LESSON } }, orderBy: { position: "asc" } } },
+          with: { lessons: { orderBy: { position: "asc" }, with: { lesson: { ...LESSON } } } },
         },
       },
-      orderBy: { position: "asc" },
     },
   },
 } as const;
 
-type Source = CourseGetPayload<{ include: typeof COURSE }>;
+function findCourse(tx: TransactionClient, courseId: string) {
+  return tx.query.courses.findFirst({ ...COURSE, where: { id: courseId } });
+}
+
+type Source = NonNullable<Awaited<ReturnType<typeof findCourse>>>;
 type SourceChapter = Source["courseChapters"][number]["chapter"];
 type SourceLesson = SourceChapter["lessons"][number]["lesson"];
 
@@ -75,23 +81,28 @@ async function copyChapters(
 ): Promise<{ id: string; row: SourceChapter }[]> {
   const from = courseChapters.map(({ chapter }) => chapter);
 
-  const saved = await tx.chapter.createManyAndReturn({
-    data: from.map((chapter) => ({
-      ...pickWriter(chapter),
-      ...into,
-      description: chapter.description,
-      homeCourseId: courseId,
-      identityKey: toKey(into, chapter.identityKey),
-      level: chapter.level,
-      normalizedTitle: chapter.normalizedTitle,
-      objectives: chapter.objectives,
-      outlineStatus: chapter.outlineStatus,
-      slug: chapter.slug,
-      title: chapter.title,
-      visibility: "private" as const,
-    })),
-    select: { id: true, identityKey: true },
-  });
+  const saved =
+    from.length === 0
+      ? []
+      : await tx
+          .insert(tables.chapters)
+          .values(
+            from.map((chapter) => ({
+              ...pickWriter(chapter),
+              ...into,
+              description: chapter.description,
+              homeCourseId: courseId,
+              identityKey: toKey(into, chapter.identityKey),
+              level: chapter.level,
+              normalizedTitle: chapter.normalizedTitle,
+              objectives: chapter.objectives,
+              outlineStatus: chapter.outlineStatus,
+              slug: chapter.slug,
+              title: chapter.title,
+              visibility: "private" as const,
+            })),
+          )
+          .returning({ id: tables.chapters.id, identityKey: tables.chapters.identityKey });
 
   const copies = pairUp(into, { from, saved });
   const idOf = new Map(copies.map(({ id, row }) => [row.id, id]));
@@ -116,27 +127,32 @@ async function copyLessons(
     row.lessons.map(({ lesson, position }) => ({ chapterId, lesson, position })),
   );
 
-  const saved = await tx.lesson.createManyAndReturn({
-    data: placed.map(({ chapterId, lesson }) => ({
-      ...pickWriter(lesson),
-      ...into,
-      canDo: lesson.canDo,
-      contentStatus: lesson.contentStatus,
-      description: lesson.description,
-      estimatedMinutes: lesson.estimatedMinutes,
-      homeChapterId: chapterId,
-      identityKey: toKey(into, lesson.identityKey),
-      level: lesson.level,
-      normalizedTitle: lesson.normalizedTitle,
-      slug: lesson.slug,
-      spec: lesson.spec ?? undefined,
-      specStatus: lesson.specStatus,
-      summary: lesson.summary ?? undefined,
-      title: lesson.title,
-      visibility: "private" as const,
-    })),
-    select: { id: true, identityKey: true },
-  });
+  const saved =
+    placed.length === 0
+      ? []
+      : await tx
+          .insert(tables.lessons)
+          .values(
+            placed.map(({ chapterId, lesson }) => ({
+              ...pickWriter(lesson),
+              ...into,
+              canDo: lesson.canDo,
+              contentStatus: lesson.contentStatus,
+              description: lesson.description,
+              estimatedMinutes: lesson.estimatedMinutes,
+              homeChapterId: chapterId,
+              identityKey: toKey(into, lesson.identityKey),
+              level: lesson.level,
+              normalizedTitle: lesson.normalizedTitle,
+              slug: lesson.slug,
+              spec: lesson.spec ?? undefined,
+              specStatus: lesson.specStatus,
+              summary: lesson.summary ?? undefined,
+              title: lesson.title,
+              visibility: "private" as const,
+            })),
+          )
+          .returning({ id: tables.lessons.id, identityKey: tables.lessons.identityKey });
 
   const copies = pairUp(into, { from: placed.map(({ lesson }) => lesson), saved });
   const idOf = new Map(copies.map(({ id, row }) => [row.id, id]));
@@ -150,20 +166,20 @@ async function copyLessons(
     await tx.insert(tables.chapterLessons).values(rows);
   }
 
-  const rows = copies.flatMap(({ id: lessonId, row }) =>
+  const sources = copies.flatMap(({ id: lessonId, row }) =>
     row.sources.map((source) => ({ ...source, lessonId })),
   );
 
-  if (rows.length > 0) {
-    await tx.insert(tables.lessonSources).values(rows);
+  if (sources.length > 0) {
+    await tx.insert(tables.lessonSources).values(sources);
   }
 
-  const rows = copies.flatMap(({ id: lessonId, row }) =>
+  const dataTables = copies.flatMap(({ id: lessonId, row }) =>
     row.dataTables.map((table) => ({ ...table, lessonId })),
   );
 
-  if (rows.length > 0) {
-    await tx.insert(tables.lessonDataTables).values(rows);
+  if (dataTables.length > 0) {
+    await tx.insert(tables.lessonDataTables).values(dataTables);
   }
 
   return copies;
@@ -182,22 +198,34 @@ async function copySteps(
     row.steps.map((step, position) => ({ lessonId, position, step })),
   );
 
-  const saved = await tx.step.createManyAndReturn({
-    data: from.map(({ lessonId, position, step }) => ({
-      ...pickWriter(step),
-      clipsOwedAt: step.clipsOwedAt,
-      content: step.content ?? {},
-      contractVersion: step.contractVersion,
-      kind: step.kind,
-      lessonId,
-      marks: step.marks ?? undefined,
-      mediaAssetId: step.mediaAssetId,
-      pictureAvailableAt: step.pictureAvailableAt,
-      position,
-      sourceId: step.sourceId,
-      sourcePage: step.sourcePage,
-    })),
-    select: { id: true, lessonId: true, position: true },
+  const rows = from.map(({ lessonId, position, step }) => ({
+    ...pickWriter(step),
+    clipsOwedAt: step.clipsOwedAt,
+    content: step.content ?? {},
+    contractVersion: step.contractVersion,
+    kind: step.kind,
+    lessonId,
+    marks: step.marks ?? undefined,
+    mediaAssetId: step.mediaAssetId,
+    pictureAvailableAt: step.pictureAvailableAt,
+    position,
+    sourceId: step.sourceId,
+    sourcePage: step.sourcePage,
+  }));
+
+  const saved: { id: string; lessonId: string; position: number }[] = [];
+
+  await inTurn(chunk(rows, ROWS_A_WRITE), async (some) => {
+    saved.push(
+      ...(await tx
+        .insert(tables.steps)
+        .values(some)
+        .returning({
+          id: tables.steps.id,
+          lessonId: tables.steps.lessonId,
+          position: tables.steps.position,
+        })),
+    );
   });
 
   const idAt = new Map(saved.map((step) => [toPlace(step.lessonId, step.position), step.id]));
@@ -207,20 +235,20 @@ async function copySteps(
     return stepId ? [{ step, stepId }] : [];
   });
 
-  const rows = copies.flatMap(({ step, stepId }) =>
+  const pictures = copies.flatMap(({ step, stepId }) =>
     step.optionPictures.map((picture) => ({ ...picture, stepId })),
   );
 
-  if (rows.length > 0) {
-    await tx.insert(tables.stepOptionPictures).values(rows);
+  if (pictures.length > 0) {
+    await tx.insert(tables.stepOptionPictures).values(pictures);
   }
 
-  const rows = copies.flatMap(({ step, stepId }) =>
+  const sources = copies.flatMap(({ step, stepId }) =>
     step.sources.map((source) => ({ ...source, stepId })),
   );
 
-  if (rows.length > 0) {
-    await tx.insert(tables.stepSources).values(rows);
+  if (sources.length > 0) {
+    await tx.insert(tables.stepSources).values(sources);
   }
 }
 
@@ -239,7 +267,7 @@ export async function copyCourse(
   tx: TransactionClient,
   { courseId, organizationId }: { courseId: string; organizationId: string },
 ): Promise<CopiedCourse | null> {
-  const course = await tx.query.courses.findFirst({ ...COURSE, where: { id: courseId } });
+  const course = await findCourse(tx, courseId);
 
   if (!course || course.archivedAt || !isValidLocale(course.language)) {
     return null;

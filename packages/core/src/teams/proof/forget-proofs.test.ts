@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
-import { db, eq, tables, type TeamsProof } from "@zoonk/db";
+import { type TeamsProof, db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sheetOf } from "../_test-utils/files-of";
@@ -46,17 +46,20 @@ describe("how long a proof is kept", () => {
   const prove = async (persona: Persona, attrs: Partial<TeamsProof> = {}) => {
     const { lawFields: _, signature: __, ...data } = { lawFields: null, signature: null, ...attrs };
 
-    const { id } = await world.db.teamsProof.create({
-      data: {
-        code: randomUUID(),
-        doneOn: new Date("2020-03-20"),
-        personId: world.people[persona].id,
-        personName: "As it was",
-        source: "here",
-        title: TITLE,
-        ...data,
-      },
-    });
+    const { id } = foundRow(
+      await world.db
+        .insert(tables.teamsProofs)
+        .values({
+          code: randomUUID(),
+          doneOn: new Date("2020-03-20"),
+          personId: world.people[persona].id,
+          personName: "As it was",
+          source: "here",
+          title: TITLE,
+          ...data,
+        })
+        .returning(),
+    );
 
     return id;
   };
@@ -64,8 +67,8 @@ describe("how long a proof is kept", () => {
   const readKept = async (now = NOW) => {
     await closeLastDays({ now, organizationId: world.organizationId });
 
-    const kept = await world.db.teamsProof.findMany({
-      select: { id: true },
+    const kept = await world.db.query.teamsProofs.findMany({
+      columns: { id: true },
       where: { title: TITLE },
     });
 
@@ -129,8 +132,10 @@ describe("how long a proof is kept", () => {
   it("waits 30 days from when they were taken out, however long ago their last day is said to be", async () => {
     const { db: client, organizationId, people } = world;
     const { id: personId, userId } = people.nina;
+
     const countRuns = () =>
       client.$count(tables.practiceRuns, eq(tables.practiceRuns.userId, userId));
+
     const proof = await prove("nina");
     await client.insert(tables.practiceRuns).values({ channel: "chat", page: {}, userId });
     const before = await countRuns();

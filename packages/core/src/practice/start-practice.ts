@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
-import { foundRow, sql, tables } from "@zoonk/db";
+import { type PracticeRun, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
@@ -12,13 +12,7 @@ import { findUnspoken } from "./_utils/find-unspoken";
 import { payForRun } from "./may-practice";
 import { startMood } from "./mood";
 import { countTimes, pickNextScene } from "./next-scene";
-import {
-  type PracticeRun,
-  type RunLine,
-  type RunPage,
-  lockRun,
-  runPageSchema,
-} from "./practice-run";
+import { type RunLine, type RunPage, lockRun, runPageSchema } from "./practice-run";
 import { pickScene } from "./scene";
 
 type Copied = {
@@ -34,7 +28,7 @@ export async function closeOpenRuns({
   actor: { organizationId },
   ...given
 }: Omit<InPractice, "organizationId"> & { actor: TeamsActor }): Promise<void> {
-  const left = await given.db.practiceRun.findMany({ where: { endedAt: null } });
+  const left = await given.db.query.practiceRuns.findMany({ where: { endedAt: { isNull: true } } });
 
   /* oxlint-disable no-await-in-loop -- One write after another in the same transaction. */
   for (const { id } of left) {

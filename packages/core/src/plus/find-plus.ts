@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../auth/subscription";
 import { type ClaimSubject } from "../entitlements/_utils/find-sponsor";
 import { findCovers } from "../teams/cover/find-covers";

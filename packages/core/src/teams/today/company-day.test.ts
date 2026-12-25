@@ -1,4 +1,4 @@
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { takeMessage } from "../messages/send-messages";
@@ -21,17 +21,23 @@ const MONDAY_AT_TEN = new Date("2026-06-08T14:00:00Z");
 const NEXT_YEAR = new Date("2027-05-20T08:12:00Z");
 
 async function giveByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?: number }) {
-  const training = await world.db.teamsTraining.create({
-    data: { state: "ready", title: "Harassment at work" },
-  });
+  const training = foundRow(
+    await world.db
+      .insert(tables.teamsTrainings)
+      .values({ state: "ready", title: "Harassment at work" })
+      .returning(),
+  );
 
-  const assignment = await world.db.teamsAssignment.create({
-    data: { kind: "training", trainingId: training.id, ...attrs },
-  });
+  const assignment = foundRow(
+    await world.db
+      .insert(tables.teamsAssignments)
+      .values({ kind: "training", trainingId: training.id, ...attrs })
+      .returning(),
+  );
 
-  await world.db.teamsAssignmentTarget.create({
-    data: { assignmentId: assignment.id, personId: world.people.nina.id },
-  });
+  await world.db
+    .insert(tables.teamsAssignmentTargets)
+    .values({ assignmentId: assignment.id, personId: world.people.nina.id });
 
   await db.transaction((tx) =>
     giveMissing(tx, {
@@ -45,7 +51,7 @@ async function giveByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?:
 }
 
 const worksOfNina = (world: TeamsWorld, trainingId: string) =>
-  world.db.teamsWork.findMany({
+  world.db.query.teamsWorks.findMany({
     orderBy: { round: "asc" },
     where: { personId: world.people.nina.id, trainingId },
   });
@@ -58,7 +64,7 @@ describe("a company's morning", () => {
   it("writes a week and two days before a day, once each, and never to somebody away", async () => {
     const world = await makeTeamsWorld();
     const { organizationId, people } = world;
-    await world.db.teamsWork.updateMany({ data: { dueOn: null }, where: {} });
+    await world.db.update(tables.teamsWorks).set({ dueOn: null });
     vi.setSystemTime(new Date("2026-06-01T08:12:00Z"));
     await giveByDay(world, { dueOn: new Date("2026-06-10") });
 
@@ -74,7 +80,7 @@ describe("a company's morning", () => {
     await morning("2026-06-08");
     await morning("2026-06-09");
 
-    const messages = await world.db.teamsMessage.findMany({
+    const messages = await world.db.query.teamsMessages.findMany({
       orderBy: { notBefore: "asc" },
       where: { kind: "dueSoon" },
     });
@@ -149,6 +155,7 @@ describe("a company's morning", () => {
     const { db: client, organizationId, people } = world;
     const longAfter = new Date("2027-04-10T08:12:00Z");
     const yesterday = new Date("2027-04-09");
+
     const herRuns = await client.$count(
       tables.practiceRuns,
       eq(tables.practiceRuns.userId, people.nina.userId),
@@ -164,7 +171,7 @@ describe("a company's morning", () => {
         [
           { organizationId, userId: people.former.userId },
           { organizationId: elsewhere.organizationId, userId: people.former.userId },
-        ].map((run) => ({ ...run, channel: "chat", page: {} })),
+        ].map((run) => ({ ...run, channel: "chat" as const, page: {} })),
       ),
     ]);
 

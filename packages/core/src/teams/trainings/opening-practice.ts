@@ -51,6 +51,7 @@ export const setOpeningPractice = defineTeamsChange({
     ];
 
     const situationId = after?.id ?? null;
+
     await db
       .update(tables.teamsTrainings)
       .set({ situationId })

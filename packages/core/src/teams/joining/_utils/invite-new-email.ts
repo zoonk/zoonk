@@ -10,14 +10,14 @@ export async function inviteNewEmails(
   tx: TransactionClient,
   given: { about: string; organizationId: string; personIds: readonly string[] },
 ): Promise<void> {
-  const invited = await systemDb(tx, given.organizationId).teamsPerson.findMany({
-    select: { id: true },
+  const invited = await systemDb(tx, given.organizationId).query.teamsPeople.findMany({
+    columns: { id: true },
     where: {
-      email: { not: null },
+      email: { isNotNull: true },
       id: { in: [...given.personIds] },
-      leftOn: null,
-      messages: { some: { kind: "invite", sentAt: { not: null } } },
-      userId: null,
+      leftOn: { isNull: true },
+      messages: { kind: "invite", sentAt: { isNotNull: true } },
+      userId: { isNull: true },
     },
   });
 

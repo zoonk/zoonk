@@ -1,4 +1,4 @@
-import { foundRow } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import {
   type HistoryFields,
@@ -67,7 +67,7 @@ export const changeCompanySettings = defineTeamsChange({
     }
 
     if (Object.keys(changes).length > 0) {
-      await db.teamsCompany.updateMany({ data: changes, where: {} });
+      await db.update(tables.teamsCompanies).set(changes);
     }
 
     return {

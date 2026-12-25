@@ -1,12 +1,12 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import { type BrandPeriod, type TransactionClient, asc, matching, tables } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 
 /** Nothing else of the company, and nobody in it. */
 export function listTeamsBillSettings(db: TransactionClient, organizationIds: readonly string[]) {
-  return everyCompanyDb(db).teamsCompany.findMany({
-    select: {
+  return everyCompanyDb(db).query.teamsCompanies.findMany({
+    columns: {
       address: true,
       aiCeilingEndedAt: true,
       aiLimitMicros: true,
@@ -26,10 +26,10 @@ export async function fixTeamsCurrency(
   tx: TransactionClient,
   { currency, organizationId }: { currency: string; organizationId: string },
 ): Promise<void> {
-  await systemDb(tx, organizationId).teamsCompany.updateMany({
-    data: { currency },
-    where: { currency: null },
-  });
+  await systemDb(tx, organizationId)
+    .update(tables.teamsCompanies)
+    .set({ currency })
+    .where(matching.teamsCompanies({ currency: { isNull: true } }));
 }
 
 export type MonthStay = { fromDay: Date; organizationId: string; toDay: Date | null };
@@ -46,10 +46,13 @@ export async function listStays(
     return [];
   }
 
-  return everyCompanyDb(tx).teamsStay.findMany({
-    select: { fromDay: true, organizationId: true, toDay: true },
+  return everyCompanyDb(tx).query.teamsStays.findMany({
+    columns: { fromDay: true, organizationId: true, toDay: true },
     where: {
-      OR: [{ toDay: null }, { toDay: { gte: toUTCMidnight(new Date(Math.min(...starts))) } }],
+      OR: [
+        { toDay: { isNull: true } },
+        { toDay: { gte: toUTCMidnight(new Date(Math.min(...starts))) } },
+      ],
       fromDay: { lt: new Date(Math.max(...ends)) },
       organizationId: { in: periods.map(({ organizationId }) => organizationId) },
     },
@@ -74,9 +77,13 @@ async function listIdsByRole(
   tx: TransactionClient,
   { organizationId, roles }: { organizationId: string; roles: ("owns" | "runs")[] },
 ): Promise<string[]> {
-  const people = await systemDb(tx, organizationId).teamsPerson.findMany({
-    select: { id: true },
-    where: { leftOn: null, role: { in: roles }, stays: { some: { toDay: null } } },
+  const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
+    columns: { id: true },
+    where: {
+      leftOn: { isNull: true },
+      role: { in: [...roles] },
+      stays: { toDay: { isNull: true } },
+    },
   });
 
   return people.map(({ id }) => id);
@@ -91,26 +98,34 @@ export function listRunnerIds(tx: TransactionClient, organizationId: string): Pr
 }
 
 export function countPeople(tx: TransactionClient, organizationId: string): Promise<number> {
-  return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
+  return systemDb(tx, organizationId).$count(
+    tables.teamsStays,
+    matching.teamsStays({ toDay: { isNull: true } }),
+  );
 }
 
 export function countWaitingForPlan(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<number> {
-  return systemDb(tx, organizationId).teamsPerson.count({
-    where: { approvedAt: { not: null }, leftOn: null, stays: { none: { toDay: null } } },
-  });
+  return systemDb(tx, organizationId).$count(
+    tables.teamsPeople,
+    matching.teamsPeople({
+      NOT: { stays: { toDay: { isNull: true } } },
+      approvedAt: { isNotNull: true },
+      leftOn: { isNull: true },
+    }),
+  );
 }
 
 export async function findOwnerName(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<string | null> {
-  const owner = await systemDb(tx, organizationId).teamsPerson.findFirst({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { name: true },
-    where: { leftOn: null, role: "owns", stays: { some: { toDay: null } } },
+  const owner = await systemDb(tx, organizationId).query.teamsPeople.findFirst({
+    columns: { name: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { leftOn: { isNull: true }, role: "owns", stays: { toDay: { isNull: true } } },
   });
 
   return owner?.name ?? null;

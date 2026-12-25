@@ -1,7 +1,6 @@
 import { type Page } from "@playwright/test";
-import { db, type Filter, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { db } from "../../../packages/db/src/index";
+import { type Filter, db, matching, tables } from "../../../packages/db/src/index";
 import { HEAVY, TURNING, giveCourse, moveAnswersBack, openShop } from "./_test-utils/shop";
 
 test.use({ viewport: { height: 844, width: 390 } });
@@ -172,6 +171,7 @@ test("a law's course comes back as often as its law asks, also given from the co
 }) => {
   const shop = await openShop({ baseURL, lead: context, worker: await browser.newContext() });
   const where = { id: shop.trainingId } satisfies Filter<"teamsTrainings">;
+
   await db
     .update(tables.teamsTrainings)
     .set({ cardId: "us-shop-violence-new-york" })

@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, matching, tables, type TeamsWork } from "@zoonk/db";
+import { type TeamsWork, asc, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -68,33 +68,33 @@ export const seeMyTeam = defineTeamsRead({
     const [people, total, works, topics, shown, { today }] = await Promise.all([
       db.query.teamsPeople.findMany({
         columns: { id: true, name: true },
-        orderBy: (row) => [asc(row.name), asc(row.id)],
         limit: MOST_PEOPLE,
+        orderBy: (row) => [asc(row.name), asc(row.id)],
         where: { id: { ne: actor.personId }, leftOn: { isNull: true } },
       }),
       db.$count(
         tables.teamsPeople,
         matching.teamsPeople({ id: { ne: actor.personId }, leftOn: { isNull: true } }),
       ),
-      db.teamsWork.findMany({
-        include: {
-          person: { select: { id: true, name: true } },
-          situation: { select: { id: true, title: true } },
-          training: { select: { cardId: true, id: true, title: true } },
-        },
-        orderBy: [{ dueOn: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }, { id: "asc" }],
+      db.query.teamsWorks.findMany({
+        orderBy: (row) => [asc(row.dueOn), asc(row.createdAt), asc(row.id)],
         where: {
-          OR: [{ doneOn: null }, { doneOn: { gte: since } }],
+          OR: [{ doneOn: { isNull: true } }, { doneOn: { gte: since } }],
           kind: { in: ["situation", "training"] },
-          person: { leftOn: null },
-          personId: { not: actor.personId },
+          person: { leftOn: { isNull: true } },
+          personId: { ne: actor.personId },
+        },
+        with: {
+          person: { columns: { id: true, name: true } },
+          situation: { columns: { id: true, title: true } },
+          training: { columns: { cardId: true, id: true, title: true } },
         },
       }),
       readTopics(db, { actor, trainingId: null }),
       db.query.teamsShownPractices.findMany({
-        with: { person: { columns: { id: true, name: true } }, situation: true },
         orderBy: { createdAt: "asc" },
         where: { answeredAt: { isNull: true }, until: { gt: now } },
+        with: { person: { columns: { id: true, name: true } }, situation: true },
       }),
       readToday(db, now),
     ]);

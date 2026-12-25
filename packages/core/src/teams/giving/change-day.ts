@@ -72,6 +72,7 @@ export const changeTheirDay = defineTeamsChange({
   run: async ({ actor, db, now }, { day, workId }) => {
     const { dueOn: before, personId, title } = await readTheirs({ actor, db }, workId);
     const dueOn = await checkDay(db, { day, now });
+
     await db
       .update(tables.teamsWorks)
       .set({ dueOn })

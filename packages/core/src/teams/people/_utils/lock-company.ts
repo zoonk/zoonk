@@ -1,5 +1,5 @@
 import "server-only";
-import { sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 
 const COMPANY_LOCK_NAMESPACE = 51_887;
 const STAY_LOCK_NAMESPACE = 51_888;

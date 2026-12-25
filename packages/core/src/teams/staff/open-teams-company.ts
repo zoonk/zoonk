@@ -90,6 +90,7 @@ export async function openTeamsCompany({
     }
 
     const client = systemDb(tx, organizationId);
+
     await client
       .insert(tables.teamsCompanies)
       .values({ address, country, languages: [language], timeZone });

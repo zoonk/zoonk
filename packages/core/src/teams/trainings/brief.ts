@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -118,10 +118,10 @@ export async function changeBrief(
   const brief = readBrief(training.brief);
   const changed = briefSchema.parse({ ...brief, ...change(brief) });
 
-  await systemDb(tx, organizationId).teamsTraining.updateMany({
-    data: { brief: changed },
-    where: { id: trainingId },
-  });
+  await systemDb(tx, organizationId)
+    .update(tables.teamsTrainings)
+    .set({ brief: changed })
+    .where(eq(tables.teamsTrainings.id, trainingId));
 
   return changed;
 }

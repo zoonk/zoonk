@@ -1,6 +1,8 @@
 import { matching, tables } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { ROWS_A_WRITE, inTurn } from "../../_utils/in-turn";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { giveAndTell } from "../giving/give-and-tell";
@@ -77,17 +79,16 @@ export const changeGroupPeople = defineTeamsChange({
       return notThere();
     }
 
-    // Beside the door's own filter an empty `OR` is every row, so with nobody going nothing is asked.
     if (going.length > 0) {
       await db.delete(tables.teamsGroupPeople).where(matching.teamsGroupPeople({ OR: going }));
     }
 
-    if (coming.length > 0) {
-      await db
+    await inTurn(chunk(coming, ROWS_A_WRITE), (some) =>
+      db
         .insert(tables.teamsGroupPeople)
-        .values(coming.map((move) => ({ ...move, joinedOn: today })))
-        .onConflictDoNothing();
-    }
+        .values(some.map((move) => ({ ...move, joinedOn: today })))
+        .onConflictDoNothing(),
+    );
 
     const led = groups.flatMap(({ groupId, leads }) => (leads ? [{ groupId, leads }] : []));
 

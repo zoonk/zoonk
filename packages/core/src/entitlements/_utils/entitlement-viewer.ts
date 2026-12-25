@@ -58,6 +58,7 @@ function toAccountViewer(
   }: { account: Account; covers: readonly Cover[]; hasOwnPlus: boolean; subject?: Subject },
 ): Promise<EntitlementViewer> {
   const viewer = { ...account, isGuest: false, tier: hasOwnPlus ? "plus" : "free" } as const;
+
   return forSubject(
     database,
     !hasOwnPlus && covers.length > 0 ? { ...viewer, covers } : viewer,

@@ -1,5 +1,5 @@
 import "server-only";
-import { sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, matching, sql, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { EDITIONS_IN_ORDER } from "./in-order";
@@ -15,10 +15,12 @@ export async function lockTraining(tx: TransactionClient, { organizationId, trai
     SELECT 1 FROM teams_trainings
     WHERE id = ${trainingId}::uuid AND organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`);
 
-  return systemDb(tx, organizationId).teamsTraining.findFirst({
-    include: { editions: EDITIONS_IN_ORDER },
-    where: { id: trainingId },
-  });
+  return systemDb(tx, organizationId)
+    .query.teamsTrainings.findFirst({
+      where: { id: trainingId },
+      with: { editions: EDITIONS_IN_ORDER },
+    })
+    .then((row) => row ?? null);
 }
 
 /** Locked too. One the company put away isn't there for whoever changes it. */
@@ -38,11 +40,16 @@ export async function countWhoTookIt(
   tx: TransactionClient,
   { organizationId, trainingId }: Given,
 ): Promise<number> {
-  const works = await systemDb(tx, organizationId).teamsWork.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: { doneOn: { not: null }, kind: "training", person: { leftOn: null }, trainingId },
-  });
+  const works = await systemDb(tx, organizationId).$groups(
+    tables.teamsWorks,
+    { by: ["personId"] },
+    matching.teamsWorks({
+      doneOn: { isNotNull: true },
+      kind: "training",
+      person: { leftOn: { isNull: true } },
+      trainingId,
+    }),
+  );
 
   return works.length;
 }
@@ -51,6 +58,10 @@ export async function isGiven(
   tx: TransactionClient,
   { organizationId, trainingId }: Given,
 ): Promise<boolean> {
-  const works = await systemDb(tx, organizationId).teamsWork.count({ where: { trainingId } });
+  const works = await systemDb(tx, organizationId).$count(
+    tables.teamsWorks,
+    eq(tables.teamsWorks.trainingId, trainingId),
+  );
+
   return works > 0;
 }

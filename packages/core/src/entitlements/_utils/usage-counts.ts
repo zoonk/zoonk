@@ -129,7 +129,7 @@ export async function loadUsageTotals({
       orderBy: { createdAt: "desc" },
       where: {
         createdAt: { gt: starts.rolling30Days },
-        payerOrganizationId: sponsorId,
+        payerOrganizationId: sameAs(sponsorId),
         purpose: "conversation",
         userId,
       },

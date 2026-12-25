@@ -35,7 +35,7 @@ export const excusePerson = defineTeamsChange({
 
     await db
       .update(tables.teamsWorks)
-      .set({ excusedUntil: until && new Date(until), excusedWhy })
+      .set({ excusedUntil: until ? new Date(until) : null, excusedWhy })
       .where(eq(tables.teamsWorks.id, workId));
 
     return {

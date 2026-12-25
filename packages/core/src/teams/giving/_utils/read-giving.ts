@@ -55,12 +55,12 @@ export async function readTheirs(
   workId: string,
 ) {
   const work = await db.query.teamsWorks.findFirst({
+    where: { doneOn: { isNull: true }, id: workId },
     with: {
       assignment: { columns: { forEveryone: true, pathId: true, words: true } },
       situation: { columns: { title: true } },
       training: { columns: { title: true } },
     },
-    where: { doneOn: { isNull: true }, id: workId },
   });
 
   if (!work) {
@@ -82,8 +82,8 @@ export async function readGiving(
 ) {
   const [assignment, targets, allTargets] = await Promise.all([
     db.query.teamsAssignments.findFirst({
-      with: { situation: { columns: { title: true } }, training: { columns: { title: true } } },
       where: { id: assignmentId },
+      with: { situation: { columns: { title: true } }, training: { columns: { title: true } } },
     }),
     db.query.teamsAssignmentTargets.findMany({ where: { assignmentId } }),
     countTargets(tx, { assignmentId, organizationId: actor.organizationId }),

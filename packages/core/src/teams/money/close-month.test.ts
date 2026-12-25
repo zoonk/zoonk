@@ -164,7 +164,7 @@ function openContractMonth({
       personCents,
       startsAt: daysAgo(40),
       subscriptionId: planId,
-      usdRate: 5,
+      usdRate: "5",
     })
     .returning()
     .then(foundRow);
@@ -225,7 +225,7 @@ describe("closing a company's month", () => {
 
     const draft = fake.renew(subscriptionId);
     await sync(subscriptionId);
-    const readEnd = () => company.db.teamsCompany.findFirst({ where: { organizationId } });
+    const readEnd = () => company.db.query.teamsCompanies.findFirst({ where: { organizationId } });
 
     fake.set("invoices", draft.id, { amount_paid: 0, status: "open" });
     await reconcileCompanyBill(organizationId);
@@ -256,10 +256,13 @@ describe("closing a company's month", () => {
     await sync(subscriptionId);
 
     await expect(
-      company.db.teamsStay.count({ where: { personId: waiting.id, toDay: null } }),
+      company.db.$count(
+        tables.teamsStays,
+        matching.teamsStays({ personId: waiting.id, toDay: { isNull: true } }),
+      ),
     ).resolves.toBe(1);
 
-    await expect(company.db.teamsCompany.findFirst()).resolves.toMatchObject({
+    await expect(company.db.query.teamsCompanies.findFirst()).resolves.toMatchObject({
       currency: "brl",
       organizationId,
     });

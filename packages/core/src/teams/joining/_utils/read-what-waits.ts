@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type TeamsPerson } from "@zoonk/db";
+import { type TeamsPerson, db } from "@zoonk/db";
 import { PRACTICE_MINUTES } from "../../../practice/practice-minutes";
 import { type SystemDb } from "../../access/system-db";
 import { countMinutes } from "../../lessons/given";

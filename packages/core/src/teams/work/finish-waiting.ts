@@ -1,5 +1,5 @@
-import "server-only";
 import { db } from "@zoonk/db";
+import "server-only";
 import { systemDb } from "../access/system-db";
 import { finishWork } from "./finish-work";
 
@@ -16,11 +16,11 @@ export async function finishWaiting({
   after?: string;
   organizationId: string;
 }): Promise<string | null> {
-  const works = await systemDb(db, organizationId).teamsWork.findMany({
+  const works = await systemDb(db, organizationId).query.teamsWorks.findMany({
+    columns: { id: true },
+    limit: LOT,
     orderBy: { id: "asc" },
-    select: { id: true },
-    take: LOT,
-    where: { doneOn: null, id: after ? { gt: after } : undefined, kind: "training" },
+    where: { doneOn: { isNull: true }, kind: "training", ...(after && { id: { gt: after } }) },
   });
 
   await Promise.all(

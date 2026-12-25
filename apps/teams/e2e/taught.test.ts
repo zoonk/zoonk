@@ -1,6 +1,5 @@
-import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { db } from "../../../packages/db/src/index";
+import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
 import { openShop } from "./_test-utils/shop";
 
 test("a lead teaches a course to the team in a room, and whoever was there has it", async ({

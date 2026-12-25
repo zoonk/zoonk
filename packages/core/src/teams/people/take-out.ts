@@ -1,5 +1,5 @@
 import "server-only";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -65,10 +65,10 @@ async function undo(
     return { leads, role: "learns" };
   }
 
-  await systemDb(tx, organizationId).teamsPerson.updateMany({
-    data: { role: taken.role },
-    where: { id: personId },
-  });
+  await systemDb(tx, organizationId)
+    .update(tables.teamsPeople)
+    .set({ role: taken.role })
+    .where(eq(tables.teamsPeople.id, personId));
 
   return { leads, role: taken.role };
 }
@@ -93,6 +93,7 @@ export const bringBackPerson = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db, now, tx }, { personId }) => {
     const { organizationId } = actor;
+
     const wasOut = await db.$count(
       tables.teamsPeople,
       matching.teamsPeople({ id: personId, leftOn: { isNotNull: true } }),

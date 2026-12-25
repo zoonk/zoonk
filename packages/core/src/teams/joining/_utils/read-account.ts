@@ -21,8 +21,8 @@ export async function readAccount(): Promise<Account | null> {
     session &&
     (await db.query.sessions.findFirst({
       columns: { expiresAt: true, impersonatedBy: true, userId: true },
-      with: { user: true },
       where: { id: session.session.id },
+      with: { user: true },
     }));
 
   if (

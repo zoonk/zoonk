@@ -1,5 +1,5 @@
 import "server-only";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -102,15 +102,15 @@ async function prepareWhoIsComing(
     today,
   }: { now: Date; organizationId: string; to: PathTo; today: Date },
 ): Promise<void> {
-  const people = await systemDb(tx, organizationId).teamsPerson.findMany({
-    orderBy: [{ firstDay: "asc" }, { id: "asc" }],
-    select: { id: true },
-    take: GIVE_LOT,
+  const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
+    columns: { id: true },
+    limit: GIVE_LOT,
+    orderBy: (row) => [asc(row.firstDay), asc(row.id)],
     where: {
-      approvedAt: { not: null },
+      approvedAt: { isNotNull: true },
       firstDay: { gt: today },
-      leftOn: null,
-      ...(to.kind === "groups" && { groups: { some: { groupId: { in: to.groupIds } } } }),
+      leftOn: { isNull: true },
+      ...(to.kind === "groups" && { groups: { groupId: { in: [...to.groupIds] } } }),
     },
   });
 
@@ -144,7 +144,7 @@ export const givePath = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db: people, now, tx }, { pathId, to: asked }) => {
     const { organizationId, personId: givenById } = actor;
-    const path = await people.teamsPath.findFirst({ where: { id: pathId } });
+    const path = await people.query.teamsPaths.findFirst({ where: { id: pathId } });
 
     if (!path) {
       return notThere();
@@ -231,7 +231,7 @@ export const stopPath = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db: people, now, tx }, { from, pathId }) => {
     const { organizationId } = actor;
-    const path = await people.teamsPath.findFirst({ where: { id: pathId } });
+    const path = await people.query.teamsPaths.findFirst({ where: { id: pathId } });
 
     if (!path) {
       return notThere();

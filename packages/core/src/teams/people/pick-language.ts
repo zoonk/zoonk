@@ -1,3 +1,4 @@
+import { tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { defineOwnChange } from "../access/define-teams-capability";
@@ -10,7 +11,7 @@ export const pickLanguage = defineOwnChange({
   name: "pickLanguage",
   output: z.object({ language: z.enum(SUPPORTED_LOCALES) }),
   run: async ({ db }, { language }) => {
-    await db.teamsPerson.updateMany({ data: { language } });
+    await db.update(tables.teamsPeople).set({ language });
     return { language };
   },
 });

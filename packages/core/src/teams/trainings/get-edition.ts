@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db, type TeamsEdition, type TransactionClient } from "@zoonk/db";
+import { type TeamsEdition, type TransactionClient, asc, db } from "@zoonk/db";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";

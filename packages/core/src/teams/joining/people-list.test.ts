@@ -1,4 +1,4 @@
-import { db, foundRow, sql, tables } from "@zoonk/db";
+import { type Filter, asc, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
@@ -87,18 +87,21 @@ async function readAs(world: TeamsWorld, text: string) {
 
 async function snapshot(world: TeamsWorld) {
   const [groups, members, people, stays] = await Promise.all([
-    world.db.teamsGroup.findMany({ orderBy: { id: "asc" }, select: { id: true, name: true } }),
-    world.db.teamsGroupPerson.findMany({
-      orderBy: [{ groupId: "asc" }, { personId: "asc" }],
-      select: { groupId: true, leads: true, personId: true },
-    }),
-    world.db.teamsPerson.findMany({
+    world.db.query.teamsGroups.findMany({
+      columns: { id: true, name: true },
       orderBy: { id: "asc" },
-      select: { email: true, id: true, leftOn: true, name: true, number: true, place: true },
     }),
-    world.db.teamsStay.findMany({
+    world.db.query.teamsGroupPeople.findMany({
+      columns: { groupId: true, leads: true, personId: true },
+      orderBy: (row) => [asc(row.groupId), asc(row.personId)],
+    }),
+    world.db.query.teamsPeople.findMany({
+      columns: { email: true, id: true, leftOn: true, name: true, number: true, place: true },
       orderBy: { id: "asc" },
-      select: { id: true, personId: true, toDay: true },
+    }),
+    world.db.query.teamsStays.findMany({
+      columns: { id: true, personId: true, toDay: true },
+      orderBy: { id: "asc" },
     }),
   ]);
 
@@ -122,7 +125,12 @@ async function dieMakingTeam(
 ) {
   const making = holdLock({
     beforeCommit: () => Promise.reject(new Error("Never made")),
-    lock: (tx) => systemDb(tx, world.organizationId).teamsGroup.create({ data: { name } }),
+    lock: (tx) =>
+      systemDb(tx, world.organizationId)
+        .insert(tables.teamsGroups)
+        .values({ name })
+        .returning()
+        .then(foundRow),
   });
 
   const holder = await making.pid;
@@ -135,7 +143,7 @@ async function dieMakingTeam(
 
   const { error } = await dying;
 
-  expect(error?.message).toMatch(/terminat|closed/iu);
+  expect(String(error?.cause)).toMatch(/terminat|closed/iu);
 
   making.release();
 
@@ -148,10 +156,10 @@ describe("bringing people from a list", () => {
     await givePlan(world);
     const company = world.address;
 
-    await world.db.teamsPerson.updateMany({
-      data: { name: "Dan Cho" },
-      where: { id: world.people.carla.id },
-    });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ name: "Dan Cho" })
+      .where(eq(tables.teamsPeople.id, world.people.carla.id));
 
     const before = await snapshot(world);
 
@@ -180,9 +188,9 @@ describe("bringing people from a list", () => {
 
       expect(pressed.filter(({ status }) => status === "ready")).toHaveLength(1);
 
-      const added = await world.db.teamsPerson.findMany({
-        include: { groups: true, stays: true },
+      const added = await world.db.query.teamsPeople.findMany({
         where: { importId: listId },
+        with: { groups: true, stays: true },
       });
 
       expect(added).toHaveLength(148);
@@ -194,7 +202,10 @@ describe("bringing people from a list", () => {
       expect(invited).toBeGreaterThanOrEqual(96);
 
       await expect(
-        world.db.teamsMessage.count({ where: { kind: "invite", person: { importId: listId } } }),
+        world.db.$count(
+          tables.teamsMessages,
+          matching.teamsMessages({ kind: "invite", person: { importId: listId } }),
+        ),
       ).resolves.toBe(96);
 
       await expect(getPeopleLists({ company })).resolves.toMatchObject({
@@ -247,9 +258,9 @@ describe("bringing people from a list", () => {
         }),
       ).resolves.toStrictEqual({ data: { added: 1, changed: 1, left: 1 }, status: "ready" });
 
-      const ada = await world.db.teamsPerson.findFirst({
-        include: { groups: { include: { group: true } } },
+      const ada = await world.db.query.teamsPeople.findFirst({
         where: { email: "ada@finch.example" },
+        with: { groups: { with: { group: true } } },
       });
 
       expect(ada?.groups.map(({ group }) => group.name)).toStrictEqual(["Sales"]);
@@ -270,12 +281,12 @@ describe("bringing people from a list", () => {
     const readAda = async () => {
       const ada = foundRow(
         await client.query.teamsPeople.findFirst({
+          where: { email: "ada@finch.example" },
           with: {
             groups: { with: { group: true } },
             messages: { where: { kind: "given" } },
             works: true,
           },
-          where: { email: "ada@finch.example" },
         }),
       );
 
@@ -321,20 +332,30 @@ describe("bringing people from a list", () => {
 
       await addPeopleFromList({ answers: {}, company, left: [], listId });
 
-      const stays = { importId: listId, stays: { some: { toDay: null } } };
+      const stays = {
+        importId: listId,
+        stays: { toDay: { isNull: true } },
+      } satisfies Filter<"teamsPeople">;
 
-      await expect(world.db.teamsPerson.count({ where: stays })).resolves.toBe(0);
+      await expect(world.db.$count(tables.teamsPeople, matching.teamsPeople(stays))).resolves.toBe(
+        0,
+      );
 
       await oweFirstInvitations(new Date());
 
       await expect(
-        world.db.teamsMessage.count({ where: { person: { importId: listId } } }),
+        world.db.$count(
+          tables.teamsMessages,
+          matching.teamsMessages({ person: { importId: listId } }),
+        ),
       ).resolves.toBe(0);
 
       await givePlan(world);
       await letWaitingIn(world.organizationId);
 
-      await expect(world.db.teamsPerson.count({ where: stays })).resolves.toBe(2);
+      await expect(world.db.$count(tables.teamsPeople, matching.teamsPeople(stays))).resolves.toBe(
+        2,
+      );
     });
   });
 
@@ -344,28 +365,33 @@ describe("bringing people from a list", () => {
     const company = world.address;
     const { marcus, noah } = world.people;
 
-    await world.db.teamsPerson.updateMany({
-      data: { number: "101", userId: null },
-      where: { id: noah.id },
-    });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ number: "101", userId: null })
+      .where(eq(tables.teamsPeople.id, noah.id));
 
-    await world.db.teamsPerson.updateMany({ data: { number: "102" }, where: { id: marcus.id } });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ number: "102" })
+      .where(eq(tables.teamsPeople.id, marcus.id));
 
-    await world.db.teamsMessage.createMany({
-      data: [noah, marcus].map(({ id: personId }) => ({
-        about: "start",
-        day: new Date("2026-03-02"),
-        kind: "invite",
-        notBefore: new Date("2026-03-02"),
-        personId,
-        sentAt: new Date("2026-03-02"),
-      })),
-    });
+    await world.db
+      .insert(tables.teamsMessages)
+      .values(
+        [noah, marcus].map(({ id: personId }) => ({
+          about: "start",
+          day: new Date("2026-03-02"),
+          kind: "invite",
+          notBefore: new Date("2026-03-02"),
+          personId,
+          sentAt: new Date("2026-03-02"),
+        })),
+      );
 
     const owed = () =>
-      world.db.teamsMessage.findMany({
-        select: { personId: true },
-        where: { kind: "invite", sentAt: null },
+      world.db.query.teamsMessages.findMany({
+        columns: { personId: true },
+        where: { kind: "invite", sentAt: { isNull: true } },
       });
 
     await world.as("maya", async () => {
@@ -393,18 +419,25 @@ describe("bringing people from a list", () => {
     });
 
     const now = new Date();
-    const list = { where: { id: listId } };
 
     const forgetAfter = async (days: number) => {
       const appliedAt = new Date(now.getTime() - days * MS_PER_DAY);
-      await world.db.teamsImport.updateMany({ ...list, data: { appliedAt } });
+
+      await world.db
+        .update(tables.teamsImports)
+        .set({ appliedAt })
+        .where(eq(tables.teamsImports.id, listId));
+
       await forgetOldLists({ now });
-      return world.db.teamsImport.findFirstOrThrow(list);
+      return world.db.query.teamsImports.findFirst({ where: { id: listId } });
     };
 
     expect(JSON.stringify(await forgetAfter(29))).toContain("Ada Bell");
     await expect(forgetAfter(31)).resolves.toMatchObject({ made: null, rows: null });
-    await expect(world.db.teamsPerson.count({ where: { importId: listId } })).resolves.toBe(1);
+
+    await expect(
+      world.db.$count(tables.teamsPeople, eq(tables.teamsPeople.importId, listId)),
+    ).resolves.toBe(1);
   });
 
   it("opens a file only for whoever runs it", async () => {
@@ -429,10 +462,10 @@ describe("bringing people from a list", () => {
     const company = world.address;
     const { nina, victor } = world.people;
 
-    await world.db.teamsPerson.updateMany({
-      data: { email: null, userId: null },
-      where: { id: { in: [nina.id, victor.id] } },
-    });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ email: null, userId: null })
+      .where(matching.teamsPeople({ id: { in: [nina.id, victor.id] } }));
 
     const { listId } = await world.as("maya", async () => {
       const read = await readAs(
@@ -451,9 +484,9 @@ describe("bringing people from a list", () => {
     });
 
     const readEmails = () =>
-      world.db.teamsPerson.findMany({
+      world.db.query.teamsPeople.findMany({
+        columns: { email: true, inviteDigest: true, name: true },
         orderBy: { name: "asc" },
-        select: { email: true, inviteDigest: true, name: true },
         where: { id: { in: [nina.id, victor.id] } },
       });
 
@@ -464,16 +497,16 @@ describe("bringing people from a list", () => {
 
     const cameByIt = await userFixture();
 
-    await world.db.teamsPerson.updateMany({
-      data: { inviteDigest: listId, userId: cameByIt.id },
-      where: { id: nina.id },
-    });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ inviteDigest: listId, userId: cameByIt.id })
+      .where(eq(tables.teamsPeople.id, nina.id));
 
     await world.as("maya", () => undoPeopleFromList({ company, listId }));
 
-    const ninas = await world.db.teamsPerson.findMany({
+    const ninas = await world.db.query.teamsPeople.findMany({
+      columns: { email: true, leftOn: true, userId: true },
       orderBy: { createdAt: "asc" },
-      select: { email: true, leftOn: true, userId: true },
       where: { name: "Nina Park" },
     });
 
@@ -489,10 +522,10 @@ describe("bringing people from a list", () => {
     const company = world.address;
     const { organizationId } = world;
 
-    await world.db.teamsPerson.updateMany({
-      data: { name: "Dan Cho" },
-      where: { id: world.people.carla.id },
-    });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ name: "Dan Cho" })
+      .where(eq(tables.teamsPeople.id, world.people.carla.id));
 
     const before = await snapshot(world);
 
@@ -511,10 +544,16 @@ describe("bringing people from a list", () => {
       expect(pressed.filter(({ status }) => status === "ready")).toHaveLength(1);
       await expect(press()).resolves.toStrictEqual({ reason: "alreadyAdded", status: "refused" });
 
-      const added = { importId: listId };
-      const inside = { ...added, stays: { some: { toDay: null } } };
+      const added = { importId: listId } satisfies Filter<"teamsPeople">;
 
-      await expect(world.db.teamsPerson.count({ where: added })).resolves.toBe(400);
+      const inside = {
+        ...added,
+        stays: { toDay: { isNull: true } },
+      } satisfies Filter<"teamsPeople">;
+
+      await expect(world.db.$count(tables.teamsPeople, matching.teamsPeople(added))).resolves.toBe(
+        400,
+      );
 
       const move = () => movePeople({ listId, organizationId });
 
@@ -528,22 +567,28 @@ describe("bringing people from a list", () => {
 
       await times(7, move);
 
-      await expect(world.db.teamsPerson.count({ where: added })).resolves.toBe(1100);
+      await expect(world.db.$count(tables.teamsPeople, matching.teamsPeople(added))).resolves.toBe(
+        1100,
+      );
 
       await dieMakingTeam(world, { act: move, name: LATE_TEAM });
 
-      await expect(world.db.teamsPerson.count({ where: added })).resolves.toBe(1100);
+      await expect(world.db.$count(tables.teamsPeople, matching.teamsPeople(added))).resolves.toBe(
+        1100,
+      );
 
       await finish();
 
-      const people = await world.db.teamsPerson.findMany({ where: inside });
+      const people = await world.db.query.teamsPeople.findMany({ where: inside });
 
       expect(people).toHaveLength(1200);
       expect(new Set(people.map(({ name }) => name)).size).toBe(1200);
 
       await undoPeopleFromList({ company, listId });
 
-      await expect(world.db.teamsPerson.count({ where: inside })).resolves.toBe(800);
+      await expect(world.db.$count(tables.teamsPeople, matching.teamsPeople(inside))).resolves.toBe(
+        800,
+      );
 
       await finish();
     });
@@ -571,9 +616,10 @@ describe("bringing people from a list", () => {
     });
 
     await expect(
-      world.db.teamsGroupPerson.findMany({
-        select: { person: { select: { name: true } } },
+      world.db.query.teamsGroupPeople.findMany({
+        columns: {},
         where: { group: { name: "Shops" }, leads: true },
+        with: { person: { columns: { name: true } } },
       }),
     ).resolves.toStrictEqual([{ person: { name: LAST } }]);
   });

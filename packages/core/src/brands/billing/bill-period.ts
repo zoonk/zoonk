@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { type BrandPeriod, count, db, eq, foundRow, sum, tables } from "@zoonk/db";
+import { type BrandPeriod, db, eq, foundRow, tables } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type BillLine, readBillLines } from "./_utils/bill-lines";
 import { closePeriod } from "./_utils/close-period";

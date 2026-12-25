@@ -93,13 +93,17 @@ async function takenCourse() {
 
   await Promise.all([
     say(lessonId, "Above $2,000, a lead agrees."),
-    world.db.teamsTraining.updateMany({
-      data: { brief: {}, state: "ready" },
-      where: { id: trainingId },
-    }),
-    world.db.teamsEdition.updateMany({ data: { readyAt: new Date() }, where: { trainingId } }),
-    world.db.teamsWork.createMany({
-      data: [
+    world.db
+      .update(tables.teamsTrainings)
+      .set({ brief: {}, state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId)),
+    world.db
+      .update(tables.teamsEditions)
+      .set({ readyAt: new Date() })
+      .where(eq(tables.teamsEditions.trainingId, trainingId)),
+    world.db
+      .insert(tables.teamsWorks)
+      .values([
         {
           assignmentId: world.refunds.assignmentId,
           doneOn: new Date(),
@@ -108,8 +112,7 @@ async function takenCourse() {
           trainingId,
           trainingVersion: 1,
         },
-      ],
-    }),
+      ]),
   ]);
 
   const waiting = async () => {
@@ -121,10 +124,12 @@ async function takenCourse() {
     const lesson = await waiting();
     const id = lesson?.id ?? "";
     await say(id, text);
+
     await db
       .update(tables.lessons)
       .set({ contentStatus: "completed" })
       .where(eq(tables.lessons.id, id));
+
     await endWork(world.db, { courseId, organizationId, trainingId });
     return id;
   };
@@ -185,13 +190,13 @@ describe("a new version of a course people take", () => {
     await expect(readScreens(lessonId)).resolves.toContain("$500");
     await expect(waiting()).resolves.toBeUndefined();
 
-    const news = await world.db.teamsWork.findMany({
+    const news = await world.db.query.teamsWorks.findMany({
       where: { assignment: { kind: "news", trainingId } },
     });
 
     expect(news.map(({ personId }) => personId)).toStrictEqual([world.people.carla.id]);
 
-    const editions = await world.db.teamsEdition.findMany({
+    const editions = await world.db.query.teamsEditions.findMany({
       orderBy: { language: "asc" },
       where: { trainingId },
     });
@@ -221,7 +226,10 @@ describe("a new version of a course people take", () => {
     await expect(waiting()).resolves.toStrictEqual(second);
 
     await expect(
-      world.db.teamsPoint.count({ where: { trainingId, words: change.words } }),
+      world.db.$count(
+        tables.teamsPoints,
+        matching.teamsPoints({ trainingId, words: change.words }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -230,13 +238,16 @@ describe("a new version of a course people take", () => {
     const waitingId = await writeWaiting("Above $500, a lead agrees.");
 
     // As the look at the new version left it: a rule hangs from the lesson people have.
-    await world.db.teamsPoint.updateMany({
-      data: { lessonId, state: "taught", why: "Above $500, a lead agrees." },
-      where: { id: pointId },
-    });
+    await world.db
+      .update(tables.teamsPoints)
+      .set({ lessonId, state: "taught", why: "Above $500, a lead agrees." })
+      .where(eq(tables.teamsPoints.id, pointId));
 
     const readState = async () => {
-      const point = await world.db.teamsPoint.findFirstOrThrow({ where: { id: pointId } });
+      const point = foundRow(
+        await world.db.query.teamsPoints.findFirst({ where: { id: pointId } }),
+      );
+
       return point.state;
     };
 
@@ -265,9 +276,9 @@ describe("a new version of a course people take", () => {
     await expect(waiting()).resolves.toBeUndefined();
     await expect(readScreens(lessonId)).resolves.toContain("$2,000");
 
-    await expect(world.db.teamsPoint.count({ where: { state: "open", trainingId } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      world.db.$count(tables.teamsPoints, matching.teamsPoints({ state: "open", trainingId })),
+    ).resolves.toBe(1);
 
     const { userId } = world.people.victor;
 
@@ -275,7 +286,9 @@ describe("a new version of a course people take", () => {
       db.$count(tables.followUps, matching.followUps({ key: { like: "checkCourse%" }, userId })),
     ).resolves.toBe(1);
 
-    const { brief } = await world.db.teamsTraining.findFirstOrThrow({ where: { id: trainingId } });
+    const { brief } = foundRow(
+      await world.db.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
+    );
 
     expect(readBrief(brief).owed.check).not.toBeNull();
   });
@@ -301,14 +314,14 @@ async function readyCourse({ limit }: { limit?: number } = {}) {
 
   await Promise.all([
     ...(course?.lessons.map(({ id }) => say(id, "Above $2,000, a lead agrees.")) ?? []),
-    world.db.teamsTraining.updateMany({
-      data: { brief: {}, state: "ready" },
-      where: { id: trainingId },
-    }),
-    world.db.teamsPoint.updateMany({
-      data: { lessonId: draft.lessonId, state: "taught", why: "Above $2,000, a lead agrees." },
-      where: { trainingId },
-    }),
+    world.db
+      .update(tables.teamsTrainings)
+      .set({ brief: {}, state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId)),
+    world.db
+      .update(tables.teamsPoints)
+      .set({ lessonId: draft.lessonId, state: "taught", why: "Above $2,000, a lead agrees." })
+      .where(eq(tables.teamsPoints.trainingId, trainingId)),
   ]);
 
   const [, secondId = ""] = course?.lessons.map(({ id }) => id) ?? [];
@@ -359,7 +372,9 @@ async function addPortuguese({
 
   const readGap = () => readLanguageGap(db, course);
 
-  const readEdition = () => world.db.teamsEdition.findFirst({ where: { courseId: requestId } });
+  const readEdition = () =>
+    world.db.query.teamsEditions.findFirst({ where: { courseId: requestId } });
+
   return { added, course, listLessonIds, readEdition, readGap, sent, start, writeAll };
 }
 
@@ -427,11 +442,14 @@ describe("a course in one more language", () => {
     mockTold("taught");
 
     await Promise.all([
-      world.db.teamsEdition.updateMany({
-        data: { readyAt: new Date() },
-        where: { language: "en", trainingId },
-      }),
-      world.db.teamsPerson.updateMany({ data: { language: "pt" }, where: { id: nina.id } }),
+      world.db
+        .update(tables.teamsEditions)
+        .set({ readyAt: new Date() })
+        .where(matching.teamsEditions({ language: "en", trainingId })),
+      world.db
+        .update(tables.teamsPeople)
+        .set({ language: "pt" })
+        .where(eq(tables.teamsPeople.id, nina.id)),
     ]);
 
     const to = { kind: "some", personIds: [nina.id, noah.id] };
@@ -461,7 +479,10 @@ describe("a course in one more language", () => {
     await ask(world, give, { by: null, everyMonths: null, to, what, whoeverJoins: false });
 
     const whoHasIt = async () => {
-      const works = await world.db.teamsWork.findMany({ where: { kind: "training", trainingId } });
+      const works = await world.db.query.teamsWorks.findMany({
+        where: { kind: "training", trainingId },
+      });
+
       return works.map(({ personId }) => personId);
     };
 
@@ -483,7 +504,10 @@ describe("a course in one more language", () => {
     expect(given.toSorted()).toStrictEqual([nina.id, noah.id].toSorted());
 
     await expect(
-      world.db.teamsMessage.count({ where: { kind: "given", personId: nina.id } }),
+      world.db.$count(
+        tables.teamsMessages,
+        matching.teamsMessages({ kind: "given", personId: nina.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -567,10 +591,10 @@ describe("a course in one more language", () => {
     const waitingId = await writeWaiting("Above $500, a lead agrees.");
 
     // As the look at the new version left it. Nobody said yes to it yet.
-    await world.db.teamsPoint.updateMany({
-      data: { lessonId, state: "taught" },
-      where: { id: pointId },
-    });
+    await world.db
+      .update(tables.teamsPoints)
+      .set({ lessonId, state: "taught" })
+      .where(eq(tables.teamsPoints.id, pointId));
 
     const { course, listLessonIds, readGap, writeAll } = await addPortuguese(taken);
     await nameLanguage({ ...run, course });
@@ -627,8 +651,8 @@ describe("a course in one more language", () => {
 
     const lesson = foundRow(
       await db.query.lessons.findFirst({
-        with: { homeChapter: { with: { homeCourse: true } } },
         where: { id: versionId },
+        with: { homeChapter: { with: { homeCourse: true } } },
       }),
     );
 
@@ -672,7 +696,7 @@ describe("a course in one more language", () => {
     await ask(world, changeInWords, { lessonId: asked, trainingId, words }, "writer");
 
     await expect(
-      world.db.teamsPoint.findFirstOrThrow({ where: { trainingId, words } }),
+      world.db.query.teamsPoints.findFirst({ where: { trainingId, words } }).then(foundRow),
     ).resolves.toMatchObject({ lessonId });
   });
 
@@ -699,6 +723,7 @@ describe("a course in one more language", () => {
     const { chapterId } = foundRow(
       await db.query.courseChapters.findFirst({ where: { courseId } }),
     );
+
     await db.insert(tables.chapterLessons).values({ chapterId, lessonId: another, position: 9 });
 
     await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 3 });

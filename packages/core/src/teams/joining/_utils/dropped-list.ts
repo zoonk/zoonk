@@ -1,6 +1,5 @@
-import { desc, foundRow, tables } from "@zoonk/db";
+import { type TeamsImport, desc, foundRow, tables } from "@zoonk/db";
 import "server-only";
-import { type TeamsRow } from "@zoonk/db/teams-models";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -8,7 +7,7 @@ import { type PeopleDb } from "../../access/company-db";
 import { notThere, refuse } from "../../access/teams-answer";
 import { MAX_CELL, MAX_COLUMNS, MAX_FILE_NAME, MAX_ROWS, UNDO_DAYS } from "./list-contract";
 
-type ListKind = TeamsRow<"TeamsImport">["kind"];
+type ListKind = TeamsImport["kind"];
 
 export const droppedListInput = z.strictObject({
   fileName: z.string().trim().max(MAX_FILE_NAME).nullable(),

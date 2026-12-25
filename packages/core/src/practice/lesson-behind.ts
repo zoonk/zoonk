@@ -1,8 +1,8 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type PracticeRun, type TransactionClient } from "@zoonk/db";
 import { type OwnDb } from "../teams/access/own-db";
 import { findGiven, getGivenId, openCourse } from "../teams/lessons/given";
-import { type LessonBehind, type PracticeRun } from "./practice-run";
+import { type LessonBehind } from "./practice-run";
 
 export async function listLessonsBehind(
   { client, db, organizationId }: { client: TransactionClient; db: OwnDb; organizationId: string },

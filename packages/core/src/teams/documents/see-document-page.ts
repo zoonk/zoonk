@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db, type Source } from "@zoonk/db";
+import { type Source, asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PrivateFile, readPrivateFile } from "../../files/private-file";
@@ -66,9 +66,9 @@ export const seeDocumentPage = defineTeamsRead({
   run: async ({ actor: { organizationId }, db: client }, { documentId, page: asked, pointId }) => {
     const [document, point] = await Promise.all([
       db.query.brandDocuments.findFirst({
+        where: { archivedAt: { isNull: true }, id: documentId, organizationId },
         with: {
           sources: {
-            with: { source: true },
             orderBy: (row) => [asc(row.createdAt), asc(row.sourceId)],
             where: {
               source: {
@@ -77,9 +77,9 @@ export const seeDocumentPage = defineTeamsRead({
                 replacedById: { isNull: true },
               },
             },
+            with: { source: true },
           },
         },
-        where: { archivedAt: { isNull: true }, id: documentId, organizationId },
       }),
       pointId ? client.query.teamsPoints.findFirst({ where: { id: pointId } }) : null,
     ]);

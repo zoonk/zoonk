@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";

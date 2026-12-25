@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
@@ -71,7 +71,7 @@ describe("opening a company", () => {
     ]);
 
     await expect(
-      everyCompanyDb(db).teamsCompany.count({ where: { emailDomain: domain } }),
+      db.$count(tables.teamsCompanies, eq(tables.teamsCompanies.emailDomain, domain)),
     ).resolves.toBe(1);
   });
 
@@ -136,8 +136,12 @@ describe("opening a company", () => {
 
     const opened = await signedInAs(owner.id, () => openCompany(finch()));
     const address = opened.status === "opened" ? opened.address : "";
-    const { teamsCompany, teamsPerson } = everyCompanyDb(db);
-    const { organizationId } = await teamsCompany.findFirstOrThrow({ where: { address } });
+    const { query } = everyCompanyDb(db);
+
+    const { organizationId } = foundRow(
+      await query.teamsCompanies.findFirst({ where: { address } }),
+    );
+
     const client = systemDb(db, organizationId);
 
     await client
@@ -161,10 +165,10 @@ describe("opening a company", () => {
 
     await ask(colleague.id);
 
-    const asked = await teamsPerson.findMany({
+    const asked = await query.teamsPeople.findMany({
+      columns: { role: true, userId: true },
       orderBy: { createdAt: "asc" },
-      select: { role: true, userId: true },
-      where: { leftOn: null, organizationId, userId: { not: null } },
+      where: { leftOn: { isNull: true }, organizationId, userId: { isNotNull: true } },
     });
 
     expect(asked).toStrictEqual([
@@ -184,9 +188,9 @@ describe("opening a company", () => {
     const company = opened.status === "opened" ? opened.address : "";
     const see = () => signedInAs(user.id, () => askTeams(seeDayOne, { company, input: {} }));
 
-    const { organizationId } = await everyCompanyDb(db).teamsCompany.findFirstOrThrow({
-      where: { address: company },
-    });
+    const { organizationId } = foundRow(
+      await everyCompanyDb(db).query.teamsCompanies.findFirst({ where: { address: company } }),
+    );
 
     const client = systemDb(db, organizationId);
 
@@ -223,7 +227,7 @@ describe("opening a company", () => {
       });
     });
 
-    const history = await everyCompanyDb(db).teamsHistory.findFirst({
+    const history = await everyCompanyDb(db).query.teamsHistories.findFirst({
       orderBy: { createdAt: "desc" },
       where: { company: { address: company }, what: "changeCompanySettings" },
     });

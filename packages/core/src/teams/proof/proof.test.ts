@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, type Filter, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -21,16 +21,19 @@ import { readCertificate } from "./read-certificate";
 
 async function makeTrained(...personas: readonly Persona[]) {
   const world = await makeTeamsWorld();
-  await world.db.teamsCompany.updateMany({ data: { country: "BR", region: null }, where: {} });
+  await world.db.update(tables.teamsCompanies).set({ country: "BR", region: null });
 
-  const { id: trainingId } = await world.db.teamsTraining.create({
-    data: {
-      cardId: "br-heights",
-      companyFacts: { technicalLead: { name: "Rui Prado", qualification: "Safety engineer" } },
-      state: "ready",
-      title: "Trabalho em altura",
-    },
-  });
+  const { id: trainingId } = foundRow(
+    await world.db
+      .insert(tables.teamsTrainings)
+      .values({
+        cardId: "br-heights",
+        companyFacts: { technicalLead: { name: "Rui Prado", qualification: "Safety engineer" } },
+        state: "ready",
+        title: "Trabalho em altura",
+      })
+      .returning(),
+  );
 
   await get(world, {
     capability: recordTaught,
@@ -45,9 +48,9 @@ async function makeTrained(...personas: readonly Persona[]) {
   });
 
   const proofOf = (persona: Persona) =>
-    world.db.teamsProof.findFirstOrThrow({
-      where: { correctedBy: { none: {} }, personId: world.people[persona].id, trainingId },
-    });
+    world.db.query.teamsProofs
+      .findFirst({ where: { correctedBy: false, personId: world.people[persona].id, trainingId } })
+      .then(foundRow);
 
   return { proofOf, trainingId, world };
 }
@@ -73,7 +76,10 @@ describe("a proof", () => {
 
     await db.delete(tables.teamsPeople).where(eq(tables.teamsPeople.id, world.people.carla.id));
 
-    await expect(world.db.teamsProof.count({ where: { id } })).resolves.toBe(1);
+    await expect(world.db.$count(tables.teamsProofs, eq(tables.teamsProofs.id, id))).resolves.toBe(
+      1,
+    );
+
     await expect(readCertificate(code)).resolves.toMatchObject({ name: "Carla Mendes" });
   });
 
@@ -166,16 +172,19 @@ describe("a proof", () => {
     expect(old).toMatchObject({ isCurrent: false, name: "Carla Mendes", replacedBy: now?.code });
     expect(now).toMatchObject({ isCurrent: true, name: "Carla M. Mendes", replacedBy: null });
 
-    const here = await world.db.teamsProof.create({
-      data: {
-        code: "HERE00000000",
-        doneOn: new Date("2026-04-07"),
-        personId: world.people.nina.id,
-        personName: "Nina Park",
-        source: "here",
-        title: "Harassment at work",
-      },
-    });
+    const here = foundRow(
+      await world.db
+        .insert(tables.teamsProofs)
+        .values({
+          code: "HERE00000000",
+          doneOn: new Date("2026-04-07"),
+          personId: world.people.nina.id,
+          personName: "Nina Park",
+          source: "here",
+          title: "Harassment at work",
+        })
+        .returning(),
+    );
 
     await expect(
       correct({ changes: { doneOn: "2025-01-01" }, proofId: here.id, why: "Earlier" }),
@@ -203,9 +212,14 @@ describe("a proof", () => {
     });
 
     const countOpen = () =>
-      world.db.teamsWork.count({
-        where: { doneOn: null, personId: world.people.carla.id, trainingId },
-      });
+      world.db.$count(
+        tables.teamsWorks,
+        matching.teamsWorks({
+          doneOn: { isNull: true },
+          personId: world.people.carla.id,
+          trainingId,
+        }),
+      );
 
     await expect(countOpen()).resolves.toBe(1);
 

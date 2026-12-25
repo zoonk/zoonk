@@ -46,7 +46,7 @@ async function readTypedPage({
   organizationId: string;
   trainingId: string;
 }): Promise<PointPage[]> {
-  const training = await systemDb(db, organizationId).teamsTraining.findFirst({
+  const training = await systemDb(db, organizationId).query.teamsTrainings.findFirst({
     where: { id: trainingId },
   });
 
@@ -93,9 +93,9 @@ export async function listPointBatches({
     })),
   ];
 
-  const known = await systemDb(db, organizationId).teamsPoint.findMany({
-    select: { sourceId: true, textHash: true },
-    where: { trainingId, words: { not: "" } },
+  const known = await systemDb(db, organizationId).query.teamsPoints.findMany({
+    columns: { sourceId: true, textHash: true },
+    where: { trainingId, words: { ne: "" } },
   });
 
   const read = new Set(known.map((point) => toPageKey(point)));

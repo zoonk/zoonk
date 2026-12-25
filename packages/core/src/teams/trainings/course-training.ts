@@ -1,5 +1,5 @@
 import "server-only";
-import { tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sameAs, tables } from "@zoonk/db";
 import { type FixScope } from "../../content-fixes/_utils/fix-scope";
 import { systemDb } from "../access/system-db";
 import { isAsked } from "../required/_utils/is-asked";
@@ -16,9 +16,9 @@ export async function findJoinProblem(
 ): Promise<string | null> {
   const training =
     scope.kind === "company" && isTeams(scope)
-      ? await systemDb(db, scope.organizationId).teamsTraining.findFirst({
-          include: { editions: true },
-          where: { cardId: null, id: trainingId, state: { not: "retired" } },
+      ? await systemDb(db, scope.organizationId).query.teamsTrainings.findFirst({
+          where: { cardId: { isNull: true }, id: trainingId, state: { ne: "retired" } },
+          with: { editions: true },
         })
       : null;
 
@@ -45,9 +45,9 @@ export async function findArchiveProblem(
 
   const teams = systemDb(db, scope.organizationId);
 
-  const training = await teams.teamsTraining.findFirst({
-    include: { _count: { select: { works: true } } },
-    where: { editions: { some: { courseId } }, state: { not: "retired" } },
+  const training = await teams.query.teamsTrainings.findFirst({
+    where: { editions: { courseId }, state: { ne: "retired" } },
+    with: { works: { columns: { id: true }, limit: 1 } },
   });
 
   if (!training) {
@@ -58,7 +58,7 @@ export async function findArchiveProblem(
     return "A law asks the company for this course, so it stays. If that law isn't about the company, somebody who runs it changes its answers in Required.";
   }
 
-  return training._count.works > 0 && !scope.runs
+  return training.works.length > 0 && !scope.runs
     ? "People at the company have this course, so only somebody who runs the company takes it out."
     : null;
 }
@@ -92,7 +92,7 @@ export async function makeCourseTraining(
   const course = { id: courseId };
 
   const keeper = await db.query.teamsPeople.findFirst({
-    where: { leftOn: { isNull: true }, userId: deciderId ?? null },
+    where: { leftOn: { isNull: true }, userId: sameAs(deciderId ?? null) },
   });
 
   const made = trainingId

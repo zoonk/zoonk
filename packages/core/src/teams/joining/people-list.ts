@@ -24,9 +24,11 @@ export const startPeopleList = defineTeamsChange({
   reach: "people",
   run: async ({ db }, { fileName, rows }) => {
     const matched = matchColumns(rows);
+
     const { country } = foundRow(
       await db.query.teamsCompanies.findFirst({ columns: { country: true } }),
     );
+
     const listed = matched ? readPeople(matched, { country }) : [];
 
     if (listed.length === 0) {

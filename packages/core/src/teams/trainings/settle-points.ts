@@ -1,4 +1,4 @@
-import { matching, tables, type TeamsPoint } from "@zoonk/db";
+import { type TeamsPoint, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -16,9 +16,11 @@ export async function findPoints(
   { pointIds, trainingId }: { pointIds: readonly string[]; trainingId: string },
 ): Promise<TeamsPoint[]> {
   const ids = [...new Set(pointIds)];
+
   const points = await db.query.teamsPoints.findMany({
     where: { id: { in: [...ids] }, trainingId },
   });
+
   return points.length === ids.length ? points : notThere();
 }
 

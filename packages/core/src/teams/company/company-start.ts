@@ -1,5 +1,5 @@
-import "server-only";
 import { db } from "@zoonk/db";
+import "server-only";
 import { everyCompanyDb } from "../access/system-db";
 import { readAccount } from "../joining/_utils/read-account";
 
@@ -17,10 +17,10 @@ async function findOpened(workDomain: string | null): Promise<CompanyStart["open
     return [];
   }
 
-  const companies = await everyCompanyDb(db).teamsCompany.findMany({
+  const companies = await everyCompanyDb(db).query.teamsCompanies.findMany({
+    columns: { address: true, color: true, organizationId: true },
     orderBy: { createdAt: "asc" },
-    select: { address: true, color: true, organizationId: true },
-    where: { closedAt: null, emailDomain: workDomain },
+    where: { closedAt: { isNull: true }, emailDomain: workDomain },
   });
 
   const organizations = await db.query.organizations.findMany({
@@ -48,12 +48,12 @@ export async function getCompanyStart(): Promise<CompanyStart | null> {
     findOpened(account.workDomain),
     db.query.organizations.findMany({
       columns: { id: true, logo: true, name: true },
-      with: { brandSite: { columns: { color: true } } },
       orderBy: { name: "asc" },
       where: {
         brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
         members: { role: { in: ["owner", "admin"] }, userId: account.id },
       },
+      with: { brandSite: { columns: { color: true } } },
     }),
   ]);
 

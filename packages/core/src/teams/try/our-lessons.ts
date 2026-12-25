@@ -1,5 +1,5 @@
-import "server-only";
 import { db } from "@zoonk/db";
+import "server-only";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { systemDb } from "../access/system-db";
@@ -22,7 +22,7 @@ export async function listOurLessons({
   const organizationId = await findVisitorPlace();
 
   const training = organizationId
-    ? await systemDb(db, organizationId).teamsTraining.findFirst({
+    ? await systemDb(db, organizationId).query.teamsTrainings.findFirst({
         where: { cardId, state: "ready" },
       })
     : null;

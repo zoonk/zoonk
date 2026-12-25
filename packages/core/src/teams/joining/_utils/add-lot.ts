@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { pickKeys } from "@zoonk/utils/records";
 import { type SystemDb, systemDb } from "../../access/system-db";
@@ -41,18 +41,19 @@ async function addPeople(
 
   const [isTaken, { today }] = await Promise.all([findTaken(db, lot), readToday(db, now)]);
 
-  const people = await db.teamsPerson.createManyAndReturn({
-    data: lot.map(({ email, firstDay, language, name, number, place }) => ({
-      approvedAt: now,
-      email: isTaken("email", email) ? null : email,
-      firstDay: firstDay ? new Date(firstDay) : null,
-      importId: listId,
-      language,
-      name,
-      number: isTaken("number", number) ? null : number,
-      place,
-    })),
-  });
+  const rows = lot.map(({ email, firstDay, language, name, number, place }) => ({
+    approvedAt: now,
+    email: isTaken("email", email) ? null : email,
+    firstDay: firstDay ? new Date(firstDay) : null,
+    importId: listId,
+    language,
+    name,
+    number: isTaken("number", number) ? null : number,
+    place,
+  }));
+
+  const people =
+    rows.length === 0 ? [] : await db.insert(tables.teamsPeople).values(rows).returning();
 
   const ids = people.map(({ id }) => id);
 

@@ -1,4 +1,4 @@
-import { foundRow, matching, tables, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { type TeamsProof, type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { addMonths, earliest, latest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -75,8 +75,8 @@ async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof:
     readPlacedCompany(db),
     proof.workId
       ? db.query.teamsWorks.findFirst({
-          with: { assignment: { columns: { everyMonths: true } } },
           where: { id: proof.workId },
+          with: { assignment: { columns: { everyMonths: true } } },
         })
       : null,
   ]);

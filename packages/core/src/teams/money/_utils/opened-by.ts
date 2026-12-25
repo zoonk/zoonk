@@ -14,13 +14,13 @@ function listOpenings(
   db: TransactionClient,
   { organizationIds, personIds }: { organizationIds: string[]; personIds?: string[] },
 ) {
-  return everyCompanyDb(db).teamsHistory.findMany({
+  return everyCompanyDb(db).query.teamsHistories.findMany({
+    columns: { organizationId: true, personId: true },
     orderBy: { createdAt: "asc" },
-    select: { organizationId: true, personId: true },
     where: {
       by: "person",
-      organizationId: { in: organizationIds },
-      personId: personIds && { in: personIds },
+      organizationId: { in: [...organizationIds] },
+      ...(personIds && { personId: { in: personIds } }),
       what: OPENED,
     },
   });
@@ -42,8 +42,8 @@ export async function findOpeners(
       .map(({ organizationId, personId }) => [organizationId, personId] as const),
   );
 
-  const people = await everyCompanyDb(db).teamsPerson.findMany({
-    select: { id: true, organizationId: true, userId: true },
+  const people = await everyCompanyDb(db).query.teamsPeople.findMany({
+    columns: { id: true, organizationId: true, userId: true },
     where: { id: { in: [...first.values()].flatMap((id) => id ?? []) } },
   });
 
@@ -62,9 +62,9 @@ export async function listUnpaidOpened(
   const marks = new Map(userIds.map((userId) => [toOpenedMark(userId), userId]));
 
   const [people, deleted] = await Promise.all([
-    everyCompanyDb(db).teamsPerson.findMany({
-      select: { id: true, organizationId: true, userId: true },
-      where: { company: { aiCeilingEndedAt: null }, userId: { in: [...userIds] } },
+    everyCompanyDb(db).query.teamsPeople.findMany({
+      columns: { id: true, organizationId: true, userId: true },
+      where: { company: { aiCeilingEndedAt: { isNull: true } }, userId: { in: [...userIds] } },
     }),
     db.query.organizations.findMany({
       columns: { id: true, metadata: true },

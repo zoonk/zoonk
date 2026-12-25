@@ -1,6 +1,6 @@
 import "server-only";
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { db, type Filter } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -264,7 +264,7 @@ export async function checkPreviewAnswer({
 
   return checkByCode({
     input,
-    lesson: { organizationId: actor.organizationId, ownerId: null },
+    lesson: { organizationId: actor.organizationId, ownerId: { isNull: true } },
     reader: actor.userId,
   });
 }

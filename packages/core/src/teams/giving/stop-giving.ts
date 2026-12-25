@@ -29,6 +29,7 @@ export const stopGiving = defineTeamsChange({
       .update(tables.teamsAssignments)
       .set({ stoppedAt: now })
       .where(eq(tables.teamsAssignments.id, assignmentId));
+
     await giveOut(tx, { assignmentId, now, organizationId, userId });
 
     return { aboutId: assignmentId, after: { stopped: true }, before, output };

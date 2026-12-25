@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
@@ -80,14 +80,21 @@ type InCompany = { organizationId: string };
 
 /** A lead's own door would count only their team. */
 export function countWhoWorksThere(tx: TransactionClient, { organizationId }: InCompany) {
-  return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
+  return systemDb(tx, organizationId).$count(
+    tables.teamsStays,
+    matching.teamsStays({ toDay: { isNull: true } }),
+  );
 }
 
 export function countTargets(
   tx: TransactionClient,
   { assignmentId, organizationId }: InCompany & { assignmentId: string },
 ) {
-  return systemDb(tx, organizationId).teamsAssignmentTarget.count({
-    where: { OR: [{ personId: null }, { person: { leftOn: null } }], assignmentId },
-  });
+  return systemDb(tx, organizationId).$count(
+    tables.teamsAssignmentTargets,
+    matching.teamsAssignmentTargets({
+      OR: [{ personId: { isNull: true } }, { person: { leftOn: { isNull: true } } }],
+      assignmentId,
+    }),
+  );
 }

@@ -242,10 +242,12 @@ describe("trying it before an account", () => {
     const { db: client, organizationId, people } = world;
     const { userId } = people.victor;
     const readyId = "hard-feedback";
+
     const given = await client.$count(
       tables.teamsAssignments,
       eq(tables.teamsAssignments.kind, "situation"),
     );
+
     const run = await visitor.as(() => startVisitorPractice({ locale: "en", readyId }));
     const visit = { need: "give hard feedback", tried: { kind: "practice" as const, readyId } };
 
@@ -255,9 +257,10 @@ describe("trying it before an account", () => {
     const brought = await bring();
     const again = await bring();
     const moved = await client.query.practiceRuns.findMany({ where: { userId } });
+
     const lines = await client.$count(
       tables.practiceLines,
-      eq(tables.practiceLines.runId, run?.runId),
+      eq(tables.practiceLines.runId, run?.runId ?? ""),
     );
 
     const mine = await signedInAs(userId, () =>
@@ -273,6 +276,7 @@ describe("trying it before an account", () => {
     await expect(
       client.$count(tables.teamsSituations, matching.teamsSituations({ isOpen: true, readyId })),
     ).resolves.toBe(0);
+
     await expect(
       client.$count(tables.teamsAssignments, eq(tables.teamsAssignments.kind, "situation")),
     ).resolves.toBe(given);

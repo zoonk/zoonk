@@ -76,8 +76,8 @@ export async function lessonProblem(
       targetLanguage: true,
       visibility: true,
     },
-    with: { organization: { columns: { slug: true } } },
     where: { id: lessonId },
+    with: { organization: { columns: { slug: true } } },
   });
 
   if (!lesson) {

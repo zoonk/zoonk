@@ -36,9 +36,9 @@ type OneCompany = { now: Date; organizationId: string };
 export async function listCompaniesAtDawn(
   now: Date,
 ): Promise<{ isClosed: boolean; organizationId: string }[]> {
-  const companies = await everyCompanyDb(db).teamsCompany.findMany({
+  const companies = await everyCompanyDb(db).query.teamsCompanies.findMany({
+    columns: { closedAt: true, organizationId: true, timeZone: true },
     orderBy: { organizationId: "asc" },
-    select: { closedAt: true, organizationId: true, timeZone: true },
   });
 
   return companies
@@ -59,9 +59,9 @@ export async function closeLastDays(company: OneCompany): Promise<void> {
 export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Promise<void> {
   const { today } = await readToday(systemDb(db, organizationId), now);
 
-  const people = await systemDb(db, organizationId).teamsPerson.findMany({
-    select: { id: true },
-    where: { awayUntil: { lte: today }, leftOn: null },
+  const people = await systemDb(db, organizationId).query.teamsPeople.findMany({
+    columns: { id: true },
+    where: { awayUntil: { lte: today }, leftOn: { isNull: true } },
   });
 
   // After a week everybody was off, a write for each at once would leave no connection for anything else.
@@ -129,7 +129,6 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
 
   const works = await client.query.teamsWorks.findMany({
     columns: { dueOn: true },
-    with: { person: { columns: { id: true, timeZone: true } } },
     where: {
       AND: [IN_NO_MONTH],
       createdAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
@@ -138,6 +137,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
       person: { leftOn: { isNull: true } },
       ...notExcusedOn(today),
     },
+    with: { person: { columns: { id: true, timeZone: true } } },
   });
 
   const due = works.flatMap(({ dueOn, person }) => {
@@ -196,11 +196,11 @@ export async function oweLeadNotes({
   now,
   organizationId,
 }: OneCompany & { monday: Date }): Promise<void> {
-  const leads = await systemDb(db, organizationId).teamsGroupPerson.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: { leads: true, person: { leftOn: null } },
-  });
+  const leads = await systemDb(db, organizationId).$groups(
+    tables.teamsGroupPeople,
+    { by: ["personId"] },
+    matching.teamsGroupPeople({ leads: true, person: { leftOn: { isNull: true } } }),
+  );
 
   await db.transaction((tx) =>
     oweMessages(tx, {

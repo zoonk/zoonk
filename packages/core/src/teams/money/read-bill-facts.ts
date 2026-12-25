@@ -37,9 +37,9 @@ export async function readTeamsBillFacts({
   const [terms, period] = await Promise.all([
     readBillTerms(db, organizationId),
     db.query.brandPeriods.findFirst({
-      with: { subscription: { columns: { status: true } } },
       orderBy: { startsAt: "desc" },
       where: { closedAt: { isNull: true }, organizationId, startsAt: { lte: now } },
+      with: { subscription: { columns: { status: true } } },
     }),
   ]);
 

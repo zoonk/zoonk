@@ -1,7 +1,7 @@
 import "server-only";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
-import { db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { asc, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { insertChapters } from "../../content-fixes/handlers/company-outline-rows";
 import {
@@ -102,10 +102,10 @@ export async function nameLanguage({
     await dropCourseTest(tx, course);
     await tx.delete(tables.courseChapters).where(eq(tables.courseChapters.courseId, courseId));
 
-    await systemDb(tx, organizationId).teamsEdition.updateMany({
-      data: { readyAt: null },
-      where: { courseId },
-    });
+    await systemDb(tx, organizationId)
+      .update(tables.teamsEditions)
+      .set({ readyAt: null })
+      .where(eq(tables.teamsEditions.courseId, courseId));
 
     await insertChapters(tx, {
       chapters: [
@@ -192,9 +192,9 @@ async function listRulesToFind(
 
   const unapproved = new Set(waiting.map(({ lessonId }) => lessonId));
 
-  return systemDb(db, organizationId).teamsPoint.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { key: true, lessonId: true, words: true },
+  return systemDb(db, organizationId).query.teamsPoints.findMany({
+    columns: { key: true, lessonId: true, words: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
       lessonId: { in: asked.flatMap(({ firstId }) => (unapproved.has(firstId) ? [] : [firstId])) },
       state: "taught",
@@ -313,10 +313,10 @@ export async function finishLanguage({
     const { isBehind } = await readLanguageGap(tx, course);
     const now = new Date();
 
-    await systemDb(tx, organizationId).teamsEdition.updateMany({
-      data: { behindSince: isBehind ? now : null, ...(saysAll && { readyAt: now }) },
-      where: { courseId, trainingId },
-    });
+    await systemDb(tx, organizationId)
+      .update(tables.teamsEditions)
+      .set({ behindSince: isBehind ? now : null, ...(saysAll && { readyAt: now }) })
+      .where(matching.teamsEditions({ courseId, trainingId }));
 
     return saysAll;
   });

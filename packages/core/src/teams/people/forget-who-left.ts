@@ -1,5 +1,5 @@
 import "server-only";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { readToday } from "./_utils/read-today";
@@ -12,16 +12,14 @@ export async function findWhoIsGone(
   now: Date,
 ): Promise<{ gone: { id: string; userId: string | null }[]; kept: { id: string }[] }> {
   const [people, { today }] = await Promise.all([
-    db.teamsPerson.findMany({
-      select: {
-        id: true,
-        leftOn: true,
+    db.query.teamsPeople.findMany({
+      columns: { id: true, leftOn: true, userId: true },
+      with: {
         stays: {
-          orderBy: { toDay: { nulls: "last", sort: "desc" } },
-          select: { toDay: true },
-          take: 1,
+          columns: { toDay: true },
+          limit: 1,
+          orderBy: (row, { sql }) => sql`${row.toDay} desc nulls last`,
         },
-        userId: true,
       },
     }),
     readToday(db, now),
@@ -64,5 +62,5 @@ export async function forgetWhoLeft(
     db.delete(tables.practiceRuns).where(matching.practiceRuns({ userId: { in: [...userIds] } })),
   ]);
 
-  return parts.count + runs.count;
+  return (parts.rowCount ?? 0) + (runs.rowCount ?? 0);
 }

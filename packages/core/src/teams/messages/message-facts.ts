@@ -1,8 +1,8 @@
 import "server-only";
-import { asc, matching, tables, type TeamsPerson } from "@zoonk/db";
-import { type TeamsRow } from "@zoonk/db/teams-models";
+import { type TeamsMessage, type TeamsPerson, asc, matching, sameAs, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
+import { type Reads } from "../access/open-door";
 import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";
 import { hasLivePlan } from "../has-live-plan";
@@ -78,12 +78,7 @@ export type TeamsMessageFacts = {
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
 
-export type MessageGiven<Db> = {
-  db: Db;
-  message: TeamsRow<"TeamsMessage">;
-  now: Date;
-  person: TeamsPerson;
-};
+export type MessageGiven<Db> = { db: Db; message: TeamsMessage; now: Date; person: TeamsPerson };
 
 /** It's about whoever gets it, and nobody else hears it. */
 type AboutThemselves<Facts> = {
@@ -109,19 +104,16 @@ type Readers = {
 
 const INVITE_DAYS = 14;
 
-async function readName(
-  db: Pick<PeopleDb, "teamsPerson">,
-  id: string | null,
-): Promise<string | null> {
+async function readName(db: Reads<"teamsPeople">, id: string | null): Promise<string | null> {
   const person = id
     ? await db.query.teamsPeople.findFirst({ where: { id, leftOn: { isNull: true } } })
     : null;
+
   return person?.name ?? null;
 }
 
 async function readLead(db: SystemDb, personId: string): Promise<string | null> {
   const lead = await db.query.teamsGroupPeople.findFirst({
-    with: { person: { columns: { name: true } } },
     orderBy: (row) => [asc(row.joinedOn), asc(row.personId)],
     where: {
       group: { people: { personId } },
@@ -129,16 +121,17 @@ async function readLead(db: SystemDb, personId: string): Promise<string | null> 
       person: { leftOn: { isNull: true } },
       personId: { ne: personId },
     },
+    with: { person: { columns: { name: true } } },
   });
 
   return lead?.person.name ?? null;
 }
 
 async function readFirstWork(db: SystemDb, personId: string): Promise<string | null> {
-  const work = await db.teamsWork.findFirst({
-    include: { training: { select: { title: true } } },
-    orderBy: [{ dueOn: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
-    where: { doneOn: null, personId, training: { isNot: null } },
+  const work = await db.query.teamsWorks.findFirst({
+    orderBy: (row) => [asc(row.dueOn), asc(row.createdAt)],
+    where: { doneOn: { isNull: true }, personId, training: true },
+    with: { training: { columns: { title: true } } },
   });
 
   return work?.training?.title ?? null;
@@ -147,12 +140,12 @@ async function readFirstWork(db: SystemDb, personId: string): Promise<string | n
 function readQuestion(db: SystemDb, id: string) {
   return db.query.teamsNotes
     .findFirst({
+      where: { id, kind: "question" },
       with: {
         from: { columns: { name: true } },
         to: { columns: { name: true } },
         training: { columns: { title: true } },
       },
-      where: { id, kind: "question" },
     })
     .then((row) => row ?? null);
 }
@@ -242,7 +235,7 @@ export const MESSAGE_READERS: Readers = {
             .where(
               matching.teamsPeople({
                 approvedAt: { isNotNull: true },
-                email: person.email,
+                email: sameAs(person.email),
                 id: person.id,
                 leftOn: { isNull: true },
                 userId: { isNull: true },
@@ -303,17 +296,17 @@ export const MESSAGE_READERS: Readers = {
   wrong: {
     read: async ({ db, message, person }) => {
       const note = await db.query.teamsNotes.findFirst({
-        with: { from: { columns: { name: true } } },
         where: { answeredAt: { isNull: true }, id: message.about, kind: "wrong", toId: person.id },
+        with: { from: { columns: { name: true } } },
       });
 
-      return (
-        note && {
-          from: note.showsName ? note.from.name : null,
-          path: `/courses/notes/${note.id}`,
-          words: note.words,
-        }
-      );
+      return note
+        ? {
+            from: note.showsName ? note.from.name : null,
+            path: `/courses/notes/${note.id}`,
+            words: note.words,
+          }
+        : null;
     },
     to: "themselves",
   },
@@ -321,8 +314,8 @@ export const MESSAGE_READERS: Readers = {
   wrongAnswer: {
     read: async ({ db, message, person }) => {
       const note = await db.query.teamsNotes.findFirst({
-        with: { to: { columns: { name: true } } },
         where: { answerSeenAt: { isNull: true }, fromId: person.id, id: message.about },
+        with: { to: { columns: { name: true } } },
       });
 
       return note?.answer ? { from: note.to?.name ?? null, words: note.answer } : null;

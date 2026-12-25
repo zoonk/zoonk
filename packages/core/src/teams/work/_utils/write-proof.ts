@@ -1,10 +1,10 @@
 import "server-only";
 import {
-  foundRow,
-  tables,
   type TeamsOwnPart,
   type TeamsProof,
   type TransactionClient,
+  foundRow,
+  tables,
 } from "@zoonk/db";
 import { addMonths } from "@zoonk/utils/calendar-day";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
@@ -22,12 +22,12 @@ type Finished = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 export function readFinished(db: SystemDb, workId: string) {
   return db.query.teamsWorks
     .findFirst({
+      where: { id: workId },
       with: {
         assignment: true,
         person: { with: { groups: { columns: { leads: true } } } },
         training: { with: { editions: true, policy: true, situation: true } },
       },
-      where: { id: workId },
     })
     .then((row) => row ?? null);
 }

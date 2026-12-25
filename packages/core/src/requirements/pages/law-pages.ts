@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db, type LawText, matching, sql, tables } from "@zoonk/db";
+import { type LawText, asc, db, matching, sameAs, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { sha256 } from "@zoonk/utils/sha256";
 import { summarizeTextChange } from "../../library/sources/text-change";
@@ -94,7 +94,7 @@ export async function saveLawPage({
     return;
   }
 
-  const read = { ...toRead(kept, { now, words }), updatedAt: now };
+  const read = { ...toRead(kept ?? null, { now, words }), updatedAt: now };
 
   await db
     .insert(tables.lawTexts)
@@ -233,7 +233,7 @@ export async function settleLawChange({
             ? { textHash: hash, words: changedWords }
             : { textHash: null, words: null }),
         })
-        .where(matching.lawTexts({ changedWords, url }))
+        .where(matching.lawTexts({ changedWords: sameAs(changedWords), url }))
     ).rowCount ?? 0;
 
   return { status: count > 0 ? ("settled" as const) : ("changedAgain" as const) };

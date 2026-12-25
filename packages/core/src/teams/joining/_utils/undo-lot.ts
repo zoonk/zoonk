@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
@@ -76,7 +76,6 @@ async function splitWhoCame(
   const db = systemDb(tx, organizationId);
 
   const came = await db.query.teamsPeople.findMany({
-    with: { groups: true },
     where: {
       id: {
         in: lot.flatMap(({ before, hadCome, id }) => (!hadCome && "email" in before ? [id] : [])),
@@ -84,6 +83,7 @@ async function splitWhoCame(
       leftOn: { isNull: true },
       userId: { isNotNull: true },
     },
+    with: { groups: true },
   });
 
   if (came.length === 0) {
@@ -92,24 +92,27 @@ async function splitWhoCame(
 
   await endStays(tx, { now, organizationId, personIds: came.map(({ id }) => id) });
 
-  const back = await db.teamsPerson.createManyAndReturn({
-    data: came.map((person) => {
-      const { firstDay = person.firstDay && toIsoDay(person.firstDay), ...before } =
-        lot.find(({ id }) => id === person.id)?.before ?? {};
+  const back = await db
+    .insert(tables.teamsPeople)
+    .values(
+      came.map((person) => {
+        const { firstDay = person.firstDay && toIsoDay(person.firstDay), ...before } =
+          lot.find(({ id }) => id === person.id)?.before ?? {};
 
-      return {
-        approvedAt: person.approvedAt,
-        importId: person.importId,
-        language: person.language,
-        name: person.name,
-        number: person.number,
-        place: person.place,
-        timeZone: person.timeZone,
-        ...before,
-        firstDay: firstDay ? new Date(firstDay) : null,
-      };
-    }),
-  });
+        return {
+          approvedAt: person.approvedAt,
+          importId: person.importId,
+          language: person.language,
+          name: person.name,
+          number: person.number,
+          place: person.place,
+          timeZone: person.timeZone,
+          ...before,
+          firstDay: firstDay ? new Date(firstDay) : null,
+        };
+      }),
+    )
+    .returning();
 
   const rows = back.flatMap(({ id: personId }, index) =>
     (came[index]?.groups ?? []).map(({ groupId, joinedOn }) => ({ groupId, joinedOn, personId })),

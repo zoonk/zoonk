@@ -1,5 +1,13 @@
 import "server-only";
-import { asc, db, foundRow, matching, tables, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type TransactionClient,
+  asc,
+  db,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -41,21 +49,18 @@ function byDayThenHour(a: ForNewPerson, b: ForNewPerson): number {
   return Number(a.dueOn) - Number(b.dueOn) || compareHours(a.at, b.at);
 }
 
-async function readRows(
-  client: SystemDb,
-  where: NonNullable<Parameters<SystemDb["teamsWork"]["findMany"]>[0]>["where"],
-): Promise<Row[]> {
+async function readRows(client: SystemDb, where: Filter<"teamsWorks">): Promise<Row[]> {
   const works = await client.query.teamsWorks.findMany({
-    with: {
-      assignment: { columns: { checkerId: true, pathId: true, words: true } },
-      person: { columns: { id: true, name: true } },
-    },
     orderBy: (row) => [asc(row.dueOn), asc(row.id)],
     where: {
-      AND: [where ?? {}],
+      AND: [where],
       assignment: { pathId: { isNotNull: true } },
       kind: { in: ["meeting", "task"] },
       person: { leftOn: { isNull: true } },
+    },
+    with: {
+      assignment: { columns: { checkerId: true, pathId: true, words: true } },
+      person: { columns: { id: true, name: true } },
     },
   });
 
@@ -121,8 +126,8 @@ export async function listForNewPeople(
       { person: { buddyId: personId } },
       { person: await whereTheyMayLead(client, { personId, runs }) },
     ],
-    doneOn: null,
-    personId: { not: personId },
+    doneOn: { isNull: true },
+    personId: { ne: personId },
   });
 
   // What nobody ever ticked stays open, so the latest ones are what to show of a list this long.

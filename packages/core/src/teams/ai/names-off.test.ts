@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -48,10 +48,12 @@ describe("a company's own AI", () => {
     const said = (answers: string) => theirs.filter((words) => answers.includes(words));
 
     const closed = await askAsTheirAi(world);
+
     await db
       .update(tables.teamsCompanies)
       .set({ aiSeesNames: true })
       .where(eq(tables.teamsCompanies.organizationId, organizationId));
+
     const open = await askAsTheirAi(world);
 
     expect(READS.length).toBeGreaterThan(10);
@@ -109,7 +111,7 @@ describe("a company's own AI", () => {
       status: "needsPasskey",
     });
 
-    await expect(world.db.teamsCompany.findFirstOrThrow()).resolves.toMatchObject({
+    await expect(world.db.query.teamsCompanies.findFirst().then(foundRow)).resolves.toMatchObject({
       aiSeesNames: false,
     });
   });

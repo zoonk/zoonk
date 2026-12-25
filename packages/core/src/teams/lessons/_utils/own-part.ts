@@ -1,10 +1,10 @@
 import "server-only";
 import {
-  asc,
-  sql,
   type TeamsOwnAnswer,
   type TeamsOwnPart,
   type TransactionClient,
+  asc,
+  sql,
 } from "@zoonk/db";
 import { type LessonPlace, lessonPlaceSchema } from "../../../lesson-player/lesson-place-contract";
 import { type OwnDb } from "../../access/own-db";
@@ -24,7 +24,7 @@ export async function holdPart(
 ): Promise<HeldPart | null> {
   await tx.execute(sql`SELECT 1 FROM teams_own_parts WHERE id = ${partId}::uuid FOR UPDATE`);
   const part = await db.query.teamsOwnParts.findFirst({ where: { id: partId } });
-  return part && { answers: await readAnswers(db, part), part };
+  return part ? { answers: await readAnswers(db, part), part } : null;
 }
 
 export function readRound(

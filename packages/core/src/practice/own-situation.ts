@@ -75,6 +75,7 @@ const fillOwnSituation = defineOwnChange({
   output: z.object({ runId: uuidSchema() }),
   run: async ({ db, tx }, { language, page, runId }) => {
     const run = await db.query.practiceRuns.findFirst({ where: { ending: "dropped", id: runId } });
+
     const isFilled =
       (await db.$count(tables.practiceLines, eq(tables.practiceLines.runId, runId))) > 0;
 

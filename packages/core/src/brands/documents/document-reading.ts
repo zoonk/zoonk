@@ -78,7 +78,7 @@ export async function startDocumentReading({
       ? SETUP_LIMITS.pages
       : 0;
 
-  const isPaying = document !== null && (await isReadingCompany(document.organizationId));
+  const isPaying = document !== undefined && (await isReadingCompany(document.organizationId));
   const maxPages = isPaying ? MAX_DOCUMENT_PAGES : setupPages;
 
   if (!document || (maxPages === 0 && !isSite)) {

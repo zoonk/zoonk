@@ -125,7 +125,7 @@ export async function recordContractPayment({
   // Only from the other state, so a second tap keeps the first day and name.
   await db
     .update(tables.contractPayments)
-    .set({ paidOn: paidOn && toDay(paidOn), saidById: paidOn && staff.userId })
+    .set({ paidOn: paidOn ? toDay(paidOn) : null, saidById: paidOn ? staff.userId : null })
     .where(
       matching.contractPayments({
         id: paymentId,
@@ -137,6 +137,7 @@ export async function recordContractPayment({
     tables.contractPayments,
     eq(tables.contractPayments.id, paymentId),
   );
+
   return { status: exists === 1 ? "done" : "notFound" };
 }
 
@@ -185,12 +186,12 @@ export async function declineContract({
     return staff;
   }
 
-  const { count } = isUuid(contractId)
+  const declined = isUuid(contractId)
     ? await db
         .update(tables.organizationContracts)
         .set({ endedAt: new Date(), endedById: staff.userId, endedWhy: why, state: "declined" })
         .where(matching.organizationContracts({ id: contractId, state: "asked" }))
-    : { count: 0 };
+    : null;
 
-  return { status: count === 1 ? "done" : "notFound" };
+  return { status: declined?.rowCount === 1 ? "done" : "notFound" };
 }

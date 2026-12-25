@@ -1,11 +1,11 @@
 import "server-only";
 import {
   type Filter,
+  type TeamsProof,
+  type TransactionClient,
   jsonAt,
   matching,
   tables,
-  type TeamsProof,
-  type TransactionClient,
 } from "@zoonk/db";
 import { addDays, latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
@@ -124,8 +124,8 @@ export async function forgetProofs(
     where: {
       OR: [
         { keepUntil: { isNull: true }, ...isGone },
-        { keepUntil: { eq: passed }, ...isGone },
-        { keepUntil: { eq: passed }, validUntil: { eq: passed } },
+        { keepUntil: passed, ...isGone },
+        { keepUntil: passed, validUntil: passed },
       ],
       correctedBy: false,
     },
@@ -184,8 +184,8 @@ export async function forgetProofs(
         .set({ rows: null })
         .where(
           matching.teamsImports({
-            kind: "proofs",
             RAW: (row) => jsonAt(row.rows, ["file"]).eq(file),
+            kind: "proofs",
           }),
         ),
     ),

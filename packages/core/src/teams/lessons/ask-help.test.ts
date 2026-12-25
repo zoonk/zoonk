@@ -66,13 +66,11 @@ describe("help in a lesson", () => {
 
     const { lifting, refunds } = world;
 
-    await world.db.teamsPoint.createMany({
-      data: [
-        { ...point("agreed"), page: 2, trainingId: refunds.trainingId, words: RULE },
-        { ...point("open"), state: "open", trainingId: refunds.trainingId, words: NOT_AGREED },
-        { ...point("other"), trainingId: lifting.trainingId, words: OTHER_RULE },
-      ],
-    });
+    await world.db.insert(tables.teamsPoints).values([
+      { ...point("agreed"), page: 2, trainingId: refunds.trainingId, words: RULE },
+      { ...point("open"), state: "open", trainingId: refunds.trainingId, words: NOT_AGREED },
+      { ...point("other"), trainingId: lifting.trainingId, words: OTHER_RULE },
+    ]);
   });
 
   it("reads the rules somebody said yes to for this course, and no other", async () => {
@@ -119,7 +117,7 @@ describe("help in a lesson", () => {
 
     expect(check).toBe("notFound");
 
-    await world.db.teamsCompany.updateMany({ data: { helpOn: false }, where: {} });
+    await world.db.update(tables.teamsCompanies).set({ helpOn: false });
 
     const before = await db.$count(
       tables.brandHolds,

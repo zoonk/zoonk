@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
@@ -26,10 +26,7 @@ async function makeChicago(minutes: number) {
   const world = await makeTeamsWorld();
   const { elena, leo, nina } = world.people;
 
-  await world.db.teamsCompany.updateMany({
-    data: { city: "Chicago", region: "IL", size: 40 },
-    where: {},
-  });
+  await world.db.update(tables.teamsCompanies).set({ city: "Chicago", region: "IL", size: 40 });
 
   const policyHash = await keepText(world.db, {
     kind: "policy",
@@ -38,25 +35,28 @@ async function makeChicago(minutes: number) {
     words: POLICY,
   });
 
-  const { id: trainingId } = await world.db.teamsTraining.create({
-    data: {
-      answererId: leo.id,
-      cardId: "us-harassment-illinois",
-      companyFacts: { words: { reportingChannel: "The form by the lockers" } },
-      otherAnswererId: elena.id,
-      policyHash,
-      state: "ready",
-      title: "Harassment at work",
-    },
-  });
+  const { id: trainingId } = foundRow(
+    await world.db
+      .insert(tables.teamsTrainings)
+      .values({
+        answererId: leo.id,
+        cardId: "us-harassment-illinois",
+        companyFacts: { words: { reportingChannel: "The form by the lockers" } },
+        otherAnswererId: elena.id,
+        policyHash,
+        state: "ready",
+        title: "Harassment at work",
+      })
+      .returning(),
+  );
 
-  await world.db.teamsEdition.create({
-    data: { courseId: randomUUID(), language: "en", readyAt: new Date(), trainingId },
-  });
+  await world.db
+    .insert(tables.teamsEditions)
+    .values({ courseId: randomUUID(), language: "en", readyAt: new Date(), trainingId });
 
-  await world.db.teamsAssignment.create({
-    data: { forEveryone: true, kind: "training", trainingId },
-  });
+  await world.db
+    .insert(tables.teamsAssignments)
+    .values({ forEveryone: true, kind: "training", trainingId });
 
   await db.transaction((tx) =>
     giveMissing(tx, {
@@ -66,12 +66,13 @@ async function makeChicago(minutes: number) {
     }),
   );
 
-  const work = await world.db.teamsWork.findFirstOrThrow({
-    where: { personId: nina.id, trainingId },
-  });
+  const work = foundRow(
+    await world.db.query.teamsWorks.findFirst({ where: { personId: nina.id, trainingId } }),
+  );
 
-  await world.db.teamsOwnPart.create({
-    data: {
+  await world.db
+    .insert(tables.teamsOwnParts)
+    .values({
       doneAt: new Date(),
       language: "en",
       lessonId: randomUUID(),
@@ -82,8 +83,7 @@ async function makeChicago(minutes: number) {
       trainingId,
       userId: nina.userId,
       workId: work.id,
-    },
-  });
+    });
 
   return { policyHash, trainingId, workId: work.id, world };
 }
@@ -151,7 +151,7 @@ describe("what’s left after the lessons", () => {
     expect(after).toMatchObject({ isDone: true, waitsFor: [] });
     expect(after.code).toMatch(/^[\dA-Z]{12}$/u);
 
-    const proof = await world.db.teamsProof.findFirstOrThrow({ where: { workId } });
+    const proof = foundRow(await world.db.query.teamsProofs.findFirst({ where: { workId } }));
 
     expect(proof).toMatchObject({ minimumMet: true, textHashes: ["words", policyHash] });
 
@@ -203,7 +203,7 @@ describe("a question about a course", () => {
       sent: { answer: "Then come to me.", questionId: id },
     });
 
-    const owed = await world.db.teamsMessage.findMany({ where: { about: id } });
+    const owed = await world.db.query.teamsMessages.findMany({ where: { about: id } });
 
     expect(Object.fromEntries(owed.map(({ kind, personId }) => [kind, personId]))).toStrictEqual({
       answer: world.people.nina.id,
@@ -216,7 +216,11 @@ describe("a question that’s about whoever else answers", () => {
   it("never reaches them, whoever runs the company, nor when the one she picked leaves", async () => {
     const { trainingId, world } = await makeChicago(1);
     const { elena, leo, nina } = world.people;
-    await world.db.teamsPerson.updateMany({ data: { role: "runs" }, where: { id: leo.id } });
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ role: "runs" })
+      .where(eq(tables.teamsPeople.id, leo.id));
 
     const words = "What if it's about Leo?";
 
@@ -251,7 +255,7 @@ describe("a question that’s about whoever else answers", () => {
     await expect(whatLeoSees()).resolves.not.toContain(words);
 
     await expect(
-      world.db.teamsMessage.findFirst({ where: { about: id, personId: nina.id } }),
+      world.db.query.teamsMessages.findFirst({ where: { about: id, personId: nina.id } }),
     ).resolves.toMatchObject({ kind: "answer" });
   });
 });
@@ -271,10 +275,10 @@ describe("a certificate from another school", () => {
     const world = await makeTeamsWorld();
     const { id: personId } = world.people.nina;
 
-    await world.db.teamsPerson.updateMany({
-      data: { timeZone: "Asia/Tokyo" },
-      where: { id: personId },
-    });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ timeZone: "Asia/Tokyo" })
+      .where(eq(tables.teamsPeople.id, personId));
 
     const url = certificateOf({ organizationId: world.organizationId, personId });
 
@@ -340,7 +344,10 @@ describe("a certificate from another school", () => {
     const hers = waiting.find(({ person }) => person.id === nina.id);
 
     expect(hers).toMatchObject({ ...said, person: { name: "Nina Park" } });
-    await expect(world.db.teamsProof.count({ where: { personId: nina.id } })).resolves.toBe(0);
+
+    await expect(
+      world.db.$count(tables.teamsProofs, eq(tables.teamsProofs.personId, nina.id)),
+    ).resolves.toBe(0);
 
     const accept = (doneOn: string) =>
       ask(world, {
@@ -355,7 +362,7 @@ describe("a certificate from another school", () => {
     await expect(accept(said.doneOn)).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      world.db.teamsProof.findFirst({ where: { personId: nina.id } }),
+      world.db.query.teamsProofs.findFirst({ where: { personId: nina.id } }),
     ).resolves.toMatchObject({
       cardId: "us-forklifts",
       confirmedBy: "Maya Torres",
@@ -395,7 +402,7 @@ describe("a certificate from another school", () => {
     });
 
     await expect(
-      world.db.teamsImport.findFirst({ where: { id: world.sentCertificateId } }),
+      world.db.query.teamsImports.findFirst({ where: { id: world.sentCertificateId } }),
     ).resolves.toMatchObject({ rows: null });
   });
 });

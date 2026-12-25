@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type Filter, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, foundRow, matching, tables } from "@zoonk/db";
 import { addReadySituation } from "../../practice/situations";
 import { findCompanyId } from "../access/find-company";
 import { changeTeams } from "../access/run-teams-capability";

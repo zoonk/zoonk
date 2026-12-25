@@ -1,4 +1,4 @@
-import { db, eq, type Filter, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -58,7 +58,7 @@ describe("what the law asks of a company", () => {
 
     await expect(takeOff()).resolves.toStrictEqual({ reason: "required", status: "refused" });
 
-    await world.db.teamsCompany.updateMany({ data: { region: "NJ" }, where: {} });
+    await world.db.update(tables.teamsCompanies).set({ region: "NJ" });
 
     await expect(
       get(world, { capability: readRequired, sent: { trainingId } }),
@@ -74,7 +74,7 @@ describe("what the law asks of a company", () => {
   it("is a list made from its answers, one question at a time, that says what we haven’t written", async () => {
     await writeOurTrainings(YORK);
     const world = await makeTeamsWorld();
-    await world.db.teamsCompany.updateMany({ data: { size: 148 }, where: {} });
+    await world.db.update(tables.teamsCompanies).set({ size: 148 });
 
     const start = await get(world, { capability: readLawList });
 
@@ -111,9 +111,10 @@ describe("what the law asks of a company", () => {
   it("counts whoever is on the team as the company’s size, unless it typed a bigger one", async () => {
     const world = await makeTeamsWorld();
 
-    const team = await world.db.teamsPerson.count({
-      where: { approvedAt: { not: null }, leftOn: null },
-    });
+    const team = await world.db.$count(
+      tables.teamsPeople,
+      matching.teamsPeople({ approvedAt: { isNotNull: true }, leftOn: { isNull: true } }),
+    );
 
     const readSizes = async () => {
       const [list, settings] = await Promise.all([
@@ -124,8 +125,7 @@ describe("what the law asks of a company", () => {
       return [list.size, settings.size];
     };
 
-    const type = (size: number | null) =>
-      world.db.teamsCompany.updateMany({ data: { size }, where: {} });
+    const type = (size: number | null) => world.db.update(tables.teamsCompanies).set({ size });
 
     await type(null);
 
@@ -202,9 +202,12 @@ describe("what the law asks of a company", () => {
     await writeOurTrainings(YORK);
     const world = await makeTeamsWorld();
 
-    const { id: trainingId } = await world.db.teamsTraining.create({
-      data: { cardId: YORK, state: "ready", title: "Harassment at work" },
-    });
+    const { id: trainingId } = foundRow(
+      await world.db
+        .insert(tables.teamsTrainings)
+        .values({ cardId: YORK, state: "ready", title: "Harassment at work" })
+        .returning(),
+    );
 
     const giveIt = async (more: { everyMonths?: null } = {}) => {
       const { assignmentId } = await get(world, {
@@ -218,7 +221,9 @@ describe("what the law asks of a company", () => {
         },
       });
 
-      return world.db.teamsAssignment.findFirstOrThrow({ where: { id: assignmentId } });
+      return world.db.query.teamsAssignments
+        .findFirst({ where: { id: assignmentId } })
+        .then(foundRow);
     };
 
     await expect(giveIt({ everyMonths: null })).resolves.toMatchObject({ everyMonths: null });
@@ -236,7 +241,7 @@ describe("what the law asks of a company", () => {
     const world = await makeTeamsWorld();
 
     const moveTo = (city: string) =>
-      world.db.teamsCompany.updateMany({ data: { city, region: "IL" }, where: {} });
+      world.db.update(tables.teamsCompanies).set({ city, region: "IL" });
 
     const howTaught = async () => {
       const { laws } = await get(world, { capability: readLawList });
@@ -253,10 +258,10 @@ describe("what the law asks of a company", () => {
 
     const trainingId = await setUp(world, ILLINOIS);
 
-    await world.db.teamsTraining.updateMany({
-      data: { state: "ready" },
-      where: { id: trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await expect(
       getEdition({ language: "en", organizationId: world.organizationId, trainingId }),
@@ -283,9 +288,9 @@ describe("what the law asks of a company", () => {
       get(world, { capability: readRequired, sent: { trainingId } }),
     ).resolves.toMatchObject({ all: 1, taught: "elsewhere" });
 
-    await expect(world.db.teamsProof.findFirst({ where: { trainingId } })).resolves.toMatchObject({
-      minimumMet: null,
-    });
+    await expect(
+      world.db.query.teamsProofs.findFirst({ where: { trainingId } }),
+    ).resolves.toMatchObject({ minimumMet: null });
   });
 
   it("keeps who ticked what the company does itself, until somebody else says it isn’t done", async () => {
@@ -353,7 +358,7 @@ describe("a day in the room", () => {
   beforeAll(async () => {
     world = await makeTeamsWorld();
 
-    await world.db.teamsCompany.updateMany({ data: { country: "BR", region: null }, where: {} });
+    await world.db.update(tables.teamsCompanies).set({ country: "BR", region: null });
 
     trainingId = await setUp(world, "br-heights");
 
@@ -409,9 +414,9 @@ describe("a day in the room", () => {
       }),
     ).resolves.toStrictEqual({ done: 1, open: 0 });
 
-    await expect(world.db.teamsProof.findFirst({ where: { workId } })).resolves.toMatchObject({
-      fileUrl: sheet,
-    });
+    await expect(
+      world.db.query.teamsProofs.findFirst({ where: { workId } }),
+    ).resolves.toMatchObject({ fileUrl: sheet });
 
     const { given, next, trainings } = await get(world, { capability: listRequired });
 
@@ -436,7 +441,9 @@ describe("a day in the room", () => {
       left: [{ personId: world.people.elena.id, what: "sheet" }],
     });
 
-    await expect(world.db.teamsWork.count({ where: { trainingId } })).resolves.toBe(2);
+    await expect(
+      world.db.$count(tables.teamsWorks, eq(tables.teamsWorks.trainingId, trainingId)),
+    ).resolves.toBe(2);
   });
 
   it("isn’t recorded before it happened, or for somebody of another team", async () => {
@@ -510,6 +517,7 @@ describe("somebody who's away", () => {
       .update(tables.teamsWorks)
       .set({ dueOn: due })
       .where(eq(tables.teamsWorks.trainingId, trainingId));
+
     await client.update(tables.teamsWorks).set({ createdAt: FIRST_DAY });
 
     const read = () => get(world, { capability: readRequired, sent: { trainingId } });
@@ -737,6 +745,7 @@ describe("a class in a room", () => {
     await get(world, { capability: changeLawCourse, sent: { trainingId: york } });
 
     await expect(record(york)).resolves.toStrictEqual(refused);
+
     await expect(
       client.$count(tables.teamsWorks, eq(tables.teamsWorks.trainingId, york)),
     ).resolves.toBe(0);
@@ -785,7 +794,7 @@ describe("what the company hears is left", () => {
   it("is the same for everybody taught in a room, whatever they did of a law’s lessons", async () => {
     await writeOurTrainings(CALIFORNIA);
     const world = await makeTeamsWorld();
-    await world.db.teamsCompany.updateMany({ data: { region: "CA" }, where: {} });
+    await world.db.update(tables.teamsCompanies).set({ region: "CA" });
     const { carla, elena } = world.people;
     const trainingId = await setUp(world, CALIFORNIA);
     await askToSign(world, trainingId);
@@ -923,6 +932,7 @@ describe("a year later", () => {
       .update(tables.teamsAssignments)
       .set({ everyMonths: 12 })
       .where(eq(tables.teamsAssignments.trainingId, trainingId));
+
     await client.delete(tables.teamsWorks).where(eq(tables.teamsWorks.trainingId, trainingId));
 
     await client.insert(tables.teamsProofs).values(
@@ -964,6 +974,7 @@ describe("a year later", () => {
       .update(tables.teamsAssignments)
       .set({ everyMonths: 12 })
       .where(eq(tables.teamsAssignments.trainingId, trainingId));
+
     await client
       .update(tables.teamsWorks)
       .set({ doneOn, startedOn: doneOn })
@@ -1098,25 +1109,28 @@ describe("a law that changes", () => {
     const trainingId = await setUp(world, YORK);
     const { nina } = world.people;
 
-    await world.db.teamsTraining.updateMany({
-      data: { state: "ready" },
-      where: { id: trainingId },
-    });
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
-    const assignment = await world.db.teamsAssignment.create({
-      data: { forEveryone: true, kind: "training", trainingId },
-    });
+    const assignment = foundRow(
+      await world.db
+        .insert(tables.teamsAssignments)
+        .values({ forEveryone: true, kind: "training", trainingId })
+        .returning(),
+    );
 
-    await world.db.teamsWork.create({
-      data: {
+    await world.db
+      .insert(tables.teamsWorks)
+      .values({
         assignmentId: assignment.id,
         doneOn: new Date("2027-01-10"),
         kind: "training",
         personId: nina.id,
         trainingId,
         trainingVersion: 1,
-      },
-    });
+      });
 
     const { trainings } = await get(world, { capability: listRequired });
 
@@ -1138,7 +1152,7 @@ describe("a law that changes", () => {
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
 
-    const news = await world.db.teamsWork.findMany({ where: { kind: "news" } });
+    const news = await world.db.query.teamsWorks.findMany({ where: { kind: "news" } });
 
     expect(news).toMatchObject([{ dueOn: new Date("2027-02-18"), personId: nina.id }]);
 
@@ -1151,18 +1165,25 @@ describe("a law that changes", () => {
     const trainingId = await setUp(world, YORK);
     const { nina } = world.people;
 
-    const before = await world.db.teamsTraining.updateManyAndReturn({
-      data: { state: "ready" },
-      where: { id: trainingId },
-    });
+    const before = await world.db
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId))
+      .returning();
 
-    const assignment = await world.db.teamsAssignment.create({
-      data: { forEveryone: true, kind: "training", trainingId },
-    });
+    const assignment = foundRow(
+      await world.db
+        .insert(tables.teamsAssignments)
+        .values({ forEveryone: true, kind: "training", trainingId })
+        .returning(),
+    );
 
-    const { id: workId } = await world.db.teamsWork.create({
-      data: { assignmentId: assignment.id, kind: "training", personId: nina.id, trainingId },
-    });
+    const { id: workId } = foundRow(
+      await world.db
+        .insert(tables.teamsWorks)
+        .values({ assignmentId: assignment.id, kind: "training", personId: nina.id, trainingId })
+        .returning(),
+    );
 
     await moveOurVersion(YORK);
 
@@ -1176,13 +1197,19 @@ describe("a law that changes", () => {
       }),
     );
 
-    const work = await world.db.teamsWork.findFirst({ where: { id: workId } });
+    const work = await world.db.query.teamsWorks.findFirst({ where: { id: workId } });
 
     expect(work?.trainingVersion).toBe((before[0]?.version ?? 0) + 1);
 
-    await world.db.teamsWork.updateMany({ data: { doneOn: new Date() }, where: { id: workId } });
+    await world.db
+      .update(tables.teamsWorks)
+      .set({ doneOn: new Date() })
+      .where(eq(tables.teamsWorks.id, workId));
+
     await get(world, { capability: tellLawChange, sent: { trainingId } });
 
-    await expect(world.db.teamsWork.count({ where: { kind: "news" } })).resolves.toBe(0);
+    await expect(
+      world.db.$count(tables.teamsWorks, eq(tables.teamsWorks.kind, "news")),
+    ).resolves.toBe(0);
   });
 });

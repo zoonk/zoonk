@@ -1,4 +1,4 @@
-import { eq, matching, tables, type TeamsTraining } from "@zoonk/db";
+import { type TeamsTraining, eq, matching, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -7,6 +7,7 @@ import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard, lawCards } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { type Counts } from "../access/open-door";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { keepText } from "../work/texts";
@@ -95,10 +96,14 @@ export const setUpLaws = defineTeamsChange({
 
     const language = toLocale(company.languages[0]);
 
-    const made = await db.teamsTraining.createManyAndReturn({
-      data: known.map((card) => toNewTraining(card, { language, ours: ours.get(card.id) })),
-      skipDuplicates: true,
-    });
+    const made =
+      known.length === 0
+        ? []
+        : await db
+            .insert(tables.teamsTrainings)
+            .values(known.map((card) => toNewTraining(card, { language, ours: ours.get(card.id) })))
+            .onConflictDoNothing()
+            .returning();
 
     await bringBack(db, known);
 
@@ -120,9 +125,7 @@ export const setUpLaws = defineTeamsChange({
 });
 
 async function checkAnswerers(
-  db: Pick<CompanyDb, "names"> & {
-    teamsPerson: { count: (args: { where: object }) => Promise<number> };
-  },
+  db: Counts<"teamsPeople">,
   ids: readonly (string | null | undefined)[],
 ): Promise<void> {
   const chosen = [...new Set(ids.filter((id) => typeof id === "string"))];

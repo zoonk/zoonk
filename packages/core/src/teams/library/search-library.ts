@@ -40,6 +40,7 @@ export const searchLibrary = defineTeamsRead({
     const { languages } = foundRow(
       await db.query.teamsCompanies.findFirst({ columns: { languages: true } }),
     );
+
     const language = languages[0] ?? DEFAULT_LOCALE;
 
     const [listed, alike] = await Promise.all([

@@ -28,8 +28,8 @@ export const sayAway = defineTeamsChange({
 
     const [person, { today }] = await Promise.all([
       db.query.teamsPeople.findFirst({
-        with: { stays: { where: { toDay: { isNull: true } } } },
         where: { id: personId, leftOn: { isNull: true } },
+        with: { stays: { where: { toDay: { isNull: true } } } },
       }),
       readToday(db, now),
     ]);

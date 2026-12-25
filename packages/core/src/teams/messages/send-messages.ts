@@ -1,14 +1,15 @@
 import "server-only";
 import {
+  type TeamsMessage,
+  type TeamsPerson,
+  type TransactionClient,
+  asc,
   db,
   eq,
   foundRow,
   matching,
   tables,
-  type TeamsPerson,
-  type TransactionClient,
 } from "@zoonk/db";
-import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -37,11 +38,11 @@ export type TeamsEmail = {
 }[TeamsMessageKind];
 
 export async function listDueMessages(now: Date): Promise<string[]> {
-  const due = await everyCompanyDb(db).teamsMessage.findMany({
-    orderBy: [{ notBefore: "asc" }, { id: "asc" }],
-    select: { id: true },
-    take: MOST_AT_ONCE,
-    where: { notBefore: { lte: now }, sentAt: null },
+  const due = await everyCompanyDb(db).query.teamsMessages.findMany({
+    columns: { id: true },
+    limit: MOST_AT_ONCE,
+    orderBy: (row) => [asc(row.notBefore), asc(row.id)],
+    where: { notBefore: { lte: now }, sentAt: { isNull: true } },
   });
 
   return due.map(({ id }) => id);
@@ -69,6 +70,7 @@ async function postpone(client: SystemDb, id: string, notBefore: Date): Promise<
     .update(tables.teamsMessages)
     .set({ notBefore })
     .where(matching.teamsMessages({ id, sentAt: { isNull: true } }));
+
   return null;
 }
 
@@ -76,6 +78,7 @@ async function drop(client: SystemDb, id: string): Promise<null> {
   await client
     .delete(tables.teamsMessages)
     .where(matching.teamsMessages({ id, sentAt: { isNull: true } }));
+
   return null;
 }
 
@@ -94,7 +97,7 @@ async function readFacts(
   }: {
     db: SystemDb;
     kind: TeamsMessageKind;
-    message: TeamsRow<"TeamsMessage">;
+    message: TeamsMessage;
     now: Date;
     person: TeamsPerson;
   },
@@ -130,9 +133,9 @@ async function readFacts(
  */
 export function takeMessage({ id, now }: { id: string; now: Date }): Promise<TeamsEmail | null> {
   return db.transaction(async (tx) => {
-    const found = await everyCompanyDb(tx).teamsMessage.findFirst({
-      include: { person: { include: CLOCK } },
-      where: { id, sentAt: null },
+    const found = await everyCompanyDb(tx).query.teamsMessages.findFirst({
+      where: { id, sentAt: { isNull: true } },
+      with: { person: { ...CLOCK } },
     });
 
     if (!found) {
@@ -198,7 +201,7 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
 }
 
 export async function returnMessage({ id, now }: { id: string; now: Date }): Promise<void> {
-  const message = await everyCompanyDb(db).teamsMessage.findFirst({ where: { id } });
+  const message = await everyCompanyDb(db).query.teamsMessages.findFirst({ where: { id } });
 
   if (!message) {
     return;

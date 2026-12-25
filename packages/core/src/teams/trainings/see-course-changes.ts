@@ -49,9 +49,9 @@ export const seeCourseChanges = defineTeamsRead({
     const { organizationId } = actor;
 
     const [training, points] = await Promise.all([
-      client.teamsTraining.findFirst({
-        include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
+      client.query.teamsTrainings.findFirst({
         where: { id: trainingId },
+        with: { editions: { ...EDITIONS_IN_ORDER, limit: 1 } },
       }),
       client.query.teamsPoints.findMany({
         orderBy: POINTS_IN_ORDER,

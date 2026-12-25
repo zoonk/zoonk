@@ -1,6 +1,6 @@
 import { databaseSchema } from "@zoonk/db/database-schema";
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
-import { TEAMS_COMPANY_MODELS, TEAMS_OWN_MODELS } from "@zoonk/db/teams-models";
+import { isTeamsTable } from "@zoonk/db/teams-tables";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
@@ -31,9 +31,6 @@ const TEAMS_OWN = "A company's own training and what one person did in it, which
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
-  ...Object.fromEntries(
-    [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS].map((name) => [name, TEAMS_OWN]),
-  ),
   AcademyWrite: BOOKKEEPING,
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
@@ -176,10 +173,9 @@ const NOT_FIXED: Record<string, string> = {
   WritingAdmission: ONE_LEARNERS,
   WritingPromptSpend: BOOKKEEPING,
   ...Object.fromEntries(
-    [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS].map((model) => [
-      model,
-      "A Teams company's, or its people's, behind the doors in core/teams/access.",
-    ]),
+    databaseSchema.models
+      .filter(({ table }) => isTeamsTable(table))
+      .map(({ name }) => [name, TEAMS_OWN]),
   ),
 };
 

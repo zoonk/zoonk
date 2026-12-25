@@ -1,5 +1,5 @@
 import "server-only";
-import { foundRow, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { findTeachableCourse } from "./find-teachable-course";
 

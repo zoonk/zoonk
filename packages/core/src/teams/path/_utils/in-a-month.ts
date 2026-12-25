@@ -1,5 +1,4 @@
 import { type Filter } from "@zoonk/db";
-import { type TeamsWhere } from "@zoonk/db/teams-models";
 
 /**
  * What a first month gave somebody is its first round. A law's course in it comes back later, and that round is given
@@ -10,8 +9,8 @@ export const IN_A_MONTH = {
   round: 1,
 } satisfies Filter<"teamsWorks">;
 
-export const IN_NO_MONTH: TeamsWhere<"TeamsWork"> = {
-  OR: [{ assignment: { pathId: null } }, { round: { gt: 1 } }],
+export const IN_NO_MONTH: Filter<"teamsWorks"> = {
+  OR: [{ assignment: { pathId: { isNull: true } } }, { round: { gt: 1 } }],
 };
 
 export function isInAMonth({

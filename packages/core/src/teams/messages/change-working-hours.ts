@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -45,7 +45,6 @@ export const changeWorkingHours = defineTeamsChange({
   output: z.object({ hours: workingHoursSchema.nullable() }),
   reach: "company",
   run: async ({ db }, { groupId, hours }) => {
-    const data = { workingHours: hours ?? DbNull };
     const group = groupId ? await db.query.teamsGroups.findFirst({ where: { id: groupId } }) : null;
 
     if (groupId && !group) {
@@ -57,8 +56,11 @@ export const changeWorkingHours = defineTeamsChange({
       foundRow(await db.query.teamsCompanies.findFirst({ columns: { workingHours: true } }));
 
     await (groupId
-      ? db.update(tables.teamsGroups).set(data).where(eq(tables.teamsGroups.id, groupId))
-      : db.teamsCompany.updateMany({ data, where: {} }));
+      ? db
+          .update(tables.teamsGroups)
+          .set({ workingHours: hours })
+          .where(eq(tables.teamsGroups.id, groupId))
+      : db.update(tables.teamsCompanies).set({ workingHours: hours }));
 
     return {
       aboutId: groupId,

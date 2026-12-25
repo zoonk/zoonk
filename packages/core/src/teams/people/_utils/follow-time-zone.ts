@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { TIME_ZONE_COOKIE, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cookies } from "next/headers";
 import { after } from "next/server";
@@ -25,6 +25,8 @@ export async function followTimeZone(actor: FoundActor): Promise<void> {
   const timeZone = sent === company ? null : sent;
 
   if (timeZone !== theirs) {
-    after(() => ownDb(db, actor).teamsPerson.updateMany({ data: { timeZone } }));
+    after(async () => {
+      await ownDb(db, actor).update(tables.teamsPeople).set({ timeZone });
+    });
   }
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type Proposal } from "./find-proposal";
 
@@ -20,11 +20,18 @@ export async function closeProposal(
 
   const ended = state === "waiting" ? ("declined" as const) : ("applied" as const);
 
-  const { count } = await systemDb(tx, organizationId).teamsProposal.updateMany({
-    // Whoever said yes to what was applied stays on it.
-    data: { decidedAt: now, decidedById: decidedById ?? personId, state: ended, why: why || null },
-    where: { id, state },
-  });
+  const count =
+    (
+      await systemDb(tx, organizationId)
+        .update(tables.teamsProposals)
+        .set({
+          decidedAt: now,
+          decidedById: decidedById ?? personId,
+          state: ended,
+          why: why || null,
+        })
+        .where(matching.teamsProposals({ id, state }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return null;

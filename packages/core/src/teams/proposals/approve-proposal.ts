@@ -111,10 +111,10 @@ async function apply({ actor, proposal }: Found): Promise<Decided> {
     }
   }
 
-  await systemDb(db, organizationId).teamsProposal.updateMany({
-    data: { state: "applied" },
-    where: { id, state: "approved" },
-  });
+  await systemDb(db, organizationId)
+    .update(tables.teamsProposals)
+    .set({ state: "applied" })
+    .where(matching.teamsProposals({ id, state: "approved" }));
 
   return { status: "applied" };
 }
@@ -135,10 +135,19 @@ async function saveYes({ actor, proposal }: Found, digest: string): Promise<bool
       return false;
     }
 
-    const { count } = await systemDb(tx, organizationId).teamsProposal.updateMany({
-      data: { decidedAt: new Date(), decidedById: actor.personId, digest, state: "approved" },
-      where: { id, state: "waiting", updatedAt: proposal.updatedAt },
-    });
+    const count =
+      (
+        await systemDb(tx, organizationId)
+          .update(tables.teamsProposals)
+          .set({ decidedAt: new Date(), decidedById: actor.personId, digest, state: "approved" })
+          .where(
+            matching.teamsProposals({
+              id,
+              state: "waiting",
+              updatedAt: { eq: proposal.updatedAt },
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return false;

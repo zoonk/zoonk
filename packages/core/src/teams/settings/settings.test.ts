@@ -68,7 +68,7 @@ describe("a company's settings", () => {
 
     await expect(read()).resolves.toStrictEqual({ reason: "changed", status: "refused" });
 
-    const texts = await world.db.teamsText.findMany({ where: { kind: "notice" } });
+    const texts = await world.db.query.teamsTexts.findMany({ where: { kind: "notice" } });
 
     expect(texts).toMatchObject([{ language: "en", words: "We see what you finish." }]);
   });

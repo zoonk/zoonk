@@ -1,5 +1,5 @@
 import { del, list } from "@vercel/blob";
-import { db, eq, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getUserBlobFolders } from "@zoonk/utils/user-blobs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -73,10 +73,11 @@ async function countWhatNamesIt(organizationId: string): Promise<Record<string, 
 
   const counted = await Promise.all(
     dataTables.map(async ({ column, table }) => {
-      const [row] = await db.$queryRawUnsafe<{ rows: number }[]>(
-        `SELECT count(*)::int AS rows FROM ${table} WHERE ${column} = $1::uuid`,
-        organizationId,
-      );
+      const {
+        rows: [row],
+      } = await db.execute<{ rows: number }>(sql`
+        SELECT count(*)::int AS rows FROM ${sql.identifier(table)}
+        WHERE ${sql.identifier(column)} = ${organizationId}::uuid`);
 
       return [table, row?.rows ?? 0] as const;
     }),
@@ -113,7 +114,7 @@ describe("a company's data", () => {
     );
 
     expect(next).toBeNull();
-    expect(proofs).toHaveLength(await world.db.teamsProof.count());
+    expect(proofs).toHaveLength(await world.db.$count(tables.teamsProofs));
     expect(proofs.map(({ corrected }) => corrected)).toContain("The whole name");
     expect(proofs.map(({ name }) => name)).toStrictEqual(proofs.map(({ name }) => name).toSorted());
     expect(proofs.filter(({ isReplaced }) => isReplaced)).toHaveLength(1);
@@ -135,13 +136,13 @@ describe("a company's data", () => {
 
     expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
     await expect(hasLivePlan(organizationId)).resolves.toBe(false);
-    await expect(world.db.teamsProof.count()).resolves.toBeGreaterThan(0);
+    await expect(world.db.$count(tables.teamsProofs)).resolves.toBeGreaterThan(0);
 
     await world.as("victor", () =>
       runTeamsCapability({ capability: openAgain, company, sent: {} }),
     );
 
-    await expect(world.db.teamsCompany.findFirstOrThrow()).resolves.toMatchObject({
+    await expect(world.db.query.teamsCompanies.findFirst().then(foundRow)).resolves.toMatchObject({
       closedAt: null,
     });
   });
@@ -199,6 +200,7 @@ describe("a company's data", () => {
 
     // Whatever Stripe's event does, the hourly run does too.
     await reconcileCompanyBill(organizationId);
+
     const bills = await db.$count(
       tables.brandPeriods,
       eq(tables.brandPeriods.organizationId, organizationId),
@@ -261,9 +263,9 @@ describe("a company's data", () => {
       .set({ endedAt: new Date(), status: "canceled" })
       .where(eq(tables.subscriptions.referenceId, world.organizationId));
 
-    await world.db.teamsCompany.updateMany({ data: { closedAt: new Date() }, where: {} });
+    await world.db.update(tables.teamsCompanies).set({ closedAt: new Date() });
 
     await expect(remove(world)).resolves.toStrictEqual({ reason: "bill", status: "refused" });
-    await expect(world.db.teamsPerson.count()).resolves.toBeGreaterThan(0);
+    await expect(world.db.$count(tables.teamsPeople)).resolves.toBeGreaterThan(0);
   });
 });

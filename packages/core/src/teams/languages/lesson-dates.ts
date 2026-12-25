@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, max, tables } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type Brief } from "../trainings/brief";
 
@@ -9,15 +9,13 @@ async function readWrittenAt(
   db: TransactionClient,
   lessonIds: readonly string[],
 ): Promise<[id: string, writtenAt: Date][]> {
-  const steps = await db.step.groupBy({
-    _max: { createdAt: true },
-    by: ["lessonId"],
-    where: { lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS },
-  });
+  const steps = await db
+    .select({ lessonId: tables.steps.lessonId, writtenAt: max(tables.steps.createdAt) })
+    .from(tables.steps)
+    .where(matching.steps({ lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS }))
+    .groupBy(tables.steps.lessonId);
 
-  return steps.flatMap(({ _max: { createdAt }, lessonId }) =>
-    createdAt ? [[lessonId, createdAt]] : [],
-  );
+  return steps.flatMap(({ lessonId, writtenAt }) => (writtenAt ? [[lessonId, writtenAt]] : []));
 }
 
 /** When what people read in each last changed: written, corrected by hand or published by a yes. */

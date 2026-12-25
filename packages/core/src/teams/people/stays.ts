@@ -1,17 +1,19 @@
 import "server-only";
 import {
+  type Filter,
+  type TransactionClient,
   asc,
   eq,
-  type Filter,
   foundRow,
   matching,
   tables,
-  type TransactionClient,
 } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
+import { inTurn } from "../../_utils/in-turn";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { giveMissing } from "../work/give-missing";
+import { findWhoHolds } from "./_utils/find-who-holds";
 import { handOver } from "./_utils/hand-over";
 import { lockCompany, lockStays } from "./_utils/lock-company";
 import { readToday } from "./_utils/read-today";
@@ -83,7 +85,11 @@ async function countRoom(
     return Number.POSITIVE_INFINITY;
   }
 
-  const there = await systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
+  const there = await systemDb(tx, organizationId).$count(
+    tables.teamsStays,
+    matching.teamsStays({ toDay: { isNull: true } }),
+  );
+
   return there === 0 ? 1 : 0;
 }
 
@@ -132,8 +138,8 @@ export async function openStays(
     readToday(db, now),
     db.query.teamsCompanies.findFirst({ columns: { closedAt: true } }).then(foundRow),
     db.query.teamsPeople.findMany({
-      with: { stays: { orderBy: { fromDay: "desc" }, limit: 1 } },
       where: { id: { in: [...personIds] } },
+      with: { stays: { limit: 1, orderBy: { fromDay: "desc" } } },
     }),
   ]);
 
@@ -206,8 +212,8 @@ export async function bringBack(
   const db = systemDb(tx, organizationId);
 
   const person = await db.query.teamsPeople.findFirst({
-    with: { stays: { orderBy: { fromDay: "desc" }, limit: 1 } },
     where: { approvedAt: { isNotNull: true }, id: personId, leftOn: { isNotNull: true } },
+    with: { stays: { limit: 1, orderBy: { fromDay: "desc" } } },
   });
 
   if (!person) {
@@ -243,13 +249,13 @@ export async function openWaitingStays(
 
   const waiting = await db.query.teamsPeople.findMany({
     columns: { id: true },
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     limit: OPEN_LOT,
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
+      NOT: { stays: { toDay: { isNull: true } } },
       OR: [{ firstDay: { isNull: true } }, { firstDay: { lte: today } }],
       approvedAt: { isNotNull: true },
       leftOn: { isNull: true },
-      NOT: { stays: { toDay: { isNull: true } } },
     },
   });
 
@@ -264,31 +270,6 @@ export async function openWaitingStays(
 
 export type EndedStay = "ended" | "lastOwner" | "notFound";
 
-/** Only somebody with something to hand over needs it handed over, and few people of a long list have. */
-async function findWhoHolds(db: SystemDb, personIds: readonly string[]): Promise<string[]> {
-  const ids = { in: [...personIds] };
-
-  const holders = await db.query.teamsPeople.findMany({
-    columns: { id: true },
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: {
-      OR: [
-        { answersFor: true },
-        { alsoAnswersFor: true },
-        { buddyOf: true },
-        { checks: true },
-        { groups: { leads: true } },
-        { keeps: true },
-        { linksMade: { stoppedAt: { isNull: true } } },
-        { notesToAnswer: { answeredAt: { isNull: true } } },
-      ],
-      id: ids,
-    },
-  });
-
-  return holders.map(({ id }) => id);
-}
-
 /** Nobody leaves before their first day, as when somebody's taken out the day they came. */
 async function closeStays(
   db: SystemDb,
@@ -298,6 +279,7 @@ async function closeStays(
     personId: { in: [...personIds] },
     toDay: { isNull: true },
   } satisfies Filter<"teamsStays">;
+
   const later = await db.query.teamsStays.findMany({ where: { ...mine, fromDay: { gt: leftOn } } });
   const byDay = Map.groupBy(later, ({ fromDay }) => fromDay.getTime());
 
@@ -306,22 +288,20 @@ async function closeStays(
     .set({ leavesOn: null, leftOn, role: "learns" })
     .where(matching.teamsPeople({ id: { in: [...personIds] } }));
 
-  await Promise.all(
-    [...byDay.values()].map(async (stays) => {
-      const day = stays[0]?.fromDay ?? leftOn;
-      const ids = stays.map(({ personId }) => personId);
+  await inTurn(byDay.values(), async (stays) => {
+    const day = stays[0]?.fromDay ?? leftOn;
+    const ids = stays.map(({ personId }) => personId);
 
-      await db
-        .update(tables.teamsStays)
-        .set({ toDay: day > toDay ? day : toDay })
-        .where(matching.teamsStays({ ...mine, personId: { in: [...ids] } }));
+    await db
+      .update(tables.teamsStays)
+      .set({ toDay: day > toDay ? day : toDay })
+      .where(matching.teamsStays({ ...mine, personId: { in: [...ids] } }));
 
-      await db
-        .update(tables.teamsPeople)
-        .set({ leftOn: day })
-        .where(matching.teamsPeople({ id: { in: [...ids] } }));
-    }),
-  );
+    await db
+      .update(tables.teamsPeople)
+      .set({ leftOn: day })
+      .where(matching.teamsPeople({ id: { in: [...ids] } }));
+  });
 
   await db.update(tables.teamsStays).set({ toDay }).where(matching.teamsStays(mine));
 }

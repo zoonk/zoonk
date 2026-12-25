@@ -1,7 +1,7 @@
 import { type ColumnsOf } from "./columns";
 
 export const COMPANY_COLUMNS = {
-  TeamsAssignment: {
+  teamsAssignments: {
     atTime: "internal",
     checkerId: "internal",
     createdAt: "internal",
@@ -25,7 +25,7 @@ export const COMPANY_COLUMNS = {
     whoeverJoins: "internal",
     words: "internal",
   },
-  TeamsCompany: {
+  teamsCompanies: {
     address: "internal",
     aiCeilingEndedAt: "internal",
     aiLimitMicros: "internal",
@@ -58,7 +58,7 @@ export const COMPANY_COLUMNS = {
     work: "internal",
     workingHours: "internal",
   },
-  TeamsEdition: {
+  teamsEditions: {
     behindSince: "internal",
     chapterIds: "internal",
     courseId: "internal",
@@ -71,7 +71,7 @@ export const COMPANY_COLUMNS = {
     trainingId: "internal",
     updatedAt: "internal",
   },
-  TeamsGroup: {
+  teamsGroups: {
     createdAt: "internal",
     hasOwnCourses: "internal",
     id: "internal",
@@ -80,7 +80,7 @@ export const COMPANY_COLUMNS = {
     updatedAt: "internal",
     workingHours: "internal",
   },
-  TeamsHistory: {
+  teamsHistories: {
     aboutId: "internal",
     after: "internal",
     before: "internal",
@@ -93,7 +93,7 @@ export const COMPANY_COLUMNS = {
     toolName: "internal",
     what: "internal",
   },
-  TeamsImport: {
+  teamsImports: {
     appliedAt: "internal",
     createdAt: "internal",
     doubts: "internal",
@@ -106,7 +106,7 @@ export const COMPANY_COLUMNS = {
     undoneAt: "internal",
     updatedAt: "internal",
   },
-  TeamsLink: {
+  teamsLinks: {
     createdAt: "internal",
     digest: "internal",
     endsAt: "internal",
@@ -120,7 +120,7 @@ export const COMPANY_COLUMNS = {
     stoppedAt: "internal",
     updatedAt: "internal",
   },
-  TeamsPath: {
+  teamsPaths: {
     createdAt: "internal",
     id: "internal",
     organizationId: "internal",
@@ -128,7 +128,7 @@ export const COMPANY_COLUMNS = {
     title: "internal",
     updatedAt: "internal",
   },
-  TeamsPoint: {
+  teamsPoints: {
     createdAt: "internal",
     earlierWords: "internal",
     id: "internal",
@@ -146,7 +146,7 @@ export const COMPANY_COLUMNS = {
     why: "internal",
     words: "internal",
   },
-  TeamsProposal: {
+  teamsProposals: {
     appliedParts: "internal",
     askedById: "internal",
     batchId: "internal",
@@ -165,7 +165,7 @@ export const COMPANY_COLUMNS = {
     updatedAt: "internal",
     why: "internal",
   },
-  TeamsSituation: {
+  teamsSituations: {
     channels: "internal",
     createdAt: "internal",
     editedPage: "internal",
@@ -181,7 +181,7 @@ export const COMPANY_COLUMNS = {
     title: "internal",
     updatedAt: "internal",
   },
-  TeamsText: {
+  teamsTexts: {
     createdAt: "internal",
     hash: "internal",
     kind: "internal",
@@ -190,7 +190,7 @@ export const COMPANY_COLUMNS = {
     title: "internal",
     words: "internal",
   },
-  TeamsTraining: {
+  teamsTrainings: {
     answererId: "internal",
     askKeeperOn: "internal",
     brief: "internal",
@@ -212,17 +212,17 @@ export const COMPANY_COLUMNS = {
     version: "internal",
   },
 } as const satisfies ColumnsOf<
-  | "TeamsAssignment"
-  | "TeamsCompany"
-  | "TeamsEdition"
-  | "TeamsGroup"
-  | "TeamsHistory"
-  | "TeamsImport"
-  | "TeamsLink"
-  | "TeamsPath"
-  | "TeamsPoint"
-  | "TeamsProposal"
-  | "TeamsSituation"
-  | "TeamsText"
-  | "TeamsTraining"
+  | "teamsAssignments"
+  | "teamsCompanies"
+  | "teamsEditions"
+  | "teamsGroups"
+  | "teamsHistories"
+  | "teamsImports"
+  | "teamsLinks"
+  | "teamsPaths"
+  | "teamsPoints"
+  | "teamsProposals"
+  | "teamsSituations"
+  | "teamsTexts"
+  | "teamsTrainings"
 >;

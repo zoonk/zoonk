@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { everyCompanyDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
@@ -7,22 +7,30 @@ import { hasLivePlan } from "../has-live-plan";
 /** Null `languages`: anything they pick. */
 export type Cover = { languages: readonly string[] | null; organizationId: string };
 
-const WORKS_HERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
+const WORKS_HERE = {
+  leftOn: { isNull: true },
+  stays: { toDay: { isNull: true } },
+} satisfies Filter<"teamsPeople">;
 
 function listPlaces(db: TransactionClient, ids?: readonly string[]) {
-  return everyCompanyDb(db).teamsPerson.findMany({
-    select: {
-      company: { select: { ownCourses: true } },
-      groups: { select: { groupId: true }, take: 1, where: { group: { hasOwnCourses: true } } },
-      organizationId: true,
-      stays: { select: { fromDay: true, id: true }, where: { toDay: null } },
-      userId: true,
+  return everyCompanyDb(db).query.teamsPeople.findMany({
+    columns: { organizationId: true, userId: true },
+    where: { ...WORKS_HERE, userId: { isNotNull: true }, ...(ids && { id: { in: [...ids] } }) },
+    with: {
+      company: { columns: { ownCourses: true } },
+      groups: {
+        columns: { groupId: true },
+        limit: 1,
+        orderBy: (row) => [asc(row.groupId), asc(row.personId)],
+        where: { group: { hasOwnCourses: true } },
+      },
+      stays: { columns: { fromDay: true, id: true }, where: { toDay: { isNull: true } } },
       works: {
-        select: { assignment: { select: { language: true } } },
-        where: { assignment: { stoppedAt: null }, kind: "language" },
+        columns: {},
+        where: { assignment: { stoppedAt: { isNull: true } }, kind: "language" },
+        with: { assignment: { columns: { language: true } } },
       },
     },
-    where: { ...WORKS_HERE, userId: { not: null }, ...(ids && { id: { in: [...ids] } }) },
   });
 }
 
@@ -79,8 +87,8 @@ export async function findCovers(
   }
 
   // Nearly everybody works at none, and this read alone says so: a relation costs a statement even when it's empty.
-  const mine = await everyCompanyDb(db).teamsPerson.findMany({
-    select: { id: true },
+  const mine = await everyCompanyDb(db).query.teamsPeople.findMany({
+    columns: { id: true },
     where: { ...WORKS_HERE, userId },
   });
 

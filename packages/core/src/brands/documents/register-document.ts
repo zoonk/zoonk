@@ -3,11 +3,11 @@ import { issueSignedToken, presignUrl } from "@vercel/blob";
 import {
   type BrandDocument,
   type Filter,
+  type TransactionClient,
   foundRow,
   matching,
   sql,
   tables,
-  type TransactionClient,
 } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -205,20 +205,24 @@ export async function skipUnread(
   tx: TransactionClient,
   { documentId, organizationId, userId }: Asked,
 ): Promise<boolean> {
-  const { count } = await tx.brandDocument.updateMany({
-    data: { state: "owed" },
-    where: {
-      archivedAt: null,
-      id: documentId,
-      organizationId,
-      state: "failed",
-      unreadPages: { isEmpty: false },
-    },
-  });
+  const { rowCount } = await tx
+    .update(tables.brandDocuments)
+    .set({ state: "owed" })
+    .where(
+      matching.brandDocuments({
+        RAW: (row) => sql`cardinality(${row.unreadPages}) > 0`,
+        archivedAt: { isNull: true },
+        id: documentId,
+        organizationId,
+        state: "failed",
+      }),
+    );
 
-  if (count > 0) {
+  const isOwed = (rowCount ?? 0) > 0;
+
+  if (isOwed) {
     await oweReading(tx, { documentId, skipUnread: true, userId });
   }
 
-  return count > 0;
+  return isOwed;
 }

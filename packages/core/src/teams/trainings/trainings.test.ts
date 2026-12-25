@@ -43,8 +43,8 @@ describe(createTraining, () => {
     expect(made).toMatchObject([{ status: "created" }, { status: "created" }]);
 
     const trainings = await client.query.teamsTrainings.findMany({
-      with: { editions: true },
       orderBy: { title: "asc" },
+      with: { editions: true },
     });
 
     expect(trainings).toMatchObject([

@@ -1,5 +1,5 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { asc, db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { type PersonScores, findHardest, findSteps } from "../work/same-without-anyone";
@@ -41,18 +41,27 @@ async function readFirstAnswers(
     where: { workId: { in: [...personOf.keys()] } },
   });
 
-  const answers = await client.teamsOwnAnswer.findMany({
-    distinct: ["partId", "stepId"],
-    orderBy: [{ partId: "asc" }, { stepId: "asc" }, { createdAt: "asc" }],
-    select: { partId: true, score: true, stepId: true },
-    where: { isReturn: false, partId: { in: parts.map(({ id }) => id) }, score: { not: null } },
+  const every = await client.query.teamsOwnAnswers.findMany({
+    columns: { partId: true, score: true, stepId: true },
+    orderBy: (row) => [asc(row.partId), asc(row.stepId), asc(row.createdAt)],
+    where: {
+      isReturn: false,
+      partId: { in: parts.map(({ id }) => id) },
+      score: { isNotNull: true },
+    },
   });
+
+  // The first try of each screen.
+  const answers = every.filter(
+    ({ partId, stepId }, index) =>
+      partId !== every[index - 1]?.partId || stepId !== every[index - 1]?.stepId,
+  );
 
   const [steps, lessons] = await Promise.all([
     db.query.steps.findMany({
       columns: { id: true },
-      with: { skill: { columns: { name: true } } },
       where: { id: { in: [...new Set(answers.map(({ stepId }) => stepId))] } },
+      with: { skill: { columns: { name: true } } },
     }),
     db.query.lessons.findMany({
       columns: { id: true, title: true },
@@ -98,10 +107,12 @@ function listHard(answers: readonly FirstAnswer[]): string[] {
   );
 }
 
-type Topics = Parameters<SystemDb["teamsTopics"]["createMany"]>[0]["data"][number];
+type Topics = Omit<typeof tables.teamsTopics.$inferInsert, "organizationId">;
 
-function saveTopics(client: SystemDb, data: readonly Topics[]) {
-  return client.teamsTopics.createMany({ data, skipDuplicates: true });
+async function saveTopics(client: SystemDb, topics: readonly Topics[]): Promise<void> {
+  if (topics.length > 0) {
+    await client.insert(tables.teamsTopics).values(topics).onConflictDoNothing();
+  }
 }
 
 async function readHelped(client: SystemDb, trainingId: string) {
@@ -207,10 +218,11 @@ export async function listTopicsToMake(
 
   const [groups, works] = await Promise.all([
     client.query.teamsGroups.findMany({ columns: { id: true } }),
-    client
-      .selectDistinct({ trainingId: tables.teamsWorks.trainingId })
-      .from(tables.teamsWorks)
-      .where(matching.teamsWorks({ kind: "training", startedOn: { isNotNull: true } })),
+    client.$groups(
+      tables.teamsWorks,
+      { by: ["trainingId"] },
+      matching.teamsWorks({ kind: "training", startedOn: { isNotNull: true } }),
+    ),
   ]);
 
   return {

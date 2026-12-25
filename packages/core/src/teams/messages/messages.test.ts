@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { cookies } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
@@ -17,7 +17,7 @@ const NIGHT = new Date("2026-06-04T03:00:00Z");
 const MORNING = new Date("2026-06-04T13:00:00Z");
 
 async function readMessages(world: Awaited<ReturnType<typeof makeTeamsWorld>>) {
-  return world.db.teamsMessage.findMany({ orderBy: { notBefore: "asc" } });
+  return world.db.query.teamsMessages.findMany({ orderBy: { notBefore: "asc" } });
 }
 
 describe("messages of a company", () => {
@@ -51,14 +51,14 @@ describe("messages of a company", () => {
     const { marcus, nina } = world.people;
 
     await Promise.all([
-      world.db.teamsPerson.updateMany({
-        data: { timeZone: "America/Sao_Paulo" },
-        where: { id: nina.id },
-      }),
-      world.db.teamsPerson.updateMany({
-        data: { awayFrom: new Date("2026-06-01"), awayUntil: new Date("2026-06-08") },
-        where: { id: marcus.id },
-      }),
+      world.db
+        .update(tables.teamsPeople)
+        .set({ timeZone: "America/Sao_Paulo" })
+        .where(eq(tables.teamsPeople.id, nina.id)),
+      world.db
+        .update(tables.teamsPeople)
+        .set({ awayFrom: new Date("2026-06-01"), awayUntil: new Date("2026-06-08") })
+        .where(eq(tables.teamsPeople.id, marcus.id)),
     ]);
 
     await db.transaction((tx) =>
@@ -91,9 +91,9 @@ describe("messages of a company", () => {
 
       await settle();
 
-      const { timeZone } = await world.db.teamsPerson.findFirstOrThrow({
-        where: { id: world.people[as].id },
-      });
+      const { timeZone } = foundRow(
+        await world.db.query.teamsPeople.findFirst({ where: { id: world.people[as].id } }),
+      );
 
       return timeZone;
     };
@@ -144,10 +144,10 @@ describe("messages of a company", () => {
       await oweMessage(tx, { about: "x", kind: "invite", notBefore: WORKING, personId: noah.id });
     });
 
-    await world.db.teamsPerson.updateMany({
-      data: { leftOn: new Date("2026-06-02") },
-      where: { id: nina.id },
-    });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ leftOn: new Date("2026-06-02") })
+      .where(eq(tables.teamsPeople.id, nina.id));
 
     const messages = await readMessages(world);
     const ofMaya = messages.find(({ personId }) => personId === maya.id)?.id ?? "";
@@ -167,10 +167,10 @@ describe("messages of a company", () => {
     const world = await makeTeamsWorld();
     const { marcus, maya, nina } = world.people;
 
-    await world.db.teamsPerson.updateMany({
-      data: { buddyId: nina.id, userId: null },
-      where: { id: marcus.id },
-    });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ buddyId: nina.id, userId: null })
+      .where(eq(tables.teamsPeople.id, marcus.id));
 
     await db.transaction((tx) =>
       oweMessage(tx, { about: maya.id, kind: "invite", notBefore: WORKING, personId: marcus.id }),
@@ -187,7 +187,7 @@ describe("messages of a company", () => {
       path: expect.stringMatching(/^\/i\/[\w-]{43}$/u),
     });
 
-    const person = await world.db.teamsPerson.findFirst({ where: { id: marcus.id } });
+    const person = await world.db.query.teamsPeople.findFirst({ where: { id: marcus.id } });
     const token = taken?.kind === "invite" ? taken.facts.path.slice("/i/".length) : "";
 
     expect(person).toMatchObject({
@@ -200,7 +200,11 @@ describe("messages of a company", () => {
   it("sends no key to an email being put right while it leaves", async () => {
     const world = await makeTeamsWorld();
     const { marcus } = world.people;
-    await world.db.teamsPerson.updateMany({ data: { userId: null }, where: { id: marcus.id } });
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ userId: null })
+      .where(eq(tables.teamsPeople.id, marcus.id));
 
     await db.transaction((tx) =>
       oweMessage(tx, { about: "x", kind: "invite", notBefore: WORKING, personId: marcus.id }),
@@ -223,7 +227,10 @@ describe("messages of a company", () => {
     await expect(readMessages(world)).resolves.toStrictEqual([]);
 
     await expect(
-      world.db.teamsPerson.count({ where: { id: marcus.id, inviteDigest: { not: null } } }),
+      world.db.$count(
+        tables.teamsPeople,
+        matching.teamsPeople({ id: marcus.id, inviteDigest: { isNotNull: true } }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -235,7 +242,10 @@ describe("messages of a company", () => {
       oweMessage(tx, { about: "join", kind: "asked", notBefore: WORKING, personId: maya.id }),
     );
 
-    await world.db.teamsPerson.updateMany({ data: { role: "learns" }, where: { id: maya.id } });
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ role: "learns" })
+      .where(eq(tables.teamsPeople.id, maya.id));
 
     const [message] = await readMessages(world);
 
@@ -248,19 +258,22 @@ describe("messages of a company", () => {
     const { leo, marcus, nina } = world.people;
     const monday = "2026-06-01";
 
-    const { id: assignmentId } = await world.db.teamsAssignment.create({
-      data: { kind: "task", words: "Read the new price list" },
-    });
+    const { id: assignmentId } = foundRow(
+      await world.db
+        .insert(tables.teamsAssignments)
+        .values({ kind: "task", words: "Read the new price list" })
+        .returning(),
+    );
 
-    await world.db.teamsWork.create({
-      data: { assignmentId, dueOn: new Date("2026-06-05"), kind: "task", personId: nina.id },
-    });
+    await world.db
+      .insert(tables.teamsWorks)
+      .values({ assignmentId, dueOn: new Date("2026-06-05"), kind: "task", personId: nina.id });
 
     const takeWith = async (awayFrom: string) => {
-      await world.db.teamsPerson.updateMany({
-        data: { awayFrom: new Date(awayFrom), buddyId: marcus.id },
-        where: { id: nina.id },
-      });
+      await world.db
+        .update(tables.teamsPeople)
+        .set({ awayFrom: new Date(awayFrom), buddyId: marcus.id })
+        .where(eq(tables.teamsPeople.id, nina.id));
 
       await db.transaction(async (tx) => {
         const week = { notBefore: WORKING };
@@ -268,13 +281,13 @@ describe("messages of a company", () => {
         await oweMessage(tx, { ...week, about: nina.id, kind: "buddy", personId: marcus.id });
       });
 
-      const messages = await world.db.teamsMessage.findMany({
+      const messages = await world.db.query.teamsMessages.findMany({
         orderBy: { kind: "asc" },
-        where: { sentAt: null },
+        where: { sentAt: { isNull: true } },
       });
 
       const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: WORKING })));
-      await world.db.teamsMessage.deleteMany({ where: {} });
+      await world.db.delete(tables.teamsMessages);
       return JSON.stringify(taken.map((message) => message?.facts ?? null));
     };
 
@@ -294,9 +307,9 @@ describe("messages of a company", () => {
     const { elena, leo, waiting } = world.people;
     const groupId = world.groupId("Support");
 
-    await world.db.teamsGroupPerson.create({
-      data: { groupId, joinedOn: WORKING, personId: waiting.id },
-    });
+    await world.db
+      .insert(tables.teamsGroupPeople)
+      .values({ groupId, joinedOn: WORKING, personId: waiting.id });
 
     const owe = (about: string) =>
       db.transaction((tx) =>
@@ -322,10 +335,10 @@ describe("messages of a company", () => {
 
     await owe("after");
 
-    await world.db.teamsGroupPerson.updateMany({
-      data: { leads: false },
-      where: { groupId, personId: leo.id },
-    });
+    await world.db
+      .update(tables.teamsGroupPeople)
+      .set({ leads: false })
+      .where(matching.teamsGroupPeople({ groupId, personId: leo.id }));
 
     await expect(take()).resolves.toStrictEqual([]);
   });

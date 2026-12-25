@@ -111,13 +111,13 @@ export const readRequired = defineTeamsRead({
     const [company, training, ours] = await Promise.all([
       readPlacedCompany(db),
       db.query.teamsTrainings.findFirst({
+        where: { id: trainingId, state: { ne: "retired" } },
         with: {
           assignments: { columns: { everyMonths: true }, where: { stoppedAt: { isNull: true } } },
           editions: { columns: { id: true } },
           points: { columns: { key: true }, where: { state: "open" } },
           policy: true,
         },
-        where: { id: trainingId, state: { ne: "retired" } },
       }),
       findOurTrainings(),
     ]);

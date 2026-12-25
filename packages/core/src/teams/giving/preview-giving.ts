@@ -1,14 +1,14 @@
 import "server-only";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import {
+  type TeamsEdition,
+  type TeamsPerson,
   asc,
   db,
   eq,
   foundRow,
   matching,
   tables,
-  type TeamsEdition,
-  type TeamsPerson,
 } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -48,30 +48,37 @@ export const listTargets = defineTeamsRead({
     const works = reachedWhere({ kind: "everyone" });
     const mayGiveToAll = holdsNeed(actor, "runs");
 
-    const [groups, everyone] = await Promise.all([
-      client.teamsGroup.findMany({
-        include: {
-          _count: { select: { people: { where: { person: works } } } },
+    const [groups, counts, everyone] = await Promise.all([
+      client.query.teamsGroups.findMany({
+        with: {
           people: {
-            include: { person: { select: { id: true, name: true } } },
-            orderBy: [{ leads: "desc" }, { person: { name: "asc" } }, { personId: "asc" }],
-            take: FACES,
+            limit: FACES,
+            // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+            orderBy: { leads: "desc", person: { name: "asc" }, personId: "asc" },
             where: { person: works },
+            with: { person: { columns: { id: true, name: true } } },
           },
         },
       }),
+      client.$groups(
+        tables.teamsGroupPeople,
+        { by: ["groupId"] },
+        matching.teamsGroupPeople({ person: works }),
+      ),
       mayGiveToAll ? client.$count(tables.teamsPeople, matching.teamsPeople(works)) : null,
     ]);
+
+    const peopleIn = new Map(counts.map(({ count, groupId }) => [groupId, count]));
 
     return {
       everyone,
       groups: groups
         .toSorted(byName)
-        .map(({ _count, id, name, people }) => ({
+        .map(({ id, name, people }) => ({
           faces: people.map(({ person }) => person),
           id,
           name,
-          people: _count.people,
+          people: peopleIn.get(id) ?? 0,
         })),
     };
   },
@@ -86,17 +93,16 @@ async function countHaving(
     return 0;
   }
 
-  const works = await client
-    .selectDistinct({ personId: tables.teamsWorks.personId })
-    .from(tables.teamsWorks)
-    .where(
-      matching.teamsWorks({
-        kind: what.kind,
-        ...(what.kind === "training"
-          ? { trainingId: what.trainingId }
-          : { doneOn: { isNull: true }, situationId: what.situationId }),
-      }),
-    );
+  const works = await client.$groups(
+    tables.teamsWorks,
+    { by: ["personId"] },
+    matching.teamsWorks({
+      kind: what.kind,
+      ...(what.kind === "training"
+        ? { trainingId: what.trainingId }
+        : { doneOn: { isNull: true }, situationId: what.situationId }),
+    }),
+  );
 
   const reached = new Set(people.map(({ id }) => id));
   return works.filter(({ personId }) => reached.has(personId)).length;
@@ -107,13 +113,14 @@ async function readChannels(client: PeopleDb, what: GivenThing) {
     const situation = await client.query.teamsSituations.findFirst({
       where: { id: what.situationId },
     });
+
     return situation?.channels ?? null;
   }
 
   if (what.kind === "training") {
     const training = await client.query.teamsTrainings.findFirst({
-      with: { situation: { columns: { channels: true } } },
       where: { id: what.trainingId },
+      with: { situation: { columns: { channels: true } } },
     });
 
     return training?.situation?.channels ?? null;

@@ -1,6 +1,5 @@
-import { eq, matching, tables, type TransactionClient } from "@zoonk/db";
+import { type PracticeRun, type TransactionClient, eq, matching, sameAs, tables } from "@zoonk/db";
 import { type OwnDb } from "../../teams/access/own-db";
-import { type PracticeRun } from "../practice-run";
 
 export type PracticeReads = { db: OwnDb; tx: TransactionClient };
 
@@ -13,11 +12,18 @@ type Which = Partial<Pick<PracticeRun, "channel" | "copiedFromId" | "situationId
  */
 export async function findUnspoken(
   { db, tx }: PracticeReads,
-  { copiedFromId = null, ...which }: Which = {},
+  { channel, copiedFromId = null, situationId, workId }: Which = {},
   opensWith = 1,
 ): Promise<PracticeRun | null> {
   const run = await db.query.practiceRuns.findFirst({
-    where: { channel: { ne: "colleague" }, ...which, copiedFromId, endedAt: { isNull: true } },
+    where: {
+      channel: channel ?? { ne: "colleague" },
+      copiedFromId: sameAs(copiedFromId),
+      endedAt: { isNull: true },
+      // Left out, it's any of theirs. Null is one of their own, or one nobody gave them.
+      ...(situationId !== undefined && { situationId: sameAs(situationId) }),
+      ...(workId !== undefined && { workId: sameAs(workId) }),
+    },
   });
 
   if (!run) {

@@ -1,4 +1,4 @@
-import { db } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -33,23 +33,39 @@ export const readHistory = defineTeamsRead({
   output: z.object({ entries: z.array(entrySchema), next: uuidSchema().nullable() }),
   reach: "people",
   run: async ({ actor: { organizationId }, db: client }, { after }) => {
-    const found = await client.teamsHistory.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: PAGE_SIZE + 1,
-      where: { NOT: { aboutId: null, what: "keepSituation" }, what: { in: [...HISTORY_KINDS] } },
-      ...(after && { cursor: { id: after }, skip: 1 }),
+    const last = after
+      ? await client.query.teamsHistories.findFirst({ where: { id: after } })
+      : null;
+
+    if (after && !last) {
+      return { entries: [], next: null };
+    }
+
+    const found = await client.query.teamsHistories.findMany({
+      limit: PAGE_SIZE + 1,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: {
+        NOT: { aboutId: { isNull: true }, what: "keepSituation" },
+        what: { in: [...HISTORY_KINDS] },
+        ...(last && {
+          OR: [
+            { createdAt: { lt: last.createdAt } },
+            { createdAt: { eq: last.createdAt }, id: { lt: last.id } },
+          ],
+        }),
+      },
     });
 
     const entries = found.slice(0, PAGE_SIZE);
     const ids = entries.flatMap(({ aboutId }) => (aboutId ? [aboutId] : []));
 
-    const about = { where: { id: { in: ids } } };
+    const where = { id: { in: ids } };
 
     const [people, groups, trainings, situations, documents] = await Promise.all([
-      client.teamsPerson.findMany({ select: { id: true, name: true }, ...about }),
-      client.teamsGroup.findMany({ select: { id: true, name: true }, ...about }),
-      client.teamsTraining.findMany({ select: { id: true, title: true }, ...about }),
-      client.teamsSituation.findMany({ select: { id: true, title: true }, ...about }),
+      client.query.teamsPeople.findMany({ columns: { id: true, name: true }, where }),
+      client.query.teamsGroups.findMany({ columns: { id: true, name: true }, where }),
+      client.query.teamsTrainings.findMany({ columns: { id: true, title: true }, where }),
+      client.query.teamsSituations.findMany({ columns: { id: true, title: true }, where }),
       db.query.brandDocuments.findMany({
         columns: { id: true, title: true },
         where: { id: { in: [...ids] }, organizationId },

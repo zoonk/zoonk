@@ -88,6 +88,7 @@ export const claimPracticeLine = defineOwnChange({
         .update(tables.practiceLines)
         .set({ createdAt: now })
         .where(eq(tables.practiceLines.id, same.id));
+
       return { claimedAt: now, danger: null, needsMarks: true };
     }
 

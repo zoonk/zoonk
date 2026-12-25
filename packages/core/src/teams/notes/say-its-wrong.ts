@@ -83,6 +83,7 @@ export const sayItsWrong = defineOwnChange({
       tables.teamsOwnParts,
       matching.teamsOwnParts({ lessonId, trainingId }),
     );
+
     const course = courses.find((one) => one?.lessons.some(({ id }) => id === lessonId));
 
     if (!course && started === 0) {

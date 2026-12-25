@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import "server-only";
-import { db, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { sha256 } from "@zoonk/utils/sha256";
@@ -22,41 +22,43 @@ async function addDocument(
   const text = pages.join(PAGE_BREAK);
   const id = randomUUID();
 
-  const document = await db.brandDocument.create({
-    data: {
-      audience: "team",
-      id,
-      organizationId,
-      origin: "upload",
-      readAt: new Date(),
-      sources: {
-        create: {
-          source: {
-            create: {
-              contentHash: sha256(text),
-              extractedText: text,
-              fetchedAt: new Date(),
-              identityKey: scopeCompanyKey({ key: `file:${id}`, organizationId, teamOnly: true }),
-              kind: "upload",
-              language: "en",
-              mimeType: "application/pdf",
-              organizationId,
-              structure: { images: 0, pages: pages.length, topic: "product" },
-              title,
-              visibility: "private",
-            },
-          },
-        },
-      },
-      state: "ready",
-      title,
-      topic: "product",
-      url: `seed/${id}.pdf`,
-    },
-    include: { sources: true },
-  });
+  return db.transaction(async (tx) => {
+    const source = foundRow(
+      await tx
+        .insert(tables.sources)
+        .values({
+          contentHash: sha256(text),
+          extractedText: text,
+          fetchedAt: new Date(),
+          identityKey: scopeCompanyKey({ key: `file:${id}`, organizationId, teamOnly: true }),
+          kind: "upload",
+          language: "en",
+          mimeType: "application/pdf",
+          organizationId,
+          structure: { images: 0, pages: pages.length, topic: "product" },
+          title,
+          visibility: "private",
+        })
+        .returning({ id: tables.sources.id }),
+    );
 
-  return { documentId: id, sourceId: document.sources[0]?.sourceId ?? null };
+    await tx
+      .insert(tables.brandDocuments)
+      .values({
+        audience: "team",
+        id,
+        organizationId,
+        origin: "upload",
+        readAt: new Date(),
+        state: "ready",
+        title,
+        topic: "product",
+        url: `seed/${id}.pdf`,
+      });
+
+    await tx.insert(tables.brandDocumentSources).values({ documentId: id, sourceId: source.id });
+    return { documentId: id, sourceId: source.id };
+  });
 }
 
 const PACKING = [
@@ -76,8 +78,9 @@ async function writeDraft(finch: CompanyWriter, course: Course): Promise<void> {
     title: "Packing guide.pdf",
   });
 
-  await finch.db.teamsTraining.updateMany({
-    data: {
+  await finch.db
+    .update(tables.teamsTrainings)
+    .set({
       brief: toBrief({
         documentIds: [documentId],
         questions: [
@@ -92,22 +95,25 @@ async function writeDraft(finch: CompanyWriter, course: Course): Promise<void> {
         ],
         words: "pack a glass table so it never breaks",
       }),
-    },
-    where: { id: course.trainingId },
-  });
+    })
+    .where(eq(tables.teamsTrainings.id, course.trainingId));
 
-  await finch.db.teamsPoint.createMany({
-    data: PACKING.map(({ lesson, page, words }) => ({
-      key: sha256(words),
-      lessonId: lesson === null ? null : (course.lessons[lesson]?.id ?? null),
-      page,
-      sourceId,
-      state: lesson === null ? ("open" as const) : ("taught" as const),
-      textHash: sha256(`page ${page}`),
-      trainingId: course.trainingId,
-      words,
-    })),
-  });
+  if (PACKING.length > 0) {
+    await finch.db
+      .insert(tables.teamsPoints)
+      .values(
+        PACKING.map(({ lesson, page, words }) => ({
+          key: sha256(words),
+          lessonId: lesson === null ? null : (course.lessons[lesson]?.id ?? null),
+          page,
+          sourceId,
+          state: lesson === null ? "open" : "taught",
+          textHash: sha256(`page ${page}`),
+          trainingId: course.trainingId,
+          words,
+        })),
+      );
+  }
 }
 
 async function changeGuide(finch: CompanyWriter, course: Course): Promise<void> {
@@ -118,13 +124,14 @@ async function changeGuide(finch: CompanyWriter, course: Course): Promise<void> 
     title: "Answering customers 2027.pdf",
   });
 
-  await finch.db.teamsTraining.updateMany({
-    data: { brief: toBrief({ documentIds: [documentId] }) },
-    where: { id: course.trainingId },
-  });
+  await finch.db
+    .update(tables.teamsTrainings)
+    .set({ brief: toBrief({ documentIds: [documentId] }) })
+    .where(eq(tables.teamsTrainings.id, course.trainingId));
 
-  await finch.db.teamsPoint.create({
-    data: {
+  await finch.db
+    .insert(tables.teamsPoints)
+    .values({
       earlierWords: "Write back by 4 the same day.",
       key: sha256(words),
       lessonId: course.lessons[1]?.id ?? null,
@@ -133,8 +140,7 @@ async function changeGuide(finch: CompanyWriter, course: Course): Promise<void> 
       textHash: sha256("page 2"),
       trainingId: course.trainingId,
       words,
-    },
-  });
+    });
 }
 
 function toCheck({
@@ -213,7 +219,7 @@ const DELIVERY = {
 async function askFromTheirAi(finch: CompanyWriter): Promise<void> {
   const { organizationId } = finch;
 
-  await finch.db.teamsCompany.updateMany({ data: { aiProposes: true }, where: {} });
+  await finch.db.update(tables.teamsCompanies).set({ aiProposes: true });
 
   await db
     .insert(tables.oauthClients)
@@ -242,7 +248,7 @@ async function askFromTheirAi(finch: CompanyWriter): Promise<void> {
 
   const { batchId } = stored;
   await openLessonsProposal({ batchId, caller: author });
-  const [warehouse] = await finch.db.teamsGroup.findMany({ where: { name: "Warehouse" } });
+  const [warehouse] = await finch.db.query.teamsGroups.findMany({ where: { name: "Warehouse" } });
 
   await proposeToTeam({
     caller: author,

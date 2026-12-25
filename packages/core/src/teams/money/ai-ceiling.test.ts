@@ -34,6 +34,7 @@ async function addPeople(
       await client
         .insert(tables.teamsStays)
         .values({ fromDay: new Date("2026-01-05"), personId: id });
+
       return id;
     }),
   );
@@ -96,13 +97,16 @@ describe("a company whose card never paid", () => {
       [1, 2, 3].map(async () => {
         const company = await payingTeam();
 
-        const { id } = await company.db.teamsPerson.create({
-          data: { approvedAt: new Date(), name: "Ana", role: "owns", userId: opener.id },
-        });
+        const { id } = foundRow(
+          await company.db
+            .insert(tables.teamsPeople)
+            .values({ approvedAt: new Date(), name: "Ana", role: "owns", userId: opener.id })
+            .returning(),
+        );
 
-        await company.db.teamsHistory.create({
-          data: { by: "person", personId: id, what: "openCompany" },
-        });
+        await company.db
+          .insert(tables.teamsHistories)
+          .values({ by: "person", personId: id, what: "openCompany" });
 
         return company.organizationId;
       }),

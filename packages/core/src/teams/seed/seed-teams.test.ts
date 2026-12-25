@@ -1,4 +1,4 @@
-import { db, foundRow } from "@zoonk/db";
+import { db, eq, foundRow, isNotNull, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -17,9 +17,10 @@ async function openSeeded(address: string): Promise<SystemDb> {
 
 async function readWorks(client: SystemDb, title: string) {
   const works = await client.query.teamsWorks.findMany({
-    with: { person: true },
+    // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
     orderBy: { person: { name: "asc" }, round: "asc" },
     where: { training: { title } },
+    with: { person: true },
   });
 
   return works.map(({ doneOn, person, result, round, startedOn }) => ({
@@ -90,9 +91,9 @@ describe("the seeded companies", () => {
 
   it("have a proof for each finish, and five of eight done at the clinic", async () => {
     const [proofs, done, works] = await Promise.all([
-      ipe.teamsProof.findMany(),
-      ipe.teamsWork.count({ where: { doneOn: { not: null } } }),
-      ipe.teamsWork.count(),
+      ipe.query.teamsProofs.findMany(),
+      ipe.$count(tables.teamsWorks, isNotNull(tables.teamsWorks.doneOn)),
+      ipe.$count(tables.teamsWorks),
     ]);
 
     expect([proofs.length, done, works]).toStrictEqual([5, 5, 8]);
@@ -101,11 +102,16 @@ describe("the seeded companies", () => {
 
   it("stay as somebody left them when they're seeded again", async () => {
     const day = addDays(toUTCMidnight(NOW), 30);
-    await finch.teamsPerson.updateMany({ data: { leavesOn: day }, where: { name: "Nina Park" } });
+
+    await finch
+      .update(tables.teamsPeople)
+      .set({ leavesOn: day })
+      .where(eq(tables.teamsPeople.name, "Nina Park"));
+
     await seedTeams(NOW);
 
     await expect(
-      finch.teamsPerson.findMany({ where: { name: "Nina Park" } }),
+      finch.query.teamsPeople.findMany({ where: { name: "Nina Park" } }),
     ).resolves.toMatchObject([{ leavesOn: day }]);
   });
 });

@@ -1,4 +1,4 @@
-import { eq, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -26,9 +26,9 @@ async function listOurCourses(
   });
 
   const editions = ours
-    ? await systemDb(tx, ours.id).teamsEdition.findMany({
+    ? await systemDb(tx, ours.id).query.teamsEditions.findMany({
         orderBy: { createdAt: "asc" },
-        where: { readyAt: { not: null }, training: { cardId, state: "ready" } },
+        where: { readyAt: { isNotNull: true }, training: { cardId, state: "ready" } },
       })
     : [];
 

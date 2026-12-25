@@ -1,6 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
-import { type TeamsRow } from "@zoonk/db/teams-models";
+import { type PracticeRun, asc, db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { ownDb } from "../teams/access/own-db";
@@ -11,7 +10,7 @@ import { readRun } from "./practice-run";
 
 const MOST_A_DAY = 1000;
 
-type LeftRun = Pick<TeamsRow<"PracticeRun">, "id" | "organizationId" | "updatedAt" | "userId">;
+type LeftRun = Pick<PracticeRun, "id" | "organizationId" | "updatedAt" | "userId">;
 
 async function closeLeft({ left, now }: { left: LeftRun; now: Date }): Promise<number> {
   const { id, organizationId, updatedAt, userId } = left;
@@ -21,16 +20,23 @@ async function closeLeft({ left, now }: { left: LeftRun; now: Date }): Promise<n
     const system = systemDb(tx, organizationId);
 
     // Whoever came back to it since is in it, and stays in it.
-    const { count } = await system.practiceRun.updateMany({
-      data: { updatedAt: now },
-      where: { endedAt: null, id, updatedAt },
-    });
+    const count =
+      (
+        await system
+          .update(tables.practiceRuns)
+          .set({ updatedAt: now })
+          .where(
+            matching.practiceRuns({ endedAt: { isNull: true }, id, updatedAt: { eq: updatedAt } }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return 0;
     }
 
-    const person = await system.teamsPerson.findFirst({ where: { leftOn: null, userId } });
+    const person = await system.query.teamsPeople.findFirst({
+      where: { leftOn: { isNull: true }, userId },
+    });
 
     // Somebody who left, or a visitor, has nothing given for it to finish.
     const client = ownDb(tx, {
@@ -58,11 +64,11 @@ async function closeLeft({ left, now }: { left: LeftRun; now: Date }): Promise<n
 export async function closeLeftPractice({ now }: { now: Date }): Promise<number> {
   const dayAgo = { lt: new Date(now.getTime() - MS_PER_DAY) };
 
-  const runs = await everyCompanyDb(db).practiceRun.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, organizationId: true, updatedAt: true, userId: true },
-    take: MOST_A_DAY,
-    where: { createdAt: dayAgo, endedAt: null, updatedAt: dayAgo },
+  const runs = await everyCompanyDb(db).query.practiceRuns.findMany({
+    columns: { id: true, organizationId: true, updatedAt: true, userId: true },
+    limit: MOST_A_DAY,
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { createdAt: dayAgo, endedAt: { isNull: true }, updatedAt: dayAgo },
   });
 
   const errors: Error[] = [];

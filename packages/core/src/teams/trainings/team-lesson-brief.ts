@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, db, type Lesson } from "@zoonk/db";
+import { type Lesson, asc, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { findLanguagePair } from "../languages/language-pair";
 import { readWaitedLessonId } from "../writing/waiting-lessons";
@@ -22,8 +22,8 @@ function toList(rules: readonly (string | null)[]): string[] {
 }
 
 async function listRules({ id, organizationId }: { id: string; organizationId: string }) {
-  const points = await systemDb(db, organizationId).teamsPoint.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const points = await systemDb(db, organizationId).query.teamsPoints.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { OR: [{ state: { in: ["open", "taught"] } }, { words: "" }], lessonId: id },
   });
 
@@ -54,7 +54,7 @@ async function readFirstLanguage({
   const place = pair?.other.lessons.findIndex((lesson) => lesson.id === id) ?? -1;
   const twin = pair?.first.lessons[place];
 
-  if (!pair || !twin) {
+  if (!trainingId || !pair || !twin) {
     return null;
   }
 

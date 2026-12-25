@@ -1,7 +1,7 @@
+import { type PracticeRun } from "@zoonk/db";
 import "server-only";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { sha256 } from "@zoonk/utils/sha256";
-import { type PracticeRun } from "./practice-run";
 
 const DIGITS = 6;
 const HEX_READ = 12;

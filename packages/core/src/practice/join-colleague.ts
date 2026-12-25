@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq, tables, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, desc, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
@@ -142,7 +142,11 @@ export const joinColleague = defineOwnChange({
     const system = systemDb(tx, actor.organizationId);
 
     // One phone at a time: whoever comes second reads what the first one wrote.
-    await system.practiceRun.updateMany({ data: { updatedAt: now }, where: { id: found.runId } });
+    await system
+      .update(tables.practiceRuns)
+      .set({ updatedAt: now })
+      .where(eq(tables.practiceRuns.id, found.runId));
+
     const invite = await findInvite(tx, { actor, code, now });
 
     if (!invite) {
@@ -177,10 +181,10 @@ export const joinColleague = defineOwnChange({
       .set({ result: runResultSchema.parse({ partner: { name: by, runId: theirs } }) })
       .where(eq(tables.practiceRuns.id, runId));
 
-    await system.practiceRun.updateMany({
-      data: { result: { ...result, partner: { name: actor.name, runId } } },
-      where: { id: theirs },
-    });
+    await system
+      .update(tables.practiceRuns)
+      .set({ result: { ...result, partner: { name: actor.name, runId } } })
+      .where(eq(tables.practiceRuns.id, theirs));
 
     return { runId };
   },

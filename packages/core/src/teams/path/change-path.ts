@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { matching, tables, type TransactionClient } from "@zoonk/db";
+import { type TeamsPath, type TransactionClient, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -10,7 +10,6 @@ import { readToday } from "../people/_utils/read-today";
 import { checkThings } from "./_utils/check-things";
 import { readRows } from "./_utils/month-rows";
 import {
-  type TeamsPath,
   bringUpToDate,
   giveRows,
   holdWhoHasIt,

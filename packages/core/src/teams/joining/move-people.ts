@@ -1,5 +1,5 @@
 import "server-only";
-import { db, DbNull } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
@@ -24,8 +24,12 @@ export async function movePeople({
   const isDone = await db.transaction(async (tx) => {
     await lockCompany(tx, organizationId);
 
-    const { teamsImport } = systemDb(tx, organizationId);
-    const list = await teamsImport.findFirst({ where: { id: listId, kind: "people" } });
+    const client = systemDb(tx, organizationId);
+
+    const list = await client.query.teamsImports.findFirst({
+      where: { id: listId, kind: "people" },
+    });
+
     const agreed = agreedSchema.safeParse(list?.rows);
     const made = madeSchema.safeParse(list?.made);
 
@@ -38,7 +42,12 @@ export async function movePeople({
 
     if (made.data.state === "adding") {
       const next = await addLot(tx, { ...given, agreed: agreed.data, listId });
-      await teamsImport.updateMany({ data: { made: next }, where: { id: listId } });
+
+      await client
+        .update(tables.teamsImports)
+        .set({ made: next })
+        .where(eq(tables.teamsImports.id, listId));
+
       return next.state === "added";
     }
 
@@ -46,10 +55,10 @@ export async function movePeople({
       const next = await undoLot(tx, given);
       const isUndone = next.state === "undone";
 
-      await teamsImport.updateMany({
-        data: isUndone ? { made: DbNull, rows: DbNull } : { made: next },
-        where: { id: listId },
-      });
+      await client
+        .update(tables.teamsImports)
+        .set(isUndone ? { made: null, rows: null } : { made: next })
+        .where(eq(tables.teamsImports.id, listId));
 
       return isUndone;
     }

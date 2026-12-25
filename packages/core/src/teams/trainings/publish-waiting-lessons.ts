@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type WaitingLesson, publishWaitingLesson } from "../writing/waiting-lessons";
 
@@ -27,8 +27,8 @@ export async function publishWaitingLessons(
     ...edition.readLessonIds.flatMap((id) => published.get(id) ?? []),
   ];
 
-  await systemDb(tx, edition.organizationId).teamsEdition.updateMany({
-    data: { readLessonIds },
-    where: { id: edition.id },
-  });
+  await systemDb(tx, edition.organizationId)
+    .update(tables.teamsEditions)
+    .set({ readLessonIds })
+    .where(eq(tables.teamsEditions.id, edition.id));
 }
