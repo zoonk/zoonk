@@ -75,8 +75,7 @@ struct FeedbackSheet: View {
 
   var body: some View {
     OwnedFeedbackForm(
-      store: FeedbackFormStore(api: api, context: context, session: session, learner: learner),
-      isReport: isReport)
+      store: FeedbackFormStore(api: api, context: context, session: session, learner: learner))
   }
 }
 
@@ -85,7 +84,7 @@ private struct OwnedFeedbackForm: View {
   let isReport: Bool
 
   var body: some View {
-    FeedbackForm(store: store, isReport: isReport)
+    FeedbackForm(store: store, isReport: false)
   }
 }
 
