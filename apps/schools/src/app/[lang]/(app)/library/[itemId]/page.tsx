@@ -1,7 +1,7 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { ClassStanding } from "@/components/library/class-standing";
 import { ItemView } from "@/components/library/item-view";
-import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
+import { ReadPage } from "@/components/library/page-skeleton";
 import { getGradeNames } from "@/lib/grade-names";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -54,21 +54,10 @@ async function Item({ params, searchParams }: Props) {
   );
 }
 
-export default async function ItemPage(props: Props) {
-  const t = await getExtracted();
-
+export default function ItemPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <LibraryChildSkeleton
-          back={{
-            href: "/library",
-            label: t({ description: "A school's official topics.", message: "Library" }),
-          }}
-        />
-      }
-    >
+    <ReadPage from="library">
       <Item {...props} />
-    </Suspense>
+    </ReadPage>
   );
 }

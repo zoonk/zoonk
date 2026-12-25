@@ -1,4 +1,3 @@
-import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
 import { eq, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -11,15 +10,15 @@ import { writePlan } from "../_test-utils/written-item";
 import { askSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { seeHomeNeeds } from "../families/see-home-needs";
+import { translateSchoolMessage } from "../messages/_test-utils/fake-translator";
 import { claimOwedContent } from "./claim-owed-content";
 import { getHomeIdea } from "./home-idea";
 import { translateHomeIdea } from "./translate-home-idea";
 
-const ai = vi.hoisted(() => ({ translate: vi.fn() }));
-
-vi.mock("@zoonk/ai/tasks/schools/translate-school-message", () => ({
-  translateSchoolMessage: ai.translate,
-}));
+vi.mock(
+  "@zoonk/ai/tasks/schools/translate-school-message",
+  () => import("../messages/_test-utils/fake-translator"),
+);
 
 const AVA = ["Ava", "Moss"] as const;
 const BEN = ["Ben", "Moss"] as const;
@@ -113,7 +112,7 @@ describe("something to do at home", () => {
     await expect(readIdea(AVA)).resolves.toStrictEqual({ ...IDEA, language: "en" });
 
     // What nobody would send home is never shown: she goes on reading the one that was checked.
-    ai.translate.mockResolvedValueOnce({
+    translateSchoolMessage.mockResolvedValueOnce({
       data: { options: ["¿Qué ves?"], words: "Visita https://example.org/" },
     });
 
@@ -137,11 +136,9 @@ describe("something to do at home", () => {
         .where(eq(tables.teachingPlans.id, planId)),
     );
 
-    ai.translate.mockImplementation(
-      async ({ options, words }: Parameters<typeof translateSchoolMessage>[0]) => ({
-        data: { options: options.map((ask) => `¿${ask}`), words: `Corten: ${words}` },
-      }),
-    );
+    translateSchoolMessage.mockImplementation(async ({ options, words }) => ({
+      data: { options: options.map((ask) => `¿${ask}`), words: `Corten: ${words}` },
+    }));
 
     // Two sweeps at the same second, and one of them has it.
     const looks = await Promise.all([look(), look()]);
@@ -161,7 +158,7 @@ describe("something to do at home", () => {
     });
 
     // A model hears the idea and nothing about anybody.
-    expect(JSON.stringify(ai.translate.mock.calls)).not.toMatch(/Ava|Moss/u);
+    expect(JSON.stringify(translateSchoolMessage.mock.calls)).not.toMatch(/Ava|Moss/u);
   });
 
   it("says nothing about a child who needs nothing, or to who may not see how they're doing", async () => {

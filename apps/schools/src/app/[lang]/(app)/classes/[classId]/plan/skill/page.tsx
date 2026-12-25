@@ -1,5 +1,5 @@
 import { SchoolOnly } from "@/components/app/school-only";
-import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
+import { ReadPage } from "@/components/library/page-skeleton";
 import { readId } from "@/lib/read-query";
 import { getGivePracticePath, getNewPlanPath } from "@/lib/school-paths";
 import { getPlanForSkill } from "@zoonk/core/schools/teaching/plan-for-skill";
@@ -8,7 +8,6 @@ import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/classes/[classId]/plan/skill">;
 
@@ -44,26 +43,12 @@ async function SkillPlan({ params, searchParams }: Props) {
   });
 }
 
-export default async function SkillPlanPage(props: Props) {
-  const t = await getExtracted();
-
+export default function SkillPlanPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <LibraryChildSkeleton
-          back={{
-            href: "/classes",
-            label: t({
-              description: "The groups of students a school teaches.",
-              message: "Classes",
-            }),
-          }}
-        />
-      }
-    >
+    <ReadPage from="classes">
       <SchoolOnly can={({ teaching }) => teaching === "change"} next="/classes">
         {() => <SkillPlan {...props} />}
       </SchoolOnly>
-    </Suspense>
+    </ReadPage>
   );
 }

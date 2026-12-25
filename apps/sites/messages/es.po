@@ -2832,6 +2832,16 @@ msgid "Another color"
 msgstr "Otro color"
 
 #: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Cambiar logo"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Agregar logo"
+
+#: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "Esa imagen supera los 4 MB. Elige una más pequeña."
@@ -2845,16 +2855,6 @@ msgstr "Esa imagen es demasiado pequeña y se verá borrosa. Elige una más gran
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "No pudimos abrir esa imagen. Prueba con un archivo PNG o JPEG."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "Cambiar logo"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "Agregar logo"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "133esS"

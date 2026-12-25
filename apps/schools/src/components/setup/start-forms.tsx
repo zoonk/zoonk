@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { type SchoolStart } from "@zoonk/core/schools/schools/school-start";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
@@ -30,7 +31,6 @@ type FormProps = {
 
 export function PlaceForm({ busy, onChange, onClose, open, start }: FormProps) {
   const t = useExtracted();
-  const id = useId();
   const [name, setName] = useState(start.name);
   const [town, setTown] = useState(start.town ?? "");
 
@@ -42,30 +42,17 @@ export function PlaceForm({ busy, onChange, onClose, open, start }: FormProps) {
       open={open}
       title={t("Your school")}
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-name`}>
-          {t({
-            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
-            message: "Name",
-          })}
-        </FieldLabel>
-        <Input
-          id={`${id}-name`}
-          maxLength={MAX_LENGTH}
-          onChange={(event) => setName(event.target.value)}
-          required
-          value={name}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-town`}>{t("Town")}</FieldLabel>
-        <Input
-          id={`${id}-town`}
-          maxLength={MAX_LENGTH}
-          onChange={(event) => setTown(event.target.value)}
-          value={town}
-        />
-      </Field>
+      <TextField
+        label={t({
+          description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+          message: "Name",
+        })}
+        maxLength={MAX_LENGTH}
+        onChange={setName}
+        required
+        value={name}
+      />
+      <TextField label={t("Town")} maxLength={MAX_LENGTH} onChange={setTown} value={town} />
     </FormSheet>
   );
 }
@@ -166,17 +153,14 @@ export function DatesForm({ busy, onChange, onClose, open, start }: FormProps) {
           value={starts}
         />
       </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-ends`}>{t("Ends")}</FieldLabel>
-        <Input
-          id={`${id}-ends`}
-          min={starts}
-          onChange={(event) => setEnds(event.target.value)}
-          required
-          type="date"
-          value={ends}
-        />
-      </Field>
+      <TextField
+        label={t("Ends")}
+        min={starts}
+        onChange={setEnds}
+        required
+        type="date"
+        value={ends}
+      />
       <Field>
         <FieldLabel htmlFor={`${id}-terms`}>{t("Parts of the year")}</FieldLabel>
         <NativeSelect

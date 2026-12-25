@@ -4,6 +4,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getSchoolDay } from "../access/school-day";
 import { isTryOver } from "../tests/test-clock";
+import { listGivenQuestions } from "./given-questions";
 import { findLatestTry, readWorkDecision } from "./work-decision";
 
 /** The school's own day for a moment, as a page shows it. */
@@ -81,15 +82,8 @@ export function findWorkState({
 
 /** What a question reads as, from whichever kind of work asked it. */
 export function listQuestionTexts({ content }: Pick<Assignment, "content">): Map<string, string> {
-  const questions =
-    isJsonObject(content) && Array.isArray(content.questions) ? content.questions : [];
-
   return new Map(
-    questions.flatMap((question: unknown) => {
-      if (!isJsonObject(question) || typeof question.id !== "string") {
-        return [];
-      }
-
+    listGivenQuestions(content).flatMap((question) => {
       const inside = isJsonObject(question.content) ? question.content : question;
       const text = [inside.question, inside.statement].find((one) => typeof one === "string");
       return text ? [[question.id, text] as const] : [];

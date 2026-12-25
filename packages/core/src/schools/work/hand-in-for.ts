@@ -13,6 +13,7 @@ import {
   toShownFiles,
 } from "./hand-in-task";
 import { holdWork } from "./hold-work";
+import { findGivenStudent } from "./student-in-class";
 import { WORK_FILE_ENDINGS } from "./work-file-names";
 
 const inAssignment = z.strictObject({ assignmentId: uuidSchema() });
@@ -36,21 +37,15 @@ export const handInFor = defineSchoolChange({
     workId: uuidSchema(),
   }),
   run: async ({ db, now, school, target }, { assignmentId, ending, enrollmentId }) => {
-    const enrollment = await db.query.enrollments.findFirst({ where: { id: enrollmentId } });
+    const { classId } = target;
+    const given = await findGivenStudent({ assignmentId, classId, db, enrollmentId });
     const task = await readHandInTask(db, assignmentId);
 
-    const { enrollmentIds } = foundRow(
-      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
-    );
-
-    const isForThem = enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
-
-    if (!enrollment || !task || !isForThem || enrollment.classId !== target.classId) {
+    if (!given || !task) {
       return refuse("notTheirs");
     }
 
-    const { classId, personId } = enrollment;
-    const student = { classId, id: enrollmentId, personId };
+    const { student } = given;
     const tries = await db.query.works.findMany({ where: { assignmentId, enrollmentId } });
     const waiting = tries.find(({ state }) => state === "handedIn");
 

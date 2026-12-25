@@ -1,10 +1,22 @@
+import { type Page } from "@playwright/test";
 import { db, jsonAt } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { expectHydrated } from "@zoonk/e2e/hydration";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { openSearchBox } from "./search-box";
 import { signInMathTeacher } from "./teacher";
 
 const DAYS_AHEAD = 9;
+
+/** A class ready to plan, open at the hour a teacher would teach it. */
+async function openPlan(
+  page: Page,
+  { day, ...device }: Parameters<typeof signInMathTeacher>[0] & { day?: string },
+) {
+  const { classSubjectId, itemId } = await signInMathTeacher(device);
+  const query = new URLSearchParams({ class: classSubjectId, ...(day && { day }) });
+  await page.goto(`/library/${itemId}/plan?${query}`);
+  return { itemId };
+}
 
 test("a class goes from what's next to paper in four taps, and is there to teach", async ({
   baseURL,
@@ -53,10 +65,8 @@ test("a sentence in the box opens a class's draft, which the teacher saves", asy
 }) => {
   await signInMathTeacher({ baseURL, context });
 
-  await page.goto("/classes");
-  await expectHydrated(page.getByRole("button", { name: "Search or ask…" }));
-  await page.keyboard.press("ControlOrMeta+k");
-  await page.getByRole("combobox", { name: "Search or ask" }).fill("plan a lesson about item 1");
+  const box = await openSearchBox(page);
+  await box.fill("plan a lesson about item 1");
 
   // It comes before every page, so Enter alone opens it.
   await expect(page.getByRole("option").first()).toHaveAccessibleName(/Item 1.*Plan for/u);
@@ -71,9 +81,7 @@ test("a teacher says what's wrong with a class, and our team reads it without a 
   context,
   page,
 }) => {
-  const { classSubjectId, itemId } = await signInMathTeacher({ baseURL, context });
-
-  await page.goto(`/library/${itemId}/plan?class=${classSubjectId}`);
+  const { itemId } = await openPlan(page, { baseURL, context });
   await page.getByRole("button", { name: "Screen options" }).click();
   await page.getByRole("menuitem", { name: "Report a problem" }).click();
   await page.getByRole("textbox", { name: "Message" }).fill("Step 2 is wrong. Student 3 saw it.");
@@ -94,14 +102,12 @@ test("a planned class moves to another day with the keyboard alone", async ({
   context,
   page,
 }) => {
-  const { classSubjectId, itemId } = await signInMathTeacher({ baseURL, context });
-
   // Every day of its week is still ahead, whatever day the suite runs on.
   const day = new Date(Date.now() + DAYS_AHEAD * MS_PER_DAY)
     .toISOString()
     .slice(0, "YYYY-MM-DD".length);
 
-  await page.goto(`/library/${itemId}/plan?class=${classSubjectId}&day=${day}`);
+  await openPlan(page, { baseURL, context, day });
   await page.getByRole("button", { name: /^Save to/u }).click();
   await page.waitForURL("**/plans/**");
   await page.goto(`/week?day=${day}`);
@@ -126,9 +132,7 @@ test("a teacher's own link opens from its step, and comes back after it's taken 
   context,
   page,
 }) => {
-  const { classSubjectId, itemId } = await signInMathTeacher({ baseURL, context });
-
-  await page.goto(`/library/${itemId}/plan?class=${classSubjectId}`);
+  await openPlan(page, { baseURL, context });
   await page.getByRole("button", { name: /^Save to/u }).click();
   await page.waitForURL("**/plans/**");
   await page.getByRole("button", { name: /The start/u }).click();

@@ -1,13 +1,13 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { saveRoleAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
 import { ROLE_REACHES, type RoleReach } from "@zoonk/core/schools/roles/role-list";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -56,25 +56,17 @@ export function NewRole({ schoolId }: { schoolId: string }) {
         open={isOpen}
         title={t("New role")}
       >
-        <Field>
-          <FieldLabel htmlFor={`${id}-name`}>
-            {t({
-              description: "[profile-or-buddy-name] What a person, a class or a role is called.",
-              message: "Name",
-            })}
-          </FieldLabel>
-          <Input
-            autoComplete="off"
-            id={`${id}-name`}
-            maxLength={MAX_NAME}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t({
-              description: "An example of a job at a school.",
-              message: "Librarian",
-            })}
-            value={name}
-          />
-        </Field>
+        <TextField
+          autoComplete="off"
+          label={t({
+            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            message: "Name",
+          })}
+          maxLength={MAX_NAME}
+          onChange={setName}
+          placeholder={t({ description: "An example of a job at a school.", message: "Librarian" })}
+          value={name}
+        />
         <Field>
           <FieldLabel htmlFor={`${id}-reach`}>{t("Whose records?")}</FieldLabel>
           <NativeSelect

@@ -11,7 +11,7 @@ import { takeTry } from "../access/daily-tries";
 import { workInSchool } from "../access/work-in-school";
 import { askAboutMessage, mayAiReadMessage } from "../ai/ask-about-message";
 import { getSchoolFolder } from "../data/school-files";
-import { NAME_PARTS } from "../keys/key-students";
+import { NAME_PARTS } from "../day/shown-name";
 import { getFamilyWords } from "./family-words/family-words";
 import { hideNames, listNamesIn, sayNames, toNameWords } from "./hide-names";
 import { listAboutIds } from "./message-audience";

@@ -3,8 +3,6 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
-import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
 import { deleteSchoolFiles } from "../data/school-files";
 import { startFirstRead } from "../due/start-due-work";
@@ -26,7 +24,7 @@ import { holdWork } from "./hold-work";
 import { keepBoth, knowsText } from "./keep-both";
 import { sealWords } from "./own-words";
 import { seeHandIn } from "./see-hand-in";
-import { findStudentInClass } from "./student-in-class";
+import { type SelfInClass, findSelfInClass } from "./student-in-class";
 import { WORK_FILE_ENDINGS } from "./work-file-names";
 
 const STUDENT = ["student"] as const;
@@ -49,33 +47,28 @@ const overSchema = z
       "What this page knows the school had: first the text it last read or was answered with, then any it sent since with no answer, oldest first",
   });
 
-async function findOwnTask({
-  assignmentId,
-  classId,
-  db,
-  now,
-  personId,
-  school,
-}: {
-  assignmentId: string;
-  classId: string | null;
-  db: SchoolsDb;
-  now: Date;
-  personId: string;
-  school: SchoolFacts;
-}): Promise<{
+async function findOwnTask(
+  given: SelfInClass,
+  assignmentId: string,
+): Promise<{
   student: HandInStudent;
   task: NonNullable<Awaited<ReturnType<typeof readHandInTask>>>;
 }> {
-  const found = await findStudentInClass({ classId, db, now, personId, school });
-
-  const task = await readHandInTask(db, assignmentId);
+  const found = await findSelfInClass(given);
+  const task = await readHandInTask(given.db, assignmentId);
 
   if (!found || !task) {
     return refuse("notForYou");
   }
 
   return found.isYearOpen ? { student: found.student, task } : refuse("yearClosed");
+}
+
+/** With the try they're putting things in, held. */
+async function holdOwnTry(given: SelfInClass, assignmentId: string) {
+  const { db, now } = given;
+  const { student, task } = await findOwnTask(given, assignmentId);
+  return { student, task, work: await holdOpenHandIn({ assignmentId, db, now, student }) };
 }
 
 const ownWork = z.object({ workId: uuidSchema() });
@@ -105,12 +98,9 @@ export const keepDraft = defineSchoolChange({
   isOwnWork: true,
   name: "keepDraft",
   output: keptDraft,
-  run: async (
-    { actor: { personId }, db, now, school, target: { classId } },
-    { assignmentId, over, pasted: hasPasted, text },
-  ) => {
-    const { student } = await findOwnTask({ assignmentId, classId, db, now, personId, school });
-    const work = await holdOpenHandIn({ assignmentId, db, now, student });
+  run: async (given, { assignmentId, over, pasted: hasPasted, text }) => {
+    const { db, now } = given;
+    const { work } = await holdOwnTry(given, assignmentId);
     const kept = keepBoth({ atSchool: readWorkText(work), over, text });
 
     if (kept.length > MAX_TEXT) {
@@ -139,6 +129,21 @@ export const keepDraft = defineSchoolChange({
 
 const withFiles = ownWork.extend({ files: z.array(shownFileSchema) });
 
+async function saveFiles(
+  db: SelfInClass["db"],
+  { fileUrls, workId }: { fileUrls: string[]; workId: string },
+): Promise<z.output<typeof withFiles>> {
+  foundRow(
+    await db
+      .update(tables.works)
+      .set({ fileUrls })
+      .where(eq(tables.works.id, workId))
+      .returning({ id: tables.works.id }),
+  );
+
+  return { files: toShownFiles({ fileUrls }), workId };
+}
+
 /** What a student adds. `storeOwnWorkFile` asks for it, and stores the file where this says. */
 export const addWorkFile = defineSchoolChange({
   area: "learning",
@@ -147,32 +152,14 @@ export const addWorkFile = defineSchoolChange({
   isOwnWork: true,
   name: "addWorkFile",
   output: withFiles.extend({ claimed: claimedFileSchema }),
-  run: async (
-    { actor: { personId }, db, now, school, target: { classId } },
-    { assignmentId, ending },
-  ) => {
-    const { student, task } = await findOwnTask({
-      assignmentId,
-      classId,
-      db,
-      now,
-      personId,
-      school,
-    });
-
-    const work = await holdOpenHandIn({ assignmentId, db, now, student });
+  run: async (given, { assignmentId, ending }) => {
+    const { db, school } = given;
+    const { task, work } = await holdOwnTry(given, assignmentId);
     const claimed = claimFile({ accepts: task.accepts, ending, schoolId: school.id, work });
 
-    const { fileUrls } = foundRow(
-      await db
-        .update(tables.works)
-        .set({ fileUrls: [...work.fileUrls, claimed.pathname] })
-        .where(eq(tables.works.id, work.id))
-        .returning(),
-    );
-
-    const output = { claimed, files: toShownFiles({ fileUrls }), workId: work.id };
-    return { after: {}, before: null, output };
+    const fileUrls = [...work.fileUrls, claimed.pathname];
+    const saved = await saveFiles(db, { fileUrls, workId: work.id });
+    return { after: {}, before: null, output: { ...saved, claimed } };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
@@ -189,12 +176,9 @@ export const removeWorkFile = defineSchoolChange({
   isOwnWork: true,
   name: "removeWorkFile",
   output: withFiles,
-  run: async (
-    { actor: { personId }, db, now, school, target: { classId } },
-    { assignmentId, name },
-  ) => {
-    const { student } = await findOwnTask({ assignmentId, classId, db, now, personId, school });
-    const work = await holdOpenHandIn({ assignmentId, db, now, student });
+  run: async (given, { assignmentId, name }) => {
+    const { db, school } = given;
+    const { student, work } = await holdOwnTry(given, assignmentId);
     const isRemoved = (pathname: string) => getWorkFileName(pathname) === name;
     const fileUrls = work.fileUrls.filter((pathname) => !isRemoved(pathname));
 
@@ -210,15 +194,7 @@ export const removeWorkFile = defineSchoolChange({
       schoolId: school.id,
     });
 
-    foundRow(
-      await db
-        .update(tables.works)
-        .set({ fileUrls })
-        .where(eq(tables.works.id, work.id))
-        .returning({ id: tables.works.id }),
-    );
-
-    const output = { files: toShownFiles({ fileUrls }), workId: work.id };
+    const output = await saveFiles(db, { fileUrls, workId: work.id });
     return { after: {}, before: null, output };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
@@ -235,18 +211,9 @@ export const handIn = defineSchoolChange({
   name: "handIn",
   /** `isToRead` when a first read is owed before the teacher's: `startFirstRead` begins it. */
   output: ownWork.extend({ isToRead: z.boolean() }),
-  run: async (
-    { actor: { personId }, db, now, school, target: { classId } },
-    { assignmentId, over, pasted: hasPasted, text },
-  ) => {
-    const { student, task } = await findOwnTask({
-      assignmentId,
-      classId,
-      db,
-      now,
-      personId,
-      school,
-    });
+  run: async (given, { assignmentId, over, pasted: hasPasted, text }) => {
+    const { db, now, school } = given;
+    const { student, task } = await findOwnTask(given, assignmentId);
 
     const work = await holdHandIn({ assignmentId, db, now, student });
     const atSchool = readWorkText(work);

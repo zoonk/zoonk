@@ -6,12 +6,12 @@ import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Switch } from "@zoonk/ui/components/switch";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "../app/form-sheet";
 import { Face } from "../class/face";
+import { StudentToggles } from "./student-toggles";
 import { useTestReasons } from "./use-test-reasons";
 
 type Student = TestPage["students"][number];
@@ -64,17 +64,7 @@ function FitSheet({
     >
       {!startId && (
         <div aria-label={t("Students")} className="flex flex-wrap gap-2" role="group">
-          {free.map((student) => (
-            <Toggle
-              key={student.enrollmentId}
-              onPressedChange={() => setEnrollmentId(student.enrollmentId)}
-              pressed={student.enrollmentId === enrollmentId}
-              size="lg"
-              variant="outline"
-            >
-              {student.name.short}
-            </Toggle>
-          ))}
+          <StudentToggles enrollmentId={enrollmentId} onPick={setEnrollmentId} students={free} />
         </div>
       )}
       <div className="flex flex-col gap-4">

@@ -149,6 +149,19 @@ const ACTIVITY_GROUPS = Array.from({ length: Math.ceil(TEMPLATES.length / GROUP)
   TEMPLATES.slice(index * GROUP, (index + 1) * GROUP),
 );
 
+/** A miss and then the right answer, as each store takes them. */
+async function expectSameVerdicts(
+  { answerBoth }: Awaited<ReturnType<typeof setUp>>,
+  step: PlayableLibraryStep,
+) {
+  for (const side of ["wrong", "right"] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- One answer comes after the other.
+    const said = await answerBoth(step, side);
+
+    expect(said?.school).toStrictEqual(said?.zoonk);
+  }
+}
+
 describe("a lesson kept by Zoonk and by a school", () => {
   beforeEach(forbidAi);
 
@@ -156,12 +169,8 @@ describe("a lesson kept by Zoonk and by a school", () => {
     const both = await setUp(() => playableLessonFixture({ steps: KINDS }));
 
     for (const step of both.loaded.steps.filter((item) => isAnswerableStep(item))) {
-      for (const side of ["wrong", "right"] as const) {
-        // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
-        const said = await both.answerBoth(step, side);
-
-        expect(said?.school).toStrictEqual(said?.zoonk);
-      }
+      // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
+      await expectSameVerdicts(both, step);
 
       // oxlint-disable-next-line no-await-in-loop -- The lesson is left and opened again after each screen.
       const next = await both.resumeBoth();
@@ -199,12 +208,8 @@ describe("a lesson kept by Zoonk and by a school", () => {
     const both = await setUp(() => languageLessonFixture());
 
     for (const step of both.loaded.steps.filter((item) => isAnswerableStep(item))) {
-      for (const side of ["wrong", "right"] as const) {
-        // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
-        const said = await both.answerBoth(step, side);
-
-        expect(said?.school).toStrictEqual(said?.zoonk);
-      }
+      // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
+      await expectSameVerdicts(both, step);
     }
 
     const next = await both.resumeBoth();

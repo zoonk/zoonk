@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { useChange } from "@/lib/use-change";
 import {
   setCycleAction,
@@ -10,11 +11,10 @@ import {
   splitYearAction,
 } from "@/lib/year-actions";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { MINUTES_PER_HOUR } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { type YearCalendar, type YearView } from "./year-view";
 
 type SheetProps = { onClose: () => void; year: YearView };
@@ -148,7 +148,6 @@ export function DayLengthSheet({
   year,
 }: SheetProps & { calendar: YearCalendar; minutes: number }) {
   const t = useExtracted();
-  const ids = { hours: useId(), minutes: useId() };
   const { change, pending } = useChange();
   const [hours, setHours] = useState(String(Math.floor(minutes / MINUTES_PER_HOUR)));
   const [rest, setRest] = useState(String(minutes % MINUTES_PER_HOUR));
@@ -173,32 +172,26 @@ export function DayLengthSheet({
       title={t("How long is a school day?")}
     >
       <div className="grid grid-cols-2 gap-3">
-        <Field>
-          <FieldLabel htmlFor={ids.hours}>{t("Hours")}</FieldLabel>
-          <Input
-            id={ids.hours}
-            inputMode="numeric"
-            max={LONGEST_DAY}
-            min={0}
-            onChange={(event) => setHours(event.target.value)}
-            required
-            type="number"
-            value={hours}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor={ids.minutes}>{t("Minutes")}</FieldLabel>
-          <Input
-            id={ids.minutes}
-            inputMode="numeric"
-            max={MINUTES_PER_HOUR - 1}
-            min={0}
-            onChange={(event) => setRest(event.target.value)}
-            required
-            type="number"
-            value={rest}
-          />
-        </Field>
+        <TextField
+          inputMode="numeric"
+          label={t("Hours")}
+          max={LONGEST_DAY}
+          min={0}
+          onChange={setHours}
+          required
+          type="number"
+          value={hours}
+        />
+        <TextField
+          inputMode="numeric"
+          label={t("Minutes")}
+          max={MINUTES_PER_HOUR - 1}
+          min={0}
+          onChange={setRest}
+          required
+          type="number"
+          value={rest}
+        />
       </div>
     </FormSheet>
   );

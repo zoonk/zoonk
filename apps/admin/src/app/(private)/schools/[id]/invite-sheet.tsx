@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminSheetForm } from "@/components/admin-sheet-form";
 import { LabeledField } from "@/components/contracts/labeled-field";
 import { formatCount } from "@/lib/format";
 import { submitWithPasskey } from "@/lib/submit-with-passkey";
@@ -18,10 +19,9 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Input } from "@zoonk/ui/components/input";
 import { PrinterIcon } from "lucide-react";
-import { createContext, startTransition, useContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { inviteLeadersAction } from "./_actions/invite-leaders";
 import { InvitedList } from "./invited-list";
 
@@ -139,51 +139,34 @@ function InviteForm({
   }));
 
   return (
-    <form
-      className="contents"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        startTransition(() => formAction(formData));
-      }}
+    <AdminSheetForm
+      className="flex flex-col gap-4 pt-3"
+      disabled={named.length === 0}
+      isSending={isSending}
+      onSend={formAction}
+      problem={state.error}
+      submissionId={state.submissionId}
+      submit={
+        people.length > 1 && named.length > 0
+          ? `Invite ${formatCount(named.length, "person", "people")}`
+          : "Invite"
+      }
     >
       <input name="people" type="hidden" value={JSON.stringify(sent)} />
-      <DrawerContent className="flex flex-col gap-4 pt-3">
-        {people.map((person, index) => {
-          const Fields = people.length > 1 ? PersonRow : OnePerson;
+      {people.map((person, index) => {
+        const Fields = people.length > 1 ? PersonRow : OnePerson;
 
-          return (
-            <Fields
-              key={person.place.id}
-              onChange={(change) =>
-                setPeople(people.map((one, at) => (at === index ? { ...one, ...change } : one)))
-              }
-              person={person}
-            />
-          );
-        })}
-      </DrawerContent>
-      <DrawerFooter
-        note={
-          <p aria-live="polite" className="text-destructive-text min-h-5 text-sm">
-            {state.error}
-          </p>
-        }
-      >
-        <DrawerClose
-          render={
-            <Button size="lg" variant="outline">
-              Cancel
-            </Button>
-          }
-        />
-        <EnterButton busy={isSending} disabled={named.length === 0} type="submit">
-          {people.length > 1 && named.length > 0
-            ? `Invite ${formatCount(named.length, "person", "people")}`
-            : "Invite"}
-        </EnterButton>
-      </DrawerFooter>
-    </form>
+        return (
+          <Fields
+            key={person.place.id}
+            onChange={(change) =>
+              setPeople(people.map((one, at) => (at === index ? { ...one, ...change } : one)))
+            }
+            person={person}
+          />
+        );
+      })}
+    </AdminSheetForm>
   );
 }
 

@@ -112,11 +112,14 @@ export function ListRowIconLink({
   href,
   icon,
   title,
+  value,
 }: {
   className?: string;
   href: string;
   icon: React.ReactNode;
   title: string;
+  /** What it's set to now, at the row's end. */
+  value?: React.ReactNode;
 }) {
   return (
     <ListRowLink className={className} href={href}>
@@ -126,6 +129,7 @@ export function ListRowIconLink({
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>
+      {value && <ListRowTrailing>{value}</ListRowTrailing>}
     </ListRowLink>
   );
 }

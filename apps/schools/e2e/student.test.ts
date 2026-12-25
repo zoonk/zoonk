@@ -1,9 +1,7 @@
 import { type BrowserContext } from "@playwright/test";
-import { foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
-import { signInStudent } from "./student";
-import { signInTeacher } from "./teacher";
+import { openTablet, startWork } from "./student";
+import { giveForAnyDay, giveWork, signInTeacher } from "./teacher";
 
 test("what a student hands in reaches the teacher, whose words come back", async ({
   baseURL,
@@ -11,25 +9,18 @@ test("what a student hands in reaches the teacher, whose words come back", async
   context,
   page,
 }) => {
-  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
-  const { personId = "" } = enrollments[0] ?? {};
+  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
 
-  await page.goto(`/classes/${classId}`);
+  await page.goto(`/classes/${schoolClass.classId}`);
   await page.getByRole("link", { name: "Give work" }).click();
   await page.getByRole("link", { name: "Something to hand in" }).click();
   await page.getByRole("textbox", { name: "Title" }).fill("A plant in the dark");
-  await page.getByRole("button", { name: "Any day" }).click();
-  await page.getByRole("button", { name: "Give it" }).click();
+  await giveForAnyDay(page, "A plant in the dark");
 
-  await expect(page.getByRole("link", { name: "A plant in the dark" })).toBeVisible();
+  const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
 
-  const tablet = await browser.newContext({ baseURL });
-  await signInStudent({ baseURL, context: tablet, personId, schoolId });
-  const student = await tablet.newPage();
-
-  await student.goto("/today");
-  await student.getByRole("link", { name: "Start" }).click();
-  await student.getByRole("textbox", { name: "Your answer" }).fill("It went pale and fell over.");
+  const answer = await startWork(student);
+  await answer.fill("It went pale and fell over.");
 
   const uploads: boolean[] = [];
 
@@ -67,8 +58,7 @@ test("what a student hands in reaches the teacher, whose words come back", async
   await page.getByRole("button", { name: "Another try" }).click();
   await page.getByRole("link", { name: "Done" }).click();
 
-  await student.goto("/today");
-  await student.getByRole("link", { name: "Start" }).click();
+  await startWork(student);
 
   await expect(student.getByText("Why do you think so?")).toBeVisible();
 
@@ -84,41 +74,16 @@ test("an essay goes on from one device to another, and neither loses a word", as
   browser,
   context,
 }) => {
-  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
-  const { personId = "" } = enrollments[0] ?? {};
+  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
 
-  const assignmentId = await asSchool(schoolId, async (client) => {
-    const { id: classSubjectId } = foundRow(
-      await client.query.classSubjects.findFirst({ where: { classId } }),
-    );
-
-    const teacher = foundRow(
-      await client.query.schoolPeople.findFirst({ where: { givenName: "Grace" } }),
-    );
-
-    const { id } = foundRow(
-      await client
-        .insert(tables.assignments)
-        .values({
-          classId,
-          classSubjectId,
-          content: { accepts: ["text"], prompt: "Where does the rain go?" },
-          givenById: teacher.id,
-          kind: "file",
-          title: "Rain",
-        })
-        .returning(),
-    );
-
-    return id;
+  const assignmentId = await giveWork(schoolClass, {
+    content: { accepts: ["text"], prompt: "Where does the rain go?" },
+    kind: "file",
+    title: "Rain",
   });
 
-  const [atSchool, atHome] = [
-    await browser.newContext({ baseURL }),
-    await browser.newContext({ baseURL }),
-  ];
-
-  await signInStudent({ baseURL, context: atSchool, personId, schoolId });
+  const { tablet: atSchool } = await openTablet({ baseURL, browser, schoolClass });
+  const atHome = await browser.newContext({ baseURL });
   await atHome.addCookies(await atSchool.cookies());
 
   const open = async (device: BrowserContext) => {
@@ -191,12 +156,8 @@ test("a student who asks for someone sees they know, and that person sees who as
   context,
   page,
 }) => {
-  const { enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
-  const { personId = "" } = enrollments[0] ?? {};
-
-  const tablet = await browser.newContext({ baseURL });
-  await signInStudent({ baseURL, context: tablet, personId, schoolId });
-  const student = await tablet.newPage();
+  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
+  const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
   await student.goto("/talk");
   await student.getByRole("button", { name: /find me/u }).click();
 

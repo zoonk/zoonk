@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
-import { getFullName, getInitials } from "../day/shown-name";
+import { getFullName, getInitials, mapFirstNames } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
 import { readAsks, readTranslations } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
@@ -225,9 +225,7 @@ export const listTalks = defineSchoolList({
       where: { id: { in: [...new Set(talks.flatMap(({ row }) => row.childIds))] } },
     });
 
-    const names = new Map(
-      children.map(({ calledName, givenName, id }) => [id, calledName ?? givenName]),
-    );
+    const names = mapFirstNames(children);
 
     const own = new Set(personIds);
 

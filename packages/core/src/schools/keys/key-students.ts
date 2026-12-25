@@ -3,24 +3,9 @@ import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, notLeftOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { NAME_PARTS } from "../day/shown-name";
 
 export const MOST_WRONG_TRIES = 5;
-
-/** What saying somebody's name takes. */
-export const NAME_PARTS = {
-  columns: { calledName: true, familyName: true, givenName: true },
-} as const;
-
-type Name = { calledName: string | null; familyName: string | null; givenName: string };
-
-/** What a child's card says: the name they're called by, which is all a lost card gives away. */
-export function toFirstName({ calledName, givenName }: Name): string {
-  return calledName ?? givenName;
-}
-
-export function toFullName(name: Name): string {
-  return [toFirstName(name), name.familyName].filter(Boolean).join(" ");
-}
 
 /** Everyone in a class today or soon, so a card is ready before a child's first day, or as its year ended. */
 export function listKeyStudents({

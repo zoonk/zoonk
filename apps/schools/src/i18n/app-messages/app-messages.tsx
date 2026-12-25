@@ -1,9 +1,11 @@
 "use client";
 
-import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
+import { createLanguageMessages } from "@zoonk/learner-web/i18n/messages-provider";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import dynamic from "next/dynamic";
 
 /** Imported statically, every language's words would load on every page. */
+// copied-on-purpose: Next loads one language only when dynamic() holds its import in that app.
 const PROVIDERS = {
   de: dynamic(() => import("./de").then((module) => module.Messages)),
   en: dynamic(() => import("./en").then((module) => module.Messages)),
@@ -18,13 +20,4 @@ const PROVIDERS = {
 } satisfies Record<SupportedLocale, unknown>;
 
 /** The words the signed-in screens need in the browser, in one script it keeps, instead of inside every page. */
-export function AppMessages({
-  children,
-  locale,
-}: {
-  children: React.ReactNode;
-  locale: SupportedLocale;
-}) {
-  const Provider = PROVIDERS[locale];
-  return <Provider locale={getFormattingLocale(locale)}>{children}</Provider>;
-}
+export const AppMessages = createLanguageMessages(PROVIDERS);

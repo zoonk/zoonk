@@ -332,30 +332,28 @@ export function writeKitSources({
   writeList({ text: sources.map((file) => sourceLine({ file, to })).join(""), to });
 }
 
+/** The generated list of what `sheet` scans, beside it. */
+export function getSheetList(sheet: string) {
+  return sheet.replace(/\.css$/u, ".sources.css");
+}
+
 /**
  * Writes `findSheetSources` as the `@source` list `sheet` imports, before the app's CSS is
- * compiled. With `everything` the list is all `full` scans (the sheet `scans` holds its sources).
+ * compiled. With `everything` the list is all `full` scans (the app's `sources.css`), since a list
+ * written as `next dev` starts would miss a file a page starts importing while it runs.
  */
 export function writeSheetSources({
-  everything,
-  scans,
-  to,
+  everything = false,
   ...paths
-}: {
-  app: string;
-  everything?: boolean;
-  full: string;
-  scans: string;
-  sheet: string;
-  to: string;
-}) {
+}: Parameters<typeof findSheetSources>[0] & { everything?: boolean }) {
+  const to = getSheetList(paths.sheet);
   const found = findSheetSources(paths);
   const sources = found.sources.map((file) => sourceLine({ file, to })).join("");
 
   const text = everything
-    ? `@import "./${pathFrom({ file: scans, to })}";\n`
+    ? `@import "./${pathFrom({ file: join(paths.app, "sources.css"), to })}";\n`
     : `${sources}@source inline("${found.important.join(" ")}");\n`;
 
   writeList({ text, to });
-  return found;
+  return { ...found, ...paths };
 }

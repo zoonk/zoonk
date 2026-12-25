@@ -7,6 +7,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CameraIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { LocalPhoto } from "../work/local-photo";
 import { useFileName } from "../work/use-file-name";
 import { type useBoardPhotos } from "./use-board-photos";
 
@@ -88,20 +89,7 @@ export function PickPhotos({
 
         return (
           <li className={TILE_CLASS} key={id}>
-            {/* oxlint-disable-next-line nextjs/no-img-element -- This photo is still on the device. */}
-            <img
-              alt={label}
-              className="size-full object-cover"
-              ref={(image) => {
-                if (!image) {
-                  return;
-                }
-
-                const src = URL.createObjectURL(file);
-                image.src = src;
-                return () => URL.revokeObjectURL(src);
-              }}
-            />
+            <LocalPhoto alt={label} className="size-full object-cover" file={file} />
             {!isSending && !leftIds.includes(id) && (
               <RemovePhoto name={label} onRemove={() => remove(id)} />
             )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { changePersonAction, saveHomeAddressAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
@@ -83,37 +84,28 @@ function FactsForm({
         }
         given={{ onChange: setGivenName, value: givenName }}
       />
-      <Field>
-        <FieldLabel htmlFor={`${id}-called`}>{t("What people call them")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-called`}
-          onChange={(event) => setCalledName(event.target.value)}
-          value={calledName}
-        />
-      </Field>
+      <TextField
+        autoComplete="off"
+        label={t("What people call them")}
+        onChange={setCalledName}
+        value={calledName}
+      />
       {isStudent && person.keepsRecords && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-born`}>{t("Date of birth")}</FieldLabel>
-          <Input
-            id={`${id}-born`}
-            onChange={(event) => setBirthDate(event.target.value)}
-            type="date"
-            value={birthDate}
-          />
-        </Field>
+        <TextField
+          label={t("Date of birth")}
+          onChange={setBirthDate}
+          type="date"
+          value={birthDate}
+        />
       )}
       {canChangeAddress && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-address`}>{t("Home address")}</FieldLabel>
-          <Input
-            autoComplete="off"
-            id={`${id}-address`}
-            maxLength={MAX_ADDRESS}
-            onChange={(event) => setAddress(event.target.value)}
-            value={address}
-          />
-        </Field>
+        <TextField
+          autoComplete="off"
+          label={t("Home address")}
+          maxLength={MAX_ADDRESS}
+          onChange={setAddress}
+          value={address}
+        />
       )}
       {numbers.map(({ label, value }, index) => (
         <Field key={label}>

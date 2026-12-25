@@ -3,15 +3,14 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { type Tone } from "@zoonk/ui/components/poster-field";
-import { SiteSheet } from "@zoonk/ui/components/site-sheet";
-import { SiteTop } from "@zoonk/ui/components/site-top";
+import { SiteMenuBar } from "@zoonk/ui/components/site-menu-bar";
 import { getExtracted } from "next-intl/server";
 import { HomeLink } from "./home-link";
 
-async function PageLinks({ className, current }: { className: string; current?: SitePath }) {
+async function getPages() {
   const t = await getExtracted();
 
-  const pages = [
+  return [
     { href: "/features", label: t("Features") },
     { href: "/pricing", label: t("Pricing") },
     {
@@ -29,18 +28,7 @@ async function PageLinks({ className, current }: { className: string; current?: 
         message: "Safety",
       }),
     },
-  ] as const;
-
-  return pages.map(({ href, label }) => (
-    <Link
-      aria-current={current === href ? "page" : undefined}
-      className={className}
-      href={href}
-      key={href}
-    >
-      {label}
-    </Link>
-  ));
+  ] as const satisfies readonly { href: SitePath; label: string }[];
 }
 
 /** Someone signed in goes back to their school; the page itself is the same for everyone. */
@@ -64,25 +52,18 @@ async function WayIn() {
 }
 
 export async function SiteHeader({ current, tone }: { current?: SitePath; tone: Tone }) {
-  const t = await getExtracted();
-  const menu = t("Menu");
+  const [t, pages] = await Promise.all([getExtracted(), getPages()]);
 
   return (
-    <SiteTop tone={tone}>
-      <div className="st-wrap st-top-row">
-        <HomeLink />
-        <nav aria-label={menu} className="st-nav">
-          <PageLinks className="st-nav-word" current={current} />
-        </nav>
-        <div className="st-acts">
-          <WayIn />
-          <SiteSheet closeLabel={t("Close")} label={menu} logo={<HomeLink />}>
-            <nav aria-label={menu} className="st-sheet-nav st-wrap">
-              <PageLinks className="st-acc st-acc-link" current={current} />
-            </nav>
-          </SiteSheet>
-        </div>
-      </div>
-    </SiteTop>
+    <SiteMenuBar
+      closeLabel={t("Close")}
+      current={current}
+      home={<HomeLink />}
+      label={t("Menu")}
+      link={Link}
+      login={<WayIn />}
+      pages={pages}
+      tone={tone}
+    />
   );
 }

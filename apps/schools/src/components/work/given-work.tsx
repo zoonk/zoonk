@@ -5,19 +5,14 @@ import { getCheckPath, getClassWorkPath } from "@/lib/school-paths";
 import { type ClassReading } from "@zoonk/core/schools/reading/see-class-reading";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
-import { FaceStack } from "../class/face";
+import { SharedRow } from "../class/shared-row";
 import { BeingTested, HardWords, UsualPace } from "../reading/class-reading";
 import { RoomTally } from "../room/room-tally";
 import { TextsFirst } from "../writing/text-first";
@@ -32,27 +27,16 @@ function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
     <PageSection>
       <PageSectionTitle>{t("Where they got stuck")}</PageSectionTitle>
       <ListGroup>
-        {stuck.map(({ id, personIds, text }) => {
-          const people = students.filter(({ personId }) => personIds.includes(personId));
-
-          return (
-            <ListRow
-              className="flex-col items-start gap-1 pb-4 sm:flex-row sm:items-center sm:gap-3 sm:py-2"
-              key={id}
-            >
-              <ListRowContent>
-                <ListRowTitle className="font-normal">{text}</ListRowTitle>
-              </ListRowContent>
-              <FaceStack
-                people={people.map(({ name, personId }) => ({
-                  initials: name.initials,
-                  key: personId,
-                }))}
-              />
-              <span className="sr-only">{people.map(({ name }) => name.short).join(", ")}</span>
-            </ListRow>
-          );
-        })}
+        {stuck.map(({ id, personIds, text }) => (
+          <SharedRow
+            className="flex-col items-start gap-1 pb-4 sm:flex-row sm:items-center sm:gap-3 sm:py-2"
+            key={id}
+            personIds={personIds}
+            students={students}
+          >
+            <ListRowTitle className="font-normal">{text}</ListRowTitle>
+          </SharedRow>
+        ))}
       </ListGroup>
     </PageSection>
   );

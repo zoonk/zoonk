@@ -2,7 +2,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { toFullName } from "../keys/key-students";
+import { getFullName } from "../day/shown-name";
 import { findPlace } from "../places/find-place";
 import { KEPT } from "../places/place-file-schema";
 import { heldNow } from "./hold-records";
@@ -51,7 +51,7 @@ export const seeSchoolData = defineSchoolRead({
         holds?.map(({ askedBy, id, person, until }) => ({
           askedBy,
           id,
-          name: person && toFullName(person),
+          name: person && getFullName(person),
           until: toIsoDay(until),
         })) ?? null,
       keeps: KEPT.map((kind) => ({

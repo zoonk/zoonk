@@ -83,6 +83,17 @@ async function planOn(
 const claimRuns = (input: Parameters<typeof claimOwedContent>[0]) =>
   claimOwedContent(input).then(({ runs }) => runs);
 
+/** Somebody plans a class of the item, and the sweep takes what it needs. */
+async function planAndClaim(
+  school: School,
+  { classSubjectId, itemId }: { classSubjectId: string; itemId: string },
+) {
+  await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
+  const work = await owe(school, { kind: "writeItem", rowId: itemId });
+  await claimRuns({ now: NOW, owed: [work] });
+  return work;
+}
+
 /** Everything claimed is over, so the next test has every turn again. */
 async function finishAll(itemIds: readonly string[]) {
   await db
@@ -98,6 +109,17 @@ describe("content schools need", () => {
     const found = await makeCurriculum(input);
     made.push(...found.itemIds);
     return found;
+  }
+
+  /** A school with one class whose math follows a curriculum nobody has written from. */
+  async function openClass({
+    contract = CONTRACT,
+    ...input
+  }: Parameters<typeof makeCurriculum>[0] &
+    Pick<Parameters<typeof makeOneSchool>[0], "contract"> = {}) {
+    const { curriculum, itemIds } = await curriculumOf(input);
+    const school = await makeOneSchool({ classes: [CLASS], contract });
+    return { classSubjectId: await followCurriculum(school, { curriculum }), itemIds, school };
   }
 
   afterEach(async () => {
@@ -121,6 +143,11 @@ describe("content schools need", () => {
       ),
     );
 
+    const listWaiting = async () => {
+      const dues = await Promise.all(schools.map((school) => readDue(school)));
+      return dues.map((own) => own.map(({ kind }) => kind));
+    };
+
     const runs = await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
 
     const unit = itemIds.slice(0, 5);
@@ -138,10 +165,7 @@ describe("content schools need", () => {
     expect(new Set(rows.map(({ subscriptionId }) => subscriptionId)).size).toBe(1);
 
     // Both wait for the one run.
-    await expect(Promise.all(schools.map((school) => readDue(school)))).resolves.toMatchObject([
-      [{ kind: "writeCourse" }],
-      [{ kind: "writeCourse" }],
-    ]);
+    await expect(listWaiting()).resolves.toStrictEqual([["writeCourse"], ["writeCourse"]]);
 
     const framework = foundRow(
       await db.query.contentWritings.findFirst({ where: { itemId: unit[0] ?? "" } }),
@@ -166,10 +190,7 @@ describe("content schools need", () => {
     await finishAll(unit);
     await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
 
-    await expect(Promise.all(schools.map((school) => readDue(school)))).resolves.toMatchObject([
-      [{ kind: "writeCourse" }],
-      [{ kind: "writeCourse" }],
-    ]);
+    await expect(listWaiting()).resolves.toStrictEqual([["writeCourse"], ["writeCourse"]]);
 
     await db
       .update(tables.lessons)
@@ -192,9 +213,7 @@ describe("content schools need", () => {
   });
 
   it("writes a whole year of one class a unit at a time, each before it's needed", async () => {
-    const { curriculum, itemIds } = await curriculumOf({ items: 12 });
-    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
-    const classSubjectId = await followCurriculum(school, { curriculum });
+    const { classSubjectId, itemIds, school } = await openClass({ items: 12 });
     const work = await owe(school, { kind: "writeCourse", rowId: classSubjectId });
 
     const written: Record<number, number[]> = {};
@@ -286,9 +305,7 @@ describe("content schools need", () => {
   });
 
   it("starts nothing once a plan is over, and lets what began be finished", async () => {
-    const { curriculum, itemIds } = await curriculumOf();
-    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
-    const classSubjectId = await followCurriculum(school, { curriculum });
+    const { classSubjectId, itemIds, school } = await openClass();
     const work = await owe(school, { kind: "writeCourse", rowId: classSubjectId });
     const [run] = await claimRuns({ now: NOW, owed: [work] });
 
@@ -311,9 +328,7 @@ describe("content schools need", () => {
   });
 
   it("writes a teacher with no plan the one class they planned, and no lessons", async () => {
-    const { curriculum, itemIds } = await curriculumOf();
-    const school = await makeOneSchool({ classes: [CLASS], contract: null });
-    const classSubjectId = await followCurriculum(school, { curriculum });
+    const { classSubjectId, itemIds, school } = await openClass({ contract: null });
     const [, second = ""] = itemIds;
     await planOn(school, { classSubjectId, day: "2026-10-01", itemId: second });
 
@@ -375,9 +390,7 @@ describe("content schools need", () => {
   });
 
   it("says why there's nothing to give yet, and never promises what nobody will write", async () => {
-    const { curriculum, itemIds } = await curriculumOf();
-    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
-    const classSubjectId = await followCurriculum(school, { curriculum });
+    const { classSubjectId, itemIds, school } = await openClass();
     const [itemId = "", second = ""] = itemIds;
 
     const ask = (input: Partial<Parameters<typeof getItemWait>[0]> = {}) =>
@@ -397,9 +410,7 @@ describe("content schools need", () => {
     await expect(ask({ age: 5 })).resolves.toStrictEqual({ kind: "tooYoung" });
     await expect(ask({ isShared: false })).resolves.toStrictEqual({ kind: "own" });
 
-    await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
-    const work = await owe(school, { kind: "writeItem", rowId: itemId });
-    await claimRuns({ now: NOW, owed: [work] });
+    await planAndClaim(school, { classSubjectId, itemId });
 
     await expect(ask({ itemId })).resolves.toStrictEqual({ kind: "writing" });
 
@@ -417,12 +428,9 @@ describe("content schools need", () => {
   });
 
   it("never calls an item's lessons written while one of them isn't, and lets the others be used", async () => {
-    const { curriculum, itemIds } = await curriculumOf();
-    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
-    const classSubjectId = await followCurriculum(school, { curriculum });
+    const { classSubjectId, itemIds, school } = await openClass();
     const [itemId = ""] = itemIds;
-    await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
-    await claimRuns({ now: NOW, owed: [await owe(school, { kind: "writeItem", rowId: itemId })] });
+    await planAndClaim(school, { classSubjectId, itemId });
 
     const lesson = await libraryLessonFixture({
       contentStatus: "completed",
@@ -466,10 +474,12 @@ describe("content schools need", () => {
 
   /** What a class that follows one new item had claimed for it. */
   async function claimOne(isWriting: boolean, plan: "school" | "schoolAndLessons") {
-    const { curriculum, itemIds } = await curriculumOf({ isWriting, items: 1 });
+    const {
+      classSubjectId: rowId,
+      itemIds,
+      school,
+    } = await openClass({ contract: { ...CONTRACT, plan }, isWriting, items: 1 });
 
-    const school = await makeOneSchool({ classes: [CLASS], contract: { ...CONTRACT, plan } });
-    const rowId = await followCurriculum(school, { curriculum });
     const work = await owe(school, { kind: "writeCourse", rowId });
     const [run] = await claimRuns({ now: NOW, owed: [work] });
     const rows = await readRows(itemIds);
@@ -520,11 +530,7 @@ describe("content schools need", () => {
       // oxlint-disable-next-line no-await-in-loop -- The second asks for what the first left.
       const classSubjectId = await followCurriculum(school, { curriculum });
       // oxlint-disable-next-line no-await-in-loop -- See above.
-      await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
-      // oxlint-disable-next-line no-await-in-loop -- See above.
-      const work = await owe(school, { kind: "writeItem", rowId: itemId });
-      // oxlint-disable-next-line no-await-in-loop -- See above.
-      await claimRuns({ now: NOW, owed: [work] });
+      await planAndClaim(school, { classSubjectId, itemId });
     }
 
     await expect(
@@ -536,13 +542,9 @@ describe("content schools need", () => {
   });
 
   it("stops waiting for a class once somebody wrote it, or when it's from a school's own curriculum", async () => {
-    const { curriculum, itemIds } = await curriculumOf();
-    const school = await makeOneSchool({ classes: [CLASS], contract: null });
-    const classSubjectId = await followCurriculum(school, { curriculum });
+    const { classSubjectId, itemIds, school } = await openClass({ contract: null });
     const [itemId = ""] = itemIds;
-    await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
-    const work = await owe(school, { kind: "writeItem", rowId: itemId });
-    await claimRuns({ now: NOW, owed: [work] });
+    const work = await planAndClaim(school, { classSubjectId, itemId });
 
     await expect(readDue(school)).resolves.toHaveLength(1);
 

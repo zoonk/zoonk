@@ -1,6 +1,6 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { signInNewPerson } from "./account";
-import { makeSchool } from "./school";
+import { SIXTH_GRADE, makeSchool } from "./school";
 
 test("the principal renames the school and picks its color, and the menu shows both", async ({
   baseURL,
@@ -43,7 +43,7 @@ test("a teacher has no settings, in the menu or at their address", async ({
   const { email } = await signInNewPerson({ baseURL, context, name: "Grace Lin" });
 
   await makeSchool({
-    classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    classes: [SIXTH_GRADE],
     name: "Riverbend School",
     staff: [{ email, name: ["Grace", "Lin"], place: { inClass: "6A" }, role: "teacher" }],
   });

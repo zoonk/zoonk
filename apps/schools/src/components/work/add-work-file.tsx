@@ -10,6 +10,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { CameraIcon, MicIcon, PaperclipIcon, SquareIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { LocalPhoto } from "./local-photo";
 import { type WorkUploads } from "./use-work-files";
 import { TILE_CLASS } from "./work-files";
 
@@ -102,19 +103,10 @@ export function AddWorkFile({
       {unsent.map(({ file, id }) => (
         <li className={cn(TILE_CLASS, "bg-muted")} key={id}>
           {file.type.startsWith("image/") ? (
-            // oxlint-disable-next-line nextjs/no-img-element -- This photo is still on the device.
-            <img
+            <LocalPhoto
               alt={file.name}
               className="absolute inset-0 size-full object-cover"
-              ref={(image) => {
-                if (!image) {
-                  return;
-                }
-
-                const src = URL.createObjectURL(file);
-                image.src = src;
-                return () => URL.revokeObjectURL(src);
-              }}
+              file={file}
             />
           ) : (
             <span className="max-w-full truncate px-3 text-sm">{file.name}</span>

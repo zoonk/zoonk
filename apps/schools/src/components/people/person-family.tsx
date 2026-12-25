@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import {
   addGuardianAction,
   changeCustodyAction,
@@ -9,29 +10,20 @@ import {
 } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type seeCustody } from "@zoonk/core/schools/people/family";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { safeAsync } from "@zoonk/utils/error";
 import { LockIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
 import { useSecondStep } from "../second-step/second-step-provider";
 import { type SeenContacts } from "./contact-rows";
 import { NameFields } from "./name-fields";
+import { RelativeRow } from "./relative-row";
 import { useRelationName } from "./role-name";
 import { usePersonReasons } from "./use-person-reasons";
 
@@ -128,7 +120,6 @@ function AddAdult({
   personId: string;
 }) {
   const t = useExtracted();
-  const id = useId();
   const { change, pending } = useChange(usePersonReasons());
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
@@ -168,20 +159,17 @@ function AddAdult({
         family={{ onChange: setFamilyName, value: familyName }}
         given={{ onChange: setGivenName, value: givenName }}
       />
-      <Field>
-        <FieldLabel htmlFor={`${id}-relation`}>{t("Who they are to the child")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-relation`}
-          onChange={(event) => setRelation(event.target.value)}
-          placeholder={t({
-            description: "An example of who an adult is to a child, in an empty box.",
-            message: "Grandmother",
-          })}
-          required
-          value={relation}
-        />
-      </Field>
+      <TextField
+        autoComplete="off"
+        label={t("Who they are to the child")}
+        onChange={setRelation}
+        placeholder={t({
+          description: "An example of who an adult is to a child, in an empty box.",
+          message: "Grandmother",
+        })}
+        required
+        value={relation}
+      />
     </FormSheet>
   );
 }
@@ -228,17 +216,12 @@ export function PersonFamily({
             const first = contacts.find(({ isStopped }) => !isStopped);
 
             return (
-              <ListRowLink href={`/people/${id}`} key={id}>
-                <ListRowLeading>
-                  <PersonAvatar person={{ name }} size="default" />
-                </ListRowLeading>
-                <ListRowContent className="py-2.5">
-                  <ListRowTitle>{name}</ListRowTitle>
-                  <ListRowDescription>
-                    {[toRelation(relation), first?.shown].filter(Boolean).join(" · ")}
-                  </ListRowDescription>
-                </ListRowContent>
-              </ListRowLink>
+              <RelativeRow
+                detail={[toRelation(relation), first?.shown].filter(Boolean).join(" · ")}
+                id={id}
+                key={id}
+                name={name}
+              />
             );
           })}
         </ListGroup>

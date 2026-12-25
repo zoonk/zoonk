@@ -26,6 +26,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { NamesSkeleton } from "../student-app/list-skeleton";
 
 type Named = { key: string; name: string };
 type Followed = { curriculum: string | null; grade: string; subject: string };
@@ -240,16 +241,5 @@ export function CurriculumChoices({
 const ROWS = ["w-24", "w-36", "w-20", "w-32", "w-28"];
 
 export function CurriculumChoicesSkeleton() {
-  return (
-    <ListGroup aria-hidden="true">
-      {ROWS.map((width) => (
-        <ListRow className="items-center" key={width}>
-          <ListRowContent>
-            <Skeleton className={`${width} h-3.5 rounded-sm`} />
-          </ListRowContent>
-          <Skeleton className="h-3.5 w-28 rounded-sm" />
-        </ListRow>
-      ))}
-    </ListGroup>
-  );
+  return <NamesSkeleton trailing={<Skeleton className="h-3.5 w-28 rounded-sm" />} widths={ROWS} />;
 }

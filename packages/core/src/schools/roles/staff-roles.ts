@@ -6,7 +6,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { NAME_PARTS, toFullName } from "../keys/key-students";
+import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { inClassFrom } from "../people/enroll";
 import { type RoleReach, TOWN_ROLE, getSchoolRole, listSchoolRoles } from "./role-list";
@@ -156,7 +156,7 @@ export async function giveRoleTo(
   }
 
   return {
-    after: { lastDay: endsOn, person: toFullName(person), role: shape.name ?? role },
+    after: { lastDay: endsOn, person: getFullName(person), role: shape.name ?? role },
     before: { lastDay: null, person: null, role: null },
     output: { personId: person.id, roleId: given.id },
   };
@@ -205,8 +205,8 @@ export const endRole = defineSchoolChange({
     const name = getSchoolRole({ role: role.role, school: held }).name ?? role.role;
 
     return {
-      after: { person: toFullName(role.person), role: null },
-      before: { person: toFullName(role.person), role: name },
+      after: { person: getFullName(role.person), role: null },
+      before: { person: getFullName(role.person), role: name },
       output: {},
     };
   },

@@ -4,8 +4,8 @@ import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
-import { workInSchool } from "../access/work-in-school";
 import { checkWork } from "./check-work";
 import { giveWork } from "./give-work";
 import { handIn, removeWorkFile } from "./hand-in";
@@ -22,30 +22,22 @@ let blobs: ReturnType<typeof keepBlobStoreInMemory>;
 let photo: Buffer;
 let world: SchoolWorld;
 
-function ready<Data>(answer: { status: string }): Data {
-  if (answer.status !== "ready" || !("data" in answer)) {
-    throw new Error(`Expected it to be ready: ${JSON.stringify(answer)}`);
-  }
-
-  return answer.data as Data;
-}
-
 async function give(accepts: Accepts) {
   const { classSubjectId, enrollmentId } = world.home;
 
-  const given = await world.as("mathTeacher", () =>
-    changeSchool(giveWork, {
-      classSubjectId,
-      dueOn: null,
-      enrollmentIds: [enrollmentId],
-      work: { accepts, kind: "file", prompt: "", title: "Two plants" },
-    }),
+  const { assignmentId } = await ready(
+    world.as("mathTeacher", () =>
+      changeSchool(giveWork, {
+        classSubjectId,
+        dueOn: null,
+        enrollmentIds: [enrollmentId],
+        work: { accepts, kind: "file", prompt: "", title: "Two plants" },
+      }),
+    ),
   );
 
-  return ready<{ assignmentId: string }>(given).assignmentId;
+  return assignmentId;
 }
-
-type Stored = { files: { kind: string; name: string }[]; workId: string };
 
 const add = (assignmentId: string, bytes: Uint8Array, name = "page") =>
   world.as("student", () => storeOwnWorkFile({ assignmentId, upload: { bytes, name } }));
@@ -58,11 +50,9 @@ const listFiles = (assignmentId: string) =>
 
 /** Every file a row of this work names. */
 async function listNamed(assignmentId: string) {
-  const works = await workInSchool(world.home.schoolId, ({ db }) =>
-    db.query.works.findMany({ where: { assignmentId } }),
-  );
+  const works = await world.within((db) => db.query.works.findMany({ where: { assignmentId } }));
 
-  return new Set(works?.flatMap(({ fileUrls }) => fileUrls));
+  return new Set(works.flatMap(({ fileUrls }) => fileUrls));
 }
 
 describe("a file a student hands in", () => {
@@ -122,7 +112,7 @@ describe("a file a student hands in", () => {
       [photo, "plants.pdf"],
     ] as const) {
       // oxlint-disable-next-line no-await-in-loop -- In the order they're listed.
-      ready(await add(papers, bytes, name));
+      await ready(add(papers, bytes, name));
     }
 
     expect(listFiles(voices)).toStrictEqual([]);
@@ -137,9 +127,9 @@ describe("a file a student hands in", () => {
 
   it("is gone once it's taken out, and one that couldn't be stored leaves no name", async () => {
     const assignmentId = await give(["photo"]);
-    const first = ready<Stored>(await add(assignmentId, photo));
+    const first = await ready(add(assignmentId, photo));
 
-    ready(await remove(assignmentId, first.files[0]?.name ?? ""));
+    await ready(remove(assignmentId, first.files[0]?.name ?? ""));
 
     expect(listFiles(assignmentId)).toStrictEqual([]);
 
@@ -151,21 +141,19 @@ describe("a file a student hands in", () => {
 
   it("stays with an earlier try that shows it, when it's taken out of the next one", async () => {
     const assignmentId = await give(["photo"]);
-    const { files, workId } = ready<Stored>(await add(assignmentId, photo));
+    const { files, workId } = await ready(add(assignmentId, photo));
 
-    ready(
-      await world.as("student", () =>
-        changeSchool(handIn, { assignmentId, over: [""], text: null }),
-      ),
+    await ready(
+      world.as("student", () => changeSchool(handIn, { assignmentId, over: [""], text: null })),
     );
 
-    ready(
-      await world.as("mathTeacher", () =>
+    await ready(
+      world.as("mathTeacher", () =>
         changeSchool(checkWork, { result: "again", words: "Closer?", workId }),
       ),
     );
 
-    ready(await remove(assignmentId, files[0]?.name ?? ""));
+    await ready(remove(assignmentId, files[0]?.name ?? ""));
 
     expect(listFiles(assignmentId)).toHaveLength(1);
   });

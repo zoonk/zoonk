@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/app/text-field";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Toggle } from "@zoonk/ui/components/toggle";
@@ -31,32 +32,21 @@ export function isGoodWhen({
 
 function Hours({ onChange, when }: { onChange: (when: When) => void; when: When }) {
   const t = useExtracted();
-  const [startsId, endsId] = [useId(), useId()];
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Field>
-        <FieldLabel htmlFor={startsId}>
-          {t({ description: "The time a test opens.", message: "Opens" })}
-        </FieldLabel>
-        <Input
-          id={startsId}
-          onChange={({ target }) => onChange({ ...when, starts: target.value })}
-          type="time"
-          value={when.starts}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={endsId}>
-          {t({ description: "The time a test closes.", message: "Closes" })}
-        </FieldLabel>
-        <Input
-          id={endsId}
-          onChange={({ target }) => onChange({ ...when, ends: target.value })}
-          type="time"
-          value={when.ends}
-        />
-      </Field>
+      <TextField
+        label={t({ description: "The time a test opens.", message: "Opens" })}
+        onChange={(typed) => onChange({ ...when, starts: typed })}
+        type="time"
+        value={when.starts}
+      />
+      <TextField
+        label={t({ description: "The time a test closes.", message: "Closes" })}
+        onChange={(typed) => onChange({ ...when, ends: typed })}
+        type="time"
+        value={when.ends}
+      />
     </div>
   );
 }

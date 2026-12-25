@@ -1,5 +1,5 @@
 import { type PieceName } from "@/lib/pieces";
-import { PosterBody, posterProps } from "@zoonk/ui/components/poster";
+import { RailPoster } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
@@ -11,14 +11,11 @@ function Place({
   name,
   title,
   tone,
-}: Pick<ComponentProps<typeof PosterBody>, "title"> &
-  Pick<Parameters<typeof posterProps>[0], "tone"> & { name: PieceName }) {
+}: Pick<ComponentProps<typeof RailPoster>, "title" | "tone"> & { name: PieceName }) {
   return (
-    <div {...posterProps({ tone, width: 387 })}>
-      <PosterBody size="goal" title={title} width={387}>
-        <Piece at={[42, 150, 303]} name={name} phone={[48, 140, 290]} />
-      </PosterBody>
-    </div>
+    <RailPoster title={title} tone={tone} width={387}>
+      <Piece at={[42, 150, 303]} name={name} phone={[48, 140, 290]} />
+    </RailPoster>
   );
 }
 

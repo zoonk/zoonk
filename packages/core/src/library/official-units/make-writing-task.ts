@@ -1,10 +1,10 @@
 import "server-only";
-import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { reviewWritingTask } from "@zoonk/ai/tasks/schools/review-writing-task";
 import { writeWritingTask } from "@zoonk/ai/tasks/schools/write-writing-task";
 import { findWritingTaskProblems } from "@zoonk/ai/tasks/schools/writing-task-checks";
 import { findCopiedRuns, listOfficialTexts } from "../sources/copied-words";
-import { type Swapped, swapWords } from "./swap-words";
+import { readPiecesAsStudent } from "./read-pieces";
+import { type Swapped, staysAsSound, swapWords, toSwap } from "./swap-words";
 import { type DraftedTask, type TaskFinding, type WritingTaskInput } from "./writing-task";
 
 type Judged = { draft: DraftedTask; input: WritingTaskInput };
@@ -85,10 +85,6 @@ export function checkTask({ draft: { written }, input: { shelf, unit } }: Judged
   }));
 }
 
-function countStops(judged: Judged): number {
-  return checkTask(judged).filter(({ stops }) => stops).length;
-}
-
 /** A reader's words go in by the same rules as the writer's. The shelf's own never change. */
 export function swapTaskWords({
   draft,
@@ -98,19 +94,8 @@ export function swapTaskWords({
   return swapWords({
     draft,
     findings,
-    keeps: ({ after, before }) =>
-      countStops({ draft: after, input }) <= countStops({ draft: before, input }),
+    keeps: staysAsSound((one) => checkTask({ draft: one, input })),
   });
-}
-
-function toSwap({
-  quote,
-  replacement,
-}: {
-  quote: string;
-  replacement: string | null;
-}): TaskFinding["swap"] {
-  return replacement === null ? null : { from: quote, to: replacement };
 }
 
 /** A teacher's reading, and whether whoever writes it does what the item asks. */
@@ -155,29 +140,6 @@ function listStudentPieces({ draft: { written }, input: { shelf } }: Judged) {
 
 /** Once, on the first draft: a tired student finds one more hard word in any text. */
 export async function readTaskAsStudent(judged: Judged): Promise<TaskFinding[]> {
-  const pieces = listStudentPieces(judged);
   const { analytics, language, stage } = toContext(judged.input);
-
-  const { data } = await readAsStudent({
-    analytics,
-    language,
-    pieces: pieces.map(({ text }) => text),
-    stage,
-  });
-
-  return data.problems.flatMap(({ fix, problem, quote, replacement, stops, where }) => {
-    const read = pieces[where - 1];
-
-    return read
-      ? [
-          {
-            piece: read.piece,
-            problem: `"${quote}": ${problem} Fix: ${fix}`,
-            reviewer: "student" as const,
-            stops,
-            swap: toSwap({ quote, replacement }),
-          },
-        ]
-      : [];
-  });
+  return readPiecesAsStudent({ analytics, language, pieces: listStudentPieces(judged), stage });
 }

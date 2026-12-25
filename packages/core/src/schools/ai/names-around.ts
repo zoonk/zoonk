@@ -1,7 +1,7 @@
 import "server-only";
 import { foundRow } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
-import { NAME_PARTS } from "../keys/key-students";
+import { NAME_PARTS } from "../day/shown-name";
 import { type WordsOf } from "../messages/find-phones";
 import { hideNames, listNamesIn, showSomeNames, toNameWords } from "../messages/hide-names";
 

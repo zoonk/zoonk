@@ -1,7 +1,8 @@
 import { Field, Headline, type HeadlineSize, type Tone } from "@zoonk/ui/components/poster-field";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type ReactNode } from "react";
+import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
+import { type ComponentProps, type ReactNode } from "react";
 
 /** The width every screen is captured at. */
 const SHOT_WIDTH = 360;
@@ -81,7 +82,7 @@ function loadsAtOnce({ eager, placed }: { eager?: boolean; placed: Placed }) {
 }
 
 type ShotFile = { height: number; src: string; width: number };
-export type Shots = { dark: ShotFile; light: ShotFile };
+type Shots = { dark: ShotFile; light: ShotFile };
 
 /**
  * A real product screen as a card on the field, dark on a dark device. `alt` says what the screen
@@ -130,6 +131,32 @@ export function Shot({
   );
 }
 
+/** What `marketing:site-stills` wrote in a site's `pieces.json`: each screen, in the languages it's captured in. */
+type Screens = Readonly<Record<string, Partial<Record<string, Shots>>>>;
+
+type CastPose<Name extends string> = Placed & { eager?: boolean; name: Name };
+
+/** Which of a site's screens to draw, by its name in the site's `pieces.ts`, and where. */
+export type SitePiece<Name extends string> = Omit<ComponentProps<typeof Shot>, "shots"> & {
+  name: Name;
+};
+
+/** One of a site's screens, in the reader's language when it's captured in it. */
+export function SiteShot({
+  locale,
+  name,
+  screens,
+  ...shot
+}: SitePiece<string> & { locale: SupportedLocale; screens: Screens }) {
+  const shots = screens[name]?.[locale] ?? screens[name]?.[DEFAULT_LOCALE];
+
+  if (!shots) {
+    throw new Error(`No picture of ${name}: run marketing:site-stills`);
+  }
+
+  return <Shot shots={shots} {...shot} />;
+}
+
 /** A character or a course's object standing among the pieces. Decoration, so it has no name. */
 export function Figure({ eager, src, ...placed }: Placed & { eager?: boolean; src: string }) {
   return (
@@ -169,6 +196,11 @@ export function Play({
       {children}
     </div>
   );
+}
+
+/** One of the characters every site has under `public/marketing/cast`, by its pose's name. */
+export function CastFigure<Name extends string>({ name, ...figure }: CastPose<Name>) {
+  return <Figure src={`/marketing/cast/${name}.svg`} {...figure} />;
 }
 
 /**
@@ -260,6 +292,25 @@ export function StillPoster({
         {children}
       </Scene>
     </li>
+  );
+}
+
+/** A rail's poster that opens nothing: a goal, and the picture of it that `children` draws. */
+export function RailPoster({
+  children,
+  title,
+  tone,
+  width,
+}: Pick<Parameters<typeof posterProps>[0], "tone" | "width"> & {
+  children: ReactNode;
+  title: ReactNode;
+}) {
+  return (
+    <div {...posterProps({ tone, width })}>
+      <PosterBody size="goal" title={title} width={width}>
+        {children}
+      </PosterBody>
+    </div>
   );
 }
 

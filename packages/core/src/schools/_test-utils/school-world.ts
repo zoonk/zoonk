@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { type SchoolsDb } from "../access/in-schools";
 import {
   seededClassId,
   seededEnrollmentId,
@@ -24,6 +25,7 @@ import {
   signInWithSchoolSession,
   signOutOfSchool,
 } from "./sign-in";
+import { withinSchool } from "./within-school";
 
 /** Class 6A is the one everybody below has something to do with, and nobody has anything to do with 7B. */
 const CLASSES = [
@@ -341,6 +343,8 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
     staffId: (persona: keyof typeof STAFF) => seededPersonId(keys.home, STAFF[persona].name),
     stranger,
     townId: seededId(keys.town, "school"),
+    /** Reads or writes the first school's rows with no person behind it. */
+    within: <T>(act: (db: SchoolsDb) => Promise<T>) => withinSchool(home.schoolId, act),
   };
 }
 

@@ -16,7 +16,7 @@ import { mustBeTheirs } from "./may-answer";
 import { MAX_OPTION, MAX_WORDS, MOST_OPTIONS, type MessageAsks } from "./message-asks";
 import { type MessageAudience } from "./message-audience";
 import { PREPARE_WORK } from "./prepare-message";
-import { pickLanguage } from "./read-message";
+import { readLanguageOf } from "./read-message";
 import { TAKE_BACK_MS, listFamilies, writeMessage } from "./write-message";
 import { writeReply } from "./write-reply";
 
@@ -73,13 +73,6 @@ async function sendTo({
 
   const [only, second] = students;
 
-  const sender = foundRow(
-    await db.query.schoolPeople.findFirst({
-      where: { id: senderId },
-      with: { contacts: { columns: { language: true } } },
-    }),
-  );
-
   const audience: MessageAudience = {
     childIds: isAll ? [] : students.map(({ personId }) => personId),
     className,
@@ -98,7 +91,7 @@ async function sendTo({
       asks,
       // A message about one child is a talk with that family.
       ...((second || isAll) && { audience: toJson(audience) }),
-      language: language ?? pickLanguage({ contacts: sender.contacts, person: sender, school }),
+      language: language ?? (await readLanguageOf(db, { personId: senderId, school })),
       senderId,
       undoUntil,
       words,
@@ -288,20 +281,13 @@ export const writeInTalk = defineSchoolChange({
       return refuse("nobodyToTell");
     }
 
-    const me = foundRow(
-      await db.query.schoolPeople.findFirst({
-        where: { id: actor.personId },
-        with: { contacts: { columns: { language: true } } },
-      }),
-    );
-
     await writeMessage({
       db,
       dueAt: now,
       message: {
         aboutId: message.aboutId ?? childIds[0] ?? null,
         asks: null,
-        language: pickLanguage({ contacts: me.contacts, person: me, school }),
+        language: await readLanguageOf(db, { personId: actor.personId, school }),
         senderId: actor.personId,
         threadId: message.threadId ?? message.id,
         words,

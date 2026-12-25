@@ -8,16 +8,15 @@ import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
-import { useSecondStep } from "../second-step/second-step-provider";
 import { ClassDoubts, NoClassDoubt } from "./class-doubts";
 import { GradeDoubts, PairDoubt, SharedNameDoubt } from "./grade-doubts";
 import { RowDoubts } from "./row-doubts";
 import { SamePersonDoubts } from "./same-person-doubts";
 import { StepPage, type StepSchool } from "./step-page";
+import { useImportChange } from "./use-import-change";
 
 function Counts({ counts }: Pick<SeenImport, "counts">) {
   const t = useExtracted();
@@ -94,11 +93,10 @@ export function PeopleFound({
   const t = useExtracted();
   const router = useRouter();
   const onFailed = useChangeSaveFailed();
-  const withSecondStep = useSecondStep();
   /** Answered ones leave at once, and come back when the answer didn't save. */
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
   const [, startAnswering] = useTransition();
-  const [isSaving, startSaving] = useTransition();
+  const { change, pending: isSaving } = useImportChange();
   const { doubts } = seen;
 
   function answer(id: string, answers: Partial<ListAnswers>) {
@@ -123,21 +121,11 @@ export function PeopleFound({
     });
   }
 
-  function save() {
-    startSaving(async () => {
-      const { data } = await safeAsync(() =>
-        withSecondStep(() => saveImportAction({ importId, schoolId })),
-      );
-
-      if (data?.status === "ready") {
-        router.push("/today");
-      } else if (data?.status === "refused" && data.reason === "yearClosed") {
-        showErrorToast(t("That school year is closed."));
-      } else if (data?.status !== "secondStepNeeded") {
-        onFailed();
-      }
-    });
-  }
+  const save = () =>
+    change(
+      () => saveImportAction({ importId, schoolId }),
+      () => router.push("/today"),
+    );
 
   const shared = { grades: seen.grades, languages, onAnswer: answer };
   const classes = doubts.classes.filter(({ key }) => !answered.has(key));

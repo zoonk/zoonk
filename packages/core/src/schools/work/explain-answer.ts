@@ -3,14 +3,12 @@ import {
   getChoiceCorrectAnswer,
   gradeChoiceAnswer,
 } from "../../learner/_utils/choice-items";
-import { gradeMathAnswer } from "../../learner/_utils/math-items";
 import { choiceAnswerSchema } from "../../learner/contract";
-import { withWrittenNumbers } from "../../library/items/item-math";
 import { gradeOrderedMatch } from "../../sessions/_utils/match-items";
 import { gradeArrangedOrder } from "../../sessions/_utils/order-items";
 import { type QuestionAnswer } from "../../sessions/contract";
 import { type GivenQuestion } from "./assignment-content";
-import { toBankQuestion } from "./grade-question";
+import { gradeNumber, toBankQuestion } from "./grade-question";
 
 type Explained = {
   correctAnswer: QuestionAnswer | null;
@@ -69,11 +67,7 @@ export function explainAnswer({
     case "trueFalse":
       return explainChoice({ answer, shown: item });
     case "numeric":
-      return gradeMathAnswer({
-        answer: "number" in answer ? answer.number : null,
-        item,
-        version: withWrittenNumbers({ ...item.content, language: item.language }),
-      });
+      return gradeNumber({ answer, item });
     case "order":
       return gradeArrangedOrder({ answer, item, order: choices });
     case "essay":

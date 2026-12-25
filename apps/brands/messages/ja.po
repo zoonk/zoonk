@@ -498,14 +498,14 @@ msgid "So, what’s <em>your website?</em>"
 msgstr "では、<em>ウェブサイトは？</em>"
 
 #: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "フッター"
+
+#: src/components/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr "© {year} Zoonk"
 
 #. In the site's menu and footer: leads to the guide on running a company's page from its own AI.
 #: src/components/site-footer.tsx
@@ -544,6 +544,11 @@ msgid "How it works"
 msgstr "仕組み"
 
 #: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#: src/components/site-header.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "メニュー"
@@ -552,11 +557,6 @@ msgstr "メニュー"
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "ログイン"
-
-#: src/components/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "閉じる"
 
 #. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
 #: src/components/website-box.tsx

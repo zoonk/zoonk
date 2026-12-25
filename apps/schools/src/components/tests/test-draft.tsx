@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/app/text-field";
 import { getClassWorkPath, getGivePath } from "@/lib/school-paths";
 import { changeTestAction, dropTestAction, giveTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
@@ -12,11 +13,9 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { FormSheet } from "../app/form-sheet";
 import { AddQuestion } from "./add-question";
 import { DraftQuestions } from "./draft-questions";
@@ -38,7 +37,6 @@ function RenameSheet({
   title: string;
 }) {
   const t = useExtracted();
-  const id = useId();
   const { change, pending } = useChange(useTestReasons());
   const [title, setTitle] = useState(before);
 
@@ -55,17 +53,14 @@ function RenameSheet({
       }
       title={t("Rename the test")}
     >
-      <Field>
-        <FieldLabel htmlFor={id}>{t("Title")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          autoFocus
-          id={id}
-          maxLength={MAX_TITLE}
-          onChange={({ target }) => setTitle(target.value)}
-          value={title}
-        />
-      </Field>
+      <TextField
+        autoComplete="off"
+        autoFocus
+        label={t("Title")}
+        maxLength={MAX_TITLE}
+        onChange={setTitle}
+        value={title}
+      />
     </FormSheet>
   );
 }

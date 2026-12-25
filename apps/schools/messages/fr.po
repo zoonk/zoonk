@@ -170,8 +170,6 @@ msgstr "Paramètres de la classe"
 #. The groups of students a school teaches.
 #: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/classes/new/page.tsx
 #: src/app/[lang]/(app)/classes/page.tsx
 #: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
@@ -179,6 +177,7 @@ msgstr "Paramètres de la classe"
 #: src/components/app/waiting-page.tsx
 #: src/components/class/class-page.tsx
 #: src/components/library/item-view.tsx
+#: src/components/library/page-skeleton.tsx
 #: src/components/results/square-view.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/search/search-dialog.tsx
@@ -379,9 +378,7 @@ msgstr "Connexion des élèves"
 #. A school's official topics.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/page.tsx
-#: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
 #: src/app/[lang]/(app)/library/courses/page.tsx
-#: src/app/[lang]/(app)/library/from-file/page.tsx
 #: src/app/[lang]/(app)/library/page.tsx
 #: src/app/[lang]/(app)/library/tests/page.tsx
 #: src/app/[lang]/(app)/library/training/page.tsx
@@ -389,6 +386,7 @@ msgstr "Connexion des élèves"
 #: src/components/app/school-navigation.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/library/item-view.tsx
+#: src/components/library/page-skeleton.tsx
 #: src/components/library/teacher-file.tsx
 #: src/components/search/search-dialog.tsx
 msgctxt "StcK67"
@@ -517,7 +515,6 @@ msgid "My grades"
 msgstr "Mes notes"
 
 #: src/app/[lang]/(app)/not-found.tsx
-#: src/app/global-not-found.tsx
 #: src/components/site/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -907,13 +904,6 @@ msgstr "Certificats"
 msgctxt "xI7xvP"
 msgid "Need to talk?"
 msgstr "Besoin de parler ?"
-
-#. [school-test] A test a teacher gives a class.
-#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
-#: src/app/[lang]/(task)/test/[assignmentId]/page.tsx
-msgctxt "schoolTest"
-msgid "Test"
-msgstr "Contrôle"
 
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "lkua9n"
@@ -2142,6 +2132,7 @@ msgstr "Enfant retrouvé"
 #. [button] Closes a sheet, keeping what was picked.
 #: src/components/absences/absence-list.tsx
 #: src/components/attendance/attendance-bar.tsx
+#: src/components/lesson/course-end.tsx
 #: src/components/lesson/lesson-end.tsx
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/council-present.tsx
@@ -2321,8 +2312,7 @@ msgstr "Sur tous les téléphones et ordinateurs, y compris celui-ci."
 #: src/components/people/undo-import.tsx
 #: src/components/roles/role-people.tsx
 #: src/components/search/search-dialog.tsx
-#: src/components/settings/add-lessons.tsx
-#: src/components/settings/renew-switch.tsx
+#: src/components/settings/plan-change-button.tsx
 #: src/components/year/year-steps.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
@@ -3276,11 +3266,10 @@ msgstr "Nom"
 #. A column of a curriculum: the grade each statement is for.
 #: src/components/classes/class-facts.tsx
 #: src/components/classes/class-sheets.tsx
-#: src/components/classes/grade-rows.tsx
+#: src/components/classes/grade-pick.tsx
 #: src/components/classes/new-class.tsx
 #: src/components/grading/sheet-columns.tsx
 #: src/components/people/class-fields.tsx
-#: src/components/setup/class-doubts.tsx
 msgctxt "qXTiEd"
 msgid "Grade"
 msgstr "Niveau"
@@ -3994,8 +3983,7 @@ msgstr "Le code de votre invitation"
 #: src/components/setup/grade-doubts.tsx
 #: src/components/setup/ready-step.tsx
 #: src/components/setup/text-step.tsx
-#: src/components/student-app/catch-up.tsx
-#: src/components/student-app/top-card.tsx
+#: src/components/student-app/start-item.tsx
 #: src/components/training/training-view.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -5991,13 +5979,6 @@ msgctxt "vHJ7u1"
 msgid "Your code to join. Cut along the lines."
 msgstr "Votre code pour rejoindre l’école. À découper sur les lignes."
 
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "Quelle classe ?"
-
 #. Somebody asked to join a school with the same name as someone on its list.
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "i-5jPd"
@@ -6052,6 +6033,13 @@ msgstr "Quelqu’un a déjà répondu."
 msgctxt "6SD8zX"
 msgid "Their name or email changed. Look again."
 msgstr "Son nom ou son e-mail a changé. Regardez à nouveau."
+
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "Quelle classe ?"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -6168,9 +6156,8 @@ msgid "Students can log in once your school is confirmed"
 msgstr "Les élèves pourront se connecter quand votre école sera confirmée"
 
 #: src/components/keys/keys-missing.tsx
-#: src/components/people/undo-import.tsx
 #: src/components/people/use-person-reasons.ts
-#: src/components/setup/people-found.tsx
+#: src/components/setup/use-import-change.ts
 msgctxt "2nfy3z"
 msgid "That school year is closed."
 msgstr "Cette année scolaire est clôturée."
@@ -6210,18 +6197,17 @@ msgctxt "blVFRT"
 msgid "They lost it: cancel it and print another"
 msgstr "Carte perdue : l’annuler et en imprimer une autre"
 
+#: src/components/lesson/course-end.tsx
+msgctxt "3AFes8"
+msgid "Your certificate is ready"
+msgstr "Ton certificat est prêt"
+
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/lesson-result.tsx
 #: src/components/training/training-end.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
 msgstr "Leçon suivante"
-
-#: src/components/lesson/lesson-end.tsx
-#: src/components/training/training-end.tsx
-msgctxt "3AFes8"
-msgid "Your certificate is ready"
-msgstr "Ton certificat est prêt"
 
 #: src/components/lesson/lesson-end.tsx
 #: src/components/training/training-end.tsx
@@ -7368,7 +7354,7 @@ msgstr "Pas de connexion. Tes réponses sont gardées ici en attendant."
 #. [start-button] Opens the first step of setting a school up.
 #: src/components/own-test/own-test.tsx
 #: src/components/room/room-start.tsx
-#: src/components/student-app/catch-up.tsx
+#: src/components/student-app/start-item.tsx
 #: src/components/student-app/top-card.tsx
 #: src/components/today/first-day.tsx
 #: src/components/work/teacher-reply.tsx
@@ -9641,11 +9627,15 @@ msgctxt "eCXKmF"
 msgid "{price} a year for everything"
 msgstr "{price} par an pour le tout"
 
-#. Adds the lessons to a school's plan.
 #: src/components/settings/add-lessons.tsx
-msgctxt "au7S4Y"
-msgid "Add lessons"
-msgstr "Ajouter les leçons"
+msgctxt "ePrBD0"
+msgid "It’s the difference for the rest of this year. From the next one, everything is {price} a year."
+msgstr "C’est la différence pour le reste de l’année. À partir de la prochaine, le tout coûte {price} par an."
+
+#: src/components/settings/add-lessons.tsx
+msgctxt "sVJwG3"
+msgid "Nothing to pay now. From the next payment, everything is {price} a year."
+msgstr "Rien à payer maintenant. À partir du prochain paiement, le tout coûte {price} par an."
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "BsrTvm"
@@ -9657,15 +9647,11 @@ msgctxt "SvHUF1"
 msgid "Add lessons to what you pay?"
 msgstr "Ajouter les leçons à votre formule ?"
 
+#. Adds the lessons to a school's plan.
 #: src/components/settings/add-lessons.tsx
-msgctxt "ePrBD0"
-msgid "It’s the difference for the rest of this year. From the next one, everything is {price} a year."
-msgstr "C’est la différence pour le reste de l’année. À partir de la prochaine, le tout coûte {price} par an."
-
-#: src/components/settings/add-lessons.tsx
-msgctxt "sVJwG3"
-msgid "Nothing to pay now. From the next payment, everything is {price} a year."
-msgstr "Rien à payer maintenant. À partir du prochain paiement, le tout coûte {price} par an."
+msgctxt "au7S4Y"
+msgid "Add lessons"
+msgstr "Ajouter les leçons"
 
 #. Something AI never does in any school.
 #: src/components/settings/ai-never.tsx
@@ -10020,21 +10006,6 @@ msgctxt "6dqYnF"
 msgid "Invoices"
 msgstr "Factures"
 
-#: src/components/settings/crest-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Cette image dépasse 4 Mo. Choisissez-en une plus petite."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Cette image est trop petite pour être nette. Choisissez-en une plus grande."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Impossible d’ouvrir cette image. Essayez un PNG ou un JPEG."
-
 #. Replaces a school's crest.
 #: src/components/settings/crest-field.tsx
 msgctxt "NWyXzo"
@@ -10052,6 +10023,21 @@ msgstr "Ajouter un logo"
 msgctxt "removeSchoolCrest"
 msgid "Remove"
 msgstr "Retirer"
+
+#: src/components/settings/crest-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Cette image dépasse 4 Mo. Choisissez-en une plus petite."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Cette image est trop petite pour être nette. Choisissez-en une plus grande."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Impossible d’ouvrir cette image. Essayez un PNG ou un JPEG."
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "h4fm4a"
@@ -10200,21 +10186,21 @@ msgctxt "-HNIPi"
 msgid "Keep our plan"
 msgstr "Garder notre formule"
 
-#. Stops a plan from being paid again. It goes on until its last day.
 #: src/components/settings/renew-switch.tsx
-msgctxt "UQc3vo"
-msgid "Stop renewing"
-msgstr "Arrêter le renouvellement"
+msgctxt "V5uRZn"
+msgid "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records."
+msgstr "Vous ne paierez plus rien. Après ce jour, tout fonctionne encore 30 jours, puis vous avez 90 jours pour récupérer vos données."
 
 #: src/components/settings/renew-switch.tsx
 msgctxt "WAVwvt"
 msgid "Stop on {day}?"
 msgstr "Arrêter le {day} ?"
 
+#. Stops a plan from being paid again. It goes on until its last day.
 #: src/components/settings/renew-switch.tsx
-msgctxt "V5uRZn"
-msgid "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records."
-msgstr "Vous ne paierez plus rien. Après ce jour, tout fonctionne encore 30 jours, puis vous avez 90 jours pour récupérer vos données."
+msgctxt "UQc3vo"
+msgid "Stop renewing"
+msgstr "Arrêter le renouvellement"
 
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "v9WjrZ"
@@ -11261,14 +11247,14 @@ msgid "So, which one is <em>your school?</em>"
 msgstr "Alors, comment s’appelle <em>votre école ?</em>"
 
 #: src/components/site/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Pied de page"
+
+#: src/components/site/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr "© {year} Zoonk"
 
 #: src/components/site/site-footer.tsx
 msgctxt "2OvvJx"
@@ -13283,6 +13269,12 @@ msgstr "Quand"
 msgctxt "R_WSfp"
 msgid "What for"
 msgstr "Pour quoi"
+
+#. [school-test] A test a teacher gives a class.
+#: src/lib/tests/test-metadata.ts
+msgctxt "schoolTest"
+msgid "Test"
+msgstr "Contrôle"
 
 #: src/lib/use-change.ts
 msgctxt "vOCAcb"

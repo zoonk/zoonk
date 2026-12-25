@@ -6,9 +6,7 @@ import { type z } from "zod";
 import { addPerson } from "../_test-utils/add-person";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signOutOfSchool } from "../_test-utils/sign-in";
-import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { workInSchool } from "../access/work-in-school";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
@@ -29,29 +27,26 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
   let motherId: string;
   let old: string;
 
-  const atHome = async <T>(run: (client: SchoolsDb) => Promise<T>) => {
-    const done = await workInSchool(schoolId, async ({ db: client }) => ({
-      row: await run(client),
-    }));
-
-    if (!done) {
-      throw new Error("No school");
-    }
-
-    return done.row;
-  };
-
   const work = () => runSchoolWork(schoolId);
 
   const codeAt = (address: string) =>
     /\d{6}/u.exec(mail.to(address).at(-1)?.title ?? "")?.[0] ?? "";
 
   const listContacts = () =>
-    atHome((client) =>
+    world.within((client) =>
       client.query.contacts.findMany({
         orderBy: { createdAt: "asc" },
         where: { personId: motherId },
       }),
+    );
+
+  /** No more messages go to the address they had. */
+  const turnOffOld = () =>
+    world.within((client) =>
+      client
+        .update(tables.contacts)
+        .set({ stoppedAt: new Date() })
+        .where(eq(tables.contacts.address, old)),
     );
 
   const asMother = <T>(act: () => Promise<T>) => world.as("mother", act);
@@ -68,7 +63,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     world.as(who, () => changeSchool(answerFamilyRequest, { isYes, personId: childId, requestId }));
 
   const listAdults = () =>
-    atHome((client) =>
+    world.within((client) =>
       client.query.guardians.findMany({
         orderBy: { createdAt: "asc" },
         where: { childId },
@@ -83,7 +78,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     channels.open = new Map([["email", mail.channel]]);
     old = world.accounts.mother.email.toLowerCase();
 
-    const guardian = await atHome((client) =>
+    const guardian = await world.within((client) =>
       client.query.guardians.findFirst({ where: { childId, maySee: true } }).then(foundRow),
     );
 
@@ -164,7 +159,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       expect(died).toHaveLength(1);
       await expect(removeOld()).resolves.toMatchObject({ reason: "tellingThem" });
 
-      await atHome((client) => client.update(tables.schoolDues).set({ dueAt: new Date() }));
+      await world.within((client) => client.update(tables.schoolDues).set({ dueAt: new Date() }));
       await work();
 
       const heard = mail.to(old);
@@ -198,12 +193,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       await asMother(() => askNewContact(to()));
       await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
 
-      await atHome((client) =>
-        client
-          .update(tables.contacts)
-          .set({ stoppedAt: new Date() })
-          .where(eq(tables.contacts.address, old)),
-      );
+      await turnOffOld();
 
       // Nor can another one be added over it.
       await asMother(() => askNewContact({ ...to(), address: "second@example.com" }));
@@ -224,19 +214,14 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     });
 
     it("reaches the one they had though its messages were turned off before", async () => {
-      await atHome((client) =>
-        client
-          .update(tables.contacts)
-          .set({ stoppedAt: new Date() })
-          .where(eq(tables.contacts.address, old)),
-      );
+      await turnOffOld();
 
       await asMother(() => askNewContact(to()));
       await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
       const [first, second] = await listContacts();
 
       // Somebody signs in with the old one meanwhile, and the words still name the new one.
-      await atHome((client) =>
+      await world.within((client) =>
         client
           .update(tables.contacts)
           .set({ verifiedAt: new Date("2099-01-01") })
@@ -273,7 +258,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       const [only] = await listContacts();
 
       // Nothing sends a text here, so this one can't stand in for the email.
-      await atHome((client) =>
+      await world.within((client) =>
         client
           .insert(tables.contacts)
           .values({ address: "+15125550190", channel: "text", personId: motherId })
@@ -346,7 +331,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
     it("takes nobody off until the office says yes, and then they see nothing", async () => {
       const contactId = randomUUID();
 
-      const grandmother = await atHome((client) =>
+      const grandmother = await world.within((client) =>
         addPerson(client, {
           children: [
             { childId, getsMessages: true, mayPickUp: true, maySee: true, relation: "grandmother" },

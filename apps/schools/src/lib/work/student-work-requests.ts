@@ -1,3 +1,4 @@
+import { createChangeSender } from "@/lib/send-change";
 import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
 import { type HeardPiece } from "@zoonk/core/schools/reading/hear-piece";
 import { type finishReading, type startReading } from "@zoonk/core/schools/reading/read-aloud";
@@ -25,7 +26,6 @@ import {
 import { type PhotoWords } from "@zoonk/core/schools/writing/read-photo";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
-import { type z } from "zod";
 import { fitFile } from "../fit-file";
 
 type Changes = {
@@ -47,17 +47,10 @@ type Changes = {
   takeCertificate: typeof takeCertificate;
 };
 
-/**
- * Changes a student's own work. Null when it didn't get through, which a screen can send again. The pages
- * that show it are read again once they're back on screen.
- */
-export function changeOwnWork<Name extends keyof Changes>(
-  name: Name,
-  body: z.input<Changes[Name]["input"]>,
-  { keepalive }: { keepalive?: boolean } = {},
-): Promise<SchoolAnswer<z.output<Changes[Name]["output"]>> | null> {
-  return noteAppWrite(postToApp({ body, keepalive, path: `/api/student-work/${name}` }));
-}
+const send = createChangeSender<Changes>("/api/student-work");
+
+/** Changes a student's own work. The pages that show it are read again once they're back on screen. */
+export const changeOwnWork: typeof send = (...change) => noteAppWrite(send(...change));
 
 type Stored =
   | SchoolAnswer<{ files: ShownWorkFile[]; workId: string }>

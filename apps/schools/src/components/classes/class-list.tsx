@@ -1,7 +1,6 @@
 import { getSchoolSubject } from "@/lib/school-subject";
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
@@ -13,6 +12,7 @@ import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted, useFormatter } from "next-intl";
+import { NamesSkeleton } from "../student-app/list-skeleton";
 
 /** One row: a class, or for a teacher one subject of it. */
 export type ClassRow = {
@@ -86,16 +86,5 @@ export function ClassList({ groups }: { groups: readonly ClassGroup[] }) {
 const ROWS = ["w-10", "w-12", "w-9", "w-14"];
 
 export function ClassListSkeleton() {
-  return (
-    <ListGroup aria-hidden="true">
-      {ROWS.map((width) => (
-        <ListRow className="items-center" key={width}>
-          <ListRowContent>
-            <Skeleton className={`${width} h-3.5 rounded-sm`} />
-            <Skeleton className="mt-1 h-3 w-16 rounded-sm" />
-          </ListRowContent>
-        </ListRow>
-      ))}
-    </ListGroup>
-  );
+  return <NamesSkeleton detail={<Skeleton className="mt-1 h-3 w-16 rounded-sm" />} widths={ROWS} />;
 }

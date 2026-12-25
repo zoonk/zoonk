@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import {
   addColumnAction,
   addSkillColumnsAction,
@@ -14,10 +15,8 @@ import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { HabitsField, findTermBefore, listTitles, readHabits } from "./habits-field";
 import { type GradeColumn, isLine, marksHabits } from "./sheet-view";
 import { SkillRows, usePickedSkills } from "./skill-sheet";
@@ -61,41 +60,30 @@ function ColumnFields({
   weight: string;
 }) {
   const t = useExtracted();
-  const ids = { title: useId(), weight: useId() };
 
   return (
     <>
-      <Field>
-        <FieldLabel htmlFor={ids.title}>
-          {t({
-            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
-            message: "Name",
-          })}
-        </FieldLabel>
-        <Input
-          autoComplete="off"
-          id={ids.title}
-          maxLength={MAX_TITLE}
-          onChange={(event) => onTitle(event.target.value)}
-          value={title}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={ids.weight}>
-          {t({
-            description: "How many times one mark counts in the average, usually 1.",
-            message: "Weight",
-          })}
-        </FieldLabel>
-        <Input
-          autoComplete="off"
-          className="w-24 font-mono"
-          id={ids.weight}
-          inputMode="decimal"
-          onChange={(event) => onWeight(event.target.value)}
-          value={weight}
-        />
-      </Field>
+      <TextField
+        autoComplete="off"
+        label={t({
+          description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+          message: "Name",
+        })}
+        maxLength={MAX_TITLE}
+        onChange={onTitle}
+        value={title}
+      />
+      <TextField
+        autoComplete="off"
+        className="w-24 font-mono"
+        inputMode="decimal"
+        label={t({
+          description: "How many times one mark counts in the average, usually 1.",
+          message: "Weight",
+        })}
+        onChange={onWeight}
+        value={weight}
+      />
     </>
   );
 }

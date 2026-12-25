@@ -40,14 +40,18 @@ async function makeClassWithCourse() {
       })),
     );
 
-  await school.within((client) =>
-    client
-      .update(tables.classSubjects)
-      .set({ grades: [{ course: course.id, grade: "6" }] })
-      .where(eq(tables.classSubjects.id, classSubjectId))
-      .returning()
-      .then(foundRow),
-  );
+  /** Math of a class goes through this course. */
+  const follow = (className: string) =>
+    school.within((client) =>
+      client
+        .update(tables.classSubjects)
+        .set({ grades: [{ course: course.id, grade: "6" }] })
+        .where(eq(tables.classSubjects.id, school.subjectId(className, "math")))
+        .returning()
+        .then(foundRow),
+    );
+
+  await follow("6A");
 
   const finish = (lessonId = "", name: typeof ANA = ANA, again: string | null = null) =>
     school.within(async (client) => {
@@ -85,7 +89,7 @@ async function makeClassWithCourse() {
       changeSchool(takeCertificate, { classSubjectId, courseId: course.id }),
     );
 
-  return { course, finish, lessonIds, school, take };
+  return { course, finish, follow, lessonIds, school, take };
 }
 
 describe("a student's certificate", () => {
@@ -131,17 +135,12 @@ describe("a student's certificate", () => {
   });
 
   it("counts the lessons done in the class they left that year, and goes on from there", async () => {
-    const { course, finish, lessonIds, school, take } = await makeClassWithCourse();
+    const { course, finish, follow, lessonIds, school, take } = await makeClassWithCourse();
     const personId = school.personId(ANA);
     const [firstId, secondId] = lessonIds;
     await finish(firstId);
 
-    await school.within((client) =>
-      client
-        .update(tables.classSubjects)
-        .set({ grades: [{ course: course.id, grade: "6" }] })
-        .where(eq(tables.classSubjects.id, school.subjectId("6B", "math"))),
-    );
+    await follow("6B");
 
     const from = toIsoDay(new Date());
 

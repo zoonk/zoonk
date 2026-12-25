@@ -4,6 +4,7 @@ import { getHistoryPath } from "@/components/history/history-path";
 import { HistoryRows } from "@/components/history/history-rows";
 import { HistorySearch } from "@/components/history/history-search";
 import { SettingsPage } from "@/components/settings/settings-page";
+import { TableSkeleton } from "@/components/settings/table-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { HISTORY_KINDS, type HistoryKind } from "@zoonk/core/schools/history/see-history";
 import { getHistory } from "@zoonk/core/schools/roles/get-access";
@@ -13,7 +14,6 @@ import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -113,16 +113,6 @@ async function History({
   );
 }
 
-function HistorySkeleton() {
-  return (
-    <div aria-hidden="true" className="flex flex-col gap-4">
-      {Array.from({ length: ROWS }, (_, index) => (
-        <Skeleton className="h-11 w-full rounded-lg" key={index} />
-      ))}
-    </div>
-  );
-}
-
 export default async function HistoryPage({ searchParams }: Props) {
   const t = await getExtracted();
 
@@ -131,7 +121,7 @@ export default async function HistoryPage({ searchParams }: Props) {
       title={t({ description: "Who saw or changed what in a school.", message: "Who did what" })}
       wide
     >
-      <Suspense fallback={<HistorySkeleton />}>
+      <Suspense fallback={<TableSkeleton rows={ROWS} />}>
         <SchoolOnly can={({ history }) => history !== undefined} next="/settings/history">
           {({ school }) => <History school={school} searchParams={searchParams} />}
         </SchoolOnly>

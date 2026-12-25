@@ -19,13 +19,10 @@ export async function changeSettings(
     toNext: (settings: SchoolSettings) => Partial<z.input<typeof schoolSettingsSchema>>;
   },
 ): Promise<{ after: SchoolSettings; before: SchoolSettings }> {
-  await db.execute(sql`SELECT id FROM schools WHERE id = ${schoolId}::uuid FOR UPDATE`);
+  const { rows } = await db.execute<{ settings: unknown }>(sql`
+    SELECT settings FROM schools WHERE id = ${schoolId}::uuid FOR UPDATE`);
 
-  const { settings } = foundRow(
-    await db.query.schools.findFirst({ columns: { settings: true }, where: { id: schoolId } }),
-  );
-
-  const before = readSchoolSettings(settings);
+  const before = readSchoolSettings(foundRow(rows).settings);
   const after = readSchoolSettings({ ...before, ...toNext(before) });
 
   foundRow(

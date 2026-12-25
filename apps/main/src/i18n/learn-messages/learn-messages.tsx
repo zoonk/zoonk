@@ -1,7 +1,8 @@
 "use client";
 
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
+import { createLanguageMessages } from "@zoonk/learner-web/i18n/messages-provider";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import dynamic from "next/dynamic";
 
 /** Imported statically, every locale's catalogs would load on every page. */
@@ -19,17 +20,7 @@ const PROVIDERS = {
   tr: dynamic(() => import("./tr").then((module) => module.Messages)),
 } satisfies Record<SupportedLocale, unknown>;
 
-export function LearnMessages({
-  children,
-  locale,
-}: {
-  children: React.ReactNode;
-  locale: SupportedLocale;
-}) {
-  const Provider = PROVIDERS[locale];
-
-  return <Provider locale={getFormattingLocale(locale)}>{children}</Provider>;
-}
+export const LearnMessages = createLanguageMessages(PROVIDERS);
 
 export function InheritedLearnMessages({ children }: { children: React.ReactNode }) {
   return <LearnMessages locale={useAppLocale()}>{children}</LearnMessages>;

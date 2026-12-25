@@ -19,6 +19,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ArrowLeftRightIcon, CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
+import { LinesSkeleton } from "./lines-skeleton";
 import { SwapSheet } from "./swap-sheet";
 import { useTestReasons } from "./use-test-reasons";
 
@@ -312,12 +313,9 @@ export function StudentTest({
               sheet={sheet}
             />
           ) : (
-            <div aria-hidden="true" className="flex flex-col gap-5 py-2">
+            <LinesSkeleton className="gap-5 py-2">
               <Skeleton className="h-9 w-28 rounded-md" />
-              {["w-3/4", "w-2/3", "w-4/5"].map((width) => (
-                <Skeleton className={`h-4 rounded-sm ${width}`} key={width} />
-              ))}
-            </div>
+            </LinesSkeleton>
           )}
         </DrawerContent>
       </DrawerPopup>

@@ -13,7 +13,7 @@ import { type AssignmentContent, readAssignmentContent } from "../work/assignmen
 import { toSchoolDay } from "../work/given-rows";
 import { holdWork } from "../work/hold-work";
 import { openTry } from "../work/open-try";
-import { findStudentInClass } from "../work/student-in-class";
+import { findSelfInClass } from "../work/student-in-class";
 import { toJson } from "../work/to-json";
 import { findLatestTry, isWorkDone } from "../work/work-decision";
 import { listTextWords } from "./follow-reading";
@@ -98,16 +98,18 @@ export const seeReadAloud = defineSchoolRead({
   isOnPhone: true,
   name: "seeReadAloud",
   output: readingSchema.nullable(),
-  run: async ({ actor: { personId }, db, now, school, target: { classId } }, { assignmentId }) => {
-    const found = await findStudentInClass({ classId, db, now, personId, school });
-    const given = await readText(db, assignmentId);
+  run: async (given, { assignmentId }) => {
+    const { actor, db, now, school } = given;
+    const { personId } = actor;
+    const found = await findSelfInClass(given);
+    const read = await readText(db, assignmentId);
 
-    if (!found || !given) {
+    if (!found || !read) {
       return null;
     }
 
     const { rules, student } = found;
-    const { subjectKey, ...text } = given;
+    const { subjectKey, ...text } = read;
 
     const works = await db.query.works.findMany({
       orderBy: { finishedAt: "asc" },
@@ -151,8 +153,10 @@ export const startReading = defineSchoolChange({
   isOwnWork: true,
   name: "startReading",
   output: ownReading,
-  run: async ({ actor: { personId }, db, now, school, target: { classId } }, { assignmentId }) => {
-    const found = await findStudentInClass({ classId, db, now, personId, school });
+  run: async (given, { assignmentId }) => {
+    const { actor, db, now, school } = given;
+    const { personId } = actor;
+    const found = await findSelfInClass(given);
 
     if (!found || !(await readText(db, assignmentId))) {
       return refuse("notForYou");

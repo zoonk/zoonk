@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { NameFields } from "@/components/people/name-fields";
 import { useRelationName } from "@/components/people/role-name";
 import { askForAdultAction, askNewContactAction, passNewContactAction } from "@/lib/family-actions";
@@ -8,7 +9,6 @@ import { useChange } from "@/lib/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
@@ -30,7 +30,6 @@ const RELATIONS = [
 export function AddContact({ onClose, personId }: { onClose: () => void; personId: string }) {
   const t = useExtracted();
   const router = useRouter();
-  const field = useId();
   const [address, setAddress] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [problem, setProblem] = useState<"failed" | "gone" | "wrong" | null>(null);
@@ -108,16 +107,13 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
         </p>
       )}
       {!sentTo && (
-        <Field>
-          <FieldLabel htmlFor={field}>{t("Email or phone")}</FieldLabel>
-          <Input
-            autoComplete="email"
-            autoFocus
-            id={field}
-            onChange={(event) => setAddress(event.target.value)}
-            value={address}
-          />
-        </Field>
+        <TextField
+          autoComplete="email"
+          autoFocus
+          label={t("Email or phone")}
+          onChange={setAddress}
+          value={address}
+        />
       )}
     </FormSheet>
   );

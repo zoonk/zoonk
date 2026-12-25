@@ -12,11 +12,11 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
+import { getFullName } from "../day/shown-name";
 import { writeSchoolHistory } from "../history/write-history";
 import { readPersonName } from "../imports/read-person-name";
 import { type Invited, makeInvitations } from "../invitations/make-invitations";
 import { getInvitationUrl, sendInvitations } from "../invitations/send-invitations";
-import { toFullName } from "../keys/key-students";
 import { stopKeys } from "../keys/live-keys";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { canSomeoneGiveRoles, liveRole } from "../roles/role-rules";
@@ -88,7 +88,7 @@ async function addLeader({ db: client, kind, language, name }: NewPerson) {
       .returning(),
   );
 
-  return { id: person.id, name: toFullName(person), roleIds: [role.id] };
+  return { id: person.id, name: getFullName(person), roleIds: [role.id] };
 }
 
 /**
@@ -183,11 +183,11 @@ async function isRun({
 /** The same person when we invite them again. */
 function findKnown(people: readonly Person[], name: string) {
   const known = people.find(
-    (person) => normalizeString(toFullName(person)) === normalizeString(name),
+    (person) => normalizeString(getFullName(person)) === normalizeString(name),
   );
 
   return (
-    known && { id: known.id, name: toFullName(known), roleIds: known.roles.map(({ id }) => id) }
+    known && { id: known.id, name: getFullName(known), roleIds: known.roles.map(({ id }) => id) }
   );
 }
 

@@ -1900,7 +1900,6 @@ msgid "Which company?"
 msgstr "어느 기업인가요?"
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "페이지를 찾을 수 없어요"

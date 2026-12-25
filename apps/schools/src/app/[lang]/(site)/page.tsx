@@ -12,23 +12,15 @@ import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
 import { RecordIdea } from "@/components/site/work-ideas";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { JsonLd } from "@zoonk/ui/components/json-ld";
+import { JsonLd, siteJsonLd } from "@zoonk/ui/components/json-ld";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
-import { SCHOOLS_URL, SITE_URL } from "@zoonk/utils/url";
+import { SCHOOLS_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
 export const ensureStatic = "navigation";
-
-const SITE_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Zoonk for Schools",
-  publisher: { "@type": "Organization", name: "Zoonk", url: `${SITE_URL}/` },
-  url: `${SCHOOLS_URL}/`,
-};
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -64,7 +56,7 @@ export default async function HomePage() {
 
   return (
     <SitePage tone="blue">
-      <JsonLd items={[SITE_JSON_LD]} />
+      <JsonLd items={[siteJsonLd({ name: "Zoonk for Schools", url: SCHOOLS_URL })]} />
       <CenterHero
         behind={<HeroPieces />}
         foot={260}

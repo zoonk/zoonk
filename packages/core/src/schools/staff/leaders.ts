@@ -2,7 +2,7 @@ import "server-only";
 import { type SchoolKind, asc } from "@zoonk/db";
 import { type SchoolsDb, inSchools } from "../access/in-schools";
 import { type ReadyRole } from "../access/roles";
-import { toFullName } from "../keys/key-students";
+import { getFullName } from "../day/shown-name";
 import { TOWN_ROLE } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
 
@@ -67,7 +67,7 @@ export async function readLeaders(schoolIds: readonly string[]): Promise<SchoolL
     return people.map((person) => ({
       email: person.contacts[0]?.address ?? null,
       isIn: person.logins.length > 0,
-      name: toFullName(person),
+      name: getFullName(person),
       personId: person.id,
       schoolId: person.schoolId,
       until: keys.find(({ personId }) => personId === person.id)?.endsAt ?? null,

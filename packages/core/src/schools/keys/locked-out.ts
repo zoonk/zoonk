@@ -2,7 +2,8 @@ import { type Filter } from "@zoonk/db";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
-import { MOST_WRONG_TRIES, NAME_PARTS, toFullName } from "./key-students";
+import { NAME_PARTS, getFullName } from "../day/shown-name";
+import { MOST_WRONG_TRIES } from "./key-students";
 
 /** A key of either kind that wrong tries stopped, with no other made since. */
 const LOCKED_OUT = (["card", "pictures"] as const).map(
@@ -88,7 +89,7 @@ export const listLockedOut = defineSchoolList({
         classId,
         className: schoolClass.name,
         enrollmentId: id,
-        name: toFullName(person),
+        name: getFullName(person),
         schoolId,
       })),
     };

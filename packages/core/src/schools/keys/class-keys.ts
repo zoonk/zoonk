@@ -4,16 +4,11 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { letsStudentsIn } from "../access/grants";
 import { type SchoolFacts } from "../access/school-facts";
+import { getFirstName, getFullName } from "../day/shown-name";
 import { deriveCode, derivePictures, makeKeyLink } from "./derive-key";
 import { getSignInWay } from "./grade-way";
 import { KEY_PICTURES } from "./key-pictures";
-import {
-  MOST_WRONG_TRIES,
-  listKeyStudents,
-  numberStudents,
-  toFirstName,
-  toFullName,
-} from "./key-students";
+import { MOST_WRONG_TRIES, listKeyStudents, numberStudents } from "./key-students";
 import { ensureKeys, letBackIn, listLiveKeys, stopKeys } from "./live-keys";
 
 /** A practice space keeps no student, and nobody signs in until two people answer when one asks for help. */
@@ -107,7 +102,7 @@ export const seeClassKeys = defineSchoolRead({
           isLockedOut:
             own.some(({ wrongTries }) => wrongTries >= MOST_WRONG_TRIES) &&
             own.every(({ stoppedAt }) => stoppedAt !== null),
-          name: toFullName(person),
+          name: getFullName(person),
           number,
           way,
         };
@@ -172,7 +167,7 @@ function toCard(
     code: deriveCode(card),
     enrollmentId: id,
     link: makeKeyLink(card),
-    name: toFirstName(person),
+    name: getFirstName(person),
     number,
   };
 }

@@ -10,7 +10,7 @@ import { getSchoolDay } from "../access/school-day";
 import { getFullName, getInitials } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { findClassCourse, inYearOf } from "../work/class-course";
-import { findStudentInClass } from "../work/student-in-class";
+import { findSelfInClass } from "../work/student-in-class";
 
 /** Every certificate of a course a student finished. A teacher's own training is another kind of row. */
 const STUDENTS = {
@@ -41,11 +41,10 @@ export const takeCertificate = defineSchoolChange({
     personId: uuidSchema(),
     title: z.string(),
   }),
-  run: async (
-    { actor: { personId }, db, loaded: course, now, school, target },
-    { classSubjectId, courseId },
-  ) => {
-    const found = await findStudentInClass({ classId: target.classId, db, now, personId, school });
+  run: async (given, { classSubjectId, courseId }) => {
+    const { actor, db, loaded: course, now, school } = given;
+    const { personId } = actor;
+    const found = await findSelfInClass(given);
 
     const follows =
       found && (await findClassCourse({ classSubjectId, db, gradeKey: found.student.gradeKey }));

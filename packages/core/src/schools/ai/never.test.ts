@@ -1,20 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
-import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { matching, tables } from "@zoonk/db";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
+import { recordAiExits } from "../_test-utils/record-ai-exits";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { setSettings } from "../_test-utils/set-settings";
+import { startSeededLesson } from "../_test-utils/start-seeded-lesson";
 import { changeSchool } from "../access/run-school-capability";
 import { unseal } from "../access/seal";
-import { workInSchool } from "../access/work-in-school";
 import { seenWordsSchema } from "../safety/open-asks";
 import { AI_TOOLS } from "../schools/school-settings";
 import { giveWork } from "../work/give-work";
 import { addWorkFile, handIn } from "../work/hand-in";
-import { startLesson } from "../work/play-lesson";
 import { checkStudentAnswer } from "../work/student-lesson";
 import { askAboutStudent } from "./ask-about-student";
 import { explainGivenAnswer } from "./help-with-answer";
@@ -30,31 +30,8 @@ const SAID = {
   feedback: "zzgraded not quite",
 };
 
-const exits: AiExit[] = [];
-let stop: () => void;
 let workId: string;
 let world: SchoolWorld;
-
-function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
-  return workInSchool(world.home.schoolId, run);
-}
-
-/** Everything a school can turn on is on. */
-async function turnAllOn() {
-  const where = { id: world.home.schoolId } satisfies Filter<"schools">;
-  const { settings } = foundRow(await db.query.schools.findFirst({ where }));
-
-  await db
-    .update(tables.schools)
-    .set({
-      settings: {
-        ...(settings as object),
-        ai: { "6": "on" },
-        aiTools: Object.fromEntries(AI_TOOLS.map((tool) => [tool, true])),
-      },
-    })
-    .where(matching.schools(where));
-}
 
 /** A lesson where a model reads an answer, looks for danger in it and explains a miss. */
 async function playWithAi() {
@@ -70,27 +47,14 @@ async function playWithAi() {
     data: { explanation: SAID.explanation },
   } as Awaited<ReturnType<typeof explainWrongAnswer>>);
 
-  const { assignmentId, lessonId, stepId } = world.home.given;
-
-  await inSchool(({ db: client }) =>
-    client.delete(tables.works).where(eq(tables.works.assignmentId, assignmentId)),
-  );
-
-  await world.signIn("student");
-  const started = await changeSchool(startLesson, { assignmentId, lessonId, version: 1 });
-
-  if (started.status !== "ready") {
-    throw new Error(`Expected the lesson to start, not ${started.status}`);
-  }
-
-  const { runId } = started.data.run;
-  const typed = world.course.first.steps.find((step) => step.kind === "typedAnswer");
+  const { stepId } = world.home.given;
+  const { typedId, workId: runId } = await startSeededLesson(world);
   const said = { attemptId: randomUUID(), durationMs: 6000, workId: runId };
 
   await checkStudentAnswer({
     ...said,
     answer: { kind: "typedAnswer", text: "nobody would notice if I left" },
-    stepId: typed?.id ?? "",
+    stepId: typedId,
   });
 
   await checkStudentAnswer({
@@ -111,27 +75,32 @@ async function playWithAi() {
 
 /** What `/settings/ai` says AI never does in any school, one test for each of its lines. */
 describe("with everything a school can turn on, AI", () => {
+  const exits = recordAiExits();
+
   beforeAll(async () => {
     world = await makeSchoolWorld();
-    stop = watchAiExits((exit) => exits.push(exit));
-    await turnAllOn();
+
+    // Everything a school can turn on.
+    await setSettings(world.home.schoolId, {
+      ai: { "6": "on" },
+      aiTools: Object.fromEntries(AI_TOOLS.map((tool) => [tool, true])),
+    });
+
     workId = await playWithAi();
   });
-
-  afterAll(() => stop());
 
   it("never gives a final grade", async () => {
     const { enrollmentId } = world.home;
 
     const [marks, results, points] = await Promise.all([
-      inSchool(({ db: client }) =>
+      world.within((client) =>
         client.$count(
           tables.marks,
           matching.marks({ changedById: { isNull: true }, enrollmentId }),
         ),
       ),
-      inSchool(({ db: client }) => client.query.termResults.findMany({ where: { enrollmentId } })),
-      inSchool(({ db: client }) =>
+      world.within((client) => client.query.termResults.findMany({ where: { enrollmentId } })),
+      world.within((client) =>
         client.query.workAnswers.findMany({ columns: { points: true }, where: { workId } }),
       ),
     ]);
@@ -145,16 +114,14 @@ describe("with everything a school can turn on, AI", () => {
     const { personId } = world.home;
 
     const [notes, person, concerns] = await Promise.all([
-      inSchool(({ db: client }) =>
+      world.within((client) =>
         client.$count(
           tables.personNotes,
           matching.personNotes({ personId, writtenById: { isNull: true } }),
         ),
       ),
-      inSchool(({ db: client }) =>
-        client.query.schoolPeople.findFirst({ where: { id: personId } }),
-      ),
-      inSchool(({ db: client }) => client.query.concerns.findMany({ where: { personId } })),
+      world.within((client) => client.query.schoolPeople.findFirst({ where: { id: personId } })),
+      world.within((client) => client.query.concerns.findMany({ where: { personId } })),
     ]);
 
     // The people the school named read the student's own words, and nothing of what a model made of them.

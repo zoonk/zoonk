@@ -3,6 +3,7 @@ import { type PersonNote, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { seal, unseal } from "../access/seal";
 import { getFullName } from "../day/shown-name";
 import { holdGuardians, readAskedAlert, saveAskedAlert } from "../families/asked-alert";
@@ -76,6 +77,17 @@ function toFields({ isAlert, kind, words }: Pick<PersonNote, "isAlert" | "kind" 
   return { isAlert, kind, words };
 }
 
+async function findHealthNote(
+  db: SchoolsDb,
+  { noteId, personId }: { noteId: string; personId: string },
+): Promise<PersonNote> {
+  const note = await db.query.personNotes.findFirst({
+    where: { area: "health", id: noteId, personId: { in: await listPersonIds(db, personId) } },
+  });
+
+  return note ?? refuse("notFound");
+}
+
 /** Writes a health note, or changes one, and says whether everyone with the child must know it. */
 export const saveHealthNote = defineSchoolChange({
   alsoChanges: ["people"],
@@ -108,13 +120,7 @@ export const saveHealthNote = defineSchoolChange({
       return { after: toFields(note), before: null, output: { id: note.id } };
     }
 
-    const before = await db.query.personNotes.findFirst({
-      where: { area: "health", id: noteId, personId: { in: await listPersonIds(db, personId) } },
-    });
-
-    if (!before) {
-      return refuse("notFound");
-    }
+    const before = await findHealthNote(db, { noteId, personId });
 
     const after = foundRow(
       await db
@@ -136,13 +142,7 @@ export const removeHealthNote = defineSchoolChange({
   name: "removeHealthNote",
   output: z.object({}),
   run: async ({ db }, { noteId, personId }) => {
-    const before = await db.query.personNotes.findFirst({
-      where: { area: "health", id: noteId, personId: { in: await listPersonIds(db, personId) } },
-    });
-
-    if (!before) {
-      return refuse("notFound");
-    }
+    const before = await findHealthNote(db, { noteId, personId });
 
     await db.delete(tables.personNotes).where(eq(tables.personNotes.id, noteId));
     return { after: { words: null }, before: toFields(before), output: {} };

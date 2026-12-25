@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { foundRow, tables } from "@zoonk/db";
+import { type Assignment, foundRow, tables } from "@zoonk/db";
 import { asSchool, type schoolClassFixture } from "../../../_test-utils/school-class";
 import { type LessonStepAnswer } from "../../../lesson-player/contract";
+import { type SchoolsDb } from "../../access/in-schools";
 import { answerLesson } from "../answer-given-lesson";
 import { loadScreen } from "../answer-lesson";
 import { finishGivenLesson } from "../finish-lesson";
@@ -27,14 +28,25 @@ export async function loadGiven({ lessonId, version }: Pick<Given, "lessonId" | 
   return loaded;
 }
 
-/** A teacher gives the lesson as it is now. */
-export async function giveLesson(
-  { classId, classSubjectId, schoolId }: SchoolClass,
-  { lessonId, version = 1 }: { lessonId: string; version?: number },
+type Asked = { lessonId: string; version?: number };
+
+type ToAssign = { lesson: Awaited<ReturnType<typeof loadGiven>>["lesson"]; version: number };
+
+async function assign(
+  { schoolId }: SchoolClass,
+  { lessonId, version = 1 }: Asked,
+  make: (db: SchoolsDb, given: ToAssign) => Promise<Assignment>,
 ): Promise<Given> {
   const { lesson } = await loadGiven({ lessonId, version });
+  const { id, lessonVersion } = await asSchool(schoolId, (db) => make(db, { lesson, version }));
+  return { assignmentId: id, lessonId, version: lessonVersion ?? version };
+}
 
-  const assignment = await asSchool(schoolId, (db) =>
+/** A teacher gives the lesson as it is now. */
+export function giveLesson(schoolClass: SchoolClass, asked: Asked): Promise<Given> {
+  const { classId, classSubjectId } = schoolClass;
+
+  return assign(schoolClass, asked, (db, { lesson, version }) =>
     db
       .insert(tables.assignments)
       .values({
@@ -43,28 +55,21 @@ export async function giveLesson(
         content: toJson(toLessonContent(lesson)),
         givenById: randomUUID(),
         kind: "lesson",
-        lessonId,
+        lessonId: asked.lessonId,
         lessonVersion: version,
       })
       .returning()
       .then(foundRow),
   );
-
-  return { assignmentId: assignment.id, lessonId, version };
 }
 
 /** The class's next lesson, opened by whoever gets there first. */
-export async function openNext(
-  { classId, classSubjectId, schoolId }: SchoolClass,
-  { lessonId, version = 1 }: { lessonId: string; version?: number },
-): Promise<Given> {
-  const { lesson } = await loadGiven({ lessonId, version });
+export function openNext(schoolClass: SchoolClass, asked: Asked): Promise<Given> {
+  const { classId, classSubjectId } = schoolClass;
 
-  const assignment = await asSchool(schoolId, (db) =>
+  return assign(schoolClass, asked, (db, { lesson, version }) =>
     openClassLesson({ classId, classSubjectId, db, lesson, until: YEAR_END, version }),
   );
-
-  return { assignmentId: assignment.id, lessonId, version: assignment.lessonVersion ?? version };
 }
 
 export async function startAs(

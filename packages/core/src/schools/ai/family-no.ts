@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getFullName } from "../day/shown-name";
-import { getSchoolLanguage, pickLanguage } from "../messages/read-message";
+import { getSchoolLanguage, readLanguageOf } from "../messages/read-message";
 import { listWholePerson } from "../people/person-ids";
 import { toJson } from "../work/to-json";
 import { isAiToolOn } from "./ai-tools";
@@ -160,14 +160,7 @@ export const seeAiChoice = defineSchoolRead({
   run: async ({ actor, db, school }, { personId }) => {
     const noes = await readNoes(db, personId);
 
-    const me = foundRow(
-      await db.query.schoolPeople.findFirst({
-        where: { id: actor.personId },
-        with: { contacts: { columns: { language: true } } },
-      }),
-    );
-
-    const reads = pickLanguage({ contacts: me.contacts, person: me, school });
+    const reads = await readLanguageOf(db, { personId: actor.personId, school });
 
     return {
       isMine: noes.some(({ adultId }) => adultId === actor.personId),

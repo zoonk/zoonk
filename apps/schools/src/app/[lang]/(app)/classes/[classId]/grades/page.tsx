@@ -3,6 +3,7 @@ import { WaitingPage } from "@/components/app/waiting-page";
 import { ClassPage } from "@/components/class/class-page";
 import { SubjectTabs } from "@/components/class/subject-tabs";
 import { GradeSheet } from "@/components/marks/grade-sheet";
+import { getMarkedSubject } from "@/lib/marked-subject";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getGradesPath, getPapersPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -14,7 +15,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/classes/[classId]/grades">;
@@ -43,11 +43,7 @@ async function Grades({ params, searchParams }: Props) {
   }
 
   const seen = readyOrMissing(answer);
-  const subject = seen.subjects.find(({ id }) => id === query.subject) ?? seen.subjects[0];
-
-  if (!seen.may.seeMarks || !subject) {
-    notFound();
-  }
+  const subject = getMarkedSubject(seen, query.subject);
 
   const [grades, words] = await Promise.all([
     query.subject === subject.id && asked ? asked : getGrades({ classSubjectId: subject.id }),

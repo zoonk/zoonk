@@ -1,3 +1,4 @@
+import { type Page } from "@playwright/test";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -9,6 +10,14 @@ const PASTED = "80\n\nabs\n91,4";
 
 const countMarks = (schoolId: string) => asSchool(schoolId, (db) => db.$count(tables.marks));
 
+async function addColumn(page: Page, title: string) {
+  await page.getByRole("button", { name: "Add a column" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill(title);
+  await page.getByRole("button", { exact: true, name: "Add" }).click();
+
+  await expect(page.getByRole("columnheader", { name: title })).toBeVisible();
+}
+
 test("a teacher types a column of marks, pastes another, and finds the results after a reload", async ({
   baseURL,
   context,
@@ -18,15 +27,7 @@ test("a teacher types a column of marks, pastes another, and finds the results a
   await page.goto(`/classes/${classId}`);
   await page.getByRole("link", { exact: true, name: "Grades" }).click();
 
-  const addColumn = async (title: string) => {
-    await page.getByRole("button", { name: "Add a column" }).click();
-    await page.getByRole("textbox", { name: "Name" }).fill(title);
-    await page.getByRole("button", { exact: true, name: "Add" }).click();
-
-    await expect(page.getByRole("columnheader", { name: title })).toBeVisible();
-  };
-
-  await addColumn("Quiz");
+  await addColumn(page, "Quiz");
   await page.getByRole("textbox", { name: "Student 1, Quiz" }).click();
 
   // Enter goes down the class, as in a spreadsheet.
@@ -41,7 +42,7 @@ test("a teacher types a column of marks, pastes another, and finds the results a
     page.getByRole("button", { name: "Student 1, Semester 70" }).getByText("70", { exact: true }),
   ).toBeVisible();
 
-  await addColumn("Test");
+  await addColumn(page, "Test");
   await page.getByRole("textbox", { name: "Student 1, Test" }).focus();
 
   await page.evaluate((text) => {
@@ -95,9 +96,7 @@ test("the grade a teacher typed last is the one that's saved when an earlier try
   const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
   await page.goto(`/classes/${classId}`);
   await page.getByRole("link", { exact: true, name: "Grades" }).click();
-  await page.getByRole("button", { name: "Add a column" }).click();
-  await page.getByRole("textbox", { name: "Name" }).fill("Quiz");
-  await page.getByRole("button", { exact: true, name: "Add" }).click();
+  await addColumn(page, "Quiz");
 
   const quiz = page.getByRole("textbox", { name: "Student 1, Quiz" });
 
@@ -156,9 +155,7 @@ test("Enter goes past a student who left to the next one with a box", async ({
   });
 
   await page.goto(`/classes/${classId}/grades`);
-  await page.getByRole("button", { name: "Add a column" }).click();
-  await page.getByRole("textbox", { name: "Name" }).fill("Quiz");
-  await page.getByRole("button", { exact: true, name: "Add" }).click();
+  await addColumn(page, "Quiz");
   await page.getByRole("textbox", { name: "Student 1, Quiz" }).click();
   await page.keyboard.type("70");
   await page.keyboard.press("Enter");
@@ -175,11 +172,7 @@ test("a grade typed while an earlier one is read back stays on screen", async ({
 }) => {
   const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 2 });
   await page.goto(`/classes/${classId}/grades`);
-  await page.getByRole("button", { name: "Add a column" }).click();
-  await page.getByRole("textbox", { name: "Name" }).fill("Quiz");
-  await page.getByRole("button", { exact: true, name: "Add" }).click();
-
-  await expect(page.getByRole("textbox", { name: "Student 1, Quiz" })).toBeVisible();
+  await addColumn(page, "Quiz");
 
   const [reading, saving] = [Promise.withResolvers<null>(), Promise.withResolvers<null>()];
   let saves = 0;

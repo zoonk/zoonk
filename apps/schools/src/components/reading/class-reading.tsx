@@ -2,15 +2,10 @@
 
 import { type ClassReading } from "@zoonk/core/schools/reading/see-class-reading";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
-import { FaceStack } from "../class/face";
+import { SharedRow } from "../class/shared-row";
 
 /** What was hard for several, so it can be taught to everyone. */
 export function HardWords({
@@ -28,24 +23,11 @@ export function HardWords({
         {t({ description: "Words several students misread.", message: "Hard for several" })}
       </PageSectionTitle>
       <ListGroup>
-        {hard.map(({ personIds, word }) => {
-          const people = students.filter(({ personId }) => personIds.includes(personId));
-
-          return (
-            <ListRow className="py-1.5" key={word}>
-              <ListRowContent>
-                <ListRowTitle>{word}</ListRowTitle>
-              </ListRowContent>
-              <FaceStack
-                people={people.map(({ name, personId }) => ({
-                  initials: name.initials,
-                  key: personId,
-                }))}
-              />
-              <span className="sr-only">{people.map(({ name }) => name.short).join(", ")}</span>
-            </ListRow>
-          );
-        })}
+        {hard.map(({ personIds, word }) => (
+          <SharedRow className="py-1.5" key={word} personIds={personIds} students={students}>
+            <ListRowTitle>{word}</ListRowTitle>
+          </SharedRow>
+        ))}
       </ListGroup>
     </PageSection>
   );

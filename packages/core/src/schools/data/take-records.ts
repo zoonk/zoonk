@@ -8,7 +8,7 @@ import { readPrivateFile } from "../../files/read-stored-file";
 import { defineSchoolChange } from "../access/define-school-capability";
 import { changeSchool, mayChangeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { toFullName } from "../keys/key-students";
+import { getFullName } from "../day/shown-name";
 import { readStudents } from "./read-students";
 import { readTables } from "./read-tables";
 import { PRIVATE_TABLES } from "./record-tables";
@@ -43,7 +43,7 @@ export const takeChildRecords = defineSchoolChange({
     return {
       after: { for: "family" },
       before: null,
-      output: { name: toFullName(person), schoolId: school.id },
+      output: { name: getFullName(person), schoolId: school.id },
     };
   },
   target: ({ personId }) => ({ person: personId }),

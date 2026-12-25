@@ -4,6 +4,7 @@ import { type GrayImage, toGray } from "@zoonk/paper-scan/gray-image";
 import { hasInk } from "@zoonk/paper-scan/has-ink";
 import { ROW, type SheetPage } from "@zoonk/paper-scan/layout-sheet";
 import { cutOut, findSheet, readSheet } from "@zoonk/paper-scan/read-sheet";
+import { takePixels } from "./frame-pixels";
 
 type Point = { x: number; y: number };
 
@@ -56,8 +57,6 @@ let reading: SheetsToRead | null = null;
 /** What the last frames of the page in sight said, so a row they read apart is cut out to be looked at. */
 let lately: { frames: { answer: number | null; isDoubtful: boolean }[][]; key: string } | null =
   null;
-
-let canvas: OffscreenCanvas | null = null;
 
 async function toPicture({ data, height, width }: GrayImage): Promise<string> {
   const drawn = new OffscreenCanvas(width, height);
@@ -153,16 +152,7 @@ async function readFrame(image: GrayImage): Promise<SheetsReading["seen"]> {
 
 async function tellPage(frame: ImageBitmap): Promise<void> {
   const { height, width } = frame;
-
-  if (canvas?.width !== width || canvas.height !== height) {
-    canvas = new OffscreenCanvas(width, height);
-  }
-
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  context?.drawImage(frame, 0, 0);
-  frame.close();
-
-  const pixels = context?.getImageData(0, 0, width, height);
+  const pixels = takePixels(frame);
   const seen = pixels ? await readFrame(toGray(pixels)) : null;
   // oxlint-disable-next-line unicorn/require-post-message-target-origin -- A worker answers only the page that made it.
   globalThis.postMessage({ height, seen, width } satisfies SheetsReading);

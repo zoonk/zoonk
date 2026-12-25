@@ -1,16 +1,15 @@
+import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { OwnCertificateRow } from "@/components/student-app/own-certificate-row";
 import { SubjectUnits } from "@/components/student-app/subject-units";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSubjectPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getMySubject } from "@zoonk/core/schools/student/get-my-subjects";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/subjects/[subjectId]">;
 
@@ -49,14 +48,8 @@ export default async function SubjectPage(props: Props) {
   const back = { href: "/subjects", label: t("Subjects") };
 
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage back={back} title={<PendingTitle />}>
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <ListPage back={back}>
       <Subject {...props} back={back} />
-    </Suspense>
+    </ListPage>
   );
 }

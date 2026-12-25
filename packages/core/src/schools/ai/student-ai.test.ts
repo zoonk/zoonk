@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
@@ -10,12 +9,14 @@ import {
   playableLessonFixture,
 } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { assignScene } from "../../lesson-player/_utils/shown-step-options";
+import { recordAiExits } from "../_test-utils/record-ai-exits";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { setSettings } from "../_test-utils/set-settings";
+import { startSeededLesson } from "../_test-utils/start-seeded-lesson";
 import { changeSchool } from "../access/run-school-capability";
-import { workInSchool } from "../access/work-in-school";
 import { type AiHelp } from "../places/place-schema";
 import { answerScreen } from "../work/_test-utils/answer-screen";
 import { openClassLesson } from "../work/give-lesson";
@@ -31,34 +32,20 @@ vi.mock("@zoonk/ai/tasks/grading/grade-typed-answer", { spy: true });
 vi.mock("@zoonk/ai/tasks/grading/explain-wrong-answer", { spy: true });
 vi.mock("@zoonk/ai/tasks/schools/student-danger", { spy: true });
 
-const exits: AiExit[] = [];
 const WORDS = "a fog that says maybe";
 
-let stop: () => void;
 let world: SchoolWorld;
 
-function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
-  return workInSchool(world.home.schoolId, run);
-}
-
 async function setHelp(help: AiHelp | null, place = "US-TX") {
-  const { settings } = foundRow(
-    await db.query.schools.findFirst({
-      columns: { settings: true },
-      where: { id: world.home.schoolId },
-    }),
-  );
-
-  await db
-    .update(tables.schools)
-    .set({ place, settings: { ...(settings as object), ai: help ? { "6": help } : {} } })
-    .where(eq(tables.schools.id, world.home.schoolId));
+  const { schoolId } = world.home;
+  await db.update(tables.schools).set({ place }).where(eq(tables.schools.id, schoolId));
+  await setSettings(schoolId, { ai: help ? { "6": help } : {} });
 }
 
 function sayNo(change: { answer?: boolean; withdrawnAt?: Date | null } = {}) {
   const { personId } = world.home;
 
-  return inSchool(({ db: client }) =>
+  return world.within((client) =>
     client
       .insert(tables.schoolConsents)
       .values({
@@ -80,13 +67,13 @@ function sayNo(change: { answer?: boolean; withdrawnAt?: Date | null } = {}) {
 }
 
 function setYear(state: "closed" | "open") {
-  return inSchool(({ db: client }) => client.update(tables.schoolYears).set({ state }));
+  return world.within((client) => client.update(tables.schoolYears).set({ state }));
 }
 
 function openClass(openUntil: Date | null) {
   const { classSubjectId } = world.home;
 
-  return inSchool(async ({ db: client }) => {
+  return world.within(async (client) => {
     await client
       .delete(tables.classSessions)
       .where(eq(tables.classSessions.classSubjectId, classSubjectId));
@@ -97,23 +84,7 @@ function openClass(openUntil: Date | null) {
   });
 }
 
-async function openLesson() {
-  const { assignmentId, lessonId } = world.home.given;
-
-  await inSchool(({ db: client }) =>
-    client.delete(tables.works).where(eq(tables.works.assignmentId, assignmentId)),
-  );
-
-  await world.signIn("student");
-  const started = await changeSchool(startLesson, { assignmentId, lessonId, version: 1 });
-
-  if (started.status !== "ready") {
-    throw new Error(`Expected the lesson to start, not ${started.status}`);
-  }
-
-  const typed = world.course.first.steps.find((step) => step.kind === "typedAnswer");
-  return { typedId: typed?.id ?? "", workId: started.data.run.runId };
-}
+const openLesson = () => startSeededLesson(world);
 
 function answer(
   { stepId, workId }: { stepId: string; workId: string },
@@ -137,7 +108,7 @@ async function answerRight(lessonId: string) {
     throw new Error("Expected the lesson to play.");
   }
 
-  const assignment = await inSchool(({ db: client }) =>
+  const assignment = await world.within((client) =>
     openClassLesson({
       classId,
       classSubjectId,
@@ -184,17 +155,15 @@ async function answerRight(lessonId: string) {
 }
 
 describe("a model hearing about a student", () => {
+  const exits = recordAiExits();
+
   beforeAll(async () => {
     world = await makeSchoolWorld();
   });
 
   beforeEach(async () => {
-    exits.length = 0;
-    stop = watchAiExits((exit) => exits.push(exit));
     await Promise.all([setHelp(null), sayNo({ answer: true }), openClass(null)]);
   });
-
-  afterEach(() => stop());
 
   it.each([
     { name: "the school never turned it on", set: () => setHelp(null) },
@@ -298,7 +267,7 @@ describe("a model hearing about a student", () => {
     expect(sent).not.toContain(world.home.personId);
 
     await expect(
-      inSchool(({ db: client }) =>
+      world.within((client) =>
         client.query.workAnswers.findMany({ where: { questionKey: typedId } }),
       ),
     ).resolves.toMatchObject([{ markedById: null, verdict: "right" }]);
@@ -341,7 +310,7 @@ describe("a model hearing about a student", () => {
     await answer({ stepId: typedId, workId }, { kind: "typedAnswer", text: WORDS });
 
     const read = () =>
-      inSchool(({ db: client }) =>
+      world.within((client) =>
         client.query.workAnswers
           .findFirst({ where: { questionKey: typedId, workId } })
           .then(foundRow),
@@ -425,7 +394,7 @@ describe("a model hearing about a student", () => {
     await answer(said, { kind: "typedAnswer", text: "nobody would notice if I left" });
 
     // Its teacher marked it before the school turned AI on.
-    await inSchool(({ db: client }) =>
+    await world.within((client) =>
       client
         .update(tables.workAnswers)
         .set({ verdict: "wrong" })
@@ -447,7 +416,7 @@ describe("a model hearing about a student", () => {
     expect(checkStudentDanger).toHaveBeenCalledOnce();
 
     await expect(
-      inSchool(({ db: client }) =>
+      world.within((client) =>
         client.$count(
           tables.concerns,
           matching.concerns({ personId: world.home.personId, why: "wroteSomething" }),

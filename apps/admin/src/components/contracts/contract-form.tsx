@@ -1,14 +1,11 @@
 "use client";
 
+import { AdminSheetForm } from "@/components/admin-sheet-form";
 import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
 import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
 import { type ContractPlan } from "@zoonk/core/contracts/contract-terms";
-import { Button } from "@zoonk/ui/components/button";
-import { DrawerClose, DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
-import { cn } from "@zoonk/ui/lib/utils";
-import { startTransition, useState } from "react";
+import { useState } from "react";
 import {
   type ContractDraft,
   type TypedContract,
@@ -78,65 +75,41 @@ export function ContractForm({
   });
 
   const isEmpty = coversNone(typed);
-  const problem = fileError ?? state.error;
 
   return (
-    <form
-      className="contents"
-      // React resets a form after its action, and a select would go back to its first option.
-      onSubmit={(event) => {
-        event.preventDefault();
-        startTransition(() => formAction(new FormData()));
-      }}
+    <AdminSheetForm
+      className="grid gap-x-4 gap-y-5 pt-3 sm:grid-cols-2"
+      disabled={isEmpty || clash.blocks}
+      hint={isEmpty ? `Pick at least one ${placeWords.one}.` : clash.words}
+      isSending={isGiving}
+      // The contract is what's kept in `typed`, not what the fields hold.
+      onSend={() => formAction(new FormData())}
+      problem={fileError ?? state.error}
+      submissionId={state.submissionId}
+      submit="Give the plan"
     >
-      <DrawerContent className="grid gap-x-4 gap-y-5 pt-3 sm:grid-cols-2">
-        <PlanFields onType={type} people={people} plans={plans} typed={typed} />
-        <PriceFields onType={type} people={people} typed={typed} />
+      <PlanFields onType={type} people={people} plans={plans} typed={typed} />
+      <PriceFields onType={type} people={people} typed={typed} />
 
-        {places.length > 1 && (
-          <ContractPlaces
-            coveredIds={typed.coveredIds}
-            onChange={(coveredIds) => type({ coveredIds })}
-            places={places}
-            words={placeWords}
+      {places.length > 1 && (
+        <ContractPlaces
+          coveredIds={typed.coveredIds}
+          onChange={(coveredIds) => type({ coveredIds })}
+          places={places}
+          words={placeWords}
+        />
+      )}
+
+      <LabeledField className="sm:col-span-2" label="Signed contract">
+        {(id) => (
+          <ContractFileField
+            file={typed.file}
+            id={id}
+            onChange={(file) => type({ file })}
+            onError={setFileError}
           />
         )}
-
-        <LabeledField className="sm:col-span-2" label="Signed contract">
-          {(id) => (
-            <ContractFileField
-              file={typed.file}
-              id={id}
-              onChange={(file) => type({ file })}
-              onError={setFileError}
-            />
-          )}
-        </LabeledField>
-      </DrawerContent>
-
-      <DrawerFooter
-        note={
-          // Always a line tall, so the sheet doesn't grow when a plan would stop or something fails.
-          <p
-            aria-live="polite"
-            className={cn("min-h-5 text-sm", problem && "text-destructive-text")}
-            key={state.submissionId}
-          >
-            {problem ?? (isEmpty ? `Pick at least one ${placeWords.one}.` : clash.words)}
-          </p>
-        }
-      >
-        <DrawerClose
-          render={
-            <Button size="lg" variant="outline">
-              Cancel
-            </Button>
-          }
-        />
-        <EnterButton busy={isGiving} disabled={isEmpty || clash.blocks} type="submit">
-          Give the plan
-        </EnterButton>
-      </DrawerFooter>
-    </form>
+      </LabeledField>
+    </AdminSheetForm>
   );
 }

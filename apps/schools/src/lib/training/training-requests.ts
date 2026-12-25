@@ -1,4 +1,4 @@
-import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
+import { createChangeSender } from "@/lib/send-change";
 import {
   type answerTraining,
   type finishTraining,
@@ -7,7 +7,6 @@ import {
   type startTraining,
 } from "@zoonk/core/schools/training/play-training";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
-import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
 import { type LessonPlayerAdapters } from "@zoonk/player/lesson/lesson-player-types";
 import { type z } from "zod";
 import { toCompletion } from "../lesson/to-completion";
@@ -20,14 +19,7 @@ type Changes = {
   startTraining: typeof startTraining;
 };
 
-/** Null when it didn't get through, which the player sends again. */
-function changeTraining<Name extends keyof Changes>(
-  name: Name,
-  body: z.input<Changes[Name]["input"]>,
-  { keepalive }: { keepalive?: boolean } = {},
-): Promise<SchoolAnswer<z.output<Changes[Name]["output"]>> | null> {
-  return postToApp({ body, keepalive, path: `/api/training/${name}` });
-}
+const changeTraining = createChangeSender<Changes>("/api/training");
 
 type FinishedTraining = z.output<typeof finishTraining.output>;
 

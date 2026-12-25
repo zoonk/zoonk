@@ -498,14 +498,14 @@ msgid "So, what’s <em>your website?</em>"
 msgstr "Peki, <em>web siten ne?</em>"
 
 #: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Alt bilgi"
+
+#: src/components/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr "© {year} Zoonk"
 
 #. In the site's menu and footer: leads to the guide on running a company's page from its own AI.
 #: src/components/site-footer.tsx
@@ -544,6 +544,11 @@ msgid "How it works"
 msgstr "Nasıl çalışıyor?"
 
 #: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Kapat"
+
+#: src/components/site-header.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menü"
@@ -552,11 +557,6 @@ msgstr "Menü"
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Giriş yap"
-
-#: src/components/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "Kapat"
 
 #. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
 #: src/components/website-box.tsx

@@ -1,20 +1,13 @@
 "use client";
 
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { ListRowButton } from "@zoonk/learn/_components/list-group";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import {
-  Drawer,
-  DrawerFooter,
-  DrawerPopup,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@zoonk/ui/components/drawer";
+import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useRef, useState, useTransition } from "react";
+import { StudentRowSheet } from "../work/student-row-sheet";
 import { heardInPersonAction } from "../work/work-actions";
 
 /** For a student who read to their teacher and not to a device. */
@@ -64,23 +57,15 @@ export function HeardInPerson({
     });
 
   return (
-    <Drawer onOpenChange={setOpen} open={open}>
-      <DrawerTrigger
-        render={<ListRowButton className="min-w-0 flex-1">{children}</ListRowButton>}
-      />
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>{name}</DrawerTitle>
-        </SheetHeader>
-        <DrawerFooter>
-          <EnterButton busy={isSaving} className="w-full" onClick={save} size="lg">
-            {t({
-              description: "[button] A student read a text to their teacher, not to a device.",
-              message: "They read it to me",
-            })}
-          </EnterButton>
-        </DrawerFooter>
-      </DrawerPopup>
-    </Drawer>
+    <StudentRowSheet onOpenChange={setOpen} open={open} row={children} title={name}>
+      <DrawerFooter>
+        <EnterButton busy={isSaving} className="w-full" onClick={save} size="lg">
+          {t({
+            description: "[button] A student read a text to their teacher, not to a device.",
+            message: "They read it to me",
+          })}
+        </EnterButton>
+      </DrawerFooter>
+    </StudentRowSheet>
   );
 }

@@ -2,12 +2,7 @@
 
 import { getSchoolSubject } from "@/lib/school-subject";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import {
-  type DayItem,
-  type MissedClass,
-  type StudentDay,
-} from "@zoonk/core/schools/student/day-contract";
-import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { type MissedClass, type StudentDay } from "@zoonk/core/schools/student/day-contract";
 import {
   ListGroup,
   ListRow,
@@ -26,28 +21,7 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { BoardTiles } from "../board-photos/photo-tiles";
 import { ItemRow } from "./item-row";
-import { useOpenItem } from "./use-open-item";
-
-function StartFirst({ item }: { item: DayItem }) {
-  const t = useExtracted();
-  const { href, isOpening, open } = useOpenItem(item);
-
-  const label = item.isStarted
-    ? t({ description: "Goes on with work already begun.", message: "Continue" })
-    : t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" });
-
-  return (
-    <BottomBar>
-      {href ? (
-        <EnterLink href={href}>{label}</EnterLink>
-      ) : (
-        <EnterButton busy={isOpening} onClick={open}>
-          {label}
-        </EnterButton>
-      )}
-    </BottomBar>
-  );
-}
+import { StartItem } from "./start-item";
 
 /** A class with nothing to do about it: its topic, and what was on the board. */
 function MissedClassRow({
@@ -125,7 +99,11 @@ export function CatchUp({
           </ListGroup>
         </PageSection>
       ))}
-      {first && <StartFirst item={first} />}
+      {first && (
+        <BottomBar>
+          <StartItem item={first} />
+        </BottomBar>
+      )}
     </>
   );
 }
