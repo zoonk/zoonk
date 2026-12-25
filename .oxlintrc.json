@@ -654,6 +654,7 @@
         "packages/core/src/teams/people/end-last-days.ts",
         "packages/core/src/teams/people/forget-who-left.ts",
         "packages/core/src/teams/people/list-who-left.ts",
+        "packages/core/src/teams/people/name-accounts.ts",
         "packages/core/src/teams/people/stays.ts",
         "packages/core/src/teams/people/take-out.ts",
         "packages/core/src/teams/people/what-they-held.ts",
