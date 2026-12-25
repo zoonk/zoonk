@@ -17,18 +17,23 @@ on:
       - .github/actions/setup-workspace/**
   pull_request:
     branches: [main]
+    # What the pull request's checks read. The API contract and the translations reach only the app's
+    # build, which runs after merge.
     paths:
-      - apps/apple/**
-      - apps/api/contract/**
-      - packages/i18n/src/**
-      - packages/utils/src/locale.ts
+      - apps/apple/**/*.swift
+      - apps/apple/Makefile
+      - apps/apple/scripts/**
+      - apps/apple/ZoonkCore/**
+      - packages/core/fixtures/**
+      - packages/core/src/library/activities/base-maps/generated/index.json
+      - packages/learn/src/code/fixtures/syntax-golden.json
+      - packages/player/src/activities/_utils/run-progress.ts
       - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
+      - packages/player/src/listening/**
+      - packages/utils/src/math-spans-native-fixtures.json
       - .github/workflows/apple.yml
-      - .github/actions/apple-last-build/**
-      - .github/actions/apple-packages/**
       - .github/actions/last-build/**
       - .github/actions/native-changes/**
-      - .github/actions/setup-workspace/**
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 
@@ -40,14 +45,35 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
 
 jobs:
-  # A push to a pull request that changes nothing the app reads since the last passing run skips the
-  # check, which would wait for one of the few Macs.
+  # The runner's Swift formats as Xcode's does, and there are far more Linux runners than Macs.
+  format:
+    name: Swift formatting
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+    concurrency:
+      group: ${{ github.workflow }}-format-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out the app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: apps/apple
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - name: Check Swift formatting
+        run: make -C apps/apple format-check formatting-check SWIFT_FORMAT=/usr/share/swift/usr/bin/swift-format
+
+  # Only a few Macs run at once, so a pull request waits for one only when it changes what
+  # ZoonkCore's tests read.
   changes:
-    if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     outputs:
-      changed: ${{ steps.changes.outputs.changed }}
+      core: ${{ steps.changes.outputs.changed }}
     steps:
       - name: Check out the actions
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -57,19 +83,64 @@ jobs:
         id: changes
         uses: ./.github/actions/native-changes
         with:
-          app: apple
+          workflow: apple.yml
+          paths: &core-paths |
+            apps/apple/ZoonkCore
+            apps/apple/Makefile
+            apps/apple/scripts/xcode-digest.sh
+            packages/core/fixtures
+            packages/core/src/library/activities/base-maps/generated/index.json
+            packages/learn/src/code/fixtures/syntax-golden.json
+            packages/player/src/activities/_utils/run-progress.ts
+            packages/player/src/lesson/lesson-scenarios-native-fixtures.json
+            packages/player/src/listening
+            packages/utils/src/math-spans-native-fixtures.json
+            pnpm-workspace.yaml
+            .github/workflows/apple.yml
+            .github/actions/last-build
+            .github/actions/native-changes
 
-  format:
-    name: Swift formatting
+  core:
+    name: ZoonkCore tests
     needs: changes
-    # On `main`, the `build` job runs formatting and ZoonkCore tests so push runs use 2 macOS
-    # runners instead of 3, avoiding macOS runner queue waits and cutting billable macOS minutes.
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.changed != 'false' }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.core != 'false' }}
     runs-on: xcode-27
     timeout-minutes: 15
     concurrency:
-      group: ${{ github.workflow }}-format-${{ github.event.pull_request.number || github.run_id }}
+      group: ${{ github.workflow }}-core-${{ github.event.pull_request.number }}
       cancel-in-progress: true
+    steps:
+      # A test that reads a file missing from this list fails here.
+      - name: Check out what the tests read
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: *core-paths
+          sparse-checkout-cone-mode: false
+      - &xcode
+        name: Identify Xcode
+        id: xcode
+        run: echo "version=$(sh apps/apple/scripts/xcode-digest.sh)" >> "$GITHUB_OUTPUT"
+      - &core
+        name: Restore ZoonkCore's last build
+        id: core
+        uses: ./.github/actions/last-build
+        with:
+          workflow: apple.yml
+          path: apps/apple/ZoonkCore/.build
+          # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
+          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
+          fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
+      - &core-tests
+        name: Run ZoonkCore tests
+        run: make -C apps/apple test-core
+
+  # Pull requests check formatting and run the native ZoonkCore unit suite (~seconds): on this
+  # runner, a change to the API contract or to many files recompiles the whole app. Agents run
+  # the hosted Mac unit tests locally.
+  build:
+    if: github.event_name != 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 30
     steps:
       # A Mac takes about 20 seconds to write every file, and half of them are results the evals saved.
       - &checkout
@@ -80,46 +151,6 @@ jobs:
             /*
             !/apps/evals/*/
           sparse-checkout-cone-mode: false
-
-      - &xcode
-        name: Identify Xcode
-        id: xcode
-        run: echo "version=$(sh apps/apple/scripts/xcode-digest.sh)" >> "$GITHUB_OUTPUT"
-
-      - parallel:
-          - name: Setup Node.js
-            uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-            with:
-              node-version-file: package.json
-          - &core
-            name: Restore ZoonkCore's last build
-            id: core
-            uses: ./.github/actions/last-build
-            with:
-              workflow: apple.yml
-              path: apps/apple/ZoonkCore/.build
-              # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
-              name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
-              fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
-
-      - parallel:
-          - &format-check
-            name: Check Swift formatting
-            run: make -C apps/apple format-check formatting-check
-          - &core-tests
-            name: Run ZoonkCore tests
-            run: make -C apps/apple test-core
-
-  build:
-    needs: changes
-    # Pull requests check formatting and run the native ZoonkCore unit suite (~seconds): on this
-    # runner, a change to the API contract or to many files recompiles the whole app. Agents run
-    # the hosted Mac unit tests locally.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - *checkout
       - *xcode
 
       - parallel:
@@ -149,7 +180,8 @@ jobs:
       # Most of a build on top of the last one is a single compiler process, which leaves cores for
       # the quick checks.
       - parallel:
-          - *format-check
+          - name: Check Swift formatting
+            run: make -C apps/apple format-check formatting-check
           - *core-tests
           - name: Build iPhone and iPad app
             env:
@@ -220,8 +252,7 @@ jobs:
               fingerprint: ${{ steps.last.outputs.build-fingerprint }}
 
   test:
-    needs: changes
-    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    if: github.event_name != 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 25
     steps:

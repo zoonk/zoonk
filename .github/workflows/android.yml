@@ -54,11 +54,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           sparse-checkout: .github
-      - name: Look for changes since the last passing run
+      - &changes
+        name: Look for changes since the last passing run
         id: changes
         uses: ./.github/actions/native-changes
         with:
-          app: android
+          workflow: android.yml
+          paths: |
+            apps/android
+            apps/api/contract
+            packages/i18n/src
+            packages/utils/src/locale.ts
+            packages/player/src/lesson/lesson-scenarios-native-fixtures.json
+            .github/workflows/android.yml
+            .github/actions/android-last-build
+            .github/actions/native-changes
+            .github/actions/setup-workspace
 
   tests:
     name: tests
@@ -147,11 +158,7 @@ jobs:
     steps: &gradle-steps
       - *checkout
       - parallel:
-          - name: Look for changes since the last passing run
-            id: changes
-            uses: ./.github/actions/native-changes
-            with:
-              app: android
+          - *changes
           - *translations
           - *java
           - name: Restore the last build

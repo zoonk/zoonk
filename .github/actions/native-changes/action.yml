@@ -1,16 +1,19 @@
-name: Look for changes to a native app
+name: Look for changes in a pull request
 description: >-
-  Says whether a push to a pull request changes anything an app reads since the pull request's last
-  passing run. Whatever it can't compare counts as changed.
+  Says whether a pull request changes any of the given paths since its last passing run, or at all
+  when it has none. Whatever it can't compare counts as changed.
 
 inputs:
-  app:
-    description: "`android` or `apple`."
+  workflow:
+    description: The file name of the workflow whose passing runs count, such as `android.yml`.
+    required: true
+  paths:
+    description: The files and folders to look at, one per line.
     required: true
 
 outputs:
   changed:
-    description: "`false` when nothing the app reads changed."
+    description: "`false` when none of them changed."
     value: ${{ steps.diff.outputs.changed }}
 
 runs:
@@ -24,34 +27,34 @@ runs:
       shell: bash
       env:
         EVENT_NAME: ${{ github.event_name }}
-        ACTION: ${{ github.event.action }}
-        APP: ${{ inputs.app }}
+        WORKFLOW: ${{ inputs.workflow }}
+        PATHS: ${{ inputs.paths }}
         BRANCH: ${{ github.head_ref }}
         HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         GH_TOKEN: ${{ github.token }}
       run: |
-        if [[ "$EVENT_NAME" != pull_request || "$ACTION" != synchronize ]]; then
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+        changed() {
+          echo "changed=$1" >> "$GITHUB_OUTPUT"
           exit 0
-        fi
+        }
+
+        if [[ "$EVENT_NAME" != pull_request ]]; then changed true; fi
 
         # A fork's PR can share this branch name, so keep only runs of this PR's own repository.
-        passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$APP.yml/runs?branch=$BRANCH&status=success&per_page=20" \
+        passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?branch=$BRANCH&status=success&per_page=20" \
           --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$HEAD_REPO\")][0].head_sha // \"\"") || passed=""
-        if [[ -z "$passed" ]] || ! git fetch --no-tags --filter=blob:none --depth=1 origin "$passed" "$HEAD_SHA"; then
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-          exit 0
+        if [[ -n "$passed" ]] && git fetch --no-tags --filter=blob:none --depth=1 origin "$passed" "$HEAD_SHA"; then
+          echo "Comparing with $passed, the head of the newest passing run"
+          range=("$passed" "$HEAD_SHA")
+        elif git fetch --no-tags --filter=blob:none --depth=2 origin "$GITHUB_SHA"; then
+          echo "No run of this pull request passed yet, so comparing with its base"
+          range=("$GITHUB_SHA^1" "$GITHUB_SHA")
+        else
+          changed true
         fi
 
-        echo "Comparing with $passed, the head of the newest passing run"
-        files=$(git diff --name-only --no-renames "$passed" "$HEAD_SHA" -- \
-          "apps/$APP/" apps/api/contract/ packages/i18n/src/ packages/utils/src/locale.ts \
-          packages/player/src/lesson/lesson-scenarios-native-fixtures.json \
-          ".github/workflows/$APP.yml" ".github/actions/$APP-last-build/" .github/actions/last-build/ \
-          .github/actions/native-changes/ .github/actions/setup-workspace/)
-        if [[ -n "$files" ]]; then
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-        else
-          echo "changed=false" >> "$GITHUB_OUTPUT"
-        fi
+        mapfile -t paths <<< "${PATHS%$'\n'}"
+        files=$(git diff --name-only --no-renames "${range[@]}" -- "${paths[@]}") || changed true
+        echo "$files"
+        if [[ -n "$files" ]]; then changed true; else changed false; fi

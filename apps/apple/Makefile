@@ -77,11 +77,13 @@ run-mac-tests:
 	xcodebuild -quiet test-without-building -xctestrun $(wildcard DerivedData/Make/Build/Products/$(UNIT_TEST_SCHEME)*.xctestrun) \
 		$(MAC_DESTINATION) $(MAC_TEST_LIMITS) $(XCODEBUILD_ARGUMENTS)
 
+SWIFT_FORMAT := xcrun swift-format
+
 format:
-	xcrun swift-format format --recursive --in-place $(SWIFT_SOURCES)
+	$(SWIFT_FORMAT) format --recursive --in-place $(SWIFT_SOURCES)
 
 format-check:
-	xcrun swift-format lint --recursive --parallel --strict $(SWIFT_SOURCES)
+	$(SWIFT_FORMAT) lint --recursive --parallel --strict $(SWIFT_SOURCES)
 
 strings-check:
 	node scripts/check-strings.mts
