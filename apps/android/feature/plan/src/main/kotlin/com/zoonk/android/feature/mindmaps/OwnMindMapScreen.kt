@@ -232,12 +232,7 @@ private fun UnderstandBox(
     LaunchedEffect(understand) { if (words.text.isEmpty()) words.edit { replace(0, length, understand) } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalBox(state = words, onSubmit = { sender.send(it, locale.language) }, isSubmitting = sender.isSending, placeholder = title)
-        GoalErrorAlert(
-            sender.error,
-            onCreateAccount = { navigator.open(AppRoute.Login) },
-            onOpenPlan = { navigator.open(AppRoute.Plan()) },
-            onSubscribe = { navigator.open(AppRoute.Subscription) },
-        )
+        GoalErrorAlert(sender.error, navigator::open)
     }
 }
 

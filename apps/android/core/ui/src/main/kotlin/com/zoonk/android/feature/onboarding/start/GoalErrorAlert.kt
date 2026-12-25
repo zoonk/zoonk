@@ -20,6 +20,7 @@ import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.subscription.SubscribeGate
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.HeldSlot
@@ -29,6 +30,19 @@ import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.limitLifted
 
 /** An account asks for one, a Plus limit says what Plus lifts, anything else in words. */
+@Composable
+fun GoalErrorAlert(
+    error: GoalError?,
+    navigate: (AppRoute) -> Unit,
+) {
+    GoalErrorAlert(
+        error,
+        onCreateAccount = { navigate(AppRoute.Login) },
+        onOpenPlan = { navigate(AppRoute.Plan()) },
+        onSubscribe = { navigate(AppRoute.Subscription) },
+    )
+}
+
 @Composable
 fun GoalErrorAlert(
     error: GoalError?,

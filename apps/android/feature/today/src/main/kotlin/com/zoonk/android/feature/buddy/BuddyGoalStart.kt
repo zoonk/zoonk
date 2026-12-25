@@ -29,7 +29,6 @@ import com.zoonk.android.feature.tutor.composerLines
 import com.zoonk.android.feature.wait.TryLessonEntry
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.lineHeight
@@ -85,12 +84,7 @@ internal fun BuddyGoalStart(
                     onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
                     isSubmitting = sender.isSending,
                 )
-                GoalErrorAlert(
-                    sender.error,
-                    onCreateAccount = { navigator.open(AppRoute.Login) },
-                    onOpenPlan = { navigator.open(AppRoute.Plan()) },
-                    onSubscribe = { navigator.open(AppRoute.Subscription) },
-                )
+                GoalErrorAlert(sender.error, navigator::open)
             }
         }
     }

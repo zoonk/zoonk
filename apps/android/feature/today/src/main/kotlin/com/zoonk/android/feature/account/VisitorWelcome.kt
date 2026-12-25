@@ -92,12 +92,7 @@ fun VisitorWelcome(
                     if (signUpAsked) SignUpPrompt { navigator.open(AppRoute.Login) }
                 }
 
-                GoalErrorAlert(
-                    error,
-                    onCreateAccount = { navigator.open(AppRoute.Login) },
-                    onOpenPlan = { navigator.open(AppRoute.Plan()) },
-                    onSubscribe = { navigator.open(AppRoute.Subscription) },
-                )
+                GoalErrorAlert(error, navigator::open)
 
                 LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
             }

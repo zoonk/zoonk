@@ -441,12 +441,7 @@ internal fun FirstGoalPage(
                 )
                 if (guest && signUpAsked) SignUpPrompt { navigate(AppRoute.Login) }
             }
-            GoalErrorAlert(
-                error,
-                onCreateAccount = { navigate(AppRoute.Login) },
-                onOpenPlan = { navigate(AppRoute.Plan()) },
-                onSubscribe = { navigate(AppRoute.Subscription) },
-            )
+            GoalErrorAlert(error, navigate)
             LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
         }
     }

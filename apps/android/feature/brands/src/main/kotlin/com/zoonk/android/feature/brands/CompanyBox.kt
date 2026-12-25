@@ -26,7 +26,6 @@ import com.zoonk.android.feature.onboarding.start.MaterialBox
 import com.zoonk.android.feature.onboarding.start.MaterialGoalBox
 import com.zoonk.android.feature.onboarding.startError
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.api.models.BrandRequest
@@ -139,12 +138,7 @@ internal fun CompanyBox(
         guest = guest,
         allowance = allowance.value,
     ) {
-        GoalErrorAlert(
-            model.error,
-            onCreateAccount = { navigator.open(AppRoute.Login) },
-            onOpenPlan = { navigator.open(AppRoute.Plan()) },
-            onSubscribe = { navigator.open(AppRoute.Subscription) },
-        )
+        GoalErrorAlert(model.error, navigator::open)
     }
 }
 

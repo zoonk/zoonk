@@ -157,12 +157,7 @@ fun CatalogScreen(
                             onGoal = { sender.send(it, language) },
                             onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
                         ) {
-                            GoalErrorAlert(
-                                sender.error,
-                                onCreateAccount = { navigator.open(AppRoute.Login) },
-                                onOpenPlan = { navigator.open(AppRoute.Plan()) },
-                                onSubscribe = { navigator.open(AppRoute.Subscription) },
-                            )
+                            GoalErrorAlert(sender.error, navigator::open)
                         }
                     },
                     chips = if (withChips) ({ CategoryChips(categories, onSelect = { category = it }) }) else null,
