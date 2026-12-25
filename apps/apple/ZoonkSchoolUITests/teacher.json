@@ -8,6 +8,7 @@
         "data": {
           "accountId": "01a2a897-0a8c-77d1-9e24-956c8f8fed8e",
           "buddy": null,
+          "email": "grace@example.com",
           "kind": "adult",
           "name": "Grace Lin",
           "schools": [

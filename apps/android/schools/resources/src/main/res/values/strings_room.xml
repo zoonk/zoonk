@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- A teacher asks the whole class at once. -->
+    <string name="school_room_ask">Ask everyone</string>
+    <string name="school_room_skills">Skills</string>
+    <string name="school_room_nothing">Pick a course for this class first. Its questions show up here.</string>
+    <!-- [start-button] Starts asking a class questions. -->
+    <string name="school_room_start">Start</string>
+    <!-- Paper cards a class holds up to answer. -->
+    <string name="school_room_cards">Cards</string>
+    <!-- Students raise their hands to answer. -->
+    <string name="school_room_hands">Hands</string>
+    <!-- Which question a class is on, of how many. -->
+    <string name="school_room_progress">%1$d of %2$d</string>
+    <string name="school_room_read_cards">Read the cards</string>
+    <string name="school_room_show">Show the answer</string>
+    <!-- Keeps what a class answered to one question of a test, which nobody sees yet. -->
+    <string name="school_room_save">Save the answers</string>
+    <string name="school_room_next">Next question</string>
+    <!-- [finish-button] Ends the questions. -->
+    <string name="school_room_finish">Finish</string>
+    <!-- [button] Asks a class more questions. -->
+    <string name="school_room_ask_more">Ask more</string>
+    <!-- The answer to a true or false question. -->
+    <string name="school_room_true">True</string>
+    <!-- The answer to a true or false question. -->
+    <string name="school_room_false">False</string>
+    <!-- [answer-status] Marks the right answer among a question's choices. -->
+    <string name="school_room_right">Right</string>
+    <!-- %1$s is a choice's letter, such as B. -->
+    <string name="school_room_hands_for">How many hands for %1$s?</string>
+    <!-- [button] A teacher taps the answer of a student who has no card. -->
+    <string name="school_room_tap">Tap a student</string>
+    <string name="school_room_not_answered">Not answered yet</string>
+    <string name="school_room_who_answered">Who has answered</string>
+    <!-- %1$s is a class. -->
+    <string name="school_room_not_saved">What %1$s answered couldn’t be saved.</string>
+    <string name="school_room_hold">A card held up in four ways. The letter at the top is the answer: A, B, C or D.</string>
+    <!-- [question-label] Asks a class a few questions. -->
+    <string name="school_room_questions">Questions</string>
+    <!-- Tables of a class racing by what they know. -->
+    <string name="school_room_race">Race</string>
+    <!-- Groups of a class in a race. -->
+    <string name="school_room_tables">Who’s at each table</string>
+    <plurals name="school_room_table_count">
+        <item quantity="one">%d table</item>
+        <item quantity="other">%d tables</item>
+    </plurals>
+    <!-- A table students sit at, by its number. -->
+    <string name="school_room_table">Table number %1$d</string>
+    <!-- %1$s is a student. -->
+    <string name="school_room_move">Move %1$s to the next table</string>
+    <string name="school_room_table_got" tools:ignore="PluralsCandidate">How many at table %1$d got it?</string>
+    <!-- How far one table got in a race. %2$s is a share, such as 40%. -->
+    <string name="school_room_table_place">Table %1$d: %2$s</string>
+</resources>

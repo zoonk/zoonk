@@ -59,7 +59,7 @@ async function Grades({ params, searchParams }: Props) {
 
   return (
     <ClassPage
-      readout={
+      action={
         seen.may.seePapers && (
           <LearnLink
             className={buttonVariants({ size: "lg", variant: "outline" })}

@@ -6,7 +6,7 @@ import { newQuestionId } from "./hold-test";
 const MAX_WORDS = 2000;
 const MOST_CHOICES = 5;
 
-export const ownChoiceSchema = z.strictObject({
+const ownChoiceSchema = z.strictObject({
   kind: z.literal("choice"),
   options: z.array(z.string().trim().min(1).max(MAX_WORDS)).min(2).max(MOST_CHOICES),
   right: z

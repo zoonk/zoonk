@@ -75,7 +75,6 @@ export const countAttendanceBy = defineSchoolRead({
     to: z.iso.date(),
   }),
   name: "countAttendanceBy",
-  notOnPhone: "step",
   output: z.object({
     /** It was asked of a subject, and was only taken for the whole day. */
     notBySubject: z.boolean(),

@@ -40,19 +40,21 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.scaffold.centeredColumn
+import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTalksOutputInner
-import com.zoonk.schools.api.models.MessageAudience
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
+import com.zoonk.schools.ui.audienceName
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 
-private val PAGE_WIDTH = 720.dp
 private val FACE = 40.dp
 
 /** Everyone this person is writing with, the last one first. A dot is something they haven't read. */
@@ -61,6 +63,8 @@ private val FACE = 40.dp
 fun TalksScreen(
     store: TalksStore,
     schools: List<WhoAmIOutputSchoolsInner>,
+    /** What starts a talk, beside the title. */
+    actions: @Composable () -> Unit,
     onOpen: (ListTalksOutputInner) -> Unit,
 ) {
     val state by store.talks.collectShown()
@@ -76,7 +80,13 @@ fun TalksScreen(
                     val isSeveral = talks.distinctBy { it.schoolId }.size > 1
                     ColumnList(PAGE_WIDTH) {
                         item(contentType = "title") {
-                            PageTitleRow(stringResource(R.string.school_messages), Modifier.padding(bottom = 12.dp))
+                            PageTitleRow(
+                                stringResource(R.string.school_messages),
+                                Modifier.padding(bottom = 12.dp),
+                                Alignment.CenterVertically,
+                            ) {
+                                actions()
+                            }
                         }
                         itemsIndexed(talks, key = { _, talk -> talk.id }, contentType = { _, _ -> "talk" }) { index, talk ->
                             Column(Modifier.bleed(16.dp)) {
@@ -88,7 +98,10 @@ fun TalksScreen(
                 }
 
                 LoadState.Empty -> {
-                    StatusMessage(ZoonkR.drawable.ic_chat_bubble, stringResource(R.string.school_messages_none), description = null) {}
+                    Column(Modifier.centeredColumn(PAGE_WIDTH).padding(pagePadding())) {
+                        PageTitleRow(stringResource(R.string.school_messages), verticalAlignment = Alignment.CenterVertically) { actions() }
+                        StatusMessage(ZoonkR.drawable.ic_chat_bubble, stringResource(R.string.school_messages_none), description = null) {}
+                    }
                 }
 
                 is LoadState.Failed -> {
@@ -161,16 +174,6 @@ private fun Who(
         school != null -> {
             SchoolCrest(school.shown, size = FACE)
         }
-    }
-}
-
-@Composable
-private fun audienceName(audience: MessageAudience): String {
-    val className = audience.className ?: return stringResource(R.string.school_messages_to_school)
-    return if (audience.isAll) {
-        stringResource(R.string.school_messages_to_class, className)
-    } else {
-        stringResource(R.string.school_messages_to_some, audience.count, className)
     }
 }
 

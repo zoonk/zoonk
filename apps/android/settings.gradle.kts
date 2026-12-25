@@ -54,5 +54,8 @@ include(
     ":schools:messages",
     ":schools:paper",
     ":schools:resources",
+    ":schools:room",
+    ":schools:tests",
     ":schools:today",
+    ":schools:writing",
 )

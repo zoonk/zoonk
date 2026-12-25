@@ -31,7 +31,7 @@ struct JobScreen: View {
     .loads(isClosed ? [job, profile, store.jobs(brandSlug: brandSlug)] : [job, profile])
     .companyPlanStart(start, .job(slug: slug), at: company)
     .barTitleAfterHero(job.value?.title ?? company?.name ?? "")
-    .visitorLogIn()
+    .offersLogIn()
   }
 }
 

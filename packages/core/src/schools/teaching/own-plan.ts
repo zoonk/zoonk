@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type PlanContent, classPlanSchema, planContentSchema } from "../library/plan-content";
+import { type PlanContent, classPlanSchema } from "../library/plan-content";
 import { findEarlier } from "./compare-plans";
 
 /** How far "Undo" goes back. */
@@ -113,9 +113,7 @@ export function toOwnClass({ minutes, plan }: Pick<PlanContent, "minutes" | "pla
   return { hasCheck: true, hasWorksheet: true, links: [], minutes, plan };
 }
 
-export const classContentSchema = planContentSchema
-  .extend({ hasCheck: z.boolean(), hasWorksheet: z.boolean(), links: planLinksSchema })
-  .meta({ id: "ClassContent" });
+export type ClassContent = PlanContent & Pick<OwnClass, "hasCheck" | "hasWorksheet" | "links">;
 
 /** The class as this school gives it: the shared version, with what its teacher changed. */
 export function toClassContent({
@@ -124,7 +122,7 @@ export function toClassContent({
 }: {
   content: PlanContent;
   own: OwnClass | null;
-}): z.output<typeof classContentSchema> {
+}): ClassContent {
   return { ...content, ...(own ?? toOwnClass(content)) };
 }
 

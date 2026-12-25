@@ -23,7 +23,14 @@ describe("country-scoped reuse", () => {
       title,
     });
 
-    const request = { language: "pt", ownerId: null, targetLanguage: null, teamId: null, title };
+    const request = {
+      format: "core" as const,
+      language: "pt",
+      ownerId: null,
+      targetLanguage: null,
+      teamId: null,
+      title,
+    };
 
     await expect(findCourseByTitle({ ...request, country: "PT" })).resolves.toBeNull();
 
@@ -110,9 +117,9 @@ describe("country-scoped reuse", () => {
       ["PT", "BR"].map(async (country) => {
         const courseScope = getGraphCourseScope({ course: general, scope: { ...scope, country } });
 
-        await expect(findCourseByTitle({ ...courseScope, title })).resolves.toMatchObject({
-          id: course.id,
-        });
+        await expect(
+          findCourseByTitle({ ...courseScope, format: "core", title }),
+        ).resolves.toMatchObject({ id: course.id });
       }),
     );
   });

@@ -14,6 +14,7 @@ export const switchSigning = defineSchoolChange({
     isOn: z.boolean(),
     personId: uuidSchema(),
   }),
+  isOnPhone: true,
   isOwnWork: true,
   name: "switchSigning",
   output: z.object({ isMath: z.boolean(), isOn: z.boolean() }),

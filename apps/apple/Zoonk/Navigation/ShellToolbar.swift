@@ -214,18 +214,23 @@ struct ShellToolbar: ViewModifier {
 }
 
 extension View {
-  /// Main's catalog bar offers someone without a session the way in.
-  func visitorLogIn() -> some View {
-    modifier(VisitorLogIn())
+  /// "Log in" in the bar for a visitor and for a guest, whose plan comes along when they do.
+  func offersLogIn() -> some View {
+    modifier(OffersLogIn())
   }
 }
 
-private struct VisitorLogIn: ViewModifier {
+private struct OffersLogIn: ViewModifier {
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
+
+  private var lacksAccount: Bool {
+    session.state.isSignedOut || learner.summary.value?.identity.isAnonymous == true
+  }
 
   func body(content: Content) -> some View {
     content.toolbar {
-      if case .signedOut = session.state {
+      if lacksAccount {
         ToolbarItem(placement: .topBarTrailing) {
           LogInButton()
         }
@@ -234,7 +239,7 @@ private struct VisitorLogIn: ViewModifier {
   }
 }
 
-private struct LogInButton: View {
+struct LogInButton: View {
   @Environment(AppRouter.self) private var router
 
   var body: some View {
@@ -387,7 +392,6 @@ struct GoalSwitcher: View {
   enum Outcome: Equatable {
     case started(OnboardingStore.CreatedGoals)
     case startFailed
-    case switched
     case switchFailed
   }
 
@@ -686,13 +690,8 @@ struct GoalSwitcher: View {
 
         request.run {
           switch await learner.switchGoal(to: goal.id) {
-          case .done: .switched
           case .failed: .switchFailed
-          case .obsolete: nil
-          }
-        } then: { outcome in
-          if outcome == .switched {
-            router.popToRoots()
+          case .done, .obsolete: nil
           }
         }
       })

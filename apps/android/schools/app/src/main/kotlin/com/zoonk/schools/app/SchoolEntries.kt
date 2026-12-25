@@ -13,7 +13,12 @@ import com.zoonk.schools.messages.messagesEntries
 import com.zoonk.schools.navigation.Place
 import com.zoonk.schools.navigation.PlaceRoot
 import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.navigation.SentMessagePage
+import com.zoonk.schools.room.roomEntries
+import com.zoonk.schools.tests.testsEntries
 import com.zoonk.schools.today.TodayScreen
+import com.zoonk.schools.writing.WriteMenu
+import com.zoonk.schools.writing.writingEntries
 
 /** Every page of the app. A module adds its own with one line here, and a place's first page in its branch. */
 internal fun schoolEntries(
@@ -24,18 +29,30 @@ internal fun schoolEntries(
         val family = familyOnToday(app, navigator)
         entry<PlaceRoot> { root ->
             when (root.place) {
-                Place.Today -> TodayScreen(app.today, app.attendance, navigator, family)
+                Place.Today -> {
+                    TodayScreen(app.today, app.attendance, navigator, family)
+                }
 
-                Place.Classes -> ClassesScreen(app.classes, navigator)
+                Place.Classes -> {
+                    ClassesScreen(app.classes, navigator)
+                }
 
-                Place.Messages -> TalksScreen(app.talks, schoolsHere()) { navigator.openTalk(it.id) }
+                Place.Messages -> {
+                    TalksScreen(app.talks, schoolsHere(), actions = { WriteMenu(app, navigator) }) {
+                        // What went to many is a page of who read it, and never a talk.
+                        if (it.audience == null) navigator.openTalk(it.id) else navigator.open(SentMessagePage(it.id))
+                    }
+                }
 
                 // Not in the bar until it has its page.
-                Place.Subjects -> Unit
+                Place.Subjects -> {}
             }
         }
         attendanceEntries(app, navigator)
         classesEntries(app, navigator)
+        roomEntries(app, navigator)
+        testsEntries(app, navigator)
+        writingEntries(app, navigator, navigator::openTalk)
         messagesEntries(app, navigator, askedInTalk(app, navigator))
         familyEntries(app, navigator, navigator::openTalk)
     }

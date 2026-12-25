@@ -1,4 +1,4 @@
-import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
@@ -115,10 +115,14 @@ export const listToday = defineSchoolList({
   area: "teaching",
   complete: namePlans,
   from: () => "everySchool",
-  input: z.strictObject({}),
+  input: z.strictObject({
+    /** The next day's classes too, for a phone that may have no signal then. Each says its day. */
+    bringsTomorrow: z.boolean().default(false),
+  }),
+  isOnPhone: true,
   name: "listToday",
   output: todaySchema,
-  run: async ({ now, personIds, reach, schools }) => {
+  run: async ({ now, personIds, reach, schools }, { bringsTomorrow }) => {
     const taught = await listTaughtSubjects({ now, personIds, reach, schools });
 
     const days = new Map(
@@ -127,9 +131,17 @@ export const listToday = defineSchoolList({
 
     const dayOf = (schoolId: string) => days.get(schoolId) ?? toIsoDay(now);
     const { listNext, listOn } = makeDayMeetings(taught);
-    const meetings = listOn(dayOf);
+    const ahead = bringsTomorrow ? [0, 1] : [0];
+
+    const meetings = ahead.flatMap((more) =>
+      listOn((schoolId) => addIsoDays({ day: dayOf(schoolId), days: more })),
+    );
+
     const classIds = [...new Set(taught.map(({ subject }) => subject.classId))];
-    const onDays = { in: [...new Set(days.values())].map((day) => parseIsoDay(day)) };
+
+    const onDays = {
+      in: [...new Set(meetings.map(({ day }) => day))].map((day) => parseIsoDay(day)),
+    };
 
     const next = listNext(dayOf);
 

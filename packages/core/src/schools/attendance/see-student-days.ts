@@ -32,6 +32,7 @@ export const seeStudentDays = defineSchoolRead({
   area: "attendance",
   audiences: ["staff", "family"],
   input: z.strictObject({ personId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeStudentDays",
   output: z.object({
     days: z.array(z.object({ date: z.iso.date(), state: dayStates })),

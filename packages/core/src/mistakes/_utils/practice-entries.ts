@@ -5,26 +5,27 @@ import { type MistakePracticeFinishInput } from "../contract";
 import { listReadyMistakes } from "../mistake-availability";
 import { loadMistakeReplays } from "../mistake-replay";
 import { loadNotebookSkillIds } from "../notebook-skills";
-import { narrowToSkill } from "./mistake-scope";
+import { scopedMistakes } from "./mistake-scope";
 import { mockMistakeWhere } from "./mock-practice";
-import { mistakesOf, openVisibleMistakeWhere } from "./visible-mistake";
+import { type MistakeGoal, openVisibleMistakeWhere } from "./visible-mistake";
 
 export async function loadPracticeEntries({
   mistakeIds,
   includeAllFormats,
+  goal,
   mockId,
-  owner,
   skillIds,
+  topicId,
+  userId,
 }: {
   mistakeIds?: string[];
   includeAllFormats?: boolean;
+  goal: MistakeGoal | null;
   mockId?: string;
-  /** The goal the run is about, or the learner alone when it covers every goal. */
-  owner: { organizationId?: string | null; userId: string };
   skillIds: string[] | null;
+  topicId?: string;
+  userId: string;
 }) {
-  const { userId } = owner;
-
   if (mistakeIds?.length === 0) {
     return [];
   }
@@ -34,8 +35,9 @@ export async function loadPracticeEntries({
     where: {
       ...openVisibleMistakeWhere,
       ...(mistakeIds && { id: { in: mistakeIds } }),
-      ...(mockId ? await mockMistakeWhere({ mockId, userId }) : mistakesOf(owner)),
-      ...(skillIds && { skillId: { in: skillIds } }),
+      ...(mockId
+        ? await mockMistakeWhere({ mockId, userId })
+        : scopedMistakes({ goal, learner: { userId }, skillIds, topicId })),
     },
   });
 
@@ -68,16 +70,15 @@ export async function hasPracticeRemaining({
     return false;
   }
 
-  const skillIds = narrowToSkill({
-    scopeSkillIds: goal && !mockId ? await loadNotebookSkillIds({ goal }) : null,
-    skillId,
-  });
+  const skillIds = goal && !mockId ? await loadNotebookSkillIds({ goal }) : null;
 
   const entries = await loadPracticeEntries({
+    goal,
     includeAllFormats,
     mockId,
-    owner: goal ?? { userId },
     skillIds,
+    topicId: skillId,
+    userId,
   });
 
   const localDate = getDateInTimeZone({ date: new Date(), timeZone });

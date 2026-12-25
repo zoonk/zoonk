@@ -10,6 +10,27 @@ import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 const HOUR_AT = "YYYY-MM-DDT".length;
 const DAYS_A_NAME_IS_ENOUGH = 6;
 
+type Clocks = { now: number; schools: readonly { id: string; timeZone: string }[] };
+
+/** What day it is at each school, by its own clock. */
+export function getDays({ now, schools }: Clocks): ReadonlyMap<string, string> {
+  return new Map(
+    schools.map(({ id, timeZone }) => [id, getIsoDay({ now: new Date(now), timeZone })]),
+  );
+}
+
+/**
+ * What falls today at its own school. A phone keeps tomorrow too, and a page may stay open past midnight, so a day is
+ * never taken for the one it was read on.
+ */
+export function pickToday<One extends { day: string; schoolId: string }>({
+  from,
+  ...clocks
+}: Clocks & { from: readonly One[] }): One[] {
+  const days = getDays(clocks);
+  return from.filter(({ day, schoolId }) => days.get(schoolId) === day);
+}
+
 /** "Monday". A day further than a week away says its date too. */
 export function showComingDay({
   day,

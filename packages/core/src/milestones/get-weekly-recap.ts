@@ -1,27 +1,28 @@
 import "server-only";
-import {
-  type DailyProgress,
-  type Goal,
-  type MasteryState,
-  type Milestone,
-  prisma,
-} from "@zoonk/db";
+import { type Goal, type MasteryState, type Milestone, prisma } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { getLocalDateInstants } from "../learner/_utils/local-time";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getRequestInstant } from "../learner/facts/request-instant";
+import { readSavedPlan } from "../learner/facts/saved-plan";
 import { readPathItems } from "../plans/path/path-items";
 import { addDays, getStartOfWeek } from "../plans/path/plan-date";
 import { LEARN_KINDS } from "../plans/path/plan-item-rules";
-import { LEARNING_DAY_WHERE, isLearningDay } from "../progress/progress-metrics";
+import {
+  type StudiedDay,
+  finishedActivities,
+  loadGoalStudyTimes,
+  loadStudiedDays,
+} from "../progress/_utils/studied-days";
 import { toStudiedMinutes } from "../progress/studied-minutes";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { countChallengeWinsBefore } from "./_utils/challenge-wins";
 import { loadStagesCompleted } from "./_utils/recap-goal";
 import { type WeeklyRecapInput } from "./contract";
+import { getTrapHunterBadge } from "./milestone-rules";
 import {
   type Turnaround,
   type WeekNumbers,
@@ -38,7 +39,7 @@ type WeeklyRecapDay = { date: Date; studied: boolean; isToday: boolean; minutes:
 
 type WeeklyRecap = {
   badges: Milestone[];
-  /** Every challenge won by the week's end: the trophy's tier the week's row draws. */
+  /** Every challenge won by the week's end, in any goal: the trophy's tier the week's row draws. */
   challengeWins: number;
   days: WeeklyRecapDay[];
   comparison: ReturnType<typeof compareWeeks>;
@@ -67,7 +68,24 @@ function getReason(state: MasteryState): TurnaroundReason {
   return state === "solid" ? "solid" : "practice";
 }
 
-async function loadTurnaround({ userId, weekStart }: { userId: string; weekStart: Date }) {
+/** What was studied in the goal that week; a win names the fight of the plan it was in. */
+async function loadScope({ goal, weekStart }: { goal: Goal; weekStart: Date }) {
+  const { id: goalId, userId } = goal;
+  const until = new Date(weekStart.getTime() + MS_PER_WEEK);
+
+  const [plan, isStudyTime] = await Promise.all([
+    readSavedPlan(userId, goalId),
+    loadGoalStudyTimes({ from: weekStart, goalId, until, userId }),
+  ]);
+
+  return {
+    badgeKeys: plan?.items.map((item) => getTrapHunterBadge(item.id).key) ?? [],
+    goalId,
+    isStudyTime,
+  };
+}
+
+async function loadAnswers({ userId, weekStart }: { userId: string; weekStart: Date }) {
   const weekDates = { gte: weekStart, lt: new Date(weekStart.getTime() + MS_PER_WEEK) };
 
   const answers = await prisma.attempt.findMany({
@@ -80,12 +98,21 @@ async function loadTurnaround({ userId, weekStart }: { userId: string; weekStart
     },
   });
 
-  const turnaround = findBiggestTurnaround({
-    answers: answers.flatMap((answer) =>
-      answer.skillId ? [{ ...answer, skillId: answer.skillId }] : [],
-    ),
-    weekStart,
-  });
+  return answers.flatMap((answer) =>
+    answer.skillId ? [{ ...answer, skillId: answer.skillId }] : [],
+  );
+}
+
+async function loadTurnaround({
+  answers,
+  userId,
+  weekStart,
+}: {
+  answers: Awaited<ReturnType<typeof loadAnswers>>;
+  userId: string;
+  weekStart: Date;
+}) {
+  const turnaround = findBiggestTurnaround({ answers, weekStart });
 
   if (!turnaround) {
     return null;
@@ -108,40 +135,41 @@ function toRecapDays({
   today,
   weekStart,
 }: {
-  days: readonly DailyProgress[];
+  days: readonly StudiedDay[];
   today: Date;
   weekStart: Date;
 }): WeeklyRecapDay[] {
   return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
     const date = addDays(weekStart, index);
     const day = days.find((row) => row.date.getTime() === date.getTime());
-    const studied = day ? isLearningDay(day) : false;
 
     return {
       date,
       isToday: date.getTime() === today.getTime(),
-      minutes: toStudiedMinutes(day?.timeSpentSeconds ?? 0),
-      studied,
+      minutes: toStudiedMinutes(day?.seconds ?? 0),
+      studied: day !== undefined,
     };
   });
 }
 
 async function loadWeeks({
+  goalId,
   today,
   userId,
   weekStart,
 }: {
+  goalId: string | null;
   today: Date;
   userId: string;
   weekStart: Date;
 }) {
   const lastWeekStart = new Date(weekStart.getTime() - MS_PER_WEEK);
 
-  const days = await prisma.dailyProgress.findMany({
-    where: {
-      date: { gte: lastWeekStart, lt: new Date(weekStart.getTime() + MS_PER_WEEK) },
-      userId,
-    },
+  const days = await loadStudiedDays({
+    from: lastWeekStart,
+    goalId,
+    until: new Date(weekStart.getTime() + MS_PER_WEEK),
+    userId,
   });
 
   const week = summarizeWeek({ days, weekStart });
@@ -168,9 +196,11 @@ async function loadNextFocus(goal: Goal | null): Promise<{ title: string } | nul
 
 /** Before Sunday, default to last week; new learners use their first week, marked not ready until Sunday. */
 async function getDefaultWeekStart({
+  goalId,
   today,
   userId,
 }: {
+  goalId: string | null;
   today: Date;
   userId: string;
 }): Promise<Date> {
@@ -181,15 +211,18 @@ async function getDefaultWeekStart({
     return currentWeekStart;
   }
 
-  const studiedBefore = await prisma.dailyProgress.findFirst({
+  const studiedBefore = await prisma.learningEvent.findFirst({
     select: { id: true },
-    where: { ...LEARNING_DAY_WHERE, date: { lt: currentWeekStart }, userId },
+    where: { ...finishedActivities({ goalId, userId }), localDate: { lt: currentWeekStart } },
   });
 
   return studiedBefore ? new Date(currentWeekStart.getTime() - MS_PER_WEEK) : currentWeekStart;
 }
 
-/** Defaults to the last finished week; a prefetched recap retains the day it was read. */
+/**
+ * One goal's week, or without a goal the learner's across them all, every number counting the same
+ * study. Defaults to the last finished week; a prefetched recap retains the day it was read.
+ */
 export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRecapResult> {
   "use cache: private";
 
@@ -209,26 +242,46 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
   const goal = owned?.status === "ready" ? owned.goal : null;
   const now = await getRequestInstant();
   const timeZone = await getStudyTimeZone({ goal, now, timeZone: input.timeZone });
+  const goalId = goal?.id ?? null;
   const today = getDateInTimeZone({ date: now, timeZone });
 
   const weekStart = input.weekStart
     ? getStartOfWeek(parseLocalDate(input.weekStart))
-    : await getDefaultWeekStart({ today, userId });
+    : await getDefaultWeekStart({ goalId, today, userId });
 
   const weekEnd = new Date(weekStart.getTime() + SUNDAY_OFFSET * MS_PER_DAY);
   const from = getStartOfLocalDay({ localDate: weekStart, timeZone });
   const to = getStartOfLocalDay({ localDate: new Date(weekEnd.getTime() + MS_PER_DAY), timeZone });
 
+  const [scope, weekAnswers] = await Promise.all([
+    goal && loadScope({ goal, weekStart }),
+    loadAnswers({ userId, weekStart }),
+  ]);
+
+  const answers = scope
+    ? weekAnswers.filter((answer) => scope.isStudyTime(answer.answeredAt))
+    : weekAnswers;
+
   const [weeks, turnaround, badges, challengeWins, buddyAte, stagesCompleted, nextFocus] =
     await Promise.all([
-      loadWeeks({ today, userId, weekStart }),
-      loadTurnaround({ userId, weekStart }),
+      loadWeeks({ goalId, today, userId, weekStart }),
+      loadTurnaround({ answers, userId, weekStart }),
       prisma.milestone.findMany({
         orderBy: { earnedAt: "asc" },
-        where: { earnedAt: { gte: from, lt: to }, kind: "badge", userId },
+        where: {
+          ...(scope && { key: { in: scope.badgeKeys } }),
+          earnedAt: { gte: from, lt: to },
+          kind: "badge",
+          userId,
+        },
       }),
       countChallengeWinsBefore(userId, to),
-      loadBuddyDiet({ from, to, userId }),
+      loadBuddyDiet({
+        from,
+        scope: scope && { ...scope, skillIds: answers.map((answer) => answer.skillId) },
+        to,
+        userId,
+      }),
       goal ? loadStagesCompleted({ from, goalId: goal.id, to }) : [],
       loadNextFocus(goal),
     ]);

@@ -448,6 +448,10 @@ msgctxt "6GuMBB"
 msgid "Matches the expected output"
 msgstr "예상 출력과 일치해요"
 
+msgctxt "6KmiUZ"
+msgid "The camera is off here. Turn it on to read the tests."
+msgstr "카메라가 꺼져 있어요. 켜면 답안을 읽을 수 있어요."
+
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
 msgctxt "6L_Man"
@@ -916,6 +920,10 @@ msgctxt "ECoGWK"
 msgid "Move left"
 msgstr "왼쪽으로 이동"
 
+msgctxt "EUwnuq"
+msgid "This part didn’t load"
+msgstr "이 부분을 불러오지 못했어요"
+
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"
@@ -1188,6 +1196,11 @@ msgstr "App Store에서 관리하기"
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "카메라가 꺼져 있어요. 켜거나 우리 반 코드를 쓰세요."
+
+#. %1$s is a class.
+msgctxt "Jx2x0r"
+msgid "A test from {arg1} wasn’t saved. Read it again."
+msgstr "{arg1}의 답안지 한 장을 저장하지 못했어요. 다시 읽어 주세요."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -1685,6 +1698,10 @@ msgstr "{arg1} 계획을 만들고 있어요"
 msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, other {레슨 {arg1}개를 먼저 만들어야 해서 몇 분 걸려요.}}"
+
+msgctxt "S1k3-6"
+msgid "The camera is off here. Turn it on to read the cards."
+msgstr "카메라가 꺼져 있어요. 켜면 카드를 읽을 수 있어요."
 
 #. Removes the selected atom
 msgctxt "S5rysV"
@@ -3172,6 +3189,11 @@ msgstr "{arg1}, 결과에서 빠진 행"
 msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "이 챕터부터 시작하기"
+
+#. How far one table got in a race. %2$s is a share, such as 40%.
+msgctxt "sRE4RD"
+msgid "Table {arg1}: {arg2}"
+msgstr "{arg1}모둠: {arg2}"
 
 #. Describes how often essay practice comes in the learner's plan.
 msgctxt "sY5rHa"

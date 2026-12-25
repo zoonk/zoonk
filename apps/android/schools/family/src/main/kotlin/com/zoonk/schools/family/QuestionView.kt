@@ -110,7 +110,7 @@ internal fun QuestionView(
 
 internal fun AnswerProblem.words(): Int =
     when (this) {
-        AnswerProblem.NotSent -> R.string.school_family_not_sent
+        AnswerProblem.NotSent -> R.string.school_messages_failed
         AnswerProblem.FileNotSent -> R.string.school_family_file_not_sent
         AnswerProblem.TimeTaken -> R.string.school_family_meet_taken
         AnswerProblem.MicrophoneOff -> ZoonkR.string.audio_microphone_off_title
@@ -205,7 +205,7 @@ private fun AfterAnswer(
     val said =
         when {
             isAlarm -> if (calledBy != null) message.ours.calling else message.ours.waitForCall
-            isToRead -> stringResource(R.string.school_family_sent)
+            isToRead -> stringResource(R.string.school_messages_sent)
             else -> message.ours.thanks
         }
     val detail =
@@ -320,7 +320,7 @@ private fun SayMore(
             )
             if (canSend) {
                 FilledIconButton(onClick = model::say, modifier = Modifier.size(56.dp), busy = model.busy == AnswerViewModel.WORDS) {
-                    Icon(painterResource(ZoonkR.drawable.ic_send), contentDescription = stringResource(R.string.school_family_send))
+                    Icon(painterResource(ZoonkR.drawable.ic_send), contentDescription = stringResource(R.string.school_messages_send))
                 }
             } else {
                 model.recorder?.let { VoiceButton(it, model) }

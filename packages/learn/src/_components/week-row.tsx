@@ -6,7 +6,7 @@ import { useFormatWeekday } from "../_utils/iso-date";
 import { GoalRing } from "./goal-ring";
 import { DoneMark } from "./status-mark";
 
-/** A learner-local day, and whether an activity was finished on it in any goal. */
+/** A learner-local day, and whether an activity was finished on it in the goal it's shown for. */
 export type StudiedDay = { date: string; studied: boolean };
 
 /** A week's seven days across the column, Monday first as the plan's week runs. */

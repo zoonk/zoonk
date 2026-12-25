@@ -7,6 +7,8 @@ struct AppTabView: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var tabBarPlacement: TabBarPlacement?
   @State private var guestID: String?
+  /// The last one read, kept while signing in leaves the summary unread.
+  @State private var activeGoal: ActiveGoal?
 
   var body: some View {
     frame
@@ -28,6 +30,9 @@ struct AppTabView: View {
         learner.rememberBuddyTab()
       }
       .onChange(of: learner.summary.value, initial: true) { _, summary in
+        if let summary {
+          follow(ActiveGoal(id: summary.activeGoalID))
+        }
         if let identity = summary?.identity {
           guestID = identity.isAnonymous ? identity.userID : nil
         }
@@ -60,6 +65,14 @@ struct AppTabView: View {
           }
         }
       }
+  }
+
+  private func follow(_ goal: ActiveGoal) {
+    if let activeGoal, activeGoal != goal {
+      router.activeGoalChanged()
+    }
+
+    activeGoal = goal
   }
 
   /// As on main, someone without a session gets no tabs: each would only ask them to log in. Their
@@ -212,6 +225,11 @@ struct AppTabView: View {
   private var studyTabs: [AppTab] {
     AppTab.listedStudy(for: learner.summary.value?.places, showing: router.selectedTab)
   }
+}
+
+/// No `id` is a learner without an active goal, unlike one whose goals aren't read yet.
+private struct ActiveGoal: Equatable {
+  let id: String?
 }
 
 private struct TabLabel: View {

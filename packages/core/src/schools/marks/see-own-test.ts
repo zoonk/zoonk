@@ -88,6 +88,7 @@ export const seeOwnTest = defineSchoolRead({
   area: "marks",
   audiences: ["student"],
   input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeOwnTest",
   output: testSchema.nullable(),
   run: async ({ db, now, school }, { assignmentId, personId }) => {

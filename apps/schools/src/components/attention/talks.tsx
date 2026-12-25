@@ -145,7 +145,7 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   return (
     <PlaceChildPage
       {...page}
-      readout={
+      action={
         canChange && (
           <Button
             aria-haspopup="dialog"

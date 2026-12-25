@@ -3,11 +3,13 @@ package com.zoonk.schools.family
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.VisitOutcome
+import com.zoonk.schools.data.SavedKey
 import com.zoonk.schools.data.refusal
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -23,7 +25,7 @@ data class ChangeProblem(
  * never heard back from isn't made twice.
  */
 abstract class ChangeViewModel(
-    private val newKey: () -> UUID = UUID::randomUUID,
+    handle: SavedStateHandle,
 ) : ViewModel() {
     /** What's being saved, by the name its button gave it. */
     var busy by mutableStateOf<String?>(null)
@@ -32,7 +34,7 @@ abstract class ChangeViewModel(
         private set
     val visit = Visit()
 
-    private var sent: Pair<Any, UUID>? = null
+    private val sent = SavedKey(handle)
 
     fun forgetProblem() {
         problem = null
@@ -47,14 +49,13 @@ abstract class ChangeViewModel(
     ) {
         if (busy != null) return
         val started = visit.number
-        val key = sent?.takeIf { it.first == what }?.second ?: newKey()
-        sent = what to key
+        val key = sent.of(what)
         busy = name
         problem = null
         viewModelScope.launch {
             when (val result = write(key)) {
                 is MutationResult.Done -> {
-                    sent = null
+                    sent.forget()
                     done?.send(started, result.value)
                 }
 

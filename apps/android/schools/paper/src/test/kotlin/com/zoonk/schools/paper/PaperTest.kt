@@ -37,6 +37,18 @@ class PaperTest {
         assertEquals("8C 26B 37D 38C 39A", cardsIn("hidden.jpg"))
     }
 
+    @Test
+    fun `reads the card it draws`() {
+        val side = 300
+        val data = ByteArray(side * side) { 220.toByte() }
+        for (box in cardInk(7)) {
+            for (y in (box.y * side).toInt() until ((box.y + box.height) * side).toInt()) {
+                for (x in (box.x * side).toInt() until ((box.x + box.width) * side).toInt()) data[y * side + x] = 20
+            }
+        }
+        assertEquals(listOf(7 to CardAnswer.A), readCards(GrayImage(data, side, side)).map { it.number to it.answer })
+    }
+
     private val questions = List(12) { SheetQuestion(it + 1, choices = 4) } + SheetQuestion(13, boxHeight = 20.0)
     private val page = layoutSheet(Paper.A4, questions).single()
 

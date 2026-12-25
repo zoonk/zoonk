@@ -25,6 +25,14 @@ const MIN_LINE_QUERY_LENGTH = 5;
 
 const NO_MATCH_FORM_ID = "catalog-no-match-goal";
 
+/** A title listed under the course isn't on its card, so it matches only where a word starts. */
+function matchesTitle({ match }: CourseCardData, words: string): boolean {
+  return (
+    match.title.includes(words) ||
+    match.listedTitles.some((title) => ` ${title}`.includes(` ${words}`))
+  );
+}
+
 /** Titles first, then, for a longer query, courses whose line has the words. */
 function matchCourses(courses: readonly CourseCardData[], query: string): CourseCardData[] {
   const words = normalizeForSearch(query);
@@ -33,14 +41,14 @@ function matchCourses(courses: readonly CourseCardData[], query: string): Course
     return [...courses];
   }
 
-  const titles = courses.filter((course) => course.match.title.includes(words));
+  const titles = courses.filter((course) => matchesTitle(course, words));
 
   if (words.length < MIN_LINE_QUERY_LENGTH) {
     return titles;
   }
 
   const lines = courses.filter(
-    (course) => !course.match.title.includes(words) && course.match.line.includes(words),
+    (course) => !matchesTitle(course, words) && course.match.line.includes(words),
   );
 
   return [...titles, ...lines];

@@ -13,7 +13,6 @@ export const seeQuietHours = defineSchoolRead({
   area: "settings",
   input: inSchool,
   name: "seeQuietHours",
-  notOnPhone: "setup",
   output: z.object({ quietHours }),
   run: async ({ school }) => ({ quietHours: school.settings.quietHours }),
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -24,7 +23,6 @@ export const changeQuietHours = defineSchoolChange({
   area: "settings",
   input: inSchool.extend({ quietHours }),
   name: "changeQuietHours",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { quietHours: next }) => {
     const { before } = await changeSettings(db, {

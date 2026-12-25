@@ -18,13 +18,13 @@ import com.zoonk.schools.data.WaitingChanges
 /** Says, once each, what the school turned down. */
 @Composable
 internal fun SaysWhatWasRefused(waiting: WaitingChanges) {
-    val refused by waiting.refused.collectAsStateWithLifecycle()
+    val refused by waiting.refused.collectAsStateWithLifecycle(emptyList())
     val host = LocalSnackbarHostState.current
     val resources = LocalResources.current
     val next = refused.firstOrNull()
     LaunchedEffect(next) {
         if (next != null) {
-            host.showSnackbar(resources.getString(next.words, next.label))
+            host.showSnackbar(resources.getString(waiting.wordsOf(next), next.label))
             waiting.acknowledge(next)
         }
     }

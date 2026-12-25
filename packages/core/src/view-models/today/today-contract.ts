@@ -25,7 +25,7 @@ export const weekSchema = z
           studied: z
             .boolean()
             .meta({
-              description: "Whether the learner finished an activity that day, in any goal",
+              description: "Whether the learner finished an activity that day in this goal",
             }),
         }),
       )

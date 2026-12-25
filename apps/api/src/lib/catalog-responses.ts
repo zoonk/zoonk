@@ -90,6 +90,7 @@ export function toCourseResource(course: CourseResource) {
     language: course.language,
     languageFlag: toLanguageFlag(course.targetLanguage),
     levels: course.levels,
+    listedAsId: course.listedAsId,
     organization: toCourseOrganization(course.organization),
     quickTestMinutes: course.quickTestMinutes,
     release: course.release,

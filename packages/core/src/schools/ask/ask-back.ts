@@ -1,9 +1,6 @@
-import { type z } from "zod";
 import { listPlanned } from "./find-plans";
-import { type QueryContext, type askBackSchema } from "./query-answer";
+import { type AskBack, type QueryContext } from "./query-answer";
 import { listGraded, listKinds } from "./question-facts";
-
-type AskBack = z.output<typeof askBackSchema>;
 
 /** What "how is 6A?" may be about. The rest are asked for in so many words. */
 const ABOUT = new Set(["attendance", "away", "grades", "plans", "questionsRight", "students"]);

@@ -37,7 +37,6 @@ export const forgetChildRecords = defineSchoolChange({
   area: "exports",
   input: z.strictObject({ personId: uuidSchema() }),
   name: "forgetChildRecords",
-  notOnPhone: "records",
   output: z.object({ schoolId: uuidSchema() }),
   run: async ({ db, now, school }, { personId }) => {
     const why = await whyNotForget(db, { now, personId, school });

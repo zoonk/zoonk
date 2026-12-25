@@ -22,7 +22,6 @@ export const listSchoolYears = defineSchoolRead({
   area: "classes",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listSchoolYears",
-  notOnPhone: "setup",
   output: z.object({
     currentId: z.string().nullable(),
     years: z.array(z.object({ id: z.string(), name: z.string(), state: stateSchema })),
@@ -120,7 +119,6 @@ export const seeSchoolYear = defineSchoolRead({
     yearId: uuidSchema(),
   }),
   name: "seeSchoolYear",
-  notOnPhone: "setup",
   output: z.object({
     calendars: z.array(calendarSchema),
     cycle: cycleSchema,

@@ -12,7 +12,6 @@ export const seeSchoolData = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolData",
-  notOnPhone: "records",
   output: z.object({
     /** What can't be deleted yet, the first to end first. Null for whoever can't hold any. */
     holds: z

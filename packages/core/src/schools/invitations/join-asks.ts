@@ -60,7 +60,6 @@ export const listJoinAsks = defineSchoolRead({
   },
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listJoinAsks",
-  notOnPhone: "setup",
   output: z.object({ asks: z.array(joinAskSchema) }),
   run: async ({ db, may }) => {
     // Only whoever could let them in has an answer to give.
@@ -91,7 +90,6 @@ export const takeInWhoAsked = defineSchoolChange({
   area: "roles",
   input: giveRole.input.extend({ askId: uuidSchema() }),
   name: "takeInWhoAsked",
-  notOnPhone: "setup",
   output: giveRole.output,
   run: async (given, { askId, ...role }) => {
     const { count } = await given.db.schoolJoinAsk.updateMany({
@@ -109,7 +107,6 @@ export const closeJoinAsk = defineSchoolChange({
   area: "roles",
   input: z.strictObject({ askId: uuidSchema(), isClosed: z.boolean(), schoolId: uuidSchema() }),
   name: "closeJoinAsk",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now }, { askId, isClosed }) => {
     const { count } = await db.schoolJoinAsk.updateMany({

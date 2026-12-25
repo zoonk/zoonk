@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -65,6 +66,11 @@ import com.zoonk.schools.api.models.SeeRollOutputCodesInner
 import com.zoonk.schools.api.models.SeeRollOutputCodesInner.Meaning
 import com.zoonk.schools.api.models.SeeRollOutputSlotsInner
 import com.zoonk.schools.api.models.SeeRollOutputStudentsInner
+import com.zoonk.schools.ui.FaceCells
+import com.zoonk.schools.ui.FaceTile
+import com.zoonk.schools.ui.FaceTone
+import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.PickDay
 import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.showClockTime
@@ -73,8 +79,6 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 720.dp
 
 /**
  * Everyone starts here, and a tap says who isn't. Nothing counts until "Done", which this phone keeps first and then sends, so it
@@ -107,6 +111,8 @@ private fun Roll(
     onBack: () -> Unit,
 ) {
     val title = stringResource(R.string.school_attendance_title)
+    val seen = model.seen
+    if (seen != null) return RollCards(roll, seen, onSeen = model::see, onCancel = model::closeCards) { model.keepCards(roll, base) }
     val marks = model.marksOver(base)
     val here = roll.countHere(marks)
     val mayTake = roll.isOpen && roll.canChange
@@ -117,7 +123,13 @@ private fun Roll(
         onBack = onBack,
         title = { Text(title) },
         // With no signal only today is on the phone.
-        actions = { if (!isOffline) AnotherDay(roll, onPick = { model.open(it, slot = null) }) },
+        actions = {
+            if (mayTake && roll.hasCards) {
+                val label = stringResource(R.string.school_attendance_use_cards)
+                IconButton(onClick = model::openCards) { Icon(painterResource(R.drawable.ic_qr_code_scanner), contentDescription = label) }
+            }
+            if (!isOffline) AnotherDay(roll, onPick = { model.open(it, slot = null) })
+        },
         bottomBar =
             if (mayTake) {
                 {
@@ -308,37 +320,64 @@ private fun Said(
     picked: SeeRollOutputStudentsInner?,
     onPick: (SeeRollOutputCodesInner) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        if (picked == null) {
-            val words =
-                when {
-                    !isTaken -> R.string.school_attendance_not_taken
-                    marks.isEmpty() -> R.string.school_attendance_everyone
-                    else -> null
-                }
-            words?.let {
-                Text(
-                    stringResource(it),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+    // Beside large words there's no room for a name.
+    val isLarge = LocalDensity.current.fontScale > LARGE_TEXT
+    if (isLarge) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 104.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+            if (picked == null) {
+                NobodyPicked(marks, isTaken)
+            } else {
+                PickedName(picked)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Codes(roll, marks, picked, onPick) }
             }
-            return@Row
         }
-        val code = roll.codes.of(marks[picked.enrollmentId])
-        val quick = listOfNotNull(roll.codes.find(Meaning.UNEXCUSED), roll.codes.find(Meaning.LATE))
-        val language = currentLocale().language
-        Text(
-            picked.name.short,
-            Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        quick.forEach { SelectionChip(it.label.readName(language, roll.languages), it == code, onClick = { onPick(it) }) }
-        val reasons = roll.codes - quick.toSet()
-        if (reasons.isNotEmpty()) Why(picked, reasons, code, roll.languages, onPick)
+    } else {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            if (picked == null) {
+                NobodyPicked(marks, isTaken)
+            } else {
+                PickedName(picked, Modifier.weight(1f))
+                Codes(roll, marks, picked, onPick)
+            }
+        }
     }
+}
+
+private const val LARGE_TEXT = 1.3f
+
+@Composable
+private fun NobodyPicked(
+    marks: RollMarks,
+    isTaken: Boolean,
+) {
+    val words =
+        when {
+            !isTaken -> R.string.school_attendance_not_taken
+            marks.isEmpty() -> R.string.school_attendance_everyone
+            else -> return
+        }
+    Text(stringResource(words), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun PickedName(
+    picked: SeeRollOutputStudentsInner,
+    modifier: Modifier = Modifier,
+) = Text(picked.name.short, modifier, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+
+@Composable
+private fun Codes(
+    roll: SeeRollOutput,
+    marks: RollMarks,
+    picked: SeeRollOutputStudentsInner,
+    onPick: (SeeRollOutputCodesInner) -> Unit,
+) {
+    val code = roll.codes.of(marks[picked.enrollmentId])
+    val quick = listOfNotNull(roll.codes.find(Meaning.UNEXCUSED), roll.codes.find(Meaning.LATE))
+    val language = currentLocale().language
+    quick.forEach { SelectionChip(it.label.readName(language, roll.languages), it == code, onClick = { onPick(it) }) }
+    val reasons = roll.codes - quick.toSet()
+    if (reasons.isNotEmpty()) Why(picked, reasons, code, roll.languages, onPick)
 }
 
 @Composable

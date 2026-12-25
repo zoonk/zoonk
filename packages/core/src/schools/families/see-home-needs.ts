@@ -15,7 +15,6 @@ export const seeHomeNeeds = defineSchoolRead({
   audiences: ["family"],
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeHomeNeeds",
-  notOnPhone: "step",
   output: z
     .object({
       age: z.number(),

@@ -1,44 +1,36 @@
 import "server-only";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { buildItemIndex, findItems } from "../curricula/find-items";
 import { listPlaceCurricula } from "../curricula/shared-curricula";
-import { defineSchoolTask } from "../phone/define-school-task";
 import { listTeaching } from "../teaching/list-teaching";
-import { creditSchema } from "./library-contract";
+import { type Credit } from "./library-contract";
 import { getSharedIndexes } from "./search-library";
 import { listWrittenItems } from "./shared-items";
 import { readOwnItems } from "./teaching-tracks";
 
 const MOST_FOUND = 12;
 
-export const foundItemSchema = z
-  .object({
-    /** Theirs that follow it, so it can be planned for them. */
-    classes: z.array(
-      z.object({
-        classId: z.string(),
-        className: z.string(),
-        /** Null for the whole class. */
-        gradeKey: z.string().nullable(),
-        subjectId: z.string(),
-      }),
-    ),
-    code: z.string().nullable(),
-    /** Null when the title is ours, or its license asks for nothing. */
-    credit: creditSchema.nullable(),
-    /** Null when everything found is of one grade. */
-    gradeKey: z.string().nullable(),
-    id: z.string(),
-    /** An exam's code is never written itself: it opens the topics it asks about. */
-    isWritten: z.boolean(),
-    title: z.string(),
-  })
-  .meta({ id: "FoundTopic" });
-export type FoundItem = z.output<typeof foundItemSchema>;
+export type FoundItem = {
+  /** Theirs that follow it, so it can be planned for them. */
+  classes: {
+    classId: string;
+    className: string;
+    /** Null for the whole class. */
+    gradeKey: string | null;
+    subjectId: string;
+  }[];
+  code: string | null;
+  /** Null when the title is ours, or its license asks for nothing. */
+  credit: Credit | null;
+  /** Null when everything found is of one grade. */
+  gradeKey: string | null;
+  id: string;
+  /** An exam's code is never written itself: it opens the topics it asks about. */
+  isWritten: boolean;
+  title: string;
+};
 
 /**
  * What a teacher typed, as a code written any way or as words. Their own classes' curriculum answers
@@ -138,23 +130,3 @@ export async function findInLibrary({
     status: "ready",
   };
 }
-
-const MOST_TYPED = 200;
-
-export const searchLibrary = defineSchoolTask({
-  input: z.strictObject({
-    /** The school's place. */
-    place: z.string().min(1),
-    schoolId: uuidSchema(),
-    typed: z.string().max(MOST_TYPED),
-  }),
-  name: "searchLibrary",
-  output: z.object({ items: z.array(foundItemSchema) }),
-  run: async (asked) => {
-    const answer = await findInLibrary(asked);
-
-    return answer.status === "ready"
-      ? { data: { items: answer.data }, status: answer.status }
-      : answer;
-  },
-});

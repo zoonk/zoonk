@@ -74,6 +74,7 @@ export const seeTeachers = defineSchoolRead({
   area: "messages",
   audiences: ["family"],
   input: aboutChild,
+  isOnPhone: true,
   name: "seeTeachers",
   output: z.array(
     z.object({
@@ -95,6 +96,7 @@ export const writeToTeacher = defineSchoolChange({
     teacherId: uuidSchema(),
     words: z.string().trim().min(1).max(MAX_WORDS),
   }),
+  isOnPhone: true,
   name: "writeToTeacher",
   output: z.object({ deliveryId: z.string() }),
   run: async ({ actor, db, now, school }, { personId, teacherId, words }) => {

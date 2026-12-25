@@ -65,7 +65,6 @@ export const seeFirstDay = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeFirstDay",
-  notOnPhone: "setup",
   output: firstDaySchema,
   run: async ({ db, now, school }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });

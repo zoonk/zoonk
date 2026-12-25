@@ -121,7 +121,7 @@ class AnswerViewModelTest {
     private suspend fun TestScope.model(): AnswerViewModel {
         val people = FakeSessionApi(mutableMapOf("mara" to who("family", "Mara", "a")))
         val sessions =
-            SchoolSessions(people, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}, onSignedOut = {}).apply { restore() }
+            SchoolSessions(people, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
         sessions.open(NewSession("mara", SessionKind.School))
         val messages = FamilyMessages(api, AppCache(sessions, backgroundScope))
         return AnswerViewModel(messages, UUID.randomUUID(), SavedStateHandle(), recorder = { null })

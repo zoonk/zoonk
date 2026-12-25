@@ -18,7 +18,7 @@ class ChildViewModel(
     private val store: FamilyStore,
     private val childId: UUID,
     handle: SavedStateHandle,
-) : ChangeViewModel() {
+) : ChangeViewModel(handle) {
     val why = handle.saveable(key = "why", saver = TextFieldState.Saver) { TextFieldState() }
     val words = handle.saveable(key = "words", saver = TextFieldState.Saver) { TextFieldState() }
 

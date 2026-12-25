@@ -98,6 +98,7 @@ export const seeRoll = defineSchoolRead({
     day: z.iso.date().optional(),
     slot: z.int().min(1).optional(),
   }),
+  isOnPhone: true,
   name: "seeRoll",
   output: rollSchema,
   run: async ({ actor, db, may, now, school }, { classId, day: asked, slot: askedSlot }) => {

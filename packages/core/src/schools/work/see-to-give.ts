@@ -15,7 +15,7 @@ import { listAskedItems, listClassLessons } from "./class-place";
 import { listDueDays } from "./due-days";
 import { readClassToGive } from "./given-to";
 
-export const toGiveSchema = z.object({
+const toGiveSchema = z.object({
   /** The bank's questions this class was already asked in this subject. */
   askedItemIds: z.array(z.string()),
   /** The school lets students of a grade in this class be heard reading aloud. */
@@ -73,7 +73,6 @@ export const seeToGive = defineSchoolRead({
   complete: async (seen) => seen && nameCourse(seen),
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "seeToGive",
-  notOnPhone: "step",
   output: toGiveSchema.nullable(),
   run: async ({ db, may, now, school, target }, { classSubjectId }) => {
     const { classId } = target;

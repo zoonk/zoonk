@@ -11,7 +11,6 @@ export const exportAnswer = defineSchoolChange({
   area: "exports",
   input: z.strictObject({ query: schoolQuerySchema, schoolId: uuidSchema() }),
   name: "exportAnswer",
-  notOnPhone: "records",
   output: z.object({}),
   run: async (_, { query }) => ({ after: { asked: query }, before: null, output: {} }),
   target: ({ schoolId }) => ({ school: schoolId }),

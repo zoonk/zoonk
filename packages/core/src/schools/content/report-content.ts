@@ -12,8 +12,6 @@ import { askSchoolNow } from "../access/run-school-capability";
 import { getSharedItem } from "../library/shared-items";
 import { hideNames } from "../messages/hide-names";
 import { listNameWords } from "../messages/names-of-school";
-import { appPlatformSchema } from "../phone/app-platform";
-import { defineSchoolTask } from "../phone/define-school-task";
 
 const MOST_A_DAY = 30;
 
@@ -31,7 +29,6 @@ export const seeWithoutNames = defineSchoolRead({
   area: "teaching",
   input: reportSchema.pick({ classSubjectId: true, message: true }),
   name: "seeWithoutNames",
-  notOnPhone: "step",
   output: z.object({ message: z.string() }),
   run: async ({ db }, { message }) => ({
     message: hideNames(message, await listNameWords(db)).text.replaceAll(/⟦\d+⟧/gu, "…"),
@@ -79,11 +76,3 @@ export async function reportContent(
 
   return true;
 }
-
-export const sayContentIsWrong = defineSchoolTask({
-  input: reportSchema.extend({ platform: appPlatformSchema }),
-  name: "sayContentIsWrong",
-  output: z.object({}),
-  run: async ({ platform, ...said }) =>
-    (await reportContent(said, platform)) ? { data: {}, status: "ready" } : { status: "notFound" },
-});

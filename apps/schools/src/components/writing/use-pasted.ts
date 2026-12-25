@@ -17,12 +17,13 @@ function bare(words: string): string {
  * was cut out of it since the page opened, is theirs.
  */
 export function usePasted(text: string): {
-  /** Once it's saved, so a save that didn't get through still says it next time. */
-  forgetPaste: () => void;
-  hasPasted: () => boolean;
+  /** How many no save has said yet. */
+  countPastes: () => number;
+  /** Once a save said them. One pasted while it was on its way is still to be said. */
+  forgetPastes: (said: number) => void;
   notePaste: (words: string) => void;
 } {
-  const hasPasted = useRef(false);
+  const unsaid = useRef(0);
   const theirs = useRef<string[]>([]);
 
   const notePaste = (words: string) => {
@@ -30,24 +31,24 @@ export function usePasted(text: string): {
     const isTheirs = [...theirs.current, bare(text)].some((own) => own.includes(pasted));
 
     if (pasted.length >= LONG_PASTE && !isTheirs) {
-      hasPasted.current = true;
+      unsaid.current += 1;
     }
   };
 
-  const hasPastedNow = useCallback(() => hasPasted.current, []);
+  const countPastes = useCallback(() => unsaid.current, []);
 
-  const forgetPaste = useCallback(() => {
-    hasPasted.current = false;
+  const forgetPastes = useCallback((said: number) => {
+    unsaid.current -= said;
   }, []);
 
   // What they had before a cut is still theirs when it comes back.
   useEffect(() => {
     const own = bare(text);
 
-    if (own.length > LONG_PASTE) {
+    if (own.length >= LONG_PASTE) {
       theirs.current = [...theirs.current, own].slice(-MOST_KEPT);
     }
   }, [text]);
 
-  return { forgetPaste, hasPasted: hasPastedNow, notePaste };
+  return { countPastes, forgetPastes, notePaste };
 }

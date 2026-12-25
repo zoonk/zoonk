@@ -13,6 +13,7 @@ import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { TEST_WAYS, readTestRules } from "../tests/test-rules";
 import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { assignmentKindSchema } from "./assignment-kind";
 import { readSubjectGrades } from "./class-course";
@@ -65,6 +66,8 @@ const classWorkSchema = z.object({
       of: z.int(),
       /** Students with something only a teacher can read. */
       toCheck: z.int(),
+      /** How a class takes a test: on paper, on screens or holding up cards. Null for any other work. */
+      way: z.enum(TEST_WAYS).nullable(),
     }),
   ),
 });
@@ -81,6 +84,7 @@ export const seeClassWork = defineSchoolRead({
     return { ...seen, subjects, work };
   },
   input: z.strictObject({ classId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeClassWork",
   output: classWorkSchema,
   run: async ({ actor, db, may, now, school }, { classId }) => {
@@ -164,6 +168,7 @@ export const seeClassWork = defineSchoolRead({
           subjectKey: own.find(({ id }) => id === row.classSubjectId)?.subjectKey ?? "",
           title: row.title ?? "",
           toCheck: states.filter((state) => state === "toCheck").length,
+          way: row.kind === "test" ? readTestRules(row.rules).way : null,
         };
       }),
     };

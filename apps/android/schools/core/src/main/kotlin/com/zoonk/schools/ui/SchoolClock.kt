@@ -21,6 +21,8 @@ import java.util.Locale
 import kotlin.time.Duration.Companion.seconds
 
 private const val DAYS_A_NAME_IS_ENOUGH = 6L
+private const val HALF_A_DAY = 12
+private const val LAST_HOUR = 11
 
 /** "Monday". A day further than a week away says its date too. */
 fun showComingDay(
@@ -29,10 +31,17 @@ fun showComingDay(
     locale: Locale,
 ): String = formatDate(day, locale, if (day <= today.plusDays(DAYS_A_NAME_IS_ENOUGH)) DateStyle.Weekday else DateStyle.WeekdayDay, today)
 
-/** A time of day as its reader writes one, from the school's `HH:mm`. */
+/** A school's `HH:mm` without AM or PM, as the web writes it: a timetable's hours all fall in one day. */
 @Composable
 fun showClockTime(time: String): String =
-    formatTimeOfDay(LocalTime.parse(time), currentLocale(), DateFormat.is24HourFormat(LocalContext.current))
+    formatTimeOfDay(
+        LocalTime.parse(time).let { if (DateFormat.is24HourFormat(LocalContext.current)) it else it.onTwelveHours() },
+        currentLocale(),
+        is24Hour = true,
+    )
+
+/** 13:30 is 1:30 and midnight is 12, the digits a 12-hour clock shows. */
+internal fun LocalTime.onTwelveHours(): LocalTime = withHour((hour + LAST_HOUR) % HALF_A_DAY + 1)
 
 /** A moment on the school's own clock, never the reader's. */
 @Composable

@@ -1,5 +1,6 @@
 "use client";
 
+import { getDays } from "@/lib/school-clock";
 import { keepApp, startWorker } from "@/offline/keep-app";
 import { keepDay } from "@/offline/kept-day";
 import {
@@ -20,7 +21,7 @@ const TRY_AGAIN_MS = 20_000;
 
 /**
  * Around every signed-in page: sends what a teacher did with no signal as soon as there is one, and keeps
- * today ready for the next time there isn't.
+ * today and tomorrow ready for the next time there isn't.
  */
 export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
   const t = useExtracted();
@@ -55,9 +56,12 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
       await startWorker();
       await keepApp(offlinePath);
 
+      const { meetings, schools } = day?.today ?? { meetings: [], schools: [] };
+      const today = getDays({ now: Date.now(), schools });
+
       await keepRooms(
-        (day?.today.meetings ?? []).flatMap(({ classId, classSubjectId, day: date }) =>
-          classSubjectId ? [{ classId, classSubjectId, day: date }] : [],
+        meetings.flatMap(({ classId, classSubjectId, day: date, schoolId }) =>
+          classSubjectId ? [{ classId, classSubjectId, day: today.get(schoolId) ?? date }] : [],
         ),
       );
     };

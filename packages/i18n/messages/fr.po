@@ -448,6 +448,10 @@ msgctxt "6GuMBB"
 msgid "Matches the expected output"
 msgstr "Correspond à la sortie attendue"
 
+msgctxt "6KmiUZ"
+msgid "The camera is off here. Turn it on to read the tests."
+msgstr "L’appareil photo est désactivé ici. Activez-le pour lire les copies."
+
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
 msgctxt "6L_Man"
@@ -916,6 +920,10 @@ msgctxt "ECoGWK"
 msgid "Move left"
 msgstr "Déplacer vers la gauche"
 
+msgctxt "EUwnuq"
+msgid "This part didn’t load"
+msgstr "Le chargement de cette partie a échoué"
+
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"
@@ -1188,6 +1196,11 @@ msgstr "Gérer dans l’App Store"
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "L’appareil photo est désactivé ici. Active-le, ou utilise le code de ta classe."
+
+#. %1$s is a class.
+msgctxt "Jx2x0r"
+msgid "A test from {arg1} wasn’t saved. Read it again."
+msgstr "{arg1} : une copie n’a pas été enregistrée. Relisez-la."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -1685,6 +1698,10 @@ msgstr "Préparation de ton plan {arg1}"
 msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, one {On prépare d’abord {arg1} leçon, ce qui prend quelques minutes.} many {On prépare d’abord {arg1} leçons, ce qui prend quelques minutes.} other {On prépare d’abord {arg1} leçons, ce qui prend quelques minutes.}}"
+
+msgctxt "S1k3-6"
+msgid "The camera is off here. Turn it on to read the cards."
+msgstr "L’appareil photo est désactivé ici. Activez-le pour lire les cartes."
 
 #. Removes the selected atom
 msgctxt "S5rysV"
@@ -3172,6 +3189,11 @@ msgstr "{arg1}, absent de ton résultat"
 msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "Commencer par ce chapitre"
+
+#. How far one table got in a race. %2$s is a share, such as 40%.
+msgctxt "sRE4RD"
+msgid "Table {arg1}: {arg2}"
+msgstr "Table {arg1} : {arg2}"
 
 #. Describes how often essay practice comes in the learner's plan.
 msgctxt "sY5rHa"

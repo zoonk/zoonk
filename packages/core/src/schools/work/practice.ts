@@ -55,6 +55,7 @@ export const seePractice = defineSchoolRead({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   name: "seePractice",
   output: practiceSchema.nullable(),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
@@ -107,6 +108,7 @@ export const startPractice = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   isOwnWork: true,
   name: "startPractice",
   output: z.object({ workId: uuidSchema() }),
@@ -140,6 +142,7 @@ export const answerPractice = defineSchoolChange({
     submissionId: uuidSchema(),
     workId: uuidSchema(),
   }),
+  isOnPhone: true,
   isOwnWork: true,
   name: "answerPractice",
   output: z.object({ feedback: shaped("PracticeFeedback").nullable() }),
@@ -210,6 +213,7 @@ export const finishPractice = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ workId: uuidSchema() }),
+  isOnPhone: true,
   isOwnWork: true,
   name: "finishPractice",
   output: z.object({

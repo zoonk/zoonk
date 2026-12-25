@@ -448,6 +448,10 @@ msgctxt "6GuMBB"
 msgid "Matches the expected output"
 msgstr "Corresponde à saída esperada"
 
+msgctxt "6KmiUZ"
+msgid "The camera is off here. Turn it on to read the tests."
+msgstr "A câmera está desligada aqui. Ative-a para ler as provas."
+
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
 msgctxt "6L_Man"
@@ -916,6 +920,10 @@ msgctxt "ECoGWK"
 msgid "Move left"
 msgstr "Mover para a esquerda"
 
+msgctxt "EUwnuq"
+msgid "This part didn’t load"
+msgstr "Não foi possível carregar esta parte"
+
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"
@@ -1188,6 +1196,11 @@ msgstr "Gerenciar na App Store"
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "A câmera está desligada aqui. Ative-a ou use o código da sua turma."
+
+#. %1$s is a class.
+msgctxt "Jx2x0r"
+msgid "A test from {arg1} wasn’t saved. Read it again."
+msgstr "Uma prova de {arg1} não foi salva. Leia de novo."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -1685,6 +1698,10 @@ msgstr "Criando seu plano de {arg1}"
 msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, one {{arg1} aula é criada primeiro, o que leva alguns minutos.} many {{arg1} aulas são criadas primeiro, o que leva alguns minutos.} other {{arg1} aulas são criadas primeiro, o que leva alguns minutos.}}"
+
+msgctxt "S1k3-6"
+msgid "The camera is off here. Turn it on to read the cards."
+msgstr "A câmera está desligada aqui. Ative-a para ler os cartões."
 
 #. Removes the selected atom
 msgctxt "S5rysV"
@@ -3172,6 +3189,11 @@ msgstr "{arg1}, faltando no seu resultado"
 msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "Começar por este capítulo"
+
+#. How far one table got in a race. %2$s is a share, such as 40%.
+msgctxt "sRE4RD"
+msgid "Table {arg1}: {arg2}"
+msgstr "Mesa {arg1}: {arg2}"
 
 #. Describes how often essay practice comes in the learner's plan.
 msgctxt "sY5rHa"

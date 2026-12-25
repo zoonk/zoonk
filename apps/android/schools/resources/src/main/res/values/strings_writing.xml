@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- [button] Writes to families. -->
+    <string name="school_writing_new">New message</string>
+    <string name="school_writing_to_families">Write to the families</string>
+    <!-- [button] Writes a message to one student's family. -->
+    <string name="school_writing_to_family">Write to their family</string>
+    <!-- On the page of messages: writes to families. -->
+    <string name="school_writing_write">Write</string>
+    <string name="school_writing_who">Who needs this?</string>
+    <!-- Picks one or a few students whose families get a message. -->
+    <string name="school_writing_pick">Pick students</string>
+    <string name="school_writing_students">Students</string>
+    <!-- Students who aren't at school today, as people to write to. -->
+    <plurals name="school_writing_away">
+        <item quantity="one">%d away today</item>
+        <item quantity="other">%d away today</item>
+    </plurals>
+    <!-- Students who didn't hand in one piece of work, as people to write to. %2$s is the work's title. -->
+    <string name="school_writing_not_handed_in" tools:ignore="PluralsCandidate">%1$d without “%2$s”</string>
+    <!-- Students whose family didn't answer an earlier message, as people to write to. %2$s is what it said. -->
+    <string name="school_writing_said_nothing" tools:ignore="PluralsCandidate">%1$d haven’t answered “%2$s”</string>
+    <string name="school_writing_need_back">What do you need back?</string>
+    <!-- What a message to families asks back. -->
+    <string name="school_writing_asks_nothing">Nothing</string>
+    <!-- What a message to families asks back. -->
+    <string name="school_writing_asks_yes_no">Yes or no</string>
+    <!-- What a message to families asks back. -->
+    <string name="school_writing_asks_signature">Their OK, signed</string>
+    <!-- What a message to families asks back. -->
+    <string name="school_writing_asks_file">A photo or file</string>
+    <!-- What a message to families asks back. -->
+    <string name="school_writing_asks_choice">Pick one</string>
+    <string name="school_writing_answer">Answer %1$d</string>
+    <string name="school_writing_add_answer">Add an answer</string>
+    <!-- %1$s is the names of students with no adult who gets messages. -->
+    <string name="school_writing_no_adult_for">Nobody gets messages for %1$s</string>
+    <string name="school_writing_class_changed">This class changed. Look at who it’s for again.</string>
+    <string name="school_writing_nobody">None of these families gets messages yet.</string>
+    <string name="school_writing_on_its_way">It’s already on its way</string>
+    <string name="school_writing_message">Message</string>
+    <string name="school_writing_sent_file">Sent a file</string>
+    <!-- Families a message couldn't get to, so the school calls or writes on paper. %1$d is how many. -->
+    <string name="school_writing_another_way">Tell them another way (%1$d)</string>
+    <string name="school_writing_no_adult">No adult gets messages</string>
+    <string name="school_writing_families">Families</string>
+    <!-- [families] When a teacher meets students' families, one after another. -->
+    <string name="school_meetings">Meetings</string>
+    <!-- [button] A teacher says when they can meet. -->
+    <string name="school_meetings_offer">Offer times</string>
+    <!-- A time nobody took. -->
+    <string name="school_meetings_free">Still free</string>
+    <string name="school_meetings_take_out">Take this time out</string>
+    <string name="school_meetings_talk">Talk with families</string>
+    <string name="school_meetings_class">Class</string>
+    <string name="school_meetings_day">Day</string>
+    <!-- The hour the meetings start. -->
+    <string name="school_meetings_starts">Starts</string>
+    <!-- The hour the meetings end. -->
+    <string name="school_meetings_ends">Ends</string>
+    <string name="school_meetings_each">Each talk</string>
+    <string name="school_meetings_how">How</string>
+    <!-- How a meeting happens. -->
+    <string name="school_meetings_in_person">At school</string>
+    <!-- How a meeting happens. -->
+    <string name="school_meetings_phone">By phone</string>
+    <!-- How a meeting happens. -->
+    <string name="school_meetings_video">By video</string>
+    <string name="school_meetings_room">Room</string>
+    <string name="school_meetings_link">Video link</string>
+    <!-- [button] Asks families to pick a time. -->
+    <string name="school_meetings_ask">Ask families</string>
+    <string name="school_meetings_offered">Families can pick a time now</string>
+    <string name="school_meetings_needs_link">Paste the video’s link</string>
+    <string name="school_meetings_no_times">No time fits there. Look at the hours again.</string>
+</resources>

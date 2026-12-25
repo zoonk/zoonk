@@ -86,7 +86,6 @@ export const listMyWork = defineSchoolList({
   from: () => "everySchool",
   input: z.strictObject({}),
   name: "listMyWork",
-  notOnPhone: "step",
   output: myWorkSchema,
   run: async ({ now, personIds, reach, schools }) => {
     const [school] = schools;

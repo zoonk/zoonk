@@ -83,6 +83,7 @@ export const seeTestToTake = defineSchoolRead({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeTestToTake",
   output: testToTakeSchema.nullable(),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {

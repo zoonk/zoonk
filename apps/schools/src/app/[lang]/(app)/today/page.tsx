@@ -5,6 +5,7 @@ import { FamilyDay } from "@/components/family/family-day";
 import { StudentToday } from "@/components/student-app/student-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { MySteps } from "@/components/today/my-steps";
+import { NewDay } from "@/components/today/new-day";
 import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
 import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
@@ -195,6 +196,7 @@ export default async function TodayPage() {
       }
       title={t("Today")}
     >
+      <NewDay />
       <Suspense fallback={<TodaySkeleton />}>
         <Today />
       </Suspense>

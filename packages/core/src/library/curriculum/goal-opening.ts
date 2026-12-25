@@ -65,6 +65,7 @@ export async function findReusableGoalOpening({
 
   const matching = await findCourseByTitle({
     ...getGraphCourseScope({ course, scope }),
+    format: source.format,
     title: source.title,
   });
 

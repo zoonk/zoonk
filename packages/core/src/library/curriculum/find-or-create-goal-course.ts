@@ -2,6 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type Course, type CourseFormat, prisma } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
+import { getLanguageName } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
@@ -18,10 +19,19 @@ type CourseScope = Pick<
 > &
   Partial<Pick<CurriculumScope, "generalGoal">>;
 
-function toCourseRequest({ scope, title }: { scope: CourseScope; title: string }) {
+function toCourseRequest({
+  format,
+  scope,
+  title,
+}: {
+  format: CourseFormat;
+  scope: CourseScope;
+  title: string;
+}) {
   return {
     audience: scope.audience ?? null,
     country: getContentCountryScope(scope),
+    format,
     goal: scope.generalGoal,
     kind: "course" as const,
     language: scope.language,
@@ -34,16 +44,18 @@ function toCourseRequest({ scope, title }: { scope: CourseScope; title: string }
 /** Search terms and the identity decision run in separate durable steps. */
 export async function writeGoalCourseSearchTerms({
   analytics,
+  format,
   scope,
   serviceTier,
   title,
 }: {
   analytics?: CurriculumAnalytics;
+  format: CourseFormat;
   scope: CourseScope;
   serviceTier?: ServiceTier;
   title: string;
 }): Promise<string[]> {
-  const search = getCourseIdentitySearch(toCourseRequest({ scope, title }));
+  const search = getCourseIdentitySearch(toCourseRequest({ format, scope, title }));
 
   if (scope.ownerId || (await search.findExact())) {
     return [];
@@ -70,6 +82,24 @@ async function getCourseHome(ownerId: string | null) {
   return { homeId: organization.id, organizationId: organization.id };
 }
 
+/** An exam's course on a language is never listed on its own, not even before its page is written. */
+async function findListedAs({
+  format,
+  provenance,
+  scope: { language, ownerId, targetLanguage },
+}: {
+  format: CourseFormat;
+  provenance: LibraryProvenance;
+  scope: CourseScope;
+}): Promise<string | null> {
+  if (format !== "core" || ownerId || !targetLanguage) {
+    return null;
+  }
+
+  const { id } = await findOrCreateLanguageCourse({ language, provenance, targetLanguage });
+  return id;
+}
+
 async function createCourse({
   format,
   provenance,
@@ -82,11 +112,12 @@ async function createCourse({
   title: string;
 }): Promise<{ course: Course; created: boolean }> {
   const { homeId, organizationId } = await getCourseHome(scope.ownerId);
+  const listedAsId = await findListedAs({ format, provenance, scope });
 
   return prisma.$transaction(async (tx) => {
     await lockCourseHome({ homeId, transaction: tx });
 
-    const existing = await findCourseByTitle({ ...scope, title }, tx);
+    const existing = await findCourseByTitle({ ...scope, format, title }, tx);
 
     if (existing) {
       return { course: existing, created: false };
@@ -100,6 +131,7 @@ async function createCourse({
         format,
         isPublished: false,
         language: scope.language,
+        listedAsId,
         normalizedTitle: normalizeString(title),
         organizationId,
         outlineStatus: "pending",
@@ -117,6 +149,26 @@ async function createCourse({
 
     return { course, created: true };
   });
+}
+
+/** The one shared course on a language, waiting for its first learner when nobody started it yet. */
+export async function findOrCreateLanguageCourse({
+  language,
+  provenance,
+  targetLanguage,
+}: {
+  language: string;
+  provenance: LibraryProvenance;
+  targetLanguage: string;
+}): Promise<Course> {
+  const { course } = await createCourse({
+    format: "language",
+    provenance,
+    scope: { audience: null, country: null, language, ownerId: null, targetLanguage },
+    title: getLanguageName({ targetLanguage, userLanguage: language }),
+  });
+
+  return course;
 }
 
 /** Internal workflow bridge: the owner must come from the goal the public boundary authorized. */
@@ -137,7 +189,7 @@ export async function findOrCreateGoalCourse({
 }): Promise<{ course: Course; created: boolean }> {
   const resolution = await resolveLibraryIdentity({
     analytics,
-    request: toCourseRequest({ scope, title }),
+    request: toCourseRequest({ format, scope, title }),
     searchTerms,
   });
 

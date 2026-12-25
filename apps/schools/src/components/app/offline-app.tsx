@@ -1,9 +1,11 @@
 "use client";
 
+import { getDays, pickToday } from "@/lib/school-clock";
 import { readKeptDay } from "@/offline/kept-day";
-import { readReadyRoom, sendWaitingRooms } from "@/offline/phone-rooms";
+import { findOpenRoom, readReadyRoom, sendWaitingRooms } from "@/offline/phone-rooms";
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
+import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
 import { type KeptDay } from "@zoonk/core/schools/day/get-kept-day";
 import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
@@ -11,7 +13,7 @@ import { PlaceRootPage } from "@zoonk/learn/shell/place-page";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { AttendanceScreen } from "../attendance/attendance-screen";
 import { WhichIsRight } from "../attendance/which-is-right";
 import { RoomScreen } from "../room/room-screen";
@@ -22,8 +24,6 @@ const ATTENDANCE = /\/classes\/(?<classId>[^/]+)\/attendance$/u;
 
 const ASKING = /\/classes\/(?<classId>[^/]+)\/ask$/u;
 
-type Asked = { classId: string; slot: number | null };
-
 /** Only this app's own pages: what's in the address could name any site. */
 function readTo(): URL {
   const to = new URLSearchParams(globalThis.location.search).get("to") ?? "/today";
@@ -31,26 +31,58 @@ function readTo(): URL {
   return url.origin === globalThis.location.origin ? url : new URL("/today", url.origin);
 }
 
-function readAsked(url: URL): Asked | null {
-  const classId = ATTENDANCE.exec(url.pathname)?.groups?.classId;
-  const slot = Number(url.searchParams.get("slot"));
-  return classId ? { classId, slot: slot || null } : null;
+/** Today's attendance of the class in the address, if this phone has it. */
+function findRoll({ kept, now, url }: { kept: KeptDay; now: number; url: URL }): Roll | null {
+  const askedId = ATTENDANCE.exec(url.pathname)?.groups?.classId;
+  const askedDay = url.searchParams.get("day");
+  const askedSlot = Number(url.searchParams.get("slot"));
+
+  return (
+    pickToday({ from: kept.rolls, now, schools: kept.today.schools }).find(
+      ({ classId, day, slot }) =>
+        classId === askedId &&
+        (!askedDay || day === askedDay) &&
+        (!askedSlot || slot?.slot === askedSlot),
+    ) ?? null
+  );
 }
 
-/** Goes back to the real page the moment there's a signal, with what waited already on its way. */
-function useReturnOnline() {
+/** What's ready to ask the class in the address, today by its school's clock. */
+async function findRoom({
+  kept: { personIds, today },
+  now,
+  url,
+}: {
+  kept: KeptDay;
+  now: number;
+  url: URL;
+}): Promise<RoomToAsk | null> {
+  const classId = ASKING.exec(url.pathname)?.groups?.classId;
+  const meeting = today.meetings.find((one) => one.classId === classId);
+  const days = getDays({ now, schools: today.schools });
+  const day = days.get(meeting?.schoolId ?? today.schools[0]?.id ?? "");
+  return classId && day ? readReadyRoom({ classId, personIds, today: day }) : null;
+}
+
+/**
+ * Goes back to the real page the moment there's a signal, with what waited already on its way. In the middle of a
+ * class it stays, since what they tapped is only here. That goes to the school from here too.
+ */
+function useReturnOnline(isBusy: () => boolean) {
+  const look = useEffectEvent(async () => {
+    if (isBusy()) {
+      return;
+    }
+
+    const { ok } = await fetch("/api/release", { cache: "no-store" }).catch(() => ({ ok: false }));
+
+    if (ok) {
+      await Promise.all([sendWaitingRolls(), sendWaitingRooms()]);
+      globalThis.location.replace(readTo());
+    }
+  });
+
   useEffect(() => {
-    const look = async () => {
-      const { ok } = await fetch("/api/release", { cache: "no-store" }).catch(() => ({
-        ok: false,
-      }));
-
-      if (ok) {
-        await Promise.all([sendWaitingRolls(), sendWaitingRooms()]);
-        globalThis.location.replace(readTo());
-      }
-    };
-
     const onReturn = () => void look();
     const timer = setInterval(onReturn, LOOK_MS);
     globalThis.addEventListener("online", onReturn);
@@ -87,23 +119,26 @@ function OfflineDay({ day }: { day: KeptDay | null }) {
 export function OfflineApp() {
   const t = useExtracted();
   const [day, setDay] = useState<KeptDay | null>(null);
-  const [asked, setAsked] = useState<Asked | null>(null);
+  const [roll, setRoll] = useState<Roll | null>(null);
   const [room, setRoom] = useState<RoomToAsk | null>(null);
   const [isRead, setIsRead] = useState(false);
 
-  useReturnOnline();
+  useReturnOnline(
+    () =>
+      roll !== null || (room !== null && findOpenRoom({ now: Date.now(), opened: room }) !== null),
+  );
 
   useEffect(() => {
     const read = async () => {
       const kept = await readKeptDay();
       await loadWaitingRolls(kept?.personIds ?? []);
-      setDay(kept);
-      setAsked(readAsked(readTo()));
 
-      const askingId = ASKING.exec(readTo().pathname)?.groups?.classId;
-
-      if (askingId) {
-        setRoom(await readReadyRoom({ classId: askingId, personIds: kept?.personIds ?? [] }));
+      if (kept) {
+        const now = Date.now();
+        const url = readTo();
+        setDay({ ...kept, today: { ...kept.today, asOf: new Date(now).toISOString() } });
+        setRoll(findRoll({ kept, now, url }));
+        setRoom(await findRoom({ kept, now, url }));
       }
 
       setIsRead(true);
@@ -111,13 +146,6 @@ export function OfflineApp() {
 
     void read();
   }, []);
-
-  const roll =
-    asked &&
-    day?.rolls.find(
-      ({ classId, slot }) =>
-        classId === asked.classId && (asked.slot === null || slot?.slot === asked.slot),
-    );
 
   if (room) {
     return <RoomScreen isKept room={room} />;
@@ -133,7 +161,7 @@ export function OfflineApp() {
                 back={{ href: "/today", label: t("Today") }}
                 isKept
                 onDone={() => {
-                  setAsked(null);
+                  setRoll(null);
                   globalThis.history.replaceState(null, "", "?to=/today");
                 }}
                 roll={roll}

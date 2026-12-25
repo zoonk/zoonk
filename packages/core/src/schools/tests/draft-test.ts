@@ -61,7 +61,6 @@ export const draftTest = defineSchoolChange({
   }),
   load: ({ itemIds }) => copyBankQuestions(itemIds),
   name: "draftTest",
-  notOnPhone: "step",
   output: z.object({ assignmentId: uuidSchema() }),
   run: async (
     { db, loaded: copied, now, school, target },

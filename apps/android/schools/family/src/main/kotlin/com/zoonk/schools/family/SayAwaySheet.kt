@@ -66,7 +66,7 @@ internal fun SayAwaySheet(
                 when (it.reason) {
                     "alreadyAsked" -> stringResource(R.string.school_family_away_asked)
                     "noClasses" -> stringResource(R.string.school_family_away_no_classes)
-                    else -> stringResource(R.string.school_family_change_failed)
+                    else -> stringResource(R.string.school_not_saved)
                 }
             },
         onSend = { model.sayAway(reason, starts, ends) },

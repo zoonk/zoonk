@@ -42,7 +42,6 @@ export const listClassNames = defineSchoolList({
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listClassNames",
   // `openSearch` has it, with what this person may do in each.
-  notOnPhone: "step",
   output: z.object({
     /** Whether the school lets a model read somebody's question. */
     asks: z.boolean(),

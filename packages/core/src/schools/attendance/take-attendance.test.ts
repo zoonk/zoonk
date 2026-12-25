@@ -11,6 +11,7 @@ import { type Roll, seeRoll } from "./see-roll";
 import { type TakeAttendance, takeAttendance } from "./take-attendance";
 
 const TODAY = "2026-09-08";
+const TOMORROW = "2026-09-09";
 const YESTERDAY = "2026-09-04";
 const MORNING = new Date("2026-09-08T13:45:00Z");
 
@@ -135,6 +136,12 @@ describe("taking attendance", () => {
     await take(atSameTime, { [ava]: "excused", [ben]: "unexcused" }, { by: "office" });
 
     await expect(listCodes()).resolves.toStrictEqual({ Ava: "excused", Ben: "tardy" });
+
+    // The teacher took it first, and hears who said the other thing since.
+    await expect(take(later, { [ava]: "tardy", [ben]: "tardy" })).resolves.toMatchObject({
+      now: { takenBy: "Olga Rossi" },
+      reason: "changed",
+    });
   });
 
   it("tells nobody about a wrong tap put right in time, and closes one already told", async () => {
@@ -210,6 +217,39 @@ describe("taking attendance", () => {
     await expect(listStories()).resolves.toMatchObject({ absences: [{ state: "announced" }] });
   });
 
+  it("keeps the reason somebody gave, when an old screen only says the child is away", async () => {
+    const [old, ava] = [await see(), world.home.enrollmentId];
+
+    await atHome((db) =>
+      db.absence.create({
+        data: {
+          day: parseIsoDay(TODAY),
+          personId: world.home.personId,
+          ...startCase([{ at: new Date(), choice: "sick", personId: null, step: "announced" }]),
+        },
+      }),
+    );
+
+    await expect(take(old, { [ava]: "unexcused" })).resolves.toMatchObject({
+      data: { marks: [{ code: "excused", enrollmentId: ava }], unseen: [] },
+    });
+
+    const before = await see();
+    await take(before, { [ava]: "excused", [ben]: "excused" }, { by: "office" });
+
+    // They agree that Ben isn't there, so nobody is asked.
+    await expect(take(before, { [ava]: "excused", [ben]: "unexcused" })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(listCodes()).resolves.toStrictEqual({ Ava: "excused", Ben: "excused" });
+
+    // Somebody who saw the reason and says otherwise means it.
+    await take(await see(), { [ava]: "excused", [ben]: "unexcused" });
+
+    await expect(listCodes()).resolves.toStrictEqual({ Ava: "excused", Ben: "unexcused" });
+  });
+
   it("knows a phone's own save by its receipt, and never by its marks", async () => {
     const roll = await see();
     const [first, second] = [randomUUID(), randomUUID()];
@@ -240,6 +280,17 @@ describe("taking attendance", () => {
     vi.setSystemTime(MORNING);
 
     expect(kept).toMatchObject({ personIds: [world.staffId("homeroom")], rolls: [] });
+  });
+
+  it("keeps tomorrow's classes on a phone too, ready to take on their own day", async () => {
+    const kept = await world.as("homeroom", () => getKeptDay());
+
+    expect(kept?.today.meetings.map(({ day }) => day)).toStrictEqual([TODAY, TOMORROW]);
+
+    expect(kept?.rolls).toMatchObject([
+      { day: TODAY, isOpen: true, students: [{}, {}], today: TODAY },
+      { day: TOMORROW, isOpen: true, students: [{}, {}], today: TOMORROW },
+    ]);
   });
 
   it("never lets a subject's teacher change another class by naming both", async () => {

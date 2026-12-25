@@ -18,20 +18,17 @@ type JsonValue = boolean | number | string | JsonValue[] | { [key: string]: Json
 /** Plain values a screen can compare, as the history keeps them. What's sealed stays sealed here. */
 export type SchoolFields = Record<string, JsonValue>;
 
-/**
- * Why no app on a phone asks for it: `setup`, `money`, `import` and `records` are an office's work at a desk,
- * and a `step` is part of something the server does, with an input nobody else may make up.
- */
-type NotOnPhone = "import" | "money" | "records" | "setup" | "step";
-
 type Shape<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = {
   area: Area;
   /** Whom it's for. The staff alone when it's left out, so a child's way in is always written down. */
   audiences?: readonly SchoolAudience[];
   input: Input;
+  /**
+   * The phone apps call it. Their API answers that anything else isn't there, so never on one whose input only
+   * our server may write, such as a stored file's path or a plan a model wrote.
+   */
+  isOnPhone?: true;
   name: string;
-  /** Left out of the phone apps' API, which then answers that it isn't there. */
-  notOnPhone?: NotOnPhone;
   /** What leaves. Anything `run` returns beyond it is dropped, so a test's key never travels. */
   output: Output;
 };
@@ -159,8 +156,8 @@ type Declared<Area extends SchoolArea, Input extends z.ZodObject, Output extends
   area: Area;
   audiences: readonly SchoolAudience[];
   input: Input;
+  isOnPhone: boolean;
   name: string;
-  notOnPhone: NotOnPhone | null;
   output: Output;
 };
 
@@ -270,11 +267,11 @@ function declare<Area extends SchoolArea, Input extends z.ZodObject, Output exte
   area,
   audiences = STAFF,
   input,
+  isOnPhone,
   name,
-  notOnPhone,
   output,
 }: Shape<Area, Input, Output>): Declared<Area, Input, Output> {
-  return { area, audiences, input, name, notOnPhone: notOnPhone ?? null, output };
+  return { area, audiences, input, isOnPhone: isOnPhone ?? false, name, output };
 }
 
 /**

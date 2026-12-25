@@ -165,6 +165,7 @@ const studentSchema = z.object({
 export const seeRecipients = defineSchoolRead({
   area: "messages",
   input: z.strictObject({ classId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeRecipients",
   output: z.object({
     className: z.string(),

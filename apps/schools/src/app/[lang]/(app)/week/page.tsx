@@ -88,7 +88,7 @@ async function ShownWeek({ searchParams }: Props) {
   return (
     <PlaceChildPage
       back={{ href: "/today", label: t("Today") }}
-      readout={<OtherWeeks from={week.from} />}
+      action={<OtherWeeks from={week.from} />}
       title={title}
     >
       {week.tracks.length === 0 ? (

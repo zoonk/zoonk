@@ -40,6 +40,7 @@ export const offerMeetings = defineSchoolChange({
     /** The room, or the video's address. */
     place: z.string().trim().max(MAX_PLACE).nullable().default(null),
   }),
+  isOnPhone: true,
   name: "offerMeetings",
   output: z.object({ asked: z.int(), times: z.int() }),
   run: async (
@@ -126,6 +127,7 @@ export const listMyMeetings = defineSchoolList({
   audiences: ["staff"],
   from: () => "everySchool",
   input: z.strictObject({}),
+  isOnPhone: true,
   name: "listMyMeetings",
   output: z.array(
     z.object({
@@ -180,6 +182,7 @@ export const listMyMeetings = defineSchoolList({
 export const cancelMeeting = defineSchoolChange({
   area: "messages",
   input: z.strictObject({ slotId: uuidSchema() }),
+  isOnPhone: true,
   name: "cancelMeeting",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { slotId }) => {

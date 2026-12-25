@@ -144,6 +144,7 @@ export const askToCorrectAlert = defineSchoolChange({
   area: "people",
   audiences: ["family"],
   input: aboutChild.extend({ words: wordsSchema.nullable() }),
+  isOnPhone: true,
   name: "askToCorrectAlert",
   output: z.object({}),
   run: async ({ actor, db }, { personId, words }) => {

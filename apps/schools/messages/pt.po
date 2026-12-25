@@ -2243,26 +2243,47 @@ msgctxt "FRwDt3"
 msgid "Your buddy"
 msgstr "Seu colega"
 
-#: src/components/app/account-menu.tsx
-msgctxt "RORTHL"
-msgid "Not everything is sent yet"
-msgstr "Ainda falta enviar algumas coisas"
+#: src/components/app/account-rows.tsx
+msgctxt "s3O2Si"
+msgid "Log out everywhere"
+msgstr "Sair de todos os aparelhos"
 
-#: src/components/app/account-menu.tsx
-msgctxt "RQp1pn"
-msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
-msgstr "O que você fez em {names} só está salvo neste celular. Entre aqui de novo em até dois dias e tudo será enviado."
+#: src/components/app/account-rows.tsx
+msgctxt "v4hl05"
+msgid "Log out everywhere?"
+msgstr "Sair de todos os aparelhos?"
 
-#: src/components/app/account-menu.tsx
-msgctxt "r5QD8t"
-msgid "Stay"
-msgstr "Ficar"
+#: src/components/app/account-rows.tsx
+msgctxt "jQqWAg"
+msgid "On every phone and computer, this one too."
+msgstr "Em todos os celulares e computadores, inclusive neste."
 
-#: src/components/app/account-menu.tsx
+#: src/components/app/account-rows.tsx
+#: src/components/attendance/attendance-bar.tsx
+#: src/components/data/family-asks.tsx
+#: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/use-grading-change.tsx
+#: src/components/people/undo-import.tsx
+#: src/components/roles/role-people.tsx
+#: src/components/search/search-dialog.tsx
+#: src/components/settings/add-lessons.tsx
+#: src/components/settings/renew-switch.tsx
+#: src/components/year/year-steps.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/components/app/account-rows.tsx
+#: src/components/app/use-leaving.tsx
 #: src/components/enter/adult-here.tsx
 msgctxt "PlBReU"
 msgid "Log out"
 msgstr "Sair"
+
+#: src/components/app/account-rows.tsx
+msgctxt "wyxJrL"
+msgid "Delete account"
+msgstr "Excluir conta"
 
 #: src/components/app/form-sheet.tsx
 #: src/components/attendance/which-is-right.tsx
@@ -2348,6 +2369,21 @@ msgstr "Entre para continuar"
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Entrar"
+
+#: src/components/app/use-leaving.tsx
+msgctxt "RORTHL"
+msgid "Not everything is sent yet"
+msgstr "Ainda falta enviar algumas coisas"
+
+#: src/components/app/use-leaving.tsx
+msgctxt "RQp1pn"
+msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
+msgstr "O que você fez em {names} só está salvo neste celular. Entre aqui de novo em até dois dias e tudo será enviado."
+
+#: src/components/app/use-leaving.tsx
+msgctxt "r5QD8t"
+msgid "Stay"
+msgstr "Ficar"
 
 #: src/components/ask/answer-picture.tsx
 #: src/components/ask/use-answer-words.ts
@@ -2711,20 +2747,6 @@ msgstr "Todo mundo veio"
 msgctxt "Xnn5fD"
 msgid "Not taken yet"
 msgstr "Ainda não foi feita"
-
-#: src/components/attendance/attendance-bar.tsx
-#: src/components/data/family-asks.tsx
-#: src/components/grading/curriculum-choices.tsx
-#: src/components/grading/use-grading-change.tsx
-#: src/components/people/undo-import.tsx
-#: src/components/roles/role-people.tsx
-#: src/components/search/search-dialog.tsx
-#: src/components/settings/add-lessons.tsx
-#: src/components/settings/renew-switch.tsx
-#: src/components/year/year-steps.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Cancelar"
 
 #. [button] Closes the camera and shows which students no card was seen of.
 #: src/components/attendance/attendance-bar.tsx
