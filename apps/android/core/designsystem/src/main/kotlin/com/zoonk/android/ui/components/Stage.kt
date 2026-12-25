@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measured
 import androidx.compose.ui.layout.VerticalAlignmentLine
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -64,6 +65,9 @@ private val LocalStageAlign = compositionLocalOf { StageAlign.Center }
 private val LocalStageShort = compositionLocalOf { false }
 private val LocalStageWide = compositionLocalOf { false }
 private val LocalStageCrowded = compositionLocalOf { false }
+
+/** The room a centered stage keeps under its pieces. */
+private val LocalStageFoot = compositionLocalOf { 0.dp }
 
 @Composable
 @ReadOnlyComposable
@@ -152,9 +156,10 @@ fun Stage(
                     Modifier.widthIn(max = STAGE_WIDTH).fillMaxWidth(),
                     horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
-                    content()
                     // The room under the title is kept on every screen, so a screen with more under it doesn't lift the title.
-                    if (center && !short) Spacer(Modifier.height(STAGE_FOOT))
+                    val foot = if (center && !short) STAGE_FOOT else 0.dp
+                    CompositionLocalProvider(LocalStageFoot provides foot) { content() }
+                    Spacer(Modifier.height(foot))
                 }
             }
         }
@@ -347,12 +352,29 @@ fun StageText(
     modifier: Modifier = Modifier,
 ) {
     val center = LocalStageAlign.current == StageAlign.Center
-    Text(
+    ReadingText(
         text,
         modifier.padding(top = 12.dp).fillMaxWidth(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyLarge,
-        textAlign = if (center) TextAlign.Center else TextAlign.Start,
+        style = MaterialTheme.typography.bodyLarge.copy(textAlign = if (center) TextAlign.Center else TextAlign.Start),
+    )
+}
+
+/**
+ * Main's `UnderTitle`: what's under a title that changes while it shows. It keeps its room, then grows into the stage's
+ * foot, so the title stays where it is.
+ */
+@Composable
+fun StageUnderTitle(content: @Composable ColumnScope.() -> Unit) {
+    val room = stageSize(0.dp, 88.dp, 104.dp)
+    val foot = LocalStageFoot.current
+    Column(
+        Modifier.fillMaxWidth().layout { measurable, constraints ->
+            val words = measurable.measure(constraints)
+            layout(words.width, maxOf(room.roundToPx(), words.height - foot.roundToPx())) { words.placeRelative(0, 0) }
+        },
+        horizontalAlignment = if (LocalStageAlign.current == StageAlign.Center) Alignment.CenterHorizontally else Alignment.Start,
+        content = content,
     )
 }
 

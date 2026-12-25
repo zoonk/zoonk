@@ -361,93 +361,94 @@ internal fun UpNextScreen(
                             waiting -> NextStopState.Waiting
                             else -> NextStopState.Ready
                         }
-                    UpNextStop(shown.next, state, stop, writing = writingShare?.let { StopWriting(writingLabel, it) })
-                    if (wait == StopWait.Mock && waiting) {
-                        val paper = stopRun ?: GenerationRun()
-                        if (paper.status == GenerationRun.Status.Failed) {
-                            StopWritingLine(
-                                GenerationKind.MockPaper,
-                                paper,
-                                writing = null,
-                                onReconnect = viewModel::reconnectStop,
-                                barHasMainAction = alternative != null,
-                                modifier = Modifier.padding(top = 24.dp),
-                            )
-                        } else {
-                            Column(Modifier.padding(top = 12.dp)) {
-                                MockWritingProgress(stringResource(R.string.mock_preparing_title), paper)
+                    UpNextStop(shown.next, state, stop, writing = writingShare?.let { StopWriting(writingLabel, it) }) {
+                        if (wait == StopWait.Mock && waiting) {
+                            val paper = stopRun ?: GenerationRun()
+                            if (paper.status == GenerationRun.Status.Failed) {
+                                StopWritingLine(
+                                    GenerationKind.MockPaper,
+                                    paper,
+                                    writing = null,
+                                    onReconnect = viewModel::reconnectStop,
+                                    barHasMainAction = alternative != null,
+                                    modifier = Modifier.padding(top = 24.dp),
+                                )
+                            } else {
+                                Column(Modifier.padding(top = 12.dp)) {
+                                    MockWritingProgress(stringResource(R.string.mock_preparing_title), paper)
+                                }
                             }
                         }
-                    }
-                    stop.paper?.takeIf { it.canDefer }?.let { paper ->
-                        OutlinedButton(
-                            onClick = { viewModel.deferMock(stop.ref(goalId), paper.day) },
-                            enabled = !busy,
-                            busy = viewModel.moving,
-                            modifier = Modifier.padding(top = 16.dp),
-                        ) {
-                            // A mock the learner dated moves to their next day; the plan's own comes after the next lessons.
-                            Text(
-                                stringResource(
-                                    if (stop.key ==
-                                        shown.next.datedMock?.key
-                                    ) {
-                                        R.string.session_defer_dated_mock
-                                    } else {
-                                        R.string.session_defer_mock
-                                    },
-                                ),
-                            )
+                        stop.paper?.takeIf { it.canDefer }?.let { paper ->
+                            OutlinedButton(
+                                onClick = { viewModel.deferMock(stop.ref(goalId), paper.day) },
+                                enabled = !busy,
+                                busy = viewModel.moving,
+                                modifier = Modifier.padding(top = 16.dp),
+                            ) {
+                                // A mock the learner dated moves to their next day; the plan's own comes after the next lessons.
+                                Text(
+                                    stringResource(
+                                        if (stop.key ==
+                                            shown.next.datedMock?.key
+                                        ) {
+                                            R.string.session_defer_dated_mock
+                                        } else {
+                                            R.string.session_defer_mock
+                                        },
+                                    ),
+                                )
+                            }
+                            if (viewModel.moveFailed) {
+                                Text(
+                                    stringResource(R.string.today_save_failed),
+                                    modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
                         }
-                        if (viewModel.moveFailed) {
+                        // An instrument's Review is a set to play, which no question explains.
+                        if (ready && stop.kind == StopKind.Review && stop.questions != null) ReviewIntro(Modifier.padding(top = 24.dp))
+                        if (written && stop.kind == StopKind.Lesson) {
                             Text(
-                                stringResource(R.string.today_save_failed),
-                                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                                color = MaterialTheme.colorScheme.error,
+                                stringResource(R.string.session_next_lesson_ready),
+                                Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
-                    }
-                    // An instrument's Review is a set to play, which no question explains.
-                    if (ready && stop.kind == StopKind.Review && stop.questions != null) ReviewIntro(Modifier.padding(top = 24.dp))
-                    if (written && stop.kind == StopKind.Lesson) {
-                        Text(
-                            stringResource(R.string.session_next_lesson_ready),
-                            Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    refusal?.let { LessonNotWrittenCard(it, { start(stop) }, navigator::open, Modifier.padding(top = 24.dp)) }
-                    when {
-                        failed -> {
-                            StageText(
-                                stringResource(
-                                    if (stop.kind ==
-                                        StopKind.Lesson
-                                    ) {
-                                        R.string.session_next_lesson_failed
-                                    } else {
-                                        R.string.session_next_stop_failed
-                                    },
-                                ),
-                                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            )
-                        }
+                        refusal?.let { LessonNotWrittenCard(it, { start(stop) }, navigator::open, Modifier.padding(top = 24.dp)) }
+                        when {
+                            failed -> {
+                                StageText(
+                                    stringResource(
+                                        if (stop.kind ==
+                                            StopKind.Lesson
+                                        ) {
+                                            R.string.session_next_lesson_failed
+                                        } else {
+                                            R.string.session_next_stop_failed
+                                        },
+                                    ),
+                                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                )
+                            }
 
-                        writingRun != null -> {
-                            StopWritingLine(
-                                waitKind,
-                                writingRun,
-                                writing = writingShare?.let { StopWriting(writingLabel, it) },
-                                onReconnect = if (stopRun != null) viewModel::reconnectStop else null,
-                                barHasMainAction = alternative != null,
-                                modifier = Modifier.padding(top = 24.dp),
-                            )
+                            writingRun != null -> {
+                                StopWritingLine(
+                                    waitKind,
+                                    writingRun,
+                                    writing = writingShare?.let { StopWriting(writingLabel, it) },
+                                    onReconnect = if (stopRun != null) viewModel::reconnectStop else null,
+                                    barHasMainAction = alternative != null,
+                                    modifier = Modifier.padding(top = 24.dp),
+                                )
+                            }
                         }
-                    }
-                    lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
-                    if (ready && extra != null) {
-                        Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
+                        lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
+                        if (ready && extra != null) {
+                            Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
+                        }
                     }
                 }
             }

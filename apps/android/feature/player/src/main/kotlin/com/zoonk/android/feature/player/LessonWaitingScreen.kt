@@ -62,6 +62,7 @@ import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.StageUnderTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WritingSteps
@@ -246,42 +247,44 @@ private fun LessonStage(
                 StopTile(StopKind.Lesson, failed = failed, label = kindName(LearnKind.Lesson), writing = writing)
             }
             StageTitle(outline.title, readOnShow = false)
-            when {
-                failed -> {
-                    StageText(
-                        stringResource(R.string.player_wait_stopped),
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
+            StageUnderTitle {
+                when {
+                    failed -> {
+                        StageText(
+                            stringResource(R.string.player_wait_stopped),
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
 
-                writing != null -> {
-                    WritingSteps(GenerationKind.Lesson, run, writing.share, label, Modifier.padding(top = 24.dp))
-                }
+                    writing != null -> {
+                        WritingSteps(GenerationKind.Lesson, run, writing.share, label, Modifier.padding(top = 24.dp))
+                    }
 
-                moment == LessonMoment.Writing -> {
-                    GenerationFailureNotice(
-                        run.failure ?: GenerationFailure.Connection,
-                        onRetry = onReconnect,
-                        modifier = Modifier.padding(top = 24.dp),
-                    )
-                }
+                    moment == LessonMoment.Writing -> {
+                        GenerationFailureNotice(
+                            run.failure ?: GenerationFailure.Connection,
+                            onRetry = onReconnect,
+                            modifier = Modifier.padding(top = 24.dp),
+                        )
+                    }
 
-                moment != null -> {
-                    val ready = stringResource(R.string.session_next_lesson_ready)
-                    StageText(
-                        outline.description,
-                        if (moment == LessonMoment.Written) {
-                            Modifier.semantics {
-                                liveRegion = LiveRegionMode.Polite
-                                contentDescription = "$ready ${outline.description}"
-                            }
-                        } else {
-                            Modifier
-                        },
-                    )
+                    moment != null -> {
+                        val ready = stringResource(R.string.session_next_lesson_ready)
+                        StageText(
+                            outline.description,
+                            if (moment == LessonMoment.Written) {
+                                Modifier.semantics {
+                                    liveRegion = LiveRegionMode.Polite
+                                    contentDescription = "$ready ${outline.description}"
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
+                    }
                 }
+                content()
             }
-            content()
         }
     }
 }

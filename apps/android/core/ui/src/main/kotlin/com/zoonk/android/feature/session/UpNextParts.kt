@@ -38,6 +38,7 @@ import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.StageUnderTitle
 import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.format.currentLocale
@@ -74,22 +75,24 @@ fun UpNextStop(
         )
     }
     StageTitle(shownTitle, readOnShow = false)
-    val words = line ?: stop.summary?.takeIf { stop.kind != StopKind.Lesson && ready && state != NextStopState.Locked }
-    words?.let { StageText(it) }
-    val facts =
-        listOfNotNull(stop.minutes?.let { formatMinutes(it, currentLocale()) }, stopQuestionCount(stop))
-            .factsLine()
-            .takeIf { it.isNotBlank() && ready && (state != NextStopState.Locked) }
-    facts?.let {
-        Text(
-            it,
-            Modifier.padding(top = if (words == null) 20.dp else 8.dp).fillMaxWidth(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.data,
-            textAlign = TextAlign.Center,
-        )
+    StageUnderTitle {
+        val words = line ?: stop.summary?.takeIf { stop.kind != StopKind.Lesson && ready && state != NextStopState.Locked }
+        words?.let { StageText(it) }
+        val facts =
+            listOfNotNull(stop.minutes?.let { formatMinutes(it, currentLocale()) }, stopQuestionCount(stop))
+                .factsLine()
+                .takeIf { it.isNotBlank() && ready && (state != NextStopState.Locked) }
+        facts?.let {
+            Text(
+                it,
+                Modifier.padding(top = if (words == null) 20.dp else 8.dp).fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data,
+                textAlign = TextAlign.Center,
+            )
+        }
+        content?.invoke()
     }
-    content?.invoke()
 }
 
 /** How far a stop being written got (0 to 1), and what the wait is called. */
