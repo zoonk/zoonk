@@ -11,7 +11,9 @@ import { pickItemInMock } from "../../../_test-utils/shown-choice";
 import { sessionGoalFixture } from "../../../sessions/_test-utils/session-goal";
 import { toBlockPayload } from "../../../sessions/block-payload";
 import { getMock } from "../get-mock";
+import { getMockOptions } from "../get-mock-options";
 import { saveMockAnswer } from "../save-mock-answer";
+import { startAnytimeMock } from "../start-anytime-mock";
 
 function mockStructure(
   method: "itemResponseTheory" | "raw" | "wrongCancelsRight",
@@ -120,4 +122,22 @@ export async function answerRight({ blockId, count }: { blockId: string; count: 
   );
 
   return running;
+}
+
+export async function startAnytime(goalId: string) {
+  const options = await getMockOptions({ goalId });
+  const option = options.status === "ready" ? options.view.options[0] : undefined;
+
+  if (!option) {
+    throw new Error("Expected a mock to take any time");
+  }
+
+  const shape = { area: option.area, day: option.day, kind: option.kind };
+  const started = await startAnytimeMock({ goalId, input: { shape } });
+
+  if (started.status !== "started") {
+    throw new Error(`Expected a started mock, got ${started.status}`);
+  }
+
+  return { id: started.id, shape };
 }

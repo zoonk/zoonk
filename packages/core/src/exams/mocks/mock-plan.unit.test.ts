@@ -508,34 +508,29 @@ describe(planMock, () => {
     );
   });
 
-  it.each([{ fullLength: true, kind: "full-length" }])(
-    "fills $kind routed modules with counted subject shares",
-    ({ fullLength }) => {
-      const plan = planMock({
+  it("fills full-length routed modules with counted subject shares", () => {
+    const plan = planMock({
+      adaptive: true,
+      candidates: [...candidates("Info", 100), ...candidates("Expression", 100)],
+      fullLength: true,
+      mockNumber: 0,
+      structure: structure({
         adaptive: true,
-        candidates: [...candidates("Info", 100), ...candidates("Expression", 100)],
-        fullLength,
-        mockNumber: 0,
-        structure: structure({
-          adaptive: true,
-          sections: [
-            { day: null, kind: "objective", minutes: 35, name: "Verbal, module 1", questions: 12 },
-            { day: null, kind: "objective", minutes: 35, name: "Verbal, module 2", questions: 15 },
-          ],
-        }),
-        subjectShares: [
-          { name: "Info", questions: 13 },
-          { name: "Expression", questions: 14 },
+        sections: [
+          { day: null, kind: "objective", minutes: 35, name: "Verbal, module 1", questions: 12 },
+          { day: null, kind: "objective", minutes: 35, name: "Verbal, module 2", questions: 15 },
         ],
-      });
+      }),
+      subjectShares: [
+        { name: "Info", questions: 13 },
+        { name: "Expression", questions: 14 },
+      ],
+    });
 
-      const wanted = fullLength ? 15 : 8;
-
-      expect(plan.sections[1]?.questions).toBe(wanted);
-      expect(plan.sections[1]?.routing?.easier).toHaveLength(wanted);
-      expect(plan.sections[1]?.routing?.harder).toHaveLength(wanted);
-    },
-  );
+    expect(plan.sections[1]?.questions).toBe(15);
+    expect(plan.sections[1]?.routing?.easier).toHaveLength(15);
+    expect(plan.sections[1]?.routing?.harder).toHaveLength(15);
+  });
 
   it("routes each SAT section's second module and keeps Math's numeric answers in both routes", () => {
     const sat = satStructure();

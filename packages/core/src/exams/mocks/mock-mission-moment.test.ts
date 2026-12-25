@@ -12,6 +12,7 @@ import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishAndSettle } from "./_test-utils/settle-handed-in";
+import { speakingSittingFixture } from "./_test-utils/speaking-sitting";
 import { startMock } from "./_test-utils/start-mock-block";
 import { getMock } from "./get-mock";
 
@@ -229,43 +230,7 @@ describe("a mock's mission moment", () => {
       userId: user.id,
     });
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
-          sections: [
-            {
-              essays: [],
-              itemIds: [],
-              kind: "speaking",
-              minutes: 40,
-              name: "Expresión e interacción orales",
-              questions: 0,
-              routing: null,
-              speakingSectionId: sectionId,
-            },
-          ],
-          shape: { area: null, day: null, kind: "full" },
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
-          wrongPenalty: 1,
-        },
-        finishedAt: SESSION_NOW,
-        goalId: goal.id,
-        sectionIndex: 1,
-        sectionStartedAt: SESSION_NOW,
-        startedAt: SESSION_NOW,
-        status: "finished",
-        userId: user.id,
-      },
-    });
+    const mock = await speakingSittingFixture({ sectionId, status: "finished", userId: user.id });
 
     mockSession(user.id);
 

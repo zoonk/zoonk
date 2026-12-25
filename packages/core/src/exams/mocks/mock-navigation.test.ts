@@ -1,15 +1,13 @@
-import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
 import { type SectionNavigation } from "../../library/exams/blueprint-contract";
+import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
+import { pick } from "./_test-utils/practice-sitting";
 import { getMock } from "./get-mock";
 import { type MockView } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startAnytimeMock } from "./start-anytime-mock";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const QUESTIONS = 6;
@@ -60,32 +58,14 @@ async function navigationSetup(navigation: SectionNavigation) {
     skillFixture({ name: `Quantitative Reasoning ${crypto.randomUUID()}` }),
   ]);
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: "UTC",
+  const { goal } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    skills: [{ area: "Quantitative Reasoning", skill }],
     userId: user.id,
   });
 
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: "Quantitative Reasoning",
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    },
-  });
-
-  await Promise.all([
-    planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: skill.id }),
-    ...Array.from({ length: QUESTIONS }, () =>
+  await Promise.all(
+    Array.from({ length: QUESTIONS }, () =>
       itemFixture({
         content: choiceItemContent(),
         examBlueprintId: blueprint.id,
@@ -93,24 +73,11 @@ async function navigationSetup(navigation: SectionNavigation) {
         skillId: skill.id,
       }),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
-  ]);
+  );
 
-  mockSession(user.id);
-
-  const started = await startAnytimeMock({
-    goalId: goal.id,
-    input: { shape: { area: null, day: null, kind: "full" } },
-  });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started mock, got ${started.status}`);
-  }
-
-  const mock = await readMock(started.id);
-  return { id: started.id, itemIds: (mock.current?.questions ?? []).map((item) => item.itemId) };
+  const id = await startFullMock(goal.id);
+  const mock = await readMock(id);
+  return { id, itemIds: (mock.current?.questions ?? []).map((item) => item.itemId) };
 }
 
 async function readMock(id: string): Promise<MockView> {
@@ -123,13 +90,6 @@ async function readMock(id: string): Promise<MockView> {
   return result.mock;
 }
 
-function pick({ id, index, itemId }: { id: string; index: number; itemId: string }) {
-  return saveMockAnswer({
-    blockId: id,
-    input: { answer: { selectedIndex: index }, durationMs: 5000, flagged: false, itemId },
-  });
-}
-
 describe("a mock section that moves like the real exam's", () => {
   it("never goes back to a question once left, and its end review changes only so many answers", async () => {
     const { id, itemIds } = await navigationSetup(GMAT_LIKE);
@@ -139,14 +99,14 @@ describe("a mock section that moves like the real exam's", () => {
 
     expect(started.sections[0]?.navigation).toStrictEqual(GMAT_LIKE);
 
-    await pick({ id, index: 0, itemId: first ?? "" });
-    await pick({ id, index: 0, itemId: second ?? "" });
+    await pick({ index: 0, itemId: first ?? "", mockId: id });
+    await pick({ index: 0, itemId: second ?? "", mockId: id });
 
-    await expect(pick({ id, index: 1, itemId: second ?? "" })).resolves.toStrictEqual({
+    await expect(pick({ index: 1, itemId: second ?? "", mockId: id })).resolves.toStrictEqual({
       status: "saved",
     });
 
-    await expect(pick({ id, index: 1, itemId: first ?? "" })).resolves.toStrictEqual({
+    await expect(pick({ index: 1, itemId: first ?? "", mockId: id })).resolves.toStrictEqual({
       status: "locked",
     });
 
@@ -168,22 +128,22 @@ describe("a mock section that moves like the real exam's", () => {
 
     for (const itemId of itemIds.slice(2)) {
       // oxlint-disable-next-line no-await-in-loop -- One question after another, in order.
-      await pick({ id, index: 0, itemId });
+      await pick({ index: 0, itemId, mockId: id });
     }
 
-    await expect(pick({ id, index: 1, itemId: first ?? "" })).resolves.toStrictEqual({
+    await expect(pick({ index: 1, itemId: first ?? "", mockId: id })).resolves.toStrictEqual({
       status: "saved",
     });
 
-    await expect(pick({ id, index: 1, itemId: third ?? "" })).resolves.toStrictEqual({
+    await expect(pick({ index: 1, itemId: third ?? "", mockId: id })).resolves.toStrictEqual({
       status: "saved",
     });
 
-    await expect(pick({ id, index: 0, itemId: first ?? "" })).resolves.toStrictEqual({
+    await expect(pick({ index: 0, itemId: first ?? "", mockId: id })).resolves.toStrictEqual({
       status: "saved",
     });
 
-    await expect(pick({ id, index: 1, itemId: fourth ?? "" })).resolves.toStrictEqual({
+    await expect(pick({ index: 1, itemId: fourth ?? "", mockId: id })).resolves.toStrictEqual({
       status: "locked",
     });
 
@@ -203,10 +163,10 @@ describe("a mock section that moves like the real exam's", () => {
 
     const [first, second] = itemIds;
 
-    await pick({ id, index: 0, itemId: first ?? "" });
-    await pick({ id, index: 0, itemId: second ?? "" });
+    await pick({ index: 0, itemId: first ?? "", mockId: id });
+    await pick({ index: 0, itemId: second ?? "", mockId: id });
 
-    await expect(pick({ id, index: 1, itemId: first ?? "" })).resolves.toStrictEqual({
+    await expect(pick({ index: 1, itemId: first ?? "", mockId: id })).resolves.toStrictEqual({
       status: "saved",
     });
 

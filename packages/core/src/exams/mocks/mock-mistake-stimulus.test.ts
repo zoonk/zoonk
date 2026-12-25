@@ -9,6 +9,7 @@ import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math-problems";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
+import { modelVerdict } from "./_test-utils/practice-sitting";
 import { runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
@@ -27,24 +28,6 @@ const VISUAL = {
   kind: "timeline" as const,
   title: "Shadow measurements",
 };
-
-function supplyWrongTypedVerdict() {
-  vi.mocked(gradeTypedAnswer).mockResolvedValue({
-    data: {
-      corrections: [],
-      feedback: "The answer does not match the question's key point.",
-      isCorrect: false,
-      keyPoints: [{ met: false, text: "Uses the right proportion" }],
-      method: "model",
-      score: 0,
-      spelling: null,
-    },
-    provenance: null,
-    systemPrompt: "",
-    usage: null,
-    userPrompt: "",
-  });
-}
 
 function stimulusQuestion(format: SnapshotFormat) {
   const question = "What is the estimated height of the tree?";
@@ -110,20 +93,83 @@ async function wrongSnapshotAnswer({
     : { isTrue: false };
 }
 
+async function showStimulus({
+  format,
+  mediaAssetId,
+  setId,
+}: {
+  format: SnapshotFormat;
+  mediaAssetId: string;
+  setId: string;
+}) {
+  const { blockId, goal, user } = await scheduledMockSetup();
+  await startMock({ blockId, input: {} });
+  const started = await runningMock(blockId);
+  const itemId = started.current?.questions[0]?.itemId;
+
+  if (!itemId) {
+    throw new Error("Expected the mock's first question");
+  }
+
+  await prisma.item.update({
+    data: { content: stimulusQuestion(format), format, mediaAssetId, setId, setPosition: 0 },
+    where: { id: itemId },
+  });
+
+  const running = await runningMock(blockId);
+  const shown = running.current?.questions.find((question) => question.itemId === itemId);
+
+  if (!shown) {
+    throw new Error("Expected the question with its stimulus");
+  }
+
+  return { blockId, format, goalId: goal.id, itemId, setId, shown, userId: user.id };
+}
+
+/** Misses the question and deletes its content: the mistake as saved, and as the notebook shows it. */
+async function missThenDelete({
+  blockId,
+  format,
+  goalId,
+  itemId,
+  setId,
+  userId,
+}: Awaited<ReturnType<typeof showStimulus>>) {
+  await saveMockAnswer({
+    blockId,
+    input: {
+      answer: await wrongSnapshotAnswer({ format, itemId, mockId: blockId }),
+      durationMs: 30_000,
+      flagged: false,
+      itemId,
+    },
+  });
+
+  await expect(finishAndSettle({ blockId, input: { timeZone: "UTC" } })).resolves.toMatchObject({
+    status: "finished",
+  });
+
+  const saved = await prisma.mistake.findFirstOrThrow({ where: { itemId, userId } });
+
+  await prisma.item.delete({ where: { id: itemId } });
+  await prisma.itemSet.delete({ where: { id: setId } });
+
+  const notebook = await listCurrentUserMistakes(mistakeListInputSchema.parse({ goalId }));
+
+  return {
+    noted:
+      notebook.status === "ready" &&
+      notebook.mistakes.find((mistake) => mistake.id === saved.id)?.snapshot,
+    saved: saved.snapshot,
+  };
+}
+
 describe("a mock mistake's saved stimulus", () => {
   it.each(["multipleChoice", "trueFalse", "typed", "numeric"] as const)(
     "keeps a %s question's displayed stimulus and shared passage after content is deleted",
     async (format) => {
       freezeClock();
-      supplyWrongTypedVerdict();
-      const { blockId, goal, user } = await scheduledMockSetup();
-      await startMock({ blockId, input: {} });
-      const mock = await runningMock(blockId);
-      const itemId = mock.current?.questions[0]?.itemId;
-
-      if (!itemId) {
-        throw new Error("Expected the mock's first question");
-      }
+      vi.mocked(gradeTypedAnswer).mockResolvedValue(modelVerdict(false));
 
       const [picture, set] = await Promise.all([
         mediaAssetFixture({ height: 200, width: 300 }),
@@ -132,40 +178,8 @@ describe("a mock mistake's saved stimulus", () => {
         }),
       ]);
 
-      await prisma.item.update({
-        data: {
-          content: stimulusQuestion(format),
-          format,
-          mediaAssetId: picture.id,
-          setId: set.id,
-          setPosition: 0,
-        },
-        where: { id: itemId },
-      });
-
-      const withStimulus = await runningMock(blockId);
-
-      const shown = withStimulus.current?.questions.find((question) => question.itemId === itemId);
-
-      if (!shown) {
-        throw new Error("Expected the question with its stimulus");
-      }
-
-      await saveMockAnswer({
-        blockId,
-        input: {
-          answer: await wrongSnapshotAnswer({ format, itemId, mockId: blockId }),
-          durationMs: 30_000,
-          flagged: false,
-          itemId,
-        },
-      });
-
-      await expect(finishAndSettle({ blockId, input: { timeZone: "UTC" } })).resolves.toMatchObject(
-        { status: "finished" },
-      );
-
-      const saved = await prisma.mistake.findFirstOrThrow({ where: { itemId, userId: user.id } });
+      const sitting = await showStimulus({ format, mediaAssetId: picture.id, setId: set.id });
+      const { shown } = sitting;
 
       const stimulus = {
         context: shown.context,
@@ -185,94 +199,41 @@ describe("a mock mistake's saved stimulus", () => {
         ...(shown.visual ? { visual: shown.visual } : {}),
       };
 
-      expect(saved.snapshot).toMatchObject(stimulus);
+      const { noted, saved } = await missThenDelete(sitting);
 
-      await prisma.item.delete({ where: { id: itemId } });
-      await prisma.itemSet.delete({ where: { id: set.id } });
-
-      const notebook = await listCurrentUserMistakes(
-        mistakeListInputSchema.parse({ goalId: goal.id }),
-      );
-
-      expect(
-        notebook.status === "ready" &&
-          notebook.mistakes.find((mistake) => mistake.id === saved.id)?.snapshot,
-      ).toMatchObject(stimulus);
+      expect(saved).toMatchObject(stimulus);
+      expect(noted).toMatchObject(stimulus);
     },
   );
 
-  it.each(["multipleChoice"] as const)(
-    "keeps a %s recording mistake's revealed transcript while the running mock hides it",
-    async (format) => {
-      freezeClock();
-      supplyWrongTypedVerdict();
-      const { blockId, goal, user } = await scheduledMockSetup();
-      await startMock({ blockId, input: {} });
-      const running = await runningMock(blockId);
-      const itemId = running.current?.questions[0]?.itemId;
+  it("keeps a recording mistake's revealed transcript while the running mock hides it", async () => {
+    freezeClock();
 
-      if (!itemId) {
-        throw new Error("Expected the mock's first question");
-      }
+    const [audio, picture] = await Promise.all([
+      mediaAssetFixture({ durationMs: 3000, kind: "audio" }),
+      mediaAssetFixture(),
+    ]);
 
-      const [audio, picture] = await Promise.all([
-        mediaAssetFixture({ durationMs: 3000, kind: "audio" }),
-        mediaAssetFixture(),
-      ]);
+    const content = listeningContent({ uniqueLine: "My booking number is 1234." });
+    const set = await listeningSetFixture({ content, mediaAssetId: audio.id });
 
-      const content = listeningContent({ uniqueLine: "My booking number is 1234." });
-      const set = await listeningSetFixture({ content, mediaAssetId: audio.id });
+    const sitting = await showStimulus({
+      format: "multipleChoice",
+      mediaAssetId: picture.id,
+      setId: set.id,
+    });
 
-      await prisma.item.update({
-        data: {
-          content: stimulusQuestion(format),
-          format,
-          mediaAssetId: picture.id,
-          setId: set.id,
-          setPosition: 0,
-        },
-        where: { id: itemId },
-      });
+    expect(sitting.shown.set?.listening?.transcript).toBeNull();
 
-      const withStimulus = await runningMock(blockId);
+    const transcript = content.script.turns.map((turn) => ({
+      speaker: turn.speaker,
+      text: turn.text,
+    }));
 
-      const shown = withStimulus.current?.questions.find((question) => question.itemId === itemId);
+    const support = { set: { listening: { audio: { url: audio.url }, transcript } } };
+    const { noted, saved } = await missThenDelete(sitting);
 
-      expect(shown?.set?.listening?.transcript).toBeNull();
-
-      await saveMockAnswer({
-        blockId,
-        input: {
-          answer: await wrongSnapshotAnswer({ format, itemId, mockId: blockId }),
-          durationMs: 30_000,
-          flagged: false,
-          itemId,
-        },
-      });
-
-      await finishAndSettle({ blockId, input: { timeZone: "UTC" } });
-      const saved = await prisma.mistake.findFirstOrThrow({ where: { itemId, userId: user.id } });
-
-      const transcript = content.script.turns.map((turn) => ({
-        speaker: turn.speaker,
-        text: turn.text,
-      }));
-
-      const support = { set: { listening: { audio: { url: audio.url }, transcript } } };
-
-      expect(saved.snapshot).toMatchObject(support);
-
-      await prisma.item.delete({ where: { id: itemId } });
-      await prisma.itemSet.delete({ where: { id: set.id } });
-
-      const notebook = await listCurrentUserMistakes(
-        mistakeListInputSchema.parse({ goalId: goal.id }),
-      );
-
-      expect(
-        notebook.status === "ready" &&
-          notebook.mistakes.find((entry) => entry.id === saved.id)?.snapshot,
-      ).toMatchObject(support);
-    },
-  );
+    expect(saved).toMatchObject(support);
+    expect(noted).toMatchObject(support);
+  });
 });

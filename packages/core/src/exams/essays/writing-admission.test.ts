@@ -262,7 +262,6 @@ describe("writing receipts and drafts", () => {
               part: null,
             }),
           },
-          // The rewrite comes after the answer it rewrites.
           answeredAt: new Date(
             version === "rewrite" ? "2026-11-20T13:00:00Z" : "2026-11-20T12:00:00Z",
           ),
@@ -292,7 +291,6 @@ describe("writing receipts and drafts", () => {
 
     expect(first.admissionId).not.toBe(initial.admissionId);
 
-    // Another device's rewrite of the same answer, still being written, is joined.
     await expect(rewrite()).resolves.toStrictEqual(first);
 
     const rewritten = await record(first.admissionId, "rewrite", legacy);
@@ -306,7 +304,6 @@ describe("writing receipts and drafts", () => {
       },
     });
 
-    // Once it's graded, the older answer's rewrite is refused rather than replaying that grade.
     await expect(rewrite()).resolves.toStrictEqual({ status: "invalidRewrite" });
 
     await expect(

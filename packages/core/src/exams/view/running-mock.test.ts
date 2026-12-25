@@ -2,11 +2,9 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
-import { answerRight, scheduledMockSetup } from "../mocks/_test-utils/scheduled-mock";
+import { answerRight, scheduledMockSetup, startAnytime } from "../mocks/_test-utils/scheduled-mock";
 import { startMock } from "../mocks/_test-utils/start-mock-block";
-import { getMockOptions } from "../mocks/get-mock-options";
 import { mockConditionsSchema } from "../mocks/mock-contract";
-import { startAnytimeMock } from "../mocks/start-anytime-mock";
 import { getExamView } from "./get-exam-view";
 
 async function examOf(goalId: string) {
@@ -17,25 +15,6 @@ async function examOf(goalId: string) {
   }
 
   return result.exam;
-}
-
-async function startAnytime(goalId: string) {
-  const options = await getMockOptions({ goalId });
-  const option = options.status === "ready" ? options.view.options[0] : undefined;
-
-  if (!option) {
-    throw new Error("Expected a mock to take any time");
-  }
-
-  const shape = { area: option.area, day: option.day, kind: option.kind };
-
-  const started = await startAnytimeMock({ goalId, input: { shape } });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started mock, got ${started.status}`);
-  }
-
-  return { id: started.id, shape };
 }
 
 describe("the exam's running mock", () => {

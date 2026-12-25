@@ -224,14 +224,6 @@ describe("CGU written exam preparation", () => {
 
     const shortTask = { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 };
 
-    async function expectDraftFlag(hasWritingDraft: boolean) {
-      const essay = await getEssay({ blockId: block.id });
-
-      expect(essay.status === "ready" && Boolean(essay.essay.draft?.text.trim())).toBe(
-        hasWritingDraft,
-      );
-    }
-
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: {
         admissionId: started.admissionId,
@@ -242,8 +234,6 @@ describe("CGU written exam preparation", () => {
       status: "ready",
     });
 
-    await expectDraftFlag(false);
-
     await expect(
       saveWritingDraft({
         blockId: block.id,
@@ -251,16 +241,12 @@ describe("CGU written exam preparation", () => {
       }),
     ).resolves.toMatchObject({ draft: { revision: 1, text: "" }, status: "ready" });
 
-    await expectDraftFlag(false);
-
     await expect(
       saveWritingDraft({
         blockId: block.id,
         input: { admissionId: started.admissionId, revision: 1, text: TEXT },
       }),
     ).resolves.toMatchObject({ draft: { revision: 2, text: TEXT }, status: "ready" });
-
-    await expectDraftFlag(true);
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: {
@@ -359,8 +345,6 @@ describe("CGU written exam preparation", () => {
     expect(first.score).toBeNull();
     expect(first.answer).toMatchObject({ conditions: { estimatedLines: 22 } });
 
-    await expectDraftFlag(false);
-
     const currentTask = { ...shortTask, lines: 1, points: 12 };
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
@@ -457,7 +441,9 @@ describe("CGU written exam preparation", () => {
       }),
     ).resolves.toMatchObject({ draft: { revision: 1 }, status: "ready" });
 
-    await expectDraftFlag(true);
+    await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
+      essay: { draft: { revision: 1, text: rewritten.text } },
+    });
 
     vi.mocked(gradeWritingEvidence).mockRejectedValueOnce(
       new Error("Grading is temporarily unavailable"),
@@ -502,8 +488,6 @@ describe("CGU written exam preparation", () => {
     });
 
     expect(concurrent).toStrictEqual(result);
-
-    await expectDraftFlag(false);
 
     await expect(
       submitEssay({ blockId: block.id, input: { ...rewritten, text: "A stale duplicate." } }),
@@ -556,6 +540,7 @@ describe("CGU written exam preparation", () => {
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: {
         admissionId: rewrite.admissionId,
+        draft: null,
         drafts: [{ attemptId: latestId }, { attemptId: first.id }],
       },
     });

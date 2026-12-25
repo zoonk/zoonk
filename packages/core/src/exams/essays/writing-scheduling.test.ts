@@ -4,6 +4,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { sessionGoalFixture } from "../../sessions/_test-utils/session-goal";
+import { writePrompt } from "../../stops/_test-utils/writing-prompt";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
 import { loadProduce } from "./_utils/load-produce";
 import { findWritingPrompts } from "./writing-supply";
@@ -109,50 +110,7 @@ describe("writing with an empty prompt bank", () => {
       writer.mockClear();
       writer.mockRejectedValueOnce(new Error("Writer temporarily unavailable"));
 
-      writer.mockImplementationOnce(async ({ input }) => ({
-        data: {
-          aspects: [
-            {
-              criterionId: "answer",
-              description: "Explain one cause",
-              kind: "definitePoint",
-              points: null,
-              steps: null,
-            },
-          ],
-          assessedSkillIds: input.skills.map(({ id }) => id),
-          context: null,
-          criteria: [{ id: "answer", name: "Explain the cause", points: null }],
-          keyPoints: ["Explain one cause"],
-          lines: null,
-          question: "Explain what happened.",
-          sampleOutline: "State the cause, then explain it.",
-          title: "Explain what happened",
-        },
-        provenance: {
-          generatedAt: new Date().toISOString(),
-          latencyMs: 1,
-          model: "fixture",
-          promptVersion: "fixture",
-          provider: "fixture",
-          requestedModel: "fixture",
-          runId: "fixture",
-          usage: {},
-        },
-        systemPrompt: "",
-        usage: {
-          inputTokenDetails: {
-            cacheReadTokens: undefined,
-            cacheWriteTokens: undefined,
-            noCacheTokens: 0,
-          },
-          inputTokens: 0,
-          outputTokenDetails: { reasoningTokens: undefined, textTokens: 0 },
-          outputTokens: 0,
-          totalTokens: 0,
-        },
-        userPrompt: "",
-      }));
+      writePrompt();
 
       const { itemId, write } = await writingPromptRunFixture({
         ...request,

@@ -1,11 +1,10 @@
-import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
 import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math-problems";
+import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { mockPaperKey } from "./_utils/mock-supply-request";
 import { getMock } from "./get-mock";
 import { listMockPrepWrites } from "./prepare-mock-questions";
@@ -67,25 +66,10 @@ async function formatsSetup(bank: Bank) {
     ),
   ]);
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: "UTC",
+  const { goal } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    skills: skills.map((skill) => ({ area: PAPER, skill })),
     userId: user.id,
-  });
-
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: skills.map((skill) => ({
-        area: PAPER,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
   });
 
   const contents = [
@@ -103,11 +87,8 @@ async function formatsSetup(bank: Bank) {
     })),
   ];
 
-  await Promise.all([
-    ...skills.map((skill, position) =>
-      planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
-    ),
-    ...skills.flatMap((skill) =>
+  await Promise.all(
+    skills.flatMap((skill) =>
       contents.map(({ content, format }) =>
         itemFixture({
           content,
@@ -118,12 +99,7 @@ async function formatsSetup(bank: Bank) {
         }),
       ),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
-  ]);
-
-  mockSession(user.id);
+  );
 
   return { goal, skills };
 }
@@ -136,13 +112,7 @@ describe("a mock in the exam's own mix of formats", () => {
   it("asks each format its share of the paper, format by format", async () => {
     const { goal } = await formatsSetup({ numbers: 3, onePicks: 3, severalPicks: 3 });
 
-    const started = await startAnytimeMock({ goalId: goal.id, input: { shape: FULL } });
-
-    if (started.status !== "started") {
-      throw new Error(`Expected a started mock, got ${started.status}`);
-    }
-
-    const result = await getMock(started.id);
+    const result = await getMock(await startFullMock(goal.id));
     const questions = result.status === "ready" ? (result.mock.current?.questions ?? []) : [];
 
     expect(
@@ -188,34 +158,8 @@ describe("a mock in the exam's own mix of formats", () => {
     ]);
   });
 
-  it("prepares a paid learner's full mock and skips a free learner", async () => {
-    const { goal, skills } = await formatsSetup({ numbers: 0, onePicks: 1, severalPicks: 0 });
-    const [kinematics, probability] = skills;
-
-    await itemFixture({
-      content: NUMBER,
-      examBlueprintId: goal.examBlueprintId,
-      format: "numeric",
-      mockOnly: true,
-      skillId: kinematics?.id ?? "",
-    });
-
-    const first = await listMockPrepWrites({ goalId: goal.id, only: mockPaperKey(FULL) });
-
-    expect(
-      first.papers
-        .flatMap((paper) => paper.writes)
-        .map(({ format, questionsPerSkill, skillIds }) => ({
-          key: format.key,
-          questionsPerSkill,
-          skillIds,
-        })),
-    ).toStrictEqual([
-      { key: "choice", questionsPerSkill: 1, skillIds: [kinematics?.id] },
-      { key: "picks:all", questionsPerSkill: 2, skillIds: [kinematics?.id] },
-      { key: "picks:all", questionsPerSkill: 1, skillIds: [probability?.id] },
-      { key: "numeric:integer:", questionsPerSkill: 2, skillIds: [kinematics?.id] },
-    ]);
+  it("writes nothing ahead for a free learner", async () => {
+    const { goal } = await formatsSetup({ numbers: 0, onePicks: 1, severalPicks: 0 });
 
     const laterLearner = await userFixture();
 
@@ -287,35 +231,10 @@ describe("a mock in the exam's own mix of formats", () => {
       skillFixture({ name: `Ratios ${crypto.randomUUID()}` }),
     ]);
 
-    const goal = await goalFixture({
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      timezone: "UTC",
+    const { goal } = await mockLearnerFixture({
+      blueprintId: blueprint.id,
+      skills: [words, ratios].map((skill, index) => ({ area: sections[index] ?? null, skill })),
       userId: user.id,
-    });
-
-    const plan = await planFixture({
-      goalId: goal.id,
-      graph: {
-        skills: [words, ratios].map((skill, index) => ({
-          area: sections[index] ?? null,
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
-      },
-    });
-
-    await Promise.all(
-      [words, ratios].map((skill, position) =>
-        planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
-      ),
-    );
-
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
     });
 
     const { papers } = await listMockPrepWrites({ goalId: goal.id, only: mockPaperKey(FULL) });

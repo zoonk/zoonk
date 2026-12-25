@@ -1,18 +1,17 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
 import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math-problems";
+import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
+import { modelVerdict } from "./_test-utils/practice-sitting";
 import { submitAndSettle } from "./_test-utils/settle-handed-in";
 import { getMock } from "./get-mock";
 import { type MockAnswer } from "./mock-answer-contract";
 import { type MockView } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startAnytimeMock } from "./start-anytime-mock";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const SUBJECT = "Paper 1";
@@ -103,20 +102,10 @@ async function formatsSetup() {
     skillFixture({ name: `${SUBJECT} ${crypto.randomUUID()}` }),
   ]);
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: "UTC",
+  const { goal } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    skills: [{ area: SUBJECT, skill }],
     userId: user.id,
-  });
-
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: [
-        { area: SUBJECT, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
-      ],
-    },
   });
 
   const items = await Promise.all(
@@ -131,26 +120,8 @@ async function formatsSetup() {
     ),
   );
 
-  await Promise.all([
-    planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: skill.id }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
-  ]);
-
-  mockSession(user.id);
-
-  const started = await startAnytimeMock({
-    goalId: goal.id,
-    input: { shape: { area: null, day: null, kind: "full" } },
-  });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started mock, got ${started.status}`);
-  }
-
   const [pick, number, word, miss] = items.map((item) => item.id);
-  return { id: started.id, itemIds: { miss, number, pick, word } };
+  return { id: await startFullMock(goal.id), itemIds: { miss, number, pick, word } };
 }
 
 async function readMock(id: string): Promise<MockView> {
@@ -172,21 +143,7 @@ function answer({ id, itemId, value }: { id: string; itemId?: string; value: Moc
 
 describe("a mock in the exam's own answer formats", () => {
   it("asks several picks, a typed number and a typed word, and scores them as the notice does", async () => {
-    vi.mocked(gradeTypedAnswer).mockResolvedValue({
-      data: {
-        corrections: [],
-        feedback: '"Goed" isn\'t a word: the past of go is went.',
-        isCorrect: false,
-        keyPoints: [{ met: false, text: "Uses the past tense of go" }],
-        method: "model",
-        score: 0,
-        spelling: null,
-      },
-      provenance: null,
-      systemPrompt: "",
-      usage: null,
-      userPrompt: "",
-    });
+    vi.mocked(gradeTypedAnswer).mockResolvedValue(modelVerdict(false));
 
     const { id, itemIds } = await formatsSetup();
     const started = await readMock(id);
