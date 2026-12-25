@@ -269,7 +269,7 @@ describe("a plan given by contract", () => {
   it("gives the first one its days and payments back when the next is taken back before it starts", async () => {
     const family = await makeFamily(0);
     const { key } = await signInStaffWithPasskey();
-    const [first] = await giveInTurn({ family, key, sent: [{}] });
+    const [first = ""] = await giveInTurn({ family, key, sent: [{}] });
     const [next] = await giveInTurn({ family, key, sent: [{ startsOn: "2097-06-15" }] });
 
     const readFirst = async () =>
