@@ -2,6 +2,7 @@ import "server-only";
 import { anthropic } from "@ai-sdk/anthropic";
 import { google } from "@ai-sdk/google";
 import { openai } from "@ai-sdk/openai";
+import { getSiteHost } from "@zoonk/utils/site-host";
 import { type ToolSet } from "ai";
 import { getModelFamily } from "../../_utils/model-family";
 import { zoonkGateway } from "../../gateway";
@@ -76,10 +77,6 @@ function collectUrls(value: unknown): string[] {
   return JSON.stringify(value ?? null).match(URL_PATTERN) ?? [];
 }
 
-function getHostname(url: string): string | null {
-  return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : null;
-}
-
 /**
  * A document on a site no search returned was invented, so callers drop it before fetching. Only
  * what a tool returned counts: its input is the model's own guess.
@@ -93,11 +90,11 @@ export function collectSearchedHosts({
 }): Set<string> {
   const urls = [...collectUrls(sources), ...collectUrls(toolOutputs)];
 
-  return new Set(urls.map((url) => getHostname(url)).filter((host) => host !== null));
+  return new Set(urls.map((url) => getSiteHost(url)).filter((host) => host !== null));
 }
 
 export function isOnSearchedHost({ hosts, url }: { hosts: Set<string>; url: string }): boolean {
-  const hostname = getHostname(url);
+  const hostname = getSiteHost(url);
   return hostname !== null && hosts.has(hostname);
 }
 
@@ -120,7 +117,7 @@ export function isOnSearchedSite({
   hosts: Set<string>;
   url: string;
 }): boolean {
-  const hostname = getHostname(url);
+  const hostname = getSiteHost(url);
 
   if (hostname === null) {
     return false;
