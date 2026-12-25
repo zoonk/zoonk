@@ -38,7 +38,7 @@ export const teamsOwnParts = pgTable(
     lastSeenAt: timestamp("last_seen_at", { precision: 3 }),
     /** A plain id, and the version they started, which stays playable while it's pinned. */
     lessonId: uuid("lesson_id").notNull(),
-    lessonVersion: integer("lesson_version").notNull(),
+    lessonVersion: integer("lesson_version"),
     organizationId: uuid("organization_id").notNull(),
     /**
      * The furthest screen, what they revealed there and what they wrote and haven't sent, so any device opens on
@@ -239,3 +239,31 @@ export const practiceLines = pgTable(
   ],
 );
 export type PracticeLine = typeof practiceLines.$inferSelect;
+
+/** A lesson of something given or open that somebody kept for later. The company never knows. */
+export const teamsSavedLessons = pgTable(
+  "teams_saved_lessons",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    lessonId: uuid("lesson_id").notNull(),
+    organizationId: uuid("organization_id").notNull(),
+    /** Plain ids. Whether they may open it is asked of what they have there, every time. */
+    trainingId: uuid("training_id").notNull(),
+    userId: uuid("user_id").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: "teams_saved_lessons_user_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("teams_saved_lessons_key").on(t.userId, t.organizationId, t.trainingId, t.lessonId),
+    index("teams_saved_lessons_organization_id_idx").on(t.organizationId),
+  ],
+);
+export type TeamsSavedLesson = typeof teamsSavedLessons.$inferSelect;

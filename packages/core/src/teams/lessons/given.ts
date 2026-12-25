@@ -63,6 +63,8 @@ export async function findGiven(db: OwnDb, givenId: string): Promise<Given | nul
 }
 
 type OutlinedLesson = {
+  /** Null once it left the course. */
+  chapterId: string | null;
   id: string;
   isCheck: boolean;
   isKnown: boolean;
@@ -74,12 +76,19 @@ type OutlinedLesson = {
 
 export type GivenLesson = Omit<OutlinedLesson, "isWritten"> & { version: number | null };
 
-export type OutlinedCourse = Given & { language: string; lessons: OutlinedLesson[]; title: string };
+export type OutlinedCourse = Given & {
+  chapters: { id: string; title: string }[];
+  /** It opens with its first chapter, and the others are written as people get to them. */
+  isCatalog: boolean;
+  language: string;
+  lessons: OutlinedLesson[];
+  title: string;
+};
 
 export type OpenedCourse = Omit<OutlinedCourse, "lessons"> & { lessons: GivenLesson[] };
 
 type Scope = { client: TransactionClient; db: OwnDb; organizationId: string };
-type KnownLesson = Pick<OutlinedLesson, "id" | "minutes" | "title">;
+type KnownLesson = Pick<OutlinedLesson, "id" | "isWritten" | "minutes" | "title">;
 
 type Begun = Given & {
   edition: Edition | null;
@@ -101,12 +110,15 @@ async function findLeftLessons(
     gone.length === 0
       ? []
       : await client.query.lessons.findMany({
-          columns: { estimatedMinutes: true, id: true, title: true },
+          columns: { contentStatus: true, estimatedMinutes: true, id: true, title: true },
           where: { id: { in: [...new Set(gone)] } },
         });
 
   return new Map(
-    left.map(({ estimatedMinutes, id, title }) => [id, { id, minutes: estimatedMinutes, title }]),
+    left.map(({ contentStatus, estimatedMinutes, id, title }) => [
+      id,
+      { id, isWritten: contentStatus === "completed", minutes: estimatedMinutes, title },
+    ]),
   );
 }
 
@@ -115,16 +127,17 @@ function toStarted(
   left: ReadonlyMap<string, KnownLesson>,
 ): OutlinedLesson[] {
   return parts.flatMap((part) => {
-    const lesson =
-      edition?.lessons.find(({ id }) => id === part.lessonId) ?? left.get(part.lessonId);
+    const inCourse = edition?.lessons.find(({ id }) => id === part.lessonId);
+    const lesson = inCourse ?? left.get(part.lessonId);
 
     return lesson
       ? [
           {
+            chapterId: inCourse?.chapterId ?? null,
             id: lesson.id,
             isCheck: part.isCheck,
             isKnown: !part.isCheck && part.isOptional && missed !== null && !missed.has(lesson.id),
-            isWritten: true,
+            isWritten: part.lessonVersion !== null || lesson.isWritten,
             minutes: lesson.minutes,
             part,
             title: lesson.title,
@@ -134,12 +147,9 @@ function toStarted(
   });
 }
 
-function listOnce(edition: Edition) {
-  return [...new Map(edition.lessons.map((lesson) => [lesson.id, lesson])).values()];
-}
-
 function toFresh(edition: Edition, { mark }: ShownTraining): OutlinedLesson[] {
-  return listOnce(edition).map(({ id, isTest, isWritten, minutes, title }) => ({
+  return edition.lessons.map(({ chapterId, id, isTest, isWritten, minutes, title }) => ({
+    chapterId,
     id,
     isCheck: mark !== null && isTest,
     isKnown: false,
@@ -215,26 +225,26 @@ export async function outlineCourses(
 
   return begun.map((one) => {
     const { edition, parts, training, work } = one;
-    const title = edition?.title ?? training.title;
+
+    const course = {
+      chapters: edition?.chapters ?? [],
+      isCatalog: edition?.isCatalog ?? false,
+      title: edition?.title ?? training.title,
+      training,
+      work,
+    };
 
     if (parts.length > 0) {
-      const lessons = toStarted(one, left);
-      return { language: startedIn(one) ?? "", lessons, title, training, work };
+      return { ...course, language: startedIn(one) ?? "", lessons: toStarted(one, left) };
     }
 
     if (edition) {
-      return {
-        language: edition.language,
-        lessons: toFresh(edition, training),
-        title,
-        training,
-        work,
-      };
+      return { ...course, language: edition.language, lessons: toFresh(edition, training) };
     }
 
     // A document to read and sign has no lessons.
     return training.policyHash && !training.cardId
-      ? { language: "", lessons: [], title, training, work }
+      ? { ...course, language: "", lessons: [] }
       : null;
   });
 }
@@ -246,7 +256,7 @@ export async function openCourse(scope: Scope, given: Given): Promise<OpenedCour
     return null;
   }
 
-  const fresh = course.lessons.filter(({ part }) => !part);
+  const fresh = course.lessons.filter(({ part }) => !part || part.lessonVersion === null);
 
   const current =
     fresh.length > 0
@@ -277,7 +287,7 @@ export type OpenedLesson = OpenedCourse & {
 
 async function hasScreens(
   { client }: Pick<Scope, "client">,
-  { lessonId, lessonVersion: version }: TeamsOwnPart,
+  { lessonId, version }: { lessonId: string; version: number },
 ): Promise<boolean> {
   return (
     (await client.$count(tables.steps, matching.steps({ lessonId, staged: false, version }))) > 0
@@ -293,12 +303,13 @@ async function toPlayable(
   { lesson, version }: { lesson: GivenLesson; version?: number | null },
 ): Promise<OpenedLesson["lesson"]> {
   const { part } = lesson;
+  const begun = part?.lessonVersion ?? null;
 
-  if (!part || version === undefined || version === part.lessonVersion) {
+  if (!part || begun === null || version === undefined || version === begun) {
     return { ...lesson, gone: null };
   }
 
-  const current = (await hasScreens(scope, part))
+  const current = (await hasScreens(scope, { lessonId: lesson.id, version: begun }))
     ? null
     : await scope.client.query.steps.findFirst({
         columns: { version: true },

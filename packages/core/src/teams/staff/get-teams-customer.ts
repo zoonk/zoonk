@@ -1,25 +1,24 @@
 import "server-only";
-import { db, desc, matching, sum, tables } from "@zoonk/db";
+import { type BrandPeriod, db, desc, matching, sum, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
-import { pickContract } from "../../contracts/contract-needs";
 import { readHeldPlans } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { readShownCeiling } from "../money/_utils/read-ceiling";
-import { type TeamMonth, readTeamMonths } from "../money/_utils/read-team-month";
-import { getTeamsStage } from "./customer-row";
+import { readTeamMonths } from "../money/_utils/read-team-month";
+import { getTeamsStage, pickTeamsContract } from "./customer-row";
 import { countTeams, readCompanies } from "./teams-customers-db";
 
 const MONTHS_SHOWN = 12;
 
 async function readAiCosts(
   organizationId: string,
-  months: readonly TeamMonth[],
+  periods: readonly BrandPeriod[],
 ): Promise<Map<string, number>> {
   const costs = await Promise.all(
-    months.map(async ({ endsAt, id, startsAt }) => {
+    periods.map(async ({ endsAt, id, startsAt }) => {
       const [spent] = await db
         .select({ dollars: sum(tables.aiCalls.costUsd).mapWith(Number) })
         .from(tables.aiCalls)
@@ -46,14 +45,19 @@ async function readUse(organizationId: string, now: Date) {
 
   const months = await readTeamMonths(db, { now, periods });
 
-  const costs = await readAiCosts(organizationId, months);
+  const costs = await readAiCosts(organizationId, periods);
+  const periodOf = new Map(periods.map((period) => [period.id, period]));
 
-  return months.map((month, index) => ({
-    ...month,
-    aiCostUsd: costs.get(month.id) ?? 0,
-    isRunning: periods[index]?.closedAt === null,
-    perDollar: Number(periods[index]?.usdRate ?? 1),
-  }));
+  return months.map((month) => {
+    const period = periodOf.get(month.id);
+
+    return {
+      ...month,
+      aiCostUsd: costs.get(month.id) ?? 0,
+      isRunning: period?.closedAt === null && period.startsAt <= now && now < period.endsAt,
+      perDollar: Number(period?.usdRate ?? 1),
+    };
+  });
 }
 
 /** Nobody in the company is reached from our side. */
@@ -117,23 +121,26 @@ export async function getTeamsCustomer(id: string) {
       ...toShownContract(contract, today),
       stage: getTeamsStage(contract, today),
     })),
-    currentId: pickContract(contracts, today)?.id ?? null,
+    currentId: pickTeamsContract(contracts, today)?.id ?? null,
     learned: counts.learned.get(id) ?? 0,
     months,
     names: Object.fromEntries(names.map((one) => [one.id, one.name])),
     people: counts.people.get(id) ?? 0,
-    plans: plans.map(({ endsAt, id: planId, plan, provider, startsAt }) => ({
-      covers: [],
-      endsOn: endsAt && getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone }),
-      id: planId,
-      isCard: provider !== "zoonk",
-      isCardStoppedHere: true,
-      isLent: false,
-      isOwn: true,
-      plan,
-      signer: organization.name,
-      startsOn: getIsoDay({ now: startsAt, timeZone }),
-    })),
+    plans: plans
+      // A card's plan that's over has nothing to stop.
+      .filter(({ endsAt, provider }) => provider === "zoonk" || endsAt === null || endsAt > now)
+      .map(({ endsAt, id: planId, plan, provider, startsAt }) => ({
+        covers: [],
+        endsOn: endsAt && getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone }),
+        id: planId,
+        isCard: provider !== "zoonk",
+        isCardStoppedHere: true,
+        isLent: false,
+        isOwn: true,
+        plan,
+        signer: organization.name,
+        startsOn: getIsoDay({ now: startsAt, timeZone }),
+      })),
     status: "ready" as const,
     today,
   };

@@ -1,10 +1,12 @@
 import "server-only";
 import { db, matching, tables } from "@zoonk/db";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../access/system-db";
-import { findTeachableCourse } from "../trainings/find-teachable-course";
+import { giveWhatWaited } from "../giving/give-what-waited";
+import { findTeachableCourse, listFirstLessons } from "../trainings/find-teachable-course";
 
 /**
- * Internal workflow bridge: whoever was given a course that waited for these lessons can take it. One of
+ * Internal workflow bridge: whoever was given a course that waited for these lessons gets it now. One of
  * Zoonk's is ready for every company that gave it, whichever paid. A course still being read before
  * somebody's yes stays a draft, and so does another language nobody read.
  */
@@ -21,21 +23,23 @@ export async function settleLibraryEditions(lessonIds: readonly string[]): Promi
 
   const waiting = await everyCompanyDb(db).query.teamsEditions.findMany({
     where: {
+      OR: [{ readyAt: { isNull: true } }, { readyAt: { gt: new Date(Date.now() - MS_PER_HOUR) } }],
       courseId: { in: [...courseIds] },
-      readyAt: { isNull: true },
       training: { state: "ready" },
     },
   });
 
   await Promise.all(
-    waiting.map(async ({ chapterIds, courseId, id, organizationId }) => {
+    waiting.map(async ({ chapterIds, courseId, id, organizationId, trainingId }) => {
       const course = await findTeachableCourse(db, { chapterIds, courseId, organizationId });
 
-      if (course && !course.isOwn && course.lessons.every(({ isWritten }) => isWritten)) {
+      if (course?.isCatalog && listFirstLessons(course).every(({ isWritten }) => isWritten)) {
         await systemDb(db, organizationId)
           .update(tables.teamsEditions)
           .set({ readyAt: new Date() })
           .where(matching.teamsEditions({ id, readyAt: { isNull: true } }));
+
+        await giveWhatWaited({ organizationId, trainingId });
       }
     }),
   );

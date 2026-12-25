@@ -1,9 +1,9 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { ChapterChoice } from "@/components/library/chapter-choice";
+import { CourseChoice } from "@/components/library/course-choice";
 import { getCompanyPath } from "@/lib/company-paths";
 import { LIBRARY_PATH } from "@/lib/library-paths";
 import { getMyPlace } from "@/lib/my-company";
-import { getLibraryChapter } from "@/lib/my-library";
+import { getLibraryCourse } from "@/lib/my-library";
 import { getWritingCost } from "@/lib/my-trainings";
 import { leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -15,11 +15,11 @@ import { Suspense } from "react";
 type Props = PageProps<"/[lang]/c/[company]/courses/library/[chapter]">;
 
 /** One read for the page and the tab's name: whichever came first would hold back the other. */
-async function readChapter({ params }: Pick<Props, "params">) {
+async function readCourse({ params }: Pick<Props, "params">) {
   const { chapter: chapterId, company } = await params;
 
   const [seen, cost] = await Promise.all([
-    getLibraryChapter({ chapterId, company }),
+    getLibraryCourse({ chapterId, company }),
     getWritingCost(company),
   ]);
 
@@ -27,12 +27,12 @@ async function readChapter({ params }: Pick<Props, "params">) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [t, { seen }] = await Promise.all([getExtracted(), readChapter({ params })]);
+  const [t, { seen }] = await Promise.all([getExtracted(), readCourse({ params })]);
 
   return {
     title:
       seen.status === "ready"
-        ? seen.data.chapter.title
+        ? seen.data.course.title
         : t({
             description: "[lesson-course] A company's course of lessons.",
             id: "lessonCourse",
@@ -53,25 +53,22 @@ async function getBack({ params }: Pick<Props, "params">) {
   };
 }
 
-async function Chapter({ params }: Pick<Props, "params">) {
-  const [back, { address, leads, role }, answers] = await Promise.all([
+async function Course({ params }: Pick<Props, "params">) {
+  const [{ chapter: chapterId }, back, { address, leads, role }, answers] = await Promise.all([
+    params,
     getBack({ params }),
     getMyPlace({ params, place: "courses" }),
-    readChapter({ params }),
+    readCourse({ params }),
   ]);
 
   const cost = readyOrMissing(answers.cost);
   const seen = readyOrMissing(answers.seen);
-  const { chapter, course } = seen;
 
   return (
-    <PlaceChildPage
-      back={back}
-      subtitle={course.title === chapter.title ? undefined : course.title}
-      title={chapter.title}
-    >
+    <PlaceChildPage back={back} title={seen.course.title}>
       <FreshVisit>
-        <ChapterChoice
+        <CourseChoice
+          chapterId={chapterId}
           company={address}
           cost={cost}
           mayGive={leadsPeople({ leads, role })}
@@ -82,10 +79,10 @@ async function Chapter({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function LibraryChapterPage({ params }: Props) {
+export default function LibraryCoursePage({ params }: Props) {
   return (
     <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <Chapter params={params} />
+      <Course params={params} />
     </Suspense>
   );
 }

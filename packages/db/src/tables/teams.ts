@@ -70,6 +70,8 @@ export const teamsCompanies = pgTable(
     currency: varchar({ length: 3 }),
     /** Once somebody proved theirs. Whoever has the domain next is offered this company. */
     emailDomain: text("email_domain"),
+    /** What no record names anymore, until our storage has deleted it. */
+    filesToRemove: text("files_to_remove").array().notNull().default([]),
     /**
      * The account whose one free course this was, and the one whose free practice. A plain id each, claimed
      * before the work, so neither a company nor an account gets a second.
@@ -984,6 +986,8 @@ export const teamsProofs = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     importId: uuid("import_id"),
+    /** `validUntil` is the day on the paper, so no correction moves it. False: worked out from `doneOn`. */
+    isEndGiven: boolean("is_end_given").default(false).notNull(),
     /**
      * The last day a law might want it kept, as far as we knew the day it was made. Null: none that we knew.
      * It's never deleted before it, and the company's morning asks the law's card again, as it and the company

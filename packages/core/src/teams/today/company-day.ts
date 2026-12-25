@@ -79,11 +79,12 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
 export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
   const client = systemDb(db, organizationId);
 
-  const [again, isLate, people] = await Promise.all([
+  const [again, ends, isLate, people] = await Promise.all([
     client.$count(
       tables.teamsAssignments,
       matching.teamsAssignments({ everyMonths: { isNotNull: true }, stoppedAt: { isNull: true } }),
     ),
+    client.$count(tables.teamsProofs, matching.teamsProofs({ validUntil: { isNotNull: true } })),
     hasLateLanguage(client, now),
     client.query.teamsPeople.findMany({
       columns: { id: true },
@@ -92,7 +93,7 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
     }),
   ]);
 
-  if (again === 0 && !isLate) {
+  if (again + ends === 0 && !isLate) {
     return [];
   }
 

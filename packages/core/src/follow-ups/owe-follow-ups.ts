@@ -49,6 +49,10 @@ function getFollowUpKey(followUp: FollowUp): string {
 
       return "lessonId" in input ? input.lessonId : `quick:${input.quickSkillId}`;
     }
+    case "removeFiles": {
+      const { files, folders, publicFolders } = followUp.input;
+      return [...files, ...folders, ...publicFolders][0] ?? "";
+    }
     case "rewriteLessons":
       return followUp.input.batchId;
     case "writeSentenceOrders":

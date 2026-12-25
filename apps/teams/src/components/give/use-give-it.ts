@@ -7,6 +7,7 @@ import { useChange } from "../use-change";
 import { useRequestId } from "../use-request-id";
 import { giveAction, giveByLinkAction } from "./give-actions";
 import { type Giving } from "./giving";
+import { type Preview } from "./use-preview";
 
 function useRefusals(): Record<string, string> {
   const t = useExtracted();
@@ -45,14 +46,14 @@ function useRefusals(): Record<string, string> {
 /** Whoever had it isn't counted again. */
 export function useGiveIt({
   company,
-  getting,
   onDone,
+  preview,
   waiting,
 }: {
   company: string;
-  /** Null while they're counted. */
-  getting: number | null;
   onDone: () => void;
+  /** Null while they're counted. */
+  preview: Preview | null;
   /** Whoever gets it once it's written in their language. */
   waiting: number;
 }) {
@@ -63,24 +64,34 @@ export function useGiveIt({
   const [link, setLink] = useState<string | null>(null);
   const toInput = (giving: Giving): Giving => ({ ...giving, requestId: toRequestId(giving) });
 
+  const toWords = ({ isGoing, people }: { isGoing: boolean; people: number }): string => {
+    const count = preview?.people ?? people;
+
+    if (preview?.isReady === false && count > 0) {
+      return t({
+        description: "A course was just given whose first lessons are still being written.",
+        message:
+          "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}",
+        values: { count },
+      });
+    }
+
+    return isGoing
+      ? t({
+          description: "A course was just given to a very large group. It takes a few minutes.",
+          message: "{count, plural, one {On its way to # person} other {On its way to # people}}",
+          values: { count },
+        })
+      : t(
+          "{count, plural, =0 {Whoever joins gets it} one {Given to # person} other {Given to # people}}",
+          { count: Math.max(0, count - waiting) },
+        );
+  };
+
   const giveIt = (giving: Giving) =>
     change(() => giveAction({ company, input: toInput(giving) }), {
-      onReady: ({ isGoing, people }) => {
-        showSuccessToast(
-          isGoing
-            ? t({
-                description:
-                  "A course was just given to a very large group. It takes a few minutes.",
-                message:
-                  "{count, plural, one {On its way to # person} other {On its way to # people}}",
-                values: { count: getting ?? people },
-              })
-            : t(
-                "{count, plural, =0 {Whoever joins gets it} one {Given to # person} other {Given to # people}}",
-                { count: Math.max(0, (getting ?? people) - waiting) },
-              ),
-        );
-
+      onReady: (given) => {
+        showSuccessToast(toWords(given));
         onDone();
       },
       refusals,

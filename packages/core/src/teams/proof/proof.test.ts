@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay } from "../people/stays";
-import { recordTaught } from "../required/record-taught";
+import { addSignedSheet, recordTaught } from "../required/record-taught";
+import { listEverythingGiven } from "../results/files";
+import { listRenewalLots, renew } from "../today/company-day";
 import { correctProof } from "./correct-proof";
 import {
   listInspectorLinks,
@@ -18,6 +20,9 @@ import {
   stopInspectorLink,
 } from "./inspector";
 import { readCertificate } from "./read-certificate";
+
+/** Nobody types the day they signed, so nothing says one. */
+const PAPER = { how: "paper", on: null };
 
 async function makeTrained(...personas: readonly Persona[]) {
   const world = await makeTeamsWorld();
@@ -158,7 +163,7 @@ describe("a proof", () => {
       {
         corrected: "Her whole name",
         name: "Carla M. Mendes",
-        signed: { how: "paper" },
+        signed: PAPER,
         source: "inPerson",
         taught: { at: "Curitiba", by: "Sam Okafor", on: "2026-04-07" },
       },
@@ -207,9 +212,24 @@ describe("a proof", () => {
 
     await expect(proofOf("carla")).resolves.toMatchObject({
       doneOn: new Date("2024-02-10"),
+      startedOn: new Date("2024-02-10"),
       taughtOn: new Date("2024-02-10"),
       validUntil: new Date("2026-02-10"),
     });
+
+    const readTable = async () => {
+      const given = await get(world, { capability: listEverythingGiven });
+
+      return given.flatMap(({ doneOn, name, startedOn, title }) =>
+        name === "Carla Mendes" && title === "Trabalho em altura" && doneOn
+          ? [{ doneOn, startedOn }]
+          : [],
+      );
+    };
+
+    await expect(readTable()).resolves.toStrictEqual([
+      { doneOn: new Date("2024-02-10"), startedOn: new Date("2024-02-10") },
+    ]);
 
     const countOpen = () =>
       world.db.$count(
@@ -232,6 +252,10 @@ describe("a proof", () => {
 
     // Good for two years again, so nobody asks for it before then.
     await expect(countOpen()).resolves.toBe(0);
+
+    await expect(readTable()).resolves.toStrictEqual([
+      { doneOn: new Date("2026-05-10"), startedOn: new Date("2026-05-10") },
+    ]);
   });
 
   it("of lessons here and a day in a room is right again when that day was typed wrong", async () => {
@@ -282,7 +306,11 @@ describe("a proof", () => {
     await expect(correct({ doneOn: "2026-04-02" })).resolves.toMatchObject({ reason: "notYours" });
     await expect(correct({ taughtOn: "2026-04-02" })).resolves.toMatchObject({ status: "ready" });
 
-    const days = { doneOn: new Date("2026-04-12"), taughtOn: new Date("2026-04-02") };
+    const days = {
+      doneOn: new Date("2026-04-12"),
+      startedOn: new Date("2026-04-10"),
+      taughtOn: new Date("2026-04-02"),
+    };
 
     await expect(
       client.query.teamsProofs.findFirst({ where: { correctsId: proofId } }),
@@ -314,6 +342,163 @@ describe("a proof", () => {
 
     await expect(readCertificate("0000-0000-0000")).resolves.toBeNull();
   });
+});
+
+type Trained = Awaited<ReturnType<typeof makeTrained>>;
+
+async function renewCarla({ trainingId, world }: Trained) {
+  vi.setSystemTime(new Date("2028-03-10T15:00:00.000Z"));
+  const { organizationId, people } = world;
+  await renew({ now: new Date(), organizationId, personIds: [people.carla.id] });
+  const where = { personId: people.carla.id, trainingId } satisfies Filter<"teamsProofs">;
+
+  return {
+    countProofs: () => world.db.$count(tables.teamsProofs, matching.teamsProofs(where)),
+    findOpen: () =>
+      world.db.query.teamsWorks.findMany({ where: { ...where, doneOn: { isNull: true } } }),
+  };
+}
+
+function recordAgain(
+  { trainingId, world }: Trained,
+  { day = "2026-04-07", personas }: { day?: string; personas: Persona[] },
+) {
+  return get(world, {
+    capability: recordTaught,
+    sent: {
+      at: "Curitiba",
+      by: "Sam Okafor",
+      day,
+      personIds: personas.map((persona) => world.people[persona].id),
+      sheet: sheetOf(world.organizationId),
+      trainingId,
+    },
+  });
+}
+
+describe("a class recorded again", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-04-08T15:00:00.000Z"), toFake: ["Date"] });
+  });
+
+  afterEach(() => void vi.useRealTimers());
+
+  it("leaves out whoever has it already, and is there for whoever is new or waited for the sheet", async () => {
+    const trained = await makeTrained("carla");
+    const { proofOf, trainingId, world } = trained;
+
+    await get(world, {
+      capability: recordTaught,
+      sent: {
+        at: "Curitiba",
+        by: "Sam Okafor",
+        day: "2026-04-07",
+        personIds: [world.people.elena.id],
+        trainingId,
+      },
+    });
+
+    const { countProofs, findOpen } = await renewCarla(trained);
+    const [renewal] = await findOpen();
+
+    expect(renewal).toMatchObject({ dueOn: new Date("2028-04-07") });
+
+    await expect(
+      recordAgain(trained, { personas: ["carla", "elena", "marcus"] }),
+    ).resolves.toStrictEqual({ done: 2, left: [] });
+
+    await expect(countProofs()).resolves.toBe(1);
+    await expect(findOpen()).resolves.toStrictEqual([renewal]);
+
+    await expect(Promise.all([proofOf("elena"), proofOf("marcus")])).resolves.toMatchObject([
+      { doneOn: new Date("2026-04-07") },
+      { doneOn: new Date("2026-04-07") },
+    ]);
+  });
+
+  it("from before the one they have is one more record, and never next time's", async () => {
+    const trained = await makeTrained("carla");
+    const { countProofs, findOpen } = await renewCarla(trained);
+
+    await expect(
+      recordAgain(trained, { day: "2024-04-02", personas: ["carla"] }),
+    ).resolves.toStrictEqual({ done: 1, left: [] });
+
+    await expect(countProofs()).resolves.toBe(2);
+    await expect(findOpen()).resolves.toMatchObject([{ dueOn: new Date("2028-04-07") }]);
+  });
+});
+
+describe("a sheet signed on paper", () => {
+  it("says it was on paper, and never that the day its photo came is when they signed", async () => {
+    vi.useFakeTimers({ now: new Date("2026-04-08T15:00:00.000Z"), toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+
+    const { trainingId, world } = await makeTrained("elena");
+    const { organizationId, people } = world;
+    const personIds = [people.carla.id];
+
+    await get(world, {
+      capability: recordTaught,
+      sent: { at: "Curitiba", by: "Sam Okafor", day: "2026-04-07", personIds, trainingId },
+    });
+
+    const { id: workId } = foundRow(
+      await world.db.query.teamsWorks.findFirst({
+        where: { doneOn: { isNull: true }, personId: people.carla.id, trainingId },
+      }),
+    );
+
+    // Still May 20 where the company is.
+    vi.setSystemTime(new Date("2026-05-21T02:30:00.000Z"));
+
+    await get(world, {
+      capability: addSignedSheet,
+      sent: { sheet: sheetOf(organizationId), workIds: [workId] },
+    });
+
+    const { trainings } = await get(world, {
+      capability: readInspectorFile,
+      sent: { shown: { trainingIds: [trainingId] } },
+    });
+
+    expect(trainings[0]?.records).toMatchObject([
+      { doneOn: "2026-04-07", name: "Carla Mendes", sheetCameOn: "2026-05-20", signed: PAPER },
+      { doneOn: "2026-04-07", name: "Elena Petrova", sheetCameOn: "2026-04-08", signed: PAPER },
+    ]);
+  });
+});
+
+describe("the next round of a law's course", () => {
+  it.each([36, null])(
+    "comes when its certificate ends, though the company gave it every %s months",
+    async (everyMonths) => {
+      vi.useFakeTimers({ now: new Date("2026-04-08T15:00:00.000Z"), toFake: ["Date"] });
+      onTestFinished(() => void vi.useRealTimers());
+
+      const { proofOf, trainingId, world } = await makeTrained("carla");
+      const { organizationId, people } = world;
+      const personIds = [people.carla.id];
+
+      await world.db
+        .update(tables.teamsAssignments)
+        .set({ everyMonths })
+        .where(eq(tables.teamsAssignments.trainingId, trainingId));
+
+      await expect(proofOf("carla")).resolves.toMatchObject({ validUntil: new Date("2028-04-07") });
+
+      const now = new Date("2028-03-10T15:00:00.000Z");
+      vi.setSystemTime(now);
+
+      await expect(listRenewalLots({ now, organizationId })).resolves.not.toStrictEqual([]);
+
+      await renew({ now, organizationId, personIds });
+
+      await expect(
+        world.db.query.teamsWorks.findMany({ where: { doneOn: { isNull: true }, trainingId } }),
+      ).resolves.toMatchObject([{ dueOn: new Date("2028-04-07"), personId: people.carla.id }]);
+    },
+  );
 });
 
 describe("an inspector's link", () => {

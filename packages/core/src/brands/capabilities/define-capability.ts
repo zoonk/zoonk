@@ -9,6 +9,16 @@ export type CapabilityRefusal =
 
 type CapabilityResult<Output> = CapabilityRefusal | { data: Output; status: "ok" };
 
+/** What JSON holds. A `Date` isn't, and one tool that promises it leaves an AI with no tools at all. */
+type Json =
+  | boolean
+  | number
+  | string
+  | null
+  | undefined
+  | readonly Json[]
+  | { [key: string]: Json };
+
 type CapabilitySpec<Input extends z.ZodObject, Output> = {
   /** Its command after `zoonk brand` or `zoonk team`, the group of its product. */
   command: string;
@@ -55,7 +65,8 @@ export type BrandCapability = Omit<
   run: (actor: CompanyEditor, input: unknown) => Promise<CapabilityResult<unknown>>;
 };
 
-export function defineCapability<Input extends z.ZodObject, Output>(
+/** A day goes out as `z.iso.date()`, and a moment as `z.iso.datetime()`. */
+export function defineCapability<Input extends z.ZodObject, Output extends Json>(
   spec: CapabilitySpec<Input, Output>,
 ): BrandCapability {
   return {

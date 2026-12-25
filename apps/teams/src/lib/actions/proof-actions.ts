@@ -6,7 +6,7 @@ import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { correctProof } from "@zoonk/core/teams/proof/correct-proof";
 import { readPastFrom } from "@zoonk/core/teams/proof/past-training";
-import { keepSentFile, removeUnusedFile } from "@zoonk/core/teams/proof/proof-files";
+import { keepSentFile } from "@zoonk/core/teams/proof/proof-files";
 import { readMyCertificatePhoto } from "@zoonk/core/teams/proof/read-certificate-photo";
 import { answerCertificate, sendCertificate } from "@zoonk/core/teams/proof/sent-certificates";
 import { addSignedSheet, recordTaught } from "@zoonk/core/teams/required/record-taught";
@@ -104,25 +104,9 @@ export async function readCertificatePhotoAction(
     : NOT_FOUND;
 }
 
-/** The photo of one that doesn't count goes once nothing names it. */
 export async function answerCertificateAction(sent: Unchecked<z.input<typeof answerSchema>>) {
   const { data } = answerSchema.safeParse(sent);
-
-  if (!data) {
-    return INVALID;
-  }
-
-  const answer = await changeTeams(answerCertificate, data);
-
-  if (answer.status !== "ready") {
-    return answer;
-  }
-
-  if (answer.data.unusedFile) {
-    await removeUnusedFile(answer.data.unusedFile);
-  }
-
-  return { data: { added: answer.data.added }, status: "ready" as const };
+  return data ? changeTeams(answerCertificate, data) : INVALID;
 }
 
 export async function readPastListAction(company: Unchecked<string>, form: Unchecked<FormData>) {

@@ -275,6 +275,7 @@ export const FollowUpKind = {
   writeAcademy: "writeAcademy",
   /** Any job of a company that trains its people, named in its input. */
   teams: "teams",
+  removeFiles: "removeFiles",
 } as const;
 export type FollowUpKind = (typeof FollowUpKind)[keyof typeof FollowUpKind];
 

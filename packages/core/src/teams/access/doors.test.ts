@@ -378,6 +378,35 @@ describe("a door", () => {
       ).toThrow("organizationId");
     });
 
+    it("leaves what they showed before they left on the record they had then", async () => {
+      const { marcus, nina } = mine.people;
+
+      const door = ownDb(db, {
+        everPersonIds: [marcus.id],
+        organizationId: mine.organizationId,
+        personId: nina.id,
+        role: "learns",
+        userId: nina.userId,
+      });
+
+      const listShown = () =>
+        mine.db.query.teamsShownPractices.findMany({
+          columns: { answerSeenAt: true, id: true, personId: true },
+          orderBy: { id: "asc" },
+          where: { personId: { in: [marcus.id, nina.id] } },
+        });
+
+      const before = await listShown();
+      const answerSeenAt = new Date("2026-03-04");
+      await door.update(tables.teamsShownPractices).set({ answerSeenAt });
+
+      expect(new Set(before.map(({ personId }) => personId)).size).toBe(2);
+
+      await expect(listShown()).resolves.toStrictEqual(
+        before.map((practice) => ({ ...practice, answerSeenAt })),
+      );
+    });
+
     it("has types that don't know those columns either", () => {
       type Asked = NonNullable<Parameters<OwnDb["query"]["teamsPeople"]["findMany"]>[0]>;
       type Note = Awaited<ReturnType<PeopleDb["query"]["teamsNotes"]["findMany"]>>[number];

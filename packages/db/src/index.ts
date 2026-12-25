@@ -105,6 +105,7 @@ export type {
   TeamsPoint,
   TeamsProof,
   TeamsProposal,
+  TeamsSavedLesson,
   TeamsShownPractice,
   TeamsSituation,
   TeamsStay,

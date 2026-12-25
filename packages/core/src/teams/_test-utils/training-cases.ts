@@ -97,7 +97,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   seeCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   seeDocumentFile: { can: WRITE, input: ({ draft }) => ({ documentId: draft.fileId }) },
   seeDocumentPage: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
-  seeLibraryChapter: {
+  seeLibraryCourse: {
     can: WRITE,
     input: ({ draft }) => ({ chapterId: draft.library.chapterIds[0] }),
   },

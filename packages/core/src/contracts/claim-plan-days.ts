@@ -45,10 +45,17 @@ export function findPlansOnDays({
   );
 }
 
-/**
- * Whoever makes a plan, by hand or from a card, asks here first in the transaction that writes it. The lock
- * lasts until it ends, so of two at the same moment the second sees the first.
- */
+/** Until the transaction ends, so of two plans made at the same moment the second sees the first. */
+export async function lockPlanDays(
+  tx: TransactionClient,
+  { headId, product }: { headId: string; product: ContractProduct },
+): Promise<void> {
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${`${product}:${headId}`}))::text`,
+  );
+}
+
+/** Whoever makes a plan, by hand or from a card, asks here first in the transaction that writes it. */
 export async function claimPlanDays({
   asked,
   family,
@@ -60,10 +67,7 @@ export async function claimPlanDays({
   product: ContractProduct;
   tx: TransactionClient;
 }): Promise<HeldPlan[]> {
-  await tx.execute(
-    sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int, hashtext(${`${product}:${family.headId}`}))::text`,
-  );
-
+  await lockPlanDays(tx, { headId: family.headId, product });
   const plans = await readHeldPlans({ db: tx, organizationIds: family.memberIds, product });
   return findPlansOnDays({ asked, family, plans });
 }

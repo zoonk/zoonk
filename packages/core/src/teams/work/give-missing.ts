@@ -12,13 +12,13 @@ import { latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { inTurn } from "../../_utils/in-turn";
 import { type SystemDb, systemDb } from "../access/system-db";
-import { hasLivePlan } from "../has-live-plan";
 import { pickWorkingHours } from "../messages/working-hours";
 import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
 import { isAwayOn } from "../people/_utils/is-away";
 import { lockPeople } from "./_utils/lock-people";
+import { mayGive } from "./_utils/may-give";
 import {
   type MovedWork,
   type PlannedAssignment,
@@ -106,27 +106,6 @@ function listPeople(
   });
 }
 
-/** Nothing new comes from a company that's closed or doesn't pay, but for somebody who's there alone. */
-async function mayGive(
-  tx: TransactionClient,
-  { closedAt, now, organizationId }: { closedAt: Date | null; now: Date; organizationId: string },
-): Promise<boolean> {
-  if (closedAt) {
-    return false;
-  }
-
-  if (await hasLivePlan(organizationId, { db: tx, now })) {
-    return true;
-  }
-
-  const there = await systemDb(tx, organizationId).$count(
-    tables.teamsStays,
-    matching.teamsStays({ toDay: { isNull: true } }),
-  );
-
-  return there <= 1;
-}
-
 async function moveWork(db: SystemDb, { id, ...data }: MovedWork): Promise<void> {
   await db
     .update(tables.teamsWorks)
@@ -168,13 +147,15 @@ async function planPeople(
   );
 
   const proofs = await db.query.teamsProofs.findMany({
+    columns: { doneOn: true, personId: true, trainingId: true, validUntil: true, workId: true },
     where: {
       correctedBy: false,
       personId: { in: people.map(({ id }) => id) },
       trainingId: { isNotNull: true },
-      workId: { isNull: true },
     },
   });
+
+  const endOf = new Map(proofs.map(({ validUntil, workId }) => [workId, validUntil]));
 
   const plans = people.map((person) => {
     const stay = isArriving
@@ -190,8 +171,8 @@ async function planPeople(
         joinedOn,
       })),
       id: person.id,
-      proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil }) =>
-        personId === person.id && trainingId ? [{ doneOn, trainingId, validUntil }] : [],
+      proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil, workId }) =>
+        personId === person.id && trainingId && !workId ? [{ doneOn, trainingId, validUntil }] : [],
       ),
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
@@ -204,6 +185,7 @@ async function planPeople(
         ...work,
         language: assignment.language,
         row: work.round === IN_A_MONTH.round ? toHeldRow(rows.get(work.assignmentId)) : null,
+        validUntil: endOf.get(work.id) ?? null,
       })),
     };
 

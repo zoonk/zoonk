@@ -1,6 +1,12 @@
 import "server-only";
 import { type BrandPeriod, type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db";
-import { findLivePlan } from "../../../companies/money/find-live-plan";
+import { getContractMonth } from "../../../companies/money/contract-month";
+import { type ContractRun } from "../../../companies/money/contract-runs";
+import {
+  findLivePlan,
+  getPlanMonth,
+  readContractRuns,
+} from "../../../companies/money/find-live-plan";
 import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
 import { findBrandSubscription } from "../../sites/subscription";
 import { type BillTerms, readBillTerms } from "./bill-terms";
@@ -9,14 +15,15 @@ async function openTeamPeriod(
   tx: TransactionClient,
   { now, organizationId, personCents: agreed, terms }: Opening & { terms: BillTerms },
 ): Promise<BrandPeriod | null> {
-  const { currency, planName } = terms;
+  const { currency, planName, timeZone } = terms;
   const plan = await findLivePlan(tx, { now, organizationId, planName });
 
   if (!plan) {
     return null;
   }
 
-  const { endsAt, id: subscriptionId, startsAt } = plan;
+  const { id: subscriptionId } = plan;
+  const { endsAt, startsAt } = getPlanMonth(plan, { now, timeZone });
   const where = { startsAt: { eq: startsAt }, subscriptionId } satisfies Filter<"brandPeriods">;
   const opened = await tx.query.brandPeriods.findFirst({ where });
 
@@ -84,6 +91,88 @@ export async function openPeriod(
     );
 
   return period.closedAt ? null : period;
+}
+
+function keyOf(subscriptionId: string, startsAt: Date): string {
+  return `${subscriptionId}:${startsAt.getTime()}`;
+}
+
+function listRunMonths({
+  now,
+  run: { endsAt, startsAt },
+  timeZone,
+}: {
+  now: Date;
+  run: ContractRun;
+  timeZone: string;
+}): { endsAt: Date; startsAt: Date }[] {
+  const until = endsAt && endsAt <= now ? new Date(endsAt.getTime() - 1) : now;
+  const months: { endsAt: Date; startsAt: Date }[] = [];
+
+  for (let moment = startsAt; moment <= until; moment = months.at(-1)?.endsAt ?? now) {
+    months.push(getContractMonth({ now: moment, startsAt, timeZone }));
+  }
+
+  return months;
+}
+
+/**
+ * Every month its contracts had until now, so one whose first day already passed when our team gave it, or that
+ * began and ended while our hourly job was down, is charged for all its days.
+ */
+export async function openContractMonths(
+  tx: TransactionClient,
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<void> {
+  const { currency, planName, product, timeZone } = await readBillTerms(tx, organizationId);
+
+  if (product !== "teams") {
+    return;
+  }
+
+  const [runs, opened] = await Promise.all([
+    readContractRuns(tx, { organizationId, planName }),
+    tx.query.brandPeriods.findMany({
+      columns: { startsAt: true, subscriptionId: true },
+      where: { organizationId },
+    }),
+  ]);
+
+  const known = new Set(opened.map((one) => keyOf(one.subscriptionId, one.startsAt)));
+
+  const missing = runs
+    .filter(({ startsAt }) => startsAt <= now)
+    .flatMap((run) =>
+      listRunMonths({ now, run, timeZone }).map((month) => ({ ...month, subscriptionId: run.id })),
+    )
+    .filter(({ startsAt, subscriptionId }) => !known.has(keyOf(subscriptionId, startsAt)));
+
+  if (missing.length === 0) {
+    return;
+  }
+
+  const usdRate = await readNewestRate(tx, currency);
+
+  const prices = await Promise.all(
+    missing.map(({ subscriptionId }) =>
+      readPersonCents(tx, { plan: { id: subscriptionId, provider: "zoonk" } }),
+    ),
+  );
+
+  if (missing.length > 0) {
+    await tx
+      .insert(tables.brandPeriods)
+      .values(
+        missing.map((month, index) => ({
+          ...month,
+          currency,
+          organizationId,
+          personCents: prices[index],
+          usdRate,
+        })),
+      )
+      .onConflictDoNothing();
+  }
 }
 
 /**

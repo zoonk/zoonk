@@ -10,6 +10,9 @@ import {
   handleCompanyEvent,
   reconcileCompanyBill,
 } from "../../brands/billing/handle-company-event";
+import { removeStoredFiles } from "../../files/delete-stored-files";
+import { listFollowUps } from "../../follow-ups/follow-up-rows";
+import { sheetOf } from "../_test-utils/files-of";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runTeamsCapability } from "../access/run-teams-capability";
@@ -58,6 +61,17 @@ async function makePayingWorld() {
 
 function remove({ address, as }: TeamsWorld, name = "Finch Home") {
   return as("victor", () => deleteCompany({ company: address, name }));
+}
+
+/** What the run that follows a write does with what it owes. */
+async function removeOwed(userId: string): Promise<void> {
+  const owed = await listFollowUps(userId);
+
+  await Promise.all(
+    owed.flatMap((followUp) =>
+      followUp.kind === "removeFiles" ? [removeStoredFiles(followUp.input)] : [],
+    ),
+  );
 }
 
 /** Read from the database's own constraints, so a new table is here without anybody adding it. */
@@ -218,6 +232,9 @@ describe("a company's data", () => {
     ).resolves.toStrictEqual({ status: "forbidden" });
 
     await expect(remove(world)).resolves.toStrictEqual({ data: {}, status: "ready" });
+    expect(vi.mocked(del)).not.toHaveBeenCalled();
+
+    await removeOwed(people.victor.userId);
 
     await expect(countWhatNamesIt(organizationId)).resolves.toStrictEqual({ brand_periods: bills });
 
@@ -252,6 +269,62 @@ describe("a company's data", () => {
     const folders = vi.mocked(list).mock.calls.map(([options]) => options?.prefix);
 
     expect(folders).toStrictEqual(expect.arrayContaining(getUserBlobFolders(organizationId)));
+  });
+
+  it("is gone at once when its files can't go yet, and they still go later", async () => {
+    const world = await makePayingWorld();
+    const { address: company, organizationId, people } = world;
+    const { userId } = people.victor;
+    const [sheet, logo] = [sheetOf(organizationId), "https://store.public.example/logo.webp"];
+
+    await world.db
+      .insert(tables.teamsHistories)
+      .values({
+        after: { has: true },
+        by: "person",
+        personName: "Maya Torres",
+        what: "changeLogo",
+      });
+
+    await world.as("victor", () => closeCompany(company));
+    await reconcileCompanyBill(organizationId);
+
+    const stored = new Set([sheet, logo]);
+    let isDown = true;
+
+    vi.mocked(del).mockImplementation(async (urls) => {
+      [urls].flat().forEach((url) => stored.delete(url));
+    });
+
+    vi.mocked(list).mockImplementation(async (options) => {
+      const isPublic = options?.prefix === `teams/${organizationId}/` && !("storeId" in options);
+
+      if (isPublic && isDown) {
+        throw new Error("The public store is down");
+      }
+
+      const [url] = isPublic ? [logo] : [sheet];
+
+      return {
+        blobs: (options?.prefix === `teams/${organizationId}/` && stored.has(url)
+          ? [{ url }]
+          : []) as Awaited<ReturnType<typeof list>>["blobs"],
+        hasMore: false,
+      };
+    });
+
+    await expect(remove(world)).resolves.toStrictEqual({ data: {}, status: "ready" });
+
+    await expect(
+      world.as("victor", () => runTeamsCapability({ capability: openAgain, company, sent: {} })),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(removeOwed(userId)).rejects.toThrow("The public store is down");
+
+    isDown = false;
+    await removeOwed(userId);
+
+    expect(stored).toStrictEqual(new Set());
   });
 
   it("waits for the last bill before it deletes anything", async () => {

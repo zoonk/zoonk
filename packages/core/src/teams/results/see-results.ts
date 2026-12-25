@@ -7,6 +7,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { countLearners } from "./_utils/count-learners";
+import { readStillShared } from "./_utils/still-shared";
 import { knowsTopicsSchema, teamStepSchema } from "./_utils/topics-contract";
 
 const MONTH_DAYS = 30;
@@ -68,11 +69,21 @@ export const seeResults = defineTeamsRead({
         })
       : [];
 
-    const teams = topics
-      .flatMap(({ group, topics: said }) => {
-        const steps = knowsTopicsSchema.safeParse(said).data ?? [];
-        return group && steps.length > 0 ? [{ ...group, steps }] : [];
-      })
+    const said = topics.flatMap(({ group, topics: steps, ...about }) =>
+      group ? [{ about, group, steps: knowsTopicsSchema.safeParse(steps).data ?? [] }] : [],
+    );
+
+    const isStillShared = await readStillShared(db, {
+      groupIds: said.map(({ group }) => group.id),
+      trainingIds: said.flatMap(({ steps }) => steps.map(({ trainingId }) => trainingId)),
+    });
+
+    const teams = said
+      .map(({ about, group, steps }) => ({
+        ...group,
+        steps: steps.filter(({ trainingId }) => isStillShared(about, trainingId)),
+      }))
+      .filter(({ steps }) => steps.length > 0)
       .toSorted(byName);
 
     const known = [...new Set(teams.flatMap(({ steps }) => steps.map((step) => step.trainingId)))];

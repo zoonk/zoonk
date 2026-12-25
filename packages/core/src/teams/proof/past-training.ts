@@ -191,7 +191,7 @@ export const listPastLists = defineTeamsRead({
     const counts = await db.$groups(
       tables.teamsProofs,
       { by: ["importId"] },
-      matching.teamsProofs({ importId: { in: lists.map(({ id }) => id) } }),
+      matching.teamsProofs({ correctedBy: false, importId: { in: lists.map(({ id }) => id) } }),
     );
 
     const recordsOf = new Map(counts.map(({ count, importId }) => [importId, count]));
@@ -293,14 +293,11 @@ export const undoPastTraining = defineTeamsChange({
 
     const proofs = await db.query.teamsProofs.findMany({
       columns: { personId: true, trainingId: true },
-      where: { importId: listId },
+      where: { correctedBy: false, importId: listId },
     });
 
     const personIds = proofs.map(({ personId }) => personId);
-
-    const count =
-      (await system.delete(tables.teamsProofs).where(eq(tables.teamsProofs.importId, listId)))
-        .rowCount ?? 0;
+    await system.delete(tables.teamsProofs).where(eq(tables.teamsProofs.importId, listId));
 
     await db
       .update(tables.teamsImports)
@@ -323,8 +320,8 @@ export const undoPastTraining = defineTeamsChange({
     return {
       aboutId: listId,
       after: null,
-      before: { added: count, fileName: list.fileName },
-      output: { removed: count },
+      before: { added: proofs.length, fileName: list.fileName },
+      output: { removed: proofs.length },
     };
   },
   tool: false,

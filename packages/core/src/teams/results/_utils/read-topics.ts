@@ -1,6 +1,7 @@
 import { type Filter, asc, desc, sameAs } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor } from "../../access/teams-actor";
+import { readStillShared } from "./still-shared";
 import { hardTopicsSchema, helpedTopicsSchema } from "./topics-contract";
 
 const MOST_SHOWN = 3;
@@ -25,7 +26,17 @@ export async function readTopics(
       })
       .then((row) => row ?? null);
 
-  const [hard, helped] = await Promise.all([latest("hardLessons"), latest("helped")]);
+  const [found, isStillShared] = await Promise.all([
+    Promise.all([latest("hardLessons"), latest("helped")]),
+    readStillShared(db, {
+      groupIds: actor.leads,
+      trainingIds: trainingId === null ? null : [trainingId],
+    }),
+  ]);
+
+  const [hard, helped] = found.map((said) =>
+    said && isStillShared(said, trainingId) ? said : null,
+  );
 
   return {
     hard: (hardTopicsSchema.safeParse(hard?.topics).data ?? []).slice(0, MOST_SHOWN),

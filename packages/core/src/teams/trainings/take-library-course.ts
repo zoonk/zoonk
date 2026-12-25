@@ -6,18 +6,21 @@ import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { requestWriting } from "../writing/request-writing";
 import { createTraining } from "./create-training";
-import { findTeachableCourse } from "./find-teachable-course";
+import { listGivableChapterIds } from "./find-library-chapters";
+import { findTeachableCourse, listFirstLessons } from "./find-teachable-course";
 
 const MAX_TITLE = 80;
 const MAX_CHAPTERS = 10;
 
 /**
- * Whoever gives them says yes to what's in them, so they're ready at once. A lesson nobody wrote yet is
- * written on this press, on the company's bill, once and for everybody.
+ * Whoever gives them says yes to what's in them, so they're ready at once. This press has the first lessons
+ * written, on the company's bill, once and for everybody. The others are written as people get to them
+ * (`write-ahead.ts`), since most of a course of 300 lessons may never be opened.
  */
 export const takeLibraryCourse = defineTeamsChange({
   input: z.strictObject({
-    chapterIds: z.array(uuidSchema()).min(1).max(MAX_CHAPTERS),
+    /** Left out for the whole course. */
+    chapterIds: z.array(uuidSchema()).min(1).max(MAX_CHAPTERS).optional(),
     courseId: uuidSchema(),
     title: z.string().trim().min(1).max(MAX_TITLE),
   }),
@@ -25,11 +28,13 @@ export const takeLibraryCourse = defineTeamsChange({
   needs: "writes",
   output: z.object({ trainingId: uuidSchema(), writing: z.int() }),
   reach: "company",
-  run: async ({ actor, db, now, tx }, { chapterIds, courseId, title }) => {
+  run: async ({ actor, db, now, tx }, { chapterIds: picked, courseId, title }) => {
     const { organizationId, personId, userId } = actor;
+    // Kept by name, so a chapter added to ours later never changes what these people were given.
+    const chapterIds = picked ?? (await listGivableChapterIds(tx, courseId));
     const course = await findTeachableCourse(tx, { chapterIds, courseId, organizationId });
 
-    if (!course || course.isOwn || course.lessons.length === 0) {
+    if (chapterIds.length === 0 || !course?.isCatalog || course.lessons.length === 0) {
       return notThere();
     }
 
@@ -37,7 +42,9 @@ export const takeLibraryCourse = defineTeamsChange({
       where: { chapterIds: { eq: chapterIds }, courseId, training: { state: "ready" } },
     });
 
-    const lessons = course.lessons.flatMap(({ id, isWritten }) => (isWritten ? [] : [id]));
+    const lessons = listFirstLessons(course).flatMap(({ id, isWritten }) =>
+      isWritten ? [] : [id],
+    );
 
     if (same) {
       const { trainingId } = same;
@@ -50,7 +57,9 @@ export const takeLibraryCourse = defineTeamsChange({
       };
     }
 
-    if (lessons.length > 0 && !(await hasLivePlan(organizationId, { db: tx, now }))) {
+    const isWhole = course.lessons.every(({ isWritten }) => isWritten);
+
+    if (!isWhole && !(await hasLivePlan(organizationId, { db: tx, now }))) {
       return refuse("noPlan");
     }
 

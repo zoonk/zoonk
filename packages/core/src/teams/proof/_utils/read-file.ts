@@ -96,18 +96,27 @@ async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown 
   ]);
 
   const texts = await db.query.teamsTexts.findMany({
-    orderBy: (row) => [asc(row.title), asc(row.hash)],
+    orderBy: (row) => [asc(row.title), asc(row.createdAt), asc(row.hash)],
     where: {
       hash: { in: [...new Set(proofs.flatMap(({ textHashes }) => textHashes))] },
       kind: { in: ["lesson", "policy"] },
     },
   });
 
+  // One training's after another's, so the numbers a record names follow each other.
+  const placeOf = new Map(
+    proofs
+      .flatMap(({ textHashes, trainingId }) =>
+        textHashes.map((hash) => [hash, ids.indexOf(trainingId ?? "")] as const),
+      )
+      .toSorted(([, a], [, b]) => b - a),
+  );
+
   return {
     coverage,
     name,
     proofs,
-    texts,
+    texts: texts.toSorted((a, b) => (placeOf.get(a.hash) ?? 0) - (placeOf.get(b.hash) ?? 0)),
     ticked: await readTicked(db, trainings),
     today,
     trainings,

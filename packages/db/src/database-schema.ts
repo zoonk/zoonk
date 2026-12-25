@@ -186,6 +186,7 @@ const MODEL_NAMES = {
   teamsPoints: "TeamsPoint",
   teamsProofs: "TeamsProof",
   teamsProposals: "TeamsProposal",
+  teamsSavedLessons: "TeamsSavedLesson",
   teamsShownPractices: "TeamsShownPractice",
   teamsSituations: "TeamsSituation",
   teamsStays: "TeamsStay",

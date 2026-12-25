@@ -1,8 +1,6 @@
 import { type LiveCallProtocol } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { createGeminiLiveWire } from "./gemini-live-wire";
 import { createGptLiveWire } from "./gpt-live-wire";
-import { withGoodbye } from "./gpt-realtime-goodbye";
-import { createGptRealtimeWire } from "./gpt-realtime-wire";
 
 export type LiveCallSpeaker = "character" | "learner";
 
@@ -19,12 +17,9 @@ export type LiveCallEvent =
   | { id: string; order: number; speaker: LiveCallSpeaker; text: string; type: "words" }
   /** The model has the `lastReply` note: what the character says next is its goodbye. */
   | { type: "lastReplyNext" }
-  /**
-   * GPT Realtime only. The person's line, whole, with the character already answering it, and what
-   * one of its answers said, once it's written.
-   */
+  /** Only on a call whose lines our server hears: what the character said so far to the latest one. */
   | { text: string; type: "answered" }
-  /** `goesOn`: the rest of the line before it, which the character had barely started to answer. */
+  /** The person's line, whole. `goesOn`: the rest of the one before it, which was barely answered. */
   | { goesOn: boolean; text: string; type: "lineOver" }
   | { type: "closed" };
 
@@ -37,12 +32,8 @@ export type WireStep = { events: LiveCallEvent[]; replies: string[] };
  * three platforms.
  */
 export type LiveCallWire = {
-  /**
-   * Has the character say something now, whatever the learner does. Several messages for a model that
-   * needs them, and none while one still has to wait for its turn. `isForLastLine` words are gone once
-   * the person talks again, where a model answers that by itself.
-   */
-  say: (text: string, options?: { isForLastLine: boolean }) => string | string[];
+  /** Has the character say something now, whatever the learner does. */
+  say: (text: string) => string;
   /** What the learner typed, which the character answers aloud. */
   reply: (text: string) => WireStep;
   /**
@@ -51,15 +42,14 @@ export type LiveCallWire = {
    */
   lastReply: (text: string) => WireStep;
   /** An exam's timed instruction, which the examiner acts on in its own words. */
-  instruct: (text: string) => string | string[];
+  instruct: (text: string) => string;
   read: (message: string, at: number) => WireStep;
   tick: (at: number) => WireStep;
 };
 
 const WIRES: Record<LiveCallProtocol, () => LiveCallWire> = {
   "gemini-live": createGeminiLiveWire,
-  "gpt-live": createGptLiveWire,
-  "gpt-realtime": () => withGoodbye(createGptRealtimeWire()),
+  "gpt-live": () => createGptLiveWire(),
 };
 
 /** Our server says which model answered the call. */

@@ -236,7 +236,7 @@ describe("a company whose card never paid", () => {
 
     // Five reais for a dollar.
     await expect(
-      readTeamsCeilingFacts({ now, organizationId, what: "ceilingNear" }),
+      readTeamsCeilingFacts(db, { now, organizationId, what: "ceilingNear" }),
     ).resolves.toMatchObject({ ceilingCents: 28_000, currency: "brl", usedCents: 22_500 });
 
     await spend(organizationId, 11);
@@ -246,7 +246,7 @@ describe("a company whose card never paid", () => {
     expect(reached("ceilingReached")).toHaveLength(2);
 
     await expect(
-      readTeamsCeilingFacts({ now, organizationId, what: "ceilingNear" }),
+      readTeamsCeilingFacts(db, { now, organizationId, what: "ceilingNear" }),
     ).resolves.toBeNull();
 
     await expect(
@@ -254,7 +254,7 @@ describe("a company whose card never paid", () => {
     ).resolves.toMatchObject([{ about: "usageJump", personId: owner[0] }]);
 
     await expect(
-      readTeamsBillFacts({ now, organizationId, what: "usageJump" }),
+      readTeamsBillFacts(db, { now, organizationId, what: "usageJump" }),
     ).resolves.toMatchObject({ what: "usageJump" });
   });
 });

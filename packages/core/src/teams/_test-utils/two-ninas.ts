@@ -8,6 +8,7 @@ import { settleHold } from "../../brands/billing/holds";
 import { claimUsageFor } from "../../entitlements/claim-usage";
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "../lessons/_utils/given-content";
+import { saveGivenLesson } from "../lessons/saved-lessons";
 import { sayItHelped } from "../lessons/say-it-helped";
 import { makeCourseTopics, makeTeamTopics } from "../results/make-topics";
 import { answerScreen } from "./answer-screen";
@@ -126,6 +127,21 @@ async function playCourse(world: TeamsWorld, nina: Nina): Promise<void> {
       sent: { givenId: world.refunds.workOf("nina"), helped: isRight },
     }),
   );
+
+  // Which lessons somebody keeps for later says what they find hard.
+  if (!isRight) {
+    await Promise.all(
+      world.refunds.lessons.map(({ id: lessonId }) =>
+        world.as("nina", () =>
+          runOwnCapability({
+            capability: saveGivenLesson,
+            company: world.organizationId,
+            sent: { givenId: world.refunds.workOf("nina"), lessonId, saved: true },
+          }),
+        ),
+      ),
+    );
+  }
 
   const { organizationId, refunds } = world;
   const week = { organizationId, week: new Date("2099-01-05") };

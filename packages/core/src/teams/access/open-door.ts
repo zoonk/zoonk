@@ -6,6 +6,7 @@ import {
   count,
   matching,
   max,
+  min,
   sql,
   sum,
   tables,
@@ -46,17 +47,26 @@ export type Counts<Name extends TeamsTable> = {
 
 type ColumnOf<Table extends AnyTable> = Extract<keyof Table["$inferSelect"], string>;
 
-type Grouping<By extends string, Max extends string> = {
+type Grouping<By extends string, Max extends string, Min extends string> = {
   by: readonly By[];
   /** The latest or the largest of a column in each group. */
   max?: Max;
+  /** The first or the smallest of each. */
+  min?: readonly Min[];
   sum?: string;
 };
 
-type Group<Table extends AnyTable, By extends ColumnOf<Table>, Max extends ColumnOf<Table>> = Pick<
-  Table["$inferSelect"],
-  By
-> & { count: number; max: Table["$inferSelect"][Max] | null; sum: number };
+type Group<
+  Table extends AnyTable,
+  By extends ColumnOf<Table>,
+  Max extends ColumnOf<Table>,
+  Min extends ColumnOf<Table>,
+> = Pick<Table["$inferSelect"], By> & {
+  count: number;
+  max: Table["$inferSelect"][Max] | null;
+  min: { [Column in Min]: Table["$inferSelect"][Column] | null };
+  sum: number;
+};
 
 export type Groups<Name extends TeamsTable> = {
   /** How many rows there are of each, since a `select` could read any other table too. */
@@ -64,11 +74,12 @@ export type Groups<Name extends TeamsTable> = {
     Table extends TableOf<Name>,
     By extends ColumnOf<Table>,
     Max extends ColumnOf<Table> = never,
+    Min extends ColumnOf<Table> = never,
   >(
     table: Table,
-    grouping: Grouping<By, Max> & { sum?: ColumnOf<Table> },
+    grouping: Grouping<By, Max, Min> & { sum?: ColumnOf<Table> },
     condition?: SQL,
-  ) => Promise<Group<Table, By, Max>[]>;
+  ) => Promise<Group<Table, By, Max, Min>[]>;
 };
 
 export type Adds<Name extends TeamsTable> = {
@@ -171,7 +182,7 @@ type Changed = Saved & { where: (condition: SQL) => Saved };
 
 type GroupRows = (
   table: AnyTable,
-  grouping: Grouping<string, string>,
+  grouping: Grouping<string, string, string>,
   condition?: SQL,
 ) => Promise<object[]>;
 
@@ -200,7 +211,7 @@ export function findName(table: AnyTable): TeamsTable {
 }
 
 export function groupRows(tx: TransactionClient): GroupRows {
-  return async (table, { by, max: top, sum: added }, condition) => {
+  return async (table, { by, max: top, min: firsts = [], sum: added }, condition) => {
     const find = (name: string): AnyPgColumn => {
       // oxlint-disable-next-line typescript/no-unsafe-assignment -- A table holds its columns by name.
       const column: AnyPgColumn | undefined = Reflect.get(table, name);
@@ -218,6 +229,9 @@ export function groupRows(tx: TransactionClient): GroupRows {
       .select({
         ...Object.fromEntries(groups),
         count: count(),
+        ...(firsts.length > 0 && {
+          min: Object.fromEntries(firsts.map((name) => [name, min(find(name))])),
+        }),
         max: top === undefined ? sql`null` : max(find(top)),
         sum: added === undefined ? sql`0` : sql`coalesce(${sum(find(added))}, 0)`.mapWith(Number),
       })

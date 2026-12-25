@@ -58,12 +58,7 @@ function runGptLive({ steps, until }: { steps: GptLiveStep[]; until: number }) {
   for (let at = 0; at <= until; at += TICK_MS) {
     for (const step of steps.filter((candidate) => candidate.at === at)) {
       if (step.say) {
-        log.push(
-          `${at} sent ${[wire.say(step.say)]
-            .flat()
-            .map((message) => toLine(message))
-            .join(" ")}`,
-        );
+        log.push(`${at} sent ${toLine(wire.say(step.say))}`);
       }
 
       if (step.lastReply) {
@@ -211,9 +206,7 @@ describe("the Gemini Live wire", () => {
     const wire = createLiveCallWire("gemini-live");
     wire.lastReply("Say goodbye next.");
 
-    const cue = [wire.say("Are they there?", { isForLastLine: false })].flat();
-
-    expect(cue.map((message) => toTexts(message))).toStrictEqual([["Are they there?"]]);
+    expect(toTexts(wire.say("Are they there?"))).toStrictEqual(["Are they there?"]);
 
     const { events, replies } = wire.reply("They typed: hello");
 

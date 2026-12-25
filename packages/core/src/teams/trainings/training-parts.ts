@@ -8,7 +8,11 @@ import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";
 
 export const namingSchema = z.enum(["done", "failed", "going"]);
-export const writingSchema = z.enum(["failed", "notStarted", "written", "writing"]);
+/**
+ * `asTheyGo`: one of Zoonk's, written when somebody gets there. Whether it is by now isn't said, since that would tell
+ * a small company how far its people are.
+ */
+export const writingSchema = z.enum(["asTheyGo", "failed", "notStarted", "written", "writing"]);
 
 export const testSchema = z
   .object({

@@ -3,7 +3,9 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { approveBrandChanges } from "../../brands/changes/decide-brand-changes";
+import { listBrandChanges } from "../../brands/changes/list-brand-changes";
 import { publishBrandChanges } from "../../brands/changes/publish-brand-changes";
+import { getBrandLesson } from "../../brands/courses/get-brand-lesson";
 import { startPaying } from "../_test-utils/paying-team";
 import { signedInAs } from "../_test-utils/sign-in";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -76,6 +78,34 @@ describe("a team's course, changed through the engine every company shares", () 
 
     expect(course).toMatchObject({ isPublished: false, visibility: "private" });
     expect(lessons).toMatchObject([{ visibility: "private" }]);
+  });
+
+  it("says who changed it by the name on the company's list, never by their account's", async () => {
+    const world = await payingWorld();
+    const { organizationId, people, refunds } = world;
+    const lessonId = refunds.lessons[0]?.id ?? "";
+
+    // As the account of somebody who joined with a link and logged in with a code.
+    await db
+      .update(tables.users)
+      .set({ name: "" })
+      .where(eq(tables.users.id, people.writer.userId));
+
+    await expect(
+      publish(world, { id: lessonId, model: "Lesson", set: { description: "Which day counts." } }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    const [opened, listed] = await world.as("maya", () =>
+      Promise.all([
+        getBrandLesson({ lessonId, organizationId }),
+        listBrandChanges({ organizationId, show: "history" }),
+      ]),
+    );
+
+    const proposer = { image: null, name: "Aisha Bello" };
+
+    expect(opened).toMatchObject({ lesson: { history: [{ proposer }] } });
+    expect(listed).toMatchObject({ changes: [{ decider: proposer.name, proposer }] });
   });
 
   it("can't be public, a product's or an answer to a customer", async () => {

@@ -100,6 +100,8 @@ export type OwnDb = Counts<TeamsOwnTable> & {
 type ShownScope = OwnScope & {
   /** No relation leads from the company's tables to a course begun alone, so they come by id. */
   begunIds: readonly string[];
+  /** Whoever was taken out and joined again is on the list twice. What's theirs from before is still theirs. */
+  everPersonIds: readonly string[];
 };
 
 const IS_OPEN = { isOpen: true, state: "ready" } as const;
@@ -115,9 +117,10 @@ function toTrainings({ begunIds, personId }: Pick<ShownScope, "begunIds" | "pers
  * Each row comes from something of theirs or open to everybody. Whoever writes the company's situations finds
  * every one, to practice it too.
  */
-function shownTo({ begunIds, personId, role }: ShownScope): {
+function shownTo({ begunIds, everPersonIds, personId, role }: ShownScope): {
   [Name in ShownTable]: Filter<Name>;
 } {
+  const everTheirs = { personId: { in: [...everPersonIds] } };
   const isTheirs = { works: { personId } };
   const training = toTrainings({ begunIds, personId });
 
@@ -129,8 +132,8 @@ function shownTo({ begunIds, personId, role }: ShownScope): {
     teamsNotes: { fromId: personId },
     teamsPeople: { id: personId },
     teamsPoints: { state: { in: ["practiced", "taught"] }, training },
-    teamsProofs: { personId },
-    teamsShownPractices: { personId },
+    teamsProofs: everTheirs,
+    teamsShownPractices: everTheirs,
     teamsSituations: role === "learns" ? { OR: [IS_OPEN, isTheirs, { trainings: training }] } : {},
     teamsTexts: { OR: [{ kind: "notice" }, { trainings: training }] },
     teamsTrainings: training,
@@ -217,11 +220,20 @@ function openRules(scope: ShownScope): Rules {
  */
 export function ownDb(
   tx: TransactionClient,
-  { begunIds = [], ...person }: OwnScope & Partial<ShownScope>,
+  { begunIds = [], everPersonIds = [], ...person }: OwnScope & Partial<ShownScope>,
 ): OwnDb {
-  const scope = { ...person, begunIds };
+  const scope = { ...person, begunIds, everPersonIds: [...everPersonIds, person.personId] };
   const { organizationId } = scope;
-  const door = openDoor(tx, openRules(scope));
+  const rules = openRules(scope);
+  const door = openDoor(tx, rules);
+
+  // What they showed before they left and came back is still in the name they had then, so a change stamps none.
+  const shown = openDoor(
+    tx,
+    Object.fromEntries(
+      Object.entries(rules).map(([name, { filter }]) => [name, { filled: {}, filter }]),
+    ),
+  );
 
   const own = {
     $count: (table: AnyTable, condition?: SQL) =>
@@ -260,7 +272,7 @@ export function ownDb(
       return {
         set: (values: object) => {
           const theirs = Object.entries(values).filter(([column]) => allowed.includes(column));
-          return findBy(name, door.update(table).set(Object.fromEntries(theirs)));
+          return findBy(name, shown.update(table).set(Object.fromEntries(theirs)));
         },
       };
     },

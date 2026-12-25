@@ -1,5 +1,13 @@
 import "server-only";
-import { type TeamsMessage, type TeamsPerson, asc, matching, sameAs, tables } from "@zoonk/db";
+import {
+  type TeamsMessage,
+  type TeamsPerson,
+  type TransactionClient,
+  asc,
+  matching,
+  sameAs,
+  tables,
+} from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
 import { type Reads } from "../access/open-door";
@@ -78,7 +86,14 @@ export type TeamsMessageFacts = {
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
 
-export type MessageGiven<Db> = { db: Db; message: TeamsMessage; now: Date; person: TeamsPerson };
+export type MessageGiven<Db> = {
+  db: Db;
+  message: TeamsMessage;
+  now: Date;
+  person: TeamsPerson;
+  /** The write that sends it, for core's functions that read what isn't in `db`, such as the bill. */
+  tx: TransactionClient;
+};
 
 /** It's about whoever gets it, and nobody else hears it. */
 type AboutThemselves<Facts> = {
@@ -187,24 +202,28 @@ export const MESSAGE_READERS: Readers = {
   },
 
   askedToPay: {
-    read: async ({ db, message, now }) =>
-      (await hasLivePlan(message.organizationId, { now }))
+    read: async ({ db, message, now, tx }) =>
+      (await hasLivePlan(message.organizationId, { db: tx, now }))
         ? null
         : { from: await readName(db, message.about) },
     to: "owns",
   },
 
   bill: {
-    read: ({ message, now }) =>
-      readTeamsBillFacts({ now, organizationId: message.organizationId, what: message.about }),
+    read: ({ message, now, tx }) =>
+      readTeamsBillFacts(tx, { now, organizationId: message.organizationId, what: message.about }),
     to: "owns",
   },
 
   buddy: { read: readBuddy, to: "themselves" },
 
   ceiling: {
-    read: ({ message, now }) =>
-      readTeamsCeilingFacts({ now, organizationId: message.organizationId, what: message.about }),
+    read: ({ message, now, tx }) =>
+      readTeamsCeilingFacts(tx, {
+        now,
+        organizationId: message.organizationId,
+        what: message.about,
+      }),
     to: "runs",
   },
 

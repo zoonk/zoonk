@@ -4,7 +4,6 @@ import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { type Subscription, db, eq, foundRow, tables } from "@zoonk/db";
-import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
@@ -12,6 +11,7 @@ import { type BillingPressAnswer } from "../../brands/billing/billing-ask";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
 import { readLastCheckout, settleUnsavedCheckout } from "../../brands/billing/settle-checkout";
 import { findLivePlan } from "../../companies/money/find-live-plan";
+import { ensureRate } from "../../companies/money/month-money";
 import { getTeamsUrl } from "../teams-url";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY, TEAMS_PLAN } from "./_utils/teams-plan";
@@ -94,12 +94,7 @@ async function findPayingTerms(organizationId: string) {
   const asked = company.currency ?? getBillCurrency(company.country);
   const currency = BILL_CURRENCIES.find((code) => code === asked);
 
-  // A month in another currency can't open without the day's rate.
-  const hasRate =
-    currency === DEFAULT_CURRENCY ||
-    (await db.$count(tables.exchangeRates, eq(tables.exchangeRates.currency, asked))) > 0;
-
-  return currency && hasRate
+  return currency && (await ensureRate(currency))
     ? { address: company.address, currency, personCents: TEAM_PRICES[currency].person }
     : null;
 }

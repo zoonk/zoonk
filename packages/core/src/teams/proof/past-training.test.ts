@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ask, get } from "../_test-utils/ask-teams";
 import { innerTeams } from "../_test-utils/capabilities";
-import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { listRequired } from "../required/list-required";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
+import { correctProof } from "./correct-proof";
 import {
   addPastTraining,
   listPastLists,
@@ -158,6 +159,10 @@ describe("last year's training", () => {
       get(world, { capability: undoPastTraining, sent: { listId } }),
     ).resolves.toStrictEqual({ removed: 3 });
 
+    await expect(
+      ask(world, { capability: undoPastTraining, sent: { listId } }),
+    ).resolves.toStrictEqual({ reason: "tooLate", status: "refused" });
+
     // Asked of her like of everybody who never took it: this one has no day.
     await expect(
       world.db.query.teamsWorks.findMany({
@@ -165,6 +170,72 @@ describe("last year's training", () => {
         where: { personId: world.people.nina.id, trainingId },
       }),
     ).resolves.toStrictEqual([{ dueOn: null }]);
+  });
+
+  it("keeps the last day somebody read off the paper when its day was typed wrong, and moves one we worked out", async () => {
+    const world = await makeTeamsWorld();
+    const trainingId = await giveForklifts(world);
+
+    const listId = await start(world, [
+      ...ROWS.slice(0, 3),
+      ["Marcus Lee", "First aid", `${YEAR - 2}-10-04`, `${YEAR - 1}-10-04`, ""],
+    ]);
+
+    const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
+
+    const places = Object.fromEntries(
+      kinds.map(({ key, title }) => [key, title === "First aid" ? null : trainingId]),
+    );
+
+    await get(world, { capability: addPastTraining, sent: { listId, places } });
+
+    const proofOf = (persona: Persona) =>
+      world.db.query.teamsProofs
+        .findFirst({
+          where: { correctedBy: false, personId: world.people[persona].id, source: "beforeZoonk" },
+        })
+        .then(foundRow);
+
+    const correct = async (persona: Persona, doneOn = `${YEAR - 1}-11-04`) => {
+      const { id: proofId } = await proofOf(persona);
+      const sent = { changes: { doneOn }, proofId, why: "It was in November" };
+      return ask(world, { capability: correctProof, sent });
+    };
+
+    await correct("nina");
+    await correct("noah");
+
+    const doneOn = new Date(`${YEAR - 1}-11-04`);
+    const [given, workedOut] = [`${YEAR + 2}-10-04`, `${YEAR + 2}-11-04`];
+
+    await expect(proofOf("nina")).resolves.toMatchObject({ doneOn, validUntil: new Date(given) });
+
+    await expect(proofOf("noah")).resolves.toMatchObject({
+      doneOn,
+      validUntil: new Date(workedOut),
+    });
+
+    await correct("nina", `${YEAR - 1}-12-04`);
+
+    await expect(proofOf("nina")).resolves.toMatchObject({ validUntil: new Date(given) });
+
+    await expect(correct("marcus")).resolves.toStrictEqual({
+      reason: "afterItsEnd",
+      status: "refused",
+    });
+
+    // One corrected is still one.
+    await expect(get(world, { capability: listPastLists })).resolves.toMatchObject([
+      { id: listId, records: 3 },
+    ]);
+
+    await expect(
+      get(world, { capability: undoPastTraining, sent: { listId } }),
+    ).resolves.toStrictEqual({ removed: 3 });
+
+    await expect(
+      world.db.$count(tables.teamsProofs, eq(tables.teamsProofs.importId, listId)),
+    ).resolves.toBe(0);
   });
 
   it("can’t be put on another company’s training, or added with no day at all", async () => {

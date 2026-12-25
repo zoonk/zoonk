@@ -6,10 +6,10 @@ import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
+import { AUTHOR, nameAuthors } from "../../companies/name-authors";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { getPersonName, toNamedPerson } from "../_utils/person-name";
 import { canGoBack } from "./_utils/can-undo";
 import {
   type ChangeKind,
@@ -54,8 +54,8 @@ export type BrandChangeRow = {
 
 const include = {
   with: {
-    decider: { columns: { email: true, name: true } },
-    proposer: { columns: { email: true, image: true, name: true } },
+    decider: { ...AUTHOR },
+    proposer: { ...AUTHOR },
     revertedBy: { columns: { id: true }, where: { status: "applied" } },
   },
 } as const;
@@ -165,7 +165,7 @@ export async function listBrandChanges({
     changes: contentFixChangesSchema.parse(fix.changes),
   }));
 
-  const [names, clients, lacksPlan] = await Promise.all([
+  const [names, clients, lacksPlan, authors] = await Promise.all([
     loadReviewNames({
       changes: read.flatMap((fix) => fix.changes),
       organizationId: company,
@@ -174,6 +174,10 @@ export async function listBrandChanges({
     }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
     readLacksPlan(actor),
+    nameAuthors(
+      actor,
+      fixes.flatMap(({ decider, proposer }) => [decider, proposer]),
+    ),
   ]);
 
   const changes = firsts.flatMap(({ batchId, id }) => {
@@ -200,12 +204,12 @@ export async function listBrandChanges({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
           unit: fix.unit,
         })),
-        decider: isStaff || !first.decider ? null : getPersonName(first.decider),
+        decider: isStaff ? null : (authors.get(first.deciderId)?.name ?? null),
         firstWords: readChangedWords(stored, names)[0] ?? null,
         id,
         isYours: first.proposerId === actor.userId,
         kind: readChangeKind(stored, names),
-        proposer: isStaff || !first.proposer ? null : toNamedPerson(first.proposer),
+        proposer: isStaff ? null : (authors.get(first.proposerId) ?? null),
         reason: isStaff ? "" : first.reason,
         reviewUrl: isStaff ? null : getReviewUrl({ ...actor, batchId }),
         setting: readChangedSetting(stored, names),

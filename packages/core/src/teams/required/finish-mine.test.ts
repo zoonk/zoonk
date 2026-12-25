@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { listOwed } from "../../_test-utils/follow-ups";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -153,7 +154,13 @@ describe("what’s left after the lessons", () => {
 
     const proof = foundRow(await world.db.query.teamsProofs.findFirst({ where: { workId } }));
 
-    expect(proof).toMatchObject({ minimumMet: true, textHashes: ["words", policyHash] });
+    const { drawing, how, name, textHash } = drawn;
+
+    expect(proof).toMatchObject({
+      minimumMet: true,
+      signature: { policy: { drawing, how, name, textHash } },
+      textHashes: ["words", policyHash],
+    });
 
     const seen = await get(world, { capability: readRequired, sent: { trainingId } });
 
@@ -396,10 +403,11 @@ describe("a certificate from another school", () => {
       sent: { certificateId: world.sentCertificateId, counts: null },
     });
 
-    expect(answer).toMatchObject({
-      added: false,
-      unusedFile: expect.stringContaining(world.people.noah.id),
-    });
+    expect(answer).toStrictEqual({ added: false });
+
+    await expect(listOwed(world.people.maya.userId)).resolves.toMatchObject([
+      { input: { files: [expect.stringContaining(world.people.noah.id)] }, kind: "removeFiles" },
+    ]);
 
     await expect(
       world.db.query.teamsImports.findFirst({ where: { id: world.sentCertificateId } }),

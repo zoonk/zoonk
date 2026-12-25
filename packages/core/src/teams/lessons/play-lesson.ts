@@ -21,7 +21,7 @@ import { countTime, getRound, holdPart, readPlace } from "./_utils/own-part";
 import { toJson } from "./_utils/to-json";
 import { type OpenedLesson, getGivenId, openGivenLesson } from "./given";
 import { type OwnRun, toOwnRun } from "./own-run";
-import { holdOpenedPart, pinLessons } from "./start-course";
+import { fixVersion, holdOpenedPart, isOnScreen, pinLessons } from "./start-course";
 
 const lessonAt = { lessonId: uuidSchema(), version: z.int().positive() };
 const inGiven = { givenId: uuidSchema(), ...lessonAt };
@@ -52,9 +52,14 @@ export const openLesson = defineOwnChange({
   run: async ({ loaded, now, ...asking }, { version, ...named }) => {
     const { db, tx } = asking;
     const { lesson } = await openForChange(asking, { ...named, version });
+
+    if (lesson.part?.lessonVersion === null) {
+      await fixVersion({ db, now, tx }, { lesson, version });
+    }
+
     const held = lesson.part && (await holdPart(tx, { db, partId: lesson.part.id }));
 
-    if (!loaded || (held && lesson.version !== version)) {
+    if (!loaded || (held && !isOnScreen(held, { lesson, version }))) {
       return notThere();
     }
 

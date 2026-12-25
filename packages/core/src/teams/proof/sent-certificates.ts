@@ -3,6 +3,7 @@ import { db, desc, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   defineOwnChange,
   defineOwnRead,
@@ -205,6 +206,7 @@ export const listSentCertificates = defineTeamsRead({
   output: z.array(
     saidSchema.extend({
       id: uuidSchema(),
+      isPicture: z.boolean(),
       person: z.object({ id: uuidSchema(), name: z.string() }),
     }),
   ),
@@ -225,9 +227,9 @@ export const listSentCertificates = defineTeamsRead({
       where: { id: { in: sent.map(({ personId }) => personId) }, leftOn: { isNull: true } },
     });
 
-    return sent.flatMap(({ id, personId, said }) => {
+    return sent.flatMap(({ file, id, personId, said }) => {
       const person = people.find((known) => known.id === personId);
-      return person ? [{ ...said, id, person }] : [];
+      return person ? [{ ...said, id, isPicture: !file.endsWith(".pdf"), person }] : [];
     });
   },
   tool: false,
@@ -242,7 +244,7 @@ export const answerCertificate = defineTeamsChange({
   }),
   name: "answerCertificate",
   needs: "runs",
-  output: z.object({ added: z.boolean(), unusedFile: z.string().nullable() }),
+  output: z.object({ added: z.boolean() }),
   reach: "people",
   run: async ({ actor, db: client, now, tx }, { certificateId, counts }) => {
     const [claimed] = await client
@@ -314,13 +316,21 @@ export const answerCertificate = defineTeamsChange({
         .update(tables.teamsImports)
         .set({ rows: null })
         .where(eq(tables.teamsImports.id, certificateId));
+
+      await oweFollowUps({
+        db: tx,
+        followUps: [
+          { input: { files: [file], folders: [], publicFolders: [] }, kind: "removeFiles" },
+        ],
+        userId: actor.userId,
+      });
     }
 
     return {
       aboutId: personId,
       after: counts ? { ...pickSaid(counts.said), counts: true } : { counts: false },
       before: null,
-      output: { added: counts !== null, unusedFile: counts ? null : file },
+      output: { added: counts !== null },
     };
   },
   tool: false,

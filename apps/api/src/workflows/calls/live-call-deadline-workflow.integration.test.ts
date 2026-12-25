@@ -3,7 +3,7 @@ import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini
 import { closeGeminiLiveSession } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { liveCallDeadlineWorkflow } from "./live-call-deadline-workflow";
@@ -17,9 +17,10 @@ vi.mock("@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session", () => ({
 
 const HELD_SECONDS = 60;
 
-async function liveConnection() {
+/** On for two minutes, so its app had time to join. */
+async function liveConnection({ leftMs = MS_PER_HOUR } = {}) {
   const user = await userFixture();
-  const startedAt = new Date();
+  const startedAt = new Date(Date.now() - 2 * MS_PER_MINUTE);
   const providerSessionId = `live_${crypto.randomUUID()}`;
 
   const connection = foundRow(
@@ -28,7 +29,8 @@ async function liveConnection() {
       .values({
         conversationId: crypto.randomUUID(),
         costMicros: 72_500,
-        deadlineAt: new Date(startedAt.getTime() + MS_PER_HOUR),
+        createdAt: startedAt,
+        deadlineAt: new Date(Date.now() + leftMs),
         heldSeconds: HELD_SECONDS,
         liveModel: GEMINI_LIVE_MODEL,
         providerSessionId,
@@ -57,21 +59,24 @@ describe(liveCallDeadlineWorkflow, () => {
     vi.mocked(closeGeminiLiveSession).mockReset().mockResolvedValue("ended");
   });
 
-  it("[1] sleeps until the deadline, then settles the call", async () => {
+  it("[1] ends a call nobody is on anymore long before its deadline", async () => {
     const connection = await liveConnection();
+    vi.mocked(closeGeminiLiveSession).mockResolvedValueOnce("held");
 
     const run = await start(liveCallDeadlineWorkflow, [
       { connectionId: connection.id, deadlineAt: connection.deadlineAt },
     ]);
 
-    const sleepId = await waitForSleep(run);
+    const nextCheck = await waitForSleep(run);
 
-    expect(closeGeminiLiveSession).not.toHaveBeenCalled();
+    await expect(
+      db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
+    ).resolves.toMatchObject({ state: "live" });
 
-    await getRun(run.runId).wakeUp({ correlationIds: [sleepId] });
+    await getRun(run.runId).wakeUp({ correlationIds: [nextCheck] });
     await run.returnValue;
 
-    expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
+    expect(closeGeminiLiveSession).toHaveBeenCalledTimes(2);
 
     await expect(
       db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
@@ -82,17 +87,15 @@ describe(liveCallDeadlineWorkflow, () => {
     ).resolves.toMatchObject({ seconds: expect.any(Number) });
   });
 
-  it("[1] asks again about a call an app still holds, and settles it once that app is gone", async () => {
-    const connection = await liveConnection();
-    vi.mocked(closeGeminiLiveSession).mockResolvedValueOnce("held");
+  it("[1] asks again past the deadline about a call an app still holds, and settles it once that app is gone", async () => {
+    const connection = await liveConnection({ leftMs: 1000 });
+    vi.mocked(closeGeminiLiveSession).mockResolvedValueOnce("held").mockResolvedValueOnce("held");
 
     const run = await start(liveCallDeadlineWorkflow, [
       { connectionId: connection.id, deadlineAt: connection.deadlineAt },
     ]);
 
-    const deadline = await waitForSleep(run);
-    await getRun(run.runId).wakeUp({ correlationIds: [deadline] });
-    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledTimes(2), 5000);
 
     await expect(
       db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),

@@ -17,7 +17,14 @@ function getStepId(context: CreateLessonQuestionInput["context"]): string | null
 }
 
 function connectHelp({ company, ...at }: HelpAt): LessonTutorConfig["connection"] {
-  return getPageTutorConnection(async ({ context, question }, earlier) => {
+  // A question keeps its name until something answers, so one whose answer never arrived isn't paid twice. Asking
+  // again after that is another question.
+  const unheard = new Map<string, string>();
+
+  return getPageTutorConnection(async ({ context, question, requestId: asked }, earlier) => {
+    const requestId = unheard.get(asked) ?? crypto.randomUUID();
+    unheard.set(asked, requestId);
+
     const response = await fetch("/api/lesson/help", {
       body: JSON.stringify({
         company,
@@ -25,12 +32,15 @@ function connectHelp({ company, ...at }: HelpAt): LessonTutorConfig["connection"
           ...at,
           earlier: earlier.slice(-MOST_EARLIER),
           question,
+          requestId,
           stepId: getStepId(context),
         },
       }),
       headers: { "Content-Type": "application/json" },
       method: "POST",
     });
+
+    unheard.delete(asked);
 
     return response.ok && response.body
       ? response.body.pipeThrough(new TextDecoderStream())

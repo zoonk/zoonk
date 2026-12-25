@@ -3,8 +3,11 @@ import {
   type Filter,
   type TeamsProof,
   type TransactionClient,
+  db,
+  foundRow,
   jsonAt,
   matching,
+  sql,
   tables,
 } from "@zoonk/db";
 import { addDays, latest } from "@zoonk/utils/calendar-day";
@@ -18,14 +21,17 @@ import { getKeepUntil } from "../work/_utils/write-proof";
 import { signatureSchema } from "../work/work-facts";
 import { getProofFile } from "./_utils/proof-file";
 
-async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promise<TeamsProof[][]> {
+async function readChains(
+  client: SystemDb,
+  chains: readonly TeamsProof[][],
+): Promise<TeamsProof[][]> {
   const ids = chains.flatMap((chain) => chain.at(-1)?.correctsId ?? []);
 
   if (ids.length === 0) {
     return [...chains];
   }
 
-  const earlier = await db.query.teamsProofs.findMany({ where: { id: { in: [...ids] } } });
+  const earlier = await client.query.teamsProofs.findMany({ where: { id: { in: [...ids] } } });
   const byId = new Map(earlier.map((proof) => [proof.id, proof]));
 
   const longer = chains.map((chain) => {
@@ -36,7 +42,7 @@ async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promis
   return [
     ...longer.filter(({ isWhole }) => isWhole).map(({ chain }) => chain),
     ...(await readChains(
-      db,
+      client,
       longer.filter(({ isWhole }) => !isWhole).map(({ chain }) => chain),
     )),
   ];
@@ -69,7 +75,7 @@ function mayBeAsked(
 }
 
 /** One sheet can be the photo of a whole room, so it goes with the last record that stands on it. */
-async function findUnusedFiles(db: SystemDb, proofs: readonly TeamsProof[]): Promise<string[]> {
+async function findUnusedFiles(client: SystemDb, proofs: readonly TeamsProof[]): Promise<string[]> {
   const files = [...new Set(proofs.flatMap((proof) => getProofFile(proof) ?? []))];
 
   if (files.length === 0) {
@@ -77,11 +83,11 @@ async function findUnusedFiles(db: SystemDb, proofs: readonly TeamsProof[]): Pro
   }
 
   const [standing, waiting] = await Promise.all([
-    db.query.teamsProofs.findMany({
+    client.query.teamsProofs.findMany({
       columns: { fileUrl: true },
-      where: { fileUrl: { in: [...files] } },
+      where: { fileUrl: { in: [...files] }, id: { notIn: proofs.map(({ id }) => id) } },
     }),
-    db.query.teamsWorks.findMany({
+    client.query.teamsWorks.findMany({
       columns: { signature: true },
       where: { doneOn: { isNull: true }, signature: { isNotNull: true } },
     }),
@@ -111,16 +117,19 @@ export async function forgetProofs(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<number> {
-  const db = systemDb(tx, organizationId);
+  const client = systemDb(tx, organizationId);
   // The database counts the day the same way, and refuses one that isn't over.
   const today = toUTCMidnight(now);
   const passed = { lt: today };
 
-  const [company, { kept }] = await Promise.all([readPlacedCompany(db), findWhoIsGone(db, now)]);
+  const [company, { kept }] = await Promise.all([
+    readPlacedCompany(client),
+    findWhoIsGone(client, now),
+  ]);
 
   const isGone = { personId: { notIn: kept.map(({ id }) => id) } } satisfies Filter<"teamsProofs">;
 
-  const old = await db.query.teamsProofs.findMany({
+  const old = await client.query.teamsProofs.findMany({
     where: {
       OR: [
         { keepUntil: { isNull: true }, ...isGone },
@@ -131,7 +140,7 @@ export async function forgetProofs(
     },
   });
 
-  const people = await db.query.teamsPeople.findMany({
+  const people = await client.query.teamsPeople.findMany({
     columns: { id: true, place: true },
     where: { id: { in: old.map(({ personId }) => personId) } },
   });
@@ -139,7 +148,7 @@ export async function forgetProofs(
   const placeOf = new Map(people.map(({ id, place }) => [id, place]));
 
   const chains = await readChains(
-    db,
+    client,
     old.map((proof) => [proof]),
   );
 
@@ -157,15 +166,25 @@ export async function forgetProofs(
     return 0;
   }
 
+  const files = await findUnusedFiles(client, proofs);
+
+  if (files.length > 0) {
+    const { filesToRemove } = tables.teamsCompanies;
+
+    await client
+      .update(tables.teamsCompanies)
+      .set({ filesToRemove: sql`${filesToRemove} || ${sql.param(files)}::text[]` });
+  }
+
   const count =
     (
-      await db
+      await client
         .delete(tables.teamsProofs)
         .where(matching.teamsProofs({ id: { in: proofs.map(({ id }) => id) } }))
     ).rowCount ?? 0;
 
   // What they signed, and what they sent, go with the record of it.
-  await db
+  await client
     .update(tables.teamsWorks)
     .set({ signature: null })
     .where(
@@ -175,11 +194,9 @@ export async function forgetProofs(
       }),
     );
 
-  const files = await findUnusedFiles(db, proofs);
-
   await Promise.all(
     files.map((file) =>
-      db
+      client
         .update(tables.teamsImports)
         .set({ rows: null })
         .where(
@@ -191,10 +208,25 @@ export async function forgetProofs(
     ),
   );
 
-  // Last, so a file that couldn't be deleted leaves its records for another day.
-  if (files.length > 0) {
-    await deleteStoredFiles(files);
+  return count;
+}
+
+/** After the write that forgot them. What couldn't go is there the next morning, and one that's gone goes again. */
+export async function removeForgottenFiles(organizationId: string): Promise<void> {
+  const client = systemDb(db, organizationId);
+
+  const { filesToRemove } = foundRow(
+    await client.query.teamsCompanies.findFirst({ columns: { filesToRemove: true } }),
+  );
+
+  if (filesToRemove.length === 0) {
+    return;
   }
 
-  return count;
+  await deleteStoredFiles(filesToRemove);
+
+  await client
+    .update(tables.teamsCompanies)
+    .set({ filesToRemove: [] })
+    .where(matching.teamsCompanies({ filesToRemove: { eq: filesToRemove } }));
 }

@@ -50,8 +50,8 @@ async function loadQuestion(
 ): Promise<{ partId: string; step: PlayableLibraryStep } | null> {
   const part = parts.find(({ id }) => id === partId);
 
-  const lesson =
-    part && (await loadLessonAt({ lessonId: part.lessonId, version: part.lessonVersion }));
+  const { lessonId = "", lessonVersion: version = null } = part ?? {};
+  const lesson = version === null ? null : await loadLessonAt({ lessonId, version });
 
   const step = lesson?.steps.find((item) => item.id === stepId && isAnswerableStep(item));
 

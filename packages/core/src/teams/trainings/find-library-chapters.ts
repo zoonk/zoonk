@@ -1,5 +1,13 @@
 import "server-only";
-import { type Filter, asc, db, getListedCourseWhere } from "@zoonk/db";
+import {
+  type Filter,
+  type TransactionClient,
+  asc,
+  db,
+  eq,
+  getListedCourseWhere,
+  tables,
+} from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { toTerms } from "../../library/sources/material-pages";
@@ -84,6 +92,50 @@ function toChapter({
         },
       ]
     : [];
+}
+
+export async function listGivableChapterIds(
+  client: TransactionClient,
+  courseId: string,
+): Promise<string[]> {
+  const placed = await client.query.courseChapters.findMany({
+    columns: { chapterId: true },
+    orderBy: (row) => [asc(row.level), asc(row.position)],
+    where: { chapter: GIVEN, courseId },
+  });
+
+  return placed.map(({ chapterId }) => chapterId);
+}
+
+/** Of what can be given of each. */
+export async function measureLibraryCourses(
+  courseIds: readonly string[],
+): Promise<Map<string, { chapters: number; lessons: number }>> {
+  const placed = await db.query.courseChapters.findMany({
+    columns: { courseId: true },
+    where: { chapter: GIVEN, courseId: { in: [...courseIds] } },
+    with: {
+      chapter: {
+        columns: {},
+        extras: {
+          lessons: (row) =>
+            db.$count(tables.chapterLessons, eq(tables.chapterLessons.chapterId, row.id)),
+        },
+      },
+    },
+  });
+
+  const byCourse = Map.groupBy(placed, ({ courseId }) => courseId);
+
+  return new Map(
+    [...byCourse].map(([courseId, chapters]) => [
+      courseId,
+      {
+        chapters: chapters.length,
+        lessons: chapters.reduce((sum, { chapter }) => sum + chapter.lessons, 0),
+      },
+    ]),
+  );
 }
 
 const FROM_A_COURSE = 2;

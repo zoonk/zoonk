@@ -110,6 +110,11 @@ export const contractPayments = pgTable(
     contractId: uuid("contract_id").notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     dueOn: date("due_on", { mode: "date" }).notNull(),
+    /**
+     * How much of `amount` the months that ended added to what was agreed: their people, and the AI that isn't
+     * inside the price. Written with `amount`, and asked for even when the rest of the payment no longer is.
+     */
+    extra: bigint({ mode: "bigint" }).default(0n).notNull(),
     fileName: text("file_name"),
     /** The invoice our team attached. */
     fileUrl: text("file_url"),

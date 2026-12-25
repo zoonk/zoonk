@@ -105,7 +105,7 @@ async function readFacts(
   const reader = MESSAGE_READERS[kind];
 
   if (reader.to === "themselves") {
-    return reader.read({ db: client, message, now, person });
+    return reader.read({ db: client, message, now, person, tx });
   }
 
   const { id: personId, organizationId, userId } = person;
@@ -124,6 +124,7 @@ async function readFacts(
     message,
     now,
     person,
+    tx,
   });
 }
 

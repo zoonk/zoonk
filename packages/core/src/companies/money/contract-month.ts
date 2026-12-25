@@ -1,24 +1,27 @@
-import { addMonths } from "@zoonk/utils/calendar-day";
-
-const MONTHS_PER_YEAR = 12;
-
-function countMonths(from: Date, to: Date): number {
-  return (
-    (to.getUTCFullYear() - from.getUTCFullYear()) * MONTHS_PER_YEAR +
-    to.getUTCMonth() -
-    from.getUTCMonth()
-  );
-}
+import { addMonths, countWholeMonths } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 
 /**
- * Counted from the contract's first moment, so no job has to move it forward. The contract's last day isn't
- * here: nothing closes on it until our team ends the contract.
+ * Counted from the contract's first day on the customer's own calendar, so no job has to move it forward and a
+ * clock that changes in March moves no day. The contract's last day isn't here: nothing closes on it until our
+ * team ends the contract.
  */
-export function getContractMonth({ now, startsAt }: { now: Date; startsAt: Date }): {
-  endsAt: Date;
+export function getContractMonth({
+  now,
+  startsAt,
+  timeZone,
+}: {
+  now: Date;
   startsAt: Date;
-} {
-  const months = countMonths(startsAt, now);
-  const current = addMonths(startsAt, months) > now ? months - 1 : months;
-  return { endsAt: addMonths(startsAt, current + 1), startsAt: addMonths(startsAt, current) };
+  timeZone: string;
+}): { endsAt: Date; startsAt: Date } {
+  const firstDay = getDateInTimeZone({ date: startsAt, timeZone });
+  const current = countWholeMonths(firstDay, getDateInTimeZone({ date: now, timeZone }));
+
+  const startOf = (month: number) =>
+    month === 0
+      ? startsAt
+      : getStartOfLocalDay({ localDate: addMonths(firstDay, month), timeZone });
+
+  return { endsAt: startOf(current + 1), startsAt: startOf(current) };
 }

@@ -2965,9 +2965,15 @@
                               "maximum": 9007199254740991
                             },
                             "dueOn": {
-                              "type": [
-                                "string",
-                                "null"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
                               ]
                             },
                             "hard": {
@@ -3143,7 +3149,9 @@
                               "type": "string"
                             },
                             "today": {
-                              "type": "string"
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                             },
                             "trainingId": {
                               "type": "string",
@@ -3223,6 +3231,27 @@
                           "items": {
                             "type": "object",
                             "properties": {
+                              "chapters": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "title"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
                               "courseId": {
                                 "type": "string",
                                 "format": "uuid",
@@ -3234,6 +3263,9 @@
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
                               "isBehind": {
+                                "type": "boolean"
+                              },
+                              "isCatalog": {
                                 "type": "boolean"
                               },
                               "isGoing": {
@@ -3253,6 +3285,11 @@
                                 "items": {
                                   "type": "object",
                                   "properties": {
+                                    "chapterId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
                                     "id": {
                                       "type": "string",
                                       "format": "uuid",
@@ -3275,6 +3312,7 @@
                                     "writing": {
                                       "type": "string",
                                       "enum": [
+                                        "asTheyGo",
                                         "failed",
                                         "notStarted",
                                         "written",
@@ -3283,6 +3321,7 @@
                                     }
                                   },
                                   "required": [
+                                    "chapterId",
                                     "id",
                                     "isRead",
                                     "isUnsure",
@@ -3324,9 +3363,11 @@
                               }
                             },
                             "required": [
+                              "chapters",
                               "courseId",
                               "id",
                               "isBehind",
+                              "isCatalog",
                               "isGoing",
                               "isReady",
                               "isWhole",
@@ -3761,6 +3802,7 @@
                                 "writing": {
                                   "type": "string",
                                   "enum": [
+                                    "asTheyGo",
                                     "failed",
                                     "notStarted",
                                     "written",
@@ -3788,7 +3830,9 @@
                           "type": "string"
                         },
                         "today": {
-                          "type": "string"
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                         },
                         "version": {
                           "type": "integer",
@@ -4796,7 +4840,9 @@
                       "maximum": 9007199254740991
                     },
                     "today": {
-                      "type": "string"
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                     }
                   },
                   "required": [
@@ -4923,22 +4969,42 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "owedCents": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "description": "The part that isn't inside a contract's price"
                               }
                             },
                             "required": [
                               "cents",
-                              "kinds"
+                              "kinds",
+                              "owedCents"
                             ],
                             "additionalProperties": false
                           },
                           "currency": {
                             "type": "string"
                           },
-                          "endsAt": {
-                            "type": "string"
+                          "firstDay": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "fixedCents": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "What a contract has for everybody, due in these days"
                           },
                           "id": {
                             "type": "string"
+                          },
+                          "lastDay": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                           },
                           "people": {
                             "type": "object",
@@ -4972,9 +5038,6 @@
                               }
                             ]
                           },
-                          "startsAt": {
-                            "type": "string"
-                          },
                           "totalCents": {
                             "type": "integer",
                             "minimum": 0,
@@ -4984,11 +5047,12 @@
                         "required": [
                           "ai",
                           "currency",
-                          "endsAt",
+                          "firstDay",
+                          "fixedCents",
                           "id",
+                          "lastDay",
                           "people",
                           "personCents",
-                          "startsAt",
                           "totalCents"
                         ],
                         "additionalProperties": false
@@ -5022,9 +5086,15 @@
                               ]
                             },
                             "until": {
-                              "type": [
-                                "string",
-                                "null"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
                               ]
                             },
                             "usedCents": {
@@ -5086,22 +5156,42 @@
                                       "type": "null"
                                     }
                                   ]
+                                },
+                                "owedCents": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "description": "The part that isn't inside a contract's price"
                                 }
                               },
                               "required": [
                                 "cents",
-                                "kinds"
+                                "kinds",
+                                "owedCents"
                               ],
                               "additionalProperties": false
                             },
                             "currency": {
                               "type": "string"
                             },
-                            "endsAt": {
-                              "type": "string"
+                            "firstDay": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                            },
+                            "fixedCents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "What a contract has for everybody, due in these days"
                             },
                             "id": {
                               "type": "string"
+                            },
+                            "lastDay": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                             },
                             "people": {
                               "type": "object",
@@ -5135,9 +5225,6 @@
                                 }
                               ]
                             },
-                            "startsAt": {
-                              "type": "string"
-                            },
                             "totalCents": {
                               "type": "integer",
                               "minimum": 0,
@@ -5147,11 +5234,12 @@
                           "required": [
                             "ai",
                             "currency",
-                            "endsAt",
+                            "firstDay",
+                            "fixedCents",
                             "id",
+                            "lastDay",
                             "people",
                             "personCents",
-                            "startsAt",
                             "totalCents"
                           ],
                           "additionalProperties": false
@@ -5189,10 +5277,29 @@
                         {
                           "type": "object",
                           "properties": {
+                            "contractOn": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The first day of the contract that comes after it"
+                            },
                             "endsAt": {
-                              "type": [
-                                "string",
-                                "null"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
                               ]
                             },
                             "isTheirsToKeep": {
@@ -5202,17 +5309,37 @@
                               "type": "string",
                               "const": "card"
                             },
+                            "monthEndsAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "paidBy": {
-                              "type": [
-                                "string",
-                                "null"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
                               ]
                             }
                           },
                           "required": [
+                            "contractOn",
                             "endsAt",
                             "isTheirsToKeep",
                             "kind",
+                            "monthEndsAt",
                             "paidBy"
                           ],
                           "additionalProperties": false
@@ -5233,10 +5360,17 @@
                               ]
                             },
                             "endsOn": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Null once it passed: it goes on until our team ends it"
                             },
                             "kind": {
                               "type": "string",

@@ -92,6 +92,7 @@ export const PEOPLE_COLUMNS = {
     fileUrl: "proof",
     id: "internal",
     importId: "internal",
+    isEndGiven: "proof",
     keepUntil: "proof",
     language: "proof",
     lawFields: "proof",

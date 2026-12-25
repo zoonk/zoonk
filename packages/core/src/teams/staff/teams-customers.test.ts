@@ -2,17 +2,22 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
-import { handleCompanyEvent } from "../../brands/billing/handle-company-event";
+import { closePeriod } from "../../brands/billing/_utils/close-period";
+import {
+  handleCompanyEvent,
+  listBilledCompanies,
+  reconcileCompanyBill,
+} from "../../brands/billing/handle-company-event";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { setMoney, startPaying } from "../_test-utils/paying-team";
 import { makeCompany } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { getTeamsCustomer } from "./get-teams-customer";
-import { endTeamsPlan, giveTeamsPlan, stopTeamsCard } from "./give-teams-plan";
+import { giveTeamsPlan } from "./give-teams-plan";
 import { liftAiCeiling } from "./lift-ai-ceiling";
 import { countTeamsToDo, listTeamsCustomers } from "./list-teams-customers";
 import { openTeamsCompany } from "./open-teams-company";
@@ -160,6 +165,8 @@ describe("a company our team looks after", () => {
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
 
+    await expect(listBilledCompanies()).resolves.toContain(organizationId);
+
     await expect(
       database.$count(tables.teamsStays, eq(tables.teamsStays.personId, waiting.id)),
     ).resolves.toBe(1);
@@ -187,44 +194,7 @@ describe("a company our team looks after", () => {
     ).resolves.toMatchObject({ message: "This company is billed in USD.", status: "invalid" });
   });
 
-  it("goes on after its contract's last day, until our team ends it", async () => {
-    const { organizationId } = await makeCompany();
-    const given = await giveTeamsPlan({ organizationId, sent: contract() });
-
-    if (given.status !== "given") {
-      throw new Error(given.status);
-    }
-
-    const over = new Date(`${addIsoDays({ day: today, days: -10 })}T00:00:00Z`);
-    const { contractId } = given;
-
-    const { subscriptionId } = foundRow(
-      await db
-        .update(tables.organizationContracts)
-        .set({ endsOn: over })
-        .where(eq(tables.organizationContracts.id, contractId))
-        .returning(),
-    );
-
-    await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: over })
-      .where(eq(tables.subscriptions.id, subscriptionId ?? ""));
-
-    await expect(hasLivePlan(organizationId)).resolves.toBe(true);
-
-    await expect(
-      endTeamsPlan({ contractId, lastDay: today, organizationId, why: "They left" }),
-    ).resolves.toStrictEqual({ status: "done" });
-
-    await expect(hasLivePlan(organizationId)).resolves.toBe(true);
-
-    const inTwoDays = new Date(Date.now() + 2 * MS_PER_DAY);
-
-    await expect(hasLivePlan(organizationId, { now: inTwoDays })).resolves.toBe(false);
-  });
-
-  it("stops paying by card the day its contract starts, and not before", async () => {
+  it("pays by card until its contract starts, agreed in one press, even while Stripe doesn't answer", async () => {
     const company = await makeCompany();
     const { organizationId } = company;
     const customer = `cus_${organizationId}`;
@@ -244,19 +214,59 @@ describe("a company our team looks after", () => {
     await handleCompanyEvent(companyEvent("subscription", id));
     const startsOn = addIsoDays({ day: today, days: 20 });
 
-    await expect(
-      giveTeamsPlan({ organizationId, sent: contract({ startsOn }) }),
-    ).resolves.toMatchObject({ status: "paidByCard" });
+    // Our team hears that a card stops before anything does.
+    const unsaid = await giveTeamsPlan({ organizationId, sent: contract({ startsOn }) });
 
-    await expect(stopTeamsCard({ organizationId, startsOn })).resolves.toStrictEqual({
-      status: "done",
-    });
+    expect(unsaid).toMatchObject({ plans: [{ provider: "stripe" }], status: "hasPlan" });
+
+    const stops = "plans" in unsaid ? unsaid.plans.map((plan) => plan.id) : [];
+
+    vi.spyOn(fake.client.subscriptions, "update").mockRejectedValueOnce(
+      new Error("Stripe is down"),
+    );
+
+    await expect(
+      giveTeamsPlan({ organizationId, sent: contract({ startsOn, stops }) }),
+    ).resolves.toMatchObject({ status: "given" });
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
+    expect(fake.rows.subscriptions).toMatchObject([{ cancel_at: null, status: "active" }]);
 
-    await expect(
-      giveTeamsPlan({ organizationId, sent: contract({ startsOn }) }),
-    ).resolves.toMatchObject({ status: "given" });
+    await reconcileCompanyBill(organizationId);
+
+    const firstMoment = getStartOfLocalDay({
+      localDate: new Date(startsOn),
+      timeZone: "America/New_York",
+    });
+
+    expect(fake.rows.subscriptions).toMatchObject([{ cancel_at: firstMoment.getTime() / 1000 }]);
+  });
+
+  it("starts no contract on a day another plan was already billed for", async () => {
+    const company = await makeCompany();
+    const { organizationId } = company;
+    const { id } = await startPaying(company);
+    const endedAt = new Date();
+
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt, status: "canceled" })
+      .where(eq(tables.subscriptions.id, id));
+
+    const period = foundRow(await db.query.brandPeriods.findFirst({ where: { organizationId } }));
+    await db.transaction((tx) => closePeriod(tx, period));
+
+    const startOn = (startsOn: string) =>
+      giveTeamsPlan({ organizationId, sent: contract({ startsOn }) });
+
+    await expect(startOn(today)).resolves.toMatchObject({
+      message: expect.stringContaining(today),
+      status: "invalid",
+    });
+
+    await expect(startOn(addIsoDays({ day: today, days: 1 }))).resolves.toMatchObject({
+      status: "given",
+    });
   });
 
   it("is on our list while its AI is paused at our ceiling, until our team lifts it", async () => {

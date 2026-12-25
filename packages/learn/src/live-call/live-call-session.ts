@@ -1,5 +1,6 @@
 import { type ConversationTurn } from "@zoonk/core/live-calls/conversation-turn-contract";
-import { liveCallAnswerSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
+import { liveCallSdpResponseSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
+import { type LiveCallLines, createGptLiveLines } from "./gpt-live-lines";
 import {
   type LiveCallEvent,
   type LiveCallWire,
@@ -38,7 +39,7 @@ async function readAnswer(response: Response) {
     throw new Error(`The call's offer was refused (${response.status}).`);
   }
 
-  return liveCallAnswerSchema.parse(await response.json());
+  return liveCallSdpResponseSchema.parse(await response.json());
 }
 
 /**
@@ -46,14 +47,16 @@ async function readAnswer(response: Response) {
  * to our own route, which holds the credentials and the character, and its answer says which model
  * took it. Not the AI SDK's session: it hears only the data channel it opens, and Google sends the
  * call's events on one of its own. `turns` is the call so far. `onLost` runs once, when the call
- * can't connect or its connection goes.
+ * can't connect or its connection goes. `hearsLines`: our server hears each line, and picks GPT-Live.
  */
 export function createLiveCallSession({
+  hearsLines = false,
   onEvent,
   onLost,
   sessionUrl,
   turns,
 }: {
+  hearsLines?: boolean;
   onEvent: (event: LiveCallEvent) => void;
   onLost: () => void;
   sessionUrl: string;
@@ -64,6 +67,7 @@ export function createLiveCallSession({
   const audio = new Audio();
   const starting = new AbortController();
   const channel = { current: peer.createDataChannel(EVENTS_CHANNEL) };
+  const lines: LiveCallLines | null = hearsLines ? createGptLiveLines() : null;
   const state: { closed: boolean; wire: LiveCallWire | null } = { closed: false, wire: null };
   let grace: ReturnType<typeof setTimeout> | undefined;
   let ringing: ReturnType<typeof setTimeout> | undefined;
@@ -89,17 +93,14 @@ export function createLiveCallSession({
   };
 
   /** False when the connection no longer takes it, as when it was just lost. */
-  const send = (message: string | undefined): boolean => {
-    if (message === undefined || channel.current.readyState !== "open") {
+  const send = (message: string | null | undefined): boolean => {
+    if (typeof message !== "string" || channel.current.readyState !== "open") {
       return false;
     }
 
     channel.current.send(message);
     return true;
   };
-
-  const sendAll = (messages: string | string[] | undefined): boolean =>
-    messages !== undefined && [messages].flat().every((message) => send(message));
 
   const run = ({ events, replies }: WireStep) => {
     for (const reply of replies) {
@@ -190,7 +191,7 @@ export function createLiveCallSession({
         return;
       }
 
-      const wire = createLiveCallWire(protocol);
+      const wire = lines ?? createLiveCallWire(protocol);
       state.wire = wire;
       ticking = setInterval(() => run(wire.tick(Date.now())), TICK_MS);
       await peer.setRemoteDescription({ sdp, type: "answer" });
@@ -202,7 +203,9 @@ export function createLiveCallSession({
   return {
     close,
     connect,
-    instruct: (text: string): boolean => sendAll(state.wire?.instruct(text)),
+    /** False when it came too late to be said. */
+    goOn: (...said: Parameters<LiveCallLines["goOn"]>): boolean => send(lines?.goOn(...said)),
+    instruct: (text: string): boolean => send(state.wire?.instruct(text)),
     lastReply: (text: string) => {
       if (state.wire) {
         run(state.wire.lastReply(text));
@@ -213,7 +216,7 @@ export function createLiveCallSession({
         run(state.wire.reply(text));
       }
     },
-    say: (...said: Parameters<LiveCallWire["say"]>): boolean => sendAll(state.wire?.say(...said)),
+    say: (text: string): boolean => send(state.wire?.say(text)),
     setMuted: (muted: boolean) => {
       for (const { track } of peer.getSenders()) {
         if (track) {
@@ -221,5 +224,6 @@ export function createLiveCallSession({
         }
       }
     },
+    tell: (text: string): boolean => send(lines?.tell(text)),
   };
 }

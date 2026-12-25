@@ -1,8 +1,14 @@
 import { foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { listMyShown, takePracticeBack } from "../../practice/show-practice";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { approvePeople, listWaitingPeople } from "../joining/answer-people";
+import { joinWithLink } from "../joining/ask-to-join";
+import { makeJoinLink } from "../joining/join-links";
+import { takeOutPerson } from "../people/take-out";
 import { readCertificate } from "../proof/read-certificate";
+import { seeMyCertificates } from "../proof/sent-certificates";
 import { closeLastDays } from "../today/company-day";
 import { seeToday } from "../today/see-today";
 import { changeLastDay, seePlace } from "./change-last-day";
@@ -84,6 +90,32 @@ describe("somebody who leaves", () => {
 
     await expect(readCertificate(code)).resolves.toBeNull();
     await expect(readCertificate(asked.code)).resolves.not.toBeNull();
+  });
+
+  it("finds what was theirs when they join again, which makes them a new row", async () => {
+    const world = await makeTeamsWorld();
+    const { id: personId } = world.people.nina;
+    const { code } = await giveCertificate(world, "Refunds");
+    await get(world, { capability: takeOutPerson, sent: { personId } });
+
+    const { path } = await get(world, { capability: makeJoinLink, sent: { maxPeople: 5 } });
+    const token = path.slice("/j/".length);
+    await world.as("nina", () => joinWithLink({ locale: "en", name: "Nina Park", token }));
+
+    const waiting = await get(world, { capability: listWaitingPeople });
+    const personIds = waiting.filter(({ name }) => name === "Nina Park").map(({ id }) => id);
+    await get(world, { capability: approvePeople, sent: { personIds } });
+
+    const { certificates } = await get(world, { as: "nina", capability: seeMyCertificates });
+    const { shown } = await get(world, { as: "nina", capability: listMyShown });
+
+    expect(personIds).not.toContain(personId);
+    expect(certificates).toMatchObject([{ code }]);
+    expect(shown.map(({ id }) => id)).toStrictEqual([world.shownBy("nina")]);
+
+    await expect(
+      get(world, { as: "nina", capability: takePracticeBack, sent: { shownId: shown[0]?.id } }),
+    ).resolves.toBeDefined();
   });
 
   it("stays after all", async () => {

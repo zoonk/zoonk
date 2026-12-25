@@ -42,6 +42,26 @@ async function readAnswers(userId: string) {
   }));
 }
 
+async function readSaved(userId: string) {
+  const rows = await everyCompanyDb(db).query.teamsSavedLessons.findMany({
+    orderBy: byCreation,
+    where: { userId },
+  });
+
+  const lessons = await db.query.lessons.findMany({
+    columns: { id: true, title: true },
+    where: { id: { in: rows.map(({ lessonId }) => lessonId) } },
+  });
+
+  const titles = new Map(lessons.map(({ id, title }) => [id, title]));
+
+  return rows.map(({ createdAt, lessonId, organizationId }) => ({
+    createdAt,
+    lesson: titles.get(lessonId) ?? null,
+    organizationId,
+  }));
+}
+
 async function readPractices(userId: string) {
   const runs = await everyCompanyDb(db).query.practiceRuns.findMany({
     orderBy: byCreation,
@@ -100,18 +120,21 @@ function takeOf<Row extends { organizationId: string }>(company: string, rows: r
 }
 
 /**
- * Their answers, their practices while the words are kept, and what they sent. Never a lesson's words, what
+ * Their answers, the lessons they saved, their practices while the words are kept, and what they sent. Never a lesson's words, what
  * the other person in a practice hid, a colleague's name or the company's records, which are the company's to
  * hand over.
  */
 export async function readCompanyCopies(userId: string) {
-  const [answers, practices, sent] = await Promise.all([
+  const [answers, practices, saved, sent] = await Promise.all([
     readAnswers(userId),
     readPractices(userId),
+    readSaved(userId),
     readSent(userId),
   ]);
 
-  const ids = new Set([...answers, ...practices, ...sent].map((row) => row.organizationId));
+  const ids = new Set(
+    [...answers, ...practices, ...saved, ...sent].map((row) => row.organizationId),
+  );
 
   const companies = await db.query.organizations.findMany({
     columns: { id: true, name: true },
@@ -123,6 +146,7 @@ export async function readCompanyCopies(userId: string) {
     answers: takeOf(id, answers),
     company: name,
     practices: takeOf(id, practices),
+    saved: takeOf(id, saved),
     sent: takeOf(id, sent),
   }));
 }

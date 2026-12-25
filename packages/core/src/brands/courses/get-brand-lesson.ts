@@ -144,7 +144,7 @@ export async function getBrandLesson({
   const applied = await readApplied({ itemIds, lessonId, organizationId: ownerId, skillIds });
 
   const [history, screens] = await Promise.all([
-    readHistory({ applied, organizationId: ownerId }),
+    readHistory({ applied, editor }),
     toScreens(steps),
   ]);
 

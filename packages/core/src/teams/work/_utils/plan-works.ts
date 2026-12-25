@@ -1,5 +1,5 @@
 import { type TeamsAssignment, type TeamsWork } from "@zoonk/db";
-import { addDays, addMonths, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
+import { addDays, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
 import {
   type HeldRow,
   type MonthRow,
@@ -7,6 +7,7 @@ import {
   findMonthStart,
   findRowDay,
 } from "../../path/_utils/month-start";
+import { type CertifiedFinish, findNextDay } from "./find-next-day";
 
 export const ROUND_AHEAD_DAYS = 30;
 
@@ -46,7 +47,7 @@ type PlannedWork = Pick<
   | "startedOn"
   | "trainingId"
   | "trainingVersion"
-> & { language: string | null; row: HeldRow | null };
+> & { language: string | null; row: HeldRow | null; validUntil: Date | null };
 
 type PlannedProof = { doneOn: Date; trainingId: string; validUntil: Date | null };
 
@@ -67,7 +68,7 @@ export type MovedWork = Pick<TeamsWork, "assignmentId" | "dueOn" | "id" | "round
 
 export type WorkPlan = { create: NewWork[]; drop: string[]; move: MovedWork[] };
 
-type Finish = { doneOn: Date; validUntil: Date | null; version: number | null };
+type Finish = CertifiedFinish & { version: number | null };
 
 type Offer = {
   assignment: PlannedAssignment;
@@ -117,8 +118,8 @@ function firstDue({ datedOn, dueInDays, dueOn }: PlannedAssignment, from: Date):
   return days === null ? dueOn : addDays(since, days);
 }
 
-function toFinish({ doneOn, trainingVersion }: PlannedWork): Finish[] {
-  return doneOn ? [{ doneOn, validUntil: null, version: trainingVersion }] : [];
+function toFinish({ doneOn, trainingVersion, validUntil }: PlannedWork): Finish[] {
+  return doneOn ? [{ doneOn, isOurs: true, validUntil, version: trainingVersion }] : [];
 }
 
 /** A course done for any reason answers it; a practice, only since it was given. */
@@ -134,7 +135,7 @@ function finishesOf(assignment: PlannedAssignment, person: PlannedPerson): Finis
         .filter(({ version }) => newsVersion === null || (version ?? 0) >= newsVersion),
       ...person.proofs
         .filter((proof) => proof.trainingId === trainingId)
-        .map(({ doneOn, validUntil }) => ({ doneOn, validUntil, version: null })),
+        .map(({ doneOn, validUntil }) => ({ doneOn, isOurs: false, validUntil, version: null })),
     ];
   }
 
@@ -151,7 +152,7 @@ function finishesOf(assignment: PlannedAssignment, person: PlannedPerson): Finis
 /** The next time comes from each person's own finish, and is there a month before its day. */
 function nextOffer({
   assignment,
-  finish: { doneOn, validUntil },
+  finish,
   from,
   today,
 }: {
@@ -160,13 +161,9 @@ function nextOffer({
   from: Date;
   today: Date;
 }): Offer | null {
-  if (assignment.everyMonths === null) {
-    return null;
-  }
+  const next = findNextDay({ ...finish, everyMonths: assignment.everyMonths });
 
-  const next = validUntil ?? addMonths(doneOn, assignment.everyMonths);
-
-  if (addDays(next, -ROUND_AHEAD_DAYS) > today) {
+  if (!next || addDays(next, -ROUND_AHEAD_DAYS) > today) {
     return null;
   }
 

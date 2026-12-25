@@ -225,6 +225,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   writeSecondTake: "write_second_take",
   writeSentenceOrders: "write_sentence_orders",
   writeSpeakingPaper: "write_speaking_paper",
+  removeFiles: "remove_files",
 });
 export const goalKind = pgEnum("GoalKind", GoalKind);
 export const goalStatus = pgEnum("GoalStatus", GoalStatus);

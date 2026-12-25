@@ -20,7 +20,13 @@ const NOT_HELD: Record<Exclude<CompanyHold["status"], "held">, NotHeld> = {
   unpaid: { status: "noPlan" },
 };
 
-type Asked = { now: Date; payer: WritingPayer; requestId: string };
+type Asked = {
+  now: Date;
+  payer: WritingPayer;
+  requestId: string;
+  /** Lessons of a course somebody is in, which a full limit doesn't stop. */
+  started?: boolean;
+};
 
 /** One at a time, since each reads what the one before it left of the limit. */
 async function holdInOrder(
@@ -30,7 +36,11 @@ async function holdInOrder(
     now,
     organizationId,
     requestId,
-  }: Pick<Asked, "now" | "requestId"> & { lessonIds: readonly string[]; organizationId: string },
+    started,
+  }: Pick<Asked, "now" | "requestId" | "started"> & {
+    lessonIds: readonly string[];
+    organizationId: string;
+  },
 ): Promise<{ hold: CompanyHold; lessonId: string }[]> {
   const [lessonId, ...rest] = lessonIds;
 
@@ -43,13 +53,14 @@ async function holdInOrder(
     lessonId,
     now,
     organizationId,
+    started,
     what: "newLesson",
   });
 
   return hold.status === "held"
     ? [
         { hold, lessonId },
-        ...(await holdInOrder(tx, { lessonIds: rest, now, organizationId, requestId })),
+        ...(await holdInOrder(tx, { lessonIds: rest, now, organizationId, requestId, started })),
       ]
     : [{ hold, lessonId }];
 }
@@ -60,14 +71,14 @@ async function holdInOrder(
  */
 export async function holdLessons(
   tx: TransactionClient,
-  { lessonIds, now, payer, requestId }: Asked & { lessonIds: readonly string[] },
+  { lessonIds, now, payer, requestId, started }: Asked & { lessonIds: readonly string[] },
 ): Promise<NotHeld | { lessons: HeldLesson[]; status: "held" }> {
   if (payer.kind !== "company") {
     return { lessons: lessonIds.map((lessonId) => ({ holdId: null, lessonId })), status: "held" };
   }
 
   const { organizationId } = payer;
-  const asked = await holdInOrder(tx, { lessonIds, now, organizationId, requestId });
+  const asked = await holdInOrder(tx, { lessonIds, now, organizationId, requestId, started });
 
   const lessons = asked.flatMap(({ hold, lessonId }) =>
     hold.status === "held" ? [{ holdId: hold.holdId, lessonId }] : [],

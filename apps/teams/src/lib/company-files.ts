@@ -50,6 +50,7 @@ const PROOF_COLUMNS: readonly [string, (proof: Proof) => string | null | undefin
   ["source", ({ source }) => source],
   ["signed", ({ signed }) => signed?.how],
   ["signed_on", ({ signed }) => signed?.on],
+  ["sheet_photo_added_on", ({ sheetCameOn }) => sheetCameOn],
   ["signed_in_with", ({ signedInWith }) => signedInWith],
   ["taught_by", ({ taught }) => taught?.by],
   ["taught_at", ({ taught }) => taught?.at],
@@ -58,6 +59,7 @@ const PROOF_COLUMNS: readonly [string, (proof: Proof) => string | null | undefin
   ["confirmed_by", ({ confirmedBy }) => confirmedBy],
   ["file", ({ fileName }) => fileName],
   ["corrected", ({ corrected }) => corrected],
+  ["counts", ({ isReplaced }) => toYes(!isReplaced)],
 ];
 
 function toYes(is: boolean): string {

@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
@@ -23,6 +23,7 @@ export const seeLesson = defineOwnRead({
     lesson: z.custom<PlayableLibraryLesson>(),
     round: z.int(),
     run: z.custom<OwnRun>().nullable(),
+    saved: z.boolean(),
     situationId: uuidSchema().nullable(),
     version: z.int(),
   }),
@@ -43,6 +44,12 @@ export const seeLesson = defineOwnRead({
     }
 
     const { lesson, round, training } = opened;
+
+    const saved = await database.$count(
+      tables.teamsSavedLessons,
+      matching.teamsSavedLessons({ lessonId, trainingId: training.id }),
+    );
+
     const { part } = lesson;
 
     return {
@@ -62,6 +69,7 @@ export const seeLesson = defineOwnRead({
       run:
         part &&
         (await toOwnRun({ held: { answers: await readAnswers(database, part), part }, loaded })),
+      saved: saved > 0,
       situationId: training.situationId,
       version,
     };

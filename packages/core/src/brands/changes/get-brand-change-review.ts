@@ -15,12 +15,12 @@ import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { getCompanyEditor } from "../../companies/get-company-editor";
+import { AUTHOR, nameAuthors } from "../../companies/name-authors";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { toNamedPerson } from "../_utils/person-name";
 import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -177,7 +177,7 @@ export async function getBrandChangeReview({
         orderBy: { id: "asc" },
         where: { batchId, organizationId: { isNotNull: true } },
         with: {
-          proposer: { columns: { email: true, image: true, name: true } },
+          proposer: { ...AUTHOR },
           revertedBy: { columns: { id: true }, where: { status: "applied" } },
         },
       })
@@ -213,7 +213,7 @@ export async function getBrandChangeReview({
     changes: contentFixChangesSchema.parse(fix.changes),
   }));
 
-  const [names, company, passkeys, client] = await Promise.all([
+  const [names, company, passkeys, client, authors] = await Promise.all([
     loadReviewNames({
       changes: parsed.flatMap((fix) => fix.changes),
       organizationId,
@@ -234,6 +234,7 @@ export async function getBrandChangeReview({
           columns: { name: true },
           where: { clientId: first.proposerClientId },
         }),
+    nameAuthors(actor, [first.proposer]),
   ]);
 
   const rewrites = parsed
@@ -275,7 +276,7 @@ export async function getBrandChangeReview({
     mediaCents,
     newLessonsCents: priceNewLessons(parsed, mediaCents),
     organizationId,
-    proposer: first.proposer && toNamedPerson(first.proposer),
+    proposer: authors.get(first.proposerId) ?? null,
     reason: first.reason,
     returnTo:
       actor.product === "teams"

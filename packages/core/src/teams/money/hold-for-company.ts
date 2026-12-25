@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { type HoldWork, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
@@ -27,6 +27,12 @@ function toWorkId(use: CompanyUse, id: string): string {
   }
 
   return WORK[use] === "practice" ? `${use}:${id}` : id;
+}
+
+/** Whether this question for help was already heard, whatever came of it. Asked under the bill's lock. */
+export async function wasHelpAsked(tx: TransactionClient, id: string): Promise<boolean> {
+  const workKey = toWorkKey(WORK.help, toWorkId("help", id));
+  return (await tx.$count(tables.brandHolds, eq(tables.brandHolds.workKey, workKey))) > 0;
 }
 
 function hasDay(use: CompanyUse): use is keyof typeof PERSON_DAY {

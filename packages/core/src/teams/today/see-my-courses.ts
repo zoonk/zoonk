@@ -7,6 +7,7 @@ import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { type Given, countMinutes, getGivenId, listLeft, outlineCourses } from "../lessons/given";
 import { readTimeZone } from "../lessons/returns";
+import { listSavedLessons, savedLessonSchema } from "../lessons/saved-lessons";
 import { byDayThenLength } from "./see-today";
 
 const courseSchema = z.object({
@@ -72,7 +73,12 @@ export async function listMyCourses(database: OwnDb): Promise<Given[]> {
 export const seeMyCourses = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyCourses",
-  output: z.object({ given: z.array(courseSchema), open: z.array(courseSchema), today: z.date() }),
+  output: z.object({
+    given: z.array(courseSchema),
+    open: z.array(courseSchema),
+    saved: z.array(savedLessonSchema),
+    today: z.date(),
+  }),
   run: async ({ actor: { organizationId }, db: database, now }) => {
     const [courses, done, timeZone] = await Promise.all([
       listMyCourses(database).then((given) =>
@@ -119,6 +125,7 @@ export const seeMyCourses = defineOwnRead({
     return {
       given: rows.filter(({ isGiven }) => isGiven).toSorted(byDayThenLength),
       open: rows.filter(({ isGiven }) => !isGiven),
+      saved: await listSavedLessons({ client: db, db: database, organizationId }),
       today: getDateInTimeZone({ date: now, timeZone }),
     };
   },

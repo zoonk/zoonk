@@ -1,6 +1,7 @@
 import { type LiveCallConnection } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { LIVE_CALL_CONNECT_WINDOW_SECONDS } from "../live-call-limits";
+import { getConnectionPurpose } from "./connection-purpose";
 import { getLiveCallProvider } from "./live-call-providers";
 import { secondsBetween } from "./seconds-between";
 
@@ -8,12 +9,17 @@ import { secondsBetween } from "./seconds-between";
 const LONGEST_BILLED_SECONDS = 3720;
 
 function getCostSince({
-  liveModel,
+  connection,
   startedAt,
   until,
-}: Pick<LiveCallConnection, "liveModel"> & { startedAt: Date; until: Date }): number {
-  return getLiveCallProvider(liveModel).getCostMicros(
+}: {
+  connection: Pick<LiveCallConnection, "liveModel" | "purpose">;
+  startedAt: Date;
+  until: Date;
+}): number {
+  return getLiveCallProvider(connection.liveModel).getCostMicros(
     Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, until)),
+    getConnectionPurpose(connection),
   );
 }
 
@@ -51,7 +57,7 @@ export function getCallExposureMicros({
 
   return Math.max(
     connection.costMicros,
-    getCostSince({ liveModel: connection.liveModel, startedAt: connection.startedAt, until: now }),
+    getCostSince({ connection, startedAt: connection.startedAt, until: now }),
   );
 }
 
@@ -85,7 +91,7 @@ export function getEndingCharge({
   const talkUntil = new Date(Math.min(liveUntil.getTime(), getTalkEndsAt(connection)));
 
   return {
-    costMicros: getCostSince({ liveModel: connection.liveModel, startedAt, until: billedUntil }),
+    costMicros: getCostSince({ connection, startedAt, until: billedUntil }),
     learnerSeconds: connection.providerSessionId ? secondsBetween(startedAt, talkUntil) : 0,
   };
 }

@@ -59,6 +59,21 @@ async function openShop({
   return address;
 }
 
+/** What was wrong in each record of a person, and whether it's the one that counts. */
+function listWhatCounts(spreadsheet: string, name: string): (string | undefined)[][] {
+  const [head = [], ...rows] = spreadsheet
+    .trim()
+    .split("\r\n")
+    .map((line) => line.slice(1, -1).split('","'));
+
+  const read = (row: readonly string[], column: string) => row[head.indexOf(column)];
+
+  return rows
+    .filter((row) => read(row, "name")?.startsWith(name))
+    .map((row) => [read(row, "corrected"), read(row, "counts")])
+    .toSorted((a, b) => a.join(",").localeCompare(b.join(",")));
+}
+
 test("a company sets up what a law asks, corrects a record and hands an inspector one link", async ({
   baseURL,
   browser,
@@ -106,6 +121,22 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await sheet.getByRole("button", { name: "Correct it" }).click();
 
   await expect(page.getByText("Corrected: Her whole name")).toBeVisible();
+
+  await page.getByRole("button", { name: "Correct Carla M. Mendes’s record" }).click();
+  await sheet.getByLabel("Taught by").fill("Raymond J. Cole");
+  await sheet.getByLabel("What was wrong?").fill("His initial");
+  await sheet.getByRole("button", { name: "Correct it" }).click();
+
+  await expect(page.getByText("Corrected: His initial")).toBeVisible();
+
+  // The one that was wrong stays, and only what took its place counts.
+  const spreadsheet = await page.request.get(`/api/data/${address}/proof`);
+
+  expect(listWhatCounts(await spreadsheet.text(), "Carla")).toStrictEqual([
+    ["", "no"],
+    ["Her whole name", "no"],
+    ["His initial", "yes"],
+  ]);
 
   await page.getByRole("button", { name: "Share for 7 days" }).click();
   const link = await page.getByText(/\/inspect\//u).innerText();

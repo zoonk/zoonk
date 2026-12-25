@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import {
   type CapabilityRefusal,
@@ -16,10 +17,13 @@ import { seeResults } from "../results/see-results";
 import { listPoints } from "../trainings/list-points";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
+import { billTextSchema, toBillText } from "./_utils/bill-text";
 import { askForTeam, getRequest, withdrawRequest } from "./request-tools";
 import { seeWorkplace } from "./see-workplace";
 
 const products = ["teams"] as const;
+
+const daySchema = z.iso.date();
 
 const REFUSALS = {
   forbidden: "This person's role at the company doesn't open that.",
@@ -83,6 +87,10 @@ const getTrainings = defineCapability({
   title: "Trainings",
 });
 
+function toProgressText({ dueOn, today, ...progress }: z.output<typeof seeProgress.output>) {
+  return { ...progress, dueOn: dueOn && toIsoDay(dueOn), today: toIsoDay(today) };
+}
+
 const getTraining = defineCapability({
   command: "training",
   description:
@@ -91,7 +99,12 @@ const getTraining = defineCapability({
   input: seeTraining.input,
   name: "get_training",
   open: true,
-  output: z.object({ progress: seeProgress.output.nullable(), training: seeTraining.output }),
+  output: z.object({
+    progress: seeProgress.output
+      .extend({ dueOn: daySchema.nullable(), today: daySchema })
+      .nullable(),
+    training: seeTraining.output.extend({ today: daySchema }),
+  }),
   path: "/trainings/{trainingId}",
   products,
   role: "member",
@@ -101,16 +114,18 @@ const getTraining = defineCapability({
       ask(seeProgress, actor, { trainingId }),
     ]);
 
-    return training.status === "ok"
-      ? {
-          data: {
-            // Whoever only writes sees nobody's progress, and neither does their AI.
-            progress: progress.status === "ok" ? progress.data : null,
-            training: training.data,
-          },
-          status: "ok",
-        }
-      : training;
+    if (training.status !== "ok") {
+      return training;
+    }
+
+    return {
+      data: {
+        // Whoever only writes sees nobody's progress, and neither does their AI.
+        progress: progress.status === "ok" ? toProgressText(progress.data) : null,
+        training: { ...training.data, today: toIsoDay(training.data.today) },
+      },
+      status: "ok",
+    };
   },
   summary: "One course, and how it goes",
   title: "Training",
@@ -194,11 +209,17 @@ const getResults = defineCapability({
   input: seeResults.input,
   name: "get_results",
   open: true,
-  output: seeResults.output,
+  output: seeResults.output.extend({ today: daySchema }),
   path: "/results",
   products,
   role: "admin",
-  run: (actor) => ask(seeResults, actor, {}),
+  run: async (actor) => {
+    const answer = await ask(seeResults, actor, {});
+
+    return answer.status === "ok"
+      ? { data: { ...answer.data, today: toIsoDay(answer.data.today) }, status: "ok" }
+      : answer;
+  },
   summary: "What each team knows and what's hard",
   title: "Results",
 });
@@ -211,11 +232,14 @@ const getTeamBill = defineCapability({
   input: seeBill.input,
   name: "get_team_bill",
   open: true,
-  output: seeBill.output,
+  output: billTextSchema,
   path: "/team-bill",
   products,
   role: "owner",
-  run: (actor) => ask(seeBill, actor, {}),
+  run: async (actor) => {
+    const answer = await ask(seeBill, actor, {});
+    return answer.status === "ok" ? { data: toBillText(answer.data), status: "ok" } : answer;
+  },
   summary: "What you pay for your team",
   title: "Bill",
 });

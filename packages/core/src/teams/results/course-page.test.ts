@@ -1,9 +1,13 @@
 import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it } from "vitest";
+import { seeTeamPractice } from "../../practice/see-team";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { changeGroupPeople } from "../people/change-group-people";
 import { seeTraining } from "../trainings/see-training";
+import { seeMyTeam } from "./see-my-team";
 import { listProgress, seeProgress } from "./see-progress";
+import { seeResults } from "./see-results";
 
 const TOLD = new Date("2026-04-13T15:00:00Z");
 const day = (date: number) => new Date(Date.UTC(2026, 3, date));
@@ -62,6 +66,51 @@ describe("a course's page", () => {
 
     // Leo leads them all, and would know who writes like that.
     await expect(readSaid("leo")).resolves.toStrictEqual([]);
+  });
+
+  it("says what's hard for a team while five of the people it was said of are still in it", async () => {
+    const { db, groupId, people } = world;
+    const support = groupId("Support");
+    const about = { groupId: support, week: day(13) };
+    const topics = [{ step: "notYet", trainingId }];
+
+    await db
+      .update(tables.teamsWorks)
+      .set({ startedOn: day(6) })
+      .where(eq(tables.teamsWorks.trainingId, trainingId));
+
+    await db.insert(tables.teamsTopics).values([
+      { ...about, kind: "hardLessons", topics: ["Say no and still help"], trainingId },
+      { ...about, kind: "hardLessons", topics: ["Say no and still help"] },
+      { ...about, kind: "hardPractice", topics: [{ goal: "Ask", title: "The sofa" }] },
+      { ...about, kind: "knows", topics },
+    ]);
+
+    const readHard = async () => {
+      const [team, course, practice, results] = await Promise.all([
+        get(world, { as: "leo", capability: seeMyTeam }),
+        get(world, { as: "leo", capability: seeProgress, sent: { trainingId } }),
+        get(world, { as: "leo", capability: seeTeamPractice }),
+        get(world, { as: "maya", capability: seeResults }),
+      ]);
+
+      return [team.hard, course.hard, practice.hard.length, results.teams.length];
+    };
+
+    await expect(readHard()).resolves.toStrictEqual([
+      "Say no and still help",
+      ["Say no and still help"],
+      1,
+      1,
+    ]);
+
+    // Four go and four come, so the team is as big as before and only Nina's answers would be in it.
+    const gone = [people.marcus, people.noah, people.priya, people.writer].map(({ id }) => id);
+    const come = [people.carla, people.elena, people.maya, people.victor].map(({ id }) => id);
+    const moved = { add: come, groupId: support, remove: gone };
+    await get(world, { capability: changeGroupPeople, sent: { groups: [moved] } });
+
+    await expect(readHard()).resolves.toStrictEqual([null, [], 0, 0]);
   });
 
   it("counts who knows what changed, and the days until everybody did", async () => {

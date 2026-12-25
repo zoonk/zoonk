@@ -426,6 +426,7 @@ export class CompanyWriter {
       now: this.#now,
       organizationId: this.organizationId,
       people: this.#people.size,
+      timeZone: this.#timeZone,
     });
   }
 

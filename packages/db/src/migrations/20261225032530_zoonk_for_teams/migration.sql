@@ -32,6 +32,7 @@ ALTER TYPE "BrandBillNoticeKind" ADD VALUE 'ceilingNear';
 ALTER TYPE "BrandBillNoticeKind" ADD VALUE 'ceilingReached';
 ALTER TYPE "BrandChargeKind" ADD VALUE 'people';
 ALTER TYPE "FollowUpKind" ADD VALUE 'teams';
+ALTER TYPE "FollowUpKind" ADD VALUE 'remove_files';
 CREATE TABLE "exchange_rates" (
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"currency" varchar(3),
@@ -45,6 +46,7 @@ CREATE TABLE "contract_payments" (
 	"contract_id" uuid NOT NULL,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"due_on" date NOT NULL,
+	"extra" bigint DEFAULT 0 NOT NULL,
 	"file_name" text,
 	"file_url" text,
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -166,7 +168,7 @@ CREATE TABLE "teams_own_parts" (
 	"language" varchar(10) NOT NULL,
 	"last_seen_at" timestamp(3),
 	"lesson_id" uuid NOT NULL,
-	"lesson_version" integer NOT NULL,
+	"lesson_version" integer,
 	"organization_id" uuid NOT NULL,
 	"place" jsonb,
 	"position" smallint NOT NULL,
@@ -177,6 +179,15 @@ CREATE TABLE "teams_own_parts" (
 	"updated_at" timestamp(3) DEFAULT now() NOT NULL,
 	"user_id" uuid NOT NULL,
 	"work_id" uuid
+);
+
+CREATE TABLE "teams_saved_lessons" (
+	"created_at" timestamp(3) DEFAULT now() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"lesson_id" uuid NOT NULL,
+	"organization_id" uuid NOT NULL,
+	"training_id" uuid NOT NULL,
+	"user_id" uuid NOT NULL
 );
 
 CREATE TABLE "teams_assignment_targets" (
@@ -239,6 +250,7 @@ CREATE TABLE "teams_companies" (
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"currency" varchar(3),
 	"email_domain" text,
+	"files_to_remove" text[] DEFAULT '{}'::text[] NOT NULL,
 	"free_course_by_id" uuid,
 	"free_practice_by_id" uuid,
 	"free_training_id" uuid,
@@ -440,6 +452,7 @@ CREATE TABLE "teams_proofs" (
 	"file_url" text,
 	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
 	"import_id" uuid,
+	"is_end_given" boolean DEFAULT false NOT NULL,
 	"keep_until" date,
 	"language" varchar(10),
 	"law_fields" jsonb,
@@ -649,6 +662,8 @@ CREATE INDEX "teams_own_parts_lesson_id_lesson_version_idx" ON "teams_own_parts"
 CREATE INDEX "teams_own_parts_organization_id_idx" ON "teams_own_parts" ("organization_id");
 CREATE INDEX "teams_own_parts_work_id_idx" ON "teams_own_parts" ("work_id");
 CREATE UNIQUE INDEX "teams_own_parts_work_key" ON "teams_own_parts" ("user_id","work_id","position") WHERE (work_id IS NOT NULL);
+CREATE UNIQUE INDEX "teams_saved_lessons_key" ON "teams_saved_lessons" ("user_id","organization_id","training_id","lesson_id");
+CREATE INDEX "teams_saved_lessons_organization_id_idx" ON "teams_saved_lessons" ("organization_id");
 CREATE UNIQUE INDEX "teams_assignment_targets_assignment_id_group_id_key" ON "teams_assignment_targets" ("assignment_id","group_id");
 CREATE UNIQUE INDEX "teams_assignment_targets_assignment_id_person_id_key" ON "teams_assignment_targets" ("assignment_id","person_id");
 CREATE INDEX "teams_assignment_targets_organization_id_assignment_id_idx" ON "teams_assignment_targets" ("organization_id","assignment_id");
@@ -755,6 +770,7 @@ ALTER TABLE "practice_runs" ADD CONSTRAINT "practice_runs_user_id_fkey" FOREIGN 
 ALTER TABLE "teams_own_answers" ADD CONSTRAINT "teams_own_answers_part_id_fkey" FOREIGN KEY ("part_id") REFERENCES "teams_own_parts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "teams_own_answers" ADD CONSTRAINT "teams_own_answers_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "teams_own_parts" ADD CONSTRAINT "teams_own_parts_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "teams_saved_lessons" ADD CONSTRAINT "teams_saved_lessons_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "teams_assignment_targets" ADD CONSTRAINT "teams_assignment_targets_organization_id_assignment_id_fkey" FOREIGN KEY ("organization_id","assignment_id") REFERENCES "teams_assignments"("organization_id","id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "teams_assignment_targets" ADD CONSTRAINT "teams_assignment_targets_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "teams_companies"("organization_id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "teams_assignment_targets" ADD CONSTRAINT "teams_assignment_targets_organization_id_group_id_fkey" FOREIGN KEY ("organization_id","group_id") REFERENCES "teams_groups"("organization_id","id") ON DELETE CASCADE ON UPDATE CASCADE;

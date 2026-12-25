@@ -4,10 +4,16 @@ import { type SystemDb, systemDb } from "../access/system-db";
 import { isLawPoint } from "../required/_utils/law-lessons";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { isUnchecked, readBrief } from "./brief";
-import { type TeachableLesson, findTeachableCourse } from "./find-teachable-course";
+import {
+  type TeachableLesson,
+  findTeachableCourse,
+  listFirstLessons,
+} from "./find-teachable-course";
 import { EDITIONS_IN_ORDER } from "./in-order";
 
 export type WhatsLeft = {
+  /** Whoever gets one of Zoonk's courses begins before its last lesson is written. */
+  isCatalog: boolean;
   isEmpty: boolean;
   /** Every open point is what a law asks, and none is the company's own. */
   isLaw: boolean;
@@ -75,6 +81,7 @@ export async function findWhatsLeft(
   });
 
   return {
+    isCatalog: course?.isCatalog ?? false,
     isEmpty: lessons.length === 0,
     isLaw: openPoints.length > 0 && openPoints.every((point) => isLawPoint(point)),
     isUnchecked: edition !== undefined && isUnchecked(brief, edition.courseId),
@@ -86,10 +93,19 @@ export async function findWhatsLeft(
       edition && course?.isOwn
         ? listUnread({ edition, lessons, situationId: training.situationId })
         : [],
-    unwritten: lessons.flatMap(({ id, isWritten }) => (isWritten ? [] : [id])),
+    // The others are written as people get to them, and whoever runs training isn't told which are.
+    unwritten: (course?.isCatalog ? listFirstLessons(course) : lessons).flatMap(
+      ({ id, isWritten }) => (isWritten ? [] : [id]),
+    ),
     waiting: waiting.length,
     waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,
   };
+}
+
+/** People get it once its first lessons are written, so it can be given before. */
+export async function isCatalogCourse(tx: TransactionClient, asked: Asked): Promise<boolean> {
+  const left = await findWhatsLeft(tx, asked);
+  return left?.isCatalog === true;
 }
 
 export type NotYet =
@@ -136,7 +152,7 @@ export async function findGivingProblem(
 
   const left = await findWhatsLeft(tx, { organizationId, trainingId });
 
-  if (!left || left.isEmpty || left.unwritten.length > 0) {
+  if (!left || left.isEmpty || (left.unwritten.length > 0 && !left.isCatalog)) {
     return "unwritten";
   }
 

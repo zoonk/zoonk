@@ -188,7 +188,7 @@ describe("after a practice", () => {
     );
 
     await expect(
-      answer && readShownAnswer({ db: client, message: answer, now: new Date(), person }),
+      answer && readShownAnswer({ db: client, message: answer, now: new Date(), person, tx: db }),
     ).resolves.toStrictEqual({
       from: "Leo Martins",
       path: `/practice/shown/${shownId}`,
@@ -224,7 +224,7 @@ describe("after a practice", () => {
     );
 
     const person = foundRow(await client.query.teamsPeople.findFirst({ where: { id: toId } }));
-    const facts = await readShown({ db: client, message, now: new Date(), person });
+    const facts = await readShown({ db: client, message, now: new Date(), person, tx: db });
 
     await client
       .update(tables.teamsPeople)

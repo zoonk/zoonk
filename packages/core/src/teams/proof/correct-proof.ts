@@ -1,9 +1,8 @@
 import { type TeamsProof, type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
-import { addMonths, earliest, latest, toIsoDay } from "@zoonk/utils/calendar-day";
+import { addMonths, earliest, latest, monthsBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { createCertificateCode } from "../../certificates/_utils/certificate-code";
-import { pickClause } from "../../requirements/applies-to";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -20,10 +19,6 @@ import { giveMissing } from "../work/give-missing";
 const MAX_TEXT = 200;
 const textSchema = z.string().trim().min(1).max(MAX_TEXT);
 const daySchema = z.iso.date();
-
-function isSameDay(a: Date | null, b: Date | null): boolean {
-  return Number(a) === Number(b);
-}
 
 type Changes = { doneOn?: string; taughtOn?: string };
 
@@ -69,33 +64,31 @@ async function readDay(
     : { doneOn: day, taughtOn: proof.taughtOn };
 }
 
-/** An end date somebody typed stays, and a record is never kept for less than it was. */
+/** One we worked out is as many months from the right day as it was from the wrong one. */
+function moveEnd({ doneOn, proof }: { doneOn: Date; proof: TeamsProof }): Date | null {
+  const { isEndGiven, validUntil } = proof;
+
+  return validUntil && !isEndGiven
+    ? addMonths(doneOn, monthsBetween(proof.doneOn, validUntil))
+    : validUntil;
+}
+
+/** A record is never kept for less than it was. */
 async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof: TeamsProof }) {
-  const [company, work] = await Promise.all([
-    readPlacedCompany(db),
-    proof.workId
-      ? db.query.teamsWorks.findFirst({
-          where: { id: proof.workId },
-          with: { assignment: { columns: { everyMonths: true } } },
-        })
-      : null,
-  ]);
+  const validUntil = moveEnd({ doneOn, proof });
+
+  if (validUntil && validUntil < doneOn) {
+    return refuse("afterItsEnd");
+  }
 
   const card = proof.cardId ? findLawCard(proof.cardId) : null;
-  const facts = toRequirementFacts(company);
-  const byLaw = pickClause(card?.when.again ?? [], facts)?.months;
-
-  const months = [byLaw, work?.assignment.everyMonths].filter((every) => typeof every === "number");
-  const workOut = (day: Date) => (months.length > 0 ? addMonths(day, Math.min(...months)) : null);
-
-  const validUntil = isSameDay(proof.validUntil, workOut(proof.doneOn))
-    ? workOut(doneOn)
-    : proof.validUntil;
-
+  const facts = toRequirementFacts(await readPlacedCompany(db));
   const kept = getKeepUntil({ card, doneOn, facts, until: validUntil });
 
   const keepUntil = proof.keepUntil && (!kept || kept < proof.keepUntil) ? proof.keepUntil : kept;
-  const startedOn = proof.startedOn && earliest(proof.startedOn, doneOn);
+  // A class starts and ends the day it was. What they did here started on a day nobody typed.
+  const startedOn =
+    proof.source === "inPerson" ? doneOn : proof.startedOn && earliest(proof.startedOn, doneOn);
 
   return { doneOn, keepUntil, startedOn, validUntil };
 }
@@ -168,14 +161,16 @@ export const correctProof = defineTeamsChange({
         .returning(),
     );
 
-    if (day) {
+    if (dates) {
       await lockPeople(tx, { organizationId, personIds: [proof.personId] });
 
       if (proof.workId) {
+        const { doneOn, startedOn, taughtOn } = dates;
+
         // The next round counts from the work's own day, which was told wrong with it.
         await db
           .update(tables.teamsWorks)
-          .set(day)
+          .set({ doneOn, startedOn, taughtOn })
           .where(matching.teamsWorks({ doneOn: { isNotNull: true }, id: proof.workId }));
       }
 

@@ -1,7 +1,9 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, db, eq, tables } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
-import { type LivePlan } from "./find-live-plan";
+import { safeAsync } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
+import { saveExchangeRates } from "./save-exchange-rates";
 
 /** Null for dollars. Throws while we have no rate, since a month can't open without one. */
 export async function readNewestRate(tx: TransactionClient, currency: string) {
@@ -22,7 +24,33 @@ export async function readNewestRate(tx: TransactionClient, currency: string) {
   return newest.rate;
 }
 
-async function readContractPrice(tx: TransactionClient, plan: LivePlan): Promise<number | null> {
+/**
+ * Before a plan starts, since its first month can't open without a rate. Our hourly job stores one, and until it
+ * first did, whoever starts a plan has it read here. False when the bank doesn't answer either.
+ */
+export async function ensureRate(currency: string): Promise<boolean> {
+  if (
+    currency === DEFAULT_CURRENCY ||
+    (await db.$count(tables.exchangeRates, eq(tables.exchangeRates.currency, currency))) > 0
+  ) {
+    return true;
+  }
+
+  const { error } = await safeAsync(() => saveExchangeRates());
+
+  if (error) {
+    reportFailure("A company can't start paying: we have no exchange rate yet", {
+      error,
+      key: currency,
+    });
+  }
+
+  return !error;
+}
+
+type Plan = { id: string; provider: "stripe" | "zoonk" };
+
+async function readContractPrice(tx: TransactionClient, plan: Plan): Promise<number | null> {
   const contract = await tx.query.organizationContracts.findFirst({
     columns: { price: true, priceUnit: true },
     where: { subscriptionId: plan.id },
@@ -35,7 +63,7 @@ async function readContractPrice(tx: TransactionClient, plan: LivePlan): Promise
 
 export async function readPersonCents(
   tx: TransactionClient,
-  { agreed, plan }: { agreed?: number; plan: LivePlan },
+  { agreed, plan }: { agreed?: number; plan: Plan },
 ): Promise<number | null> {
   if (plan.provider === "zoonk") {
     return readContractPrice(tx, plan);

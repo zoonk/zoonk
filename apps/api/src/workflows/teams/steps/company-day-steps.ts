@@ -3,6 +3,7 @@ import {
   listLockedCertificateOwners,
 } from "@zoonk/core/certificates/issue-covered-certificates";
 import { oweNewPeopleNotes, prepareFirstDays } from "@zoonk/core/teams/path/month-messages";
+import { removeForgottenFiles } from "@zoonk/core/teams/proof/forget-proofs";
 import {
   listTopicsToMake,
   makeCourseTopics,
@@ -24,6 +25,11 @@ type Company = { now: Date; organizationId: string };
 export async function closeLastDaysStep(company: Company) {
   "use step";
   await closeLastDays(company);
+}
+
+export async function removeForgottenFilesStep(organizationId: string) {
+  "use step";
+  await removeForgottenFiles(organizationId);
 }
 
 export async function bringBackWhoIsDueStep(company: Company) {

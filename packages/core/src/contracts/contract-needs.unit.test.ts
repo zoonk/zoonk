@@ -29,9 +29,9 @@ describe(listContractNeeds, () => {
 
   it("counts a late payment from the oldest nobody made", () => {
     const payments = [
-      { dueOn: new Date("2027-04-30"), paidOn: new Date("2027-05-13") },
-      { dueOn: new Date("2027-05-31"), paidOn: null },
-      { dueOn: new Date("2027-06-30"), paidOn: null },
+      { amount: 100n, dueOn: new Date("2027-04-30"), paidOn: new Date("2027-05-13") },
+      { amount: 100n, dueOn: new Date("2027-05-31"), paidOn: null },
+      { amount: 100n, dueOn: new Date("2027-06-30"), paidOn: null },
     ];
 
     expect(

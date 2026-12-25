@@ -12,6 +12,7 @@ export const TEAMS_OWN_TABLES = [
   "practiceRuns",
   "teamsOwnAnswers",
   "teamsOwnParts",
+  "teamsSavedLessons",
 ] as const;
 
 export type TeamsOwnTable = (typeof TEAMS_OWN_TABLES)[number];

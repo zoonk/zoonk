@@ -1776,6 +1776,9 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.teamsCompanies.organizationId,
     }),
   },
+  teamsSavedLessons: {
+    user: r.one.users({ from: r.teamsSavedLessons.userId, optional: false, to: r.users.id }),
+  },
   teamsShownPractices: {
     assignment: r.one.teamsAssignments({
       from: [r.teamsShownPractices.organizationId, r.teamsShownPractices.assignmentId],
@@ -2113,6 +2116,10 @@ export const relations = defineRelations(tables, (r) => ({
     teachingChanges: r.many.teachingChanges({ from: r.users.id, to: r.teachingChanges.userId }),
     teamsOwnAnswers: r.many.teamsOwnAnswers({ from: r.users.id, to: r.teamsOwnAnswers.userId }),
     teamsOwnParts: r.many.teamsOwnParts({ from: r.users.id, to: r.teamsOwnParts.userId }),
+    teamsSavedLessons: r.many.teamsSavedLessons({
+      from: r.users.id,
+      to: r.teamsSavedLessons.userId,
+    }),
     testOuts: r.many.testOuts({ from: r.users.id, to: r.testOuts.userId }),
     usageRecords: r.many.usageRecords({ from: r.users.id, to: r.usageRecords.userId }),
     wordMeaningReviews: r.many.wordMeaningReviews({

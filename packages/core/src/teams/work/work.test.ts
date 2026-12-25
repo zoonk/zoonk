@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, type TeamsAssignment, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it } from "vitest";
 import { findLawCard } from "../../requirements/requirements";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -349,6 +350,7 @@ describe("finishing something", () => {
       how: "tap",
       language: "en",
       name: "Noah Fischer",
+      on: toIsoDay(TODAY),
     } as const;
 
     // Words they were never shown aren't signed.
@@ -550,7 +552,7 @@ describe("the law a training answers", () => {
     await db.transaction((tx) =>
       finishWork(tx, {
         facts: {
-          signature: { sheet: { at: later.toISOString(), fileUrl: "https://files.example/s.jpg" } },
+          signature: { sheet: { cameOn: toIsoDay(later), fileUrl: "https://files.example/s.jpg" } },
         },
         now: later,
         organizationId: world.organizationId,

@@ -16,10 +16,13 @@ const policySignatureSchema = z.strictObject({
   how: z.enum(["drawn", "tap", "typed"]),
   language: z.enum(SUPPORTED_LOCALES),
   name: z.string().trim().min(1),
+  /** What that instant was where the company is, kept as it was said then. */
+  on: z.iso.date(),
   textHash: z.string().min(1),
 });
 
-const signedSheetSchema = z.strictObject({ at: z.iso.datetime(), fileUrl: z.url() });
+/** `cameOn` is the day we got its photo. Nobody says which day they signed it. */
+const signedSheetSchema = z.strictObject({ cameOn: z.iso.date(), fileUrl: z.url() });
 
 export const signatureSchema = z.strictObject({
   policy: policySignatureSchema.optional(),

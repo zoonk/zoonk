@@ -34,14 +34,24 @@ async function deleteFolder(prefix: string, store?: Store): Promise<void> {
   }
 }
 
-/** Everything whose private path starts with one of these. */
-export async function deleteFolders(prefixes: readonly string[]): Promise<void> {
-  if (isPrivateBlobStoreConfigured()) {
-    await Promise.all(prefixes.map((prefix) => deleteFolder(prefix, getPrivateBlobStore())));
-  }
-}
+type Stored = {
+  files: readonly string[];
+  /** Everything whose private path starts with one of these. */
+  folders: readonly string[];
+  /** The same, on public addresses. */
+  publicFolders: readonly string[];
+};
 
-/** Everything whose public path starts with this. */
-export function deletePublicFolder(prefix: string): Promise<void> {
-  return deleteFolder(prefix);
+/**
+ * Owed as `removeFiles` by the write that forgets them, never called inside it: a write that fails keeps its rows,
+ * and nothing brings back a file. What's gone already changes nothing.
+ */
+export async function removeStoredFiles({ files, folders, publicFolders }: Stored): Promise<void> {
+  const inPrivate = isPrivateBlobStoreConfigured() ? folders : [];
+
+  await Promise.all([
+    deleteStoredFiles(files),
+    ...inPrivate.map((prefix) => deleteFolder(prefix, getPrivateBlobStore())),
+    ...publicFolders.map((prefix) => deleteFolder(prefix)),
+  ]);
 }
