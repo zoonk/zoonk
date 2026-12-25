@@ -32,13 +32,8 @@ export async function saveNamedChoices(
   const picks = readExamPicks(plan.settings);
 
   const previous =
-    moving &&
-    goal.examBlueprintId &&
-    (picks.examChoices.length > 0 || picks.examSubjects.length > 0)
-      ? await loadLearnerBlueprint(
-          { examBlueprintId: goal.examBlueprintId, language: goal.language },
-          tx,
-        )
+    moving && (picks.examChoices.length > 0 || picks.examSubjects.length > 0)
+      ? await loadLearnerBlueprint(goal, tx)
       : null;
 
   const names = linkedExamRenames({

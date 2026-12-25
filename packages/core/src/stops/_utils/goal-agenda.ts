@@ -61,10 +61,6 @@ async function loadFollowing({
   return title && lessons > 0 ? { lessons, title } : null;
 }
 
-function loadExamBlueprint({ examBlueprintId, language }: Goal) {
-  return examBlueprintId ? loadLearnerBlueprint({ examBlueprintId, language }) : null;
-}
-
 async function loadExamLine({
   facts,
   goal,
@@ -79,7 +75,7 @@ async function loadExamLine({
     return null;
   }
 
-  const blueprint = await (readBlueprint ? readBlueprint() : loadExamBlueprint(goal));
+  const blueprint = await (readBlueprint ? readBlueprint() : loadLearnerBlueprint(goal));
 
   // A date the exam's calendar doesn't hold is the learner's own, so it reads as confirmed.
   const calendar = getExamCalendar({ blueprint, goal });

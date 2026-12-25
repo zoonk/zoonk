@@ -189,12 +189,7 @@ export async function keepSummaryCurrent({
     return;
   }
 
-  const examBlueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint(
-        { examBlueprintId: goal.examBlueprintId, language: goal.language },
-        tx,
-      )
-    : null;
+  const examBlueprint = await loadLearnerBlueprint(goal, tx);
 
   if (
     summary.inputsKey !== summaryInputsKey({ goal: { ...goal, examBlueprint }, graph, settings })

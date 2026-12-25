@@ -63,13 +63,7 @@ export async function loadGoalListeningSkillIds({
     return new Set();
   }
 
-  const examBlueprint =
-    blueprint === undefined
-      ? await loadLearnerBlueprint({
-          examBlueprintId: goal.examBlueprintId,
-          language: goal.language,
-        })
-      : blueprint;
+  const examBlueprint = blueprint === undefined ? await loadLearnerBlueprint(goal) : blueprint;
 
   return getListeningSkillIds({
     exam: toListeningExam({ ...goal, examBlueprint }),

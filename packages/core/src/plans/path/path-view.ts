@@ -14,7 +14,7 @@ import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { readFocusTestSummary } from "../../learner/placement/focus-test-summary";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
@@ -167,9 +167,7 @@ export async function buildPathView({
         readSubscription: readActiveSubscription,
         userId: goal.userId,
       }),
-      goal.examBlueprintId
-        ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-        : null,
+      readGoalBlueprint(goal),
       loadStartedItemIds(db, goal.id),
     ]);
 

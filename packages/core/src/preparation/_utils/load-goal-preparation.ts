@@ -7,7 +7,7 @@ import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { countSkillStates } from "../../learner/mastery-state";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { getAreaPreparations } from "../area-preparation";
@@ -45,9 +45,7 @@ export async function loadGoalPreparation({
   const [inputs, savedPlan, blueprint] = await Promise.all([
     readPreparationInputs(userId, goal.id),
     readSavedPlan(userId, goal.id),
-    goal.examBlueprintId
-      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
+    readGoalBlueprint(goal),
   ]);
 
   const { components, sections, stage, value } = measurePreparation({ ...inputs, asOf: now });

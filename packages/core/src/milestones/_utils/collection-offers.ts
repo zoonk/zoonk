@@ -16,7 +16,7 @@ import { readPracticeMistakes } from "../../learner/facts/practice-mistakes";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readUsageTotals } from "../../learner/facts/usage-totals";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { listGoalMindMaps } from "../../mind-maps/list-goal-mind-maps";
 import { hasChapterMindMaps } from "../../mind-maps/mind-map-contract";
 import { listReadyMistakes } from "../../mistakes/mistake-availability";
@@ -120,9 +120,7 @@ async function loadExamHeartOffer(
     return;
   }
 
-  const examBlueprint = goal.examBlueprintId
-    ? await readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-    : null;
+  const examBlueprint = await readGoalBlueprint(goal);
 
   const speaking = await readGoalSpeakingFormat({ ...goal, examBlueprint });
 

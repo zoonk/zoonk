@@ -18,12 +18,7 @@ export async function loadGoalDateKind(
   }
 
   const blueprint =
-    knownBlueprint === undefined && goal.examBlueprintId
-      ? await loadLearnerBlueprint({
-          examBlueprintId: goal.examBlueprintId,
-          language: goal.language,
-        })
-      : (knownBlueprint ?? null);
+    knownBlueprint === undefined ? await loadLearnerBlueprint(goal) : knownBlueprint;
 
   return getGoalDateKind({ blueprint, goal });
 }

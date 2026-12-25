@@ -3,7 +3,7 @@ import { type Goal, db } from "@zoonk/db";
 import { readFinishedMockCount } from "../../learner/facts/finished-mocks";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readStudyDayCount } from "../../learner/facts/study-days";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { parsePlanSettings } from "../../plans/path/plan-state";
@@ -58,9 +58,7 @@ export async function loadTodayExam({
     return NO_EXAM;
   }
 
-  const blueprint = goal.examBlueprintId
-    ? await readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-    : null;
+  const blueprint = await readGoalBlueprint(goal);
 
   const calendar = getExamCalendar({ blueprint, goal });
 

@@ -68,13 +68,7 @@ export async function loadAnytimeMockSetup({
   const plan = page ? await page.plan : undefined;
 
   const [blueprint, { areas, graph }, pace, essays, picks, typed] = await Promise.all([
-    knownBlueprint === undefined && goal.examBlueprintId
-      ? loadLearnerBlueprint({
-          examBlueprintId: goal.examBlueprintId,
-          language: goal.language,
-          wording,
-        })
-      : (knownBlueprint ?? null),
+    knownBlueprint === undefined ? loadLearnerBlueprint({ ...goal, wording }) : knownBlueprint,
     loadExamPlanAreas(goal.id, plan ?? undefined),
     loadMockPace(goal.examBlueprintId),
     page?.essays ?? loadMockEssays({ goal, userId: goal.userId }),

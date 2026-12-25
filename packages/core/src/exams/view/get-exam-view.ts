@@ -12,7 +12,7 @@ import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { readStudyDayCount } from "../../learner/facts/study-days";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPassMarks } from "../../library/exams/pass-marks";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
@@ -171,9 +171,7 @@ export async function getExamView({
   }
 
   const [blueprint, now, plan] = await Promise.all([
-    goal.examBlueprintId
-      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
+    readGoalBlueprint(goal),
     getRequestInstant(),
     readSavedPlan(userId, goalId),
   ]);

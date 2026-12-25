@@ -43,12 +43,7 @@ export async function findOfferedChoices({
   db?: TransactionClient;
   picks: ExamPicks;
 }): Promise<ExamChoice[] | null> {
-  const blueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint(
-        { examBlueprintId: goal.examBlueprintId, language: goal.language, wording: "store" },
-        client,
-      )
-    : null;
+  const blueprint = await loadLearnerBlueprint({ ...goal, wording: "store" }, client);
 
   if (!blueprint) {
     return null;

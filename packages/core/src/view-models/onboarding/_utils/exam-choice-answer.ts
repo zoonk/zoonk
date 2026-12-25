@@ -20,12 +20,7 @@ async function findNamedChoiceOperations({
   tx: TransactionClient;
 }): Promise<PathOperation[]> {
   const blueprint =
-    goal.kind === "exam" && goal.examBlueprintId
-      ? await loadLearnerBlueprint(
-          { examBlueprintId: goal.examBlueprintId, language: goal.language, wording: "store" },
-          tx,
-        )
-      : null;
+    goal.kind === "exam" ? await loadLearnerBlueprint({ ...goal, wording: "store" }, tx) : null;
 
   const structure = readLearnerExamStructure(blueprint);
 
