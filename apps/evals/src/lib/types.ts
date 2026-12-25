@@ -69,8 +69,8 @@ export function getJudgeExpectations(testCase: TestCase): string {
 type TaskUsage = {
   audioSeconds?: number;
   images?: number;
-  inputTokens: number | undefined;
-  outputTokens: number | undefined;
+  inputTokens?: number;
+  outputTokens?: number;
   inputTokenDetails?: { cacheReadTokens: number | undefined; cacheWriteTokens: number | undefined };
   outputTokenDetails?: { reasoningTokens: number | undefined };
 };

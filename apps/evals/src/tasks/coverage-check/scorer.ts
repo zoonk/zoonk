@@ -2,7 +2,7 @@ import { getTestCaseLanguage } from "@/lib/case-languages";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { findVerbFormProblems } from "@/lib/verb-form";
-import { isJsonObject } from "@zoonk/utils/json";
+import { type checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { normalizeString } from "@zoonk/utils/string";
 
 type WeightRange = { max: number; min: number };
@@ -18,17 +18,8 @@ export type CoverageCheckExpected = {
   placements?: { area?: string; key: string; topics: string[] }[];
 };
 
-type Flagged = {
-  course: string | null;
-  estimatedLessons: number | null;
-  examWeight: number | null;
-  name: string;
-  syllabusLine: string;
-};
-
-type WeightChange = { examWeight: number; key: string };
-type Placement = { area: string; key: string; topics: string[] };
-type Output = { flagged: Flagged[]; placements: Placement[]; weightChanges: WeightChange[] };
+type Output = Awaited<ReturnType<typeof checkCoverage>>["data"];
+type Flagged = Output["missing"][number];
 
 const MIN_SCORE = 6;
 const MAX_SCORE = 10;
@@ -44,93 +35,6 @@ function matchesLine({ line, quote }: { line: string; quote: string }): boolean 
   const a = comparable(line);
   const b = comparable(quote);
   return a.length > 0 && b.length > 0 && (a.includes(b) || b.includes(a));
-}
-
-function toFlagged(skill: unknown): Flagged[] {
-  if (!isJsonObject(skill) || typeof skill.syllabusLine !== "string") {
-    return [];
-  }
-
-  const course = typeof skill.course === "string" ? skill.course : null;
-  const examWeight = typeof skill.examWeight === "number" ? skill.examWeight : null;
-  const name = typeof skill.name === "string" ? skill.name : "";
-  const lessons = typeof skill.estimatedLessons === "number" ? skill.estimatedLessons : null;
-
-  return [
-    { course, estimatedLessons: lessons, examWeight, name, syllabusLine: skill.syllabusLine },
-  ];
-}
-
-function toWeightChange(change: unknown): WeightChange[] {
-  return isJsonObject(change) &&
-    typeof change.key === "string" &&
-    typeof change.examWeight === "number"
-    ? [{ examWeight: change.examWeight, key: change.key }]
-    : [];
-}
-
-function toPlacement(placement: unknown): Placement[] {
-  return isJsonObject(placement) &&
-    typeof placement.key === "string" &&
-    Array.isArray(placement.topics)
-    ? [
-        {
-          area: typeof placement.area === "string" ? placement.area : "",
-          key: placement.key,
-          topics: placement.topics.filter((topic): topic is string => typeof topic === "string"),
-        },
-      ]
-    : [];
-}
-
-function parseOutput(output: string): Output | null {
-  try {
-    const parsed: unknown = JSON.parse(output);
-    const missing = isJsonObject(parsed) ? parsed.missing : null;
-    const changes = isJsonObject(parsed) ? parsed.examWeights : null;
-    const placements = isJsonObject(parsed) ? parsed.placements : null;
-
-    if (!Array.isArray(missing)) {
-      return null;
-    }
-
-    return {
-      flagged: missing.flatMap((skill) => toFlagged(skill)),
-      placements: Array.isArray(placements)
-        ? placements.flatMap((placement) => toPlacement(placement))
-        : [],
-      weightChanges: Array.isArray(changes)
-        ? changes.flatMap((change) => toWeightChange(change))
-        : [],
-    };
-  } catch {
-    return null;
-  }
-}
-
-function getExpected(expected: unknown): CoverageCheckExpected {
-  if (!isJsonObject(expected) || !Array.isArray(expected.gaps)) {
-    throw new Error("Coverage-check test cases require the expected gaps.");
-  }
-
-  return {
-    examWeights: Array.isArray(expected.examWeights)
-      ? (expected.examWeights as CoverageCheckExpected["examWeights"])
-      : undefined,
-    gapCourses: Array.isArray(expected.gapCourses)
-      ? expected.gapCourses.filter((course): course is string => typeof course === "string")
-      : undefined,
-    gapLessons: Array.isArray(expected.gapLessons)
-      ? (expected.gapLessons as CoverageCheckExpected["gapLessons"])
-      : undefined,
-    gapWeights: Array.isArray(expected.gapWeights)
-      ? (expected.gapWeights as CoverageCheckExpected["gapWeights"])
-      : undefined,
-    gaps: expected.gaps.filter((line): line is string => typeof line === "string"),
-    placements: Array.isArray(expected.placements)
-      ? (expected.placements as CoverageCheckExpected["placements"])
-      : undefined,
-  };
 }
 
 function round(value: number): number {
@@ -180,7 +84,7 @@ function scoreWeightChanges({
   weightChanges,
 }: {
   expected: NonNullable<CoverageCheckExpected["examWeights"]>;
-  weightChanges: WeightChange[];
+  weightChanges: Output["examWeights"];
 }) {
   const hits = weightChanges.filter((change) =>
     isInRange({
@@ -208,9 +112,7 @@ function scoreWeightChanges({
   };
 }
 
-type GapScore = { details: string[]; shares: number[] };
-
-const NOT_SCORED: GapScore = { details: [], shares: [] };
+type GapScore = { details: string[]; share: number };
 
 /** The share of the found gaps whose skill `isRight` accepts, and the lines it doesn't. */
 function scoreFoundGaps({
@@ -233,66 +135,44 @@ function scoreFoundGaps({
 
   return {
     details: off.length > 0 ? [`${problem}: ${off.join("; ")}.`] : [],
-    shares: [checked.length === 0 ? 1 : (checked.length - off.length) / checked.length],
+    share: checked.length === 0 ? 1 : (checked.length - off.length) / checked.length,
   };
 }
 
-function scoreGapWeights({
+function scoreGapFields({
   expected,
   flagged,
 }: {
   expected: CoverageCheckExpected;
   flagged: Flagged[];
-}): GapScore {
-  const ranges = expected.gapWeights;
+}): GapScore[] {
+  const { gapCourses, gapLessons, gapWeights } = expected;
 
-  return ranges
-    ? scoreFoundGaps({
-        expected,
-        flagged,
-        isRight: (skill, index) => isInRange({ range: ranges[index], weight: skill.examWeight }),
-        problem: "Gap weights out of range",
-      })
-    : NOT_SCORED;
-}
-
-function scoreGapLessons({
-  expected,
-  flagged,
-}: {
-  expected: CoverageCheckExpected;
-  flagged: Flagged[];
-}): GapScore {
-  const ranges = expected.gapLessons;
-
-  return ranges
-    ? scoreFoundGaps({
+  return [
+    gapWeights &&
+      scoreFoundGaps({
         expected,
         flagged,
         isRight: (skill, index) =>
-          isInRange({ range: ranges[index], weight: skill.estimatedLessons }),
-        problem: "Gap sizes out of range",
-      })
-    : NOT_SCORED;
-}
-
-function scoreGapCourses({
-  expected,
-  flagged,
-}: {
-  expected: CoverageCheckExpected;
-  flagged: Flagged[];
-}): GapScore {
-  const courses = expected.gapCourses;
-
-  return courses
-    ? scoreFoundGaps({
+          isInRange({ range: gapWeights[index], weight: skill.examWeight }),
+        problem: "Gap weights out of range",
+      }),
+    gapCourses &&
+      scoreFoundGaps({
         expected,
         flagged,
-        isRight: (skill, index) => skill.course === courses[index],
+        isRight: (skill, index) => skill.course === gapCourses[index],
         problem: "Gaps in another discipline's course",
-      })
-    : NOT_SCORED;
+      }),
+    gapLessons &&
+      scoreFoundGaps({
+        expected,
+        flagged,
+        isRight: (skill, index) =>
+          isInRange({ range: gapLessons[index], weight: skill.estimatedLessons }),
+        problem: "Gap sizes out of range",
+      }),
+  ].filter((item) => item !== undefined);
 }
 
 function scorePlacements({
@@ -300,7 +180,7 @@ function scorePlacements({
   placements,
 }: {
   expected: NonNullable<CoverageCheckExpected["placements"]>;
-  placements: Placement[];
+  placements: Output["placements"];
 }) {
   const wanted = expected.flatMap((item) => item.topics.map((topic) => ({ key: item.key, topic })));
 
@@ -351,17 +231,14 @@ function scorePlacements({
 }
 
 export const scoreCoverageCheck: TaskScorer<CoverageCheckExpected> = ({ output, testCase }) => {
-  const expected = getExpected(testCase.expected);
-  const parsed = parseOutput(output);
+  const { expected } = testCase;
 
-  if (!parsed) {
-    return createFixedScore({
-      conclusion: "The output has no missing-skills list.",
-      score: MIN_SCORE,
-    });
+  if (!expected) {
+    throw new Error("Coverage-check test cases require the expected gaps.");
   }
 
-  const gaps = scoreGaps({ expected, flagged: parsed.flagged });
+  const { examWeights, missing: flagged, placements } = JSON.parse(output) as Output;
+  const gaps = scoreGaps({ expected, flagged });
 
   const edits = expected.examWeights ?? (testCase.userInput.goalKind === "exam" ? [] : undefined);
 
@@ -373,33 +250,26 @@ export const scoreCoverageCheck: TaskScorer<CoverageCheckExpected> = ({ output, 
   }
 
   const weights = edits
-    ? scoreWeightChanges({ expected: edits, weightChanges: parsed.weightChanges })
+    ? scoreWeightChanges({ expected: edits, weightChanges: examWeights })
     : null;
 
-  const gapWeights = scoreGapWeights({ expected, flagged: parsed.flagged });
-  const gapCourses = scoreGapCourses({ expected, flagged: parsed.flagged });
-  const gapLessons = scoreGapLessons({ expected, flagged: parsed.flagged });
+  const gapScores = scoreGapFields({ expected, flagged });
 
   const placed = expected.placements
-    ? scorePlacements({ expected: expected.placements, placements: parsed.placements })
+    ? scorePlacements({ expected: expected.placements, placements })
     : null;
 
   const forms = findVerbFormProblems({
     language: getTestCaseLanguage(testCase),
-    texts: parsed.flagged.map((skill) => skill.name),
+    texts: flagged.map((skill) => skill.name),
   });
 
-  const formShare =
-    parsed.flagged.length === 0
-      ? 1
-      : (parsed.flagged.length - forms.length) / parsed.flagged.length;
+  const formShare = flagged.length === 0 ? 1 : (flagged.length - forms.length) / flagged.length;
 
   const parts = [
     gaps.f1,
     weights?.f1,
-    ...gapWeights.shares,
-    ...gapCourses.shares,
-    ...gapLessons.shares,
+    ...gapScores.map((item) => item.share),
     placed?.f1,
     formShare,
   ].filter((part) => part !== undefined);
@@ -410,9 +280,7 @@ export const scoreCoverageCheck: TaskScorer<CoverageCheckExpected> = ({ output, 
   const details = [
     ...gaps.details,
     ...(weights?.details ?? []),
-    ...gapWeights.details,
-    ...gapCourses.details,
-    ...gapLessons.details,
+    ...gapScores.flatMap((item) => item.details),
     ...(placed?.details ?? []),
     ...forms,
   ];

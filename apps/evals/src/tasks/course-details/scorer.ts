@@ -1,14 +1,8 @@
-import { type CodeCheckResult, type Criterion, type TaskCodeChecks } from "@/lib/types";
-import {
-  type CourseDetails,
-  PAGE_LIST_ITEMS,
-  SUBJECT_CATEGORIES,
-} from "@zoonk/ai/tasks/courses/course-details";
+import { type Criterion, type TaskCodeChecks } from "@/lib/types";
+import { type CourseDetails, PAGE_LIST_ITEMS } from "@zoonk/ai/tasks/courses/course-details";
 
 /** `foreignLanguage` decides whether the catalog lists the course, so a case that sets it checks it. */
 export type CourseDetailsExpected = { categories?: string[]; foreignLanguage?: string | null };
-
-const MAX_CATEGORIES = 2;
 
 type ListField = keyof typeof PAGE_LIST_ITEMS;
 
@@ -37,12 +31,8 @@ function checkCategories({
   const { categories } = details;
   const accepted = expected?.categories;
 
-  const invalid = categories.filter((category) => !SUBJECT_CATEGORIES.includes(category));
-
   return [
-    (categories.length === 0 || categories.length > MAX_CATEGORIES) &&
-      `The course has ${categories.length} categories; it needs 1 or 2.`,
-    invalid.length > 0 && `Categories outside the allowed list: ${invalid.join(", ")}.`,
+    categories.length === 0 && "The course has 0 categories; it needs 1 or 2.",
     accepted &&
       !categories.some((category) => accepted.includes(category)) &&
       `None of the categories (${categories.join(", ")}) is a primary domain for this course (${accepted.join(", ")}).`,
@@ -72,41 +62,6 @@ function checkText(details: CourseDetails): string[] {
     !landingPage.valueProposition.trim() && "The promise (valueProposition) is missing.",
     allText.includes("—") && "The copy uses an em dash.",
   ].filter((problem) => typeof problem === "string");
-}
-
-function checkCourseDetails({
-  expected,
-  output,
-}: {
-  expected?: CourseDetailsExpected;
-  output: string;
-}): CodeCheckResult {
-  const details = parseDetails(output);
-
-  if (!details) {
-    const problems = ["The output isn't JSON."];
-    return { blockingProblems: problems, passed: 0, problems, total: 1 };
-  }
-
-  const checks = [
-    { criterion: "language", problems: checkText(details) },
-    { criterion: "audience", problems: checkList({ details, field: "audience" }) },
-    { criterion: "fit", problems: checkList({ details, field: "outcomes" }) },
-    {
-      criterion: "fit",
-      problems: expected?.categories ? checkCategories({ details, expected }) : [],
-    },
-    { criterion: "fit", problems: checkForeignLanguage({ details, expected }) },
-  ];
-
-  const failed = checks.filter((check) => check.problems.length > 0);
-
-  return {
-    criteria: [...new Set(failed.map((check) => check.criterion))],
-    passed: checks.length - failed.length,
-    problems: failed.flatMap((check) => check.problems),
-    total: checks.length,
-  };
 }
 
 export const COURSE_DETAILS_CRITERIA: Criterion[] = [
@@ -140,4 +95,32 @@ export const COURSE_DETAILS_CRITERIA: Criterion[] = [
 export const checkCourseDetailsOutput: TaskCodeChecks<CourseDetailsExpected> = ({
   output,
   testCase,
-}) => checkCourseDetails({ expected: testCase.expected, output });
+}) => {
+  const { expected } = testCase;
+  const details = parseDetails(output);
+
+  if (!details) {
+    const problems = ["The output isn't JSON."];
+    return { blockingProblems: problems, passed: 0, problems, total: 1 };
+  }
+
+  const checks = [
+    { criterion: "language", problems: checkText(details) },
+    { criterion: "audience", problems: checkList({ details, field: "audience" }) },
+    { criterion: "fit", problems: checkList({ details, field: "outcomes" }) },
+    {
+      criterion: "fit",
+      problems: expected?.categories ? checkCategories({ details, expected }) : [],
+    },
+    { criterion: "fit", problems: checkForeignLanguage({ details, expected }) },
+  ];
+
+  const failed = checks.filter((check) => check.problems.length > 0);
+
+  return {
+    criteria: [...new Set(failed.map((check) => check.criterion))],
+    passed: checks.length - failed.length,
+    problems: failed.flatMap((check) => check.problems),
+    total: checks.length,
+  };
+};

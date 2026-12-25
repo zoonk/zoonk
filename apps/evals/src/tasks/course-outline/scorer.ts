@@ -1,4 +1,4 @@
-import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
 import { type CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { selectOutlineChapters } from "@zoonk/core/library/curriculum/select-outline-chapters";
@@ -146,15 +146,20 @@ function inspectOutline({
   return { chapters, kept, missing: missingSkills({ kept, params, uncoveredSkillKeys }) };
 }
 
-function checkOutline({
-  expected,
+export function countUncoveredSkills({ output, testCase }: Parameters<TaskCodeChecks>[0]) {
+  return inspectOutline({
+    expected: testCase.expected as CourseOutlineExpected | undefined,
+    output,
+    params: testCase.userInput as CourseOutlineParams,
+  }).missing.length;
+}
+
+export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = ({
   output,
-  params,
-}: {
-  expected: CourseOutlineExpected | undefined;
-  output: string;
-  params: CourseOutlineParams;
-}): CodeCheckResult {
+  testCase,
+}) => {
+  const { expected } = testCase;
+  const params = testCase.userInput as CourseOutlineParams;
   const { chapters, kept, missing } = inspectOutline({ expected, output, params });
   const { extendSkills = [], requiredSkills = [] } = params;
   const coversSkills = requiredSkills.length + extendSkills.length > 0;
@@ -204,21 +209,4 @@ function checkOutline({
     problems,
     total,
   };
-}
-
-export function countUncoveredSkills({ output, testCase }: Parameters<TaskCodeChecks>[0]) {
-  return inspectOutline({
-    expected: testCase.expected as CourseOutlineExpected | undefined,
-    output,
-    params: testCase.userInput as CourseOutlineParams,
-  }).missing.length;
-}
-
-export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = ({
-  output,
-  testCase,
-}) => {
-  const params = testCase.userInput as CourseOutlineParams;
-
-  return checkOutline({ expected: testCase.expected, output, params });
 };
