@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { vi } from "vitest";
 import { changeSchool } from "../access/run-school-capability";
 import { closeTerm } from "../marks/close-term";
 import { type YearRules } from "../places/year-schema";
@@ -68,6 +69,13 @@ export async function writeColumns(
   });
 
   return made.map(({ id }) => id);
+}
+
+/** Moves a frozen clock to the last day of the school's year, and says the year's rules. */
+export async function goToYearEnd(school: OneSchool): Promise<YearRules> {
+  const { rules } = await school.within((db) => readYear(db, school.yearId));
+  vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
+  return rules;
 }
 
 /** Days when attendance was taken by the class, and how many of them each named student missed. */

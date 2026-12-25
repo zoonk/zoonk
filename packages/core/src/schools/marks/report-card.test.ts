@@ -1,8 +1,14 @@
 import { eq, foundRow, tables } from "@zoonk/db";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { makeOneSchool } from "../_test-utils/one-school";
-import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
+import {
+  type OneSchool,
+  closeTerms,
+  goToYearEnd,
+  writeColumns,
+  writeDays,
+} from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SchoolChanges } from "../places/place-schema";
@@ -11,7 +17,6 @@ import { type SeededName } from "../seed/seeded-ids";
 import { changeGrading } from "../settings/grading";
 import { makeNextYear } from "../years/next-year";
 import { closeSchoolYear } from "../years/open-and-close";
-import { readYear } from "../years/saved-year";
 import { decideYear, seeCouncil } from "./council";
 import { closeClassYear, seePapers } from "./papers";
 import { toReportCard } from "./report-card";
@@ -58,9 +63,8 @@ async function finishYear({
     year,
   });
 
-  const { rules: opened } = await school.within((db) => readYear(db, school.yearId));
+  const opened = await goToYearEnd(school);
   const termKeys = opened.terms.map(({ key }) => key);
-  vi.setSystemTime(new Date(`${opened.ends}T12:00:00Z`));
 
   // Whoever moved came on the first day of the last term but one, or of the last.
   const firstTerm = marks[subjects[0] ?? ""]?.[3]?.findIndex((mark) => mark !== null) ?? 0;

@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { signInToSchool } from "../_test-utils/sign-in";
-import { closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
+import { closeTerms, goToYearEnd, writeColumns, writeDays } from "../_test-utils/term-marks";
 import { ANA, BO, CY, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { findRight, toOptions } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -131,8 +131,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       );
     }
 
-    const { rules } = await school.within((client) => readYear(client, school.yearId));
-    vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
+    const rules = await goToYearEnd(school);
 
     await writeDays({
       className: "6A",

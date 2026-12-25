@@ -1,9 +1,7 @@
-import { vi } from "vitest";
 import { type SeededName } from "../seed/seeded-ids";
 import { type SeededSchool } from "../seed/write-school";
-import { readYear } from "../years/saved-year";
 import { makeOneSchool } from "./one-school";
-import { writeDays } from "./term-marks";
+import { goToYearEnd, writeDays } from "./term-marks";
 
 export const QUENTIN = ["Quentin", "Shaw"] as const;
 /** She may see how he's doing. */
@@ -41,8 +39,7 @@ export async function makeQuentinsSchool({
     year: 2026,
   });
 
-  const { rules } = await school.within((db) => readYear(db, school.yearId));
-  vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
+  const rules = await goToYearEnd(school);
   await writeDays({ className: "6A", days: 5, missed: [], rules, school, students });
   return { school, termKeys: rules.terms.map(({ key }) => key) };
 }
