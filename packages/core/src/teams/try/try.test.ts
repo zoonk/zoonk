@@ -13,12 +13,13 @@ import { writeOurTrainings } from "../_test-utils/our-trainings";
 import { signedInAs } from "../_test-utils/sign-in";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
+import { findOurCompany } from "../our-company";
 import { bringVisit } from "./bring-visit";
 import { decideNeed } from "./decide-need";
 import { goBackAsVisitor, seeVisitorPractice, startVisitorPractice } from "./practice-with-visitor";
 import { seeTried } from "./see-tried";
 import { openTriedLesson } from "./try-lesson";
-import { VISITOR_PLACE, findVisitorPlace } from "./visitor";
+import { VISITOR_PLACE } from "./visitor";
 
 vi.mock("@zoonk/ai/tasks/teams/sort-team-need", () => ({ sortTeamNeed: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
@@ -63,7 +64,7 @@ async function makeVisitor() {
 }
 
 async function ours(): Promise<string> {
-  const id = await findVisitorPlace();
+  const id = await findOurCompany();
 
   if (!id) {
     throw new Error("Our own company isn't there");

@@ -1,15 +1,14 @@
 import "server-only";
 import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
-import { BRAND_NAME } from "@zoonk/utils/brand";
-import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { withSlugs } from "../../library/instruments/save-rows";
 import { lawCourses } from "../../requirements/course-hours";
 import { type Requirement } from "../../requirements/requirement-contract";
 import { type SystemDb, systemDb } from "../access/system-db";
-import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
+import { findOurCompany } from "../our-company";
 import {
   type LawLesson,
   getLawKey,
@@ -37,29 +36,6 @@ function getMark({ check }: Requirement): number {
 
 function getVersion({ changes = [] }: Requirement): number {
   return 1 + changes.filter(({ inLessons }) => inLessons).length;
-}
-
-async function findOurCompany(tx: TransactionClient): Promise<string> {
-  await tx
-    .insert(tables.organizations)
-    .values([{ kind: "teams", name: BRAND_NAME, slug: ZOONK_TEAMS_SLUG }])
-    .onConflictDoNothing();
-
-  const { id } = foundRow(
-    await tx.query.organizations.findFirst({
-      columns: { id: true },
-      where: { slug: ZOONK_TEAMS_SLUG },
-    }),
-  );
-
-  await systemDb(tx, id)
-    .insert(tables.teamsCompanies)
-    .values([
-      { address: ZOONK_TEAMS_SLUG, country: "US", languages: [DEFAULT_LOCALE], timeZone: "UTC" },
-    ])
-    .onConflictDoNothing();
-
-  return id;
 }
 
 type Outline = { card: Requirement; language: SupportedLocale; organizationId: string };
@@ -314,10 +290,10 @@ async function openWritten(tx: TransactionClient, organizationId: string): Promi
 
 /** Two batches at once each look after both are saved, so the last one sees all. */
 export async function openWrittenTrainings(): Promise<void> {
-  const ours = await db.query.organizations.findFirst({ where: { slug: ZOONK_TEAMS_SLUG } });
+  const organizationId = await findOurCompany();
 
-  if (ours) {
-    await db.transaction((tx) => openWritten(tx, ours.id));
+  if (organizationId) {
+    await db.transaction((tx) => openWritten(tx, organizationId));
   }
 }
 
@@ -330,7 +306,11 @@ export type KeptTrainings = { opened: number; outlined: number };
 export async function keepOurTrainings({
   cards = lawCourses,
 }: { cards?: readonly Requirement[] } = {}): Promise<KeptTrainings> {
-  const organizationId = await db.transaction((tx) => findOurCompany(tx));
+  const organizationId = await findOurCompany();
+
+  if (!organizationId) {
+    return { opened: 0, outlined: 0 };
+  }
 
   const missing = await listMissing(organizationId, cards);
 

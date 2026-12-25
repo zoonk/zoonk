@@ -19,6 +19,7 @@ import { makeCompany } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { holdForCompany } from "../money/hold-for-company";
+import { findOurCompany } from "../our-company";
 import { getTeamsCustomer } from "./get-teams-customer";
 import { giveTeamsPlan } from "./give-teams-plan";
 import { liftAiCeiling } from "./lift-ai-ceiling";
@@ -330,6 +331,14 @@ describe("a company our team looks after", () => {
       ],
       total: 2,
     });
+  });
+
+  it("is never our own, which nobody pays for or runs", async () => {
+    const ours = await findOurCompany();
+    const list = await listTeamsCustomers({ limit: 100, offset: 0, search: "zoonk", view: "all" });
+
+    expect(ours).not.toBeNull();
+    expect(JSON.stringify(list)).not.toContain(String(ours));
   });
 
   it("still asks for what an earlier contract owes, and can take the next one back", async () => {

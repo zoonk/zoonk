@@ -12,22 +12,8 @@ const OURS = "teams-zoonk";
 
 test.use({ viewport: PHONE });
 
-/** Its courses come from a daily run of the API's. */
-async function keepOurCompany(): Promise<string> {
-  await db
-    .insert(tables.organizations)
-    .values({ kind: "teams", name: "Zoonk", slug: OURS })
-    .onConflictDoNothing();
-
+async function findOurCompany(): Promise<string> {
   const { id } = foundRow(await db.query.organizations.findFirst({ where: { slug: OURS } }));
-
-  await db
-    .insert(tables.teamsCompanies)
-    .values([
-      { address: OURS, country: "US", languages: ["en"], organizationId: id, timeZone: "UTC" },
-    ])
-    .onConflictDoNothing();
-
   return id;
 }
 
@@ -66,7 +52,7 @@ async function joinBy({
 }
 
 test("a bot that opens every address and presses nothing spends nothing", async ({ request }) => {
-  const before = await countSpent(await keepOurCompany());
+  const before = await countSpent(await findOurCompany());
   const sitemap = await request.get("/sitemap.xml");
   const map = await sitemap.text();
 
@@ -87,7 +73,7 @@ test("a bot that opens every address and presses nothing spends nothing", async 
 
   expect(paths.length).toBeGreaterThan(20);
   expect(answers.filter((answer) => answer.status() >= 500)).toStrictEqual([]);
-  await expect(countSpent(await keepOurCompany())).resolves.toStrictEqual(before);
+  await expect(countSpent(await findOurCompany())).resolves.toStrictEqual(before);
 });
 
 test("a visitor with a sentence nobody can read by its words still sees a course", async ({
@@ -105,7 +91,6 @@ test("an owner answers a customer first, then has it in their group chat and see
   context,
   page,
 }) => {
-  await keepOurCompany();
   await typeInBox(page, "to calm angry customers");
 
   await expect(page.getByRole("heading", { level: 1, name: "Calm angry customers" })).toBeVisible();
@@ -254,7 +239,6 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   context,
   page,
 }) => {
-  await keepOurCompany();
   const writing = await browser.newContext({ viewport: PHONE });
 
   const [ownerEmail, writerEmail] = await Promise.all([

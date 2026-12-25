@@ -3,8 +3,8 @@ import "server-only";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { systemDb } from "../access/system-db";
+import { findOurCompany } from "../our-company";
 import { getEdition } from "../trainings/get-edition";
-import { findVisitorPlace } from "./visitor";
 
 export type OurLesson = { id: string | null; minutes: number; title: string };
 
@@ -19,7 +19,7 @@ export async function listOurLessons({
   cardId: LawCard["id"];
   locale: SupportedLocale;
 }): Promise<OurLesson[] | null> {
-  const organizationId = await findVisitorPlace();
+  const organizationId = await findOurCompany();
 
   const training = organizationId
     ? await systemDb(db, organizationId).query.teamsTrainings.findFirst({
