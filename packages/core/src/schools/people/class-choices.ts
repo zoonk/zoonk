@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { byClassName } from "../classes/class-order";
 import { localizedSchema } from "../places/place-schema";
 import { readYear } from "../years/saved-year";
 
@@ -45,9 +46,7 @@ export const seeClassChoices = defineSchoolRead({
       );
     }
 
-    return choices.toSorted((first, second) =>
-      first.name.localeCompare(second.name, undefined, { numeric: true }),
-    );
+    return choices.toSorted((first, second) => byClassName(first.name, second.name));
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });

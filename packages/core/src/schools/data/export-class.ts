@@ -1,4 +1,3 @@
-import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -6,6 +5,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
 import { unseal } from "../access/seal";
 import { getTaken } from "../attendance/roll-slots";
+import { readClassRules } from "../classes/class-rules";
 import { readClassDays } from "../day/read-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { type DiaryDocument } from "../diary/diary-schema";
@@ -14,7 +14,6 @@ import { WHOLE_YEAR } from "../diary/whole-year";
 import { toFullName } from "../keys/key-students";
 import { numbersSchema } from "../people/person-fields";
 import { readName } from "../places/read-name";
-import { yearRulesSchema } from "../places/year-schema";
 
 const lineSchema = z.object({
   cells: z.array(z.string()),
@@ -155,15 +154,8 @@ export const exportStudents = defineSchoolChange({
       return refuse("nothing");
     }
 
-    const { year } = foundRow(
-      await db.query.schoolClasses.findFirst({
-        columns: {},
-        where: { id: classId },
-        with: { year: { columns: { rules: true } } },
-      }),
-    );
-
-    const { languages, stages } = yearRulesSchema.parse(year.rules);
+    const { rules } = await readClassRules(db, classId);
+    const { languages, stages } = rules;
     const [language = ""] = languages;
     const grades = stages.flatMap((stage) => stage.grades);
     const seesFamily = may("see", "contacts");

@@ -5,6 +5,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { byClassName } from "../classes/class-order";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
@@ -225,7 +226,7 @@ export async function readResults({
         students: row.people.length,
         subjectKey: row.subjectKey,
       }))
-      .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
+      .toSorted((a, b) => byClassName(a.name, b.name)),
     grades: rules.stages
       .flatMap(({ grades }) => grades)
       .filter(({ key }) => present.grades.has(key)),

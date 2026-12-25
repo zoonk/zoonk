@@ -10,6 +10,7 @@ import { classMeetsSchema } from "../day/class-meets";
 import { goingPast, inClassFrom } from "../people/enroll";
 import { liveRole } from "../roles/role-rules";
 import { holdUnclosedYear, readYear } from "../years/saved-year";
+import { readClassRules } from "./class-rules";
 import { classNameSchema, roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
 import { addTypedStudents, takesTypedNames, typedGradesSchema } from "./make-class";
 import { hasGrade, listSubjectKeys } from "./subject-keys";
@@ -207,14 +208,7 @@ export const addClassSubject = defineSchoolChange({
   name: "addClassSubject",
   output: z.object({}),
   run: async ({ db }, { classId, subjectKey }) => {
-    const { gradeKeys, yearId } = foundRow(
-      await db.query.schoolClasses.findFirst({
-        columns: { gradeKeys: true, yearId: true },
-        where: { id: classId },
-      }),
-    );
-
-    const { rules } = await readYear(db, yearId);
+    const { gradeKeys, rules } = await readClassRules(db, classId);
 
     if (!listSubjectKeys({ gradeKeys, rules }).includes(subjectKey)) {
       return refuse("notFound");

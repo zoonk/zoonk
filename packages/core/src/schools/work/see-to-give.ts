@@ -11,7 +11,7 @@ import { listOwnLessonIds } from "../library/own-lessons";
 import { buildCalendar } from "../places/calendar";
 import { localizedSchema } from "../places/place-schema";
 import { readTestRules } from "../tests/test-rules";
-import { findClassCourse } from "./class-course";
+import { listClassCourses } from "./class-course";
 import { listAskedItems, listClassLessons } from "./class-place";
 import { listDueDays } from "./due-days";
 import { readClassToGive } from "./given-to";
@@ -100,17 +100,7 @@ export const seeToGive = defineSchoolRead({
       where: await readInClassNow({ classId, db, now, school }),
     });
 
-    const courses = [];
-
-    for (const gradeKey of schoolClass.gradeKeys) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const courseId = await findClassCourse({ classSubjectId, db, gradeKey });
-      const age = ageOf(gradeKey);
-
-      if (courseId && age !== null) {
-        courses.push({ age, courseId, gradeKey });
-      }
-    }
+    const courses = await listClassCourses({ classSubjectId, db, given: { ageOf, schoolClass } });
 
     const tests = await db.query.assignments.findMany({
       columns: { createdAt: true, givenById: true, id: true, rules: true, title: true },

@@ -12,7 +12,7 @@ import { readTheirSubjects } from "../day/their-subjects";
 import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
-import { findClassCourse } from "../work/class-course";
+import { listClassCourses } from "../work/class-course";
 import { listAskedItems, listClassLessons } from "../work/class-place";
 import { readClassToGive } from "../work/given-to";
 import { listAway } from "./list-away";
@@ -111,22 +111,12 @@ export const seeRoom = defineSchoolRead({
       return null;
     }
 
-    const { ageOf, rules, schoolClass, today } = given;
+    const { rules, schoolClass, today } = given;
     const day = parseIsoDay(today);
     const classSubjectId = subject.id;
     const students = await listClassmates({ db, school, where: inClassOn({ classId, day }) });
     const away = await listAway({ classId, day, db });
-    const courses = [];
-
-    for (const gradeKey of schoolClass.gradeKeys) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const courseId = await findClassCourse({ classSubjectId, db, gradeKey });
-      const age = ageOf(gradeKey);
-
-      if (courseId && age !== null) {
-        courses.push({ age, courseId, gradeKey });
-      }
-    }
+    const courses = await listClassCourses({ classSubjectId, db, given });
 
     const nameOf = (key: string) =>
       rules.subjects.find((one) => one.key === key)?.name ?? { en: key };

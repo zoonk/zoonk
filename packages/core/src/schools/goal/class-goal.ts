@@ -1,5 +1,5 @@
 import "server-only";
-import { foundRow, jsonAt, matching, sql, tables } from "@zoonk/db";
+import { jsonAt, matching, sql, tables } from "@zoonk/db";
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -9,7 +9,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { inClassOn } from "../attendance/expected-students";
-import { yearRulesSchema } from "../places/year-schema";
+import { readClassRules } from "../classes/class-rules";
 import { tallyRoom } from "../room/tally-room";
 import { getWeekStart, pickGoal, toShare } from "./goal-rules";
 
@@ -101,15 +101,8 @@ export async function readClassGoal({
     return null;
   }
 
-  const { year } = foundRow(
-    await db.query.schoolClasses.findFirst({
-      columns: {},
-      where: { id: classId },
-      with: { year: { columns: { rules: true } } },
-    }),
-  );
-
-  const start = getWeekStart({ day: toIsoDay(day), week: yearRulesSchema.parse(year.rules).week });
+  const { rules } = await readClassRules(db, classId);
+  const start = getWeekStart({ day: toIsoDay(day), week: rules.week });
 
   const starts = Array.from({ length: WEEKS_BEFORE + 1 }, (_, week) =>
     getStartOfLocalDay({
