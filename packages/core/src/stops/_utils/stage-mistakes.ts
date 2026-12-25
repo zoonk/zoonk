@@ -1,12 +1,12 @@
 import "server-only";
 import { type Goal, type Mistake } from "@zoonk/db";
+import { getString } from "@zoonk/utils/json";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import {
   type GoalPlan,
   getMistakeSkillIds,
   loadGoalPlan,
 } from "../../learner/_utils/goal-skill-graph";
-import { readPracticeMistakeId } from "../../mistakes/_utils/practice-claim";
 import { hasSpokenAllowance } from "../../mistakes/_utils/spoken-allowance";
 import { goalMistakesOf, openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { selectMistakesToPractice } from "../../mistakes/mistake-drills";
@@ -183,7 +183,6 @@ async function loadAskableMistakes({
 
 type AskableInput = Parameters<typeof loadAskableMistakes>[0];
 
-/** Whether the goal has a mistake to fix today. */
 export async function hasEligibleMistake(input: AskableInput): Promise<boolean> {
   const askable = await loadAskableMistakes(input);
   return askable.length > 0;
@@ -255,7 +254,7 @@ async function countServed({
   });
 
   const served = new Set([
-    ...answers.flatMap(({ answer }) => readPracticeMistakeId(answer) ?? []),
+    ...answers.flatMap(({ answer }) => getString(answer, "practiceMistakeId") ?? []),
     ...block.payload.uncheckedMistakeIds,
   ]);
 

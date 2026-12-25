@@ -31,8 +31,6 @@ import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/recor
 import { type RecordingInput, replaySpokenPractice } from "./_utils/spoken-practice-grade";
 import { startPracticeRound } from "./_utils/start-practice-round";
 import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
-import { applyDrillRules } from "./drill-answer";
-import { getDrillKind } from "./mistake-drills";
 import { type MistakeLessonReplay, loadMistakeReplay } from "./mistake-replay";
 import { type MistakePracticeFeedback } from "./practice-feedback";
 
@@ -245,12 +243,6 @@ async function recordSpokenPractice({
   grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
   recording: GradedRecording;
 }): Promise<GradeSpokenAnswerResult> {
-  const drilled = applyDrillRules({
-    drill: { kind: getDrillKind(mistake.cause) },
-    isCorrect: grade.isCorrect,
-    misconception: null,
-  });
-
   const { timeZone } = input;
   await saveDayBeforeActivity({ goalId: input.run?.goalId, timeZone, userId });
 
@@ -259,11 +251,11 @@ async function recordSpokenPractice({
     verdict: {
       answerText: grade.transcript,
       checked: true,
-      correctAnswer: drilled.isCorrect ? null : step.content.targetText,
+      correctAnswer: grade.isCorrect ? null : step.content.targetText,
       corrections: [],
       expected: null,
       feedback: grade.explanation,
-      isCorrect: drilled.isCorrect,
+      isCorrect: grade.isCorrect,
       keyPoints: null,
       score: grade.score,
       spelling: null,
@@ -274,7 +266,7 @@ async function recordSpokenPractice({
     correctAnswer: null,
     explanation: grade.explanation,
     lessonResult,
-    trap: drilled.trap,
+    trap: null,
     workedSteps: [],
   };
 
@@ -283,7 +275,7 @@ async function recordSpokenPractice({
     durationMs: fields.practiceDurationMs ?? fields.durationMs,
     explanation: grade.explanation,
     feedback,
-    isCorrect: drilled.isCorrect,
+    isCorrect: grade.isCorrect,
     lesson,
     practiceBlockId: input.run?.blockId ?? null,
     run: input.run ?? null,
@@ -298,7 +290,7 @@ async function recordSpokenPractice({
     status: "graded" as const,
   });
 
-  if (!drilled.isCorrect) {
+  if (!grade.isCorrect) {
     const held = await holdSpokenTake({
       canHold: (tx) =>
         recordRoundStep(tx, { answerId: attemptId, mistakeId: mistake.id, run: input.run, userId }),

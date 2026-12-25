@@ -1,16 +1,9 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { askRuleQuestion } from "../../language/patterns/mistake-rules";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { openVisibleMistakeWhere } from "./visible-mistake";
-
-export function readPracticeMistakeId(answer: unknown): string | null {
-  return isJsonObject(answer) && typeof answer.practiceMistakeId === "string"
-    ? answer.practiceMistakeId
-    : null;
-}
 
 /** Caller holds the learner lock. A distinct submission can get a verdict even if credit was used. */
 export async function hasPracticeCredit({
