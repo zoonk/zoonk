@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import { safeAsync } from "../../packages/utils/src/error.ts";
 import { type Finding } from "./checks.mts";
 import { focusCameBack, type inspectPanel, overlayOpen, panelFindings } from "./panels.mts";
 import { type Frame } from "./press-probe.mts";
@@ -110,5 +111,28 @@ export function walkSteps(
     }
   }
 
-  return { findings, step, steps };
+  /** Whether it ran to its end. One that breaks off is a warning, and the presses it left waiting are judged. */
+  async function finishes(action: Action, run: () => Promise<void>) {
+    const waiting = presses?.waiting() ?? 0;
+    const { error } = await safeAsync(run);
+
+    if (!error) {
+      return true;
+    }
+
+    findings.push({
+      check: "Walk: action incomplete",
+      level: "warn",
+      message: `${action.label}: ${error.message}`,
+    });
+
+    for (let left = (presses?.waiting() ?? 0) - waiting; left > 0; left -= 1) {
+      // oxlint-disable-next-line no-await-in-loop -- Each press is judged on the walk's one page, the last one first.
+      await presses?.undone(null);
+    }
+
+    return false;
+  }
+
+  return { findings, finishes, step, steps };
 }
