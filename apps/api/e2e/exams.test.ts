@@ -309,9 +309,15 @@ test.describe("Exams API", () => {
 
     expect(finished.status).toBe("finished");
 
-    const view = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
+    const readView = async () =>
+      readBody({ response: await api.get(path), schema: mockViewResponseSchema });
 
-    expect(view.result).toStrictEqual(finished.mock.result);
+    // What the preparation came to is measured after the hand-in, and joins the result then.
+    await expect.poll(async () => (await readView()).settling, { timeout: 30_000 }).toBe(false);
+
+    const view = await readView();
+
+    expect({ ...view.result, preparation: null }).toStrictEqual(finished.mock.result);
 
     const blank = (running.current?.questions.length ?? 0) - 2;
 
@@ -325,9 +331,7 @@ test.describe("Exams API", () => {
 
     expect(retried.status()).toBe(200);
 
-    await expect(
-      readBody({ response: await api.get(path), schema: mockViewResponseSchema }),
-    ).resolves.toMatchObject({ result: view.result });
+    await expect(readView()).resolves.toMatchObject({ result: view.result });
 
     await expect(
       readBody({

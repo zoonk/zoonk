@@ -16,22 +16,22 @@ function countMonth(day: string): number {
   return date.getUTCFullYear() * MONTHS_A_YEAR + date.getUTCMonth();
 }
 
-function listDueDays({ endsOn, startsOn }: ContractTerms, everyMonths: number | null): string[] {
+/** The last day of each month of the contract, which starts on its own day and not on the 1st. */
+function listMonthEnds({ endsOn, startsOn }: Pick<ContractTerms, "endsOn" | "startsOn">): string[] {
   const months = countMonth(endsOn) - countMonth(startsOn) + 1;
 
-  const starts = Array.from({ length: months }, (_, index) => index).filter(
-    (month) => month % (everyMonths ?? months) === 0 && addMonths(startsOn, month) <= endsOn,
-  );
-
-  return starts.map((month) => {
-    const due = addIsoDays({ day: addMonths(startsOn, month + 1), days: -1 });
-    return due < endsOn ? due : endsOn;
-  });
+  return Array.from({ length: months }, (_, index) => index)
+    .filter((month) => addMonths(startsOn, month) <= endsOn)
+    .map((month) => {
+      const end = addIsoDays({ day: addMonths(startsOn, month + 1), days: -1 });
+      return end < endsOn ? end : endsOn;
+    });
 }
 
 /**
- * When each payment is due, a month after what it pays for starts, and how much. The amounts add up to the
- * price to the cent. A price for each person is counted later, so its amounts are still unknown.
+ * When each payment is due and how much. A price agreed for everyone is paid from the first month, and its amounts
+ * add up to the cent. Nobody knows what a price for each person comes to before its months are over, so it's
+ * paid at their end and its amounts are still unknown.
  */
 export function listPayments(terms: ContractTerms): { amount: number | null; dueOn: string }[] {
   const { price } = terms;
@@ -40,12 +40,16 @@ export function listPayments(terms: ContractTerms): { amount: number | null; due
     return [];
   }
 
-  const days = listDueDays(terms, price.payEveryMonths);
+  const ends = listMonthEnds(terms);
+  const every = price.payEveryMonths ?? ends.length;
 
   if (price.unit === "personMonth") {
-    return days.map((dueOn) => ({ amount: null, dueOn }));
+    return ends
+      .filter((day, month) => (month + 1) % every === 0 || day === ends.at(-1))
+      .map((dueOn) => ({ amount: null, dueOn }));
   }
 
+  const days = ends.filter((_, month) => month % every === 0);
   const each = Math.floor(price.amount / days.length);
   const last = price.amount - each * (days.length - 1);
 

@@ -63,6 +63,19 @@ describe(listPayments, () => {
     );
   });
 
+  it.each([
+    { days: ["2027-04-30", "2027-07-31", "2027-10-31", "2028-01-31"], every: 3 as const },
+    { days: ["2027-07-31", "2028-01-31"], every: 6 as const },
+    { days: ["2028-01-31"], every: null },
+  ])(
+    "asks for each person at the end of the months it's for, every $every months",
+    ({ days, every }) => {
+      const price: ContractPrice = { ...PRICE, payEveryMonths: every, unit: "personMonth" };
+
+      expect(listPayments(agreed({ price })).map(({ dueOn }) => dueOn)).toStrictEqual(days);
+    },
+  );
+
   it("asks nothing for a trial", () => {
     expect(listPayments(agreed({ price: null }))).toStrictEqual([]);
   });
