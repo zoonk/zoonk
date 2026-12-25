@@ -8,7 +8,7 @@ import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { getLimitRoom } from "../../brands/billing/_utils/period";
-import { isPausedAt } from "../../companies/money/card-pause";
+import { findOpenPause, isPausedAt } from "../../companies/money/card-pause";
 import { findCard } from "../../contracts/card";
 import { type Contract, findNext, isRunning } from "../../contracts/contract";
 import { type Plans, findPlanNow } from "../../contracts/read-plans";
@@ -33,7 +33,7 @@ export const monthSchema = z.object({
     owedCents: cents.describe("The part that isn't inside a contract's price"),
   }),
   /** Days a card that failed closed the plan, which nobody pays for. */
-  closedDays: z.object({ firstDay: z.date(), lastDay: z.date() }).nullable(),
+  closedDays: z.array(z.object({ firstDay: z.date(), lastDay: z.date() })),
   currency: z.string(),
   firstDay: z.date(),
   fixedCents: cents.describe(
@@ -139,7 +139,7 @@ function describePlan(
   }
 
   const { brandPeriods, cancelAt, cancelAtPeriodEnd, endedAt, id, periodEnd } = card;
-  const failed = brandPeriods.find(({ resumedAt }) => resumedAt === null);
+  const [failedAt] = brandPeriods.flatMap((month) => findOpenPause(month) ?? []);
 
   return {
     plan: {
@@ -150,7 +150,7 @@ function describePlan(
       kind: "card",
       monthEndsAt: periodEnd,
       next,
-      paidBy: failed?.pausedAt ?? null,
+      paidBy: failedAt ?? null,
     },
     subscriptionId: id,
   };

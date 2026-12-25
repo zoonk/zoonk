@@ -103,11 +103,16 @@ export class PlanModel {
     this.contracts.push(contract);
   }
 
-  /** On a day a contract has, or beside another card, it never has one. */
-  payByCard(isHeard = true): void {
+  /** On a day a contract has, beside another card, or on a page from before the company closed, it never has one. */
+  payByCard({ isHeard = true, isOldPage = false } = {}): void {
     this.bought += 1;
 
-    if (!this.isClosed && !this.getRunning() && (!this.card || this.isEndedInStripe(this.card))) {
+    if (
+      !isOldPage &&
+      !this.isClosed &&
+      !this.getRunning() &&
+      (!this.card || this.isEndedInStripe(this.card))
+    ) {
       this.card = {
         ...newCard(this.today, `pm_${this.bought}`),
         isHeard,

@@ -16,13 +16,10 @@ import { claimBillNotices } from "./bill-notices";
 import { cancelCompanyPlan, subscribeCompany } from "./billing-actions";
 import { chargeHold } from "./charges";
 import { confirmCheckout, isCheckoutUnsaved } from "./confirm-checkout";
-import {
-  handleCompanyEvent,
-  listBilledCompanies,
-  reconcileCompanyBill,
-} from "./handle-company-event";
+import { handleCompanyEvent, reconcileCompanyBill } from "./handle-company-event";
 import { holdCompanyWork } from "./hold-company-work";
 import { placeHolds } from "./holds";
+import { listBilledCompanies } from "./list-billed-companies";
 import { saveCompanySubscription } from "./save-company-subscription";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
@@ -632,7 +629,7 @@ describe("a company's invoices", () => {
     await expect(
       db.$count(
         tables.brandPeriods,
-        matching.brandPeriods({ organizationId, pausedAt: { isNotNull: true } }),
+        matching.brandPeriods({ NOT: { pauses: { eq: [] } }, organizationId }),
       ),
     ).resolves.toBe(0);
 

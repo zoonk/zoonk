@@ -1,7 +1,7 @@
-import { type Subscription } from "@zoonk/db";
+import { type BrandPeriod, type Subscription } from "@zoonk/db";
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { type Pause, isPausedAt } from "../companies/money/card-pause";
+import { type Pauses, isPausedAt, listPauses } from "../companies/money/card-pause";
 import { type Contract } from "./contract";
 import { type Calendar, type Closing } from "./read-contracts";
 
@@ -10,6 +10,7 @@ export const CARD_COLUMNS = {
   cancelAtPeriodEnd: true,
   endedAt: true,
   id: true,
+  pageOpenedAt: true,
   periodEnd: true,
   periodStart: true,
   plan: true,
@@ -20,8 +21,7 @@ export const CARD_COLUMNS = {
 } as const;
 
 export type StoredCard = Pick<Subscription, keyof typeof CARD_COLUMNS> & {
-  /** When a payment that failed closed it. */
-  brandPeriods: Pause[];
+  brandPeriods: (Pauses & Pick<BrandPeriod, "startsAt">)[];
 };
 
 /** A plan paid by card, at one moment. Days are the customer's own, as a contract's. */
@@ -68,10 +68,13 @@ function getEnd({
 function findLastDay(card: StoredCard, closedAt: Date | null, toDay: ToDay): Date | null {
   const end = findEarliest(getEnd(card), closedAt);
   const over = findEarliest(card.endedAt, closedAt);
-  const paused = over && card.brandPeriods.find((month) => isPausedAt(month, over));
 
-  if (paused?.pausedAt) {
-    return addDays(toDay(paused.pausedAt), -1);
+  const paused = card.brandPeriods
+    .flatMap((month) => listPauses(month))
+    .find(({ from, to }) => over && from <= over && (to === null || to > over));
+
+  if (paused) {
+    return addDays(toDay(paused.from), -1);
   }
 
   return end && toDay(new Date(end.getTime() - JUST_BEFORE_MS));
@@ -96,9 +99,17 @@ function isSecond({ startedAt }: StoredCard, earlier: readonly Card[], toDay: To
   });
 }
 
-/** Paid after the company closed and before it opened again, as on a page left open. */
-const isShut = (startedAt: Date, { closedAt, openedAt }: Closing) =>
-  startedAt >= closedAt && (openedAt === null || startedAt < openedAt);
+/**
+ * Paid while the company was closed, or on a page left open since before it closed: closing ends the page too, whether
+ * or not Stripe answered then.
+ */
+const isShut = (
+  { pageOpenedAt, startedAt }: StoredCard,
+  { closedAt, openedAt }: Closing,
+): boolean =>
+  startedAt !== null &&
+  startedAt >= closedAt &&
+  (openedAt === null || startedAt < openedAt || (pageOpenedAt ?? startedAt) <= closedAt);
 
 /**
  * A contract has its days whole, so a card is over the day before the first one that starts after it, and one paid
@@ -146,8 +157,7 @@ function describeCard(
   const ownDay = findLastDay(card, null, toDay);
 
   const hasNone =
-    isSecond(card, earlier, toDay) ||
-    (startedAt && closings.some((closing) => isShut(startedAt, closing)));
+    isSecond(card, earlier, toDay) || closings.some((closing) => isShut(card, closing));
 
   // The first closing since ended it at that moment, and opening again erases nothing.
   const closing = closings.find((one) => !startedAt || startedAt < one.closedAt);

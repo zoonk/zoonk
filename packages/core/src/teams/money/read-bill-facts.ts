@@ -3,7 +3,7 @@ import { type BrandBillNoticeKind, type TransactionClient } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { toCents, toMonthCents } from "../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
-import { isPausedAt } from "../../companies/money/card-pause";
+import { findOpenPause, isPausedAt } from "../../companies/money/card-pause";
 import { type ShownCeiling, readShownCeiling } from "./_utils/read-ceiling";
 
 const NOTICES = [
@@ -47,7 +47,7 @@ export async function readTeamsBillFacts(
   const isAboutLimit = what === "limitNear" || what === "limitReached";
 
   if (
-    (what === "paymentFailed" && (!period.pausedAt || period.resumedAt)) ||
+    (what === "paymentFailed" && !findOpenPause(period)) ||
     (isAboutLimit && terms.limitMicros === null)
   ) {
     return null;
@@ -58,7 +58,7 @@ export async function readTeamsBillFacts(
     currency: period.currency ?? DEFAULT_CURRENCY,
     isPaused: isPausedAt(period, now),
     limitCents: terms.limitMicros === null ? null : toCents(terms.limitMicros),
-    until: period.pausedAt,
+    until: findOpenPause(period),
     what,
   };
 }

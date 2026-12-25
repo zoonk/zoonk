@@ -9,6 +9,7 @@ import { isCustomerGone } from "../../brands/billing/_utils/ask-stripe-once";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
 import { type BillingPressAnswer } from "../../brands/billing/billing-ask";
+import { isPageOver } from "../../brands/billing/expire-checkouts";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
 import { readLastCheckout, settleUnsavedCheckout } from "../../brands/billing/settle-checkout";
 import { findLivePlan } from "../../companies/money/find-live-plan";
@@ -132,7 +133,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
 
   const customer = await ensureCustomer(asked);
 
-  if (latest?.status === "open" && latest.url) {
+  if (latest?.status === "open" && latest.url && !(await isPageOver(latest, organizationId))) {
     return { returnTo: latest.url, status: "done" };
   }
 

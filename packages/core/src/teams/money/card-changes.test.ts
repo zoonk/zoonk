@@ -38,6 +38,72 @@ const YEAR = { from: "2027-01-01", to: "2027-12-31" };
  */
 const WAYS: Way[] = [
   {
+    // Four days of January's 31, and then a whole month from the 8th.
+    card: [129, 1000],
+    free: ["2027-02-08"],
+    name: "is paused by our team in Stripe, and resumed with another month",
+    open: [
+      ["2027-01-01", "2027-01-04"],
+      ["2027-01-08", "2027-02-08"],
+    ],
+    paused: [["2027-01-05", "2027-01-07"]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-05", ({ pauseCard }) => pauseCard()],
+      ["2027-01-08", ({ resumeCard }) => resumeCard("now")],
+      ["2027-01-10", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-03-15",
+  },
+  {
+    // Four days, ten days of another month, and a whole one.
+    card: [129, 323, 1000],
+    free: ["2027-02-24"],
+    name: "is paused twice, with another month each time, and every day is on one bill",
+    open: [
+      ["2027-01-01", "2027-01-04"],
+      ["2027-01-08", "2027-01-17"],
+      ["2027-01-24", "2027-02-24"],
+    ],
+    paused: [
+      ["2027-01-05", "2027-01-07"],
+      ["2027-01-18", "2027-01-23"],
+    ],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-05", ({ pauseCard }) => pauseCard()],
+      ["2027-01-08", ({ resumeCard }) => resumeCard("now")],
+      ["2027-01-18", ({ pauseCard }) => pauseCard()],
+      ["2027-01-24", ({ resumeCard }) => resumeCard("now")],
+      ["2027-01-25", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-03-20",
+  },
+  {
+    // 22 of the month's 31 days.
+    card: [710],
+    free: ["2027-02-01"],
+    name: "is paused twice inside one month, and pays for neither",
+    open: [
+      ["2027-01-01", "2027-01-04"],
+      ["2027-01-08", "2027-01-17"],
+      ["2027-01-24", "2027-02-01"],
+    ],
+    paused: [
+      ["2027-01-05", "2027-01-07"],
+      ["2027-01-18", "2027-01-23"],
+    ],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-05", ({ pauseCard }) => pauseCard()],
+      ["2027-01-08", ({ resumeCard }) => resumeCard("unchanged")],
+      ["2027-01-18", ({ pauseCard }) => pauseCard()],
+      ["2027-01-24", ({ resumeCard }) => resumeCard("unchanged")],
+      ["2027-01-25", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-03-05",
+  },
+  {
     card: [1000],
     free: ["2027-02-01"],
     name: "pays by card and cancels: it ends with the month it paid",

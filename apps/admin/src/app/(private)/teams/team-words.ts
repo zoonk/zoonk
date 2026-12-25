@@ -44,7 +44,11 @@ export function describeNeed(need: TeamsNeed): string {
     case "endsSoon":
       return `Ends ${inDays(need.days)}`;
     case "late":
-      return `Payment ${formatCount(need.days, "day")} late`;
+      return need.days === 0
+        ? "Payment failed today"
+        : `Payment ${formatCount(need.days, "day")} late`;
+    case "ownerless":
+      return "Nobody owns it";
     case "over":
       return `${need.people.toLocaleString("en")} more people than agreed`;
     case "trialEndsSoon":

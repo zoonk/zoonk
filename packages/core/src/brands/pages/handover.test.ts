@@ -33,12 +33,9 @@ import { getAcademy } from "../academy/get-academy";
 import { openBillingPortal, subscribeCompany } from "../billing/billing-actions";
 import { chargeHold } from "../billing/charges";
 import { getCompanyBill, listCompanyInvoices } from "../billing/get-company-bill";
-import {
-  handleCompanyEvent,
-  listBilledCompanies,
-  reconcileCompanyBill,
-} from "../billing/handle-company-event";
+import { handleCompanyEvent, reconcileCompanyBill } from "../billing/handle-company-event";
 import { placeHolds } from "../billing/holds";
+import { listBilledCompanies } from "../billing/list-billed-companies";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { listBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";

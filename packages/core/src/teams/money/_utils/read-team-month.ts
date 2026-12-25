@@ -31,7 +31,7 @@ export type TeamMonth = {
   /** `owedCents` is what isn't inside a contract's price. */
   ai: { cents: number; kinds: AiKinds | null; owedCents: number };
   /** Days among them that a card that failed closed it, which nobody pays for. */
-  closedDays: { firstDay: Date; lastDay: Date } | null;
+  closedDays: { firstDay: Date; lastDay: Date }[];
   currency: string;
   /** What was agreed for everybody and is due in these days. Zero by card, and for a price for each person. */
   fixedCents: number;
@@ -147,7 +147,7 @@ function toTeamMonth({
       kinds: people.count < LEAST_PEOPLE_FOR_KINDS ? null : splitKinds(kinds, aiCents),
       owedCents,
     },
-    closedDays: days.closed && { firstDay: days.closed.from, lastDay: days.closed.to },
+    closedDays: days.closed.map(({ from, to }) => ({ firstDay: from, lastDay: to })),
     currency: period.currency ?? DEFAULT_CURRENCY,
     firstDay: days.charged.from,
     fixedCents,

@@ -1,6 +1,6 @@
 import { db } from "@zoonk/db";
 import "server-only";
-import { everyCompanyDb } from "../access/system-db";
+import { findByDomain } from "../joining/_utils/find-by-domain";
 import { readAccount } from "../joining/_utils/read-account";
 
 type Look = { color: string | null; logo: string | null; name: string };
@@ -13,15 +13,7 @@ export type CompanyStart = {
 };
 
 async function findOpened(workDomain: string | null): Promise<CompanyStart["opened"]> {
-  if (!workDomain) {
-    return [];
-  }
-
-  const companies = await everyCompanyDb(db).query.teamsCompanies.findMany({
-    columns: { address: true, color: true, organizationId: true },
-    orderBy: { createdAt: "asc" },
-    where: { closedAt: { isNull: true }, emailDomain: workDomain },
-  });
+  const companies = await findByDomain(db, { workDomain });
 
   const organizations = await db.query.organizations.findMany({
     columns: { id: true, logo: true, name: true },

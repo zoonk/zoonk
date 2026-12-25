@@ -1,0 +1,59 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "96db7be8-5946-4281-9149-63d036845e34",
+  "prevIds": ["c8e34aad-4c55-4c59-b5ec-e57f61e0479b"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_periods", "pauses"],
+      "writes": [
+        "s|col|public.brand_periods.pauses",
+        "n|col|public.brand_periods.pauses",
+        "e|col|public.brand_periods.pauses"
+      ],
+      "reads": ["n|tbl|public.brand_periods", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_periods", "paused_at"],
+      "writes": [
+        "s|col|public.brand_periods.paused_at",
+        "n|col|public.brand_periods.paused_at",
+        "e|col|public.brand_periods.paused_at"
+      ],
+      "reads": ["n|tbl|public.brand_periods", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_periods", "resumed_at"],
+      "writes": [
+        "s|col|public.brand_periods.resumed_at",
+        "n|col|public.brand_periods.resumed_at",
+        "e|col|public.brand_periods.resumed_at"
+      ],
+      "reads": ["n|tbl|public.brand_periods", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_periods",
+        "name": "pauses",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_periods\",\"paused_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_periods\",\"resumed_at\"]" }
+  ]
+}

@@ -114,7 +114,7 @@ describe(openTeamsCheckout, () => {
 
     await db
       .update(tables.brandPeriods)
-      .set({ pausedAt: new Date("2020-01-01") })
+      .set({ pauses: [new Date("2020-01-01")] })
       .where(eq(tables.brandPeriods.organizationId, organizationId));
 
     await expect(ask(organizationId)).resolves.toStrictEqual({
@@ -162,10 +162,10 @@ describe(oweTeamsBillNotices, () => {
       .set({ status: "past_due" })
       .where(eq(tables.subscriptions.id, id));
 
-    const closesAt = (pausedAt: Date) =>
+    const closesAt = (from: Date) =>
       db
         .update(tables.brandPeriods)
-        .set({ pausedAt })
+        .set({ pauses: [from] })
         .where(eq(tables.brandPeriods.id, period.id))
         .returning()
         .then(foundRow);

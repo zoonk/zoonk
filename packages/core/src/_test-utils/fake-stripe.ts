@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { addMonths, monthsBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { makeFailures } from "./fake-stripe-failures";
+import { makeInvoices } from "./fake-stripe-invoices";
+import { makePauses } from "./fake-stripe-pauses";
 import {
   type Options,
   type Row,
@@ -13,7 +15,7 @@ import {
   makeRefunds,
   makeRows,
   ofCustomer,
-  withLines,
+  page,
 } from "./fake-stripe-rows";
 import type Stripe from "stripe";
 
@@ -54,23 +56,19 @@ function toCancelAt(
   return withMonth === false || cancelAt === "" ? { cancel_at: null } : {};
 }
 
-function page<T>(data: T[]) {
-  return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
-}
-
 const prices = { list: async () => ({ data: [COMPANY_PRICE] }) };
 
 const SECONDS_APART = 5;
 
 /** What Stripe does by itself when a month ends or the day somebody chose comes. */
 function findTurn(
-  { cancel_at: cancelAt, ended_at: endedAt }: Row,
+  { cancel_at: cancelAt, ended_at: endedAt, status }: Row,
   monthEnd: number,
 ): "cancel" | "renew" | null {
   // Two bought at one press of a test are a second apart, and their months turn together.
   const now = Date.now() / MS_PER_SECOND + SECONDS_APART;
 
-  if (typeof endedAt === "number") {
+  if (typeof endedAt === "number" || status === "paused") {
     return null;
   }
 
@@ -141,20 +139,7 @@ export function createFakeStripe() {
       },
       list: ({ customer }: { customer: string }) => page(ofCustomer(rows.items, customer)),
     },
-    invoices: {
-      create: async (input: Record<string, unknown>, options?: Options) =>
-        insert(rows.invoices, { ...input, billing_reason: "manual", status: "draft" }, options),
-      finalizeInvoice: async (id: string, input: Record<string, unknown> = {}) => {
-        if (get(rows.invoices, id).status !== "draft") {
-          throw new Error("This invoice is not a draft and cannot be finalized again.");
-        }
-
-        return change(rows.invoices, id, { ...input, status: "open" });
-      },
-      list: ({ customer }: { customer: string }) =>
-        page(ofCustomer(rows.invoices, customer).map((one) => withLines(one, rows.items))),
-      retrieve: async (id: string) => withLines(get(rows.invoices, id), rows.items),
-    },
+    invoices: makeInvoices(rows, insert),
     ...makeRefunds(rows.refunds, insert),
     prices,
     subscriptions: {
@@ -211,9 +196,9 @@ export function createFakeStripe() {
     const start = periodEnds.get(id) ?? 0;
 
     const {
+      billing_cycle_anchor: first,
       customer,
       default_payment_method: method,
-      start_date: first,
     } = get(rows.subscriptions, id);
 
     const months =
@@ -249,8 +234,21 @@ export function createFakeStripe() {
 
   return {
     /** One on a page that was open since before anything here changed, and that nobody expired in time. */
-    addPaidCheckout: ({ customer, subscription }: { customer: string; subscription: string }) =>
-      insert(rows.checkouts, { customer, status: "complete", subscription }),
+    addPaidCheckout: ({
+      customer,
+      openedAt = new Date(),
+      subscription,
+    }: {
+      customer: string;
+      openedAt?: Date;
+      subscription: string;
+    }) =>
+      insert(rows.checkouts, {
+        created: Math.floor(openedAt.getTime() / MS_PER_SECOND),
+        customer,
+        status: "complete",
+        subscription,
+      }),
     addSubscription({
       customer,
       organizationId,
@@ -289,6 +287,7 @@ export function createFakeStripe() {
     fail,
     forgetKeys,
     renew,
+    ...makePauses({ monthAfter, periodEnds, rows }),
     rows,
     set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>
       change(rows[list], id, data),

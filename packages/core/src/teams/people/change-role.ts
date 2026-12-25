@@ -1,10 +1,10 @@
-import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { findToChange } from "./_utils/find-to-change";
-import { isLastOwner } from "./_utils/is-last-owner";
+import { giveRole } from "./_utils/give-role";
+import { hasOtherOwner } from "./_utils/owners";
 
 const roleSchema = z.enum(["learns", "writes", "runs", "owns"]);
 
@@ -19,18 +19,24 @@ export const changeRole = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema(), role: roleSchema }),
   reach: "people",
-  run: async ({ actor, db }, { personId, role }) => {
+  run: async ({ actor, db, now, tx }, { personId, role }) => {
     const person = await findToChange(db, { actor, personId });
 
     if (role === "owns" && actor.role !== "owns") {
       return refuse("ownersOnly");
     }
 
-    if (person.role === "owns" && role !== "owns" && (await isLastOwner(db, personId))) {
+    if (
+      person.role === "owns" &&
+      role !== "owns" &&
+      !(await hasOtherOwner(tx, { organizationId: actor.organizationId, personIds: [personId] }))
+    ) {
       return refuse("lastOwner");
     }
 
-    await db.update(tables.teamsPeople).set({ role }).where(eq(tables.teamsPeople.id, personId));
+    if (person.role !== role) {
+      await giveRole(db, { now, personId, role });
+    }
 
     return {
       aboutId: personId,

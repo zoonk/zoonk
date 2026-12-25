@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { findToChange } from "../people/_utils/find-to-change";
-import { isLastOwner } from "../people/_utils/is-last-owner";
+import { hasOtherOwner } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 
 /**
@@ -19,7 +19,7 @@ export const changeLastDay = defineTeamsChange({
   needs: "runs",
   output: z.object({ personId: uuidSchema() }),
   reach: "people",
-  run: async ({ actor, db, now }, { day, personId }) => {
+  run: async ({ actor, db, now, tx }, { day, personId }) => {
     const person = await findToChange(db, { actor, personId });
 
     const { today } = await readToday(db, now);
@@ -29,7 +29,11 @@ export const changeLastDay = defineTeamsChange({
       return refuse("passed");
     }
 
-    if (leavesOn && person.role === "owns" && (await isLastOwner(db, personId))) {
+    if (
+      leavesOn &&
+      person.role === "owns" &&
+      !(await hasOtherOwner(tx, { organizationId: actor.organizationId, personIds: [personId] }))
+    ) {
       return refuse("lastOwner");
     }
 

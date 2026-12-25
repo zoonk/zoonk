@@ -67,8 +67,8 @@ export function registerServerSinks(): void {
   });
 
   registerCompanyLeaver(async (tx, userId) => {
-    const { leaveCompanies } = await import("./teams/people/leave-with-account");
-    await leaveCompanies(tx, userId);
+    const { leaveTeams } = await import("./teams/people/leave-with-account");
+    await leaveTeams(tx, userId);
   });
 
   registerSubscriptionChangeSink(async (change) => {

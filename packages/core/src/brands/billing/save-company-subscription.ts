@@ -124,6 +124,12 @@ export async function saveCompanySubscription(
   return saved;
 }
 
+/** Null when it wasn't bought on a page of ours. */
+async function findPageOpening(subscription: string): Promise<Date | null> {
+  const { data } = await stripeClient.checkout.sessions.list({ limit: 1, subscription });
+  return data[0] ? toDate(data[0].created) : null;
+}
+
 /** Agreed at the checkout, so a price that changes later isn't theirs. */
 function readPersonCents({ metadata }: Stripe.Subscription): number | undefined {
   const cents = metadata[PERSON_CENTS_KEY];
@@ -209,6 +215,7 @@ async function saveRead(
         .values({
           ...row,
           billingInterval: "month",
+          pageOpenedAt: isTeams ? await findPageOpening(subscription.id) : null,
           plan: terms.planName,
           provider: "stripe",
           referenceId: organizationId,

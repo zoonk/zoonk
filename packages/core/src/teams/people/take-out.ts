@@ -10,7 +10,7 @@ import { byName } from "./_utils/by-name";
 import { findToChange } from "./_utils/find-to-change";
 import { readToday } from "./_utils/read-today";
 import { bringBack, endStay } from "./stays";
-import { type TakenOut, giveBack, readHeld, readTakenOut } from "./what-they-held";
+import { type TakenOut, giveBack, readHeld, readTakenOut, toDate } from "./what-they-held";
 
 /** Nothing of the company opens for them from their next tap. */
 export const takeOutPerson = defineTeamsChange({
@@ -67,7 +67,7 @@ async function undo(
 
   await systemDb(tx, organizationId)
     .update(tables.teamsPeople)
-    .set({ role: taken.role })
+    .set({ role: taken.role, roleSince: toDate(taken.held.roleSince) })
     .where(eq(tables.teamsPeople.id, personId));
 
   return { leads, role: taken.role };

@@ -32,6 +32,7 @@ const heldSchema = z.object({
   leavesOn: z.iso.date().nullable(),
   links: z.array(idSchema),
   notes: z.array(movedSchema),
+  roleSince: z.iso.date().nullable().default(null),
   stoppedAt: z.iso.datetime(),
   works: z.array(
     z.object({
@@ -70,7 +71,10 @@ export async function readHeld(
   const db = systemDb(tx, organizationId);
 
   const [person, works, trainings, assignments, notes, buddyOf, led, links] = await Promise.all([
-    db.query.teamsPeople.findFirst({ columns: { leavesOn: true }, where: { id: personId } }),
+    db.query.teamsPeople.findFirst({
+      columns: { leavesOn: true, roleSince: true },
+      where: { id: personId },
+    }),
     db.query.teamsWorks.findMany({
       columns: { assignmentId: true, dueOn: true, excusedUntil: true, excusedWhy: true },
       where: { doneOn: { isNull: true }, personId, startedOn: { isNull: true } },
@@ -146,6 +150,7 @@ export async function readHeld(
         leavesOn: person?.leavesOn ? toIsoDay(person.leavesOn) : null,
         links: links.map(({ id }) => id),
         notes: told.map(({ id, toId }) => ({ id, to: toId })),
+        roleSince: person?.roleSince ? toIsoDay(person.roleSince) : null,
         stoppedAt: now.toISOString(),
         works: works.map(({ dueOn, excusedUntil, ...work }) => ({
           ...work,
@@ -216,7 +221,7 @@ async function giveBackTeams(
   return back.map(({ groupId }) => groupId);
 }
 
-function toDate(text: string | null): Date | null {
+export function toDate(text: string | null): Date | null {
   return text ? new Date(text) : null;
 }
 

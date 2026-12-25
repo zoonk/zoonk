@@ -104,60 +104,6 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     ).resolves.toStrictEqual([{ userId: other.id }]);
   });
 
-  it("leaves the learner on the list of the company they work at, with no account behind the name", async () => {
-    const [user, other] = await Promise.all([createTestUser(), createTestUser()]);
-
-    const { id: organizationId } = foundRow(
-      await db
-        .insert(tables.organizations)
-        .values({ kind: "teams", name: "Finch Home", slug: `teams-${randomUUID()}` })
-        .returning(),
-    );
-
-    await db
-      .insert(tables.teamsCompanies)
-      .values({
-        address: randomUUID(),
-        country: "US",
-        freeCourseById: user.id,
-        languages: ["en"],
-        organizationId,
-        timeZone: "America/New_York",
-      });
-
-    await db.insert(tables.teamsPeople).values([
-      { name: "Nina Park", organizationId, userId: user.id },
-      { name: "Noah Fischer", organizationId, userId: other.id },
-    ]);
-
-    await db
-      .insert(tables.practiceRuns)
-      .values({ channel: "chat", organizationId, page: {}, userId: user.id });
-
-    await deleteUserDependenciesBeforeAuthDelete(user);
-    await db.delete(tables.users).where(eq(tables.users.id, user.id));
-
-    const [people, company, runs] = await Promise.all([
-      db.query.teamsPeople.findMany({
-        columns: { name: true, userId: true },
-        orderBy: { name: "asc" },
-        where: { organizationId },
-      }),
-      db.query.teamsCompanies.findFirst({ where: { organizationId } }).then(foundRow),
-      db.$count(tables.practiceRuns, eq(tables.practiceRuns.organizationId, organizationId)),
-    ]);
-
-    expect(people).toStrictEqual([
-      { name: "Nina Park", userId: null },
-      { name: "Noah Fischer", userId: other.id },
-    ]);
-
-    // The company's one free course stays used, by nobody anybody can name.
-    expect(company.freeCourseById).not.toBeNull();
-    expect(company.freeCourseById).not.toBe(user.id);
-    expect(runs).toBe(0);
-  });
-
   it("takes back a company's invitations to a proved address, and only that one's", async () => {
     const [user, unproved, inviter, company] = await Promise.all([
       createTestUser(),

@@ -17,8 +17,8 @@ const daysSchema = z.object({ firstDay: daySchema, lastDay: daySchema });
 
 const monthTextSchema = monthSchema.extend({
   ...daysSchema.shape,
-  closedDays: daysSchema
-    .nullable()
+  closedDays: z
+    .array(daysSchema)
     .describe("Days a card that failed closed the plan, which nobody pays for"),
 });
 
@@ -84,7 +84,7 @@ function toDays({ firstDay, lastDay }: { firstDay: Date; lastDay: Date }) {
 
 function toMonthText(month: z.output<typeof monthSchema>): z.output<typeof monthTextSchema> {
   const { closedDays } = month;
-  return { ...month, ...toDays(month), closedDays: closedDays && toDays(closedDays) };
+  return { ...month, ...toDays(month), closedDays: closedDays.map((days) => toDays(days)) };
 }
 
 function toNext(next: z.output<typeof nextSchema> | null) {

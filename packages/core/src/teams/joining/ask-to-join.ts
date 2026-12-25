@@ -9,10 +9,14 @@ import { writeZoonkHistory } from "../access/history";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
+import { openClosed } from "../money/_utils/teams-bill-settings";
+import { giveRole } from "../people/_utils/give-role";
 import { lockCompany } from "../people/_utils/lock-company";
+import { findWhoCanAct } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { type OpenedStay, openStay } from "../people/stays";
 import { countEarlier } from "../work/count-earlier";
+import { findByDomain } from "./_utils/find-by-domain";
 import { findWhoAnswers } from "./_utils/people-who-answer";
 import { type Account, readAccount } from "./_utils/read-account";
 import { digestToken } from "./tokens";
@@ -240,14 +244,7 @@ async function isAbandoned(
   const door = systemDb(tx, organizationId);
 
   const [whoRuns, takenOut] = await Promise.all([
-    door.$count(
-      tables.teamsPeople,
-      matching.teamsPeople({
-        leftOn: { isNull: true },
-        role: { in: ["runs", "owns"] },
-        userId: { isNotNull: true },
-      }),
-    ),
+    findWhoCanAct(tx, { organizationIds: [organizationId], roles: ["owns", "runs"] }),
     door.$count(
       tables.teamsPeople,
       matching.teamsPeople({
@@ -257,7 +254,7 @@ async function isAbandoned(
     ),
   ]);
 
-  return whoRuns === 0 && takenOut === 0;
+  return whoRuns.length === 0 && takenOut === 0;
 }
 
 /**
@@ -279,12 +276,7 @@ export async function joinByDomain({
     return { status: "unauthorized" };
   }
 
-  const company =
-    account.workDomain === null
-      ? null
-      : await everyCompanyDb(db).query.teamsCompanies.findFirst({
-          where: { address, closedAt: { isNull: true }, emailDomain: account.workDomain },
-        });
+  const [company] = await findByDomain(db, { address, workDomain: account.workDomain });
 
   if (!company) {
     return { status: "ended" };
@@ -292,23 +284,33 @@ export async function joinByDomain({
 
   const { organizationId } = company;
 
-  const joined = await db.transaction(async (tx) => {
+  const joined = await db.transaction(async (tx): Promise<Joined> => {
     const now = new Date();
+    const client = systemDb(tx, organizationId);
+    await lockCompany(tx, organizationId);
+
+    if (company.closedAt && !(await isAbandoned(tx, { account, organizationId }))) {
+      return { status: "ended" };
+    }
+
     const asked = await join(tx, { account, locale, name, now, organizationId });
 
     if (asked.status === "nameNeeded" || !(await isAbandoned(tx, { account, organizationId }))) {
       return asked;
     }
 
-    const [person] = await systemDb(tx, organizationId)
+    const [person] = await client
       .update(tables.teamsPeople)
-      .set({ approvedAt: now, role: "owns" })
+      .set({ approvedAt: now })
       .where(matching.teamsPeople({ leftOn: { isNull: true }, userId: account.id }))
       .returning();
 
     if (!person) {
       return asked;
     }
+
+    await giveRole(client, { now, personId: person.id, role: "owns" });
+    await openClosed(client, now);
 
     await writeZoonkHistory(tx, {
       entry: {

@@ -1,7 +1,9 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient, asc, matching, sql, tables } from "@zoonk/db";
+import { type BrandPeriod, type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
+import { type Changes } from "../../access/open-door";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
+import { findOwners, findWhoCanAct } from "../../people/_utils/owners";
 
 /** Nothing else of the company, and nobody in it. */
 export function listTeamsBillSettings(db: TransactionClient, organizationIds: readonly string[]) {
@@ -38,6 +40,14 @@ export async function fixTeamsCurrency(
 export const addClosing = (now: Date) =>
   sql`array_append(${tables.teamsCompanies.closings}, ${now.toISOString()}::timestamp(3))`;
 
+/** Opens a closed company again. What it had when it closed stays over. */
+export async function openClosed(db: Changes<"teamsCompanies">, now: Date): Promise<void> {
+  await db
+    .update(tables.teamsCompanies)
+    .set({ closedAt: null, closings: addClosing(now) })
+    .where(matching.teamsCompanies({ closedAt: { isNotNull: true } }));
+}
+
 /** A moment is never further than this from the start of its own day, wherever the company is. */
 const DAYS_AWAY = 2;
 
@@ -65,28 +75,23 @@ export async function listStays(
   });
 }
 
-async function listIdsByRole(
+export async function listOwnerIds(
   tx: TransactionClient,
-  { organizationId, roles }: { organizationId: string; roles: ("owns" | "runs")[] },
+  organizationId: string,
 ): Promise<string[]> {
-  const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
-    columns: { id: true },
-    where: {
-      leftOn: { isNull: true },
-      role: { in: [...roles] },
-      stays: { toDay: { isNull: true } },
-    },
+  return (await findOwners(tx, [organizationId])).map(({ id }) => id);
+}
+
+export async function listRunnerIds(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<string[]> {
+  const people = await findWhoCanAct(tx, {
+    organizationIds: [organizationId],
+    roles: ["owns", "runs"],
   });
 
   return people.map(({ id }) => id);
-}
-
-export function listOwnerIds(tx: TransactionClient, organizationId: string): Promise<string[]> {
-  return listIdsByRole(tx, { organizationId, roles: ["owns"] });
-}
-
-export function listRunnerIds(tx: TransactionClient, organizationId: string): Promise<string[]> {
-  return listIdsByRole(tx, { organizationId, roles: ["owns", "runs"] });
 }
 
 export function countPeople(tx: TransactionClient, organizationId: string): Promise<number> {
@@ -114,11 +119,6 @@ export async function findOwnerName(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<string | null> {
-  const owner = await systemDb(tx, organizationId).query.teamsPeople.findFirst({
-    columns: { name: true },
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: { leftOn: { isNull: true }, role: "owns", stays: { toDay: { isNull: true } } },
-  });
-
+  const [owner] = await findOwners(tx, [organizationId]);
   return owner?.name ?? null;
 }

@@ -76,6 +76,7 @@ export const PEOPLE_COLUMNS = {
     organizationId: "internal",
     place: "internal",
     role: "internal",
+    roleSince: "internal",
     timeZone: "internal",
     updatedAt: "internal",
     userId: "internal",

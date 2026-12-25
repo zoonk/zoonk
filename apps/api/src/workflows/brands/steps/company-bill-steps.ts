@@ -13,7 +13,7 @@ export async function saveExchangeRatesStep(): Promise<void> {
 export async function listBilledCompaniesStep(): Promise<string[]> {
   "use step";
 
-  const { listBilledCompanies } = await import("@zoonk/core/brands/billing/handle-company-event");
+  const { listBilledCompanies } = await import("@zoonk/core/brands/billing/list-billed-companies");
   return listBilledCompanies();
 }
 

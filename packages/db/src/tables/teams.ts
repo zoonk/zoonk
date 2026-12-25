@@ -165,6 +165,8 @@ export const teamsPeople = pgTable(
     organizationId: uuid("organization_id").notNull(),
     place: text(),
     role: teamsRole().default("learns").notNull(),
+    /** The day they got that role. Null: it's theirs since they came. Only `giveRole` changes either. */
+    roleSince: date("role_since", { mode: "date" }),
     timeZone: text("time_zone"),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()

@@ -58,8 +58,7 @@ async function payByCard(world: TeamsWorld): Promise<Sent> {
   await db
     .update(tables.brandPeriods)
     .set({
-      pausedAt: addDays(new Date(), -DAYS.pausedNow),
-      resumedAt: addDays(new Date(), -DAYS.resumedNow),
+      pauses: [addDays(new Date(), -DAYS.pausedNow), addDays(new Date(), -DAYS.resumedNow)],
       settledMicros: CEILING_NEARLY_USED,
     })
     .where(eq(tables.brandPeriods.id, period.id));
@@ -90,8 +89,7 @@ async function payAfterFailing(world: TeamsWorld): Promise<Sent> {
         billedAt: startsAt,
         closedAt: startsAt,
         endsAt: startsAt,
-        pausedAt: addDays(startsAt, -DAYS.paused),
-        resumedAt: addDays(startsAt, -DAYS.resumed),
+        pauses: [addDays(startsAt, -DAYS.paused), addDays(startsAt, -DAYS.resumed)],
         startsAt: addDays(startsAt, -DAYS.month),
       })
       .returning(),
@@ -101,7 +99,7 @@ async function payAfterFailing(world: TeamsWorld): Promise<Sent> {
 
   await db
     .update(tables.brandPeriods)
-    .set({ pausedAt: addDays(new Date(), -DAYS.closed), resumedAt: null })
+    .set({ pauses: [addDays(new Date(), -DAYS.closed)] })
     .where(eq(tables.brandPeriods.id, period.id));
 
   await db

@@ -489,7 +489,7 @@ describe("who pays for what somebody learns alone", () => {
 
     await db
       .update(tables.brandPeriods)
-      .set({ pausedAt: new Date(Date.now() - MS_PER_DAY) })
+      .set({ pauses: [new Date(Date.now() - MS_PER_DAY)] })
       .where(eq(tables.brandPeriods.subscriptionId, subscription.id));
 
     await ask({ userId: user.id });
