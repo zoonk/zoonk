@@ -2191,6 +2191,17 @@ msgctxt "1s-TYB"
 msgid "Join {company}?"
 msgstr "Vuoi unirti a {company}?"
 
+#: src/app/[lang]/layout.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Chiudi"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Notifiche"
+
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"

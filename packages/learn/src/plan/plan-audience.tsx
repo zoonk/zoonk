@@ -79,7 +79,7 @@ function usePickedLine() {
   if (audience?.switching && rebuild === "preparing") {
     return (
       <span className="flex items-center gap-1.5">
-        <Spinner className="size-3" />
+        <Spinner aria-hidden="true" className="size-3" />
         {words.preparing.title}
       </span>
     );

@@ -207,7 +207,7 @@ export function CallEndedStatus({
           aria-hidden="true"
           className="bg-secondary grid size-8 shrink-0 place-items-center rounded-full"
         >
-          <Spinner className="size-4" />
+          <Spinner aria-hidden="true" className="size-4" />
         </span>
         <p className="flex min-w-0 flex-col">
           <span className="text-sm leading-5 font-medium">{t("Call ended")}</span>
