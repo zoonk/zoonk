@@ -192,9 +192,13 @@ describe("a card that has no day, or not all of them", () => {
     world.at(NEXT_DAY);
     await world.passHour();
 
-    const [month] = await db.query.brandPeriods.findMany({ where: { organizationId } });
+    await expect(
+      db.$count(
+        tables.brandUnpaidInvoices,
+        matching.brandUnpaidInvoices({ period: { organizationId } }),
+      ),
+    ).resolves.toBe(1);
 
-    expect(month?.unpaidSince).not.toBeNull();
     expect(fake.rows.items).toHaveLength(0);
   });
 

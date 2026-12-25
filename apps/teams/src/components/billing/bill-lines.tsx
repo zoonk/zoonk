@@ -3,6 +3,7 @@
 import { GivenMenuSpace } from "@/components/given/given-menu";
 import { type Bill, type BillMonth } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
+import { type BillPage } from "@zoonk/core/teams/money/change-plan";
 import {
   ListGroup,
   ListRow,
@@ -96,11 +97,11 @@ function useDays() {
 function PastBill({
   hasAiColumn,
   month,
-  page,
+  pages,
 }: {
   hasAiColumn: boolean;
   month: BillMonth;
-  page?: string;
+  pages: readonly BillPage[];
 }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
@@ -164,35 +165,58 @@ function PastBill({
       <ListRowTrailing className="text-foreground min-w-16 justify-end">
         {money(totalCents)}
       </ListRowTrailing>
-      {page && month.isUnpaid && (
-        <a
-          aria-label={t("Pay the bill of {dates}", { dates: name })}
-          className={buttonVariants({ size: "sm" })}
-          href={page}
-          rel="noreferrer"
-          target="_blank"
-        >
-          {t({
-            description:
-              "A button on a company's bill whose card was refused. It opens Stripe's page.",
-            message: "Pay",
-          })}
-        </a>
-      )}
-      {page && !month.isUnpaid && (
-        <a
-          aria-label={t("Open the bill of {dates}", { dates: name })}
-          className={buttonVariants({ edge: "end", size: "icon-sm", variant: "ghost" })}
-          href={page}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <DownloadIcon aria-hidden="true" />
-        </a>
-      )}
-      {!page && <GivenMenuSpace />}
+      <BillPages isUnpaid={month.isUnpaid} money={money} name={name} pages={pages} />
+      {pages.length === 0 && <GivenMenuSpace />}
     </ListRow>
   );
+}
+
+/** A month that's on two invoices has a page for each, and what a card refused comes first. */
+function BillPages({
+  isUnpaid,
+  money,
+  name,
+  pages,
+}: {
+  isUnpaid: boolean;
+  money: (cents: number) => string;
+  name: string;
+  pages: readonly BillPage[];
+}) {
+  const t = useExtracted();
+
+  return pages.map(({ amountCents, isDue, url }, index) => {
+    // Only a price tells two of one month apart, so it's said to whoever can't see which is which.
+    const price = pages.length > 1 ? `, ${money(amountCents)}` : "";
+
+    return isUnpaid && isDue && index === 0 ? (
+      <a
+        aria-label={`${t("Pay the bill of {dates}", { dates: name })}${price}`}
+        className={buttonVariants({ size: "sm" })}
+        href={url}
+        key={url}
+        rel="noreferrer"
+        target="_blank"
+      >
+        {t({
+          description:
+            "A button on a company's bill whose card was refused. It opens Stripe's page.",
+          message: "Pay",
+        })}
+      </a>
+    ) : (
+      <a
+        aria-label={`${t("Open the bill of {dates}", { dates: name })}${price}`}
+        className={buttonVariants({ edge: "end", size: "icon-sm", variant: "ghost" })}
+        href={url}
+        key={url}
+        rel="noreferrer"
+        target="_blank"
+      >
+        <DownloadIcon aria-hidden="true" />
+      </a>
+    );
+  });
 }
 
 /** Money that came for days no bill has yet, on the day it came. */
@@ -238,7 +262,7 @@ export function PastBills({
   received,
 }: {
   bills: Bill["bills"];
-  pages: ReadonlyMap<string, string>;
+  pages: ReadonlyMap<string, readonly BillPage[]>;
   received: Bill["received"];
 }) {
   const hasAiColumn = bills.some(({ fixedCents }) => fixedCents === 0);
@@ -258,7 +282,7 @@ export function PastBills({
             hasAiColumn={hasAiColumn}
             key={month.id}
             month={month}
-            page={pages.get(month.id)}
+            pages={pages.get(month.id) ?? []}
           />
         ),
       )}

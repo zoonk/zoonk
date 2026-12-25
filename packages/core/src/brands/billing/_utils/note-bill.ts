@@ -5,6 +5,7 @@ import {
   type TransactionClient,
   tables,
 } from "@zoonk/db";
+import { sumOtherMonths } from "../../../teams/money/_utils/ai-ceiling";
 import { MICROS_PER_DOLLAR } from "./bill-amounts";
 import { type BillTerms } from "./bill-terms";
 import { getCeilingRoom, getLimitInDollars, getLimitRoom } from "./period";
@@ -50,18 +51,30 @@ async function isFarAboveLast(
   return period.settledMicros >= before * 2n && period.settledMicros >= before + JUMP_MICROS;
 }
 
-async function listOfLimit(tx: TransactionClient, bill: Bill): Promise<BrandBillNoticeKind[]> {
+/** How close the limit the company set is. Null while it's far, and without one. */
+export function getLimitState(bill: Bill): "near" | "reached" | null {
   const room = getLimitRoom(bill);
 
   if (room === null) {
-    return (await isFarAboveLast(tx, bill)) ? ["usageJump"] : [];
+    return null;
   }
 
   if (room < bill.terms.startMicros) {
-    return ["limitReached"];
+    return "reached";
   }
 
-  return isNearLimit(bill) ? ["limitNear"] : [];
+  return isNearLimit(bill) ? "near" : null;
+}
+
+const LIMIT_KINDS = { near: "limitNear", reached: "limitReached" } as const;
+
+async function listOfLimit(tx: TransactionClient, bill: Bill): Promise<BrandBillNoticeKind[]> {
+  if (bill.terms.limitMicros === null) {
+    return (await isFarAboveLast(tx, bill)) ? ["usageJump"] : [];
+  }
+
+  const state = getLimitState(bill);
+  return state ? [LIMIT_KINDS[state]] : [];
 }
 
 /** How close our own ceiling is. Null while it's far, and once there's none. */
@@ -77,7 +90,8 @@ export function getCeilingState(bill: Bill): "near" | "reached" | null {
     return "reached";
   }
 
-  return ceiling.usedBefore + bill.period.settledMicros >= (ceiling.micros * 4n) / 5n
+  return sumOtherMonths(ceiling, bill.period) + bill.period.settledMicros >=
+    (ceiling.micros * 4n) / 5n
     ? "near"
     : null;
 }

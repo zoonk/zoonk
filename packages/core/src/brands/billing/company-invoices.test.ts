@@ -360,6 +360,18 @@ describe("a company's invoices", () => {
     expect(linesOf(own[0]!.id)).toStrictEqual(BOTH_LINES);
   });
 
+  it("cancels the card that stays when two were paid at once, and not the one we stop", async () => {
+    const { actor, customer, organizationId, subscriptionId } = await subscribedCompany();
+    const second = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+
+    // Saved, and not canceled in Stripe yet.
+    await saveCompanySubscription(second.id);
+    await cancelCompanyPlan.bind({})?.run(actor);
+
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ cancelAtPeriodEnd: true });
+    await expect(findPlan(second.id)).resolves.toMatchObject({ cancelAtPeriodEnd: false });
+  });
+
   it("ends the plan at once when the page is taken down, for good, with one last invoice", async () => {
     const { organizationId, subscriptionId } = await subscribedCompany();
     await use({ key: "first", micros: 389_999, organizationId });

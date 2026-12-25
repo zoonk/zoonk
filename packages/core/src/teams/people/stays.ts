@@ -20,6 +20,9 @@ import { hasOtherOwner } from "./_utils/owners";
 import { readToday } from "./_utils/read-today";
 
 type OnePerson = { now: Date; organizationId: string; personId: string };
+/** Whoever comes to own the company has a place whatever the plan, and whoever else is there. */
+type AsOwner = { isOwner?: boolean };
+
 type ManyPeople = { now: Date; organizationId: string; personIds: readonly string[] };
 
 /**
@@ -129,7 +132,7 @@ async function startStays(
  */
 export async function openStays(
   tx: TransactionClient,
-  { now, organizationId, personIds }: ManyPeople,
+  { isOwner = false, now, organizationId, personIds }: AsOwner & ManyPeople,
 ): Promise<Map<string, OpenedStay>> {
   await lockCompany(tx, organizationId);
 
@@ -154,7 +157,8 @@ export async function openStays(
 
   const taken = await findTaken(db, mayCome);
   const free = closedAt ? [] : mayCome.filter(({ id }) => !taken.has(id));
-  const room = free.length > 0 ? await countRoom(tx, { now, organizationId }) : 0;
+  const hasRoom = isOwner || free.length === 0;
+  const room = hasRoom ? free.length : await countRoom(tx, { now, organizationId });
   const entering = free.slice(0, room);
 
   if (entering.length > 0) {
@@ -194,7 +198,7 @@ export async function openStays(
 
 export async function openStay(
   tx: TransactionClient,
-  { personId, ...rest }: OnePerson,
+  { personId, ...rest }: AsOwner & OnePerson,
 ): Promise<OpenedStay> {
   const answers = await openStays(tx, { ...rest, personIds: [personId] });
   return answers.get(personId) ?? "notFound";

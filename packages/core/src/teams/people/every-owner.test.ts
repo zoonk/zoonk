@@ -76,6 +76,7 @@ describe("who owns a company, whatever two people do about it", () => {
     const end = await walk(one, world);
 
     expect(listEnds(one)).toContainEqual(end);
-    expect(end.owners.length > 0).toBe(!end.isClosed);
+    // One that closed can have an owner again, who opens it when they want to.
+    expect(end.isClosed || end.owners.length > 0).toBe(true);
   });
 });

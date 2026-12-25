@@ -42,7 +42,7 @@ export type TeamMonth = {
   id: string;
   /** Nothing closed it, and its plan is in it. */
   isNow: boolean;
-  /** The card was refused on its invoice, and nobody paid it since. */
+  /** The card was refused on an invoice of it, and nobody paid that one since. */
   isUnpaid: boolean;
   /** What's on it, for whoever asks how much of a limit is left. Nothing was used in one nobody opened yet. */
   used: Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
@@ -115,6 +115,7 @@ function toTeamMonth({
   card,
   contract,
   days,
+  isUnpaid,
   now,
   people,
   period,
@@ -123,6 +124,7 @@ function toTeamMonth({
   card: Card | null;
   contract: Contract | null;
   days: Days;
+  isUnpaid: boolean;
   now: Date;
   people: TeamMonth["people"];
   period: BrandPeriod;
@@ -154,7 +156,7 @@ function toTeamMonth({
     fixedIds: fixed.map(({ id }) => id),
     id: period.id,
     isNow: period.closedAt === null && isMonthOf({ card, contract }, { now, period }),
-    isUnpaid: period.unpaidSince !== null,
+    isUnpaid,
     lastDay: latest(days.charged.from, days.charged.to),
     organizationId: period.organizationId,
     people,
@@ -251,7 +253,7 @@ export async function readTeamMonths(
     (a, b) => Number(b.startsAt) - Number(a.startsAt) || b.id.localeCompare(a.id),
   );
 
-  const [sums, peopleLines, stays] = await Promise.all([
+  const [sums, peopleLines, unpaid, stays] = await Promise.all([
     tx
       .select({
         micros: sum(tables.brandCharges.amountMicros),
@@ -264,6 +266,10 @@ export async function readTeamMonths(
     tx.query.brandCharges.findMany({
       columns: { amountMicros: true, periodId: true },
       where: { kind: "people", periodId: { in: periodIds } },
+    }),
+    tx.query.brandUnpaidInvoices.findMany({
+      columns: { periodId: true },
+      where: { periodId: { in: periodIds } },
     }),
     listStays(tx, periods),
   ]);
@@ -286,6 +292,7 @@ export async function readTeamMonths(
       card: plans.cards.find(({ id }) => id === period.subscriptionId) ?? null,
       contract: contractOf.get(period.subscriptionId) ?? null,
       days,
+      isUnpaid: unpaid.some(({ periodId }) => periodId === period.id),
       now,
       people,
       period,

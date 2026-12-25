@@ -44,7 +44,12 @@ function toMonth(
   };
 }
 
-const PAGES = new Map(MONTHS.map(({ days: [from] }) => [toId(Date.parse(from)), "#"]));
+const PAGES = new Map(
+  MONTHS.map(({ days: [from] }) => [
+    toId(Date.parse(from)),
+    [{ amountCents: 0, isDue: false, url: "#" }],
+  ]),
+);
 
 export function BillingPage() {
   const t = useExtracted("teamDemo");

@@ -15,6 +15,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { findCardToChange } from "../sites/subscription";
 import { toCents, toMonthCents, toWorkKey } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { COMPANY_PLAN, PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
@@ -128,7 +129,8 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
 
   cacheTag(brandTeamTag(actor.organizationId));
 
-  const [subscription, period, terms] = await Promise.all([
+  const [live, last, period, terms] = await Promise.all([
+    findCardToChange(actor.organizationId),
     db.query.subscriptions.findFirst({
       orderBy: (row, { desc, sql }) => [sql`${row.endedAt} desc nulls first`, desc(row.id)],
       where: { plan: COMPANY_PLAN.name, provider: "stripe", referenceId: actor.organizationId },
@@ -142,7 +144,7 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
 
   return {
     month: period ? await toMonth(period, terms) : null,
-    plan: toPlanStatus(subscription),
+    plan: toPlanStatus(live ?? last),
     status: "ready",
   };
 }

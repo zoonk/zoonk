@@ -1,7 +1,8 @@
 import "server-only";
-import { type Filter, type TransactionClient, db } from "@zoonk/db";
+import { type Filter, type Subscription, type TransactionClient, db } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { io } from "next/cache";
+import { COMPANY_PLAN } from "../billing/_utils/company-plan";
 
 /** A failed renewal keeps its access for a week from the start of the unpaid period. */
 function liveSubscriptionWhere(now: Date): Filter<"subscriptions"> {
@@ -29,6 +30,25 @@ export async function findSubscribedBrands(organizationIds: readonly string[]) {
   });
 
   return new Set(subscriptions.map((subscription) => subscription.referenceId));
+}
+
+/**
+ * The plan by card its owner can change, cancel or keep, one that failed or ends soon too. Of two paid at once the
+ * first stays, and we cancel the other.
+ */
+export async function findCardToChange(organizationId: string): Promise<Subscription | null> {
+  const card = await db.query.subscriptions.findFirst({
+    orderBy: { id: "asc" },
+    where: {
+      endedAt: { isNull: true },
+      plan: COMPANY_PLAN.name,
+      provider: "stripe",
+      referenceId: organizationId,
+      status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
+    },
+  });
+
+  return card ?? null;
 }
 
 /** The first of two paid at once, which is the one that stays. */

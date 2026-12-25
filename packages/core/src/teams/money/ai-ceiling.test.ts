@@ -229,6 +229,75 @@ describe("a company whose card never paid", () => {
     ).resolves.toMatchObject({ state: "reached", until: null });
   });
 
+  it("counts what was used once on a card's last day, when the next card has a month too", async () => {
+    const { organizationId, subscription } = await payingTeam();
+    await spend(organizationId, 30);
+    const now = new Date();
+
+    const { id: subscriptionId } = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          plan: subscription.plan,
+          provider: "stripe",
+          referenceId: organizationId,
+          startedAt: now,
+          status: "active",
+        })
+        .returning(),
+    );
+
+    await db
+      .insert(tables.brandPeriods)
+      .values({
+        endsAt: new Date(now.getTime() + 30 * MS_PER_DAY),
+        organizationId,
+        startsAt: now,
+        subscriptionId,
+      });
+
+    await db
+      .update(tables.subscriptions)
+      .set({ endedAt: now, status: "canceled" })
+      .where(eq(tables.subscriptions.id, subscription.id));
+
+    await expect(readShownCeiling(db, { now, organizationId })).resolves.toMatchObject({
+      state: null,
+      usedCents: 3000,
+    });
+
+    await expect(chat(organizationId)).resolves.toMatchObject({ status: "held" });
+  });
+
+  it("tells nobody that a limit is reached once another month began, and does while it's so", async () => {
+    const { organizationId, subscription } = await payingTeam({ limit: 40 });
+    await spend(organizationId, 40);
+    const { endsAt } = await readMonth(organizationId);
+    const next = { periodEnd: new Date(endsAt.getTime() + 30 * MS_PER_DAY), periodStart: endsAt };
+
+    const read = (now: Date) =>
+      readTeamsBillFacts(db, { now, organizationId, what: "limitReached" });
+
+    await expect(read(new Date())).resolves.toMatchObject({ aiCents: 4000, limitCents: 4000 });
+
+    // Our job closes the one before a moment later.
+    await db
+      .insert(tables.brandPeriods)
+      .values({
+        endsAt: next.periodEnd,
+        organizationId,
+        startsAt: endsAt,
+        subscriptionId: subscription.id,
+      });
+
+    await db
+      .update(tables.subscriptions)
+      .set(next)
+      .where(eq(tables.subscriptions.id, subscription.id));
+
+    await expect(read(new Date(endsAt.getTime() + 1))).resolves.toBeNull();
+  });
+
   it("has none once it ended", async () => {
     const { organizationId } = await payingTeam();
     await spend(organizationId, 500);

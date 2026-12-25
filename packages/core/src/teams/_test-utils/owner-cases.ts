@@ -1,6 +1,8 @@
 const ACTS = [
+  "asks by their domain",
   "deletes",
   "is banned for good",
+  "is let back",
   "is taken out",
   "leaves tomorrow",
   "makes Mo an owner",
@@ -13,13 +15,16 @@ const DELETIONS = ["works", "loses what comes after it", "fails"] as const;
 const TEAMS = {
   "one owner": ["Ada"],
   "one owner, a manager": ["Ada", "Kai"],
+  "one owner, another who waits for a place": ["Ada", "Lu"],
   "one owner, two managers": ["Ada", "Kai", "Jo"],
   "two owners": ["Ada", "Bo"],
   "two owners, a manager": ["Ada", "Bo", "Kai"],
   "two owners, two managers": ["Ada", "Bo", "Kai", "Jo"],
 } as const;
 
-export type Name = "Ada" | "Bo" | "Jo" | "Kai" | "Mo";
+/** Whoever is on its list from the start. */
+export type OnList = "Ada" | "Bo" | "Jo" | "Kai" | "Lu" | "Mo";
+export type Name = OnList | "Zoe";
 export type Act = { what: (typeof ACTS)[number]; who: Name };
 
 export type OwnerCase = {
@@ -31,17 +36,38 @@ export type OwnerCase = {
   when: "after" | "at once";
 };
 
-export const listTeam = (team: OwnerCase["team"]): readonly Name[] => TEAMS[team];
+export const listTeam = (team: OwnerCase["team"]): readonly OnList[] => TEAMS[team];
 
-/** Mo learns there, and can be made an owner. */
+/** Whoever waits for a place can't press anything there. */
+const OF_WHO_WAITS = new Set<Act["what"]>([
+  "deletes",
+  "is banned for good",
+  "is let back",
+  "is taken out",
+]);
+
+function canBeOf(what: Act["what"], who: Name): boolean {
+  if (what === "asks by their domain") {
+    return false;
+  }
+
+  return who === "Lu"
+    ? OF_WHO_WAITS.has(what)
+    : what !== "makes Mo an owner" || who === "Ada" || who === "Bo";
+}
+
+/** Mo learns there, and can be made an owner. Zoe has an email of the same company, and nobody there knows her. */
 function listActs(team: OwnerCase["team"]): Act[] {
   const own = TEAMS[team].flatMap((who) =>
-    ACTS.filter((what) => what !== "makes Mo an owner" || who === "Ada" || who === "Bo").map(
-      (what): Act => ({ what, who }),
-    ),
+    ACTS.filter((what) => canBeOf(what, who)).map((what): Act => ({ what, who })),
   );
 
-  return [...own, { what: "deletes", who: "Mo" }];
+  return [
+    ...own,
+    { what: "deletes", who: "Mo" },
+    { what: "asks by their domain", who: "Zoe" },
+    { what: "deletes", who: "Zoe" },
+  ];
 }
 
 const isSame = (a: Act, b: Act) => a.what === b.what && a.who === b.who;

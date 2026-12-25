@@ -178,7 +178,11 @@ export async function confirmPayment(company: string): Promise<boolean> {
   return !isUnsaved;
 }
 
-export async function listBillPages(company: string): Promise<Map<string, string>> {
+/** Stripe's page of one invoice of a month. */
+export type BillPage = { amountCents: number; isDue: boolean; url: string };
+
+/** Every one of each month, since its lines can be on several: what's due first, and the oldest of it before that. */
+export async function listBillPages(company: string): Promise<Map<string, BillPage[]>> {
   const payer = await findPayer(company);
 
   if (!payer) {
@@ -188,7 +192,14 @@ export async function listBillPages(company: string): Promise<Map<string, string
   const { organizationId } = payer;
   const { invoices } = await askBilling({ ask: "listInvoices", organizationId });
 
-  return new Map(
-    invoices.flatMap(({ periodId, url }) => (periodId && url ? [[periodId, url] as const] : [])),
-  );
+  const pages = invoices
+    .toReversed()
+    .flatMap(({ amountCents, periodIds, status, url }) =>
+      url && status !== "void"
+        ? periodIds.map((periodId) => ({ amountCents, isDue: status === "due", periodId, url }))
+        : [],
+    )
+    .toSorted((a, b) => Number(b.isDue) - Number(a.isDue));
+
+  return Map.groupBy(pages, ({ periodId }) => periodId);
 }

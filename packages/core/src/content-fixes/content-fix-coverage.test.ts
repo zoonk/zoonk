@@ -57,6 +57,7 @@ const NOT_FIXED: Record<string, string> = {
   BrandPeriod: SIGN_IN,
   BrandPerson: ONE_LEARNERS,
   BrandProblemProduct: COMPANY_OWN,
+  BrandUnpaidInvoice: SIGN_IN,
   Certificate: ONE_LEARNERS,
   "Chapter: merging": "Structure fixes rearrange existing rows only.",
   ChapterSource:

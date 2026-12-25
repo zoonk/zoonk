@@ -4,8 +4,6 @@ import { type BrandPeriod, db, eq, foundRow, matching, tables } from "@zoonk/db"
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { inTurn } from "../../_utils/in-turn";
-import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { listGone, listOwnerless } from "../../teams/people/_utils/owners";
 import { keepOwned } from "../../teams/people/keep-owned";
@@ -60,9 +58,16 @@ async function closeUnbilled(periods: readonly BrandPeriod[]): Promise<void> {
       await closePeriod(tx, period);
       const owes = (await readBillLines(tx, period)).length > 0;
 
+      if (owes) {
+        await tx
+          .insert(tables.brandUnpaidInvoices)
+          .values({ periodId: period.id, since: now })
+          .onConflictDoNothing();
+      }
+
       await tx
         .update(tables.brandPeriods)
-        .set({ billedAt: now, unpaidSince: owes ? now : null })
+        .set({ billedAt: now })
         .where(eq(tables.brandPeriods.id, period.id));
     });
   });
@@ -194,10 +199,14 @@ async function syncOne(subscriptionId: string): Promise<void> {
   }
 }
 
+const SUBSCRIPTIONS_READ = 1000;
+
 /** Theirs that still run or have a month to bill, and the newest one, the oldest first. */
 async function listOwn(customer: string): Promise<Stripe.Subscription[]> {
-  const [{ data }, unbilled] = await Promise.all([
-    stripeClient.subscriptions.list({ customer, status: "all" }),
+  const [all, unbilled] = await Promise.all([
+    stripeClient.subscriptions
+      .list({ customer, status: "all" })
+      .autoPagingToArray({ limit: SUBSCRIPTIONS_READ }),
     db.query.subscriptions.findMany({
       columns: { stripeSubscriptionId: true },
       where: { brandPeriods: { billedAt: { isNull: true } }, stripeCustomerId: customer },
@@ -206,7 +215,7 @@ async function listOwn(customer: string): Promise<Stripe.Subscription[]> {
 
   const waiting = new Set(unbilled.map(({ stripeSubscriptionId }) => stripeSubscriptionId));
 
-  const own = data
+  const own = all
     .filter((subscription) => readCompanyId(subscription) !== null)
     .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
 
@@ -300,11 +309,7 @@ export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
 
   // The last bill of a plan that ended is on an invoice that names no plan.
   if (event.data.object.object === "invoice" && event.data.object.id) {
-    const organizationId = await noteInvoice(event.data.object.id);
-
-    if (organizationId) {
-      revalidateCourseContent([getTeamsTag(organizationId)]);
-    }
+    await noteInvoice(event.data.object.id);
   }
 }
 
@@ -320,7 +325,7 @@ async function syncWithStripe(organizationId: string): Promise<void> {
     await syncAll(customer);
     // One of a customer it had before is still theirs.
     await billEndedPeriods(organizationId);
-    await checkUnpaid({ customer, organizationId });
+    await checkUnpaid(organizationId);
   }
 }
 

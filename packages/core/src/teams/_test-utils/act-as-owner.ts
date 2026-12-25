@@ -2,6 +2,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { vi } from "vitest";
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { closeCompany, openAgain } from "../data/close-company";
+import { listBillPages } from "../money/change-plan";
 import { seeAi, seeBill } from "../money/see-bill";
 import { openTeamsCheckout } from "../money/teams-checkout";
 import { signedInAs } from "./sign-in";
@@ -56,5 +57,7 @@ export function makeOwner({
 
       return seeBill.output.parse(answer.status === "ready" ? answer.data : null);
     },
+    /** Stripe's own pages of each month. */
+    readPages: () => signedInAs(ownerId, () => listBillPages(company)),
   };
 }
