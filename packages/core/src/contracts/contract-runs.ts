@@ -65,14 +65,15 @@ function replaces<Plan extends AgreedRun>(newer: Plan, older: Plan, meets: Meets
   );
 }
 
-type StoredPlan = Pick<Subscription, "canceledAt" | "id" | "periodEnd" | "periodStart">;
+type StoredPlan = Pick<Subscription, "canceledAt" | "endedAt" | "id" | "periodEnd" | "periodStart">;
 
 export const CONTRACT_RUN_FIELDS = {
-  columns: { canceledAt: true, id: true, periodEnd: true, periodStart: true },
+  columns: { canceledAt: true, endedAt: true, id: true, periodEnd: true, periodStart: true },
 } as const;
 
 export function toAgreedRun({
   canceledAt,
+  endedAt,
   id,
   periodEnd,
   periodStart,
@@ -81,7 +82,7 @@ export function toAgreedRun({
     periodStart && {
       id,
       startsAt: periodStart,
-      stopsAt: canceledAt && periodEnd,
+      stopsAt: endedAt ?? (canceledAt && periodEnd),
       untilAt: periodEnd,
     }
   );
