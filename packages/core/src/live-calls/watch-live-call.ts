@@ -38,18 +38,24 @@ export async function watchLiveCall({
     return { isOver: true, nextCheckAt, seenAt };
   }
 
+  const { providerSessionId } = connection;
+  const { isOn } = getLiveCallProvider(connection.liveModel);
+
   // Where only being on a call says whether somebody is, asking too soon would take the app's own place.
-  const isJoining =
-    getLiveCallProvider(connection.liveModel).isOn === null &&
-    isWithinConnectWindow({ connection, now });
+  const isJoining = isOn === null && isWithinConnectWindow({ connection, now });
 
   if (connection.state !== "live" || isJoining) {
     return { isOver: false, nextCheckAt, seenAt };
   }
 
-  const { data, error } = await safeAsync(() =>
-    endLiveCall({ connectionId, cutsOff: false, reason: "deadline", watched: { seenAt } }),
-  );
+  const { data: status, error } = await safeAsync(async () => {
+    if (isOn && providerSessionId && (await isOn(providerSessionId))) {
+      return "held";
+    }
+
+    const ended = await endLiveCall({ connectionId, reason: "deadline", watched: { seenAt } });
+    return ended.status;
+  });
 
   if (error) {
     logWarning("[live-calls] Nobody could say whether a call is still on, so it goes on:", {
@@ -60,7 +66,7 @@ export async function watchLiveCall({
     return { isOver: false, nextCheckAt, seenAt };
   }
 
-  return data.status === "held"
+  return status === "held"
     ? { isOver: false, nextCheckAt, seenAt: now }
     : { isOver: true, nextCheckAt, seenAt };
 }
