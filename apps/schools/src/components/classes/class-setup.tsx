@@ -32,8 +32,8 @@ type Props = { schoolClass: ClassView; teachers: readonly Person[] };
 
 function SubjectRow({
   onOpen,
-  schoolClass: { cycle, isAlone, teacher: classTeacher },
-  subject: { clash, key, meets, name, teacher },
+  schoolClass: { cycle, isAlone, taughtBy: classTaughtBy, teacher: classTeacher },
+  subject: { clash, key, meets, name, taughtBy, teacher },
 }: Pick<Props, "schoolClass"> & { onOpen: () => void; subject: SubjectView }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -57,7 +57,8 @@ function SubjectRow({
         ) : (
           !isAlone && (
             <ListRowDescription>
-              {shown?.name ??
+              {taughtBy ||
+                classTaughtBy ||
                 t({ description: "A subject that has no teacher.", message: "Nobody yet" })}
             </ListRowDescription>
           )

@@ -1,7 +1,7 @@
 import "server-only";
 import { type SchoolReach as SchoolReachKind, sql } from "@zoonk/db";
 import { type SchoolsDb } from "./in-schools";
-import { letsInOn, openOn } from "./school-day";
+import { getSchoolDay, keepYearNow, letsInOn, openOn } from "./school-day";
 import { type SchoolFacts } from "./school-facts";
 import { type SchoolCaller } from "./who";
 
@@ -266,7 +266,15 @@ async function listStudentGrants({
   }
 
   const enrollments = await db.query.enrollments.findMany({
-    columns: { classId: true, id: true, personId: true, schoolId: true },
+    columns: {
+      classId: true,
+      endsOn: true,
+      id: true,
+      kind: true,
+      personId: true,
+      schoolId: true,
+      startsOn: true,
+    },
     where: {
       AND: [openOn({ now, schools: ready })],
       OR: withKey.map(({ keyId, personId }) => ({
@@ -274,24 +282,32 @@ async function listStudentGrants({
         personId,
       })),
     },
+    with: { schoolClass: { columns: { yearId: true } } },
   });
 
-  return [...new Set(enrollments.map(({ personId }) => personId))].flatMap((personId): Grant[] => {
-    const own = enrollments.filter((enrollment) => enrollment.personId === personId);
-    const [first] = own;
+  return [...Map.groupBy(enrollments, ({ personId }) => personId)].flatMap(
+    ([personId, places]): Grant[] => {
+      const school = ready.find(({ id }) => id === places[0]?.schoolId);
+      // Next year's class is theirs once they're in it.
+      const own = school
+        ? keepYearNow(places, getSchoolDay({ now, timeZone: school.timeZone }))
+        : [];
 
-    return first
-      ? [
-          {
-            audience: "student",
-            enrollments: own.map(({ classId, id }) => ({ classId, id })),
-            from: { enrollmentIds: own.map(({ id }) => id) },
-            personId,
-            schoolId: first.schoolId,
-          },
-        ]
-      : [];
-  });
+      const [first] = own;
+
+      return first
+        ? [
+            {
+              audience: "student",
+              enrollments: own.map(({ classId, id }) => ({ classId, id })),
+              from: { enrollmentIds: own.map(({ id }) => id) },
+              personId,
+              schoolId: first.schoolId,
+            },
+          ]
+        : [];
+    },
+  );
 }
 
 /** Everything this caller may be here for, read fresh, with the schools they reach already named. */

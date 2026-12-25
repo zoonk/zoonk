@@ -108,9 +108,11 @@ export function openCourse({
     return null;
   }
 
-  const doneLessonIds = mine.work.flatMap(({ classSubjectId, isDone, lessonId }) =>
+  const doneHere = mine.work.flatMap(({ classSubjectId, isDone, lessonId }) =>
     classSubjectId === subject.id && isDone && lessonId ? [lessonId] : [],
   );
+
+  const doneLessonIds = [...doneHere, ...mine.doneBefore];
 
   return {
     course,

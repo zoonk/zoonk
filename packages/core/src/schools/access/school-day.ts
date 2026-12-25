@@ -94,6 +94,36 @@ export function openOn({
   };
 }
 
+type Stay = Pick<Enrollment, "endsOn" | "startsOn">;
+
+/**
+ * Of the places `openOn` finds of one person, the one they're in: next year's is open from when an office opens it,
+ * weeks before this one ends. On holidays it's still last year's, whose marks and days are what there is to see.
+ */
+export function pickPlaceNow<One extends Stay>(places: readonly One[], day: Date): One | null {
+  const inOrder = places.toSorted((a, b) => a.startsOn.getTime() - b.startsOn.getTime());
+  return inOrder.findLast(({ startsOn }) => startsOn <= day) ?? inOrder[0] ?? null;
+}
+
+/** The same for many people at once: each has one place. */
+export function pickPlacesNow<One extends Stay & Pick<Enrollment, "personId">>(
+  places: readonly One[],
+  day: Date,
+): One[] {
+  return [...Map.groupBy(places, ({ personId }) => personId).values()].flatMap(
+    (own) => pickPlaceNow(own, day) ?? [],
+  );
+}
+
+/** Every class one person has this year, a group beside their own too. */
+export function keepYearNow<
+  One extends Stay & Pick<Enrollment, "kind"> & { schoolClass: { yearId: string } },
+>(places: readonly One[], day: Date): One[] {
+  const main = places.filter(({ kind }) => kind === "main");
+  const now = pickPlaceNow(main.length > 0 ? main : places, day);
+  return places.filter(({ schoolClass }) => schoolClass.yearId === now?.schoolClass.yearId);
+}
+
 /**
  * Enrollments whose keys still open: open on a day, in a year nobody closed. On the day a year is closed its
  * students are still in it, and what let them in isn't any use.

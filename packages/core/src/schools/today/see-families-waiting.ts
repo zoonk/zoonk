@@ -18,7 +18,7 @@ const waitingSchema = z.object({
   /** The reader's own to open. */
   isMine: z.boolean(),
   since: z.iso.date(),
-  /** Whom they wrote to. */
+  /** Whom they wrote to, several where it's the office. */
   to: z.string(),
 });
 
@@ -43,6 +43,8 @@ export const seeFamiliesWaiting = defineSchoolRead({
       orderBy: { message: { createdAt: "asc" } },
       where: {
         message: {
+          // What goes to the whole office waits until one of them opens it.
+          NOT: { deliveries: { openedAt: { isNotNull: true } } },
           createdAt: {
             gte: new Date(now.getTime() - DAYS_BACK * MS_PER_DAY),
             lt: toInstant({ day: today, time: "00:00", timeZone }),
@@ -61,10 +63,11 @@ export const seeFamiliesWaiting = defineSchoolRead({
       },
     });
 
-    // Two messages to the same teacher are one family waiting.
-    const talks = Map.groupBy(
-      copies,
-      ({ message: { senderId }, personId }) => `${senderId}:${personId}`,
+    const messages = [...Map.groupBy(copies, ({ messageId }) => messageId).values()];
+
+    // Two messages to the same teacher, or to the same office, are one family waiting.
+    const talks = Map.groupBy(messages, (own) =>
+      [own[0]?.message.senderId, ...own.map(({ personId }) => personId).toSorted()].join(":"),
     );
 
     const children = await db.query.schoolPeople.findMany({
@@ -78,8 +81,11 @@ export const seeFamiliesWaiting = defineSchoolRead({
     return {
       families: new Set(writers).size,
       today,
-      waiting: [...talks.values()].flatMap((own) => {
+      waiting: [...talks.values()].flatMap((said) => {
+        const own = said.flat();
+        const mine = own.find(({ personId }) => personId === actor.personId);
         const [first] = own;
+        const to = new Set(own.map(({ person }) => getFullName(person)));
 
         return first
           ? [
@@ -87,10 +93,10 @@ export const seeFamiliesWaiting = defineSchoolRead({
                 children: [...new Set(own.flatMap(({ childIds }) => childIds))].flatMap(
                   (id) => nameOf.get(id) ?? [],
                 ),
-                id: first.id,
-                isMine: first.personId === actor.personId,
+                id: (mine ?? first).id,
+                isMine: mine !== undefined,
                 since: toIsoDay(getSchoolDay({ now: first.message.createdAt, timeZone })),
-                to: getFullName(first.person),
+                to: [...to].join(", "),
               },
             ]
           : [];

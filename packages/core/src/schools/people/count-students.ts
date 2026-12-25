@@ -1,15 +1,12 @@
 import "server-only";
 import { eq, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
-import { openOn } from "../access/school-day";
+import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
 
 type Asked = { now: Date; school: { id: string; timeZone: string } };
 
-/**
- * Where everybody who studies at a school is on a day. Once next year is open beside this one a child has a
- * place in both, so count `personId`, never places.
- */
+/** Where everybody who studies at a school is on a day, each in one class. */
 export async function listStudentPlaces(
   db: SchoolsDb,
   { now, school }: Asked,
@@ -17,22 +14,24 @@ export async function listStudentPlaces(
   const { enrollments, schoolPeople } = tables;
 
   const places = await db
-    .selectDistinctOn([enrollments.personId, enrollments.classId], {
+    .select({
       classId: enrollments.classId,
+      endsOn: enrollments.endsOn,
       gradeKey: enrollments.gradeKey,
       mergedIntoId: schoolPeople.mergedIntoId,
       personId: enrollments.personId,
+      startsOn: enrollments.startsOn,
     })
     .from(enrollments)
     .innerJoin(schoolPeople, eq(schoolPeople.id, enrollments.personId))
-    .where(matching.enrollments({ AND: [openOn({ now, schools: [school] })], kind: "main" }))
-    .orderBy(enrollments.personId, enrollments.classId, enrollments.id);
+    .where(matching.enrollments({ AND: [openOn({ now, schools: [school] })], kind: "main" }));
 
-  return places.map(({ classId, gradeKey, mergedIntoId, personId }) => ({
-    classId,
-    gradeKey,
-    personId: mergedIntoId ?? personId,
+  const theirs = places.map(({ mergedIntoId, ...place }) => ({
+    ...place,
+    personId: mergedIntoId ?? place.personId,
   }));
+
+  return pickPlacesNow(theirs, getSchoolDay({ now, timeZone: school.timeZone }));
 }
 
 /** Who studies at a school on a day, each once. */

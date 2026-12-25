@@ -2,7 +2,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
+import { getSchoolDay, isOpenOnDay, keepYearNow, openOn } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { nameCourses } from "../classes/name-courses";
 import { type CalendarDay, buildCalendar } from "../places/calendar";
@@ -54,6 +54,8 @@ export const myWorkSchema = z.object({
   awayOn: z.array(z.iso.date()),
   /** Their main class. Null for one who's in no class yet. */
   classId: z.string().nullable(),
+  /** Lessons they did this year in a class they left since. */
+  doneBefore: z.array(z.string()),
   /** What their school does today and until the next day with classes. */
   events: z.array(z.object({ day: z.iso.date(), title: z.string() })),
   /** Nothing new is opened once it's over. */
@@ -109,6 +111,47 @@ function listEvents({
     .flatMap(({ date, events }) => events.map((title) => ({ day: date, title })));
 }
 
+/** For one who's in no class yet. */
+const NOTHING = {
+  awayOn: [],
+  classId: null,
+  doneBefore: [],
+  events: [],
+  isYearOpen: false,
+  languages: [],
+  subjects: [],
+  work: [],
+};
+
+type Tried = Parameters<typeof isWorkDone>[0][number] & {
+  assignment: { classId: string; lessonId: string | null };
+};
+
+/** Lessons finished this year in classes they aren't in anymore. */
+function listDoneBefore({
+  here,
+  places,
+  tried,
+  yearId,
+}: {
+  here: ReadonlySet<string>;
+  places: readonly { classId: string; schoolClass: { yearId: string } }[];
+  /** Every try, by what it's of. */
+  tried: readonly (readonly Tried[])[];
+  yearId: string;
+}): string[] {
+  const left = new Set(
+    places.flatMap(({ classId, schoolClass }) =>
+      schoolClass.yearId === yearId && !here.has(classId) ? [classId] : [],
+    ),
+  );
+
+  return tried.flatMap((tries) => {
+    const { classId = "", lessonId = null } = tries[0]?.assignment ?? {};
+    return lessonId && left.has(classId) && isWorkDone(tries) ? [lessonId] : [];
+  });
+}
+
 /**
  * Everything a student was given this year and where they are with it. Today, their subjects and what they
  * missed are all this one read, looked at three ways.
@@ -126,15 +169,18 @@ export const listMyWork = defineSchoolList({
     const timeZone = school?.timeZone ?? "UTC";
     const today = getSchoolDay({ now, timeZone });
 
-    const enrollments = await reach.enrollments.findMany({
+    const open = await reach.enrollments.findMany({
       where: { AND: [openOn({ now, schools })], personId: { in: [...personIds] } },
       with: { schoolClass: { with: { year: true } } },
     });
+
+    const enrollments = keepYearNow(open, today);
 
     // The classes they left too, whose days with them in it stay theirs.
     const places = await reach.enrollments.findMany({
       columns: { classId: true, endsOn: true, startsOn: true },
       where: { personId: { in: [...personIds] } },
+      with: { schoolClass: { columns: { yearId: true } } },
     });
 
     const [main] = enrollments.toSorted(
@@ -142,17 +188,7 @@ export const listMyWork = defineSchoolList({
     );
 
     if (!main) {
-      return {
-        awayOn: [],
-        classId: null,
-        events: [],
-        isYearOpen: false,
-        languages: [],
-        now: now.toISOString(),
-        subjects: [],
-        today: toIsoDay(today),
-        work: [],
-      };
+      return { ...NOTHING, now: now.toISOString(), today: toIsoDay(today) };
     }
 
     const rules = yearRulesSchema.parse(main.schoolClass.year.rules);
@@ -190,6 +226,7 @@ export const listMyWork = defineSchoolList({
         state: true,
         try: true,
       },
+      with: { assignment: { columns: { classId: true, lessonId: true } } },
     });
 
     const away = await reach.attendanceMarks.findMany({
@@ -208,6 +245,12 @@ export const listMyWork = defineSchoolList({
     return {
       awayOn: [...new Set(away.map(({ roll }) => toIsoDay(roll.day)))].toSorted(),
       classId: main.classId,
+      doneBefore: listDoneBefore({
+        here: new Set(gradeOf.keys()),
+        places,
+        tried: [...triesOf.values()],
+        yearId: main.schoolClass.yearId,
+      }),
       events: listEvents({ calendar: buildCalendar({ grade: main.gradeKey, rules }), today }),
       isYearOpen: main.schoolClass.year.state === "open",
       languages: rules.languages,

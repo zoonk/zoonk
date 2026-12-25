@@ -2,17 +2,22 @@ import "server-only";
 import { type Enrollment } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { type Localized } from "../places/place-schema";
 import { getFamilyTime } from "./plan-sharing";
 import { type MarkBook, readMarkBook } from "./read-mark-book";
 import { isSharedWith, readSharedPaper } from "./read-shared-paper";
 import { readWorkSays } from "./read-work-says";
 
+type Place = Pick<Enrollment, "classId" | "id" | "personId">;
+
 type Asked = {
   audience: "family" | "student";
   db: SchoolsDb;
   now: Date;
+  /** Groups beside that class, such as a language's, whose marks are theirs too and never on its official paper. */
+  groups?: readonly (Place & { schoolClass: { name: string } })[];
   /** The class they're in now, or were in last that year. */
-  place: Pick<Enrollment, "classId" | "id" | "personId">;
+  place: Place;
   school: SchoolFacts;
 };
 
@@ -20,8 +25,14 @@ type Asked = {
  * Tests whose results are out, the newest first, in every class they were in this year: whoever moved keeps
  * what they were shown. The student's hour comes before the family's.
  */
-async function readTests({ audience, book, db, now, place }: Asked & { book: MarkBook }) {
-  const places = book.placesOf(place.personId);
+async function readTests({
+  audience,
+  books,
+  db,
+  now,
+  place,
+}: Asked & { books: readonly MarkBook[] }) {
+  const places = books.flatMap((book) => book.placesOf(place.personId));
 
   const asked = await db.query.assignments.findMany({
     orderBy: { resultsAt: "desc" },
@@ -58,22 +69,44 @@ async function readTests({ audience, book, db, now, place }: Asked & { book: Mar
     });
 }
 
+/** "Mathematics · Group B", since their own class may have the subject too. */
+function nameInGroup(name: Localized, className: string): Localized {
+  return Object.fromEntries(
+    Object.entries(name).map(([language, text]) => [language, `${text} · ${className}`]),
+  );
+}
+
 /**
  * Everything of one student's marks that reached them, or their family, by now: only what a teacher shared, once
  * its hour came. Null before anything was. A page and a family's download both read it here.
  */
 export async function readShared(asked: Asked) {
-  const { audience, db, now, place, school } = asked;
+  const { audience, db, groups = [], now, place, school } = asked;
   const { classId, personId } = place;
-  const book = await readMarkBook({ classId, db, now, school });
+
+  const [book, ...others] = await Promise.all([
+    readMarkBook({ classId, db, now, school }),
+    ...groups.map((group) => readMarkBook({ classId: group.classId, db, now, school })),
+  ]);
+
+  const every = [
+    ...book.subjects.map((subject) => ({ book, subject })),
+    ...others.flatMap((other) =>
+      other.subjects.map((subject) => ({
+        book: other,
+        subject: { ...subject, name: nameInGroup(subject.name, other.className) },
+      })),
+    ),
+  ];
+
   const isShown = isSharedWith({ audience, now });
 
   const terms = book.rules.terms
     .map(({ key, name }) => ({
       key,
       name,
-      subjects: book.subjects.flatMap((subject) => {
-        const term = book.termOf(personId, { subjectKey: subject.key, termKey: key });
+      subjects: every.flatMap(({ book: own, subject }) => {
+        const term = own.termOf(personId, { subjectKey: subject.key, termKey: key });
 
         return isShown(term)
           ? [
@@ -100,7 +133,7 @@ export async function readShared(asked: Asked) {
     .filter(({ subjects }) => subjects.length > 0)
     .toReversed();
 
-  const tests = await readTests({ ...asked, book });
+  const tests = await readTests({ ...asked, books: [book, ...others] });
 
   if (terms.length === 0 && tests.length === 0) {
     return null;

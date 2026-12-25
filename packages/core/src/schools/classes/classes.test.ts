@@ -85,6 +85,37 @@ describe("classes", () => {
     });
   });
 
+  it("hands a subject two people teach over from the one its page changes, and leaves the other", async () => {
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        { name: GRACE, place: { inClass: "6A", subject: "math" }, role: "teacher" },
+        { name: THEO, place: { inClass: "6A", subject: "math" }, role: "teacher" },
+        { name: ["Rita", "Mar"], place: { inClass: "7B" }, role: "teacher" },
+      ],
+    });
+
+    const readMath = async () => {
+      const seen = await askSchool(seeClassSetup, { classId: school.classId("6A") });
+      const math = seen.status === "ready" ? seen.data.subjects[0] : undefined;
+      return [math?.teacher, ...(math?.others ?? [])].map((person) => person?.id);
+    };
+
+    const [first, second] = await readMath();
+    const personId = school.personId(["Rita", "Mar"]);
+
+    expect(new Set([first, second])).toStrictEqual(
+      new Set([school.personId(GRACE), school.personId(THEO)]),
+    );
+
+    await changeSchool(setSubjectTeacher, {
+      classSubjectId: school.subjectId("6A", "math"),
+      personId,
+    });
+
+    await expect(readMath()).resolves.toStrictEqual([personId, second]);
+  });
+
   it("has one teacher after two people pick at once, the one its page shows", async () => {
     const office = await userFixture();
 

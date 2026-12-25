@@ -118,8 +118,8 @@ export const openNextLesson = defineSchoolChange({
       return refuse("notForYou");
     }
 
-    const enrollmentId = found.student.id;
-    const { open } = await readOpenLessons({ classSubjectId, db, enrollmentId, lessons });
+    const { personId } = actor;
+    const { open } = await readOpenLessons({ classSubjectId, db, lessons, personId });
 
     if (!open.some(({ id }) => id === lessonId)) {
       return refuse("notYet");

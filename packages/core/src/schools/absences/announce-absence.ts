@@ -24,7 +24,7 @@ const MAX_WORDS = 1000;
 /** The longest said at once. A longer one is a talk with the school. */
 const MOST_DAYS = 14;
 
-/** Every day this child has school, by the year of the class they're in. */
+/** Every day this child has school, by the year of each class they have: next year's may be open beside this one. */
 async function listSchoolDays({
   db,
   now,
@@ -36,7 +36,7 @@ async function listSchoolDays({
   personId: string;
   school: SchoolFacts;
 }): Promise<string[]> {
-  const enrollment = await db.query.enrollments.findFirst({
+  const enrollments = await db.query.enrollments.findMany({
     where: {
       AND: [openOn({ now, schools: [school] })],
       kind: "main",
@@ -45,14 +45,13 @@ async function listSchoolDays({
     with: { schoolClass: { with: { year: true } } },
   });
 
-  return enrollment
-    ? buildCalendar({
-        grade: enrollment.gradeKey,
-        rules: yearRulesSchema.parse(enrollment.schoolClass.year.rules),
-      })
-        .filter((day) => hasClasses(day))
-        .map(({ date }) => date)
-    : [];
+  const days = enrollments.flatMap(({ gradeKey: grade, schoolClass }) =>
+    buildCalendar({ grade, rules: yearRulesSchema.parse(schoolClass.year.rules) })
+      .filter((day) => hasClasses(day))
+      .map(({ date }) => date),
+  );
+
+  return [...new Set(days)].toSorted();
 }
 
 /** What was known of these days, for the history. */

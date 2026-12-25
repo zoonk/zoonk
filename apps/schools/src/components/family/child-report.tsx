@@ -41,9 +41,11 @@ function useSaid({ paper, words }: Report, term: Term | undefined) {
   const told = words.find(({ termKey }) => termKey === term?.key);
 
   const say = ({ comment, key }: Subject): Said | null => {
-    const line = told?.lines.find(({ subjectKey }) => subjectKey === key);
+    const line = told?.lines.find(
+      ({ original, subjectKey }) => subjectKey === key && original === comment,
+    );
 
-    if (told && line && line.original === comment) {
+    if (told && line) {
       return { language: told.writtenIn, words: line.words };
     }
 

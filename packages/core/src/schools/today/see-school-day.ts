@@ -7,10 +7,10 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOnDay } from "../access/school-day";
 import { type RollSlot, listRollSlots } from "../attendance/roll-slots";
+import { nameTeachersToday } from "../classes/name-teachers";
 import { listMeetings } from "../day/class-meets";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
-import { getFullName } from "../day/shown-name";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import { liveRole } from "../roles/role-rules";
 
@@ -134,7 +134,7 @@ export const seeSchoolDay = defineSchoolRead({
         .filter(({ slot }) => !taken.has(`${classId}:${slot}`))
         .map((slot) => {
           const start = getStart({ calendar, day: today, rules, slot, subjects });
-          const own = subjects.find(({ id }) => id === slot.classSubjectId)?.roles[0] ?? roles[0];
+          const subject = subjects.find(({ id }) => id === slot.classSubjectId);
 
           return {
             classId,
@@ -144,7 +144,7 @@ export const seeSchoolDay = defineSchoolRead({
                 MINUTES_TO_TAKE * MS_PER_MINUTE,
             ).toISOString(),
             slot: slot.slot,
-            teacher: own ? getFullName(own.person) : null,
+            teacher: nameTeachersToday({ ofClass: roles, ofSubject: subject?.roles ?? [] }),
           };
         });
     });

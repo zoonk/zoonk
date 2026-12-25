@@ -3,10 +3,10 @@ import { asc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { openOn } from "../access/school-day";
 import { pickLanguage } from "../messages/read-message";
+import { readPlaceNow } from "../people/place-now";
+import { yearRulesSchema } from "../places/year-schema";
 import { getTeachingLanguage } from "../teaching/teaching-days";
-import { readYear } from "../years/saved-year";
 
 const MOST_SKILLS = 12;
 
@@ -25,11 +25,7 @@ export const seeHomeNeeds = defineSchoolRead({
     })
     .nullable(),
   run: async ({ actor, db, now, school }, { personId }) => {
-    const enrollment = await db.query.enrollments.findFirst({
-      orderBy: { startsOn: "desc" },
-      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
-      with: { schoolClass: { columns: { yearId: true } } },
-    });
+    const enrollment = await readPlaceNow(db, { now, personId, school });
 
     const reader = await db.query.schoolPeople.findFirst({
       where: { id: actor.personId },
@@ -40,7 +36,7 @@ export const seeHomeNeeds = defineSchoolRead({
       return null;
     }
 
-    const { rules } = await readYear(db, enrollment.schoolClass.yearId);
+    const rules = yearRulesSchema.parse(enrollment.schoolClass.year.rules);
     const grades = rules.stages.flatMap((stage) => stage.grades);
     const age = grades.find(({ key }) => key === enrollment.gradeKey)?.age;
 

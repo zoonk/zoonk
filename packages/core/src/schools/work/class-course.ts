@@ -1,5 +1,5 @@
 import "server-only";
-import { foundRow } from "@zoonk/db";
+import { type Filter, foundRow } from "@zoonk/db";
 import { type CourseLesson } from "../../library/courses/load-course-lessons";
 import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import { subjectGradesSchema } from "../classes/class-shape";
@@ -33,23 +33,31 @@ export async function findClassCourse({
   return readSubjectGrades(grades).get(gradeKey) ?? null;
 }
 
+/** One year's work of a subject's class, wherever a student was: whoever changes class keeps the lessons they did. */
+export function inYearOf(classSubjectId: string) {
+  return {
+    enrollment: { schoolClass: { year: { classes: { subjects: { id: classSubjectId } } } } },
+  } satisfies Filter<"works">;
+}
+
 /** The course's lessons this student may open in a subject, and the next of them they haven't done. */
 export async function readOpenLessons({
   classSubjectId,
   db,
-  enrollmentId,
   lessons,
+  personId,
 }: {
   classSubjectId: string;
   db: SchoolsDb;
-  enrollmentId: string;
   lessons: readonly CourseLesson[];
+  personId: string;
 }): Promise<{ next: CourseLesson | null; open: CourseLesson[] }> {
   const works = await db.query.works.findMany({
     columns: {},
     where: {
-      assignment: { classSubjectId, kind: "lesson" },
-      enrollmentId,
+      ...inYearOf(classSubjectId),
+      assignment: { kind: "lesson", lessonId: { in: lessons.map(({ id }) => id) } },
+      personId,
       state: { ne: "started" },
     },
     with: { assignment: { columns: { lessonId: true } } },

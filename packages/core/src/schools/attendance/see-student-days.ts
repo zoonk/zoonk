@@ -2,7 +2,8 @@ import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay, openOn } from "../access/school-day";
+import { getSchoolDay } from "../access/school-day";
+import { readPlaceNow } from "../people/place-now";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
@@ -42,10 +43,7 @@ export const seeStudentDays = defineSchoolRead({
   run: async ({ db, now, school }, { personId }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
-    const enrollment = await db.query.enrollments.findFirst({
-      where: { AND: [openOn({ now, schools: [school] })], kind: "main", personId },
-      with: { schoolClass: { with: { year: true } } },
-    });
+    const enrollment = await readPlaceNow(db, { now, personId, school });
 
     if (!enrollment) {
       return { days: [], languages: [], term: null };

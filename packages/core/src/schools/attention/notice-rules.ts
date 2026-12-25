@@ -136,3 +136,16 @@ export function noticeMinimum({
     ? null
     : { is: "nearMinimum", least, missed, standing: status };
 }
+
+const WORSE = { below: 3, close: 1, plan: 2 } as const;
+
+/** The law's line is passed once: only getting worse is news. */
+export function isWorse(seen: Seen, before: readonly Seen[]): boolean {
+  const last = before.find((one) => one.is === "nearMinimum");
+
+  return (
+    seen.is !== "nearMinimum" ||
+    last?.is !== "nearMinimum" ||
+    WORSE[seen.standing] > WORSE[last.standing]
+  );
+}

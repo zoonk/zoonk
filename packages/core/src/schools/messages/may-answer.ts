@@ -4,6 +4,7 @@ import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { YEAR_ENDED, getOldestToFinish, getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { BEGAN } from "../people/enroll";
 
 /** Whose words these are about, asked at this moment. The runner asked it only of the copy a page opened. */
 export async function listHeard(
@@ -49,7 +50,11 @@ export async function isStillHere({ childIds, db, now, school }: AtSchool): Prom
 
   const enrollments = await db.query.enrollments.findMany({
     orderBy: { startsOn: "desc" },
-    where: { person: { OR: [{ id: ids }, { mergedIntoId: ids }, { merged: { id: ids } }] } },
+    where: {
+      // A class they were to change to and never did says nothing. One planned for them when they left does.
+      OR: [{ endsOn: { isNull: true } }, BEGAN, { whyEnded: "left" }],
+      person: { OR: [{ id: ids }, { mergedIntoId: ids }, { merged: { id: ids } }] },
+    },
     with: { person: { columns: { id: true, mergedIntoId: true } } },
   });
 

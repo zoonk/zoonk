@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { openOn } from "../access/school-day";
+import { getSchoolDay, openOn, pickPlaceNow } from "../access/school-day";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "./answer-choice";
 import { composeMessage } from "./compose-message";
@@ -119,6 +119,7 @@ export const seeThread = defineSchoolRead({
     canWrite: z.boolean(),
     /** What each child it's about is called, with a person's page for the staff. */
     children: z.array(z.object({ id: z.string(), name: z.string() })),
+    /** The one class they're all in. */
     className: z.string().nullable(),
     id: z.string(),
     messages: z.array(said),
@@ -153,6 +154,13 @@ export const seeThread = defineSchoolRead({
     });
 
     const names = children.map(({ calledName, givenName }) => calledName ?? givenName);
+    const day = getSchoolDay({ now, timeZone: school.timeZone });
+
+    const classNames = new Set(
+      children.map(({ enrollments }) => pickPlaceNow(enrollments, day)?.schoolClass.name ?? null),
+    );
+
+    const [className = null] = classNames;
     const adult = rows.find(({ message }) => message.senderId === adultId)?.message.sender;
 
     const staff = rows
@@ -171,7 +179,7 @@ export const seeThread = defineSchoolRead({
         id,
         name: calledName ?? givenName,
       })),
-      className: children[0]?.enrollments[0]?.schoolClass.name ?? null,
+      className: classNames.size === 1 ? className : null,
       id: deliveryId,
       messages: rows.map((row) => {
         const { message } = row;

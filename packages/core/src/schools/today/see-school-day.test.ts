@@ -84,6 +84,15 @@ describe("a school's day", () => {
         { grade: "6", name: "6A", students: [AVA, BEN, CHLOE], subjects: ["math"] },
         { grade: "7", name: "7B", students: [NOAH], subjects: ["math"] },
       ],
+      staff: [
+        { name: ["Grace", "Lin"], place: { inClass: "7B" }, role: "teacher" },
+        {
+          endedAt: new Date("2026-09-12T05:00:00Z"),
+          name: ["Sam", "Weiss"],
+          place: { inClass: "7B" },
+          role: "substitute",
+        },
+      ],
     });
   });
 
@@ -132,7 +141,9 @@ describe("a school's day", () => {
     ]);
 
     // Nobody gave 7B a timetable, so it's late ten minutes after nine by the school's clock.
-    expect(day.untaken).toMatchObject([{ className: "7B", lateAt: "2026-09-08T14:10:00.000Z" }]);
+    expect(day.untaken).toMatchObject([
+      { className: "7B", lateAt: "2026-09-08T14:10:00.000Z", teacher: "Sam Weiss" },
+    ]);
   });
 
   it("asks a class with a timetable ten minutes after its first lesson begins", async () => {

@@ -133,14 +133,15 @@ export const seeNextLesson = defineSchoolRead({
   output: z.object({ lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable() }),
   run: async ({ actor, db, loaded, now, school, target }, { classSubjectId, courseId }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
-    const { gradeKey = "", id: enrollmentId = "" } = found?.student ?? {};
+    const { personId } = actor;
+    const found = await findStudentInClass({ classId, db, now, personId, school });
+    const { gradeKey = "" } = found?.student ?? {};
 
     if (!found || (await findClassCourse({ classSubjectId, db, gradeKey })) !== courseId) {
       return { lesson: null };
     }
 
-    const { next } = await readOpenLessons({ classSubjectId, db, enrollmentId, lessons: loaded });
+    const { next } = await readOpenLessons({ classSubjectId, db, lessons: loaded, personId });
     return { lesson: next };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),

@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { openOn } from "../access/school-day";
+import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { getFullName, getInitials } from "../day/shown-name";
 import { getTermSpan } from "../marks/term-days";
 import { countSkills } from "./count-results";
@@ -136,8 +136,10 @@ export const seeStuckStudents = defineSchoolRead({
       with: { person: true, schoolClass: { columns: { name: true } } },
     });
 
+    const day = getSchoolDay({ now, timeZone: school.timeZone });
+
     return {
-      students: enrollments
+      students: pickPlacesNow(enrollments, day)
         .map(({ person, personId, schoolClass }) => ({
           className: schoolClass.name,
           initials: getInitials(person),

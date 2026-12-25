@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { openOn } from "../access/school-day";
+import { getSchoolDay, keepYearNow, openOn } from "../access/school-day";
 import { unseal } from "../access/seal";
 import { whyNotForget } from "../data/may-forget";
 import { readAlerts } from "../day/read-alerts";
@@ -108,10 +108,10 @@ export const seePerson = defineSchoolRead({
           with: {
             children: { columns: { relation: true }, with: { child: NAMES } },
             enrollments: {
-              columns: {},
+              columns: { endsOn: true, kind: true, startsOn: true },
               orderBy: { kind: "asc" },
               where: openOn({ now, schools: [school] }),
-              with: { schoolClass: { columns: { id: true, name: true } } },
+              with: { schoolClass: { columns: { id: true, name: true, yearId: true } } },
             },
             merged: NAMES,
             roles: {
@@ -183,7 +183,10 @@ export const seePerson = defineSchoolRead({
       schoolId: school.id,
       student: {
         alerts: alerts.get(personId) ?? [],
-        classes: person.enrollments.map(({ schoolClass }) => schoolClass),
+        classes: keepYearNow(
+          person.enrollments,
+          getSchoolDay({ now, timeZone: school.timeZone }),
+        ).map(({ schoolClass }) => schoolClass),
         may: {
           seeAttendance: may("see", "attendance"),
           seeFamily: may("see", "contacts"),

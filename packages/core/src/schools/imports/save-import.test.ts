@@ -351,6 +351,90 @@ describe("bringing a school's people", () => {
     expect(school.classes.map(({ name }) => name)).toStrictEqual(["6º Ano A"]);
   });
 
+  it("puts whoever has a class into the groups a second list says, and leaves their own", async () => {
+    const save = async (list: string) => {
+      const importId = await bring(schoolId, list);
+      await changeSchool(saveImport, { importId, schoolId });
+    };
+
+    await save(
+      "Nome,Nascimento,Turma\nAna Lima,2014-03-02,6A\nBia Reis,2014-05-09,6A\nCaio Dias,2014-08-21,6B",
+    );
+
+    await save(
+      "Nome,Nascimento,Turma\nAna Lima,2014-03-02,6C\nCaio Dias,2014-08-21,6C\nBia Reis,2014-05-09,6B",
+    );
+
+    const places = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.enrollments.findMany({
+        columns: { kind: true },
+        with: {
+          person: { columns: { givenName: true } },
+          schoolClass: { columns: { name: true } },
+        },
+      }),
+    );
+
+    // 6B is somebody's own class, so whether Bia moves there is a person's to say.
+    expect(
+      places
+        .map(({ kind, person, schoolClass }) => `${person.givenName} ${schoolClass.name} ${kind}`)
+        .toSorted(),
+    ).toStrictEqual([
+      "Ana 6A main",
+      "Ana 6C extra",
+      "Bia 6A main",
+      "Caio 6B main",
+      "Caio 6C extra",
+    ]);
+  });
+
+  it("gives a new child to the record a parent signs in with, when they once had two", async () => {
+    const save = async (list: string) => {
+      const importId = await bring(schoolId, list);
+      await changeSchool(saveImport, { importId, schoolId });
+    };
+
+    const contact = { address: "+5511987654321", channel: "text" as const };
+
+    const keptId = await workInSchool(schoolId, async ({ db: client }) => {
+      const kept = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({ familyName: "Lima", givenName: "Rosa", searchName: "rosa lima" })
+          .returning(),
+      );
+
+      const other = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({
+            familyName: "Lima",
+            givenName: "Rosa",
+            mergedIntoId: kept.id,
+            searchName: "rosa lima",
+          })
+          .returning(),
+      );
+
+      await client.insert(tables.contacts).values({ ...contact, personId: kept.id });
+      await client.insert(tables.contacts).values({ ...contact, personId: other.id });
+      return kept.id;
+    });
+
+    await save("Nome,Turma,Mãe,Telefone da mãe\nBia Lima,6A,Rosa Lima,11 98765-4321");
+
+    const adultIds = await inSchools({ read: [schoolId] }, async (client) => {
+      const links = await client.query.guardians.findMany({
+        where: { child: { givenName: "Bia" } },
+      });
+
+      return links.map(({ adultId }) => adultId);
+    });
+
+    expect(adultIds).toStrictEqual([keptId]);
+  });
+
   it("is closed to a teacher of the school", async () => {
     const importId = await bring(schoolId, "Nome,Turma\nAna Lima,6A");
     const teacher = await userFixture({ name: "Marina Alves" });
