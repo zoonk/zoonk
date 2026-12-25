@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,14 +26,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
-import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.awaited
 import com.zoonk.android.feature.mock.MockWritingProgress
-import com.zoonk.android.feature.player.LessonNotWrittenNotice
+import com.zoonk.android.feature.player.LessonNotWrittenCard
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.story.StoryDots
@@ -70,7 +68,6 @@ import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
-import com.zoonk.android.ui.components.taskOption
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.ResultScreen
@@ -420,7 +417,7 @@ internal fun UpNextScreen(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                    refusal?.let { NotWritten(it, onRetry = { start(stop) }, onOpen = navigator::open) }
+                    refusal?.let { LessonNotWrittenCard(it, { start(stop) }, navigator::open, Modifier.padding(top = 24.dp)) }
                     when {
                         failed -> {
                             StageText(
@@ -477,23 +474,6 @@ private fun StopWritingLine(
         )
     } else {
         WritingSteps(kind, run, writing.share, writing.label, modifier)
-    }
-}
-
-@Composable
-private fun NotWritten(
-    refusal: LessonWriting,
-    onRetry: () -> Unit,
-    onOpen: (AppRoute) -> Unit,
-) {
-    Surface(
-        Modifier.padding(top = 24.dp).fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LessonNotWrittenNotice(refusal, onRetry = onRetry, onOpen = onOpen)
-        }
     }
 }
 
