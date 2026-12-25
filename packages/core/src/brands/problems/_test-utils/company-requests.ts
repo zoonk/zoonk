@@ -14,6 +14,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { taskResult } from "@zoonk/testing/task-result";
 import { vi } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { resolveScopeLessons } from "../../../library/curriculum/resolve-lesson-skills";
 import {
   attachOutlineChapter,
@@ -32,12 +33,7 @@ import { claimAnswer, finishAnswerCourse, planAnswerChapter } from "../write-ans
 
 const RUN = "answering";
 
-export const PROVENANCE = {
-  generatedAt: new Date(),
-  model: "test/fixture",
-  promptVersion: "test-v1",
-  runId: "test-run",
-};
+export const PROVENANCE = generatedProvenance({ generatedAt: new Date() });
 
 /** `organizationId` puts the person on that company's own site; without it, they're at zoonk.com. */
 export function mockVisitor({

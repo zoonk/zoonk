@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
 import { readCompanyView } from "../../_test-utils/company-view";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import {
   claimLibraryGeneration,
   finishLibraryGeneration,
@@ -98,7 +99,7 @@ async function releasedProduct() {
       changes: [{ lessonId: world.lessonId, what: "Export moved to a panel." }],
       keptLessonIds: [world.otherLessonId],
       page: { contentHash: page.contentHash, sourceId: page.id },
-      provenance: { generatedAt: new Date(), model: "test", promptVersion: "1", runId: "run" },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
       release: "Ledger 2",
       whatsNew: null,
     },

@@ -11,16 +11,12 @@ import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { mockSession } from "../_test-utils/mock-session";
 import { proposeCallMemory, rememberMemoryCandidate } from "./memory-follow-ups";
 import { updateMemoryFact } from "./update-memory-fact";
 
-const PROVENANCE = {
-  generatedAt: "2026-09-26T12:00:00.000Z",
-  model: "openai/gpt-6-luna",
-  promptVersion: "memory-extraction-test",
-  runId: "run-extraction-test",
-};
+const PROVENANCE = generatedProvenance();
 
 const CALL_TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },

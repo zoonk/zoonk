@@ -8,6 +8,7 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { listExamChoiceViews } from "../../exams/choices/exam-choice-views";
@@ -43,12 +44,7 @@ async function searchedCandidates(
   return vi.mocked(decideExamIdentity).mock.calls[0]?.[0].candidates ?? [];
 }
 
-const PROVENANCE = {
-  generatedAt: new Date("2026-09-26T12:00:00.000Z"),
-  model: "anthropic/claude-opus-5.5",
-  promptVersion: "test-v1",
-  runId: "run-1",
-};
+const PROVENANCE = generatedProvenance({ generatedAt: new Date("2026-09-26T12:00:00.000Z") });
 
 function identity(overrides: Partial<ExamIdentity> = {}): ExamIdentity {
   return {

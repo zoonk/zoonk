@@ -1,8 +1,9 @@
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { keepPictures, toProvenance } from "./published-versions";
 
-const provenance = { generatedAt: new Date(), model: "m", promptVersion: "p", runId: "r" };
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 function screen(content: object) {
   return {

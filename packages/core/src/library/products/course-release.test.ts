@@ -17,6 +17,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdLessonLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { completeLessonContent } from "../generation/lesson-generation-state";
@@ -124,12 +125,7 @@ function comparison(
     changes: [],
     keptLessonIds: [],
     page: { contentHash: page.contentHash, sourceId: page.id },
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      model: "google/gemini-3.8-flash",
-      promptVersion: "v1",
-      runId: randomUUID(),
-    },
+    provenance: generatedProvenance({ model: "google/gemini-3.8-flash" }),
     release: "Test Product 2",
     whatsNew: null,
     ...attrs,
@@ -448,12 +444,7 @@ describe(advanceCourseRelease, () => {
     await libraryStepFixture({ lessonId: flagged.id, sourceId: source.id });
     const owed = await unnoticedSourceChangeFixture({ sourceId: source.id });
 
-    const provenance = {
-      generatedAt: NOW,
-      model: "google/gemini-3.8-flash",
-      promptVersion: "v1",
-      runId: randomUUID(),
-    };
+    const provenance = generatedProvenance({ generatedAt: NOW });
 
     // The notice holds the source until its flags are written.
     const noticeHeld = Promise.withResolvers<number>();

@@ -16,6 +16,7 @@ import { examSkillGraphFixture, skillFixture, skillsFixture } from "@zoonk/testi
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { type PlanGraph } from "../../plans/path/plan-state";
 import { saveGoalSkills } from "./_test-utils/save-goal-skills";
@@ -30,7 +31,7 @@ const scope = {
   teamId: null,
 };
 
-const provenance = { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "test" };
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 function toPlanGraph(placed: readonly { course: Course; lessons?: number; skill: Skill }[]) {
   return {

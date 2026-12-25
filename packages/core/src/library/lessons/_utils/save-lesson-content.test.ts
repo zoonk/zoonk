@@ -9,6 +9,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { waitForBlockedStatement } from "../../../_test-utils/learner-lock";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { loadCheckpointCandidates } from "../../../checkpoints/_utils/checkpoint-candidates";
@@ -43,13 +44,7 @@ function screen(skillId: string | null = null): LessonScreenToSave {
     content,
     kind: "check",
     mathItem: null,
-    provenance: {
-      generatedAt: new Date(),
-      model: "test/fixture",
-      promptVersion: "test-v1",
-      runId: randomUUID(),
-      sources: [],
-    },
+    provenance: { ...generatedProvenance({ generatedAt: new Date() }), sources: [] },
     skillId,
   };
 }

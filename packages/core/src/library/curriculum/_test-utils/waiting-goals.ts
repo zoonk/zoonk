@@ -4,6 +4,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { type skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { createGoalPath } from "../../../plans/create-goal-plan";
 import { uniqueWord } from "../../identity/_test-utils/identity-mocks";
 import { saveOutlineChapter } from "../save-outline-chapter";
@@ -66,12 +67,7 @@ export async function outlineSkill(
     goalSkills: [{ description: skill.description, id: skill.id, key: "first", name: skill.name }],
     level: "beginner",
     position: 0,
-    provenance: {
-      generatedAt: WAITING_START,
-      model: "openai/gpt-6-sol",
-      promptVersion: "v1",
-      runId: "run",
-    },
+    provenance: generatedProvenance({ generatedAt: WAITING_START }),
     scope: {
       generalGoal: "Learn physics",
       language: "en",

@@ -17,6 +17,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { withApproval } from "../../_test-utils/staff-approval";
 import { loadCourseOutline, plansFromCourseOutline } from "../../goals/_utils/course-outline";
@@ -115,7 +116,7 @@ async function builtGoal({
   await saveExamSkillGraph({
     graph,
     inputs,
-    provenance: { generatedAt: new Date(), model: "openai/gpt-6-sol", promptVersion, runId },
+    provenance: generatedProvenance({ generatedAt: new Date(), promptVersion, runId }),
     scope: { ...SHARED, language },
   });
 
@@ -504,12 +505,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
     await saveExamSkillGraph({
       ...started,
       graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 2 }]) },
-      provenance: {
-        generatedAt: new Date(),
-        model: "openai/gpt-6-sol",
-        promptVersion: "v1",
-        runId: crypto.randomUUID(),
-      },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
     });
 
     await expect(
@@ -801,12 +797,7 @@ describe("saving an exam's graph again", () => {
 
     const before = await readSkillIds();
 
-    const provenance = {
-      generatedAt: new Date(),
-      model: "openai/gpt-6-sol",
-      promptVersion: "v1",
-      runId,
-    };
+    const provenance = generatedProvenance({ generatedAt: new Date(), runId });
 
     const save = (graph: typeof built.graph, run = provenance) =>
       saveExamSkillGraph({ graph, inputs: built.inputs, provenance: run, scope: SHARED });
@@ -901,12 +892,7 @@ async function claimedGraph(
   const kept = await claimLanguageSkillGraph({
     graph,
     inputs,
-    provenance: {
-      generatedAt: new Date(),
-      model: "openai/gpt-6-sol",
-      promptVersion: "v1",
-      runId: crypto.randomUUID(),
-    },
+    provenance: generatedProvenance({ generatedAt: new Date() }),
     scope: sharedScope(inputs),
   });
 

@@ -11,6 +11,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it } from "vitest";
 import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { withApproval } from "../../_test-utils/staff-approval";
 import { keyChecked } from "../items/_test-utils/generated-items";
@@ -28,12 +29,12 @@ const LAW_TEXT = [
 
 const NEW_LAW_HASH = "law-after-the-change";
 
-const PROVENANCE = {
+const PROVENANCE = generatedProvenance({
   generatedAt: new Date(),
   model: "test/model",
   promptVersion: "v1",
   runId: "r1",
-};
+});
 
 function daysAgo(days: number) {
   return new Date(Date.now() - days * MS_PER_DAY);

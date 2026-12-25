@@ -3,7 +3,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
-import { generatedProvenance } from "./_test-utils/generated-items";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { findAnswerExplanation, saveAnswerExplanation } from "./answer-explanations";
 
 async function createItem() {

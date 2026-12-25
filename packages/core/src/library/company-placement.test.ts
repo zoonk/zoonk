@@ -7,6 +7,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { mockSession } from "../_test-utils/mock-session";
 import { canViewLibraryRow } from "./_utils/library-visibility";
 import { attachChapterToCourse } from "./chapters/attach-course-chapter";
@@ -18,12 +19,7 @@ import { ensureQuickLessons } from "./quick-lessons/quick-lessons";
 
 const OTHER_ORGANIZATION = "Error: Content can only be placed in content of the same organization.";
 
-const PROVENANCE = {
-  generatedAt: new Date(),
-  model: "test/fixture",
-  promptVersion: "test-v1",
-  runId: "test-run",
-};
+const PROVENANCE = generatedProvenance({ generatedAt: new Date() });
 
 function checkScreen(skillId: string, sourceId: string | null = null): LessonScreenToSave {
   return {

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { saveLanguageLesson } from "./save-language-lesson";
 
@@ -20,12 +21,7 @@ describe(saveLanguageLesson, () => {
     const input = {
       content: { ...content, sentences: content.sentences.slice(0, 1) },
       lessonId: lesson.id,
-      provenance: {
-        generatedAt: new Date(),
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
-      },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
       sentenceIds: [sentence.id],
       skillId: null,
       steps: [],

@@ -11,6 +11,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../../_test-utils/blob-uploads";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getScreenPictures } from "../../lesson-player/_utils/screen-pictures";
 import { createStepImage } from "./_test-utils/create-step-image";
 import {
@@ -68,12 +69,7 @@ async function shownPicture() {
 function redrawOf(scene = testScene({ focalObject: `a ${randomUUID()} hand` })): PictureRedraw {
   return {
     height: 32,
-    provenance: {
-      generatedAt: "2026-11-04T12:00:00.000Z",
-      model: "openai/gpt-image-2.5-flare",
-      promptVersion: "style-v1-test",
-      runId: "redraw-run",
-    },
+    provenance: generatedProvenance({ runId: "redraw-run" }),
     reuseKey: `image:replanned:${randomUUID()}`,
     scene,
     url: `https://blob.test/${randomUUID()}-step.webp`,

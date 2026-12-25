@@ -5,6 +5,7 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
 import { Response as PageResponse, fetch } from "undici";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdSourceLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import {
   getCandidateIds,
@@ -475,7 +476,7 @@ describe(refreshWebSource, () => {
       language: "pt",
       message: "A lei mudou: a alíquota agora é de 17%.",
       previousHash: owed.previousHash,
-      provenance: { generatedAt: new Date(), model: "test", promptVersion: "v1", runId: "r1" },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
       revision: owed.revision,
       sourceId: source.id,
     });

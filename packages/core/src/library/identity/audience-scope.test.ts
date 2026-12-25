@@ -7,6 +7,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { saveGoalSkills } from "../curriculum/_test-utils/save-goal-skills";
 import { getGraphCourseScope } from "../curriculum/curriculum-scope";
@@ -137,12 +138,7 @@ describe("audience-scoped reuse", () => {
     const medicine = { countrySpecific: false, key: "medicine", practitioner: true };
     const prerequisite = { countrySpecific: false, key: "statistics", practitioner: false };
 
-    const provenance = {
-      generatedAt: new Date().toISOString(),
-      model: "test/model",
-      promptVersion: "test",
-      runId: crypto.randomUUID(),
-    };
+    const provenance = generatedProvenance();
 
     const medicineRequest = {
       format: "core" as const,

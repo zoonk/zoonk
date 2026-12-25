@@ -4,6 +4,7 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { EGE_ROW, EGE_WORDS } from "../library/exams/words/_test-utils/ege-exam";
 import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
@@ -65,7 +66,7 @@ async function wordedExam() {
     goalOf(russian.id, "ru"),
   ]);
 
-  const provenance = { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "x" };
+  const provenance = generatedProvenance({ generatedAt: new Date() });
 
   const [item, otherItem] = await Promise.all([
     itemFixture({

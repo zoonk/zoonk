@@ -17,6 +17,7 @@ import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
 import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { listOwed } from "../../_test-utils/follow-ups";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
@@ -31,12 +32,7 @@ import { ONBOARDING_QUESTIONS } from "./onboarding-contract";
 /** These goals are in English, whose "you" never marks gender, so the address question stays in Settings. */
 const ENGLISH_PROFILE_STEPS = PROFILE_QUESTIONS.filter((question) => question !== "addressForm");
 
-const MEMORY_PROVENANCE = {
-  generatedAt: "2026-10-08T12:00:00.000Z",
-  model: "openai/gpt-6-luna",
-  promptVersion: "memory-test",
-  runId: "run-memory-test",
-};
+const MEMORY_PROVENANCE = generatedProvenance();
 
 function mockWorkFact(statement: string) {
   vi.mocked(extractMemoryFacts).mockResolvedValue({

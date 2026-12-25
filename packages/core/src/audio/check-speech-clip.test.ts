@@ -5,6 +5,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile } from "../_test-utils/blob-uploads";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { checkSpeechClipEnding, keepSpeechClip, replaceSpeechClip } from "./check-speech-clip";
 
 const ADDED_BY = "google/gemini-3.8-flash-tts";
@@ -96,12 +97,7 @@ describe(checkSpeechClipEnding, () => {
 function candidate() {
   return {
     durationMs: 1200,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      model: "microsoft/mai-voice-2.1-flash",
-      promptVersion: "test-voice",
-      runId: randomUUID(),
-    },
+    provenance: generatedProvenance({ model: "microsoft/mai-voice-2.1-flash" }),
     url: `https://blob.test/${randomUUID()}.mp3`,
   };
 }

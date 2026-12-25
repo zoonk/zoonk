@@ -3,6 +3,7 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getWritingSkillIds } from "../../learner/writing-skills";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
@@ -104,12 +105,7 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
     saveExamBlueprint({
       content: { ...readBlueprintContent(blueprint), structure },
       identity,
-      provenance: {
-        generatedAt: NOW,
-        model: "fixture",
-        promptVersion: "fixture",
-        runId: "fixture",
-      },
+      provenance: generatedProvenance({ generatedAt: NOW }),
       sourceId: source.id,
     });
 

@@ -11,6 +11,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
@@ -500,12 +501,7 @@ describe("mocks taken any time", () => {
         },
       },
       identity,
-      provenance: {
-        generatedAt: new Date(),
-        model: "test/fixture",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
       sourceId: source.id,
     });
 

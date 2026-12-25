@@ -3,12 +3,13 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { importBrandTickets } from "./tickets";
 
 const group = vi.hoisted(() => vi.fn());
 vi.mock("@zoonk/ai/tasks/brands/group-brand-tickets", () => ({ groupBrandTickets: group }));
 
-const provenance = { generatedAt: new Date(), model: "test", promptVersion: "one", runId: "run" };
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 describe("Ticket imports", () => {
   it("counts a double submission once before payment and preserves the starter it matches", async () => {

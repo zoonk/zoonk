@@ -3,7 +3,8 @@ import { listeningContent } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
-import { generatedMultipleChoice, generatedProvenance } from "./_test-utils/generated-items";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { generatedMultipleChoice } from "./_test-utils/generated-items";
 import { createItemSet } from "./create-item-set";
 import { parseItemContent } from "./item-content";
 

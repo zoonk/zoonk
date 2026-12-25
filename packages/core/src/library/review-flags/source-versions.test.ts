@@ -19,6 +19,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { assert, describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
@@ -42,12 +43,7 @@ import { PDF_CONTENT_TYPE } from "../sources/source-limits";
 import { prepareFlaggedContent } from "./flagged-content";
 import { replaceFlaggedDrills } from "./rewrite-flagged-drills";
 
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  model: "test/model",
-  promptVersion: "v1",
-  runId: "r1",
-};
+const PROVENANCE = generatedProvenance({ model: "test/model", promptVersion: "v1", runId: "r1" });
 
 const FORECAST = "A forecast rise adds to the temperature, even below zero";
 

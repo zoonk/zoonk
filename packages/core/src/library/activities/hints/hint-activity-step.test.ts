@@ -5,9 +5,9 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../../_test-utils/mock-session";
-import { generatedProvenance } from "../../items/_test-utils/generated-items";
 import { type ActivityHintInput } from "./activity-hint-contract";
 import { hintActivityStep } from "./hint-activity-step";
 

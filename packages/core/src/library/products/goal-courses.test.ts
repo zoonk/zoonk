@@ -6,15 +6,11 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { findGoalProductCourse } from "./goal-courses";
 import { toNameKey } from "./product-keys";
 
-const provenance = {
-  generatedAt: new Date(),
-  model: "openai/gpt-6.1-terra",
-  promptVersion: "test-v1",
-  runId: "test-run",
-};
+const provenance = generatedProvenance({ generatedAt: new Date() });
 
 const SHARED = { language: "en", ownerId: null, targetLanguage: null };
 

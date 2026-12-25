@@ -1,16 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { type BlueprintContent, examStructureSchema } from "./blueprint-contract";
 import { type ExamIdentity } from "./exam-identity";
 import { previewExamBlueprintChanges, saveExamBlueprint } from "./save-exam-blueprint";
 
-const PROVENANCE = {
+const PROVENANCE = generatedProvenance({
   generatedAt: new Date("2026-11-24T12:00:00.000Z"),
-  model: "test/model",
-  promptVersion: "test-v1",
   runId: "run-1",
-};
+});
 
 const ESSAY_PASSAGE = "zawierające – odpowiednio – test oraz wypracowanie";
 

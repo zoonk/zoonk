@@ -6,6 +6,7 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { parseItemContent } from "./item-content";
 import { type PastPaperTarget, listPastQuestionPapers, savePastQuestions } from "./past-questions";
 
@@ -115,12 +116,7 @@ function copiedQuestion(overrides: Partial<PastQuestion> = {}): PastQuestion {
   };
 }
 
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  model: "google/gemini-3.8-flash",
-  promptVersion: "test",
-  runId: "past-questions-test",
-};
+const PROVENANCE = generatedProvenance();
 
 describe(listPastQuestionPapers, () => {
   it("lists an exam's allowed past papers in the learner's language, with its skills", async () => {

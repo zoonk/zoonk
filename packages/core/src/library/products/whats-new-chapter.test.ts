@@ -12,17 +12,11 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { loadLearnerReleases } from "./learner-releases";
 import { findWhatsNewChapter, saveWhatsNewChapter, saveWhatsNewSkills } from "./whats-new-chapter";
 
-const NOW = new Date("2020-09-28T12:00:00Z");
-
-const PROVENANCE = {
-  generatedAt: NOW.toISOString(),
-  model: "google/gemini-3.8-flash",
-  promptVersion: "v1",
-  runId: "compare-run",
-};
+const PROVENANCE = generatedProvenance();
 
 async function setup() {
   const brand = await brandFixture();
